@@ -197,7 +197,7 @@ const Render = {
     return list;
   },
   // rocks and props: baked into the chunk image at far zoom, live sprites when close
-  drawDecor(ctx, g, vr) { TerrainSys.drawProps(ctx, vr); },
+  drawDecor(ctx, g, vr) { TerrainSys.drawProps(ctx, vr, g); },
 
   // ---------------- footprints ----------------
   updatePrints(g, dt) { Ground.update(g, dt); Ground.decayWear(dt); Ground.sandDrift(g, dt); },

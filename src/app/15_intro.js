@@ -500,7 +500,7 @@ const Intro = {
     }
     if (W.list && W.i < W.list.length && Intro.t < Intro.T.swap) {
       const t0 = performance.now();
-      while (W.i < W.list.length && performance.now() - t0 < 3) { const d = W.list[W.i++]; for (const p of [12, 16, 24]) DepositArt.sprite(d, p); Ground.depositRing(d, 12); }
+      while (W.i < W.list.length && performance.now() - t0 < 3) { const d = W.list[W.i++]; DepositArt.get(d, 16, 0.2); DepositArt.get(d, 40, 0.4); }
     }
     const Q = Intro.prebake;
     if (!Q || !Q.length || !TerrainSys.P) return;

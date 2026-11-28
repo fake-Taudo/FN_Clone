@@ -6951,7 +6951,7 @@ const Render = {
     return list;
   },
   // rocks and props: baked into the chunk image at far zoom, live sprites when close
-  drawDecor(ctx, g, vr) { TerrainSys.drawProps(ctx, vr); },
+  drawDecor(ctx, g, vr) { TerrainSys.drawProps(ctx, vr, g); },
 
   // ---------------- footprints ----------------
   updatePrints(g, dt) { Ground.update(g, dt); Ground.decayWear(dt); Ground.sandDrift(g, dt); },
@@ -7402,193 +7402,708 @@ const DecorArt = {
 
 // ===== src/app/03b_deposits.js =====
 // =====================================================================
-// DepositArt: organic deposits anchored in the ground. Static part is a
-// cached sprite per deposit; rarity spectacle is drawn per frame.
+// DepositArt: deposits as finds in the landscape. The ground under a
+// deposit is a mineralised ore field baked into the terrain (soft frayed
+// edge, the terrain's crack network runs through it). The objects on it
+// (crystals growing from host rock, ore chunks, staggered stones, heaps,
+// salt crusts, ice) come from the shared object model (RockCore) and are
+// baked by the worker. Rarity shows as richness first, light second.
+// Footprint, click area, extractor rules and minimap stay unchanged.
 // =====================================================================
 const DepositArt = {
-  // static sprite (tile units: origin = bbox x0-M, y0-TOP)
-  M: 1.6, TOP: 2.4,
   bbox(d) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const t of d.tiles) { if (t[0] < x0) x0 = t[0]; if (t[1] < y0) y0 = t[1]; if (t[0] > x1) x1 = t[0]; if (t[1] > y1) y1 = t[1]; }
     return { x0, y0, x1: x1 + 1, y1: y1 + 1 };
   },
-  sprite(d, ppt) {
-    return Art.cached('P|DEP|' + d.id + '|' + ppt, () => DepositArt.render(d, ppt));
+  // resource -> visual family (keeps the silhouette family of the item art)
+  famOf(res) {
+    const s = ItemArt.spec(res);
+    if (s.cat === 'special') return 'special';
+    if (s.fam === 'ice') return 'ice';
+    if (s.cat === 'salt') return 'salt';
+    if (s.cat === 'powder') return 'powder';
+    if (s.cat === 'gem') return 'crystal';
+    if (s.cat === 'metal') return 'ore';
+    return 'stone';
   },
-  render(d, ppt) {
+  // leading colour: kept, but desaturated and bound into the light of the planet
+  lead(hex, k) {
+    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c);
+    return RockCore.hsl2rgb(h[0], h[1] * (k || 0.72), Math.max(0.2, Math.min(0.84, h[2])));
+  },
+  desc(d) {
+    if (d._desc && d._desc.gen === TerrainSys.gen) return d._desc;
+    const bb = DepositArt.bbox(d), sp = ItemArt.spec(d.res), R = DATA.RESOURCES[d.res];
+    d._desc = {
+      gen: TerrainSys.gen, tiles: d.tiles.map(t => [t[0] - bb.x0, t[1] - bb.y0]), tier: d.tier, fam: DepositArt.famOf(d.res), sub: sp.fam,
+      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? 0.8 : 0.68),
+      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0
+    };
+    return d._desc;
+  },
+  get(d, ppt, prio) { return SpriteBank.get('D' + d.id, { dep: DepositArt.desc(d) }, ppt, prio === undefined ? 0.3 : prio); },
+  draw(ctx, d, ppt) {
+    const e = DepositArt.get(d, ppt);
+    if (!e) return;
     const bb = DepositArt.bbox(d);
-    const M = DepositArt.M, TOP = DepositArt.TOP;
-    const W = bb.x1 - bb.x0 + M * 2, H = bb.y1 - bb.y0 + M + TOP;
-    const c = Art.canvas(W * ppt, H * ppt), x = c.getContext('2d');
-    x.scale(ppt, ppt);
-    x.translate(M - bb.x0, TOP - bb.y0); // now world tile coords relative
-    const R = DATA.RESOURCES[d.res], sp = ItemArt.spec(d.res);
-    const rnd = RNG.mulberry32(RNG.hash(d.id & 0x7fffffff, 17));
-    const P = Render.palette;
-    const groundDark = Col.shade(P.ground[1], -0.35);
-    // 1) discoloured halo in the ground
-    const haloCol = d.tier === 0 ? Col.mix(groundDark, R.color, 0.25) : d.tier >= 4 ? Col.mix(R.color, '#ffffff', 0.2) : Col.mix(groundDark, R.color, 0.45);
-    for (const t of d.tiles) {
-      const g = x.createRadialGradient(t[0] + 0.5, t[1] + 0.5, 0.2, t[0] + 0.5, t[1] + 0.5, 1.5);
-      g.addColorStop(0, Col.rgba(haloCol, d.tier >= 4 ? 0.28 : 0.34)); g.addColorStop(1, Col.rgba(haloCol, 0));
-      x.fillStyle = g; x.fillRect(t[0] - 1.2, t[1] - 1.2, 3.4, 3.4);
-    }
-    // 2) organic blob: union of jittered circles
-    const circles = [];
-    for (const t of d.tiles) {
-      circles.push([t[0] + 0.5 + (rnd() - 0.5) * 0.2, t[1] + 0.5 + (rnd() - 0.5) * 0.2, 0.62 + rnd() * 0.12]);
-      for (let k = 0; k < 2; k++) circles.push([t[0] + 0.5 + (rnd() - 0.5) * 1.0, t[1] + 0.5 + (rnd() - 0.5) * 1.0, 0.3 + rnd() * 0.18]);
-    }
-    const blob = () => { x.beginPath(); for (const [cx, cy, r] of circles) { x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, Math.PI * 2); } };
-    // raised rim / dust ring
-    x.save(); x.translate(0.06, 0.08); blob(); x.fillStyle = 'rgba(0,0,0,.28)'; x.fill(); x.restore();
-    x.save(); x.translate(-0.04, -0.05); blob(); x.fillStyle = Col.rgba(Col.shade(P.ground[2], 0.25), 0.55); x.fill(); x.restore();
-    blob();
-    const bed = d.tier === 0 ? Col.mix(groundDark, R.color, 0.3) : Col.mix(Col.shade(groundDark, -0.2), R.color, 0.22);
-    x.fillStyle = bed; x.fill();
-    // cracks radiating out
-    x.lineCap = 'round'; x.lineJoin = 'round';
-    const crackCol = Col.shade(groundDark, -0.5);
-    for (let i = 0; i < 3 + d.tiles.length; i++) {
-      const t = d.tiles[i % d.tiles.length];
-      let px = t[0] + 0.5 + (rnd() - 0.5) * 0.4, py = t[1] + 0.5 + (rnd() - 0.5) * 0.4, a = rnd() * Math.PI * 2;
-      for (let k = 0; k < 4; k++) {
-        const nx = px + Math.cos(a) * (0.22 - k * 0.03), ny = py + Math.sin(a) * (0.22 - k * 0.03);
-        x.strokeStyle = Col.rgba(crackCol, 0.6 - k * 0.13); x.lineWidth = 0.04 - k * 0.007;
-        x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
-        // lit lower edge of the crack
-        x.strokeStyle = Col.rgba('#ffffff', 0.1 - k * 0.02); x.lineWidth = 0.015; x.beginPath(); x.moveTo(px + 0.02, py + 0.025); x.lineTo(nx + 0.02, ny + 0.025); x.stroke();
-        px = nx; py = ny; a += (rnd() - 0.5) * 1.3;
-      }
-    }
-    // speckled bed texture
-    x.save(); blob(); x.clip();
-    for (let i = 0; i < d.tiles.length * 14; i++) { const t = d.tiles[i % d.tiles.length]; x.fillStyle = Col.rgba(i % 3 ? '#000000' : R.color, i % 3 ? 0.18 : 0.45); x.fillRect(t[0] + rnd() * 1.2 - 0.1, t[1] + rnd() * 1.2 - 0.1, 0.06, 0.06); }
-    x.restore();
-    // 3) content by tier (sorted back to front)
-    const items = [];
-    for (const t of d.tiles) {
-      const n = d.tier >= 3 ? 1 : 2 + (rnd() < 0.4 ? 1 : 0);
-      for (let k = 0; k < n; k++) items.push([t[0] + 0.2 + rnd() * 0.6, t[1] + 0.3 + rnd() * 0.55, rnd()]);
-    }
-    items.sort((a, b) => a[1] - b[1]);
-    const T = ItemArt.T(R.color);
-    for (const [px, py, r] of items) DepositArt.piece(x, d, sp, px, py, r, rnd, T);
-    // big centre cluster for rare deposits (silhouette grows with rarity)
-    if (d.tier >= 3) {
-      const cx = d.x + 0.5, cy = d.y + 0.7;
-      const s = 0.55 + d.tier * 0.1;
-      const n = 3 + (d.tier >= 5 ? 2 : 0), mid = (n - 1) / 2;
-      const order = []; for (let k = 0; k < n; k++) order.push(k);
-      order.sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid)); // outer spikes first, tallest in front-centre last
-      for (const k of order) DepositArt.spike(x, cx + (k - mid) * 0.22 * s, cy + (k % 2) * 0.1, 0.16 * s + 0.05, (0.7 + (Math.abs(k - mid) < 0.6 ? 0.6 : k % 2 ? 0.2 : 0.4)) * s * 1.3, (k - mid) * 0.2, d.tier === 7 ? ItemArt.T('#e8f4ff') : T);
-      if (d.tier >= 3) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.45; x.drawImage(Sprites.glow(d.tier === 7 ? '#ffffff' : DATA.TIERS[d.tier].color), cx - 0.9, cy - 1.4, 1.8, 1.8); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-    }
-    if (d.tier === 6) { // dark crater for the energy core
-      const g = x.createRadialGradient(d.x + 0.5, d.y + 0.6, 0.05, d.x + 0.5, d.y + 0.6, 0.7);
-      g.addColorStop(0, '#000000'); g.addColorStop(0.7, 'rgba(0,30,30,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = g; x.beginPath(); x.ellipse(d.x + 0.5, d.y + 0.6, 0.7, 0.45, 0, 0, Math.PI * 2); x.fill();
-    }
-    return { canvas: c, ox: bb.x0 - M, oy: bb.y0 - TOP, w: W, h: H };
+    SpriteBank.draw(ctx, e, bb.x0, bb.y0, 1);
   },
-  spike(x, px, py, w, len, a, T) {
-    x.save(); x.translate(px, py); x.rotate(a);
-    const body = [[-w, 0], [-w * 0.85, -len], [0, -len - w * 1.3], [w * 0.85, -len], [w, 0]];
-    x.fillStyle = T.base; Art.poly(x, body); x.fill();
-    x.fillStyle = T.hi; Art.poly(x, [[-w, 0], [-w * 0.85, -len], [0, -len - w * 1.3], [-w * 0.1, 0]]); x.fill();
-    x.fillStyle = T.lo; Art.poly(x, [[w * 0.4, 0], [w * 0.4, -len], [0, -len - w * 1.3], [w * 0.85, -len], [w, 0]]); x.fill();
-    x.strokeStyle = T.edge; x.lineWidth = 0.045; Art.poly(x, body); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 0.025; x.beginPath(); x.moveTo(-w * 0.6, -len * 0.1); x.lineTo(-w * 0.55, -len * 0.85); x.stroke();
-    x.restore();
-  },
-  piece(x, d, sp, px, py, r, rnd, T) {
-    const fam = sp.fam;
-    if (d.tier >= 2 && d.tier <= 7 && sp.cat !== 'metal' && sp.cat !== 'powder') { DepositArt.spike(x, px, py, 0.1 + r * 0.06, 0.35 + r * 0.35 + d.tier * 0.05, (r - 0.5) * 0.6, T); return; }
-    if (sp.cat === 'powder') {
-      const w = 0.28 + r * 0.12, h = 0.18 + r * 0.15;
-      x.beginPath(); x.moveTo(px - w, py); x.bezierCurveTo(px - w * 0.6, py - h * 1.4, px + w * 0.6, py - h * 1.4, px + w, py); x.closePath();
-      const g = x.createLinearGradient(px - w, py - h, px + w, py); g.addColorStop(0, T.hi); g.addColorStop(1, T.lo);
-      x.fillStyle = g; x.fill(); x.strokeStyle = Col.rgba(T.edge, 0.6); x.lineWidth = 0.03; x.stroke();
-      return;
-    }
-    if (fam === 'nugget' || fam === 'granules' || sp.cat === 'metal') {
-      const rr = 0.1 + r * 0.08;
-      const g = x.createRadialGradient(px - rr * 0.4, py - rr * 0.5, rr * 0.1, px, py - rr * 0.3, rr * 1.2);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, sp.cat === 'metal' && fam === 'ore' ? sp.c3 : T.base); g.addColorStop(1, T.edge);
-      // host rock then shiny lump
-      Art.facets(x, Art.blobPts(rnd, px, py - 0.06, 0.2 + r * 0.08, 0.14 + r * 0.05, 6, 0.4), px - 0.05, py - 0.1, ItemArt.T(sp.fam === 'ore' ? sp.c2 : Col.shade(Render.palette.rock, 0.1)), { lw: 0.03 });
-      x.fillStyle = g; x.beginPath(); x.arc(px + 0.04, py - 0.12, rr, 0, Math.PI * 2); x.fill();
-      return;
-    }
-    // stone chunks
-    const tt = ItemArt.T(Col.shade(sp.c1, (r - 0.5) * 0.3));
-    Art.facets(x, Art.blobPts(rnd, px, py - 0.1, 0.18 + r * 0.1, 0.13 + r * 0.08, 6, 0.35), px - 0.04, py - 0.14, tt, { lw: 0.035 });
+  // synchronous bake (texture export and tools)
+  sprite(d, ppt) {
+    return Art.cached('P|DEP2|' + d.id + '|' + ppt, () => {
+      const r = RockCore.raster(RockCore.depositScene(DepositArt.desc(d), TerrainSys.P), ppt, TerrainSys.P, ppt <= 48 ? 2 : 1);
+      const c = Art.canvas(Math.max(1, r.w), Math.max(1, r.h));
+      if (r.w && r.h) c.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0);
+      const bb = DepositArt.bbox(d);
+      return { canvas: c, ox: bb.x0 - r.ax / ppt, oy: bb.y0 - r.ay / ppt, w: r.w / ppt, h: r.h / ppt };
+    });
   },
 
-  // ---------------- per-frame spectacle ----------------
+  // ---------------- rarity: richness first, light second (8 tiers) ----------------
+  // 0 matte; 1 fine veins; 2 first glint facets and a rare shimmer; 3 soft inner glow, a spark about every 4 s;
+  // 4 slow pulse, small light spot, sparks; 5 shimmer wave over the facets, larger light spot;
+  // 6 floating splinters, refraction at the rim; 7 aura, ground haze, a very restrained light column
+  parts: 0,
+  frame: -1,
   dynamic(ctx, d, tm, night, zoom) {
     const t = d.tier;
-    const cx = d.x + 0.5 - Render.ox, cy = d.y + 0.6 - Render.oy;
+    if (DepositArt.frame !== App.frame) { DepositArt.frame = App.frame; DepositArt.parts = 0; }
+    if (t === 0) return;
+    const bb = DepositArt.bbox(d);
+    const cx = (bb.x0 + bb.x1) / 2 - Render.ox, cy = (bb.y0 + bb.y1) / 2 - Render.oy;
     const col = t === 7 ? Col.prism(tm, 0) : DATA.TIERS[t].color;
-    const fx = !App.settings.reducedFx;
+    const fx = !App.settings.reducedFx, ph = Art.phase(d.id);
+    const glow = (x, y, r, a, c) => { if (a <= 0.003) return; ctx.globalAlpha = a; ctx.drawImage(Sprites.glow(c || col), x - r, y - r, r * 2, r * 2); };
     ctx.globalCompositeOperation = 'lighter';
-    // night glow (all coloured tiers)
-    if (t >= 1 && night > 0.05) { ctx.globalAlpha = night * (0.25 + t * 0.07); ctx.drawImage(Sprites.glow(col), cx - 1.6, cy - 1.8, 3.2, 3.2); }
-    // far beacon for legendary and above: a soft vertical beam, stronger when zoomed out
-    if (t >= 4) {
-      const far = U.clamp((40 - zoom) / 28, 0.25, 1);
-      const pulse = 0.75 + 0.25 * Math.sin(tm * 2 + d.id);
-      ctx.globalAlpha = (0.32 + night * 0.3) * far * pulse;
-      ctx.drawImage(FxLib.tinted('beam', 0, col), cx - 0.9, cy - 9, 1.8, 9.4);
-    }
+    // at night every coloured find stays a landmark
+    if (night > 0.05) glow(cx, cy - 0.2, 1.4 + t * 0.12, night * (0.16 + t * 0.06));
+    // seen from far away: a soft marker for legendary and above (no beam)
+    if (t >= 4 && zoom < 16) glow(cx, cy - 0.3, 2.4, 0.22 * (16 - zoom) / 6);
+    const pulse = t >= 4 ? 0.72 + 0.28 * Math.sin(tm * 1.3 + ph * 6.28) : 1;
+    if (t >= 3) glow(cx, cy - 0.3, 0.75 + (t - 3) * 0.12, (0.1 + (t - 3) * 0.035) * pulse);
+    if (t >= 4) { ctx.globalAlpha = (0.1 + (t - 4) * 0.035) * pulse; const rx = 1.1 + (t - 4) * 0.35; ctx.drawImage(Sprites.glow(col), cx - rx, cy + 0.05 - rx * 0.45, rx * 2, rx * 0.9); }
     if (fx) {
-      // sparkle glints (frequency and size by rarity)
-      if (t >= 1) {
-        const n = Math.min(4, t);
-        for (let i = 0; i < n; i++) {
-          const ph = (tm * (0.35 + t * 0.08) + i / n + Art.phase(d.id + i)) % 1;
-          if (ph > 0.35) continue;
-          const k = Math.sin(ph / 0.35 * Math.PI);
-          const tl = d.tiles[(i * 7 + d.id) % d.tiles.length];
-          const s = (0.12 + t * 0.05) * k;
-          ctx.globalAlpha = k;
-          ctx.drawImage(FxLib.get('glint4'), tl[0] + 0.3 + ((i * 37) % 10) / 25 - Render.ox - s, tl[1] + ((i * 53) % 10) / 20 - Render.oy - s, s * 2, s * 2);
-        }
-      }
-      // legendary: light shimmer rising
-      if (t === 4) {
-        for (let i = 0; i < 3; i++) { const ph = (tm * 0.4 + i / 3) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.7; ctx.drawImage(FxLib.tinted('soft', 0, '#ffe08a'), cx - 0.12 + Math.sin(tm + i) * 0.25, cy - 0.6 - ph * 1.6, 0.24, 0.24); }
-      }
-      // mythic: floating shards circling
+      const spark = (k, every, life, rise, size) => {
+        if (DepositArt.parts >= 60) return;
+        const q = ((tm + ph * every + k * every / 3) % every) / life;
+        if (q > 1) return;
+        DepositArt.parts++;
+        const tl = d.tiles[(k * 7 + d.id) % d.tiles.length];
+        const x = tl[0] + 0.3 + ((k * 37 + d.id) % 10) / 25 - Render.ox, y = tl[1] + 0.25 - q * rise - Render.oy;
+        ctx.globalAlpha = Math.sin(q * Math.PI) * 0.85;
+        ctx.drawImage(FxLib.tinted('soft', 0, Col.mix(col, '#ffffff', 0.5)), x - size, y - size, size * 2, size * 2);
+      };
+      if (t === 2) spark(0, 3.2, 0.5, 0.05, 0.08);
+      if (t >= 3) spark(0, 4, 0.9, 0.55, 0.07);
+      if (t >= 4) spark(1, 3.1, 0.9, 0.6, 0.07);
+      if (t >= 5) spark(2, 2.7, 1.0, 0.7, 0.06);
+      // mythic: a shimmer wave runs across the facets
       if (t === 5) {
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        const T = ItemArt.T(DATA.RESOURCES[d.res].color);
-        for (let i = 0; i < 4; i++) {
-          const a = tm * 0.8 + i * Math.PI / 2;
-          const px = cx + Math.cos(a) * 0.75, py = cy - 0.9 + Math.sin(a) * 0.28 + Math.sin(tm * 2 + i) * 0.06;
-          ctx.save(); ctx.translate(px, py); ctx.rotate(a);
-          ctx.fillStyle = T.hi; ctx.beginPath(); ctx.moveTo(0, -0.16); ctx.lineTo(0.07, 0); ctx.lineTo(0, 0.1); ctx.lineTo(-0.07, 0); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = T.edge; ctx.lineWidth = 0.025; ctx.stroke();
+        const w = ((tm * 0.35 + ph) % 1.6) - 0.3, x = bb.x0 + (bb.x1 - bb.x0) * w - Render.ox;
+        ctx.save(); ctx.beginPath(); ctx.rect(bb.x0 - 0.3 - Render.ox, bb.y0 - 1.6 - Render.oy, bb.x1 - bb.x0 + 0.6, bb.y1 - bb.y0 + 1.8); ctx.clip();
+        ctx.globalAlpha = 0.16; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
+      }
+      // exotic: floating splinters, light broken at the rim
+      if (t === 6) {
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < 3; i++) {
+          if (DepositArt.parts >= 60) break; DepositArt.parts++;
+          const a = tm * 0.6 + i * 2.09 + ph * 6, px = cx + Math.cos(a) * 0.55, py = cy - 0.75 + Math.sin(a) * 0.18 + Math.sin(tm * 1.7 + i) * 0.05;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(a * 0.7);
+          const g = ctx.createLinearGradient(-0.05, -0.12, 0.05, 0.1); g.addColorStop(0, Col.mix(col, '#ffffff', 0.6)); g.addColorStop(1, Col.shade(col, -0.45));
+          ctx.globalAlpha = 0.95; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -0.13); ctx.lineTo(0.05, 0); ctx.lineTo(0, 0.09); ctx.lineTo(-0.05, 0); ctx.closePath(); ctx.fill();
           ctx.restore();
+          ctx.globalAlpha = 0.18; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.ellipse(px + 0.15, cy + 0.15, 0.06, 0.025, 0, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.35 + 0.2 * Math.sin(tm * 3); ctx.drawImage(Sprites.glow(col), cx - 1, cy - 1.7, 2, 2);
+        ctx.globalAlpha = 0.12; ctx.lineWidth = 0.035;
+        ctx.strokeStyle = '#ff6a8a'; ctx.beginPath(); ctx.ellipse(cx - 0.03, cy - 0.1, (bb.x1 - bb.x0) * 0.55, (bb.y1 - bb.y0) * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#6ab0ff'; ctx.beginPath(); ctx.ellipse(cx + 0.03, cy - 0.08, (bb.x1 - bb.x0) * 0.55, (bb.y1 - bb.y0) * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      // exotic: energy core, gravity rings and arcs
-      if (t === 6) {
-        ctx.globalAlpha = 0.8 + 0.2 * Math.sin(tm * 5); ctx.drawImage(Sprites.glow('#2ef2e0'), cx - 0.6, cy - 1.05, 1.2, 1.2);
-        ctx.globalAlpha = 1; ctx.drawImage(FxLib.get('soft'), cx - 0.2, cy - 0.65, 0.4, 0.4);
-        for (let i = 0; i < 2; i++) { const s = ((tm * 0.5 + i * 0.5) % 1); ctx.globalAlpha = (1 - s) * 0.7; ctx.drawImage(FxLib.tinted('ring', 0, '#2ef2e0'), cx - s * 1.4, cy - 0.45 - s * 0.55, s * 2.8, s * 1.1); }
-        if ((Math.floor(tm * 6) + d.id) % 4 === 0) { ctx.globalAlpha = 0.9; ctx.save(); ctx.translate(cx, cy - 0.45); ctx.rotate(tm * 7 % 6.28); ctx.drawImage(FxLib.tinted('bolt', Math.floor(tm * 6) % 3, '#bffff8'), -0.6, -0.2, 1.2, 0.4); ctx.restore(); }
-      }
-      // exquisite: prismatic light pillar and shimmering splinters
+      // exquisite: aura, ground haze, very restrained column
       if (t === 7) {
-        for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.45; ctx.drawImage(FxLib.tinted('beam', 0, Col.prism(tm, i * 120)), cx - 0.35 + (i - 1) * 0.12, cy - 5.5, 0.7, 5.6); }
-        for (let i = 0; i < 5; i++) { const a = tm * 0.9 + i * 1.256; ctx.globalAlpha = 0.9; const s = 0.18; ctx.drawImage(FxLib.tinted('glint4', 0, Col.prism(tm, i * 72)), cx + Math.cos(a) * 0.8 - s, cy - 0.8 + Math.sin(a) * 0.3 - s, s * 2, s * 2); }
+        glow(cx, cy - 0.4, 1.6, 0.14);
+        for (let i = 0; i < 2; i++) { const q = (tm * 0.25 + i * 0.5 + ph) % 1; ctx.globalAlpha = 0.1 * Math.sin(q * Math.PI); ctx.drawImage(Sprites.glow(Col.prism(tm, i * 160)), cx - 1.3 + q * 0.6, cy + 0.05 - 0.35, 2.6, 0.7); }
+        ctx.globalAlpha = 0.14; ctx.drawImage(FxLib.tinted('beam', 0, Col.prism(tm, 60)), cx - 0.22, cy - 4.6, 0.44, 4.6);
       }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+};
+
+// ===== src/app/03r_rockcore.js =====
+// =====================================================================
+// RockCore: one analytic model for stones, rocks and deposit objects.
+// Every object is a small height field built from shapes (faceted
+// polyhedra, rounded boulders, crystal prisms, heaps). The raster uses the
+// terrain's own light vector, grain size and shadow formula, projects the
+// heights in the game's 2.5D view (column scan with occlusion), fades the
+// base into the ground, adds a dust foot, contact shadow and a shadow cast
+// from the form. DOM free: runs in the terrain worker (far chunks are baked
+// with their rocks) and for the near sprites. Nothing here touches the
+// world RNG: all variety comes from hashes of seed + purpose + object.
+// =====================================================================
+const RockCore = {
+  V: 0.55,                 // 1 tile of height = 0.55 tiles upwards on screen (same as Art.V)
+  // ---------------- palette derived from the ground ----------------
+  rgb2hsl(c) {
+    const r = c[0], g = c[1], b = c[2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+    if (mx === mn) return [0, 0, l];
+    const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, s, l];
+  },
+  hsl2rgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    if (s === 0) return [l, l, l];
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    const f = t => { t = t < 0 ? t + 1 : t > 1 ? t - 1 : t; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+  },
+  Lstar(c) {
+    const lin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    const Y = 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
+  },
+  mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; },
+  // keep a stone tone inside the ground palette: hue within ±25°, saturation <= ground + 10 %,
+  // lightness at least 14 L* away from the ground (figure-ground)
+  fit(t, g, dir, minD) {
+    minD = minD || 14;
+    const R = RockCore, hg = R.rgb2hsl(g), ht = R.rgb2hsl(t);
+    let dh = ((ht[0] - hg[0] + 540) % 360) - 180;
+    if (ht[1] < 0.04) dh = 0;
+    dh = Math.max(-25, Math.min(25, dh));
+    let s = Math.min(ht[1], hg[1] + 0.1), l = ht[2];
+    let c = R.hsl2rgb(hg[0] + dh, s, l);
+    const Lg = R.Lstar(g);
+    for (let k = 0; k < 40 && Math.abs(R.Lstar(c) - Lg) < minD; k++) { l = Math.max(0.02, Math.min(0.97, l + (dir || (R.Lstar(c) < Lg ? -1 : 1)) * 0.02)); c = R.hsl2rgb(hg[0] + dh, s, l); }
+    return c;
+  },
+  palette(P) {
+    if (P._rp) return P._rp;
+    const R = RockCore, c = P.col, z = P.zones;
+    const g = R.mix(R.mix(c[0], c[1], 0.5), c[2], 0.3);
+    const dark = R.Lstar(g) < 32;
+    const k = (a, f) => a.map(v => Math.min(1, v * f));
+    const raw = [
+      k(R.mix(c[4], c[2], 0.3), 0.78),   // 0 rust basalt (dark)
+      R.mix(c[2], c[1], 0.35),          // 1 red-brown sandstone
+      R.mix(c[1], z[0], 0.45),          // 2 ochre
+      R.mix(c[0], c[5], 0.45),          // 3 warm tuff grey (light)
+      R.mix(c[3], z[1], 0.5),           // 4 muted violet grey (accent only)
+      k(c[4], 0.55)                     // 5 black basalt
+    ];
+    const dirs = dark ? [1, 1, 1, 1, 1, 1] : [-1, -1, 1, 1, -1, -1];
+    const tones = raw.map((t, i) => R.fit(t, g, dirs[i], dark ? 14 + [0, 5, 10, 15, 7, 3][i] : 14));
+    P._rp = { tones, ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0 };
+    return P._rp;
+  },
+
+  // ---------------- which model a terrain prop uses (own hash stream) ----------------
+  FAM: ['Findling', 'Spaltblock', 'Schichtfels', 'Platte', 'Windkanter', 'Geröllbrocken', 'Konkretion', 'Kieselfeld', 'Lavagestein', 'Eisbrocken', 'Kristallgruppe', 'Leerensplitter'],
+  pick(pr, P) {
+    const kind = pr[0], cls = pr[4], geo = pr[5], flag = pr[6];
+    const h = TerrainCore.hi(Math.round(pr[2] * 64), Math.round(pr[3] * 64), P.seed + 0x0B1E);
+    let fam, size;
+    if (kind === 'pebbles') { fam = 7; size = cls ? 1 : 0; }
+    else if (kind === 'rock') {
+      if (cls === 3) { fam = 3; size = 2; }
+      else { size = cls; const o = [[1, 2, 4, 1], [0, 5, 2, 4], [0, 6, 0, 3], [5, 1, 6, 5]][geo] || [0, 1]; fam = o[(h >>> 4) % o.length]; }
+    } else if (kind === 'lavarock') { fam = 8; size = cls ? 2 : 1; }
+    else if (kind === 'ice') { fam = 9; size = cls ? 2 : 1; }
+    else if (kind === 'crystal') { fam = 10; size = cls ? 2 : 1; }
+    else if (kind === 'voidshard') { fam = 11; size = cls ? 2 : 1; }
+    else return null;
+    const vi = (h >>> 9) & 3, sc = [0.9, 1, 1.1][(h >>> 13) % 3];
+    return { fam, size, vi, vein: flag ? 1 : 0, scale: sc, key: fam + '.' + size + '.' + vi + '.' + (flag ? 1 : 0) };
+  },
+
+  // ---------------- shapes ----------------
+  // t: 0 poly, 1 round, 2 prism, 3 mound. Coordinates in tiles, origin = foot point of the object.
+  poly(x, y, R, H, rnd, o = {}) {
+    // uneven angular spacing and radii: broken, irregular outlines instead of regular polygons
+    const n = o.n || 5 + Math.floor(rnd() * 4), sides = [], a0 = rnd() * 6.283, gaps = [];
+    let gs = 0; for (let i = 0; i < n; i++) { const g = 0.45 + rnd() * 1.1; gaps.push(g); gs += g; }
+    let a = a0;
+    const rmin = o.rmin || 0.7, rmax = o.rmax || 1.15;
+    for (let i = 0; i < n; i++) {
+      a += gaps[i] / gs * 6.283;
+      sides.push(Math.cos(a), Math.sin(a), R * (rmin + (rmax - rmin) * rnd()), (o.smin || 2.2) + rnd() * ((o.smax || 4) - (o.smin || 2.2)));
+    }
+    // chipped corners: a few steep extra cuts
+    for (let i = 0; i < (o.chips === undefined ? 2 : o.chips); i++) { const a = rnd() * 6.283; sides.push(Math.cos(a), Math.sin(a), R * (0.78 + rnd() * 0.12), 6 + rnd() * 4); }
+    const tilt = o.tilt === undefined ? 0.3 : o.tilt;
+    return { t: 0, x, y, H, tx: (rnd() - 0.5) * tilt, ty: (rnd() - 0.5) * tilt, s: sides, ter: o.ter || 0, groove: o.groove || null, rough: o.rough === undefined ? 0.012 : o.rough, seed: (rnd() * 1e9) | 0, m: o.m || 0, bb: [x - R * 1.25, y - R * 1.25, x + R * 1.25, y + R * 1.25], Hs: H };
+  },
+  round(x, y, R, H, rnd, o = {}) {
+    const lb = [];
+    for (let i = 1; i <= 3; i++) lb.push((rnd() - 0.5) * (o.lobe || 0.22) / i, rnd() * 6.283);
+    return { t: 1, x, y, R, H, k: o.k || 0.6, lb, rough: o.rough === undefined ? 0.01 : o.rough, bump: o.bump || 0, seed: (rnd() * 1e9) | 0, m: o.m || 0, bb: [x - R * 1.4, y - R * 1.4, x + R * 1.4, y + R * 1.4], Hs: H };
+  },
+  prism(x, y, zb, rc, Hc, lean, la, rnd, o = {}) {
+    const lx = Math.cos(la) * lean, ly = Math.sin(la) * lean, tip = rc * (0.9 + rnd() * 0.9);
+    const ex = Math.abs(lx) * (Hc + tip) + rc * 1.2, ey = Math.abs(ly) * (Hc + tip) + rc * 1.2;
+    return { t: 2, x, y, zb, rc, Hc, tip, lx, ly, rot: rnd() * 1.047, m: o.m || 0, bb: [x - ex, y - ey, x + ex, y + ey], Hs: Hc + tip };
+  },
+  mound(x, y, R, H, rnd, o = {}) {
+    const s = RockCore.round(x, y, R, H, rnd, { k: o.k || 1.4, lobe: 0.5, rough: 0.006, bump: 0.008, m: o.m || 0 });
+    s.t = 3; return s;
+  },
+  // height of one shape at (u,v); for prisms out[0] receives the radial fraction and out[1] the facet angle
+  evalShape(s, u, v, out) {
+    const T = TerrainCore;
+    if (s.t === 0) {
+      const du = u - s.x, dv = v - s.y, S = s.s;
+      let h = s.H + s.tx * du + s.ty * dv;
+      for (let i = 0; i < S.length; i += 4) { const p = S[i + 3] * (S[i + 2] - (du * S[i] + dv * S[i + 1])); if (p < h) h = p; }
+      if (h <= 0) return 0;
+      if (s.groove) { const g = s.groove, q = (du * g[0] + dv * g[1] - g[2]) / g[3]; h -= g[4] * Math.exp(-q * q); if (h <= 0) return 0; }
+      if (s.ter) { const sh = du * s.tx * 1.6 + dv * s.ty * 1.6, f = (h + sh) / s.ter, fl = Math.floor(f), fr = f - fl; h = (fl + T.ss(0.45, 1, fr)) * s.ter - sh; if (h <= 0) return 0; }
+      if (s.rough) h += s.rough * T.gn(du * 7, dv * 7, s.seed) * T.ss(0, 0.06, h);
+      return h > 0 ? h : 0;
+    }
+    if (s.t === 1 || s.t === 3) {
+      const du = u - s.x, dv = v - s.y, d2 = du * du + dv * dv;
+      if (d2 > s.R * s.R * 1.9) return 0;
+      const a = Math.atan2(dv, du), L = s.lb;
+      const r = s.R * (1 + L[0] * Math.cos(a + L[1]) + L[2] * Math.cos(2 * a + L[3]) + L[4] * Math.cos(3 * a + L[5]));
+      const q2 = d2 / (r * r);
+      if (q2 >= 1) return 0;
+      let h = s.H * Math.pow(1 - q2, s.k);
+      if (s.bump) h += s.bump * T.gn(du * 11, dv * 11, s.seed) * T.ss(0, 0.05, h);
+      if (s.rough) h += s.rough * T.gn(du * 6, dv * 6, s.seed + 1);
+      return h > 0 ? h : 0;
+    }
+    // leaning hexagonal prism with a pyramidal tip, standing on height zb
+    const wx = u - s.x, wy = v - s.y, lx = s.lx, ly = s.ly;
+    const ax = wx - lx * s.Hc * 0.5, ay = wy - ly * s.Hc * 0.5;
+    const ang = Math.atan2(ay, ax) - s.rot;
+    const sec = ((ang % 1.0472) + 1.0472) % 1.0472 - 0.5236;
+    const hr = s.rc * 0.866 / Math.cos(sec);
+    let best = 0;
+    // top surface (tip)
+    const tx = wx - lx * s.Hc, ty = wy - ly * s.Hc, dt = Math.sqrt(tx * tx + ty * ty);
+    if (dt < hr) best = s.Hc + s.tip * (1 - dt / hr);
+    else {
+      const ll = lx * lx + ly * ly;
+      if (ll > 1e-6) {
+        const wl = wx * lx + wy * ly, ww = wx * wx + wy * wy, disc = wl * wl - ll * (ww - hr * hr);
+        if (disc >= 0) { const zB = (wl + Math.sqrt(disc)) / ll, zA = (wl - Math.sqrt(disc)) / ll; if (zB > 0 && zA < s.Hc) best = Math.min(zB, s.Hc); }
+      }
+    }
+    if (best <= 0) return 0;
+    if (out) { out[0] = Math.min(1, Math.sqrt(ax * ax + ay * ay) / hr); out[1] = sec; }
+    return s.zb + best;
+  },
+
+  // ---------------- scenes ----------------
+  // material: kind 0 stone, 1 crystal, 2 metal ore, 3 salt, 4 ice, 5 powder, 6 lava rock
+  mat(c, o = {}) { return Object.assign({ c, kind: 0, crack: 0.4, strata: 0, spots: 0.5, vein: 0, vc: null, dust: 0.3, grain: 1, rust: 0 }, o); },
+  scene(fam, size, vi, vein, P) {
+    const R = RockCore, T = TerrainCore, pal = R.palette(P), tn = pal.tones;
+    const rnd = T.rng(T.hi(fam * 131 + size * 17 + vi, vein, 0x5CE7E));
+    const D = [0.42, 0.74, 1.28][size], Rr = D / 2;
+    const shapes = [], mats = [];
+    const tone = list => { const c = tn[list[Math.floor(rnd() * list.length)]]; const j = 1 + (rnd() - 0.5) * 0.12; return c.map(v => Math.min(1, v * j)); };
+    const vc = P.style === 4 ? [1, 0.55, 0.2] : R.mix(pal.salt, [0.95, 0.85, 0.55], 0.5);
+    const addMat = m => { mats.push(m); return mats.length - 1; };
+    if (fam === 0) { // Findling: rounded, weathered, spots and cracks
+      const m = addMat(R.mat(tone([1, 2, 3, 1]), { spots: 0.9, crack: 0.4, vein, vc }));
+      shapes.push(R.round(0, 0, Rr, Rr * (0.55 + rnd() * 0.25), rnd, { k: 0.5, lobe: 0.45, m, rough: 0.02, bump: 0.012 }));
+      if (rnd() < 0.6) { const a = rnd() * 6.283; shapes.push(R.round(Math.cos(a) * Rr * 0.45, Math.sin(a) * Rr * 0.3, Rr * 0.6, Rr * (0.4 + rnd() * 0.2), rnd, { k: 0.5, lobe: 0.4, m, rough: 0.02 })); }
+    } else if (fam === 1 || fam === 8) { // Spaltblock / lava rock: angular, cleavage faces, chips
+      const m = addMat(R.mat(fam === 8 ? R.mix(tn[5], [0.08, 0.06, 0.06], 0.5) : tone([0, 5, 4, 0]), { kind: fam === 8 ? 6 : 0, crack: 0.6, spots: 0.3, vein, vc }));
+      shapes.push(R.poly(0, 0, Rr, Rr * (0.75 + rnd() * 0.4), rnd, { smin: 2.2, smax: 5, chips: 3, m }));
+      if (rnd() < 0.55) { const a = rnd() * 6.283; shapes.push(R.poly(Math.cos(a) * Rr * 0.5, Math.sin(a) * Rr * 0.35, Rr * 0.55, Rr * (0.45 + rnd() * 0.3), rnd, { smin: 2.5, smax: 5, chips: 2, m })); }
+    } else if (fam === 2) { // Schichtfels: sediment layers, ledges
+      const m = addMat(R.mat(tone([1, 2]), { strata: 1, crack: 0.25, spots: 0.4, vein, vc }));
+      shapes.push(R.poly(0, 0, Rr, Rr * (0.7 + rnd() * 0.3), rnd, { n: 5 + Math.floor(rnd() * 3), smin: 1.8, smax: 3.4, ter: Rr * (0.2 + rnd() * 0.1), tilt: 0.45, rmin: 0.6, rmax: 1.2, m }));
+    } else if (fam === 3) { // Platte: flat slab with a broken outline, layered edge, cracks, raised rim
+      const m = addMat(R.mat(tone([1, 0, 1]), { strata: 1.4, crack: 0.6, spots: 0.5, dust: 0.15, vein, vc }));
+      const W = 1.05;
+      shapes.push(R.poly(0, 0, W, 0.17 + rnd() * 0.07, rnd, { n: 7 + Math.floor(rnd() * 4), rmin: 0.55, rmax: 1.15, smin: 4, smax: 8, chips: 5, tilt: 0.22, rough: 0.008, m }));
+      const s = shapes[0]; s.s = s.s.map((v, i) => i % 4 === 1 ? v * 0.72 : v); // wider than deep
+      s.bb = [-W * 1.3, -W * 1, W * 1.3, W * 1];
+    } else if (fam === 4) { // Windkanter: few large smooth facets, sharp ridges, a groove
+      const m = addMat(R.mat(tone([0, 4, 5]), { crack: 0.1, spots: 0.2, grain: 0.6, vein, vc }));
+      const s = R.poly(0, 0, Rr, Rr * 2.2, rnd, { n: 3 + Math.floor(rnd() * 2), smin: 1.25, smax: 1.8, chips: 1, tilt: 0, rough: 0.004, m });
+      const ga = rnd() * 6.283; s.groove = [Math.cos(ga), Math.sin(ga), (rnd() - 0.5) * Rr * 0.4, Rr * 0.18, Rr * 0.25];
+      shapes.push(s);
+    } else if (fam === 5) { // Geröllbrocken: two or three blocks leaning on each other
+      const n = 2 + (rnd() < 0.5 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const m = addMat(R.mat(tone([0, 1, 4, 5]), { crack: 0.5, spots: 0.4, vein: i === 0 ? vein : 0, vc }));
+        const a = rnd() * 6.283, d = i ? Rr * (0.45 + rnd() * 0.25) : 0, rr = Rr * (i ? 0.5 + rnd() * 0.2 : 0.72);
+        shapes.push(R.poly(Math.cos(a) * d, Math.sin(a) * d * 0.7, rr, rr * (0.8 + rnd() * 0.4), rnd, { smin: 2.2, smax: 4, m }));
+      }
+    } else if (fam === 6) { // Konkretion: rounded nodule with a rough rusty crust
+      const m = addMat(R.mat(R.mix(tone([1, 2]), [0.55, 0.27, 0.14], 0.35), { rust: 1, spots: 0.6, crack: 0.2, vein, vc }));
+      shapes.push(R.round(0, 0, Rr * 0.92, Rr * 0.8, rnd, { k: 0.7, bump: 0.035, lobe: 0.12, m }));
+    } else if (fam === 7) { // Kieselfeld: many pebbles, mixed sizes, dense core fading out
+      const Rf = size ? 0.62 : 0.42, n = size ? 26 : 15;
+      const ms = [0, 1, 2, 3, 5].map(i => addMat(R.mat(tn[i].map(v => v * (0.95 + rnd() * 0.1)), { crack: 0, spots: 0.3, dust: 0.25 })));
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.283, d = Rf * Math.pow(rnd(), 0.75), r = 0.022 + Math.pow(rnd(), 2.4) * (size ? 0.09 : 0.07);
+        shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.75, r, r * (0.55 + rnd() * 0.3), rnd, { k: 0.5, lobe: 0.3, rough: 0, m: ms[Math.floor(rnd() * ms.length)] }));
+      }
+    } else if (fam === 9) { // ice chunks
+      const m = addMat(R.mat([0.78, 0.88, 0.97], { kind: 4, crack: 0.3, spots: 0, dust: 0.15 }));
+      const n = 2 + (rnd() < 0.5 ? 1 : 0);
+      for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = i ? Rr * 0.5 : 0, rr = Rr * (i ? 0.5 : 0.75); shapes.push(R.poly(Math.cos(a) * d, Math.sin(a) * d * 0.7, rr, rr * (0.7 + rnd() * 0.5), rnd, { smin: 2, smax: 4, m })); }
+    } else if (fam === 10 || fam === 11) { // crystal group (Crystallis) or void shards (Singularis)
+      const host = addMat(R.mat(fam === 10 ? tn[3] : tn[5], { crack: 0.4 }));
+      const cm = addMat(R.mat(fam === 10 ? [0.86, 0.82, 0.98] : [0.16, 0.15, 0.3], { kind: 1, rim: fam === 10 ? [1, 1, 1] : [0.6, 0.5, 1] }));
+      shapes.push(R.poly(0, 0, Rr * 0.55, Rr * 0.35, rnd, { m: host, smin: 2, smax: 3 }));
+      const n = 3 + Math.floor(rnd() * 3);
+      for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = rnd() * Rr * 0.3; shapes.push(R.prism(Math.cos(a) * d, Math.sin(a) * d * 0.7, Rr * 0.2, Rr * (0.1 + rnd() * 0.07), Rr * (0.6 + rnd() * 1.1), 0.12 + rnd() * 0.35, a, rnd, { m: cm })); }
+    }
+    // debris halo around medium and large rocks: dense near the rock, fading out, mixed sizes
+    if (size >= 1 && fam !== 7) {
+      const n = size === 2 ? 12 : 6, dm = addMat(R.mat(tn[Math.floor(rnd() * 6)], { crack: 0, spots: 0.2 }));
+      const base = shapes.length ? shapes[0].m : dm;
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.283, d = (fam === 3 ? 1.15 : Rr * 1.05) + Math.pow(rnd(), 1.8) * Rr * 0.9, r = 0.018 + Math.pow(rnd(), 2) * 0.05;
+        shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.72, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: rnd() < 0.6 ? base : dm }));
+      }
+    }
+    return { shapes, mats };
+  },
+
+  // ---------------- deposit scenes (ore fields' objects) ----------------
+  // dep: { tiles:[[x,y]...] relative to the anchor, tier, fam, col:[r,g,b], c2:[r,g,b], seed }
+  depositScene(dep, P) {
+    const R = RockCore, T = TerrainCore, pal = R.palette(P), tn = pal.tones;
+    const rnd = T.rng(T.hi(dep.seed | 0, dep.tier * 7 + 3, 0xD3B0));
+    const shapes = [], mats = [];
+    const addMat = m => { mats.push(m); return mats.length - 1; };
+    const tiles = dep.tiles, nt = tiles.length, tier = dep.tier;
+    const lead = dep.col, lead2 = dep.c2 || dep.col;
+    // centres of the field, ordered from the middle
+    let mx = 0, my = 0; for (const t of tiles) { mx += t[0] + 0.5; my += t[1] + 0.5; } mx /= nt; my /= nt;
+    const spots = tiles.map(t => [t[0] + 0.5, t[1] + 0.5]).sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my));
+    const jit = () => (rnd() - 0.5) * 0.45;
+    const elems = [2, 4, 5, 6, 7, 7, 8, 8][tier] + Math.floor(nt / 2);
+    const hostTone = R.mix(tn[rnd() < 0.5 ? 0 : 5], lead2, 0.18);
+    const f = dep.fam, sub = dep.sub || '';
+    const cube = (x, y, r, H, a, m) => ({ t: 0, x, y, H, tx: 0, ty: 0, s: [Math.cos(a), Math.sin(a), r, 14, -Math.cos(a), -Math.sin(a), r, 14, -Math.sin(a), Math.cos(a), r, 14, Math.sin(a), -Math.cos(a), r, 14], ter: 0, groove: null, rough: 0, seed: 1, m, bb: [x - r * 1.5, y - r * 1.5, x + r * 1.5, y + r * 1.5], Hs: H });
+    if (f === 'crystal' || f === 'special') {
+      const host = addMat(R.mat(hostTone, { crack: 0.45, spots: 0.3 }));
+      const cm = addMat(R.mat(lead, { kind: 1, rim: R.mix(lead, [1, 1, 1], 0.6) }));
+      const hosts = Math.max(1, Math.min(spots.length, Math.round(nt / 2)));
+      let left = elems;
+      for (let h = 0; h < hosts; h++) {
+        const sp = spots[h], hx = sp[0] + jit() * 0.6, hy = sp[1] + jit() * 0.5, hr = 0.38 + rnd() * 0.18, hh = 0.2 + rnd() * 0.12;
+        shapes.push(R.poly(hx, hy, hr, hh, rnd, { m: host, smin: 1.8, smax: 3.2 }));
+        const k = h === hosts - 1 ? left : Math.max(1, Math.round(elems / hosts));
+        left -= k;
+        for (let i = 0; i < k; i++) {
+          const a = rnd() * 6.283, d = rnd() * hr * 0.45, big = i === 0;
+          const needle = sub === 'needles', glass = sub === 'glass' || sub === 'dense';
+          const rc = (big ? 0.12 : 0.062 + rnd() * 0.04) * (1 + tier * 0.05) * (needle ? 0.5 : glass ? 1.25 : 1);
+          const Hc = (big ? 0.72 : 0.26 + rnd() * 0.4) * (1 + tier * 0.09) * (needle ? 1.35 : glass ? 0.6 : 1);
+          const pz = R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, hh * 0.7, rc, Hc, glass ? 0.5 + rnd() * 0.4 : big ? 0.08 + rnd() * 0.12 : 0.2 + rnd() * 0.45, a + (rnd() - 0.5) * 0.6, rnd, { m: cm });
+          if (glass) pz.tip *= 0.45;
+          shapes.push(pz);
+        }
+        // small crystals at the foot
+        for (let i = 0; i < 2 + Math.floor(rnd() * 2); i++) { const a = rnd() * 6.283, d = hr * (0.8 + rnd() * 0.35); shapes.push(R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, 0, 0.028 + rnd() * 0.02, 0.07 + rnd() * 0.1, 0.3 + rnd() * 0.5, a, rnd, { m: cm })); }
+      }
+    } else if (f === 'ore') {
+      const host = addMat(R.mat(R.mix(hostTone, lead2, 0.25), { kind: 2, vc: lead, vein: 0.6 + tier * 0.1, crack: 0.4, spots: 0.2, metal: 1 }));
+      const n = Math.min(elems, 3 + nt);
+      const lm = addMat(R.mat(R.mix(lead, [1, 1, 1], 0.15), { kind: 2, vc: R.mix(lead, [1, 1, 1], 0.35), vein: 0.5, crack: 0, spots: 0, metal: 1, dust: 0.1 }));
+      for (let i = 0; i < n; i++) {
+        const sp = spots[i % spots.length], s = i < 2 ? 1 : Math.pow(0.72, i - 1);
+        const rr = (0.4 + rnd() * 0.1) * Math.max(0.35, s), x = sp[0] + jit(), y = sp[1] + jit() * 0.8;
+        if (sub === 'blades' || sub === 'plates') { for (let q = 0; q < 2; q++) shapes.push(R.poly(x + q * 0.08, y - q * 0.05, rr * (1 - q * 0.25), 0.08 + q * 0.07, rnd, { m: host, n: 6, smin: 5, smax: 8, tilt: 0.25, chips: 2 })); continue; }
+        const hs = R.poly(x, y, rr, rr * (0.7 + rnd() * 0.4), rnd, { m: host, smin: 2, smax: 4, chips: 3 });
+        shapes.push(hs);
+        // the mineral itself sits on / grows out of the host: cubes, nuggets or crusts in the leading colour
+        if (sub === 'cubes' || sub === 'rhomb') for (let q = 0; q < 2 + (tier > 1 ? 1 : 0); q++) { const a = rnd() * 6.283, c = 0.05 + rnd() * 0.05; shapes.push(Object.assign(cube(x + Math.cos(a) * rr * 0.35, y + Math.sin(a) * rr * 0.25, c, hs.H * 0.75 + c * 1.6, rnd() * 1.57, lm), { zb: 0 })); }
+        else if (sub === 'nugget' || sub === 'granules' || sub === 'sponge' || sub === 'meteor' || sub === 'pallasite') for (let q = 0; q < 2; q++) { const a = rnd() * 6.283, c = 0.06 + rnd() * 0.05; shapes.push(R.round(x + Math.cos(a) * rr * 0.3, y + Math.sin(a) * rr * 0.2, c, hs.H * 0.9 + c * 0.6, rnd, { k: 0.6, lobe: 0.35, m: lm, rough: 0.004 })); }
+      }
+    } else if (f === 'stone') {
+      const sm = addMat(R.mat(R.fit(R.mix(lead, pal.ground, 0.25), pal.ground, R.Lstar(lead) < R.Lstar(pal.ground) ? -1 : 1), { crack: 0.5, spots: 0.4, vein: tier >= 1 ? 0.4 : 0, vc: R.mix(lead, [1, 1, 1], 0.4) }));
+      const gravel = sub === 'gravel', slate = sub === 'slate', roundish = sub === 'nodule' || sub === 'banded';
+      if (sub === 'banded') mats[sm].strata = 1.6;
+      const n = Math.min(elems + 2, 4 + nt) * (gravel ? 2 : 1);
+      for (let i = 0; i < n; i++) {
+        const sp = spots[i % spots.length], s = i < 1 ? 1 : Math.pow(gravel ? 0.86 : 0.74, i);
+        const rr = (gravel ? 0.24 : 0.46) * Math.max(0.3, s), x = sp[0] + jit() * (i ? 1.2 : 0.4), y = sp[1] + jit();
+        if (slate) shapes.push(R.poly(x, y, rr * 1.2, 0.07 + rnd() * 0.06, rnd, { m: sm, n: 7, smin: 5, smax: 8, tilt: 0.3, chips: 3 }));
+        else shapes.push(roundish || i % 3 === 2 ? R.round(x, y, rr, rr * 0.8, rnd, { m: sm, lobe: 0.3, bump: roundish ? 0.02 : 0 }) : R.poly(x, y, rr, rr * (0.75 + rnd() * 0.35), rnd, { m: sm, smin: 2.2, smax: 4 }));
+      }
+    } else if (f === 'powder') {
+      const pm = addMat(R.mat(R.mix(R.mix(lead, pal.dust, 0.3), pal.ground, 0.3), { kind: 5, crack: 0, spots: 0.35, dust: 0.1 }));
+      const flat = sub === 'flakes' || sub === 'granules';
+      const n = Math.min(spots.length, 1 + Math.floor(nt / 2));
+      for (let i = 0; i < n; i++) { const sp = spots[i]; shapes.push(R.mound(sp[0] + jit(), sp[1] + jit(), (flat ? 0.4 : 0.55) + rnd() * 0.25, (flat ? 0.05 : 0.1) + rnd() * 0.07, rnd, { m: pm, k: 2.2 })); }
+      if (sub === 'clay') { mats[pm].crack = 0.7; }
+      for (let i = 0; i < elems * (sub === 'flakes' || sub === 'granules' ? 3 : 1); i++) {
+        const sp = spots[i % spots.length], a = rnd() * 6.283, d = 0.3 + rnd() * 0.45;
+        if (sub === 'flakes') shapes.push(R.poly(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.05 + rnd() * 0.04, 0.015, rnd, { n: 5, smin: 6, smax: 9, m: pm, tilt: 0.2, rough: 0 }));
+        else if (sub === 'granules') shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.03 + rnd() * 0.02, 0.025, rnd, { k: 0.5, m: pm, rough: 0 }));
+        else shapes.push(R.mound(sp[0] + Math.cos(a) * 0.6, sp[1] + Math.sin(a) * 0.45, 0.12 + rnd() * 0.1, 0.04 + rnd() * 0.04, rnd, { m: pm }));
+      }
+    } else if (f === 'salt') {
+      const cr = addMat(R.mat(R.mix(R.mix(lead, pal.salt, 0.35), pal.ground, 0.3), { kind: 3, crack: 0.9, spots: 0.3, dust: 0.25 }));
+      const cu = addMat(R.mat(R.mix(lead, [1, 1, 1], 0.25), { kind: 3, crack: 0, spots: 0, dust: 0.05 }));
+      for (const sp of spots) if (rnd() < 0.8) shapes.push(R.poly(sp[0] + jit() * 0.5, sp[1] + jit() * 0.5, 0.28 + rnd() * 0.3, 0.035 + rnd() * 0.04, rnd, { n: 6 + Math.floor(rnd() * 4), m: cr, smin: 5, smax: 9, tilt: 0.08, rough: 0.004, rmin: 0.6 }));
+      for (let i = 0; i < elems; i++) {
+        const sp = spots[i % spots.length], x = sp[0] + jit() * 1.2, y = sp[1] + jit(), r = 0.07 + rnd() * 0.08, a = rnd() * 1.57;
+        shapes.push(sub === 'needles' ? R.prism(x, y, 0.04, 0.025, 0.18 + rnd() * 0.16, 0.3 + rnd() * 0.5, rnd() * 6.283, rnd, { m: cu }) : cube(x, y, r, 0.06 + r * 1.3, a, cu));
+      }
+    } else if (f === 'ice') {
+      const im = addMat(R.mat(R.mix(lead, [0.82, 0.9, 0.98], 0.5), { kind: 4, crack: 0.3, spots: 0, dust: 0.1 }));
+      const n = Math.min(elems, 2 + nt);
+      for (let i = 0; i < n; i++) { const sp = spots[i % spots.length], s = i < 1 ? 1 : Math.pow(0.75, i), rr = 0.36 * Math.max(0.35, s); shapes.push(R.poly(sp[0] + jit(), sp[1] + jit(), rr, rr * (0.7 + rnd() * 0.5), rnd, { m: im, smin: 2, smax: 3.5 })); }
+    }
+    // fine scatter of splinters around the field
+    const fm = addMat(R.mat(R.mix(lead, hostTone, 0.45), { crack: 0, spots: 0.1 }));
+    for (let i = 0; i < 6 + nt * 2; i++) {
+      const sp = spots[Math.floor(rnd() * spots.length)], a = rnd() * 6.283, d = 0.45 + Math.pow(rnd(), 1.6) * 0.9, r = 0.016 + Math.pow(rnd(), 2) * 0.04;
+      shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.75, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: fm }));
+    }
+    return { shapes, mats };
+  },
+
+  // ---------------- raster ----------------
+  // returns { w, h, ax, ay, rgba } (straight alpha), ax/ay: pixel of the scene origin (foot point)
+  raster(scene, ppt, P, SS) { const it = RockCore.rasterIter(scene, ppt, P, SS); let r = it.next(); while (!r.done) r = it.next(); return r.value; },
+  *rasterIter(scene, ppt, P, SS) {
+    const R = RockCore, T = TerrainCore, V = R.V;
+    const L = T.LIGHT, LX = L[0], LY = L[1], LZ = L[2];
+    const pal = R.palette(P), shapes = scene.shapes, mats = scene.mats;
+    SS = SS || 1;
+    const r = ppt * SS;
+    let gx0 = 1e9, gy0 = 1e9, gx1 = -1e9, gy1 = -1e9, Hmax = 0;
+    for (const s of shapes) { gx0 = Math.min(gx0, s.bb[0]); gy0 = Math.min(gy0, s.bb[1]); gx1 = Math.max(gx1, s.bb[2]); gy1 = Math.max(gy1, s.bb[3]); Hmax = Math.max(Hmax, (s.zb || 0) + s.Hs); }
+    const sl = Hmax * (LZ > 0 ? Math.hypot(LX, LY) / LZ : 1);
+    gx0 -= 0.16; gy0 -= 0.16; gx1 += sl * 0.72 + 0.2; gy1 += sl * 0.72 + 0.2;
+    const gw = Math.max(2, Math.ceil((gx1 - gx0) * r)), gh = Math.max(2, Math.ceil((gy1 - gy0) * r));
+    const Hoff = Math.ceil(Hmax * V * r) + 2, sh = gh + Hoff, N = gw * gh;
+    const H = new Float32Array(N), SI = new Int16Array(N).fill(-1), RF = new Float32Array(N), FA = new Float32Array(N);
+    const tmp = new Float32Array(2);
+    // 1) heights (max over shapes)
+    for (let j = 0; j < gh; j++) {
+      const v = gy0 + (j + 0.5) / r;
+      for (let i = 0; i < gw; i++) {
+        const u = gx0 + (i + 0.5) / r;
+        let best = 0, bi = -1;
+        for (let k = 0; k < shapes.length; k++) {
+          const s = shapes[k], bb = s.bb;
+          if (u < bb[0] || u > bb[2] || v < bb[1] || v > bb[3]) continue;
+          const h = R.evalShape(s, u, v, tmp);
+          if (h > best) { best = h; bi = k; if (s.t === 2) { RF[j * gw + i] = tmp[0]; FA[j * gw + i] = tmp[1]; } }
+        }
+        H[j * gw + i] = best; SI[j * gw + i] = bi;
+      }
+      if ((j & 31) === 31) yield;
+    }
+    // 2) distance to the body (chamfer, in cells) for the contact shadow and the dust foot
+    const DI = new Float32Array(N);
+    for (let k = 0; k < N; k++) DI[k] = H[k] > 0.004 ? 0 : 1e6;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const k = j * gw + i; let d = DI[k]; if (i > 0) d = Math.min(d, DI[k - 1] + 1); if (j > 0) d = Math.min(d, DI[k - gw] + 1); if (i > 0 && j > 0) d = Math.min(d, DI[k - gw - 1] + 1.414); if (i < gw - 1 && j > 0) d = Math.min(d, DI[k - gw + 1] + 1.414); DI[k] = d; }
+    for (let j = gh - 1; j >= 0; j--) for (let i = gw - 1; i >= 0; i--) { const k = j * gw + i; let d = DI[k]; if (i < gw - 1) d = Math.min(d, DI[k + 1] + 1); if (j < gh - 1) d = Math.min(d, DI[k + gw] + 1); if (i < gw - 1 && j < gh - 1) d = Math.min(d, DI[k + gw + 1] + 1.414); if (i > 0 && j < gh - 1) d = Math.min(d, DI[k + gw - 1] + 1.414); DI[k] = d; }
+    // 3) shadow cast from the form (march towards the sun, soft penumbra growing with distance)
+    const SH = new Float32Array(N), SC = new Int16Array(N).fill(-1);
+    const lxy = Math.hypot(LX, LY), dx = LX / lxy, dy = LY / lxy, rise = LZ / lxy / r; // height gained per cell step
+    const steps = Math.ceil(Hmax / (rise || 1e-3)) + 2;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      const k = j * gw + i, h0 = H[k];
+      let s = 0, sc = -1;
+      for (let m = 1; m <= steps; m++) {
+        const qi = Math.round(i + dx * m), qj = Math.round(j + dy * m);
+        if (qi < 0 || qj < 0 || qi >= gw || qj >= gh) break;
+        const q = qj * gw + qi, over = H[q] - (h0 + m * rise);
+        if (over > 0) { const pen = 0.015 + m / r * 0.06; const a = T.ss(0, pen, over); if (a > s) { s = a; sc = SI[q]; } if (s >= 1) break; }
+      }
+      SH[k] = s; SC[k] = sc;
+    }
+    yield;
+    // 4) shading of the surface cells
+    const CR = new Float32Array(N), CG = new Float32Array(N), CB = new Float32Array(N);
+    const shC = pal.shadow, dust = pal.dust, dk = pal.dk;
+    const finish = (rr, gg, bb, sh, k) => {
+      if (sh < 1) { const t = 1 - sh; CR[k] = rr * sh + shC[0] * t * 0.55; CG[k] = gg * sh + shC[1] * t * 0.55; CB[k] = bb * sh + shC[2] * t * 0.55; }
+      else { const t = sh - 1; CR[k] = rr * (1 + t * 0.95) + t * dk * 0.34; CG[k] = gg * (1 + t * 0.85) + t * dk * 0.3; CB[k] = bb * (1 + t * 0.7) + t * dk * 0.38; }
+    };
+    const G = T.GRAIN;
+    for (let j = 1; j < gh - 1; j++) {
+      const v = gy0 + (j + 0.5) / r;
+      for (let i = 1; i < gw - 1; i++) {
+        const k = j * gw + i, h = H[k];
+        if (h <= 0.004) continue;
+        const s = shapes[SI[k]], M = mats[s.m], u = gx0 + (i + 0.5) / r;
+        const hx = (H[k + 1] - H[k - 1]) * r * 0.5, hy = (H[k + gw] - H[k - gw]) * r * 0.5;
+        const nl = Math.sqrt(hx * hx + hy * hy + 1), nz = 1 / nl;
+        let lam = (-hx * LX - hy * LY + LZ) / nl / LZ;
+        lam = lam < 0 ? 0 : lam > 1.5 ? 1.5 : lam;
+        const hs = h - (s.zb || 0), Hs = s.Hs;
+        let sh = 0.35 + 0.65 * lam;
+        sh *= 1 - 0.45 * SH[k];
+        sh *= 0.74 + 0.26 * T.ss(0, Math.max(0.03, Hs * 0.35), hs);            // AO towards the base
+        const lap = (H[k + 1] + H[k - 1] + H[k + gw] + H[k - gw] - 4 * h) * r * r * 0.25;
+        sh *= Math.max(0.78, Math.min(1.05, 1 - lap * 0.02));                 // crevices
+        // rim light on the upper-left silhouette
+        const bi = Math.max(0, i - 2), bj = Math.max(0, j - 2), back = H[bj * gw + bi];
+        if (back < h * 0.35 && lam > 0.9) sh += 0.12;
+        let cr = M.c[0], cg = M.c[1], cb = M.c[2], val = 0;
+        // grain at the ground's grain size
+        val += (T.hf(Math.floor(u * G[0]), Math.floor(v * G[0]), 7711) - 0.5) * G[1] * M.grain + (T.hf(Math.floor(u * G[0] * 0.5), Math.floor(v * G[0] * 0.5), 7712) - 0.5) * G[2] * M.grain;
+        const kind = M.kind;
+        if (M.crack) { const d = T.worley(u * 3.4 + s.x * 9, v * 3.4 + s.y * 9, 7713, null); val -= M.crack * (1 - T.ss(0.012, 0.05, d)) * 0.32; }
+        if (M.strata) { const b = Math.sin(hs / Math.max(0.02, Hs) * 6.283 * 2.2 * M.strata + 1.4 * T.gn(u * 3, v * 3, 7714)); val += 0.07 * b - 0.12 * T.ss(0.82, 1, -b); }
+        if (M.spots) { const sp = T.gn(u * 4.5 + s.x, v * 4.5, 7715); if (sp > 0.32) { const q = T.ss(0.32, 0.6, sp) * 0.3 * M.spots; cr += (dust[0] * 1.08 - cr) * q; cg += (dust[1] * 1.08 - cg) * q; cb += (dust[2] * 1.05 - cb) * q; } else if (sp < -0.42) val -= 0.08 * M.spots; }
+        if (M.rust) { const ru = T.gn(u * 6, v * 6, 7716); const q = T.ss(-0.1, 0.4, ru) * 0.4; cr += (0.55 - cr) * q; cg += (0.26 - cg) * q; cb += (0.12 - cb) * q; if (ru < -0.45) val -= 0.15; }
+        let metal = 0;
+        if (M.vein && M.vc) {
+          const d = T.worley(u * 2.6 + 3, v * 2.6, 7717, null), vm = (1 - T.ss(0.01, 0.06, d)) * T.ss(-0.1, 0.25, T.gn(u * 1.3, v * 1.3, 7718));
+          const sp2 = T.hf(Math.floor(u * 22), Math.floor(v * 22), 7719) > 0.93 ? 1 : 0;
+          const q = Math.min(1, vm * M.vein + sp2 * 0.6 * M.vein);
+          if (q > 0) { cr += (M.vc[0] - cr) * q; cg += (M.vc[1] - cg) * q; cb += (M.vc[2] - cb) * q; metal = M.metal ? q : q * 0.4; }
+        }
+        if (kind === 5) { const wa = P.wind || 0; val += 0.06 * Math.sin((u * Math.cos(wa) + v * Math.sin(wa)) * 26 + T.gn(u * 2, v * 2, 7720) * 2); }
+        if (kind === 6) { const d = T.worley(u * 3, v * 3, 7721, null); const lc = (1 - T.ss(0.01, 0.045, d)) * T.ss(-0.2, 0.2, T.gn(u * 1.5, v * 1.5, 7722)); if (lc > 0) { cr += (1 - cr) * lc * 0.9; cg += (0.42 - cg) * lc * 0.9; cb += (0.1 - cb) * lc * 0.9; sh = Math.max(sh, 0.9 + lc * 0.3); } }
+        if (kind === 1) {
+          // crystal: dark cloudy base, clearer tip, brighter rim, growth stripes, facet reflexes
+          const f = T.ss(0, 1, hs / Math.max(0.02, Hs)), rf = RF[k];
+          const dkC = 0.5 + 0.75 * Math.pow(f, 0.8);
+          cr *= dkC; cg *= dkC; cb *= dkC;
+          const rim = T.ss(0.55, 1, rf) * 0.35; const rc = M.rim || [1, 1, 1];
+          cr += (rc[0] - cr) * rim; cg += (rc[1] - cg) * rim; cb += (rc[2] - cb) * rim;
+          val += 0.05 * Math.sin(FA[k] * 30 + hs * 40);
+          sh = Math.max(sh, 0.6);
+          if (lam > 1.22) sh += (lam - 1.22) * 1.6;
+        }
+        if (kind === 4) { const rf = Math.min(1, DI[k]); const depth = T.ss(0, 0.25, hs) * 0.25; cr *= 1 - depth; cg *= 1 - depth * 0.6; val += (1 - nz) * 0.25; sh = Math.max(sh, 0.62); void rf; }
+        if (kind === 3) { if (lam > 1.2 && T.hf(Math.floor(u * 30), Math.floor(v * 30), 7723) > 0.9) sh += 0.4; }
+        if (metal > 0 && lam > 1.12 && lam < 1.42) sh += metal * 0.55 * Math.sin((lam - 1.12) / 0.3 * Math.PI);
+        // a little dust on surfaces that face up
+        const up = Math.pow(nz, 6) * M.dust;
+        if (up > 0.01) { cr += (dust[0] * 1.1 - cr) * up; cg += (dust[1] * 1.1 - cg) * up; cb += (dust[2] * 1.08 - cb) * up; }
+        cr *= 1 + val; cg *= 1 + val; cb *= 1 + val;
+        finish(cr, cg, cb, sh, k);
+      }
+      if ((j & 31) === 31) yield;
+    }
+    // 5) ground layer (shadow cast + contact shade + dust foot) and 6) the body, column by column, front to back
+    const OUT = new Float32Array(gw * sh * 4); // premultiplied
+    const wa = P.wind || 0, wdx = Math.cos(wa), wdy = Math.sin(wa);
+    const mc = shapes.length ? (() => { let x = 0, y = 0, n = 0; for (const s of shapes) { x += s.x; y += s.y; n++; } return [x / n, y / n]; })() : [0, 0];
+    const put = (x, y, cr, cg, cb, a) => { // "under" compositing (front-to-back)
+      const o = (y * gw + x) * 4, rem = 1 - OUT[o + 3];
+      if (rem <= 0.002) return;
+      const w = a * rem; OUT[o] += cr * w; OUT[o + 1] += cg * w; OUT[o + 2] += cb * w; OUT[o + 3] += w;
+    };
+    const Vr = V * r;
+    for (let i = 1; i < gw - 1; i++) {
+      let ymin = 1e9;
+      for (let j = gh - 2; j >= 1; j--) {
+        const k = j * gw + i, h = H[k], gy = j + Hoff;
+        if (h > 0.004) {
+          const s = shapes[SI[k]], M = mats[s.m], zb = s.zb || 0, bury = Math.max(0.02, s.Hs * 0.13);
+          const sy = gy - h * Vr, bottom = Math.min(ymin, gy + 1);
+          for (let y = Math.floor(sy); y < bottom; y++) {
+            if (y < 0) continue;
+            const cov = y === Math.floor(sy) ? 1 - (sy - Math.floor(sy)) : 1;
+            const z = (gy + 0.5 - y) / Vr;
+            let cr = CR[k], cg = CG[k], cb = CB[k];
+            if (h - z > 1.6 / Vr) {
+              // vertical part (wall) below the top surface: front faces are away from the light
+              if (M.kind === 1) {
+                const fz = T.ss(0, 1, (z - zb) / Math.max(0.02, s.Hs)), fa = FA[k];
+                const face = 0.58 + 0.3 * Math.cos(fa * 3 + 2.3) * 0.5 + 0.22 * fz;
+                cr = M.c[0] * face * (0.55 + 0.7 * fz); cg = M.c[1] * face * (0.55 + 0.7 * fz); cb = M.c[2] * face * (0.55 + 0.7 * fz);
+                const rim = T.ss(0.6, 1, RF[k]) * 0.3; const rc = M.rim || [1, 1, 1];
+                cr += (rc[0] - cr) * rim; cg += (rc[1] - cg) * rim; cb += (rc[2] - cb) * rim;
+                const st = 1 + 0.06 * Math.sin(i * 1.7 / SS + fz * 3);
+                cr *= st; cg *= st; cb *= st;
+              } else {
+                const wz = (M.kind === 3 || M.kind === 4 ? 0.8 : 0.56) + 0.12 * T.ss(0, s.Hs, z - zb);
+                cr *= wz; cg *= wz; cb *= wz;
+                if (M.strata) { const b = Math.sin((z - zb) / Math.max(0.02, s.Hs) * 6.283 * 2.2 * M.strata); const q = 1 + 0.08 * b; cr *= q; cg *= q; cb *= q; }
+              }
+            }
+            const al = T.ss(0, bury, z - zb * 0.0) * cov;
+            if (al <= 0.003) continue;
+            // the buried base takes on the dust of the ground
+            const dz = 1 - T.ss(0, bury * 2.2, z);
+            if (dz > 0) { const q = dz * 0.45 * (M.kind === 4 ? 0.3 : 1); cr += (dust[0] - cr) * q; cg += (dust[1] - cg) * q; cb += (dust[2] - cb) * q; }
+            put(i, y, cr, cg, cb, al);
+          }
+          if (sy < ymin) ymin = sy;
+        }
+      }
+    }
+    yield;
+    // ground layer under the body: same shadow formula as the terrain (towards 0.55 x shadow colour)
+    for (let j = 1; j < gh - 1; j++) for (let i = 1; i < gw - 1; i++) {
+      const k = j * gw + i;
+      if (H[k] > 0.004) continue;
+      const di = DI[k] / r; // tiles
+      const contact = 1 - T.ss(0, 0.16, di);
+      const sa = Math.min(0.6, 0.42 * SH[k] + 0.3 * contact);
+      const y = j + Hoff;
+      // dust foot: a thin sand rim around the base, stronger on the windward side
+      if (di < 0.13 && di > 0) {
+        const u = gx0 + (i + 0.5) / r, v = gy0 + (j + 0.5) / r;
+        const ex = u - mc[0], ey = v - mc[1], el = Math.hypot(ex, ey) || 1;
+        const ww = 1 + 0.6 * Math.max(0, -(ex * wdx + ey * wdy) / el);
+        const castM = SC[k] >= 0 ? mats[shapes[SC[k]].m] : null;
+        const ice = castM && castM.kind === 4;
+        const da = (1 - di / 0.13) * 0.34 * ww * (ice ? 0 : 1);
+        if (da > 0.01) put(i, y, dust[0] * 1.1, dust[1] * 1.08, dust[2] * 1.05, Math.min(0.5, da));
+      }
+      if (sa > 0.01) {
+        let cr = shC[0] * 0.55, cg = shC[1] * 0.55, cb = shC[2] * 0.55, a = sa;
+        const cm = SC[k] >= 0 ? mats[shapes[SC[k]].m] : null;
+        if (cm && (cm.kind === 1 || cm.kind === 4)) { cr = cr * 0.6 + cm.c[0] * 0.35; cg = cg * 0.6 + cm.c[1] * 0.35; cb = cb * 0.6 + cm.c[2] * 0.35; a *= 0.8; }
+        put(i, y, cr, cg, cb, a);
+      }
+    }
+    // 7) downsample (box filter) to the target resolution
+    const ow = Math.ceil(gw / SS), oh = Math.ceil(sh / SS), rgba = new Uint8ClampedArray(ow * oh * 4);
+    for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+      let pr = 0, pg = 0, pb = 0, pa = 0, n = 0;
+      for (let sy2 = 0; sy2 < SS; sy2++) for (let sx2 = 0; sx2 < SS; sx2++) {
+        const X = x * SS + sx2, Y = y * SS + sy2;
+        if (X >= gw || Y >= sh) continue;
+        const o = (Y * gw + X) * 4; pr += OUT[o]; pg += OUT[o + 1]; pb += OUT[o + 2]; pa += OUT[o + 3]; n++;
+      }
+      if (pa <= 0) continue;
+      const o2 = (y * ow + x) * 4;
+      rgba[o2] = pr / pa * 255; rgba[o2 + 1] = pg / pa * 255; rgba[o2 + 2] = pb / pa * 255; rgba[o2 + 3] = pa / n * 255;
+    }
+    return { w: ow, h: oh, ax: (0 - gx0) * ppt, ay: (0 - gy0) * ppt + Hoff / SS, rgba };
+  },
+  // composite a raster over a transparent layer (straight alpha, source-over with alpha)
+  over(dst, dw, dh, src, px, py) {
+    const sw = src.w, shh = src.h, S = src.rgba;
+    for (let y = 0; y < shh; y++) {
+      const ty = py + y; if (ty < 0 || ty >= dh) continue;
+      for (let x = 0; x < sw; x++) {
+        const tx = px + x; if (tx < 0 || tx >= dw) continue;
+        const so = (y * sw + x) * 4, a = S[so + 3]; if (!a) continue;
+        const o = (ty * dw + tx) * 4, sa = a / 255, da = dst[o + 3] / 255, oa = sa + da * (1 - sa);
+        dst[o] = (S[so] * sa + dst[o] * da * (1 - sa)) / oa; dst[o + 1] = (S[so + 1] * sa + dst[o + 1] * da * (1 - sa)) / oa; dst[o + 2] = (S[so + 2] * sa + dst[o + 2] * da * (1 - sa)) / oa; dst[o + 3] = oa * 255;
+      }
+    }
+  },
+  // blend a raster into an RGBA buffer (straight alpha, source-over); px/py: top-left in the target
+  blend(dst, dw, dh, src, px, py) {
+    const sw = src.w, shh = src.h, S = src.rgba;
+    for (let y = 0; y < shh; y++) {
+      const ty = py + y; if (ty < 0 || ty >= dh) continue;
+      for (let x = 0; x < sw; x++) {
+        const tx = px + x; if (tx < 0 || tx >= dw) continue;
+        const so = (y * sw + x) * 4, a = S[so + 3]; if (!a) continue;
+        const k = a / 255, o = (ty * dw + tx) * 4;
+        dst[o] += (S[so] - dst[o]) * k; dst[o + 1] += (S[so + 1] - dst[o + 1]) * k; dst[o + 2] += (S[so + 2] - dst[o + 2]) * k;
+      }
+    }
   }
 };
 
@@ -7603,6 +8118,10 @@ const DepositArt = {
 // =====================================================================
 const TerrainCore = {
   GT: null,
+  // STYLE anchor shared by the ground and all objects (RockCore): light towards the sun
+  // (azimuth 315°, elevation 45°) and grain (cells per tile, fine and clump amplitude)
+  LIGHT: [-0.5, -0.5, 0.70710678],
+  GRAIN: [34, 0.08, 0.07],
   init() {
     if (TerrainCore.GT) return;
     const g = new Float32Array(512);
@@ -7898,7 +8417,7 @@ const TerrainCore = {
     const { cx, cy, S, P } = job;
     const C = T.context(cx, cy, S, P, null);
     for (const c of C.craters) c.href = T.baseH(c.x, c.y, P);
-    C.deps = (job.deps || []).map(d => ({ x: d.x, y: d.y, r: d.r, h: T.baseH(d.x, d.y, P), tier: d.tier, col: d.col ? T.rgb(d.col) : null }));
+    C.deps = (job.deps || []).map(d => ({ x: d.x, y: d.y, r: d.r, h: T.baseH(d.x, d.y, P), tier: d.tier, col: !d.col ? null : Array.isArray(d.col) ? d.col : T.rgb(d.col), tiles: d.tiles || null, seed: d.seed || 0 }));
     const PAD = GS * 3, N = S * GS + PAD * 2;
     const x0 = cx * S, y0 = cy * S;
     const H = new Float32Array(N * N), A = new Float32Array(N * N * 13);
@@ -7910,8 +8429,8 @@ const TerrainCore = {
       if (i === N - 1 && (j & 7) === 7) yield;
     }
     // lighting on the grid: hillshade, soft shadows along the light, ambient occlusion
-    const Z = 1.7, LX = -0.5, LY = -0.5, LZ = 0.707;
-    const SH = new Float32Array(N * N), W = new Float32Array(N * N * 6), ALB = new Float32Array(N * N * 3), EM = new Float32Array(N * N);
+    const Z = 1.7, LX = T.LIGHT[0], LY = T.LIGHT[1], LZ = T.LIGHT[2];
+    const SH = new Float32Array(N * N), W = new Float32Array(N * N * 6), ALB = new Float32Array(N * N * 3), EM = new Float32Array(N * N), OF = new Float32Array(N * N), OI = new Int16Array(N * N).fill(-1);
     const col = P.col, zones = P.zones;
     const st = P.style;
     for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
@@ -7960,14 +8479,26 @@ const TerrainCore = {
       // fresh ejecta and rays are brighter, old crater floors dustier
       const bright = 1 + rays * 0.22 + ej * 0.05 * (rays > 0 ? 1 : 0);
       r *= bright; g *= bright; bb *= bright;
-      // mineral halo around rare deposits
+      // ore field: the ground under a deposit is mineralised and discoloured; a frayed noisy edge
+      // grows from the real footprint tiles and runs out into the ground (no hard rim, no blob)
+      let ofm = 0, ofi = -1;
       for (let d = 0; d < C.deps.length; d++) {
         const dp = C.deps[d];
-        if (!dp.col || dp.tier < 2) continue;
-        const dd = Math.hypot(wx - dp.x, wy - dp.y);
-        const hk = (1 - T.ss(dp.r * 0.8, dp.r + 2.5 + dp.tier * 0.4, dd)) * (0.06 + dp.tier * 0.02);
-        if (hk > 0) { r += (dp.col[0] - r) * hk; g += (dp.col[1] - g) * hk; bb += (dp.col[2] - bb) * hk; }
+        if (!dp.tiles || Math.abs(wx - dp.x) > dp.r + 3 || Math.abs(wy - dp.y) > dp.r + 3) continue;
+        let dq = 9;
+        for (const t of dp.tiles) { const ex = wx - t[0] - 0.5, ey = wy - t[1] - 0.5, e = Math.sqrt(ex * ex + ey * ey) - 0.4; if (e < dq) dq = e; }
+        const edge = 0.5 + 0.42 * T.gn(wx / 2.1, wy / 2.1, P.seed + dp.seed) + 0.2 * T.gn(wx / 0.7, wy / 0.7, P.seed + 91);
+        const m = 1 - T.ss(edge - 0.4, edge + 0.35, dq);
+        if (m > ofm) { ofm = m; ofi = d; }
       }
+      if (ofm > 0.01) {
+        const dp = C.deps[ofi], lc = dp.col;
+        const mot = 0.7 + 0.3 * T.gn(wx * 1.3, wy * 1.3, P.seed + 92);
+        const k = ofm * (0.5 + dp.tier * 0.03) * mot;
+        const tr = lc[0] * 0.72 + r * 0.28, tg = lc[1] * 0.72 + g * 0.28, tb = lc[2] * 0.72 + bb * 0.28;
+        r += (tr * 0.9 - r) * k; g += (tg * 0.9 - g) * k; bb += (tb * 0.9 - bb) * k;
+      }
+      OF[k] = ofm; OI[k] = ofi;
       // planet-specific emission (night glow) and tints
       let em = 0;
       if (P.emis === 'lava') { const lv = 1 - Math.abs(T.gn(wx / 3.8, wy / 3.8, P.seed + 50)); const lm2 = T.ss(-0.1, 0.4, T.fbm(wx / 70, wy / 70, P.seed + 51, 2)) * (1 - wSand); em = T.ss(0.93, 0.985, lv) * lm2; r += em * 0.25; g += em * 0.08; }
@@ -7986,12 +8517,12 @@ const TerrainCore = {
       mats[ty * S + tx] = best;
     }
     const props = T.props(cx, cy, S, P, C, A, N, GS, PAD, W);
-    return { GS, PAD, N, SH, W, ALB, EM, mats, props, lms: C.lms.map(l => ({ type: l.type, x: l.x, y: l.y, wreck: l.wreck, a: l.a, seed: l.seed })) };
+    return { GS, PAD, N, SH, W, ALB, EM, OF, OI, deps: C.deps, mats, props, lms: C.lms.map(l => ({ type: l.type, x: l.x, y: l.y, wreck: l.wreck, a: l.a, seed: l.seed })) };
   },
   *pixelIter(job, GD) {
     const T = TerrainCore;
     const { cx, cy, S, res, P } = job;
-    const { GS, PAD, N, SH, W, ALB, EM } = GD;
+    const { GS, PAD, N, SH, W, ALB, EM, OF, OI } = GD;
     const x0 = cx * S, y0 = cy * S, st = P.style;
     const PW = S * res;
     const rgba = new Uint8ClampedArray(PW * PW * 4);
@@ -8029,14 +8560,29 @@ const TerrainCore = {
           if (wS > 0.06) { const ph = (wx * wcx + wy * wcy) * 19.6 + 2.4 * T.gn(wx / 1.6, wy / 1.6, P.seed + 60); lit += wS * 0.085 * Math.sin(ph + 0.8); val += wS * 0.03 * Math.cos(ph); }
           // dust: soft wind streaks
           if (wD > 0.08) { const sk = T.gn((wx * wcx + wy * wcy) / 6, (-wx * wcy + wy * wcx) * 1.6, P.seed + 61); val += wD * 0.05 * sk; }
-          // crust: dried polygon cracks with a lit plate edge
-          const cm = T.ss(0.02, 0.4, T.gn(wx / 17, wy / 17, P.seed + 69));
-          if (wC > 0.15 && cm > 0.02) {
+          // crust: dried polygon cracks with a lit plate edge (they run through ore fields, darker there)
+          const of = OF ? OF[k00] * w00 + OF[k10] * w10 + OF[k01] * w01 + OF[k11] * w11 : 0;
+          const cm = Math.max(T.ss(0.02, 0.4, T.gn(wx / 17, wy / 17, P.seed + 69)), of * 0.9);
+          const wCe = Math.max(wC, of * 0.8);
+          if (of > 0.05 && fine) {
+            const oi = OI[k00] >= 0 ? OI[k00] : OI[k11];
+            const dp = oi >= 0 ? GD.deps[oi] : null;
+            if (dp) {
+              const sx3 = wx / 0.16, sy3 = wy / 0.16, ix3 = Math.floor(sx3), iy3 = Math.floor(sy3), h3 = T.hi(ix3, iy3, P.seed + 93);
+              if ((h3 & 255) < 55 * of) {
+                const ccx = 0.2 + ((h3 >>> 8) & 255) / 255 * 0.6, ccy = 0.2 + ((h3 >>> 16) & 255) / 255 * 0.6;
+                const ddx = sx3 - ix3 - ccx, ddy = sy3 - iy3 - ccy, dd = ddx * ddx + ddy * ddy, rr = 0.012 + ((h3 >>> 24) & 15) / 300;
+                if (dd < rr) { const q = 0.5, lf = (h3 & 1) ? 1.12 : 0.8; r += (dp.col[0] * lf - r) * q; g += (dp.col[1] * lf - g) * q; b += (dp.col[2] * lf - b) * q; lit += (-ddx - ddy) * 1.5; }
+                else if (dd < rr * 2 && ddx + ddy > 0) val -= 0.1;
+              }
+            }
+          }
+          if (wCe > 0.15 && cm > 0.02) {
             const sc = 0.75 + 1.1 * T.ss(-0.5, 0.5, T.gn(wx / 40, wy / 40, P.seed + 77));
             const d = T.worley(wx / sc, wy / sc, P.seed + 62, cell);
-            const crack = (1 - T.ss(0.012, 0.06, d)) * cm * (fine ? 1 : 0.45);
-            val -= wC * crack * 0.15;
-            val += wC * ((cell[0] & 255) / 255 - 0.5) * 0.07 * cm;
+            const crack = (1 - T.ss(0.012, 0.06 + of * 0.02, d)) * cm * (fine ? 1 : 0.45);
+            val -= wCe * crack * (0.15 + of * 0.17);
+            val += wCe * ((cell[0] & 255) / 255 - 0.5) * 0.07 * cm;
             if (st === 3) { val += wC * crack * 0.55; lit += wC * T.ss(0.06, 0.1, d) * 0.03; }
           }
           // gravel: many small stones in different colours with tiny shadows
@@ -8119,7 +8665,24 @@ const TerrainCore = {
       }
       if ((py & 31) === 31) yield;
     }
-    return { w: PW, h: PW, rgba, emis, mats: GD.mats, props: GD.props, lms: GD.lms };
+    // far levels carry their stones baked in (same model as the near sprites; one raster per variant and scale)
+    // (separate layer with a 2-tile margin, drawn after all ground chunks, so stones on chunk borders stay whole)
+    let stones = null;
+    const SP = 2, SW = (S + SP * 2) * res;
+    if (res <= 20 && res >= 8 && GD.props && typeof RockCore !== 'undefined') {
+      stones = new Uint8ClampedArray(SW * SW * 4);
+      const RC = T._rockCache || (T._rockCache = new Map());
+      let n = 0;
+      for (const pr of GD.props) {
+        const pk = RockCore.pick(pr, P); if (!pk) continue;
+        const key = pk.key + '|' + res + '|' + pk.scale + '|' + P.k + '|' + P.seed;
+        let ras = RC.get(key);
+        if (!ras) { ras = RockCore.raster(RockCore.scene(pk.fam, pk.size, pk.vi, pk.vein, P), res * pk.scale, P, 2); RC.set(key, ras); if (RC.size > 500) RC.delete(RC.keys().next().value); }
+        RockCore.over(stones, SW, SW, ras, Math.round((pr[2] - x0 + SP) * res - ras.ax), Math.round((pr[3] - y0 + SP) * res - ras.ay));
+        if ((++n & 15) === 15) yield;
+      }
+    }
+    return { w: PW, h: PW, rgba, emis, mats: GD.mats, props: GD.props, lms: GD.lms, stones, sw: stones ? SW : 0, spad: SP };
   },
 
   // ---------------- rock and prop instances (density-driven, clustered, never uniform) ----------------
@@ -8222,14 +8785,24 @@ const TerrainSys = {
       if (typeof v === 'function') parts.push(v.toString());
       else parts.push(k + ': ' + JSON.stringify(k === 'GT' || k === '_gc' ? null : v));
     }
+    const rparts = [];
+    for (const [k, v] of Object.entries(RockCore)) rparts.push(typeof v === 'function' ? v.toString() : k + ': ' + JSON.stringify(v));
     return 'const TerrainCore = {\n' + parts.join(',\n') + '\n};\n' +
+      'const RockCore = {\n' + rparts.join(',\n') + '\n};\n' +
+      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
+      ' const msg = { type: "sprite", key: j.key, gen: j.gen, w: r.w, h: r.h, ax: r.ax, ay: r.ay, ppt: j.ppt }; const tr = [];\n' +
+      ' if (typeof OffscreenCanvas !== "undefined" && r.w > 0 && r.h > 0) { const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp); }\n' +
+      ' else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); }\n' +
+      ' self.postMessage(msg, tr); };\n' +
       'self.onmessage = e => { const j = e.data; let r;\n' +
+      ' if (j.type === "sprite") { spriteJob(j); return; }\n' +
       ' try { r = TerrainCore.bake(j); } catch (err) { self.postMessage({ key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
       ' const msg = { key: j.key, gen: j.gen, w: r.w, h: r.h, mats: r.mats, props: r.props, lms: r.lms }; const tr = [];\n' +
       ' if (typeof OffscreenCanvas !== "undefined") {\n' +
       '  const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp);\n' +
       '  if (r.emis) { const oe = new OffscreenCanvas(r.w, r.h); oe.getContext("2d").putImageData(new ImageData(r.emis, r.w, r.h), 0, 0); msg.ebmp = oe.transferToImageBitmap(); tr.push(msg.ebmp); }\n' +
-      ' } else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); if (r.emis) { msg.emis = r.emis; tr.push(r.emis.buffer); } }\n' +
+      '  if (r.stones) { const os = new OffscreenCanvas(r.sw, r.sw); os.getContext("2d").putImageData(new ImageData(r.stones, r.sw, r.sw), 0, 0); msg.sbmp = os.transferToImageBitmap(); tr.push(msg.sbmp); msg.spad = r.spad; }\n' +
+      ' } else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); if (r.emis) { msg.emis = r.emis; tr.push(r.emis.buffer); } if (r.stones) { msg.stones = r.stones; msg.sw = r.sw; msg.spad = r.spad; tr.push(r.stones.buffer); } }\n' +
       ' self.postMessage(msg, tr); };';
   },
   init() {
@@ -8255,6 +8828,7 @@ const TerrainSys = {
     if (TerrainCore._gc) TerrainCore._gc.clear();
     TerrainSys.idle = TerrainSys.workers.slice();
     TerrainSys.matCache = new Map();
+    SpriteBank.clear();
   },
   key(cx, cy, L) { return cx + ',' + cy + ',' + L; },
   levelFor(ppt) {
@@ -8267,7 +8841,8 @@ const TerrainSys = {
     const list = World.depositsInRect(g.world, cx * S - 5, cy * S - 5, (cx + 1) * S + 5, (cy + 1) * S + 5);
     return list.map(d => {
       let sx = 0, sy = 0; for (const t of d.tiles) { sx += t[0] + 0.5; sy += t[1] + 0.5; }
-      return { x: sx / d.tiles.length, y: sy / d.tiles.length, r: 0.7 + Math.sqrt(d.tiles.length) * 0.55, tier: d.tier, col: DATA.RESOURCES[d.res].color };
+      const lead = DepositArt.lead(ItemArt.spec(d.res).c1 || DATA.RESOURCES[d.res].color, 0.6);
+      return { x: sx / d.tiles.length, y: sy / d.tiles.length, r: 0.7 + Math.sqrt(d.tiles.length) * 0.55, tier: d.tier, col: lead, tiles: d.tiles.map(t => [t[0], t[1]]), seed: d.id & 0xffff };
     });
   },
   request(g, cx, cy, L, prio) {
@@ -8276,13 +8851,13 @@ const TerrainSys = {
     const q = TerrainSys.queue.find(j => j.key === key);
     if (q) { q.prio = Math.min(q.prio, prio); return; }
     const deps = TerrainSys.depsFor(g, cx, cy);
-    TerrainSys.queue.push({ key, cx, cy, L, prio, S: CONFIG.chunkSize, res: TerrainSys.LEVELS[L], P: TerrainSys.P, deps, depKey: deps.length + ':' + deps.map(d => d.x.toFixed(1)).join(','), gen: TerrainSys.gen });
+    TerrainSys.queue.push({ key, cx, cy, L, prio, S: CONFIG.chunkSize, res: TerrainSys.LEVELS[L], P: TerrainSys.P, deps, depKey: deps.length + ':' + deps.map(d => d.x.toFixed(1) + d.seed).join(','), gen: TerrainSys.gen });
   },
   pump() {
     const Q = TerrainSys.queue;
     if (!Q.length) return;
     Q.sort((a, b) => a.prio - b.prio);
-    if (Q.length > 60) Q.length = 60;
+    if (Q.length > 60) { for (const j of Q.splice(60)) if (j.type === 'sprite') SpriteBank.pending.delete(j.key); }
     if (TerrainSys.workers.length) {
       while (TerrainSys.idle.length && Q.length) {
         const j = Q.shift(), w = TerrainSys.idle.pop();
@@ -8293,18 +8868,24 @@ const TerrainSys = {
     }
     // fallback: bake on the main thread in time slices (max ~2 ms per frame)
     const t0 = performance.now();
-    if (!TerrainSys.fallback) { const j = Q.shift(); TerrainSys.fallback = { job: j, it: TerrainCore.bakeIter(j) }; }
+    if (!TerrainSys.fallback) {
+      const j = Q.shift();
+      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
+      TerrainSys.fallback = { job: j, it };
+    }
     const F = TerrainSys.fallback;
     let r;
     do { r = F.it.next(); } while (!r.done && performance.now() - t0 < 2);
     if (r.done) {
       TerrainSys.fallback = null;
       const v = r.value;
-      TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms });
+      if (F.job.type === 'sprite') SpriteBank.store({ key: F.job.key, gen: F.job.gen, w: v.w, h: v.h, ax: v.ax, ay: v.ay, ppt: F.job.ppt, rgba: v.rgba });
+      else TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms, stones: v.stones, sw: v.sw, spad: v.spad });
     }
   },
   onResult(w, m) {
     TerrainSys.idle.push(w);
+    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
     const job = TerrainSys.inflight.get(m.key);
     TerrainSys.inflight.delete(m.key);
     if (!job || m.gen !== TerrainSys.gen || m.error) return;
@@ -8316,9 +8897,11 @@ const TerrainSys = {
       const c = Art.canvas(m.w, m.h); c.getContext('2d').putImageData(new ImageData(m.rgba, m.w, m.h), 0, 0); img = c;
       if (m.emis) { const e = Art.canvas(m.w, m.h); e.getContext('2d').putImageData(new ImageData(m.emis, m.w, m.h), 0, 0); em = e; }
     }
-    const bytes = m.w * m.h * 4 * (em ? 2 : 1);
+    let st = m.sbmp || null;
+    if (!st && m.stones) { const c = Art.canvas(m.sw, m.sw); c.getContext('2d').putImageData(new ImageData(m.stones, m.sw, m.sw), 0, 0); st = c; }
+    const bytes = m.w * m.h * 4 * (em ? 2 : 1) + (st ? st.width * st.height * 4 : 0);
     const S = CONFIG.chunkSize;
-    const e = { img, em, mats: m.mats, props: m.props, lms: m.lms, L: job.L, bytes, used: App.frame, born: App.now, comp: null, ox: job.cx * S, oy: job.cy * S };
+    const e = { img, em, mats: m.mats, props: m.props, lms: m.lms, L: job.L, bytes, used: App.frame, born: App.now, comp: null, rocks: !!st, st, spad: m.spad || 2, ox: job.cx * S, oy: job.cy * S };
     TerrainSys.cache.set(job.key, e);
     TerrainSys.bytes += bytes;
     TerrainSys.matCache.set(job.cx + ',' + job.cy, m.mats);
@@ -8339,7 +8922,7 @@ const TerrainSys = {
     // drop every cross-fade that still points at an evicted image, then release the bitmaps
     for (const [k, st] of TerrainSys.shown) if (st.e.dead || (st.from && st.from.dead)) TerrainSys.shown.delete(k);
     if (TerrainSys.visible) TerrainSys.visible = TerrainSys.visible.filter(e => !e.dead);
-    for (const e of dead) { if (e.img && e.img.close) e.img.close(); if (e.em && e.em.close) e.em.close(); e.comp = null; }
+    for (const e of dead) { if (e.img && e.img.close) e.img.close(); if (e.em && e.em.close) e.em.close(); if (e.st && e.st.close) e.st.close(); e.comp = null; e.st = null; }
   },
   // best available image for a chunk: exact level, else the nearest other level
   best(cx, cy, L) {
@@ -8390,7 +8973,7 @@ const TerrainSys = {
       const st = TerrainSys.shown.get(ck);
       let img = e.img;
       if (bakeProps) {
-        if ((!e.comp || e.compL !== L) && e.props && e.props.length && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
+        if ((!e.comp || e.compL !== L) && e.props && e.props.some(TerrainSys.extraProp) && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
         if (e.comp) img = e.comp;
       }
       if (st.fading && !App.settings.reducedFx) {
@@ -8413,26 +8996,44 @@ const TerrainSys = {
     TerrainSys.pump();
   },
   shown: new Map(),
+  // props that are not stones (wrecks, debris, flora, pylons, pools, tracks): stones and rocks are baked by the worker
+  extraProp(pr) { return !RockCore.pick(pr, TerrainSys.P); },
   composite(e) {
     const S = CONFIG.chunkSize, w = e.img.width, ppt = w / S;
     const c = Art.canvas(w, w), x = c.getContext('2d');
     x.drawImage(e.img, 0, 0);
-    // chunk origin from any prop is not needed: props carry world coords; recover origin from the cache key
     x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
-    for (const pr of e.props) RockArt.draw(x, pr, 0, 0, ppt);
+    for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
     return c;
   },
   // live props at close zoom (crisp, culled)
-  drawProps(ctx, vr) {
+  // live props at near zoom; large rocks (class L) are y-sorted with figures and buildings.
+  // Stones on tiles that carry a building or a belt are cleared away (construction removes them).
+  drawProps(ctx, vr, g) {
+    TerrainSys.tall.length = 0;
+    // baked stone layers of the far levels (margins keep stones on chunk borders whole); above tracks and decals
+    const S = CONFIG.chunkSize;
+    for (const e of TerrainSys.visible) if (e.st) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
     if (!TerrainSys.liveProps) return;
-    const ppt = Render.ppt();
+    const ppt = Render.ppt(), P = TerrainSys.P;
     for (const e of TerrainSys.visible) {
       if (!e.props) continue;
+      const baked = e.rocks; // fallback image of a far level: its stones are already in the picture
       for (const pr of e.props) {
         if (pr[2] < vr.x0 - 3 || pr[2] > vr.x1 + 3 || pr[3] < vr.y0 - 3 || pr[3] > vr.y1 + 3) continue;
-        RockArt.draw(ctx, pr, Render.ox, Render.oy, ppt);
+        const pk = RockCore.pick(pr, P);
+        if (!pk) { RockArt.draw(ctx, pr, Render.ox, Render.oy, ppt); continue; }
+        if (baked) continue;
+        if (g && g.occ.has(U.tileKey(Math.floor(pr[2]), Math.floor(pr[3])))) continue;
+        if (pk.size === 2 && pk.fam !== 3 && pk.fam !== 7) { TerrainSys.tall.push([pr, pk]); continue; }
+        RockArt.drawLive(ctx, pr, pk, ppt);
       }
     }
+  },
+  tall: [],
+  sortProps(items) {
+    const ppt = Render.ppt();
+    for (const [pr, pk] of TerrainSys.tall) items.push({ kind: 'rock', key: pr[3] + 0.32 * pk.scale, draw: c => RockArt.drawLive(c, pr, pk, ppt) });
   },
   // night emission (lava, grid lines, bioluminescence, sparkles), additive after the grade
   drawEmission(ctx, night, tm) {
@@ -8448,6 +9049,63 @@ const TerrainSys = {
 };
 
 // ===== src/app/03v_rocks.js =====
+// =====================================================================
+// STYLE: one source of truth for the ground and every object on it.
+// Light, grain and the shadow formula come from TerrainCore (the same
+// values the terrain bake uses); palette, dust and wind from the planet.
+// =====================================================================
+const STYLE = {
+  get light() { return TerrainCore.LIGHT; },          // towards the sun: azimuth 315°, elevation 45°
+  get grain() { return TerrainCore.GRAIN; },          // cells per tile, fine and clump amplitude
+  get V() { return RockCore.V; },                     // height projection (= Art.V)
+  palette() { return RockCore.palette(TerrainSys.P); },
+  get shadow() { return TerrainSys.P.shadow; },       // terrain shadow tone; shade = ground*s + 0.55*shadow*(1-s)
+  get dust() { return TerrainSys.P.col[0]; },
+  get wind() { return TerrainSys.P.wind; }
+};
+
+// =====================================================================
+// SpriteBank: baked object sprites (stones, rocks, deposits) from the
+// worker, three detail levels (16 / 40 / 96 px per tile), LRU budget.
+// =====================================================================
+const SpriteBank = {
+  B: [16, 40, 96],
+  cache: new Map(), pending: new Set(), bytes: 0,
+  budget() { return App.touch ? 40e6 : 60e6; },
+  bucket(ppt) { for (const b of SpriteBank.B) if (b >= ppt * 0.85) return b; return 96; },
+  clear() { for (const e of SpriteBank.cache.values()) if (e.img && e.img.close) e.img.close(); SpriteBank.cache.clear(); SpriteBank.pending.clear(); SpriteBank.bytes = 0; },
+  // key: identity without level; job: what the worker needs to build the scene; prio: lower = sooner
+  get(key, job, ppt, prio) {
+    const b = SpriteBank.bucket(ppt), g = TerrainSys.gen, k = key + '@' + b + '|' + g;
+    let e = SpriteBank.cache.get(k);
+    if (e) { e.used = App.frame; return e; }
+    if (!SpriteBank.pending.has(k) && TerrainSys.P) {
+      SpriteBank.pending.add(k);
+      TerrainSys.queue.push(Object.assign({ type: 'sprite', key: k, prio: prio === undefined ? 0.6 : prio, ppt: b, SS: b <= 48 ? 2 : 1, P: TerrainSys.P, gen: g }, job));
+    }
+    // meanwhile the nearest other level, scaled (no hole, no pop)
+    for (const ob of b === 96 ? [40, 16] : b === 40 ? [96, 16] : [40, 96]) { const f = SpriteBank.cache.get(key + '@' + ob + '|' + g); if (f) { f.used = App.frame; return f; } }
+    return null;
+  },
+  store(m) {
+    SpriteBank.pending.delete(m.key);
+    if (m.gen !== TerrainSys.gen) { if (m.bmp && m.bmp.close) m.bmp.close(); return; }
+    let img = m.bmp;
+    if (!img) { if (!m.w || !m.h) return; const c = Art.canvas(m.w, m.h); c.getContext('2d').putImageData(new ImageData(m.rgba, m.w, m.h), 0, 0); img = c; }
+    const e = { img, w: m.w, h: m.h, ax: m.ax, ay: m.ay, ppt: m.ppt, bytes: m.w * m.h * 4, used: App.frame };
+    SpriteBank.cache.set(m.key, e); SpriteBank.bytes += e.bytes;
+    if (SpriteBank.bytes > SpriteBank.budget()) {
+      const arr = [...SpriteBank.cache.entries()].sort((a, b) => a[1].used - b[1].used);
+      for (const [k, v] of arr) { if (SpriteBank.bytes <= SpriteBank.budget() * 0.8 || v.used >= App.frame - 2) break; SpriteBank.cache.delete(k); SpriteBank.bytes -= v.bytes; if (v.img.close) v.img.close(); }
+    }
+  },
+  // draw a sprite with its foot point at world (x, y), optional instance scale
+  draw(ctx, e, x, y, scale) {
+    const s = (scale || 1) / e.ppt;
+    ctx.drawImage(e.img, x - Render.ox - e.ax * s, y - Render.oy - e.ay * s, e.w * s, e.h * s);
+  }
+};
+
 // =====================================================================
 // RockArt: rock and prop sprites placed by the terrain (density driven).
 // 4 size classes (pebble group, boulder, findling, slab) x 6 shapes x
@@ -8467,6 +9125,12 @@ const RockArt = {
   sprite(kind, v, cls, geo, flag, ppt) {
     return Art.cached('P|RK|' + kind + '|' + v + '|' + cls + '|' + geo + '|' + flag + '|' + ppt, () => RockArt.make(kind, v, cls, geo, flag, ppt));
   },
+  // stones and rocks: baked by the worker from the shared model (RockCore), drawn crisp at near zoom
+  drawLive(ctx, pr, pk, ppt) {
+    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein }, ppt * pk.scale, 0.8);
+    if (e) SpriteBank.draw(ctx, e, pr[2], pr[3], pk.scale);
+  },
+  // other props (wrecks, debris, flora, pylons, pools, tracks)
   draw(ctx, pr, ox, oy, ppt) {
     const [kind, v, x, y, cls, geo, flag] = pr;
     const bucket = Art.bucket(ppt, 96);
@@ -11366,7 +12030,6 @@ const Frame = {
     let pt = P ? performance.now() : 0;
     const mark = k => { if (!P) return; const n = performance.now(); P[k] = (P[k] || 0) * 0.95 + (n - pt) * 0.05; pt = n; };
     Render.drawTerrain(ctx, g, vr); mark('terrain');
-    Render.drawDecor(ctx, g, vr);
     // collect visible buildings
     const S = CONFIG.chunkSize;
     const vis = Frame.vis || (Frame.vis = []);
@@ -11389,13 +12052,17 @@ const Frame = {
     Ground.drawWear(ctx, vr);
     Ground.drawFoundations(ctx, vis);
     if (typeof Intro !== 'undefined' && Intro.groundDecals) Intro.groundDecals(ctx, g);
-    Render.drawPrints(ctx); mark('decor');
+    Render.drawPrints(ctx);
+    // stones and rocks always above ground decals (tracks, paths, scorch marks), large ones are y-sorted below
+    Render.drawDecor(ctx, g, vr); mark('decor');
     const deps = Frame.deps || (Frame.deps = []);
     deps.length = 0;
     World.depositsInRect(g.world, vr.x0 - 2, vr.y0 - 2, vr.x1 + 2, vr.y1 + 2, deps);
     const dppt = Art.bucket(Render.ppt(), 96);
-    for (const d of deps) { const r = Ground.depositRing(d, Math.min(64, dppt)); ctx.drawImage(r.canvas, r.ox - Render.ox, r.oy - Render.oy, r.w, r.h); }
-    for (const d of deps) { const s = DepositArt.sprite(d, dppt); ctx.drawImage(s.canvas, s.ox - Render.ox, s.oy - Render.oy, s.w, s.h); }
+    // deposits: the ore field is part of the ground bake; the finds on it are baked object sprites
+    const pptNow = Render.ppt();
+    for (const d of deps) DepositArt.draw(ctx, d, pptNow);
+    void dppt;
     mark('deposits');
     if (App.debug.chunkBorders) Frame.chunkBorders(ctx, vr);
     // layer 1: flat things (paths, belts, belt items)
@@ -11448,6 +12115,7 @@ const Frame = {
     const playerItem = { kind: 'p', key: ay };
     if (!(typeof Intro !== 'undefined' && Intro.hidePlayer)) items.push(playerItem);
     if (typeof Intro !== 'undefined' && Intro.sortItems) Intro.sortItems(items, g);
+    TerrainSys.sortProps(items);
     items.sort((a, b) => a.key - b.key);
     let target = ctx, xctx = null, occluded = false;
     const pi = items.indexOf(playerItem);
@@ -15621,7 +16289,7 @@ const Intro = {
     }
     if (W.list && W.i < W.list.length && Intro.t < Intro.T.swap) {
       const t0 = performance.now();
-      while (W.i < W.list.length && performance.now() - t0 < 3) { const d = W.list[W.i++]; for (const p of [12, 16, 24]) DepositArt.sprite(d, p); Ground.depositRing(d, 12); }
+      while (W.i < W.list.length && performance.now() - t0 < 3) { const d = W.list[W.i++]; DepositArt.get(d, 16, 0.2); DepositArt.get(d, 40, 0.4); }
     }
     const Q = Intro.prebake;
     if (!Q || !Q.length || !TerrainSys.P) return;

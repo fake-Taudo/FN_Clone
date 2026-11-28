@@ -1,188 +1,128 @@
 // =====================================================================
-// DepositArt: organic deposits anchored in the ground. Static part is a
-// cached sprite per deposit; rarity spectacle is drawn per frame.
+// DepositArt: deposits as finds in the landscape. The ground under a
+// deposit is a mineralised ore field baked into the terrain (soft frayed
+// edge, the terrain's crack network runs through it). The objects on it
+// (crystals growing from host rock, ore chunks, staggered stones, heaps,
+// salt crusts, ice) come from the shared object model (RockCore) and are
+// baked by the worker. Rarity shows as richness first, light second.
+// Footprint, click area, extractor rules and minimap stay unchanged.
 // =====================================================================
 const DepositArt = {
-  // static sprite (tile units: origin = bbox x0-M, y0-TOP)
-  M: 1.6, TOP: 2.4,
   bbox(d) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const t of d.tiles) { if (t[0] < x0) x0 = t[0]; if (t[1] < y0) y0 = t[1]; if (t[0] > x1) x1 = t[0]; if (t[1] > y1) y1 = t[1]; }
     return { x0, y0, x1: x1 + 1, y1: y1 + 1 };
   },
-  sprite(d, ppt) {
-    return Art.cached('P|DEP|' + d.id + '|' + ppt, () => DepositArt.render(d, ppt));
+  // resource -> visual family (keeps the silhouette family of the item art)
+  famOf(res) {
+    const s = ItemArt.spec(res);
+    if (s.cat === 'special') return 'special';
+    if (s.fam === 'ice') return 'ice';
+    if (s.cat === 'salt') return 'salt';
+    if (s.cat === 'powder') return 'powder';
+    if (s.cat === 'gem') return 'crystal';
+    if (s.cat === 'metal') return 'ore';
+    return 'stone';
   },
-  render(d, ppt) {
+  // leading colour: kept, but desaturated and bound into the light of the planet
+  lead(hex, k) {
+    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c);
+    return RockCore.hsl2rgb(h[0], h[1] * (k || 0.72), Math.max(0.2, Math.min(0.84, h[2])));
+  },
+  desc(d) {
+    if (d._desc && d._desc.gen === TerrainSys.gen) return d._desc;
+    const bb = DepositArt.bbox(d), sp = ItemArt.spec(d.res), R = DATA.RESOURCES[d.res];
+    d._desc = {
+      gen: TerrainSys.gen, tiles: d.tiles.map(t => [t[0] - bb.x0, t[1] - bb.y0]), tier: d.tier, fam: DepositArt.famOf(d.res), sub: sp.fam,
+      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? 0.8 : 0.68),
+      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0
+    };
+    return d._desc;
+  },
+  get(d, ppt, prio) { return SpriteBank.get('D' + d.id, { dep: DepositArt.desc(d) }, ppt, prio === undefined ? 0.3 : prio); },
+  draw(ctx, d, ppt) {
+    const e = DepositArt.get(d, ppt);
+    if (!e) return;
     const bb = DepositArt.bbox(d);
-    const M = DepositArt.M, TOP = DepositArt.TOP;
-    const W = bb.x1 - bb.x0 + M * 2, H = bb.y1 - bb.y0 + M + TOP;
-    const c = Art.canvas(W * ppt, H * ppt), x = c.getContext('2d');
-    x.scale(ppt, ppt);
-    x.translate(M - bb.x0, TOP - bb.y0); // now world tile coords relative
-    const R = DATA.RESOURCES[d.res], sp = ItemArt.spec(d.res);
-    const rnd = RNG.mulberry32(RNG.hash(d.id & 0x7fffffff, 17));
-    const P = Render.palette;
-    const groundDark = Col.shade(P.ground[1], -0.35);
-    // 1) discoloured halo in the ground
-    const haloCol = d.tier === 0 ? Col.mix(groundDark, R.color, 0.25) : d.tier >= 4 ? Col.mix(R.color, '#ffffff', 0.2) : Col.mix(groundDark, R.color, 0.45);
-    for (const t of d.tiles) {
-      const g = x.createRadialGradient(t[0] + 0.5, t[1] + 0.5, 0.2, t[0] + 0.5, t[1] + 0.5, 1.5);
-      g.addColorStop(0, Col.rgba(haloCol, d.tier >= 4 ? 0.28 : 0.34)); g.addColorStop(1, Col.rgba(haloCol, 0));
-      x.fillStyle = g; x.fillRect(t[0] - 1.2, t[1] - 1.2, 3.4, 3.4);
-    }
-    // 2) organic blob: union of jittered circles
-    const circles = [];
-    for (const t of d.tiles) {
-      circles.push([t[0] + 0.5 + (rnd() - 0.5) * 0.2, t[1] + 0.5 + (rnd() - 0.5) * 0.2, 0.62 + rnd() * 0.12]);
-      for (let k = 0; k < 2; k++) circles.push([t[0] + 0.5 + (rnd() - 0.5) * 1.0, t[1] + 0.5 + (rnd() - 0.5) * 1.0, 0.3 + rnd() * 0.18]);
-    }
-    const blob = () => { x.beginPath(); for (const [cx, cy, r] of circles) { x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, Math.PI * 2); } };
-    // raised rim / dust ring
-    x.save(); x.translate(0.06, 0.08); blob(); x.fillStyle = 'rgba(0,0,0,.28)'; x.fill(); x.restore();
-    x.save(); x.translate(-0.04, -0.05); blob(); x.fillStyle = Col.rgba(Col.shade(P.ground[2], 0.25), 0.55); x.fill(); x.restore();
-    blob();
-    const bed = d.tier === 0 ? Col.mix(groundDark, R.color, 0.3) : Col.mix(Col.shade(groundDark, -0.2), R.color, 0.22);
-    x.fillStyle = bed; x.fill();
-    // cracks radiating out
-    x.lineCap = 'round'; x.lineJoin = 'round';
-    const crackCol = Col.shade(groundDark, -0.5);
-    for (let i = 0; i < 3 + d.tiles.length; i++) {
-      const t = d.tiles[i % d.tiles.length];
-      let px = t[0] + 0.5 + (rnd() - 0.5) * 0.4, py = t[1] + 0.5 + (rnd() - 0.5) * 0.4, a = rnd() * Math.PI * 2;
-      for (let k = 0; k < 4; k++) {
-        const nx = px + Math.cos(a) * (0.22 - k * 0.03), ny = py + Math.sin(a) * (0.22 - k * 0.03);
-        x.strokeStyle = Col.rgba(crackCol, 0.6 - k * 0.13); x.lineWidth = 0.04 - k * 0.007;
-        x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
-        // lit lower edge of the crack
-        x.strokeStyle = Col.rgba('#ffffff', 0.1 - k * 0.02); x.lineWidth = 0.015; x.beginPath(); x.moveTo(px + 0.02, py + 0.025); x.lineTo(nx + 0.02, ny + 0.025); x.stroke();
-        px = nx; py = ny; a += (rnd() - 0.5) * 1.3;
-      }
-    }
-    // speckled bed texture
-    x.save(); blob(); x.clip();
-    for (let i = 0; i < d.tiles.length * 14; i++) { const t = d.tiles[i % d.tiles.length]; x.fillStyle = Col.rgba(i % 3 ? '#000000' : R.color, i % 3 ? 0.18 : 0.45); x.fillRect(t[0] + rnd() * 1.2 - 0.1, t[1] + rnd() * 1.2 - 0.1, 0.06, 0.06); }
-    x.restore();
-    // 3) content by tier (sorted back to front)
-    const items = [];
-    for (const t of d.tiles) {
-      const n = d.tier >= 3 ? 1 : 2 + (rnd() < 0.4 ? 1 : 0);
-      for (let k = 0; k < n; k++) items.push([t[0] + 0.2 + rnd() * 0.6, t[1] + 0.3 + rnd() * 0.55, rnd()]);
-    }
-    items.sort((a, b) => a[1] - b[1]);
-    const T = ItemArt.T(R.color);
-    for (const [px, py, r] of items) DepositArt.piece(x, d, sp, px, py, r, rnd, T);
-    // big centre cluster for rare deposits (silhouette grows with rarity)
-    if (d.tier >= 3) {
-      const cx = d.x + 0.5, cy = d.y + 0.7;
-      const s = 0.55 + d.tier * 0.1;
-      const n = 3 + (d.tier >= 5 ? 2 : 0), mid = (n - 1) / 2;
-      const order = []; for (let k = 0; k < n; k++) order.push(k);
-      order.sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid)); // outer spikes first, tallest in front-centre last
-      for (const k of order) DepositArt.spike(x, cx + (k - mid) * 0.22 * s, cy + (k % 2) * 0.1, 0.16 * s + 0.05, (0.7 + (Math.abs(k - mid) < 0.6 ? 0.6 : k % 2 ? 0.2 : 0.4)) * s * 1.3, (k - mid) * 0.2, d.tier === 7 ? ItemArt.T('#e8f4ff') : T);
-      if (d.tier >= 3) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.45; x.drawImage(Sprites.glow(d.tier === 7 ? '#ffffff' : DATA.TIERS[d.tier].color), cx - 0.9, cy - 1.4, 1.8, 1.8); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-    }
-    if (d.tier === 6) { // dark crater for the energy core
-      const g = x.createRadialGradient(d.x + 0.5, d.y + 0.6, 0.05, d.x + 0.5, d.y + 0.6, 0.7);
-      g.addColorStop(0, '#000000'); g.addColorStop(0.7, 'rgba(0,30,30,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = g; x.beginPath(); x.ellipse(d.x + 0.5, d.y + 0.6, 0.7, 0.45, 0, 0, Math.PI * 2); x.fill();
-    }
-    return { canvas: c, ox: bb.x0 - M, oy: bb.y0 - TOP, w: W, h: H };
+    SpriteBank.draw(ctx, e, bb.x0, bb.y0, 1);
   },
-  spike(x, px, py, w, len, a, T) {
-    x.save(); x.translate(px, py); x.rotate(a);
-    const body = [[-w, 0], [-w * 0.85, -len], [0, -len - w * 1.3], [w * 0.85, -len], [w, 0]];
-    x.fillStyle = T.base; Art.poly(x, body); x.fill();
-    x.fillStyle = T.hi; Art.poly(x, [[-w, 0], [-w * 0.85, -len], [0, -len - w * 1.3], [-w * 0.1, 0]]); x.fill();
-    x.fillStyle = T.lo; Art.poly(x, [[w * 0.4, 0], [w * 0.4, -len], [0, -len - w * 1.3], [w * 0.85, -len], [w, 0]]); x.fill();
-    x.strokeStyle = T.edge; x.lineWidth = 0.045; Art.poly(x, body); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 0.025; x.beginPath(); x.moveTo(-w * 0.6, -len * 0.1); x.lineTo(-w * 0.55, -len * 0.85); x.stroke();
-    x.restore();
-  },
-  piece(x, d, sp, px, py, r, rnd, T) {
-    const fam = sp.fam;
-    if (d.tier >= 2 && d.tier <= 7 && sp.cat !== 'metal' && sp.cat !== 'powder') { DepositArt.spike(x, px, py, 0.1 + r * 0.06, 0.35 + r * 0.35 + d.tier * 0.05, (r - 0.5) * 0.6, T); return; }
-    if (sp.cat === 'powder') {
-      const w = 0.28 + r * 0.12, h = 0.18 + r * 0.15;
-      x.beginPath(); x.moveTo(px - w, py); x.bezierCurveTo(px - w * 0.6, py - h * 1.4, px + w * 0.6, py - h * 1.4, px + w, py); x.closePath();
-      const g = x.createLinearGradient(px - w, py - h, px + w, py); g.addColorStop(0, T.hi); g.addColorStop(1, T.lo);
-      x.fillStyle = g; x.fill(); x.strokeStyle = Col.rgba(T.edge, 0.6); x.lineWidth = 0.03; x.stroke();
-      return;
-    }
-    if (fam === 'nugget' || fam === 'granules' || sp.cat === 'metal') {
-      const rr = 0.1 + r * 0.08;
-      const g = x.createRadialGradient(px - rr * 0.4, py - rr * 0.5, rr * 0.1, px, py - rr * 0.3, rr * 1.2);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, sp.cat === 'metal' && fam === 'ore' ? sp.c3 : T.base); g.addColorStop(1, T.edge);
-      // host rock then shiny lump
-      Art.facets(x, Art.blobPts(rnd, px, py - 0.06, 0.2 + r * 0.08, 0.14 + r * 0.05, 6, 0.4), px - 0.05, py - 0.1, ItemArt.T(sp.fam === 'ore' ? sp.c2 : Col.shade(Render.palette.rock, 0.1)), { lw: 0.03 });
-      x.fillStyle = g; x.beginPath(); x.arc(px + 0.04, py - 0.12, rr, 0, Math.PI * 2); x.fill();
-      return;
-    }
-    // stone chunks
-    const tt = ItemArt.T(Col.shade(sp.c1, (r - 0.5) * 0.3));
-    Art.facets(x, Art.blobPts(rnd, px, py - 0.1, 0.18 + r * 0.1, 0.13 + r * 0.08, 6, 0.35), px - 0.04, py - 0.14, tt, { lw: 0.035 });
+  // synchronous bake (texture export and tools)
+  sprite(d, ppt) {
+    return Art.cached('P|DEP2|' + d.id + '|' + ppt, () => {
+      const r = RockCore.raster(RockCore.depositScene(DepositArt.desc(d), TerrainSys.P), ppt, TerrainSys.P, ppt <= 48 ? 2 : 1);
+      const c = Art.canvas(Math.max(1, r.w), Math.max(1, r.h));
+      if (r.w && r.h) c.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0);
+      const bb = DepositArt.bbox(d);
+      return { canvas: c, ox: bb.x0 - r.ax / ppt, oy: bb.y0 - r.ay / ppt, w: r.w / ppt, h: r.h / ppt };
+    });
   },
 
-  // ---------------- per-frame spectacle ----------------
+  // ---------------- rarity: richness first, light second (8 tiers) ----------------
+  // 0 matte; 1 fine veins; 2 first glint facets and a rare shimmer; 3 soft inner glow, a spark about every 4 s;
+  // 4 slow pulse, small light spot, sparks; 5 shimmer wave over the facets, larger light spot;
+  // 6 floating splinters, refraction at the rim; 7 aura, ground haze, a very restrained light column
+  parts: 0,
+  frame: -1,
   dynamic(ctx, d, tm, night, zoom) {
     const t = d.tier;
-    const cx = d.x + 0.5 - Render.ox, cy = d.y + 0.6 - Render.oy;
+    if (DepositArt.frame !== App.frame) { DepositArt.frame = App.frame; DepositArt.parts = 0; }
+    if (t === 0) return;
+    const bb = DepositArt.bbox(d);
+    const cx = (bb.x0 + bb.x1) / 2 - Render.ox, cy = (bb.y0 + bb.y1) / 2 - Render.oy;
     const col = t === 7 ? Col.prism(tm, 0) : DATA.TIERS[t].color;
-    const fx = !App.settings.reducedFx;
+    const fx = !App.settings.reducedFx, ph = Art.phase(d.id);
+    const glow = (x, y, r, a, c) => { if (a <= 0.003) return; ctx.globalAlpha = a; ctx.drawImage(Sprites.glow(c || col), x - r, y - r, r * 2, r * 2); };
     ctx.globalCompositeOperation = 'lighter';
-    // night glow (all coloured tiers)
-    if (t >= 1 && night > 0.05) { ctx.globalAlpha = night * (0.25 + t * 0.07); ctx.drawImage(Sprites.glow(col), cx - 1.6, cy - 1.8, 3.2, 3.2); }
-    // far beacon for legendary and above: a soft vertical beam, stronger when zoomed out
-    if (t >= 4) {
-      const far = U.clamp((40 - zoom) / 28, 0.25, 1);
-      const pulse = 0.75 + 0.25 * Math.sin(tm * 2 + d.id);
-      ctx.globalAlpha = (0.32 + night * 0.3) * far * pulse;
-      ctx.drawImage(FxLib.tinted('beam', 0, col), cx - 0.9, cy - 9, 1.8, 9.4);
-    }
+    // at night every coloured find stays a landmark
+    if (night > 0.05) glow(cx, cy - 0.2, 1.4 + t * 0.12, night * (0.16 + t * 0.06));
+    // seen from far away: a soft marker for legendary and above (no beam)
+    if (t >= 4 && zoom < 16) glow(cx, cy - 0.3, 2.4, 0.22 * (16 - zoom) / 6);
+    const pulse = t >= 4 ? 0.72 + 0.28 * Math.sin(tm * 1.3 + ph * 6.28) : 1;
+    if (t >= 3) glow(cx, cy - 0.3, 0.75 + (t - 3) * 0.12, (0.1 + (t - 3) * 0.035) * pulse);
+    if (t >= 4) { ctx.globalAlpha = (0.1 + (t - 4) * 0.035) * pulse; const rx = 1.1 + (t - 4) * 0.35; ctx.drawImage(Sprites.glow(col), cx - rx, cy + 0.05 - rx * 0.45, rx * 2, rx * 0.9); }
     if (fx) {
-      // sparkle glints (frequency and size by rarity)
-      if (t >= 1) {
-        const n = Math.min(4, t);
-        for (let i = 0; i < n; i++) {
-          const ph = (tm * (0.35 + t * 0.08) + i / n + Art.phase(d.id + i)) % 1;
-          if (ph > 0.35) continue;
-          const k = Math.sin(ph / 0.35 * Math.PI);
-          const tl = d.tiles[(i * 7 + d.id) % d.tiles.length];
-          const s = (0.12 + t * 0.05) * k;
-          ctx.globalAlpha = k;
-          ctx.drawImage(FxLib.get('glint4'), tl[0] + 0.3 + ((i * 37) % 10) / 25 - Render.ox - s, tl[1] + ((i * 53) % 10) / 20 - Render.oy - s, s * 2, s * 2);
-        }
-      }
-      // legendary: light shimmer rising
-      if (t === 4) {
-        for (let i = 0; i < 3; i++) { const ph = (tm * 0.4 + i / 3) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.7; ctx.drawImage(FxLib.tinted('soft', 0, '#ffe08a'), cx - 0.12 + Math.sin(tm + i) * 0.25, cy - 0.6 - ph * 1.6, 0.24, 0.24); }
-      }
-      // mythic: floating shards circling
+      const spark = (k, every, life, rise, size) => {
+        if (DepositArt.parts >= 60) return;
+        const q = ((tm + ph * every + k * every / 3) % every) / life;
+        if (q > 1) return;
+        DepositArt.parts++;
+        const tl = d.tiles[(k * 7 + d.id) % d.tiles.length];
+        const x = tl[0] + 0.3 + ((k * 37 + d.id) % 10) / 25 - Render.ox, y = tl[1] + 0.25 - q * rise - Render.oy;
+        ctx.globalAlpha = Math.sin(q * Math.PI) * 0.85;
+        ctx.drawImage(FxLib.tinted('soft', 0, Col.mix(col, '#ffffff', 0.5)), x - size, y - size, size * 2, size * 2);
+      };
+      if (t === 2) spark(0, 3.2, 0.5, 0.05, 0.08);
+      if (t >= 3) spark(0, 4, 0.9, 0.55, 0.07);
+      if (t >= 4) spark(1, 3.1, 0.9, 0.6, 0.07);
+      if (t >= 5) spark(2, 2.7, 1.0, 0.7, 0.06);
+      // mythic: a shimmer wave runs across the facets
       if (t === 5) {
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        const T = ItemArt.T(DATA.RESOURCES[d.res].color);
-        for (let i = 0; i < 4; i++) {
-          const a = tm * 0.8 + i * Math.PI / 2;
-          const px = cx + Math.cos(a) * 0.75, py = cy - 0.9 + Math.sin(a) * 0.28 + Math.sin(tm * 2 + i) * 0.06;
-          ctx.save(); ctx.translate(px, py); ctx.rotate(a);
-          ctx.fillStyle = T.hi; ctx.beginPath(); ctx.moveTo(0, -0.16); ctx.lineTo(0.07, 0); ctx.lineTo(0, 0.1); ctx.lineTo(-0.07, 0); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = T.edge; ctx.lineWidth = 0.025; ctx.stroke();
+        const w = ((tm * 0.35 + ph) % 1.6) - 0.3, x = bb.x0 + (bb.x1 - bb.x0) * w - Render.ox;
+        ctx.save(); ctx.beginPath(); ctx.rect(bb.x0 - 0.3 - Render.ox, bb.y0 - 1.6 - Render.oy, bb.x1 - bb.x0 + 0.6, bb.y1 - bb.y0 + 1.8); ctx.clip();
+        ctx.globalAlpha = 0.16; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
+      }
+      // exotic: floating splinters, light broken at the rim
+      if (t === 6) {
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < 3; i++) {
+          if (DepositArt.parts >= 60) break; DepositArt.parts++;
+          const a = tm * 0.6 + i * 2.09 + ph * 6, px = cx + Math.cos(a) * 0.55, py = cy - 0.75 + Math.sin(a) * 0.18 + Math.sin(tm * 1.7 + i) * 0.05;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(a * 0.7);
+          const g = ctx.createLinearGradient(-0.05, -0.12, 0.05, 0.1); g.addColorStop(0, Col.mix(col, '#ffffff', 0.6)); g.addColorStop(1, Col.shade(col, -0.45));
+          ctx.globalAlpha = 0.95; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -0.13); ctx.lineTo(0.05, 0); ctx.lineTo(0, 0.09); ctx.lineTo(-0.05, 0); ctx.closePath(); ctx.fill();
           ctx.restore();
+          ctx.globalAlpha = 0.18; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.ellipse(px + 0.15, cy + 0.15, 0.06, 0.025, 0, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.35 + 0.2 * Math.sin(tm * 3); ctx.drawImage(Sprites.glow(col), cx - 1, cy - 1.7, 2, 2);
+        ctx.globalAlpha = 0.12; ctx.lineWidth = 0.035;
+        ctx.strokeStyle = '#ff6a8a'; ctx.beginPath(); ctx.ellipse(cx - 0.03, cy - 0.1, (bb.x1 - bb.x0) * 0.55, (bb.y1 - bb.y0) * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#6ab0ff'; ctx.beginPath(); ctx.ellipse(cx + 0.03, cy - 0.08, (bb.x1 - bb.x0) * 0.55, (bb.y1 - bb.y0) * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      // exotic: energy core, gravity rings and arcs
-      if (t === 6) {
-        ctx.globalAlpha = 0.8 + 0.2 * Math.sin(tm * 5); ctx.drawImage(Sprites.glow('#2ef2e0'), cx - 0.6, cy - 1.05, 1.2, 1.2);
-        ctx.globalAlpha = 1; ctx.drawImage(FxLib.get('soft'), cx - 0.2, cy - 0.65, 0.4, 0.4);
-        for (let i = 0; i < 2; i++) { const s = ((tm * 0.5 + i * 0.5) % 1); ctx.globalAlpha = (1 - s) * 0.7; ctx.drawImage(FxLib.tinted('ring', 0, '#2ef2e0'), cx - s * 1.4, cy - 0.45 - s * 0.55, s * 2.8, s * 1.1); }
-        if ((Math.floor(tm * 6) + d.id) % 4 === 0) { ctx.globalAlpha = 0.9; ctx.save(); ctx.translate(cx, cy - 0.45); ctx.rotate(tm * 7 % 6.28); ctx.drawImage(FxLib.tinted('bolt', Math.floor(tm * 6) % 3, '#bffff8'), -0.6, -0.2, 1.2, 0.4); ctx.restore(); }
-      }
-      // exquisite: prismatic light pillar and shimmering splinters
+      // exquisite: aura, ground haze, very restrained column
       if (t === 7) {
-        for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.45; ctx.drawImage(FxLib.tinted('beam', 0, Col.prism(tm, i * 120)), cx - 0.35 + (i - 1) * 0.12, cy - 5.5, 0.7, 5.6); }
-        for (let i = 0; i < 5; i++) { const a = tm * 0.9 + i * 1.256; ctx.globalAlpha = 0.9; const s = 0.18; ctx.drawImage(FxLib.tinted('glint4', 0, Col.prism(tm, i * 72)), cx + Math.cos(a) * 0.8 - s, cy - 0.8 + Math.sin(a) * 0.3 - s, s * 2, s * 2); }
+        glow(cx, cy - 0.4, 1.6, 0.14);
+        for (let i = 0; i < 2; i++) { const q = (tm * 0.25 + i * 0.5 + ph) % 1; ctx.globalAlpha = 0.1 * Math.sin(q * Math.PI); ctx.drawImage(Sprites.glow(Col.prism(tm, i * 160)), cx - 1.3 + q * 0.6, cy + 0.05 - 0.35, 2.6, 0.7); }
+        ctx.globalAlpha = 0.14; ctx.drawImage(FxLib.tinted('beam', 0, Col.prism(tm, 60)), cx - 0.22, cy - 4.6, 0.44, 4.6);
       }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';

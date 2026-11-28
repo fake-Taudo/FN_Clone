@@ -1,4 +1,61 @@
 // =====================================================================
+// STYLE: one source of truth for the ground and every object on it.
+// Light, grain and the shadow formula come from TerrainCore (the same
+// values the terrain bake uses); palette, dust and wind from the planet.
+// =====================================================================
+const STYLE = {
+  get light() { return TerrainCore.LIGHT; },          // towards the sun: azimuth 315°, elevation 45°
+  get grain() { return TerrainCore.GRAIN; },          // cells per tile, fine and clump amplitude
+  get V() { return RockCore.V; },                     // height projection (= Art.V)
+  palette() { return RockCore.palette(TerrainSys.P); },
+  get shadow() { return TerrainSys.P.shadow; },       // terrain shadow tone; shade = ground*s + 0.55*shadow*(1-s)
+  get dust() { return TerrainSys.P.col[0]; },
+  get wind() { return TerrainSys.P.wind; }
+};
+
+// =====================================================================
+// SpriteBank: baked object sprites (stones, rocks, deposits) from the
+// worker, three detail levels (16 / 40 / 96 px per tile), LRU budget.
+// =====================================================================
+const SpriteBank = {
+  B: [16, 40, 96],
+  cache: new Map(), pending: new Set(), bytes: 0,
+  budget() { return App.touch ? 40e6 : 60e6; },
+  bucket(ppt) { for (const b of SpriteBank.B) if (b >= ppt * 0.85) return b; return 96; },
+  clear() { for (const e of SpriteBank.cache.values()) if (e.img && e.img.close) e.img.close(); SpriteBank.cache.clear(); SpriteBank.pending.clear(); SpriteBank.bytes = 0; },
+  // key: identity without level; job: what the worker needs to build the scene; prio: lower = sooner
+  get(key, job, ppt, prio) {
+    const b = SpriteBank.bucket(ppt), g = TerrainSys.gen, k = key + '@' + b + '|' + g;
+    let e = SpriteBank.cache.get(k);
+    if (e) { e.used = App.frame; return e; }
+    if (!SpriteBank.pending.has(k) && TerrainSys.P) {
+      SpriteBank.pending.add(k);
+      TerrainSys.queue.push(Object.assign({ type: 'sprite', key: k, prio: prio === undefined ? 0.6 : prio, ppt: b, SS: b <= 48 ? 2 : 1, P: TerrainSys.P, gen: g }, job));
+    }
+    // meanwhile the nearest other level, scaled (no hole, no pop)
+    for (const ob of b === 96 ? [40, 16] : b === 40 ? [96, 16] : [40, 96]) { const f = SpriteBank.cache.get(key + '@' + ob + '|' + g); if (f) { f.used = App.frame; return f; } }
+    return null;
+  },
+  store(m) {
+    SpriteBank.pending.delete(m.key);
+    if (m.gen !== TerrainSys.gen) { if (m.bmp && m.bmp.close) m.bmp.close(); return; }
+    let img = m.bmp;
+    if (!img) { if (!m.w || !m.h) return; const c = Art.canvas(m.w, m.h); c.getContext('2d').putImageData(new ImageData(m.rgba, m.w, m.h), 0, 0); img = c; }
+    const e = { img, w: m.w, h: m.h, ax: m.ax, ay: m.ay, ppt: m.ppt, bytes: m.w * m.h * 4, used: App.frame };
+    SpriteBank.cache.set(m.key, e); SpriteBank.bytes += e.bytes;
+    if (SpriteBank.bytes > SpriteBank.budget()) {
+      const arr = [...SpriteBank.cache.entries()].sort((a, b) => a[1].used - b[1].used);
+      for (const [k, v] of arr) { if (SpriteBank.bytes <= SpriteBank.budget() * 0.8 || v.used >= App.frame - 2) break; SpriteBank.cache.delete(k); SpriteBank.bytes -= v.bytes; if (v.img.close) v.img.close(); }
+    }
+  },
+  // draw a sprite with its foot point at world (x, y), optional instance scale
+  draw(ctx, e, x, y, scale) {
+    const s = (scale || 1) / e.ppt;
+    ctx.drawImage(e.img, x - Render.ox - e.ax * s, y - Render.oy - e.ay * s, e.w * s, e.h * s);
+  }
+};
+
+// =====================================================================
 // RockArt: rock and prop sprites placed by the terrain (density driven).
 // 4 size classes (pebble group, boulder, findling, slab) x 6 shapes x
 // 4 geologies (basalt, sandstone, salt/gypsum, iron oxide) + mineral veins,
@@ -17,6 +74,12 @@ const RockArt = {
   sprite(kind, v, cls, geo, flag, ppt) {
     return Art.cached('P|RK|' + kind + '|' + v + '|' + cls + '|' + geo + '|' + flag + '|' + ppt, () => RockArt.make(kind, v, cls, geo, flag, ppt));
   },
+  // stones and rocks: baked by the worker from the shared model (RockCore), drawn crisp at near zoom
+  drawLive(ctx, pr, pk, ppt) {
+    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein }, ppt * pk.scale, 0.8);
+    if (e) SpriteBank.draw(ctx, e, pr[2], pr[3], pk.scale);
+  },
+  // other props (wrecks, debris, flora, pylons, pools, tracks)
   draw(ctx, pr, ox, oy, ppt) {
     const [kind, v, x, y, cls, geo, flag] = pr;
     const bucket = Art.bucket(ppt, 96);

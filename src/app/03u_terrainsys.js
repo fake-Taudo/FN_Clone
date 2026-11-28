@@ -17,14 +17,24 @@ const TerrainSys = {
       if (typeof v === 'function') parts.push(v.toString());
       else parts.push(k + ': ' + JSON.stringify(k === 'GT' || k === '_gc' ? null : v));
     }
+    const rparts = [];
+    for (const [k, v] of Object.entries(RockCore)) rparts.push(typeof v === 'function' ? v.toString() : k + ': ' + JSON.stringify(v));
     return 'const TerrainCore = {\n' + parts.join(',\n') + '\n};\n' +
+      'const RockCore = {\n' + rparts.join(',\n') + '\n};\n' +
+      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
+      ' const msg = { type: "sprite", key: j.key, gen: j.gen, w: r.w, h: r.h, ax: r.ax, ay: r.ay, ppt: j.ppt }; const tr = [];\n' +
+      ' if (typeof OffscreenCanvas !== "undefined" && r.w > 0 && r.h > 0) { const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp); }\n' +
+      ' else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); }\n' +
+      ' self.postMessage(msg, tr); };\n' +
       'self.onmessage = e => { const j = e.data; let r;\n' +
+      ' if (j.type === "sprite") { spriteJob(j); return; }\n' +
       ' try { r = TerrainCore.bake(j); } catch (err) { self.postMessage({ key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
       ' const msg = { key: j.key, gen: j.gen, w: r.w, h: r.h, mats: r.mats, props: r.props, lms: r.lms }; const tr = [];\n' +
       ' if (typeof OffscreenCanvas !== "undefined") {\n' +
       '  const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp);\n' +
       '  if (r.emis) { const oe = new OffscreenCanvas(r.w, r.h); oe.getContext("2d").putImageData(new ImageData(r.emis, r.w, r.h), 0, 0); msg.ebmp = oe.transferToImageBitmap(); tr.push(msg.ebmp); }\n' +
-      ' } else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); if (r.emis) { msg.emis = r.emis; tr.push(r.emis.buffer); } }\n' +
+      '  if (r.stones) { const os = new OffscreenCanvas(r.sw, r.sw); os.getContext("2d").putImageData(new ImageData(r.stones, r.sw, r.sw), 0, 0); msg.sbmp = os.transferToImageBitmap(); tr.push(msg.sbmp); msg.spad = r.spad; }\n' +
+      ' } else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); if (r.emis) { msg.emis = r.emis; tr.push(r.emis.buffer); } if (r.stones) { msg.stones = r.stones; msg.sw = r.sw; msg.spad = r.spad; tr.push(r.stones.buffer); } }\n' +
       ' self.postMessage(msg, tr); };';
   },
   init() {
@@ -50,6 +60,7 @@ const TerrainSys = {
     if (TerrainCore._gc) TerrainCore._gc.clear();
     TerrainSys.idle = TerrainSys.workers.slice();
     TerrainSys.matCache = new Map();
+    SpriteBank.clear();
   },
   key(cx, cy, L) { return cx + ',' + cy + ',' + L; },
   levelFor(ppt) {
@@ -62,7 +73,8 @@ const TerrainSys = {
     const list = World.depositsInRect(g.world, cx * S - 5, cy * S - 5, (cx + 1) * S + 5, (cy + 1) * S + 5);
     return list.map(d => {
       let sx = 0, sy = 0; for (const t of d.tiles) { sx += t[0] + 0.5; sy += t[1] + 0.5; }
-      return { x: sx / d.tiles.length, y: sy / d.tiles.length, r: 0.7 + Math.sqrt(d.tiles.length) * 0.55, tier: d.tier, col: DATA.RESOURCES[d.res].color };
+      const lead = DepositArt.lead(ItemArt.spec(d.res).c1 || DATA.RESOURCES[d.res].color, 0.6);
+      return { x: sx / d.tiles.length, y: sy / d.tiles.length, r: 0.7 + Math.sqrt(d.tiles.length) * 0.55, tier: d.tier, col: lead, tiles: d.tiles.map(t => [t[0], t[1]]), seed: d.id & 0xffff };
     });
   },
   request(g, cx, cy, L, prio) {
@@ -71,13 +83,13 @@ const TerrainSys = {
     const q = TerrainSys.queue.find(j => j.key === key);
     if (q) { q.prio = Math.min(q.prio, prio); return; }
     const deps = TerrainSys.depsFor(g, cx, cy);
-    TerrainSys.queue.push({ key, cx, cy, L, prio, S: CONFIG.chunkSize, res: TerrainSys.LEVELS[L], P: TerrainSys.P, deps, depKey: deps.length + ':' + deps.map(d => d.x.toFixed(1)).join(','), gen: TerrainSys.gen });
+    TerrainSys.queue.push({ key, cx, cy, L, prio, S: CONFIG.chunkSize, res: TerrainSys.LEVELS[L], P: TerrainSys.P, deps, depKey: deps.length + ':' + deps.map(d => d.x.toFixed(1) + d.seed).join(','), gen: TerrainSys.gen });
   },
   pump() {
     const Q = TerrainSys.queue;
     if (!Q.length) return;
     Q.sort((a, b) => a.prio - b.prio);
-    if (Q.length > 60) Q.length = 60;
+    if (Q.length > 60) { for (const j of Q.splice(60)) if (j.type === 'sprite') SpriteBank.pending.delete(j.key); }
     if (TerrainSys.workers.length) {
       while (TerrainSys.idle.length && Q.length) {
         const j = Q.shift(), w = TerrainSys.idle.pop();
@@ -88,18 +100,24 @@ const TerrainSys = {
     }
     // fallback: bake on the main thread in time slices (max ~2 ms per frame)
     const t0 = performance.now();
-    if (!TerrainSys.fallback) { const j = Q.shift(); TerrainSys.fallback = { job: j, it: TerrainCore.bakeIter(j) }; }
+    if (!TerrainSys.fallback) {
+      const j = Q.shift();
+      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
+      TerrainSys.fallback = { job: j, it };
+    }
     const F = TerrainSys.fallback;
     let r;
     do { r = F.it.next(); } while (!r.done && performance.now() - t0 < 2);
     if (r.done) {
       TerrainSys.fallback = null;
       const v = r.value;
-      TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms });
+      if (F.job.type === 'sprite') SpriteBank.store({ key: F.job.key, gen: F.job.gen, w: v.w, h: v.h, ax: v.ax, ay: v.ay, ppt: F.job.ppt, rgba: v.rgba });
+      else TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms, stones: v.stones, sw: v.sw, spad: v.spad });
     }
   },
   onResult(w, m) {
     TerrainSys.idle.push(w);
+    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
     const job = TerrainSys.inflight.get(m.key);
     TerrainSys.inflight.delete(m.key);
     if (!job || m.gen !== TerrainSys.gen || m.error) return;
@@ -111,9 +129,11 @@ const TerrainSys = {
       const c = Art.canvas(m.w, m.h); c.getContext('2d').putImageData(new ImageData(m.rgba, m.w, m.h), 0, 0); img = c;
       if (m.emis) { const e = Art.canvas(m.w, m.h); e.getContext('2d').putImageData(new ImageData(m.emis, m.w, m.h), 0, 0); em = e; }
     }
-    const bytes = m.w * m.h * 4 * (em ? 2 : 1);
+    let st = m.sbmp || null;
+    if (!st && m.stones) { const c = Art.canvas(m.sw, m.sw); c.getContext('2d').putImageData(new ImageData(m.stones, m.sw, m.sw), 0, 0); st = c; }
+    const bytes = m.w * m.h * 4 * (em ? 2 : 1) + (st ? st.width * st.height * 4 : 0);
     const S = CONFIG.chunkSize;
-    const e = { img, em, mats: m.mats, props: m.props, lms: m.lms, L: job.L, bytes, used: App.frame, born: App.now, comp: null, ox: job.cx * S, oy: job.cy * S };
+    const e = { img, em, mats: m.mats, props: m.props, lms: m.lms, L: job.L, bytes, used: App.frame, born: App.now, comp: null, rocks: !!st, st, spad: m.spad || 2, ox: job.cx * S, oy: job.cy * S };
     TerrainSys.cache.set(job.key, e);
     TerrainSys.bytes += bytes;
     TerrainSys.matCache.set(job.cx + ',' + job.cy, m.mats);
@@ -134,7 +154,7 @@ const TerrainSys = {
     // drop every cross-fade that still points at an evicted image, then release the bitmaps
     for (const [k, st] of TerrainSys.shown) if (st.e.dead || (st.from && st.from.dead)) TerrainSys.shown.delete(k);
     if (TerrainSys.visible) TerrainSys.visible = TerrainSys.visible.filter(e => !e.dead);
-    for (const e of dead) { if (e.img && e.img.close) e.img.close(); if (e.em && e.em.close) e.em.close(); e.comp = null; }
+    for (const e of dead) { if (e.img && e.img.close) e.img.close(); if (e.em && e.em.close) e.em.close(); if (e.st && e.st.close) e.st.close(); e.comp = null; e.st = null; }
   },
   // best available image for a chunk: exact level, else the nearest other level
   best(cx, cy, L) {
@@ -185,7 +205,7 @@ const TerrainSys = {
       const st = TerrainSys.shown.get(ck);
       let img = e.img;
       if (bakeProps) {
-        if ((!e.comp || e.compL !== L) && e.props && e.props.length && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
+        if ((!e.comp || e.compL !== L) && e.props && e.props.some(TerrainSys.extraProp) && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
         if (e.comp) img = e.comp;
       }
       if (st.fading && !App.settings.reducedFx) {
@@ -208,26 +228,44 @@ const TerrainSys = {
     TerrainSys.pump();
   },
   shown: new Map(),
+  // props that are not stones (wrecks, debris, flora, pylons, pools, tracks): stones and rocks are baked by the worker
+  extraProp(pr) { return !RockCore.pick(pr, TerrainSys.P); },
   composite(e) {
     const S = CONFIG.chunkSize, w = e.img.width, ppt = w / S;
     const c = Art.canvas(w, w), x = c.getContext('2d');
     x.drawImage(e.img, 0, 0);
-    // chunk origin from any prop is not needed: props carry world coords; recover origin from the cache key
     x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
-    for (const pr of e.props) RockArt.draw(x, pr, 0, 0, ppt);
+    for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
     return c;
   },
   // live props at close zoom (crisp, culled)
-  drawProps(ctx, vr) {
+  // live props at near zoom; large rocks (class L) are y-sorted with figures and buildings.
+  // Stones on tiles that carry a building or a belt are cleared away (construction removes them).
+  drawProps(ctx, vr, g) {
+    TerrainSys.tall.length = 0;
+    // baked stone layers of the far levels (margins keep stones on chunk borders whole); above tracks and decals
+    const S = CONFIG.chunkSize;
+    for (const e of TerrainSys.visible) if (e.st) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
     if (!TerrainSys.liveProps) return;
-    const ppt = Render.ppt();
+    const ppt = Render.ppt(), P = TerrainSys.P;
     for (const e of TerrainSys.visible) {
       if (!e.props) continue;
+      const baked = e.rocks; // fallback image of a far level: its stones are already in the picture
       for (const pr of e.props) {
         if (pr[2] < vr.x0 - 3 || pr[2] > vr.x1 + 3 || pr[3] < vr.y0 - 3 || pr[3] > vr.y1 + 3) continue;
-        RockArt.draw(ctx, pr, Render.ox, Render.oy, ppt);
+        const pk = RockCore.pick(pr, P);
+        if (!pk) { RockArt.draw(ctx, pr, Render.ox, Render.oy, ppt); continue; }
+        if (baked) continue;
+        if (g && g.occ.has(U.tileKey(Math.floor(pr[2]), Math.floor(pr[3])))) continue;
+        if (pk.size === 2 && pk.fam !== 3 && pk.fam !== 7) { TerrainSys.tall.push([pr, pk]); continue; }
+        RockArt.drawLive(ctx, pr, pk, ppt);
       }
     }
+  },
+  tall: [],
+  sortProps(items) {
+    const ppt = Render.ppt();
+    for (const [pr, pk] of TerrainSys.tall) items.push({ kind: 'rock', key: pr[3] + 0.32 * pk.scale, draw: c => RockArt.drawLive(c, pr, pk, ppt) });
   },
   // night emission (lava, grid lines, bioluminescence, sparkles), additive after the grade
   drawEmission(ctx, night, tm) {

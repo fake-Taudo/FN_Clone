@@ -29,7 +29,6 @@ const Frame = {
     let pt = P ? performance.now() : 0;
     const mark = k => { if (!P) return; const n = performance.now(); P[k] = (P[k] || 0) * 0.95 + (n - pt) * 0.05; pt = n; };
     Render.drawTerrain(ctx, g, vr); mark('terrain');
-    Render.drawDecor(ctx, g, vr);
     // collect visible buildings
     const S = CONFIG.chunkSize;
     const vis = Frame.vis || (Frame.vis = []);
@@ -52,13 +51,17 @@ const Frame = {
     Ground.drawWear(ctx, vr);
     Ground.drawFoundations(ctx, vis);
     if (typeof Intro !== 'undefined' && Intro.groundDecals) Intro.groundDecals(ctx, g);
-    Render.drawPrints(ctx); mark('decor');
+    Render.drawPrints(ctx);
+    // stones and rocks always above ground decals (tracks, paths, scorch marks), large ones are y-sorted below
+    Render.drawDecor(ctx, g, vr); mark('decor');
     const deps = Frame.deps || (Frame.deps = []);
     deps.length = 0;
     World.depositsInRect(g.world, vr.x0 - 2, vr.y0 - 2, vr.x1 + 2, vr.y1 + 2, deps);
     const dppt = Art.bucket(Render.ppt(), 96);
-    for (const d of deps) { const r = Ground.depositRing(d, Math.min(64, dppt)); ctx.drawImage(r.canvas, r.ox - Render.ox, r.oy - Render.oy, r.w, r.h); }
-    for (const d of deps) { const s = DepositArt.sprite(d, dppt); ctx.drawImage(s.canvas, s.ox - Render.ox, s.oy - Render.oy, s.w, s.h); }
+    // deposits: the ore field is part of the ground bake; the finds on it are baked object sprites
+    const pptNow = Render.ppt();
+    for (const d of deps) DepositArt.draw(ctx, d, pptNow);
+    void dppt;
     mark('deposits');
     if (App.debug.chunkBorders) Frame.chunkBorders(ctx, vr);
     // layer 1: flat things (paths, belts, belt items)
@@ -111,6 +114,7 @@ const Frame = {
     const playerItem = { kind: 'p', key: ay };
     if (!(typeof Intro !== 'undefined' && Intro.hidePlayer)) items.push(playerItem);
     if (typeof Intro !== 'undefined' && Intro.sortItems) Intro.sortItems(items, g);
+    TerrainSys.sortProps(items);
     items.sort((a, b) => a.key - b.key);
     let target = ctx, xctx = null, occluded = false;
     const pi = items.indexOf(playerItem);
