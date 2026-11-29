@@ -32,6 +32,7 @@ const MainLoop = {
       else MainLoop.newGame();
     };
     $('#btn-title-settings').onclick = () => MainLoop.titleSettings();
+    Legal.bind($('#screen-title'));
     requestAnimationFrame(MainLoop.frame);
     // debug: ?intro=force plays the intro in a throw-away game (nothing is saved), ?intro=t:5.5 seeks and holds
     const dbg = Intro.debugParam();
@@ -346,5 +347,5 @@ const MainLoop = {
 };
 
 // Small handle for automated tests and power users (read-only use recommended).
-window.__AO__ = { Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, RockCore, SpriteBank, STYLE, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
+window.__AO__ = { Legal, Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, RockCore, SpriteBank, STYLE, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
 MainLoop.boot();

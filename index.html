@@ -718,6 +718,8 @@ select.sel { min-height: 40px; border-radius: 10px; background: #241c2a; color: 
 
 /* ---------- modal / menus ---------- */
 #modal-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+/* on the title screen dialogs (settings, legal texts, confirmations) sit above it */
+body:has(#screen-title:not(.hidden):not(.leaving)) #modal-root { z-index: 103; }
 .modal-back { position: absolute; inset: 0; background: rgba(6, 3, 8, .62); pointer-events: auto; animation: fade-in 180ms var(--ease); display: grid; place-items: center; padding: calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal)); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .modal { width: min(980px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; animation: pop-in 200ms cubic-bezier(.215,.61,.355,1); }
@@ -956,6 +958,18 @@ body.hud-in #hud-left, body.hud-in #hud-right, body.hud-in #actions, body.hud-in
 #money { display: inline-block; transform-origin: left center; }
 #money { white-space: nowrap; }
 
+/* legal texts (Impressum, Datenschutz) */
+.title-legal { display: flex; gap: 4px; justify-content: center; align-items: center; margin: 6px 0 0; color: #cdbfb4; font-size: 13px; }
+.title-legal a { color: #e9dccf; text-decoration: none; padding: 12px 10px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.title-legal a:hover, .title-legal a:focus-visible { text-decoration: underline; }
+.legal { font-size: 14px; line-height: 1.55; }
+.legal h3 { font-size: 15px; margin: 18px 0 4px; }
+.legal h3:first-child { margin-top: 4px; }
+.legal p, .legal ul { margin: 0 0 8px; }
+.legal ul { padding-left: 20px; }
+.legal a { color: var(--accent, #ffb070); word-break: break-word; }
+.legal .legal-stand { opacity: .7; font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -1048,9 +1062,50 @@ body.hud-in #hud-left, body.hud-in #hud-right, body.hud-in #actions, body.hud-in
       <button id="btn-title-settings" class="tbtn ghost">Einstellungen</button>
     </div>
     <p class="title-version" id="title-version"></p>
+    <p class="title-legal"><a href="impressum.html" data-legal-open="impressum">Impressum</a><span aria-hidden="true">·</span><a href="datenschutz.html" data-legal-open="datenschutz">Datenschutz</a></p>
   </div>
 </div>
 <div id="screen-fx" class="screen hidden"><canvas id="fx-canvas"></canvas><div class="fx-text"></div><button class="pill fx-skip" aria-label="Intro überspringen (Leertaste, Enter oder Esc)">Überspringen</button></div>
+<template id="legal-src"><section data-legal="impressum" data-title="Impressum">
+<h3>Angaben gemäß § 5 DDG</h3>
+<p>Paul Matuszek<br>Sonnenweg 2<br>40667 Meerbusch<br>Deutschland</p>
+<h3>Kontakt</h3>
+<p>E-Mail: <b>[Kontaktadresse fehlt]</b></p>
+<h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+<p>Paul Matuszek, Anschrift wie oben</p>
+<h3>Haftung für Inhalte</h3>
+<p>Die Inhalte dieses Spiels wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Als Diensteanbieter bin ich für eigene Inhalte nach den allgemeinen Gesetzen verantwortlich.</p>
+<h3>Urheberrecht</h3>
+<p>Grafiken, Texte, Klänge und Programmcode dieses Spiels sind urheberrechtlich geschützt. Eine Vervielfältigung oder Verwendung außerhalb der Grenzen des Urheberrechts bedarf der vorherigen Zustimmung.</p>
+</section>
+<section data-legal="datenschutz" data-title="Datenschutzerklärung">
+<p class="legal-stand">Stand: 29. November 2026</p>
+<h3>1. Verantwortlicher</h3>
+<p>Verantwortlich für die Datenverarbeitung im Sinne der Datenschutz-Grundverordnung (DSGVO):<br>Paul Matuszek, Sonnenweg 2, 40667 Meerbusch, Deutschland<br>E-Mail: <b>[Kontaktadresse fehlt]</b></p>
+<h3>2. Das Wichtigste in Kürze</h3>
+<p>Ares Outpost ist ein Browserspiel, das vollständig auf deinem Gerät läuft. Es gibt kein Benutzerkonto, keine Anmeldung, keine Cookies, kein Tracking, keine Werbung, keine Analyse-Werkzeuge und keine eingebundenen Inhalte von Drittanbietern (keine externen Schriften, Skripte oder Videos). Dein Spielstand wird nicht an einen Server übertragen.</p>
+<h3>3. Bereitstellung der Website (Hosting, Server-Logdateien)</h3>
+<p>Das Spiel wird als statische Website über den Hosting-Anbieter Render Services, Inc. (USA) ausgeliefert. Beim Aufruf überträgt dein Browser technisch notwendige Daten an den Server des Anbieters, der diese kurzzeitig in Logdateien speichert: IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, übertragene Datenmenge, Statuscode, Referrer-URL sowie Browser und Betriebssystem (User-Agent).</p>
+<p>Zweck ist die Auslieferung des Spiels sowie die Sicherheit und Stabilität des Betriebs (Abwehr von Angriffen, Fehleranalyse). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in einer sicheren und funktionsfähigen Bereitstellung. Ich werte diese Daten nicht aus und führe sie nicht mit anderen Daten zusammen. Die Speicherdauer richtet sich nach den Vorgaben des Hosting-Anbieters.</p>
+<p>Render verarbeitet die Daten in meinem Auftrag (Art. 28 DSGVO). Dabei können Daten in die USA übermittelt werden. Die Übermittlung stützt sich auf die EU-Standardvertragsklauseln bzw., soweit der Anbieter zertifiziert ist, auf das EU-US Data Privacy Framework (Art. 45, 46 DSGVO). Weitere Informationen: <a href="https://render.com/privacy" target="_blank" rel="noopener noreferrer">render.com/privacy</a>.</p>
+<h3>4. Speicherung auf deinem Gerät (Local Storage)</h3>
+<p>Damit du weiterspielen kannst, speichert das Spiel im lokalen Speicher deines Browsers (Local Storage) ausschließlich auf deinem Gerät:</p>
+<ul><li><b>aresOutpost.save</b> und <b>aresOutpost.backup</b>: dein Spielstand und eine Sicherungskopie (Fortschritt, Gebäude, Ressourcen, Zeitpunkt des letzten Speicherns für den Offline-Ertrag),</li>
+<li><b>aresOutpost.settings</b>: deine Einstellungen (Ton, Grafik, Bedienung).</li></ul>
+<p>Diese Daten enthalten keine Angaben zu deiner Person und werden nicht an mich oder Dritte übertragen. Die Speicherung ist unbedingt erforderlich, um den von dir gewünschten Dienst (das Spiel mit Spielstand) bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG); soweit personenbezogene Daten betroffen sein sollten, ist Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO. Du kannst die Daten jederzeit löschen: im Spiel unter Einstellungen → „Spielstand löschen“ oder über die Einstellungen deines Browsers (Websitedaten löschen).</p>
+<h3>5. Export und Import des Spielstands</h3>
+<p>Wenn du deinen Spielstand exportierst, wird er als Text angezeigt und auf deinen Wunsch in die Zwischenablage deines Geräts kopiert. Was du mit diesem Text machst, entscheidest du selbst; das Spiel überträgt ihn nirgendwohin.</p>
+<h3>6. Kontakt per E-Mail</h3>
+<p>Wenn du mir eine E-Mail schreibst, verarbeite ich deine E-Mail-Adresse und den Inhalt deiner Nachricht, um dein Anliegen zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen) bzw. Art. 6 Abs. 1 lit. b DSGVO, wenn deine Anfrage auf einen Vertrag gerichtet ist. Die Daten werden gelöscht, sobald die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Für den E-Mail-Empfang nutze ich den Dienst iCloud Mail der Apple Inc.</p>
+<h3>7. Deine Rechte</h3>
+<p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (Art. 21). Wende dich dafür formlos an die oben genannte E-Mail-Adresse.</p>
+<p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei der für mich zuständigen Behörde: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Kavalleriestraße 2–4, 40213 Düsseldorf, <a href="https://www.ldi.nrw.de" target="_blank" rel="noopener noreferrer">www.ldi.nrw.de</a>.</p>
+<h3>8. Keine automatisierte Entscheidungsfindung</h3>
+<p>Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling statt.</p>
+<h3>9. Änderungen</h3>
+<p>Ich passe diese Datenschutzerklärung an, wenn sich das Spiel oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+</section>
+</template>
 <script>
 (function(){
 "use strict";
@@ -14712,6 +14767,8 @@ const Menus = {
     wrap.append(h('h3', { text: 'Tutorial' }));
     wrap.append(h('div', { class: 'ip-actions' }, h('button', { class: 'btn', onclick: () => { Tutorial.restart(); UI.closeModal(); } }, 'Tutorial neu starten'),
       h('button', { class: 'btn', onclick: () => { UI.closeModal(); Intro.begin(App.g, { replay: true }); } }, 'Intro erneut ansehen')));
+    wrap.append(h('h3', { text: 'Rechtliches' }));
+    wrap.append(h('div', { class: 'ip-actions' }, h('button', { class: 'btn', onclick: () => Legal.open('impressum') }, 'Impressum'), h('button', { class: 'btn', onclick: () => Legal.open('datenschutz') }, 'Datenschutzerklärung')));
     wrap.append(h('p', { class: 'muted', style: { marginTop: '14px' }, text: GAME_TITLE + ' · Version ' + GAME_VERSION + ' · Spielstand-Format ' + SAVE_VERSION + ' · Währung: ' + CURRENCY_NAME + ' (' + CURRENCY_SHORT + ')' }));
     wrap.append(h('p', { class: 'muted', text: 'Tastatur: WASD laufen · Shift sprinten · B Bauen · R Drehen · Q Pipette · F Scanner · M Karte · Z/Y Rückgängig/Wiederholen · Entf Abreißen · 1–9 Favoriten · Shift+Ziehen Auswahl · Strg+Shift+D Debug' }));
     body.append(wrap);
@@ -17215,6 +17272,35 @@ const Intro = {
   }
 };
 
+// ===== src/app/16_legal.js =====
+// =====================================================================
+// Legal: Impressum and Datenschutzerklärung as in-game dialogs. The texts
+// live once in src/legal.html; the build embeds them (template#legal-src)
+// and also writes impressum.html / datenschutz.html for direct links.
+// =====================================================================
+const Legal = {
+  section(kind) {
+    const t = document.getElementById('legal-src');
+    return t && t.content ? t.content.querySelector('section[data-legal="' + kind + '"]') : null;
+  },
+  open(kind) {
+    const s = Legal.section(kind);
+    if (!s) { location.href = kind + '.html'; return; }
+    const other = kind === 'impressum' ? 'datenschutz' : 'impressum';
+    const body = h('div', { class: 'modal-body legal' });
+    body.append(s.cloneNode(true));
+    const m = h('div', { class: 'modal small', role: 'dialog', 'aria-label': s.dataset.title },
+      h('div', { class: 'modal-head' }, h('h2', { text: s.dataset.title }), h('button', { class: 'icon-btn small', 'aria-label': 'Schließen', onclick: () => UI.closeModal() }, '✕')),
+      body,
+      h('div', { class: 'modal-foot' }, h('button', { class: 'btn', onclick: () => Legal.open(other) }, other === 'impressum' ? 'Impressum' : 'Datenschutz'), h('button', { class: 'btn accent', onclick: () => UI.closeModal() }, 'Schließen')));
+    UI.openModal(m);
+  },
+  // links with data-legal-open open the dialog; without script they lead to the standalone pages
+  bind(root) {
+    for (const a of (root || document).querySelectorAll('[data-legal-open]')) a.addEventListener('click', e => { e.preventDefault(); Legal.open(a.dataset.legalOpen); });
+  }
+};
+
 // ===== src/app/99_main.js =====
 // =====================================================================
 // MainLoop: boot, title, game start, fixed-step loop, saving, offline, events
@@ -17250,6 +17336,7 @@ const MainLoop = {
       else MainLoop.newGame();
     };
     $('#btn-title-settings').onclick = () => MainLoop.titleSettings();
+    Legal.bind($('#screen-title'));
     requestAnimationFrame(MainLoop.frame);
     // debug: ?intro=force plays the intro in a throw-away game (nothing is saved), ?intro=t:5.5 seeks and holds
     const dbg = Intro.debugParam();
@@ -17564,7 +17651,7 @@ const MainLoop = {
 };
 
 // Small handle for automated tests and power users (read-only use recommended).
-window.__AO__ = { Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, RockCore, SpriteBank, STYLE, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
+window.__AO__ = { Legal, Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, RockCore, SpriteBank, STYLE, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
 MainLoop.boot();
 
 })();

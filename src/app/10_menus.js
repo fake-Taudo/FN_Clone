@@ -416,6 +416,8 @@ const Menus = {
     wrap.append(h('h3', { text: 'Tutorial' }));
     wrap.append(h('div', { class: 'ip-actions' }, h('button', { class: 'btn', onclick: () => { Tutorial.restart(); UI.closeModal(); } }, 'Tutorial neu starten'),
       h('button', { class: 'btn', onclick: () => { UI.closeModal(); Intro.begin(App.g, { replay: true }); } }, 'Intro erneut ansehen')));
+    wrap.append(h('h3', { text: 'Rechtliches' }));
+    wrap.append(h('div', { class: 'ip-actions' }, h('button', { class: 'btn', onclick: () => Legal.open('impressum') }, 'Impressum'), h('button', { class: 'btn', onclick: () => Legal.open('datenschutz') }, 'Datenschutzerklärung')));
     wrap.append(h('p', { class: 'muted', style: { marginTop: '14px' }, text: GAME_TITLE + ' · Version ' + GAME_VERSION + ' · Spielstand-Format ' + SAVE_VERSION + ' · Währung: ' + CURRENCY_NAME + ' (' + CURRENCY_SHORT + ')' }));
     wrap.append(h('p', { class: 'muted', text: 'Tastatur: WASD laufen · Shift sprinten · B Bauen · R Drehen · Q Pipette · F Scanner · M Karte · Z/Y Rückgängig/Wiederholen · Entf Abreißen · 1–9 Favoriten · Shift+Ziehen Auswahl · Strg+Shift+D Debug' }));
     body.append(wrap);
