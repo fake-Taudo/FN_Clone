@@ -32,25 +32,82 @@ const RockCore = {
     return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
   },
   mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; },
-  // keep a stone tone inside the ground palette: hue within ±25°, saturation <= ground + 10 %,
-  // lightness at least 14 L* away from the ground (figure-ground)
-  fit(t, g, dir, minD) {
-    minD = minD || 14;
+  // keep a stone tone inside the ground palette: hue within ±8° of the nearest ground palette hue (±6° tint and shading stay inside ±25°),
+  // saturation <= rendered ground + 5 % (lightness is calibrated separately, see makePalette())
+  fit(t, G, hues) {
+    const R = RockCore, hg = R.rgb2hsl(G), ht = R.rgb2hsl(t);
+    let ref = hg[0], best = 1e9;
+    for (const h of hues) { const d = Math.abs(((ht[0] - h + 540) % 360) - 180); if (d < best) { best = d; ref = h; } }
+    let dh = ((ht[0] - ref + 540) % 360) - 180;
+    if (ht[1] < 0.04) dh = 0;
+    dh = Math.max(-8, Math.min(8, dh));
+    return [ref + dh, Math.min(ht[1], hg[1] + 0.05), ht[2]];
+  },
+  // figure-ground of two small rendered test stones in colour c (round boulder and angular block; same
+  // shading, dust and grain as every stone): mean per-pixel |L* - Lg| of the body, the weaker form decides
+  probe(c, P, Lg) {
+    const R = RockCore; let worst = 1e9;
+    for (let f = 0; f < 2; f++) {
+      const rnd = TerrainCore.rng(0x9A1E77 + f);
+      const sh = f ? R.poly(0, 0, 0.32, 0.3, rnd, { tilt: 0.3 }) : R.round(0, 0, 0.32, 0.22, rnd, { k: 0.5, lobe: 0.3, m: 0, rough: 0.02 });
+      sh.m = 0;
+      const r = R.raster({ shapes: [sh], mats: [R.mat(c, { spots: 0.6, crack: 0.5 })] }, 11, P, 1);
+      let d = 0, n = 0;
+      for (let i = 0; i < r.w * r.h; i++) if (r.rgba[i * 4 + 3] >= 250) { d += Math.abs(R.Lstar([r.rgba[i * 4] / 255, r.rgba[i * 4 + 1] / 255, r.rgba[i * 4 + 2] / 255]) - Lg); n++; }
+      worst = Math.min(worst, n ? d / n : 0);
+    }
+    return worst;
+  },
+  // stone deposits: the leading colour stays readable, bound to the ground hue ±25°, 14 L* figure-ground
+  fitLead(t, g, dir) {
     const R = RockCore, hg = R.rgb2hsl(g), ht = R.rgb2hsl(t);
     let dh = ((ht[0] - hg[0] + 540) % 360) - 180;
     if (ht[1] < 0.04) dh = 0;
     dh = Math.max(-25, Math.min(25, dh));
-    let s = Math.min(ht[1], hg[1] + 0.1), l = ht[2];
-    let c = R.hsl2rgb(hg[0] + dh, s, l);
+    const s = Math.min(ht[1], hg[1] + 0.1);
+    let l = ht[2], c = R.hsl2rgb(hg[0] + dh, s, l);
     const Lg = R.Lstar(g);
-    for (let k = 0; k < 40 && Math.abs(R.Lstar(c) - Lg) < minD; k++) { l = Math.max(0.02, Math.min(0.97, l + (dir || (R.Lstar(c) < Lg ? -1 : 1)) * 0.02)); c = R.hsl2rgb(hg[0] + dh, s, l); }
+    for (let k = 0; k < 40 && Math.abs(R.Lstar(c) - Lg) < 14; k++) { l = Math.max(0.02, Math.min(0.97, l + (dir || (R.Lstar(c) < Lg ? -1 : 1)) * 0.02)); c = R.hsl2rgb(hg[0] + dh, s, l); }
     return c;
   },
+  _pc: null,
   palette(P) {
     if (P._rp) return P._rp;
+    // computed once per planet and seed (jobs to the worker carry fresh copies of P); the cache is created
+    // lazily because the worker rebuilds this object from source text
+    if (!(RockCore._pc instanceof Map)) RockCore._pc = new Map();
+    const key = P.k + '|' + P.seed + '|' + P.col.map(q => q.join(',')).join(';');
+    const hit = RockCore._pc.get(key);
+    if (hit) { P._rp = hit; return hit; }
+    const rp = RockCore.makePalette(P);
+    RockCore._pc.set(key, rp); if (RockCore._pc.size > 8) RockCore._pc.delete(RockCore._pc.keys().next().value);
+    P._rp = rp;
+    return rp;
+  },
+  makePalette(P) {
+    TerrainCore.init();
     const R = RockCore, c = P.col, z = P.zones;
     const g = R.mix(R.mix(c[0], c[1], 0.5), c[2], 0.3);
-    const dark = R.Lstar(g) < 32;
+    // reference for the rendered ground: mean colour and hues of three small real ground bakes (zones, hillshade, grain)
+    let G; const bins = new Array(36).fill(0), hues = [];
+    { const PL = P.landing ? P : Object.assign({}, P, { landing: [16, 16] }), run = it => { let r = it.next(); while (!r.done) r = it.next(); return r.value; };
+      let sr = 0, sg = 0, sb = 0, n = 0, ns = 0;
+      for (const [cx, cy] of [[6, 4], [-4, 2], [3, -5]]) { // 16-tile samples, outside the chunk cache
+        const job = { cx, cy, S: 16, res: 2, P: PL, deps: [] }, r = run(TerrainCore.pixelIter(job, run(TerrainCore.gridIter(job, 2))));
+        for (let i = 0; i < r.w * r.h; i++) {
+          const q = [r.rgba[i * 4] / 255, r.rgba[i * 4 + 1] / 255, r.rgba[i * 4 + 2] / 255], h = R.rgb2hsl(q);
+          sr += q[0]; sg += q[1]; sb += q[2]; n++;
+          if (h[1] >= 0.08) { bins[Math.floor(h[0] / 10) % 36]++; ns++; }
+        }
+      }
+      G = [sr / n, sg / n, sb / n];
+      // the ground palette = hues the rendered ground really shows (10° bins with >= 3 % of its coloured pixels)
+      for (let b = 0; b < 36; b++) if (bins[b] >= ns * 0.03) hues.push(b * 10 + 5); }
+    // stones take their hue from the colour family of the dust that coats them (two-family grounds such as
+    // green dust on violet sand would otherwise mix into off-palette greys)
+    { const dh = R.rgb2hsl(c[0]); if (dh[1] >= 0.06) { const near = hues.filter(h => Math.abs(((h - dh[0] + 540) % 360) - 180) <= 45); if (near.length) hues.splice(0, hues.length, ...near); } }
+    if (!hues.length) hues.push(R.rgb2hsl(G)[0]);
+    const dark = R.Lstar(G) < 32;
     const k = (a, f) => a.map(v => Math.min(1, v * f));
     const raw = [
       k(R.mix(c[4], c[2], 0.3), 0.78),   // 0 rust basalt (dark)
@@ -61,9 +118,22 @@ const RockCore = {
       k(c[4], 0.55)                     // 5 black basalt
     ];
     const dirs = dark ? [1, 1, 1, 1, 1, 1] : [-1, -1, 1, 1, -1, -1];
-    const tones = raw.map((t, i) => R.fit(t, g, dirs[i], dark ? 14 + [0, 5, 10, 15, 7, 3][i] : 14));
-    P._rp = { tones, ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0 };
-    return P._rp;
+    const hsl = raw.map(t => R.fit(t, G, hues));
+    // figure-ground: the rendered body (shading, dust coat, grain) keeps a mean per-pixel distance of >= 18 L* (test threshold 12; margin for the form variety)
+    // from the rendered ground. Calibrated once per planet with two small test rasters; the lightness moves
+    // (bisection) only as far as needed, in the tone's own direction, the other way if that cannot reach it.
+    P._rp = { tones: hsl.map(h => R.hsl2rgb(h[0], h[1], h[2])), ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0 };
+    const Lg = R.Lstar(G);
+    const tones = hsl.map((h, i) => {
+      const minD = 18 + (dark ? [0, 3, 5, 8, 4, 1][i] : 0), col = l => R.hsl2rgb(h[0], h[1], l), ok = l => R.probe(col(l), P, Lg) >= minD;
+      if (ok(h[2])) return col(h[2]);
+      const search = d => { const end = d > 0 ? 0.95 : 0.04; if (!ok(end)) return null; let a = h[2], b = end; for (let k = 0; k < 5; k++) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; } return b; };
+      let l = search(dirs[i]); if (l === null) l = search(-dirs[i]);
+      return col(l === null ? (dirs[i] > 0 ? 0.97 : 0.03) : l);
+    });
+    // iron crust of concretions: rust bound to the planet palette (no fixed orange on cool planets)
+    const rh = R.fit([0.55, 0.26, 0.12], G, hues), rust = R.hsl2rgb(rh[0], Math.min(rh[1], 0.5), 0.33);
+    return { tones, ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0, rust, Lg, dark };
   },
 
   // ---------------- which model a terrain prop uses (own hash stream) ----------------
@@ -81,8 +151,8 @@ const RockCore = {
     else if (kind === 'crystal') { fam = 10; size = cls ? 2 : 1; }
     else if (kind === 'voidshard') { fam = 11; size = cls ? 2 : 1; }
     else return null;
-    const vi = (h >>> 9) & 3, sc = [0.9, 1, 1.1][(h >>> 13) % 3];
-    return { fam, size, vi, vein: flag ? 1 : 0, scale: sc, key: fam + '.' + size + '.' + vi + '.' + (flag ? 1 : 0) };
+    const vi = (h >>> 9) & 3, sc = [0.9, 1, 1.1][(h >>> 13) % 3], tv = TerrainCore.hi(h & 0xffff, h >>> 16, 0x71A7) % 3;
+    return { fam, size, vi, vein: flag ? 1 : 0, tv, scale: sc, key: fam + '.' + size + '.' + vi + '.' + (flag ? 1 : 0) + '.' + tv };
   },
 
   // ---------------- shapes ----------------
@@ -166,7 +236,13 @@ const RockCore = {
   // ---------------- scenes ----------------
   // material: kind 0 stone, 1 crystal, 2 metal ore, 3 salt, 4 ice, 5 powder, 6 lava rock
   mat(c, o = {}) { return Object.assign({ c, kind: 0, crack: 0.4, strata: 0, spots: 0.5, vein: 0, vc: null, dust: 0.3, grain: 1, rust: 0 }, o); },
-  scene(fam, size, vi, vein, P) {
+  // colour variant of an instance (own hash stream): lighter/warmer/less saturated, neutral, darker/cooler/more saturated
+  TINT: [[0.06, 6, -0.08], [0, 0, 0], [-0.06, -6, 0.08]],
+  tint(c, t) {
+    const R = RockCore, h = R.rgb2hsl(c);
+    return R.hsl2rgb(h[0] + t[1], Math.max(0, Math.min(1, h[1] * (1 + t[2]))), Math.max(0, Math.min(1, h[2] * (1 + t[0]))));
+  },
+  scene(fam, size, vi, vein, P, tv) {
     const R = RockCore, T = TerrainCore, pal = R.palette(P), tn = pal.tones;
     const rnd = T.rng(T.hi(fam * 131 + size * 17 + vi, vein, 0x5CE7E));
     const D = [0.42, 0.74, 1.28][size], Rr = D / 2;
@@ -204,11 +280,11 @@ const RockCore = {
         shapes.push(R.poly(Math.cos(a) * d, Math.sin(a) * d * 0.7, rr, rr * (0.8 + rnd() * 0.4), rnd, { smin: 2.2, smax: 4, m }));
       }
     } else if (fam === 6) { // Konkretion: rounded nodule with a rough rusty crust
-      const m = addMat(R.mat(R.mix(tone([1, 2]), [0.55, 0.27, 0.14], 0.35), { rust: 1, spots: 0.6, crack: 0.2, vein, vc }));
+      const m = addMat(R.mat(R.mix(tone([1, 2]), pal.rust, 0.35), { rust: 1, spots: 0.6, crack: 0.2, vein, vc }));
       shapes.push(R.round(0, 0, Rr * 0.92, Rr * 0.8, rnd, { k: 0.7, bump: 0.035, lobe: 0.12, m }));
     } else if (fam === 7) { // Kieselfeld: many pebbles, mixed sizes, dense core fading out
       const Rf = size ? 0.62 : 0.42, n = size ? 26 : 15;
-      const ms = [0, 1, 2, 3, 5].map(i => addMat(R.mat(tn[i].map(v => v * (0.95 + rnd() * 0.1)), { crack: 0, spots: 0.3, dust: 0.25 })));
+      const ms = [0, 1, 2, 3, 5].map(i => { const j = 0.95 + rnd() * 0.1; return addMat(R.mat(tn[i].map(v => Math.min(1, v * j)), { crack: 0, spots: 0.3, dust: 0.25 })); });
       for (let i = 0; i < n; i++) {
         const a = rnd() * 6.283, d = Rf * Math.pow(rnd(), 0.75), r = 0.022 + Math.pow(rnd(), 2.4) * (size ? 0.09 : 0.07);
         shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.75, r, r * (0.55 + rnd() * 0.3), rnd, { k: 0.5, lobe: 0.3, rough: 0, m: ms[Math.floor(rnd() * ms.length)] }));
@@ -233,6 +309,7 @@ const RockCore = {
         shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.72, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: rnd() < 0.6 ? base : dm }));
       }
     }
+    if (tv !== undefined && tv !== 1) for (const m of mats) m.c = R.tint(m.c, R.TINT[tv]);
     return { shapes, mats };
   },
 
@@ -266,8 +343,9 @@ const RockCore = {
         for (let i = 0; i < k; i++) {
           const a = rnd() * 6.283, d = rnd() * hr * 0.45, big = i === 0;
           const needle = sub === 'needles', glass = sub === 'glass' || sub === 'dense';
-          const rc = (big ? 0.12 : 0.062 + rnd() * 0.04) * (1 + tier * 0.05) * (needle ? 0.5 : glass ? 1.25 : 1);
-          const Hc = (big ? 0.72 : 0.26 + rnd() * 0.4) * (1 + tier * 0.09) * (needle ? 1.35 : glass ? 0.6 : 1);
+          // richness first: rarer finds grow larger, thicker crystals
+          const rc = (big ? 0.12 : 0.062 + rnd() * 0.04) * (1 + tier * 0.07) * (needle ? 0.5 : glass ? 1.25 : 1);
+          const Hc = (big ? 0.72 : 0.26 + rnd() * 0.4) * (1 + tier * 0.16) * (needle ? 1.35 : glass ? 0.6 : 1);
           const pz = R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, hh * 0.7, rc, Hc, glass ? 0.5 + rnd() * 0.4 : big ? 0.08 + rnd() * 0.12 : 0.2 + rnd() * 0.45, a + (rnd() - 0.5) * 0.6, rnd, { m: cm });
           if (glass) pz.tip *= 0.45;
           shapes.push(pz);
@@ -276,7 +354,8 @@ const RockCore = {
         for (let i = 0; i < 2 + Math.floor(rnd() * 2); i++) { const a = rnd() * 6.283, d = hr * (0.8 + rnd() * 0.35); shapes.push(R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, 0, 0.028 + rnd() * 0.02, 0.07 + rnd() * 0.1, 0.3 + rnd() * 0.5, a, rnd, { m: cm })); }
       }
     } else if (f === 'ore') {
-      const host = addMat(R.mat(R.mix(hostTone, lead2, 0.25), { kind: 2, vc: lead, vein: 0.6 + tier * 0.1, crack: 0.4, spots: 0.2, metal: 1 }));
+      // ore rock carries its mineral: desaturated leading colour as the body, lighter lead in veins and glint band
+      const host = addMat(R.mat(R.mix(lead, hostTone, 0.3), { kind: 2, vc: R.mix(lead, [1, 1, 1], 0.3), vein: 0.6 + tier * 0.1, crack: 0.4, spots: 0.2, metal: 1 }));
       const n = Math.min(elems, 3 + nt);
       const lm = addMat(R.mat(R.mix(lead, [1, 1, 1], 0.15), { kind: 2, vc: R.mix(lead, [1, 1, 1], 0.35), vein: 0.5, crack: 0, spots: 0, metal: 1, dust: 0.1 }));
       for (let i = 0; i < n; i++) {
@@ -290,8 +369,11 @@ const RockCore = {
         else if (sub === 'nugget' || sub === 'granules' || sub === 'sponge' || sub === 'meteor' || sub === 'pallasite') for (let q = 0; q < 2; q++) { const a = rnd() * 6.283, c = 0.06 + rnd() * 0.05; shapes.push(R.round(x + Math.cos(a) * rr * 0.3, y + Math.sin(a) * rr * 0.2, c, hs.H * 0.9 + c * 0.6, rnd, { k: 0.6, lobe: 0.35, m: lm, rough: 0.004 })); }
       }
     } else if (f === 'stone') {
-      const sm = addMat(R.mat(R.fit(R.mix(lead, pal.ground, 0.25), pal.ground, R.Lstar(lead) < R.Lstar(pal.ground) ? -1 : 1), { crack: 0.5, spots: 0.4, vein: tier >= 1 ? 0.4 : 0, vc: R.mix(lead, [1, 1, 1], 0.4) }));
-      const gravel = sub === 'gravel', slate = sub === 'slate', roundish = sub === 'nodule' || sub === 'banded';
+      const sm = addMat(R.mat(R.fitLead(R.mix(lead, pal.ground, 0.25), pal.ground, R.Lstar(lead) < R.Lstar(pal.ground) ? -1 : 1), { crack: 0.5, spots: 0.4, vein: tier >= 1 ? 0.4 : 0, vc: R.mix(lead, [1, 1, 1], 0.4) }));
+      // piece form: the sub-form's own, shifted per resource inside a same-looking group (dep.sv), so pale
+      // stones of one family (limestone, gypsum, pumice) also differ in form, not only in colour
+      const form = ((sub === 'nodule' || sub === 'banded' ? 1 : sub === 'slate' ? 2 : sub === 'gravel' ? 3 : 0) + (dep.sv || 0)) % 4;
+      const gravel = form === 3, slate = form === 2, roundish = form === 1;
       if (sub === 'banded') mats[sm].strata = 1.6;
       const n = Math.min(elems + 2, 4 + nt) * (gravel ? 2 : 1);
       for (let i = 0; i < n; i++) {
@@ -302,14 +384,15 @@ const RockCore = {
       }
     } else if (f === 'powder') {
       const pm = addMat(R.mat(R.mix(R.mix(lead, pal.dust, 0.3), pal.ground, 0.3), { kind: 5, crack: 0, spots: 0.35, dust: 0.1 }));
-      const flat = sub === 'flakes' || sub === 'granules';
+      const ps = ['', 'flakes', 'granules', 'clay'][((sub === 'flakes' ? 1 : sub === 'granules' ? 2 : sub === 'clay' ? 3 : 0) + (dep.sv || 0)) % 4];
+      const flat = ps === 'flakes' || ps === 'granules';
       const n = Math.min(spots.length, 1 + Math.floor(nt / 2));
       for (let i = 0; i < n; i++) { const sp = spots[i]; shapes.push(R.mound(sp[0] + jit(), sp[1] + jit(), (flat ? 0.4 : 0.55) + rnd() * 0.25, (flat ? 0.05 : 0.1) + rnd() * 0.07, rnd, { m: pm, k: 2.2 })); }
-      if (sub === 'clay') { mats[pm].crack = 0.7; }
-      for (let i = 0; i < elems * (sub === 'flakes' || sub === 'granules' ? 3 : 1); i++) {
+      if (ps === 'clay') { mats[pm].crack = 0.7; }
+      for (let i = 0; i < elems * (flat ? 3 : 1); i++) {
         const sp = spots[i % spots.length], a = rnd() * 6.283, d = 0.3 + rnd() * 0.45;
-        if (sub === 'flakes') shapes.push(R.poly(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.05 + rnd() * 0.04, 0.015, rnd, { n: 5, smin: 6, smax: 9, m: pm, tilt: 0.2, rough: 0 }));
-        else if (sub === 'granules') shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.03 + rnd() * 0.02, 0.025, rnd, { k: 0.5, m: pm, rough: 0 }));
+        if (ps === 'flakes') shapes.push(R.poly(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.05 + rnd() * 0.04, 0.015, rnd, { n: 5, smin: 6, smax: 9, m: pm, tilt: 0.2, rough: 0 }));
+        else if (ps === 'granules') shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.03 + rnd() * 0.02, 0.025, rnd, { k: 0.5, m: pm, rough: 0 }));
         else shapes.push(R.mound(sp[0] + Math.cos(a) * 0.6, sp[1] + Math.sin(a) * 0.45, 0.12 + rnd() * 0.1, 0.04 + rnd() * 0.04, rnd, { m: pm }));
       }
     } else if (f === 'salt') {
@@ -331,6 +414,16 @@ const RockCore = {
       const sp = spots[Math.floor(rnd() * spots.length)], a = rnd() * 6.283, d = 0.45 + Math.pow(rnd(), 1.6) * 0.9, r = 0.016 + Math.pow(rnd(), 2) * 0.04;
       shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.75, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: fm }));
     }
+    // figure-ground for the finds (crystals excepted: they carry their own light): every material keeps
+    // >= 16 L* (rendered body) from the ground, lighter on dark planets, else away from the ground
+    const sep = c => {
+      const body = q => R.Lstar(q) * 0.85, h = R.rgb2hsl(c);
+      if (Math.abs(body(c) - pal.Lg) >= 16) return c;
+      const walk = d => { let l = h[2]; for (let k = 0; k < 45; k++) { l = Math.max(0.03, Math.min(0.95, l + d * 0.02)); const q = R.hsl2rgb(h[0], h[1], l); if (Math.abs(body(q) - pal.Lg) >= 16) return q; } return null; };
+      const d0 = pal.dark || body(c) >= pal.Lg ? 1 : -1;
+      return walk(d0) || walk(-d0) || c;
+    };
+    if (pal.Lg !== undefined) for (const m of mats) if (m.kind !== 1) { m.c = sep(m.c); if (m.vc) m.vc = sep(m.vc); }
     return { shapes, mats };
   },
 
@@ -338,6 +431,7 @@ const RockCore = {
   // returns { w, h, ax, ay, rgba } (straight alpha), ax/ay: pixel of the scene origin (foot point)
   raster(scene, ppt, P, SS) { const it = RockCore.rasterIter(scene, ppt, P, SS); let r = it.next(); while (!r.done) r = it.next(); return r.value; },
   *rasterIter(scene, ppt, P, SS) {
+    TerrainCore.init(); // noise tables (a fresh worker can get a sprite job before any chunk job)
     const R = RockCore, T = TerrainCore, V = R.V;
     const L = T.LIGHT, LX = L[0], LY = L[1], LZ = L[2];
     const pal = R.palette(P), shapes = scene.shapes, mats = scene.mats;
@@ -390,7 +484,7 @@ const RockCore = {
     yield;
     // 4) shading of the surface cells
     const CR = new Float32Array(N), CG = new Float32Array(N), CB = new Float32Array(N);
-    const shC = pal.shadow, dust = pal.dust, dk = pal.dk;
+    const shC = pal.shadow, dust = pal.dust, dk = pal.dk, rus = pal.rust || [0.55, 0.26, 0.12];
     const finish = (rr, gg, bb, sh, k) => {
       if (sh < 1) { const t = 1 - sh; CR[k] = rr * sh + shC[0] * t * 0.55; CG[k] = gg * sh + shC[1] * t * 0.55; CB[k] = bb * sh + shC[2] * t * 0.55; }
       else { const t = sh - 1; CR[k] = rr * (1 + t * 0.95) + t * dk * 0.34; CG[k] = gg * (1 + t * 0.85) + t * dk * 0.3; CB[k] = bb * (1 + t * 0.7) + t * dk * 0.38; }
@@ -422,7 +516,7 @@ const RockCore = {
         if (M.crack) { const d = T.worley(u * 3.4 + s.x * 9, v * 3.4 + s.y * 9, 7713, null); val -= M.crack * (1 - T.ss(0.012, 0.05, d)) * 0.32; }
         if (M.strata) { const b = Math.sin(hs / Math.max(0.02, Hs) * 6.283 * 2.2 * M.strata + 1.4 * T.gn(u * 3, v * 3, 7714)); val += 0.07 * b - 0.12 * T.ss(0.82, 1, -b); }
         if (M.spots) { const sp = T.gn(u * 4.5 + s.x, v * 4.5, 7715); if (sp > 0.32) { const q = T.ss(0.32, 0.6, sp) * 0.3 * M.spots; cr += (dust[0] * 1.08 - cr) * q; cg += (dust[1] * 1.08 - cg) * q; cb += (dust[2] * 1.05 - cb) * q; } else if (sp < -0.42) val -= 0.08 * M.spots; }
-        if (M.rust) { const ru = T.gn(u * 6, v * 6, 7716); const q = T.ss(-0.1, 0.4, ru) * 0.4; cr += (0.55 - cr) * q; cg += (0.26 - cg) * q; cb += (0.12 - cb) * q; if (ru < -0.45) val -= 0.15; }
+        if (M.rust) { const ru = T.gn(u * 6, v * 6, 7716); const q = T.ss(-0.1, 0.4, ru) * 0.4; cr += (rus[0] - cr) * q; cg += (rus[1] - cg) * q; cb += (rus[2] - cb) * q; if (ru < -0.45) val -= 0.15; }
         let metal = 0;
         if (M.vein && M.vc) {
           const d = T.worley(u * 2.6 + 3, v * 2.6, 7717, null), vm = (1 - T.ss(0.01, 0.06, d)) * T.ss(-0.1, 0.25, T.gn(u * 1.3, v * 1.3, 7718));

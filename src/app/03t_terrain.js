@@ -146,6 +146,31 @@ const TerrainCore = {
     }
     return lm;
   },
+  // course of a riverbed / canyon: Catmull-Rom spline through the control points (same random
+  // draws as before), plus a slow meander across the course from its own noise stream
+  lmPath(lm) {
+    const T = TerrainCore, p = lm.pts, n = p.length, SUB = 4, f = [];
+    const at = k => p[k < 0 ? 0 : k > n - 1 ? n - 1 : k];
+    for (let k = 0; k < n - 1; k++) for (let s = 0; s < SUB; s++) {
+      const t = s / SUB, t2 = t * t, t3 = t2 * t, p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2);
+      const cr = (a, b, c, d) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+      f.push(cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1]));
+    }
+    f.push(p[n - 1][0], p[n - 1][1]);
+    const m = f.length / 2, q = new Float32Array(m * 2), A = lm.type === 'canyon' ? 3.2 : 2.8;
+    let s = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < m; i++) {
+      const a = Math.max(0, i - 1) * 2, b = Math.min(m - 1, i + 1) * 2;
+      let tx = f[b] - f[a], ty = f[b + 1] - f[a + 1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+      if (i > 0) s += Math.hypot(f[i * 2] - f[i * 2 - 2], f[i * 2 + 1] - f[i * 2 - 1]);
+      const off = A * T.gn(s / 17, 0.37, lm.seed + 31) + A * 0.3 * T.gn(s / 6, 2.1, lm.seed + 32);
+      const X = f[i * 2] - ty * off, Y = f[i * 2 + 1] + tx * off;
+      q[i * 2] = X; q[i * 2 + 1] = Y;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    const reach = lm.w * 1.3 * 3 + 1.5, R = reach + 3; // + spline / warp tolerance
+    return { q, m, sub: SUB, nc: n, reach2: (reach + 2.5) * (reach + 2.5), bb: [x0 - R, y0 - R, x1 + R, y1 + R] };
+  },
   context(cx, cy, S, P, deposits) {
     const T = TerrainCore, C = { craters: [], lms: [], deps: deposits || [] };
     const x0 = cx * S - 34, y0 = cy * S - 34, x1 = (cx + 1) * S + 34, y1 = (cy + 1) * S + 34;
@@ -242,25 +267,43 @@ const TerrainCore = {
         inBowl = Math.max(inBowl, 1 - T.ss(1.0, 1.25, q));
       }
     }
-    // landmark carving (riverbed / canyon)
+    // landmark carving (riverbed / canyon) along a smoothed, meandering course with frayed rims;
+    // fades out at both ends (no ruler-straight flanks, kinks or cut-off ends)
     let lmMat = 0;
     for (let i = 0; i < C.lms.length; i++) {
       const lm = C.lms[i];
       if (!lm.pts) continue;
-      let best = 1e9;
-      const pts = lm.pts;
-      for (let k = 0; k < pts.length - 1; k++) {
-        const ax = pts[k][0], ay = pts[k][1], bx = pts[k + 1][0], by = pts[k + 1][1];
-        const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy;
-        let t = ((x - ax) * vx + (y - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const ex = ax + vx * t - x, ey = ay + vy * t - y, dd = ex * ex + ey * ey;
-        if (dd < best) best = dd;
+      const F = lm._f || (lm._f = T.lmPath(lm));
+      if (x < F.bb[0] || x > F.bb[2] || y < F.bb[1] || y > F.bb[3]) continue;
+      const qx = x, qy = y, Q = F.q, SUB = F.sub, nc = F.nc;
+      // coarse pass on every SUB-th point, fine pass on the neighbouring spline segments
+      let best = 1e9, kb = 0;
+      for (let k = 0; k < nc - 1; k++) {
+        const a = k * SUB * 2, b = (k + 1) * SUB * 2;
+        const ax = Q[a], ay = Q[a + 1], vx = Q[b] - ax, vy = Q[b + 1] - ay, l2 = vx * vx + vy * vy || 1;
+        let t = ((qx - ax) * vx + (qy - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + vx * t - qx, ey = ay + vy * t - qy, dd = ex * ex + ey * ey;
+        if (dd < best) { best = dd; kb = k; }
       }
-      const dist = Math.sqrt(best), W = lm.w * (1 + 0.3 * T.gn(x / 9, y / 9, lm.seed));
-      if (dist < W * 3) {
+      if (best > F.reach2) continue;
+      best = 1e9; let ub = 0;
+      const f0 = Math.max(0, (kb - 1) * SUB), f1 = Math.min(F.m - 1, (kb + 2) * SUB);
+      for (let k = f0; k < f1; k++) {
+        const a = k * 2;
+        const ax = Q[a], ay = Q[a + 1], vx = Q[a + 2] - ax, vy = Q[a + 3] - ay, l2 = vx * vx + vy * vy || 1;
+        let t = ((qx - ax) * vx + (qy - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + vx * t - qx, ey = ay + vy * t - qy, dd = ex * ex + ey * ey;
+        if (dd < best) { best = dd; ub = k + t; }
+      }
+      const u = ub / (F.m - 1), fade = T.ss(0, 0.14, u) * T.ss(0, 0.1, 1 - u);
+      const W = lm.w * (1 + 0.3 * T.gn(x / 9, y / 9, lm.seed)) * (0.6 + 0.4 * fade);
+      // frayed rims: only the flanks are perturbed, the floor stays calm
+      let dist = Math.sqrt(best);
+      dist += W * 0.26 * T.ss(0.3 * W, 1.3 * W, dist) * T.gn(x / 5.5, y / 5.5, lm.seed + 41);
+      if (dist < W * 3 && fade > 0) {
         const q = dist / W;
-        if (lm.type === 'canyon') { h -= 1.8 * Math.exp(-q * q * 1.2) - 0.35 * Math.exp(-Math.pow(q - 1.4, 2) * 3); lmMat = Math.max(lmMat, Math.exp(-q * q)); }
-        else { h -= 0.9 * Math.exp(-q * q * 1.6); lmMat = Math.max(lmMat, Math.exp(-q * q * 0.8) * 0.8); }
+        if (lm.type === 'canyon') { h -= (1.8 * Math.exp(-q * q * 1.2) - 0.35 * Math.exp(-Math.pow(q - 1.4, 2) * 3)) * fade; lmMat = Math.max(lmMat, Math.exp(-q * q) * fade); }
+        else { h -= 0.9 * Math.exp(-q * q * 1.6) * fade; lmMat = Math.max(lmMat, Math.exp(-q * q * 0.8) * 0.8 * fade); }
       }
     }
     // deposits sit on a flattened, calm plateau (no rims or dunes running through them)
@@ -468,11 +511,15 @@ const TerrainCore = {
             }
           }
           if (wCe > 0.15 && cm > 0.02) {
-            const sc = 0.75 + 1.1 * T.ss(-0.5, 0.5, T.gn(wx / 40, wy / 40, P.seed + 77));
-            const d = T.worley(wx / sc, wy / sc, P.seed + 62, cell);
-            const crack = (1 - T.ss(0.012, 0.06 + of * 0.02, d)) * cm * (fine ? 1 : 0.45);
+            // two stationary crack scales (small and large plates) blended by a slow noise; scaling the absolute
+            // coordinates by a varying factor stretched the cells into parallel lines far from the origin
+            const m = T.ss(-0.5, 0.5, T.gn(wx / 40, wy / 40, P.seed + 77)), thr = 0.06 + of * 0.02;
+            let crack = 0, d = 1, pid = 0;
+            if (m < 0.97) { const d1 = T.worley(wx / 0.78, wy / 0.78, P.seed + 62, cell); crack += (1 - T.ss(0.012, thr, d1)) * (1 - m); if (m < 0.5) { d = d1; pid = cell[0]; } }
+            if (m > 0.03) { const d2 = T.worley(wx / 1.7, wy / 1.7, P.seed + 162, cell); crack += (1 - T.ss(0.012, thr, d2)) * m; if (m >= 0.5) { d = d2; pid = cell[0]; } }
+            crack *= cm * (fine ? 1 : 0.45);
             val -= wCe * crack * (0.15 + of * 0.17);
-            val += wCe * ((cell[0] & 255) / 255 - 0.5) * 0.07 * cm;
+            val += wCe * ((pid & 255) / 255 - 0.5) * 0.07 * cm;
             if (st === 3) { val += wC * crack * 0.55; lit += wC * T.ss(0.06, 0.1, d) * 0.03; }
           }
           // gravel: many small stones in different colours with tiny shadows
@@ -567,7 +614,7 @@ const TerrainCore = {
         const pk = RockCore.pick(pr, P); if (!pk) continue;
         const key = pk.key + '|' + res + '|' + pk.scale + '|' + P.k + '|' + P.seed;
         let ras = RC.get(key);
-        if (!ras) { ras = RockCore.raster(RockCore.scene(pk.fam, pk.size, pk.vi, pk.vein, P), res * pk.scale, P, 2); RC.set(key, ras); if (RC.size > 500) RC.delete(RC.keys().next().value); }
+        if (!ras) { ras = RockCore.raster(RockCore.scene(pk.fam, pk.size, pk.vi, pk.vein, P, pk.tv), res * pk.scale, P, 2); RC.set(key, ras); if (RC.size > 500) RC.delete(RC.keys().next().value); }
         RockCore.over(stones, SW, SW, ras, Math.round((pr[2] - x0 + SP) * res - ras.ax), Math.round((pr[3] - y0 + SP) * res - ras.ay));
         if ((++n & 15) === 15) yield;
       }

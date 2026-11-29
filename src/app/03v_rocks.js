@@ -76,7 +76,7 @@ const RockArt = {
   },
   // stones and rocks: baked by the worker from the shared model (RockCore), drawn crisp at near zoom
   drawLive(ctx, pr, pk, ppt) {
-    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein }, ppt * pk.scale, 0.8);
+    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein, tv: pk.tv }, ppt * pk.scale, 0.8);
     if (e) SpriteBank.draw(ctx, e, pr[2], pr[3], pk.scale);
   },
   // other props (wrecks, debris, flora, pylons, pools, tracks)

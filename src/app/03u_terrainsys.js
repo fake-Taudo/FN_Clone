@@ -21,7 +21,7 @@ const TerrainSys = {
     for (const [k, v] of Object.entries(RockCore)) rparts.push(typeof v === 'function' ? v.toString() : k + ': ' + JSON.stringify(v));
     return 'const TerrainCore = {\n' + parts.join(',\n') + '\n};\n' +
       'const RockCore = {\n' + rparts.join(',\n') + '\n};\n' +
-      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
+      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P, j.tv); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
       ' const msg = { type: "sprite", key: j.key, gen: j.gen, w: r.w, h: r.h, ax: r.ax, ay: r.ay, ppt: j.ppt }; const tr = [];\n' +
       ' if (typeof OffscreenCanvas !== "undefined" && r.w > 0 && r.h > 0) { const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp); }\n' +
       ' else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); }\n' +
@@ -102,7 +102,7 @@ const TerrainSys = {
     const t0 = performance.now();
     if (!TerrainSys.fallback) {
       const j = Q.shift();
-      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
+      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P, j.tv), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
       TerrainSys.fallback = { job: j, it };
     }
     const F = TerrainSys.fallback;
@@ -115,11 +115,15 @@ const TerrainSys = {
       else TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms, stones: v.stones, sw: v.sw, spad: v.spad });
     }
   },
+  // worker failures are reported (first few) so tests and the console see them
+  errors: 0,
+  reportError(kind, e) { if (TerrainSys.errors++ < 3) console.error('Terrain-Worker (' + kind + '): ' + e); },
   onResult(w, m) {
     TerrainSys.idle.push(w);
-    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
+    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { TerrainSys.reportError('sprite', m.error); SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
     const job = TerrainSys.inflight.get(m.key);
     TerrainSys.inflight.delete(m.key);
+    if (m.error) TerrainSys.reportError('chunk', m.error);
     if (!job || m.gen !== TerrainSys.gen || m.error) return;
     TerrainSys.store(job, m);
   },
@@ -188,6 +192,7 @@ const TerrainSys = {
     let comps = 1;
     TerrainSys.visible = TerrainSys.visible || [];
     TerrainSys.visible.length = 0;
+    TerrainSys.wearIn.clear();
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const dist = Math.hypot(cx + 0.5 - ccx, cy + 0.5 - ccy);
       // coarse level first so nothing is ever empty, then the needed level
@@ -204,14 +209,20 @@ const TerrainSys = {
       else if (!prev) TerrainSys.shown.set(ck, { e, fading: false });
       const st = TerrainSys.shown.get(ck);
       let img = e.img;
-      if (bakeProps) {
-        if ((!e.comp || e.compL !== L) && e.props && e.props.some(TerrainSys.extraProp) && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
-        if (e.comp) img = e.comp;
+      // one opaque picture per chunk: ground, trampled paths, baked stones (own and the border
+      // stones of the neighbours), far-zoom props; paths stay under the stones
+      const stones = e.rocks;
+      const extra = bakeProps && e.props && e.props.some(TerrainSys.extraProp);
+      if (stones || extra) {
+        const sig = stones ? TerrainSys.stoneSig(cx, cy, e.L) : 0, wr = stones ? Ground.wearImage(cx, cy) : null, wv = wr ? wr.built : 0;
+        const stale = !e.comp || e.compX !== extra || e.compS !== stones || (sig & ~e.compSig) !== 0 || e.compW !== wv;
+        if (stale && comps-- > 0) TerrainSys.composite(e, cx, cy, stones, extra, sig, wr);
+        if (e.comp && e.compX === extra && e.compS === stones) { img = e.comp; if (stones) { e.stIn = App.frame; TerrainSys.wearIn.add(ck); } }
       }
       if (st.fading && !App.settings.reducedFx) {
         const k = (App.now - st.t0) / 180;
         if (k >= 1) st.fading = false;
-        else { ctx.drawImage(st.from.comp && bakeProps ? st.from.comp : st.from.img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = k; ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = 1; continue; }
+        else { ctx.drawImage(st.from.comp || st.from.img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = k; ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = 1; continue; }
       }
       ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02);
     }
@@ -228,14 +239,36 @@ const TerrainSys = {
     TerrainSys.pump();
   },
   shown: new Map(),
+  wearIn: new Set(),
   // props that are not stones (wrecks, debris, flora, pylons, pools, tracks): stones and rocks are baked by the worker
   extraProp(pr) { return !RockCore.pick(pr, TerrainSys.P); },
-  composite(e) {
+  // which of the 3x3 neighbours (same level) have a baked stone layer: bit mask
+  stoneSig(cx, cy, L) {
+    let m = 0, b = 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++, b <<= 1) { const n = TerrainSys.cache.get(TerrainSys.key(cx + dx, cy + dy, L)); if (n && n.st) m |= b; }
+    return m;
+  },
+  composite(e, cx, cy, stones, extra, sig, wr) {
     const S = CONFIG.chunkSize, w = e.img.width, ppt = w / S;
-    const c = Art.canvas(w, w), x = c.getContext('2d');
+    const c = e.comp && e.comp.width === w ? e.comp : Art.canvas(w, w), x = c.getContext('2d');
+    if (c !== e.comp) TerrainSys.bytes += w * w * 4 - (e.comp ? e.comp.width * e.comp.height * 4 : 0);
+    x.setTransform(1, 0, 0, 1, 0, 0);
     x.drawImage(e.img, 0, 0);
-    x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
-    for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
+    // trampled paths (overlay with a one-tile margin of the neighbours; the canvas edge clips it to the chunk)
+    if (wr) { const bb = wr.bb; x.imageSmoothingEnabled = true; x.drawImage(wr.c, bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1], (bb[0] - 1) * ppt, (bb[1] - 1) * ppt, (bb[2] - bb[0]) * ppt, (bb[3] - bb[1]) * ppt); }
+    if (stones) {
+      let b = 1;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++, b <<= 1) {
+        if (!(sig & b)) continue;
+        const n = TerrainSys.cache.get(TerrainSys.key(cx + dx, cy + dy, e.L)), p = n.spad;
+        x.drawImage(n.st, (n.ox - p - e.ox) * ppt, (n.oy - p - e.oy) * ppt, (S + p * 2) * ppt, (S + p * 2) * ppt);
+      }
+    }
+    if (extra) {
+      x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
+      for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
+    }
+    e.comp = c; e.compX = extra; e.compS = stones; e.compSig = stones ? sig : 0; e.compW = wr ? wr.built : 0;
     return c;
   },
   // live props at close zoom (crisp, culled)
@@ -245,7 +278,7 @@ const TerrainSys = {
     TerrainSys.tall.length = 0;
     // baked stone layers of the far levels (margins keep stones on chunk borders whole); above tracks and decals
     const S = CONFIG.chunkSize;
-    for (const e of TerrainSys.visible) if (e.st) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
+    for (const e of TerrainSys.visible) if (e.st && e.stIn !== App.frame) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
     if (!TerrainSys.liveProps) return;
     const ppt = Render.ppt(), P = TerrainSys.P;
     for (const e of TerrainSys.visible) {

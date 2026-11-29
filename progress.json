@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-26T06:58:02.569Z",
-  "currentPhase": 30,
+  "updated": "2026-11-29T14:28:45.998Z",
+  "currentPhase": 39,
   "phases": [
     {
       "id": 1,
@@ -186,6 +186,36 @@
       "id": 33,
       "name": "Welt 13: Zoom-LOD, Performance & QS",
       "status": "done"
+    },
+    {
+      "id": 34,
+      "name": "Merger: faire Annahme aller drei Eingänge",
+      "status": "done"
+    },
+    {
+      "id": 35,
+      "name": "Steine 1: STYLE-Anker und Vorher-Aufnahmen",
+      "status": "done"
+    },
+    {
+      "id": 36,
+      "name": "Steine 2: Gesteinsmodell, 8 Familien, Einbettung, Schatten aus der Form",
+      "status": "done"
+    },
+    {
+      "id": 37,
+      "name": "Steine 3: Erzfelder im Boden, Vorkommen nach Familie und Seltenheit",
+      "status": "done"
+    },
+    {
+      "id": 38,
+      "name": "Steine 4: Ebenen, Detailstufen, Performance",
+      "status": "done"
+    },
+    {
+      "id": 39,
+      "name": "Steine 5: QS, Beifunde, Bögen und Bericht",
+      "status": "done"
     }
   ],
   "log": [
@@ -340,6 +370,26 @@
     {
       "time": "2026-11-26T06:58:02.569Z",
       "text": "QS abgeschlossen: Nähte, Variation, Licht, Leere, Figur-Grund, 20-Seed-Regression, Einkommen, Performance vorher/nachher, Intro-Tests; Bögen und Bericht im Paket"
+    },
+    {
+      "time": "2026-11-29T14:28:45.998Z",
+      "text": "Merger verteilt reihum auf alle drei Eingänge (Selbsttest 67/67/66)"
+    },
+    {
+      "time": "2026-11-29T14:28:45.998Z",
+      "text": "Steine, Felsen und Vorkommen aus einem gemeinsamen Gesteinsmodell mit Licht, Korn und Schattenformel des Bodens"
+    },
+    {
+      "time": "2026-11-29T14:28:45.998Z",
+      "text": "Erzfelder im Boden statt Fleck; Kristalle aus Muttergestein; Seltenheit als Reichtum und Licht"
+    },
+    {
+      "time": "2026-11-29T14:28:45.998Z",
+      "text": "Beifund behoben: gerade Schattenkanten der Trampelpfade an Chunkgrenzen; Schluchten geglättet; Rissnetz ohne Streifen"
+    },
+    {
+      "time": "2026-11-29T14:28:45.998Z",
+      "text": "QS: Palette 768/768, 0 verwechselbare Ressourcen, Seeds 20/20, Performance gleich oder besser, Bögen und Bericht im Paket"
     }
   ]
 }

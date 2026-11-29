@@ -25,17 +25,28 @@ const DepositArt = {
     return 'stone';
   },
   // leading colour: kept, but desaturated and bound into the light of the planet
+  // (lightness compressed into 0.14..0.92 instead of clipped, and nearly grey leads keep their faint tint,
+  // so near-white, near-black and pale leads stay apart)
   lead(hex, k) {
-    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c);
-    return RockCore.hsl2rgb(h[0], h[1] * (k || 0.72), Math.max(0.2, Math.min(0.84, h[2])));
+    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c), kk = k || 0.72;
+    const ke = kk + (1 - kk) * (1 - Math.min(1, h[1] / 0.25));
+    return RockCore.hsl2rgb(h[0], h[1] * ke, 0.14 + h[2] * 0.78);
+  },
+  // index of a resource inside its group of same family and sub-form (by resource id): varies the piece form
+  sv(res) {
+    if (!DepositArt._sv) {
+      DepositArt._sv = new Map(); const seen = new Map();
+      DATA.RESOURCES.forEach((r, i) => { const k = DepositArt.famOf(i) + '|' + ItemArt.spec(i).fam, n = seen.get(k) || 0; DepositArt._sv.set(i, n); seen.set(k, n + 1); });
+    }
+    return DepositArt._sv.get(res) || 0;
   },
   desc(d) {
     if (d._desc && d._desc.gen === TerrainSys.gen) return d._desc;
     const bb = DepositArt.bbox(d), sp = ItemArt.spec(d.res), R = DATA.RESOURCES[d.res];
     d._desc = {
       gen: TerrainSys.gen, tiles: d.tiles.map(t => [t[0] - bb.x0, t[1] - bb.y0]), tier: d.tier, fam: DepositArt.famOf(d.res), sub: sp.fam,
-      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? 0.8 : 0.68),
-      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0
+      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? Math.min(1, 0.8 + d.tier * 0.03) : 0.68),
+      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0, sv: DepositArt.sv(d.res)
     };
     return d._desc;
   },
@@ -99,7 +110,7 @@ const DepositArt = {
       if (t === 5) {
         const w = ((tm * 0.35 + ph) % 1.6) - 0.3, x = bb.x0 + (bb.x1 - bb.x0) * w - Render.ox;
         ctx.save(); ctx.beginPath(); ctx.rect(bb.x0 - 0.3 - Render.ox, bb.y0 - 1.6 - Render.oy, bb.x1 - bb.x0 + 0.6, bb.y1 - bb.y0 + 1.8); ctx.clip();
-        ctx.globalAlpha = 0.16; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
+        ctx.globalAlpha = 0.1; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
       }
       // exotic: floating splinters, light broken at the rim
       if (t === 6) {

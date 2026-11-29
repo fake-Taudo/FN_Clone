@@ -371,6 +371,122 @@ Messwerte (Headless-Chromium ohne GPU; Details: exports/map-detailtiefe/qa-beric
   erster Titel-Frame 83 ms.
 - Intro 15 s (reduziert 5,5 s), Überspringen bytegleich, Ton-Spitze -6,75 dBFS.
 
+=====================================================================
+OBJEKT-STIL-ENTSCHEIDUNGEN (Steine, Felsen, Erze und Vorkommen)
+=====================================================================
+Leitlinie: Steine und Vorkommen gehören physisch zum Boden der Runde 2. Ein
+gemeinsames Gesteinsmodell (RockCore) erzeugt alles aus einem kleinen Höhenfeld
+mit derselben Lichtlogik, demselben Korn und derselben Schattenformel wie das
+Terrain. Gebäude, Astronaut, Aliens, Schiffe, UI, Logik, Wirtschaft und Saves
+sind unverändert.
+
+Eine Quelle (STYLE)
+- STYLE.light = TerrainCore.LIGHT (Azimut 315°, Höhe 45°), STYLE.grain =
+  TerrainCore.GRAIN (34 Zellen je Feld), STYLE.V = Projektion 0,55, Palette,
+  Schattenton, Staubton und Wind kommen aus den Planetenparametern.
+- Schattenformel wie im Boden: Farbe * s + Schattenton * (1 - s) * 0,55 statt
+  reinem Multiply (Multiply wäre auf dunklen Böden unsichtbar und auf hellen
+  zu schwarz; so passen Objekt- und Bodenschatten exakt zusammen).
+- Kein Umriss: Kanten entstehen aus Licht/Schatten-Flächen, Randlicht oben links,
+  Kontaktschatten und Bodenverdunkelung unten rechts.
+
+Gesteinsmodell (Pixel-Raster im Worker, Sprites gebacken)
+- Formen: konvexe Polytope mit ungleichmäßigen Winkeln und Radien, Absplitterungen,
+  Neigung, Terrassen; runde Knollen mit Lappen; Prismen; flache Hügel. Daraus
+  Höhen -> Abstand -> Schattenmarsch zum Licht (Halbschatten wächst) ->
+  Lambert mit Umgebungsanteil, AO, Spalten, Randlicht, Korn, Risse, Schichten,
+  Flecken, Adern/Glanzband -> Spaltenkomposition mit Wandflächen -> Einbettung
+  (8-20 % vergraben, Staubfuß auf der Windseite, Geröllhof, Kontaktschatten).
+- 8 Familien: Findling, Spaltblock, Schichtfels, Platte (Schichtkante, Bruch,
+  Dicke, keine Maserung), Windkanter, Geröllbrocken, Konkretion, Kieselfeld;
+  dazu Lavagestein, Eis, Kristallgruppe, Leerensplitter für die Planeten-Requisiten.
+  Je Familie 3 Größen x 4 Formvarianten x 3 Farbvarianten x 3 Größenstufen
+  (0,9/1/1,1) x Ader = bis 72 Ansichten je Familie und Größe.
+- Variantenwahl nur aus eigenen Hash-Strömen (Position * 64 + Seed + Zweck):
+  Positionen, Typen, Seltenheiten, Größen und Glücksstart bleiben identisch.
+- Keine Spiegelung: sie würde das Licht von oben links nach oben rechts drehen.
+  Vielfalt entsteht aus eigener Geometrie je Variante.
+- Farbvariation je Instanz: 3 Töne (heller/wärmer/weniger gesättigt, neutral,
+  dunkler/kühler/gesättigter: ±6 % Helligkeit, ±6° Farbton, ±8 % Sättigung).
+- 6 Gesteinstöne aus der Bodenpalette des Planeten. Farbton: ±8° um den nächsten
+  Farbton, den der gerenderte Boden wirklich zeigt (Histogramm aus drei kleinen
+  Bodenproben, auf die Farbfamilie des Staubs begrenzt, damit zweifarbige Böden
+  keine Mischgraus ergeben). Sättigung: höchstens Boden + 5 %. Helligkeit: einmal
+  je Planet und Seed mit zwei kleinen Testkörpern kalibriert (Bisektion), bis der
+  gerenderte Körper im Mittel >= 18 L* vom Boden entfernt ist (dunkle Planeten
+  gestaffelt +0..8, damit die Töne unterscheidbar bleiben); Rost der Konkretion
+  ebenfalls aus der Palette (kein festes Orange auf kühlen Planeten).
+- Detailstufen: 16 / 40 / 96 px je Feld (2x Überabtastung bis 48), bis das Sprite
+  der passenden Stufe da ist, wird die nächste vorhandene Stufe skaliert (kein
+  Loch, kein Aufpoppen). LRU-Budget 40 MB (Touch) / 60 MB (Desktop).
+
+Ebenen
+- Ferne Stufen (8-20 px je Feld): Steine backt der Worker in eine eigene Ebene mit
+  2 Feldern Rand. Der Hauptthread setzt daraus ein einziges deckendes Bild je
+  Chunk zusammen: Boden, Trampelpfade, Steine (eigene und die Randsteine der
+  Nachbarn), ferne Requisiten. Eine eigene große Transparenz-Ebene je Chunk hätte
+  in jedem Frame einen synchronen Canvas-Flush ausgelöst (gemessen 11-60 ms).
+- Nahe Stufe: Sprites live; große Felsen (Klasse L) werden mit Figuren und
+  Gebäuden nach Fußlinie sortiert. Auf Feldern mit Gebäude oder Band werden
+  Steine nicht gezeichnet (der Bau räumt sie weg). Steine blockieren nie.
+- Reihenfolge: Boden -> Pfade/Spuren/Brandflecken/Erzfeld -> Objektschatten ->
+  Objekte -> Partikel/Leuchten -> Figuren und Gebäude (bestehende Y-Sortierung).
+
+Erzfelder und Vorkommen
+- Kein Fleck mehr: das Erzfeld ist Teil des Bodenbacks (Abstand zu den
+  Feldmitten der Vorkommensfelder, ausgefranster Rand aus Rauschen, weicher
+  Auslauf), entsättigte Leitfarbe, das Sechseck-Rissnetz läuft hindurch und wird
+  dort dunkler, Splitter in Leitfarbe. Footprint, Tippfläche, Extraktorregeln und
+  Minimap-Punkte unverändert.
+- Familie je Ressource aus der Item-Kunst (Silhouettenfamilie bleibt):
+  Kristall (Edelsteine), Erz (Metalle), Stein, Pulver, Salz, Eis, Spezial.
+  Unterform (Würfel, Nugget, Nadeln, Platten, Knollen, Kies ...) aus der Item-Art.
+  Innerhalb einer Gruppe gleicher Familie und Unterform bekommt jede Ressource
+  eine eigene Stückform (z. B. Kalkstein, Gips, Bims), damit helle Steine sich
+  nicht nur in der Farbe unterscheiden.
+- Kristalle wachsen aus Muttergestein (Verlauf trüb -> klar, Transluzenz am Rand,
+  Wachstumsstreifen, Facettenreflexe, eingefärbter Schatten). Erzbrocken tragen
+  ihre Leitfarbe im Körper (70 %), hellere Leitfarbe in Adern und Glanzband,
+  keine Glanzsterne. Leitfarbe entsättigt (Erze 0,68, Edelsteine 0,8 + 0,03 je
+  Stufe), Helligkeit gestaucht statt abgeschnitten (sehr helle und sehr dunkle
+  Leitfarben bleiben unterscheidbar).
+- Vorkommen behalten >= 16 L* Abstand zum Boden (Kristalle ausgenommen, die
+  tragen ihr eigenes Licht), auf dunklen Planeten heller.
+- Seltenheit zuerst als Reichtum (mehr und größere Stücke, Kristalle je Stufe
+  +16 % Höhe), dann als Licht: 0 matt; 1 feine Adern; 2 erste Glanzfacetten;
+  3 weiches Innenleuchten, Funke etwa alle 4 s; 4 langsamer Puls, kleiner
+  Lichtfleck; 5 Schimmerwelle; 6 schwebende Splitter, Brechung am Rand;
+  7 Aura, Bodendunst, sehr zurückhaltende Lichtsäule. Höchstens 60 Partikel.
+- Extraktor auf dem Vorkommen: Darstellung des Gebäudes unverändert.
+
+Beifunde, die dabei behoben wurden
+- Große dunkle Fläche mit geraden Kanten (Screenshot 1): Artefakt. Die
+  Trampelpfad-Karte wurde je Chunk aus 1 Pixel pro Feld gezeichnet und am
+  Chunkrand abgeschnitten; wo viel gelaufene Wege an eine Chunkgrenze stoßen
+  (rund um die Basis), endete die Verdunkelung an einer schnurgeraden Linie mit
+  Stufe. Jetzt trägt jede Karte einen Rand von einem Feld mit den Werten der
+  Nachbarn und wird auf ihren Chunk geclippt: der Weg läuft weich über die Grenze.
+- Schluchten und Trockenflussbetten bestanden aus geraden 5-Feld-Stücken mit
+  stumpfem Ende (lange gerade Schattenflanken). Jetzt Catmull-Rom-Kurve durch
+  dieselben Zufallspunkte, langsames Mäandern aus eigenem Rauschen, leicht
+  ausgefranste Flanken, Auslauf an beiden Enden.
+- Rissnetz: die Zellgröße wurde über die absoluten Koordinaten skaliert, weit
+  vom Ursprung entstanden lange parallele Striche (sichtbar in Erzfeldern). Jetzt
+  zwei feste Zellgrößen, weich überblendet.
+- Fehler im Worker werden in die Konsole gemeldet (erste drei), Rauschtabellen
+  werden auch für reine Sprite-Aufträge initialisiert.
+
+Messwerte (Details: exports/steine-erze/qa-bericht-steine-erze.txt)
+- Palettentest 768/768 Varianten (8 Planeten x 8 Familien x 4 Formen x 3 Töne):
+  Sättigung <= Boden + 10 %, Farbton im Bodenbereich +-25°, Figur-Grund >= 12 L*.
+- Erkennbarkeit: 91 Ressourcen, 0 verwechselbare Paare (vorher 2).
+- Variation: in 3 Bildschirmflächen >= 7 verschiedene Ansichten je häufigem Typ.
+- Seed-Regression 20/20 Welten identisch (1433 Vorkommen); 11641/11649 Steine
+  identisch (die 8 übrigen liegen an einer geglätteten Schlucht).
+- Performance (4x CPU-Drosselung, Telefon): dicht/nah -24 %, Schwenk -42 %
+  (Frames > 33 ms 7 -> 0), Zoomfahrt -50 %, fern +10 %; Sprite-Speicher max.
+  13 MB + 24 MB Steinebenen (Grenze 60 MB).
+
 -->
 <html lang="de">
 <head>
@@ -7428,17 +7544,28 @@ const DepositArt = {
     return 'stone';
   },
   // leading colour: kept, but desaturated and bound into the light of the planet
+  // (lightness compressed into 0.14..0.92 instead of clipped, and nearly grey leads keep their faint tint,
+  // so near-white, near-black and pale leads stay apart)
   lead(hex, k) {
-    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c);
-    return RockCore.hsl2rgb(h[0], h[1] * (k || 0.72), Math.max(0.2, Math.min(0.84, h[2])));
+    const c = Col.rgb(hex).map(v => v / 255), h = RockCore.rgb2hsl(c), kk = k || 0.72;
+    const ke = kk + (1 - kk) * (1 - Math.min(1, h[1] / 0.25));
+    return RockCore.hsl2rgb(h[0], h[1] * ke, 0.14 + h[2] * 0.78);
+  },
+  // index of a resource inside its group of same family and sub-form (by resource id): varies the piece form
+  sv(res) {
+    if (!DepositArt._sv) {
+      DepositArt._sv = new Map(); const seen = new Map();
+      DATA.RESOURCES.forEach((r, i) => { const k = DepositArt.famOf(i) + '|' + ItemArt.spec(i).fam, n = seen.get(k) || 0; DepositArt._sv.set(i, n); seen.set(k, n + 1); });
+    }
+    return DepositArt._sv.get(res) || 0;
   },
   desc(d) {
     if (d._desc && d._desc.gen === TerrainSys.gen) return d._desc;
     const bb = DepositArt.bbox(d), sp = ItemArt.spec(d.res), R = DATA.RESOURCES[d.res];
     d._desc = {
       gen: TerrainSys.gen, tiles: d.tiles.map(t => [t[0] - bb.x0, t[1] - bb.y0]), tier: d.tier, fam: DepositArt.famOf(d.res), sub: sp.fam,
-      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? 0.8 : 0.68),
-      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0
+      col: d.res === 90 || d.res === 89 ? [0.9, 0.92, 1] : DepositArt.lead(sp.c1 || R.color, sp.cat === 'gem' || sp.cat === 'special' ? Math.min(1, 0.8 + d.tier * 0.03) : 0.68),
+      c2: DepositArt.lead(sp.c2 || R.color, 0.6), seed: (d.id * 2654435761) >>> 0, sv: DepositArt.sv(d.res)
     };
     return d._desc;
   },
@@ -7502,7 +7629,7 @@ const DepositArt = {
       if (t === 5) {
         const w = ((tm * 0.35 + ph) % 1.6) - 0.3, x = bb.x0 + (bb.x1 - bb.x0) * w - Render.ox;
         ctx.save(); ctx.beginPath(); ctx.rect(bb.x0 - 0.3 - Render.ox, bb.y0 - 1.6 - Render.oy, bb.x1 - bb.x0 + 0.6, bb.y1 - bb.y0 + 1.8); ctx.clip();
-        ctx.globalAlpha = 0.16; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
+        ctx.globalAlpha = 0.1; ctx.translate(x, cy - 0.4); ctx.rotate(0.45); ctx.drawImage(Sprites.glow('#ffffff'), -0.25, -1.1, 0.5, 2.2); ctx.restore();
       }
       // exotic: floating splinters, light broken at the rim
       if (t === 6) {
@@ -7567,25 +7694,82 @@ const RockCore = {
     return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
   },
   mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; },
-  // keep a stone tone inside the ground palette: hue within ±25°, saturation <= ground + 10 %,
-  // lightness at least 14 L* away from the ground (figure-ground)
-  fit(t, g, dir, minD) {
-    minD = minD || 14;
+  // keep a stone tone inside the ground palette: hue within ±8° of the nearest ground palette hue (±6° tint and shading stay inside ±25°),
+  // saturation <= rendered ground + 5 % (lightness is calibrated separately, see makePalette())
+  fit(t, G, hues) {
+    const R = RockCore, hg = R.rgb2hsl(G), ht = R.rgb2hsl(t);
+    let ref = hg[0], best = 1e9;
+    for (const h of hues) { const d = Math.abs(((ht[0] - h + 540) % 360) - 180); if (d < best) { best = d; ref = h; } }
+    let dh = ((ht[0] - ref + 540) % 360) - 180;
+    if (ht[1] < 0.04) dh = 0;
+    dh = Math.max(-8, Math.min(8, dh));
+    return [ref + dh, Math.min(ht[1], hg[1] + 0.05), ht[2]];
+  },
+  // figure-ground of two small rendered test stones in colour c (round boulder and angular block; same
+  // shading, dust and grain as every stone): mean per-pixel |L* - Lg| of the body, the weaker form decides
+  probe(c, P, Lg) {
+    const R = RockCore; let worst = 1e9;
+    for (let f = 0; f < 2; f++) {
+      const rnd = TerrainCore.rng(0x9A1E77 + f);
+      const sh = f ? R.poly(0, 0, 0.32, 0.3, rnd, { tilt: 0.3 }) : R.round(0, 0, 0.32, 0.22, rnd, { k: 0.5, lobe: 0.3, m: 0, rough: 0.02 });
+      sh.m = 0;
+      const r = R.raster({ shapes: [sh], mats: [R.mat(c, { spots: 0.6, crack: 0.5 })] }, 11, P, 1);
+      let d = 0, n = 0;
+      for (let i = 0; i < r.w * r.h; i++) if (r.rgba[i * 4 + 3] >= 250) { d += Math.abs(R.Lstar([r.rgba[i * 4] / 255, r.rgba[i * 4 + 1] / 255, r.rgba[i * 4 + 2] / 255]) - Lg); n++; }
+      worst = Math.min(worst, n ? d / n : 0);
+    }
+    return worst;
+  },
+  // stone deposits: the leading colour stays readable, bound to the ground hue ±25°, 14 L* figure-ground
+  fitLead(t, g, dir) {
     const R = RockCore, hg = R.rgb2hsl(g), ht = R.rgb2hsl(t);
     let dh = ((ht[0] - hg[0] + 540) % 360) - 180;
     if (ht[1] < 0.04) dh = 0;
     dh = Math.max(-25, Math.min(25, dh));
-    let s = Math.min(ht[1], hg[1] + 0.1), l = ht[2];
-    let c = R.hsl2rgb(hg[0] + dh, s, l);
+    const s = Math.min(ht[1], hg[1] + 0.1);
+    let l = ht[2], c = R.hsl2rgb(hg[0] + dh, s, l);
     const Lg = R.Lstar(g);
-    for (let k = 0; k < 40 && Math.abs(R.Lstar(c) - Lg) < minD; k++) { l = Math.max(0.02, Math.min(0.97, l + (dir || (R.Lstar(c) < Lg ? -1 : 1)) * 0.02)); c = R.hsl2rgb(hg[0] + dh, s, l); }
+    for (let k = 0; k < 40 && Math.abs(R.Lstar(c) - Lg) < 14; k++) { l = Math.max(0.02, Math.min(0.97, l + (dir || (R.Lstar(c) < Lg ? -1 : 1)) * 0.02)); c = R.hsl2rgb(hg[0] + dh, s, l); }
     return c;
   },
+  _pc: null,
   palette(P) {
     if (P._rp) return P._rp;
+    // computed once per planet and seed (jobs to the worker carry fresh copies of P); the cache is created
+    // lazily because the worker rebuilds this object from source text
+    if (!(RockCore._pc instanceof Map)) RockCore._pc = new Map();
+    const key = P.k + '|' + P.seed + '|' + P.col.map(q => q.join(',')).join(';');
+    const hit = RockCore._pc.get(key);
+    if (hit) { P._rp = hit; return hit; }
+    const rp = RockCore.makePalette(P);
+    RockCore._pc.set(key, rp); if (RockCore._pc.size > 8) RockCore._pc.delete(RockCore._pc.keys().next().value);
+    P._rp = rp;
+    return rp;
+  },
+  makePalette(P) {
+    TerrainCore.init();
     const R = RockCore, c = P.col, z = P.zones;
     const g = R.mix(R.mix(c[0], c[1], 0.5), c[2], 0.3);
-    const dark = R.Lstar(g) < 32;
+    // reference for the rendered ground: mean colour and hues of three small real ground bakes (zones, hillshade, grain)
+    let G; const bins = new Array(36).fill(0), hues = [];
+    { const PL = P.landing ? P : Object.assign({}, P, { landing: [16, 16] }), run = it => { let r = it.next(); while (!r.done) r = it.next(); return r.value; };
+      let sr = 0, sg = 0, sb = 0, n = 0, ns = 0;
+      for (const [cx, cy] of [[6, 4], [-4, 2], [3, -5]]) { // 16-tile samples, outside the chunk cache
+        const job = { cx, cy, S: 16, res: 2, P: PL, deps: [] }, r = run(TerrainCore.pixelIter(job, run(TerrainCore.gridIter(job, 2))));
+        for (let i = 0; i < r.w * r.h; i++) {
+          const q = [r.rgba[i * 4] / 255, r.rgba[i * 4 + 1] / 255, r.rgba[i * 4 + 2] / 255], h = R.rgb2hsl(q);
+          sr += q[0]; sg += q[1]; sb += q[2]; n++;
+          if (h[1] >= 0.08) { bins[Math.floor(h[0] / 10) % 36]++; ns++; }
+        }
+      }
+      G = [sr / n, sg / n, sb / n];
+      // the ground palette = hues the rendered ground really shows (10° bins with >= 3 % of its coloured pixels)
+      for (let b = 0; b < 36; b++) if (bins[b] >= ns * 0.03) hues.push(b * 10 + 5); }
+    // stones take their hue from the colour family of the dust that coats them (two-family grounds such as
+    // green dust on violet sand would otherwise mix into off-palette greys)
+    { const dh = R.rgb2hsl(c[0]); if (dh[1] >= 0.06) { const near = hues.filter(h => Math.abs(((h - dh[0] + 540) % 360) - 180) <= 45); if (near.length) hues.splice(0, hues.length, ...near); } }
+    if (!hues.length) hues.push(R.rgb2hsl(G)[0]);
+    const dark = R.Lstar(G) < 32;
     const k = (a, f) => a.map(v => Math.min(1, v * f));
     const raw = [
       k(R.mix(c[4], c[2], 0.3), 0.78),   // 0 rust basalt (dark)
@@ -7596,9 +7780,22 @@ const RockCore = {
       k(c[4], 0.55)                     // 5 black basalt
     ];
     const dirs = dark ? [1, 1, 1, 1, 1, 1] : [-1, -1, 1, 1, -1, -1];
-    const tones = raw.map((t, i) => R.fit(t, g, dirs[i], dark ? 14 + [0, 5, 10, 15, 7, 3][i] : 14));
-    P._rp = { tones, ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0 };
-    return P._rp;
+    const hsl = raw.map(t => R.fit(t, G, hues));
+    // figure-ground: the rendered body (shading, dust coat, grain) keeps a mean per-pixel distance of >= 18 L* (test threshold 12; margin for the form variety)
+    // from the rendered ground. Calibrated once per planet with two small test rasters; the lightness moves
+    // (bisection) only as far as needed, in the tone's own direction, the other way if that cannot reach it.
+    P._rp = { tones: hsl.map(h => R.hsl2rgb(h[0], h[1], h[2])), ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0 };
+    const Lg = R.Lstar(G);
+    const tones = hsl.map((h, i) => {
+      const minD = 18 + (dark ? [0, 3, 5, 8, 4, 1][i] : 0), col = l => R.hsl2rgb(h[0], h[1], l), ok = l => R.probe(col(l), P, Lg) >= minD;
+      if (ok(h[2])) return col(h[2]);
+      const search = d => { const end = d > 0 ? 0.95 : 0.04; if (!ok(end)) return null; let a = h[2], b = end; for (let k = 0; k < 5; k++) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; } return b; };
+      let l = search(dirs[i]); if (l === null) l = search(-dirs[i]);
+      return col(l === null ? (dirs[i] > 0 ? 0.97 : 0.03) : l);
+    });
+    // iron crust of concretions: rust bound to the planet palette (no fixed orange on cool planets)
+    const rh = R.fit([0.55, 0.26, 0.12], G, hues), rust = R.hsl2rgb(rh[0], Math.min(rh[1], 0.5), 0.33);
+    return { tones, ground: g, dust: c[0], salt: c[5], shadow: P.shadow, dk: P.dark || 0, rust, Lg, dark };
   },
 
   // ---------------- which model a terrain prop uses (own hash stream) ----------------
@@ -7616,8 +7813,8 @@ const RockCore = {
     else if (kind === 'crystal') { fam = 10; size = cls ? 2 : 1; }
     else if (kind === 'voidshard') { fam = 11; size = cls ? 2 : 1; }
     else return null;
-    const vi = (h >>> 9) & 3, sc = [0.9, 1, 1.1][(h >>> 13) % 3];
-    return { fam, size, vi, vein: flag ? 1 : 0, scale: sc, key: fam + '.' + size + '.' + vi + '.' + (flag ? 1 : 0) };
+    const vi = (h >>> 9) & 3, sc = [0.9, 1, 1.1][(h >>> 13) % 3], tv = TerrainCore.hi(h & 0xffff, h >>> 16, 0x71A7) % 3;
+    return { fam, size, vi, vein: flag ? 1 : 0, tv, scale: sc, key: fam + '.' + size + '.' + vi + '.' + (flag ? 1 : 0) + '.' + tv };
   },
 
   // ---------------- shapes ----------------
@@ -7701,7 +7898,13 @@ const RockCore = {
   // ---------------- scenes ----------------
   // material: kind 0 stone, 1 crystal, 2 metal ore, 3 salt, 4 ice, 5 powder, 6 lava rock
   mat(c, o = {}) { return Object.assign({ c, kind: 0, crack: 0.4, strata: 0, spots: 0.5, vein: 0, vc: null, dust: 0.3, grain: 1, rust: 0 }, o); },
-  scene(fam, size, vi, vein, P) {
+  // colour variant of an instance (own hash stream): lighter/warmer/less saturated, neutral, darker/cooler/more saturated
+  TINT: [[0.06, 6, -0.08], [0, 0, 0], [-0.06, -6, 0.08]],
+  tint(c, t) {
+    const R = RockCore, h = R.rgb2hsl(c);
+    return R.hsl2rgb(h[0] + t[1], Math.max(0, Math.min(1, h[1] * (1 + t[2]))), Math.max(0, Math.min(1, h[2] * (1 + t[0]))));
+  },
+  scene(fam, size, vi, vein, P, tv) {
     const R = RockCore, T = TerrainCore, pal = R.palette(P), tn = pal.tones;
     const rnd = T.rng(T.hi(fam * 131 + size * 17 + vi, vein, 0x5CE7E));
     const D = [0.42, 0.74, 1.28][size], Rr = D / 2;
@@ -7739,11 +7942,11 @@ const RockCore = {
         shapes.push(R.poly(Math.cos(a) * d, Math.sin(a) * d * 0.7, rr, rr * (0.8 + rnd() * 0.4), rnd, { smin: 2.2, smax: 4, m }));
       }
     } else if (fam === 6) { // Konkretion: rounded nodule with a rough rusty crust
-      const m = addMat(R.mat(R.mix(tone([1, 2]), [0.55, 0.27, 0.14], 0.35), { rust: 1, spots: 0.6, crack: 0.2, vein, vc }));
+      const m = addMat(R.mat(R.mix(tone([1, 2]), pal.rust, 0.35), { rust: 1, spots: 0.6, crack: 0.2, vein, vc }));
       shapes.push(R.round(0, 0, Rr * 0.92, Rr * 0.8, rnd, { k: 0.7, bump: 0.035, lobe: 0.12, m }));
     } else if (fam === 7) { // Kieselfeld: many pebbles, mixed sizes, dense core fading out
       const Rf = size ? 0.62 : 0.42, n = size ? 26 : 15;
-      const ms = [0, 1, 2, 3, 5].map(i => addMat(R.mat(tn[i].map(v => v * (0.95 + rnd() * 0.1)), { crack: 0, spots: 0.3, dust: 0.25 })));
+      const ms = [0, 1, 2, 3, 5].map(i => { const j = 0.95 + rnd() * 0.1; return addMat(R.mat(tn[i].map(v => Math.min(1, v * j)), { crack: 0, spots: 0.3, dust: 0.25 })); });
       for (let i = 0; i < n; i++) {
         const a = rnd() * 6.283, d = Rf * Math.pow(rnd(), 0.75), r = 0.022 + Math.pow(rnd(), 2.4) * (size ? 0.09 : 0.07);
         shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.75, r, r * (0.55 + rnd() * 0.3), rnd, { k: 0.5, lobe: 0.3, rough: 0, m: ms[Math.floor(rnd() * ms.length)] }));
@@ -7768,6 +7971,7 @@ const RockCore = {
         shapes.push(R.round(Math.cos(a) * d, Math.sin(a) * d * 0.72, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: rnd() < 0.6 ? base : dm }));
       }
     }
+    if (tv !== undefined && tv !== 1) for (const m of mats) m.c = R.tint(m.c, R.TINT[tv]);
     return { shapes, mats };
   },
 
@@ -7801,8 +8005,9 @@ const RockCore = {
         for (let i = 0; i < k; i++) {
           const a = rnd() * 6.283, d = rnd() * hr * 0.45, big = i === 0;
           const needle = sub === 'needles', glass = sub === 'glass' || sub === 'dense';
-          const rc = (big ? 0.12 : 0.062 + rnd() * 0.04) * (1 + tier * 0.05) * (needle ? 0.5 : glass ? 1.25 : 1);
-          const Hc = (big ? 0.72 : 0.26 + rnd() * 0.4) * (1 + tier * 0.09) * (needle ? 1.35 : glass ? 0.6 : 1);
+          // richness first: rarer finds grow larger, thicker crystals
+          const rc = (big ? 0.12 : 0.062 + rnd() * 0.04) * (1 + tier * 0.07) * (needle ? 0.5 : glass ? 1.25 : 1);
+          const Hc = (big ? 0.72 : 0.26 + rnd() * 0.4) * (1 + tier * 0.16) * (needle ? 1.35 : glass ? 0.6 : 1);
           const pz = R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, hh * 0.7, rc, Hc, glass ? 0.5 + rnd() * 0.4 : big ? 0.08 + rnd() * 0.12 : 0.2 + rnd() * 0.45, a + (rnd() - 0.5) * 0.6, rnd, { m: cm });
           if (glass) pz.tip *= 0.45;
           shapes.push(pz);
@@ -7811,7 +8016,8 @@ const RockCore = {
         for (let i = 0; i < 2 + Math.floor(rnd() * 2); i++) { const a = rnd() * 6.283, d = hr * (0.8 + rnd() * 0.35); shapes.push(R.prism(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.7, 0, 0.028 + rnd() * 0.02, 0.07 + rnd() * 0.1, 0.3 + rnd() * 0.5, a, rnd, { m: cm })); }
       }
     } else if (f === 'ore') {
-      const host = addMat(R.mat(R.mix(hostTone, lead2, 0.25), { kind: 2, vc: lead, vein: 0.6 + tier * 0.1, crack: 0.4, spots: 0.2, metal: 1 }));
+      // ore rock carries its mineral: desaturated leading colour as the body, lighter lead in veins and glint band
+      const host = addMat(R.mat(R.mix(lead, hostTone, 0.3), { kind: 2, vc: R.mix(lead, [1, 1, 1], 0.3), vein: 0.6 + tier * 0.1, crack: 0.4, spots: 0.2, metal: 1 }));
       const n = Math.min(elems, 3 + nt);
       const lm = addMat(R.mat(R.mix(lead, [1, 1, 1], 0.15), { kind: 2, vc: R.mix(lead, [1, 1, 1], 0.35), vein: 0.5, crack: 0, spots: 0, metal: 1, dust: 0.1 }));
       for (let i = 0; i < n; i++) {
@@ -7825,8 +8031,11 @@ const RockCore = {
         else if (sub === 'nugget' || sub === 'granules' || sub === 'sponge' || sub === 'meteor' || sub === 'pallasite') for (let q = 0; q < 2; q++) { const a = rnd() * 6.283, c = 0.06 + rnd() * 0.05; shapes.push(R.round(x + Math.cos(a) * rr * 0.3, y + Math.sin(a) * rr * 0.2, c, hs.H * 0.9 + c * 0.6, rnd, { k: 0.6, lobe: 0.35, m: lm, rough: 0.004 })); }
       }
     } else if (f === 'stone') {
-      const sm = addMat(R.mat(R.fit(R.mix(lead, pal.ground, 0.25), pal.ground, R.Lstar(lead) < R.Lstar(pal.ground) ? -1 : 1), { crack: 0.5, spots: 0.4, vein: tier >= 1 ? 0.4 : 0, vc: R.mix(lead, [1, 1, 1], 0.4) }));
-      const gravel = sub === 'gravel', slate = sub === 'slate', roundish = sub === 'nodule' || sub === 'banded';
+      const sm = addMat(R.mat(R.fitLead(R.mix(lead, pal.ground, 0.25), pal.ground, R.Lstar(lead) < R.Lstar(pal.ground) ? -1 : 1), { crack: 0.5, spots: 0.4, vein: tier >= 1 ? 0.4 : 0, vc: R.mix(lead, [1, 1, 1], 0.4) }));
+      // piece form: the sub-form's own, shifted per resource inside a same-looking group (dep.sv), so pale
+      // stones of one family (limestone, gypsum, pumice) also differ in form, not only in colour
+      const form = ((sub === 'nodule' || sub === 'banded' ? 1 : sub === 'slate' ? 2 : sub === 'gravel' ? 3 : 0) + (dep.sv || 0)) % 4;
+      const gravel = form === 3, slate = form === 2, roundish = form === 1;
       if (sub === 'banded') mats[sm].strata = 1.6;
       const n = Math.min(elems + 2, 4 + nt) * (gravel ? 2 : 1);
       for (let i = 0; i < n; i++) {
@@ -7837,14 +8046,15 @@ const RockCore = {
       }
     } else if (f === 'powder') {
       const pm = addMat(R.mat(R.mix(R.mix(lead, pal.dust, 0.3), pal.ground, 0.3), { kind: 5, crack: 0, spots: 0.35, dust: 0.1 }));
-      const flat = sub === 'flakes' || sub === 'granules';
+      const ps = ['', 'flakes', 'granules', 'clay'][((sub === 'flakes' ? 1 : sub === 'granules' ? 2 : sub === 'clay' ? 3 : 0) + (dep.sv || 0)) % 4];
+      const flat = ps === 'flakes' || ps === 'granules';
       const n = Math.min(spots.length, 1 + Math.floor(nt / 2));
       for (let i = 0; i < n; i++) { const sp = spots[i]; shapes.push(R.mound(sp[0] + jit(), sp[1] + jit(), (flat ? 0.4 : 0.55) + rnd() * 0.25, (flat ? 0.05 : 0.1) + rnd() * 0.07, rnd, { m: pm, k: 2.2 })); }
-      if (sub === 'clay') { mats[pm].crack = 0.7; }
-      for (let i = 0; i < elems * (sub === 'flakes' || sub === 'granules' ? 3 : 1); i++) {
+      if (ps === 'clay') { mats[pm].crack = 0.7; }
+      for (let i = 0; i < elems * (flat ? 3 : 1); i++) {
         const sp = spots[i % spots.length], a = rnd() * 6.283, d = 0.3 + rnd() * 0.45;
-        if (sub === 'flakes') shapes.push(R.poly(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.05 + rnd() * 0.04, 0.015, rnd, { n: 5, smin: 6, smax: 9, m: pm, tilt: 0.2, rough: 0 }));
-        else if (sub === 'granules') shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.03 + rnd() * 0.02, 0.025, rnd, { k: 0.5, m: pm, rough: 0 }));
+        if (ps === 'flakes') shapes.push(R.poly(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.05 + rnd() * 0.04, 0.015, rnd, { n: 5, smin: 6, smax: 9, m: pm, tilt: 0.2, rough: 0 }));
+        else if (ps === 'granules') shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.7, 0.03 + rnd() * 0.02, 0.025, rnd, { k: 0.5, m: pm, rough: 0 }));
         else shapes.push(R.mound(sp[0] + Math.cos(a) * 0.6, sp[1] + Math.sin(a) * 0.45, 0.12 + rnd() * 0.1, 0.04 + rnd() * 0.04, rnd, { m: pm }));
       }
     } else if (f === 'salt') {
@@ -7866,6 +8076,16 @@ const RockCore = {
       const sp = spots[Math.floor(rnd() * spots.length)], a = rnd() * 6.283, d = 0.45 + Math.pow(rnd(), 1.6) * 0.9, r = 0.016 + Math.pow(rnd(), 2) * 0.04;
       shapes.push(R.round(sp[0] + Math.cos(a) * d, sp[1] + Math.sin(a) * d * 0.75, r, r * 0.6, rnd, { k: 0.5, lobe: 0.35, rough: 0, m: fm }));
     }
+    // figure-ground for the finds (crystals excepted: they carry their own light): every material keeps
+    // >= 16 L* (rendered body) from the ground, lighter on dark planets, else away from the ground
+    const sep = c => {
+      const body = q => R.Lstar(q) * 0.85, h = R.rgb2hsl(c);
+      if (Math.abs(body(c) - pal.Lg) >= 16) return c;
+      const walk = d => { let l = h[2]; for (let k = 0; k < 45; k++) { l = Math.max(0.03, Math.min(0.95, l + d * 0.02)); const q = R.hsl2rgb(h[0], h[1], l); if (Math.abs(body(q) - pal.Lg) >= 16) return q; } return null; };
+      const d0 = pal.dark || body(c) >= pal.Lg ? 1 : -1;
+      return walk(d0) || walk(-d0) || c;
+    };
+    if (pal.Lg !== undefined) for (const m of mats) if (m.kind !== 1) { m.c = sep(m.c); if (m.vc) m.vc = sep(m.vc); }
     return { shapes, mats };
   },
 
@@ -7873,6 +8093,7 @@ const RockCore = {
   // returns { w, h, ax, ay, rgba } (straight alpha), ax/ay: pixel of the scene origin (foot point)
   raster(scene, ppt, P, SS) { const it = RockCore.rasterIter(scene, ppt, P, SS); let r = it.next(); while (!r.done) r = it.next(); return r.value; },
   *rasterIter(scene, ppt, P, SS) {
+    TerrainCore.init(); // noise tables (a fresh worker can get a sprite job before any chunk job)
     const R = RockCore, T = TerrainCore, V = R.V;
     const L = T.LIGHT, LX = L[0], LY = L[1], LZ = L[2];
     const pal = R.palette(P), shapes = scene.shapes, mats = scene.mats;
@@ -7925,7 +8146,7 @@ const RockCore = {
     yield;
     // 4) shading of the surface cells
     const CR = new Float32Array(N), CG = new Float32Array(N), CB = new Float32Array(N);
-    const shC = pal.shadow, dust = pal.dust, dk = pal.dk;
+    const shC = pal.shadow, dust = pal.dust, dk = pal.dk, rus = pal.rust || [0.55, 0.26, 0.12];
     const finish = (rr, gg, bb, sh, k) => {
       if (sh < 1) { const t = 1 - sh; CR[k] = rr * sh + shC[0] * t * 0.55; CG[k] = gg * sh + shC[1] * t * 0.55; CB[k] = bb * sh + shC[2] * t * 0.55; }
       else { const t = sh - 1; CR[k] = rr * (1 + t * 0.95) + t * dk * 0.34; CG[k] = gg * (1 + t * 0.85) + t * dk * 0.3; CB[k] = bb * (1 + t * 0.7) + t * dk * 0.38; }
@@ -7957,7 +8178,7 @@ const RockCore = {
         if (M.crack) { const d = T.worley(u * 3.4 + s.x * 9, v * 3.4 + s.y * 9, 7713, null); val -= M.crack * (1 - T.ss(0.012, 0.05, d)) * 0.32; }
         if (M.strata) { const b = Math.sin(hs / Math.max(0.02, Hs) * 6.283 * 2.2 * M.strata + 1.4 * T.gn(u * 3, v * 3, 7714)); val += 0.07 * b - 0.12 * T.ss(0.82, 1, -b); }
         if (M.spots) { const sp = T.gn(u * 4.5 + s.x, v * 4.5, 7715); if (sp > 0.32) { const q = T.ss(0.32, 0.6, sp) * 0.3 * M.spots; cr += (dust[0] * 1.08 - cr) * q; cg += (dust[1] * 1.08 - cg) * q; cb += (dust[2] * 1.05 - cb) * q; } else if (sp < -0.42) val -= 0.08 * M.spots; }
-        if (M.rust) { const ru = T.gn(u * 6, v * 6, 7716); const q = T.ss(-0.1, 0.4, ru) * 0.4; cr += (0.55 - cr) * q; cg += (0.26 - cg) * q; cb += (0.12 - cb) * q; if (ru < -0.45) val -= 0.15; }
+        if (M.rust) { const ru = T.gn(u * 6, v * 6, 7716); const q = T.ss(-0.1, 0.4, ru) * 0.4; cr += (rus[0] - cr) * q; cg += (rus[1] - cg) * q; cb += (rus[2] - cb) * q; if (ru < -0.45) val -= 0.15; }
         let metal = 0;
         if (M.vein && M.vc) {
           const d = T.worley(u * 2.6 + 3, v * 2.6, 7717, null), vm = (1 - T.ss(0.01, 0.06, d)) * T.ss(-0.1, 0.25, T.gn(u * 1.3, v * 1.3, 7718));
@@ -8256,6 +8477,31 @@ const TerrainCore = {
     }
     return lm;
   },
+  // course of a riverbed / canyon: Catmull-Rom spline through the control points (same random
+  // draws as before), plus a slow meander across the course from its own noise stream
+  lmPath(lm) {
+    const T = TerrainCore, p = lm.pts, n = p.length, SUB = 4, f = [];
+    const at = k => p[k < 0 ? 0 : k > n - 1 ? n - 1 : k];
+    for (let k = 0; k < n - 1; k++) for (let s = 0; s < SUB; s++) {
+      const t = s / SUB, t2 = t * t, t3 = t2 * t, p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2);
+      const cr = (a, b, c, d) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+      f.push(cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1]));
+    }
+    f.push(p[n - 1][0], p[n - 1][1]);
+    const m = f.length / 2, q = new Float32Array(m * 2), A = lm.type === 'canyon' ? 3.2 : 2.8;
+    let s = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < m; i++) {
+      const a = Math.max(0, i - 1) * 2, b = Math.min(m - 1, i + 1) * 2;
+      let tx = f[b] - f[a], ty = f[b + 1] - f[a + 1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+      if (i > 0) s += Math.hypot(f[i * 2] - f[i * 2 - 2], f[i * 2 + 1] - f[i * 2 - 1]);
+      const off = A * T.gn(s / 17, 0.37, lm.seed + 31) + A * 0.3 * T.gn(s / 6, 2.1, lm.seed + 32);
+      const X = f[i * 2] - ty * off, Y = f[i * 2 + 1] + tx * off;
+      q[i * 2] = X; q[i * 2 + 1] = Y;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    const reach = lm.w * 1.3 * 3 + 1.5, R = reach + 3; // + spline / warp tolerance
+    return { q, m, sub: SUB, nc: n, reach2: (reach + 2.5) * (reach + 2.5), bb: [x0 - R, y0 - R, x1 + R, y1 + R] };
+  },
   context(cx, cy, S, P, deposits) {
     const T = TerrainCore, C = { craters: [], lms: [], deps: deposits || [] };
     const x0 = cx * S - 34, y0 = cy * S - 34, x1 = (cx + 1) * S + 34, y1 = (cy + 1) * S + 34;
@@ -8352,25 +8598,43 @@ const TerrainCore = {
         inBowl = Math.max(inBowl, 1 - T.ss(1.0, 1.25, q));
       }
     }
-    // landmark carving (riverbed / canyon)
+    // landmark carving (riverbed / canyon) along a smoothed, meandering course with frayed rims;
+    // fades out at both ends (no ruler-straight flanks, kinks or cut-off ends)
     let lmMat = 0;
     for (let i = 0; i < C.lms.length; i++) {
       const lm = C.lms[i];
       if (!lm.pts) continue;
-      let best = 1e9;
-      const pts = lm.pts;
-      for (let k = 0; k < pts.length - 1; k++) {
-        const ax = pts[k][0], ay = pts[k][1], bx = pts[k + 1][0], by = pts[k + 1][1];
-        const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy;
-        let t = ((x - ax) * vx + (y - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const ex = ax + vx * t - x, ey = ay + vy * t - y, dd = ex * ex + ey * ey;
-        if (dd < best) best = dd;
+      const F = lm._f || (lm._f = T.lmPath(lm));
+      if (x < F.bb[0] || x > F.bb[2] || y < F.bb[1] || y > F.bb[3]) continue;
+      const qx = x, qy = y, Q = F.q, SUB = F.sub, nc = F.nc;
+      // coarse pass on every SUB-th point, fine pass on the neighbouring spline segments
+      let best = 1e9, kb = 0;
+      for (let k = 0; k < nc - 1; k++) {
+        const a = k * SUB * 2, b = (k + 1) * SUB * 2;
+        const ax = Q[a], ay = Q[a + 1], vx = Q[b] - ax, vy = Q[b + 1] - ay, l2 = vx * vx + vy * vy || 1;
+        let t = ((qx - ax) * vx + (qy - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + vx * t - qx, ey = ay + vy * t - qy, dd = ex * ex + ey * ey;
+        if (dd < best) { best = dd; kb = k; }
       }
-      const dist = Math.sqrt(best), W = lm.w * (1 + 0.3 * T.gn(x / 9, y / 9, lm.seed));
-      if (dist < W * 3) {
+      if (best > F.reach2) continue;
+      best = 1e9; let ub = 0;
+      const f0 = Math.max(0, (kb - 1) * SUB), f1 = Math.min(F.m - 1, (kb + 2) * SUB);
+      for (let k = f0; k < f1; k++) {
+        const a = k * 2;
+        const ax = Q[a], ay = Q[a + 1], vx = Q[a + 2] - ax, vy = Q[a + 3] - ay, l2 = vx * vx + vy * vy || 1;
+        let t = ((qx - ax) * vx + (qy - ay) * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + vx * t - qx, ey = ay + vy * t - qy, dd = ex * ex + ey * ey;
+        if (dd < best) { best = dd; ub = k + t; }
+      }
+      const u = ub / (F.m - 1), fade = T.ss(0, 0.14, u) * T.ss(0, 0.1, 1 - u);
+      const W = lm.w * (1 + 0.3 * T.gn(x / 9, y / 9, lm.seed)) * (0.6 + 0.4 * fade);
+      // frayed rims: only the flanks are perturbed, the floor stays calm
+      let dist = Math.sqrt(best);
+      dist += W * 0.26 * T.ss(0.3 * W, 1.3 * W, dist) * T.gn(x / 5.5, y / 5.5, lm.seed + 41);
+      if (dist < W * 3 && fade > 0) {
         const q = dist / W;
-        if (lm.type === 'canyon') { h -= 1.8 * Math.exp(-q * q * 1.2) - 0.35 * Math.exp(-Math.pow(q - 1.4, 2) * 3); lmMat = Math.max(lmMat, Math.exp(-q * q)); }
-        else { h -= 0.9 * Math.exp(-q * q * 1.6); lmMat = Math.max(lmMat, Math.exp(-q * q * 0.8) * 0.8); }
+        if (lm.type === 'canyon') { h -= (1.8 * Math.exp(-q * q * 1.2) - 0.35 * Math.exp(-Math.pow(q - 1.4, 2) * 3)) * fade; lmMat = Math.max(lmMat, Math.exp(-q * q) * fade); }
+        else { h -= 0.9 * Math.exp(-q * q * 1.6) * fade; lmMat = Math.max(lmMat, Math.exp(-q * q * 0.8) * 0.8 * fade); }
       }
     }
     // deposits sit on a flattened, calm plateau (no rims or dunes running through them)
@@ -8578,11 +8842,15 @@ const TerrainCore = {
             }
           }
           if (wCe > 0.15 && cm > 0.02) {
-            const sc = 0.75 + 1.1 * T.ss(-0.5, 0.5, T.gn(wx / 40, wy / 40, P.seed + 77));
-            const d = T.worley(wx / sc, wy / sc, P.seed + 62, cell);
-            const crack = (1 - T.ss(0.012, 0.06 + of * 0.02, d)) * cm * (fine ? 1 : 0.45);
+            // two stationary crack scales (small and large plates) blended by a slow noise; scaling the absolute
+            // coordinates by a varying factor stretched the cells into parallel lines far from the origin
+            const m = T.ss(-0.5, 0.5, T.gn(wx / 40, wy / 40, P.seed + 77)), thr = 0.06 + of * 0.02;
+            let crack = 0, d = 1, pid = 0;
+            if (m < 0.97) { const d1 = T.worley(wx / 0.78, wy / 0.78, P.seed + 62, cell); crack += (1 - T.ss(0.012, thr, d1)) * (1 - m); if (m < 0.5) { d = d1; pid = cell[0]; } }
+            if (m > 0.03) { const d2 = T.worley(wx / 1.7, wy / 1.7, P.seed + 162, cell); crack += (1 - T.ss(0.012, thr, d2)) * m; if (m >= 0.5) { d = d2; pid = cell[0]; } }
+            crack *= cm * (fine ? 1 : 0.45);
             val -= wCe * crack * (0.15 + of * 0.17);
-            val += wCe * ((cell[0] & 255) / 255 - 0.5) * 0.07 * cm;
+            val += wCe * ((pid & 255) / 255 - 0.5) * 0.07 * cm;
             if (st === 3) { val += wC * crack * 0.55; lit += wC * T.ss(0.06, 0.1, d) * 0.03; }
           }
           // gravel: many small stones in different colours with tiny shadows
@@ -8677,7 +8945,7 @@ const TerrainCore = {
         const pk = RockCore.pick(pr, P); if (!pk) continue;
         const key = pk.key + '|' + res + '|' + pk.scale + '|' + P.k + '|' + P.seed;
         let ras = RC.get(key);
-        if (!ras) { ras = RockCore.raster(RockCore.scene(pk.fam, pk.size, pk.vi, pk.vein, P), res * pk.scale, P, 2); RC.set(key, ras); if (RC.size > 500) RC.delete(RC.keys().next().value); }
+        if (!ras) { ras = RockCore.raster(RockCore.scene(pk.fam, pk.size, pk.vi, pk.vein, P, pk.tv), res * pk.scale, P, 2); RC.set(key, ras); if (RC.size > 500) RC.delete(RC.keys().next().value); }
         RockCore.over(stones, SW, SW, ras, Math.round((pr[2] - x0 + SP) * res - ras.ax), Math.round((pr[3] - y0 + SP) * res - ras.ay));
         if ((++n & 15) === 15) yield;
       }
@@ -8789,7 +9057,7 @@ const TerrainSys = {
     for (const [k, v] of Object.entries(RockCore)) rparts.push(typeof v === 'function' ? v.toString() : k + ': ' + JSON.stringify(v));
     return 'const TerrainCore = {\n' + parts.join(',\n') + '\n};\n' +
       'const RockCore = {\n' + rparts.join(',\n') + '\n};\n' +
-      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
+      'const spriteJob = j => { let r; try { const sc = j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P, j.tv); r = RockCore.raster(sc, j.ppt, j.P, j.SS); } catch (err) { self.postMessage({ type: "sprite", key: j.key, gen: j.gen, error: String(err) }); return; }\n' +
       ' const msg = { type: "sprite", key: j.key, gen: j.gen, w: r.w, h: r.h, ax: r.ax, ay: r.ay, ppt: j.ppt }; const tr = [];\n' +
       ' if (typeof OffscreenCanvas !== "undefined" && r.w > 0 && r.h > 0) { const oc = new OffscreenCanvas(r.w, r.h); oc.getContext("2d").putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); msg.bmp = oc.transferToImageBitmap(); tr.push(msg.bmp); }\n' +
       ' else { msg.rgba = r.rgba; tr.push(r.rgba.buffer); }\n' +
@@ -8870,7 +9138,7 @@ const TerrainSys = {
     const t0 = performance.now();
     if (!TerrainSys.fallback) {
       const j = Q.shift();
-      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
+      const it = j.type === 'sprite' ? RockCore.rasterIter(j.dep ? RockCore.depositScene(j.dep, j.P) : RockCore.scene(j.fam, j.size, j.vi, j.vein, j.P, j.tv), j.ppt, j.P, j.SS) : TerrainCore.bakeIter(j);
       TerrainSys.fallback = { job: j, it };
     }
     const F = TerrainSys.fallback;
@@ -8883,11 +9151,15 @@ const TerrainSys = {
       else TerrainSys.store(F.job, { w: v.w, h: v.h, rgba: v.rgba, emis: v.emis, mats: v.mats, props: v.props, lms: v.lms, stones: v.stones, sw: v.sw, spad: v.spad });
     }
   },
+  // worker failures are reported (first few) so tests and the console see them
+  errors: 0,
+  reportError(kind, e) { if (TerrainSys.errors++ < 3) console.error('Terrain-Worker (' + kind + '): ' + e); },
   onResult(w, m) {
     TerrainSys.idle.push(w);
-    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
+    if (m.type === 'sprite') { TerrainSys.inflight.delete(m.key); if (m.error) { TerrainSys.reportError('sprite', m.error); SpriteBank.pending.delete(m.key); return; } SpriteBank.store(m); TerrainSys.pump(); return; }
     const job = TerrainSys.inflight.get(m.key);
     TerrainSys.inflight.delete(m.key);
+    if (m.error) TerrainSys.reportError('chunk', m.error);
     if (!job || m.gen !== TerrainSys.gen || m.error) return;
     TerrainSys.store(job, m);
   },
@@ -8956,6 +9228,7 @@ const TerrainSys = {
     let comps = 1;
     TerrainSys.visible = TerrainSys.visible || [];
     TerrainSys.visible.length = 0;
+    TerrainSys.wearIn.clear();
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const dist = Math.hypot(cx + 0.5 - ccx, cy + 0.5 - ccy);
       // coarse level first so nothing is ever empty, then the needed level
@@ -8972,14 +9245,20 @@ const TerrainSys = {
       else if (!prev) TerrainSys.shown.set(ck, { e, fading: false });
       const st = TerrainSys.shown.get(ck);
       let img = e.img;
-      if (bakeProps) {
-        if ((!e.comp || e.compL !== L) && e.props && e.props.some(TerrainSys.extraProp) && comps-- > 0) { e.comp = TerrainSys.composite(e); e.compL = L; }
-        if (e.comp) img = e.comp;
+      // one opaque picture per chunk: ground, trampled paths, baked stones (own and the border
+      // stones of the neighbours), far-zoom props; paths stay under the stones
+      const stones = e.rocks;
+      const extra = bakeProps && e.props && e.props.some(TerrainSys.extraProp);
+      if (stones || extra) {
+        const sig = stones ? TerrainSys.stoneSig(cx, cy, e.L) : 0, wr = stones ? Ground.wearImage(cx, cy) : null, wv = wr ? wr.built : 0;
+        const stale = !e.comp || e.compX !== extra || e.compS !== stones || (sig & ~e.compSig) !== 0 || e.compW !== wv;
+        if (stale && comps-- > 0) TerrainSys.composite(e, cx, cy, stones, extra, sig, wr);
+        if (e.comp && e.compX === extra && e.compS === stones) { img = e.comp; if (stones) { e.stIn = App.frame; TerrainSys.wearIn.add(ck); } }
       }
       if (st.fading && !App.settings.reducedFx) {
         const k = (App.now - st.t0) / 180;
         if (k >= 1) st.fading = false;
-        else { ctx.drawImage(st.from.comp && bakeProps ? st.from.comp : st.from.img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = k; ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = 1; continue; }
+        else { ctx.drawImage(st.from.comp || st.from.img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = k; ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02); ctx.globalAlpha = 1; continue; }
       }
       ctx.drawImage(img, rx, ry, S + 0.02, S + 0.02);
     }
@@ -8996,14 +9275,36 @@ const TerrainSys = {
     TerrainSys.pump();
   },
   shown: new Map(),
+  wearIn: new Set(),
   // props that are not stones (wrecks, debris, flora, pylons, pools, tracks): stones and rocks are baked by the worker
   extraProp(pr) { return !RockCore.pick(pr, TerrainSys.P); },
-  composite(e) {
+  // which of the 3x3 neighbours (same level) have a baked stone layer: bit mask
+  stoneSig(cx, cy, L) {
+    let m = 0, b = 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++, b <<= 1) { const n = TerrainSys.cache.get(TerrainSys.key(cx + dx, cy + dy, L)); if (n && n.st) m |= b; }
+    return m;
+  },
+  composite(e, cx, cy, stones, extra, sig, wr) {
     const S = CONFIG.chunkSize, w = e.img.width, ppt = w / S;
-    const c = Art.canvas(w, w), x = c.getContext('2d');
+    const c = e.comp && e.comp.width === w ? e.comp : Art.canvas(w, w), x = c.getContext('2d');
+    if (c !== e.comp) TerrainSys.bytes += w * w * 4 - (e.comp ? e.comp.width * e.comp.height * 4 : 0);
+    x.setTransform(1, 0, 0, 1, 0, 0);
     x.drawImage(e.img, 0, 0);
-    x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
-    for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
+    // trampled paths (overlay with a one-tile margin of the neighbours; the canvas edge clips it to the chunk)
+    if (wr) { const bb = wr.bb; x.imageSmoothingEnabled = true; x.drawImage(wr.c, bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1], (bb[0] - 1) * ppt, (bb[1] - 1) * ppt, (bb[2] - bb[0]) * ppt, (bb[3] - bb[1]) * ppt); }
+    if (stones) {
+      let b = 1;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++, b <<= 1) {
+        if (!(sig & b)) continue;
+        const n = TerrainSys.cache.get(TerrainSys.key(cx + dx, cy + dy, e.L)), p = n.spad;
+        x.drawImage(n.st, (n.ox - p - e.ox) * ppt, (n.oy - p - e.oy) * ppt, (S + p * 2) * ppt, (S + p * 2) * ppt);
+      }
+    }
+    if (extra) {
+      x.setTransform(ppt, 0, 0, ppt, -e.ox * ppt, -e.oy * ppt);
+      for (const pr of e.props) if (TerrainSys.extraProp(pr)) RockArt.draw(x, pr, 0, 0, ppt);
+    }
+    e.comp = c; e.compX = extra; e.compS = stones; e.compSig = stones ? sig : 0; e.compW = wr ? wr.built : 0;
     return c;
   },
   // live props at close zoom (crisp, culled)
@@ -9013,7 +9314,7 @@ const TerrainSys = {
     TerrainSys.tall.length = 0;
     // baked stone layers of the far levels (margins keep stones on chunk borders whole); above tracks and decals
     const S = CONFIG.chunkSize;
-    for (const e of TerrainSys.visible) if (e.st) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
+    for (const e of TerrainSys.visible) if (e.st && e.stIn !== App.frame) { const p = e.spad; ctx.drawImage(e.st, e.ox - p - Render.ox, e.oy - p - Render.oy, S + p * 2, S + p * 2); }
     if (!TerrainSys.liveProps) return;
     const ppt = Render.ppt(), P = TerrainSys.P;
     for (const e of TerrainSys.visible) {
@@ -9127,7 +9428,7 @@ const RockArt = {
   },
   // stones and rocks: baked by the worker from the shared model (RockCore), drawn crisp at near zoom
   drawLive(ctx, pr, pk, ppt) {
-    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein }, ppt * pk.scale, 0.8);
+    const e = SpriteBank.get('R' + pk.key, { fam: pk.fam, size: pk.size, vi: pk.vi, vein: pk.vein, tv: pk.tv }, ppt * pk.scale, 0.8);
     if (e) SpriteBank.draw(ctx, e, pr[2], pr[3], pk.scale);
   },
   // other props (wrecks, debris, flora, pylons, pools, tracks)
@@ -9357,54 +9658,87 @@ const Ground = {
     ctx.globalAlpha = 1;
   },
   // ---------------- wear map (trampled paths) ----------------
-  tread(x, y, amount) {
-    const S = CONFIG.chunkSize, cx = Math.floor(x / S), cy = Math.floor(y / S);
-    const key = cx + ',' + cy;
+  // One small overlay per chunk at 1 px per tile. Each overlay carries a one-tile margin with the
+  // neighbours' values and is drawn clipped to its own chunk, so bilinear smoothing runs across chunk
+  // borders (no straight, step-shaped edges where a path meets a border). Chunks next to a worn chunk
+  // get an (empty) entry of their own, so the fade into them is drawn as well.
+  wearEntry(cx, cy) {
+    const S = CONFIG.chunkSize, key = cx + ',' + cy;
     let w = Ground.wear.get(key);
     if (!w) { w = { a: new Float32Array(S * S), c: null, dirty: true, cx, cy, built: 0, bb: null }; Ground.wear.set(key, w); }
+    return w;
+  },
+  wearVal(tx, ty) {
+    const S = CONFIG.chunkSize, cx = Math.floor(tx / S), cy = Math.floor(ty / S), w = Ground.wear.get(cx + ',' + cy);
+    return w ? w.a[(ty - cy * S) * S + (tx - cx * S)] : 0;
+  },
+  tread(x, y, amount) {
+    const S = CONFIG.chunkSize, cx = Math.floor(x / S), cy = Math.floor(y / S);
+    const w = Ground.wearEntry(cx, cy);
     const tx = Math.floor(x) - cx * S, ty = Math.floor(y) - cy * S, i = ty * S + tx;
     const before = Math.round(w.a[i] * 120);
     w.a[i] = Math.min(1, w.a[i] + amount);
-    if (Math.round(w.a[i] * 120) !== before) w.dirty = true;
+    if (Math.round(w.a[i] * 120) === before) return;
+    w.dirty = true;
+    // a tile on the chunk edge also changes the margin of the neighbours
+    const ex = tx === 0 ? -1 : tx === S - 1 ? 1 : 0, ey = ty === 0 ? -1 : ty === S - 1 ? 1 : 0;
+    if (ex) Ground.wearEntry(cx + ex, cy).dirty = true;
+    if (ey) Ground.wearEntry(cx, cy + ey).dirty = true;
+    if (ex && ey) Ground.wearEntry(cx + ex, cy + ey).dirty = true;
   },
-  // trampled paths: one small overlay per worn chunk, rebuilt at most every 0.5 s and drawn only over the worn area
+  // the rebuilt overlay of a chunk (null when nothing is worn); terrain chunks with baked stones put it under the stones
+  wearImage(cx, cy) { const w = Ground.wear.get(cx + ',' + cy); return w && w.c && w.bb ? w : null; },
+  // rebuild: (S+2)^2 pixels, pixel p <-> tile p-1 of the chunk; bb in these pixel coordinates
+  buildWear(w) {
+    const S = CONFIG.chunkSize, M = S + 2, col = Col.rgb(Col.shade(Render.palette.ground[0], -0.25));
+    w.dirty = false; w.built = App.now;
+    if (!w.c) w.c = Art.canvas(M, M);
+    const x = w.c.getContext('2d'), img = x.createImageData(M, M), bx = w.cx * S - 1, by = w.cy * S - 1;
+    let x0 = M, y0 = M, x1 = -1, y1 = -1;
+    for (let q = 0; q < M; q++) for (let p = 0; p < M; p++) {
+      const inner = p > 0 && q > 0 && p <= S && q <= S, v = inner ? w.a[(q - 1) * S + p - 1] : Ground.wearVal(bx + p, by + q);
+      const al = Math.min(1, v) * 120, o = (q * M + p) * 4;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = al;
+      if (al >= 1) { if (p < x0) x0 = p; if (p > x1) x1 = p; if (q < y0) y0 = q; if (q > y1) y1 = q; }
+    }
+    x.putImageData(img, 0, 0);
+    w.bb = x1 < 0 ? null : [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(M, x1 + 2), Math.min(M, y1 + 2)];
+  },
+  // trampled paths: rebuilt at most every 0.5 s per chunk, drawn only over the worn area of each chunk
   drawWear(ctx, vr) {
-    const S = CONFIG.chunkSize, col = Col.rgb(Col.shade(Render.palette.ground[0], -0.25));
+    const S = CONFIG.chunkSize;
     for (const w of Ground.wear.values()) {
       if ((w.cx + 1) * S < vr.x0 || w.cx * S > vr.x1 || (w.cy + 1) * S < vr.y0 || w.cy * S > vr.y1) continue;
-      if ((w.dirty && App.now - w.built > 500) || !w.c) {
-        w.dirty = false; w.built = App.now;
-        if (!w.c) w.c = Art.canvas(S, S);
-        const x = w.c.getContext('2d'), img = x.createImageData(S, S);
-        let x0 = S, y0 = S, x1 = -1, y1 = -1;
-        for (let i = 0; i < S * S; i++) {
-          const v = w.a[i], al = Math.min(1, v) * 120;
-          img.data[i * 4] = col[0]; img.data[i * 4 + 1] = col[1]; img.data[i * 4 + 2] = col[2]; img.data[i * 4 + 3] = al;
-          if (al >= 1) { const xx = i % S, yy = (i / S) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-        }
-        x.putImageData(img, 0, 0);
-        w.bb = x1 < 0 ? null : [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(S, x1 + 2), Math.min(S, y1 + 2)];
-      }
-      if (!w.bb) continue;
-      const b = w.bb;
+      if ((w.dirty && App.now - w.built > 500) || !w.c) Ground.buildWear(w);
+      if (!w.bb || TerrainSys.wearIn.has(w.cx + ',' + w.cy)) continue;
+      const b = w.bb, ox = w.cx * S - Render.ox, oy = w.cy * S - Render.oy;
+      ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, S, S); ctx.clip();
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(w.c, b[0], b[1], b[2] - b[0], b[3] - b[1], w.cx * S + b[0] - Render.ox, w.cy * S + b[1] - Render.oy, b[2] - b[0], b[3] - b[1]);
+      ctx.drawImage(w.c, b[0], b[1], b[2] - b[0], b[3] - b[1], ox - 1 + b[0], oy - 1 + b[1], b[2] - b[0], b[3] - b[1]);
+      ctx.restore();
     }
   },
-  // slow decay (paths fade over many minutes): evaluated every 2 s, marked dirty only on a visible change
+  // slow decay (paths fade over many minutes): evaluated every 2 s, marked dirty only on a visible change;
+  // an entry goes once neither it nor a neighbour carries wear any more
   decayWear(dt) {
     Ground.decayAcc = (Ground.decayAcc || 0) + dt;
     if (Ground.decayAcc < 2) return;
     const d = Ground.decayAcc * 0.0008; Ground.decayAcc = 0;
+    let changed = false;
+    const live = new Set();
     for (const [k, w] of Ground.wear) {
-      let any = false, changed = false;
+      let any = false;
       for (let i = 0; i < w.a.length; i++) {
         const v = w.a[i]; if (v <= 0) continue;
         const nv = Math.max(0, v - d); if (Math.round(nv * 120) !== Math.round(v * 120)) changed = true;
         w.a[i] = nv; if (nv > 0) any = true;
       }
-      if (changed) w.dirty = true;
-      if (!any) Ground.wear.delete(k);
+      if (any) live.add(k);
+    }
+    for (const [k, w] of Ground.wear) {
+      let near = live.has(k);
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1 && !near; dx++) if (live.has((w.cx + dx) + ',' + (w.cy + dy))) near = true;
+      if (!near) Ground.wear.delete(k); else if (changed) w.dirty = true;
     }
   },
   // ---------------- foundation zones ----------------
@@ -17230,7 +17564,7 @@ const MainLoop = {
 };
 
 // Small handle for automated tests and power users (read-only use recommended).
-window.__AO__ = { Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
+window.__AO__ = { Art, ItemArt, FxLib, TerrainCore, TerrainSys, RockArt, RockCore, SpriteBank, STYLE, LanderArt, PlanetCore, PlanetView, Intro, IntroAudio, TitleScene, Ground, Sorter, Collide, BuildingArt, BeltArt, CharArt, DepositArt, DecorArt, PlanetArt: typeof PlanetArt !== 'undefined' ? PlanetArt : null, ALIEN_SPECIES, Draw, Sprites, FX, Col, Tutorial, App, Game, Grid, World, Build, UI, Render, Economy, Save, Offline, Progression, MainLoop, Menus, MapView, Bot, SelfTest, Actions, DATA, CONFIG };
 MainLoop.boot();
 
 })();

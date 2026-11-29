@@ -368,3 +368,119 @@ Messwerte (Headless-Chromium ohne GPU; Details: exports/map-detailtiefe/qa-beric
   bei ±10-15 % Messrauschen ohne GPU; Chunkwechsel ohne Frames über 33 ms;
   erster Titel-Frame 83 ms.
 - Intro 15 s (reduziert 5,5 s), Überspringen bytegleich, Ton-Spitze -6,75 dBFS.
+
+=====================================================================
+OBJEKT-STIL-ENTSCHEIDUNGEN (Steine, Felsen, Erze und Vorkommen)
+=====================================================================
+Leitlinie: Steine und Vorkommen gehören physisch zum Boden der Runde 2. Ein
+gemeinsames Gesteinsmodell (RockCore) erzeugt alles aus einem kleinen Höhenfeld
+mit derselben Lichtlogik, demselben Korn und derselben Schattenformel wie das
+Terrain. Gebäude, Astronaut, Aliens, Schiffe, UI, Logik, Wirtschaft und Saves
+sind unverändert.
+
+Eine Quelle (STYLE)
+- STYLE.light = TerrainCore.LIGHT (Azimut 315°, Höhe 45°), STYLE.grain =
+  TerrainCore.GRAIN (34 Zellen je Feld), STYLE.V = Projektion 0,55, Palette,
+  Schattenton, Staubton und Wind kommen aus den Planetenparametern.
+- Schattenformel wie im Boden: Farbe * s + Schattenton * (1 - s) * 0,55 statt
+  reinem Multiply (Multiply wäre auf dunklen Böden unsichtbar und auf hellen
+  zu schwarz; so passen Objekt- und Bodenschatten exakt zusammen).
+- Kein Umriss: Kanten entstehen aus Licht/Schatten-Flächen, Randlicht oben links,
+  Kontaktschatten und Bodenverdunkelung unten rechts.
+
+Gesteinsmodell (Pixel-Raster im Worker, Sprites gebacken)
+- Formen: konvexe Polytope mit ungleichmäßigen Winkeln und Radien, Absplitterungen,
+  Neigung, Terrassen; runde Knollen mit Lappen; Prismen; flache Hügel. Daraus
+  Höhen -> Abstand -> Schattenmarsch zum Licht (Halbschatten wächst) ->
+  Lambert mit Umgebungsanteil, AO, Spalten, Randlicht, Korn, Risse, Schichten,
+  Flecken, Adern/Glanzband -> Spaltenkomposition mit Wandflächen -> Einbettung
+  (8-20 % vergraben, Staubfuß auf der Windseite, Geröllhof, Kontaktschatten).
+- 8 Familien: Findling, Spaltblock, Schichtfels, Platte (Schichtkante, Bruch,
+  Dicke, keine Maserung), Windkanter, Geröllbrocken, Konkretion, Kieselfeld;
+  dazu Lavagestein, Eis, Kristallgruppe, Leerensplitter für die Planeten-Requisiten.
+  Je Familie 3 Größen x 4 Formvarianten x 3 Farbvarianten x 3 Größenstufen
+  (0,9/1/1,1) x Ader = bis 72 Ansichten je Familie und Größe.
+- Variantenwahl nur aus eigenen Hash-Strömen (Position * 64 + Seed + Zweck):
+  Positionen, Typen, Seltenheiten, Größen und Glücksstart bleiben identisch.
+- Keine Spiegelung: sie würde das Licht von oben links nach oben rechts drehen.
+  Vielfalt entsteht aus eigener Geometrie je Variante.
+- Farbvariation je Instanz: 3 Töne (heller/wärmer/weniger gesättigt, neutral,
+  dunkler/kühler/gesättigter: ±6 % Helligkeit, ±6° Farbton, ±8 % Sättigung).
+- 6 Gesteinstöne aus der Bodenpalette des Planeten. Farbton: ±8° um den nächsten
+  Farbton, den der gerenderte Boden wirklich zeigt (Histogramm aus drei kleinen
+  Bodenproben, auf die Farbfamilie des Staubs begrenzt, damit zweifarbige Böden
+  keine Mischgraus ergeben). Sättigung: höchstens Boden + 5 %. Helligkeit: einmal
+  je Planet und Seed mit zwei kleinen Testkörpern kalibriert (Bisektion), bis der
+  gerenderte Körper im Mittel >= 18 L* vom Boden entfernt ist (dunkle Planeten
+  gestaffelt +0..8, damit die Töne unterscheidbar bleiben); Rost der Konkretion
+  ebenfalls aus der Palette (kein festes Orange auf kühlen Planeten).
+- Detailstufen: 16 / 40 / 96 px je Feld (2x Überabtastung bis 48), bis das Sprite
+  der passenden Stufe da ist, wird die nächste vorhandene Stufe skaliert (kein
+  Loch, kein Aufpoppen). LRU-Budget 40 MB (Touch) / 60 MB (Desktop).
+
+Ebenen
+- Ferne Stufen (8-20 px je Feld): Steine backt der Worker in eine eigene Ebene mit
+  2 Feldern Rand. Der Hauptthread setzt daraus ein einziges deckendes Bild je
+  Chunk zusammen: Boden, Trampelpfade, Steine (eigene und die Randsteine der
+  Nachbarn), ferne Requisiten. Eine eigene große Transparenz-Ebene je Chunk hätte
+  in jedem Frame einen synchronen Canvas-Flush ausgelöst (gemessen 11-60 ms).
+- Nahe Stufe: Sprites live; große Felsen (Klasse L) werden mit Figuren und
+  Gebäuden nach Fußlinie sortiert. Auf Feldern mit Gebäude oder Band werden
+  Steine nicht gezeichnet (der Bau räumt sie weg). Steine blockieren nie.
+- Reihenfolge: Boden -> Pfade/Spuren/Brandflecken/Erzfeld -> Objektschatten ->
+  Objekte -> Partikel/Leuchten -> Figuren und Gebäude (bestehende Y-Sortierung).
+
+Erzfelder und Vorkommen
+- Kein Fleck mehr: das Erzfeld ist Teil des Bodenbacks (Abstand zu den
+  Feldmitten der Vorkommensfelder, ausgefranster Rand aus Rauschen, weicher
+  Auslauf), entsättigte Leitfarbe, das Sechseck-Rissnetz läuft hindurch und wird
+  dort dunkler, Splitter in Leitfarbe. Footprint, Tippfläche, Extraktorregeln und
+  Minimap-Punkte unverändert.
+- Familie je Ressource aus der Item-Kunst (Silhouettenfamilie bleibt):
+  Kristall (Edelsteine), Erz (Metalle), Stein, Pulver, Salz, Eis, Spezial.
+  Unterform (Würfel, Nugget, Nadeln, Platten, Knollen, Kies ...) aus der Item-Art.
+  Innerhalb einer Gruppe gleicher Familie und Unterform bekommt jede Ressource
+  eine eigene Stückform (z. B. Kalkstein, Gips, Bims), damit helle Steine sich
+  nicht nur in der Farbe unterscheiden.
+- Kristalle wachsen aus Muttergestein (Verlauf trüb -> klar, Transluzenz am Rand,
+  Wachstumsstreifen, Facettenreflexe, eingefärbter Schatten). Erzbrocken tragen
+  ihre Leitfarbe im Körper (70 %), hellere Leitfarbe in Adern und Glanzband,
+  keine Glanzsterne. Leitfarbe entsättigt (Erze 0,68, Edelsteine 0,8 + 0,03 je
+  Stufe), Helligkeit gestaucht statt abgeschnitten (sehr helle und sehr dunkle
+  Leitfarben bleiben unterscheidbar).
+- Vorkommen behalten >= 16 L* Abstand zum Boden (Kristalle ausgenommen, die
+  tragen ihr eigenes Licht), auf dunklen Planeten heller.
+- Seltenheit zuerst als Reichtum (mehr und größere Stücke, Kristalle je Stufe
+  +16 % Höhe), dann als Licht: 0 matt; 1 feine Adern; 2 erste Glanzfacetten;
+  3 weiches Innenleuchten, Funke etwa alle 4 s; 4 langsamer Puls, kleiner
+  Lichtfleck; 5 Schimmerwelle; 6 schwebende Splitter, Brechung am Rand;
+  7 Aura, Bodendunst, sehr zurückhaltende Lichtsäule. Höchstens 60 Partikel.
+- Extraktor auf dem Vorkommen: Darstellung des Gebäudes unverändert.
+
+Beifunde, die dabei behoben wurden
+- Große dunkle Fläche mit geraden Kanten (Screenshot 1): Artefakt. Die
+  Trampelpfad-Karte wurde je Chunk aus 1 Pixel pro Feld gezeichnet und am
+  Chunkrand abgeschnitten; wo viel gelaufene Wege an eine Chunkgrenze stoßen
+  (rund um die Basis), endete die Verdunkelung an einer schnurgeraden Linie mit
+  Stufe. Jetzt trägt jede Karte einen Rand von einem Feld mit den Werten der
+  Nachbarn und wird auf ihren Chunk geclippt: der Weg läuft weich über die Grenze.
+- Schluchten und Trockenflussbetten bestanden aus geraden 5-Feld-Stücken mit
+  stumpfem Ende (lange gerade Schattenflanken). Jetzt Catmull-Rom-Kurve durch
+  dieselben Zufallspunkte, langsames Mäandern aus eigenem Rauschen, leicht
+  ausgefranste Flanken, Auslauf an beiden Enden.
+- Rissnetz: die Zellgröße wurde über die absoluten Koordinaten skaliert, weit
+  vom Ursprung entstanden lange parallele Striche (sichtbar in Erzfeldern). Jetzt
+  zwei feste Zellgrößen, weich überblendet.
+- Fehler im Worker werden in die Konsole gemeldet (erste drei), Rauschtabellen
+  werden auch für reine Sprite-Aufträge initialisiert.
+
+Messwerte (Details: exports/steine-erze/qa-bericht-steine-erze.txt)
+- Palettentest 768/768 Varianten (8 Planeten x 8 Familien x 4 Formen x 3 Töne):
+  Sättigung <= Boden + 10 %, Farbton im Bodenbereich +-25°, Figur-Grund >= 12 L*.
+- Erkennbarkeit: 91 Ressourcen, 0 verwechselbare Paare (vorher 2).
+- Variation: in 3 Bildschirmflächen >= 7 verschiedene Ansichten je häufigem Typ.
+- Seed-Regression 20/20 Welten identisch (1433 Vorkommen); 11641/11649 Steine
+  identisch (die 8 übrigen liegen an einer geglätteten Schlucht).
+- Performance (4x CPU-Drosselung, Telefon): dicht/nah -24 %, Schwenk -42 %
+  (Frames > 33 ms 7 -> 0), Zoomfahrt -50 %, fern +10 %; Sprite-Speicher max.
+  13 MB + 24 MB Steinebenen (Grenze 60 MB).

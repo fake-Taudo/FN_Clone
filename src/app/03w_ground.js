@@ -69,54 +69,87 @@ const Ground = {
     ctx.globalAlpha = 1;
   },
   // ---------------- wear map (trampled paths) ----------------
-  tread(x, y, amount) {
-    const S = CONFIG.chunkSize, cx = Math.floor(x / S), cy = Math.floor(y / S);
-    const key = cx + ',' + cy;
+  // One small overlay per chunk at 1 px per tile. Each overlay carries a one-tile margin with the
+  // neighbours' values and is drawn clipped to its own chunk, so bilinear smoothing runs across chunk
+  // borders (no straight, step-shaped edges where a path meets a border). Chunks next to a worn chunk
+  // get an (empty) entry of their own, so the fade into them is drawn as well.
+  wearEntry(cx, cy) {
+    const S = CONFIG.chunkSize, key = cx + ',' + cy;
     let w = Ground.wear.get(key);
     if (!w) { w = { a: new Float32Array(S * S), c: null, dirty: true, cx, cy, built: 0, bb: null }; Ground.wear.set(key, w); }
+    return w;
+  },
+  wearVal(tx, ty) {
+    const S = CONFIG.chunkSize, cx = Math.floor(tx / S), cy = Math.floor(ty / S), w = Ground.wear.get(cx + ',' + cy);
+    return w ? w.a[(ty - cy * S) * S + (tx - cx * S)] : 0;
+  },
+  tread(x, y, amount) {
+    const S = CONFIG.chunkSize, cx = Math.floor(x / S), cy = Math.floor(y / S);
+    const w = Ground.wearEntry(cx, cy);
     const tx = Math.floor(x) - cx * S, ty = Math.floor(y) - cy * S, i = ty * S + tx;
     const before = Math.round(w.a[i] * 120);
     w.a[i] = Math.min(1, w.a[i] + amount);
-    if (Math.round(w.a[i] * 120) !== before) w.dirty = true;
+    if (Math.round(w.a[i] * 120) === before) return;
+    w.dirty = true;
+    // a tile on the chunk edge also changes the margin of the neighbours
+    const ex = tx === 0 ? -1 : tx === S - 1 ? 1 : 0, ey = ty === 0 ? -1 : ty === S - 1 ? 1 : 0;
+    if (ex) Ground.wearEntry(cx + ex, cy).dirty = true;
+    if (ey) Ground.wearEntry(cx, cy + ey).dirty = true;
+    if (ex && ey) Ground.wearEntry(cx + ex, cy + ey).dirty = true;
   },
-  // trampled paths: one small overlay per worn chunk, rebuilt at most every 0.5 s and drawn only over the worn area
+  // the rebuilt overlay of a chunk (null when nothing is worn); terrain chunks with baked stones put it under the stones
+  wearImage(cx, cy) { const w = Ground.wear.get(cx + ',' + cy); return w && w.c && w.bb ? w : null; },
+  // rebuild: (S+2)^2 pixels, pixel p <-> tile p-1 of the chunk; bb in these pixel coordinates
+  buildWear(w) {
+    const S = CONFIG.chunkSize, M = S + 2, col = Col.rgb(Col.shade(Render.palette.ground[0], -0.25));
+    w.dirty = false; w.built = App.now;
+    if (!w.c) w.c = Art.canvas(M, M);
+    const x = w.c.getContext('2d'), img = x.createImageData(M, M), bx = w.cx * S - 1, by = w.cy * S - 1;
+    let x0 = M, y0 = M, x1 = -1, y1 = -1;
+    for (let q = 0; q < M; q++) for (let p = 0; p < M; p++) {
+      const inner = p > 0 && q > 0 && p <= S && q <= S, v = inner ? w.a[(q - 1) * S + p - 1] : Ground.wearVal(bx + p, by + q);
+      const al = Math.min(1, v) * 120, o = (q * M + p) * 4;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = al;
+      if (al >= 1) { if (p < x0) x0 = p; if (p > x1) x1 = p; if (q < y0) y0 = q; if (q > y1) y1 = q; }
+    }
+    x.putImageData(img, 0, 0);
+    w.bb = x1 < 0 ? null : [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(M, x1 + 2), Math.min(M, y1 + 2)];
+  },
+  // trampled paths: rebuilt at most every 0.5 s per chunk, drawn only over the worn area of each chunk
   drawWear(ctx, vr) {
-    const S = CONFIG.chunkSize, col = Col.rgb(Col.shade(Render.palette.ground[0], -0.25));
+    const S = CONFIG.chunkSize;
     for (const w of Ground.wear.values()) {
       if ((w.cx + 1) * S < vr.x0 || w.cx * S > vr.x1 || (w.cy + 1) * S < vr.y0 || w.cy * S > vr.y1) continue;
-      if ((w.dirty && App.now - w.built > 500) || !w.c) {
-        w.dirty = false; w.built = App.now;
-        if (!w.c) w.c = Art.canvas(S, S);
-        const x = w.c.getContext('2d'), img = x.createImageData(S, S);
-        let x0 = S, y0 = S, x1 = -1, y1 = -1;
-        for (let i = 0; i < S * S; i++) {
-          const v = w.a[i], al = Math.min(1, v) * 120;
-          img.data[i * 4] = col[0]; img.data[i * 4 + 1] = col[1]; img.data[i * 4 + 2] = col[2]; img.data[i * 4 + 3] = al;
-          if (al >= 1) { const xx = i % S, yy = (i / S) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-        }
-        x.putImageData(img, 0, 0);
-        w.bb = x1 < 0 ? null : [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(S, x1 + 2), Math.min(S, y1 + 2)];
-      }
-      if (!w.bb) continue;
-      const b = w.bb;
+      if ((w.dirty && App.now - w.built > 500) || !w.c) Ground.buildWear(w);
+      if (!w.bb || TerrainSys.wearIn.has(w.cx + ',' + w.cy)) continue;
+      const b = w.bb, ox = w.cx * S - Render.ox, oy = w.cy * S - Render.oy;
+      ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, S, S); ctx.clip();
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(w.c, b[0], b[1], b[2] - b[0], b[3] - b[1], w.cx * S + b[0] - Render.ox, w.cy * S + b[1] - Render.oy, b[2] - b[0], b[3] - b[1]);
+      ctx.drawImage(w.c, b[0], b[1], b[2] - b[0], b[3] - b[1], ox - 1 + b[0], oy - 1 + b[1], b[2] - b[0], b[3] - b[1]);
+      ctx.restore();
     }
   },
-  // slow decay (paths fade over many minutes): evaluated every 2 s, marked dirty only on a visible change
+  // slow decay (paths fade over many minutes): evaluated every 2 s, marked dirty only on a visible change;
+  // an entry goes once neither it nor a neighbour carries wear any more
   decayWear(dt) {
     Ground.decayAcc = (Ground.decayAcc || 0) + dt;
     if (Ground.decayAcc < 2) return;
     const d = Ground.decayAcc * 0.0008; Ground.decayAcc = 0;
+    let changed = false;
+    const live = new Set();
     for (const [k, w] of Ground.wear) {
-      let any = false, changed = false;
+      let any = false;
       for (let i = 0; i < w.a.length; i++) {
         const v = w.a[i]; if (v <= 0) continue;
         const nv = Math.max(0, v - d); if (Math.round(nv * 120) !== Math.round(v * 120)) changed = true;
         w.a[i] = nv; if (nv > 0) any = true;
       }
-      if (changed) w.dirty = true;
-      if (!any) Ground.wear.delete(k);
+      if (any) live.add(k);
+    }
+    for (const [k, w] of Ground.wear) {
+      let near = live.has(k);
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1 && !near; dx++) if (live.has((w.cx + dx) + ',' + (w.cy + dy))) near = true;
+      if (!near) Ground.wear.delete(k); else if (changed) w.dirty = true;
     }
   },
   // ---------------- foundation zones ----------------
