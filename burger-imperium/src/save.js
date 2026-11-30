@@ -53,7 +53,8 @@ export function newState() {
     branchesOpen: [],
     garage: { van: false },
     tutorial: {},
-    settings: { sound: true, music: false, reducedMotion: reduced, shake: true, quality: 'auto' },
+    settings: { sound: true, music: false, reducedMotion: reduced, motionFromDevice: reduced, shake: false, quality: 'auto' },
+    flags: {},          // einmalige Hinweise (Home-Bildschirm, Stumm-Schalter)
     playTime: 0,
     t: Date.now(),
   };
@@ -82,6 +83,14 @@ function migrate(s) {
     for (const k in nl.effects) if (!(k in l.effects)) l.effects[k] = nl.effects[k];
   }
   if (!s.recipes.klassiker) s.recipes.klassiker = { ...KLASSIKER };
+  // Version 1 -> 2: Bildschirm-Wackeln standardmäßig aus, nie zusammen mit
+  // "Bewegung reduzieren"; Hinweis-Flags
+  if ((s.v || 1) < 2) {
+    s.settings.shake = false;
+    s.settings.motionFromDevice = !!s.settings.reducedMotion && (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+    s.flags = s.flags || {};
+  }
+  if (s.settings.reducedMotion) s.settings.shake = false;
   s.v = SAVE_VERSION;
   return s;
 }

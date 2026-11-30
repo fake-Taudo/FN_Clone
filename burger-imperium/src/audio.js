@@ -14,11 +14,24 @@ export class GameAudio {
     this.nextNote = 0; this.step = 0;
     this.last = {};
   }
+  // iOS: AudioContext muss in einer echten Nutzergeste (touchend/click) entstehen
+  // und mit resume() gestartet werden. Ein stiller Puffer schaltet den Ausgang frei.
   unlock() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* egal */ }
+    if (this.ctx) {
+      if (this.ctx.state !== 'running') { this.ctx.resume().catch(() => {}); this.blip(); }
+      return;
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
+    this.ctx.resume && this.ctx.resume().catch(() => {});
+    this.blip();
+    if (!this.unlockBound) {
+      this.unlockBound = true;
+      const again = () => { if (this.ctx && this.ctx.state !== 'running') this.unlock(); };
+      for (const ev of ['touchend', 'click', 'pointerup', 'keydown']) window.addEventListener(ev, again, { passive: true });
+    }
     this.master = this.ctx.createGain(); this.master.gain.value = 0.8; this.master.connect(this.ctx.destination);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = this.enabled ? 0.55 : 0; this.sfxGain.connect(this.master);
     this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.musicOn ? 0.18 : 0; this.musicGain.connect(this.master);
@@ -28,6 +41,10 @@ export class GameAudio {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.nextNote = this.ctx.currentTime + 0.1;
   }
+  blip() {
+    try { const b = this.ctx.createBuffer(1, 1, 22050); const src = this.ctx.createBufferSource(); src.buffer = b; src.connect(this.ctx.destination); src.start(0); } catch (e) { /* egal */ }
+  }
+  running() { return !!(this.ctx && this.ctx.state === 'running'); }
   setEnabled(on) { this.enabled = on; if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.05); }
   setMusic(on) { this.musicOn = on; if (this.musicGain) { this.musicGain.gain.setTargetAtTime(on ? 0.18 : 0, this.ctx.currentTime, 0.3); if (on) this.nextNote = Math.max(this.nextNote, this.ctx.currentTime + 0.05); } }
   ok() { return this.ctx && this.enabled && this.ctx.state === 'running'; }

@@ -19,6 +19,7 @@ import { Supply } from './supply.js';
 import { KLASSIKER, computeTaste, recipeCost, tasteFactor, addStat, priceZone } from './menu.js';
 import { GameAudio } from './audio.js';
 import { newState, newLoc, loadState, saveState } from './save.js';
+import { SAVE_KEY } from './config.js';
 import { UI } from './ui.js';
 import { Editor } from './editor.js';
 import { startStageMove } from './cutscene.js';
@@ -81,12 +82,15 @@ class Game {
         n++; this.ui.setLoading(0.1 + 0.6 * n / faces.length);
       }));
     } catch (e) { console.warn('Schrift nicht geladen, Fallback aktiv', e); }
+    if (DEBUG_ENABLED) this.checkVisuals();
     this.loadLocation(this.state.current, true);
     // Sprites vorwärmen
     this.render(1);
     this.ui.setLoading(1);
     this.applySettings();
-    window.addEventListener('resize', () => { if (this.rd.resize()) this.rd.invalidateFloor(); });
+    const onResize = () => { if (this.rd.resize()) this.rd.invalidateFloor(); };
+    window.addEventListener('resize', onResize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
     window.addEventListener('keydown', e => this.onKey(e, true));
     window.addEventListener('keyup', e => this.onKey(e, false));
     window.addEventListener('blur', () => { this.keys = {}; });
@@ -98,10 +102,17 @@ class Game {
     requestAnimationFrame(t => this.frame(t));
     this.ui.showStart(() => this.onStart());
   }
-  onStart() {
-    this.audio.unlock();
+  onStart(gestureOk) {
+    if (gestureOk) this.audio.unlock();
     this.applySettings();
     this.started = true;
+    // iPhone: Web Audio folgt dem Stumm-Schalter. Einmaliger Hinweis.
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    this.state.flags = this.state.flags || {};
+    if (ios && this.state.settings.sound && !this.state.flags.audioHint) {
+      this.state.flags.audioHint = true;
+      setTimeout(() => this.ui.toast('Kein Ton? Prüfe den Stumm-Schalter an der Seite des iPhones.', 'info', 'audioHint', 5), 2500);
+    }
     if (!this.state.name) {
       this.ui.askName(null, name => { this.state.name = name; this.save(); this.ui.toast('Willkommen bei ' + name + '!', 'good'); this.signReveal(); });
     } else {
@@ -186,6 +197,7 @@ class Game {
     this.supply.restore();
     this.workers.restore();
     this.refreshBuildSpots();
+    this.computeVisuals();
     this.applyTracked(true);
     // Neuer Standort: Startvorrat, damit es sofort losgehen kann
     if (!this.loc.started) {
@@ -290,9 +302,10 @@ class Game {
     if (this.cutscene && this.cutscene.cam) { tx = this.cutscene.cam.x; ty = this.cutscene.cam.y; }
     const rd = this.rd;
     const hw = rd.w / 2 / rd.zoom, hh = rd.h / 2 / rd.zoom / GY;
-    const W = this.world.w, H = this.world.h;
-    tx = W <= hw * 2 ? W / 2 : clamp(tx, hw, W - hw);
-    ty = H <= hh * 2 ? H / 2 : clamp(ty, hh - 40, H - hh + 30);
+    // Kamera bleibt in der erweiterten Welt (Karte plus gezeichnete Umgebung)
+    const E = this.world.ext || { x0: 0, y0: 0, x1: this.world.w, y1: this.world.h };
+    tx = E.x1 - E.x0 <= hw * 2 ? (E.x0 + E.x1) / 2 : clamp(tx, E.x0 + hw, E.x1 - hw);
+    ty = E.y1 - E.y0 <= hh * 2 ? (E.y0 + E.y1) / 2 : clamp(ty, E.y0 + hh, E.y1 - hh);
     this.camX.target = tx; this.camY.target = ty;
     this.camX.update(dt); this.camY.update(dt);
     rd.cam.x = this.camX.value; rd.cam.y = this.camY.value;
@@ -411,7 +424,7 @@ class Game {
   // damit die Ablage nie mit Unbestelltem verstopft.
   demandAt(c, pid) {
     let n = 0;
-    for (const cu of c.queue || []) if (cu.order && (cu.state === 'queue' || cu.state === 'counter')) for (const x of cu.order.items) if (x === pid) n++;
+    for (const cu of c.queue || []) if (cu.order && !cu.paid && (cu.state === 'queue' || cu.state === 'counter')) for (const x of cu.remaining()) if (x === pid) n++;
     return n;
   }
   // Platz auf der Theke wird für die vordersten Kunden freigehalten: Produkte für
@@ -424,8 +437,8 @@ class Game {
     const q = c.queue || [];
     for (let i = 0; i < q.length; i++) {
       const cu = q[i];
-      if (!cu.order || (cu.state !== 'queue' && cu.state !== 'counter')) continue;
-      for (const x of cu.order.items) {
+      if (!cu.order || cu.paid || (cu.state !== 'queue' && cu.state !== 'counter')) continue;
+      for (const x of cu.remaining()) {
         const k = pool.indexOf(x);
         if (k >= 0) { pool.splice(k, 1); continue; }
         if (i < K) { missingNear++; if (x === pid) near++; } else if (x === pid) far++;
@@ -638,7 +651,7 @@ class Game {
   }
   demand(pid) {
     let n = 0;
-    for (const c of this.customers.list) if (c.order && (c.state === 'queue' || c.state === 'counter')) for (const x of c.order.items) if (x === pid) n++;
+    for (const c of this.customers.list) if (c.order && !c.paid && (c.state === 'queue' || c.state === 'counter')) for (const x of c.remaining()) if (x === pid) n++;
     return n;
   }
   chooseProduction(st) {
@@ -779,10 +792,32 @@ class Game {
         const c = Pt(b.spot);
         rect = { x: c.x - T * 0.72, y: c.y - T * 0.5, w: T * 1.44, d: T * 1.0 };
       }
+      // Nicht auf demselben Fleck wie der gerade abgeschlossene Kauf erscheinen
+      const lr = this.lastBuiltRect;
+      if (lr && b.spot !== 'station' && this.stage.spotAlt && Math.abs(lr.x - rect.x) < 4 && Math.abs(lr.y - rect.y) < 4) {
+        const c = Pt(this.stage.spotAlt);
+        rect = { x: c.x - T * 0.72, y: c.y - T * 0.5, w: T * 1.44, d: T * 1.0 };
+      }
       const old = (this.buildSpots || []).find(x => x.def.id === b.id);
-      list.push(old || { def: b, rect, appear: 0, stand: 0, coinT: 0, glow: 0 });
+      // Steht der Spieler beim Erscheinen schon drauf, ist das Pad "entwaffnet"
+      const p = this.player;
+      list.push(old || { def: b, rect, appear: 0, stand: 0, coinT: 0, glow: 0, armed: !(p && inRect(p.x, p.y, rect)) });
     }
     this.buildSpots = list;
+  }
+  // Welche sichtbaren Ausbauten (visual) gehören zu diesem Standort?
+  computeVisuals() {
+    const v = new Set();
+    for (const b of this.stage.builds || []) if (this.loc.builds[b.id] && b.visual) v.add(b.visual);
+    this.world.visuals = v;
+    // Linie der Vorderfront für die Wimpelkette
+    let x0 = Infinity, x1 = -Infinity, y = 0;
+    for (const st of this.world.statics) if (['counter', 'lowwall', 'vanfront', 'window'].includes(st.type)) { x0 = Math.min(x0, st.r.x); x1 = Math.max(x1, st.r.x + st.r.w); y = Math.max(y, st.r.y + st.r.d); }
+    this.world.frontLine = x0 < x1 ? { x0, x1, y } : null;
+  }
+  // Entwickler-Check: jeder Ausbau braucht eine sichtbare Änderung
+  checkVisuals() {
+    for (const [id, st] of Object.entries(STAGES)) for (const b of st.builds || []) if (!b.visual) console.warn('Ausbau ohne visual:', id, b.id);
   }
   buildCost(b) { return Math.round(b.cost * (1 - this.franchisePerk('rabatt') * 0.05)); }
   updateBuildSpots(dt) {
@@ -792,10 +827,11 @@ class Game {
       const cost = this.buildCost(sp.def);
       const paid = this.loc.paid[sp.def.id] || 0;
       const inside = inRect(p.x, p.y, sp.rect) && !this.cutscene;
-      sp.glow = approach(sp.glow, inside ? 1 : 0, dt, 0.1);
-      if (!inside) { sp.stand = 0; continue; }
+      sp.glow = approach(sp.glow, inside && sp.armed ? 1 : 0, dt, 0.1);
+      if (!inside) { sp.stand = 0; sp.armed = true; continue; }
+      if (!sp.armed) continue; // erst verlassen und neu betreten
       sp.stand += dt;
-      if (sp.stand < 0.25) continue;
+      if (sp.stand < 0.4) continue;
       if (this.state.money < 0.5) { if (sp.stand > 0.3 && !sp.warned) { sp.warned = true; this.audio.error(); } continue; }
       const rate = Math.max(cost / ECON.BUILD_PAY_TIME, ECON.BUILD_PAY_MIN_RATE);
       const amt = Math.min(rate * dt, this.state.money, cost - paid);
@@ -815,6 +851,9 @@ class Game {
   }
   completeBuild(sp) {
     const b = sp.def;
+    this.lastBuiltRect = { ...sp.rect };
+    // alle Pads, auf denen der Spieler gerade steht, entwaffnen
+    for (const o of this.buildSpots) if (inRect(this.player.x, this.player.y, o.rect)) o.armed = false;
     this.loc.builds[b.id] = true;
     delete this.loc.paid[b.id];
     let focus = { x: sp.rect.x + sp.rect.w / 2, y: sp.rect.y + sp.rect.d / 2 };
@@ -849,12 +888,24 @@ class Game {
       if (cn) { cn.active = true; this.loc.countersActive[cn.id] = true; focus = { x: cn.zone.x + cn.zone.w / 2, y: cn.zone.y }; this.fx.confetti(focus.x, focus.y, 40, 26, [P.rot, P.gelb, P.tuerkis]); }
     }
     if (b.hire) this.workers.hire(b.hire);
+    // sichtbare Änderung am betroffenen Objekt hervorheben
+    this.computeVisuals();
+    const c0 = this.world.counters.find(cc => cc.active !== false && cc.kind !== 'drivein') || this.world.counters[0];
+    const stationOf = type => [...this.stations.values()].find(x => x.built && x.type === type);
+    if (b.visual === 'window' || b.visual === 'packaging') { c0.popT = 0; focus = { x: c0.display.x + c0.display.w / 2, y: c0.display.y }; }
+    else if (b.visual === 'queue') { this.queuePopT = 0; const qp = this.customers.queuePos(c0, 4); focus = { x: qp.x, y: qp.y }; }
+    else if (b.visual === 'tuning') { const cab = this.world.statics.find(x => x.type === 'cab'); if (cab) focus = { x: cab.r.x, y: cab.r.y + cab.r.d / 2 }; this.fx.sparkle(focus.x, focus.y, 60, 16); }
+    else if (b.visual === 'shelf') { const st0 = stationOf('storage'); if (st0) { st0.popT = 0.45; st0.shineT = 0; focus = { x: st0.cx, y: st0.cy }; } }
+    else if (b.visual === 'autoorder') { const st0 = stationOf('pc'); if (st0) { st0.popT = 0.45; focus = { x: st0.cx, y: st0.cy }; } }
+    else if (b.visual === 'bunting' && this.world.frontLine) { this.buntingPopT = 0; const fl = this.world.frontLine; focus = { x: (fl.x0 + fl.x1) / 2, y: fl.y }; }
+    else if (b.visual === 'golden') { const sg = this.world.statics.find(x => x.type === 'sign'); if (sg) { focus = { x: sg.r.x + sg.r.w / 2, y: sg.r.y + 60 }; this.world.signFx = { shine: 0 }; this.tweens.to(this.world.signFx, { shine: 1 }, 0.8, Ease.inOutCubic, { onDone: () => { this.world.signFx = {}; } }); } }
+    if (!unlocks.length) { this.fx.dust(focus.x, focus.y, 10); this.fx.confetti(focus.x, focus.y, 40, 24, [P.rot, P.gelb, P.tuerkis, P.lila, P.gruen]); }
     this.audio.build();
     this.shake(3);
     this.fx.confetti(focus.x, focus.y, 20, 18, [P.rot, P.gelb, P.tuerkis, P.orange]);
     if (b.level) this.levelUp(b.level);
     else this.ui.toast(b.name + ' gekauft!', 'good');
-    if (unlocks.length || b.hire || b.counter) this.focusCamera(focus.x, focus.y);
+    this.focusCamera(focus.x, focus.y);
     this.refreshBuildSpots();
     this.offersCache = null;
     this.checkAchievements();
@@ -870,7 +921,29 @@ class Game {
     this.screenFx.screenConfetti(this.rd.w, this.rd.h, this.mobile ? 50 : 90, [P.rot, P.gelb, P.tuerkis, P.lila, P.gruen, P.orange]);
     const info = this.levelInfo(lvl);
     this.ui.banner('Level ' + lvl + '!', info);
+    this.announceNew();
     if (this.stage.next && lvl >= this.stage.next.level) this.ui.toast('Maximalstufe erreicht! Der Umzug ist freigeschaltet.', 'good');
+  }
+  // Neu freigeschaltete Systeme: Toast und pulsierender Pfeil zum Objekt
+  announceNew() {
+    const st = id => this.stations.get(id);
+    const lastBuild = (this.stage.builds || []).filter(b => this.loc.builds[b.id] && b.level === this.loc.level)[0];
+    const items = [];
+    if (lastBuild) {
+      const un = lastBuild.unlock ? [].concat(lastBuild.unlock) : [];
+      if (un.includes('pc')) items.push(['Neu: Einkauf am Laptop. Bestelle hier Zutaten!', st('pc')]);
+      if (un.includes('board')) items.push(['Neu: Burger-Editor an der Menütafel', st('board')]);
+      if (lastBuild.counter === 'drivein') items.push(['Neu: Drive-in-Fenster für Autos', this.world.counters.find(c => c.id === 'drivein')]);
+      if (lastBuild.counter && lastBuild.counter !== 'drivein') items.push(['Neu: zweite Kasse geöffnet', this.world.counters.find(c => c.id === lastBuild.counter)]);
+      if (lastBuild.visual === 'autoorder') items.push(['Neu: Auto-Nachbestellung am PC', st('pc')]);
+    }
+    items.forEach(([text, obj], i) => {
+      setTimeout(() => this.ui.toast(text, 'good', null, 4), 1500 + i * 600);
+      if (obj && i === 0) {
+        const pos = obj.zoneCenter ? obj.zoneCenter() : { x: obj.zone.x + obj.zone.w / 2, y: obj.zone.y + obj.zone.d / 2 };
+        this.tempHint = { ...pos, text: text.replace(/^Neu: /, '').replace(/\..*$/, ''), until: this.time + 9 };
+      }
+    });
   }
   levelInfo(lvl) {
     if (this.stage.id === 'van') return ['', '', 'Einkauf: Bestelle Zutaten am Laptop', 'Dein erster Helfer ist da', 'Eigene Burger an der Menütafel', 'Der Umzug in eine Bude ist möglich'][lvl] || '';
@@ -950,7 +1023,8 @@ class Game {
     if (best) {
       const cost = this.buildCost(best.sp.def);
       const paid = this.loc.paid[best.sp.def.id] || 0;
-      return { text: best.sp.def.name + ' · ' + this.ui.fmt(Math.ceil(best.left)), p: (paid + m) / cost, icon: best.sp.def.icon || 'star' };
+      const nm = best.sp.def.name.replace(/^Level \d+: /, '');
+      return { text: nm + ' · ' + (paid > 0 ? 'noch ' : '') + this.ui.fmt(Math.ceil(best.left)), p: (paid + m) / cost, icon: best.sp.def.icon || 'star' };
     }
     const nx = this.nextStageInfo();
     if (nx) return { text: nx.ready ? nx.title + ' · ' + this.ui.fmt(nx.cost) : nx.title, p: nx.p, icon: nx.ready ? 'up' : 'lock' };
@@ -981,7 +1055,21 @@ class Game {
     this.startStageCutscene(id);
   }
   startStageCutscene(id) { startStageMove(this, id); }
-  resetGame() { localStorage.clear(); location.reload(); }
+  // Neu beginnen: zuerst jedes Speichern sperren (auch beforeunload/visibilitychange),
+  // dann einen frischen Spielstand mit den alten Einstellungen schreiben und neu laden.
+  resetGame() {
+    this.noSave = true;
+    const settings = this.state.settings;
+    const flags = this.state.flags;
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith('burger-imperium')) localStorage.removeItem(k);
+      const fresh = newState();
+      fresh.settings = settings;
+      if (flags) fresh.flags = { homescreenHint: flags.homescreenHint, audioHint: flags.audioHint };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(fresh));
+    } catch (e) { /* egal */ }
+    location.reload();
+  }
 
   // ---------------------------------------------------------------------------
   // Ereignisse, Meilensteine, Achievements
@@ -1024,6 +1112,7 @@ class Game {
     const zc = s => s.zoneCenter();
     const p = this.player;
     if (!this.started) { this.hint = null; return; }
+    if (this.tempHint && this.time < this.tempHint.until) { this.hint = this.tempHint; return; }
     if (!tu.picked && st('grill')) { const g = st('grill'); h = { ...zc(g), text: 'Stell dich an den Grill' }; }
     else if (!tu.dropped && p.stack.n > 0) { const c = this.world.counters[0]; h = { x: c.zone.x + c.zone.w / 2, y: c.zone.y + c.zone.d / 2, text: 'Ab zum Fenster' }; }
     else if (!tu.served && this.state.counters.customers === 0 && this.world.counters[0].items.n > 0) { const c = this.world.counters[0]; h = { x: c.zone.x + c.zone.w / 2, y: c.zone.y + c.zone.d / 2, text: 'Kassieren' }; }
@@ -1090,12 +1179,25 @@ class Game {
     c.fillStyle = this.stage.outside || '#5FBF3F';
     c.fillRect(0, 0, rd.w, rd.h);
     rd.beginWorld();
-    rd.drawFloor(this.stage.id + ':' + (this.loc.effects.floorRev || 0), (g, x0, y0, x1, y1) => this.world.paint(g, x0, y0, x1, y1), this.world.bounds);
+    rd.drawFloor(this.stage.id + ':' + (this.loc.effects.floorRev || 0), (g, x0, y0, x1, y1) => this.world.paint(g, x0, y0, x1, y1), this.world.ext || this.world.bounds);
     // bewegliche Bodenflächen (Van-Boden)
     if (this.world.driveX) { c.save(); c.translate(this.world.driveX, this.world.driveBob || 0); this.world.paintDynamic(c); c.restore(); }
     else this.world.paintDynamic(c);
     // Zonen am Boden
     const t = this.time;
+    this.drawQueueMarks(rd, t);
+    if (this.world.visuals && this.world.visuals.has('tuning')) {
+      const cab = this.world.statics.find(x => x.type === 'cab');
+      const back = this.world.statics.find(x => x.s && x.s.part === 'vanBack');
+      if (cab && back) {
+        c.save(); c.translate(this.world.driveX || 0, 0);
+        const x0 = back.r.x, x1 = cab.r.x + cab.r.w, y1 = cab.r.y + cab.r.d;
+        const glow = 0.35 + 0.15 * Math.sin(t * 3);
+        c.fillStyle = `rgba(175,82,222,${glow})`;
+        c.beginPath(); c.ellipse((x0 + x1) / 2, y1 * GY + 4, (x1 - x0) / 2 + 10, 14, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    }
     this.supply.drawFloor(rd, t);
     if (!this.cutscene) {
       for (const s of this.stations.values()) s.drawZone(rd, t);
@@ -1103,7 +1205,11 @@ class Game {
       this.drawBuildSpotsFloor(rd, t);
     }
     // Schatten
-    for (const s of this.world.statics) { if (s.shadow) s.shadow(rd); else if (s.h) rd.shadowRect(s.r.x, s.r.y, s.r.w, s.r.d, s.h); }
+    const vs = rd.viewRect(60);
+    for (const s of this.world.statics) {
+      if (s.r.x > vs.x1 || s.r.x + s.r.w < vs.x0 || s.r.y > vs.y1 || s.r.y + s.r.d < vs.y0) continue;
+      if (s.shadow) s.shadow(rd); else if (s.h) rd.shadowRect(s.r.x, s.r.y, s.r.w, s.r.d, s.h);
+    }
     for (const s of this.stations.values()) s.drawShadow(rd);
     if (!this.cutscene || !this.cutscene.hideChars) this.player.drawShadow(rd);
     for (const cu of this.customers.list) cu.drawShadow(rd);
@@ -1112,13 +1218,19 @@ class Game {
     // Y-sortierte Objekte
     const list = this.drawList || (this.drawList = []);
     list.length = 0;
-    for (const s of this.world.statics) list.push({ sortY: s.sortY, kind: 'static', ent: s });
+    const vr = rd.viewRect(60);
+    for (const s of this.world.statics) {
+      if (s.r.x > vr.x1 || s.r.x + s.r.w < vr.x0 || s.r.y > vr.y1 || s.r.y + s.r.d + (s.h || 0) / GY < vr.y0) continue;
+      list.push({ sortY: s.sortY, kind: 'static', ent: s });
+    }
     for (const s of this.stations.values()) if (s.built) list.push({ sortY: s.def.deco ? s.r.y + s.r.d : s.sortY(), kind: 'station', ent: s });
     for (const cn of this.world.counters) list.push({ sortY: cn.display.y + cn.display.d + 0.5, kind: 'counter', ent: cn });
     list.push({ sortY: this.player.ry, kind: 'player', ent: this.player });
     this.customers.drawables(list);
     for (const w of this.workers.list) list.push({ sortY: w.ry, kind: 'worker', ent: w });
     this.supply.drawables(list);
+    this.queueDrawables(list);
+    if (this.world.visuals && this.world.visuals.has('bunting') && this.world.frontLine) list.push({ sortY: this.world.frontLine.y + 2, kind: 'deco', ent: { draw: r => this.drawBunting(r) } });
     list.sort((a, b) => a.sortY - b.sortY);
     const head = { x: this.player.rx, y: this.player.ry * GY - 38 };
     let afterPlayer = false;
@@ -1170,17 +1282,95 @@ class Game {
     this.drawParticles(rd, false);
     for (const cu of this.customers.list) cu.drawOverlay(rd);
     for (const w of this.workers.list) w.drawOverlay && w.drawOverlay(rd);
-    if (!this.cutscene) { this.drawBuildSpotLabels(rd, t); this.drawStationLabels(rd, t); }
     this.supply.drawOverlay(rd, t);
-    this.drawHint(rd, t);
+    this.drawHintArrow(rd, t);
     this.drawPopups(rd);
-    // Bildschirm-Raum
+    // Bildschirm-Raum: Beschriftungen in festen Mindestgrößen
     rd.beginScreen();
+    if (!this.cutscene) { this.drawStationLabels(rd, t); this.drawStationBadges(rd); this.drawBuildSpotLabels(rd, t); }
+    const now = performance.now();
+    const bdt = Math.min(0.05, (now - (this.lastBubbleT || now)) / 1000); this.lastBubbleT = now;
+    if (!this.cutscene) this.customers.drawBubbles(rd, bdt);
+    this.drawHintText(rd, t);
     this.coins.pool.each(co => { if (co.delay > 0) return; const p = this.coins.pos(co); drawCoin(c, p.x, p.y, 9 * p.s); });
     this.drawParticles(rd, true);
     if (this.cutscene) this.drawCutscene(rd);
   }
 
+  // Feste Warteplätze in einer Reihe, auf dem Boden markiert
+  drawQueueMarks(rd, t) {
+    if (this.cutscene) return;
+    const c = rd.ctx;
+    c.save();
+    for (const cn of this.world.counters) {
+      if (cn.active === false || cn.kind === 'drivein') continue;
+      const slots = this.customers.serveSlots(cn);
+      const cap = this.customers.queueCap(cn) + slots;
+      for (let i = slots; i < cap; i++) {
+        const p = this.customers.queuePos(cn, i);
+        c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2; c.setLineDash([5, 4]);
+        c.beginPath(); c.ellipse(p.x, p.y * GY + 2, 13, 6, 0, 0, Math.PI * 2); c.stroke();
+      }
+    }
+    c.setLineDash([]);
+    c.restore();
+  }
+  // Absperrband an Pfosten entlang der Schlange (Upgrade "Längere Schlange")
+  queueDrawables(list) {
+    if (!this.world.visuals || !this.world.visuals.has('queue')) return;
+    if (this.queuePopT != null && this.queuePopT < 1) this.queuePopT = Math.min(1, this.queuePopT + 1 / 60 / 0.6);
+    for (const cn of this.world.counters) {
+      if (cn.active === false || cn.kind === 'drivein') continue;
+      const slots = this.customers.serveSlots(cn);
+      const cap = this.customers.queueCap(cn) + slots;
+      const pts = [];
+      for (let i = slots; i <= cap; i++) pts.push(this.customers.queuePos(cn, i));
+      for (const side of [-1, 1]) {
+        let prev = null;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+          let dx = b.x - a.x, dy = b.y - a.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+          const post = { x: pts[i].x - dy * 24 * side, y: pts[i].y + dx * 24 * side, k: i };
+          const pr = prev;
+          list.push({ sortY: post.y, kind: 'deco', ent: { draw: r => this.drawStanchion(r, post, pr) } });
+          prev = post;
+        }
+      }
+    }
+  }
+  drawStanchion(rd, p, prev) {
+    const c = rd.ctx;
+    const pop = this.queuePopT != null && this.queuePopT < 1 ? Ease.pop(clamp(this.queuePopT * 1.6 - p.k * 0.08, 0, 1)) : 1;
+    if (pop <= 0) return;
+    const h = 26 * pop;
+    rd.box(p.x - 2.5, p.y - 2.5, 5, 5, h, '#D8DEE9', { stripe: false, lw: 1.6 });
+    if (prev && pop >= 1) {
+      c.strokeStyle = P.rot; c.lineWidth = 3.4; c.lineCap = 'round';
+      const ax = rd.px(prev.x, 22), ay = prev.y * GY - 22, bx = rd.px(p.x, 22), by = p.y * GY - 22;
+      c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 5, bx, by); c.stroke();
+    }
+  }
+  // Wimpelkette über der Vorderfront
+  drawBunting(rd) {
+    const fl = this.world.frontLine, c = rd.ctx;
+    const pop = this.buntingPopT != null && this.buntingPopT < 1 ? (this.buntingPopT = Math.min(1, this.buntingPopT + 1 / 60 / 0.7)) : 1;
+    const z = 74, n = Math.max(6, Math.floor((fl.x1 - fl.x0) / 30));
+    const cols = [P.rot, P.gelb, P.tuerkis, P.lila, P.gruen, P.orange];
+    c.save(); c.lineJoin = 'round';
+    c.strokeStyle = P.uiDunkel; c.lineWidth = 1.6;
+    c.beginPath();
+    for (let i = 0; i <= n; i++) { const tt = i / n; const x = fl.x0 + (fl.x1 - fl.x0) * tt; const sag = Math.sin(tt * Math.PI * 4) ** 2 * 8; const X = rd.px(x, z), Y = fl.y * GY - z + sag; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }
+    c.stroke();
+    for (let i = 0; i < n; i++) {
+      if (i / n > pop) break;
+      const tt = (i + 0.5) / n; const x = fl.x0 + (fl.x1 - fl.x0) * tt; const sag = Math.sin(tt * Math.PI * 4) ** 2 * 8;
+      const X = rd.px(x, z), Y = fl.y * GY - z + sag;
+      const sw = Math.sin(this.time * 3 + i) * 1.5;
+      c.fillStyle = cols[i % cols.length];
+      c.beginPath(); c.moveTo(X - 7, Y); c.lineTo(X + 7, Y); c.lineTo(X + sw, Y + 13); c.closePath(); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
   drawParticles(rd, screen) {
     const c = rd.ctx;
     const pool = screen ? this.screenFx.pool : this.fx.pool;
@@ -1239,8 +1429,22 @@ class Game {
       c.restore();
     }
   }
+  // ---------------------------------------------------------------------------
+  // Beschriftungen im Bildschirmmaßstab (Mindestgrößen in CSS-Pixeln, an die
+  // sichere Fläche geklemmt, nie über den Rand)
+  // ---------------------------------------------------------------------------
+  safeRect() {
+    const s = this.ui.safe || { t: 0, r: 0, b: 0, l: 0 };
+    return { x0: 6 + s.l, x1: this.rd.w - 6 - s.r, y0: Math.max(6 + s.t, this.ui.hudBottom || 0), y1: this.rd.h - 6 - s.b };
+  }
+  clampBox(cx, cy, w, h) {
+    const r = this.safeRect();
+    return { x: clamp(cx, r.x0 + w / 2, r.x1 - w / 2), y: clamp(cy, r.y0 + h / 2, r.y1 - h / 2) };
+  }
+  labelScale() { return clamp(this.rd.zoom, 1, 1.25); }
   drawBuildSpotLabels(rd, t) {
     const c = rd.ctx;
+    const k = this.labelScale();
     for (const sp of this.buildSpots) {
       const cost = this.buildCost(sp.def);
       const paid = this.loc.paid[sp.def.id] || 0;
@@ -1250,76 +1454,117 @@ class Game {
       const afford = this.state.money >= left;
       let ax = r.x + r.w / 2, ay = r.y + r.d / 2, az = 30;
       if (sp.def.spot === 'station') { const s = this.stations.get(sp.def.unlock); ax = s.cx; ay = s.cy; az = 58; }
-      const X = rd.px(ax, az), Y = ay * GY - az - 4 - Math.sin(t * 3) * 2;
-      c.save();
-      c.translate(X, Y);
-      const pulse = afford ? 1 + Math.sin(t * 6) * 0.04 : 1;
-      c.scale(a * pulse * (1 + sp.glow * 0.08), a * pulse * (1 + sp.glow * 0.08));
-      c.font = `700 11px ${FONT}`;
+      const sc = rd.toScreen(ax, ay, az);
       const name = sp.def.name;
-      const price = this.ui.fmt(left);
-      c.font = `700 13px ${FONT}`;
-      const pw = c.measureText(price).width;
-      c.font = `600 10px ${FONT}`;
-      const nw = c.measureText(name).width;
-      const w = Math.max(nw + 16, pw + 34, 64);
+      const price = (paid > 0 ? 'noch ' : '') + this.ui.fmt(left);
+      const nf = Math.round(12 * k), pf = Math.round(15 * k);
+      c.font = `600 ${nf}px ${FONT}`; const nw = c.measureText(name).width;
+      c.font = `700 ${pf}px ${FONT}`; const pw = c.measureText(price).width;
+      const w = Math.max(nw + 20, pw + 40, 72), hgt = nf + pf + 16;
+      const pos = this.clampBox(sc.x, sc.y - hgt / 2 - 6 - Math.sin(t * 3) * 2, w, hgt);
+      c.save();
+      c.translate(pos.x, pos.y);
+      const pulse = afford && sp.armed !== false ? 1 + Math.sin(t * 6) * 0.04 : 1;
+      const z = a * pulse * (1 + sp.glow * 0.06);
+      c.scale(z, z);
       c.lineJoin = 'round';
-      roundRectPath(c, -w / 2, -24, w, 40, 12);
-      c.fillStyle = afford ? P.gruen : '#9AA3B3'; c.fill();
+      roundRectPath(c, -w / 2, -hgt / 2, w, hgt, 12);
+      c.fillStyle = afford ? P.gruen : '#8A93A6'; c.fill();
       c.lineWidth = 3; c.strokeStyle = P.uiDunkel; c.stroke();
-      c.fillStyle = 'rgba(255,255,255,0.25)'; roundRectPath(c, -w / 2 + 4, -21, w - 8, 8, 4); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.22)'; roundRectPath(c, -w / 2 + 4, -hgt / 2 + 3, w - 8, 7, 4); c.fill();
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = `600 10px ${FONT}`; c.fillText(name, 0, -13);
-      drawIcon(c, 'coin', -pw / 2 - 7, 4, 14);
-      outlinedText(c, price, 6, 4, 13, '#fff', P.uiDunkel);
-      if (sp.def.icon) drawIcon(c, sp.def.icon, -w / 2 - 2, -24, 18);
+      c.font = `600 ${nf}px ${FONT}`; c.fillText(name, 0, -hgt / 2 + 6 + nf / 2);
+      const py = hgt / 2 - 6 - pf / 2;
+      drawIcon(c, 'coin', -pw / 2 - 9, py, pf + 2);
+      outlinedText(c, price, 7, py, pf, '#fff', P.uiDunkel);
+      if (sp.def.icon) drawIcon(c, sp.def.icon, -w / 2 + 2, -hgt / 2 + 2, 20 * k);
       c.restore();
     }
   }
   drawStationLabels(rd, t) {
     const c = rd.ctx;
+    const k = this.labelScale();
     for (const s of this.stations.values()) {
       if (!s.built || s.def.deco) continue;
-      // Vorratsanzeige bei eingekauften Zutaten
-      if (s.isProducer && this.loc.level >= 2) {
-        const needs = stationInputs(s, this).filter(i => this.isTracked(i));
-        if (!needs.length) continue;
-        const sup = this.stationSupply(s.id);
-        const low = needs.filter(i => (sup[i] || 0) <= 2);
-        if (low.length) {
-          const X = rd.px(s.cx, (s.def.h || 30) + 54), Y = s.cy * GY - (s.def.h || 30) - 54 + Math.sin(t * 4) * 2;
-          c.save();
-          c.translate(X, Y);
-          roundRectPath(c, -30, -11, 60, 22, 10); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = P.uiDunkel; c.stroke();
-          c.fillStyle = (INGREDIENTS[low[0]] || {}).color || '#ccc';
-          c.beginPath(); c.arc(-18, 0, 6, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.6; c.stroke();
-          c.font = `600 9px ${FONT}`; c.fillStyle = P.uiDunkel; c.textAlign = 'left'; c.textBaseline = 'middle';
-          c.fillText((sup[low[0]] || 0) === 0 ? 'leer' : 'fast leer', -9, 0.5);
-          c.restore();
-        }
-      }
+      if (!(s.isProducer && this.supply.storage())) continue;
+      const needs = stationInputs(s, this).filter(i => this.isTracked(i));
+      if (!needs.length) continue;
+      const sup = this.stationSupply(s.id);
+      const low = needs.filter(i => (sup[i] || 0) <= 2);
+      if (!low.length) continue;
+      const txt = ((sup[low[0]] || 0) === 0 ? 'leer: ' : 'fast leer: ') + ((INGREDIENTS[low[0]] || {}).name || low[0]);
+      const f = Math.round(12 * k);
+      c.font = `600 ${f}px ${FONT}`;
+      const w = c.measureText(txt).width + 34, hgt = f + 12;
+      const sc = rd.toScreen(s.cx, s.cy, (s.def.h || 30) + 40);
+      const pos = this.clampBox(sc.x, sc.y - hgt / 2 + Math.sin(t * 4) * 2, w, hgt);
+      c.save();
+      c.translate(pos.x, pos.y);
+      roundRectPath(c, -w / 2, -hgt / 2, w, hgt, hgt / 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = P.uiDunkel; c.stroke();
+      c.fillStyle = (INGREDIENTS[low[0]] || {}).color || '#ccc';
+      c.beginPath(); c.arc(-w / 2 + 14, 0, 6, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = P.uiDunkel; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(txt, -w / 2 + 25, 0.5);
+      c.restore();
     }
   }
-  drawHint(rd, t) {
+  // Badge über jeder Station: wie viele offene Bestellungen genau diesen Artikel brauchen
+  drawStationBadges(rd) {
+    const c = rd.ctx;
+    const need = {};
+    for (const cu of this.customers.list) {
+      if (!cu.order || cu.paid || (cu.state !== 'queue' && cu.state !== 'counter')) continue;
+      for (const pid of cu.remaining()) { const key = pid.startsWith('b:') ? 'burger' : pid; need[key] = (need[key] || 0) + 1; }
+    }
+    // auf der Ablage liegt schon etwas? dann zählt es nicht als offen
+    for (const cn of this.world.counters) for (const it of cn.items.items) { const key = it.k === 'burger' ? 'burger' : it.p; if (need[key]) need[key]--; }
+    const bs = this.burgerStation();
+    for (const s of this.stations.values()) {
+      if (!s.built || !s.isProducer) continue;
+      let key = s.def.product;
+      if (s === bs || (s.type === 'assembly')) key = 'burger';
+      if (s.type === 'grill' && s.mode === 'patty') continue;
+      const n = need[key] || 0;
+      if (n <= 0) continue;
+      const sc = rd.toScreen(s.cx, s.r.y, (s.def.h || 30) + 46);
+      const pos = this.clampBox(sc.x + 18, sc.y, 26, 26);
+      c.save();
+      c.fillStyle = P.rot; c.strokeStyle = P.uiDunkel; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(pos.x, pos.y, 12, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), pos.x, pos.y + 0.5);
+      c.restore();
+    }
+  }
+  // Pfeil zeigt in der Welt auf das Ziel, die Sprechblase bleibt lesbar auf dem Bildschirm
+  drawHintArrow(rd, t) {
     if (!this.hint || this.cutscene) return;
     const c = rd.ctx;
     const h = this.hint;
-    const bob = Math.sin(t * 5) * 6;
+    const bob = this.state.settings.reducedMotion ? 0 : Math.sin(t * 5) * 6;
     const X = rd.px(h.x, 70), Y = h.y * GY - 70 - bob;
     c.save();
-    drawIcon(c, 'arrow', X, Y, 34);
-    if (h.text) {
-      c.font = `700 12px ${FONT}`;
-      const w = c.measureText(h.text).width + 18;
-      roundRectPath(c, X - w / 2, Y - 48, w, 24, 12);
-      c.fillStyle = P.uiDunkel; c.fill();
-      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(h.text, X, Y - 35.5);
-    }
-    // pulsierender Kreis am Boden
+    drawIcon(c, 'arrow', X, Y, Math.max(34, 30 / rd.zoom));
     const pr = 18 + (t * 30) % 16;
     c.globalAlpha = 1 - ((t * 30) % 16) / 16;
     c.strokeStyle = P.gelb; c.lineWidth = 3;
     c.beginPath(); c.ellipse(h.x, h.y * GY, pr, pr * GY, 0, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+  drawHintText(rd, t) {
+    if (!this.hint || this.cutscene || !this.hint.text) return;
+    const c = rd.ctx;
+    const h = this.hint;
+    const k = this.labelScale();
+    const f = Math.round(14 * k);
+    c.font = `700 ${f}px ${FONT}`;
+    const w = c.measureText(h.text).width + 24, hgt = f + 14;
+    const sc = rd.toScreen(h.x, h.y, 70);
+    const bob = this.state.settings.reducedMotion ? 0 : Math.sin(t * 5) * 6;
+    const pos = this.clampBox(sc.x, sc.y - 34 * rd.zoom - hgt / 2 - bob, w, hgt);
+    c.save();
+    roundRectPath(c, pos.x - w / 2, pos.y - hgt / 2, w, hgt, hgt / 2);
+    c.fillStyle = P.uiDunkel; c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(h.text, pos.x, pos.y + 0.5);
     c.restore();
   }
 
@@ -1348,7 +1593,7 @@ class Game {
   endCutscene() { const cs = this.cutscene; this.cutscene = null; if (cs && cs.onEnd) cs.onEnd(); }
   drawCutscene(rd) { const cs = this.cutscene; if (cs.draw) cs.draw(rd, cs.t); }
 
-  save() { this.serializeRuntime(); saveState(this.state); }
+  save() { if (this.noSave) return; this.serializeRuntime(); saveState(this.state); }
   serializeRuntime() {
     if (!this.world) return;
     const l = this.loc;

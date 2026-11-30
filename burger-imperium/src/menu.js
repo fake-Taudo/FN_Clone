@@ -123,7 +123,7 @@ export function chooseOrder(cust, offers, combo, kInfo) {
   const T = CUSTOMER_TYPES[cust.type];
   const burgers = offers.filter(o => o.kind === 'burger');
   const avail = burgers.filter(o => o.available);
-  if (!avail.length) return { reject: 'soldout' };
+  if (!avail.length) return { reject: 'soldout', fav: burgers[0] && burgers[0].pid };
   // Favorit ohne Preis (für "Ausverkauft"-Hinweis)
   const noise = {};
   for (const o of burgers) noise[o.pid] = Math.random() * 0.25;
@@ -131,7 +131,7 @@ export function chooseOrder(cust, offers, combo, kInfo) {
   let fav = null, favU = -1e9;
   for (const o of burgers) { const u = util(o); if (u > favU) { favU = u; fav = o; } }
   const tasty = avail.filter(o => o.taste >= T.minTaste);
-  if (!tasty.length) return { reject: 'taste' };
+  if (!tasty.length) return { reject: 'taste', fav: fav && fav.pid };
   let best = null, bestU = -1e9;
   const budget = T.budget * kInfo.fair;
   for (const o of tasty) {
@@ -142,9 +142,11 @@ export function chooseOrder(cust, offers, combo, kInfo) {
     const u = util(o) + (1 - r) * 0.35;
     if (u > bestU) { bestU = u; best = o; }
   }
-  if (!best) return { reject: 'expensive', wucher: tasty.every(o => o.price / o.fair > PRICE_ZONES[2].max) };
+  if (!best) return { reject: 'expensive', fav: (fav && fav.available ? fav : tasty[0]).pid, wucher: tasty.every(o => o.price / o.fair > PRICE_ZONES[2].max) };
   const items = [best.pid];
   const lines = [{ o: best, r: best.price / best.fair }];
+  // manche Kunden nehmen zwei Burger
+  if (Math.random() < (T.double || 0)) { items.push(best.pid); lines.push({ o: best, r: best.price / best.fair }); }
   const comboOn = combo && combo.on;
   const boost = p => (comboOn ? p + (1 - p) * combo.discount * 3 : p);
   const side = (pid, prob) => {

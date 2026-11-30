@@ -9,6 +9,32 @@ import { ItemStack, itemHeight, drawItem, pushOut } from './world.js';
 import { drawCharacter } from './render.js';
 
 const GY = VIEW.GY;
+export const CARRY_VISIBLE = 4;
+
+// Tragestapel zeichnen: höchstens 4 Teile, darüber ein Zähler-Badge "×7".
+// Figuren sind Aufsteller, daher ohne Schrägsicht-Versatz.
+export function drawCarry(rd, st, scale) {
+  const n = st.n;
+  if (!n) return;
+  const c = rd.ctx;
+  for (let i = 0; i < n; i++) {
+    const p = st.pos(i);
+    if (i >= CARRY_VISIBLE && !p.flying) continue;
+    drawItem(rd, st.items[i], p.x, p.y * GY - p.z, scale);
+  }
+  if (n > CARRY_VISIBLE) {
+    const p = st.pos(CARRY_VISIBLE - 1);
+    const X = p.x + 12, Y = p.y * GY - p.z - 26;
+    const txt = '×' + n;
+    c.save();
+    c.font = `700 11px "Fredoka", sans-serif`;
+    const w = c.measureText(txt).width + 10;
+    c.fillStyle = '#FF3B30'; c.strokeStyle = '#2B2D42'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect ? c.roundRect(X - w / 2, Y - 8, w, 16, 8) : c.rect(X - w / 2, Y - 8, w, 16); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, X, Y + 0.5);
+    c.restore();
+  }
+}
 
 // Gemeinsame Animationslogik für Figuren
 export class CharAnim {
@@ -69,11 +95,14 @@ export class Player {
   get capacity() { return PLAYER.CARRY + (this.game.state.player.kapazitaet || 0) * PLAYER.UPGRADES.kapazitaet.step; }
   place(x, y) { this.x = this.px = this.rx = x; this.y = this.py = this.ry = y; this.vx = this.vy = 0; }
 
+  // Stapel seitlich vor dem Körper (Gesicht bleibt frei), höchstens 4 sichtbar
   slot(i, items) {
-    let z = 24;
-    for (let j = 0; j < i; j++) z += itemHeight(items[j]) * 0.92;
-    const lag = (i + 1) / Math.max(1, items.length);
-    return { x: this.rx + this.anim.facing * 3 + this.anim.lagX.value * lag, y: this.ry + 4 + this.anim.lagY.value * lag * 0.4, z: z + this.bobZ() };
+    const vi = Math.min(i, CARRY_VISIBLE - 1);
+    let z = 14;
+    for (let j = 0; j < vi; j++) z += itemHeight(items[j]) * 0.92;
+    const lag = (vi + 1) / Math.max(1, Math.min(items.length, CARRY_VISIBLE));
+    const side = this.anim.facing >= 0 ? 1 : -1;
+    return { x: this.rx + side * 15 + this.anim.lagX.value * lag, y: this.ry + 5 + this.anim.lagY.value * lag * 0.4, z: z + this.bobZ() };
   }
   bobZ() { return -Math.abs(Math.sin(this.anim.walk * Math.PI * 2)) * 3 * (this.anim.ratio || 0); }
 
@@ -116,13 +145,7 @@ export class Player {
     });
     this.drawStack(rd);
   }
-  drawStack(rd) {
-    const st = this.stack;
-    for (let i = 0; i < st.n; i++) {
-      const p = st.pos(i);
-      drawItem(rd, st.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.72);
-    }
-  }
+  drawStack(rd) { drawCarry(rd, this.stack, 0.72); }
   // Bildschirm-Bounds der Figur (für Transparenz von Objekten davor)
   headPoint() { return { x: this.rx, y: this.ry * GY - 40 }; }
 }

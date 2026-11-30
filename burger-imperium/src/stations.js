@@ -26,6 +26,8 @@ export const STATION_TYPES = {
   tables: { name: 'Stehtische', deco: true },
   aufsteller: { name: 'Werbeaufsteller', deco: true },
   saucebar: { name: 'Saucen-Bar', deco: true },
+  coldroom: { name: 'Kühlraum', deco: true },
+  playcorner: { name: 'Kinderecke', deco: true },
   lights: { name: 'Lichterkette', deco: true },
   awning: { name: 'Markise', deco: true },
 };
@@ -189,6 +191,7 @@ export class Station {
     if (alpha < 1) c.globalAlpha *= alpha;
     const fn = DRAW[this.type];
     if (fn) fn(rd, this);
+    if (this.isProducer || this.type === 'storage') upgradeMarks(rd, this);
     // Produkte auf der Station
     for (let i = 0; i < this.out.n; i++) {
       const p = this.out.pos(i);
@@ -392,6 +395,12 @@ const DRAW = {
     c.fillStyle = st.playerHere ? '#7CFFE9' : P.tuerkis; c.fill();
     if (Math.sin(st.t * 5) > 0) { c.fillStyle = '#fff'; c.fillRect(sx0 + 8 + 6 * k, sy - 9, 5, 2); }
     c.restore();
+    // Auto-Nachbestellung: Drucker mit Bestellzettel
+    if (st.world.visuals && st.world.visuals.has('autoorder')) {
+      rd.box(st.r.x + st.r.w - 16, st.r.y + 4, 14, 10, 8, '#D8DEE9', { z0: h, lw: 1.8 });
+      const px = rd.px(st.r.x + st.r.w - 9, h + 10), py = (st.r.y + 4) * GY - h - 8 - Math.abs(Math.sin(st.t * 2)) * 4;
+      c.fillStyle = '#fff'; c.strokeStyle = LINE; c.lineWidth = 1.4; c.fillRect(px - 4, py - 6, 8, 8); c.strokeRect(px - 4, py - 6, 8, 8);
+    }
   },
   board(rd, st) {
     const z0 = 14;
@@ -456,6 +465,38 @@ const DRAW = {
         drawBurger(c, w / 2, hh - 6, ['patty', 'kaese', 'salat'], 0.5, 1.4);
       },
     });
+  },
+  coldroom(rd, st) {
+    const c = rd.ctx;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 72, { top: '#E8F6FF', front: '#DFF2FF', side: '#A9D4EE', stripe: '#fff', line: LINE }, {
+      front: (g, w, h) => {
+        g.fillStyle = '#B8BFCC'; roundRectPath(g, w * 0.3, 8, w * 0.4, h - 10, 4); g.fill(); g.lineWidth = 2; g.strokeStyle = LINE; g.stroke();
+        g.fillStyle = '#5A5F7A'; g.fillRect(w * 0.62, h * 0.45, 4, 12);
+        g.strokeStyle = '#5AC8FA'; g.lineWidth = 2.4;
+        const cx = w * 0.15, cy = 20;
+        for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(cx - Math.cos(a) * 7, cy - Math.sin(a) * 7); g.lineTo(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7); g.stroke(); }
+        g.fillStyle = P.uiDunkel; g.font = `700 8px ${FONT}`; g.textAlign = 'center'; g.fillText('KÜHLRAUM', w / 2, 6);
+      },
+    });
+    if (Math.random() < 0.08) st.game.fx.spawn('steam', st.cx + (Math.random() - 0.5) * 20, st.r.y + st.r.d, 8, { vz: 8, vx: (Math.random() - 0.5) * 10, life: 1.2, size: 6, color: 'rgba(220,240,255,0.6)', drag: 1 });
+    void c;
+  },
+  playcorner(rd, st) {
+    const c = rd.ctx;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 18, P.tuerkis, {
+      top: (g, w, dd) => {
+        const cols = [P.rot, P.gelb, P.gruen, P.blau, P.lila, P.orange];
+        for (let i = 0; i < 26; i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(5 + (i * 13.7) % (w - 10), 4 + (i * 7.3) % (dd - 8), 3.4, 0, Math.PI * 2); g.fill(); }
+      },
+      front: (g, w, h) => { g.fillStyle = '#fff'; g.font = `700 8px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KINDERECKE', w / 2, h / 2); },
+    });
+    // Luftballons
+    const cols = [P.rot, P.gelb, P.lila];
+    for (let i = 0; i < 3; i++) {
+      const bx = rd.px(st.r.x + 12 + i * 18, 70), by = st.r.y * GY - 70 + Math.sin(st.t * 2 + i) * 3;
+      c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(bx, by + 9); c.lineTo(rd.px(st.r.x + 12 + i * 18, 18), st.r.y * GY - 18); c.stroke();
+      c.fillStyle = cols[i]; c.lineWidth = 2; c.beginPath(); c.ellipse(bx, by, 7, 9, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
   },
   saucebar(rd, st) {
     if (st.place.look === 'salat') {
@@ -556,22 +597,50 @@ const DRAW = {
     void alpha;
   },
 };
+// Ausbaustufen sichtbar machen: Abzeichen mit Punkten je Stufe (Tempo blau,
+// Kapazität grün, Gewinn gold), ab Gewinn 3 goldene Kante, ab 10 Stufen Glanz.
+function upgradeMarks(rd, st) {
+  const u = st.up;
+  const tot = (u.tempo || 0) + (u.kapazitaet || 0) + (u.gewinn || 0);
+  if (!tot) return;
+  const c = rd.ctx;
+  const h = st.type === 'storage' && st.place.look === 'shelves' ? 66 : (st.def.h || 30);
+  const X = rd.px(st.r.x + 4, h * 0.5), Y = (st.r.y + st.r.d) * GY - 5;
+  const rows = [['tempo', P.blau], ['kapazitaet', P.gruen], ['gewinn', '#FFC21A']].filter(([k]) => u[k] > 0);
+  const w = 6 + 6 * Math.max(...rows.map(([k]) => u[k])), hh = 4 + rows.length * 6;
+  c.save();
+  roundRectPath(c, X, Y - hh, w, hh, 3); c.fillStyle = 'rgba(43,45,66,0.85)'; c.fill();
+  rows.forEach(([k, col], r) => { c.fillStyle = col; for (let i = 0; i < u[k]; i++) { c.beginPath(); c.arc(X + 5 + i * 6, Y - hh + 5 + r * 6, 2.2, 0, Math.PI * 2); c.fill(); } });
+  if ((u.gewinn || 0) >= 3) {
+    const k = rd.k(st.cx);
+    c.strokeStyle = '#FFC21A'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(st.r.x + h * k + 3, (st.r.y + st.r.d) * GY - h); c.lineTo(st.r.x + st.r.w + h * k - 3, (st.r.y + st.r.d) * GY - h); c.stroke();
+  }
+  if (tot >= 10) {
+    const ph = (st.t * 0.6) % 1;
+    if (ph < 0.25) { const gx = rd.px(st.r.x + st.r.w * (ph * 4), h), gy = st.r.y * GY - h; c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(gx, gy + 4, 3, 0, Math.PI * 2); c.fill(); }
+  }
+  c.restore();
+}
+
 // Lager mit Regalen: Füllstand als Kisten in den Fächern
 function shelvesDraw(rd, st) {
-  const h = 66;
+  const extra = (st.game.loc.effects.storageBonus || 0) > 0;
+  const h = extra ? 92 : 66;
   const fill = st.game.storageFill ? st.game.storageFill() : 0;
   const r = st.r;
   rd.box(r.x, r.y, r.w, r.d, h, P.orange, {
     front: (c, w, hh) => {
       c.fillStyle = 'rgba(43,45,66,0.55)'; c.fillRect(4, 4, w - 8, hh - 8);
       c.fillStyle = P.orange;
-      for (let i = 1; i < 3; i++) c.fillRect(0, i * hh / 3 - 3, w, 6);
-      const slots = Math.floor((w - 8) / 22) * 3;
+      const R = extra ? 4 : 3;
+      for (let i = 1; i < R; i++) c.fillRect(0, i * hh / R - 3, w, 6);
+      const slots = Math.floor((w - 8) / 22) * R;
       const n = Math.round(fill * slots);
       let k = 0;
-      for (let row = 2; row >= 0 && k < n; row--) {
+      for (let row = R - 1; row >= 0 && k < n; row--) {
         for (let x = 8; x < w - 20 && k < n; x += 22) {
-          drawCrate(c, x + 10, (row + 1) * hh / 3 - 4, ['#8B4513', '#E8A54B', '#34C759', '#FFD60A', '#FF3B30'][k % 5], 0.62);
+          drawCrate(c, x + 10, (row + 1) * hh / R - 4, ['#8B4513', '#E8A54B', '#34C759', '#FFD60A', '#FF3B30'][k % 5], 0.62);
           k++;
         }
       }
@@ -659,21 +728,56 @@ export class Counter {
   hasCashier() { return this.playerHere || this.cashierHere; }
   update(dt) {
     this.t += dt;
+    if (this.popT != null && this.popT < 1) this.popT = Math.min(1, this.popT + dt / 0.5);
     this.items.update(dt);
     if (this.drawerT > 0) this.drawerT = Math.max(0, this.drawerT - dt * 2.5);
   }
   drawZone(rd, t) { drawZoneRect(rd, this.zone, t, this.playerHere, P.blau); }
-  // Kassenlade (springt beim Kassieren auf)
+  // Kassen je Bedienplatz (Upgrade "Größeres Fenster" sichtbar), Ausgabe-Schild,
+  // Tüten mit Namen (Upgrade "Verpackungen"). Kassenlade springt beim Kassieren auf.
   drawRegister(rd) {
-    const c = rd.ctx;
-    const x = this.display.x + this.display.w - 26, y = this.display.y - 4;
+    const g = this.game;
+    const n = this.kind === 'drivein' ? 1 : Math.max(1, Math.min(this.slotsW.length, (g.loc.effects.serveSlots || 1)));
+    const vertical = this.display.d > this.display.w;
     const z = this.displayZ;
-    rd.box(x, y, 22, 14, 14, P.blau, { z0: z, lw: 2.2 });
-    if (this.drawerT > 0) {
-      const o = Math.sin(Math.min(1, this.drawerT) * Math.PI) * 6;
-      rd.box(x + 2, y + 14, 18, 4 + o, 4, '#D8DEE9', { z0: z + 1, lw: 1.6 });
+    const pop = this.popT != null && this.popT < 1 ? Ease.pop(this.popT) : 1;
+    const c = rd.ctx;
+    for (let i = 0; i < n; i++) {
+      const x = vertical ? this.display.x - 4 : this.display.x + this.display.w - 26 - i * Math.min(60, (this.display.w - 30) / Math.max(1, n));
+      const y = vertical ? this.display.y + this.display.d - 24 : this.display.y - 4;
+      c.save();
+      if (pop !== 1 && i === n - 1) { const ax = rd.px(x + 11, z), ay = (y + 14) * GY - z; c.translate(ax, ay); c.scale(pop, pop); c.translate(-ax, -ay); }
+      rd.box(x, y, 22, 14, 14, P.blau, { z0: z, lw: 2.2, front: (g2, w, h) => { g2.fillStyle = '#7CFFE9'; g2.fillRect(3, 3, w - 6, 4); } });
+      if (this.drawerT > 0 && i === 0) {
+        const o = Math.sin(Math.min(1, this.drawerT) * Math.PI) * 6;
+        rd.box(x + 2, y + 14, 18, 4 + o, 4, '#D8DEE9', { z0: z + 1, lw: 1.6 });
+      }
+      c.restore();
     }
-    void c;
+    // Ausgabe-Schild (ab zwei Bedienplätzen breiter mit Glocken)
+    if (!vertical && this.kind !== 'drivein') {
+      const wide = n >= 2;
+      const sx = this.display.x + 4, sy = this.display.y + 2;
+      rd.box(sx, sy, wide ? 40 : 28, 4, 16, wide ? P.gelb : '#FFF6D6', { z0: z, lw: 2, front: (g2, w, h) => {
+        g2.fillStyle = P.uiDunkel; g2.font = `700 ${wide ? 7 : 6}px ${FONT}`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('AUSGABE', w / 2, h / 2 + 0.5);
+      } });
+      if (wide) for (let i = 0; i < n; i++) {
+        const bx = rd.px(sx + 50 + i * 14, z + 6), by = (sy + 6) * GY - z - 4;
+        c.fillStyle = P.gelb; c.strokeStyle = LINE; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(bx, by, 5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+        c.fillRect(bx - 6, by, 12, 2);
+      }
+    }
+    // Tüten mit Namen
+    if (this.world.visuals && this.world.visuals.has('packaging') && !vertical) {
+      for (let i = 0; i < 3; i++) {
+        const bx = this.display.x + 8 + i * 9, by = this.display.y + this.display.d * 0.6;
+        const X = rd.px(bx, z), Y = by * GY - z;
+        c.fillStyle = '#F1D9A8'; c.strokeStyle = LINE; c.lineWidth = 1.6;
+        roundRectPath(c, X - 5, Y - 16 - (i % 2) * 2, 10, 16, 2); c.fill(); c.stroke();
+        c.fillStyle = P.rot; c.fillRect(X - 5, Y - 10 - (i % 2) * 2, 10, 4);
+      }
+    }
   }
   drawItems(rd) {
     for (let i = 0; i < this.items.n; i++) {

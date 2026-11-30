@@ -4,7 +4,7 @@
 // Drive-in. Upgradebar: Lauftempo, Produktion, Kapazität.
 // =============================================================================
 import { WORKER, WORKER_UPGRADES, PALETTE, VIEW, PLAYER, SUPPLY } from './config.js';
-import { CharAnim } from './player.js';
+import { CharAnim, drawCarry, CARRY_VISIBLE } from './player.js';
 import { ItemStack, itemHeight, drawItem, inRect, Pt } from './world.js';
 import { stationInputs } from './stations.js';
 import { drawCharacter, drawIcon } from './render.js';
@@ -41,8 +41,9 @@ export class Worker {
     this.path = []; this.goal = null;
     this.anim = new CharAnim();
     this.stack = new ItemStack(this.capacity(), (i, items) => {
-      let z = 22; for (let j = 0; j < i; j++) z += itemHeight(items[j]) * 0.9;
-      return { x: this.rx + this.anim.facing * 3 + this.anim.lagX.value * 0.5, y: this.ry + 4, z };
+      const vi = Math.min(i, CARRY_VISIBLE - 1);
+      let z = 14; for (let j = 0; j < vi; j++) z += itemHeight(items[j]) * 0.9;
+      return { x: this.rx + (this.anim.facing >= 0 ? 1 : -1) * 14 + this.anim.lagX.value * 0.5, y: this.ry + 5, z };
     });
     this.pickCd = 0; this.dropCd = 0;
     this.state = 'idle'; this.target = null;
@@ -359,10 +360,7 @@ export class Worker {
       facing: a.facing, walk: a.walk, speed: a.ratio, blink: a.blink, squash: a.squash.value, scale: 0.94 * s,
       lean: clamp(this.vx / this.speed(), -1, 1) * 0.06, breath: a.breath, carry: this.stack.n > 0, work: this.work > 0 ? a.t : 0,
     });
-    for (let i = 0; i < this.stack.n; i++) {
-      const p = this.stack.pos(i);
-      drawItem(rd, this.stack.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.68);
-    }
+    drawCarry(rd, this.stack, 0.68);
   }
   drawOverlay(rd) {
     if (this.role === 'lagerarbeiter' && this.full) {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T06:03:43.919Z",
+  "updated": "2026-11-30T07:27:09.924Z",
   "currentPhase": 12,
   "phases": [
     {
@@ -139,6 +139,10 @@
     {
       "time": "2026-11-30T06:03:43.919Z",
       "text": "Live-Seite auf Render ist online: https://burger-imperium.onrender.com. Jeder Push wird ab jetzt automatisch veröffentlicht."
+    },
+    {
+      "time": "2026-11-30T07:27:09.924Z",
+      "text": "Folge-Prompt 1: Neu beginnen setzt wirklich zurück, Kaufpads ziehen nie automatisch das nächste Upgrade ab, jedes Upgrade ist sichtbar (Pflichtfeld visual), Einstellungen ohne Widerspruch, lesbare Beschriftungen im Bildschirmmaßstab, Handy füllt das Display, Web-App-Manifest, Kunden halten Abstand, Tragestapel mit Zähler, stärkere 2,5D-Tiefe, Level-Anzeige im HUD, Ton-Freischaltung für iOS und echte Bestell-Sprechblasen mit Häkchen, Fortschritt und Geduldsbalken."
     }
   ]
 }

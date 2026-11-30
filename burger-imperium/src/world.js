@@ -281,7 +281,29 @@ const GROUND = {
   dark: { base: '#4B5266' },
 };
 
+// Umgebung außerhalb der Karte (damit am Handy nie ein leerer Balken entsteht):
+// Gras mit Details, optional Gehweg und Straße unterhalb der Karte
+function paintOutskirts(c, def, x0, y0, x1, y1) {
+  const W = def.w, H = def.h, T = VIEW.TILE;
+  if (x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H) return;
+  c.fillStyle = def.outsideColor || P.boden;
+  c.fillRect(x0, y0 * GY, x1 - x0, (y1 - y0) * GY + 1);
+  detail(c, 'grass', x0, y0, x1, y1, {});
+  if (def.def.outskirtsRoad) {
+    const sy0 = H + 0.4 * T, ry0 = H + 1.0 * T, ry1 = H + 4.0 * T;
+    if (y1 > sy0 && y0 < ry1 + T) {
+      const road = { type: 'road', x: Math.max(x0, -20 * T), y: ry0, w: x1 - x0, d: ry1 - ry0, dash: true };
+      c.fillStyle = '#C9CED8'; c.fillRect(x0, sy0 * GY, x1 - x0, (ry0 - sy0) * GY);
+      c.fillStyle = '#6B7488'; c.fillRect(x0, ry0 * GY, x1 - x0, (ry1 - ry0) * GY);
+      c.save(); c.beginPath(); c.rect(x0, ry0 * GY, x1 - x0, (ry1 - ry0) * GY); c.clip();
+      road.x = x0; detail(c, 'road', x0, ry0, x1, ry1, road); c.restore();
+      c.fillStyle = 'rgba(43,45,66,0.18)'; c.fillRect(x0, ry0 * GY - 3, x1 - x0, 3);
+    }
+  }
+}
+
 export function paintGround(c, def, x0, y0, x1, y1) {
+  paintOutskirts(c, def, x0, y0, x1, y1);
   for (const g of def.groundR) {
     if (g.dynamic) continue;
     const ix0 = Math.max(x0, g.x), ix1 = Math.min(x1, g.x + g.w), iy0 = Math.max(y0, g.y), iy1 = Math.min(y1, g.y + g.d);
@@ -482,10 +504,19 @@ function vanBackDraw(rd, s, w) {
 function vanSideDraw(rd, s, w) {
   rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, w.paintLevel().body, {});
 }
+function wheel(rd, x, y, tuned) {
+  const c = rd.ctx;
+  c.fillStyle = LINE;
+  c.beginPath(); c.arc(x, y - 1, 13, Math.PI, 0); c.fill();
+  c.fillStyle = tuned ? '#E8ECF2' : '#8A93A6';
+  c.beginPath(); c.arc(x, y - 1, tuned ? 8 : 5, Math.PI, 0); c.fill();
+  if (tuned) { c.strokeStyle = '#8A93A6'; c.lineWidth = 1.5; for (let i = 1; i < 4; i++) { const a = Math.PI + i * Math.PI / 4; c.beginPath(); c.moveTo(x, y - 1); c.lineTo(x + Math.cos(a) * 8, y - 1 + Math.sin(a) * 8); c.stroke(); } }
+}
 function vanFrontDraw(rd, s, w, alpha) {
   const c = rd.ctx;
   const paint = w.paintLevel();
-  const b = rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, { top: '#D8DEE9', front: paint.body.front || paint.body, side: paint.bodySide || '#D6CFB4', stripe: '#fff', line: LINE }, {
+  const tuned = w.visuals && w.visuals.has('tuning');
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, { top: '#D8DEE9', front: paint.body.front || paint.body, side: paint.bodySide || '#D6CFB4', stripe: '#fff', line: LINE }, {
     alpha,
     front: (g, ww, hh) => {
       g.fillStyle = paint.stripe; g.fillRect(0, 6, ww, 7);
@@ -493,37 +524,58 @@ function vanFrontDraw(rd, s, w, alpha) {
       if (paint.stars) { for (let x = 30; x < ww - 20; x += 70) drawIcon(g, 'star', x, hh * 0.55, 12); }
     },
   });
-  // Rad
   c.save(); if (alpha != null) c.globalAlpha *= alpha;
-  c.fillStyle = LINE;
-  const X = rd.px(s.r.x + 70, 0), Y = (s.r.y + s.r.d) * GY;
-  c.beginPath(); c.arc(X, Y - 1, 13, Math.PI, 0); c.fill();
-  c.fillStyle = '#8A93A6'; c.beginPath(); c.arc(X, Y - 1, 5, Math.PI, 0); c.fill();
+  wheel(rd, rd.px(s.r.x + 70, 0), (s.r.y + s.r.d) * GY, tuned);
   c.restore();
-  void b;
 }
+// Fahrerhaus mit Motorhaube: Tür, Seitenfenster mit Fahrersitz, Spiegel,
+// Scheinwerfer, Windschutzscheibe auf dem Dach, Initiale auf der Tür
 function cabDraw(rd, s, w) {
   const c = rd.ctx;
   const paint = w.paintLevel();
   const r = s.r;
-  rd.box(r.x, r.y, r.w, r.d, s.h, paint.body, {
+  const tuned = w.visuals && w.visuals.has('tuning');
+  const cw = r.w * 0.66;
+  const ini = ((w.game.state.name || 'B').trim().charAt(0) || 'B').toUpperCase();
+  // Motorhaube (niedriger, vorne rechts)
+  rd.box(r.x + cw - 2, r.y + r.d * 0.08, r.w - cw + 2, r.d * 0.86, 36, paint.body, {
+    front: (g, ww, hh) => {
+      g.fillStyle = paint.trim; g.fillRect(0, hh - 9, ww, 9);
+      g.fillStyle = '#FFF2A8'; roundRectPath(g, ww - 13, 8, 10, 9, 3); g.fill(); g.lineWidth = 2; g.strokeStyle = LINE; g.stroke();
+      g.fillStyle = '#5A5F7A'; for (let i = 0; i < 3; i++) g.fillRect(4, 8 + i * 5, ww - 22, 2);
+    },
+    top: (g, ww, dd) => { g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(4, dd * 0.15, ww - 8, 3); g.fillRect(4, dd * 0.8, ww - 8, 3); },
+  });
+  // Fahrerkabine
+  rd.box(r.x, r.y, cw, r.d, s.h, paint.body, {
     front: (g, ww, hh) => {
       g.fillStyle = paint.stripe; g.fillRect(0, hh - 34, ww, 7);
       g.fillStyle = paint.trim; g.fillRect(0, hh - 9, ww, 9);
-      // Seitenfenster
-      g.fillStyle = '#BFE9FF'; roundRectPath(g, 10, 8, ww - 26, 22, 6); g.fill(); g.lineWidth = 2.6; g.strokeStyle = LINE; g.stroke();
-      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.moveTo(16, 26); g.lineTo(30, 11); g.lineTo(38, 11); g.lineTo(24, 26); g.closePath(); g.fill();
-      // Scheinwerfer
-      g.fillStyle = '#FFF2A8'; roundRectPath(g, ww - 12, hh - 26, 10, 8, 3); g.fill(); g.stroke();
+      // Tür
+      g.strokeStyle = 'rgba(43,45,66,0.55)'; g.lineWidth = 2; roundRectPath(g, 6, 5, ww - 14, hh - 12, 5); g.stroke();
+      // Seitenfenster mit Sitz
+      g.fillStyle = '#BFE9FF'; roundRectPath(g, 10, 8, ww - 22, 22, 6); g.fill(); g.lineWidth = 2.6; g.strokeStyle = LINE; g.stroke();
+      g.fillStyle = '#5A5F7A'; roundRectPath(g, ww * 0.45, 14, 12, 16, 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.moveTo(16, 26); g.lineTo(26, 11); g.lineTo(32, 11); g.lineTo(22, 26); g.closePath(); g.fill();
+      // Griff und Initiale
+      g.fillStyle = LINE; g.fillRect(ww - 22, hh * 0.58, 9, 3);
+      g.fillStyle = BRAND.main; g.beginPath(); g.arc(ww * 0.36, hh * 0.68, 8, 0, Math.PI * 2); g.fill(); g.lineWidth = 2; g.strokeStyle = LINE; g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 10px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ini, ww * 0.36, hh * 0.68 + 0.5);
     },
     top: (g, ww, dd) => {
-      g.fillStyle = 'rgba(0,0,0,0.06)'; g.fillRect(6, 4, ww - 12, dd - 8);
+      // Windschutzscheibe am vorderen (rechten) Dachrand
+      g.fillStyle = '#7FC8EE'; g.beginPath(); g.moveTo(ww - 4, 4); g.lineTo(ww - 4, dd - 4); g.lineTo(ww - 16, dd - 8); g.lineTo(ww - 16, 8); g.closePath(); g.fill();
+      g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
+      g.fillStyle = 'rgba(0,0,0,0.07)'; roundRectPath(g, 8, dd * 0.25, ww - 32, dd * 0.5, 4); g.fill();
     },
   });
-  c.fillStyle = LINE;
-  const X = rd.px(r.x + r.w * 0.55, 0), Y = (r.y + r.d) * GY;
-  c.beginPath(); c.arc(X, Y - 1, 13, Math.PI, 0); c.fill();
-  c.fillStyle = '#8A93A6'; c.beginPath(); c.arc(X, Y - 1, 5, Math.PI, 0); c.fill();
+  // Spiegel
+  rd.box(r.x + cw - 6, r.y + r.d + 1, 6, 4, 10, '#5A5F7A', { z0: 40, lw: 1.6, stripe: false });
+  // Tuning: Lichtleiste auf dem Dach
+  if (tuned) {
+    rd.box(r.x + cw - 18, r.y + r.d * 0.15, 8, r.d * 0.7, 6, '#2B2D42', { z0: s.h, lw: 1.6, top: (g, ww, dd) => { for (let i = 0; i < 5; i++) { g.fillStyle = (Math.floor(w.time * 4) + i) % 2 ? '#FFD60A' : '#FFF6D6'; g.beginPath(); g.arc(ww / 2, 5 + i * (dd - 10) / 4, 2.4, 0, Math.PI * 2); g.fill(); } } });
+  }
+  wheel(rd, rd.px(r.x + r.w * 0.62, 0), (r.y + r.d) * GY, tuned);
 }
 
 // Schild mit Restaurantname und Herz-Leiste
@@ -552,6 +604,11 @@ export function signDraw(rd, s, w, opts = {}) {
           g.save(); g.beginPath(); g.rect(x0 + i * hs * 1.2 - hs / 2, hh - 13, hs * full, 13); g.clip();
           drawIcon(g, 'heart', x0 + i * hs * 1.2, hh - 6.5, hs); g.restore();
         }
+      }
+      if (w.visuals && w.visuals.has('golden')) {
+        g.strokeStyle = '#FFC21A'; g.lineWidth = 4; g.strokeRect(2, 2, ww - 4, hh - 4);
+        const ph = (w.time * 0.5) % 1;
+        if (ph < 0.3) { g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(4 + (ww - 8) * ph / 0.3, 3, 3, 0, Math.PI * 2); g.fill(); }
       }
       if (opts.shine != null && opts.shine > 0 && opts.shine < 1) {
         const sx = -40 + (ww + 80) * opts.shine;
@@ -761,6 +818,7 @@ export class World {
   constructor(def, game, loc) {
     this.def = def; this.game = game; this.loc = loc;
     this.w = def.size[0] * T; this.h = def.size[1] * T;
+    this.def = def;
     this.bounds = { x0: 0, y0: 0, x1: this.w, y1: this.h };
     this.groundR = def.ground.map(g => ({ ...g, ...R(g.r) }));
     this.linesR = (def.lines || []).map(l => [l[0] * T, l[1] * T, l[2] * T, l[3] * T]);
@@ -769,12 +827,32 @@ export class World {
     this.time = 0;
     this.signFx = {};
     for (const d of def.decor || []) this.addDecor(d);
+    // Umgebung außerhalb der Karte: Bäume und Büsche (ohne Kollision)
+    const ex = 7 * T;
+    this.ext = { x0: -ex, y0: -4 * T, x1: this.w + ex, y1: this.h + 9 * T };
+    this.outsideColor = def.outside || PALETTE.boden;
+    const yRow = def.outskirtsRoad ? this.h + 5.2 * T : this.h + 1.2 * T;
+    for (let x = -ex + T; x < this.w + ex; x += 2.6 * T) {
+      const hsh = hash2(Math.floor(x), 7);
+      for (const y of [yRow + hsh * T, yRow + 2.6 * T + hsh * 0.8 * T]) {
+        const kind = hash2(Math.floor(x), Math.floor(y)) < 0.5 ? 'tree' : 'bush';
+        this.addDecor({ type: kind, r: [x / T, y / T, kind === 'tree' ? 1 : 1.4, kind === 'tree' ? 1 : 0.8], outside: true });
+      }
+    }
+    for (let y = -2 * T; y < this.h + 8 * T; y += 3 * T) {
+      for (const x of [-3.5 * T, this.w + 2.5 * T]) {
+        const kind = hash2(Math.floor(x), Math.floor(y)) < 0.6 ? 'tree' : 'bush';
+        this.addDecor({ type: kind, r: [x / T, y / T, 1, 1], outside: true });
+      }
+    }
+    this.solids = this.solids.filter(sl => !sl.outside);
     for (const s of def.structure || []) this.addStructure(s);
     this.nav = new NavGrid(this.w, this.h, 16);
   }
   addSolid(r, extra = {}) { const s = { x: r.x, y: r.y, w: r.w, d: r.d, ...extra }; this.solids.push(s); return s; }
   addDecor(d) {
     const r = R(d.r);
+    const nSol = this.solids.length;
     const item = { type: d.type, r, d, sortY: r.y + r.d };
     switch (d.type) {
       case 'supermarket': this.addSolid(r); item.draw = rd => supermarketDraw(rd, r, d.h); item.tall = true; item.h = d.h; item.shadow = () => {}; break;
@@ -801,6 +879,7 @@ export class World {
       case 'bush': item.draw = rd => bushDraw(rd, r); item.h = 20; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2 + 4, r.y + r.d / 2 + 2, r.w * 0.55, r.d * 0.45, 0.16); this.addSolid({ x: r.x + 4, y: r.y + 4, w: r.w - 8, d: r.d - 8 }); break;
       default: item.draw = () => {};
     }
+    if (d.outside) { for (let i = nSol; i < this.solids.length; i++) this.solids[i].outside = true; }
     this.statics.push(item);
   }
   addStructure(s) {

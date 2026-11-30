@@ -5,7 +5,7 @@
 // =============================================================================
 
 export const SAVE_KEY = 'burger-imperium-save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const DEFAULT_NAME = 'Mein Burgerladen';
 export const NAME_MAX = 20;
 export const RECIPE_NAME_MAX = 16;
@@ -47,7 +47,8 @@ export const PALETTE = {
 export const VIEW = {
   TILE: 48,              // Welt-Einheiten pro Kachel
   GY: 0.78,              // Stauchung des Bodens (Blick von schräg oben)
-  PERSP: 0.00055,         // Seitliche Perspektive: Oberseite wandert vom Bildmittelpunkt weg
+  PERSP: 0.0005,
+  SKEW: -0.13,           // feste Schrägsicht: Seitenflächen immer sichtbar         // Seitliche Perspektive: Oberseite wandert vom Bildmittelpunkt weg
   DPR_MAX: 2,
   OUTLINE: 3.2,          // Konturstärke in Welt-Pixeln
   // Gewünschter Bildausschnitt in Kacheln (kleinere Seite), daraus ergibt sich der Zoom
@@ -175,11 +176,11 @@ export const PRICE_ZONES = [
 
 // Kundentypen. r50 = Preisverhältnis, bei dem nur noch die Hälfte kauft, k = Steilheit.
 export const CUSTOMER_TYPES = {
-  sparfuchs: { name: 'Sparfuchs', r50: 1.28, k: 11, tasteW: 0.35, minTaste: 15, budget: 1.35, side: 0.45, drink: 0.4, tipMul: 0.3, patience: 0.8 },
-  normalo: { name: 'Normalo', r50: 1.62, k: 7.5, tasteW: 0.6, minTaste: 25, budget: 3.0, side: 0.6, drink: 0.55, tipMul: 1, patience: 1 },
-  feinschmecker: { name: 'Feinschmecker', r50: 1.3, k: 7, tasteW: 1.4, minTaste: 45, budget: 5, side: 0.5, drink: 0.6, tipMul: 1.3, patience: 1.1, tasteRaise: 0.6 },
-  goenner: { name: 'Gönner', r50: 2.4, k: 4, tasteW: 0.8, minTaste: 20, budget: 99, side: 0.75, drink: 0.75, tipMul: 2, patience: 1.2 },
-  tourist: { name: 'Tourist', r50: 2.1, k: 4.5, tasteW: 0.7, minTaste: 20, budget: 99, side: 0.65, drink: 0.7, tipMul: 1.2, patience: 1.3 },
+  sparfuchs: { double: 0.03, name: 'Sparfuchs', r50: 1.28, k: 11, tasteW: 0.35, minTaste: 15, budget: 1.35, side: 0.45, drink: 0.4, tipMul: 0.3, patience: 0.8 },
+  normalo: { double: 0.1, name: 'Normalo', r50: 1.62, k: 7.5, tasteW: 0.6, minTaste: 25, budget: 3.0, side: 0.6, drink: 0.55, tipMul: 1, patience: 1 },
+  feinschmecker: { double: 0.05, name: 'Feinschmecker', r50: 1.3, k: 7, tasteW: 1.4, minTaste: 45, budget: 5, side: 0.5, drink: 0.6, tipMul: 1.3, patience: 1.1, tasteRaise: 0.6 },
+  goenner: { double: 0.2, name: 'Gönner', r50: 2.4, k: 4, tasteW: 0.8, minTaste: 20, budget: 99, side: 0.75, drink: 0.75, tipMul: 2, patience: 1.2 },
+  tourist: { double: 0.14, name: 'Tourist', r50: 2.1, k: 4.5, tasteW: 0.7, minTaste: 20, budget: 99, side: 0.65, drink: 0.7, tipMul: 1.2, patience: 1.3 },
 };
 
 // Vorlieben, die ein Kunde haben kann (Bonus auf passende Burger)
@@ -288,6 +289,12 @@ export const CUSTOMERS = {
   QUEUE_SPACING: 34,
   WAIT_IMPATIENT: 14,    // ab hier wippt der Kunde ungeduldig
   COMBO_BOOST: 1.8,      // Kombi-Rabatt erhöht die Chance auf Beilage + Getränk
+  PATIENCE_BASE: 55,     // Sekunden Geduld ab der Bestellung (mal Kundentyp)
+  PATIENCE_RAND: 25,
+  PATIENCE_REP: -0.03,   // Ruf sinkt leicht, wenn ein Kunde wütend geht
+  PICKUP_INTERVAL: 0.12, // Kunde nimmt bestellte Artikel einzeln von der Ablage
+  BUBBLE_FULL: 3,        // so viele Kunden je Schlange zeigen die volle Blase
+  BUBBLE_ICON_MIN: 28,   // Mindestgröße der Symbole in CSS-Pixeln
 };
 
 // Ereignisse (Stoßzeiten)

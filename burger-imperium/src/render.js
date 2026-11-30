@@ -64,7 +64,9 @@ export class Renderer {
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, VIEW.DPR_MAX);
-    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    // sichtbare Höhe (iOS Safari: ohne Browserleisten)
+    const vv = window.visualViewport;
+    const w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth)), h = Math.max(1, Math.round(vv ? Math.max(vv.height, window.innerHeight * 0.5) : window.innerHeight));
     if (w === this.w && h === this.h && dpr === this.dpr) return false;
     this.dpr = dpr; this.w = w; this.h = h;
     // Größe nur setzen, wenn sie sich ändert (kein Flackern)
@@ -89,7 +91,7 @@ export class Renderer {
 
   // Welt -> Bildschirm (CSS-Pixel)
   toScreen(x, y, z = 0) {
-    const ox = z * (x - this.cam.x) * VIEW.PERSP;
+    const ox = z * this.k(x);
     return {
       x: (x + ox - this.cam.x) * this.zoom + this.w / 2 + this.shake.x,
       y: (y * GY - z - this.cam.y * GY) * this.zoom + this.h / 2 + this.shake.y,
@@ -108,8 +110,10 @@ export class Renderer {
   beginScreen() { this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
 
   // Perspektivischer Versatz für Höhe z bei Weltposition x
-  px(x, z) { return x + z * (x - this.cam.x) * VIEW.PERSP; }
-  k(x) { return (x - this.cam.x) * VIEW.PERSP; }
+  // Feste Schrägsicht (SKEW: Oberseite leicht nach links, rechte Seitenfläche sichtbar)
+  // plus etwas Perspektive zum Bildrand hin
+  px(x, z) { return x + z * this.k(x); }
+  k(x) { return (x - this.cam.x) * VIEW.PERSP + VIEW.SKEW; }
 
   // -------------------------------------------------------------------------
   // Quader mit drei sichtbaren Flächen
@@ -471,6 +475,13 @@ export function drawIcon(c, name, x, y, s) {
       roundRectPath(c, -12, -11, 24, 16, 3); f('#3D4157');
       c.fillStyle = P.tuerkis; c.fillRect(-9, -8, 18, 10);
       roundRectPath(c, -14, 6, 28, 5, 2); f('#B8BFCC');
+      break;
+    }
+    case 'save': { // Diskette
+      roundRectPath(c, -12, -12, 24, 24, 3); f(P.blau);
+      c.beginPath(); c.rect(-7, -12, 14, 8); f('#fff');
+      c.fillStyle = LINE; c.fillRect(2, -10, 3, 5);
+      roundRectPath(c, -8, 2, 16, 10, 2); f('#E8ECF2');
       break;
     }
     case 'undo': {

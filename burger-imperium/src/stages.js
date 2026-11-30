@@ -17,6 +17,8 @@ export const STAGES = {
   van: {
     id: 'van',
     name: 'Burger-Van',
+    short: 'Van',
+    outskirtsRoad: true,
     place: 'Supermarkt-Parkplatz',
     maxLevel: 5,
     priceLevel: 1,
@@ -105,20 +107,20 @@ export const STAGES = {
     ],
     // Bauplätze in Reihenfolge. after = Voraussetzung (id), level = Level nach dem Kauf
     builds: [
-      { id: 'fryer', name: 'Fritteuse', cost: 90, spot: 'station', unlock: 'fryer', icon: 'fries' },
-      { id: 'drinks', name: 'Getränkekühlschrank', cost: 200, spot: 'station', unlock: 'drinks', after: 'fryer', icon: 'drink' },
-      { id: 'window2', name: 'Größeres Fenster', cost: 330, spot: [14.9, 12.5], effect: { serveSlots: 2 }, after: 'drinks', icon: 'up', desc: 'Zwei Kunden gleichzeitig' },
-      { id: 'queue2', name: 'Längere Schlange', cost: 420, spot: [14.9, 12.5], effect: { queueCap: 3 }, after: 'window2', icon: 'person', desc: 'Mehr Kunden warten' },
-      { id: 'lvl2', name: 'Level 2: Einkauf', cost: 650, spot: [14.9, 12.5], level: 2, unlock: ['pc', 'storage', 'delivery'], after: 'queue2', icon: 'star', desc: 'Laptop, Lagerkiste und Lieferant' },
-      { id: 'tables', name: 'Sonnenschirme', cost: 850, spot: [17.9, 12.5], unlock: 'tables', after: 'lvl2', icon: 'star', effect: { reputationBonus: 0.15, tables: 1 }, desc: 'Stehtische, Kunden bleiben' },
-      { id: 'lvl3', name: 'Level 3: Auffüller', cost: 1000, spot: [14.9, 12.5], level: 3, hire: 'auffueller', after: 'lvl2', icon: 'star', desc: 'Erster Helfer bringt Zutaten' },
-      { id: 'cashier', name: 'Kassierer', cost: 1400, spot: [14.9, 12.5], hire: 'kassierer', after: 'lvl3', icon: 'person', desc: 'Kassiert am Fenster' },
-      { id: 'lvl4', name: 'Level 4: Eigene Burger', cost: 1900, spot: [14.9, 12.5], level: 4, unlock: ['board'], after: 'cashier', icon: 'star', desc: 'Menütafel, Burger-Editor, neue Zutaten' },
-      { id: 'lights', name: 'Lichterkette', cost: 2200, spot: [17.9, 12.5], unlock: 'lights', after: 'lvl4', icon: 'star', effect: { reputationBonus: 0.15, spawnMul: 1.08 }, desc: 'Mehr Laufkundschaft' },
-      { id: 'cook', name: 'Koch am Grill', cost: 2200, spot: [14.9, 12.5], hire: 'koch:grill', after: 'lvl4', icon: 'chef', desc: 'Brät und bringt Burger zum Fenster' },
-      { id: 'awning', name: 'Markise und Lackierung', cost: 2600, spot: [17.9, 12.5], unlock: 'awning', after: 'lights', icon: 'star', effect: { reputationBonus: 0.2, paint: 1, spawnMul: 1.08 }, desc: 'Der Van glänzt' },
-      { id: 'cook2', name: 'Koch an der Fritteuse', cost: 2800, spot: [14.9, 12.5], hire: 'koch:fryer', after: 'cook', icon: 'chef', desc: 'Macht Pommes' },
-      { id: 'lvl5', name: 'Level 5: Van-Tuning', cost: 3600, spot: [14.9, 12.5], level: 5, after: 'cook2', icon: 'star', effect: { reputationBonus: 0.2, spawnMul: 1.1 }, desc: 'Maximalstufe, Umzug möglich' },
+      { id: 'fryer', visual: 'station', name: 'Fritteuse', cost: 90, spot: 'station', unlock: 'fryer', icon: 'fries' },
+      { id: 'drinks', visual: 'station', name: 'Getränkekühlschrank', cost: 200, spot: 'station', unlock: 'drinks', after: 'fryer', icon: 'drink' },
+      { id: 'window2', visual: 'window', name: 'Größeres Fenster', cost: 330, spot: [14.9, 12.5], effect: { serveSlots: 2 }, after: 'drinks', icon: 'up', desc: 'Zwei Kunden gleichzeitig' },
+      { id: 'queue2', visual: 'queue', name: 'Längere Schlange', cost: 420, spot: [14.9, 12.5], effect: { queueCap: 3 }, after: 'window2', icon: 'person', desc: 'Mehr Kunden warten' },
+      { id: 'lvl2', visual: 'station', name: 'Level 2: Einkauf', cost: 650, spot: [14.9, 12.5], level: 2, unlock: ['pc', 'storage', 'delivery'], after: 'queue2', icon: 'star', desc: 'Laptop, Lagerkiste und Lieferant' },
+      { id: 'tables', visual: 'station', name: 'Sonnenschirme', cost: 850, spot: [17.9, 12.5], unlock: 'tables', after: 'lvl2', icon: 'star', effect: { reputationBonus: 0.15, tables: 1 }, desc: 'Stehtische, Kunden bleiben' },
+      { id: 'lvl3', visual: 'worker', name: 'Level 3: Auffüller', cost: 1000, spot: [14.9, 12.5], level: 3, hire: 'auffueller', after: 'lvl2', icon: 'star', desc: 'Erster Helfer bringt Zutaten' },
+      { id: 'cashier', visual: 'worker', name: 'Kassierer', cost: 1400, spot: [14.9, 12.5], hire: 'kassierer', after: 'lvl3', icon: 'person', desc: 'Kassiert am Fenster' },
+      { id: 'lvl4', visual: 'station', name: 'Level 4: Eigene Burger', cost: 1900, spot: [14.9, 12.5], level: 4, unlock: ['board'], after: 'cashier', icon: 'star', desc: 'Menütafel, Burger-Editor, neue Zutaten' },
+      { id: 'lights', visual: 'station', name: 'Lichterkette', cost: 2200, spot: [17.9, 12.5], unlock: 'lights', after: 'lvl4', icon: 'star', effect: { reputationBonus: 0.15, spawnMul: 1.08 }, desc: 'Mehr Laufkundschaft' },
+      { id: 'cook', visual: 'worker', name: 'Koch am Grill', cost: 2200, spot: [14.9, 12.5], hire: 'koch:grill', after: 'lvl4', icon: 'chef', desc: 'Brät und bringt Burger zum Fenster' },
+      { id: 'awning', visual: 'station', name: 'Markise und Lackierung', cost: 2600, spot: [17.9, 12.5], unlock: 'awning', after: 'lights', icon: 'star', effect: { reputationBonus: 0.2, paint: 1, spawnMul: 1.08 }, desc: 'Der Van glänzt' },
+      { id: 'cook2', visual: 'worker', name: 'Koch an der Fritteuse', cost: 2800, spot: [14.9, 12.5], hire: 'koch:fryer', after: 'cook', icon: 'chef', desc: 'Macht Pommes' },
+      { id: 'lvl5', visual: 'tuning', name: 'Level 5: Van-Tuning', cost: 3600, spot: [14.9, 12.5], level: 5, after: 'cook2', icon: 'star', effect: { reputationBonus: 0.2, spawnMul: 1.1 }, desc: 'Maximalstufe, Umzug möglich' },
     ],
     // Kunden kommen und gehen hier
     spawns: [[12, 4.0], [-0.5, 15.2], [24.5, 11.8], [12.5, 18.5]],
@@ -127,6 +129,7 @@ export const STAGES = {
     // Ruheplatz für Helfer
     idle: [[9.6, 9.45]],
     vanParts: ['grill', 'fryer', 'drinks', 'pc', 'board', 'lights', 'awning'],
+    spotAlt: [20.6, 12.5],
   },
 
   // ===========================================================================
@@ -135,6 +138,7 @@ export const STAGES = {
   bude: {
     id: 'bude',
     name: 'Burgerbude',
+    short: 'Bude',
     place: 'Straßenecke',
     welcome: 'Willkommen in deiner eigenen Burgerbude!',
     maxLevel: 8,
@@ -208,29 +212,30 @@ export const STAGES = {
       { id: 'saucebar', type: 'saucebar', r: [12.7, 7.4, 1.6, 0.6], deco: true },
     ],
     builds: [
-      { id: 'auffueller', name: 'Auffüller', cost: 800, spot: [16.8, 13.3], hire: 'auffueller', icon: 'person', desc: 'Bringt Zutaten aus dem Lagerraum' },
-      { id: 'grill2', name: 'Zweiter Grill', cost: 1200, spot: 'station', unlock: 'grill2', after: 'auffueller', icon: 'burger' },
-      { id: 'koch1', name: 'Koch am Grill', cost: 1800, spot: [16.8, 13.3], hire: 'koch:grill', after: 'grill2', icon: 'chef' },
-      { id: 'lvl2', name: 'Level 2: Lagerarbeiter', cost: 2600, spot: [16.8, 13.3], level: 2, hire: 'lagerarbeiter', after: 'koch1', icon: 'star' },
-      { id: 'tables', name: 'Sitzplätze draußen', cost: 3400, spot: [19.0, 13.3], unlock: 'tables', after: 'lvl2', icon: 'star', effect: { tables: 1, reputationBonus: 0.15 } },
-      { id: 'kassierer', name: 'Kassierer', cost: 4200, spot: [16.8, 13.3], hire: 'kassierer', after: 'lvl2', icon: 'person' },
-      { id: 'lvl3', name: 'Level 3: Dessert-Station', cost: 5200, spot: 'station', unlock: 'dessert', level: 3, after: 'kassierer', icon: 'dessert' },
-      { id: 'aufsteller', name: 'Werbeaufsteller', cost: 6200, spot: [19.0, 13.3], unlock: 'aufsteller', after: 'tables', icon: 'star', effect: { spawnMul: 1.12 } },
-      { id: 'koch2', name: 'Koch am Montage-Tisch', cost: 7200, spot: [16.8, 13.3], hire: 'koch:assembly', after: 'lvl3', icon: 'chef' },
-      { id: 'lvl4', name: 'Level 4: Saucen-Bar', cost: 8400, spot: [16.8, 13.3], level: 4, unlock: 'saucebar', after: 'koch2', icon: 'star', effect: { fairMul: 1.06 } },
-      { id: 'koch3', name: 'Koch am zweiten Grill', cost: 9600, spot: [16.8, 13.3], hire: 'koch:grill2', after: 'lvl4', icon: 'chef' },
-      { id: 'lvl5', name: 'Level 5: Beleuchtung', cost: 11000, spot: [16.8, 13.3], level: 5, unlock: 'lights', after: 'koch3', icon: 'star', effect: { spawnMul: 1.1, reputationBonus: 0.15 } },
-      { id: 'service', name: 'Service für Getränke', cost: 12500, spot: [16.8, 13.3], hire: 'service:drinks', after: 'lvl5', icon: 'drink' },
-      { id: 'lvl6', name: 'Level 6: Verpackungen', cost: 14000, spot: [16.8, 13.3], level: 6, after: 'service', icon: 'star', effect: { packaging: 1, fairMul: 1.05 } },
-      { id: 'window3', name: 'Dritter Kassenplatz', cost: 15500, spot: [16.8, 13.3], effect: { serveSlots: 3, queueCap: 3 }, after: 'lvl6', icon: 'up' },
-      { id: 'lvl7', name: 'Level 7: Größerer Lagerraum', cost: 17000, spot: [16.8, 13.3], level: 7, after: 'window3', icon: 'box', effect: { storageBonus: 400 } },
-      { id: 'koch4', name: 'Koch an der Fritteuse', cost: 18500, spot: [16.8, 13.3], hire: 'koch:fryer', after: 'lvl7', icon: 'chef' },
-      { id: 'lvl8', name: 'Level 8: Bude komplett', cost: 21000, spot: [16.8, 13.3], level: 8, after: 'koch4', icon: 'star', effect: { spawnMul: 1.08, reputationBonus: 0.2 } },
+      { id: 'auffueller', visual: 'worker', name: 'Auffüller', cost: 800, spot: [16.8, 13.3], hire: 'auffueller', icon: 'person', desc: 'Bringt Zutaten aus dem Lagerraum' },
+      { id: 'grill2', visual: 'station', name: 'Zweiter Grill', cost: 1200, spot: 'station', unlock: 'grill2', after: 'auffueller', icon: 'burger' },
+      { id: 'koch1', visual: 'worker', name: 'Koch am Grill', cost: 1800, spot: [16.8, 13.3], hire: 'koch:grill', after: 'grill2', icon: 'chef' },
+      { id: 'lvl2', visual: 'worker', name: 'Level 2: Lagerarbeiter', cost: 2600, spot: [16.8, 13.3], level: 2, hire: 'lagerarbeiter', after: 'koch1', icon: 'star' },
+      { id: 'tables', visual: 'station', name: 'Sitzplätze draußen', cost: 3400, spot: [19.0, 13.3], unlock: 'tables', after: 'lvl2', icon: 'star', effect: { tables: 1, reputationBonus: 0.15 } },
+      { id: 'kassierer', visual: 'worker', name: 'Kassierer', cost: 4200, spot: [16.8, 13.3], hire: 'kassierer', after: 'lvl2', icon: 'person' },
+      { id: 'lvl3', visual: 'station', name: 'Level 3: Dessert-Station', cost: 5200, spot: 'station', unlock: 'dessert', level: 3, after: 'kassierer', icon: 'dessert' },
+      { id: 'aufsteller', visual: 'station', name: 'Werbeaufsteller', cost: 6200, spot: [19.0, 13.3], unlock: 'aufsteller', after: 'tables', icon: 'star', effect: { spawnMul: 1.12 } },
+      { id: 'koch2', visual: 'worker', name: 'Koch am Montage-Tisch', cost: 7200, spot: [16.8, 13.3], hire: 'koch:assembly', after: 'lvl3', icon: 'chef' },
+      { id: 'lvl4', visual: 'station', name: 'Level 4: Saucen-Bar', cost: 8400, spot: [16.8, 13.3], level: 4, unlock: 'saucebar', after: 'koch2', icon: 'star', effect: { fairMul: 1.06 } },
+      { id: 'koch3', visual: 'worker', name: 'Koch am zweiten Grill', cost: 9600, spot: [16.8, 13.3], hire: 'koch:grill2', after: 'lvl4', icon: 'chef' },
+      { id: 'lvl5', visual: 'station', name: 'Level 5: Beleuchtung', cost: 11000, spot: [16.8, 13.3], level: 5, unlock: 'lights', after: 'koch3', icon: 'star', effect: { spawnMul: 1.1, reputationBonus: 0.15 } },
+      { id: 'service', visual: 'worker', name: 'Service für Getränke', cost: 12500, spot: [16.8, 13.3], hire: 'service:drinks', after: 'lvl5', icon: 'drink' },
+      { id: 'lvl6', visual: 'packaging', name: 'Level 6: Verpackungen', cost: 14000, spot: [16.8, 13.3], level: 6, after: 'service', icon: 'star', effect: { packaging: 1, fairMul: 1.05 } },
+      { id: 'window3', visual: 'window', name: 'Dritter Kassenplatz', cost: 15500, spot: [16.8, 13.3], effect: { serveSlots: 3, queueCap: 3 }, after: 'lvl6', icon: 'up' },
+      { id: 'lvl7', visual: 'shelf', name: 'Level 7: Größerer Lagerraum', cost: 17000, spot: [16.8, 13.3], level: 7, after: 'window3', icon: 'box', effect: { storageBonus: 400 } },
+      { id: 'koch4', visual: 'worker', name: 'Koch an der Fritteuse', cost: 18500, spot: [16.8, 13.3], hire: 'koch:fryer', after: 'lvl7', icon: 'chef' },
+      { id: 'lvl8', visual: 'bunting', name: 'Level 8: Bude komplett', cost: 21000, spot: [16.8, 13.3], level: 8, after: 'koch4', icon: 'star', effect: { spawnMul: 1.08, reputationBonus: 0.2 } },
     ],
     spawns: [[-0.6, 15.8], [28.6, 15.8], [14, 20.6], [28.6, 12.6], [-0.6, 13.4]],
     tableSpots: [[20.2, 13.0], [21.8, 14.3], [23.0, 12.9], [24.6, 14.2], [25.6, 12.9]],
     idle: [[12.3, 8.4]],
     buildParts: true,
+    spotAlt: [16.8, 14.9],
   },
 
   // ===========================================================================
@@ -239,6 +244,7 @@ export const STAGES = {
   restaurant: {
     id: 'restaurant',
     name: 'Restaurant mit Drive-in',
+    short: 'Restaurant',
     place: 'Stammhaus an der Ausfallstraße',
     welcome: 'Willkommen in deinem Restaurant mit Drive-in!',
     maxLevel: 10,
@@ -326,39 +332,42 @@ export const STAGES = {
       { id: 'tables', type: 'tables', r: [20.0, 12.6, 6.0, 3.0], deco: true, look: 'inside', built: true },
       { id: 'salatbar', type: 'saucebar', r: [23.6, 9.6, 1.6, 0.6], deco: true, look: 'salat' },
       { id: 'lights', type: 'lights', r: [5.8, 4.6, 20.4, 0.2], deco: true, z: 96 },
+      { id: 'coldroom', type: 'coldroom', r: [6.15, 12.3, 2.3, 1.3], deco: true },
+      { id: 'playcorner', type: 'playcorner', r: [14.3, 12.9, 2.0, 1.2], deco: true },
     ],
     builds: [
-      { id: 'auffueller', name: 'Auffüller', cost: 2000, spot: [22.6, 17.6], hire: 'auffueller', icon: 'person' },
-      { id: 'koch1', name: 'Koch am Grill', cost: 3000, spot: [22.6, 17.6], hire: 'koch:grill', after: 'auffueller', icon: 'chef' },
-      { id: 'lvl2', name: 'Level 2: Drive-in', cost: 4500, spot: [22.6, 17.6], level: 2, counter: 'drivein', after: 'koch1', icon: 'truck', desc: 'Drive-in-Fenster öffnen' },
-      { id: 'drivein', name: 'Drive-in-Mitarbeiter', cost: 6000, spot: [22.6, 17.6], hire: 'drivein:drivein', after: 'lvl2', icon: 'person' },
-      { id: 'grill2', name: 'Zweiter Grill', cost: 7000, spot: 'station', unlock: 'grill2', after: 'lvl2', icon: 'burger' },
-      { id: 'lagerarbeiter', name: 'Lagerarbeiter', cost: 9000, spot: [22.6, 17.6], hire: 'lagerarbeiter', after: 'drivein', icon: 'box' },
-      { id: 'lvl3', name: 'Level 3: Zweite Kasse', cost: 10500, spot: [22.6, 17.6], level: 3, counter: 'kasse2', after: 'lagerarbeiter', icon: 'coin', effect: { queueCap: 2 } },
-      { id: 'kassierer', name: 'Kassierer', cost: 12000, spot: [22.6, 17.6], hire: 'kassierer:kasse1', after: 'lvl3', icon: 'person' },
-      { id: 'assembly2', name: 'Zweiter Montage-Tisch', cost: 14000, spot: 'station', unlock: 'assembly2', after: 'lvl3', icon: 'burger' },
-      { id: 'koch2', name: 'Koch am Montage-Tisch', cost: 16000, spot: [22.6, 17.6], hire: 'koch:assembly', after: 'kassierer', icon: 'chef' },
-      { id: 'lvl4', name: 'Level 4: Auto-Nachbestellung', cost: 18000, spot: [22.6, 17.6], level: 4, after: 'koch2', icon: 'pc', desc: 'Mindestbestände am PC festlegen' },
-      { id: 'fryer2', name: 'Zweite Fritteuse', cost: 20500, spot: 'station', unlock: 'fryer2', after: 'lvl4', icon: 'fries' },
-      { id: 'reinigung', name: 'Reinigungskraft', cost: 23000, spot: [22.6, 17.6], hire: 'reinigung', after: 'lvl4', icon: 'person' },
-      { id: 'lvl5', name: 'Level 5: Kühlraum und LKW', cost: 26500, spot: [22.6, 17.6], level: 5, after: 'reinigung', icon: 'truck', effect: { storageBonus: 700 } },
-      { id: 'kassierer2', name: 'Kassierer an Kasse 2', cost: 29500, spot: [22.6, 17.6], hire: 'kassierer:kasse2', after: 'lvl5', icon: 'person' },
-      { id: 'grill3', name: 'Dritter Grill', cost: 33000, spot: 'station', unlock: 'grill3', after: 'lvl5', icon: 'burger' },
-      { id: 'lvl6', name: 'Level 6: Salatbar', cost: 37500, spot: [22.6, 17.6], level: 6, unlock: 'salatbar', after: 'kassierer2', icon: 'star', effect: { fairMul: 1.06, reputationBonus: 0.15 } },
-      { id: 'koch3', name: 'Koch am zweiten Grill', cost: 42000, spot: [22.6, 17.6], hire: 'koch:grill2', after: 'lvl6', icon: 'chef' },
-      { id: 'lagerarbeiter2', name: 'Zweiter Lagerarbeiter', cost: 46000, spot: [22.6, 17.6], hire: 'lagerarbeiter', after: 'koch3', icon: 'box' },
-      { id: 'lvl7', name: 'Level 7: Eisstation', cost: 51000, spot: 'station', unlock: 'dessert', level: 7, after: 'lagerarbeiter2', icon: 'dessert' },
-      { id: 'koch4', name: 'Koch am Montage-Tisch 2', cost: 56000, spot: [22.6, 17.6], hire: 'koch:assembly2', after: 'lvl7', icon: 'chef' },
-      { id: 'lvl8', name: 'Level 8: Lieferdienst', cost: 62500, spot: [22.6, 17.6], level: 8, hire: 'lieferfahrer', after: 'koch4', icon: 'truck', desc: 'Lieferfahrer mit Roller' },
-      { id: 'koch5', name: 'Koch an der Fritteuse', cost: 69500, spot: [22.6, 17.6], hire: 'koch:fryer', after: 'lvl8', icon: 'chef' },
-      { id: 'lvl9', name: 'Level 9: Familienbereich', cost: 77000, spot: [22.6, 17.6], level: 9, after: 'koch5', icon: 'star', effect: { spawnMul: 1.15, tablesBonus: 1 } },
-      { id: 'auffueller2', name: 'Zweiter Auffüller', cost: 85000, spot: [22.6, 17.6], hire: 'auffueller', after: 'lvl9', icon: 'person' },
-      { id: 'lvl10', name: 'Level 10: Restaurant komplett', cost: 99000, spot: [22.6, 17.6], level: 10, after: 'auffueller2', icon: 'star', effect: { spawnMul: 1.1, reputationBonus: 0.2 } },
+      { id: 'auffueller', visual: 'worker', name: 'Auffüller', cost: 2000, spot: [22.6, 17.6], hire: 'auffueller', icon: 'person' },
+      { id: 'koch1', visual: 'worker', name: 'Koch am Grill', cost: 3000, spot: [22.6, 17.6], hire: 'koch:grill', after: 'auffueller', icon: 'chef' },
+      { id: 'lvl2', visual: 'counter', name: 'Level 2: Drive-in', cost: 4500, spot: [22.6, 17.6], level: 2, counter: 'drivein', after: 'koch1', icon: 'truck', desc: 'Drive-in-Fenster öffnen' },
+      { id: 'drivein', visual: 'worker', name: 'Drive-in-Mitarbeiter', cost: 6000, spot: [22.6, 17.6], hire: 'drivein:drivein', after: 'lvl2', icon: 'person' },
+      { id: 'grill2', visual: 'station', name: 'Zweiter Grill', cost: 7000, spot: 'station', unlock: 'grill2', after: 'lvl2', icon: 'burger' },
+      { id: 'lagerarbeiter', visual: 'worker', name: 'Lagerarbeiter', cost: 9000, spot: [22.6, 17.6], hire: 'lagerarbeiter', after: 'drivein', icon: 'box' },
+      { id: 'lvl3', visual: 'counter', name: 'Level 3: Zweite Kasse', cost: 10500, spot: [22.6, 17.6], level: 3, counter: 'kasse2', after: 'lagerarbeiter', icon: 'coin', effect: { queueCap: 2 } },
+      { id: 'kassierer', visual: 'worker', name: 'Kassierer', cost: 12000, spot: [22.6, 17.6], hire: 'kassierer:kasse1', after: 'lvl3', icon: 'person' },
+      { id: 'assembly2', visual: 'station', name: 'Zweiter Montage-Tisch', cost: 14000, spot: 'station', unlock: 'assembly2', after: 'lvl3', icon: 'burger' },
+      { id: 'koch2', visual: 'worker', name: 'Koch am Montage-Tisch', cost: 16000, spot: [22.6, 17.6], hire: 'koch:assembly', after: 'kassierer', icon: 'chef' },
+      { id: 'lvl4', visual: 'autoorder', name: 'Level 4: Auto-Nachbestellung', cost: 18000, spot: [22.6, 17.6], level: 4, after: 'koch2', icon: 'pc', desc: 'Mindestbestände am PC festlegen' },
+      { id: 'fryer2', visual: 'station', name: 'Zweite Fritteuse', cost: 20500, spot: 'station', unlock: 'fryer2', after: 'lvl4', icon: 'fries' },
+      { id: 'reinigung', visual: 'worker', name: 'Reinigungskraft', cost: 23000, spot: [22.6, 17.6], hire: 'reinigung', after: 'lvl4', icon: 'person' },
+      { id: 'lvl5', visual: 'station', unlock: 'coldroom', name: 'Level 5: Kühlraum und LKW', cost: 26500, spot: [22.6, 17.6], level: 5, after: 'reinigung', icon: 'truck', effect: { storageBonus: 700 } },
+      { id: 'kassierer2', visual: 'worker', name: 'Kassierer an Kasse 2', cost: 29500, spot: [22.6, 17.6], hire: 'kassierer:kasse2', after: 'lvl5', icon: 'person' },
+      { id: 'grill3', visual: 'station', name: 'Dritter Grill', cost: 33000, spot: 'station', unlock: 'grill3', after: 'lvl5', icon: 'burger' },
+      { id: 'lvl6', visual: 'station', name: 'Level 6: Salatbar', cost: 37500, spot: [22.6, 17.6], level: 6, unlock: 'salatbar', after: 'kassierer2', icon: 'star', effect: { fairMul: 1.06, reputationBonus: 0.15 } },
+      { id: 'koch3', visual: 'worker', name: 'Koch am zweiten Grill', cost: 42000, spot: [22.6, 17.6], hire: 'koch:grill2', after: 'lvl6', icon: 'chef' },
+      { id: 'lagerarbeiter2', visual: 'worker', name: 'Zweiter Lagerarbeiter', cost: 46000, spot: [22.6, 17.6], hire: 'lagerarbeiter', after: 'koch3', icon: 'box' },
+      { id: 'lvl7', visual: 'station', name: 'Level 7: Eisstation', cost: 51000, spot: 'station', unlock: 'dessert', level: 7, after: 'lagerarbeiter2', icon: 'dessert' },
+      { id: 'koch4', visual: 'worker', name: 'Koch am Montage-Tisch 2', cost: 56000, spot: [22.6, 17.6], hire: 'koch:assembly2', after: 'lvl7', icon: 'chef' },
+      { id: 'lvl8', visual: 'worker', name: 'Level 8: Lieferdienst', cost: 62500, spot: [22.6, 17.6], level: 8, hire: 'lieferfahrer', after: 'koch4', icon: 'truck', desc: 'Lieferfahrer mit Roller' },
+      { id: 'koch5', visual: 'worker', name: 'Koch an der Fritteuse', cost: 69500, spot: [22.6, 17.6], hire: 'koch:fryer', after: 'lvl8', icon: 'chef' },
+      { id: 'lvl9', visual: 'station', unlock: 'playcorner', name: 'Level 9: Familienbereich', cost: 77000, spot: [22.6, 17.6], level: 9, after: 'koch5', icon: 'star', effect: { spawnMul: 1.15, tablesBonus: 1 } },
+      { id: 'auffueller2', visual: 'worker', name: 'Zweiter Auffüller', cost: 85000, spot: [22.6, 17.6], hire: 'auffueller', after: 'lvl9', icon: 'person' },
+      { id: 'lvl10', visual: 'bunting', name: 'Level 10: Restaurant komplett', cost: 99000, spot: [22.6, 17.6], level: 10, after: 'auffueller2', icon: 'star', effect: { spawnMul: 1.1, reputationBonus: 0.2 } },
     ],
     spawns: [[16.8, 27.6], [-0.6, 20.2], [24.8, 27.6], [10.2, 27.6]],
     entrance: [16.8, 16.4],
     tableSpots: [[20.5, 13.4], [21.8, 14.9], [23.0, 13.4], [24.3, 14.9], [25.4, 13.4], [11.8, 13.6], [11.8, 15.0], [20.3, 15.1]],
     idle: [[17.2, 8.6], [8.2, 11.5]],
+    spotAlt: [20.0, 17.6],
   },
 };
 
@@ -408,7 +417,7 @@ const BRANCH_BUILDS = [
   ['lvl4', 'Level 4: Drive-in', 0.09, { level: 4, counter: 'drivein' }],
   ['drivein', 'Drive-in-Mitarbeiter', 0.1, { hire: 'drivein:drivein' }],
   ['assembly2', 'Zweiter Montage-Tisch', 0.11, { spot: 'station', unlock: 'assembly2' }],
-  ['lvl5', 'Level 5: Kühlraum', 0.12, { level: 5, effect: { storageBonus: 700 } }],
+  ['lvl5', 'Level 5: Kühlraum', 0.12, { level: 5, unlock: 'coldroom', effect: { storageBonus: 700 } }],
   ['kassierer2', 'Kassierer an Kasse 2', 0.13, { hire: 'kassierer:kasse2' }],
   ['lvl6', 'Level 6: Eisstation', 0.14, { level: 6, spot: 'station', unlock: 'dessert' }],
   ['koch3', 'Koch am zweiten Grill', 0.15, { hire: 'koch:grill2' }],
@@ -416,6 +425,15 @@ const BRANCH_BUILDS = [
   ['koch4', 'Koch am Montage-Tisch 2', 0.19, { hire: 'koch:assembly2' }],
   ['lvl8', 'Level 8: Filiale komplett', 0.22, { level: 8, effect: { spawnMul: 1.15, reputationBonus: 0.3 } }],
 ];
+
+// Sichtbare Änderung eines Ausbaus (Pflichtfeld visual)
+function visualOf(e) {
+  if (e.hire) return 'worker';
+  if (e.unlock) return 'station';
+  if (e.counter) return 'counter';
+  if (e.level === 8) return 'bunting';
+  return 'golden';
+}
 
 function cloneStage(base) { return JSON.parse(JSON.stringify(base)); }
 
@@ -426,7 +444,7 @@ function makeBranch(id, i) {
   const cost = branchCost(i);
   const th = THEMES[b.theme] || THEMES.city;
   st.id = id; st.name = 'Filiale ' + b.name; st.place = b.idea; st.welcome = 'Willkommen in deiner Filiale ' + b.name + '!';
-  st.branch = true; st.branchLabel = b.label; st.openCost = cost;
+  st.branch = true; st.branchLabel = b.label; st.openCost = cost; st.short = 'Filiale ' + b.label;
   st.maxLevel = 8; st.next = null;
   st.priceLevel = Math.round(base.priceLevel * Math.pow(2.05, i + 1) * b.priceMul);
   st.costMul = Math.round(base.costMul * Math.pow(2.3, i + 1));
@@ -441,6 +459,7 @@ function makeBranch(id, i) {
   st.builds = BRANCH_BUILDS.map(([bid, name, f, extra], k) => ({
     id: bid, name, cost: Math.round(cost * f / 100) * 100, spot: extra.spot || [22.6, 17.6], after: k ? BRANCH_BUILDS[k - 1][0] : undefined,
     icon: extra.hire ? 'person' : extra.level ? 'star' : 'up', ...extra, ...(extra.spot ? { spot: extra.spot } : {}),
+    visual: visualOf(extra),
   }));
   st.supplierUpgrade = [{ level: 5, id: 'lkw' }];
   st.startStock = 60;
@@ -451,7 +470,7 @@ function makeFlagship() {
   const base = STAGES.restaurant;
   const st = cloneStage(base);
   const th = THEMES.skyline;
-  st.id = 'flagship'; st.name = 'Flagship'; st.place = FLAGSHIP.place; st.welcome = 'Willkommen im Burger-Hochhaus!';
+  st.id = 'flagship'; st.name = 'Flagship'; st.short = 'Flagship'; st.place = FLAGSHIP.place; st.welcome = 'Willkommen im Burger-Hochhaus!';
   st.flagship = true; st.branchLabel = 'Flagship'; st.openCost = FLAGSHIP.cost;
   st.maxLevel = 10; st.next = null;
   st.priceLevel = FLAGSHIP.priceLevel * 40; st.costMul = Math.round(base.costMul * 900);
@@ -467,11 +486,11 @@ function makeFlagship() {
   st.levelText = ['', '', 'Kassierer an Bord', 'Zweite Kasse', 'Drive-in geöffnet', 'Kühlraum', 'Eisstation', 'Alles blitzsauber', 'Dachterrasse', 'Skybar', 'Flagship komplett: ein Stern!'];
   st.builds = BRANCH_BUILDS.slice(0, 16).map(([bid, name, f, extra], k) => ({
     id: bid, name, cost: Math.round(FLAGSHIP.cost * f / 100) * 100, spot: extra.spot || [22.6, 17.6], after: k ? BRANCH_BUILDS[k - 1][0] : undefined,
-    icon: extra.hire ? 'person' : extra.level ? 'star' : 'up', ...extra,
+    icon: extra.hire ? 'person' : extra.level ? 'star' : 'up', ...extra, visual: visualOf(extra),
   })).concat([
-    { id: 'lvl8', name: 'Level 8: Dachterrasse', cost: Math.round(FLAGSHIP.cost * 0.2), spot: [22.6, 17.6], level: 8, after: 'koch4', icon: 'star', effect: { spawnMul: 1.1 } },
-    { id: 'lvl9', name: 'Level 9: Skybar', cost: Math.round(FLAGSHIP.cost * 0.25), spot: [22.6, 17.6], level: 9, after: 'lvl8', icon: 'star', effect: { fairMul: 1.1 } },
-    { id: 'lvl10', name: 'Level 10: Flagship komplett', cost: Math.round(FLAGSHIP.cost * 0.3), spot: [22.6, 17.6], level: 10, after: 'lvl9', icon: 'trophy', effect: { spawnMul: 1.15, reputationBonus: 0.3 } },
+    { id: 'lvl8', visual: 'bunting', name: 'Level 8: Dachterrasse', cost: Math.round(FLAGSHIP.cost * 0.2), spot: [22.6, 17.6], level: 8, after: 'koch4', icon: 'star', effect: { spawnMul: 1.1 } },
+    { id: 'lvl9', visual: 'golden', name: 'Level 9: Skybar', cost: Math.round(FLAGSHIP.cost * 0.25), spot: [22.6, 17.6], level: 9, after: 'lvl8', icon: 'star', effect: { fairMul: 1.1 } },
+    { id: 'lvl10', visual: 'golden', name: 'Level 10: Flagship komplett', cost: Math.round(FLAGSHIP.cost * 0.3), spot: [22.6, 17.6], level: 10, after: 'lvl9', icon: 'trophy', effect: { spawnMul: 1.15, reputationBonus: 0.3 } },
   ]);
   st.supplierUpgrade = [{ level: 1, id: 'lkw' }];
   st.startStock = 80;

@@ -71,7 +71,8 @@ export class UI {
     const $ = id => document.getElementById(id);
     this.el = {
       hud: $('hud'), money: $('money'), moneyVal: $('moneyVal'), moneyIco: $('moneyIco'), rep: $('rep'),
-      goalText: $('goalText'), goalBar: $('goalBar'), goalIco: $('goalIco'), btnUpgrade: $('btnUpgrade'), btnMenu: $('btnMenu'),
+      goalText: $('goalText'), goalBar: $('goalBar'), goalIco: $('goalIco'),
+      levelText: $('levelText'), levelBar: $('levelBar'), levelIco: $('levelIco'), hudEl: $('hud'), btnUpgrade: $('btnUpgrade'), btnMenu: $('btnMenu'),
       toasts: $('toasts'), banner: $('banner'), side: $('side'), modalWrap: $('modalWrap'), modal: $('modal'),
       joy: $('joy'), joyKnob: $('joyKnob'), start: $('start'), startBar: $('startBar'), startTap: $('startTap'), startLogo: $('startLogo'),
       debug: $('debug'), debugTap: $('debugTap'), eventBadge: $('eventBadge'), fade: $('fade'),
@@ -99,6 +100,9 @@ export class UI {
     const e = this.el;
     e.moneyIco.src = iconURL('coin', 32);
     e.goalIco.src = iconURL('star', 32);
+    e.levelIco.src = iconURL('star', 32);
+    this.measureSafe();
+    window.addEventListener('resize', () => this.measureSafe());
     e.btnUpgrade.append(img('wrench', ''));
     e.btnMenu.append(img('menu', ''));
     // Weltkarten-Knopf (ab Expansion sichtbar)
@@ -134,10 +138,12 @@ export class UI {
       this.touchSeen = true;
       e.joy.classList.add('show');
       if (id !== null) return;
+      // Joystick nur in der linken Bildschirmhälfte, dort wo der Daumen aufsetzt
+      if (ev.clientX > window.innerWidth / 2) return;
       // Joystick überall in der linken unteren Bildschirmhälfte, sonst auch rechts wenn kein Panel
       id = ev.pointerId;
       const b = base();
-      const nearBase = Math.hypot(ev.clientX - b.x, ev.clientY - b.y) < 90;
+      const nearBase = false;
       cx = nearBase ? b.x : ev.clientX; cy = nearBase ? b.y : ev.clientY;
       e.joy.style.transform = nearBase ? '' : `translate(${ev.clientX - b.x}px, ${ev.clientY - b.y}px)`;
       e.joy.classList.add('active');
@@ -184,10 +190,16 @@ export class UI {
       e.hud.classList.remove('hidden');
       this.setMoney(this.g.state.money, true);
       setTimeout(() => { e.start.style.display = 'none'; }, 400);
-      cb();
+      // Ton nur bei Gesten starten, die der Browser dafür erlaubt (Taste, Maus);
+      // bei Touch übernimmt das touchend weiter unten
+      cb(ev && (ev.type === 'keydown' || ev.pointerType === 'mouse'));
     };
     window.addEventListener('pointerdown', go);
     window.addEventListener('keydown', go);
+    // Ton erst bei einer vollständigen Geste freischalten (iOS braucht touchend/click)
+    const unlock = () => { this.g.audio.unlock(); window.removeEventListener('touchend', unlock); window.removeEventListener('click', unlock); };
+    window.addEventListener('touchend', unlock, { passive: true });
+    window.addEventListener('click', unlock);
   }
   askName(current, cb) {
     const def = current || pick(NAME_SUGGESTIONS);
@@ -254,6 +266,8 @@ export class UI {
     // Ziel-Balken weich füllen
     this.goalShown = (this.goalShown || 0) + ((this.goalP || 0) - (this.goalShown || 0)) * (1 - Math.exp(-dt / 0.12));
     e.goalBar.style.transform = `scaleX(${clamp(this.goalShown, 0, 1).toFixed(4)})`;
+    this.levelShown = (this.levelShown || 0) + ((this.levelP || 0) - (this.levelShown || 0)) * (1 - Math.exp(-dt / 0.15));
+    e.levelBar.style.transform = `scaleX(${clamp(this.levelShown, 0, 1).toFixed(4)})`;
     // Event-Hinweis
     const ev = g.event;
     if (ev) { e.eventBadge.textContent = ev.name + ' · ' + Math.ceil(ev.t) + ' s'; e.eventBadge.classList.add('on'); } else e.eventBadge.classList.remove('on');
@@ -269,7 +283,30 @@ export class UI {
       if (this.el.btnMap) this.el.btnMap.classList.toggle('hidden', !(g.empire && g.empire.expansionUnlocked()));
     }
   }
+  // Sichere Bildfläche (Notch, Home-Indikator) und Unterkante des HUD messen
+  measureSafe() {
+    const probe = h('div', { style: { position: 'fixed', left: '0', top: '0', visibility: 'hidden', paddingTop: 'env(safe-area-inset-top)', paddingRight: 'env(safe-area-inset-right)', paddingBottom: 'env(safe-area-inset-bottom)', paddingLeft: 'env(safe-area-inset-left)' } });
+    document.body.append(probe);
+    const cs = getComputedStyle(probe);
+    this.safe = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    probe.remove();
+  }
+  updateLevel() {
+    const g = this.g, st = g.stage;
+    const short = st.short || (st.branch ? 'Filiale' : st.name);
+    const nx = g.nextStageInfo ? g.nextStageInfo() : null;
+    let p = g.loc.level / st.maxLevel;
+    if (nx && nx.ready) p = nx.p;
+    this.el.levelText.textContent = short + ' · Level ' + g.loc.level + ' von ' + st.maxLevel;
+    this.levelP = p;
+    const r = this.el.hudEl.getBoundingClientRect();
+    this.hudBottom = r.bottom + 4;
+    // Toasts immer unter das HUD
+    const tb = Math.round(r.bottom + 10);
+    if (tb !== this.toastTop) { this.toastTop = tb; this.el.toasts.style.top = tb + 'px'; this.el.eventBadge.style.top = (tb - 4) + 'px'; }
+  }
   updateGoal() {
+    this.updateLevel();
     const g = this.g;
     const goal = g.currentGoal ? g.currentGoal() : null;
     if (!goal) { this.el.goalText.textContent = ''; this.goalP = 0; return; }
@@ -549,14 +586,24 @@ export class UI {
   openMenu() {
     const g = this.g, s = g.state.settings;
     this.openModal('Menü', 'menu', body => {
-      const tog = (label, key, onChange) => {
-        const t = h('div', { class: 'toggle' + (s[key] ? ' on' : ''), role: 'switch', 'aria-checked': String(!!s[key]), tabindex: '0' }, h('span', { class: 't' }, label), h('span', { class: 'sw' }));
-        t.addEventListener('click', () => { s[key] = !s[key]; t.classList.toggle('on', !!s[key]); t.setAttribute('aria-checked', String(!!s[key])); g.applySettings(); g.audio.click(); if (onChange) onChange(); g.save(); });
+      const tog = (label, key, onChange, opts = {}) => {
+        const dis = opts.disabled;
+        const t = h('div', { class: 'toggle' + (s[key] && !dis ? ' on' : '') + (dis ? ' disabled' : ''), role: 'switch', 'aria-checked': String(!!s[key] && !dis), 'aria-disabled': dis ? 'true' : null, tabindex: '0' },
+          h('span', { class: 't' }, label, opts.note ? h('small', { class: 'note' }, opts.note) : null), h('span', { class: 'sw' }));
+        t.addEventListener('click', () => {
+          if (dis) { g.audio.error(); return; }
+          s[key] = !s[key];
+          if (key === 'reducedMotion') { s.motionFromDevice = false; if (s[key]) s.shake = false; }
+          g.applySettings(); g.audio.click(); if (onChange) onChange(); g.save();
+          this.openMenu();
+        });
         return t;
       };
       body.append(
         h('div', { class: 'card' }, h('h3', null, img('gear'), 'Einstellungen'),
-          tog('Ton', 'sound'), tog('Musik', 'music'), tog('Bewegung reduzieren', 'reducedMotion'), tog('Bildschirm-Wackeln', 'shake'),
+          tog('Ton', 'sound'), tog('Musik', 'music'),
+          tog('Bewegung reduzieren', 'reducedMotion', null, { note: s.reducedMotion && s.motionFromDevice ? 'Von deinem Gerät übernommen' : 'Kein Wackeln, weniger Partikel, kürzere Übergänge' }),
+          tog('Bildschirm-Wackeln', 'shake', null, { disabled: !!s.reducedMotion, note: s.reducedMotion ? 'Aus, weil Bewegung reduziert ist' : null }),
           tog('Grafik sparsam', 'lowGfx', () => { g.rd.quality = s.lowGfx ? 0.5 : 1; g.fx.setQuality(s.lowGfx ? 0.5 : 1); })),
         h('div', { class: 'card' }, h('h3', null, img('star'), g.state.name || ''),
           h('div', { class: 'btns' },
@@ -564,18 +611,31 @@ export class UI {
             h('button', { class: 'btn', onclick: () => this.openAchievements() }, img('trophy'), 'Erfolge'),
             g.state.locs.restaurant ? h('button', { class: 'btn blue', onclick: () => { this.closeModal(); g.openWorldMap && g.openWorldMap(); } }, img('map'), 'Weltkarte') : null,
           )),
-        h('div', { class: 'card' }, h('h3', null, img('x'), 'Spielstand'),
+        this.homescreenCard(),
+        h('div', { class: 'card' }, h('h3', null, img('save'), 'Spielstand'),
           h('div', { class: 'muted' }, 'Das Spiel speichert alle 5 Sekunden automatisch.'),
           h('div', { class: 'btns', style: { marginTop: '8px' } },
-            h('button', { class: 'btn red', onclick: () => this.confirmReset() }, 'Neu beginnen'))),
+            h('button', { class: 'btn red', onclick: () => this.confirmReset() }, 'Neu beginnen')),
+          h('a', { class: 'menu-link', href: 'fortschritt.html', target: '_blank', rel: 'noopener' }, 'Entwicklungsfortschritt ansehen')),
       );
     }, { kind: 'menu' });
+  }
+  // Einmaliger Hinweis, wie man das Spiel ohne Safari-Leisten startet
+  homescreenCard() {
+    const g = this.g;
+    const standalone = (window.navigator && window.navigator.standalone) || matchMedia('(display-mode: standalone)').matches;
+    if (standalone || (g.state.flags && g.state.flags.homescreenHint)) return null;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const card = h('div', { class: 'card' }, h('h3', null, img('star'), 'Vollbild ohne Browserleisten'),
+      h('div', { class: 'muted' }, ios ? 'In Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen. Dann startet das Spiel wie eine App.' : 'Im Browsermenü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wählen.'),
+      h('div', { class: 'btns', style: { marginTop: '6px' } }, h('button', { class: 'btn small ghost', onclick: () => { g.state.flags = g.state.flags || {}; g.state.flags.homescreenHint = true; g.save(); card.remove(); } }, 'Verstanden')));
+    return card;
   }
   confirmReset() {
     this.openModal('Wirklich neu beginnen?', 'x', body => {
       body.append(h('div', { class: 'card' }, 'Dein gesamter Fortschritt wird gelöscht.',
         h('div', { class: 'btns', style: { marginTop: '10px' } },
-          h('button', { class: 'btn ghost', onclick: () => this.openMenu() }, 'Abbrechen'),
+          h('button', { class: 'btn ghost', onclick: () => this.closeModal() }, 'Abbrechen'),
           h('button', { class: 'btn red', onclick: () => this.g.resetGame() }, 'Ja, alles löschen'))));
     });
   }
