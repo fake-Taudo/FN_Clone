@@ -1,0 +1,21 @@
+{
+  "updated": "2026-11-30T00:40:00.000Z",
+  "currentPhase": 1,
+  "phases": [
+    { "id": 1, "name": "Fundament", "detail": "2,5D-Render-Grundlage (Quader, Schatten, Y-Sortierung), Animationssystem (Tweens, Easing, Federn, Partikel-Pool, Render-Interpolation), Startbildschirm, Van auf dem Parkplatz, Schild mit Namenseingabe, Spielerbewegung", "status": "active" },
+    { "id": 2, "name": "Grill, Fenster, Kasse", "detail": "Grill, Ausgabefenster, Kasse und Kundenschlange", "status": "open" },
+    { "id": 3, "name": "Geld, Ausbau, Speichern", "detail": "Münzen, Bauplätze und Upgrade-Menü, Autosave", "status": "open" },
+    { "id": 4, "name": "Weitere Stationen", "detail": "Fritteuse, Getränkekühlschrank, größeres Fenster, längere Schlange", "status": "open" },
+    { "id": 5, "name": "Mitarbeiter", "detail": "Koch, Kassierer, Auffüller, Mithelfen (doppelt so schnell)", "status": "open" },
+    { "id": 6, "name": "Einkauf und Lager", "detail": "Einkaufs-PC, Lieferant, Lieferzone, Lager, Auffüller, Notration", "status": "open" },
+    { "id": 7, "name": "Eigene Burger und Preise", "detail": "Burger-Editor, Menütafel, Geschmack, Preise, Kundentypen, Kundenwahl, Ruf", "status": "open" },
+    { "id": 8, "name": "Etappe 1: Burger-Van", "detail": "Level 1 bis 5 mit allen Van-Upgrades", "status": "open" },
+    { "id": 9, "name": "Etappe 2: Burgerbude", "detail": "Cutscene, neue Map, Montage-Tisch, Lagerarbeiter", "status": "open" },
+    { "id": 10, "name": "Etappe 3: Restaurant mit Drive-in", "detail": "Innenraum, Autoschlange, zwei Kundenströme, Laderampe, Auto-Nachbestellung", "status": "open" },
+    { "id": 11, "name": "Etappe 4 und 5: Kette und Flagship", "detail": "Filialen mit Spezialzutaten, Weltkarte, Manager, passives Einkommen, Flagship, Zentrallager, Sterne, Franchise, Achievements", "status": "open" },
+    { "id": 12, "name": "Feinschliff", "detail": "Events, Juice, Sound, Animations- und Balancing-Durchgang", "status": "open" }
+  ],
+  "log": [
+    { "time": "2026-11-30T00:40:00.000Z", "text": "Projekt angelegt. Live-Seite auf Render eingerichtet, ab jetzt wird jeder Zwischenstand automatisch veröffentlicht." }
+  ]
+}

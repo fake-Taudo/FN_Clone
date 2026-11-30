@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Burger-Imperium – Entwicklungsfortschritt</title>
+<style>
+@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#FFE8A3;--panel:#FFFFFF;--line:#2B2D42;--text:#2B2D42;--muted:#5d6077;--rot:#FF3B30;--gelb:#FFD60A;--orange:#FF9500;--gruen:#34C759;--tuerkis:#00C7BE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:600 15px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:repeating-conic-gradient(rgba(255,149,0,.07) 0 25%,transparent 0 50%) 0 0/48px 48px;pointer-events:none}
+main{position:relative;max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:700}
+h1 span{color:var(--rot)}
+.sub{color:var(--muted);margin:0 0 20px}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:999px;background:var(--gruen);color:#fff;font-weight:700;font-size:18px;text-decoration:none;margin-bottom:22px;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);transition:transform .12s ease-out}
+.play:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 var(--line)}
+.bar{height:16px;border-radius:999px;background:#fff;overflow:hidden;margin:0 0 8px;border:3px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(180deg,#FFE25C 0 45%,var(--gelb) 45%);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.meta{color:var(--muted);font-size:14px;margin-bottom:24px}
+ol{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:10px}
+li{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;box-shadow:0 3px 0 rgba(43,45,66,.25)}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:#e9e3cf;color:var(--muted);border:3px solid var(--line)}
+li.done .dot{background:var(--gruen);color:#fff}
+li.active{border-color:var(--orange)}
+li.active .dot{background:var(--gelb);color:var(--line);animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){li.active .dot{animation:none}}
+.n{font-weight:700;font-size:16px}
+.d{color:var(--muted);font-size:13.5px;font-weight:500}
+h2{font-size:20px;margin:0 0 10px}
+.log{display:grid;gap:8px}
+.log div{background:var(--panel);border:3px solid var(--line);border-left:8px solid var(--orange);padding:8px 12px;border-radius:12px;font-size:14px;font-weight:500}
+.log time{display:block;color:var(--muted);font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Burger-<span>Imperium</span></h1>
+  <p class="sub">Live-Fortschritt der Entwicklung. Die Seite aktualisiert sich alle 30 Sekunden von selbst.</p>
+  <a class="play" href="./">▶ Aktuellen Stand spielen</a>
+  <div class="bar"><i id="bar" style="width:0"></i></div>
+  <div class="meta" id="meta">Lade …</div>
+  <ol id="phases"></ol>
+  <h2>Protokoll</h2>
+  <div class="log" id="log"></div>
+</main>
+<script>
+// Alle Texte werden per textContent gesetzt (kein innerHTML).
+const fmt = iso => new Date(iso).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+async function load() {
+  try {
+    const r = await fetch('progress.json?t=' + Date.now(), { cache: 'no-store' });
+    const p = await r.json();
+    const done = p.phases.filter(x => x.status === 'done').length;
+    document.getElementById('bar').style.width = (done / p.phases.length * 100) + '%';
+    document.getElementById('meta').textContent = done + ' von ' + p.phases.length + ' Phasen fertig · zuletzt aktualisiert ' + fmt(p.updated);
+    const ol = document.getElementById('phases');
+    ol.replaceChildren(...p.phases.map(x => {
+      const li = el('li', x.status);
+      li.append(el('span', 'dot', x.status === 'done' ? '✓' : String(x.id)));
+      const box = el('div');
+      box.append(el('div', 'n', x.name + (x.status === 'active' ? ' · in Arbeit' : '')), el('div', 'd', x.detail));
+      li.append(box);
+      return li;
+    }));
+    const log = document.getElementById('log');
+    log.replaceChildren(...p.log.slice().reverse().map(l => {
+      const d = el('div');
+      d.append(el('time', null, fmt(l.time)), document.createTextNode(l.text));
+      return d;
+    }));
+  } catch (e) {
+    document.getElementById('meta').textContent = 'Fortschritt konnte nicht geladen werden.';
+  }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>
