@@ -328,6 +328,7 @@ export class UI {
     this.sideT = 0;
     this.buildSide(true);
     this.el.side.classList.add('open');
+    document.body.classList.add('side-open');
     this.g.audio.whoosh();
   }
   closeSide() {
@@ -336,6 +337,7 @@ export class UI {
     if (this.side === 'board' && this.g.editor) this.g.editor.close();
     this.side = null;
     this.el.side.classList.remove('open');
+    document.body.classList.remove('side-open');
   }
   buildSide(full) {
     const kind = this.side;

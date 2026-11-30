@@ -405,7 +405,7 @@ const DRAW = {
         let y = 6 + lh / 2;
         for (const it of items.slice(0, 4)) {
           c.globalAlpha = it.soldOut ? 0.4 : 1;
-          const pr = String(it.price);
+          const pr = st.game.ui.fmt(it.price);
           c.font = `600 ${Math.min(8, lh * 0.75)}px ${FONT}`;
           const pw = c.measureText(pr).width;
           const nameSize = fitFont(c, it.name, w - 14 - pw, Math.min(8, lh * 0.75), 4, 600);

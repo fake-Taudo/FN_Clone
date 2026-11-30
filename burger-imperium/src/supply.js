@@ -205,8 +205,27 @@ export class Supply {
   // -------------------------------------------------------------------------
   // Kisten in der Lieferzone einsammeln
   interactDelivery(e, dt) {
-    if (!this.zone || e.pickCd > 0 || e.stack.full() || !this.zone.n) return false;
-    const t = this.zone.take(this.zone.n - 1);
+    if (!this.zone) return false;
+    // Lager voll: getragene Kisten wieder in der Lieferzone abstellen (nichts geht verloren)
+    if (e === this.g.player && e.dropCd <= 0 && this.used() >= this.cap() - 2) {
+      const i = e.stack.findIndex(it => it.k === 'crate' && !this.g.stationNeeds(it.ing));
+      if (i >= 0) {
+        const t = e.stack.take(i);
+        this.zone.push(t.item, t.from);
+        e.dropCd = PLAYER.DROP_INTERVAL * 1.4;
+        this.g.audio.drop(0);
+        this.g.ui.toast('Lager voll: Die Kisten warten in der Lieferzone.', 'info', 'zurueckgestellt');
+        return true;
+      }
+    }
+    if (e.pickCd > 0 || e.stack.full() || !this.zone.n) return false;
+    // Lager voll: nur Kisten mitnehmen, die eine Station direkt braucht
+    let idx = this.zone.n - 1;
+    if (this.used() >= this.cap() - 2) {
+      idx = this.zone.findIndex(it => !!this.g.stationNeeds(it.ing) && !e.stack.items.some(x => x.k === 'crate' && x.ing === it.ing));
+      if (idx < 0) return false;
+    }
+    const t = this.zone.take(idx);
     e.stack.push(t.item, t.from);
     e.pickCd = PLAYER.PICK_INTERVAL * 1.4;
     e.anim.hop(2.4);

@@ -196,7 +196,8 @@ export class Worker {
       const sp = this.standPoint(s.zone, 0.8);
       this.moveTo(sp.x, sp.y);
       if (this.inZone(s.zone) && this.dropCd <= 0) {
-        const i = this.stack.findIndex(it => it.k === 'pack' && stationInputs(s, g).includes(it.ing));
+        const supS = g.stationSupply(s.id);
+        const i = this.stack.findIndex(it => it.k === 'pack' && stationInputs(s, g).includes(it.ing) && (supS[it.ing] || 0) + it.n <= s.stockCap() + SUPPLY.PACK_SIZE - 1);
         if (i >= 0 && s.acceptPack(this.stack.items[i])) {
           const t = this.stack.take(i);
           g.sink(t.item, t.from, { x: s.cx, y: s.cy, z: (s.def.h || 30) + 4 });

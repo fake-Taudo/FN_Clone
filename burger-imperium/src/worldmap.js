@@ -56,12 +56,12 @@ export class Empire {
     const s = this.s, out = [];
     for (const id of ['van', 'bude', 'restaurant']) {
       const l = s.locs[id];
-      out.push({ id, name: id === 'van' ? 'Garage (Burger-Van)' : STAGES[id].name, pos: PAST_POS[id], kind: id, open: !!l, loc: l,
+      out.push({ id, name: id === 'van' ? 'Garage' : id === 'bude' ? 'Alte Bude' : 'Stammhaus', full: id === 'van' ? 'Garage (Burger-Van)' : STAGES[id].name, pos: PAST_POS[id], kind: id, open: !!l, loc: l,
         past: id !== 'restaurant' });
     }
     for (const id of BRANCH_ORDER) {
       const b = BRANCHES[id];
-      out.push({ id, name: b.name, pos: b.map, kind: 'branch', open: !!s.locs[id], loc: s.locs[id], idea: b.idea, special: b.special });
+      out.push({ id, name: b.label, full: 'Filiale ' + b.name, pos: b.map, kind: 'branch', open: !!s.locs[id], loc: s.locs[id], idea: b.idea, special: b.special });
     }
     out.push({ id: 'flagship', name: FLAGSHIP.name, pos: FLAGSHIP.map, kind: 'flagship', open: !!s.locs.flagship, loc: s.locs.flagship, idea: FLAGSHIP.place });
     return out;
@@ -321,7 +321,7 @@ export class WorldMap {
       b.addEventListener('click', () => { if (!can || !fn()) { b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle'); g.audio.error(); } });
       return b;
     };
-    card.append(h('h3', null, img(L.kind === 'flagship' ? 'trophy' : L.kind === 'van' ? 'truck' : 'burger'), L.name));
+    card.append(h('h3', null, img(L.kind === 'flagship' ? 'trophy' : L.kind === 'van' ? 'truck' : 'burger'), L.full || L.name));
     if (L.kind === 'van') {
       card.append(h('div', { class: 'muted' }, 'Der Van steht in der Garage. Als Event-Truck bringt er bei Sonderevents 3 Minuten lang Zusatzeinnahmen (alle 10 Minuten möglich).'));
       const ready = emp.truckReady();

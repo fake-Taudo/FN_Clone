@@ -220,9 +220,12 @@ export class ItemStack {
 }
 
 // Gegenstand zeichnen (Welt-Zeichnung), Fußpunkt bei X,Y
+let PACKAGING = null; // { initial } wenn Verpackungen mit Namen freigeschaltet sind
+export function setPackaging(p) { PACKAGING = p; }
 export function drawItem(rd, it, X, Y, scale = 0.72, squash = 0) {
   const c = rd.ctx;
-  const key = it.k === 'burger' ? 'b:' + (it.layers || []).join(',') : it.k === 'crate' || it.k === 'pack' ? it.k + ':' + it.ing : it.k;
+  const pack = PACKAGING && (it.k === 'burger' || it.k === 'pommes' || it.k === 'getraenk');
+  const key = (it.k === 'burger' ? 'b:' + (it.layers || []).join(',') : it.k === 'crate' || it.k === 'pack' ? it.k + ':' + it.ing : it.k) + (pack ? '|p' + PACKAGING.initial : '');
   const sp = rd.sprite(key, 40, 46, g => {
     switch (it.k) {
       case 'burger': drawBurger(g, 20, 42, it.layers || [], 1); break;
@@ -239,6 +242,20 @@ export function drawItem(rd, it, X, Y, scale = 0.72, squash = 0) {
         break;
       }
       default: g.fillStyle = '#ccc'; g.fillRect(10, 20, 20, 20);
+    }
+    if (pack) {
+      // Verpackung mit Markenband und Initiale des Restaurantnamens
+      g.save();
+      if (it.k === 'burger') {
+        g.fillStyle = '#FFF6D6'; g.strokeStyle = LINE; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(6, 42); g.lineTo(34, 42); g.lineTo(35, 31); g.lineTo(5, 31); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = BRAND.main; g.fillRect(6, 34, 28, 5);
+      }
+      g.fillStyle = BRAND.main; g.strokeStyle = LINE; g.lineWidth = 1.6;
+      const cy = it.k === 'burger' ? 36.5 : it.k === 'pommes' ? 33 : 32;
+      g.beginPath(); g.arc(20, cy, 5.2, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 7px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(PACKAGING.initial, 20, cy + 0.5);
+      g.restore();
     }
   });
   const s = scale * (it.pop != null && it.pop < 1 ? Ease.pop(it.pop) : 1);

@@ -10,7 +10,7 @@ import { STAGES, BRAND, STAGE_ORDER } from './stages.js';
 import { LOCATIONS } from './locations.js';
 import { Tweens, Spring, Particles, Popups, CoinFlyers, Ease, clamp, lerp, rand, approach, arcPoint, pick } from './anim.js';
 import { Renderer, drawIcon, outlinedText, roundRectPath, fitFont, FONT, drawCoin } from './render.js';
-import { World, R, Pt, inRect, drawItem, itemHeight } from './world.js';
+import { World, R, Pt, inRect, drawItem, itemHeight, setPackaging } from './world.js';
 import { Player } from './player.js';
 import { Station, Counter, drawZoneRect, progressRing, STATION_TYPES, stationInputs } from './stations.js';
 import { Customers, drawProductIcon } from './customers.js';
@@ -344,9 +344,11 @@ class Game {
     if (s.type === 'pc' || s.type === 'board') return; // Menüs öffnen sich über ui.onZone
     if (s.type === 'storage') { this.supply.interactStorage(p, dt); return; }
     if (s.type === 'delivery') { this.supply.interactDelivery(p, dt); return; }
-    // 1) Zutaten-Portionen abgeben
+    // 1) Zutaten-Portionen abgeben (jede Portion, für die noch Platz ist)
     if (p.dropCd <= 0) {
-      const i = st.findIndex(it => it.k === 'pack' && stationInputs(s, this).includes(it.ing));
+      const sup0 = this.stationSupply(s.id);
+      const inputs0 = stationInputs(s, this);
+      const i = st.findIndex(it => it.k === 'pack' && inputs0.includes(it.ing) && (sup0[it.ing] || 0) + it.n <= s.stockCap() + SUPPLY.PACK_SIZE - 1);
       if (i >= 0) {
         const it = st.items[i];
         if (s.acceptPack(it)) {
@@ -375,10 +377,10 @@ class Game {
     // 1b) Ganze Lieferkisten direkt an der Station auspacken (falls das Lager voll ist)
     if (p.dropCd <= 0) {
       const inputs = stationInputs(s, this);
-      const i = st.findIndex(it => it.k === 'crate' && inputs.includes(it.ing));
+      const sup = this.stationSupply(s.id);
+      const i = st.findIndex(it => it.k === 'crate' && inputs.includes(it.ing) && s.stockCap() + SUPPLY.PACK_SIZE - (sup[it.ing] || 0) > 0);
       if (i >= 0) {
         const it = st.items[i];
-        const sup = this.stationSupply(s.id);
         const space = s.stockCap() + SUPPLY.PACK_SIZE - (sup[it.ing] || 0);
         if (space > 0) {
           const n = Math.min(space, it.n);
@@ -1067,6 +1069,7 @@ class Game {
     else if (!hasLager && !this.supply.pendingFor([...missing]) && st('pc')) this.logHint = { ...st('pc').zoneCenter(), text: name + ' bestellen' };
     return this.logHint;
   }
+  stationNeeds(ing) { for (const s of this.stations.values()) if (s.built && s.isProducer && s.needs().some(n => n.ing === ing && n.missing >= 1)) return s; return null; }
   stationsStarving() { for (const s of this.stations.values()) if (s.built && s.isProducer && s.needs().some(n => n.ratio === 0)) return true; return false; }
 
   // ---------------------------------------------------------------------------
@@ -1074,6 +1077,10 @@ class Game {
   // ---------------------------------------------------------------------------
   render(alpha) {
     const rd = this.rd, c = rd.ctx;
+    // Verpackungen mit Namen (ab Bude Level 6, danach überall)
+    const packOn = Object.values(this.state.locs).some(l => l.effects && l.effects.packaging);
+    const ini = (this.state.name || 'B').trim().charAt(0).toUpperCase();
+    if (packOn !== this._packOn || ini !== this._packIni) { this._packOn = packOn; this._packIni = ini; setPackaging(packOn ? { initial: ini } : null); }
     // Interpolation
     this.player.interp(alpha);
     for (const cu of this.customers.list) cu.interp(alpha);
