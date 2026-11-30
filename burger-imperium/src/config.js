@@ -175,8 +175,8 @@ export const PRICE_ZONES = [
 
 // Kundentypen. r50 = Preisverhältnis, bei dem nur noch die Hälfte kauft, k = Steilheit.
 export const CUSTOMER_TYPES = {
-  sparfuchs: { name: 'Sparfuchs', r50: 1.2, k: 10, tasteW: 0.35, minTaste: 15, budget: 1.35, side: 0.45, drink: 0.4, tipMul: 0.3, patience: 0.8 },
-  normalo: { name: 'Normalo', r50: 1.55, k: 7, tasteW: 0.6, minTaste: 25, budget: 3.0, side: 0.6, drink: 0.55, tipMul: 1, patience: 1 },
+  sparfuchs: { name: 'Sparfuchs', r50: 1.28, k: 11, tasteW: 0.35, minTaste: 15, budget: 1.35, side: 0.45, drink: 0.4, tipMul: 0.3, patience: 0.8 },
+  normalo: { name: 'Normalo', r50: 1.62, k: 7.5, tasteW: 0.6, minTaste: 25, budget: 3.0, side: 0.6, drink: 0.55, tipMul: 1, patience: 1 },
   feinschmecker: { name: 'Feinschmecker', r50: 1.3, k: 7, tasteW: 1.4, minTaste: 45, budget: 5, side: 0.5, drink: 0.6, tipMul: 1.3, patience: 1.1, tasteRaise: 0.6 },
   goenner: { name: 'Gönner', r50: 2.4, k: 4, tasteW: 0.8, minTaste: 20, budget: 99, side: 0.75, drink: 0.75, tipMul: 2, patience: 1.2 },
   tourist: { name: 'Tourist', r50: 2.1, k: 4.5, tasteW: 0.7, minTaste: 20, budget: 99, side: 0.65, drink: 0.7, tipMul: 1.2, patience: 1.3 },
