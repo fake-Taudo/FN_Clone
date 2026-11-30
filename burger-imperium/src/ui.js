@@ -101,6 +101,11 @@ export class UI {
     e.goalIco.src = iconURL('star', 32);
     e.btnUpgrade.append(img('wrench', ''));
     e.btnMenu.append(img('menu', ''));
+    // Weltkarten-Knopf (ab Expansion sichtbar)
+    this.el.btnMap = h('button', { class: 'round hidden', 'aria-label': 'Weltkarte', onclick: () => { this.g.audio.click(); this.g.openWorldMap(); } }, img('map', ''));
+    e.btnUpgrade.parentNode.insertBefore(this.el.btnMap, e.btnUpgrade);
+    this.el.passive = h('div', { class: 'passive-pop' });
+    e.money.parentNode.append(this.el.passive);
     e.startLogo.src = iconURL('burger', 96);
     e.btnUpgrade.addEventListener('click', () => { this.g.audio.click(); this.openUpgrades(); });
     e.btnMenu.addEventListener('click', () => { this.g.audio.click(); this.openMenu(); });
@@ -222,6 +227,13 @@ export class UI {
     this.from = this.shown; this.to = v; this.countT = 0;
   }
   moneyPulse() { this.pulse.kick(4); }
+  passivePulse(amt) {
+    this.pulse.kick(2);
+    const e = this.el.passive;
+    if (!e) return;
+    e.textContent = '+' + fmt(amt) + ' passiv';
+    e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+  }
   moneyTarget() {
     const r = this.el.moneyIco.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -251,7 +263,11 @@ export class UI {
       e.debug.textContent = `FPS ${g.fps.toFixed(0)}  Frame ${g.frameMs.toFixed(1)} ms\nKunden ${g.customers.list.length}  Partikel ${g.fx.pool.count()}\nQualität ${g.rd.quality}  Zoom ${g.rd.zoom.toFixed(2)}\nZeit ${Math.floor(g.state.playTime)} s`;
     }
     // Ausbau-Knopf leuchtet, wenn ein Upgrade bezahlbar ist
-    if ((this.attnT = (this.attnT || 0) - dt) <= 0) { this.attnT = 0.5; e.btnUpgrade.classList.toggle('attn', g.anyUpgradeAffordable && g.anyUpgradeAffordable()); }
+    if ((this.attnT = (this.attnT || 0) - dt) <= 0) {
+      this.attnT = 0.5;
+      e.btnUpgrade.classList.toggle('attn', g.anyUpgradeAffordable && g.anyUpgradeAffordable());
+      if (this.el.btnMap) this.el.btnMap.classList.toggle('hidden', !(g.empire && g.empire.expansionUnlocked()));
+    }
   }
   updateGoal() {
     const g = this.g;
@@ -263,11 +279,12 @@ export class UI {
   }
   updateRep() {
     const rep = this.g.loc.reputation;
-    const key = rep.toFixed(1);
+    const key = rep.toFixed(1) + '|' + (this.g.state.stars || 0);
     if (key === this.repCache) return;
     this.repCache = key;
     const kids = [];
     for (let i = 0; i < 5; i++) kids.push(h('img', { src: iconURL(rep >= i + 0.5 ? 'heart' : 'heartEmpty', 32), alt: '' }));
+    if (this.g.state.stars) kids.push(h('span', { class: 'stars' }, h('img', { src: iconURL('star', 32), alt: '' }), String(this.g.state.stars)));
     this.el.rep.replaceChildren(...kids);
     this.el.rep.title = 'Ruf: ' + rep.toFixed(1).replace('.', ',') + ' von 5 Herzen';
   }
@@ -419,7 +436,7 @@ export class UI {
     if (this.el.modal.contains(document.activeElement)) document.activeElement.blur();
     this.el.modalWrap.classList.remove('open'); this.modalKind = null; this.modalLocked = false;
   }
-  closeAll() { if (!this.modalLocked) this.closeModal(); this.closeSide(); }
+  closeAll() { if (!this.modalLocked) this.closeModal(); this.closeSide(); if (this.g.worldmap && this.g.worldmap.isOpen()) this.g.worldmap.close(); }
 
   // Ausbau-Menü: Stationen, Team, Du, Standort
   openUpgrades(tab = this.lastTab || 'stationen') {

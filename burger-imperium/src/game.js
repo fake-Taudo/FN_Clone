@@ -22,6 +22,7 @@ import { newState, newLoc, loadState, saveState } from './save.js';
 import { UI } from './ui.js';
 import { Editor } from './editor.js';
 import { startStageMove } from './cutscene.js';
+import { Empire, WorldMap } from './worldmap.js';
 
 const T = VIEW.TILE;
 const GY = VIEW.GY;
@@ -42,6 +43,9 @@ class Game {
     this.state = loadState() || newState();
     this.ui = new UI(this);
     this.editor = new Editor(this);
+    this.empire = new Empire(this);
+    this.worldmap = new WorldMap(this);
+    this.offline = this.empire;
     this.keys = {};
     this.time = 0; this.acc = 0; this.last = 0;
     this.timeScale = 1; this.slowT = 0;
@@ -243,6 +247,7 @@ class Game {
     this.supply.update(dt);
     this.updateBuildSpots(dt);
     this.updateEvents(dt);
+    this.empire.update(dt);
     this.updateSinks(dt);
     this.updateTrays(dt);
     this.updateHints();
@@ -855,6 +860,7 @@ class Game {
   }
   levelUp(lvl) {
     this.loc.level = lvl;
+    setTimeout(() => this.empire.checkStars(), 2600);
     this.applyTracked(false);
     this.audio.levelup();
     this.slowMo();
@@ -957,14 +963,17 @@ class Game {
     const left = Math.max(0, nx.cost - m);
     return {
       title: nx.text, cost: nx.cost, ready,
-      cond: 'Voraussetzung: ' + this.stage.name + ' Level ' + nx.level + ' · Kosten ' + this.ui.fmtFull(nx.cost) + ' Münzen',
+      cond: 'Voraussetzung: ' + this.stage.name + ' Level ' + nx.level + (nx.cost ? ' · Kosten ' + this.ui.fmtFull(nx.cost) + ' Münzen' : ''),
       p: ready ? m / nx.cost : this.loc.level / nx.level,
       progressText: ready ? (left > 0 ? 'Noch ' + this.ui.fmtFull(left) + ' Münzen' : 'Bereit!') : 'Noch ' + (nx.level - this.loc.level) + ' Level bis zur Freischaltung',
-      action: 'Umziehen',
+      action: nx.stage === 'worldmap' ? 'Weltkarte öffnen' : 'Umziehen',
       go: () => this.moveToStage(nx.stage, nx.cost),
     };
   }
+  openWorldMap(focus) { this.worldmap.open(focus); }
+  ingredientName(id) { return (INGREDIENTS[id] || {}).name || id; }
   moveToStage(id, cost) {
+    if (id === 'worldmap') { this.openWorldMap(); return; }
     if (!STAGES[id]) { this.ui.toast('Diese Etappe ist noch im Bau. Schau bald wieder vorbei!', 'warn'); return; }
     if (!this.spend(cost)) return;
     this.startStageCutscene(id);

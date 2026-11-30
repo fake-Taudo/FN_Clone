@@ -259,6 +259,8 @@ const GROUND = {
   wood: { base: '#D9A066' },
   sand: { base: '#F5D99A' },
   plaza: { base: '#E3D5C0' },
+  water: { base: '#5AC8FA' },
+  rails: { base: '#C9CED8' },
   dark: { base: '#4B5266' },
 };
 
@@ -291,6 +293,12 @@ function detail(c, type, x0, y0, x1, y1, g) {
       const h = hash2(x / s | 0, y / s | 0);
       if (h < 0.22) { c.fillStyle = h < 0.11 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)'; c.fillRect(x + h * 40 % 10, y * GY + (h * 97 % 8), 2.5, 2); }
       if (h > 0.997) { c.fillStyle = 'rgba(30,30,50,0.12)'; c.beginPath(); c.ellipse(x + 6, y * GY + 4, 14, 6, 0.3, 0, Math.PI * 2); c.fill(); }
+    }
+    if (g.runway) {
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      const my = (g.y + g.d / 2) * GY;
+      for (let x = Math.floor(x0 / 70) * 70; x < x1; x += 70) c.fillRect(x, my - 3, 36, 6);
+      c.fillRect(g.x, g.y * GY + 6, g.w, 4); c.fillRect(g.x, (g.y + g.d) * GY - 10, g.w, 4);
     }
     if (type === 'road' && g.dash) {
       c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 4; c.setLineDash([26, 22]);
@@ -328,6 +336,20 @@ function detail(c, type, x0, y0, x1, y1, g) {
   } else if (type === 'wood') {
     c.strokeStyle = 'rgba(120,70,20,0.28)'; c.lineWidth = 1.5;
     for (let y = Math.floor(y0 / 16) * 16; y <= y1; y += 16) { c.beginPath(); c.moveTo(x0, y * GY); c.lineTo(x1, y * GY); c.stroke(); }
+  } else if (type === 'water') {
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let y = Math.floor(y0 / 30) * 30; y < y1; y += 30) for (let x = Math.floor(x0 / 60) * 60; x < x1; x += 60) {
+      const h = hash2(x / 60 | 0, y / 30 | 0);
+      const bx = x + h * 30, by = y * GY;
+      c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 8, by - 5, bx + 16, by); c.stroke();
+    }
+  } else if (type === 'rails') {
+    // Gleise mit Schwellen
+    for (const ry of [g.y + g.d * 0.62, g.y + g.d * 0.85]) {
+      c.fillStyle = '#8A6A4A';
+      for (let x = Math.floor(x0 / 18) * 18; x < x1; x += 18) c.fillRect(x, (ry - 14) * GY, 8, 28 * GY);
+      c.fillStyle = '#5A5F7A'; c.fillRect(x0, (ry - 10) * GY, x1 - x0, 3); c.fillRect(x0, (ry + 9) * GY, x1 - x0, 3);
+    }
   } else if (type === 'sand') {
     for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) {
       const h = hash2(x / s | 0, (y / s | 0) + 333);
@@ -535,6 +557,17 @@ function backWallDraw(rd, s, a) {
   rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', {
     alpha: a,
     front: (g, ww, hh) => {
+      if (s.floors) {
+        // mehrstöckige Fassade: obere Etagen mit Fenstern
+        for (let f = 0; f < 2; f++) {
+          const y0 = 6 + f * 32;
+          g.fillStyle = f ? '#5AC8FA' : '#7FD8FF';
+          for (let x = 10; x < ww - 30; x += 44) { roundRectPath(g, x, y0, 32, 22, 4); g.fill(); g.lineWidth = 2; g.strokeStyle = LINE; g.stroke(); }
+        }
+        g.fillStyle = BRAND.main; g.fillRect(0, 72, ww, 8);
+        g.translate(0, 70);
+        hh -= 70;
+      }
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(4, 18, ww - 8, hh - 22);
       g.strokeStyle = 'rgba(43,45,66,0.09)'; g.lineWidth = 1;
       for (let x = 4; x < ww - 4; x += 14) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, hh - 4); g.stroke(); }
@@ -567,6 +600,113 @@ function binDraw(rd, r) {
 function hydrantDraw(rd, r) {
   rd.box(r.x + 2, r.y + 2, r.w - 4, r.d - 4, 22, '#FF3B30', { lw: 2.2 });
   rd.box(r.x, r.y + 4, r.w, r.d - 8, 6, '#FF3B30', { z0: 12, lw: 2 });
+}
+
+// --- Deko der Filialen ---------------------------------------------------------
+function towerDraw(rd, r, d, t) {
+  const col = d.color || '#5AC8FA';
+  rd.box(r.x, r.y, r.w, r.d, d.h, { top: lighten(col, 0.4), front: lighten(col, 0.15), side: darken(col, 0.2), stripe: '#fff', line: LINE }, {
+    front: (g, w, h) => {
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let y = 12; y < h - 14; y += 20) for (let x = 8; x < w - 12; x += 18) { g.fillRect(x, y, 10, 12); }
+      if (d.clock) { g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, 22, 14, 0, Math.PI * 2); g.fill(); g.lineWidth = 2.5; g.strokeStyle = LINE; g.stroke(); g.beginPath(); g.moveTo(w / 2, 22); g.lineTo(w / 2, 12); g.moveTo(w / 2, 22); g.lineTo(w / 2 + 7, 24); g.stroke(); }
+    },
+  });
+  if (d.control) {
+    rd.box(r.x - 6, r.y - 6, r.w + 12, r.d + 12, 26, '#5AC8FA', { z0: d.h, lw: 2.6 });
+    rd.box(r.x - 8, r.y - 8, r.w + 16, r.d + 16, 6, '#E6EAF1', { z0: d.h + 26, lw: 2.6 });
+  }
+}
+function truckDraw(rd, r, d) {
+  rd.box(r.x, r.y, r.w * 0.72, r.d, 58, '#F4F6FA', { z0: 8, lw: 2.8, front: (g, w, h) => { g.fillStyle = d.color || P.rot; g.fillRect(0, h * 0.4, w, h * 0.2); } });
+  rd.box(r.x + r.w * 0.74, r.y + 4, r.w * 0.26, r.d - 8, 46, d.color || P.rot, { z0: 8, lw: 2.8, front: (g, w, h) => { g.fillStyle = '#BFE9FF'; roundRectPath(g, 4, 6, w - 8, h * 0.35, 3); g.fill(); } });
+  const c = rd.ctx; c.fillStyle = LINE;
+  for (const fx of [0.12, 0.6, 0.88]) { c.beginPath(); c.arc(rd.px(r.x + r.w * fx, 6), (r.y + r.d) * GY - 6, 9, 0, Math.PI * 2); c.fill(); }
+}
+function gasPumpDraw(rd, r) {
+  rd.box(r.x, r.y, r.w, r.d, 54, P.gruen, { lw: 2.4, front: (g, w, h) => { g.fillStyle = '#fff'; roundRectPath(g, 4, 6, w - 8, 14, 3); g.fill(); g.fillStyle = LINE; g.fillRect(w / 2 - 6, 30, 12, 14); } });
+}
+function fountainDraw(rd, r, t) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(r.x, r.y, r.w, r.d, 16, '#D8DEE9', { lw: 2.6, top: (g, w, dd) => { g.fillStyle = '#5AC8FA'; roundRectPath(g, 6, 4, w - 12, dd - 8, 10); g.fill(); } });
+  rd.box(cx - 6, cy - 6, 12, 12, 34, '#D8DEE9', { lw: 2.2 });
+  c.save(); c.fillStyle = 'rgba(191,233,255,0.9)';
+  for (let i = 0; i < 6; i++) { const a = t * 2 + i; const X = rd.px(cx, 40) + Math.cos(a) * 10, Y = cy * GY - 40 - Math.abs(Math.sin(a * 1.3)) * 10; c.beginPath(); c.arc(X, Y, 3, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+}
+function planterDraw(rd, r) {
+  const c = rd.ctx;
+  rd.box(r.x + 6, r.y + 6, r.w - 12, r.d - 12, 18, '#C98A4B', { lw: 2.4 });
+  const X = rd.px(r.x + r.w / 2, 30), Y = (r.y + r.d / 2) * GY - 30;
+  c.fillStyle = '#41B649'; c.strokeStyle = LINE; c.lineWidth = 2.6;
+  c.beginPath(); c.arc(X - 7, Y + 2, 10, 0, Math.PI * 2); c.arc(X + 7, Y + 2, 10, 0, Math.PI * 2); c.arc(X, Y - 7, 11, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.beginPath(); c.arc(X - 7, Y + 2, 8.5, 0, Math.PI * 2); c.arc(X + 7, Y + 2, 8.5, 0, Math.PI * 2); c.arc(X, Y - 7, 9.5, 0, Math.PI * 2); c.fill();
+}
+function palmDraw(rd, r, t) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  const X0 = rd.px(cx, 0), Y0 = cy * GY;
+  const sway = Math.sin(t * 1.2 + cx) * 3;
+  c.save(); c.lineCap = 'round';
+  c.strokeStyle = LINE; c.lineWidth = 9; c.beginPath(); c.moveTo(X0, Y0); c.quadraticCurveTo(X0 + 8, Y0 - 50, X0 + sway, Y0 - 92); c.stroke();
+  c.strokeStyle = '#C98A4B'; c.lineWidth = 6; c.beginPath(); c.moveTo(X0, Y0); c.quadraticCurveTo(X0 + 8, Y0 - 50, X0 + sway, Y0 - 92); c.stroke();
+  c.fillStyle = '#34C759'; c.strokeStyle = LINE; c.lineWidth = 2.4;
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 + (i - 2.5) * 0.55;
+    const ex = X0 + sway + Math.cos(a) * 40, ey = Y0 - 92 + Math.sin(a) * 18 + 18;
+    c.beginPath(); c.moveTo(X0 + sway, Y0 - 92); c.quadraticCurveTo((X0 + sway + ex) / 2, ey - 26, ex, ey); c.quadraticCurveTo((X0 + sway + ex) / 2, ey - 10, X0 + sway, Y0 - 90); c.fill(); c.stroke();
+  }
+  c.restore();
+}
+function parasolDecorDraw(rd, r, t) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(cx - 1.5, cy - 1.5, 3, 3, 60, '#8A93A6', { stripe: false, lw: 1.4 });
+  const X = rd.px(cx, 62), Y = cy * GY - 62;
+  c.save(); c.lineJoin = 'round';
+  for (let i = 0; i < 8; i++) {
+    const a0 = i * Math.PI / 4, a1 = (i + 1) * Math.PI / 4;
+    c.beginPath(); c.moveTo(X, Y - 10); c.lineTo(X + Math.cos(a0) * 34, Y + Math.sin(a0) * 13 + 4); c.lineTo(X + Math.cos(a1) * 34, Y + Math.sin(a1) * 13 + 4); c.closePath();
+    c.fillStyle = i % 2 ? '#fff' : P.tuerkis; c.fill();
+  }
+  c.strokeStyle = LINE; c.lineWidth = 2.6; c.beginPath(); c.ellipse(X, Y + 4, 34, 13, 0, 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+function bikeDraw(rd, r) {
+  const c = rd.ctx;
+  for (let i = 0; i < 3; i++) {
+    const X = rd.px(r.x + 10 + i * 24, 10), Y = (r.y + r.d) * GY - 8;
+    c.strokeStyle = LINE; c.lineWidth = 2.2;
+    c.beginPath(); c.arc(X - 7, Y, 6, 0, Math.PI * 2); c.arc(X + 7, Y, 6, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = [P.rot, P.blau, P.gelb][i]; c.lineWidth = 3; c.beginPath(); c.moveTo(X - 7, Y); c.lineTo(X, Y - 9); c.lineTo(X + 7, Y); c.moveTo(X, Y - 9); c.lineTo(X + 3, Y - 13); c.stroke();
+  }
+}
+function stadiumDraw(rd, r, d) {
+  rd.box(r.x, r.y, r.w, r.d, d.h, { top: '#5FBF3F', front: '#D8DEE9', side: '#AEB6C4', stripe: '#fff', line: LINE }, {
+    front: (g, w, h) => {
+      g.fillStyle = P.rot; g.fillRect(0, 8, w, 12);
+      g.fillStyle = 'rgba(43,45,66,0.25)'; for (let x = 6; x < w - 6; x += 22) g.fillRect(x, 30, 12, h - 40);
+    },
+    top: (g, w, dd) => { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(10, 6, w - 20, dd - 12); g.beginPath(); g.arc(w / 2, dd / 2, 10, 0, Math.PI * 2); g.stroke(); },
+  });
+}
+function flagDraw(rd, r, d, t) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(cx - 1.5, cy - 1.5, 3, 3, 80, '#8A93A6', { stripe: false, lw: 1.4 });
+  const X = rd.px(cx, 80), Y = cy * GY - 80;
+  c.save(); c.fillStyle = d.color || P.rot; c.strokeStyle = LINE; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(X, Y); for (let i = 0; i <= 6; i++) c.lineTo(X + i * 5, Y + Math.sin(t * 6 + i) * 2); c.lineTo(X + 30, Y + 18); for (let i = 6; i >= 0; i--) c.lineTo(X + i * 5, Y + 18 + Math.sin(t * 6 + i) * 2); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+function planeDraw(rd, r) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(r.x, cy - 12, r.w, 24, 26, '#F4F6FA', { z0: 10, lw: 2.8, front: (g, w, h) => { g.fillStyle = P.tuerkis; g.fillRect(0, h * 0.55, w, 4); g.fillStyle = '#5AC8FA'; for (let x = 20; x < w - 30; x += 12) g.fillRect(x, 6, 6, 6); } });
+  rd.box(cx - 24, r.y, 30, r.d, 4, '#D8DEE9', { z0: 18, lw: 2.4 });
+  rd.box(r.x + 4, cy - 4, 14, 8, 34, P.tuerkis, { z0: 26, lw: 2.2 });
+  void c;
 }
 
 function orderPostDraw(rd, r, t) {
@@ -628,6 +768,17 @@ export class World {
       case 'lamp': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 4, y: cy - 3, w: 8, d: 6 }); item.sortY = cy + 2; item.draw = rd => lampDraw(rd, r, this.time, false); item.h = 100; item.shadow = rd => rd.shadowEllipse(cx + 2, cy + 1, 8, 4, 0.18); break; }
       case 'bench': this.addSolid(r); item.draw = rd => benchDraw(rd, r); item.h = 35; break;
       case 'orderpost': this.addSolid(r); item.draw = rd => orderPostDraw(rd, r, this.time); item.h = 56; break;
+      case 'tower': this.addSolid(r); item.draw = rd => towerDraw(rd, r, d, this.time); item.h = d.h; item.tall = true; break;
+      case 'truck': this.addSolid(r); item.draw = rd => truckDraw(rd, r, d); item.h = 66; break;
+      case 'gaspump': this.addSolid(r); item.draw = rd => gasPumpDraw(rd, r); item.h = 54; break;
+      case 'fountain': this.addSolid(r); item.draw = rd => fountainDraw(rd, r, this.time); item.h = 40; break;
+      case 'planter': this.addSolid({ x: r.x + 6, y: r.y + 6, w: r.w - 12, d: r.d - 12 }); item.draw = rd => planterDraw(rd, r); item.h = 40; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2, r.y + r.d / 2 + 4, 18, 7, 0.16); break;
+      case 'palm': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 6, y: cy - 4, w: 12, d: 8 }); item.sortY = cy + 2; item.draw = rd => palmDraw(rd, r, this.time); item.h = 110; item.tall = true; item.shadow = rd => rd.shadowEllipse(cx + 8, cy + 2, 34, 12, 0.15); break; }
+      case 'parasol': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; item.sortY = cy + 2; item.draw = rd => parasolDecorDraw(rd, r, this.time); item.h = 70; item.shadow = rd => rd.shadowEllipse(cx + 6, cy + 2, 30, 11, 0.14); break; }
+      case 'bike': item.draw = rd => bikeDraw(rd, r); item.h = 20; item.shadow = () => {}; break;
+      case 'stadium': this.addSolid(r); item.draw = rd => stadiumDraw(rd, r, d); item.h = d.h; item.tall = true; break;
+      case 'flag': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; item.sortY = cy; item.draw = rd => flagDraw(rd, r, d, this.time); item.h = 90; item.shadow = rd => rd.shadowEllipse(cx, cy, 6, 3, 0.15); break; }
+      case 'plane': this.addSolid(r); item.draw = rd => planeDraw(rd, r); item.h = 60; break;
       case 'bin': this.addSolid(r); item.draw = rd => binDraw(rd, r); item.h = 28; break;
       case 'hydrant': this.addSolid(r); item.draw = rd => hydrantDraw(rd, r); item.h = 22; break;
       case 'bush': item.draw = rd => bushDraw(rd, r); item.h = 20; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2 + 4, r.y + r.d / 2 + 2, r.w * 0.55, r.d * 0.45, 0.16); this.addSolid({ x: r.x + 4, y: r.y + 4, w: r.w - 8, d: r.d - 8 }); break;
@@ -661,6 +812,7 @@ export class World {
   }
   paintLevel() {
     const painted = this.loc && this.loc.effects && this.loc.effects.paint;
+    if (painted && this.game.franchisePerk('lackierung')) return { body: { top: '#FFE680', front: '#FFC21A', side: '#D98E00', stripe: '#fff', line: LINE }, stripe: BRAND.main, trim: '#2B2D42', stars: true, bodySide: '#D98E00' };
     return painted
       ? { body: { top: '#7FF0E8', front: '#00C7BE', side: '#00968F', stripe: '#fff', line: LINE }, stripe: BRAND.main, trim: '#2B2D42', stars: true, bodySide: '#00968F' }
       : { body: { top: '#FFFFFF', front: '#FFF6D6', side: '#D6CFB4', stripe: '#fff', line: LINE }, stripe: BRAND.main, trim: BRAND.accent, stars: false };

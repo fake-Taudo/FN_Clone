@@ -246,7 +246,7 @@ export const STAGES = {
     costMul: 120,
     burgerSlots: 6,
     maxLayers: 9,
-    next: { stage: 'expansion', level: 10, cost: 0, text: 'Expansion: Filialen eröffnen' },
+    next: { stage: 'worldmap', level: 10, cost: 0, text: 'Expansion: Weltkarte öffnen' },
     size: [36, 27],
     supplier: 'lieferwagen',
     supplierUpgrade: [{ level: 5, id: 'lkw' }],
@@ -361,3 +361,122 @@ export const STAGES = {
     idle: [[17.2, 8.6], [8.2, 11.5]],
   },
 };
+
+// =============================================================================
+// Etappe 4 und 5: Filialen und Flagship werden aus der Restaurant-Vorlage
+// erzeugt (vereinfachte Version von Etappe 3) und je Standort angepasst:
+// Umgebung (Thema), Kundschaft, Spezialzutat, Preisniveau, Kosten.
+// =============================================================================
+import { BRANCHES, BRANCH_ORDER, BRANCH_FIRST_COST, FLAGSHIP } from './locations.js';
+import { ECON } from './config.js';
+
+export function branchCost(i) { return Math.round(BRANCH_FIRST_COST * Math.pow(ECON.BRANCH_COST_FACTOR, i)); }
+
+// Deko je Thema (Positionen in Kacheln, außerhalb des Gebäudes)
+const THEMES = {
+  city: { grass: '#AEB6C4', ground: [{ type: 'plaza', r: [29.5, 3.6, 6.5, 13.4] }], decor: [
+    { type: 'tower', r: [30, 4, 3, 3], h: 220, color: '#5AC8FA' }, { type: 'tower', r: [33.2, 8.5, 2.6, 3], h: 170, color: '#AF52DE' }, { type: 'tower', r: [30.2, 12.6, 3, 3], h: 200, color: '#FF9500' },
+    { type: 'tree', r: [29.6, 9.2, 1, 1] }, { type: 'bench', r: [33.5, 15.5, 1.6, 0.5] }] },
+  highway: { grass: '#9FD67A', ground: [{ type: 'asphalt', r: [29.5, 3.6, 6.5, 13.4] }], decor: [
+    { type: 'truck', r: [30.2, 5, 4.6, 1.6], color: '#FF3B30' }, { type: 'truck', r: [30.2, 9, 4.6, 1.6], color: '#1E90FF' }, { type: 'gaspump', r: [31.5, 13.2, 0.8, 0.6] }, { type: 'gaspump', r: [33.5, 13.2, 0.8, 0.6] }] },
+  mall: { grass: '#E3D5C0', ground: [{ type: 'plaza', r: [0, 17, 36, 6.6] }, { type: 'plaza', r: [29.5, 3.6, 6.5, 13.4] }], decor: [
+    { type: 'fountain', r: [31.2, 8.0, 2.4, 2.4] }, { type: 'planter', r: [30, 4.5, 1, 1] }, { type: 'planter', r: [34, 4.5, 1, 1] }, { type: 'planter', r: [30, 13.5, 1, 1] }, { type: 'planter', r: [34, 13.5, 1, 1] }] },
+  beach: { grass: '#F5D99A', ground: [{ type: 'sand', r: [29, 3.6, 7, 23.4] }, { type: 'water', r: [33, 3.6, 3, 23.4] }], decor: [
+    { type: 'palm', r: [30, 5, 1, 1] }, { type: 'palm', r: [31.4, 10, 1, 1] }, { type: 'palm', r: [30.2, 15, 1, 1] }, { type: 'parasol', r: [31.8, 19.5, 1, 1] }] },
+  campus: { grass: '#7ED957', ground: [{ type: 'plaza', r: [29.5, 9, 6.5, 2] }], decor: [
+    { type: 'tower', r: [30.5, 3.8, 5, 3.4], h: 120, color: '#C98A4B' }, { type: 'tree', r: [30, 13, 1, 1] }, { type: 'tree', r: [33, 14, 1, 1] }, { type: 'bike', r: [31, 11.5, 1.6, 0.5] }] },
+  station: { grass: '#C9CED8', ground: [{ type: 'plaza', r: [29.5, 3.6, 6.5, 13.4] }, { type: 'rails', r: [29.5, 3.6, 6.5, 13.4] }], decor: [
+    { type: 'tower', r: [30, 4, 5.5, 2], h: 90, color: '#E6EAF1', clock: true }] },
+  stadium: { grass: '#5FBF3F', ground: [], decor: [
+    { type: 'stadium', r: [29.3, 3.8, 6.6, 9], h: 140 }, { type: 'flag', r: [30, 14, 0.3, 0.3], color: '#FF3B30' }, { type: 'flag', r: [33, 14, 0.3, 0.3], color: '#1E90FF' }] },
+  airport: { grass: '#9FD67A', ground: [{ type: 'dark', r: [29.5, 3.6, 6.5, 13.4], runway: true }], decor: [
+    { type: 'plane', r: [30, 6, 5, 4] }, { type: 'tower', r: [33.6, 12.4, 1.6, 1.6], h: 160, color: '#E6EAF1', control: true }] },
+  skyline: { grass: '#7ED957', ground: [{ type: 'wood', r: [29.5, 3.6, 6.5, 8] }], decor: [
+    { type: 'tower', r: [29.8, 12.5, 2.6, 2.6], h: 260, color: '#5AC8FA' }, { type: 'tower', r: [32.8, 13, 3, 3], h: 300, color: '#AF52DE' },
+    { type: 'planter', r: [30, 4.4, 1, 1] }, { type: 'planter', r: [34, 4.4, 1, 1] }, { type: 'parasol', r: [32, 6, 1, 1] }, { type: 'parasol', r: [30.6, 8.6, 1, 1] }, { type: 'planter', r: [34, 9.5, 1, 1] }] },
+};
+
+// Vereinfachte Bauliste für Filialen (Level 1 bis 8). cost = Anteil an den Eröffnungskosten
+const BRANCH_BUILDS = [
+  ['auffueller', 'Auffüller', 0.02, { hire: 'auffueller' }],
+  ['koch1', 'Koch am Grill', 0.03, { hire: 'koch:grill' }],
+  ['lvl2', 'Level 2: Kassierer', 0.04, { level: 2, hire: 'kassierer:kasse1' }],
+  ['grill2', 'Zweiter Grill', 0.05, { spot: 'station', unlock: 'grill2' }],
+  ['lagerarbeiter', 'Lagerarbeiter', 0.06, { hire: 'lagerarbeiter' }],
+  ['lvl3', 'Level 3: Zweite Kasse', 0.07, { level: 3, counter: 'kasse2', effect: { queueCap: 2 } }],
+  ['koch2', 'Koch am Montage-Tisch', 0.08, { hire: 'koch:assembly' }],
+  ['lvl4', 'Level 4: Drive-in', 0.09, { level: 4, counter: 'drivein' }],
+  ['drivein', 'Drive-in-Mitarbeiter', 0.1, { hire: 'drivein:drivein' }],
+  ['assembly2', 'Zweiter Montage-Tisch', 0.11, { spot: 'station', unlock: 'assembly2' }],
+  ['lvl5', 'Level 5: Kühlraum', 0.12, { level: 5, effect: { storageBonus: 700 } }],
+  ['kassierer2', 'Kassierer an Kasse 2', 0.13, { hire: 'kassierer:kasse2' }],
+  ['lvl6', 'Level 6: Eisstation', 0.14, { level: 6, spot: 'station', unlock: 'dessert' }],
+  ['koch3', 'Koch am zweiten Grill', 0.15, { hire: 'koch:grill2' }],
+  ['lvl7', 'Level 7: Reinigungskraft', 0.17, { level: 7, hire: 'reinigung' }],
+  ['koch4', 'Koch am Montage-Tisch 2', 0.19, { hire: 'koch:assembly2' }],
+  ['lvl8', 'Level 8: Filiale komplett', 0.22, { level: 8, effect: { spawnMul: 1.15, reputationBonus: 0.3 } }],
+];
+
+function cloneStage(base) { return JSON.parse(JSON.stringify(base)); }
+
+function makeBranch(id, i) {
+  const b = BRANCHES[id];
+  const base = STAGES.restaurant;
+  const st = cloneStage(base);
+  const cost = branchCost(i);
+  const th = THEMES[b.theme] || THEMES.city;
+  st.id = id; st.name = 'Filiale ' + b.name; st.place = b.idea; st.welcome = 'Willkommen in deiner Filiale ' + b.name + '!';
+  st.branch = true; st.branchLabel = b.label; st.openCost = cost;
+  st.maxLevel = 8; st.next = null;
+  st.priceLevel = Math.round(base.priceLevel * Math.pow(2.05, i + 1) * b.priceMul);
+  st.costMul = Math.round(base.costMul * Math.pow(2.3, i + 1));
+  st.customerMix = b.mix; st.events = b.events;
+  st.ingredients = base.ingredients.concat([b.special]);
+  st.tracked = { 1: base.tracked[1].concat([b.special]) };
+  st.special = b.special;
+  st.ground = st.ground.map(g => (g.type === 'grass' ? { ...g, color: th.grass } : g)).concat(th.ground);
+  st.decor = st.decor.filter(d => !['tree', 'bush'].includes(d.type) || d.r[0] < 26).concat(th.decor);
+  st.outside = th.grass;
+  st.levelText = ['', '', 'Kassierer an Bord', 'Zweite Kasse', 'Drive-in geöffnet', 'Kühlraum', 'Eisstation', 'Alles blitzsauber', 'Filiale komplett: ein Stern!'];
+  st.builds = BRANCH_BUILDS.map(([bid, name, f, extra], k) => ({
+    id: bid, name, cost: Math.round(cost * f / 100) * 100, spot: extra.spot || [22.6, 17.6], after: k ? BRANCH_BUILDS[k - 1][0] : undefined,
+    icon: extra.hire ? 'person' : extra.level ? 'star' : 'up', ...extra, ...(extra.spot ? { spot: extra.spot } : {}),
+  }));
+  st.supplierUpgrade = [{ level: 5, id: 'lkw' }];
+  st.startStock = 60;
+  return st;
+}
+
+function makeFlagship() {
+  const base = STAGES.restaurant;
+  const st = cloneStage(base);
+  const th = THEMES.skyline;
+  st.id = 'flagship'; st.name = 'Flagship'; st.place = FLAGSHIP.place; st.welcome = 'Willkommen im Burger-Hochhaus!';
+  st.flagship = true; st.branchLabel = 'Flagship'; st.openCost = FLAGSHIP.cost;
+  st.maxLevel = 10; st.next = null;
+  st.priceLevel = FLAGSHIP.priceLevel * 40; st.costMul = Math.round(base.costMul * 900);
+  st.burgerSlots = 8; st.maxLayers = 11;
+  st.customerMix = { sparfuchs: 0.08, normalo: 0.3, feinschmecker: 0.25, goenner: 0.22, tourist: 0.15 };
+  st.events = ['Skyline-Party auf der Dachterrasse!', 'Promi-Besuch!'];
+  st.ingredients = base.ingredients.concat(['trueffel', 'ziegenkaese']);
+  st.tracked = { 1: base.tracked[1].concat(['trueffel', 'ziegenkaese']) };
+  st.ground = st.ground.map(g => (g.type === 'grass' ? { ...g, color: '#7ED957' } : g)).concat(th.ground);
+  st.decor = st.decor.filter(d => !['tree', 'bush'].includes(d.type) || d.r[0] < 26).concat(th.decor);
+  st.skyline = true;
+  st.structure = st.structure.map(s => (s.part === 'back' ? { ...s, h: 150, floors: true } : s.type === 'sign' ? { ...s, z0: 150, h: 60 } : s));
+  st.levelText = ['', '', 'Kassierer an Bord', 'Zweite Kasse', 'Drive-in geöffnet', 'Kühlraum', 'Eisstation', 'Alles blitzsauber', 'Dachterrasse', 'Skybar', 'Flagship komplett: ein Stern!'];
+  st.builds = BRANCH_BUILDS.slice(0, 16).map(([bid, name, f, extra], k) => ({
+    id: bid, name, cost: Math.round(FLAGSHIP.cost * f / 100) * 100, spot: extra.spot || [22.6, 17.6], after: k ? BRANCH_BUILDS[k - 1][0] : undefined,
+    icon: extra.hire ? 'person' : extra.level ? 'star' : 'up', ...extra,
+  })).concat([
+    { id: 'lvl8', name: 'Level 8: Dachterrasse', cost: Math.round(FLAGSHIP.cost * 0.2), spot: [22.6, 17.6], level: 8, after: 'koch4', icon: 'star', effect: { spawnMul: 1.1 } },
+    { id: 'lvl9', name: 'Level 9: Skybar', cost: Math.round(FLAGSHIP.cost * 0.25), spot: [22.6, 17.6], level: 9, after: 'lvl8', icon: 'star', effect: { fairMul: 1.1 } },
+    { id: 'lvl10', name: 'Level 10: Flagship komplett', cost: Math.round(FLAGSHIP.cost * 0.3), spot: [22.6, 17.6], level: 10, after: 'lvl9', icon: 'trophy', effect: { spawnMul: 1.15, reputationBonus: 0.3 } },
+  ]);
+  st.supplierUpgrade = [{ level: 1, id: 'lkw' }];
+  st.startStock = 80;
+  return st;
+}
+
+BRANCH_ORDER.forEach((id, i) => { STAGES[id] = makeBranch(id, i); });
+STAGES.flagship = makeFlagship();
