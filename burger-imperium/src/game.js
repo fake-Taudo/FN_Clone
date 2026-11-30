@@ -20,6 +20,7 @@ import { KLASSIKER, computeTaste, recipeCost, tasteFactor, addStat, priceZone } 
 import { GameAudio } from './audio.js';
 import { newState, newLoc, loadState, saveState } from './save.js';
 import { UI } from './ui.js';
+import { Editor } from './editor.js';
 
 const T = VIEW.TILE;
 const GY = VIEW.GY;
@@ -39,6 +40,7 @@ class Game {
     this.screenFx = new Particles(120);
     this.state = loadState() || newState();
     this.ui = new UI(this);
+    this.editor = new Editor(this);
     this.keys = {};
     this.time = 0; this.acc = 0; this.last = 0;
     this.timeScale = 1; this.slowT = 0;
@@ -427,6 +429,7 @@ class Game {
   }
   // Ist die Zutat irgendwo verfügbar (Station oder Lager)?
   ingredientAvailable(ing, station) {
+    if (ing !== 'broetchen' && this.stage.ingredients && !this.stage.ingredients.includes(ing)) return false;
     if (!this.isTracked(ing)) return true;
     if (station && (this.stationSupply(station.id)[ing] || 0) > 0) return true;
     if ((this.loc.storage[ing] || 0) > 0) return true;

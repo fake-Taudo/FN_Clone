@@ -444,7 +444,8 @@ const DRAW = {
     const x0 = st.r.x, x1 = st.r.x + st.r.w, y = st.r.y;
     c.save();
     c.strokeStyle = LINE; c.lineWidth = 1.6;
-    const n = 14;
+    const n = 16;
+    c.lineWidth = 2;
     c.beginPath();
     for (let i = 0; i <= n; i++) {
       const t = i / n, x = x0 + (x1 - x0) * t;
@@ -460,8 +461,8 @@ const DRAW = {
       const X = rd.px(x, z), Y = y * GY - z + sag + 4;
       const tw = 0.6 + 0.4 * Math.sin(st.t * 3 + i * 1.7);
       c.fillStyle = cols[i % cols.length];
-      c.globalAlpha = 0.25 * tw; c.beginPath(); c.arc(X, Y, 7, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 0.7 + 0.3 * tw; c.beginPath(); c.arc(X, Y, 3.2, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.2; c.stroke();
+      c.globalAlpha = 0.3 * tw; c.beginPath(); c.arc(X, Y, 10, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 0.75 + 0.25 * tw; c.beginPath(); c.arc(X, Y, 4.6, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.6; c.stroke();
     }
     c.restore();
   },
@@ -473,7 +474,8 @@ const DRAW = {
     const yA = st.r.y, yB = st.r.y + st.r.d;
     const n = 8;
     c.save();
-    c.globalAlpha *= st.fade != null ? st.fade : 0.92;
+    const fade = st.fade != null ? st.fade : 0.92;
+    c.globalAlpha *= fade * 0.55;
     c.lineJoin = 'round';
     for (let i = 0; i < n; i++) {
       const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n;
@@ -481,6 +483,7 @@ const DRAW = {
       c.moveTo(rd.px(a, z1), yA * GY - z1); c.lineTo(rd.px(b, z1), yA * GY - z1); c.lineTo(rd.px(b, z2), yB * GY - z2); c.lineTo(rd.px(a, z2), yB * GY - z2); c.closePath();
       c.fillStyle = i % 2 ? '#fff' : BRAND.accent; c.fill();
     }
+    c.globalAlpha /= 0.55;
     c.strokeStyle = LINE; c.lineWidth = 2.6;
     c.beginPath(); c.moveTo(rd.px(x0, z1), yA * GY - z1); c.lineTo(rd.px(x1, z1), yA * GY - z1); c.lineTo(rd.px(x1, z2), yB * GY - z2); c.lineTo(rd.px(x0, z2), yB * GY - z2); c.closePath(); c.stroke();
     // Bogenkante
@@ -501,20 +504,30 @@ function mixPatty(p) {
 
 export function parasolTable(rd, x, y, t) {
   const c = rd.ctx;
-  rd.box(x - 10, y - 8, 20, 16, 30, '#B8BFCC', { lw: 2.2 });
-  rd.box(x - 2, y - 2, 4, 4, 72, '#5A5F7A', { stripe: false, lw: 1.8 });
-  const X = rd.px(x, 76), Y = y * GY - 76;
+  // Stehtisch: Fuß, Stange, runde Platte
+  rd.box(x - 3, y - 3, 6, 6, 30, '#5A5F7A', { stripe: false, lw: 1.8 });
+  const TX = rd.px(x, 32), TY = y * GY - 32;
+  c.save();
+  c.lineWidth = 2.6; c.strokeStyle = LINE;
+  c.fillStyle = '#C9CED8'; c.beginPath(); c.ellipse(TX, TY + 3, 17, 7, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = '#F4F6FA'; c.beginPath(); c.ellipse(TX, TY, 17, 7, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.restore();
+  // Schirmstange und Schirm
+  rd.box(x - 1.5, y - 1.5, 3, 3, 50, '#8A93A6', { z0: 32, stripe: false, lw: 1.2 });
+  const X = rd.px(x, 84), Y = y * GY - 84;
   const sway = Math.sin(t * 1.5 + x) * 1.2;
   c.save(); c.lineJoin = 'round';
-  for (let i = 0; i < 8; i++) {
-    const a0 = Math.PI + i * Math.PI / 8, a1 = Math.PI + (i + 1) * Math.PI / 8;
-    c.beginPath(); c.moveTo(X + sway, Y - 14);
-    c.lineTo(X + Math.cos(a0) * 34, Y + Math.sin(a0) * 6 + 6);
-    c.lineTo(X + Math.cos(a1) * 34, Y + Math.sin(a1) * 6 + 6); c.closePath();
+  const R = 40, n = 10;
+  for (let i = 0; i < n; i++) {
+    const a0 = i * Math.PI * 2 / n, a1 = (i + 1) * Math.PI * 2 / n;
+    c.beginPath(); c.moveTo(X + sway, Y - 12);
+    c.lineTo(X + Math.cos(a0) * R, Y + Math.sin(a0) * R * 0.42 + 4);
+    c.lineTo(X + Math.cos(a1) * R, Y + Math.sin(a1) * R * 0.42 + 4); c.closePath();
     c.fillStyle = i % 2 ? '#fff' : P.orange; c.fill();
   }
   c.strokeStyle = LINE; c.lineWidth = 2.6;
-  c.beginPath(); c.moveTo(X + sway, Y - 14); c.lineTo(X - 34, Y + 6); c.quadraticCurveTo(X, Y + 13, X + 34, Y + 6); c.closePath(); c.stroke();
+  c.beginPath(); c.ellipse(X, Y + 4, R, R * 0.42, 0, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = LINE; c.beginPath(); c.arc(X + sway, Y - 12, 3, 0, Math.PI * 2); c.fill();
   c.restore();
 }
 

@@ -58,7 +58,7 @@ export class Supply {
     const per = cols * rows;
     const layer = Math.floor(i / per), k = i % per;
     const col = k % cols, row = Math.floor(k / cols);
-    return { x: r.x + 18 + col * ((r.w - 36) / Math.max(1, cols - 1)), y: r.y + 16 + row * ((r.d - 30) / Math.max(1, rows - 1)), z: layer * 15 };
+    return { x: r.x + 20 + col * ((r.w - 40) / Math.max(1, cols - 1)), y: r.y + 34 + row * ((r.d - 48) / Math.max(1, rows - 1)), z: layer * 15 };
   }
 
   // -------------------------------------------------------------------------

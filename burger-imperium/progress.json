@@ -78,7 +78,7 @@
   "log": [
     {
       "time": "2026-11-30T00:40:00.000Z",
-      "text": "Projekt angelegt. Live-Seite auf Render eingerichtet, ab jetzt wird jeder Zwischenstand automatisch veröffentlicht."
+      "text": "Projekt angelegt. Die Live-Seite auf Render folgt, sobald im Render-Workspace ein Platz frei ist."
     },
     {
       "time": "2026-11-30T01:20:10.343Z",

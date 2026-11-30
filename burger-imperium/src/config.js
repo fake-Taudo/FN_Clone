@@ -143,8 +143,8 @@ export const STATION_UPGRADES = {
   kapazitaet: { name: 'Kapazität', max: 5, effect: 2 },  // +2 Plätze je Stufe
   gewinn: { name: 'Gewinn', max: 5, effect: 0.12 },      // +12 % fairer Preis je Stufe
   costFactor: 1.6,
-  base: { tempo: 70, kapazitaet: 55, gewinn: 95 },        // Grundkosten (mal costMul der Etappe)
-  counterBase: 60,
+  base: { tempo: 120, kapazitaet: 90, gewinn: 160 },        // Grundkosten (mal costMul der Etappe)
+  counterBase: 100,
 };
 
 // Mitarbeiter-Upgrades

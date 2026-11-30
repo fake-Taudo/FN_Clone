@@ -235,6 +235,7 @@ export class UI {
       e.moneyVal.textContent = fmt(this.shown);
     }
     this.pulse.target = 1; this.pulse.update(dt);
+    if (g.editor) g.editor.update(dt);
     e.money.style.transform = `scale(${this.pulse.value.toFixed(3)})`;
     this.goalT -= dt;
     if (this.goalT <= 0) { this.goalT = 0.2; this.updateGoal(); this.updateRep(); }
@@ -378,7 +379,7 @@ export class UI {
       parts.push(h('div', { class: 'card' },
         h('div', { class: 'ing' }, h('div', { class: 'dot', style: { background: d.color } }),
           h('div', null, h('div', { class: 'name' }, d.name),
-            h('div', { class: 'info' }, 'Bestand ' + fmtFull(st.total) + ' (Lager ' + fmtFull(st.storage) + ') · Verbrauch ' + use.toFixed(1).replace('.', ',') + '/min · ab ' + fmt(sup.priceFor(ing, 10) / 10 * 10) + ' für 10'),
+            h('div', { class: 'info' }, 'Bestand ' + fmtFull(st.total) + ' (Lager ' + fmtFull(st.storage) + ') · Verbrauch ' + use.toFixed(1).replace('.', ',') + ' pro Minute'),
             low ? h('div', { class: 'info warn' }, 'Wird bald knapp, rechtzeitig nachbestellen!') : null)),
         pk, auto));
     }
@@ -571,7 +572,7 @@ export class UI {
     const a = ACHIEVEMENTS.find(x => x.id === id);
     if (!a) return;
     g.state.achievements[id] = true;
-    this.toast('Erfolg: ' + a.name, 'ach', null, 3.2);
+    this.toast('Erfolg: ' + a.name, 'achv', null, 3.2);
     g.audio.levelup();
   }
   checkAchievements() {
