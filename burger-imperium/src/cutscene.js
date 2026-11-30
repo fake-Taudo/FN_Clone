@@ -106,7 +106,8 @@ export function startStageMove(g, toId, opts = {}) {
     cs.finish();
     g.world.driveX = 0;
     g.ui.el.hud.classList.remove('cut');
-    g.ui.toast('Willkommen in deiner ' + (STAGES[toId] ? STAGES[toId].name : 'neuen Filiale') + '!', 'good');
+    const st = g.stageDef(toId);
+    g.ui.toast(st.welcome || ('Willkommen: ' + st.name + '!'), 'good');
     g.checkAchievements();
     g.save();
     if (opts.onEnd) opts.onEnd();

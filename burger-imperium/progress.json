@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T01:37:19.041Z",
-  "currentPhase": 10,
+  "updated": "2026-11-30T01:46:36.466Z",
+  "currentPhase": 11,
   "phases": [
     {
       "id": 1,
@@ -60,13 +60,13 @@
       "id": 10,
       "name": "Etappe 3: Restaurant mit Drive-in",
       "detail": "Innenraum, Autoschlange, zwei Kundenströme, Laderampe, Auto-Nachbestellung",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 11,
       "name": "Etappe 4 und 5: Kette und Flagship",
       "detail": "Filialen mit Spezialzutaten, Weltkarte, Manager, passives Einkommen, Flagship, Zentrallager, Sterne, Franchise, Achievements",
-      "status": "open"
+      "status": "active"
     },
     {
       "id": 12,
@@ -119,6 +119,10 @@
     {
       "time": "2026-11-30T01:37:19.041Z",
       "text": "Etappe 2: gekaufte Burgerbude an der Straßenecke mit Lagerraum und Regalen, Lieferzone an der Straße, Kleintransporter, zwei Grills, Montage-Tisch (Patty vom Grill, Rest aus dem Lager), Dessert-Station, Saucen-Bar, Werbeaufsteller, Sitzplätze, Lagerarbeiter. Umzug mit Cutscene: Van fährt in die Garage, Bude baut sich aus Einzelteilen auf, Schild mit Name. Theke hält Platz für die vorderen Kunden frei, damit nichts verstopft."
+    },
+    {
+      "time": "2026-11-30T01:46:36.466Z",
+      "text": "Etappe 3: Restaurant mit Drive-in. Autos reihen sich in der Spur ein, bestellen an der Säule und holen am Fenster ab. Zwei Kassen, Gastraum mit Tischen und Tabletts (Reinigungskraft räumt ab), Lager mit Kühlraum, Lieferwagen und später LKW an der Laderampe, Auto-Nachbestellung, Lieferfahrer mit Roller. Dazu Test-Werkzeuge (F3 oder Dreifach-Tipp oben rechts): Zeitraffer, Startgeld, nächste Etappe."
     }
   ]
 }

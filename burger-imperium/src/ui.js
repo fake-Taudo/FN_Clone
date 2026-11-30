@@ -315,6 +315,7 @@ export class UI {
   }
   closeSide() {
     if (!this.side) return;
+    if (this.el.side.contains(document.activeElement)) document.activeElement.blur();
     if (this.side === 'board' && this.g.editor) this.g.editor.close();
     this.side = null;
     this.el.side.classList.remove('open');
@@ -413,7 +414,11 @@ export class UI {
     this.g.audio.whoosh();
     this.modalBody = body;
   }
-  closeModal() { this.el.modalWrap.classList.remove('open'); this.modalKind = null; this.modalLocked = false; }
+  closeModal() {
+    // Fokus aus versteckten Eingabefeldern nehmen, sonst schlucken sie die Tasten
+    if (this.el.modal.contains(document.activeElement)) document.activeElement.blur();
+    this.el.modalWrap.classList.remove('open'); this.modalKind = null; this.modalLocked = false;
+  }
   closeAll() { if (!this.modalLocked) this.closeModal(); this.closeSide(); }
 
   // Ausbau-Menü: Stationen, Team, Du, Standort
