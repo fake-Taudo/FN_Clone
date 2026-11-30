@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T01:20:10.439Z",
-  "currentPhase": 5,
+  "updated": "2026-11-30T01:26:19.143Z",
+  "currentPhase": 9,
   "phases": [
     {
       "id": 1,
@@ -30,31 +30,31 @@
       "id": 5,
       "name": "Mitarbeiter",
       "detail": "Koch, Kassierer, Auffüller, Mithelfen (doppelt so schnell)",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 6,
       "name": "Einkauf und Lager",
       "detail": "Einkaufs-PC, Lieferant, Lieferzone, Lager, Auffüller, Notration",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 7,
       "name": "Eigene Burger und Preise",
       "detail": "Burger-Editor, Menütafel, Geschmack, Preise, Kundentypen, Kundenwahl, Ruf",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 8,
       "name": "Etappe 1: Burger-Van",
       "detail": "Level 1 bis 5 mit allen Van-Upgrades",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 9,
       "name": "Etappe 2: Burgerbude",
       "detail": "Cutscene, neue Map, Montage-Tisch, Lagerarbeiter",
-      "status": "open"
+      "status": "active"
     },
     {
       "id": 10,
@@ -99,6 +99,22 @@
     {
       "time": "2026-11-30T01:20:10.439Z",
       "text": "Mitarbeiter (Auffüller, Kassierer, Köche) und Einkauf mit Lieferant laufen bereits im Van, werden jetzt verfeinert."
+    },
+    {
+      "time": "2026-11-30T01:26:19.078Z",
+      "text": "Mitarbeiter: Auffüller, Kassierer und Köche arbeiten selbstständig. Steht der Spieler selbst an einer Station, ist sie doppelt so schnell."
+    },
+    {
+      "time": "2026-11-30T01:26:19.099Z",
+      "text": "Einkauf am Laptop, Kurier auf dem Roller, Lieferzone, Lagerkiste, Notration (ein Klassiker alle 10 Sekunden), Kisten können bei vollem Lager direkt zur Station."
+    },
+    {
+      "time": "2026-11-30T01:26:19.121Z",
+      "text": "Burger-Editor an der Menütafel: Zutaten antippen, umsortieren, Rückgängig, Name, Geschmack mit Hinweisen, fairer Preis, Preisregler mit Farbskala und Live-Kaufquote, Kombi-Angebot. Kunden wählen nach Typ, Vorliebe, Geschmack und Preis."
+    },
+    {
+      "time": "2026-11-30T01:26:19.143Z",
+      "text": "Etappe 1 komplett: Van Level 1 bis 5 mit Fritteuse, Kühlschrank, Fenster, Sonnenschirmen, Lichterkette, Markise, Lackierung und Team."
     }
   ]
 }

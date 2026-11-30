@@ -105,27 +105,30 @@ export class Station {
       else if (this.workerHere && this.worker) mul = this.worker.productionMul();
     } else mul = this.playerHere ? 1.25 : 1;
     this.activeT = mul > 0 ? Math.min(1, this.activeT + dt * 3) : Math.max(0, this.activeT - dt * 2);
-    if (mul <= 0 || this.out.full()) { if (this.out.full()) this.cur = null; return; }
+    if (this.out.full()) { this.cur = null; return; }
+    // Notration: Lager und Station leer, kein Geld -> alle 10 Sekunden ein Klassiker
+    if (!this.cur && this.type === 'grill' && this.mode === 'burger' && this.emergencyCheck(dt)) {
+      this.emergencyT += dt;
+      if (this.emergencyT >= SUPPLY.EMERGENCY_INTERVAL) { this.emergencyT = 0; this.finish(g.emergencyProduct(), true); }
+      return;
+    }
+    if (mul <= 0) return;
     if (!this.cur) {
       this.cur = g.chooseProduction(this);
       this.prog = 0;
-      if (!this.cur) {
-        // Notration: Lager und Station leer, kein Geld -> langsam ein Klassiker
-        if (this.type === 'grill' && this.mode === 'burger' && g.needsEmergency()) {
-          this.emergencyT += dt * mul;
-          if (this.emergencyT >= SUPPLY.EMERGENCY_INTERVAL) {
-            this.emergencyT = 0;
-            this.finish(g.emergencyProduct(), true);
-          }
-        }
-        return;
-      }
+      if (!this.cur) return;
     }
     const time = this.cur.time / this.speedMul();
     this.prog += dt * mul / time;
     if (this.type === 'grill' && Math.random() < dt * 9 * this.activeT) g.fx.steam(this.cx + rand(-12, 12), this.cy, (this.def.h || 30) + 4);
     if (this.type === 'fryer' && Math.random() < dt * 5 * this.activeT) g.fx.steam(this.cx - 8, this.cy, (this.def.h || 30) + 2);
     if (this.prog >= 1) this.finish(this.cur, false);
+  }
+  emergencyCheck(dt) {
+    this.emCheckT = (this.emCheckT || 0) - dt;
+    if (this.emCheckT <= 0) { this.emCheckT = 0.5; this.emNeeded = this.game.needsEmergency() && !this.game.chooseProduction(this); }
+    if (!this.emNeeded) this.emergencyT = 0;
+    return this.emNeeded;
   }
   finish(prod, emergency) {
     const g = this.game;
@@ -136,7 +139,7 @@ export class Station {
     this.cur = null; this.prog = 0;
     this.flash = 1;
     g.audio.pop(0.9 + Math.random() * 0.2);
-    if (emergency) g.toast('Notration: ein Klassiker auf Kosten des Hauses', 'info', 'notration');
+    if (emergency) g.ui.toast('Notration: ein Klassiker auf Kosten des Hauses', 'info', 'notration');
   }
   // Zutaten einer Portion (Pack) übernehmen
   acceptPack(pack) {
