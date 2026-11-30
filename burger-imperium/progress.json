@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T01:26:19.143Z",
-  "currentPhase": 9,
+  "updated": "2026-11-30T01:37:19.041Z",
+  "currentPhase": 10,
   "phases": [
     {
       "id": 1,
@@ -54,13 +54,13 @@
       "id": 9,
       "name": "Etappe 2: Burgerbude",
       "detail": "Cutscene, neue Map, Montage-Tisch, Lagerarbeiter",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 10,
       "name": "Etappe 3: Restaurant mit Drive-in",
       "detail": "Innenraum, Autoschlange, zwei Kundenströme, Laderampe, Auto-Nachbestellung",
-      "status": "open"
+      "status": "active"
     },
     {
       "id": 11,
@@ -115,6 +115,10 @@
     {
       "time": "2026-11-30T01:26:19.143Z",
       "text": "Etappe 1 komplett: Van Level 1 bis 5 mit Fritteuse, Kühlschrank, Fenster, Sonnenschirmen, Lichterkette, Markise, Lackierung und Team."
+    },
+    {
+      "time": "2026-11-30T01:37:19.041Z",
+      "text": "Etappe 2: gekaufte Burgerbude an der Straßenecke mit Lagerraum und Regalen, Lieferzone an der Straße, Kleintransporter, zwei Grills, Montage-Tisch (Patty vom Grill, Rest aus dem Lager), Dessert-Station, Saucen-Bar, Werbeaufsteller, Sitzplätze, Lagerarbeiter. Umzug mit Cutscene: Van fährt in die Garage, Bude baut sich aus Einzelteilen auf, Schild mit Name. Theke hält Platz für die vorderen Kunden frei, damit nichts verstopft."
     }
   ]
 }

@@ -24,6 +24,8 @@ export const STATION_TYPES = {
   storage: { name: 'Lager', color: P.orange, h: 32 },
   delivery: { name: 'Lieferzone', color: P.orange, h: 0 },
   tables: { name: 'Stehtische', deco: true },
+  aufsteller: { name: 'Werbeaufsteller', deco: true },
+  saucebar: { name: 'Saucen-Bar', deco: true },
   lights: { name: 'Lichterkette', deco: true },
   awning: { name: 'Markise', deco: true },
 };
@@ -93,7 +95,7 @@ export class Station {
     this.t += dt;
     this.out.cap = this.capacity();
     this.out.update(dt);
-    if (this.popT < 1) this.popT = Math.min(1, this.popT + dt / ANIM.stationPop);
+    if (this.popT < 1 && !this.popHold) this.popT = Math.min(1, this.popT + dt / ANIM.stationPop);
     if (this.shineT < 1) this.shineT = Math.min(1, this.shineT + dt / 0.7);
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 3);
     if (!this.built || !this.isProducer) return;
@@ -398,16 +400,21 @@ const DRAW = {
       front: (c, w, hh) => {
         c.strokeStyle = P.holz; c.lineWidth = 4; c.strokeRect(2, 2, w - 4, hh - 4);
         const items = st.game.boardLines ? st.game.boardLines() : [];
-        c.font = `600 7px ${FONT}`; c.textBaseline = 'middle';
-        let y = 10;
+        const n = Math.min(4, items.length);
+        const lh = Math.min(11, (hh - 10) / Math.max(1, n));
+        let y = 6 + lh / 2;
         for (const it of items.slice(0, 4)) {
           c.globalAlpha = it.soldOut ? 0.4 : 1;
-          c.fillStyle = '#fff'; c.textAlign = 'left';
-          c.fillText(it.name.slice(0, 9), 6, y);
-          c.textAlign = 'right'; c.fillText(String(it.price), w - 6, y);
-          if (it.soldOut) { c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, y); c.lineTo(w - 5, y); c.stroke(); }
+          const pr = String(it.price);
+          c.font = `600 ${Math.min(8, lh * 0.75)}px ${FONT}`;
+          const pw = c.measureText(pr).width;
+          const nameSize = fitFont(c, it.name, w - 14 - pw, Math.min(8, lh * 0.75), 4, 600);
+          c.font = `600 ${nameSize}px ${FONT}`; c.textBaseline = 'middle';
+          c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(it.name, 5, y);
+          c.font = `700 ${Math.min(8, lh * 0.75)}px ${FONT}`; c.fillStyle = P.gelb; c.textAlign = 'right'; c.fillText(pr, w - 5, y);
+          if (it.soldOut) { c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(4, y); c.lineTo(w - 4, y); c.stroke(); }
           c.globalAlpha = 1;
-          y += 10;
+          y += lh;
         }
       },
     });
@@ -415,6 +422,7 @@ const DRAW = {
     rd.box(st.r.x + st.r.w / 2 - 3, st.r.y, 6, st.r.d, z0, '#7A4E25', { stripe: false, lw: 2 });
   },
   storage(rd, st) {
+    if (st.place.look === 'shelves') return shelvesDraw(rd, st);
     const h = st.def.h;
     const fill = st.game.storageFill ? st.game.storageFill() : 0;
     rd.box(st.r.x, st.r.y, st.r.w, st.r.d, h, st.def.color, {
@@ -435,6 +443,34 @@ const DRAW = {
     }
   },
   delivery(rd, st) { /* Bodenmarkierung wird in drawZone gezeichnet */ },
+  aufsteller(rd, st) {
+    // Werbeaufsteller (Kundenstopper) mit dem Namen
+    const name = st.game.state.name || '';
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 50, { top: '#C98A4B', front: '#2F5D3A', side: '#7A4E25', stripe: '#E0B07A', line: LINE }, {
+      front: (c, w, hh) => {
+        c.strokeStyle = P.holz; c.lineWidth = 3; c.strokeRect(2, 2, w - 4, hh - 4);
+        c.save(); c.translate(w / 2, hh * 0.35); c.rotate(-0.08);
+        const sz = fitFont(c, name, w - 8, 10, 4);
+        c.font = `700 ${sz}px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, 0, 0);
+        c.restore();
+        drawBurger(c, w / 2, hh - 6, ['patty', 'kaese', 'salat'], 0.5, 1.4);
+      },
+    });
+  },
+  saucebar(rd, st) {
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 30, P.orange, {
+      top: (c, w, dd) => {
+        const cols = ['#FF6F3C', '#E0B000', '#7A2E12', '#34C759'];
+        for (let i = 0; i < 4; i++) {
+          const x = 8 + i * (w - 16) / 3;
+          c.fillStyle = cols[i]; c.strokeStyle = LINE; c.lineWidth = 1.6;
+          roundRectPath(c, x - 4, dd * 0.15 - 12, 8, 16, 3); c.fill(); c.stroke();
+          c.fillStyle = '#fff'; c.fillRect(x - 1.5, dd * 0.15 - 16, 3, 5);
+        }
+      },
+      front: (c, w, hh) => { c.font = `700 9px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SAUCEN', w / 2, hh / 2); },
+    });
+  },
   tables(rd, st) {
     for (const [dx, dy] of [[0.25, 0.25], [0.65, 0.65]]) {
       const x = st.r.x + st.r.w * dx, y = st.r.y + st.r.d * dy;
@@ -443,7 +479,7 @@ const DRAW = {
   },
   lights(rd, st) {
     const c = rd.ctx;
-    const z = 80;
+    const z = st.place.z || 80;
     const x0 = st.r.x, x1 = st.r.x + st.r.w, y = st.r.y;
     c.save();
     c.strokeStyle = LINE; c.lineWidth = 1.6;
@@ -498,6 +534,38 @@ const DRAW = {
     void alpha;
   },
 };
+// Lager mit Regalen: Füllstand als Kisten in den Fächern
+function shelvesDraw(rd, st) {
+  const h = 66;
+  const fill = st.game.storageFill ? st.game.storageFill() : 0;
+  const r = st.r;
+  rd.box(r.x, r.y, r.w, r.d, h, P.orange, {
+    front: (c, w, hh) => {
+      c.fillStyle = 'rgba(43,45,66,0.55)'; c.fillRect(4, 4, w - 8, hh - 8);
+      c.fillStyle = P.orange;
+      for (let i = 1; i < 3; i++) c.fillRect(0, i * hh / 3 - 3, w, 6);
+      const slots = Math.floor((w - 8) / 22) * 3;
+      const n = Math.round(fill * slots);
+      let k = 0;
+      for (let row = 2; row >= 0 && k < n; row--) {
+        for (let x = 8; x < w - 20 && k < n; x += 22) {
+          drawCrate(c, x + 10, (row + 1) * hh / 3 - 4, ['#8B4513', '#E8A54B', '#34C759', '#FFD60A', '#FF3B30'][k % 5], 0.62);
+          k++;
+        }
+      }
+    },
+  });
+  const c = rd.ctx;
+  const lab = (st.place.label || 'Lager').toUpperCase();
+  const X = rd.px(r.x + r.w / 2, h + 10), Y = r.y * GY - h - 10;
+  c.save(); c.translate(X, Y);
+  c.font = `700 11px ${FONT}`;
+  const tw = c.measureText(lab).width + 16;
+  roundRectPath(c, -tw / 2, -10, tw, 20, 8); c.fillStyle = P.orange; c.fill(); c.lineWidth = 2.4; c.strokeStyle = LINE; c.stroke();
+  outlinedText(c, lab, 0, 0.5, 11, '#fff', LINE);
+  c.restore();
+}
+
 function mixPatty(p) {
   // roh (rosa) -> gebraten (braun)
   const t = clamp(p, 0, 1);

@@ -140,7 +140,7 @@ export class Supply {
     const set = this.g.trackedSet();
     return ORDER.filter(i => set.has(i)).concat([...set].filter(i => !ORDER.includes(i)));
   }
-  cap() { const s = this.station('storage'); if (!s) return 0; return (s.place.cap || 150) + (this.g.stationUpgrades(s.id).kapazitaet || 0) * Math.round((s.place.cap || 150) * 0.5); }
+  cap() { const s = this.station('storage'); if (!s) return 0; return (s.place.cap || 150) + (this.g.stationUpgrades(s.id).kapazitaet || 0) * Math.round((s.place.cap || 150) * 0.5) + (this.loc.effects.storageBonus || 0); }
   used() { let n = 0; for (const k in this.loc.storage) n += this.loc.storage[k]; return n; }
   fill() { const c = this.cap(); return c ? clamp(this.used() / c, 0, 1) : 0; }
   zoneCount() { return this.zone ? this.zone.n : 0; }

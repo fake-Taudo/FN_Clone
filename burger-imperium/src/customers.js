@@ -299,9 +299,37 @@ export class Customers {
     g.onOrder(c);
   }
 
+  // Sicherheitsventil: Ist die Ablage voll und vorne kann niemand bedient werden,
+  // nimmt ein Passant ein übriges Produkt zum halben Preis mit. Nie Stillstand.
+  unclog(counter, dt) {
+    const g = this.game;
+    const full = counter.items.full();
+    const front = counter.queue.slice(0, this.serveSlots(counter)).filter(c => c.state === 'counter');
+    const pool0 = counter.items.items.map(it => it.p);
+    const serviceable = front.some(c => { const pool = pool0.slice(); return c.order.items.every(pid => { const k = pool.indexOf(pid); if (k < 0) return false; pool.splice(k, 1); return true; }); });
+    if (!full || serviceable || !front.length) { counter.blockedT = 0; return; }
+    counter.blockedT = (counter.blockedT || 0) + dt;
+    if (counter.blockedT < 3) return;
+    counter.blockedT = 0;
+    // Produkt, das die vorderen Kunden nicht brauchen
+    const K = this.serveSlots(counter) + 2;
+    const needed = [];
+    counter.queue.slice(0, K).forEach(c => { if (c.order) needed.push(...c.order.items); });
+    let idx = -1;
+    for (let k = 0; k < counter.items.n; k++) { const pid = counter.items.items[k].p; const j = needed.indexOf(pid); if (j >= 0) needed.splice(j, 1); else { idx = k; break; } }
+    if (idx < 0) idx = 0;
+    const t = counter.items.take(idx);
+    const info = g.productInfo(t.item.p);
+    const price = info ? Math.round(g.priceOf(t.item.p, info) * 0.5) : 1;
+    g.sink(t.item, t.from, { x: t.from.x + 60, y: t.from.y + 90, z: 0 });
+    g.earn(price, t.from.x, t.from.y, 40);
+    g.ui.toast('Ein Passant nimmt ein übriges Produkt zum halben Preis mit.', 'info', 'passant');
+  }
+
   // Bedienung: Kassierer da und alle bestellten Produkte auf der Ablage
   serve(counter, dt) {
     const g = this.game;
+    this.unclog(counter, dt);
     if (!counter.hasCashier()) { counter.serveT = 0; return; }
     const mul = counter.playerHere ? g.helpFactor() : (counter.cashier ? counter.cashier.productionMul() : 1);
     counter.serveT += dt * mul;

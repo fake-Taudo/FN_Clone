@@ -21,6 +21,7 @@ import { GameAudio } from './audio.js';
 import { newState, newLoc, loadState, saveState } from './save.js';
 import { UI } from './ui.js';
 import { Editor } from './editor.js';
+import { startStageMove } from './cutscene.js';
 
 const T = VIEW.TILE;
 const GY = VIEW.GY;
@@ -85,6 +86,7 @@ class Game {
     window.addEventListener('keydown', e => this.onKey(e, true));
     window.addEventListener('keyup', e => this.onKey(e, false));
     window.addEventListener('blur', () => { this.keys = {}; });
+    this.canvas.addEventListener('pointerdown', () => { if (this.cutscene) this.skipCutscene(); });
     window.addEventListener('beforeunload', () => this.save());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
     this.running = true;
@@ -178,6 +180,14 @@ class Game {
     this.workers.restore();
     this.refreshBuildSpots();
     this.applyTracked(true);
+    // Neuer Standort: Startvorrat, damit es sofort losgehen kann
+    if (!this.loc.started) {
+      this.loc.started = true;
+      for (const ing of this.trackedSet()) {
+        this.loc.storage[ing] = (this.loc.storage[ing] || 0) + (this.stage.startStock || 30);
+        for (const s of this.stations.values()) if (s.built && stationInputs(s, this).includes(ing)) this.stationSupply(s.id)[ing] = s.stockCap();
+      }
+    }
     this.rd.invalidateFloor();
     const cam = Pt(def.camStart || def.playerStart);
     this.camX.snap(ps.x); this.camY.snap(ps.y);
@@ -232,6 +242,15 @@ class Game {
     this.updateSinks(dt);
     this.updateHints();
     this.world.time = this.time;
+    // Hinweis, wenn das Lager voll ist und Stationen hungern
+    this.lagerHintT = (this.lagerHintT || 0) - dt;
+    if (this.lagerHintT <= 0 && this.supply.storage()) {
+      this.lagerHintT = 3;
+      if (this.supply.used() >= this.supply.cap() - 2 && this.supply.zoneCount() > 0) {
+        const starving = [...this.stations.values()].some(s => s.built && s.isProducer && s.needs().some(n => n.ratio === 0 && (this.loc.storage[n.ing] || 0) === 0));
+        if (starving) this.ui.toast('Das Lager ist voll! Bring Kisten direkt zur Station oder baue das Lager aus.', 'warn', 'lagerVollHint', 4);
+      }
+    }
     // Ruf leicht Richtung Mitte erholen, wenn er niedrig ist
     if (this.loc.reputation < 2) this.loc.reputation += dt * 0.004;
     this.loc.reputation = clamp(this.loc.reputation, REPUTATION.MIN, REPUTATION.MAX);
@@ -330,6 +349,19 @@ class Game {
         }
       }
     }
+    // 1a) Gebratene Patties am Montage-Tisch abgeben
+    if (s.type === 'assembly' && p.dropCd <= 0) {
+      const i = st.findIndex(it => it.k === 'patty');
+      const sup = this.stationSupply(s.id);
+      if (i >= 0 && (sup.pattyFertig || 0) < s.stockCap()) {
+        const t = st.take(i);
+        this.sink(t.item, t.from, { x: s.cx, y: s.cy, z: (s.def.h || 30) + 4 }, () => { sup.pattyFertig = (sup.pattyFertig || 0) + 1; this.offersCache = null; });
+        p.dropCd = PLAYER.DROP_INTERVAL;
+        p.anim.hop(2);
+        this.audio.drop(0);
+        return;
+      }
+    }
     // 1b) Ganze Lieferkisten direkt an der Station auspacken (falls das Lager voll ist)
     if (p.dropCd <= 0) {
       const inputs = stationInputs(s, this);
@@ -363,11 +395,43 @@ class Game {
     }
   }
 
+  // Nimmt die Theke dieses Produkt an? Nur was bestellt ist (plus kleiner Puffer),
+  // damit die Ablage nie mit Unbestelltem verstopft.
+  demandAt(c, pid) {
+    let n = 0;
+    for (const cu of c.queue || []) if (cu.order && (cu.state === 'queue' || cu.state === 'counter')) for (const x of cu.order.items) if (x === pid) n++;
+    return n;
+  }
+  // Platz auf der Theke wird für die vordersten Kunden freigehalten: Produkte für
+  // Kunden weiter hinten dürfen nur in freie Plätze, die nicht reserviert sind.
+  counterAccepts(c, pid) {
+    if (c.items.full()) return false;
+    const pool = c.items.items.map(it => it.p);
+    const K = this.customers.serveSlots(c) + 2;
+    let missingNear = 0, near = 0, far = 0;
+    const q = c.queue || [];
+    for (let i = 0; i < q.length; i++) {
+      const cu = q[i];
+      if (!cu.order || (cu.state !== 'queue' && cu.state !== 'counter')) continue;
+      for (const x of cu.order.items) {
+        const k = pool.indexOf(x);
+        if (k >= 0) { pool.splice(k, 1); continue; }
+        if (i < K) { missingNear++; if (x === pid) near++; } else if (x === pid) far++;
+      }
+    }
+    if (near > 0) return true;
+    const free = c.items.free();
+    if (far > 0) return free > missingNear + 1;
+    // gar nicht bestellt: höchstens ein Stück als Puffer, und nur wenn viel frei ist
+    return free > missingNear + 3 && c.items.count(it => it.p === pid) < 1;
+  }
   interactCounter(c, p, dt) {
     const st = p.stack;
     if (p.dropCd > 0) return;
-    const i = st.findIndex(it => ['burger', 'pommes', 'getraenk', 'dessert'].includes(it.k));
-    if (i < 0 || c.items.full()) return;
+    // Bestelltes zuerst; der Spieler darf aber alles ablegen, solange Platz ist
+    let i = st.findIndex(it => ['burger', 'pommes', 'getraenk', 'dessert'].includes(it.k) && this.counterAccepts(c, it.p));
+    if (i < 0 && !c.items.full()) i = st.findIndex(it => ['burger', 'pommes', 'getraenk', 'dessert'].includes(it.k));
+    if (i < 0) return;
     const t = st.take(i);
     c.items.push(t.item, t.from);
     p.dropCd = PLAYER.DROP_INTERVAL;
@@ -449,7 +513,7 @@ class Game {
   }
   productInfo(pid) {
     const pl = this.priceLevel();
-    const locMul = this.milestoneMul() * (this.stage.fairMul || 1);
+    const locMul = this.milestoneMul() * (this.stage.fairMul || 1) * (this.loc.effects.fairMul || 1);
     if (pid.startsWith('b:')) {
       const rec = this.recipe(pid.slice(2));
       if (!rec) return null;
@@ -552,6 +616,12 @@ class Game {
     }
     if (st.type === 'grill' && st.mode === 'patty') {
       if (!has('patty')) return null;
+      // nicht endlos Patties braten: Bedarf an Burgern + kleiner Vorrat
+      let patties = this.existing('patty');
+      for (const a of this.stations.values()) if (a.type === 'assembly') patties += (this.stationSupply(a.id).pattyFertig || 0);
+      let burgerDemand = 0;
+      for (const r of this.menuBurgers()) { const pid = 'b:' + r.id; burgerDemand += Math.max(0, this.demand(pid) - this.existing(pid)) * r.layers.filter(l => l === 'patty' || l === 'premium').length; }
+      if (patties >= burgerDemand + 4) return null;
       return { k: 'patty', pid: 'patty', layers: ['patty'], time: st.def.baseTime };
     }
     const prodId = st.def.product;
@@ -719,6 +789,8 @@ class Game {
         if (k === 'serveSlots') e.serveSlots = Math.max(e.serveSlots || 1, v);
         else if (k === 'queueCap') e.queueCap = (e.queueCap || 0) + v;
         else if (k === 'spawnMul') e.spawnMul = (e.spawnMul || 1) * v;
+        else if (k === 'fairMul') e.fairMul = (e.fairMul || 1) * v;
+        else if (k === 'storageBonus') e.storageBonus = (e.storageBonus || 0) + v;
         else if (k === 'reputationBonus') this.loc.reputation = Math.min(REPUTATION.MAX, this.loc.reputation + v * 2);
         else e[k] = v;
       }
@@ -851,7 +923,7 @@ class Game {
     if (!this.spend(cost)) return;
     this.startStageCutscene(id);
   }
-  startStageCutscene(id) { this.loadLocation(id); this.save(); this.ui.banner(this.state.name, STAGES[id].name, { name: true, dur: 3 }); }
+  startStageCutscene(id) { startStageMove(this, id); }
   resetGame() { localStorage.clear(); location.reload(); }
 
   // ---------------------------------------------------------------------------
@@ -926,16 +998,21 @@ class Game {
     c.fillRect(0, 0, rd.w, rd.h);
     rd.beginWorld();
     rd.drawFloor(this.stage.id + ':' + (this.loc.effects.floorRev || 0), (g, x0, y0, x1, y1) => this.world.paint(g, x0, y0, x1, y1), this.world.bounds);
+    // bewegliche Bodenflächen (Van-Boden)
+    if (this.world.driveX) { c.save(); c.translate(this.world.driveX, this.world.driveBob || 0); this.world.paintDynamic(c); c.restore(); }
+    else this.world.paintDynamic(c);
     // Zonen am Boden
     const t = this.time;
     this.supply.drawFloor(rd, t);
-    for (const s of this.stations.values()) s.drawZone(rd, t);
-    for (const cn of this.world.counters) if (cn.active !== false) cn.drawZone(rd, t);
-    this.drawBuildSpotsFloor(rd, t);
+    if (!this.cutscene) {
+      for (const s of this.stations.values()) s.drawZone(rd, t);
+      for (const cn of this.world.counters) if (cn.active !== false) cn.drawZone(rd, t);
+      this.drawBuildSpotsFloor(rd, t);
+    }
     // Schatten
     for (const s of this.world.statics) { if (s.shadow) s.shadow(rd); else if (s.h) rd.shadowRect(s.r.x, s.r.y, s.r.w, s.r.d, s.h); }
     for (const s of this.stations.values()) s.drawShadow(rd);
-    this.player.drawShadow(rd);
+    if (!this.cutscene || !this.cutscene.hideChars) this.player.drawShadow(rd);
     for (const cu of this.customers.list) cu.drawShadow(rd);
     for (const w of this.workers.list) w.drawShadow(rd);
     this.supply.drawShadows(rd);
@@ -952,8 +1029,26 @@ class Game {
     list.sort((a, b) => a.sortY - b.sortY);
     const head = { x: this.player.rx, y: this.player.ry * GY - 38 };
     let afterPlayer = false;
+    const cs = this.cutscene;
+    const vanParts = this.stage.vanParts;
+    const drive = this.world.driveX || 0;
     for (const d of list) {
-      if (d.kind === 'player') { afterPlayer = true; d.ent.draw(rd); continue; }
+      if (d.kind === 'player') { afterPlayer = true; if (!cs || !cs.hideChars) d.ent.draw(rd); continue; }
+      if (cs && cs.hideChars && d.kind === 'worker') continue;
+      // Van fährt in der Zwischensequenz weg
+      const moves = drive && (d.kind === 'counter' || (d.kind === 'static' && d.ent.structure) || (d.kind === 'station' && vanParts && vanParts.includes(d.ent.id)));
+      // Bauteile fallen mit Overshoot ein
+      const ap = d.kind === 'static' && d.ent.appear != null && d.ent.appear < 1 ? d.ent.appear : 1;
+      if (ap <= 0) continue;
+      if (moves || ap < 1) {
+        c.save();
+        if (moves) c.translate(drive, this.world.driveBob || 0);
+        if (ap < 1) {
+          const e = d.ent, ax = rd.px(e.r.x + e.r.w / 2, 0), ay = (e.r.y + e.r.d) * GY;
+          const sc = Ease.pop(ap);
+          c.translate(ax, ay - (1 - Ease.outCubic(ap)) * 80); c.scale(sc, sc); c.translate(-ax, -ay);
+        }
+      }
       let alpha2 = 1;
       if (afterPlayer && (d.kind === 'static' || d.kind === 'station')) {
         const e = d.ent, r = e.r, h = d.kind === 'static' ? (e.h || 0) : (e.def.h || 0);
@@ -965,10 +1060,11 @@ class Game {
       }
       switch (d.kind) {
         case 'static': d.ent.draw(rd, alpha2 < 1 ? alpha2 : undefined); break;
-        case 'station': d.ent.draw(rd, alpha2); break;
+        case 'station': if (!d.ent.popHold) d.ent.draw(rd, alpha2); break;
         case 'counter': d.ent.drawRegister(rd); d.ent.drawItems(rd); break;
         default: d.ent.draw(rd);
       }
+      if (moves || ap < 1) c.restore();
     }
     // fliegende Gegenstände in Behälter
     for (const s of this.sinks) {
@@ -980,8 +1076,7 @@ class Game {
     this.drawParticles(rd, false);
     for (const cu of this.customers.list) cu.drawOverlay(rd);
     for (const w of this.workers.list) w.drawOverlay && w.drawOverlay(rd);
-    this.drawBuildSpotLabels(rd, t);
-    this.drawStationLabels(rd, t);
+    if (!this.cutscene) { this.drawBuildSpotLabels(rd, t); this.drawStationLabels(rd, t); }
     this.supply.drawOverlay(rd, t);
     this.drawHint(rd, t);
     this.drawPopups(rd);

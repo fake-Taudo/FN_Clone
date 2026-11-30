@@ -161,6 +161,7 @@ export function itemHeight(it) {
     case 'dessert': return 20;
     case 'crate': return 15;
     case 'pack': return 14;
+    case 'patty': return 8;
     default: return 14;
   }
 }
@@ -230,6 +231,13 @@ export function drawItem(rd, it, X, Y, scale = 0.72, squash = 0) {
       case 'dessert': drawDessert(g, 20, 42, 1); break;
       case 'crate': drawCrate(g, 18, 42, (INGREDIENTS[it.ing] || {}).color || '#ccc', 1); break;
       case 'pack': drawPack(g, 20, 42, (INGREDIENTS[it.ing] || {}).color || '#ccc', 1); break;
+      case 'patty': {
+        g.lineWidth = 2.2; g.strokeStyle = LINE;
+        g.fillStyle = '#6B3410'; g.beginPath(); g.ellipse(20, 38, 13, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#8B4513'; g.beginPath(); g.ellipse(20, 34, 13, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(13, 34); g.lineTo(18, 34); g.moveTo(22, 33); g.lineTo(27, 33); g.stroke();
+        break;
+      }
       default: g.fillStyle = '#ccc'; g.fillRect(10, 20, 20, 20);
     }
   });
@@ -256,6 +264,7 @@ const GROUND = {
 
 export function paintGround(c, def, x0, y0, x1, y1) {
   for (const g of def.groundR) {
+    if (g.dynamic) continue;
     const ix0 = Math.max(x0, g.x), ix1 = Math.min(x1, g.x + g.w), iy0 = Math.max(y0, g.y), iy1 = Math.min(y1, g.y + g.d);
     if (ix0 >= ix1 || iy0 >= iy1) continue;
     const gd = GROUND[g.type] || GROUND.asphalt;
@@ -522,8 +531,48 @@ export function signDraw(rd, s, w, opts = {}) {
   }
 }
 
+function backWallDraw(rd, s, a) {
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', {
+    alpha: a,
+    front: (g, ww, hh) => {
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(4, 18, ww - 8, hh - 22);
+      g.strokeStyle = 'rgba(43,45,66,0.09)'; g.lineWidth = 1;
+      for (let x = 4; x < ww - 4; x += 14) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, hh - 4); g.stroke(); }
+      for (let y = 18; y < hh - 4; y += 14) { g.beginPath(); g.moveTo(4, y); g.lineTo(ww - 4, y); g.stroke(); }
+      g.fillStyle = BRAND.main; g.fillRect(0, 4, ww, 8);
+      g.fillStyle = BRAND.accent; g.fillRect(0, 12, ww, 3);
+    },
+  });
+}
+function counterDraw(rd, s, a) {
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, { top: '#D8DEE9', front: BRAND.main, side: darken(BRAND.main, 0.25), stripe: '#fff', line: LINE }, {
+    alpha: a,
+    front: (g, ww, hh) => {
+      g.fillStyle = BRAND.accent; g.fillRect(0, hh - 8, ww, 8);
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let x = 16; x < ww - 10; x += 34) { g.beginPath(); g.arc(x, hh * 0.42, 4, 0, Math.PI * 2); g.fill(); }
+    },
+  });
+}
+function benchDraw(rd, r) {
+  rd.box(r.x + 4, r.y + 4, 6, r.d - 8, 14, '#5A5F7A', { stripe: false, lw: 2 });
+  rd.box(r.x + r.w - 10, r.y + 4, 6, r.d - 8, 14, '#5A5F7A', { stripe: false, lw: 2 });
+  rd.box(r.x, r.y, r.w, r.d, 5, '#C98A4B', { z0: 14, lw: 2.4 });
+  rd.box(r.x, r.y, r.w, 4, 16, '#C98A4B', { z0: 19, lw: 2.4 });
+}
+function binDraw(rd, r) {
+  rd.box(r.x, r.y, r.w, r.d, 24, '#34C759', { lw: 2.4, front: (g, w, h) => { g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(3, 5, w - 6, 3); } });
+  rd.box(r.x - 1, r.y - 1, r.w + 2, r.d + 2, 4, '#2E9E44', { z0: 24, lw: 2.2 });
+}
+function hydrantDraw(rd, r) {
+  rd.box(r.x + 2, r.y + 2, r.w - 4, r.d - 4, 22, '#FF3B30', { lw: 2.2 });
+  rd.box(r.x, r.y + 4, r.w, r.d - 8, 6, '#FF3B30', { z0: 12, lw: 2 });
+}
+
 const STRUCT_DRAW = {
-  wall: (rd, s, w, a) => (s.part === 'vanBack' ? vanBackDraw(rd, s, w) : s.part === 'vanSide' ? vanSideDraw(rd, s, w) : rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a })),
+  wall: (rd, s, w, a) => (s.part === 'vanBack' ? vanBackDraw(rd, s, w) : s.part === 'vanSide' ? vanSideDraw(rd, s, w) : s.part === 'back' ? backWallDraw(rd, s, a) : rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a })),
+  lowwall: (rd, s, w, a) => rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a, front: (g, ww, hh) => { g.fillStyle = BRAND.accent; g.fillRect(0, hh - 7, ww, 7); } }),
+  counter: (rd, s, w, a) => counterDraw(rd, s, a),
   cab: (rd, s, w) => cabDraw(rd, s, w),
   vanfront: (rd, s, w, a) => vanFrontDraw(rd, s, w, a),
   sign: (rd, s, w) => signDraw(rd, s, w, w.signFx || {}),
@@ -558,6 +607,9 @@ export class World {
       case 'cartcorral': this.addSolid(r); item.draw = rd => cartCorralDraw(rd, r); item.h = 26; break;
       case 'tree': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 8, y: cy - 5, w: 16, d: 10 }); item.sortY = cy + 3; item.draw = rd => treeDraw(rd, r, this.time); item.h = 100; item.tall = true; item.shadow = rd => rd.shadowEllipse(cx + 6, cy + 2, 34, 13, 0.16); break; }
       case 'lamp': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 4, y: cy - 3, w: 8, d: 6 }); item.sortY = cy + 2; item.draw = rd => lampDraw(rd, r, this.time, false); item.h = 100; item.shadow = rd => rd.shadowEllipse(cx + 2, cy + 1, 8, 4, 0.18); break; }
+      case 'bench': this.addSolid(r); item.draw = rd => benchDraw(rd, r); item.h = 35; break;
+      case 'bin': this.addSolid(r); item.draw = rd => binDraw(rd, r); item.h = 28; break;
+      case 'hydrant': this.addSolid(r); item.draw = rd => hydrantDraw(rd, r); item.h = 22; break;
       case 'bush': item.draw = rd => bushDraw(rd, r); item.h = 20; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2 + 4, r.y + r.d / 2 + 2, r.w * 0.55, r.d * 0.45, 0.16); this.addSolid({ x: r.x + 4, y: r.y + 4, w: r.w - 8, d: r.d - 8 }); break;
       default: item.draw = () => {};
     }
@@ -570,10 +622,23 @@ export class World {
     if (s.type === 'sign') { item.sortY = r.y + r.d + 0.5; item.shadow = () => {}; }
     item.draw = (rd, alpha) => STRUCT_DRAW[s.type](rd, item.s, this, alpha);
     item.fadeable = s.type === 'vanfront' || s.type === 'cab' || s.type === 'wall';
+    item.structure = true;
+    item.appear = 1;
     this.statics.push(item);
   }
   rebuildNav() { this.nav.build(this.solids, 12); }
   paint(c, x0, y0, x1, y1) { paintGround(c, this, x0, y0, x1, y1); }
+  // Bodenflächen, die sich bewegen können (z. B. Van-Boden in der Zwischensequenz)
+  paintDynamic(c) {
+    for (const g of this.groundR) {
+      if (!g.dynamic) continue;
+      c.fillStyle = g.color || (GROUND[g.type] || GROUND.asphalt).base;
+      c.fillRect(g.x, g.y * GY, g.w, g.d * GY);
+      c.save(); c.beginPath(); c.rect(g.x, g.y * GY, g.w, g.d * GY); c.clip();
+      detail(c, g.type, g.x, g.y, g.x + g.w, g.y + g.d, g);
+      c.restore();
+    }
+  }
   paintLevel() {
     const painted = this.loc && this.loc.effects && this.loc.effects.paint;
     return painted

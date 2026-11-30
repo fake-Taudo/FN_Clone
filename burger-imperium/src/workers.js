@@ -127,11 +127,22 @@ export class Worker {
       const c = this.bestCounter();
       const sp = this.standPoint(c.zone, -0.6);
       this.moveTo(sp.x, sp.y);
-      if (this.inZone(c.zone) && this.dropCd <= 0 && !c.items.full()) {
-        const t = this.stack.take(this.stack.n - 1);
-        c.items.push(t.item, t.from);
-        this.dropCd = PLAYER.DROP_INTERVAL * 1.5; this.anim.hop(2);
-        g.audio.drop(c.items.n);
+      if (this.inZone(c.zone) && this.dropCd <= 0) {
+        const i = this.stack.findIndex(it => g.counterAccepts(c, it.p));
+        if (i >= 0) {
+          const t = this.stack.take(i);
+          c.items.push(t.item, t.from);
+          this.dropCd = PLAYER.DROP_INTERVAL * 1.5; this.anim.hop(2);
+          g.audio.drop(c.items.n);
+          this.holdT = 0;
+        } else {
+          // nichts davon wird gerade gebraucht: kurz warten, dann zurück an die Station
+          this.holdT = (this.holdT || 0) + dt;
+          if (this.holdT > 4 && s.out.free() >= this.stack.n) {
+            while (this.stack.n) { const t = this.stack.take(this.stack.n - 1); s.out.push(t.item, t.from); }
+            this.holdT = 0;
+          }
+        }
       }
       return;
     }
@@ -143,8 +154,10 @@ export class Worker {
     // Tragen, wenn genug fertig ist oder etwas dringend gebraucht wird
     const cap = this.capacity();
     const urgent = s.out.items.some(it => g.demand(it.p) > this.onCounters(it.p));
-    const enough = s.out.n >= cap || s.out.full() || (s.out.n > 0 && (urgent || !s.cur));
-    if (enough && this.pickCd <= 0 && !this.stack.full() && s.out.n > 0) {
+    const c0 = this.bestCounter();
+    const wanted = s.out.items.some(it => g.counterAccepts(c0, it.p));
+    const enough = wanted && (s.out.n >= cap || s.out.full() || (s.out.n > 0 && (urgent || !s.cur)));
+    if ((enough || this.collecting) && this.pickCd <= 0 && !this.stack.full() && s.out.n > 0) {
       const t = s.out.take(s.out.n - 1);
       this.stack.push(t.item, t.from);
       this.pickCd = PLAYER.PICK_INTERVAL * 1.3; this.anim.hop(2.4);
@@ -223,31 +236,66 @@ export class Worker {
     this.runIdle();
   }
 
-  // Lagerarbeiter: Lieferzone -> Lager
+  // Lagerarbeiter: Lieferzone -> Lager. Ist das Lager voll, bringt er Kisten,
+  // die eine Station braucht, direkt dorthin und lässt den Rest in der Zone.
   runWarehouse(dt) {
     const g = this.g, sup = g.supply;
     const store = sup.storage(), del = sup.delivery();
     if (!store || !del) return this.runIdle();
-    const crates = this.stack.count(it => it.k === 'crate');
-    if (crates > 0) {
-      const sp = this.standPoint(store.zone, -0.8);
+    const full = sup.used() >= sup.cap() - 2;
+    const needs = ing => [...g.stations.values()].find(s => s.built && s.isProducer && s.needs().some(n => n.ing === ing && n.missing >= 1));
+    const crate = this.stack.items.find(it => it.k === 'crate');
+    if (crate) {
+      if (!full) {
+        const sp = this.standPoint(store.zone, -0.8);
+        this.moveTo(sp.x, sp.y);
+        if (this.inZone(store.zone)) sup.interactStorage(this, dt, null, { noPick: true });
+        this.full = false;
+        return;
+      }
+      const target = needs(crate.ing);
+      if (target) {
+        const sp = this.standPoint(target.zone, 0.7);
+        this.moveTo(sp.x, sp.y);
+        if (this.inZone(target.zone) && this.dropCd <= 0) {
+          const sup2 = g.stationSupply(target.id);
+          const space = target.stockCap() + SUPPLY.PACK_SIZE - (sup2[crate.ing] || 0);
+          const n = Math.min(space, crate.n);
+          if (n > 0) {
+            sup2[crate.ing] = (sup2[crate.ing] || 0) + n; crate.n -= n;
+            if (crate.n <= 0) { const t = this.stack.take(this.stack.items.indexOf(crate)); g.sink(t.item, t.from, { x: target.cx, y: target.cy, z: 34 }); }
+            this.dropCd = PLAYER.DROP_INTERVAL * 2; this.anim.hop(2);
+            g.offersCache = null;
+          }
+        }
+        return;
+      }
+      // keiner braucht die Kiste: zurück in die Lieferzone
+      const sp = { x: del.zone.x + del.zone.w / 2, y: del.zone.y + del.zone.d / 2 };
       this.moveTo(sp.x, sp.y);
-      if (this.inZone(store.zone)) {
-        sup.interactStorage(this, dt, null, { noPick: true });
-        this.waitT = (this.waitT || 0) + dt;
-        if (this.waitT > 2.5 && sup.used() + this.stack.items[0].n > sup.cap()) this.full = true;
+      this.full = true;
+      if (this.inZone(del.zone) && this.dropCd <= 0) {
+        const t = this.stack.take(this.stack.items.indexOf(crate));
+        sup.zone.push(t.item, t.from);
+        this.dropCd = PLAYER.DROP_INTERVAL * 2;
       }
       return;
     }
-    this.waitT = 0; this.full = false;
-    if (sup.zoneCount() > 0 && sup.used() < sup.cap()) {
-      const sp = { x: del.zone.x + del.zone.w / 2, y: del.zone.y + del.zone.d / 2 };
-      this.moveTo(sp.x, sp.y);
-      if (this.inZone(del.zone)) {
-        sup.interactDelivery(this, dt);
-        if (this.stack.full() || sup.zoneCount() === 0) this.goal = null;
+    this.full = false;
+    if (sup.zoneCount() > 0) {
+      // bei vollem Lager nur Kisten holen, die eine Station braucht
+      const pickIdx = full ? sup.zone.findIndex(it => !!needs(it.ing)) : sup.zone.n - 1;
+      if (pickIdx >= 0) {
+        const sp = { x: del.zone.x + del.zone.w / 2, y: del.zone.y + del.zone.d / 2 };
+        this.moveTo(sp.x, sp.y);
+        if (this.inZone(del.zone) && this.pickCd <= 0 && !this.stack.full()) {
+          const t = sup.zone.take(pickIdx);
+          this.stack.push(t.item, t.from);
+          this.pickCd = PLAYER.PICK_INTERVAL * 1.4; this.anim.hop(2.4);
+          if (full || sup.zoneCount() === 0) this.goal = null;
+        }
+        return;
       }
-      return;
     }
     this.runIdle();
   }
