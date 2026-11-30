@@ -33,6 +33,9 @@ export class Customer {
     this.bubbleT = 0; this.bubbleKind = null; this.bubbleIcon = null;
     this.reactions = []; // { icon, t }
     this.idleKind = Math.floor(Math.random() * 3);
+    // Stammkunden (ab dem Restaurant): Stern-Abzeichen, treu und großzügig
+    this.regular = !this.car && (game.stage.id === 'restaurant' || game.stage.branch || game.stage.flagship) && Math.random() < 0.12;
+    if (this.regular) { this.patience *= 1.4; this.pref = null; }
     this.hands = new ItemStack(4, (i, items) => {
       let z = 16; for (let j = 0; j < i; j++) z += itemHeight(items[j]) * 0.8;
       return { x: this.rx + this.facing * 4, y: this.ry + 4, z };
@@ -132,6 +135,7 @@ export class Customer {
       const p = this.hands.pos(i);
       drawItem(rd, this.hands.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.6);
     }
+    if (this.regular) drawIcon(c, 'star', this.rx - 13, this.ry * GY - 44 - (this.bob || 0), 13);
   }
 
   drawCar(rd) {

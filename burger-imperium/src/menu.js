@@ -136,8 +136,8 @@ export function chooseOrder(cust, offers, combo, kInfo) {
   const budget = T.budget * kInfo.fair;
   for (const o of tasty) {
     const r = o.price / Math.max(0.01, o.fair);
-    let a = acceptance(cust.type, r, o.taste);
-    if (o.price > budget) a = 0;
+    let a = acceptance(cust.type, cust.regular ? r * 0.85 : r, o.taste);
+    if (o.price > budget * (cust.regular ? 1.3 : 1)) a = 0;
     if (Math.random() >= a) continue;
     const u = util(o) + (1 - r) * 0.35;
     if (u > bestU) { bestU = u; best = o; }

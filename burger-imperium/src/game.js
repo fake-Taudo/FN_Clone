@@ -729,7 +729,7 @@ class Game {
   }
   completeSale(c, counter) {
     const o = c.order;
-    const tipBase = o.total * ECON.TIP_MAX * CUSTOMER_TYPES[c.type].tipMul;
+    const tipBase = o.total * ECON.TIP_MAX * CUSTOMER_TYPES[c.type].tipMul * (c.regular ? 1.6 : 1);
     const waitFactor = clamp(1 - c.waitT / (CUSTOMERS_WAIT * c.patience), 0, 1);
     const tip = Math.round(tipBase * waitFactor * rand(0.3, 1) * (this.event ? EVENTS.TIP_MUL : 1));
     const amount = Math.round((o.total + tip) * this.incomeMul());

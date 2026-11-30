@@ -263,6 +263,11 @@ export class Renderer {
   }
 }
 
+// Hilfsfunktionen mit sprechenden Namen (Quader, Schatten), damit Sprites später
+// austauschbar sind: drawBox(rd, x, y, breite, tiefe, hoehe, farben, opt)
+export function drawBox(rd, x, y, w, d, h, colors, opt) { return rd.box(x, y, w, d, h, colors, opt); }
+export function drawShadow(rd, x, y, w, d, h) { return d == null ? rd.shadowEllipse(x, y, w, w * 0.42) : rd.shadowRect(x, y, w, d, h); }
+
 // ---------------------------------------------------------------------------
 // Pfad-Hilfen
 // ---------------------------------------------------------------------------
