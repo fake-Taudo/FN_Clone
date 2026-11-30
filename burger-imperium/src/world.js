@@ -569,9 +569,28 @@ function hydrantDraw(rd, r) {
   rd.box(r.x, r.y + 4, r.w, r.d - 8, 6, '#FF3B30', { z0: 12, lw: 2 });
 }
 
+function orderPostDraw(rd, r, t) {
+  // Bestellsäule am Drive-in mit kleinem Bildschirm
+  rd.box(r.x, r.y, r.w, r.d, 56, '#5A5F7A', {
+    front: (g, w, h) => {
+      g.fillStyle = BRAND.main; g.fillRect(0, 0, w, 10);
+      g.fillStyle = '#7CFFE9'; roundRectPath(g, 3, 14, w - 6, 18, 3); g.fill();
+      g.fillStyle = '#2B2D42'; for (let i = 0; i < 3; i++) g.fillRect(6, 18 + i * 5, (w - 12) * (0.5 + 0.5 * ((i * 7 + Math.floor(t * 2)) % 3) / 2), 2);
+      g.fillStyle = '#D8DEE9'; g.beginPath(); g.arc(w / 2, 42, 4, 0, Math.PI * 2); g.fill();
+    },
+  });
+}
+function windowDraw(rd, s, a) {
+  // Drive-in-Fenster: Fensterbank mit Rahmen
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, { top: '#D8DEE9', front: BRAND.accent, side: darken(BRAND.accent, 0.25), stripe: '#fff', line: LINE }, { alpha: a });
+  rd.box(s.r.x, s.r.y, s.r.w, 6, 92 - s.h, '#FFF6D6', { z0: s.h, alpha: a, stripe: false });
+  rd.box(s.r.x, s.r.y + s.r.d - 6, s.r.w, 6, 92 - s.h, '#FFF6D6', { z0: s.h, alpha: a, stripe: false });
+}
+
 const STRUCT_DRAW = {
+  window: (rd, s, w, a) => windowDraw(rd, s, a),
   wall: (rd, s, w, a) => (s.part === 'vanBack' ? vanBackDraw(rd, s, w) : s.part === 'vanSide' ? vanSideDraw(rd, s, w) : s.part === 'back' ? backWallDraw(rd, s, a) : rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a })),
-  lowwall: (rd, s, w, a) => rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a, front: (g, ww, hh) => { g.fillStyle = BRAND.accent; g.fillRect(0, hh - 7, ww, 7); } }),
+  lowwall: (rd, s, w, a) => rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: s.glass ? 0.75 * (a || 1) : a, front: (g, ww, hh) => { if (s.glass) { g.fillStyle = 'rgba(255,255,255,0.5)'; for (let x = 10; x < ww; x += 60) { g.beginPath(); g.moveTo(x, hh); g.lineTo(x + 14, 0); g.lineTo(x + 24, 0); g.lineTo(x + 10, hh); g.closePath(); g.fill(); } g.fillStyle = '#5A5F7A'; g.fillRect(0, hh - 5, ww, 5); } else { g.fillStyle = BRAND.accent; g.fillRect(0, hh - 7, ww, 7); } } }),
   counter: (rd, s, w, a) => counterDraw(rd, s, a),
   cab: (rd, s, w) => cabDraw(rd, s, w),
   vanfront: (rd, s, w, a) => vanFrontDraw(rd, s, w, a),
@@ -608,6 +627,7 @@ export class World {
       case 'tree': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 8, y: cy - 5, w: 16, d: 10 }); item.sortY = cy + 3; item.draw = rd => treeDraw(rd, r, this.time); item.h = 100; item.tall = true; item.shadow = rd => rd.shadowEllipse(cx + 6, cy + 2, 34, 13, 0.16); break; }
       case 'lamp': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 4, y: cy - 3, w: 8, d: 6 }); item.sortY = cy + 2; item.draw = rd => lampDraw(rd, r, this.time, false); item.h = 100; item.shadow = rd => rd.shadowEllipse(cx + 2, cy + 1, 8, 4, 0.18); break; }
       case 'bench': this.addSolid(r); item.draw = rd => benchDraw(rd, r); item.h = 35; break;
+      case 'orderpost': this.addSolid(r); item.draw = rd => orderPostDraw(rd, r, this.time); item.h = 56; break;
       case 'bin': this.addSolid(r); item.draw = rd => binDraw(rd, r); item.h = 28; break;
       case 'hydrant': this.addSolid(r); item.draw = rd => hydrantDraw(rd, r); item.h = 22; break;
       case 'bush': item.draw = rd => bushDraw(rd, r); item.h = 20; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2 + 4, r.y + r.d / 2 + 2, r.w * 0.55, r.d * 0.45, 0.16); this.addSolid({ x: r.x + 4, y: r.y + 4, w: r.w - 8, d: r.d - 8 }); break;

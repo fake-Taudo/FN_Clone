@@ -580,7 +580,28 @@ export class UI {
     for (const a of ACHIEVEMENTS) if (!g.state.achievements[a.id] && a.test(g)) this.achievement(a.id);
   }
 
-  toggleDebug() { if (!DEBUG_ENABLED) return; this.debugOn = !this.debugOn; this.el.debug.classList.toggle('on', this.debugOn); }
+  toggleDebug() {
+    if (!DEBUG_ENABLED) return;
+    this.debugOn = !this.debugOn;
+    this.el.debug.classList.toggle('on', this.debugOn);
+    // Test-Werkzeuge (nur mit DEBUG_ENABLED in config.js)
+    if (!this.dbgPanel) {
+      const g = this.g;
+      const b = (label, fn) => h('button', { class: 'btn small', onclick: () => { fn(); g.audio.click(); } }, label);
+      this.dbgPanel = h('div', { class: 'debug-panel' },
+        h('div', { class: 'muted', style: { color: '#fff' } }, 'Test-Werkzeuge'),
+        h('div', { class: 'btns' },
+          b('Zeit ×1', () => { g.warp = 1; }), b('×4', () => { g.warp = 4; }), b('×10', () => { g.warp = 10; })),
+        h('div', { class: 'btns' },
+          b('+10.000', () => g.earn(10000, g.player.x, g.player.y, 40)), b('+1 Mio', () => g.earn(1e6, g.player.x, g.player.y, 40))),
+        h('div', { class: 'btns' },
+          b('Bauplatz kaufen', () => { const sp = g.buildSpots[0]; if (sp) { g.state.money += g.buildCost(sp.def); g.completeBuild(sp); } }),
+          b('Nächste Etappe', () => { const nx = g.nextStageInfo(); if (nx) { g.state.money += nx.cost; while (g.buildSpots.length && g.loc.level < g.stage.maxLevel) { const sp = g.buildSpots[0]; g.state.money += g.buildCost(sp.def); g.completeBuild(sp); } nx.go(); } })),
+      );
+      document.body.append(this.dbgPanel);
+    }
+    this.dbgPanel.classList.toggle('on', this.debugOn);
+  }
 
   // Überblendung in Markenfarbe
   fadeTo(color, dur, onMid) {

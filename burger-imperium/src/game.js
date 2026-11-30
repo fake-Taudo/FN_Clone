@@ -146,7 +146,6 @@ class Game {
     const def = this.stage;
     this.world = new World(def, this, this.loc);
     this.world.spawnsW = def.spawns.map(Pt);
-    this.world.tableSpotsW = (def.tableSpots || []).map(Pt);
     this.world.idleW = (def.idle || []).map(Pt);
     // Stationen
     this.stations = new Map();
@@ -158,7 +157,11 @@ class Game {
       this.stations.set(place.id, s);
     }
     this.world.counters = def.counters.map(c => new Counter(c, this.world, this));
-    for (const c of this.world.counters) c.queue = [];
+    this.loc.countersActive = this.loc.countersActive || {};
+    for (const c of this.world.counters) { c.queue = []; if (this.loc.countersActive[c.id]) c.active = true; }
+    this.world.trays = (this.loc.trays || []).map(t => ({ ...t }));
+    this.world.tableSpotsW = (def.tableSpots || []).map(Pt);
+    for (const t of this.world.trays) { const sp = this.world.tableSpotsW[t.spot]; if (sp) sp.dirty = true; }
     this.world.rebuildNav();
     // gespeicherte Gegenstände wiederherstellen
     for (const [sid, items] of Object.entries(this.loc.stationItems || {})) {
@@ -210,10 +213,11 @@ class Game {
     const t0 = performance.now();
     // Zeitlupe
     if (this.slowT > 0) { this.slowT -= dtReal; this.timeScale = ANIM.slowMoScale; } else this.timeScale = approach(this.timeScale, 1, dtReal, 0.08);
-    this.acc += dtReal * this.timeScale;
+    this.acc += dtReal * this.timeScale * (this.warp || 1);
     let steps = 0;
-    while (this.acc >= LOOP.STEP && steps < 5) { this.update(LOOP.STEP); this.acc -= LOOP.STEP; steps++; }
-    if (steps >= 5) this.acc = 0;
+    const maxSteps = 5 * (this.warp || 1);
+    while (this.acc >= LOOP.STEP && steps < maxSteps) { this.update(LOOP.STEP); this.acc -= LOOP.STEP; steps++; }
+    if (steps >= maxSteps) this.acc = 0;
     const alpha = this.acc / LOOP.STEP;
     this.updateVisual(dtReal);
     this.render(alpha);
@@ -240,6 +244,7 @@ class Game {
     this.updateBuildSpots(dt);
     this.updateEvents(dt);
     this.updateSinks(dt);
+    this.updateTrays(dt);
     this.updateHints();
     this.world.time = this.time;
     // Hinweis, wenn das Lager voll ist und Stationen hungern
@@ -438,6 +443,43 @@ class Game {
     p.anim.hop(2);
     this.audio.drop(c.items.n);
     this.state.tutorial.dropped = true;
+  }
+
+  // Tabletts auf den Tischen (Restaurant): blockieren den Platz, bis jemand abräumt
+  leaveTray(spot) {
+    if (!spot || !(this.stage.id === 'restaurant' || this.stage.indoorTables)) return;
+    const i = this.world.tableSpotsW.indexOf(spot);
+    if (i < 0) return;
+    spot.dirty = true;
+    this.world.trays.push({ spot: i, t: 0 });
+  }
+  cleanTray(tr, by) {
+    const sp = this.world.tableSpotsW[tr.spot];
+    if (sp) sp.dirty = false;
+    this.world.trays = this.world.trays.filter(t => t !== tr);
+    this.fx.sparkle(sp.x, sp.y, 26, 6, '#fff');
+    this.loc.reputation = Math.min(REPUTATION.MAX, this.loc.reputation + 0.01);
+    if (by === this.player) { this.audio.pick(2); this.player.anim.hop(2); }
+  }
+  updateTrays(dt) {
+    const p = this.player;
+    for (const tr of this.world.trays || []) {
+      tr.t += dt;
+      const sp = this.world.tableSpotsW[tr.spot];
+      if (sp && Math.hypot(sp.x - p.x, sp.y - p.y) < 30) { this.cleanTray(tr, p); break; }
+    }
+  }
+  drawTrays(rd) {
+    const c = rd.ctx;
+    for (const tr of this.world.trays || []) {
+      const sp = this.world.tableSpotsW[tr.spot]; if (!sp) continue;
+      const X = rd.px(sp.x, 26), Y = sp.y * GY - 26;
+      c.save(); c.lineWidth = 2; c.strokeStyle = P.uiDunkel;
+      c.fillStyle = '#FF9500'; roundRectPath(c, X - 11, Y - 6, 22, 11, 3); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(X - 3, Y - 3, 5, 2.5, 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = P.rot; c.fillRect(X + 3, Y - 8, 5, 6); c.strokeRect(X + 3, Y - 8, 5, 6);
+      c.restore();
+    }
   }
 
   // Gegenstand fliegt in einen Behälter ohne Anzeige (Lager, Station-Vorrat)
@@ -795,13 +837,17 @@ class Game {
         else e[k] = v;
       }
     }
+    if (b.counter) {
+      const cn = this.world.counters.find(c => c.id === b.counter);
+      if (cn) { cn.active = true; this.loc.countersActive[cn.id] = true; focus = { x: cn.zone.x + cn.zone.w / 2, y: cn.zone.y }; this.fx.confetti(focus.x, focus.y, 40, 26, [P.rot, P.gelb, P.tuerkis]); }
+    }
     if (b.hire) this.workers.hire(b.hire);
     this.audio.build();
     this.shake(3);
     this.fx.confetti(focus.x, focus.y, 20, 18, [P.rot, P.gelb, P.tuerkis, P.orange]);
     if (b.level) this.levelUp(b.level);
     else this.ui.toast(b.name + ' gekauft!', 'good');
-    if (unlocks.length || b.hire) this.focusCamera(focus.x, focus.y);
+    if (unlocks.length || b.hire || b.counter) this.focusCamera(focus.x, focus.y);
     this.refreshBuildSpots();
     this.offersCache = null;
     this.checkAchievements();
@@ -974,6 +1020,7 @@ class Game {
     else if (this.loc.level >= 2 && tu.ordered && !tu.stored && this.supply.zone && this.supply.zone.n > 0) { const d = st('delivery'); h = { x: d.cx, y: d.cy, text: 'Kisten abholen' }; }
     else if (this.loc.level >= 2 && tu.ordered && !tu.stored && p.stack.count(it => it.k === 'crate') > 0) { h = { ...zc(st('storage')), text: 'Ins Lager bringen' }; }
     else if (this.loc.level >= 4 && !tu.editor && st('board') && st('board').built) { h = { ...zc(st('board')), text: 'Eigenen Burger bauen' }; }
+    else if ((h = this.logisticsHint())) { /* freundlicher Hinweis bei fehlenden Zutaten */ }
     else {
       // bezahlbarer Bauplatz
       const sp = this.buildSpots.find(s => this.state.money >= this.buildCost(s.def) - (this.loc.paid[s.def.id] || 0) && this.state.counters.customers < 40);
@@ -982,6 +1029,36 @@ class Game {
     if (this.state.counters.customers > 0) tu.served = true;
     this.hint = h;
   }
+
+  // Fehlt eine Zutat? Dann zeigt ein Pfeil, was zu tun ist (Kisten holen, Lager, PC).
+  logisticsHint() {
+    this.logT = (this.logT || 0) - 1 / 60;
+    if (this.logT > 0) return this.logHint;
+    this.logT = 0.5;
+    this.logHint = null;
+    if (!this.supply.storage()) return null;
+    const bs = this.burgerStation();
+    const offers = this.offers();
+    const soldOut = offers.filter(o => !o.available);
+    if (!soldOut.length && !this.stationsStarving()) return null;
+    const missing = new Set();
+    for (const s of this.stations.values()) for (const n of s.needs()) if (n.ratio === 0) missing.add(n.ing);
+    for (const o of soldOut) if (o.recipe) for (const i of ['broetchen', ...o.recipe.layers]) if (!this.ingredientAvailable(i, bs)) missing.add(i);
+    if (!missing.size) return null;
+    const ing = [...missing][0];
+    const name = (INGREDIENTS[ing] || {}).name || ing;
+    const st = id => this.stations.get(id);
+    const crateWaiting = this.supply.zone && this.supply.zone.items.some(it => missing.has(it.ing));
+    const hasLager = [...missing].some(i => (this.loc.storage[i] || 0) > 0);
+    const hasStocker = this.workers.list.some(w => w.role === 'auffueller');
+    const hasWarehouse = this.workers.list.some(w => w.role === 'lagerarbeiter');
+    const d = [...this.stations.values()].find(s => s.type === 'delivery');
+    if (crateWaiting && !hasWarehouse && d) this.logHint = { x: d.cx, y: d.cy, text: 'Kisten abholen: ' + name };
+    else if (hasLager && !hasStocker) this.logHint = { ...st('storage').zoneCenter(), text: name + ' aus dem Lager holen' };
+    else if (!hasLager && !this.supply.pendingFor([...missing]) && st('pc')) this.logHint = { ...st('pc').zoneCenter(), text: name + ' bestellen' };
+    return this.logHint;
+  }
+  stationsStarving() { for (const s of this.stations.values()) if (s.built && s.isProducer && s.needs().some(n => n.ratio === 0)) return true; return false; }
 
   // ---------------------------------------------------------------------------
   // Zeichnen
@@ -1066,6 +1143,7 @@ class Game {
       }
       if (moves || ap < 1) c.restore();
     }
+    this.drawTrays(rd);
     // fliegende Gegenstände in Behälter
     for (const s of this.sinks) {
       const p = arcPoint(s.from, s.to, Ease.inOutCubic(clamp(s.t, 0, 1)), 28);
@@ -1263,6 +1341,7 @@ class Game {
     l.counterItems = {};
     for (const c of this.world.counters) l.counterItems[c.id] = c.items.items.map(it => ({ k: it.k, p: it.p, layers: it.layers }));
     l.carry = this.player.stack.items.map(it => ({ k: it.k, p: it.p, layers: it.layers, ing: it.ing, n: it.n }));
+    l.trays = (this.world.trays || []).map(t => ({ spot: t.spot }));
     this.supply.serialize();
     this.workers.serialize();
   }

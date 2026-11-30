@@ -458,6 +458,16 @@ const DRAW = {
     });
   },
   saucebar(rd, st) {
+    if (st.place.look === 'salat') {
+      rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 30, P.gruen, {
+        top: (c, w, dd) => {
+          const cols = ['#34C759', '#FF3B30', '#FFD60A', '#9ACD32'];
+          for (let i = 0; i < 4; i++) { c.fillStyle = '#fff'; c.strokeStyle = LINE; c.lineWidth = 1.5; c.beginPath(); c.ellipse(8 + i * (w - 16) / 3, dd / 2, 7, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = cols[i]; c.beginPath(); c.ellipse(8 + i * (w - 16) / 3, dd / 2 - 1, 5, 2.5, 0, 0, Math.PI * 2); c.fill(); }
+        },
+        front: (c, w, hh) => { c.font = `700 9px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SALATBAR', w / 2, hh / 2); },
+      });
+      return;
+    }
     rd.box(st.r.x, st.r.y, st.r.w, st.r.d, 30, P.orange, {
       top: (c, w, dd) => {
         const cols = ['#FF6F3C', '#E0B000', '#7A2E12', '#34C759'];
@@ -472,6 +482,18 @@ const DRAW = {
     });
   },
   tables(rd, st) {
+    if (st.place.look === 'inside') {
+      // Tische mit Stühlen im Gastraum
+      const spots = [[0.12, 0.2], [0.45, 0.2], [0.78, 0.2], [0.12, 0.75], [0.45, 0.75], [0.78, 0.75]];
+      for (const [dx, dy] of spots) {
+        const x = st.r.x + st.r.w * dx, y = st.r.y + st.r.d * dy;
+        rd.box(x - 26, y - 4, 10, 10, 14, '#FF6FA8', { lw: 2 });
+        rd.box(x + 16, y - 4, 10, 10, 14, '#FF6FA8', { lw: 2 });
+        rd.box(x - 3, y - 3, 6, 6, 22, '#5A5F7A', { stripe: false, lw: 1.6 });
+        rd.box(x - 15, y - 10, 30, 20, 4, '#FFFFFF', { z0: 22, lw: 2.2 });
+      }
+      return;
+    }
     for (const [dx, dy] of [[0.25, 0.25], [0.65, 0.65]]) {
       const x = st.r.x + st.r.w * dx, y = st.r.y + st.r.d * dy;
       parasolTable(rd, x, y, st.t);
@@ -618,8 +640,18 @@ export class Counter {
     this.playerHere = false; this.cashier = null; this.cashierHere = false;
     this.serveT = 0; this.drawerT = 0; this.t = 0;
     this.kind = place.kind || 'counter';
+    this.active = !place.inactive;
+    this.spacing = place.spacing || null;
+    this.exitW = place.exit ? place.exit.map(p => ({ x: p[0] * VIEW.TILE, y: p[1] * VIEW.TILE })) : null;
+    this.spawnW = place.spawn ? { x: place.spawn[0] * VIEW.TILE, y: place.spawn[1] * VIEW.TILE } : null;
   }
   slot(i) {
+    if (this.display.d > this.display.w) {
+      // senkrechte Ablage (Drive-in-Fenster)
+      const rows = Math.max(3, Math.floor(this.display.d / 18));
+      const row = i % rows, lay = Math.floor(i / rows);
+      return { x: this.display.x + this.display.w / 2, y: this.display.y + 10 + row * ((this.display.d - 20) / (rows - 1)), z: this.displayZ + lay * 18 };
+    }
     const cols = Math.max(3, Math.floor(this.display.w / 19));
     const col = i % cols, row = Math.floor(i / cols) % 2, lay = Math.floor(i / (cols * 2));
     return { x: this.display.x + 12 + col * ((this.display.w - 24) / (cols - 1)), y: this.display.y + this.display.d * (0.3 + row * 0.4), z: this.displayZ + lay * 18 };

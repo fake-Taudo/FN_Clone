@@ -21,6 +21,7 @@ const ROLES = {
   service: { title: 'Service', hat: { type: 'band', color: P.tuerkis }, stats: ['tempo', 'kapazitaet'], desc: 'Bringt Getränke und Desserts zur Ausgabe.' },
   drivein: { title: 'Drive-in-Mitarbeiter', hat: { type: 'cap', color: P.lila }, stats: ['produktion'], desc: 'Bedient das Drive-in-Fenster.' },
   reinigung: { title: 'Reinigungskraft', hat: { type: 'band', color: P.gruen }, stats: ['tempo'], desc: 'Räumt Tabletts von den Tischen.' },
+  lieferfahrer: { title: 'Lieferfahrer', hat: { type: 'helmet', color: P.tuerkis }, stats: ['tempo'], desc: 'Fährt mit dem Roller Bestellungen aus und bringt Münzen zurück.' },
 };
 const STATION_NAMES = { grill: 'am Grill', fryer: 'an der Fritteuse', assembly: 'am Montage-Tisch', drinks: 'an den Getränken', dessert: 'am Dessert' };
 
@@ -95,6 +96,8 @@ export class Worker {
       case 'kassierer': case 'drivein': this.runCashier(dt); break;
       case 'auffueller': this.runStocker(dt); break;
       case 'lagerarbeiter': this.runWarehouse(dt); break;
+      case 'reinigung': this.runCleaner(dt); break;
+      case 'lieferfahrer': this.runCourier(dt); break;
       default: this.runIdle(dt);
     }
   }
@@ -112,7 +115,8 @@ export class Worker {
     if (carrying) {
       // Bude: Patties gehen zum Montage-Tisch
       if (this.stack.items[0].k === 'patty') {
-        const a = [...g.stations.values()].find(x => x.built && x.type === 'assembly');
+        const asm = [...g.stations.values()].filter(x => x.built && x.type === 'assembly');
+        const a = asm.sort((p, q) => (g.stationSupply(p.id).pattyFertig || 0) - (g.stationSupply(q.id).pattyFertig || 0))[0];
         if (!a) return;
         const sp = this.standPoint(a.zone, 1);
         this.moveTo(sp.x, sp.y);
@@ -300,12 +304,55 @@ export class Worker {
     this.runIdle();
   }
 
+  // Reinigungskraft: räumt Tabletts ab
+  runCleaner(dt) {
+    const g = this.g;
+    const trays = g.world.trays || [];
+    if (!trays.length) return this.runIdle();
+    let best = null, bd = 1e9;
+    for (const tr of trays) { const sp = g.world.tableSpotsW[tr.spot]; const d = Math.hypot(sp.x - this.x, sp.y - this.y); if (d < bd) { bd = d; best = tr; } }
+    const sp = g.world.tableSpotsW[best.spot];
+    this.moveTo(sp.x, sp.y + 8);
+    if (bd < 26) { this.work += dt * 3; this.cleanT = (this.cleanT || 0) + dt; if (this.cleanT > 0.6) { this.cleanT = 0; g.cleanTray(best, this); this.anim.hop(2); } }
+  }
+  // Lieferfahrer mit Roller: fährt Bestellungen aus (Zutaten aus dem Lager)
+  runCourier(dt) {
+    const g = this.g;
+    const home = g.world.idleW[1] || g.world.idleW[0];
+    this.trip = this.trip || { state: 'wait', t: 8 };
+    const tr = this.trip;
+    if (tr.state === 'wait') {
+      this.moveTo(home.x, home.y);
+      tr.t -= dt;
+      if (tr.t <= 0) {
+        // 3 Burger für die Lieferung: Zutaten aus dem Lager
+        const rec = g.menuBurgers()[0];
+        const need = ['broetchen', ...rec.layers];
+        const n = 3;
+        const ok = need.every(i => !g.isTracked(i) || (g.loc.storage[i] || 0) >= n);
+        if (ok) {
+          for (const i of need) if (g.isTracked(i)) { g.loc.storage[i] -= n; g.supply.noteUsage(i, n); }
+          tr.state = 'away'; tr.t = 14; tr.value = g.priceOf('b:' + rec.id) * n * 0.95;
+          this.hidden = true;
+          g.audio.honk();
+        } else tr.t = 6;
+      }
+    } else if (tr.state === 'away') {
+      tr.t -= dt;
+      if (tr.t <= 0) {
+        this.hidden = false; this.popT = 0;
+        g.earn(Math.round(tr.value * g.incomeMul()), this.x, this.y, 50);
+        tr.state = 'wait'; tr.t = Math.max(8, 22 - (this.up.tempo || 0) * 2.5);
+      }
+    }
+  }
+
   interp(a) { this.rx = lerp(this.px, this.x, a); this.ry = lerp(this.py, this.y, a); }
-  drawShadow(rd) { rd.shadowEllipse(this.rx, this.ry, 14 * this.popT, 6 * this.popT, 0.2); }
+  drawShadow(rd) { if (this.hidden) return; rd.shadowEllipse(this.rx, this.ry, 14 * this.popT, 6 * this.popT, 0.2); }
   draw(rd) {
     const a = this.anim;
     const s = Ease.outBack(clamp(this.popT, 0, 1));
-    if (s <= 0.01) return;
+    if (s <= 0.01 || this.hidden) return;
     drawCharacter(rd.ctx, this.rx, this.ry * GY, {
       kind: 'worker', body: '#FFFFFF', apron: P.orange, skin: this.skin, hat: this.def.hat,
       facing: a.facing, walk: a.walk, speed: a.ratio, blink: a.blink, squash: a.squash.value, scale: 0.94 * s,

@@ -186,6 +186,8 @@ input.name-input:focus { box-shadow: 0 0 0 4px rgba(255,214,10,.6); }
 
 .debug { position: fixed; right: 8px; bottom: 8px; z-index: 70; background: rgba(43,45,66,.85); color: #fff; font: 600 12px/1.4 ui-monospace, monospace; padding: 6px 10px; border-radius: 8px; display: none; pointer-events: none; white-space: pre; }
 .debug.on { display: block; }
+.debug-panel { position: fixed; right: 8px; bottom: 96px; z-index: 71; background: rgba(43,45,66,.92); border-radius: 14px; padding: 8px; display: none; flex-direction: column; gap: 6px; max-width: 280px; }
+.debug-panel.on { display: flex; }
 .debug-tap { position: fixed; right: 0; top: 0; width: 46px; height: 46px; z-index: 9; }
 .fade { position: fixed; inset: 0; z-index: 45; background: var(--rot); opacity: 0; pointer-events: none; }
 .file-warn { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #FFE8A3; padding: 20px; font-size: 18px; text-align: center; }

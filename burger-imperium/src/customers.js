@@ -5,7 +5,7 @@
 import { CUSTOMERS, CUSTOMER_TYPES, PREFERENCES, PALETTE, VIEW, REPUTATION, ECON, EVENTS } from './config.js';
 import { clamp, rand, pick, approach, lerp, Ease } from './anim.js';
 import { ItemStack, itemHeight, drawItem, pushOut, dist } from './world.js';
-import { drawCharacter, drawIcon, bubble, drawBurger, drawFries, drawDrink, drawDessert } from './render.js';
+import { drawCharacter, drawIcon, bubble, drawBurger, drawFries, drawDrink, drawDessert, lighten } from './render.js';
 import { chooseOrder } from './menu.js';
 
 const GY = VIEW.GY;
@@ -16,6 +16,7 @@ const ACCESSORY = { sparfuchs: 'sparschwein', goenner: 'zylinder', tourist: 'son
 export class Customer {
   constructor(game, type, spawn, counter) {
     this.game = game; this.type = type; this.counter = counter;
+    this.car = counter && counter.kind === 'drivein';
     this.x = this.px = this.rx = spawn.x; this.y = this.py = this.ry = spawn.y;
     this.vx = 0; this.vy = 0;
     this.speed = CUSTOMERS.SPEED * rand(0.85, 1.15);
@@ -41,7 +42,10 @@ export class Customer {
     this.qIndex = -1;
   }
   get radius() { return CUSTOMERS.RADIUS; }
-  goTo(x, y) { this.path = this.game.world.nav.findPath(this.x, this.y, x, y); this.target = { x, y }; }
+  goTo(x, y) {
+    if (this.car) { this.path = [{ x, y }]; this.target = { x, y }; return; }
+    this.path = this.game.world.nav.findPath(this.x, this.y, x, y); this.target = { x, y };
+  }
   react(icon) { this.reactions.push({ icon, t: 0 }); }
   showBubble(kind, icon, dur = 1.6) { this.bubbleKind = kind; this.bubbleIcon = icon; this.bubbleT = dur; this.bubblePop = 0; }
 
@@ -64,7 +68,7 @@ export class Customer {
     }
     if (!moving) { this.vx = approach(this.vx, 0, dt, 0.08); this.vy = approach(this.vy, 0, dt, 0.08); }
     this.x += this.vx * dt; this.y += this.vy * dt;
-    if (this.state !== 'queue' && this.state !== 'counter') pushOut(this, this.radius - 2, this.game.world.solids);
+    if (!this.car && this.state !== 'queue' && this.state !== 'counter') pushOut(this, this.radius - 2, this.game.world.solids);
     const sp = Math.hypot(this.vx, this.vy);
     this.walk = (this.walk + dt * (1 + sp / 70)) % 1;
     if (Math.abs(this.vx) > 8) this.facing = approach(this.facing, Math.sign(this.vx) * 0.8, dt, 0.08);
@@ -97,7 +101,7 @@ export class Customer {
       case 'eat':
         this.mood = approach(this.mood, 1, dt, 0.5);
         this.bob = Math.sin(this.stateT * 6) * 0.5;
-        if (this.stateT > this.eatTime) { this.state = 'leave'; this.stateT = 0; this.hands.items.length = 0; this.leave(); }
+        if (this.stateT > this.eatTime) { this.state = 'leave'; this.stateT = 0; this.hands.items.length = 0; this.game.leaveTray(this.tableSpot); this.tableSpot = null; this.leave(); }
         break;
       case 'toTable':
         if (!this.path.length) { this.state = 'eat'; this.stateT = 0; this.eatTime = rand(3.5, 6); }
@@ -109,14 +113,16 @@ export class Customer {
     }
   }
   leave() {
+    if (this.car && this.counter.exitW) { this.path = this.counter.exitW.map(p => ({ ...p })); return; }
     const sp = this.exit || pick(this.game.world.spawnsW);
     this.goTo(sp.x, sp.y);
   }
   interp(a) { this.rx = lerp(this.px, this.x, a); this.ry = lerp(this.py, this.y, a); }
 
-  drawShadow(rd) { rd.shadowEllipse(this.rx, this.ry, 15, 6, 0.2); }
+  drawShadow(rd) { if (this.car) rd.shadowRect(this.rx - 19, this.ry - 38, 38, 76, 26); else rd.shadowEllipse(this.rx, this.ry, 15, 6, 0.2); }
   draw(rd) {
     const c = rd.ctx;
+    if (this.car) { this.drawCar(rd); return; }
     drawCharacter(c, this.rx, this.ry * GY, {
       kind: 'customer', body: this.body, facing: this.facing, walk: this.walk, speed: this.speedRatio,
       blink: this.blink, mood: this.mood, wobble: this.wobble, accessory: this.accessory, accColor: this.accColor, breath: Math.sin(this.stateT * 2 + this.idleKind),
@@ -127,9 +133,28 @@ export class Customer {
       drawItem(rd, this.hands.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.6);
     }
   }
+
+  drawCar(rd) {
+    const c = rd.ctx;
+    const x = this.rx - 19, y = this.ry - 38;
+    const bob = Math.sin(this.walk * Math.PI * 2) * 0.8 * this.speedRatio;
+    c.save(); c.translate(0, bob);
+    rd.box(x, y, 38, 76, 20, this.body, { z0: 6, lw: 2.8, front: (g, w, h) => {
+      g.fillStyle = '#FF3B30'; g.fillRect(3, 4, 7, 5); g.fillRect(w - 10, 4, 7, 5);
+      g.fillStyle = '#E8ECF2'; g.fillRect(w / 2 - 8, h - 9, 16, 5);
+    } });
+    rd.box(x + 4, y + 18, 30, 34, 16, { top: lighten(this.body, 0.3), front: '#BFE9FF', side: '#8CC7E8', stripe: '#fff', line: P.uiDunkel }, { z0: 26, lw: 2.4 });
+    // Fahrer (Kugelfigur) durch die Heckscheibe
+    const X = rd.px(this.rx, 32), Y = (this.ry + 10) * GY - 32;
+    c.fillStyle = this.body; c.strokeStyle = P.uiDunkel; c.lineWidth = 2;
+    c.beginPath(); c.arc(X + 6, Y - 4, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#2B2D42';
+    for (const wx of [x - 2, x + 34]) for (const wy of [y + 14, y + 62]) { c.beginPath(); c.ellipse(rd.px(wx + 3, 6), wy * GY - 4, 4, 7, 0, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+  }
   drawOverlay(rd) {
     const c = rd.ctx;
-    const X = this.rx, Y = this.ry * GY - 50;
+    const X = this.rx, Y = this.ry * GY - (this.car ? 64 : 50);
     // Sprechblase
     const showOrder = this.order && (this.state === 'counter' || (this.state === 'queue' && this.qIndex < 4));
     if (this.bubbleT > 0 || showOrder) {
@@ -194,7 +219,7 @@ export class Customers {
   queuePos(counter, i) {
     const slots = this.serveSlots(counter);
     if (i < slots) return counter.slotsW[i];
-    let dist0 = (i - slots + 1) * CUSTOMERS.QUEUE_SPACING;
+    let dist0 = (i - slots + 1) * (counter.spacing || CUSTOMERS.QUEUE_SPACING);
     const pts = counter.queuePts;
     for (let k = 0; k < pts.length - 1; k++) {
       const a = pts[k], b = pts[k + 1];
@@ -223,20 +248,20 @@ export class Customers {
   update(dt) {
     const g = this.game;
     const counters = g.world.counters.filter(c => c.active !== false);
-    // Spawnen
+    // Spawnen: Fußgänger an die kürzeste Schlange, Autos an das Drive-in
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
       this.spawnT = this.spawnInterval() * rand(0.75, 1.25);
-      const counter = counters.slice().sort((a, b) => a.queue.length - b.queue.length)[0];
-      if (counter && counter.queue.length < this.queueCap(counter) + this.serveSlots(counter)) {
-        const sp = pick(g.world.spawnsW);
-        const c = new Customer(g, this.pickType(), sp, counter);
-        c.exit = pick(g.world.spawnsW);
-        counter.queue.push(c);
-        c.qIndex = counter.queue.length - 1;
-        const qp = this.queuePos(counter, c.qIndex);
-        c.goTo(qp.x, qp.y);
-        this.list.push(c);
+      const walk = counters.filter(c => c.kind !== 'drivein');
+      const counter = walk.slice().sort((a, b) => a.queue.length - b.queue.length)[0];
+      if (counter && counter.queue.length < this.queueCap(counter) + this.serveSlots(counter)) this.spawnAt(counter, pick(g.world.spawnsW));
+    }
+    for (const dc of counters) {
+      if (dc.kind !== 'drivein') continue;
+      dc.carT = (dc.carT == null ? 3 : dc.carT) - dt;
+      if (dc.carT <= 0) {
+        dc.carT = (g.stage.carBase || 8) / ((0.45 + REPUTATION.SPAWN_FACTOR * g.loc.reputation) * (g.loc.effects.spawnMul || 1) * (g.event ? EVENTS.SPAWN_MUL : 1)) * rand(0.8, 1.2);
+        if (dc.queue.length < 5) this.spawnAt(dc, dc.spawnW);
       }
     }
     for (const c of this.list) c.update(dt);
@@ -244,7 +269,7 @@ export class Customers {
     const L = this.list;
     for (let i = 0; i < L.length; i++) {
       const a = L[i];
-      if (a.state === 'queue' || a.state === 'counter' || a.state === 'eat') continue;
+      if (a.car || a.state === 'queue' || a.state === 'counter' || a.state === 'eat') continue;
       for (let j = 0; j < L.length; j++) {
         if (i === j) continue;
         const b = L[j];
@@ -272,6 +297,19 @@ export class Customers {
       this.serve(counter, dt);
     }
     this.list = this.list.filter(c => !c.dead);
+  }
+
+  spawnAt(counter, sp) {
+    const g = this.game;
+    const c = new Customer(g, this.pickType(), sp, counter);
+    c.exit = pick(g.world.spawnsW);
+    if (c.car) c.speed = 150;
+    counter.queue.push(c);
+    c.qIndex = counter.queue.length - 1;
+    const qp = this.queuePos(counter, c.qIndex);
+    c.goTo(qp.x, qp.y);
+    this.list.push(c);
+    return c;
   }
 
   // Kunde liest die Karte und entscheidet
@@ -368,9 +406,10 @@ export class Customers {
   // Nach dem Kauf: Stehtisch oder gehen
   afterSale(c) {
     const g = this.game;
+    if (c.car) { g.state.counters.driveIn = (g.state.counters.driveIn || 0) + 1; c.state = 'leave'; c.stateT = 0; c.leave(); return; }
     const spots = g.world.tableSpotsW || [];
-    if (spots.length && g.loc.effects.tables && Math.random() < 0.55) {
-      const free = spots.filter(s => !this.list.some(o => o !== c && o.tableSpot === s));
+    if (spots.length && (g.loc.effects.tables || g.stage.id === 'restaurant' || g.stage.indoorTables) && Math.random() < 0.55) {
+      const free = spots.filter(s => !s.dirty && !this.list.some(o => o !== c && o.tableSpot === s));
       if (free.length) {
         const s = pick(free);
         c.tableSpot = s; c.state = 'toTable'; c.stateT = 0; c.goTo(s.x, s.y);
