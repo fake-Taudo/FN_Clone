@@ -2,19 +2,62 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#FF3B30">
+<meta name="description" content="Burger-Imperium: Vom Burger-Van zur eigenen Burger-Kette. Ein Tycoon-Spiel im Browser.">
 <title>Burger-Imperium</title>
-<style>
-@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFE8A3;color:#2B2D42;font:700 18px/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center;padding:16px;box-sizing:border-box}
-a{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:999px;background:#34C759;color:#fff;text-decoration:none;border:3px solid #2B2D42;box-shadow:0 4px 0 #2B2D42}
-</style>
+<link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div>
-  <div style="font-size:56px">🍔</div>
-  <div>Hier entsteht gerade das Burger-Imperium.<br>Der erste spielbare Stand folgt in Kürze.</div>
-  <a href="fortschritt.html">Fortschritt ansehen</a>
+<canvas id="game" aria-label="Spielfeld"></canvas>
+
+<div id="hud" class="hud hidden">
+  <div class="hud-left">
+    <div id="money" class="pill money"><img class="ico" id="moneyIco" alt=""><span id="moneyVal">0</span></div>
+    <div id="rep" class="pill rep" title="Ruf"></div>
+  </div>
+  <div id="goal" class="goal">
+    <div class="goal-text"><img class="ico" id="goalIco" alt=""><span id="goalText"></span></div>
+    <div class="bar"><i id="goalBar"></i></div>
+  </div>
+  <div class="hud-right">
+    <button id="btnUpgrade" class="round" aria-label="Ausbau"></button>
+    <button id="btnMenu" class="round" aria-label="Menü"></button>
+  </div>
 </div>
+<div id="eventBadge" class="event-badge"></div>
+<div id="toasts" class="toasts"></div>
+<div id="banner" class="banner"><div class="banner-title"></div><div class="banner-sub"></div></div>
+<aside id="side" class="side" aria-live="polite"></aside>
+<div id="modalWrap" class="modal-wrap"><div id="modal" class="modal" role="dialog"></div></div>
+<div id="joy" class="joy"><div id="joyKnob" class="joy-knob"></div></div>
+<div id="debug" class="debug"></div>
+<div id="debugTap" class="debug-tap"></div>
+<div id="fade" class="fade"></div>
+
+<div id="start" class="start">
+  <div class="start-card">
+    <img id="startLogo" class="start-logo" alt="">
+    <h1 class="start-title">Burger-<span>Imperium</span></h1>
+    <p class="start-sub">Vom Burger-Van zur eigenen Kette</p>
+    <div class="start-bar"><i id="startBar"></i></div>
+    <div id="startTap" class="start-tap">Tippen zum Starten</div>
+  </div>
+  <a class="start-progress" href="fortschritt.html">Entwicklungsfortschritt</a>
+</div>
+
+<div id="fileWarn" class="file-warn" hidden>
+  <div>
+    <b>Bitte über einen lokalen Server starten.</b><br>
+    ES-Module laufen nicht per Doppelklick. Im Projektordner zum Beispiel <code>python3 -m http.server</code> ausführen und dann <code>http://localhost:8000</code> öffnen.
+  </div>
+</div>
+<script>
+  if (location.protocol === 'file:') document.getElementById('fileWarn').hidden = false;
+</script>
+<script type="module" src="src/game.js"></script>
 </body>
 </html>

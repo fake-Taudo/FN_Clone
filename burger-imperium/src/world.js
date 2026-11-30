@@ -1,0 +1,583 @@
+// =============================================================================
+// world.js – Laufzeit-Welt eines Standorts: Geometrie, Kollision, Wegfindung,
+// Boden-Zeichnung, Deko und Gebäude-Teile, Gegenstandsstapel (ItemStack).
+// =============================================================================
+import { VIEW, PALETTE, ANIM, INGREDIENTS } from './config.js';
+import { BRAND } from './stages.js';
+import { approach, arcPoint, Ease, clamp } from './anim.js';
+import {
+  roundRectPath, outlinedText, fitFont, drawIcon, drawBurger, drawFries, drawDrink, drawDessert,
+  drawCrate, drawPack, burgerHeight, hash2, lighten, darken, FONT,
+} from './render.js';
+
+const T = VIEW.TILE;
+const GY = VIEW.GY;
+const P = PALETTE;
+const LINE = P.uiDunkel;
+
+export const R = r => ({ x: r[0] * T, y: r[1] * T, w: r[2] * T, d: r[3] * T });
+export const Pt = p => ({ x: p[0] * T, y: p[1] * T });
+export const inRect = (x, y, r, pad = 0) => x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.d + pad;
+export const rectCenter = r => ({ x: r.x + r.w / 2, y: r.y + r.d / 2 });
+export const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+
+// -----------------------------------------------------------------------------
+// Kollision: Kreis gegen Rechtecke (nur Grundfläche)
+// -----------------------------------------------------------------------------
+export function pushOut(e, rad, solids) {
+  for (let pass = 0; pass < 2; pass++) {
+    for (const s of solids) {
+      if (s.off) continue;
+      const cx = clamp(e.x, s.x, s.x + s.w), cy = clamp(e.y, s.y, s.y + s.d);
+      let dx = e.x - cx, dy = e.y - cy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= rad * rad) continue;
+      if (d2 < 1e-6) {
+        // Mittelpunkt im Rechteck: zur nächsten Kante schieben
+        const l = e.x - s.x, r = s.x + s.w - e.x, t = e.y - s.y, b = s.y + s.d - e.y;
+        const m = Math.min(l, r, t, b);
+        if (m === l) e.x = s.x - rad; else if (m === r) e.x = s.x + s.w + rad; else if (m === t) e.y = s.y - rad; else e.y = s.y + s.d + rad;
+        continue;
+      }
+      const d = Math.sqrt(d2);
+      e.x = cx + dx / d * rad; e.y = cy + dy / d * rad;
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Wegfindung: A* auf grobem Raster mit Glättung per Sichtlinie
+// -----------------------------------------------------------------------------
+export class NavGrid {
+  constructor(w, h, cell = 16) {
+    this.cell = cell; this.cols = Math.ceil(w / cell); this.rows = Math.ceil(h / cell);
+    this.block = new Uint8Array(this.cols * this.rows);
+    this.w = w; this.h = h;
+    // Puffer für A*
+    const n = this.cols * this.rows;
+    this.g = new Float32Array(n); this.f = new Float32Array(n); this.from = new Int32Array(n); this.stamp = new Uint32Array(n); this.closed = new Uint32Array(n);
+    this.run = 1;
+    this.heap = new Int32Array(n * 4);
+  }
+  build(solids, inflate = 11) {
+    const { cols, rows, cell } = this;
+    this.block.fill(0);
+    for (const s of solids) {
+      if (s.off || s.nonav) continue;
+      const x0 = Math.max(0, Math.floor((s.x - inflate) / cell)), x1 = Math.min(cols - 1, Math.floor((s.x + s.w + inflate) / cell));
+      const y0 = Math.max(0, Math.floor((s.y - inflate) / cell)), y1 = Math.min(rows - 1, Math.floor((s.y + s.d + inflate) / cell));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+        const qx = clamp(cx, s.x, s.x + s.w), qy = clamp(cy, s.y, s.y + s.d);
+        if ((cx - qx) ** 2 + (cy - qy) ** 2 < inflate * inflate) this.block[y * cols + x] = 1;
+      }
+    }
+  }
+  idx(x, y) { return clamp(Math.floor(y / this.cell), 0, this.rows - 1) * this.cols + clamp(Math.floor(x / this.cell), 0, this.cols - 1); }
+  blocked(i) { return this.block[i] === 1; }
+  nearestFree(i) {
+    if (!this.block[i]) return i;
+    const { cols, rows } = this;
+    const cx = i % cols, cy = (i / cols) | 0;
+    for (let r = 1; r < 12; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const x = cx + dx, y = cy + dy;
+        if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+        const j = y * cols + x;
+        if (!this.block[j]) return j;
+      }
+    }
+    return i;
+  }
+  los(ax, ay, bx, by) {
+    const d = Math.hypot(bx - ax, by - ay), steps = Math.ceil(d / (this.cell * 0.4));
+    for (let s = 1; s < steps; s++) {
+      const t = s / steps;
+      if (this.block[this.idx(ax + (bx - ax) * t, ay + (by - ay) * t)]) return false;
+    }
+    return true;
+  }
+  findPath(ax, ay, bx, by) {
+    if (this.los(ax, ay, bx, by)) return [{ x: bx, y: by }];
+    const { cols, rows, cell, g, f, from, stamp, closed, heap } = this;
+    const run = ++this.run;
+    const start = this.nearestFree(this.idx(ax, ay)), goal = this.nearestFree(this.idx(bx, by));
+    const gx = goal % cols, gy = (goal / cols) | 0;
+    const H = i => { const dx = Math.abs(i % cols - gx), dy = Math.abs(((i / cols) | 0) - gy); return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)); };
+    let hn = 0;
+    const push = i => { let k = hn++; heap[k] = i; while (k > 0) { const p = (k - 1) >> 1; if (f[heap[p]] <= f[heap[k]]) break; const t = heap[p]; heap[p] = heap[k]; heap[k] = t; k = p; } };
+    const pop = () => { const top = heap[0]; heap[0] = heap[--hn]; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hn && f[heap[l]] < f[heap[m]]) m = l; if (r < hn && f[heap[r]] < f[heap[m]]) m = r; if (m === k) break; const t = heap[m]; heap[m] = heap[k]; heap[k] = t; k = m; } return top; };
+    stamp[start] = run; g[start] = 0; f[start] = H(start); from[start] = -1; push(start);
+    let found = false, iter = 0;
+    while (hn > 0 && iter++ < 6000) {
+      const cur = pop();
+      if (closed[cur] === run) continue;
+      closed[cur] = run;
+      if (cur === goal) { found = true; break; }
+      const cx = cur % cols, cy = (cur / cols) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const ni = ny * cols + nx;
+        if (this.block[ni] || closed[ni] === run) continue;
+        if (dx && dy && (this.block[cy * cols + nx] || this.block[ny * cols + cx])) continue;
+        const ng = g[cur] + (dx && dy ? Math.SQRT2 : 1);
+        if (stamp[ni] !== run || ng < g[ni]) {
+          stamp[ni] = run; g[ni] = ng; f[ni] = ng + H(ni); from[ni] = cur; push(ni);
+        }
+      }
+      if (hn >= heap.length - 8) break;
+    }
+    if (!found) return [{ x: bx, y: by }];
+    const cells = [];
+    for (let i = goal; i !== -1; i = from[i]) cells.push(i);
+    cells.reverse();
+    const pts = cells.map(i => ({ x: (i % cols + 0.5) * cell, y: (((i / cols) | 0) + 0.5) * cell }));
+    pts[pts.length - 1] = { x: bx, y: by };
+    // Glätten: Punkte überspringen, solange Sichtlinie besteht
+    const out = [];
+    let ax2 = ax, ay2 = ay, i = 0;
+    while (i < pts.length) {
+      let j = pts.length - 1;
+      while (j > i && !this.los(ax2, ay2, pts[j].x, pts[j].y)) j--;
+      out.push(pts[j]); ax2 = pts[j].x; ay2 = pts[j].y; i = j + 1;
+    }
+    return out;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Gegenstände und Stapel
+// Item: { k: 'burger'|'pommes'|'getraenk'|'dessert'|'crate'|'pack', p: Produkt-ID,
+//         layers: [Zutaten] (Burger), ing: Zutat (Kiste/Portion), n: Einheiten }
+// -----------------------------------------------------------------------------
+export function itemHeight(it) {
+  switch (it.k) {
+    case 'burger': return burgerHeight(it.layers || []) * 0.72;
+    case 'pommes': return 22;
+    case 'getraenk': return 21;
+    case 'dessert': return 20;
+    case 'crate': return 15;
+    case 'pack': return 14;
+    default: return 14;
+  }
+}
+
+export class ItemStack {
+  // slotFn(i, items) -> {x, y, z}
+  constructor(cap, slotFn) { this.items = []; this.cap = cap; this.slotFn = slotFn; this.bounce = 0; }
+  get n() { return this.items.length; }
+  full() { return this.items.length >= this.cap; }
+  free() { return Math.max(0, this.cap - this.items.length); }
+  rest(i) { return this.slotFn(i, this.items); }
+  push(item, from, delay = 0) {
+    item.vis = from ? { fx: from.x, fy: from.y, fz: from.z, t: -delay, dur: ANIM.itemFly } : null;
+    item.ox = item.oy = item.oz = 0;
+    item.pop = from ? 0 : 1;
+    this.items.push(item);
+    return item;
+  }
+  pos(i) {
+    const it = this.items[i];
+    const r = this.rest(i);
+    const x = r.x + (it.ox || 0), y = r.y + (it.oy || 0), z = r.z + (it.oz || 0);
+    if (it.vis && it.vis.t < it.vis.dur) {
+      const t = Ease.outCubic(clamp(it.vis.t / it.vis.dur, 0, 1));
+      if (it.vis.t < 0) return { x: it.vis.fx, y: it.vis.fy, z: it.vis.fz, flying: true };
+      const p = arcPoint({ x: it.vis.fx, y: it.vis.fy, z: it.vis.fz }, { x, y, z }, t, 30);
+      p.flying = true;
+      return p;
+    }
+    return { x, y, z };
+  }
+  take(i = this.items.length - 1) {
+    if (i < 0 || i >= this.items.length) return null;
+    const from = this.pos(i);
+    const before = [];
+    for (let j = i + 1; j < this.items.length; j++) before.push(this.rest(j));
+    const it = this.items.splice(i, 1)[0];
+    for (let j = i; j < this.items.length; j++) {
+      const now = this.rest(j), old = before[j - i], o = this.items[j];
+      o.ox = (o.ox || 0) + old.x - now.x; o.oy = (o.oy || 0) + old.y - now.y; o.oz = (o.oz || 0) + old.z - now.z;
+    }
+    return { item: it, from };
+  }
+  findIndex(fn) { for (let i = this.items.length - 1; i >= 0; i--) if (fn(this.items[i])) return i; return -1; }
+  count(fn) { let n = 0; for (const it of this.items) if (fn(it)) n++; return n; }
+  update(dt) {
+    for (const it of this.items) {
+      if (it.vis) { it.vis.t += dt; if (it.vis.t >= it.vis.dur) { it.vis = null; it.pop = 0; } }
+      if (it.pop < 1) it.pop = Math.min(1, it.pop + dt / 0.25);
+      if (it.ox) it.ox = approach(it.ox, 0, dt, 0.06);
+      if (it.oy) it.oy = approach(it.oy, 0, dt, 0.06);
+      if (it.oz) it.oz = approach(it.oz, 0, dt, 0.06);
+    }
+    if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 4);
+  }
+}
+
+// Gegenstand zeichnen (Welt-Zeichnung), Fußpunkt bei X,Y
+export function drawItem(rd, it, X, Y, scale = 0.72, squash = 0) {
+  const c = rd.ctx;
+  const key = it.k === 'burger' ? 'b:' + (it.layers || []).join(',') : it.k === 'crate' || it.k === 'pack' ? it.k + ':' + it.ing : it.k;
+  const sp = rd.sprite(key, 40, 46, g => {
+    switch (it.k) {
+      case 'burger': drawBurger(g, 20, 42, it.layers || [], 1); break;
+      case 'pommes': drawFries(g, 20, 42, 1); break;
+      case 'getraenk': drawDrink(g, 20, 42, 1); break;
+      case 'dessert': drawDessert(g, 20, 42, 1); break;
+      case 'crate': drawCrate(g, 18, 42, (INGREDIENTS[it.ing] || {}).color || '#ccc', 1); break;
+      case 'pack': drawPack(g, 20, 42, (INGREDIENTS[it.ing] || {}).color || '#ccc', 1); break;
+      default: g.fillStyle = '#ccc'; g.fillRect(10, 20, 20, 20);
+    }
+  });
+  const s = scale * (it.pop != null && it.pop < 1 ? Ease.pop(it.pop) : 1);
+  const w = sp.w * s, h = sp.h * s * (1 - squash);
+  c.drawImage(sp.cv, X - w / 2, Y - h + 2 * s, w, h);
+}
+
+// -----------------------------------------------------------------------------
+// Boden-Zeichnung (für den Kachel-Cache)
+// -----------------------------------------------------------------------------
+const GROUND = {
+  asphalt: { base: P.asphalt },
+  road: { base: '#6B7488' },
+  sidewalk: { base: '#C9CED8' },
+  grass: { base: P.boden },
+  van: { base: P.bodenInnen },
+  tiles: { base: P.bodenInnen },
+  wood: { base: '#D9A066' },
+  sand: { base: '#F5D99A' },
+  plaza: { base: '#E3D5C0' },
+  dark: { base: '#4B5266' },
+};
+
+export function paintGround(c, def, x0, y0, x1, y1) {
+  for (const g of def.groundR) {
+    const ix0 = Math.max(x0, g.x), ix1 = Math.min(x1, g.x + g.w), iy0 = Math.max(y0, g.y), iy1 = Math.min(y1, g.y + g.d);
+    if (ix0 >= ix1 || iy0 >= iy1) continue;
+    const gd = GROUND[g.type] || GROUND.asphalt;
+    c.fillStyle = g.color || gd.base;
+    c.fillRect(ix0, iy0 * GY, ix1 - ix0, (iy1 - iy0) * GY + 0.5);
+    c.save();
+    c.beginPath(); c.rect(ix0, iy0 * GY, ix1 - ix0, (iy1 - iy0) * GY); c.clip();
+    detail(c, g.type, ix0, iy0, ix1, iy1, g);
+    c.restore();
+  }
+  // Linien (Parkplatz-Markierungen)
+  c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (const l of def.linesR) {
+    if (Math.max(l[0], l[2]) < x0 - 4 || Math.min(l[0], l[2]) > x1 + 4 || Math.max(l[1], l[3]) < y0 - 4 || Math.min(l[1], l[3]) > y1 + 4) continue;
+    c.beginPath(); c.moveTo(l[0], l[1] * GY); c.lineTo(l[2], l[3] * GY); c.stroke();
+  }
+  if (def.paintExtra) def.paintExtra(c, x0, y0, x1, y1);
+}
+
+function detail(c, type, x0, y0, x1, y1, g) {
+  const s = 12;
+  if (type === 'asphalt' || type === 'road' || type === 'dark') {
+    for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) {
+      const h = hash2(x / s | 0, y / s | 0);
+      if (h < 0.22) { c.fillStyle = h < 0.11 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)'; c.fillRect(x + h * 40 % 10, y * GY + (h * 97 % 8), 2.5, 2); }
+      if (h > 0.997) { c.fillStyle = 'rgba(30,30,50,0.12)'; c.beginPath(); c.ellipse(x + 6, y * GY + 4, 14, 6, 0.3, 0, Math.PI * 2); c.fill(); }
+    }
+    if (type === 'road' && g.dash) {
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 4; c.setLineDash([26, 22]);
+      const my = (g.y + g.d / 2) * GY;
+      if (g.w > g.d) { c.beginPath(); c.moveTo(g.x, my); c.lineTo(g.x + g.w, my); c.stroke(); }
+      else { const mx = g.x + g.w / 2; c.beginPath(); c.moveTo(mx, g.y * GY); c.lineTo(mx, (g.y + g.d) * GY); c.stroke(); }
+      c.setLineDash([]);
+    }
+  } else if (type === 'grass') {
+    for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) {
+      const h = hash2(x / s | 0, (y / s | 0) + 999);
+      if (h < 0.18) {
+        c.strokeStyle = h < 0.09 ? '#5FBF3F' : '#9BE87A'; c.lineWidth = 2; c.lineCap = 'round';
+        const bx = x + (h * 131 % 10), by = y * GY + (h * 71 % 8);
+        c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - 2, by - 5); c.moveTo(bx + 3, by); c.lineTo(bx + 4, by - 6); c.stroke();
+      } else if (h > 0.985) {
+        c.fillStyle = h > 0.993 ? '#fff' : P.gelb; c.beginPath(); c.arc(x + 5, y * GY + 4, 2.4, 0, Math.PI * 2); c.fill();
+      }
+    }
+  } else if (type === 'sidewalk' || type === 'plaza') {
+    c.strokeStyle = 'rgba(43,45,66,0.12)'; c.lineWidth = 1.5;
+    const ts = type === 'plaza' ? 36 : 48;
+    for (let x = Math.floor(x0 / ts) * ts; x <= x1; x += ts) { c.beginPath(); c.moveTo(x, y0 * GY); c.lineTo(x, y1 * GY); c.stroke(); }
+    for (let y = Math.floor(y0 / ts) * ts; y <= y1; y += ts) { c.beginPath(); c.moveTo(x0, y * GY); c.lineTo(x1, y * GY); c.stroke(); }
+    if (type === 'sidewalk') { c.fillStyle = 'rgba(43,45,66,0.18)'; c.fillRect(g.x, (g.y + g.d) * GY - 4, g.w, 4); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(g.x, g.y * GY, g.w, 2); }
+  } else if (type === 'van' || type === 'tiles') {
+    const ts = type === 'van' ? 24 : 40;
+    c.fillStyle = type === 'van' ? '#FFF3C9' : '#FFF1C2';
+    for (let y = Math.floor(y0 / ts) * ts; y < y1; y += ts) for (let x = Math.floor(x0 / ts) * ts; x < x1; x += ts) {
+      if (((x / ts) + (y / ts)) % 2 === 0) c.fillRect(x, y * GY, ts, ts * GY);
+    }
+    c.strokeStyle = 'rgba(201,138,75,0.25)'; c.lineWidth = 1;
+    for (let x = Math.floor(x0 / ts) * ts; x <= x1; x += ts) { c.beginPath(); c.moveTo(x, y0 * GY); c.lineTo(x, y1 * GY); c.stroke(); }
+    for (let y = Math.floor(y0 / ts) * ts; y <= y1; y += ts) { c.beginPath(); c.moveTo(x0, y * GY); c.lineTo(x1, y * GY); c.stroke(); }
+  } else if (type === 'wood') {
+    c.strokeStyle = 'rgba(120,70,20,0.28)'; c.lineWidth = 1.5;
+    for (let y = Math.floor(y0 / 16) * 16; y <= y1; y += 16) { c.beginPath(); c.moveTo(x0, y * GY); c.lineTo(x1, y * GY); c.stroke(); }
+  } else if (type === 'sand') {
+    for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) {
+      const h = hash2(x / s | 0, (y / s | 0) + 333);
+      if (h < 0.2) { c.fillStyle = h < 0.1 ? 'rgba(201,138,75,0.25)' : 'rgba(255,255,255,0.35)'; c.fillRect(x + h * 50 % 10, y * GY + h * 30 % 8, 2.5, 2); }
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Deko- und Gebäude-Zeichnungen. Jede liefert { sortY, solid, draw(rd, world) }
+// -----------------------------------------------------------------------------
+function treeDraw(rd, r, t) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(cx - 5, cy - 3, 10, 6, 34, '#A0662F', { stripe: false, lw: 2.4 });
+  const X = rd.px(cx, 58), Y = cy * GY - 58;
+  const sway = Math.sin(t * 1.3 + cx) * 1.5;
+  c.lineWidth = 3; c.strokeStyle = LINE;
+  c.fillStyle = '#41B649';
+  c.beginPath(); c.arc(X - 14 + sway, Y + 6, 17, 0, Math.PI * 2); c.arc(X + 14 + sway, Y + 6, 17, 0, Math.PI * 2); c.arc(X + sway, Y - 9, 22, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = '#41B649';
+  c.beginPath(); c.arc(X - 14 + sway, Y + 6, 15.5, 0, Math.PI * 2); c.arc(X + 14 + sway, Y + 6, 15.5, 0, Math.PI * 2); c.arc(X + sway, Y - 9, 20.5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#6FD66F';
+  c.beginPath(); c.arc(X - 6 + sway, Y - 15, 8, 0, Math.PI * 2); c.fill();
+}
+
+function carDraw(rd, r, color) {
+  const c = rd.ctx;
+  const body = shadeColor(color);
+  rd.box(r.x, r.y + 4, r.w, r.d - 8, 22, color, { z0: 6, lw: 2.8 });
+  rd.box(r.x + 5, r.y + r.d * 0.28, r.w - 10, r.d * 0.42, 18, { top: lighten(color, 0.3), front: '#BFE9FF', side: '#8CC7E8', stripe: '#fff', line: LINE }, { z0: 28, lw: 2.6 });
+  // Räder
+  c.fillStyle = '#2B2D42';
+  for (const yy of [r.y + 14, r.y + r.d - 10]) {
+    for (const xx of [r.x - 1, r.x + r.w - 5]) { c.beginPath(); c.ellipse(rd.px(xx + 3, 6), yy * GY - 4, 4, 7, 0, 0, Math.PI * 2); c.fill(); }
+  }
+  void body;
+}
+const shadeColor = c => c;
+
+function cartDraw(rd, r) {
+  const c = rd.ctx;
+  rd.box(r.x, r.y, r.w, r.d, 18, { top: '#E8ECF2', front: '#C6CDD8', side: '#9AA3B3', stripe: '#fff', line: LINE }, { z0: 7, lw: 2,
+    front: (g, w, h) => { g.strokeStyle = 'rgba(43,45,66,0.45)'; g.lineWidth = 1.2; for (let x = 4; x < w; x += 5) { g.beginPath(); g.moveTo(x, 2); g.lineTo(x, h - 2); g.stroke(); } } });
+  c.fillStyle = LINE;
+  c.beginPath(); c.arc(rd.px(r.x + 4, 2), (r.y + r.d) * GY - 2, 2.6, 0, Math.PI * 2); c.arc(rd.px(r.x + r.w - 4, 2), (r.y + r.d) * GY - 2, 2.6, 0, Math.PI * 2); c.fill();
+}
+
+function lampDraw(rd, r, t, night) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  rd.box(cx - 3, cy - 2, 6, 4, 92, '#5A5F7A', { stripe: false, lw: 2.2 });
+  const X = rd.px(cx, 96), Y = cy * GY - 96;
+  c.fillStyle = '#5A5F7A'; c.strokeStyle = LINE; c.lineWidth = 2.4;
+  roundRectPath(c, X - 12, Y - 6, 24, 9, 4); c.fill(); c.stroke();
+  c.fillStyle = night ? '#FFF2A8' : '#FFF6D6'; c.fillRect(X - 9, Y + 2, 18, 3);
+}
+
+function bushDraw(rd, r) {
+  const c = rd.ctx;
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  const X = rd.px(cx, 12), Y = cy * GY - 6;
+  c.lineWidth = 3; c.strokeStyle = LINE; c.fillStyle = '#3FAE4A';
+  c.beginPath(); c.arc(X - r.w * 0.25, Y, r.w * 0.28, 0, Math.PI * 2); c.arc(X + r.w * 0.25, Y, r.w * 0.28, 0, Math.PI * 2); c.arc(X, Y - 8, r.w * 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.beginPath(); c.arc(X - r.w * 0.25, Y, r.w * 0.28 - 1.5, 0, Math.PI * 2); c.arc(X + r.w * 0.25, Y, r.w * 0.28 - 1.5, 0, Math.PI * 2); c.arc(X, Y - 8, r.w * 0.3 - 1.5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#FF6FA8'; c.beginPath(); c.arc(X - 6, Y - 10, 2.5, 0, Math.PI * 2); c.arc(X + 9, Y - 4, 2.5, 0, Math.PI * 2); c.fill();
+}
+
+function supermarketDraw(rd, r, h) {
+  rd.box(r.x, r.y, r.w, r.d, h, { top: '#F4F6FA', front: '#E6EAF1', side: '#C3CAD6', stripe: '#fff', line: LINE }, {
+    front: (g, w, hh) => {
+      // grünes Band oben, Fenster, Eingang
+      g.fillStyle = '#34C759'; g.fillRect(0, 0, w, 34);
+      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, 4, w, 4);
+      g.lineWidth = 3; g.strokeStyle = LINE; g.beginPath(); g.moveTo(0, 34); g.lineTo(w, 34); g.stroke();
+      outlinedText(g, 'SUPERMARKT', w / 2, 18, 22, '#fff', LINE);
+      const gl = (x, y, ww, hh2) => {
+        g.fillStyle = '#9FD8F5'; roundRectPath(g, x, y, ww, hh2, 5); g.fill(); g.lineWidth = 2.6; g.strokeStyle = LINE; g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.moveTo(x + 6, y + hh2 - 6); g.lineTo(x + ww * 0.45, y + 6); g.lineTo(x + ww * 0.6, y + 6); g.lineTo(x + 14, y + hh2 - 6); g.closePath(); g.fill();
+      };
+      const mid = w / 2;
+      for (let x = 24; x < mid - 80; x += 92) gl(x, 52, 74, 58);
+      for (let x = w - 24 - 74; x > mid + 80; x -= 92) gl(x, 52, 74, 58);
+      // Eingang (Schiebetür)
+      g.fillStyle = '#5A5F7A'; roundRectPath(g, mid - 62, 44, 124, hh - 44, 6); g.fill(); g.stroke();
+      g.fillStyle = '#BFE9FF'; g.fillRect(mid - 56, 50, 54, hh - 50); g.fillRect(mid + 2, 50, 54, hh - 50);
+      g.strokeRect(mid - 56, 50, 54, hh - 50); g.strokeRect(mid + 2, 50, 54, hh - 50);
+      // Markise über dem Eingang
+      for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#fff' : '#34C759'; g.fillRect(mid - 76 + i * 19, 34, 19, 9); }
+      g.strokeRect(mid - 76, 34, 152, 9);
+    },
+  });
+}
+
+function cartCorralDraw(rd, r) {
+  rd.box(r.x, r.y, r.w, r.d, 26, '#B8BFCC', { stripe: false, lw: 2.2 });
+}
+
+// Van-Teile -------------------------------------------------------------------
+function vanBackDraw(rd, s, w) {
+  const paint = w.paintLevel();
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, paint.body, {
+    front: (g, ww, hh) => {
+      // Innenwand: Fliesenspiegel + Regal
+      g.fillStyle = '#F1F7FA'; g.fillRect(4, 14, ww - 8, hh - 18);
+      g.strokeStyle = 'rgba(43,45,66,0.1)'; g.lineWidth = 1;
+      for (let x = 4; x < ww - 4; x += 12) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x, hh - 4); g.stroke(); }
+      for (let y = 14; y < hh - 4; y += 12) { g.beginPath(); g.moveTo(4, y); g.lineTo(ww - 4, y); g.stroke(); }
+      g.fillStyle = paint.stripe; g.fillRect(0, 2, ww, 8);
+    },
+  });
+}
+function vanSideDraw(rd, s, w) {
+  rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, w.paintLevel().body, {});
+}
+function vanFrontDraw(rd, s, w, alpha) {
+  const c = rd.ctx;
+  const paint = w.paintLevel();
+  const b = rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, { top: '#D8DEE9', front: paint.body.front || paint.body, side: paint.bodySide || '#D6CFB4', stripe: '#fff', line: LINE }, {
+    alpha,
+    front: (g, ww, hh) => {
+      g.fillStyle = paint.stripe; g.fillRect(0, 6, ww, 7);
+      g.fillStyle = paint.trim; g.fillRect(0, hh - 9, ww, 9);
+      if (paint.stars) { for (let x = 30; x < ww - 20; x += 70) drawIcon(g, 'star', x, hh * 0.55, 12); }
+    },
+  });
+  // Rad
+  c.save(); if (alpha != null) c.globalAlpha *= alpha;
+  c.fillStyle = LINE;
+  const X = rd.px(s.r.x + 70, 0), Y = (s.r.y + s.r.d) * GY;
+  c.beginPath(); c.arc(X, Y - 1, 13, Math.PI, 0); c.fill();
+  c.fillStyle = '#8A93A6'; c.beginPath(); c.arc(X, Y - 1, 5, Math.PI, 0); c.fill();
+  c.restore();
+  void b;
+}
+function cabDraw(rd, s, w) {
+  const c = rd.ctx;
+  const paint = w.paintLevel();
+  const r = s.r;
+  rd.box(r.x, r.y, r.w, r.d, s.h, paint.body, {
+    front: (g, ww, hh) => {
+      g.fillStyle = paint.stripe; g.fillRect(0, hh - 34, ww, 7);
+      g.fillStyle = paint.trim; g.fillRect(0, hh - 9, ww, 9);
+      // Seitenfenster
+      g.fillStyle = '#BFE9FF'; roundRectPath(g, 10, 8, ww - 26, 22, 6); g.fill(); g.lineWidth = 2.6; g.strokeStyle = LINE; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.moveTo(16, 26); g.lineTo(30, 11); g.lineTo(38, 11); g.lineTo(24, 26); g.closePath(); g.fill();
+      // Scheinwerfer
+      g.fillStyle = '#FFF2A8'; roundRectPath(g, ww - 12, hh - 26, 10, 8, 3); g.fill(); g.stroke();
+    },
+    top: (g, ww, dd) => {
+      g.fillStyle = 'rgba(0,0,0,0.06)'; g.fillRect(6, 4, ww - 12, dd - 8);
+    },
+  });
+  c.fillStyle = LINE;
+  const X = rd.px(r.x + r.w * 0.55, 0), Y = (r.y + r.d) * GY;
+  c.beginPath(); c.arc(X, Y - 1, 13, Math.PI, 0); c.fill();
+  c.fillStyle = '#8A93A6'; c.beginPath(); c.arc(X, Y - 1, 5, Math.PI, 0); c.fill();
+}
+
+// Schild mit Restaurantname und Herz-Leiste
+export function signDraw(rd, s, w, opts = {}) {
+  const r = s.r;
+  const name = w.game.state.name;
+  const rep = w.loc ? w.loc.reputation : 3;
+  const reveal = opts.reveal != null ? opts.reveal : 1;
+  rd.box(r.x, r.y, r.w, r.d, s.h, { top: lighten(BRAND.main, 0.2), front: BRAND.main, side: darken(BRAND.main, 0.25), stripe: '#fff', line: LINE }, {
+    z0: s.z0 || 0,
+    front: (g, ww, hh) => {
+      g.fillStyle = BRAND.accent; g.fillRect(0, hh - 13, ww, 13);
+      g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(0, hh - 13); g.lineTo(ww, hh - 13); g.stroke();
+      const size = fitFont(g, name, ww - 16, 24, 7);
+      g.save();
+      g.globalAlpha *= reveal;
+      outlinedText(g, name, ww / 2, (hh - 13) / 2 + 1, size, '#fff', LINE);
+      g.restore();
+      // Herzen (Ruf)
+      const n = 5, hs = 9.5;
+      const x0 = ww / 2 - (n - 1) * hs * 0.6;
+      for (let i = 0; i < n; i++) {
+        const full = rep >= i + 1 ? 1 : rep > i ? rep - i : 0;
+        drawIcon(g, 'heartEmpty', x0 + i * hs * 1.2, hh - 6.5, hs);
+        if (full > 0) {
+          g.save(); g.beginPath(); g.rect(x0 + i * hs * 1.2 - hs / 2, hh - 13, hs * full, 13); g.clip();
+          drawIcon(g, 'heart', x0 + i * hs * 1.2, hh - 6.5, hs); g.restore();
+        }
+      }
+      if (opts.shine != null && opts.shine > 0 && opts.shine < 1) {
+        const sx = -40 + (ww + 80) * opts.shine;
+        g.fillStyle = 'rgba(255,255,255,0.55)';
+        g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx + 18, 0); g.lineTo(sx - 2, hh); g.lineTo(sx - 20, hh); g.closePath(); g.fill();
+      }
+    },
+  });
+  if (w.loc && w.loc.branchLabel) {
+    // kleines Zusatzschild für Filialen
+    const lb = w.loc.branchLabel;
+    rd.box(r.x + r.w * 0.3, r.y + 1, r.w * 0.4, r.d, 14, { top: '#fff', front: '#fff', side: '#ddd', stripe: '#fff', line: LINE }, {
+      z0: (s.z0 || 0) - 14,
+      front: (g, ww, hh) => { const sz = fitFont(g, lb, ww - 6, 10, 5); g.font = `700 ${sz}px ${FONT}`; g.fillStyle = LINE; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lb, ww / 2, hh / 2 + 0.5); },
+    });
+  }
+}
+
+const STRUCT_DRAW = {
+  wall: (rd, s, w, a) => (s.part === 'vanBack' ? vanBackDraw(rd, s, w) : s.part === 'vanSide' ? vanSideDraw(rd, s, w) : rd.box(s.r.x, s.r.y, s.r.w, s.r.d, s.h, s.color || '#FFF6D6', { alpha: a })),
+  cab: (rd, s, w) => cabDraw(rd, s, w),
+  vanfront: (rd, s, w, a) => vanFrontDraw(rd, s, w, a),
+  sign: (rd, s, w) => signDraw(rd, s, w, w.signFx || {}),
+};
+
+// -----------------------------------------------------------------------------
+// World: baut die Laufzeit-Daten eines Standorts aus den Etappen-Daten
+// -----------------------------------------------------------------------------
+export class World {
+  constructor(def, game, loc) {
+    this.def = def; this.game = game; this.loc = loc;
+    this.w = def.size[0] * T; this.h = def.size[1] * T;
+    this.bounds = { x0: 0, y0: 0, x1: this.w, y1: this.h };
+    this.groundR = def.ground.map(g => ({ ...g, ...R(g.r) }));
+    this.linesR = (def.lines || []).map(l => [l[0] * T, l[1] * T, l[2] * T, l[3] * T]);
+    this.solids = [];
+    this.statics = [];
+    this.time = 0;
+    this.signFx = {};
+    for (const d of def.decor || []) this.addDecor(d);
+    for (const s of def.structure || []) this.addStructure(s);
+    this.nav = new NavGrid(this.w, this.h, 16);
+  }
+  addSolid(r, extra = {}) { const s = { x: r.x, y: r.y, w: r.w, d: r.d, ...extra }; this.solids.push(s); return s; }
+  addDecor(d) {
+    const r = R(d.r);
+    const item = { type: d.type, r, d, sortY: r.y + r.d };
+    switch (d.type) {
+      case 'supermarket': this.addSolid(r); item.draw = rd => supermarketDraw(rd, r, d.h); item.tall = true; item.h = d.h; item.shadow = () => {}; break;
+      case 'car': this.addSolid(r); item.draw = rd => carDraw(rd, r, d.color); item.h = 46; break;
+      case 'cart': this.addSolid(r); item.draw = rd => cartDraw(rd, r); item.h = 26; break;
+      case 'cartcorral': this.addSolid(r); item.draw = rd => cartCorralDraw(rd, r); item.h = 26; break;
+      case 'tree': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 8, y: cy - 5, w: 16, d: 10 }); item.sortY = cy + 3; item.draw = rd => treeDraw(rd, r, this.time); item.h = 100; item.tall = true; item.shadow = rd => rd.shadowEllipse(cx + 6, cy + 2, 34, 13, 0.16); break; }
+      case 'lamp': { const cx = r.x + r.w / 2, cy = r.y + r.d / 2; this.addSolid({ x: cx - 4, y: cy - 3, w: 8, d: 6 }); item.sortY = cy + 2; item.draw = rd => lampDraw(rd, r, this.time, false); item.h = 100; item.shadow = rd => rd.shadowEllipse(cx + 2, cy + 1, 8, 4, 0.18); break; }
+      case 'bush': item.draw = rd => bushDraw(rd, r); item.h = 20; item.shadow = rd => rd.shadowEllipse(r.x + r.w / 2 + 4, r.y + r.d / 2 + 2, r.w * 0.55, r.d * 0.45, 0.16); this.addSolid({ x: r.x + 4, y: r.y + 4, w: r.w - 8, d: r.d - 8 }); break;
+      default: item.draw = () => {};
+    }
+    this.statics.push(item);
+  }
+  addStructure(s) {
+    const r = R(s.r);
+    const item = { type: s.type, r, s: { ...s, r }, sortY: r.y + r.d, h: (s.z0 || 0) + s.h };
+    if (s.type !== 'sign') this.addSolid(r);
+    if (s.type === 'sign') { item.sortY = r.y + r.d + 0.5; item.shadow = () => {}; }
+    item.draw = (rd, alpha) => STRUCT_DRAW[s.type](rd, item.s, this, alpha);
+    item.fadeable = s.type === 'vanfront' || s.type === 'cab' || s.type === 'wall';
+    this.statics.push(item);
+  }
+  rebuildNav() { this.nav.build(this.solids, 12); }
+  paint(c, x0, y0, x1, y1) { paintGround(c, this, x0, y0, x1, y1); }
+  paintLevel() {
+    const painted = this.loc && this.loc.effects && this.loc.effects.paint;
+    return painted
+      ? { body: { top: '#7FF0E8', front: '#00C7BE', side: '#00968F', stripe: '#fff', line: LINE }, stripe: BRAND.main, trim: '#2B2D42', stars: true, bodySide: '#00968F' }
+      : { body: { top: '#FFFFFF', front: '#FFF6D6', side: '#D6CFB4', stripe: '#fff', line: LINE }, stripe: BRAND.main, trim: BRAND.accent, stars: false };
+  }
+}

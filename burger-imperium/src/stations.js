@@ -1,0 +1,570 @@
+// =============================================================================
+// stations.js – Stationen (Grill, Fritteuse, Getränke, Dessert, Montage,
+// Einkaufs-PC, Menütafel, Lager, Lieferzone, Deko) und Ausgabe/Kasse.
+// Logik (Produktion, Vorrat, Abgabe) und Zeichnung.
+// =============================================================================
+import { VIEW, PALETTE, STATION_UPGRADES, SUPPLY, TASTE, INGREDIENTS, ANIM } from './config.js';
+import { BRAND } from './stages.js';
+import { R, ItemStack, itemHeight, drawItem, inRect, rectCenter } from './world.js';
+import { roundRectPath, outlinedText, fitFont, drawIcon, drawCrate, lighten, darken, FONT, drawBurger } from './render.js';
+import { Ease, clamp, rand } from './anim.js';
+
+const GY = VIEW.GY;
+const P = PALETTE;
+const LINE = P.uiDunkel;
+
+export const STATION_TYPES = {
+  grill: { name: 'Grill', color: P.rot, operated: true, baseTime: 1.8, cap: 3, h: 30, role: 'koch' },
+  fryer: { name: 'Fritteuse', color: P.gelb, operated: true, baseTime: 2.2, cap: 4, h: 30, product: 'pommes', role: 'koch' },
+  drinks: { name: 'Getränkekühlschrank', color: P.tuerkis, operated: false, baseTime: 2.0, cap: 4, h: 64, product: 'getraenk', role: 'service' },
+  dessert: { name: 'Dessert-Station', color: P.lila, operated: false, baseTime: 2.6, cap: 4, h: 34, product: 'dessert', role: 'service' },
+  assembly: { name: 'Montage-Tisch', color: P.pink, operated: true, baseTime: 0.9, cap: 3, h: 30, role: 'koch' },
+  pc: { name: 'Einkaufs-PC', color: P.gruen, h: 28 },
+  board: { name: 'Menütafel', color: '#2F5D3A', h: 52 },
+  storage: { name: 'Lager', color: P.orange, h: 32 },
+  delivery: { name: 'Lieferzone', color: P.orange, h: 0 },
+  tables: { name: 'Stehtische', deco: true },
+  lights: { name: 'Lichterkette', deco: true },
+  awning: { name: 'Markise', deco: true },
+};
+
+// Welche Zutaten eine Station als Vorrat hält
+export function stationInputs(st, game) {
+  switch (st.type) {
+    case 'grill':
+      if (st.mode === 'patty') return ['patty'];
+      return game.burgerIngredients();
+    case 'fryer': return ['kartoffeln'];
+    case 'drinks': return ['getraenke'];
+    case 'dessert': return ['eis'];
+    case 'assembly': return game.burgerIngredients().filter(i => i !== 'patty');
+    default: return [];
+  }
+}
+
+export class Station {
+  constructor(place, world, game) {
+    this.place = place; this.world = world; this.game = game;
+    this.id = place.id; this.type = place.type; this.def = STATION_TYPES[place.type] || {};
+    this.mode = place.mode || 'burger';
+    this.r = R(place.r);
+    this.zone = place.zone ? R(place.zone) : null;
+    this.built = false;
+    this.popT = 1;           // Aufpopp-Animation 0..1
+    this.shineT = 1;         // Glanz-Sweep nach Upgrade
+    this.prog = 0; this.cur = null; this.idleT = 0;
+    this.playerHere = false; this.workerHere = false; this.worker = null;
+    this.activeT = 0; this.t = Math.random() * 10;
+    this.flash = 0;
+    this.emergencyT = 0;
+    this.out = new ItemStack(this.def.cap || 3, (i, items) => this.outSlot(i, items));
+    this.solid = null;
+  }
+  get loc() { return this.game.loc; }
+  get up() { return this.game.stationUpgrades(this.id); }
+  get operated() { return !!this.def.operated; }
+  get isProducer() { return ['grill', 'fryer', 'drinks', 'dessert', 'assembly'].includes(this.type); }
+  get cx() { return this.r.x + this.r.w / 2; }
+  get cy() { return this.r.y + this.r.d / 2; }
+  zoneCenter() { const z = this.zone || this.r; return { x: z.x + z.w / 2, y: z.y + z.d / 2 }; }
+  capacity() { return (this.def.cap || 3) + (this.up.kapazitaet || 0) * STATION_UPGRADES.kapazitaet.effect; }
+  stockCap() { return SUPPLY.STATION_STOCK + (this.up.kapazitaet || 0) * 5; }
+  speedMul() { return 1 + (this.up.tempo || 0) * STATION_UPGRADES.tempo.effect; }
+  supply() { return this.game.stationSupply(this.id); }
+
+  // Ablageplätze auf der Oberseite (Spalten mit gestapelten Gegenständen)
+  outSlot(i, items) {
+    const h = this.def.h || 30;
+    if (this.type === 'drinks') {
+      const cols = 3, col = i % cols, row = Math.floor(i / cols);
+      return { x: this.r.x + 12 + col * ((this.r.w - 24) / (cols - 1)), y: this.r.y + this.r.d + 1, z: 10 + row * 17 };
+    }
+    const cols = Math.max(1, Math.min(4, Math.floor(this.r.w / 20)));
+    const col = i % cols, row = Math.floor(i / cols);
+    let z = h;
+    for (let j = col; j < i; j += cols) z += itemHeight(items[j]) * 0.85;
+    const x0 = this.type === 'grill' || this.type === 'fryer' ? this.r.x + this.r.w * 0.55 : this.r.x + 12;
+    const span = this.type === 'grill' || this.type === 'fryer' ? this.r.w * 0.42 : this.r.w - 24;
+    return { x: x0 + (cols > 1 ? col * span / (cols - 1) : span / 2), y: this.r.y + this.r.d * 0.55 + row * 0, z };
+  }
+
+  // ---------------------------------------------------------------------------
+  update(dt) {
+    this.t += dt;
+    this.out.cap = this.capacity();
+    this.out.update(dt);
+    if (this.popT < 1) this.popT = Math.min(1, this.popT + dt / ANIM.stationPop);
+    if (this.shineT < 1) this.shineT = Math.min(1, this.shineT + dt / 0.7);
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 3);
+    if (!this.built || !this.isProducer) return;
+    const g = this.game;
+    // Wer arbeitet hier? Spieler doppelt so schnell wie Mitarbeiter allein.
+    let mul = 0;
+    if (this.operated) {
+      if (this.playerHere) mul = g.helpFactor();
+      else if (this.workerHere && this.worker) mul = this.worker.productionMul();
+    } else mul = this.playerHere ? 1.25 : 1;
+    this.activeT = mul > 0 ? Math.min(1, this.activeT + dt * 3) : Math.max(0, this.activeT - dt * 2);
+    if (mul <= 0 || this.out.full()) { if (this.out.full()) this.cur = null; return; }
+    if (!this.cur) {
+      this.cur = g.chooseProduction(this);
+      this.prog = 0;
+      if (!this.cur) {
+        // Notration: Lager und Station leer, kein Geld -> langsam ein Klassiker
+        if (this.type === 'grill' && this.mode === 'burger' && g.needsEmergency()) {
+          this.emergencyT += dt * mul;
+          if (this.emergencyT >= SUPPLY.EMERGENCY_INTERVAL) {
+            this.emergencyT = 0;
+            this.finish(g.emergencyProduct(), true);
+          }
+        }
+        return;
+      }
+    }
+    const time = this.cur.time / this.speedMul();
+    this.prog += dt * mul / time;
+    if (this.type === 'grill' && Math.random() < dt * 9 * this.activeT) g.fx.steam(this.cx + rand(-12, 12), this.cy, (this.def.h || 30) + 4);
+    if (this.type === 'fryer' && Math.random() < dt * 5 * this.activeT) g.fx.steam(this.cx - 8, this.cy, (this.def.h || 30) + 2);
+    if (this.prog >= 1) this.finish(this.cur, false);
+  }
+  finish(prod, emergency) {
+    const g = this.game;
+    if (!emergency) g.consume(this, prod);
+    const it = { k: prod.k, p: prod.pid, layers: prod.layers };
+    const sp = this.outSlot(this.out.n, this.out.items);
+    this.out.push(it, { x: sp.x, y: sp.y, z: sp.z + 18 }, 0);
+    this.cur = null; this.prog = 0;
+    this.flash = 1;
+    g.audio.pop(0.9 + Math.random() * 0.2);
+    if (emergency) g.toast('Notration: ein Klassiker auf Kosten des Hauses', 'info', 'notration');
+  }
+  // Zutaten einer Portion (Pack) übernehmen
+  acceptPack(pack) {
+    const sup = this.supply();
+    const inputs = stationInputs(this, this.game);
+    if (!inputs.includes(pack.ing)) return false;
+    if ((sup[pack.ing] || 0) + pack.n > this.stockCap() + SUPPLY.PACK_SIZE - 1) return false;
+    sup[pack.ing] = (sup[pack.ing] || 0) + pack.n;
+    return true;
+  }
+  // Bedarf an Zutaten (für Auffüller und Spieler am Lager)
+  needs() {
+    const res = [];
+    if (!this.built || !this.isProducer) return res;
+    const sup = this.supply();
+    const cap = this.stockCap();
+    for (const ing of stationInputs(this, this.game)) {
+      if (!this.game.isTracked(ing)) continue;
+      const have = sup[ing] || 0;
+      if (have < cap) res.push({ ing, missing: cap - have, ratio: have / cap });
+    }
+    return res;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Zeichnen
+  // ---------------------------------------------------------------------------
+  sortY() { return this.r.y + this.r.d; }
+  drawShadow(rd) {
+    if (!this.built || this.def.deco || this.type === 'delivery') return;
+    rd.shadowRect(this.r.x, this.r.y, this.r.w, this.r.d, this.def.h || 20);
+  }
+  scaleNow() { return this.popT < 1 ? Ease.pop(this.popT) : 1; }
+
+  draw(rd, alpha = 1) {
+    if (!this.built) return;
+    const c = rd.ctx;
+    const s = this.scaleNow();
+    if (s <= 0.001) return;
+    c.save();
+    if (s !== 1) {
+      const ax = rd.px(this.cx, 0), ay = (this.r.y + this.r.d) * GY;
+      c.translate(ax, ay); c.scale(s, s); c.translate(-ax, -ay);
+    }
+    if (alpha < 1) c.globalAlpha *= alpha;
+    const fn = DRAW[this.type];
+    if (fn) fn(rd, this);
+    // Produkte auf der Station
+    for (let i = 0; i < this.out.n; i++) {
+      const p = this.out.pos(i);
+      drawItem(rd, this.out.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.66);
+    }
+    if (this.type === 'drinks') drinksGlass(rd, this);
+    // Glanz-Sweep nach Upgrade
+    if (this.shineT < 1) shineSweep(rd, this);
+    c.restore();
+    // Fortschrittsring
+    if (this.isProducer && this.cur && this.prog > 0.02) {
+      const h = (this.def.h || 30) + 30;
+      const X = rd.px(this.cx, h), Y = this.cy * GY - h;
+      progressRing(c, X, Y, 9, this.prog, this.def.color);
+    }
+  }
+  drawZone(rd, t) { if (this.built && this.zone && !this.def.deco) drawZoneRect(rd, this.zone, t, this.playerHere, this.def.color); }
+}
+
+// -----------------------------------------------------------------------------
+// Zeichen-Hilfen
+// -----------------------------------------------------------------------------
+export function drawZoneRect(rd, z, t, active, color = '#fff', prog = 0) {
+  const c = rd.ctx;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+  const grow = active ? 3 : pulse * 1.5;
+  c.save();
+  c.lineJoin = 'round';
+  roundRectPath(c, z.x - grow, z.y * GY - grow * GY, z.w + grow * 2, z.d * GY + grow * 2 * GY, 10);
+  c.fillStyle = active ? 'rgba(255,255,255,0.32)' : `rgba(255,255,255,${0.1 + pulse * 0.08})`;
+  c.fill();
+  c.setLineDash([9, 7]);
+  c.lineDashOffset = -t * 18;
+  c.lineWidth = active ? 3.4 : 2.6;
+  c.strokeStyle = active ? '#fff' : 'rgba(255,255,255,0.85)';
+  c.stroke();
+  c.setLineDash([]);
+  if (prog > 0) {
+    roundRectPath(c, z.x + 4, z.y * GY + 3, (z.w - 8) * clamp(prog, 0, 1), z.d * GY - 6, 7);
+    c.fillStyle = 'rgba(52,199,89,0.55)'; c.fill();
+  }
+  c.restore();
+  void color;
+}
+
+export function progressRing(c, X, Y, r, p, color) {
+  c.save();
+  c.lineCap = 'round';
+  c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = LINE; c.lineWidth = 2.2;
+  c.beginPath(); c.arc(X, Y, r + 3, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.strokeStyle = color || P.gruen; c.lineWidth = 4;
+  c.beginPath(); c.arc(X, Y, r - 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(p, 0, 1)); c.stroke();
+  c.restore();
+}
+
+function shineSweep(rd, st) {
+  const c = rd.ctx;
+  const h = st.def.h || 30;
+  const x0 = rd.px(st.r.x, h), x1 = rd.px(st.r.x + st.r.w, h);
+  const y0 = st.r.y * GY - h, y1 = (st.r.y + st.r.d) * GY;
+  const t = st.shineT;
+  const sx = x0 - 20 + (x1 - x0 + 40) * t;
+  c.save();
+  c.globalAlpha = 0.55 * Math.sin(Math.PI * t);
+  c.fillStyle = '#fff';
+  c.beginPath(); c.moveTo(sx, y0); c.lineTo(sx + 14, y0); c.lineTo(sx - 6, y1); c.lineTo(sx - 20, y1); c.closePath(); c.fill();
+  c.restore();
+}
+
+function drinksGlass(rd, st) {
+  const c = rd.ctx;
+  const h = st.def.h;
+  // Glasscheibe über den Getränken
+  const k = rd.k(st.cx);
+  const yb = (st.r.y + st.r.d) * GY;
+  const x0 = st.r.x + 6, x1 = st.r.x + st.r.w - 6;
+  c.save();
+  c.fillStyle = 'rgba(191,233,255,0.28)';
+  c.strokeStyle = LINE; c.lineWidth = 2.2;
+  c.beginPath();
+  c.moveTo(x0 + 6 * k, yb - 6); c.lineTo(x1 + 6 * k, yb - 6); c.lineTo(x1 + (h - 6) * k, yb - h + 6); c.lineTo(x0 + (h - 6) * k, yb - h + 6); c.closePath();
+  c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.beginPath(); c.moveTo(x0 + 10 + 12 * k, yb - 12); c.lineTo(x0 + 18 + (h - 14) * k, yb - h + 14); c.lineTo(x0 + 24 + (h - 14) * k, yb - h + 14); c.lineTo(x0 + 16 + 12 * k, yb - 12); c.closePath(); c.fill();
+  // blinkende Lampe
+  const on = Math.sin(st.t * 4) > 0;
+  c.fillStyle = on ? '#7CFFB2' : '#2E7D4F';
+  c.beginPath(); c.arc(x1 + (h - 4) * k - 4, yb - h + 3, 2.6, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+const DRAW = {
+  grill(rd, st) {
+    const g = rd.ctx;
+    const h = st.def.h;
+    const glow = st.activeT;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, h, st.def.color, {
+      front: (c, w, hh) => {
+        c.fillStyle = 'rgba(43,45,66,0.35)';
+        for (let x = 8; x < w * 0.5; x += 9) { roundRectPath(c, x, 8, 5, hh - 16, 2); c.fill(); }
+        for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(w * 0.62 + i * 10, hh * 0.5, 3.2, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = LINE; c.stroke(); }
+      },
+      top: (c, w, dd) => {
+        c.fillStyle = '#4A4F66'; roundRectPath(c, 4, 3, w * 0.5, dd - 6, 4); c.fill();
+        if (glow > 0) { c.fillStyle = `rgba(255,140,40,${0.25 + 0.2 * glow * (0.7 + 0.3 * Math.sin(st.t * 20))})`; roundRectPath(c, 5, 4, w * 0.5 - 2, dd - 8, 4); c.fill(); }
+        c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.5;
+        for (let x = 8; x < w * 0.5; x += 6) { c.beginPath(); c.moveTo(x, 5); c.lineTo(x, dd - 5); c.stroke(); }
+        // Patties auf dem Rost während der Produktion
+        if (st.cur) {
+          const n = st.cur.k === 'burger' ? 1 : 1;
+          for (let i = 0; i < n; i++) {
+            const px = w * 0.25, py = dd * 0.5;
+            const sq = 1 + Math.sin(st.t * 18) * 0.04 * glow;
+            c.fillStyle = mixPatty(st.prog);
+            c.beginPath(); c.ellipse(px, py, 10 * sq, 5.5 / sq, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.8; c.strokeStyle = LINE; c.stroke();
+          }
+        }
+      },
+    });
+    void g;
+  },
+  fryer(rd, st) {
+    const h = st.def.h;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, h, st.def.color, {
+      front: (c, w, hh) => {
+        c.fillStyle = 'rgba(43,45,66,0.25)'; roundRectPath(c, 6, 7, w - 12, hh - 14, 4); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, hh / 2, 4, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.5; c.strokeStyle = LINE; c.stroke();
+      },
+      top: (c, w, dd) => {
+        const bw = w * 0.46;
+        c.fillStyle = '#C79A16'; roundRectPath(c, 4, 3, bw, dd - 6, 3); c.fill(); c.strokeStyle = LINE; c.lineWidth = 1.8; c.stroke();
+        // Blubbern
+        const a = st.activeT;
+        c.fillStyle = 'rgba(255,255,255,0.6)';
+        for (let i = 0; i < 4; i++) {
+          const ph = (st.t * (1.5 + i * 0.3) + i * 0.37) % 1;
+          const r = 1.2 + ph * 2.2 * (0.4 + a);
+          c.globalAlpha = (1 - ph) * (0.35 + a * 0.65);
+          c.beginPath(); c.arc(8 + (i * 7.3) % (bw - 8), 6 + ((i * 5.1) % (dd - 10)), r, 0, Math.PI * 2); c.fill();
+        }
+        c.globalAlpha = 1;
+        c.strokeStyle = '#8A93A6'; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(bw * 0.5 + 4, dd / 2); c.lineTo(bw * 0.5 + 4, -6); c.stroke();
+      },
+    });
+  },
+  drinks(rd, st) {
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, st.def.h, st.def.color, {
+      front: (c, w, hh) => {
+        c.fillStyle = '#E8FBFF'; roundRectPath(c, 6, 6, w - 12, hh - 12, 5); c.fill();
+        c.strokeStyle = 'rgba(43,45,66,0.2)'; c.lineWidth = 1.5;
+        for (let y = 22; y < hh - 8; y += 17) { c.beginPath(); c.moveTo(8, y); c.lineTo(w - 8, y); c.stroke(); }
+      },
+      top: (c, w, dd) => { c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(6, 3, w - 12, 3); },
+    });
+  },
+  dessert(rd, st) {
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, st.def.h, st.def.color, {
+      front: (c, w, hh) => {
+        c.fillStyle = '#fff'; c.font = `700 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('EIS', w / 2, hh / 2);
+      },
+      top: (c, w, dd) => {
+        const cols = ['#FF9ECF', '#FFF6D6', '#8B5A2B'];
+        for (let i = 0; i < 3; i++) { c.fillStyle = cols[i]; roundRectPath(c, 5 + i * (w - 10) / 3, 3, (w - 10) / 3 - 3, dd - 6, 3); c.fill(); c.strokeStyle = LINE; c.lineWidth = 1.5; c.stroke(); }
+      },
+    });
+  },
+  assembly(rd, st) {
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, st.def.h, st.def.color, {
+      top: (c, w, dd) => {
+        c.fillStyle = '#F1F7FA'; roundRectPath(c, 4, 3, w - 8, dd - 6, 4); c.fill();
+        const sup = st.supply();
+        let x = 8;
+        for (const ing of ['salat', 'kaese', 'tomate', 'sauce', 'gurke', 'zwiebel', 'speck']) {
+          if (x > w - 14) break;
+          if (!(sup[ing] > 0) && st.game.isTracked(ing)) continue;
+          c.fillStyle = INGREDIENTS[ing].color; roundRectPath(c, x, 5, 9, dd * 0.35, 2); c.fill(); c.strokeStyle = LINE; c.lineWidth = 1.2; c.stroke();
+          x += 11;
+        }
+      },
+    });
+  },
+  pc(rd, st) {
+    const h = st.def.h;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, h, st.def.color, {
+      front: (c, w, hh) => { c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(5, hh - 9, w - 10, 3); },
+    });
+    // Laptop
+    const c = rd.ctx;
+    const x = st.r.x + st.r.w * 0.18, w = st.r.w * 0.64;
+    const y = st.r.y + st.r.d * 0.35;
+    rd.box(x, y, w, st.r.d * 0.45, 3, '#D8DEE9', { z0: h, lw: 2 });
+    const k = rd.k(x + w / 2);
+    const sx0 = x + (h + 3) * k, sy = y * GY - h - 3;
+    const sh = 20;
+    c.save();
+    c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(sx0, sy); c.lineTo(sx0 + w, sy); c.lineTo(sx0 + w + sh * k, sy - sh); c.lineTo(sx0 + sh * k, sy - sh); c.closePath();
+    c.fillStyle = '#3D4157'; c.fill(); c.strokeStyle = LINE; c.lineWidth = 2.4; c.stroke();
+    c.beginPath(); c.moveTo(sx0 + 3, sy - 3); c.lineTo(sx0 + w - 3, sy - 3); c.lineTo(sx0 + w - 3 + (sh - 6) * k, sy - sh + 3); c.lineTo(sx0 + 3 + (sh - 6) * k, sy - sh + 3); c.closePath();
+    c.fillStyle = st.playerHere ? '#7CFFE9' : P.tuerkis; c.fill();
+    if (Math.sin(st.t * 5) > 0) { c.fillStyle = '#fff'; c.fillRect(sx0 + 8 + 6 * k, sy - 9, 5, 2); }
+    c.restore();
+  },
+  board(rd, st) {
+    const z0 = 14;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, st.def.h, { top: '#C98A4B', front: '#2F5D3A', side: '#7A4E25', stripe: '#E0B07A', line: LINE }, {
+      z0,
+      front: (c, w, hh) => {
+        c.strokeStyle = P.holz; c.lineWidth = 4; c.strokeRect(2, 2, w - 4, hh - 4);
+        const items = st.game.boardLines ? st.game.boardLines() : [];
+        c.font = `600 7px ${FONT}`; c.textBaseline = 'middle';
+        let y = 10;
+        for (const it of items.slice(0, 4)) {
+          c.globalAlpha = it.soldOut ? 0.4 : 1;
+          c.fillStyle = '#fff'; c.textAlign = 'left';
+          c.fillText(it.name.slice(0, 9), 6, y);
+          c.textAlign = 'right'; c.fillText(String(it.price), w - 6, y);
+          if (it.soldOut) { c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, y); c.lineTo(w - 5, y); c.stroke(); }
+          c.globalAlpha = 1;
+          y += 10;
+        }
+      },
+    });
+    // Stütze
+    rd.box(st.r.x + st.r.w / 2 - 3, st.r.y, 6, st.r.d, z0, '#7A4E25', { stripe: false, lw: 2 });
+  },
+  storage(rd, st) {
+    const h = st.def.h;
+    const fill = st.game.storageFill ? st.game.storageFill() : 0;
+    rd.box(st.r.x, st.r.y, st.r.w, st.r.d, h, st.def.color, {
+      front: (c, w, hh) => {
+        c.strokeStyle = 'rgba(43,45,66,0.3)'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(4, hh / 2); c.lineTo(w - 4, hh / 2); c.stroke();
+        const lab = st.place.label || 'Lager';
+        const sz = fitFont(c, lab.toUpperCase(), w - 10, 10, 6);
+        outlinedText(c, lab.toUpperCase(), w / 2, hh / 2, sz, '#fff', LINE);
+      },
+    });
+    // Kisten-Füllstand auf dem Deckel
+    const n = Math.round(fill * 6);
+    for (let i = 0; i < n; i++) {
+      const col = i % 3, row = Math.floor(i / 3);
+      const X = rd.px(st.r.x + 13 + col * (st.r.w - 26) / 2, h + row * 13), Y = (st.r.y + st.r.d * 0.55) * GY - h - row * 13;
+      drawCrate(rd.ctx, X, Y, '#fff', 0.55);
+    }
+  },
+  delivery(rd, st) { /* Bodenmarkierung wird in drawZone gezeichnet */ },
+  tables(rd, st) {
+    for (const [dx, dy] of [[0.25, 0.25], [0.65, 0.65]]) {
+      const x = st.r.x + st.r.w * dx, y = st.r.y + st.r.d * dy;
+      parasolTable(rd, x, y, st.t);
+    }
+  },
+  lights(rd, st) {
+    const c = rd.ctx;
+    const z = 80;
+    const x0 = st.r.x, x1 = st.r.x + st.r.w, y = st.r.y;
+    c.save();
+    c.strokeStyle = LINE; c.lineWidth = 1.6;
+    const n = 14;
+    c.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = x0 + (x1 - x0) * t;
+      const sag = Math.sin(t * Math.PI * 3) * 0 + Math.abs(Math.sin(t * Math.PI * 3)) * 8;
+      const X = rd.px(x, z), Y = y * GY - z + sag;
+      if (i === 0) c.moveTo(X, Y); else c.lineTo(X, Y);
+    }
+    c.stroke();
+    const cols = [P.rot, P.gelb, P.tuerkis, P.lila, P.gruen, P.orange];
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t;
+      const sag = Math.abs(Math.sin(t * Math.PI * 3)) * 8;
+      const X = rd.px(x, z), Y = y * GY - z + sag + 4;
+      const tw = 0.6 + 0.4 * Math.sin(st.t * 3 + i * 1.7);
+      c.fillStyle = cols[i % cols.length];
+      c.globalAlpha = 0.25 * tw; c.beginPath(); c.arc(X, Y, 7, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 0.7 + 0.3 * tw; c.beginPath(); c.arc(X, Y, 3.2, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.2; c.stroke();
+    }
+    c.restore();
+  },
+  awning(rd, st, alpha = 1) {
+    // Markise: gestreifte Schräge über dem Fenster
+    const c = rd.ctx;
+    const z1 = 86, z2 = 66;
+    const x0 = st.r.x, x1 = st.r.x + st.r.w;
+    const yA = st.r.y, yB = st.r.y + st.r.d;
+    const n = 8;
+    c.save();
+    c.globalAlpha *= st.fade != null ? st.fade : 0.92;
+    c.lineJoin = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n;
+      c.beginPath();
+      c.moveTo(rd.px(a, z1), yA * GY - z1); c.lineTo(rd.px(b, z1), yA * GY - z1); c.lineTo(rd.px(b, z2), yB * GY - z2); c.lineTo(rd.px(a, z2), yB * GY - z2); c.closePath();
+      c.fillStyle = i % 2 ? '#fff' : BRAND.accent; c.fill();
+    }
+    c.strokeStyle = LINE; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(rd.px(x0, z1), yA * GY - z1); c.lineTo(rd.px(x1, z1), yA * GY - z1); c.lineTo(rd.px(x1, z2), yB * GY - z2); c.lineTo(rd.px(x0, z2), yB * GY - z2); c.closePath(); c.stroke();
+    // Bogenkante
+    for (let i = 0; i < n; i++) {
+      const a = x0 + (x1 - x0) * (i + 0.5) / n;
+      c.beginPath(); c.arc(rd.px(a, z2), yB * GY - z2, (x1 - x0) / n / 2, 0, Math.PI); c.fillStyle = i % 2 ? '#fff' : BRAND.accent; c.fill(); c.stroke();
+    }
+    c.restore();
+    void alpha;
+  },
+};
+function mixPatty(p) {
+  // roh (rosa) -> gebraten (braun)
+  const t = clamp(p, 0, 1);
+  const a = [232, 120, 120], b = [139, 69, 19];
+  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+}
+
+export function parasolTable(rd, x, y, t) {
+  const c = rd.ctx;
+  rd.box(x - 10, y - 8, 20, 16, 30, '#B8BFCC', { lw: 2.2 });
+  rd.box(x - 2, y - 2, 4, 4, 72, '#5A5F7A', { stripe: false, lw: 1.8 });
+  const X = rd.px(x, 76), Y = y * GY - 76;
+  const sway = Math.sin(t * 1.5 + x) * 1.2;
+  c.save(); c.lineJoin = 'round';
+  for (let i = 0; i < 8; i++) {
+    const a0 = Math.PI + i * Math.PI / 8, a1 = Math.PI + (i + 1) * Math.PI / 8;
+    c.beginPath(); c.moveTo(X + sway, Y - 14);
+    c.lineTo(X + Math.cos(a0) * 34, Y + Math.sin(a0) * 6 + 6);
+    c.lineTo(X + Math.cos(a1) * 34, Y + Math.sin(a1) * 6 + 6); c.closePath();
+    c.fillStyle = i % 2 ? '#fff' : P.orange; c.fill();
+  }
+  c.strokeStyle = LINE; c.lineWidth = 2.6;
+  c.beginPath(); c.moveTo(X + sway, Y - 14); c.lineTo(X - 34, Y + 6); c.quadraticCurveTo(X, Y + 13, X + 34, Y + 6); c.closePath(); c.stroke();
+  c.restore();
+}
+
+// -----------------------------------------------------------------------------
+// Ausgabe/Kasse (im Van: das Ausgabefenster)
+// -----------------------------------------------------------------------------
+export class Counter {
+  constructor(place, world, game) {
+    this.place = place; this.world = world; this.game = game;
+    this.id = place.id;
+    this.zone = R(place.zone);
+    this.display = R(place.display);
+    this.displayZ = place.displayZ || 34;
+    this.slotsW = place.slots.map(p => ({ x: p[0] * VIEW.TILE, y: p[1] * VIEW.TILE }));
+    this.queuePts = place.queue.map(p => ({ x: p[0] * VIEW.TILE, y: p[1] * VIEW.TILE }));
+    this.items = new ItemStack(10, (i) => this.slot(i));
+    this.playerHere = false; this.cashier = null; this.cashierHere = false;
+    this.serveT = 0; this.drawerT = 0; this.t = 0;
+    this.kind = place.kind || 'counter';
+  }
+  slot(i) {
+    const cols = Math.max(3, Math.floor(this.display.w / 19));
+    const col = i % cols, row = Math.floor(i / cols) % 2, lay = Math.floor(i / (cols * 2));
+    return { x: this.display.x + 12 + col * ((this.display.w - 24) / (cols - 1)), y: this.display.y + this.display.d * (0.3 + row * 0.4), z: this.displayZ + lay * 18 };
+  }
+  hasCashier() { return this.playerHere || this.cashierHere; }
+  update(dt) {
+    this.t += dt;
+    this.items.update(dt);
+    if (this.drawerT > 0) this.drawerT = Math.max(0, this.drawerT - dt * 2.5);
+  }
+  drawZone(rd, t) { drawZoneRect(rd, this.zone, t, this.playerHere, P.blau); }
+  // Kassenlade (springt beim Kassieren auf)
+  drawRegister(rd) {
+    const c = rd.ctx;
+    const x = this.display.x + this.display.w - 26, y = this.display.y - 4;
+    const z = this.displayZ;
+    rd.box(x, y, 22, 14, 14, P.blau, { z0: z, lw: 2.2 });
+    if (this.drawerT > 0) {
+      const o = Math.sin(Math.min(1, this.drawerT) * Math.PI) * 6;
+      rd.box(x + 2, y + 14, 18, 4 + o, 4, '#D8DEE9', { z0: z + 1, lw: 1.6 });
+    }
+    void c;
+  }
+  drawItems(rd) {
+    for (let i = 0; i < this.items.n; i++) {
+      const p = this.items.pos(i);
+      drawItem(rd, this.items.items[i], rd.px(p.x, p.z), p.y * GY - p.z, 0.64);
+    }
+  }
+}
+
+export { rectCenter, inRect };
