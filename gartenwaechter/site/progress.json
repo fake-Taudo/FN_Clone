@@ -1,36 +1,36 @@
 {
-  "updated": "2026-12-09T09:22:16.448Z",
-  "currentPhase": 1,
+  "updated": "2026-12-09T10:04:42.391Z",
+  "currentPhase": 5,
   "phases": [
     {
       "id": 1,
       "name": "Fundament",
       "detail": "Render-Seite, Build-Werkzeug, Game-Loop (60 Hz fest + Interpolation), Canvas/DPR, Eingabe, Speichern",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 2,
       "name": "Kern-Prototyp",
       "detail": "Rasenblöcke, Sonnentropfen, Samenkarten mit Abklingzeit, Pflanzen per Tippen und Ziehen, 4 Pflanzen, 3 Matschlinge, Rasenflitzer, Wellen, Sieg/Niederlage, Level 1–3",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 3,
       "name": "Alle 28 Pflanzen",
       "detail": "Jede Pflanze mit eigener Mechanik, Idle-, Aktions-, Treffer-, Pflanz- und Todesanimation",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 4,
       "name": "Alle 19 Matschlinge",
       "detail": "Eigene Silhouetten und Mechaniken, Schadensstufen (Hut ab, Arm ab, Wackelkopf), Statuseffekte",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 5,
       "name": "Almanach",
       "detail": "Steckbriefe, Werte, Witztexte, Kombi-Tipps, Freischaltung beim ersten Sehen",
-      "status": "open"
+      "status": "active"
     },
     {
       "id": 6,
@@ -81,7 +81,38 @@
       "status": "open"
     }
   ],
-  "shots": [],
+  "shots": [
+    {
+      "file": "titel.jpg",
+      "caption": "Titelbild – im Hintergrund spielt ein Bot live",
+      "time": "2026-12-09T10:04:31.606Z"
+    },
+    {
+      "file": "teich-alle-figuren.jpg",
+      "caption": "Teichgarten: alle Pflanzen + alle Matschlinge",
+      "time": "2026-12-09T10:04:31.580Z"
+    },
+    {
+      "file": "nacht-alle-figuren.jpg",
+      "caption": "Nachtgarten mit Gräbern: alle Matschlinge",
+      "time": "2026-12-09T10:04:31.552Z"
+    },
+    {
+      "file": "sieg-1-1.jpg",
+      "caption": "Level 1-1 vom Bot gewonnen – Sieg-Dialog",
+      "time": "2026-12-09T10:04:31.528Z"
+    },
+    {
+      "file": "handy-tutorial.jpg",
+      "caption": "Handy quer (844×390): Tutorial mit Zwerg Brumm",
+      "time": "2026-12-09T10:04:31.501Z"
+    },
+    {
+      "file": "weltkarte.jpg",
+      "caption": "Weltkarte Sonniger Garten",
+      "time": "2026-12-09T10:04:31.476Z"
+    }
+  ],
   "log": [
     {
       "time": "2026-12-09T08:37:00.000Z",
@@ -94,6 +125,26 @@
     {
       "time": "2026-12-09T09:22:16.448Z",
       "text": "Kernlogik steht (DOM-frei): 28 Pflanzen, 19 Matschlinge + Helfer, 7 Bosse mit Phasen, 70 Level + 14 Bonus + Endlos, Wellengenerator, Bot-Simulator läuft in Node."
+    },
+    {
+      "time": "2026-12-09T10:04:42.289Z",
+      "text": "Fundament fertig: Build-Pipeline, Sprite-Caches, feste 60-Hz-Logik mit Interpolation"
+    },
+    {
+      "time": "2026-12-09T10:04:42.313Z",
+      "text": "Spielbar! Level 1-1 per Touch & Maus getestet, Bot gewinnt 1-1, keine Konsolenfehler"
+    },
+    {
+      "time": "2026-12-09T10:04:42.336Z",
+      "text": "Alle 28 Pflanzen gezeichnet und im Spiel getestet"
+    },
+    {
+      "time": "2026-12-09T10:04:42.365Z",
+      "text": "Alle 19 Matschlinge in allen 7 Welten gerendert, ~2 ms Rechenzeit pro Frame"
+    },
+    {
+      "time": "2026-12-09T10:04:42.391Z",
+      "text": "Jetzt: Menüs, Almanach, Varianten und Bosse im Browser prüfen"
     }
   ]
 }

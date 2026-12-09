@@ -1,0 +1,42 @@
+GARTENWÄCHTER – Lane-Defense im „Dicker Cartoon“-Stil
+=====================================================
+Eine einzige, selbstständige Datei. Einzige externe Ressource: die Schrift „Fredoka“ (Google Fonts),
+mit Ersatzschriften, falls sie nicht lädt. Grafik, Klänge und Musik entstehen zur Laufzeit im Browser.
+
+Aufbau des Codes (im Repo modular unter gartenwaechter/src, gebaut mit tools/build.js)
+  core/  Spiellogik ohne DOM (läuft auch in Node für den Bot-Simulator):
+         Pflanzen, Matschlinge, Bosse, Level, Wellengenerator, Spielzustand, Bot
+  app/   Zeichnen (Sprite-Caches), Effekte, HUD, Eingabe, Menüs, Audio, Hauptschleife
+
+Technik
+  - Logische Bühne 1280×720 (bei breiten Displays bis 1560 breit), „contain“-Skalierung, DPR max. 2.
+  - Logik in festen 60-Hz-Schritten, Darstellung zwischen zwei Schritten interpoliert.
+  - Alle Figuren werden einmal in Sprite-Caches gezeichnet (Teile: Beine, Körper, Kopf, Hüte …)
+    und danach nur transformiert. Partikel kommen aus einem Pool.
+  - Hintergrund (Himmel, Haus, Rasenblöcke) liegt auf einem eigenen, statischen Canvas.
+  - Speicherstand in localStorage (in try/catch). Export/Import als Text-Code mit Prüfsumme.
+  - ?sim=1 startet den Bot-Simulator im Browser (Parameter n = Läufe, w = Welt).
+    Im Repo: node tools/calibrate.js (parallel) erzeugt die Schwierigkeits-Tabelle CALIB.
+
+Entscheidungen (ohne Rückfragen getroffen)
+  - Alle Namen, Figuren, Grafiken und Klänge sind eigene Entwürfe („Matschlinge“, „Kernspucker“,
+    „Rasenflitzer“ …). Nur die Spielmechanik-Grundidee (Reihen, Sonne, Karten) ist genreüblich.
+  - Strahlblume: 25 Sonne alle 14 s (statt sehr schnell), damit das Feld nicht in 2 Minuten voll ist.
+  - Sonnenspeicher: 100 Sonne alle 30 s. Klebemoos hält 45 s.
+  - Sofort-Pflanzen (Kirschknaller, Feuerpfeffer, Tränenzwiebel, Sanduhr) dürfen auf belegte Felder.
+  - Dach: Blumentöpfe werden automatisch mitgekauft (+25 Sonne), damit es ohne Topf-Karte geht.
+  - Spiegelblume schützt ihr Feld und die direkten Nachbarfelder in der Reihe.
+  - Der Maulwurf taucht in Spalte 2 auf (mit Erdhügel-Warnung) und läuft dann nach links.
+  - Flieger lösen ebenfalls den Rasenflitzer aus.
+  - Bosse kriechen in Phase 3 langsam vor. Besiegter Boss = alle übrigen Matschlinge verpuffen.
+  - Sterne: ★ geschafft, ★ kein Rasenflitzer verbraucht, ★ höchstens 2 Pflanzen verloren.
+  - Neue Welten brauchen den Boss der vorigen Welt UND 12 Sterne je bisheriger Welt.
+  - Tastatur: S ist die Schaufel, daher „runter“ mit Pfeil ↓ oder X (W/A/D wie gewohnt).
+  - Einmal-Hilfen (Frostblitz, Notbombe, Extra-Rasenflitzer) werden im Laden gekauft und sind je
+    Level einmal einsetzbar; sie werden nur bei Benutzung verbraucht.
+  - Balancing: Der Bot spielt mit einem „typischen“ Fortschritt (Upgrades, Samenplätze je Welt).
+  - Im Titelbildschirm spielt ein Bot live im Hintergrund (stumm), statt eines statischen Bildes.
+
+Vereinfachungen
+  - Keine Mehrspieler-/Online-Funktionen, keine Bestenlisten.
+  - Gegner-Animationen sind prozedural (Laufzyklus, Squash & Stretch), keine Einzelbild-Animationen.

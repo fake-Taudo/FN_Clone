@@ -253,7 +253,7 @@ class Game {
         if (s.vy > 0 && s.y >= s.ty) { s.y = s.ty; s.state = 'rest'; s.t = 0; }
       } else if (s.state === 'rest') {
         if (this.autoCollect && s.t > (this.sim ? 0 : 0.75)) this.collectSun(s);
-        else if (s.t > s.life) { s.state = 'gone'; this.fx('sunExpire', { s }); }
+        else if (s.t > s.life && !this.keepSuns) { s.state = 'gone'; this.fx('sunExpire', { s }); }
       } else if (s.state === 'fly') {
         if (s.t >= (this.sim ? 0 : 0.6)) {
           this.sun += s.value; this.stats.sun += s.value;
