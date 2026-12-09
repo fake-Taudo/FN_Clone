@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09T10:42:55.754Z",
-  "currentPhase": 13,
+  "updated": "2026-12-09T10:52:13.214Z",
+  "currentPhase": 11,
   "phases": [
     {
       "id": 1,
@@ -48,25 +48,25 @@
       "id": 8,
       "name": "Bonus-Level & Endlosmodus",
       "detail": "14 Bonus-Level mit Sonderregeln, „Dauerregen“ mit Rekord",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 9,
       "name": "Meta-Progression",
       "detail": "Weltkarte, Sterne, Taler, Shop mit Upgrades 1–5, Einmal-Hilfen, Kosmetik, Erfolge, Export/Import",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 10,
       "name": "Audio",
       "detail": "Synthetisierte Effekte und Musik-Loops je Welt, Boss-Musik, Lautstärke",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 11,
       "name": "Polish",
       "detail": "Partikel, Übergänge, Kamerafahrt, Tutorial mit Zwerg Brumm, Einstellungen, Hilfe",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 12,
@@ -78,10 +78,40 @@
       "id": 13,
       "name": "QA & Performance",
       "detail": "Playwright-Tests Desktop + Handy, Frame-Zeit, Konsole, 30-Min.-Endlostest",
-      "status": "active"
+      "status": "done"
     }
   ],
   "shots": [
+    {
+      "file": "laden.jpg",
+      "caption": "Laden mit Pflanzen-Upgrades",
+      "time": "2026-12-09T10:52:13.214Z"
+    },
+    {
+      "file": "almanach.jpg",
+      "caption": "Almanach mit allen 28 Pflanzen",
+      "time": "2026-12-09T10:52:13.190Z"
+    },
+    {
+      "file": "bonus-nebel.jpg",
+      "caption": "Bonus-Level Nebelsturm",
+      "time": "2026-12-09T10:52:13.164Z"
+    },
+    {
+      "file": "dauerregen.jpg",
+      "caption": "Dauerregen – Welle 68",
+      "time": "2026-12-09T10:52:13.138Z"
+    },
+    {
+      "file": "boss-glutzahn.jpg",
+      "caption": "Endboss Glutzahn (7-10) im Vulkan",
+      "time": "2026-12-09T10:52:13.115Z"
+    },
+    {
+      "file": "boss-schrott-titan.jpg",
+      "caption": "Boss Schrott-Titan (4-10) mit Laser-Telegraph",
+      "time": "2026-12-09T10:52:13.090Z"
+    },
     {
       "file": "titel.jpg",
       "caption": "Titelbild – im Hintergrund spielt ein Bot live",
@@ -169,6 +199,26 @@
     {
       "time": "2026-12-09T10:42:55.754Z",
       "text": "QA: Langzeittest Dauerregen, Touch- und Tastaturtests"
+    },
+    {
+      "time": "2026-12-09T10:52:12.957Z",
+      "text": "Bonus-Level & Dauerregen fertig: 14 Bonus-Level (Förderband, Nebel, Turbo, Kleinbeet …) und Endlosmodus mit steigender Schwierigkeit (Sim: ausgebautes Beet hält ~35–40 min)"
+    },
+    {
+      "time": "2026-12-09T10:52:12.990Z",
+      "text": "Meta fertig: Laden mit Pflanzen-Upgrades (5 Stufen), Garten-Slots & Einmal-Hilfen, Kosmetik; 28 Erfolge; Almanach; Export/Import des Spielstands"
+    },
+    {
+      "time": "2026-12-09T10:52:13.013Z",
+      "text": "Audio fertig: alle Effekte und Musik per WebAudio-Synthese, je Welt eigene Melodie, Lautstärke in den Einstellungen"
+    },
+    {
+      "time": "2026-12-09T10:52:13.037Z",
+      "text": "Polish: Boss-Warnung, Treffer-Blinken, Dialog-Zentrierung, Reiter/Titel-Kollision behoben, deutsche Dezimalzahlen"
+    },
+    {
+      "time": "2026-12-09T10:52:13.059Z",
+      "text": "QA fertig: 30-min-Dauerregen im Browser stabil (keine Fehler, Heap 4–8 MB, <3 ms/Frame); Touch-Tutorial 844×390 inkl. Sonne antippen; Tastatur-Steuerung; alle Menüs"
     }
   ]
 }

@@ -46,6 +46,10 @@ Entscheidungen (ohne Rückfragen getroffen)
     spielt dort klar besser als Einsteiger). Ergebnisse stehen in BALANCING.md.
   - Wellen: Budget und Gegnerpool sind je Level fest, die genaue Zusammensetzung wird pro Partie neu
     ausgewürfelt (mehr Abwechslung beim Wiederholen, glattere Schwierigkeitskurve).
+  - Dauerregen (Endlos): Wellen kommen in 10er-Blöcken; Block k hat Multiplikator 1 + 0,6·k + 0,09·k²,
+    also quadratisch steigend. Ziel ist eine Rekordjagd: Im Simulator hält ein Beet ohne Upgrades
+    ~24 Minuten, ein voll ausgebautes ~35–40 Minuten. Alle 20 Wellen kommen Matschlinge der nächsten
+    Welt in den Pool (ohne Taucher, da Dauerregen keinen Teich hat).
   - Im Titelbildschirm spielt ein Bot live im Hintergrund (stumm), statt eines statischen Bildes.
 
 Vereinfachungen

@@ -338,7 +338,7 @@ function showLose(L, out) {
 function showShop(tab = 'plants', selId) {
   S.mode = 'menu'; playMusic('menu');
   const n = el(`<div class="map fadein"></div>`);
-  n.appendChild(topbar('Laden', () => wipe(showTitle)));
+  n.appendChild(topbar('Laden', () => wipe(showTitle))).classList.add('tabbed');
   const book = el(`<div class="book2"><div class="tabs"><button class="tabbtn ${tab === 'plants' ? 'on' : ''}" data-t="plants">Pflanzen</button><button class="tabbtn ${tab === 'garden' ? 'on' : ''}" data-t="garden">Garten</button><button class="tabbtn ${tab === 'cosm' ? 'on' : ''}" data-t="cosm">Kosmetik</button></div><div class="list panel scroll"></div><div class="detail panel scroll"></div></div>`);
   n.appendChild(book);
   const list = book.querySelector('.list'), det = book.querySelector('.detail');
@@ -402,7 +402,7 @@ function showShop(tab = 'plants', selId) {
 function showAlmanac(tab = 'plants', selId) {
   S.mode = 'menu'; playMusic('menu');
   const n = el(`<div class="map fadein"></div>`);
-  n.appendChild(topbar('Almanach', () => wipe(showTitle)));
+  n.appendChild(topbar('Almanach', () => wipe(showTitle))).classList.add('tabbed');
   const book = el(`<div class="book2"><div class="tabs"><button class="tabbtn ${tab === 'plants' ? 'on' : ''}" data-t="plants">Pflanzen</button><button class="tabbtn ${tab === 'enemies' ? 'on' : ''}" data-t="enemies">Matschlinge</button><button class="tabbtn ${tab === 'bosses' ? 'on' : ''}" data-t="bosses">Bosse</button></div><div class="list panel scroll"></div><div class="detail panel scroll"></div></div>`);
   n.appendChild(book);
   const list = book.querySelector('.list'), det = book.querySelector('.detail');
@@ -425,7 +425,7 @@ function showAlmanac(tab = 'plants', selId) {
     const traits = [];
     if (PLANT_TRAITS.hitsFlying[cur]) traits.push('trifft Flieger'); if (PLANT_TRAITS.hitsSubmerged[cur]) traits.push('trifft Abgetauchte'); if (PLANT_TRAITS.overRoof[cur]) traits.push('schießt über die Dachkante');
     det.innerHTML = `<h3>${esc(P.name)}</h3><img class="portrait" src="${plantBig(cur)}" alt="">
-      <div class="stats"><span>${P.cost} Sonne</span><span>Abklingzeit ${P.cd} s</span><span>${P.hp} Leben</span><span>${esc(P.role)}</span>${l ? `<span>Stufe ${l}</span>` : ''}${traits.map(t => `<span>${t}</span>`).join('')}</div>
+      <div class="stats"><span>${P.cost} Sonne</span><span>Abklingzeit ${String(P.cd).replace(".", ",")} s</span><span>${P.hp} Leben</span><span>${esc(P.role)}</span>${l ? `<span>Stufe ${l}</span>` : ''}${traits.map(t => `<span>${t}</span>`).join('')}</div>
       <p class="text">${esc(P.text)}</p><div class="tipx"><b>Tipp:</b> ${esc(P.tip)}</div>
       <div class="tipx" style="background:#FFF6C8"><b>Stufe 3:</b> ${esc(P.s3)}<br><b>Stufe 5:</b> ${esc(P.s5)}</div>`;
   } else if (tab === 'enemies') {

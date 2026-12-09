@@ -328,7 +328,8 @@ class Game {
     const pool = poolFor(w, 10);
     delete pool.taucher;
     const L = { id: 'endlos-' + k, world: 1, num: 9, rows: [0, 1, 2, 3, 4], waves: 10, flags: 2, pool, intro: null };
-    const waves = buildWaves(L, 0.9 + k * 0.42, hashStr('endlos' + k) ^ (this.o.endlessSeed || 0));
+    // Steigt quadratisch: nach ~25–40 Spielminuten wird es auch für ein volles, ausgebautes Beet zu eng
+    const waves = buildWaves(L, 1 + k * 0.6 + k * k * 0.09, hashStr('endlos' + k) ^ (this.o.endlessSeed || 0));
     for (const wv of waves) this.waves.push(wv);
   }
   updateWaves(dt) {
