@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T08:37:43.529Z",
+  "updated": "2026-12-09T09:22:16.448Z",
   "currentPhase": 1,
   "phases": [
     {
@@ -84,8 +84,16 @@
   "shots": [],
   "log": [
     {
-      "time": "2026-12-09T09:00:00.000Z",
+      "time": "2026-12-09T08:37:00.000Z",
       "text": "Projekt angelegt: eigener Ordner „gartenwaechter“, Render-Seite mit Live-Fortschritt eingerichtet."
+    },
+    {
+      "time": "2026-12-09T09:22:16.410Z",
+      "text": "Render-Seite live: gartenwaechter.onrender.com – sie aktualisiert sich bei jedem Push automatisch."
+    },
+    {
+      "time": "2026-12-09T09:22:16.448Z",
+      "text": "Kernlogik steht (DOM-frei): 28 Pflanzen, 19 Matschlinge + Helfer, 7 Bosse mit Phasen, 70 Level + 14 Bonus + Endlos, Wellengenerator, Bot-Simulator läuft in Node."
     }
   ]
 }
