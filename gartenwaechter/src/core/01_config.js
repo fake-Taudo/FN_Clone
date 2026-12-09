@@ -6,6 +6,7 @@ const SPAWN_X = 9.75;           // Gegner betreten das Feld von rechts
 const MOWER_TRIGGER_X = 0.02;   // erreicht ein Gegner diese Linie, fährt der Rasenflitzer
 const HOUSE_X = -0.7;           // dahinter ist das Haus -> Niederlage
 const SKY_SUN_VALUE = 25;
+const BOSS_DELAY = 50;        // Sekunden Aufbauphase, bevor der Boss erscheint
 const SUN_LIFE = 10;            // Sekunden, bis ein liegengebliebener Tropfen verschwindet
 const CC_IMMUNE = 2;            // Immunität nach Kontrolleffekten
 const ROOF_EDGE = 5;            // Dachkante zwischen Spalte 5 und 6 (1-basiert)

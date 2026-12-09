@@ -113,32 +113,32 @@ const BOSSES = {
     tip: 'Wechselt die Reihe – sein Schatten zeigt vorher, wohin. Halte jede Reihe stark.',
   },
   hexe: {
-    name: 'Nachtschatten-Hexe', world: 2, hp: 8000, color: '#5B3FA8',
+    name: 'Nachtschatten-Hexe', world: 2, hp: 6500, color: '#5B3FA8',
     text: 'Mag keine Sonne, keine Blumen und keine guten Nachrichten.',
     tip: 'Verdunkelt Reihen – Glühpilze machen sie wieder hell. Ihre Gräber spucken Matschlinge aus.',
   },
   krake: {
-    name: 'Teichkrake', world: 3, hp: 10000, color: '#FF6FB5',
+    name: 'Teichkrake', world: 3, hp: 7500, aggro: 0.9, color: '#FF6FB5',
     text: 'Acht Arme, null Manieren. Taucht immer dann auf, wenn man gerade gemütlich gießt.',
     tip: 'Schatten auf dem Rasen warnen vor Tentakeln. Taucht sie ab, treffen nur Würfe.',
   },
   titan: {
-    name: 'Schrott-Titan', world: 4, hp: 12000, color: '#8E9AAF',
+    name: 'Schrott-Titan', world: 4, hp: 7500, aggro: 0.6, color: '#8E9AAF',
     text: 'Aus drei Rasenmähern, einem Toaster und viel schlechter Laune zusammengeschraubt.',
     tip: 'Rote Linie = gleich kommt die Schulterkanone. Unterbrich seine Reparatur mit viel Schaden.',
   },
   frostkaiser: {
-    name: 'Frostkaiser', world: 5, hp: 14000, color: '#9FE3FF',
+    name: 'Frostkaiser', world: 5, hp: 9000, aggro: 0.75, color: '#9FE3FF',
     text: 'Friert alles ein, was er nicht mag. Er mag sehr wenig.',
     tip: 'Eingefrorene Pflanzen tauen mit dem Feuerpfeffer sofort auf.',
   },
   pharao: {
-    name: 'Pharao Matschamun', world: 6, hp: 17000, color: '#FFD60A',
+    name: 'Pharao Matschamun', world: 6, hp: 10000, color: '#FFD60A',
     text: 'Herrscher der Wüstenoase. Hat seine Pyramide aus Sandkuchen gebaut.',
     tip: 'Hinter dem Sarkophag-Schild treffen nur Würfe, Bienen und Blitze. Feuer ist seine Schwäche.',
   },
   glutzahn: {
-    name: 'Lavafürst Glutzahn', world: 7, hp: 20000, color: '#FF3B30',
+    name: 'Lavafürst Glutzahn', world: 7, hp: 10000, aggro: 0.6, color: '#FF3B30',
     text: 'Der heißeste Matschling der Welt. Seine Lieblingsfarbe ist Glut, sein Lieblingswort AUA.',
     tip: 'Feuer prallt an ihm ab, Eis tut ihm doppelt weh. Die Kreise zeigen, wo seine Feuerbälle landen.',
   },

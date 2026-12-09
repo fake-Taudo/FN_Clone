@@ -28,13 +28,24 @@ Entscheidungen (ohne Rückfragen getroffen)
   - Spiegelblume schützt ihr Feld und die direkten Nachbarfelder in der Reihe.
   - Der Maulwurf taucht in Spalte 2 auf (mit Erdhügel-Warnung) und läuft dann nach links.
   - Flieger lösen ebenfalls den Rasenflitzer aus.
-  - Bosse kriechen in Phase 3 langsam vor. Besiegter Boss = alle übrigen Matschlinge verpuffen.
+  - Boss-Level: 50 s Aufbauphase mit leichten Begleitwellen und mehr Startsonne, dann kommt der Boss
+    (8 s vorher Warnung). Boss-Geschosse zielen bevorzugt auf vordere Kampfpflanzen statt auf die
+    Sonnenpflanzen hinten. Bosse kriechen in Phase 3 langsam vor. Besiegter Boss = alle übrigen
+    Matschlinge verpuffen.
+  - Dach: Weil jede Pflanze einen Topf braucht (+25), startet man dort mit 150 Sonne; Katapultkürbis
+    und Bumerangrübe kosten 125.
   - Sterne: ★ geschafft, ★ kein Rasenflitzer verbraucht, ★ höchstens 2 Pflanzen verloren.
   - Neue Welten brauchen den Boss der vorigen Welt UND 12 Sterne je bisheriger Welt.
   - Tastatur: S ist die Schaufel, daher „runter“ mit Pfeil ↓ oder X (W/A/D wie gewohnt).
   - Einmal-Hilfen (Frostblitz, Notbombe, Extra-Rasenflitzer) werden im Laden gekauft und sind je
     Level einmal einsetzbar; sie werden nur bei Benutzung verbraucht.
-  - Balancing: Der Bot spielt mit einem „typischen“ Fortschritt (Upgrades, Samenplätze je Welt).
+  - Balancing: Der Bot spielt mit einem „typischen“ Fortschritt, abgeleitet aus dem Taler-Einkommen
+    (Welt 7: 9 Samenplätze, Deck-Pflanzen auf Stufe 3). tools/calibrate.js sucht je Level per
+    Bisektion den Schwierigkeits-Multiplikator für die Ziel-Gewinnquote. Tutorial-Level 1-1 bis 1-3
+    sind fest auf 1 und bewusst leichter. Welt 1 ist auf Multiplikator 2,4 gedeckelt (Lernwelt; der Bot
+    spielt dort klar besser als Einsteiger). Ergebnisse stehen in BALANCING.md.
+  - Wellen: Budget und Gegnerpool sind je Level fest, die genaue Zusammensetzung wird pro Partie neu
+    ausgewürfelt (mehr Abwechslung beim Wiederholen, glattere Schwierigkeitskurve).
   - Im Titelbildschirm spielt ein Bot live im Hintergrund (stumm), statt eines statischen Bildes.
 
 Vereinfachungen

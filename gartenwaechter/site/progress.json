@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09T10:04:42.391Z",
-  "currentPhase": 5,
+  "updated": "2026-12-09T10:42:55.754Z",
+  "currentPhase": 13,
   "phases": [
     {
       "id": 1,
@@ -30,25 +30,25 @@
       "id": 5,
       "name": "Almanach",
       "detail": "Steckbriefe, Werte, Witztexte, Kombi-Tipps, Freischaltung beim ersten Sehen",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": 6,
       "name": "Welten 2–7",
       "detail": "Nachtgarten, Teichgarten, Dachterrasse, Frostfeld, Wüstenoase, Vulkaninsel mit eigenen Regeln",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 7,
       "name": "Level-Varianten & Bosse",
       "detail": "Förderband, Vorgegebene Pflanzen, Überleben, 7 mehrphasige Bosse mit Telegraph",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 8,
       "name": "Bonus-Level & Endlosmodus",
       "detail": "14 Bonus-Level mit Sonderregeln, „Dauerregen“ mit Rekord",
-      "status": "open"
+      "status": "active"
     },
     {
       "id": 9,
@@ -72,13 +72,13 @@
       "id": 12,
       "name": "Balancing",
       "detail": "Bot-Simulator (?sim=1 und Node), Zielkurve je Welt, Ausreißer-Check",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": 13,
       "name": "QA & Performance",
       "detail": "Playwright-Tests Desktop + Handy, Frame-Zeit, Konsole, 30-Min.-Endlostest",
-      "status": "open"
+      "status": "active"
     }
   ],
   "shots": [
@@ -145,6 +145,30 @@
     {
       "time": "2026-12-09T10:04:42.391Z",
       "text": "Jetzt: Menüs, Almanach, Varianten und Bosse im Browser prüfen"
+    },
+    {
+      "time": "2026-12-09T10:19:42.415Z",
+      "text": "Menüs geprüft: Almanach, Laden, Erfolge, Einstellungen, Hilfe, Pause – Layoutfehler behoben"
+    },
+    {
+      "time": "2026-12-09T10:19:42.455Z",
+      "text": "Alle 7 Welten im Browser getestet, ~2 ms Rechenzeit pro Frame"
+    },
+    {
+      "time": "2026-12-09T10:19:42.501Z",
+      "text": "Varianten & Bosse per Bot durchgespielt; Bosse bekommen 50 s Aufbauphase + Vorwarnung"
+    },
+    {
+      "time": "2026-12-09T10:19:42.537Z",
+      "text": "Balancing läuft: Bot-Simulator kalibriert alle 84 Level parallel auf 4 Kernen"
+    },
+    {
+      "time": "2026-12-09T10:42:55.723Z",
+      "text": "Balancing fertig: 84 Level per Bot kalibriert (Bisektion + Rastersuche), Bericht in BALANCING.md"
+    },
+    {
+      "time": "2026-12-09T10:42:55.754Z",
+      "text": "QA: Langzeittest Dauerregen, Touch- und Tastaturtests"
     }
   ]
 }

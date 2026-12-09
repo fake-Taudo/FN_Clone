@@ -66,7 +66,7 @@ const PLANTS = {
     role: 'Sofort', color: '#AF52DE',
   },
   katapult: {
-    name: 'Katapultkürbis', cost: 150, cd: 8, hp: 300, kind: 'lobber', p: { interval: 1.8, dmg: 18, splash: 8, splashR: 1 },
+    name: 'Katapultkürbis', cost: 125, cd: 8, hp: 300, kind: 'lobber', p: { interval: 1.8, dmg: 18, splash: 8, splashR: 1 },
     s3: 'Splash trifft auch Nachbarreihen', s5: 'Jeder 4. Wurf betäubt 1 s',
     text: 'Hat Physik studiert und wirft seitdem nur noch in perfekten Parabeln.',
     tip: 'Trifft über Türen, Schilde und die Dachkante hinweg – und auch abgetauchte Taucher.',
@@ -171,7 +171,7 @@ const PLANTS = {
     role: 'Stärkung', color: '#7ED957',
   },
   bumerang: {
-    name: 'Bumerangrübe', cost: 150, cd: 8, hp: 300, kind: 'boomer', p: { interval: 2, dmg: 10, maxHits: 3 },
+    name: 'Bumerangrübe', cost: 125, cd: 8, hp: 300, kind: 'boomer', p: { interval: 2, dmg: 10, maxHits: 3 },
     s3: 'Trifft 5 Gegner pro Weg', s5: 'Wirft zwei Bumerangs',
     text: 'Wirft nie daneben. Nur manchmal zweimal.',
     tip: 'Auf dem Rückweg trifft der Bumerang Türen-Matschlinge von hinten. Fliegt über die Dachkante.',

@@ -67,7 +67,7 @@ Object.assign(Game.prototype, {
       if (e.wasCC && !inCC) e.ccImm = CC_IMMUNE;
       e.wasCC = inCC;
       e.moving = false;
-      if (e.boss) { BOSS_AI[e.id].update(this, e, dt, inCC); continue; }
+      if (e.boss) { BOSS_AI[e.id].update(this, e, dt * e.aggro, inCC); continue; }
       if (e.popT > 0) { e.popT -= dt; continue; }
       if (e.jumpT > 0) {
         e.jumpT -= dt;

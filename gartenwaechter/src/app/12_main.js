@@ -271,7 +271,7 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { SPR.clear(); bgKey = ''; mapKey = ''; for (const k in _iconUrls) delete _iconUrls[k]; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'game' && S.game && S.game.state === 'play' && !S.ending) pauseGame(true); });
   window.GW = {
-    S, LEVEL_BY_ID, LEVELS, PLANTS, PLANT_IDS, ENEMY_IDS, BOSS_IDS, WORLDS, VIEW, FX, startLevel, showMap, showTitle, showSeeds, showShop, showAlmanac, get save() { return SAVE; },
+    S, INP, LEVEL_BY_ID, LEVELS, PLANTS, PLANT_IDS, ENEMY_IDS, BOSS_IDS, WORLDS, VIEW, FX, startLevel, showMap, showTitle, showSeeds, showShop, showAlmanac, showAchievements, showSettings, showHelp, showPause, pauseGame, openLevel, get save() { return SAVE; },
     botPlay(skill = 1.2) { S.testBot = new Bot(S.game, makeRng(7), skill); S.game.autoCollect = true; },
     unlockAll() { for (const L of LEVELS) { SAVE.done[L.id] = 1; SAVE.stars[L.id] = 3; } SAVE.owned = PLANT_IDS.slice(); for (const id of ENEMY_IDS) SAVE.seenE[id] = 1; for (const id of BOSS_IDS) SAVE.seenB[id] = 1; SAVE.taler = 99999; persist(); },
   };

@@ -30,13 +30,24 @@ Entscheidungen (ohne Rückfragen getroffen)
   - Spiegelblume schützt ihr Feld und die direkten Nachbarfelder in der Reihe.
   - Der Maulwurf taucht in Spalte 2 auf (mit Erdhügel-Warnung) und läuft dann nach links.
   - Flieger lösen ebenfalls den Rasenflitzer aus.
-  - Bosse kriechen in Phase 3 langsam vor. Besiegter Boss = alle übrigen Matschlinge verpuffen.
+  - Boss-Level: 50 s Aufbauphase mit leichten Begleitwellen und mehr Startsonne, dann kommt der Boss
+    (8 s vorher Warnung). Boss-Geschosse zielen bevorzugt auf vordere Kampfpflanzen statt auf die
+    Sonnenpflanzen hinten. Bosse kriechen in Phase 3 langsam vor. Besiegter Boss = alle übrigen
+    Matschlinge verpuffen.
+  - Dach: Weil jede Pflanze einen Topf braucht (+25), startet man dort mit 150 Sonne; Katapultkürbis
+    und Bumerangrübe kosten 125.
   - Sterne: ★ geschafft, ★ kein Rasenflitzer verbraucht, ★ höchstens 2 Pflanzen verloren.
   - Neue Welten brauchen den Boss der vorigen Welt UND 12 Sterne je bisheriger Welt.
   - Tastatur: S ist die Schaufel, daher „runter“ mit Pfeil ↓ oder X (W/A/D wie gewohnt).
   - Einmal-Hilfen (Frostblitz, Notbombe, Extra-Rasenflitzer) werden im Laden gekauft und sind je
     Level einmal einsetzbar; sie werden nur bei Benutzung verbraucht.
-  - Balancing: Der Bot spielt mit einem „typischen“ Fortschritt (Upgrades, Samenplätze je Welt).
+  - Balancing: Der Bot spielt mit einem „typischen“ Fortschritt, abgeleitet aus dem Taler-Einkommen
+    (Welt 7: 9 Samenplätze, Deck-Pflanzen auf Stufe 3). tools/calibrate.js sucht je Level per
+    Bisektion den Schwierigkeits-Multiplikator für die Ziel-Gewinnquote. Tutorial-Level 1-1 bis 1-3
+    sind fest auf 1 und bewusst leichter. Welt 1 ist auf Multiplikator 2,4 gedeckelt (Lernwelt; der Bot
+    spielt dort klar besser als Einsteiger). Ergebnisse stehen in BALANCING.md.
+  - Wellen: Budget und Gegnerpool sind je Level fest, die genaue Zusammensetzung wird pro Partie neu
+    ausgewürfelt (mehr Abwechslung beim Wiederholen, glattere Schwierigkeitskurve).
   - Im Titelbildschirm spielt ein Bot live im Hintergrund (stumm), statt eines statischen Bildes.
 
 Vereinfachungen
@@ -217,10 +228,11 @@ body{font-family:var(--font);color:var(--ink)}
 /* ---------- Almanach / Shop / Einstellungen ---------- */
 .book2{position:absolute;left:20px;right:20px;top:96px;bottom:18px;display:grid;grid-template-columns:1fr 470px;gap:18px}
 .book2 .list{padding:14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,92px);gap:10px;align-content:start;justify-content:center}
-.book2 .tabs{display:flex;gap:8px;position:absolute;top:-58px;left:12px}
+.book2 .tabs{display:flex;gap:8px;position:absolute;top:-62px;left:80px}
 .book2 .detail{padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .book2 .detail h3{margin:0;font-size:32px}
-.book2 .detail .portrait{width:190px;height:190px;align-self:center;background:radial-gradient(circle,#fff 0 55%,rgba(255,255,255,0) 70%)}
+.book2 .detail>*{flex-shrink:0}
+.book2 .detail .portrait{width:150px;height:150px;align-self:center;background:radial-gradient(circle,#fff 0 55%,rgba(255,255,255,0) 70%)}
 .book2 .detail .text{font-size:18px;line-height:1.35}
 .book2 .detail .stats{display:flex;flex-wrap:wrap;gap:6px}
 .book2 .detail .stats span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 9px;font-size:16px;font-weight:600}
@@ -241,7 +253,7 @@ body{font-family:var(--font);color:var(--ink)}
 .pips i{width:16px;height:16px;border-radius:5px;border:3px solid var(--ink);background:#e4dcc8}
 .pips i.on{background:var(--g2)}
 .pips i.sp{border-radius:50%}
-.settings{position:absolute;left:50%;top:100px;transform:translateX(-50%);width:760px;bottom:18px;padding:18px 24px;overflow-y:auto;display:grid;gap:12px;align-content:start}
+.settings{position:absolute;left:50%;top:100px;transform:translateX(-50%);width:760px;bottom:18px;padding:18px 24px;overflow-y:auto;display:grid;gap:12px;align-content:start;grid-auto-rows:max-content}
 .setrow{display:flex;align-items:center;gap:14px;font-size:21px;font-weight:600;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:6px 12px;min-height:60px}
 .setrow label{flex:1}
 .tog{width:84px;height:46px;border-radius:24px;border:4px solid var(--ink);background:#d9d0bd;position:relative;cursor:pointer;transition:background .2s}
@@ -356,6 +368,7 @@ const SPAWN_X = 9.75;           // Gegner betreten das Feld von rechts
 const MOWER_TRIGGER_X = 0.02;   // erreicht ein Gegner diese Linie, fährt der Rasenflitzer
 const HOUSE_X = -0.7;           // dahinter ist das Haus -> Niederlage
 const SKY_SUN_VALUE = 25;
+const BOSS_DELAY = 50;        // Sekunden Aufbauphase, bevor der Boss erscheint
 const SUN_LIFE = 10;            // Sekunden, bis ein liegengebliebener Tropfen verschwindet
 const CC_IMMUNE = 2;            // Immunität nach Kontrolleffekten
 const ROOF_EDGE = 5;            // Dachkante zwischen Spalte 5 und 6 (1-basiert)
@@ -432,7 +445,7 @@ const PLANTS = {
     role: 'Sofort', color: '#AF52DE',
   },
   katapult: {
-    name: 'Katapultkürbis', cost: 150, cd: 8, hp: 300, kind: 'lobber', p: { interval: 1.8, dmg: 18, splash: 8, splashR: 1 },
+    name: 'Katapultkürbis', cost: 125, cd: 8, hp: 300, kind: 'lobber', p: { interval: 1.8, dmg: 18, splash: 8, splashR: 1 },
     s3: 'Splash trifft auch Nachbarreihen', s5: 'Jeder 4. Wurf betäubt 1 s',
     text: 'Hat Physik studiert und wirft seitdem nur noch in perfekten Parabeln.',
     tip: 'Trifft über Türen, Schilde und die Dachkante hinweg – und auch abgetauchte Taucher.',
@@ -537,7 +550,7 @@ const PLANTS = {
     role: 'Stärkung', color: '#7ED957',
   },
   bumerang: {
-    name: 'Bumerangrübe', cost: 150, cd: 8, hp: 300, kind: 'boomer', p: { interval: 2, dmg: 10, maxHits: 3 },
+    name: 'Bumerangrübe', cost: 125, cd: 8, hp: 300, kind: 'boomer', p: { interval: 2, dmg: 10, maxHits: 3 },
     s3: 'Trifft 5 Gegner pro Weg', s5: 'Wirft zwei Bumerangs',
     text: 'Wirft nie daneben. Nur manchmal zweimal.',
     tip: 'Auf dem Rückweg trifft der Bumerang Türen-Matschlinge von hinten. Fliegt über die Dachkante.',
@@ -704,32 +717,32 @@ const BOSSES = {
     tip: 'Wechselt die Reihe – sein Schatten zeigt vorher, wohin. Halte jede Reihe stark.',
   },
   hexe: {
-    name: 'Nachtschatten-Hexe', world: 2, hp: 8000, color: '#5B3FA8',
+    name: 'Nachtschatten-Hexe', world: 2, hp: 6500, color: '#5B3FA8',
     text: 'Mag keine Sonne, keine Blumen und keine guten Nachrichten.',
     tip: 'Verdunkelt Reihen – Glühpilze machen sie wieder hell. Ihre Gräber spucken Matschlinge aus.',
   },
   krake: {
-    name: 'Teichkrake', world: 3, hp: 10000, color: '#FF6FB5',
+    name: 'Teichkrake', world: 3, hp: 7500, aggro: 0.9, color: '#FF6FB5',
     text: 'Acht Arme, null Manieren. Taucht immer dann auf, wenn man gerade gemütlich gießt.',
     tip: 'Schatten auf dem Rasen warnen vor Tentakeln. Taucht sie ab, treffen nur Würfe.',
   },
   titan: {
-    name: 'Schrott-Titan', world: 4, hp: 12000, color: '#8E9AAF',
+    name: 'Schrott-Titan', world: 4, hp: 7500, aggro: 0.6, color: '#8E9AAF',
     text: 'Aus drei Rasenmähern, einem Toaster und viel schlechter Laune zusammengeschraubt.',
     tip: 'Rote Linie = gleich kommt die Schulterkanone. Unterbrich seine Reparatur mit viel Schaden.',
   },
   frostkaiser: {
-    name: 'Frostkaiser', world: 5, hp: 14000, color: '#9FE3FF',
+    name: 'Frostkaiser', world: 5, hp: 9000, aggro: 0.75, color: '#9FE3FF',
     text: 'Friert alles ein, was er nicht mag. Er mag sehr wenig.',
     tip: 'Eingefrorene Pflanzen tauen mit dem Feuerpfeffer sofort auf.',
   },
   pharao: {
-    name: 'Pharao Matschamun', world: 6, hp: 17000, color: '#FFD60A',
+    name: 'Pharao Matschamun', world: 6, hp: 10000, color: '#FFD60A',
     text: 'Herrscher der Wüstenoase. Hat seine Pyramide aus Sandkuchen gebaut.',
     tip: 'Hinter dem Sarkophag-Schild treffen nur Würfe, Bienen und Blitze. Feuer ist seine Schwäche.',
   },
   glutzahn: {
-    name: 'Lavafürst Glutzahn', world: 7, hp: 20000, color: '#FF3B30',
+    name: 'Lavafürst Glutzahn', world: 7, hp: 10000, aggro: 0.6, color: '#FF3B30',
     text: 'Der heißeste Matschling der Welt. Seine Lieblingsfarbe ist Glut, sein Lieblingswort AUA.',
     tip: 'Feuer prallt an ihm ab, Eis tut ihm doppelt weh. Die Kreise zeigen, wo seine Feuerbälle landen.',
   },
@@ -822,8 +835,8 @@ for (let w = 1; w <= 7; w++) {
       waves: variant === 'survival' ? 15 : Math.min(16, (w === 1 ? 3 : 6) + n + (w > 2 ? 1 : 0)),
       flags: variant === 'survival' ? 5 : n <= 3 ? 1 : n <= 7 ? 2 : 3,
       pool: poolFor(w, n), intro,
-      startSun: w === 1 && n === 1 ? 150 : W.night ? 100 : 50,
-      firstWave: w === 1 && n <= 2 ? 24 : 18,
+      startSun: w === 1 && n === 1 ? 150 : variant === 'boss' ? 250 + 25 * w : W.roof ? 150 : W.night ? 100 : 50,
+      firstWave: w === 1 && n <= 2 ? 24 : W.roof ? 22 : 18,
       reward: PLANT_REWARDS[id] ? { plant: PLANT_REWARDS[id] } : { taler: 60 + w * 20 + n * 6 },
       boss: variant === 'boss' ? W.boss : null,
     };
@@ -865,7 +878,7 @@ for (const b of BONUS_DEFS) {
     id, world: b.w, num: 10 + b.k, bonus: b.k, variant: b.belt ? 'conveyor' : surv ? 'survival' : b.deck ? 'preset' : 'normal',
     name: b.name, desc: b.desc, rows: [0, 1, 2, 3, 4],
     waves: surv ? surv * 3 : 12, flags: surv ? surv : 3,
-    pool: b.pool || poolFor(b.w, 10), intro: null, startSun: b.sun || (W.night ? 100 : 75), firstWave: 18,
+    pool: b.pool || poolFor(b.w, 10), intro: null, startSun: b.sun || (W.roof ? 150 : W.night ? 100 : 75), firstWave: 18,
     rules: b.rules, belt: b.belt || null, deck: b.deck || null,
     starsNeeded: b.k === 1 ? 15 : 24,
     reward: { taler: 300 + b.w * 40, cosmetic: true },
@@ -909,6 +922,7 @@ function buildWaves(L, diff, seed) {
   const introWave = L.intro ? Math.min(N, L.world === 1 && L.num === 1 ? 1 : 2) : 0;
   const waves = [];
   const lastRow = [];
+  let wr = rng; // Zufallsstrom der aktuellen Welle
   const pickRow = (e) => {
     const d = ENEMIES[e];
     let opts = geo.rows.slice();
@@ -916,17 +930,19 @@ function buildWaves(L, diff, seed) {
     else if (d.digger || d.vehicle || d.giant || e === 'schleuder') { const o = opts.filter(r => !geo.water.includes(r)); if (o.length) opts = o; }
     if (!opts.length) opts = geo.rows.slice();
     // gleichmäßig verteilen: Reihen, die zuletzt dran waren, seltener
-    const r = rng.weighted(opts, r => 1 / (1 + (lastRow.filter(x => x === r).length) * 1.5));
+    const r = wr.weighted(opts, r => 1 / (1 + (lastRow.filter(x => x === r).length) * 1.5));
     lastRow.push(r); if (lastRow.length > geo.rows.length) lastRow.shift();
     return r;
   };
   for (let i = 1; i <= N; i++) {
-    const flag = i % per === 0 || i === N;
+    // eigener Zufallsstrom je Welle: ändert sich das Budget, bleiben die anderen Wellen gleich (glattere Kalibrierung)
+    wr = makeRng((seed ^ Math.imul(i, 0x9E3779B1)) >>> 0);
+    const flag = !L.noFlags && (i % per === 0 || i === N);
     let budget = diff * budgetMul * (base + growth * i);
     if (flag) budget = budget * 2.3 + 1.5;
     const spawns = [];
     let delay = 0;
-    const add = e => { spawns.push({ e, row: pickRow(e), delay }); delay += flag ? rng.range(0.25, 0.9) : rng.range(0.8, 2.6); };
+    const add = e => { spawns.push({ e, row: pickRow(e), delay }); delay += flag ? wr.range(0.25, 0.9) : wr.range(0.8, 2.6); };
     if (flag) { add('fahne'); budget -= 1; }
     if (i === introWave && L.intro) { add(L.intro); budget -= ENEMIES[L.intro].cost; }
     let guard = 0;
@@ -934,7 +950,7 @@ function buildWaves(L, diff, seed) {
       const cands = pool.filter(p => ENEMIES[p.e].cost <= budget + 0.6 && (!(ENEMIES[p.e].diver) || geo.water.length));
       if (!cands.length) break;
       // frühe Wellen bevorzugen billige Gegner
-      const pick = rng.weighted(cands, p => p.w * (i < N * 0.3 ? 1 / ENEMIES[p.e].cost : 1));
+      const pick = wr.weighted(cands, p => p.w * (i < N * 0.3 ? 1 / ENEMIES[p.e].cost : 1));
       add(pick.e); budget -= ENEMIES[pick.e].cost;
     }
     if (!spawns.length) add('matschling');
@@ -952,8 +968,93 @@ function levelEnemyTypes(L) {
 }
 
 // ===== src/core/05_calib.js =====
-// Schwierigkeits-Multiplikatoren je Level. Wird von tools/calibrate.js mit dem Bot-Simulator erzeugt.
-const CALIB = {};
+// Schwierigkeits-Multiplikatoren je Level. Erzeugt von tools/calibrate.js mit dem Bot-Simulator – nicht von Hand ändern.
+const CALIB = {
+  '1-1': 1,
+  '1-2': 1,
+  '1-3': 1,
+  '1-4': 2.383,
+  '1-5': 4.957,
+  '1-6': 2.383,
+  '1-7': 2.383,
+  '1-8': 2.383,
+  '1-9': 2.383,
+  '1-10': 0.752,
+  '2-1': 1.089,
+  '2-2': 1.089,
+  '2-3': 1.124,
+  '2-4': 0.417,
+  '2-5': 0.914,
+  '2-6': 1.055,
+  '2-7': 1.089,
+  '2-8': 2.503,
+  '2-9': 0.865,
+  '2-10': 1.161,
+  '3-1': 0.709,
+  '3-2': 0.872,
+  '3-3': 0.9,
+  '3-4': 0.886,
+  '3-5': 0.062,
+  '3-6': 0.9,
+  '3-7': 1.003,
+  '3-8': 0.145,
+  '3-9': 0.987,
+  '3-10': 0.633,
+  '4-1': 1.277,
+  '4-2': 1.277,
+  '4-3': 1.297,
+  '4-4': 1.297,
+  '4-5': 1.318,
+  '4-6': 1.45,
+  '4-7': 0.111,
+  '4-8': 4.626,
+  '4-9': 1.318,
+  '4-10': 0.138,
+  '5-1': 1.107,
+  '5-2': 1.089,
+  '5-3': 1.124,
+  '5-4': 1.089,
+  '5-5': 3.003,
+  '5-6': 1.089,
+  '5-7': 1.382,
+  '5-8': 0.336,
+  '5-9': 1.179,
+  '5-10': 0.516,
+  '6-1': 1.869,
+  '6-2': 2.288,
+  '6-3': 1.899,
+  '6-4': 1.782,
+  '6-5': 1.672,
+  '6-6': 1.899,
+  '6-7': 2.693,
+  '6-8': 2.661,
+  '6-9': 2.527,
+  '6-10': 1.277,
+  '7-1': 1.055,
+  '7-2': 1.382,
+  '7-3': 1.646,
+  '7-4': 1.646,
+  '7-5': 0.5,
+  '7-6': 1.869,
+  '7-7': 1.782,
+  '7-8': 3.109,
+  '7-9': 1.62,
+  '7-10': 0.249,
+  'B1-1': 2.383,
+  'B1-2': 2.004,
+  'B2-1': 0.398,
+  'B2-2': 0.183,
+  'B3-1': 1.545,
+  'B3-2': 3.472,
+  'B4-1': 2.288,
+  'B4-2': 0.524,
+  'B5-1': 0.507,
+  'B5-2': 3.163,
+  'B6-1': 2.527,
+  'B6-2': 1.089,
+  'B7-1': 1.179,
+  'B7-2': 0.559,
+};
 
 // ===== src/core/06_game.js =====
 // Spielzustand eines Levels: Feld, Wirtschaft, Karten, Wellen, Hauptschritt.
@@ -1014,13 +1115,23 @@ class Game {
     // Wellen
     this.diff = o.diff != null ? o.diff : (CALIB[L.id] || 1);
     if (L.endless) { this.waves = []; this.endlessChunk = 0; this.extendEndless(); }
-    else this.waves = buildWaves(L, this.diff, hashStr(L.id + ':waves'));
+    // Wellen variieren von Partie zu Partie (gleiches Budget, andere Zusammensetzung): mehr Abwechslung beim
+    // Wiederholen und eine glatte Schwierigkeitskurve für die Kalibrierung.
+    this.waveSeed = (hashStr(L.id + ':waves') ^ ((this.rng() * 4294967296) >>> 0)) >>> 0;
+    if (!L.endless) this.waves = buildWaves(L, this.diff, this.waveSeed);
     this.waveIdx = 0; this.nextWaveT = L.firstWave; this.lastWaveT = 0; this.lastWaveHp = 1; this.lastWaveUids = [];
     this.bannerFor = -1; this.spawnQ = [];
     this.flagCount = 0;
     // Boss
     this.boss = null;
-    if (L.boss) { this.bossPending = 6; this.waves = buildWaves(Object.assign({}, L, { waves: 40, flags: 1000, intro: null }), this.diff * 0.55, hashStr(L.id + ':escort')); this.nextWaveT = 26; }
+    if (L.boss) {
+      // Boss-Level: erst Aufbauphase mit leichten Begleitwellen, dann kommt der Boss.
+      // Begleitwellen wachsen nur bis Welle 7 und wiederholen sich dann, damit der Kampf nicht ins Unendliche eskaliert.
+      this.bossPending = BOSS_DELAY;
+      const esc = buildWaves(Object.assign({}, L, { waves: 7, flags: 1, noFlags: true, intro: null }), this.diff * 0.55, this.waveSeed ^ hashStr(L.id + ':escort'));
+      this.waves = []; for (let i = 0; i < 40; i++) this.waves.push(esc[Math.min(i, esc.length - 1 - (i >= esc.length ? (i - esc.length) % 3 : 0))]);
+      this.nextWaveT = 22;
+    }
     this.envT = { gust: 22, lava: 26, storm: 4, roulette: 4 };
     this.glowDirty = true;
     this.lastKill = null;
@@ -1235,7 +1346,8 @@ class Game {
       // weniger Wiederholungen: was schon auf dem Band liegt, kommt seltener
       const id = this.rng.weighted(ids, id => deck[id] / (1 + this.belt.filter(b => b.id === id).length));
       this.belt.push({ uid: UID++, id, t: 0 });
-      this.beltT = this.rng.range(3.6, 5.4) * (this.t < 30 ? 0.65 : 1);
+      // Bandtempo hängt auch an der Schwierigkeit: leichtere Level liefern schneller Nachschub
+      this.beltT = this.rng.range(3.6, 5.4) * (this.t < 30 ? 0.65 : 1) * (0.7 + 0.3 * Math.min(2.5, this.diff));
       this.fx('beltCard', {});
     }
     for (const b of this.belt) b.t += dt;
@@ -1282,7 +1394,9 @@ class Game {
     if (this.L.endless && this.waves.length - this.waveIdx < 4) this.extendEndless();
     if (this.boss !== null || this.bossPending > 0) {
       if (this.bossPending > 0) {
+        const before = this.bossPending;
         this.bossPending -= dt;
+        if (before > 8 && this.bossPending <= 8) this.fx('bossSoon', { boss: this.L.boss });
         if (this.bossPending <= 0) { this.bossPending = 0; this.spawnBoss(); }
       }
     }
@@ -1981,7 +2095,7 @@ Object.assign(Game.prototype, {
       if (e.wasCC && !inCC) e.ccImm = CC_IMMUNE;
       e.wasCC = inCC;
       e.moving = false;
-      if (e.boss) { BOSS_AI[e.id].update(this, e, dt, inCC); continue; }
+      if (e.boss) { BOSS_AI[e.id].update(this, e, dt * e.aggro, inCC); continue; }
       if (e.popT > 0) { e.popT -= dt; continue; }
       if (e.jumpT > 0) {
         e.jumpT -= dt;
@@ -2424,7 +2538,7 @@ Object.assign(Game.prototype, {
 Object.assign(Game.prototype, {
   spawnBoss() {
     const B = BOSSES[this.L.boss];
-    const hp = B.hp * (0.65 + 0.35 * this.diff) * (this.rules.enemyHp || 1);
+    const hp = B.hp * (0.3 + 0.7 * this.diff) * (this.rules.enemyHp || 1);
     const startRow = this.L.boss === 'krake' ? 2 : 2;
     const e = {
       uid: UID++, id: B.id, def: { name: B.name, hp, boss: true, speed: 0, eat: 0, cost: 0 }, boss: true, row: startRow, x: 10.6, ox: 10.6, y: 0, t: 0,
@@ -2434,6 +2548,7 @@ Object.assign(Game.prototype, {
       flying: false, underground: false, submerged: false, hitW: 0.75, phase: 0,
       ai: { phase: 1, home: 8.35, enterT: 2.2, moveT: 8, atkT: 4, sumT: 10, spT: 14, sp2T: 20, guard: null },
     };
+    e.aggro = (B.aggro || 1) * (0.5 + 0.5 * Math.min(1.6, this.diff));
     BOSS_AI[B.id].init(this, e);
     this.boss = e;
     this.enemies.push(e); this.rowEnemies[e.row].push(e);
@@ -2488,10 +2603,11 @@ const BossKit = {
     for (const r of g.L.rows) for (let c = 0; c < COLS; c++) {
       const cell = g.cells[r][c];
       const top = cell.shield || cell.main || cell.pad;
-      if (top && (!filter || filter(top))) opts.push([r, c]);
+      // Bosse zielen lieber auf die vorderen Kampfpflanzen als auf die Sonnenpflanzen ganz hinten
+      if (top && (!filter || filter(top))) opts.push({ rc: [r, c], w: (top.kind === 'producer' || top.kind === 'bank' ? 0.25 : 1) * (0.5 + c * 0.15) });
     }
     if (!opts.length) return [g.rng.pick(g.L.rows), g.rng.int(1, 6)];
-    return g.rng.pick(opts);
+    return g.rng.weighted(opts, o => o.w).rc;
   },
   summon(g, e, ids, rows) {
     for (const id of ids) {
@@ -2628,7 +2744,7 @@ const BOSS_AI = {
       if (ai.atkT <= 0) {
         ai.atkT = ai.phase === 3 ? 4.5 : 6;
         const n = 1 + ai.phase;
-        for (let k = 0; k < n; k++) { const [r, c] = BossKit.randomPlantTile(g); BossKit.throwAt(g, e, 'rocket', r, c, 1.6 + k * 0.2, 150, null); }
+        for (let k = 0; k < n; k++) { const [r, c] = BossKit.randomPlantTile(g); BossKit.throwAt(g, e, 'rocket', r, c, 1.6 + k * 0.2, 100, null); }
         e.act = 0.5; g.fx('rockets', { e });
       }
       ai.spT -= dt * slow;
@@ -2733,9 +2849,9 @@ const BOSS_AI = {
         const n = ai.phase === 1 ? 2 : 3;
         for (let k = 0; k < n; k++) {
           const [r, c] = BossKit.randomPlantTile(g);
-          BossKit.throwAt(g, e, 'fireball', r, c, 1.5, 120, (g2, q) => {
+          BossKit.throwAt(g, e, 'fireball', r, c, 1.5, 90, (g2, q) => {
             g2.hurtStack(q.row, q.col, q.dmg, 'burn');
-            const t = g2.tiles[q.row][q.col]; t.lava = Math.max(t.lava, 8);
+            const t = g2.tiles[q.row][q.col]; t.lava = Math.max(t.lava, 2.5);
             g2.fx('impact', { r: q.row, c: q.col, kind: 'fireball' });
           });
         }
@@ -2767,7 +2883,7 @@ Game.prototype.updateZones = function (dt) {
   for (const z of this.zones) {
     if (z.kind === 'laser' && !z.done && z.t + dt >= z.dur) {
       z.done = true;
-      for (let c = 0; c < COLS; c++) this.hurtStack(z.r, c, 220, 'hit');
+      for (let c = 0; c < COLS; c++) this.hurtStack(z.r, c, 120, 'hit');
       this.fx('laser', { r: z.r });
     }
   }
@@ -2790,8 +2906,10 @@ function ownedBefore(L) {
 }
 function botProfile(L) {
   const w = L.endless ? 3 : L.world;
-  const lvl = Math.min(5, Math.floor((w - 1) * 0.7));
-  return { slots: Math.min(10, 6 + Math.floor((w - 1) * 0.7)), upgradeLevel: lvl };
+  // Passt zum Taler-Einkommen: bis Welt 7 reichen die Erstabschluss-Taler (~13.000) für 9 Plätze
+  // und die Deck-Pflanzen auf Stufe 3.
+  const lvl = Math.min(5, Math.floor((w - 1) * 0.55));
+  return { slots: Math.min(10, 6 + Math.floor((w - 1) * 0.6)), upgradeLevel: lvl };
 }
 
 // Samenauswahl des Bots
@@ -2845,7 +2963,7 @@ class Bot {
     const g = this.g;
     const info = [];
     for (let r = 0; r < ROWS; r++) {
-      const I = { r, active: g.active[r], threat: 0, near: 99, dps: 0, attackers: 0, flyer: false, diver: false, door: false, heavy: 0, wall: false, ranged: false, prod: 0, enemies: 0, mole: false, vehicle: false };
+      const I = { r, active: g.active[r], threat: 0, near: 99, dps: 0, attackers: 0, flyer: false, diver: false, door: false, heavy: 0, wall: false, ranged: false, prod: 0, enemies: 0, mole: false, vehicle: false, airDps: 0 };
       info.push(I);
       if (!g.active[r]) continue;
       for (const e of g.rowEnemies[r]) {
@@ -2857,7 +2975,7 @@ class Bot {
         if (e.flying) I.flyer = true;
         if (e.def.diver) I.diver = true;
         if (e.shield && e.shield.kind === 'door') I.door = true;
-        if (hp >= 450) I.heavy++;
+        if (hp >= 450 && !e.boss) I.heavy++;
         if (e.def.ranged || e.def.wizard) I.ranged = true;
         if (e.underground) I.mole = true;
         if (e.def.vehicle) I.vehicle = true;
@@ -2865,7 +2983,7 @@ class Bot {
     }
     for (const p of g.plants) {
       const I = info[p.row];
-      if (BOT_DPS[p.id]) { let d = BOT_DPS[p.id]; if (g.W.roof && p.col < ROOF_EDGE && !PLANT_TRAITS.overRoof[p.id]) d *= 0.15; I.dps += d * (1 + (p.buff || 0)); I.attackers++; }
+      if (BOT_DPS[p.id]) { let d = BOT_DPS[p.id]; if (g.W.roof && p.col < ROOF_EDGE && !PLANT_TRAITS.overRoof[p.id]) d *= 0.15; I.dps += d * (1 + (p.buff || 0)); I.attackers++; if (PLANT_TRAITS.hitsFlying[p.id]) I.airDps += d; }
       if (p.id === 'knollenwall' || p.id === 'kuerbisschild') I.wall = true;
       if (p.kind === 'producer' || p.kind === 'bank') I.prod++;
     }
@@ -2960,8 +3078,10 @@ class Bot {
     // 2) Wirtschaft
     const prodTotal = info.reduce((s, I) => s + I.prod, 0);
     const sky = g.skyEvery > 0;
-    const target = this.free ? 0 : Math.round(rows.length * (sky ? 1.5 : 1.7) + (g.L.world >= 4 ? 1 : 0));
-    const urgent = info.some(I => I.active && I.near < 5.5 && I.dps < 4 && I.enemies > 0);
+    const target = this.free ? 0 : Math.round(rows.length * (sky ? 1.5 : 1.7) + (g.L.world >= 4 ? 1 : 0) - (g.L.boss ? 1 : 0));
+    // Erst jede Reihe mit mindestens einem Angreifer sichern, sobald Gegner unterwegs sind oder ein Boss naht
+    const undefended = prodTotal >= rows.length && info.some(I => I.active && I.attackers === 0 && (g.waveIdx > 0 || g.L.boss));
+    const urgent = undefended || info.some(I => I.active && ((I.near < 5.5 && I.dps < 4 && I.enemies > 0) || (I.flyer && I.airDps < 3)));
     if (prodTotal < target && !urgent) {
       const pid = this.avail('sonnenspeicher') && prodTotal >= 3 ? 'sonnenspeicher' : this.avail('strahlblume') ? 'strahlblume' : null;
       if (pid) {
@@ -2972,9 +3092,13 @@ class Bot {
           if (this.tryPlant(pid, r, 0, 1)) return;
         }
       }
+      // Sparen: Solange keine Gefahr droht, nicht alles für Kleinkram ausgeben
+      const calm = info.every(I => !I.active || I.near > 6.5 || I.dps >= 4);
+      const prodCard = this.card('strahlblume');
+      if (calm && prodCard && g.sun < g.cardCost('strahlblume', 0, 0) && prodTotal < Math.min(target, rows.length + 2)) return;
     }
     // 3) Abwehr: Reihe mit dem größten Bedarf
-    const cands = info.filter(I => I.active).map(I => ({ I, need: (I.threat + 60) / (I.dps + 1) + (I.attackers === 0 ? 40 : 0) - I.attackers * 2 + rng() * 6 }));
+    const cands = info.filter(I => I.active).map(I => ({ I, need: (I.threat + 60) / (I.dps + 1) + (I.attackers === 0 ? 40 : 0) + (I.flyer && I.airDps < 3 ? 80 : 0) - I.attackers * 2 + rng() * 6 }));
     cands.sort((a, b) => b.need - a.need);
     let pickIdx = 0;
     if (cands.length > 1 && rng() < 0.12 / this.skill) pickIdx = 1;
@@ -3030,7 +3154,8 @@ class Bot {
     const g = this.g;
     const roof = g.W.roof;
     const opts = [];
-    const push = (id, score) => { if (this.avail(id) && (!g.rules.maxCost || PLANTS[id].cost <= g.rules.maxCost)) opts.push({ id, score }); };
+    const owns = id => (this.free ? this.g.belt.some(b => b.id === id) : this.has.has(id));
+    const push = (id, score) => { if (owns(id) && (!g.rules.maxCost || PLANTS[id].cost <= g.rules.maxCost)) opts.push({ id, score }); };
     const rich = g.sun > 350 || this.free;
     if (I.diver) push('katapult', 9);
     if (I.door) { push('katapult', 8); push('bumerang', 7.5); }
@@ -3042,10 +3167,16 @@ class Bot {
     push('kaktus', 5.5);
     push('katapult', 5);
     push('bumerang', 5);
-    push('sporling', g.sun < 125 ? 5.5 : 2);
+    push('sporling', I.attackers === 0 ? 4.5 : 2);
+    if (I.flyer) for (let i = opts.length - 1; i >= 0; i--) if (opts[i].id === 'katapult' || opts[i].id === 'sporling') opts.splice(i, 1); // Würfe treffen keine Ballons
     if (!opts.length) return null;
     opts.sort((a, b) => b.score - a.score);
-    return opts[0].id;
+    if (this.avail(opts[0].id)) return opts[0].id;
+    // Beste Karte noch zu teuer: sparen, solange die Reihe nicht brennt
+    const hot = (I.enemies > 0 && I.near < 5 && I.dps < 4) || (I.flyer && I.airDps < 3);
+    if (!hot) return null;
+    const alt = opts.find(o => this.avail(o.id));
+    return alt ? alt.id : null;
   }
 }
 
@@ -5850,6 +5981,7 @@ const EV = {
   stuck(ev) { sfx('squash'); },
   glowUp() {}, chewDone() {}, catch() {}, magnetReady() {}, blowerReady() {}, mirrorReady() {},
   // Bosse
+  bossSoon(ev) { banner('Der Boss naht!', { color: '#AF52DE', size: 62, dur: 2.6, sub: BOSSES[ev.boss].name + ' ist gleich da – bau schnell aus!' }); sfx('alarm'); shake(4, 0.6); },
   bossIntro(ev) { const e = ev.e; banner(BOSSES[e.id].name, { color: '#FF3B30', size: 70, dur: 3.2, sub: 'Bossgegner!' }); shake(10, 0.8); sfx('boss'); musicBoss(true); },
   bossPhase(ev) { banner('Phase ' + ev.phase + '!', { color: '#FF9500', size: 60, dur: 2 }); flash(0.3, '#FF3B30'); shake(10, 0.5); sfx('roar'); musicBoost(0.3); },
   bossMove(ev) { const [X, Y] = eXY(ev.e); burst('puff', X, Y, 10, { speed: 200, life: 0.6, size: 18, size2: 36, g: -20 }); shake(8); sfx('thud'); },
@@ -7436,7 +7568,7 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { SPR.clear(); bgKey = ''; mapKey = ''; for (const k in _iconUrls) delete _iconUrls[k]; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'game' && S.game && S.game.state === 'play' && !S.ending) pauseGame(true); });
   window.GW = {
-    S, LEVEL_BY_ID, LEVELS, PLANTS, PLANT_IDS, ENEMY_IDS, BOSS_IDS, WORLDS, VIEW, FX, startLevel, showMap, showTitle, showSeeds, showShop, showAlmanac, get save() { return SAVE; },
+    S, INP, LEVEL_BY_ID, LEVELS, PLANTS, PLANT_IDS, ENEMY_IDS, BOSS_IDS, WORLDS, VIEW, FX, startLevel, showMap, showTitle, showSeeds, showShop, showAlmanac, showAchievements, showSettings, showHelp, showPause, pauseGame, openLevel, get save() { return SAVE; },
     botPlay(skill = 1.2) { S.testBot = new Bot(S.game, makeRng(7), skill); S.game.autoCollect = true; },
     unlockAll() { for (const L of LEVELS) { SAVE.done[L.id] = 1; SAVE.stars[L.id] = 3; } SAVE.owned = PLANT_IDS.slice(); for (const id of ENEMY_IDS) SAVE.seenE[id] = 1; for (const id of BOSS_IDS) SAVE.seenB[id] = 1; SAVE.taler = 99999; persist(); },
   };

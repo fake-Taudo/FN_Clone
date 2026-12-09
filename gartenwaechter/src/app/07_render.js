@@ -830,6 +830,7 @@ const EV = {
   stuck(ev) { sfx('squash'); },
   glowUp() {}, chewDone() {}, catch() {}, magnetReady() {}, blowerReady() {}, mirrorReady() {},
   // Bosse
+  bossSoon(ev) { banner('Der Boss naht!', { color: '#AF52DE', size: 62, dur: 2.6, sub: BOSSES[ev.boss].name + ' ist gleich da – bau schnell aus!' }); sfx('alarm'); shake(4, 0.6); },
   bossIntro(ev) { const e = ev.e; banner(BOSSES[e.id].name, { color: '#FF3B30', size: 70, dur: 3.2, sub: 'Bossgegner!' }); shake(10, 0.8); sfx('boss'); musicBoss(true); },
   bossPhase(ev) { banner('Phase ' + ev.phase + '!', { color: '#FF9500', size: 60, dur: 2 }); flash(0.3, '#FF3B30'); shake(10, 0.5); sfx('roar'); musicBoost(0.3); },
   bossMove(ev) { const [X, Y] = eXY(ev.e); burst('puff', X, Y, 10, { speed: 200, life: 0.6, size: 18, size2: 36, g: -20 }); shake(8); sfx('thud'); },

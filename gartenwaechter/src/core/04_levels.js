@@ -82,8 +82,8 @@ for (let w = 1; w <= 7; w++) {
       waves: variant === 'survival' ? 15 : Math.min(16, (w === 1 ? 3 : 6) + n + (w > 2 ? 1 : 0)),
       flags: variant === 'survival' ? 5 : n <= 3 ? 1 : n <= 7 ? 2 : 3,
       pool: poolFor(w, n), intro,
-      startSun: w === 1 && n === 1 ? 150 : W.night ? 100 : 50,
-      firstWave: w === 1 && n <= 2 ? 24 : 18,
+      startSun: w === 1 && n === 1 ? 150 : variant === 'boss' ? 250 + 25 * w : W.roof ? 150 : W.night ? 100 : 50,
+      firstWave: w === 1 && n <= 2 ? 24 : W.roof ? 22 : 18,
       reward: PLANT_REWARDS[id] ? { plant: PLANT_REWARDS[id] } : { taler: 60 + w * 20 + n * 6 },
       boss: variant === 'boss' ? W.boss : null,
     };
@@ -125,7 +125,7 @@ for (const b of BONUS_DEFS) {
     id, world: b.w, num: 10 + b.k, bonus: b.k, variant: b.belt ? 'conveyor' : surv ? 'survival' : b.deck ? 'preset' : 'normal',
     name: b.name, desc: b.desc, rows: [0, 1, 2, 3, 4],
     waves: surv ? surv * 3 : 12, flags: surv ? surv : 3,
-    pool: b.pool || poolFor(b.w, 10), intro: null, startSun: b.sun || (W.night ? 100 : 75), firstWave: 18,
+    pool: b.pool || poolFor(b.w, 10), intro: null, startSun: b.sun || (W.roof ? 150 : W.night ? 100 : 75), firstWave: 18,
     rules: b.rules, belt: b.belt || null, deck: b.deck || null,
     starsNeeded: b.k === 1 ? 15 : 24,
     reward: { taler: 300 + b.w * 40, cosmetic: true },
@@ -169,6 +169,7 @@ function buildWaves(L, diff, seed) {
   const introWave = L.intro ? Math.min(N, L.world === 1 && L.num === 1 ? 1 : 2) : 0;
   const waves = [];
   const lastRow = [];
+  let wr = rng; // Zufallsstrom der aktuellen Welle
   const pickRow = (e) => {
     const d = ENEMIES[e];
     let opts = geo.rows.slice();
@@ -176,17 +177,19 @@ function buildWaves(L, diff, seed) {
     else if (d.digger || d.vehicle || d.giant || e === 'schleuder') { const o = opts.filter(r => !geo.water.includes(r)); if (o.length) opts = o; }
     if (!opts.length) opts = geo.rows.slice();
     // gleichmäßig verteilen: Reihen, die zuletzt dran waren, seltener
-    const r = rng.weighted(opts, r => 1 / (1 + (lastRow.filter(x => x === r).length) * 1.5));
+    const r = wr.weighted(opts, r => 1 / (1 + (lastRow.filter(x => x === r).length) * 1.5));
     lastRow.push(r); if (lastRow.length > geo.rows.length) lastRow.shift();
     return r;
   };
   for (let i = 1; i <= N; i++) {
-    const flag = i % per === 0 || i === N;
+    // eigener Zufallsstrom je Welle: ändert sich das Budget, bleiben die anderen Wellen gleich (glattere Kalibrierung)
+    wr = makeRng((seed ^ Math.imul(i, 0x9E3779B1)) >>> 0);
+    const flag = !L.noFlags && (i % per === 0 || i === N);
     let budget = diff * budgetMul * (base + growth * i);
     if (flag) budget = budget * 2.3 + 1.5;
     const spawns = [];
     let delay = 0;
-    const add = e => { spawns.push({ e, row: pickRow(e), delay }); delay += flag ? rng.range(0.25, 0.9) : rng.range(0.8, 2.6); };
+    const add = e => { spawns.push({ e, row: pickRow(e), delay }); delay += flag ? wr.range(0.25, 0.9) : wr.range(0.8, 2.6); };
     if (flag) { add('fahne'); budget -= 1; }
     if (i === introWave && L.intro) { add(L.intro); budget -= ENEMIES[L.intro].cost; }
     let guard = 0;
@@ -194,7 +197,7 @@ function buildWaves(L, diff, seed) {
       const cands = pool.filter(p => ENEMIES[p.e].cost <= budget + 0.6 && (!(ENEMIES[p.e].diver) || geo.water.length));
       if (!cands.length) break;
       // frühe Wellen bevorzugen billige Gegner
-      const pick = rng.weighted(cands, p => p.w * (i < N * 0.3 ? 1 / ENEMIES[p.e].cost : 1));
+      const pick = wr.weighted(cands, p => p.w * (i < N * 0.3 ? 1 / ENEMIES[p.e].cost : 1));
       add(pick.e); budget -= ENEMIES[pick.e].cost;
     }
     if (!spawns.length) add('matschling');

@@ -2,7 +2,7 @@
 Object.assign(Game.prototype, {
   spawnBoss() {
     const B = BOSSES[this.L.boss];
-    const hp = B.hp * (0.65 + 0.35 * this.diff) * (this.rules.enemyHp || 1);
+    const hp = B.hp * (0.3 + 0.7 * this.diff) * (this.rules.enemyHp || 1);
     const startRow = this.L.boss === 'krake' ? 2 : 2;
     const e = {
       uid: UID++, id: B.id, def: { name: B.name, hp, boss: true, speed: 0, eat: 0, cost: 0 }, boss: true, row: startRow, x: 10.6, ox: 10.6, y: 0, t: 0,
@@ -12,6 +12,7 @@ Object.assign(Game.prototype, {
       flying: false, underground: false, submerged: false, hitW: 0.75, phase: 0,
       ai: { phase: 1, home: 8.35, enterT: 2.2, moveT: 8, atkT: 4, sumT: 10, spT: 14, sp2T: 20, guard: null },
     };
+    e.aggro = (B.aggro || 1) * (0.5 + 0.5 * Math.min(1.6, this.diff));
     BOSS_AI[B.id].init(this, e);
     this.boss = e;
     this.enemies.push(e); this.rowEnemies[e.row].push(e);
@@ -66,10 +67,11 @@ const BossKit = {
     for (const r of g.L.rows) for (let c = 0; c < COLS; c++) {
       const cell = g.cells[r][c];
       const top = cell.shield || cell.main || cell.pad;
-      if (top && (!filter || filter(top))) opts.push([r, c]);
+      // Bosse zielen lieber auf die vorderen Kampfpflanzen als auf die Sonnenpflanzen ganz hinten
+      if (top && (!filter || filter(top))) opts.push({ rc: [r, c], w: (top.kind === 'producer' || top.kind === 'bank' ? 0.25 : 1) * (0.5 + c * 0.15) });
     }
     if (!opts.length) return [g.rng.pick(g.L.rows), g.rng.int(1, 6)];
-    return g.rng.pick(opts);
+    return g.rng.weighted(opts, o => o.w).rc;
   },
   summon(g, e, ids, rows) {
     for (const id of ids) {
@@ -206,7 +208,7 @@ const BOSS_AI = {
       if (ai.atkT <= 0) {
         ai.atkT = ai.phase === 3 ? 4.5 : 6;
         const n = 1 + ai.phase;
-        for (let k = 0; k < n; k++) { const [r, c] = BossKit.randomPlantTile(g); BossKit.throwAt(g, e, 'rocket', r, c, 1.6 + k * 0.2, 150, null); }
+        for (let k = 0; k < n; k++) { const [r, c] = BossKit.randomPlantTile(g); BossKit.throwAt(g, e, 'rocket', r, c, 1.6 + k * 0.2, 100, null); }
         e.act = 0.5; g.fx('rockets', { e });
       }
       ai.spT -= dt * slow;
@@ -311,9 +313,9 @@ const BOSS_AI = {
         const n = ai.phase === 1 ? 2 : 3;
         for (let k = 0; k < n; k++) {
           const [r, c] = BossKit.randomPlantTile(g);
-          BossKit.throwAt(g, e, 'fireball', r, c, 1.5, 120, (g2, q) => {
+          BossKit.throwAt(g, e, 'fireball', r, c, 1.5, 90, (g2, q) => {
             g2.hurtStack(q.row, q.col, q.dmg, 'burn');
-            const t = g2.tiles[q.row][q.col]; t.lava = Math.max(t.lava, 8);
+            const t = g2.tiles[q.row][q.col]; t.lava = Math.max(t.lava, 2.5);
             g2.fx('impact', { r: q.row, c: q.col, kind: 'fireball' });
           });
         }
@@ -345,7 +347,7 @@ Game.prototype.updateZones = function (dt) {
   for (const z of this.zones) {
     if (z.kind === 'laser' && !z.done && z.t + dt >= z.dur) {
       z.done = true;
-      for (let c = 0; c < COLS; c++) this.hurtStack(z.r, c, 220, 'hit');
+      for (let c = 0; c < COLS; c++) this.hurtStack(z.r, c, 120, 'hit');
       this.fx('laser', { r: z.r });
     }
   }

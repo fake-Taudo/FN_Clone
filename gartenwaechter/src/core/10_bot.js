@@ -12,8 +12,10 @@ function ownedBefore(L) {
 }
 function botProfile(L) {
   const w = L.endless ? 3 : L.world;
-  const lvl = Math.min(5, Math.floor((w - 1) * 0.7));
-  return { slots: Math.min(10, 6 + Math.floor((w - 1) * 0.7)), upgradeLevel: lvl };
+  // Passt zum Taler-Einkommen: bis Welt 7 reichen die Erstabschluss-Taler (~13.000) für 9 Plätze
+  // und die Deck-Pflanzen auf Stufe 3.
+  const lvl = Math.min(5, Math.floor((w - 1) * 0.55));
+  return { slots: Math.min(10, 6 + Math.floor((w - 1) * 0.6)), upgradeLevel: lvl };
 }
 
 // Samenauswahl des Bots
@@ -67,7 +69,7 @@ class Bot {
     const g = this.g;
     const info = [];
     for (let r = 0; r < ROWS; r++) {
-      const I = { r, active: g.active[r], threat: 0, near: 99, dps: 0, attackers: 0, flyer: false, diver: false, door: false, heavy: 0, wall: false, ranged: false, prod: 0, enemies: 0, mole: false, vehicle: false };
+      const I = { r, active: g.active[r], threat: 0, near: 99, dps: 0, attackers: 0, flyer: false, diver: false, door: false, heavy: 0, wall: false, ranged: false, prod: 0, enemies: 0, mole: false, vehicle: false, airDps: 0 };
       info.push(I);
       if (!g.active[r]) continue;
       for (const e of g.rowEnemies[r]) {
@@ -79,7 +81,7 @@ class Bot {
         if (e.flying) I.flyer = true;
         if (e.def.diver) I.diver = true;
         if (e.shield && e.shield.kind === 'door') I.door = true;
-        if (hp >= 450) I.heavy++;
+        if (hp >= 450 && !e.boss) I.heavy++;
         if (e.def.ranged || e.def.wizard) I.ranged = true;
         if (e.underground) I.mole = true;
         if (e.def.vehicle) I.vehicle = true;
@@ -87,7 +89,7 @@ class Bot {
     }
     for (const p of g.plants) {
       const I = info[p.row];
-      if (BOT_DPS[p.id]) { let d = BOT_DPS[p.id]; if (g.W.roof && p.col < ROOF_EDGE && !PLANT_TRAITS.overRoof[p.id]) d *= 0.15; I.dps += d * (1 + (p.buff || 0)); I.attackers++; }
+      if (BOT_DPS[p.id]) { let d = BOT_DPS[p.id]; if (g.W.roof && p.col < ROOF_EDGE && !PLANT_TRAITS.overRoof[p.id]) d *= 0.15; I.dps += d * (1 + (p.buff || 0)); I.attackers++; if (PLANT_TRAITS.hitsFlying[p.id]) I.airDps += d; }
       if (p.id === 'knollenwall' || p.id === 'kuerbisschild') I.wall = true;
       if (p.kind === 'producer' || p.kind === 'bank') I.prod++;
     }
@@ -182,8 +184,10 @@ class Bot {
     // 2) Wirtschaft
     const prodTotal = info.reduce((s, I) => s + I.prod, 0);
     const sky = g.skyEvery > 0;
-    const target = this.free ? 0 : Math.round(rows.length * (sky ? 1.5 : 1.7) + (g.L.world >= 4 ? 1 : 0));
-    const urgent = info.some(I => I.active && I.near < 5.5 && I.dps < 4 && I.enemies > 0);
+    const target = this.free ? 0 : Math.round(rows.length * (sky ? 1.5 : 1.7) + (g.L.world >= 4 ? 1 : 0) - (g.L.boss ? 1 : 0));
+    // Erst jede Reihe mit mindestens einem Angreifer sichern, sobald Gegner unterwegs sind oder ein Boss naht
+    const undefended = prodTotal >= rows.length && info.some(I => I.active && I.attackers === 0 && (g.waveIdx > 0 || g.L.boss));
+    const urgent = undefended || info.some(I => I.active && ((I.near < 5.5 && I.dps < 4 && I.enemies > 0) || (I.flyer && I.airDps < 3)));
     if (prodTotal < target && !urgent) {
       const pid = this.avail('sonnenspeicher') && prodTotal >= 3 ? 'sonnenspeicher' : this.avail('strahlblume') ? 'strahlblume' : null;
       if (pid) {
@@ -194,9 +198,13 @@ class Bot {
           if (this.tryPlant(pid, r, 0, 1)) return;
         }
       }
+      // Sparen: Solange keine Gefahr droht, nicht alles für Kleinkram ausgeben
+      const calm = info.every(I => !I.active || I.near > 6.5 || I.dps >= 4);
+      const prodCard = this.card('strahlblume');
+      if (calm && prodCard && g.sun < g.cardCost('strahlblume', 0, 0) && prodTotal < Math.min(target, rows.length + 2)) return;
     }
     // 3) Abwehr: Reihe mit dem größten Bedarf
-    const cands = info.filter(I => I.active).map(I => ({ I, need: (I.threat + 60) / (I.dps + 1) + (I.attackers === 0 ? 40 : 0) - I.attackers * 2 + rng() * 6 }));
+    const cands = info.filter(I => I.active).map(I => ({ I, need: (I.threat + 60) / (I.dps + 1) + (I.attackers === 0 ? 40 : 0) + (I.flyer && I.airDps < 3 ? 80 : 0) - I.attackers * 2 + rng() * 6 }));
     cands.sort((a, b) => b.need - a.need);
     let pickIdx = 0;
     if (cands.length > 1 && rng() < 0.12 / this.skill) pickIdx = 1;
@@ -252,7 +260,8 @@ class Bot {
     const g = this.g;
     const roof = g.W.roof;
     const opts = [];
-    const push = (id, score) => { if (this.avail(id) && (!g.rules.maxCost || PLANTS[id].cost <= g.rules.maxCost)) opts.push({ id, score }); };
+    const owns = id => (this.free ? this.g.belt.some(b => b.id === id) : this.has.has(id));
+    const push = (id, score) => { if (owns(id) && (!g.rules.maxCost || PLANTS[id].cost <= g.rules.maxCost)) opts.push({ id, score }); };
     const rich = g.sun > 350 || this.free;
     if (I.diver) push('katapult', 9);
     if (I.door) { push('katapult', 8); push('bumerang', 7.5); }
@@ -264,10 +273,16 @@ class Bot {
     push('kaktus', 5.5);
     push('katapult', 5);
     push('bumerang', 5);
-    push('sporling', g.sun < 125 ? 5.5 : 2);
+    push('sporling', I.attackers === 0 ? 4.5 : 2);
+    if (I.flyer) for (let i = opts.length - 1; i >= 0; i--) if (opts[i].id === 'katapult' || opts[i].id === 'sporling') opts.splice(i, 1); // Würfe treffen keine Ballons
     if (!opts.length) return null;
     opts.sort((a, b) => b.score - a.score);
-    return opts[0].id;
+    if (this.avail(opts[0].id)) return opts[0].id;
+    // Beste Karte noch zu teuer: sparen, solange die Reihe nicht brennt
+    const hot = (I.enemies > 0 && I.near < 5 && I.dps < 4) || (I.flyer && I.airDps < 3);
+    if (!hot) return null;
+    const alt = opts.find(o => this.avail(o.id));
+    return alt ? alt.id : null;
   }
 }
 

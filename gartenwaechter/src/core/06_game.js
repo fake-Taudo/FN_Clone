@@ -56,13 +56,23 @@ class Game {
     // Wellen
     this.diff = o.diff != null ? o.diff : (CALIB[L.id] || 1);
     if (L.endless) { this.waves = []; this.endlessChunk = 0; this.extendEndless(); }
-    else this.waves = buildWaves(L, this.diff, hashStr(L.id + ':waves'));
+    // Wellen variieren von Partie zu Partie (gleiches Budget, andere Zusammensetzung): mehr Abwechslung beim
+    // Wiederholen und eine glatte Schwierigkeitskurve für die Kalibrierung.
+    this.waveSeed = (hashStr(L.id + ':waves') ^ ((this.rng() * 4294967296) >>> 0)) >>> 0;
+    if (!L.endless) this.waves = buildWaves(L, this.diff, this.waveSeed);
     this.waveIdx = 0; this.nextWaveT = L.firstWave; this.lastWaveT = 0; this.lastWaveHp = 1; this.lastWaveUids = [];
     this.bannerFor = -1; this.spawnQ = [];
     this.flagCount = 0;
     // Boss
     this.boss = null;
-    if (L.boss) { this.bossPending = 6; this.waves = buildWaves(Object.assign({}, L, { waves: 40, flags: 1000, intro: null }), this.diff * 0.55, hashStr(L.id + ':escort')); this.nextWaveT = 26; }
+    if (L.boss) {
+      // Boss-Level: erst Aufbauphase mit leichten Begleitwellen, dann kommt der Boss.
+      // Begleitwellen wachsen nur bis Welle 7 und wiederholen sich dann, damit der Kampf nicht ins Unendliche eskaliert.
+      this.bossPending = BOSS_DELAY;
+      const esc = buildWaves(Object.assign({}, L, { waves: 7, flags: 1, noFlags: true, intro: null }), this.diff * 0.55, this.waveSeed ^ hashStr(L.id + ':escort'));
+      this.waves = []; for (let i = 0; i < 40; i++) this.waves.push(esc[Math.min(i, esc.length - 1 - (i >= esc.length ? (i - esc.length) % 3 : 0))]);
+      this.nextWaveT = 22;
+    }
     this.envT = { gust: 22, lava: 26, storm: 4, roulette: 4 };
     this.glowDirty = true;
     this.lastKill = null;
@@ -277,7 +287,8 @@ class Game {
       // weniger Wiederholungen: was schon auf dem Band liegt, kommt seltener
       const id = this.rng.weighted(ids, id => deck[id] / (1 + this.belt.filter(b => b.id === id).length));
       this.belt.push({ uid: UID++, id, t: 0 });
-      this.beltT = this.rng.range(3.6, 5.4) * (this.t < 30 ? 0.65 : 1);
+      // Bandtempo hängt auch an der Schwierigkeit: leichtere Level liefern schneller Nachschub
+      this.beltT = this.rng.range(3.6, 5.4) * (this.t < 30 ? 0.65 : 1) * (0.7 + 0.3 * Math.min(2.5, this.diff));
       this.fx('beltCard', {});
     }
     for (const b of this.belt) b.t += dt;
@@ -324,7 +335,9 @@ class Game {
     if (this.L.endless && this.waves.length - this.waveIdx < 4) this.extendEndless();
     if (this.boss !== null || this.bossPending > 0) {
       if (this.bossPending > 0) {
+        const before = this.bossPending;
         this.bossPending -= dt;
+        if (before > 8 && this.bossPending <= 8) this.fx('bossSoon', { boss: this.L.boss });
         if (this.bossPending <= 0) { this.bossPending = 0; this.spawnBoss(); }
       }
     }
