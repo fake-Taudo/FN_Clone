@@ -1,0 +1,91 @@
+{
+  "updated": "2026-12-09T08:37:43.529Z",
+  "currentPhase": 1,
+  "phases": [
+    {
+      "id": 1,
+      "name": "Fundament",
+      "detail": "Render-Seite, Build-Werkzeug, Game-Loop (60 Hz fest + Interpolation), Canvas/DPR, Eingabe, Speichern",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "name": "Kern-Prototyp",
+      "detail": "Rasenblöcke, Sonnentropfen, Samenkarten mit Abklingzeit, Pflanzen per Tippen und Ziehen, 4 Pflanzen, 3 Matschlinge, Rasenflitzer, Wellen, Sieg/Niederlage, Level 1–3",
+      "status": "open"
+    },
+    {
+      "id": 3,
+      "name": "Alle 28 Pflanzen",
+      "detail": "Jede Pflanze mit eigener Mechanik, Idle-, Aktions-, Treffer-, Pflanz- und Todesanimation",
+      "status": "open"
+    },
+    {
+      "id": 4,
+      "name": "Alle 19 Matschlinge",
+      "detail": "Eigene Silhouetten und Mechaniken, Schadensstufen (Hut ab, Arm ab, Wackelkopf), Statuseffekte",
+      "status": "open"
+    },
+    {
+      "id": 5,
+      "name": "Almanach",
+      "detail": "Steckbriefe, Werte, Witztexte, Kombi-Tipps, Freischaltung beim ersten Sehen",
+      "status": "open"
+    },
+    {
+      "id": 6,
+      "name": "Welten 2–7",
+      "detail": "Nachtgarten, Teichgarten, Dachterrasse, Frostfeld, Wüstenoase, Vulkaninsel mit eigenen Regeln",
+      "status": "open"
+    },
+    {
+      "id": 7,
+      "name": "Level-Varianten & Bosse",
+      "detail": "Förderband, Vorgegebene Pflanzen, Überleben, 7 mehrphasige Bosse mit Telegraph",
+      "status": "open"
+    },
+    {
+      "id": 8,
+      "name": "Bonus-Level & Endlosmodus",
+      "detail": "14 Bonus-Level mit Sonderregeln, „Dauerregen“ mit Rekord",
+      "status": "open"
+    },
+    {
+      "id": 9,
+      "name": "Meta-Progression",
+      "detail": "Weltkarte, Sterne, Taler, Shop mit Upgrades 1–5, Einmal-Hilfen, Kosmetik, Erfolge, Export/Import",
+      "status": "open"
+    },
+    {
+      "id": 10,
+      "name": "Audio",
+      "detail": "Synthetisierte Effekte und Musik-Loops je Welt, Boss-Musik, Lautstärke",
+      "status": "open"
+    },
+    {
+      "id": 11,
+      "name": "Polish",
+      "detail": "Partikel, Übergänge, Kamerafahrt, Tutorial mit Zwerg Brumm, Einstellungen, Hilfe",
+      "status": "open"
+    },
+    {
+      "id": 12,
+      "name": "Balancing",
+      "detail": "Bot-Simulator (?sim=1 und Node), Zielkurve je Welt, Ausreißer-Check",
+      "status": "open"
+    },
+    {
+      "id": 13,
+      "name": "QA & Performance",
+      "detail": "Playwright-Tests Desktop + Handy, Frame-Zeit, Konsole, 30-Min.-Endlostest",
+      "status": "open"
+    }
+  ],
+  "shots": [],
+  "log": [
+    {
+      "time": "2026-12-09T09:00:00.000Z",
+      "text": "Projekt angelegt: eigener Ordner „gartenwaechter“, Render-Seite mit Live-Fortschritt eingerichtet."
+    }
+  ]
+}
