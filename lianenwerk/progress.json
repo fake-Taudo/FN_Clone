@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T12:06:15.138Z",
+  "aktualisiert": "2026-12-15T12:38:34.695Z",
   "phasen": [
     {
       "id": 1,
@@ -54,51 +54,51 @@
       "id": 2,
       "name": "Systeme",
       "ergebnis": "Alle Regeln aus Kapitel 5–8 arbeiten in der Simulation, durch Tests belegt.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Alle Statuseffekte",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Immunitäten und Tarnung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Flieger",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Zielmodi",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Upgrade-Engine (5/2/0)",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Aktiv-Fähigkeiten",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Wirtschaft",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Wellen-Generator",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Wächter",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Bosse",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Tests der Phase grün",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -106,7 +106,7 @@
       "id": 3,
       "name": "Türme",
       "ergebnis": "Alle 27 Türme spielbar.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "T01–T27 mit Grundwerten",
@@ -391,25 +391,25 @@
     {
       "id": "rostlinge",
       "name": "Rostlinge",
-      "ist": 6,
+      "ist": 27,
       "soll": 27
     },
     {
       "id": "modifikatoren",
       "name": "Modifikatoren",
-      "ist": 0,
+      "ist": 4,
       "soll": 4
     },
     {
       "id": "waechter",
       "name": "Wächter",
-      "ist": 0,
+      "ist": 4,
       "soll": 4
     },
     {
       "id": "bosse",
       "name": "Bosse",
-      "ist": 0,
+      "ist": 4,
       "soll": 4
     },
     {
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 33,
-    "gesamt": 33,
-    "stand": "2026-12-15T12:06:14.939Z"
+    "gruen": 93,
+    "gesamt": 93,
+    "stand": "2026-12-15T12:38:34.665Z"
   },
   "ziellinie": [
     {
@@ -492,6 +492,10 @@
     {
       "zeit": "2026-12-15T12:06:15.138Z",
       "text": "Phase 1 fertig: M01 spielbar mit Schleuder-Späher, Runden mit R01–R06, Platzieren per Ziehen und Tippen, Turm-Panel, Datenschemas und Kartenvalidierung. Das Spiel liegt jetzt unter / , diese Seite unter /fortschritt/."
+    },
+    {
+      "zeit": "2026-12-15T12:38:34.695Z",
+      "text": "Phase 2 fertig: alle Statuseffekte, Tarnung, Flieger, Zielmodi, 11 Angriffsarten, Unterstützer-Buffs, Rostling-Fähigkeiten R19–R27, Wächter W1–W4, Bosse B1–B4 mit Phasen, Fähigkeiten-Framework, Wirtschaft; Client zeigt Zonen, Drohnen, Strahlen, Boss-Leiste und Zielpunkt-Wahl. 93 Tests grün."
     }
   ]
 }

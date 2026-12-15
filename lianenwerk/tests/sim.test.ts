@@ -97,7 +97,6 @@ describe("Schaden und Hüllen (6)", () => {
   it("Durchbruch kostet die Rest-HP inklusive Kinder", () => {
     const g = newGame();
     g.command({ c: "start", p: "p1" });
-    // @ts-expect-error intern
     g.spawnIdx = 1e9;
     g.enemies.length = 0;
     const e = spawnAt(g, "R04", g.map.paths[0].length - 0.01);

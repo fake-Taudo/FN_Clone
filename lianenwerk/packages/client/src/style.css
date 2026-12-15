@@ -90,6 +90,32 @@ kbd { font-family: inherit; }
 @keyframes hop { 30% { transform: translateY(-4px) scale(1.08); } }
 @keyframes hurt { 0%, 100% { transform: none; background: var(--cream); } 20% { transform: translateX(-4px) scale(1.06); background: #ffd0d8; } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } }
 @keyframes beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } }
+.lives-shield { font-weight: 700; color: #1d6fa5; background: #d6efff; border: 2px solid var(--ink); border-radius: 999px; padding: 0 .4rem; font-size: .85rem; margin-left: -.15rem; }
+
+/* Boss-/Wächter-Leiste oben in der Mitte (Phasenmarken, Immunitäten) */
+.boss-bar { position: absolute; top: calc(max(var(--field-t), var(--sat)) + 4.2rem); left: 50%; transform: translateX(-50%); width: min(34rem, 56vw); pointer-events: none; animation: bossIn .5s cubic-bezier(.3,1.6,.5,1); }
+.boss-bar[hidden] { display: none; }
+.bb-head { display: flex; align-items: center; gap: .45rem; justify-content: center; color: var(--cream); text-shadow: 0 2px 0 var(--ink), 0 0 6px rgba(0,0,0,.5); margin-bottom: .25rem; }
+.bb-ic .ic { width: 1.7rem; height: 1.7rem; }
+.bb-name { font-size: 1.25rem; font-weight: 700; }
+.bb-phase { font-size: .9rem; font-weight: 600; opacity: .95; }
+.bb-immun { display: inline-flex; gap: .1rem; }
+.bb-immun .ic { width: 1.3rem; height: 1.3rem; }
+.bb-track { position: relative; height: 1.05rem; background: var(--ink); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.bb-fill, .bb-lag { position: absolute; inset: 0; transform-origin: left center; border-radius: 999px; }
+.bb-lag { background: #FFF6E5; opacity: .75; }
+.bb-fill { background: linear-gradient(#ffd56b, var(--brass) 55%, #d49a22); }
+.boss-bar.is-boss .bb-fill { background: linear-gradient(#ff8a8c, var(--red) 55%, #c0262a); }
+.bb-marks i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.boss-bar.phase-hit { animation: phaseHit .6s; }
+@keyframes bossIn { from { transform: translate(-50%, -1.5rem) scale(.8); opacity: 0; } }
+@keyframes phaseHit { 0%, 100% { transform: translateX(-50%); } 20% { transform: translateX(calc(-50% - 6px)) scale(1.04); } 45% { transform: translateX(calc(-50% + 5px)); } 70% { transform: translateX(calc(-50% - 2px)); } }
+@media (prefers-reduced-motion: reduce) { .boss-bar, .boss-bar.phase-hit { animation: none; } }
+
+/* Zielpunkt-Wahl (Fähigkeit/Manuell) */
+.aim-hint { position: absolute; left: 50%; top: calc(max(var(--field-t), var(--sat)) + 7.5rem); transform: translateX(-50%); background: var(--cream); border: 3px solid var(--ink); border-radius: 999px; padding: .3rem 1rem; font-weight: 600; box-shadow: 0 3px 0 var(--ink); pointer-events: none; }
+.aim-hint[hidden] { display: none; }
+.game.aiming .stage { cursor: crosshair; }
 
 .hud-tr { position: absolute; top: calc(max(var(--field-t), var(--sat)) + .55rem); right: calc(var(--field-r) + .55rem); display: flex; gap: .45rem; }
 .round-btn { width: var(--tap); height: var(--tap); border-radius: 50%; }
@@ -181,6 +207,7 @@ kbd { font-family: inherit; }
 .tp-close { width: var(--tap); height: var(--tap); border-radius: 50%; flex: none; }
 .tp-close .ic { width: 50%; height: 50%; }
 .tp-targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+.tp-targets.many { grid-template-columns: repeat(5, 1fr); }
 .tp-tgt { flex-direction: column; gap: 0; min-height: var(--tap); border-radius: .8rem; font-size: .72rem; font-weight: 600; padding: .15rem 0; }
 .tp-tgt .ic { width: 1.45rem; height: 1.45rem; }
 .tp-tgt.on { background: linear-gradient(#7ef0e6, var(--teal) 60%, #0fb0a4); }

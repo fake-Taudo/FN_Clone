@@ -1,0 +1,315 @@
+// Schadens- und Statussystem (Kapitel 6): Immunität, Resistenz, Dämpfung, Boni, Hüllen, Überschuss, Kinder, Status.
+import { kerneForHull } from "./balance";
+import type { Enemy, Tower } from "./entities";
+import type { Game } from "./game";
+import type { TowerStats } from "./towerStats";
+import type { DamageType, StatusId, StatusParams } from "./types";
+
+/** Wer hat getroffen? Turm (kann schon verkauft sein) und dessen Werte. */
+export interface HitSrc { owner: string; tower: Tower | null; stats: TowerStats | null }
+
+export interface HitOpts {
+  ignoreDamped?: boolean;
+  overflow?: boolean;
+  dot?: boolean;
+  /** Fläche/Puls: trifft Getarnte immer (ungerichtet). */
+  area?: boolean;
+  dx?: number;
+  dy?: number;
+  /** Statuseffekte des Turms nicht anwenden (z. B. Splitter). */
+  noStatus?: boolean;
+  /** Bereits multiplizierter Volltreffer. */
+  crit?: boolean;
+  /** Feste Obergrenze (Todesschuss gegen Bosse). */
+  cap?: number;
+}
+
+const RUST_ARTS: DamageType[] = ["stich", "wucht", "explosion", "energie"];
+export const NO_SRC: HitSrc = { owner: "", tower: null, stats: null };
+
+/** Ist der Rostling gegen diese Art gerade immun? */
+export function isImmune(e: Enemy, art: DamageType): boolean {
+  if (e.kokonT > 0 && e.immunOverride && !e.immunOverride.includes(art)) return true;
+  if (e.hackT > 0) return false;
+  if (e.rustT > 0 && RUST_ARTS.includes(art)) return false;
+  return e.immun.includes(art);
+}
+
+export function srcOf(g: Game, owner: string, towerId: number, stats: TowerStats | null): HitSrc {
+  const tower = towerId ? g.towerById(towerId) : null;
+  return { owner, tower, stats: stats || (tower ? tower.s : null) };
+}
+
+/**
+ * Ein Treffer: Schaden (falls > 0) und anschließend die Statuseffekte des Turms.
+ * Gibt den tatsächlich verursachten Schaden zurück.
+ */
+export function strike(g: Game, e: Enemy, amount: number, art: DamageType, src: HitSrc, o: HitOpts = {}): number {
+  if (!e.alive) return 0;
+  const id = e.id;
+  const immune = amount > 0 && isImmune(e, art) && !breakthrough(src, art);
+  const dmg = amount > 0 ? hit(g, e, amount, art, src, o) : 0;
+  if (!o.noStatus && !immune && src.stats && src.stats.status.size > 0 && e.alive && e.id === id) {
+    applyStatuses(g, e, src.stats.status, src, art);
+  }
+  return dmg;
+}
+
+function breakthrough(src: HitSrc, art: DamageType): boolean {
+  const d = src.stats?.spezial.get("durchbruch");
+  return !!d && (d.art === art || (Array.isArray(d.arten) && (d.arten as string[]).includes(art)));
+}
+
+/** Schaden ohne Status. Wendet Immunität, Boni, Resistenz und Dämpfung an und gibt Überschuss an Kinder weiter. */
+export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: HitSrc, o: HitOpts = {}): number {
+  if (!e.alive || amount <= 0) return 0;
+  if (e.invulnT > 0) return 0;
+  let amt = amount;
+  if (isImmune(e, art)) {
+    if (!breakthrough(src, art) || (e.kokonT > 0 && e.immunOverride && !e.immunOverride.includes(art))) {
+      if (e.immuneFxT <= 0) { e.immuneFxT = 1; g.events.push({ k: "immun", id: e.id, x: e.x, y: e.y, art }); }
+      return 0;
+    }
+    const d = src.stats!.spezial.get("durchbruch")!;
+    amt = Math.max(1, Math.floor(amt * Number(d.faktor ?? 0.5)));
+  }
+  const s = src.stats;
+  const t = src.tower;
+  if (!o.overflow) {
+    if (e.shieldHits > 0 && !(s && s.flags.has("ignoriertSchild"))) {
+      e.shieldHits--;
+      if (e.shieldHits === 0) e.shieldRenew = shieldRenewTime(g, e);
+      g.events.push({ k: "shield", id: e.id, x: e.x, y: e.y });
+      return 0;
+    }
+    // Boni des Turms gegen bestimmte Ziele
+    if (s && s.boni.size > 0) amt = applyBoni(e, s, amt);
+    if (t) {
+      if (t.buffDamage > 0) amt += t.buffDamage;
+      if (t.buffDamagePct > 0) amt += Math.ceil(amt * t.buffDamagePct);
+      if (t.buffHull3 > 0 && e.hp >= 3) amt += t.buffHull3;
+    }
+    // Zerbrechen: Wucht und Explosion lösen Einfrieren auf (+1)
+    if (e.freezeT > 0 && (art === "wucht" || art === "explosion")) {
+      amt += 1;
+      e.freezeT = 0;
+      e.thawT = 2;
+      g.events.push({ k: "shatter", id: e.id, x: e.x, y: e.y, tower: e.frostTower });
+      g.onShatter(e);
+    }
+    if (e.markT > 0 || e.fieldMarkT > 0) amt += e.markBonus + (t ? t.buffMarkBonus : 0);
+    if (e.hackT > 0 && e.hackBonus > 0) amt += e.hackBonus;
+    if (e.stickyT > 0 && (art === "wucht" || art === "stich")) amt += 1;
+    if (e.weakT > 0) amt += Math.min(Math.max(1, Math.floor(e.weakPct / 0.125)), Math.ceil(amt * e.weakPct));
+    let mult = 1;
+    if (e.stickyT > 0 && e.stickyPct > 0) mult *= 1 + e.stickyPct;
+    const stacks = e.acidStacks;
+    if (stacks > 0) mult *= 1 + e.acidBonus * stacks;
+    if (e.weakArt === art) mult *= e.weakArtF;
+    if (mult !== 1) {
+      const f = amt * mult;
+      const whole = Math.floor(f);
+      e.dmgFrac += f - whole;
+      amt = whole;
+      if (e.dmgFrac >= 1 - 1e-9) { amt += 1; e.dmgFrac -= 1; }
+    }
+  }
+  if (e.resist.includes(art) && !(s && s.flags.has("ignoriertResistenz")) && e.hackT <= 0) amt = Math.max(1, Math.floor(amt * 0.5));
+  if (!o.overflow && e.damped && !o.ignoreDamped && !(s && s.flags.has("ignoriertDaempfung")) && e.acidStacks < 3 && !(e.stickyUndamp && e.stickyT > 0)) {
+    amt = Math.max(1, amt - 1);
+  }
+  if (o.cap !== undefined) amt = Math.min(amt, o.cap);
+  return deal(g, e, amt, art, src, o.dx ?? 0, o.dy ?? 0);
+}
+
+function applyBoni(e: Enemy, s: TowerStats, amt: number): number {
+  const b = s.boni;
+  const use = (k: string) => { const x = b.get(k); if (x) amt = amt * x.faktor + x.plus; };
+  if (e.flying) use("flieger");
+  if (e.isBossLike) use("boss");
+  if (e.hp >= 3) use("huelle3");
+  if (e.damped) use("gedaempft");
+  if (e.freezeT > 0) use("gefroren");
+  if (e.rootT > 0) use("verwurzelt");
+  if (e.markT > 0 || e.fieldMarkT > 0) use("markiert");
+  if (e.stickyT > 0) use("klebrig");
+  if (g_hasAura(e)) use("aura");
+  return Math.round(amt);
+}
+
+function g_hasAura(e: Enemy): boolean {
+  return e.def.aura !== null || e.def.abilities.some((a) => a.typ === "reparaturAura" || a.typ === "schildAura" || a.typ === "tarnAura");
+}
+
+function shieldRenewTime(g: Game, e: Enemy): number {
+  return e.def.kind === "rostling" ? 6 : (e.def.abilities.find((a) => a.typ === "schildring")?.fenster as number) || 6;
+}
+
+/** Bucht Schaden; platzt die Hülle, werden Kerne gezahlt und Kinder erzeugt. */
+export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSrc, dx: number, dy: number): number {
+  const tower = src.tower;
+  const applied = Math.min(amt, e.hp);
+  g.stats.schaden[art] = (g.stats.schaden[art] || 0) + applied;
+  if (tower) tower.counters.schaden += applied;
+  e.hitFlash = 0.08;
+  if (amt < e.hp) {
+    e.hp -= amt;
+    e.totalHp -= amt;
+    g.events.push({ k: "hit", id: e.id, x: e.x, y: e.y, art, amt, dx, dy });
+    if (e.def.kind === "boss") g.checkBossPhase(e);
+    return amt;
+  }
+  // Hülle platzt
+  const overflow = amt - e.hp;
+  const def = e.def;
+  let kerne = kerneForHull(g.c, def.id, e.mods, g.mode);
+  const bonus = (src.stats ? src.stats.kerneBonus : 0) + (tower ? tower.buffKerne : 0) + leaderBonus(g, e, src);
+  if (bonus > 0) kerne = Math.round(kerne * (1 + bonus));
+  g.pay(src.owner, kerne, tower);
+  if (def.kind === "waechter") g.pay(src.owner, g.c.balance.waechterPraemie * def.nummer, tower);
+  if (def.kind === "boss") g.pay(src.owner, g.c.balance.bossPraemie * def.nummer, tower);
+  g.stats.huellen++;
+  g.stats.getoetet[def.id] = (g.stats.getoetet[def.id] || 0) + 1;
+  if (tower) tower.counters.huellen++;
+  const kids = def.kinder;
+  const total = kids.reduce((a, k) => a + k.anzahl, 0);
+  const firstKid = kids.length ? kids[0].id : null;
+  g.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner: src.owner });
+  if (def.kind === "boss" || def.kind === "waechter") g.events.push({ k: "bossDown", id: e.id, unit: def.id, x: e.x, y: e.y });
+  g.onPop(e, src);
+  if (!total) {
+    e.alive = false;
+    g.events.push({ k: "kill", id: e.id, unit: def.id, x: e.x, y: e.y });
+    return amt;
+  }
+  const children = g.spawnChildren(e);
+  if (overflow > 0) {
+    const share = Math.floor(overflow / children.length);
+    const rest = overflow - share * children.length;
+    children.forEach((ch, i) => {
+      const a = share + (i === 0 ? rest : 0);
+      if (a > 0) hit(g, ch, a, art, src, { overflow: true, dx, dy });
+    });
+  }
+  return amt;
+}
+
+function leaderBonus(g: Game, e: Enemy, src: HitSrc): number {
+  const sp = src.stats?.spezial.get("anfuehrer");
+  if (!sp || !src.tower || src.tower.target !== "erster") return 0;
+  return Number(sp.bonus ?? 0.5);
+}
+
+// ---------------- Status ----------------
+
+export function applyStatuses(g: Game, e: Enemy, map: Map<StatusId, StatusParams>, src: HitSrc, art?: DamageType): void {
+  for (const [id, p] of map) {
+    if (!e.alive) return;
+    applyStatus(g, e, id, p, src, art);
+  }
+}
+
+/** Wendet einen Status an (Regeln aus 6.6). Gibt true zurück, wenn er gewirkt hat. */
+export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, src: HitSrc, _art?: DamageType): boolean {
+  if (p.chance !== undefined && g.rng.next() >= p.chance) return false;
+  if (p.nurFlieger && !e.flying) return false;
+  const f = e.statusF;
+  const d = (p.dauer ?? 1) * f;
+  const towerId = src.tower ? src.tower.id : 0;
+  switch (id) {
+    case "langsam": {
+      const st = p.staerke ?? 0.3;
+      if (e.slowT <= 0) { e.slowPct = st; e.slowT = d; }
+      else { e.slowPct = Math.max(e.slowPct, st); e.slowT = Math.max(e.slowT, d); }
+      return true;
+    }
+    case "frost": {
+      if (isImmune(e, "frost") || e.freezeT > 0 || e.thawT > 0) return false;
+      e.freezeT = d;
+      e.frostTower = towerId;
+      g.events.push({ k: "freeze", id: e.id, x: e.x, y: e.y });
+      return true;
+    }
+    case "brand": {
+      if (isImmune(e, "hitze")) return false;
+      e.burnT = Math.max(e.burnT, d);
+      e.burnIv = p.intervall ?? 0.5;
+      e.burnDmg = p.schaden ?? 1;
+      if (e.burnTick <= 0) e.burnTick = e.burnIv;
+      e.burnOwner = src.owner;
+      e.burnTower = towerId;
+      return true;
+    }
+    case "saeure": {
+      if (isImmune(e, "saeure")) return false;
+      const n = Math.max(1, Math.round(p.stapel ?? 1));
+      const dur = (p.dauer ?? 5) * f;
+      for (let k = 0; k < n; k++) {
+        let slot = e.acidT.findIndex((x) => x <= 0);
+        if (slot < 0) slot = e.acidT.indexOf(Math.min(...e.acidT));
+        e.acidT[slot] = dur;
+      }
+      e.acidBonus = Math.max(e.acidBonus, p.bonus ?? 0.1);
+      e.acidOwner = src.owner;
+      e.acidTower = towerId;
+      if (p.zerfall) { e.acidDecayIv = Number(p.zerfall); if (e.acidDecayT <= 0) e.acidDecayT = e.acidDecayIv; }
+      if (e.acidStacks >= 3) {
+        if (e.rustT <= 0) g.events.push({ k: "rust", id: e.id, x: e.x, y: e.y });
+        e.rustT = Math.max(e.rustT, Number(p.rost ?? 4));
+      }
+      return true;
+    }
+    case "wurzel": {
+      if (e.offGround || e.rootT > 0 || e.rootThaw > 0) return false;
+      const bf = e.def.kind === "boss" ? (p.bossFaktor ?? 0.4) : e.def.kind === "waechter" ? 0.75 : 1;
+      e.rootT = (p.dauer ?? 1) * bf;
+      return true;
+    }
+    case "hack": {
+      e.hackT = Math.max(e.hackT, d);
+      e.hackBonus = Math.max(e.hackBonus, p.bonus ?? 0);
+      e.hackOwner = src.owner;
+      e.hackTower = towerId;
+      if (p.zerfall) {
+        e.hackDrainIv = e.isBossLike ? Number(p.zerfallBoss ?? Number(p.zerfall) * 2) : Number(p.zerfall);
+        if (e.hackDrainT <= 0) e.hackDrainT = e.hackDrainIv;
+      }
+      if (p.rueckwaerts) e.revT = Math.max(e.revT, e.isBossLike ? Number(p.rueckwaertsBoss ?? Number(p.rueckwaerts) / 2) : Number(p.rueckwaerts));
+      return true;
+    }
+    case "mark": e.markT = Math.max(e.markT, d); return true;
+    case "klebrig": {
+      e.stickySlow = Math.max(e.stickyT > 0 ? e.stickySlow : 0, p.staerke ?? 0.55);
+      e.stickyT = Math.max(e.stickyT, d);
+      if (p.bonus) e.stickyPct = Math.max(e.stickyPct, Number(p.bonus));
+      if (p.panzerloeser) e.stickyUndamp = true;
+      if (p.versiegeln) e.stickySeal = true;
+      return true;
+    }
+    case "schwach": {
+      e.weakPct = e.weakT > 0 ? Math.max(e.weakPct, p.staerke ?? 0.15) : p.staerke ?? 0.15;
+      e.weakT = Math.max(e.weakT, d);
+      return true;
+    }
+    case "halt": {
+      if (e.haltCd > 0) return false;
+      e.haltT = Math.max(e.haltT, d);
+      e.haltCd = p.sperre ?? 0;
+      return true;
+    }
+    case "rueckstoss":
+    case "zurueck": {
+      let w = p.weite ?? 0.5;
+      if (e.isBossLike) w = Math.min(w, p.bossMax ?? 0.3);
+      if (w <= 0) return false;
+      e.dist = Math.max(0, e.dist - w);
+      g.events.push({ k: "push", id: e.id, x: e.x, y: e.y, weite: w });
+      return true;
+    }
+    case "rueckwaerts": e.revT = Math.max(e.revT, e.isBossLike ? Number(p.bossDauer ?? (p.dauer ?? 1) / 2) : p.dauer ?? 1); return true;
+    case "enthuellen": e.revealT = Math.max(e.revealT, p.dauer ?? 1); return true;
+    case "aurasperre": e.auraOffT = Math.max(e.auraOffT, p.dauer ?? 1); return true;
+    case "sprungsperre": e.jumpBlockT = Math.max(e.jumpBlockT, p.dauer ?? 1); return true;
+  }
+  return false;
+}

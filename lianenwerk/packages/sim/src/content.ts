@@ -1,5 +1,5 @@
 // Bündelt alle Spieldaten mit Nachschlage-Tabellen. Daten kommen aus data/*.json.
-import type { BalanceFile, BossDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
+import type { AuraDef, BalanceFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
 
 /** Gemeinsame Sicht auf Rostlinge, Wächter und Bosse. */
 export interface UnitDef {
@@ -15,6 +15,12 @@ export interface UnitDef {
   fliegend: boolean;
   radius: number;
   index: number;
+  /** Aura (R19–R22) oder null. */
+  aura: AuraDef | null;
+  /** Fähigkeiten (Sprung, Schildring, Auren der Wächter …). */
+  abilities: { typ: string; [k: string]: unknown }[];
+  /** Boss-Phasen (nur Bosse). */
+  phasen: BossPhaseDef[];
 }
 
 export interface Content {
@@ -45,9 +51,9 @@ export function buildContent(src: { balance: BalanceFile; enemies: EnemiesFile; 
     ...src.enemies.bosse.map((e) => e.id),
   ];
   const unitList: UnitDef[] = [
-    ...src.enemies.rostlinge.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "rostling", nummer: 0, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.immun, resistent: e.resistent, fliegend: e.fliegend, radius: e.huelleHp >= 14 ? 0.42 : e.huelleHp >= 5 ? 0.34 : 0.28, index: 0 })),
-    ...src.enemies.waechter.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "waechter", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: [], resistent: [], fliegend: e.fliegend, radius: 0.5, index: 0 })),
-    ...src.enemies.bosse.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "boss", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.phasen[0].immun, resistent: e.phasen[0].resistent, fliegend: e.fliegend, radius: 0.62, index: 0 })),
+    ...src.enemies.rostlinge.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "rostling", nummer: 0, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.immun, resistent: e.resistent, fliegend: e.fliegend, radius: e.huelleHp >= 14 ? 0.42 : e.huelleHp >= 5 ? 0.34 : 0.28, index: 0, aura: e.aura || null, abilities: e.faehigkeiten || [], phasen: [] })),
+    ...src.enemies.waechter.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "waechter", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: [], resistent: [], fliegend: e.fliegend, radius: 0.5, index: 0, aura: null, abilities: e.faehigkeiten, phasen: [] })),
+    ...src.enemies.bosse.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "boss", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.phasen[0].immun, resistent: e.phasen[0].resistent, fliegend: e.fliegend, radius: 0.62, index: 0, aura: null, abilities: [], phasen: e.phasen })),
   ];
   unitList.forEach((u, i) => (u.index = i));
   return {

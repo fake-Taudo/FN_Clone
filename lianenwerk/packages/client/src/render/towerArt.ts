@@ -314,9 +314,29 @@ export function drawTowerIcon(c: Ctx, def: TowerDef, size: number, levels: Recor
   c.restore();
 }
 
-export function drawProjectileSprite(c: Ctx, kind: number, heavy: boolean): void {
-  if (kind === 0) {
-    ball(c, 0, 0, heavy ? 4.4 : 3.6, heavy ? "#8D99AE" : "#B8C0CC", 1.8);
+/** Geschoss-Optik je Flugart (0 gerade, 1 verfolgend, 2 Wurf, 3 prallend, 4 Drohne); Farbe nach Schadensart. */
+export function drawProjectileSprite(c: Ctx, kind: number, heavy: boolean, color = "#B8C0CC"): void {
+  switch (kind) {
+    case 1: // Rakete mit Flammenschweif
+      c.beginPath(); c.moveTo(-12, 0); c.lineTo(-20, -3); c.lineTo(-20, 3); c.closePath(); c.fillStyle = "#FF9F1C"; c.fill();
+      rrect(c, -10, -3.5, 16, 7, 3.5); c.fillStyle = "#E9ECEF"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke();
+      c.beginPath(); c.moveTo(6, -3.5); c.lineTo(11, 0); c.lineTo(6, 3.5); c.closePath(); c.fillStyle = color; c.fill(); c.stroke();
+      break;
+    case 2: // Wurfkugel mit Lunte
+      ball(c, 0, 0, heavy ? 6.5 : 5, shade(color, -0.35), 2);
+      c.fillStyle = "#FFE066"; c.fillRect(-1, -9, 2.5, 3.5);
+      break;
+    case 3: { // Scheibe
+      ellipse(c, 0, 0, 7, 4.5); c.fillStyle = color; c.fill(); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke();
+      ellipse(c, 0, 0, 2.2, 1.5); c.fillStyle = INK; c.fill();
+      break;
+    }
+    case 4: // kleiner Drohnenschuss
+      ellipse(c, 0, 0, 4.5, 2); c.fillStyle = color; c.fill();
+      break;
+    default:
+      c.fillStyle = shade(color, 0.2); c.fillRect(-9, -1, 7, 2);
+      ball(c, 0, 0, heavy ? 4.4 : 3.6, heavy ? "#8D99AE" : color, 1.8);
   }
 }
 

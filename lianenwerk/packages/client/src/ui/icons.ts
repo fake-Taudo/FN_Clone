@@ -20,6 +20,10 @@ const P: Record<string, string> = {
   letzter: `<path d="M11 16h17" ${S} stroke-width="3"/><path d="M15 9l-8 7 8 7" fill="none" ${S} stroke-width="3"/><circle cx="5" cy="16" r="3" fill="#FF4D4F" ${S} stroke-width="2"/>`,
   staerkster: `<rect x="6" y="9" width="20" height="16" rx="4" fill="#8D99AE" ${S}/><rect x="10" y="5" width="12" height="6" rx="2" fill="#B8C0CC" ${S}/><path d="M11 17h10M16 13v8" stroke="#FF4D4F" stroke-width="3" stroke-linecap="round"/>`,
   naechster: `<circle cx="16" cy="16" r="11" fill="none" ${S}/><circle cx="16" cy="16" r="6" fill="none" ${S}/><circle cx="16" cy="16" r="2.4" fill="#FF4D4F" ${S} stroke-width="1.6"/>`,
+  manuell: `<path d="M16 4v6M16 22v6M4 16h6M22 16h6" ${S} stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#FF4D4F" stroke-width="3"/><circle cx="16" cy="16" r="2.2" fill="${K}"/>`,
+  vorn: `<path d="M3 22c5 0 7-8 13-8s8 8 13 8" fill="none" stroke="#C79B5C" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="13" r="4.5" fill="#6C757D" ${S}/><path d="M22.5 13h3" stroke="#FF4D4F" stroke-width="2"/>`,
+  nah: `<rect x="5" y="16" width="9" height="11" rx="2.5" fill="#A9714B" ${S}/><path d="M3 22c6 0 7-6 13-6s8 6 13 6" fill="none" stroke="#C79B5C" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="13" r="4.5" fill="#6C757D" ${S}/>`,
+  verstreut: `<circle cx="8" cy="20" r="3.6" fill="#6C757D" ${S} stroke-width="2"/><circle cx="16" cy="12" r="3.6" fill="#6C757D" ${S} stroke-width="2"/><circle cx="24" cy="21" r="3.6" fill="#6C757D" ${S} stroke-width="2"/><path d="M3 27h26" stroke="#C79B5C" stroke-width="3" stroke-linecap="round"/>`,
   // Eigenschaften
   flieger: `<path d="M5 13h22" ${S} stroke-width="3"/><path d="M16 13v4" ${S}/><rect x="10" y="17" width="12" height="9" rx="4" fill="#8ECAE6" ${S}/><circle cx="16" cy="13" r="2.2" fill="#B8C0CC" ${S} stroke-width="1.6"/>`,
   getarnt: `<path d="M3 16c4-6 8.5-9 13-9s9 3 13 9c-4 6-8.5 9-13 9s-9-3-13-9z" fill="#fff" ${S} stroke-dasharray="4 3"/><circle cx="16" cy="16" r="4.5" fill="#9B5DE5" ${S} stroke-width="2"/>`,

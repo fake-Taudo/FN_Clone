@@ -2,13 +2,14 @@
 import type { Content } from "@sim/content";
 import { MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
 import { towerPrice } from "@sim/balance";
-import { TARGET_MODES, type TargetMode } from "@sim/entities";
+import type { TargetMode } from "@sim/entities";
 import type { Command, CommandResult, GameEvent } from "@sim/game";
 import { TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import type { ModeDef, PathId, TowerDef } from "@sim/types";
 import { WorkerLink, type SimLink } from "../simClient";
 import { Renderer, type Ghost, type SceneState } from "../render/renderer";
 import { CELL } from "../render/art";
+import { ART_COLOR } from "../render/effects";
 import { HudView } from "../ui/hud";
 import { BuildBar } from "../ui/buildBar";
 import { TowerPanel } from "../ui/towerPanel";
@@ -47,6 +48,10 @@ export class GameSession implements SceneState {
   selectedObstacle: string | null = null;
   ghost: Ghost | null = null;
   placing = false;
+  aim: { x: number; y: number; tower: TowerView; r: number } | null = null;
+  /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
+  private aiming: { id: number; kind: "ability" | "manuell"; r: number } | null = null;
+  private aimHint!: HTMLElement;
 
   readonly root: HTMLElement;
   private stage: HTMLElement;
@@ -95,7 +100,7 @@ export class GameSession implements SceneState {
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
       sell: (id) => this.sell(id),
-      target: (id, m) => this.send({ c: "target", p: ME, id, mode: m }),
+      target: (id, m) => this.setTarget(id, m),
       ability: (id) => this.ability(id),
       close: () => this.deselect(),
       toast: (t) => this.ov.toast(t),
@@ -105,8 +110,9 @@ export class GameSession implements SceneState {
     this.obstacleTip = h("div", { class: "obst-tip" });
     this.obstacleTip.hidden = true;
     this.obstacleTip.addEventListener("pointerdown", (e) => e.stopPropagation());
+    this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
-    this.root = h("div", { class: "game" }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.bar.el, this.panel.el, this.ov.el, rot);
+    this.root = h("div", { class: "game" }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.aimHint, this.bar.el, this.panel.el, this.ov.el, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -114,7 +120,7 @@ export class GameSession implements SceneState {
     window.addEventListener("pointermove", this.pm);
     window.addEventListener("pointerup", this.pu);
     window.addEventListener("pointercancel", this.pc);
-    this.root.addEventListener("contextmenu", (e) => { e.preventDefault(); if (this.place) this.cancelPlace(); });
+    this.root.addEventListener("contextmenu", (e) => { e.preventDefault(); if (this.aiming) this.stopAim(); else if (this.place) this.cancelPlace(); });
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("resize", this.onResize);
     window.addEventListener("orientationchange", this.onResize);
@@ -175,7 +181,71 @@ export class GameSession implements SceneState {
       }
       case "kill": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 5, "#FFC93C"); fx.bits(ev.x * CELL, ev.y * CELL - 8); break;
       case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, "Immun!", "#DDE3EE"); break;
-      case "leak": R.onLeak(now, ev.leben); this.ov.hurt(); vibrate(30); break;
+      case "leak":
+        if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); vibrate(30); }
+        if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, "Schild −" + ev.schild, "#8ECAE6"); }
+        break;
+      case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
+      case "heal": fx.text(ev.x * CELL, ev.y * CELL - 40, "+", "#2FBF71"); break;
+      case "freeze": fx.ring(ev.x * CELL, ev.y * CELL, "#BDE8FF", 46, 0.3, 4); break;
+      case "shatter": fx.shatter(ev.x * CELL, ev.y * CELL - 12); break;
+      case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, "Rostfraß!", "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
+      case "push": fx.dust(ev.x * CELL, ev.y * CELL, 3); break;
+      case "jump": fx.dust(ev.x * CELL, ev.y * CELL, 4, "#E8C98F", 18); break;
+      case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, "Abgelenkt", "#FFC93C"); break;
+      case "immunWechsel": fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, "Panzer wechselt!", ART_COLOR[ev.art] || "#fff"); break;
+      case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, "Kokon!", "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
+      case "drop": fx.dust(ev.x * CELL, ev.y * CELL, 6, "#8D99AE", 30); break;
+      case "phase": {
+        this.ov.banner(ev.name, "Phase " + (ev.phase + 1), "warn");
+        fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
+        R.shake(5, 0.35);
+        vibrate(40);
+        break;
+      }
+      case "bossIn": {
+        const u = this.c.units.get(ev.unit);
+        if (u) this.ov.banner(u.name, u.kind === "boss" ? "Boss!" : "Wächter", "warn");
+        R.shake(3, 0.3);
+        break;
+      }
+      case "bossDown": {
+        fx.boom(ev.x * CELL, ev.y * CELL, 2.4 * CELL, "#FFC93C");
+        fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
+        this.ov.banner("Geschafft!", (this.c.units.get(ev.unit)?.name || "") + " ist hinüber.", "good");
+        R.shake(6, 0.4);
+        break;
+      }
+      case "kernschmelze": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); R.shake(6, 0.4); break;
+      case "stun": {
+        const t = this.towerById.get(ev.tower);
+        if (t) fx.text(t.x * CELL, t.y * CELL - 90, "Betäubt!", "#FFE066");
+        break;
+      }
+      case "stunBlocked": {
+        const t = this.towerById.get(ev.tower);
+        if (t) { fx.ring(t.x * CELL, t.y * CELL - 30, "#8ECAE6", 60, 0.35, 5); fx.text(t.x * CELL, t.y * CELL - 90, "Geschützt", "#8ECAE6"); }
+        break;
+      }
+      case "zap": case "arcs": {
+        const pts = ev.pts.map((v) => v * CELL);
+        if (ev.k === "zap") { const t = this.towerById.get(ev.tower); if (t) { pts.unshift(t.x * CELL, t.y * CELL - 24); } }
+        fx.bolt(pts, ART_COLOR[ev.art] || "#4CC9F0", ev.k === "zap" ? 0.16 : 0.12, ev.k === "zap" ? 3.5 : 2.4, ev.k === "zap" ? 1 : 0.6);
+        break;
+      }
+      case "pulse": {
+        const t = this.towerById.get(ev.tower);
+        if (t) fx.ring(t.x * CELL, t.y * CELL, ART_COLOR[ev.art] || "#fff", ev.r * CELL * 2, 0.32, 6);
+        break;
+      }
+      case "boom": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, ART_COLOR[ev.art] || "#FFB703"); break;
+      case "blast": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, ART_COLOR[ev.art] || "#9B5DE5"); R.shake(3, 0.2); break;
+      case "kreisel": {
+        const t = this.towerById.get(ev.tower);
+        if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", ev.r * CELL * 2, 0.5, 5);
+        break;
+      }
+      case "zoneGone": fx.puff(ev.x * CELL, ev.y * CELL - 4, "#C9B79C"); break;
       case "shot": {
         const t = old.get(ev.tower) || this.towerById.get(ev.tower);
         if (t) fx.flash(t.x * CELL + Math.cos(ev.angle) * t.r * CELL * 1.1, t.y * CELL - t.r * CELL * 1.25 + Math.sin(ev.angle) * t.r * CELL * 0.5, ev.angle, 11);
@@ -196,7 +266,8 @@ export class GameSession implements SceneState {
       }
       case "ability": {
         const t = old.get(ev.tower) || this.towerById.get(ev.tower);
-        if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", t.range * CELL, 0.6, 7);
+        if (t && Math.hypot(ev.x - t.x, ev.y - t.y) > 0.3) { fx.ring(ev.x * CELL, ev.y * CELL, "#9B5DE5", 2.4 * CELL, 0.5, 6); fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", 1.5 * CELL, 0.4, 5); }
+        else if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", Math.min(t.range, 8) * CELL, 0.6, 7);
         this.ov.banner(ev.name + "!", "", "small");
         break;
       }
@@ -213,7 +284,7 @@ export class GameSession implements SceneState {
         this.hud.closePreview();
         break;
       }
-      case "roundEnd": if (!this.ended) this.ov.banner("Runde geschafft!", "", "small good"); break;
+      case "roundEnd": if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good"); break;
       case "sieg": this.ended = true; setTimeout(() => this.endScreen(true), 1200); break;
       case "niederlage": this.ended = true; setTimeout(() => this.endScreen(false), 900); break;
       default: break;
@@ -339,7 +410,63 @@ export class GameSession implements SceneState {
 
   private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: ME, id, path: p }); }
   private sell(id: number): void { this.send({ c: "sell", p: ME, id }); this.deselect(); }
-  private ability(id: number): void { this.send({ c: "ability", p: ME, id }); }
+  private ability(id: number): void {
+    const t = this.towerById.get(id);
+    if (t && t.abilityPoint) {
+      const def = this.c.tower.get(t.typ)!;
+      const w = def.aktiv.wirkung as { radius?: number; streuung?: number };
+      this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), `${def.aktiv.name}: Zielpunkt auf dem Feld wählen`);
+      return;
+    }
+    this.send({ c: "ability", p: ME, id });
+  }
+
+  private setTarget(id: number, mode: TargetMode): void {
+    if (mode === "manuell") {
+      const t = this.towerById.get(id);
+      const def = t && this.c.tower.get(t.typ);
+      this.startAim(id, "manuell", Math.max(0.6, def?.angriff.flaeche ?? 0.8), "Zielpunkt für den Turm wählen");
+      return;
+    }
+    this.send({ c: "target", p: ME, id, mode });
+  }
+
+  private startAim(id: number, kind: "ability" | "manuell", r: number, text: string): void {
+    if (this.place) this.cancelPlace();
+    this.aiming = { id, kind, r };
+    this.aimHint.textContent = text + " · Esc bricht ab";
+    this.aimHint.hidden = false;
+    this.root.classList.add("aiming");
+    if (this.mouse.x >= 0) this.moveAim(this.mouse.x, this.mouse.y);
+  }
+
+  private stopAim(): void {
+    this.aiming = null;
+    this.aim = null;
+    this.aimHint.hidden = true;
+    this.root.classList.remove("aiming");
+  }
+
+  private moveAim(clientX: number, clientY: number): void {
+    const a = this.aiming;
+    const t = a && this.towerById.get(a.id);
+    if (!a || !t) { this.aim = null; return; }
+    let [x, y] = this.renderer.toCells(clientX, clientY);
+    const d = Math.hypot(x - t.x, y - t.y);
+    if (d > t.range && t.range < 900) { x = t.x + ((x - t.x) / d) * t.range; y = t.y + ((y - t.y) / d) * t.range; }
+    this.aim = { x, y, tower: t, r: a.r };
+  }
+
+  private commitAim(clientX: number, clientY: number): void {
+    const a = this.aiming;
+    if (!a) return;
+    this.moveAim(clientX, clientY);
+    const p = this.aim;
+    this.stopAim();
+    if (!p) return;
+    if (a.kind === "ability") this.send({ c: "ability", p: ME, id: a.id, x: p.x, y: p.y });
+    else this.send({ c: "target", p: ME, id: a.id, mode: "manuell", x: p.x, y: p.y });
+  }
 
   // ---------------- Auswahl ----------------
 
@@ -351,6 +478,7 @@ export class GameSession implements SceneState {
     this.panel.show(v, v.x < 16 ? "right" : "left", this.kerne);
   }
   deselect(): void {
+    if (this.aiming && this.aiming.kind === "manuell") this.stopAim();
     this.selected = null;
     this.panel.hide();
   }
@@ -435,6 +563,7 @@ export class GameSession implements SceneState {
     const t = e.target as HTMLElement;
     if (t.closest(".buildbar, .hud .btn, .hud .chips, .chip-list, .abil-bar, .tpanel, .obst-tip")) return;
     this.hud.closePreview();
+    if (this.aiming) { if (e.button === 2) this.stopAim(); else this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
     if (e.button === 2) { if (this.place) this.cancelPlace(); else this.deselect(); return; }
     if (this.place && this.place.state === "tap") {
       // Tippen-Modus: Finger zeigt Geist, Loslassen setzt
@@ -450,6 +579,7 @@ export class GameSession implements SceneState {
 
   private pm = (e: PointerEvent) => {
     this.mouse.x = e.clientX; this.mouse.y = e.clientY;
+    if (this.aiming) { this.moveAim(e.clientX, e.clientY); return; }
     const p = this.place;
     if (!p) return;
     if (p.state === "pending" && e.pointerId === p.pointerId) {
@@ -493,6 +623,7 @@ export class GameSession implements SceneState {
     if (d && d.id === e.pointerId) {
       this.fieldDown = null;
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+      if (this.aiming) { this.commitAim(e.clientX, e.clientY); return; }
       this.tapField(e.clientX, e.clientY);
     }
   };
@@ -537,7 +668,8 @@ export class GameSession implements SceneState {
       case " ": e.preventDefault(); this.startOrSpeed(); return;
       case "Escape":
         e.preventDefault();
-        if (this.place) this.cancelPlace();
+        if (this.aiming) this.stopAim();
+        else if (this.place) this.cancelPlace();
         else if (this.selected !== null || this.selectedObstacle) { this.deselect(); this.closeObstacle(); }
         else this.openPause();
         return;
@@ -549,8 +681,11 @@ export class GameSession implements SceneState {
       case "Tab":
         if (sel) {
           e.preventDefault();
-          const i = TARGET_MODES.indexOf(sel.target);
-          this.send({ c: "target", p: ME, id: sel.id, mode: TARGET_MODES[(i + (e.shiftKey ? 3 : 1)) % 4] as TargetMode });
+          const ms = sel.targetModes;
+          if (ms.length) {
+            const i = Math.max(0, ms.indexOf(sel.target));
+            this.setTarget(sel.id, ms[(i + (e.shiftKey ? ms.length - 1 : 1)) % ms.length]);
+          }
         }
         return;
       case "v": case "V": if (sel) this.ability(sel.id); return;

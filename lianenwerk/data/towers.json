@@ -277,8 +277,8 @@
       "sound": "up_t01c3",
       "effekte": [
        {
-        "modus": "spezial",
-        "spezial": "markieren",
+        "modus": "status",
+        "status": "mark",
         "param": {
          "dauer": 3
         }
@@ -313,11 +313,12 @@
       "sound": "up_t01c5",
       "effekte": [
        {
-        "modus": "spezial",
-        "spezial": "zielsystem",
+        "modus": "buff",
         "param": {
          "radius": 4,
-         "bonus": 1
+         "siehtMarkierte": true,
+         "markBonus": 1,
+         "selbst": true
         }
        }
       ],
@@ -333,9 +334,17 @@
     "dauer": 8,
     "abklingzeit": 45,
     "wirkung": {
-     "typ": "rateFaktor",
-     "faktor": 3
-    }
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "rate",
+       "modus": "mul",
+       "wert": 3
+      }
+     ]
+    },
+    "icon": "sperrfeuer",
+    "sound": "faehigkeit_sperrfeuer"
    },
    "look": {
     "leitfarbe": "#2FBF71",

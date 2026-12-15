@@ -2,14 +2,22 @@
 // Sprites der Rostlinge werden einmal pro Maßstab vorgerendert (4 Frames + Treffer-Blitz).
 import type { Content } from "@sim/content";
 import type { MapRuntime } from "@sim/map";
-import { EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
-import type { TowerDef, PathId } from "@sim/types";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
+import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
+import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
 import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
 import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
 import { drawTower, drawProjectileSprite, PATH_COLOR } from "./towerArt";
 import { drawBackground, drawDeco, drawHeartTree } from "./worldArt";
-import { Effects } from "./effects";
+import { ART_COLOR, Effects } from "./effects";
+
+/** Sprunghöhe in Welt-Pixeln (R23, W2). */
+const JUMP_PX = 46;
+const ZONE_COLOR: Record<number, string> = {
+  [ZK.pfuetze]: "#8BD450", [ZK.wolke]: "#B5E48C", [ZK.feuer]: "#FF7A3D", [ZK.harz]: "#F2C14E", [ZK.moos]: "#2FBF71",
+  [ZK.absperr]: "#FFC93C", [ZK.leucht]: "#FFE066", [ZK.mine]: "#6C757D", [ZK.glut]: "#FF9F1C", [ZK.eis]: "#BDE8FF",
+};
 
 /** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
 export const ENEMY_VIS = 1.45;
@@ -29,6 +37,8 @@ export interface SceneState {
   selectedObstacle: string | null;
   ghost: Ghost | null;
   placing: boolean;
+  /** Zielpunkt-Wahl (Fähigkeit/Manuell): Position, Turm, Wirkradius. */
+  aim: { x: number; y: number; tower: TowerView; r: number } | null;
 }
 
 interface Sprite { cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number }
@@ -258,11 +268,13 @@ export class Renderer {
         const u = snap.en[o + 1], f = snap.en[o + 5];
         const L = this.looks[u];
         const [x, y] = this.extrap(snap.en, o, ext);
-        const fly = (f & EF.flying) !== 0;
+        const fly = (f & EF.flying) !== 0 || (f & EF.airborne) !== 0;
+        const zk = 1 - snap.en[o + 8] * 0.35;
         c.fillStyle = fly ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.25)";
-        ellipse(c, x, y + 2, L.size * (fly ? 0.7 : 0.95), L.size * (fly ? 0.26 : 0.36));
+        ellipse(c, x, y + 2, L.size * (fly ? 0.7 : 0.95) * zk, L.size * (fly ? 0.26 : 0.36) * zk);
         c.fill();
       }
+      this.drawZones(c, snap, now);
     }
     for (const t of S.towers) {
       c.fillStyle = "rgba(0,0,0,0.25)";
@@ -291,6 +303,9 @@ export class Renderer {
       }
     }
 
+    if (snap) { this.drawBeams(c, snap, now); this.drawDrones(c, snap, now); }
+    if (sel && sel.aimAt) this.drawCrosshair(c, sel.aimAt[0] * CELL, sel.aimAt[1] * CELL, now);
+
     // Verkaufte Türme schrumpfen in einer Rauchwolke
     for (let i = this.sold.length - 1; i >= 0; i--) {
       const s = this.sold[i];
@@ -309,13 +324,23 @@ export class Renderer {
     if (snap) {
       for (let i = 0; i < snap.prN; i++) {
         const o = i * PR_STRIDE;
-        const a = snap.pr[o + 4], sp = snap.pr[o + 5];
+        const a = snap.pr[o + 4], sp = snap.pr[o + 5], kind = snap.pr[o + 1], z = snap.pr[o + 6];
         const x = (snap.pr[o + 2] + Math.cos(a) * sp * ext) * CELL;
         const y = (snap.pr[o + 3] + Math.sin(a) * sp * ext) * CELL;
+        const def = this.lookDef(snap.pr[o + 7]);
+        const col = def ? ART_COLOR[def.angriff.art] || "#B8C0CC" : "#B8C0CC";
+        if (kind === SPK.wurf) {
+          c.fillStyle = "rgba(0,0,0,0.22)";
+          ellipse(c, x, y + 2, 7 - z, 3 - z * 0.4); c.fill();
+          c.save(); c.translate(x, y - 14 - z * CELL); c.rotate(now * 9);
+          drawProjectileSprite(c, kind, true, col);
+          c.restore();
+          continue;
+        }
         c.save();
         c.translate(x, y - 14);
         c.rotate(a);
-        drawProjectileSprite(c, snap.pr[o + 1], false);
+        drawProjectileSprite(c, kind, false, col);
         c.restore();
       }
     }
@@ -323,6 +348,108 @@ export class Renderer {
     this.fx.draw(c, this.ppu);
 
     if (S.ghost) this.drawGhost(c, S.ghost, now);
+    if (S.aim) {
+      const A = S.aim;
+      if (A.tower.range < 900) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
+      c.fillStyle = rgba("#FF4D4F", 0.18); ellipse(c, A.x * CELL, A.y * CELL, A.r * CELL, A.r * CELL * 0.7); c.fill();
+      c.strokeStyle = rgba("#FF4D4F", 0.8); c.lineWidth = 2.5; c.stroke();
+      this.drawCrosshair(c, A.x * CELL, A.y * CELL, now);
+    }
+  }
+
+  private lookDefs: (TowerDef | undefined)[] = [];
+  /** Turm-Definition zu einer Geschoss-Optik (Turmnummer). */
+  private lookDef(look: number): TowerDef | undefined {
+    if (!(look in this.lookDefs)) this.lookDefs[look] = this.c.tower.get("T" + String(look).padStart(2, "0"));
+    return this.lookDefs[look];
+  }
+
+  private drawZones(c: Ctx, snap: Snapshot, now: number): void {
+    for (let i = 0; i < snap.znN; i++) {
+      const o = i * ZN_STRIDE;
+      const id = snap.zn[o], kind = snap.zn[o + 1], x = snap.zn[o + 2] * CELL, y = snap.zn[o + 3] * CELL, r = snap.zn[o + 4] * CELL, rest = snap.zn[o + 5];
+      const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
+      const col = kind === ZK.mine ? ART_COLOR[art] || "#FFB703" : ZONE_COLOR[kind] || ART_COLOR[art] || "#8BD450";
+      const fade = kind === ZK.mine ? 1 : Math.min(1, rest * 4);
+      if (kind === ZK.mine) {
+        const armed = rest < 0.5;
+        ellipse(c, x, y, 9, 6); c.fillStyle = "#4A4E69"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+        ellipse(c, x, y - 2, 4, 3); c.fillStyle = armed && Math.sin(now * 8 + id) > 0 ? col : "#2B2D42"; c.fill();
+        continue;
+      }
+      c.globalAlpha = 0.55 * fade;
+      if (kind === ZK.wolke) {
+        for (let k = 0; k < 5; k++) {
+          const a = now * 0.6 + k * 1.26 + id;
+          ellipse(c, x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.28 - 8, r * 0.55, r * 0.38);
+          c.fillStyle = col; c.fill();
+        }
+      } else if (kind === ZK.absperr) {
+        c.globalAlpha = 0.85 * fade;
+        c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([10, 8]); c.lineDashOffset = -now * 30;
+        ellipse(c, x, y, r, r * 0.6); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
+      } else {
+        ellipse(c, x, y, r, r * 0.62); c.fillStyle = col; c.fill();
+        c.globalAlpha = 0.9 * fade; c.strokeStyle = col; c.lineWidth = 2.5; c.stroke();
+        if (kind === ZK.feuer || kind === ZK.glut) {
+          for (let k = 0; k < 3; k++) {
+            const fx = x + Math.sin(id * 3 + k * 2.1) * r * 0.5, fy = y + Math.cos(id + k * 1.7) * r * 0.25;
+            const h = 9 + 4 * Math.sin(now * 12 + k + id);
+            c.beginPath(); c.moveTo(fx - 4, fy); c.quadraticCurveTo(fx, fy - h * 1.6, fx + 4, fy); c.closePath(); c.fillStyle = "#FFE066"; c.fill();
+          }
+        } else if (kind === ZK.pfuetze || kind === ZK.harz) {
+          const b = (now * 1.5 + id) % 1;
+          c.globalAlpha = (1 - b) * fade; ellipse(c, x + r * 0.3, y - r * 0.1, 3 + b * 5, (3 + b * 5) * 0.6); c.strokeStyle = "#FFF6E5"; c.lineWidth = 1.5; c.stroke();
+        } else if (kind === ZK.eis) {
+          c.strokeStyle = "#FFFFFF"; c.lineWidth = 1.5;
+          for (let k = 0; k < 3; k++) { const a = k * 2.1 + id; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.5); c.stroke(); }
+        }
+      }
+      c.globalAlpha = 1;
+    }
+  }
+
+  private drawBeams(c: Ctx, snap: Snapshot, now: number): void {
+    for (let i = 0; i < snap.bmN; i++) {
+      const o = i * BM_STRIDE;
+      const t = this.twIndex.get(snap.bm[o]);
+      const focus = t !== undefined ? Math.min(1, snap.tw[t + 6] / 3) : 0;
+      const x1 = snap.bm[o + 1] * CELL, y1 = snap.bm[o + 2] * CELL - 34, x2 = snap.bm[o + 3] * CELL, y2 = snap.bm[o + 4] * CELL - 14;
+      const col = ART_COLOR[DAMAGE_TYPES[snap.bm[o + 5]]] || "#4CC9F0";
+      const w = 5 + focus * 6 + Math.sin(now * 40 + i) * 1.2;
+      c.strokeStyle = rgba(col, 0.45); c.lineWidth = w * 2;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      c.strokeStyle = col; c.lineWidth = w;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      c.strokeStyle = "#FFFFFF"; c.lineWidth = w * 0.35;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      ellipse(c, x2, y2, w * 1.1, w * 1.1); c.fillStyle = "#FFFFFF"; c.fill();
+    }
+  }
+
+  private drawDrones(c: Ctx, snap: Snapshot, now: number): void {
+    for (let i = 0; i < snap.drN; i++) {
+      const o = i * DR_STRIDE;
+      const x = snap.dr[o + 1] * CELL, y = snap.dr[o + 2] * CELL, a = snap.dr[o + 3], big = snap.dr[o + 4] > 0;
+      const s = big ? 1.4 : 1;
+      c.fillStyle = "rgba(0,0,0,0.18)"; ellipse(c, x, y + 4, 10 * s, 4 * s); c.fill();
+      const h = y - 44 + Math.sin(now * 5 + i) * 3;
+      c.save(); c.translate(x, h); c.rotate(a);
+      rrect(c, -9 * s, -6 * s, 18 * s, 12 * s, 5 * s); c.fillStyle = "#F2C14E"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = INK; c.fillRect(6 * s, -2 * s, 7 * s, 4 * s);
+      c.restore();
+      c.strokeStyle = rgba("#2B2D42", 0.7); c.lineWidth = 2;
+      const r = Math.cos(now * 40 + i) * 12 * s;
+      c.beginPath(); c.moveTo(x - r, h - 9 * s); c.lineTo(x + r, h - 9 * s); c.stroke();
+    }
+  }
+
+  private drawCrosshair(c: Ctx, x: number, y: number, now: number): void {
+    const r = 18 + Math.sin(now * 4) * 2;
+    c.strokeStyle = "#FF4D4F"; c.lineWidth = 3;
+    ellipse(c, x, y, r, r * 0.7); c.stroke();
+    c.beginPath(); c.moveTo(x - r * 1.4, y); c.lineTo(x - r * 0.5, y); c.moveTo(x + r * 0.5, y); c.lineTo(x + r * 1.4, y);
+    c.moveTo(x, y - r); c.lineTo(x, y - r * 0.35); c.moveTo(x, y + r * 0.35); c.lineTo(x, y + r); c.stroke();
   }
 
   private extrap(en: Float32Array, o: number, ext: number): [number, number] {
@@ -341,7 +468,7 @@ export class Renderer {
     const frozen = (f & EF.frozen) !== 0;
     const phase = now * (4 + spd * 5) + id * 1.7;
     const bob = frozen ? 0 : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
-    const y = y0 - (fly ? FLY_HEIGHT : 0) + bob;
+    const y = y0 - (fly ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
     const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
     const flash = (f & EF.flash) !== 0;
     const flip = Math.cos(dir) < -0.1;
@@ -351,8 +478,9 @@ export class Renderer {
       c.strokeStyle = rgba("#FFC93C", 0.85); c.lineWidth = 3;
       ellipse(c, x, y0 + 2, L.size * 1.05, L.size * 0.42); c.stroke();
     }
-    this.blit(c, this.enemySprite(u, frame, flash), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
-    if (f & (EF.marked | EF.regen | EF.damped | EF.slowed | EF.frozen | EF.burning | EF.acid | EF.shield | EF.sticky | EF.weak | EF.rooted | EF.hacked | EF.elite)) {
+    const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
+    this.blit(c, this.enemySprite(u, frame, flash || inv), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
+    if (f & (EF.marked | EF.regen | EF.damped | EF.slowed | EF.frozen | EF.burning | EF.acid | EF.shield | EF.sticky | EF.weak | EF.rooted | EF.hacked | EF.elite | EF.kokon | EF.halt | EF.reverse | EF.rust | EF.revealed)) {
       this.drawStatus(c, f, x, y, L.size, now, id);
     }
     const maxHp = this.hpOf[u];
@@ -366,6 +494,17 @@ export class Renderer {
   }
 
   private drawStatus(c: Ctx, f: number, x: number, y: number, s: number, now: number, id: number): void {
+    if (f & EF.kokon) {
+      c.strokeStyle = rgba("#E9ECEF", 0.9); c.lineWidth = 3;
+      for (let i = 0; i < 4; i++) { const yy = y - s * (1.1 - i * 0.45); c.beginPath(); c.ellipse(x, yy, s * 1.05, s * 0.28, Math.sin(i + now) * 0.2, 0, Math.PI * 2); c.stroke(); }
+    }
+    if (f & EF.revealed) { c.strokeStyle = rgba("#FFE066", 0.8); c.lineWidth = 2; c.setLineDash([4, 4]); ellipse(c, x, y - s * 0.3, s * 1.2, s * 1.2); c.stroke(); c.setLineDash([]); }
+    if (f & EF.rust) { for (let i = 0; i < 3; i++) { const k = (now * 1.3 + i / 3 + id) % 1; c.fillStyle = rgba("#C1693C", 1 - k); c.fillRect(x + (i - 1) * s * 0.6, y - s * 0.6 + k * s * 1.2, 3.5, 3.5); } }
+    if (f & EF.halt) { c.strokeStyle = "#FFC93C"; c.lineWidth = 3; ellipse(c, x, y + s * 0.45, s * 1.1, s * 0.35); c.stroke(); }
+    if (f & EF.reverse) {
+      c.strokeStyle = "#9B5DE5"; c.lineWidth = 3;
+      c.beginPath(); c.arc(x, y - s * 1.6, s * 0.45, 0.3, Math.PI * 1.7); c.stroke();
+    }
     if (f & EF.shield) {
       c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 2.5; c.fillStyle = rgba("#8ECAE6", 0.18);
       ellipse(c, x, y - s * 0.3, s * 1.3, s * 1.25); c.fill(); c.stroke();
@@ -426,10 +565,27 @@ export class Renderer {
         dy += -Math.abs(Math.sin(uk * Math.PI * 2)) * 10 * (1 - uk);
       }
     }
+    const stun = snap && o !== undefined ? snap.tw[o + 5] : 0;
+    const act = snap && o !== undefined ? snap.tw[o + 4] : 0;
+    const R = t.r * CELL * TOWER_VIS;
+    if (act > 0) {
+      c.strokeStyle = rgba("#9B5DE5", 0.55 + 0.25 * Math.sin(now * 10)); c.lineWidth = 4;
+      ellipse(c, t.x * CELL, t.y * CELL + 4, R * 1.15, R * 0.5); c.stroke();
+    }
     c.save();
     c.translate(t.x * CELL, t.y * CELL + dy);
-    drawTower(c, def, t.r * CELL * TOWER_VIS, { t: now, aim, shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id });
+    drawTower(c, def, R, { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id });
     c.restore();
+    if (stun > 0) {
+      for (let i = 0; i < 3; i++) {
+        const ang = now * 3 + (i * Math.PI * 2) / 3;
+        const sx2 = t.x * CELL + Math.cos(ang) * R * 0.7, sy2 = t.y * CELL - R * 1.9 + Math.sin(ang) * R * 0.2;
+        c.fillStyle = "#FFE066"; c.strokeStyle = INK; c.lineWidth = 1.5;
+        c.beginPath();
+        for (let k = 0; k < 10; k++) { const rr = k % 2 ? 2.6 : 6; const aa = (k * Math.PI) / 5 - Math.PI / 2; c.lineTo(sx2 + Math.cos(aa) * rr, sy2 + Math.sin(aa) * rr); }
+        c.closePath(); c.fill(); c.stroke();
+      }
+    }
   }
 
   private drawRange(c: Ctx, x: number, y: number, r: number, minR: number, color: string, fillA: number): void {

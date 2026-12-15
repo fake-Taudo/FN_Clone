@@ -20,6 +20,15 @@ class Particle {
 }
 
 const POOL = 2000;
+const BOLTS = 96;
+
+/** Blitz-/Bogenlinie (Kettenblitz, Zweitschaden): Punktefolge in Welt-Pixeln. */
+interface Bolt { alive: boolean; pts: number[]; color: string; t: number; life: number; w: number; seed: number; jag: number }
+
+/** Farben der Schadensarten (für Blitze, Pulse, Zonen). */
+export const ART_COLOR: Record<string, string> = {
+  stich: "#E9ECEF", wucht: "#F4A261", energie: "#4CC9F0", hitze: "#FF7A3D", frost: "#8ECAE6", saeure: "#8BD450", explosion: "#FFB703", natur: "#2FBF71",
+};
 
 export class Effects {
   private pool: Particle[] = [];
@@ -29,9 +38,39 @@ export class Effects {
   reduceMotion = false;
   private now = 0;
   private textTimes: number[] = [];
+  private bolts: Bolt[] = [];
 
   constructor() {
     for (let i = 0; i < POOL; i++) { this.pool.push(new Particle()); this.free.push(POOL - 1 - i); }
+    for (let i = 0; i < BOLTS; i++) this.bolts.push({ alive: false, pts: [], color: "#fff", t: 0, life: 0.15, w: 3, seed: 0, jag: 1 });
+  }
+
+  /** Gezackte Linie durch alle Punkte (x0,y0,x1,y1,…) in Welt-Pixeln. */
+  bolt(pts: number[], color: string, life = 0.16, w = 3.5, jag = 1): void {
+    if (pts.length < 4) return;
+    const b = this.bolts.find((x) => !x.alive);
+    if (!b) return;
+    b.alive = true; b.pts = pts; b.color = color; b.t = 0; b.life = life; b.w = w; b.seed = Math.random() * 100; b.jag = jag;
+  }
+
+  /** Explosion: Ring, Funken, Staub. */
+  boom(x: number, y: number, r: number, color: string): void {
+    this.ring(x, y, color, r * 2, 0.35, 7);
+    this.ring(x, y, "#FFF6E5", r * 1.3, 0.22, 4);
+    this.sparks(x, y - 6, 6, color, 0, 0, 220);
+    this.dust(x, y, 5, "#C9B79C", r * 0.5);
+  }
+
+  /** Eisblock zerspringt in Scherben. */
+  shatter(x: number, y: number): void {
+    const k = this.n(7);
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Shard, x, y);
+      if (!p) return;
+      const a = Math.random() * Math.PI * 2;
+      p.vx = Math.cos(a) * (90 + Math.random() * 80); p.vy = Math.sin(a) * 40; p.vz = 160 + Math.random() * 90; p.g = 620; p.z = 10;
+      p.rot = Math.random() * 6; p.vr = (Math.random() - 0.5) * 14; p.size = 4 + Math.random() * 3; p.life = 0.6; p.color = i % 2 ? "#BDE8FF" : "#E8F7FF";
+    }
   }
 
   private spawn(kind: PK, x: number, y: number): Particle | null {
@@ -47,6 +86,7 @@ export class Effects {
 
   clear(): void {
     for (let i = 0; i < POOL; i++) if (this.pool[i].alive) { this.pool[i].alive = false; this.free.push(i); }
+    for (const b of this.bolts) b.alive = false;
   }
 
   // ---------- Bausteine ----------
@@ -186,6 +226,7 @@ export class Effects {
 
   update(dt: number, now: number): void {
     this.now = now;
+    for (const b of this.bolts) if (b.alive && (b.t += dt) >= b.life) b.alive = false;
     for (let i = 0; i < POOL; i++) {
       const p = this.pool[i];
       if (!p.alive) continue;
@@ -214,8 +255,38 @@ export class Effects {
     }
   }
 
+  private drawBolts(c: Ctx): void {
+    for (const b of this.bolts) {
+      if (!b.alive) continue;
+      const k = b.t / b.life;
+      const flick = Math.floor(b.t * 40);
+      c.globalAlpha = 1 - k * 0.7;
+      for (let pass = 0; pass < 2; pass++) {
+        c.strokeStyle = pass ? "#FFFFFF" : b.color;
+        c.lineWidth = pass ? b.w * 0.4 : b.w * 1.6;
+        c.beginPath();
+        c.moveTo(b.pts[0], b.pts[1] - 12);
+        for (let i = 2; i < b.pts.length; i += 2) {
+          const x0 = b.pts[i - 2], y0 = b.pts[i - 1] - 12, x1 = b.pts[i], y1 = b.pts[i + 1] - 12;
+          const len = Math.hypot(x1 - x0, y1 - y0);
+          const n = Math.max(2, Math.min(8, Math.round(len / 22)));
+          const nx = -(y1 - y0) / (len || 1), ny = (x1 - x0) / (len || 1);
+          for (let j = 1; j < n; j++) {
+            const q = j / n;
+            const off = Math.sin(b.seed + i * 3.1 + j * 7.7 + flick * 1.9) * 9 * b.jag;
+            c.lineTo(x0 + (x1 - x0) * q + nx * off, y0 + (y1 - y0) * q + ny * off);
+          }
+          c.lineTo(x1, y1);
+        }
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
   draw(c: Ctx, pxPerUnit: number): void {
     const textScale = Math.max(1, 15 / (18 * pxPerUnit));
+    this.drawBolts(c);
     for (const p of this.pool) {
       if (!p.alive) continue;
       const k = p.t / p.life;

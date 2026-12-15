@@ -1,11 +1,18 @@
 // Die Partie: Zustand, Befehle, fester Tick (1/60 s). Läuft im Worker (Solo) und auf dem Server (Koop).
-import { kerneForHull, sellValue, towerPrice, upgradePrice, canUpgradePath, round5, type ModId } from "./balance";
+// Die Regeln stecken in Modulen: combat (Schaden/Status), enemyAI (Rostlinge, Wächter, Bosse), towerAI (Türme),
+// projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
+import { activate, abilityCooldown } from "./abilities";
+import { canUpgradePath, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
+import { deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
-import { Enemy, Projectile, Tower, TARGET_MODES, type TargetMode } from "./entities";
+import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
+import { Enemy, Projectile, Tower, Zone, PK, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, PLACE_TEXT, snap, type PlaceReason } from "./map";
+import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
-import { computeStats } from "./towerStats";
-import type { DamageType, ModeDef, MapDifficultyDef, PathId } from "./types";
+import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
+import { computeStats, type TowerStats } from "./towerStats";
+import type { DamageType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
 import { generateRound, type RoundPlan, type RoundPreview } from "./waves";
 
 export const DT = 1 / 60;
@@ -24,7 +31,7 @@ export type Command =
   | { c: "place"; p: string; tower: string; x: number; y: number }
   | { c: "upgrade"; p: string; id: number; path: PathId }
   | { c: "sell"; p: string; id: number }
-  | { c: "target"; p: string; id: number; mode: TargetMode }
+  | { c: "target"; p: string; id: number; mode: TargetMode; x?: number; y?: number }
   | { c: "ability"; p: string; id: number; x?: number; y?: number }
   | { c: "clear"; p: string; obstacle: string }
   | { c: "start"; p: string }
@@ -37,17 +44,41 @@ export type GameEvent =
   | { k: "hit"; id: number; x: number; y: number; art: DamageType; amt: number; dx: number; dy: number }
   | { k: "pop"; id: number; unit: string; next: string | null; x: number; y: number; kerne: number; owner: string }
   | { k: "kill"; id: number; unit: string; x: number; y: number }
-  | { k: "leak"; id: number; unit: string; leben: number }
+  | { k: "leak"; id: number; unit: string; leben: number; schild?: number }
   | { k: "immun"; id: number; x: number; y: number; art: DamageType }
+  | { k: "shield"; id: number; x: number; y: number }
+  | { k: "heal"; id: number; x: number; y: number; from?: number }
+  | { k: "freeze"; id: number; x: number; y: number }
+  | { k: "shatter"; id: number; x: number; y: number; tower: number }
+  | { k: "rust"; id: number; x: number; y: number }
+  | { k: "push"; id: number; x: number; y: number; weite: number }
+  | { k: "jump"; id: number; x: number; y: number }
+  | { k: "deflect"; id: number; x: number; y: number }
+  | { k: "immunWechsel"; id: number; x: number; y: number; art: DamageType }
+  | { k: "kokon"; id: number; x: number; y: number }
+  | { k: "drop"; id: number; unit: string; x: number; y: number; n: number }
+  | { k: "phase"; id: number; unit: string; phase: number; name: string; x: number; y: number }
+  | { k: "bossIn"; id: number; unit: string }
+  | { k: "bossDown"; id: number; unit: string; x: number; y: number }
+  | { k: "kernschmelze"; x: number; y: number; r: number }
+  | { k: "stun"; tower: number; dauer: number; cause: string; from: number }
+  | { k: "stunBlocked"; tower: number }
   | { k: "shot"; tower: number; angle: number }
+  | { k: "zap"; tower: number; art: DamageType; pts: number[] }
+  | { k: "arcs"; tower: number; art: DamageType; pts: number[] }
+  | { k: "pulse"; tower: number; r: number; art: DamageType }
+  | { k: "boom"; x: number; y: number; r: number; art: DamageType }
+  | { k: "blast"; tower: number; x: number; y: number; r: number; art: DamageType }
+  | { k: "kreisel"; tower: number; n: number; r: number; dauer: number }
+  | { k: "zoneGone"; x: number; y: number }
   | { k: "place"; tower: number; typ: string; x: number; y: number; owner: string }
   | { k: "upgrade"; tower: number; path: PathId; stufe: number }
   | { k: "sell"; tower: number; typ: string; x: number; y: number; kerne: number; owner: string }
-  | { k: "ability"; tower: number; name: string }
+  | { k: "ability"; tower: number; name: string; x: number; y: number }
   | { k: "clearStart"; obstacle: string }
   | { k: "cleared"; obstacle: string }
   | { k: "roundStart"; round: number }
-  | { k: "roundEnd"; round: number }
+  | { k: "roundEnd"; round: number; heal: number }
   | { k: "sieg" }
   | { k: "niederlage" };
 
@@ -56,10 +87,17 @@ export interface GameOptions {
   modeId: string;
   runSeed: number;
   players: PlayerInfo[];
+  /** Koop: Kerne an den Verursacher (Standard) oder gleichmäßig geteilt (5.4). */
+  beute?: "verursacher" | "geteilt";
 }
 
 const GRID = 2; // Zellgröße des Raumrasters (2 × 2 Zellen)
 const GX0 = -2, GY0 = -2, GCOLS = 18, GROWS = 11;
+
+export interface ZoneSpec {
+  kind: number; x: number; y: number; r: number; dur: number; interval?: number; damage: number;
+  art?: DamageType; owner?: string; tower?: number; stats?: TowerStats | null; hitAir?: boolean;
+}
 
 export class Game {
   readonly c: Content;
@@ -68,36 +106,50 @@ export class Game {
   readonly mapDiff: MapDifficultyDef;
   readonly runSeed: number;
   readonly players: PlayerState[];
+  readonly beute: "verursacher" | "geteilt";
   lives: number;
-  readonly maxLives: number;
+  readonly baseLives: number;
+  /** Rindenschild des Herzbaums (T24): fängt Lebensverlust ab, wird jede Runde neu gesetzt. */
+  heartShield = 0;
   round = 1;
   phase: Phase = "bau";
   plan: RoundPlan | null = null;
-  private spawnIdx = 0;
+  spawnIdx = 0;
   roundTime = 0;
   tickCount = 0;
   autoStart = false;
   autoStartT = 0;
   enemies: Enemy[] = [];
   projectiles: Projectile[] = [];
+  zones: Zone[] = [];
   towers: Tower[] = [];
   removed = new Set<string>();
   clearing: { id: string; t: number; owner: string }[] = [];
   events: GameEvent[] = [];
   /** Erhöht sich bei jeder Turmänderung (für Snapshots). */
   towerVersion = 0;
-  private rng: Rng;
+  rng: Rng;
+  /** Ablenker (R22) mit aktiver Aura, jeden Tick neu gesammelt. */
+  magnets: Enemy[] = [];
+  /** Alle Getarnten überall sichtbar (Scan). */
+  revealAllT = 0;
+  buffDirty = true;
+  /** Round-Robin-Zähler je Weiche (8.4.5). */
+  branchCounter = new Map<string, number>();
+  private scheduled: { at: number; run: () => void }[] = [];
   private enemyPool: Enemy[] = [];
   private projPool: Projectile[] = [];
+  private zonePool: Zone[] = [];
+  private enemyMap = new Map<number, Enemy>();
   private nextEnemyId = 1;
   private nextProjId = 1;
+  private nextZoneId = 1;
   private nextTowerId = 1;
   private gridStart = new Int32Array(GCOLS * GROWS + 1);
   private gridItems = new Int32Array(4096);
   private gridCell = new Int32Array(4096);
-  private tmp = [0, 0, 0];
-  private cand: Enemy[] = [];
-  readonly stats = { huellen: 0, durchbrueche: 0, schaden: {} as Record<string, number>, getoetet: {} as Record<string, number>, lebenProRunde: [] as number[], kerneProRunde: [] as number[] };
+  private loot = 0;
+  readonly stats = { huellen: 0, durchbrueche: 0, schaden: {} as Record<string, number>, getoetet: {} as Record<string, number>, lebenProRunde: [] as number[], kerneProRunde: [] as number[], geheilt: 0 };
 
   constructor(c: Content, o: GameOptions) {
     this.c = c;
@@ -108,14 +160,25 @@ export class Game {
     this.mapDiff = c.mapDifficulty.get(mapDef.schwierigkeit)!;
     this.runSeed = o.runSeed >>> 0;
     this.players = o.players.map((p) => ({ ...p, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0 }));
+    this.beute = o.beute || "verursacher";
     this.lives = this.mode.leben;
-    this.maxLives = this.mode.leben;
+    this.baseLives = this.mode.leben;
     this.rng = new Rng(hashSeed(mapDef.id, this.mode.id, this.runSeed, "kampf", 0));
+  }
+
+  /** Höchstes Herzbaum-Leben (Start-Leben, T24 A5 erhöht um 25). */
+  get maxLives(): number {
+    let plus = 0;
+    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.maxPlus) plus = Math.max(plus, Number(p.maxPlus)); }
+    return this.baseLives + plus;
   }
 
   // ---------------- Abfragen ----------------
 
   player(id: string): PlayerState | undefined { return this.players.find((p) => p.id === id); }
+  towerById(id: number): Tower | null { for (const t of this.towers) if (t.id === id) return t; return null; }
+  enemyById(id: number): Enemy | null { const e = this.enemyMap.get(id); return e && e.alive ? e : null; }
+  speedOf(e: Enemy): number { return speedOf(e); }
 
   previewFor(r: number): RoundPreview | null {
     if (r > this.mode.runden) return null;
@@ -126,6 +189,35 @@ export class Game {
     return { map: this.map.def, mode: this.mode, mapDiff: this.mapDiff, players: this.players.length, runSeed: this.runSeed };
   }
 
+  /** Preisnachlass an einer Stelle durch Unterstützer-Auren (T24 C4). */
+  discountAt(x: number, y: number): number {
+    let d = 0;
+    for (const s of this.towers) {
+      const p = Number(s.s.buff.preis ?? 0);
+      if (p < 0 && Math.hypot(s.x - x, s.y - y) <= Number(s.s.buff.radius ?? s.s.auraRadius)) d = Math.min(d, p);
+    }
+    return d;
+  }
+
+  priceAt(def: TowerDef, x: number, y: number): number {
+    const base = towerPrice(def, this.mode);
+    const d = this.discountAt(x, y);
+    return d < 0 ? round5(base * (1 + d)) : base;
+  }
+
+  upgradeCost(t: Tower, path: PathId, stufe: number): number {
+    const base = upgradePrice(this.c, t.def, path, stufe, this.mode);
+    return t.buffPrice < 0 ? round5(base * (1 + t.buffPrice)) : base;
+  }
+
+  sellFor(t: Tower): number { return Math.floor(sellValue(t.invested, this.mode) * (1 + t.buffSell)); }
+
+  obstaclePrice(base: number, player: string): number {
+    let f = 1;
+    for (const t of this.towers) { const r = t.owner === player ? t.stats.spezial.get("rodung") : undefined; if (r) f = Math.min(f, 1 - Number(r.rabatt)); }
+    return round5(base * this.mode.kostenFaktor * f);
+  }
+
   placementReason(towerId: string, x: number, y: number, player?: string): PlaceReason | null {
     const def = this.c.tower.get(towerId);
     if (!def) return "rand";
@@ -133,7 +225,7 @@ export class Game {
     if (r) return r;
     if (player) {
       const p = this.player(player);
-      if (!p || p.kerne < towerPrice(def, this.mode)) return "kerne";
+      if (!p || p.kerne < this.priceAt(def, x, y)) return "kerne";
     }
     return null;
   }
@@ -150,9 +242,9 @@ export class Game {
         if (!def) return fail("turm", "Diesen Turm gibt es nicht.");
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", "Ungültiger Ort.");
         const x = snap(cmd.x), y = snap(cmd.y);
-        const price = towerPrice(def, this.mode);
         const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
         if (reason) return fail(reason, PLACE_TEXT[reason]);
+        const price = this.priceAt(def, x, y);
         if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
         const t = new Tower();
         t.id = this.nextTowerId++;
@@ -162,6 +254,8 @@ export class Game {
         t.owner = p.id;
         t.invested = price;
         t.stats = computeStats(def, t.levels);
+        t.target = targetModesFor(t)[0] || "erster";
+        t.aimX = x; t.aimY = y;
         t.placedTick = this.tickCount;
         t.cooldown = 0.25;
         this.towers.push(t);
@@ -171,18 +265,23 @@ export class Game {
         return { ok: true, id: t.id };
       }
       case "upgrade": {
-        const t = this.towers.find((x) => x.id === cmd.id);
+        const t = this.towerById(cmd.id);
         if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
         if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
         const can = canUpgradePath(t.levels, cmd.path);
         if (!can.ok) return fail(can.grund!, can.grund === "max" ? "Dieser Pfad ist schon voll ausgebaut." : "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.");
         const stufe = t.levels[cmd.path] + 1;
-        const price = upgradePrice(this.c, t.def, cmd.path, stufe, this.mode);
+        const price = this.upgradeCost(t, cmd.path, stufe);
         if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
         const hadAbility = t.abilityUnlocked;
         t.levels = { ...t.levels, [cmd.path]: stufe };
         t.invested += price;
         t.stats = computeStats(t.def, t.levels);
+        if (t.abilityStats && t.abilityT > 0) {
+          const w = t.def.aktiv.wirkung;
+          t.abilityStats = computeStats(t.def, t.levels, (w.effekte as never) || []);
+        }
+        if (!targetModesFor(t).includes(t.target)) t.target = targetModesFor(t)[0] || "erster";
         if (!hadAbility && t.abilityUnlocked) t.abilityCd = 0;
         this.spend(p, price);
         this.towersChanged();
@@ -194,40 +293,39 @@ export class Game {
         if (i < 0) return fail("turm", "Diesen Turm gibt es nicht mehr.");
         const t = this.towers[i];
         if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
-        const value = sellValue(t.invested, this.mode);
+        const value = this.sellFor(t);
         this.towers.splice(i, 1);
+        // eigene Minen verschwinden mit dem Turm
+        for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
         p.kerne += value;
         this.towersChanged();
         this.events.push({ k: "sell", tower: t.id, typ: t.def.id, x: t.x, y: t.y, kerne: value, owner: p.id });
         return { ok: true };
       }
       case "target": {
-        const t = this.towers.find((x) => x.id === cmd.id);
+        const t = this.towerById(cmd.id);
         if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
         if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
-        if (!TARGET_MODES.includes(cmd.mode)) return fail("modus", "Unbekannter Zielmodus.");
+        if (!targetModesFor(t).includes(cmd.mode)) return fail("modus", "Unbekannter Zielmodus.");
         t.target = cmd.mode;
+        if (cmd.mode === "manuell" && Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) { t.aimX = cmd.x!; t.aimY = cmd.y!; }
         this.towerVersion++;
         return { ok: true };
       }
       case "ability": {
-        const t = this.towers.find((x) => x.id === cmd.id);
+        const t = this.towerById(cmd.id);
         if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
         if (t.owner !== p.id) return fail("besitz", "Nur der Besitzer darf die Fähigkeit auslösen.");
         if (!t.abilityUnlocked) return fail("gesperrt", "Die Fähigkeit kommt mit Stufe 4.");
         if (t.abilityCd > 0) return fail("abklingen", "Die Fähigkeit lädt noch.");
-        const a = t.def.aktiv;
-        const main = t.mainPath;
-        t.abilityT = a.dauer * (main === "C" ? 1.25 : 1);
-        t.abilityCd = a.abklingzeit * (main === "B" ? 0.8 : 1);
-        this.towerVersion++;
-        this.events.push({ k: "ability", tower: t.id, name: a.name });
+        if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", "Wähle einen Zielpunkt.");
+        activate(this, t, cmd.x, cmd.y);
         return { ok: true };
       }
       case "clear": {
         const o = this.map.def.hindernisse.find((x) => x.id === cmd.obstacle);
         if (!o || this.removed.has(o.id) || this.clearing.some((x) => x.id === o.id)) return fail("hindernis", "Das ist schon weg.");
-        const price = round5(o.preis * this.mode.kostenFaktor);
+        const price = this.obstaclePrice(o.preis, p.id);
         if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
         this.spend(p, price);
         this.clearing.push({ id: o.id, t: 1.5, owner: p.id });
@@ -249,24 +347,33 @@ export class Game {
 
   private spend(p: PlayerState, n: number): void { p.kerne -= n; p.ausgegeben += n; }
 
-  private pay(owner: string, n: number, tower: Tower | null): void {
+  /** Zahlt Kerne aus: an den Verursacher oder gleichmäßig geteilt (Koop-Option). */
+  pay(owner: string, n: number, tower: Tower | null): void {
+    if (tower) tower.counters.kerne += n;
+    if (this.beute === "geteilt" && this.players.length > 1) {
+      const each = Math.floor(n / this.players.length);
+      let rest = n - each * this.players.length;
+      for (const p of this.players) { p.kerne += each; p.verdient += each; }
+      while (rest-- > 0) { const p = this.players[this.loot++ % this.players.length]; p.kerne++; p.verdient++; }
+      return;
+    }
     const p = this.player(owner) || this.players[0];
     p.kerne += n;
     p.verdient += n;
-    if (tower) tower.counters.kerne += n;
+  }
+
+  /** Heilt den Herzbaum (nie über das Maximum). */
+  heal(n: number): number {
+    const before = this.lives;
+    this.lives = Math.min(this.maxLives, this.lives + Math.max(0, n));
+    this.stats.geheilt += this.lives - before;
+    return this.lives - before;
   }
 
   private towersChanged(): void {
     this.towerVersion++;
-    for (const t of this.towers) { t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; }
-    for (const s of this.towers) {
-      const z = s.stats.spezial.get("zielsystem");
-      if (!z) continue;
-      const r = Number(z.radius), bonus = Number(z.bonus);
-      for (const t of this.towers) {
-        if (Math.hypot(t.x - s.x, t.y - s.y) <= r) { t.buffSeesMarked = true; t.buffMarkBonus = Math.max(t.buffMarkBonus, bonus); }
-      }
-    }
+    this.buffDirty = true;
+    if (this.lives > this.maxLives) this.lives = this.maxLives;
   }
 
   private startRound(): void {
@@ -276,7 +383,16 @@ export class Game {
     this.phase = "kampf";
     this.autoStartT = 0;
     this.rng = new Rng(hashSeed(this.map.def.id, this.mode.id, this.runSeed, "kampf", this.round));
+    let shield = 0;
+    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.schild) shield += Number(p.schild); }
+    this.heartShield = shield;
     this.events.push({ k: "roundStart", round: this.round });
+  }
+
+  /** Plant eine Wirkung in `delay` Sekunden Spielzeit. */
+  schedule(delay: number, run: () => void): void {
+    if (delay <= 0) { run(); return; }
+    this.scheduled.push({ at: this.tickCount + Math.round(delay * TICKS_PER_SECOND), run });
   }
 
   // ---------------- Tick ----------------
@@ -284,7 +400,6 @@ export class Game {
   tick(): void {
     this.tickCount++;
     const dt = DT;
-    // Hindernisse räumen
     for (let i = this.clearing.length - 1; i >= 0; i--) {
       const cl = this.clearing[i];
       cl.t -= dt;
@@ -292,24 +407,43 @@ export class Game {
     }
     for (const t of this.towers) {
       if (t.abilityCd > 0) t.abilityCd = Math.max(0, t.abilityCd - dt);
-      if (t.abilityT > 0) t.abilityT = Math.max(0, t.abilityT - dt);
+      if (t.abilityT > 0) {
+        t.abilityT = Math.max(0, t.abilityT - dt);
+        if (t.abilityT === 0) { t.abilityStats = null; this.buffDirty = true; this.towerVersion++; }
+      }
       if (t.stunT > 0) t.stunT = Math.max(0, t.stunT - dt);
     }
+    if (this.scheduled.length) {
+      const due = this.scheduled.filter((s) => s.at <= this.tickCount);
+      if (due.length) {
+        this.scheduled = this.scheduled.filter((s) => s.at > this.tickCount);
+        for (const s of due) s.run();
+      }
+    }
+    if (this.buffDirty) recomputeBuffs(this);
     if (this.phase === "bau") {
       if (this.autoStart && this.autoStartT > 0) {
         this.autoStartT -= dt;
         if (this.autoStartT <= 0) this.startRound();
       }
-      this.stepProjectiles(dt);
+      stepProjectiles(this, dt);
       return;
     }
     if (this.phase !== "kampf") return;
     this.roundTime += dt;
     this.spawnDue();
-    this.stepEnemies(dt);
+    stepEnemies(this, dt);
+    if (this.phase !== "kampf") return;
     this.buildGrid();
-    this.stepTowers(dt);
-    this.stepProjectiles(dt);
+    clearTickFlags(this);
+    this.magnets.length = 0;
+    for (const e of this.enemies) if (e.alive && e.def.aura && e.def.aura.typ === "magnet") this.magnets.push(e);
+    stepAuras(this, dt);
+    stepFields(this, dt);
+    if (this.buffDirty) recomputeBuffs(this);
+    stepZones(this, dt);
+    stepTowers(this, dt);
+    stepProjectiles(this, dt);
     this.checkRoundEnd();
   }
 
@@ -320,30 +454,44 @@ export class Game {
       const def = this.c.units.get(s.unit)!;
       const e = this.makeEnemy(def, s.mods, s.path, 0);
       this.events.push({ k: "spawn", id: e.id, unit: def.id });
+      if (def.kind !== "rostling") this.events.push({ k: "bossIn", id: e.id, unit: def.id });
     }
   }
 
-  private makeEnemy(def: UnitDef, mods: ModId[], path: string, dist: number, reuse?: Enemy): Enemy {
+  makeEnemy(def: UnitDef, mods: readonly ModId[], path: string, dist: number, reuse?: Enemy): Enemy {
     const e = reuse || this.enemyPool.pop() || new Enemy();
     if (!reuse) { e.reset(); e.id = this.nextEnemyId++; this.enemies.push(e); }
+    this.enemyMap.set(e.id, e);
     e.alive = true;
     e.def = def;
-    e.mods = mods;
-    e.camo = mods.includes("getarnt");
+    e.mods = mods.slice();
+    e.camo = mods.includes("getarnt") || def.abilities.some((a) => a.typ === "getarnt");
     e.regen = mods.includes("regenerierend");
     e.damped = mods.includes("gedaempft");
     e.elite = mods.includes("elite");
-    e.hp = def.huelleHp + (e.elite && def.kind === "rostling" ? 1 : 0);
+    e.hpMax = def.huelleHp + (e.elite && def.kind === "rostling" ? 1 : 0);
+    e.hp = e.hpMax;
     e.totalHp = this.totalHp(def, e.elite);
+    e.immun = def.immun.slice();
+    e.resist = def.resistent.slice();
+    e.statusF = def.kind === "boss" ? this.c.balance.statusFaktor.boss : def.kind === "waechter" ? this.c.balance.statusFaktor.waechter : 1;
     e.path = path;
     e.dist = dist;
     e.baseSpeed = def.tempo * this.mode.tempoFaktor * (e.elite ? 1.08 : 1);
     e.regenT = 4;
+    const jump = def.abilities.find((a) => a.typ === "sprung");
+    if (jump) e.jumpT = Number(jump.intervall);
+    if (def.aura && def.aura.intervall) e.timers[0] = def.aura.intervall;
     e.spawnTick = this.tickCount;
-    const p = this.map.pathById.get(path)!;
-    p.sample(dist, this.tmp);
-    e.x = this.tmp[0]; e.y = this.tmp[1]; e.dir = this.tmp[2];
+    if (def.kind === "boss") enterPhase(this, e);
+    placeOnPath(this, e);
     return e;
+  }
+
+  recycleEnemy(e: Enemy): void {
+    this.enemyMap.delete(e.id);
+    e.reset();
+    this.enemyPool.push(e);
   }
 
   private totalCache = new Map<string, number>();
@@ -358,82 +506,32 @@ export class Game {
     return v;
   }
 
-  speedOf(e: Enemy): number {
-    if (e.freezeT > 0 || e.rootT > 0) return 0;
-    let slow = e.slowT > 0 ? e.slowPct : 0;
-    if (e.stickyT > 0) slow = Math.max(slow, e.stickySlow);
-    if (e.def.kind === "boss") slow *= 0.5;
-    return e.baseSpeed * (1 - Math.min(0.8, slow));
+  spawnChildren(e: Enemy): Enemy[] { return spawnChildren(this, e); }
+  checkBossPhase(e: Enemy): void { checkBossPhase(this, e); }
+
+  /** Nach dem Platzen einer Hülle (vor dem Erzeugen der Kinder). */
+  onPop(e: Enemy, _src: HitSrc): void {
+    if (e.def.kind === "boss") onBossDeath(this, e);
   }
 
-  private stepEnemies(dt: number): void {
-    const list = this.enemies;
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i];
-      if (!e.alive) continue;
-      this.stepStatus(e, dt);
-      if (!e.alive) continue;
-      e.dist += this.speedOf(e) * dt;
-      const path = this.map.pathById.get(e.path)!;
-      if (e.dist >= path.length) {
-        this.leak(e);
-        continue;
-      }
-      path.sample(e.dist, this.tmp);
-      e.x = this.tmp[0]; e.y = this.tmp[1]; e.dir = this.tmp[2];
-    }
-    // tote entfernen (dicht halten)
-    let w = 0;
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i];
-      if (e.alive) list[w++] = e;
-      else { e.reset(); this.enemyPool.push(e); }
-    }
-    list.length = w;
+  /** Eis zerbricht (Wucht/Explosion auf Eingefrorene): Eisklirren des Frost-Turms. */
+  onShatter(e: Enemy): void {
+    const t = e.frostTower ? this.towerById(e.frostTower) : null;
+    const sp = t?.s.spezial.get("eisklirren");
+    if (t && sp) explode(this, e.x, e.y, Number(sp.radius ?? 1), Number(sp.schaden ?? 3), "frost", { owner: t.owner, tower: t, stats: t.s }, null, t.s.trifftLuft, true);
   }
 
-  private stepStatus(e: Enemy, dt: number): void {
-    if (e.hitFlash > 0) e.hitFlash -= dt;
-    if (e.immuneFxT > 0) e.immuneFxT -= dt;
-    if (e.markT > 0) e.markT -= dt;
-    if (e.slowT > 0) e.slowT -= dt;
-    if (e.revealT > 0) e.revealT -= dt;
-    if (e.camoAuraT > 0) e.camoAuraT -= dt;
-    if (e.hackT > 0) e.hackT -= dt;
-    if (e.weakT > 0) e.weakT -= dt;
-    if (e.stickyT > 0) e.stickyT -= dt;
-    if (e.thawT > 0) e.thawT -= dt;
-    if (e.rootThaw > 0) e.rootThaw -= dt;
-    if (e.freezeT > 0) { e.freezeT -= dt; if (e.freezeT <= 0) e.thawT = 2; }
-    if (e.rootT > 0) { e.rootT -= dt; if (e.rootT <= 0) e.rootThaw = 2; }
-    for (let k = 0; k < 3; k++) if (e.acidT[k] > 0) e.acidT[k] -= dt;
-    if (e.regen) {
-      e.regenT -= dt;
-      if (e.regenT <= 0) {
-        e.regenT = 4;
-        const max = e.def.huelleHp + (e.elite && e.def.kind === "rostling" ? 1 : 0);
-        if (e.hp < max) { e.hp++; e.totalHp++; }
-      }
-    }
-    if (e.burnT > 0) {
-      e.burnT -= dt;
-      e.burnTick -= dt;
-      if (e.burnTick <= 0) {
-        e.burnTick += 0.5;
-        const t = this.towers.find((x) => x.id === e.burnTower) || null;
-        this.hit(e, 1, "hitze", e.burnOwner, t, { dot: true });
-      }
-    }
-  }
-
-  private leak(e: Enemy): void {
+  leak(e: Enemy): void {
     let dmg = e.totalHp;
     if (e.def.kind === "boss") dmg = Math.min(dmg, this.c.balance.durchbruchMax.boss);
     if (e.def.kind === "waechter") dmg = Math.min(dmg, this.c.balance.durchbruchMax.waechter);
+    const absorbed = Math.min(this.heartShield, dmg);
+    this.heartShield -= absorbed;
+    dmg -= absorbed;
     this.lives -= dmg;
     this.stats.durchbrueche += dmg;
     e.alive = false;
-    this.events.push({ k: "leak", id: e.id, unit: e.def.id, leben: dmg });
+    this.events.push({ k: "leak", id: e.id, unit: e.def.id, leben: dmg, schild: absorbed });
     if (this.lives <= 0) {
       this.lives = 0;
       this.phase = "niederlage";
@@ -445,9 +543,16 @@ export class Game {
     if (this.phase !== "kampf") return;
     if (this.spawnIdx < this.plan!.spawns.length) return;
     if (this.enemies.length > 0) return;
+    // Pflege (T24): Leben am Rundenende
+    let care = 0;
+    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.leben) care += Number(p.leben); }
+    const healed = care > 0 ? this.heal(care) : 0;
+    // liegende Flächen (außer Minen) verschwinden
+    for (const z of this.zones) if (!z.mine) z.alive = false;
+    this.scheduled.length = 0;
     this.stats.lebenProRunde.push(this.lives);
     this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
-    this.events.push({ k: "roundEnd", round: this.round });
+    this.events.push({ k: "roundEnd", round: this.round, heal: healed });
     if (this.round >= this.mode.runden) {
       this.phase = "sieg";
       this.events.push({ k: "sieg" });
@@ -459,9 +564,87 @@ export class Game {
     if (this.autoStart) this.autoStartT = this.c.balance.autoStartCountdown;
   }
 
+  // ---------------- Geschosse und Zonen ----------------
+
+  newProjectile(): Projectile {
+    const p = this.projPool.pop() || new Projectile();
+    p.reset();
+    p.alive = true;
+    p.id = this.nextProjId++;
+    this.projectiles.push(p);
+    return p;
+  }
+
+  recycleProjectile(p: Projectile): void { p.stats = null; this.projPool.push(p); }
+
+  /** Geschoss eines Turms (gerade, verfolgend, prallend) in Richtung `angle`, optional von einem anderen Startpunkt (Drohne). */
+  spawnProjectile(t: Tower, angle: number, kind: number, fromX?: number, fromY?: number): Projectile {
+    const s = t.s;
+    const p = this.newProjectile();
+    p.kind = kind;
+    p.look = t.def.id === "T08" ? 8 : Number(t.def.id.slice(1)) || 0;
+    p.x = (fromX ?? t.x) + Math.cos(angle) * (fromX === undefined ? 0.35 : 0.1);
+    p.y = (fromY ?? t.y) + Math.sin(angle) * (fromX === undefined ? 0.35 : 0.1) - (fromX === undefined ? 0.15 : 0);
+    p.speed = s.projektilTempo * t.buffSpeed;
+    p.vx = Math.cos(angle) * p.speed;
+    p.vy = Math.sin(angle) * p.speed;
+    p.life = t.range + 2;
+    p.pierce = Math.max(1, Math.round(s.durchschlag + t.buffPierce));
+    p.damage = s.schaden;
+    p.art = s.art;
+    p.owner = t.owner;
+    p.tower = t.id;
+    p.stats = s;
+    p.hitAir = s.trifftLuft;
+    p.hitGround = s.trifftBoden;
+    p.radius = 0.12 * (s.trefferRadius / 0.12);
+    p.turn = kind === PK.verfolgend ? (s.drehrate || 6) : 0;
+    if (kind === PK.prallend) { p.bounces = Math.max(1, Math.round(s.sprunge)); p.pierce = 999; }
+    const vt = s.spezial.get("volltreffer");
+    if (vt) { p.crit = Number(vt.chance); p.critMult = Number(vt.faktor); }
+    return p;
+  }
+
+  /** Wurfgeschoss (Bogen) zum Punkt (tx, ty). */
+  spawnLob(t: Tower, tx: number, ty: number): Projectile {
+    const s = t.s;
+    const p = this.newProjectile();
+    p.kind = PK.wurf;
+    p.look = Number(t.def.id.slice(1)) || 0;
+    p.sx = p.x = t.x; p.sy = p.y = t.y - 0.2;
+    p.tx = tx; p.ty = ty;
+    const d = Math.hypot(tx - t.x, ty - t.y);
+    p.speed = s.projektilTempo * t.buffSpeed;
+    p.T = Math.max(0.35, d / p.speed);
+    p.damage = s.schaden;
+    p.art = s.art;
+    p.owner = t.owner;
+    p.tower = t.id;
+    p.stats = s;
+    p.hitAir = s.trifftLuft;
+    p.hitGround = s.trifftBoden;
+    p.life = 99;
+    return p;
+  }
+
+  addZone(z: ZoneSpec): Zone {
+    const o = this.zonePool.pop() || new Zone();
+    o.reset();
+    o.alive = true;
+    o.id = this.nextZoneId++;
+    o.kind = z.kind; o.x = z.x; o.y = z.y; o.r = z.r; o.t = z.dur; o.dur = z.dur;
+    o.interval = z.interval ?? 0.5; o.tickT = 0;
+    o.damage = z.damage; o.art = z.art ?? "natur";
+    o.owner = z.owner ?? ""; o.tower = z.tower ?? 0; o.stats = z.stats ?? null; o.hitAir = !!z.hitAir;
+    this.zones.push(o);
+    return o;
+  }
+
+  recycleZone(z: Zone): void { z.stats = null; this.zonePool.push(z); }
+
   // ---------------- Raumraster ----------------
 
-  private buildGrid(): void {
+  buildGrid(): void {
     const n = this.enemies.length;
     if (this.gridItems.length < n) { this.gridItems = new Int32Array(n * 2); this.gridCell = new Int32Array(n * 2); }
     const start = this.gridStart;
@@ -477,288 +660,47 @@ export class Game {
     for (let i = 1; i < start.length; i++) start[i] += start[i - 1];
     const fill = start.slice(0, start.length - 1);
     for (let i = 0; i < n; i++) this.gridItems[fill[this.gridCell[i]]++] = i;
+    this.gridN = n;
   }
+  private gridN = 0;
 
-  /** Alle lebenden Rostlinge im Kreis (x, y, r). Ergebnis wird wiederverwendet. */
+  /** Alle lebenden Rostlinge im Kreis (x, y, r). Ergebnis wird in `out` geschrieben. */
   queryCircle(x: number, y: number, r: number, out: Enemy[]): Enemy[] {
     out.length = 0;
-    const x0 = Math.max(0, Math.floor((x - r - GX0) / GRID)), x1 = Math.min(GCOLS - 1, Math.floor((x + r - GX0) / GRID));
-    const y0 = Math.max(0, Math.floor((y - r - GY0) / GRID)), y1 = Math.min(GROWS - 1, Math.floor((y + r - GY0) / GRID));
+    const x0 = Math.max(0, Math.floor((x - r - 0.7 - GX0) / GRID)), x1 = Math.min(GCOLS - 1, Math.floor((x + r + 0.7 - GX0) / GRID));
+    const y0 = Math.max(0, Math.floor((y - r - 0.7 - GY0) / GRID)), y1 = Math.min(GROWS - 1, Math.floor((y + r + 0.7 - GY0) / GRID));
     for (let cy = y0; cy <= y1; cy++) {
       for (let cx = x0; cx <= x1; cx++) {
         const cell = cy * GCOLS + cx;
         for (let k = this.gridStart[cell]; k < this.gridStart[cell + 1]; k++) {
-          const e = this.enemies[this.gridItems[k]];
+          const idx = this.gridItems[k];
+          if (idx >= this.gridN) continue;
+          const e = this.enemies[idx];
           if (!e || !e.alive) continue;
           const dx = e.x - x, dy = e.y - y, rr = r + e.def.radius;
           if (dx * dx + dy * dy <= rr * rr) out.push(e);
         }
       }
     }
+    // Kinder, die nach dem Rasterbau entstanden sind
+    for (let i = this.gridN; i < this.enemies.length; i++) {
+      const e = this.enemies[i];
+      if (!e.alive) continue;
+      const dx = e.x - x, dy = e.y - y, rr = r + e.def.radius;
+      if (dx * dx + dy * dy <= rr * rr) out.push(e);
+    }
     return out;
   }
 
-  // ---------------- Türme ----------------
+  // ---------------- Test-Hilfen ----------------
 
-  private canTarget(t: Tower, e: Enemy): boolean {
-    if (e.flying ? !t.stats.trifftLuft : !t.stats.trifftBoden) return false;
-    if (e.hidden && !t.detects && e.revealT <= 0 && !(t.buffSeesMarked && e.markT > 0)) return false;
-    return true;
+  /** Direkter Treffer ohne Turm (Tests, Kartenereignisse). */
+  hit(e: Enemy, amount: number, art: DamageType, owner = "", tower: Tower | null = null, o: { ignoreDamped?: boolean; dot?: boolean } = {}): number {
+    return hit(this, e, amount, art, { owner, tower, stats: tower ? tower.s : null }, o);
   }
-
-  private pickTarget(t: Tower): Enemy | null {
-    const list = this.queryCircle(t.x, t.y, t.range, this.cand);
-    let best: Enemy | null = null;
-    let bestScore = Infinity;
-    for (const e of list) {
-      if (!this.canTarget(t, e)) continue;
-      if (t.stats.minReichweite > 0 && Math.hypot(e.x - t.x, e.y - t.y) < t.stats.minReichweite) continue;
-      let score: number;
-      const rem = this.map.remaining(e.path, e.dist);
-      switch (t.target) {
-        case "erster": score = rem; break;
-        case "letzter": score = -rem; break;
-        case "staerkster": score = -e.totalHp * 1000 + rem * 0.001; break;
-        case "naechster": score = Math.hypot(e.x - t.x, e.y - t.y); break;
-      }
-      if (score < bestScore) { bestScore = score; best = e; }
-    }
-    return best;
-  }
-
-  private stepTowers(dt: number): void {
-    for (const t of this.towers) {
-      if (t.stunT > 0) continue;
-      const s = t.stats;
-      if (s.typ === "keiner" || s.rate <= 0) continue;
-      let rate = s.rate * t.buffRate;
-      if (t.abilityT > 0 && t.def.aktiv.wirkung.typ === "rateFaktor") rate *= Number(t.def.aktiv.wirkung.faktor);
-      if (t.cooldown > 0) t.cooldown -= dt;
-      // laufende Salve
-      if (t.salvoLeft > 0) {
-        t.salvoT -= dt;
-        if (t.salvoT <= 0) {
-          const target = this.enemies.find((e) => e.id === t.targetId && e.alive) || this.pickTarget(t);
-          if (target) this.fireVolley(t, target);
-          t.salvoLeft--;
-          t.salvoT = Math.min(0.09, 0.5 / rate);
-        }
-        continue;
-      }
-      if (t.cooldown > 0) continue;
-      const target = this.pickTarget(t);
-      if (!target) { t.cooldown = 0; continue; }
-      t.targetId = target.id;
-      this.fireVolley(t, target);
-      t.salvoLeft = Math.max(0, Math.round(s.salve) - 1);
-      t.salvoT = Math.min(0.09, 0.5 / rate);
-      t.cooldown += 1 / rate;
-      if (t.cooldown < 0) t.cooldown = 0;
-    }
-  }
-
-  private fireVolley(t: Tower, target: Enemy): void {
-    const s = t.stats;
-    // Vorhalt: Zielposition vorhersagen
-    const sp = s.projektilTempo;
-    let px = target.x, py = target.y;
-    const path = this.map.pathById.get(target.path)!;
-    const v = this.speedOf(target);
-    for (let it = 0; it < 2; it++) {
-      const time = Math.hypot(px - t.x, py - t.y) / sp;
-      path.sample(target.dist + v * time, this.tmp);
-      px = this.tmp[0]; py = this.tmp[1];
-    }
-    const base = Math.atan2(py - t.y, px - t.x);
-    t.aim = base;
-    t.lastShot = this.tickCount;
-    this.events.push({ k: "shot", tower: t.id, angle: base });
-    const n = Math.max(1, Math.round(s.projektile));
-    const fan = (s.faecher * Math.PI) / 180;
-    for (let i = 0; i < n; i++) {
-      let a = base + (n > 1 ? -fan / 2 + (fan * i) / (n - 1) : 0);
-      if (s.streuung > 0) a += ((this.rng.next() - 0.5) * s.streuung * Math.PI) / 180;
-      this.spawnProjectile(t, a);
-    }
-  }
-
-  private spawnProjectile(t: Tower, angle: number): void {
-    const s = t.stats;
-    const p = this.projPool.pop() || new Projectile();
-    p.reset();
-    p.alive = true;
-    p.id = this.nextProjId++;
-    p.kind = 0;
-    p.x = t.x + Math.cos(angle) * 0.35;
-    p.y = t.y + Math.sin(angle) * 0.35 - 0.15;
-    p.speed = s.projektilTempo;
-    p.vx = Math.cos(angle) * p.speed;
-    p.vy = Math.sin(angle) * p.speed;
-    p.life = t.range + 2;
-    p.pierce = Math.max(1, Math.round(s.durchschlag));
-    p.damage = s.schaden;
-    p.art = s.art;
-    p.owner = t.owner;
-    p.tower = t.id;
-    p.hitAir = s.trifftLuft;
-    p.hitGround = s.trifftBoden;
-    p.ignoreDamped = s.flags.has("ignoriertDaempfung");
-    const vt = s.spezial.get("volltreffer");
-    if (vt) { p.crit = Number(vt.chance); p.critMult = Number(vt.faktor); }
-    const mk = s.spezial.get("markieren");
-    if (mk) p.mark = Number(mk.dauer);
-    const mn = s.spezial.get("markierNetz");
-    if (mn) { p.markNet = Number(mn.anzahl); p.markNetRadius = Number(mn.radius); p.markNetDur = Number(mn.dauer); }
-    this.projectiles.push(p);
-  }
-
-  private stepProjectiles(dt: number): void {
-    const list = this.projectiles;
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i];
-      if (!p.alive) continue;
-      const step = p.speed * dt;
-      const sub = Math.max(1, Math.ceil(step / 0.25));
-      for (let k = 0; k < sub && p.alive; k++) {
-        p.x += (p.vx * dt) / sub;
-        p.y += (p.vy * dt) / sub;
-        p.life -= step / sub;
-        if (p.life <= 0 || p.x < -2 || p.y < -2 || p.x > 34 || p.y > 20) { p.alive = false; break; }
-        if (this.phase !== "kampf") continue;
-        this.queryCircle(p.x, p.y, p.radius, this.cand);
-        for (const e of this.cand) {
-          if (!p.alive) break;
-          if (!e.alive || p.hits.includes(e.id)) continue;
-          if (e.flying ? !p.hitAir : !p.hitGround) continue;
-          p.hits.push(e.id);
-          const tower = this.towers.find((x) => x.id === p.tower) || null;
-          let dmg = p.damage;
-          if (p.crit > 0 && this.rng.next() < p.crit) dmg *= p.critMult;
-          const hitX = e.x, hitY = e.y;
-          if (p.mark > 0) { e.markT = Math.max(e.markT, p.mark); }
-          this.hit(e, dmg, p.art, p.owner, tower, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed });
-          if (p.markNet > 0) {
-            let n = 0;
-            for (const o of this.queryCircle(hitX, hitY, p.markNetRadius, [])) {
-              if (n >= p.markNet) break;
-              if (!o.alive) continue;
-              o.markT = Math.max(o.markT, p.markNetDur);
-              n++;
-            }
-          }
-          p.pierce--;
-          if (p.pierce <= 0) p.alive = false;
-        }
-      }
-    }
-    let w = 0;
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i];
-      if (p.alive) list[w++] = p;
-      else this.projPool.push(p);
-    }
-    list.length = w;
-  }
-
-  // ---------------- Schaden (Kapitel 6) ----------------
-
-  isImmune(e: Enemy, art: DamageType): boolean {
-    if (e.hackT > 0) return false;
-    if (e.acidStacks >= 3 && (art === "stich" || art === "wucht" || art === "explosion" || art === "energie")) return false;
-    return e.def.immun.includes(art);
-  }
-
-  /**
-   * Ein Treffer. Wendet Immunität, Resistenz, Dämpfung und Boni an und gibt Überschuss an Kinder weiter.
-   * Gibt den tatsächlich verursachten Schaden zurück.
-   */
-  hit(e: Enemy, amount: number, art: DamageType, owner: string, tower: Tower | null, o: { ignoreDamped?: boolean; overflow?: boolean; dot?: boolean; dx?: number; dy?: number } = {}): number {
-    if (!e.alive || amount <= 0) return 0;
-    if (this.isImmune(e, art)) {
-      if (e.immuneFxT <= 0) { e.immuneFxT = 1; this.events.push({ k: "immun", id: e.id, x: e.x, y: e.y, art }); }
-      return 0;
-    }
-    let amt = amount;
-    if (!o.overflow) {
-      if (e.shieldHits > 0) { e.shieldHits--; return 0; }
-      if (e.markT > 0) amt += e.markBonus + (tower ? tower.buffMarkBonus : 0);
-      if (e.stickyT > 0 && (art === "wucht" || art === "stich")) amt += 1;
-      if (e.weakT > 0) amt += Math.min(1, Math.ceil(amt * e.weakPct));
-      const stacks = e.acidStacks;
-      if (stacks > 0) {
-        const f = amt * (1 + e.acidBonus * stacks);
-        const whole = Math.floor(f);
-        e.dmgFrac += f - whole;
-        amt = whole;
-        if (e.dmgFrac >= 1) { amt += 1; e.dmgFrac -= 1; }
-      }
-    }
-    if (e.def.resistent.includes(art)) amt = Math.max(1, Math.floor(amt * 0.5));
-    if (!o.overflow && e.damped && !o.ignoreDamped && e.acidStacks < 3) amt = Math.max(1, amt - 1);
-    return this.deal(e, amt, art, owner, tower, o.dx ?? 0, o.dy ?? 0);
-  }
-
-  private deal(e: Enemy, amt: number, art: DamageType, owner: string, tower: Tower | null, dx: number, dy: number): number {
-    this.stats.schaden[art] = (this.stats.schaden[art] || 0) + Math.min(amt, e.hp);
-    if (tower) tower.counters.schaden += Math.min(amt, e.hp);
-    e.hitFlash = 0.08;
-    if (amt < e.hp) {
-      e.hp -= amt;
-      e.totalHp -= amt;
-      this.events.push({ k: "hit", id: e.id, x: e.x, y: e.y, art, amt, dx, dy });
-      return amt;
-    }
-    // Hülle platzt
-    const overflow = amt - e.hp;
-    const def = e.def;
-    const kerne = kerneForHull(this.c, def.id, e.mods, this.mode);
-    this.pay(owner, kerne, tower);
-    if (def.kind === "waechter") this.pay(owner, this.c.balance.waechterPraemie * def.nummer, tower);
-    if (def.kind === "boss") this.pay(owner, this.c.balance.bossPraemie * def.nummer, tower);
-    this.stats.huellen++;
-    this.stats.getoetet[def.id] = (this.stats.getoetet[def.id] || 0) + 1;
-    if (tower) tower.counters.huellen++;
-    const kids = def.kinder;
-    const total = kids.reduce((a, k) => a + k.anzahl, 0);
-    const firstKid = kids.length ? kids[0].id : null;
-    this.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner });
-    if (!total) {
-      e.alive = false;
-      this.events.push({ k: "kill", id: e.id, unit: def.id, x: e.x, y: e.y });
-      return amt;
-    }
-    // Kinder erzeugen: das erste Kind übernimmt die Identität (gleiche Id), weitere entstehen dahinter
-    const children: Enemy[] = [];
-    const parentState = { dist: e.dist, path: e.path, mods: e.mods.slice() };
-    const inherit = { slowPct: e.slowPct, slowT: e.slowT / 2, markT: e.markT / 2, burnT: e.burnT / 2, burnOwner: e.burnOwner, burnTower: e.burnTower, acid: e.acidT.map((x) => x / 2), hackT: e.hackT / 2, stickyT: e.stickyT / 2, stickySlow: e.stickySlow, weakT: e.weakT / 2 };
-    let n = 0;
-    for (const k of kids) {
-      const kd = this.c.units.get(k.id)!;
-      for (let i = 0; i < k.anzahl; i++) {
-        const reuse = n === 0 ? e : undefined;
-        if (reuse) { const id = e.id; e.reset(); e.id = id; }
-        const childMods = kd.kind === "rostling" && def.kind !== "rostling" ? [] : parentState.mods;
-        const elite = def.id === "R27" ? (["elite"] as ModId[]) : [];
-        const ch = this.makeEnemy(kd, [...new Set([...childMods, ...elite])].slice(0, 2), parentState.path, Math.max(0, parentState.dist - 0.15 * n), reuse);
-        ch.slowPct = inherit.slowPct; ch.slowT = inherit.slowT; ch.markT = inherit.markT; ch.burnT = inherit.burnT; ch.burnOwner = inherit.burnOwner; ch.burnTower = inherit.burnTower;
-        ch.acidT[0] = inherit.acid[0]; ch.acidT[1] = inherit.acid[1]; ch.acidT[2] = inherit.acid[2];
-        ch.hackT = inherit.hackT; ch.stickyT = inherit.stickyT; ch.stickySlow = inherit.stickySlow; ch.weakT = inherit.weakT;
-        ch.hitFlash = 0.08;
-        if (!reuse) this.events.push({ k: "spawn", id: ch.id, unit: kd.id });
-        children.push(ch);
-        n++;
-      }
-    }
-    if (overflow > 0) {
-      const share = Math.floor(overflow / children.length);
-      const rest = overflow - share * children.length;
-      children.forEach((ch, i) => {
-        const a = share + (i === 0 ? rest : 0);
-        if (a > 0) this.hit(ch, a, art, owner, tower, { overflow: true, dx, dy });
-      });
-    }
-    return amt;
-  }
+  strike(e: Enemy, amount: number, art: DamageType, src: HitSrc): number { return strike(this, e, amount, art, src); }
+  deal(e: Enemy, amt: number, art: DamageType, src: HitSrc): number { return deal(this, e, amt, art, src, 0, 0); }
+  abilityCooldownOf(t: Tower): number { return abilityCooldown(t); }
 }
 
 function fail(grund: string, text: string): CommandResult { return { ok: false, grund, text }; }

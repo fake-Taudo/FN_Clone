@@ -1,18 +1,40 @@
 // Kompakte Zustandsbilder für das Rendering (Solo-Worker) und das Netz (Koop).
-import { sellValue, upgradePrice, canUpgradePath } from "./balance";
+import { canUpgradePath } from "./balance";
 import type { Game, GameEvent, Phase } from "./game";
 import type { TargetMode } from "./entities";
-import type { PathId } from "./types";
+import { DAMAGE_TYPES, type PathId } from "./types";
 import type { RoundPreview } from "./waves";
+import { targetModesFor } from "./towerAI";
+import { abilityCooldown, abilityDuration, needsPoint } from "./abilities";
+import { speedOf } from "./enemyAI";
 
-export const EN_STRIDE = 8; // id, unit, x, y, dir, flags, hpFrac, speed
-export const PR_STRIDE = 6; // id, kind, x, y, angle, speed (Zellen/s)
-export const TW_STRIDE = 5; // id, aim, ticksSinceShot, abilityCd, abilityT
+export const EN_STRIDE = 9; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1)
+export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
+export const TW_STRIDE = 7; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT
+export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
+export const DR_STRIDE = 5; // towerId, x, y, angle, big
+export const BM_STRIDE = 6; // towerId, x1, y1, x2, y2, artIndex
 
+/** Statusbits der Rostlinge (Float32 trägt ganze Zahlen bis 2^24 exakt). */
 export const EF = {
   flying: 1, hidden: 2, regen: 4, damped: 8, elite: 16, marked: 32, slowed: 64, frozen: 128,
   burning: 256, acid: 512, rooted: 1024, hacked: 2048, sticky: 4096, weak: 8192, flash: 16384, shield: 32768, camo: 65536,
+  invuln: 1 << 17, kokon: 1 << 18, halt: 1 << 19, reverse: 1 << 20, rust: 1 << 21, revealed: 1 << 22, airborne: 1 << 23,
 } as const;
+
+export interface BossHud {
+  id: number;
+  unit: string;
+  name: string;
+  kind: "waechter" | "boss";
+  hp: number;
+  hpMax: number;
+  phase: number;
+  phaseName: string;
+  /** Schwellen (Anteil der Hülle) der Phasen 2–4. */
+  marks: number[];
+  immun: string[];
+}
 
 export interface TowerView {
   id: number;
@@ -30,6 +52,12 @@ export interface TowerView {
   detects: boolean;
   abilityUnlocked: boolean;
   abilityMax: number;
+  abilityDur: number;
+  /** Fähigkeit braucht einen Zielpunkt auf der Karte. */
+  abilityPoint: boolean;
+  targetModes: TargetMode[];
+  /** Manueller Zielpunkt (nur im Modus „manuell“). */
+  aimAt: [number, number] | null;
   counters: { schaden: number; huellen: number; kerne: number };
   next: Record<PathId, { price: number; ok: boolean; grund?: string } | null>;
 }
@@ -49,6 +77,8 @@ export interface Hud {
   clearing: { id: string; t: number }[];
   removed: string[];
   enemies: number;
+  heartShield: number;
+  boss: BossHud | null;
 }
 
 export interface Snapshot {
@@ -59,6 +89,12 @@ export interface Snapshot {
   prN: number;
   tw: Float32Array;
   twN: number;
+  zn: Float32Array;
+  znN: number;
+  dr: Float32Array;
+  drN: number;
+  bm: Float32Array;
+  bmN: number;
   ev: GameEvent[];
   hud: Hud;
   towers: TowerView[] | null;
@@ -72,13 +108,14 @@ export function towerViews(g: Game): TowerView[] {
       const can = canUpgradePath(t.levels, p);
       if (!can.ok && can.grund === "max") { next[p] = null; continue; }
       const stufe = t.levels[p] + 1;
-      next[p] = stufe > 5 ? null : { price: upgradePrice(g.c, t.def, p, stufe, g.mode), ok: can.ok, grund: can.grund };
+      next[p] = stufe > 5 ? null : { price: g.upgradeCost(t, p, stufe), ok: can.ok, grund: can.grund };
     }
     return {
       id: t.id, typ: t.def.id, x: t.x, y: t.y, r: t.r, owner: t.owner, levels: { ...t.levels }, target: t.target,
-      invested: t.invested, sell: sellValue(t.invested, g.mode), range: t.range, minRange: t.stats.minReichweite,
+      invested: t.invested, sell: g.sellFor(t), range: t.range, minRange: t.stats.minReichweite,
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
-      abilityMax: t.def.aktiv.abklingzeit * (t.mainPath === "B" ? 0.8 : 1),
+      abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
+      targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
       counters: { ...t.counters }, next,
     };
   });
@@ -105,6 +142,24 @@ export function makeHud(g: Game): Hud {
     clearing: g.clearing.map((c) => ({ id: c.id, t: c.t })),
     removed: [...g.removed],
     enemies: g.enemies.length,
+    heartShield: g.heartShield,
+    boss: bossHud(g),
+  };
+}
+
+/** Größter lebender Wächter/Boss für die Lebensleiste oben. */
+function bossHud(g: Game): BossHud | null {
+  let best = null as Game["enemies"][number] | null;
+  for (const e of g.enemies) {
+    if (!e.alive || e.def.kind === "rostling") continue;
+    if (!best || (e.def.kind === "boss" && best.def.kind !== "boss") || (e.def.kind === best.def.kind && e.hp > best.hp)) best = e;
+  }
+  if (!best) return null;
+  const ph = best.def.phasen;
+  return {
+    id: best.id, unit: best.def.id, name: best.def.name, kind: best.def.kind as "waechter" | "boss",
+    hp: best.hp, hpMax: best.hpMax, phase: best.phase, phaseName: ph.length ? ph[best.phase].name : "",
+    marks: ph.slice(1).map((p) => p.ab), immun: best.immunOverride ? best.immunOverride.slice() : best.immun.slice(),
   };
 }
 
@@ -115,7 +170,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     if (!e.alive) continue;
     let f = 0;
     if (e.flying) f |= EF.flying;
-    if (e.hidden && e.revealT <= 0) f |= EF.hidden;
+    if (e.hidden && e.revealT <= 0 && g.revealAllT <= 0) f |= EF.hidden;
     if (e.camo) f |= EF.camo;
     if (e.regen) f |= EF.regen;
     if (e.damped) f |= EF.damped;
@@ -131,6 +186,13 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     if (e.weakT > 0) f |= EF.weak;
     if (e.hitFlash > 0) f |= EF.flash;
     if (e.shieldHits > 0) f |= EF.shield;
+    if (e.invulnT > 0) f |= EF.invuln;
+    if (e.kokonT > 0) f |= EF.kokon;
+    if (e.haltT > 0) f |= EF.halt;
+    if (e.revT > 0) f |= EF.reverse;
+    if (e.rustT > 0) f |= EF.rust;
+    if (e.hidden && (e.revealT > 0 || g.revealAllT > 0)) f |= EF.revealed;
+    if (e.airT > 0) f |= EF.airborne;
     const o = n * EN_STRIDE;
     en[o] = e.id;
     en[o + 1] = e.def.index;
@@ -138,8 +200,9 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     en[o + 3] = e.y;
     en[o + 4] = e.dir;
     en[o + 5] = f;
-    en[o + 6] = e.hp / Math.max(1, e.def.huelleHp + (e.elite ? 1 : 0));
-    en[o + 7] = g.speedOf(e);
+    en[o + 6] = e.hp / Math.max(1, e.hpMax);
+    en[o + 7] = speedOf(e);
+    en[o + 8] = e.airT > 0 ? Math.sin(Math.PI * Math.min(1, 1 - e.airT / 0.4)) : 0;
     n++;
   }
   const pr = new Float32Array(Math.max(1, g.projectiles.length) * PR_STRIDE);
@@ -148,18 +211,54 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     if (!p.alive) continue;
     const o = m * PR_STRIDE;
     pr[o] = p.id; pr[o + 1] = p.kind; pr[o + 2] = p.x; pr[o + 3] = p.y; pr[o + 4] = Math.atan2(p.vy, p.vx); pr[o + 5] = Math.hypot(p.vx, p.vy);
+    pr[o + 6] = p.z; pr[o + 7] = p.look;
     m++;
   }
   const tw = new Float32Array(Math.max(1, g.towers.length) * TW_STRIDE);
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
+    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT;
   });
+  const zn = new Float32Array(Math.max(1, g.zones.length) * ZN_STRIDE);
+  let zN = 0;
+  for (const z of g.zones) {
+    if (!z.alive) continue;
+    const o = zN * ZN_STRIDE;
+    zn[o] = z.id; zn[o + 1] = z.kind; zn[o + 2] = z.x; zn[o + 3] = z.y; zn[o + 4] = z.r;
+    zn[o + 5] = z.mine ? (z.armed > 0 ? 0 : 1) : Math.max(0, 1 - z.t / Math.max(0.01, z.dur));
+    zn[o + 6] = DAMAGE_TYPES.indexOf(z.art);
+    zN++;
+  }
+  let dCount = 0, bCount = 0;
+  for (const t of g.towers) { dCount += t.drones.length; bCount += t.beam.length * (g.phase === "kampf" ? 1 : 0); }
+  const dr = new Float32Array(Math.max(1, dCount) * DR_STRIDE);
+  const bm = new Float32Array(Math.max(1, bCount) * BM_STRIDE);
+  let dN = 0, bN = 0;
+  for (const t of g.towers) {
+    for (const d of t.drones) {
+      const o = dN * DR_STRIDE;
+      dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.angle; dr[o + 4] = d.big ? 1 : 0;
+      dN++;
+    }
+    if (g.phase !== "kampf" || !t.beam.length || g.tickCount - t.lastShot > 2) continue;
+    const s = t.s;
+    for (const id of t.beam) {
+      const e = g.enemyById(id);
+      if (!e) continue;
+      const o = bN * BM_STRIDE;
+      let x2 = e.x, y2 = e.y;
+      if (s.linie > 1) { const a = Math.atan2(e.y - t.y, e.x - t.x); x2 = t.x + Math.cos(a) * t.range; y2 = t.y + Math.sin(a) * t.range; }
+      bm[o] = t.id; bm[o + 1] = t.x; bm[o + 2] = t.y; bm[o + 3] = x2; bm[o + 4] = y2; bm[o + 5] = DAMAGE_TYPES.indexOf(s.art);
+      bN++;
+    }
+  }
   const ev = g.events;
   g.events = [];
   return {
     tick: g.tickCount,
     en, enN: n, pr, prN: m, tw, twN: g.towers.length,
+    zn, znN: zN, dr, drN: dN, bm, bmN: bN,
     ev,
     hud: makeHud(g),
     towers: g.towerVersion !== lastTowerVersion ? towerViews(g) : null,

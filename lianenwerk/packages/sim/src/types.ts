@@ -136,15 +136,45 @@ export interface BalanceFile {
 // ---------- Türme ----------
 
 export type StatKey =
-  | "reichweite" | "schaden" | "rate" | "durchschlag" | "projektile" | "faecher" | "salve"
-  | "streuung" | "projektilTempo" | "flaeche" | "dauer" | "staerke" | "minReichweite";
+  | "reichweite" | "minReichweite" | "schaden" | "rate" | "durchschlag" | "projektile" | "faecher" | "salve"
+  | "streuung" | "projektilTempo" | "flaeche" | "dauer" | "staerke"
+  | "sprunge" | "sprungweite" | "kegel" | "ziele" | "linie" | "drehrate" | "trefferRadius"
+  | "zoneRadius" | "zoneDauer" | "zoneIntervall" | "zoneSchaden"
+  | "minenMax" | "drohnen" | "drohnenTempo" | "drohnenReichweite"
+  | "zweitSchaden" | "zweitRadius" | "splitter" | "splitterSchaden"
+  | "auraRadius" | "kerneBonus" | "art" | "zweitArt" | "zoneArt";
+
+/** Statuseffekte, die Türme verursachen können (Kapitel 6.6). */
+export type StatusId =
+  | "langsam" | "frost" | "brand" | "saeure" | "wurzel" | "hack" | "mark" | "klebrig" | "schwach"
+  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre";
+
+export interface StatusParams {
+  dauer?: number;
+  staerke?: number;
+  chance?: number;
+  nurFlieger?: boolean;
+  schaden?: number;
+  intervall?: number;
+  stapel?: number;
+  bonus?: number;
+  weite?: number;
+  bossMax?: number;
+  bossFaktor?: number;
+  sperre?: number;
+  radius?: number;
+  [k: string]: number | boolean | string | undefined;
+}
 
 export interface EffectDef {
   stat?: StatKey;
-  modus: "set" | "add" | "mul" | "flag" | "spezial";
+  modus: "set" | "add" | "mul" | "flag" | "spezial" | "status" | "buff" | "feld" | "bonus";
   wert?: number | string | boolean;
   flag?: string;
   spezial?: string;
+  status?: StatusId;
+  /** Bei modus "status": wirkt beim Treffer (Standard) oder in der Zone. */
+  ort?: "treffer" | "zone";
   param?: Record<string, number | string | boolean | string[]>;
 }
 
@@ -158,12 +188,16 @@ export interface UpgradeDef {
   optik?: string;
 }
 
+export type AttackType =
+  | "hitscan" | "geradlinig" | "verfolgend" | "wurf" | "prallend" | "strahl" | "puls" | "kegel"
+  | "minen" | "drohnen" | "aura" | "keiner";
+
 export interface AttackDef {
   art: DamageType;
   schaden: number;
   rate: number;
   durchschlag: number;
-  typ: "hitscan" | "geradlinig" | "verfolgend" | "wurf" | "prallend" | "zone" | "aura" | "keiner";
+  typ: AttackType;
   trifft: ("boden" | "luft")[];
   erkennung: boolean;
   projektilTempo?: number;
@@ -172,6 +206,22 @@ export interface AttackDef {
   salve?: number;
   streuung?: number;
   flaeche?: number;
+  sprunge?: number;
+  sprungweite?: number;
+  kegel?: number;
+  ziele?: number;
+  linie?: number;
+  drehrate?: number;
+  zone?: { radius: number; dauer: number; intervall: number; schaden: number; art?: DamageType };
+  minenMax?: number;
+  drohnen?: number;
+  drohnenTempo?: number;
+  drohnenReichweite?: number;
+  auraRadius?: number;
+  status?: Partial<Record<StatusId, StatusParams>>;
+  zoneStatus?: Partial<Record<StatusId, StatusParams>>;
+  buff?: Record<string, number | boolean | string>;
+  feld?: Record<string, number | boolean | string>;
 }
 
 export interface AbilityDef {
@@ -182,6 +232,8 @@ export interface AbilityDef {
   dauer: number;
   abklingzeit: number;
   zielpunkt?: boolean;
+  icon?: string;
+  sound?: string;
   wirkung: { typ: string; [k: string]: unknown };
 }
 

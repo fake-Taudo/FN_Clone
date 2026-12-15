@@ -3,7 +3,7 @@
 import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { PathId, TowerDef } from "@sim/types";
-import { TARGET_MODES, TARGET_NAME, type TargetMode } from "@sim/entities";
+import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { statDiff } from "@sim/towerStats";
 import { drawTowerIcon, PATH_COLOR } from "../render/towerArt";
 import { button, fmtInt, h } from "./dom";
@@ -89,7 +89,7 @@ export class TowerPanel {
     const v = this.view!, def = this.def;
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
-    const key = JSON.stringify([v.id, v.levels, v.target, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey]);
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey]);
     if (key === this.key) return;
     this.key = key;
     const b = this.body;
@@ -103,9 +103,10 @@ export class TowerPanel {
     b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), close));
 
     // Zielmodi
-    if (def.angriff.typ !== "keiner") {
+    if (v.targetModes.length) {
       const row = h("div", { class: "tp-targets", attrs: { role: "radiogroup", "aria-label": "Zielmodus" } });
-      for (const m of TARGET_MODES) {
+      if (v.targetModes.length > 4) row.classList.add("many");
+      for (const m of v.targetModes) {
         const btn = button("tp-tgt" + (v.target === m ? " on" : ""), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => this.act.target(v.id, m), "Ziel: " + TARGET_NAME[m] + " (Tab)");
         btn.setAttribute("role", "radio");
         btn.setAttribute("aria-checked", String(v.target === m));

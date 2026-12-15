@@ -37,5 +37,5 @@ self.onmessage = (ev: MessageEvent<In>) => {
 function post() {
   if (!host) return;
   const s = host.snapshot();
-  (self as unknown as Worker).postMessage({ t: "snap", snap: s, alpha: host.alpha, speed: host.speed, paused: host.paused }, [s.en.buffer, s.pr.buffer, s.tw.buffer]);
+  (self as unknown as Worker).postMessage({ t: "snap", snap: s, alpha: host.alpha, speed: host.speed, paused: host.paused }, [s.en.buffer, s.pr.buffer, s.tw.buffer, s.zn.buffer, s.dr.buffer, s.bm.buffer]);
 }

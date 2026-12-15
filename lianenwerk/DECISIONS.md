@@ -79,3 +79,86 @@ Jede wichtige Entscheidung mit Datum, Frage, Entscheidung und kurzer Begründung
 ## 2026-12-15 · Schriften im Spiel
 
 **Entscheidung:** Die `@font-face`-Regeln stehen direkt in `packages/client/index.html` und zeigen relativ auf `fonts/` (aus `public/`), damit Vite die Pfade nicht umschreibt und die vorab geladene 600er-Schrift nicht doppelt geladen wird.
+
+## 2026-12-15 · Phase 2: Aufteilung der Simulation in Module
+
+**Entscheidung:** Die Simulation ist in Module mit freien Funktionen aufgeteilt (`combat`, `enemyAI`, `towerAI`, `projectiles`, `abilities`), die jeweils das `Game` übergeben bekommen. Die Felder von `Game` sind dafür öffentlich. `game.ts` enthält nur noch Befehle, Rundenablauf, Pools, Raumraster und die feste Tick-Reihenfolge: Hindernisse → Turm-Timer → geplante Wirkungen → (Bauphase: nur Geschosse) → Spawns → Rostlinge (Status, Bewegung, Durchbruch) → Raster → Auren → Felder → Buffs → Zonen → Türme → Geschosse → Rundenende.
+**Begründung:** Eine Klasse mit allen Regeln wäre über 3000 Zeilen lang geworden. Freie Funktionen sind einzeln testbar, und die feste Reihenfolge hält den Ablauf deterministisch (Koop-Prüfsummen in Phase 7).
+
+## 2026-12-15 · Angriffsarten und Wirkungsvokabular
+
+**Entscheidung:** Türme beschreiben ihr Verhalten nur mit Daten. Es gibt die Angriffsarten `hitscan` (mit Kettenblitz über `sprunge`/`sprungweite`), `geradlinig`, `verfolgend`, `wurf` (Bogen, Fläche, liegende Zone), `prallend`, `strahl` (Tick-Schaden, Linie, Fokus, Drehrate), `puls`, `kegel`, `minen` (Modi „weit vorn“, „nah am Turm“, „verstreut“), `drohnen`, `aura` und `keiner`. Upgrades ändern Werte mit den Modi `set`/`add`/`mul`/`flag`/`spezial` und zusätzlich `status` (Treffer- oder Zonen-Status), `buff` (Aura für Nachbartürme), `feld` (Wirkung auf Rostlinge im Radius) und `bonus` (Schaden gegen Ziele mit einer Eigenschaft). Der Validator lässt nur Namen zu, die die Simulation kennt (`KNOWN_*` in `towerStats.ts`).
+**Begründung:** 9.1 verlangt Daten statt Code. Ein festes Vokabular erlaubt die 405 Upgrades aus Phase 3 ohne Sonderfälle je Turm. Neue Wörter kommen nur zusammen mit Code und Test dazu.
+
+## 2026-12-15 · Status-Regeln im Detail
+
+**Entscheidung:**
+- Statuseffekte wirken nur, wenn der Treffer nicht an einer Immunität abprallt. Ein Treffer mit 0 Schaden (z. B. reine Status-Türme) wird nicht blockiert.
+- Wächter bekommen Statusdauern ×0,75, Bosse ×0,5.
+- Verlangsamungen aus mehreren Quellen addieren sich nicht: Es gilt der stärkste Wert, gedeckelt bei −80 %. Bei Bossen wirkt Verlangsamung zur Hälfte.
+- Geschwächt erhöht den Schaden um 15 %, aufgerundet und höchstens +1 je Treffer bzw. +⌊pct/0,125⌋.
+- Teilbeträge aus Prozent-Boni (Klebrig, Säure, Boss-Schwäche) werden je Rostling gesammelt.
+- Kinder erben beim Platzen laufende Status samt Brandtakt, Auftausperre und Rostfraß.
+**Begründung:** Kapitel 6.6 lässt diese Fälle offen. Mit diesen Regeln sind Status nachvollziehbar und lassen sich nicht ausnutzen. Ohne Vererbung könnte man Einfrieren durch Platzenlassen umgehen.
+
+## 2026-12-15 · Buff-Stapelung von Unterstützern
+
+**Entscheidung:** Buffs vom gleichen Turmtyp stapeln nicht, es gilt der höchste Wert. Buffs verschiedener Typen addieren sich. Ausnahmen:
+- Schutz vor Betäubung und Preisnachlass nehmen den günstigsten Wert.
+- `rateFaktor` wirkt multiplikativ.
+
+Die Buffs werden nur neu berechnet, wenn sich etwas ändert: Bauen, Upgrade, Verkauf oder Start bzw. Ende einer Fähigkeit.
+**Begründung:** 5.8 verbietet unendliche Stapel. Die Neuberechnung nur bei Änderungen hält die Tick-Kosten auch mit 60 Türmen niedrig.
+
+## 2026-12-15 · Weichen, Mündungen und Restweg
+
+**Entscheidung:**
+- An Weichen verteilen sich Rostlinge reihum (Zähler je Weiche), nicht per Zufall.
+- Für „Erster/Letzter“ zählt der kürzeste Restweg über alle Abzweigungen. Mündungen werden mitgerechnet und zwischengespeichert.
+**Begründung:** Reihum ist deterministisch ohne zusätzlichen Zufallsstrom und auf jedem Ast gleich fair. Mit dem kürzesten Restweg zielen Türme an Weichen auf den Rostling, der dem Herzbaum wirklich am nächsten ist.
+
+## 2026-12-15 · Kerne-Boni, Herzbaum-Schild und Heilung
+
+**Entscheidung:**
+- Kerne-Boni wirken additiv auf die Kerne je Hülle. Quellen: Upgrade-Wert `kerneBonus`, Buff `kerne`, Anführer-Spezial. Wächter und Bosse zahlen ihre Prämie aus `balance.json`.
+- Im Koop gilt standardmäßig „Verursacher“, wahlweise „geteilt“.
+- Herzbaum-Pflege (`pflege`) kann einen Schild (fängt die ersten n Leben einer Runde ab), Heilung am Rundenende und ein höheres Maximum (`maxPlus`, nicht stapelbar) geben. Das HUD zeigt den Schild als „+n“ neben den Leben.
+**Begründung:** 5.4/7.5. Ein Maximum verhindert, dass sich Leben ohne Grenze ansammeln.
+
+## 2026-12-15 · Wächter, Bosse und Sprünge
+
+**Entscheidung:**
+- Wächter- und Boss-Fähigkeiten stehen als Daten in `enemies.json`. Wächter: Schildring, Auren, Immunitätswechsel. Boss-Phasen: Abwurf, Ruf, Hitze-Aura, Netz, Kokon, Tarn-Aura, Schmelzspur, Zündung, Sperre, Rotation, Schildring, Tempo, Schwäche.
+- Ein Phasenwechsel macht 0,8 s unverwundbar, der Boss steht dabei. Er überspringt nie eine Phase, auch bei großem Einzelschaden.
+- Ein Sprung (R23, W2) ist eine 0,4 s lange Flugphase. In der Luft treffen nur Türme mit Lufttreffer.
+- Betäubung von Türmen lässt sich durch Unterstützer abschwächen oder verhindern. Ausnahme: „unblockbare“ Boss-Fähigkeiten.
+**Begründung:** Kapitel 7. Ein Sprung als Flugphase passt zum Flieger-System, ohne eigenen Sonderfall in der Zielwahl.
+
+## 2026-12-15 · Fähigkeiten
+
+**Entscheidung:**
+- Eine Fähigkeit wird mit Stufe 4 in irgendeinem Pfad freigeschaltet und ist sofort bereit.
+- Hauptpfad B senkt die Abklingzeit um 20 %. Hauptpfad C verlängert Dauer bzw. Radius um 25 %.
+- Wirkungsarten: Werte während der Dauer, Aura während der Dauer, Fläche, Einschläge, Zonen, Heilen, nächster Schuss, Kranz, Kreisel, Minen.
+- Fähigkeiten mit Zielpunkt fragen im Client nach einem Punkt (Fadenkreuz, Esc bricht ab). Die Simulation begrenzt den Punkt auf die Reichweite.
+- Den manuellen Zielmodus (Mörser) bedient man genauso.
+**Begründung:** 5.9. Die Begrenzung in der Simulation verhindert Schummeln im Koop.
+
+## 2026-12-15 · Snapshot-Format ab Phase 2
+
+**Entscheidung:** Rostlinge haben 9 Werte (zusätzlich Sprunghöhe). Neue Statusbits gibt es für unverwundbar, Kokon, Halt, rückwärts, Rostfraß, enthüllt und in der Luft; sie reichen bis 2²³, was Float32 exakt darstellt. Weitere Werte:
+- Geschosse: 8 Werte (zusätzlich Wurfhöhe und Optik).
+- Türme: 7 Werte (zusätzlich Betäubung und Fokuszeit).
+- Neue Felder für Zonen (7), Drohnen (5) und Strahlen (6).
+- Das HUD enthält die Boss-Leiste (Name, Phase, Schwellen, aktuelle Immunitäten) und den Herzbaum-Schild.
+- Turmansichten enthalten erlaubte Zielmodi, Zielpunkt-Bedarf und den manuellen Zielpunkt.
+
+Alle Typed Arrays werden ohne Kopie aus dem Worker übertragen.
+**Begründung:** Der Renderer braucht diese Daten, um alles zu zeigen, was die Simulation tut. Feste Schrittweiten halten den Snapshot kompakt für Koop (Phase 7).
+
+## 2026-12-15 · Testtürme und Dauerlauf
+
+**Entscheidung:**
+- Die Systemtests nutzen eigene Testtürme X01–X18 und Testkarten mit gerader Linie und Weiche (`tests/fixtures.ts`), nicht die echten Türme.
+- Ein Dauerlauf-Test spielt 60 Runden mit 26 gemischten Testtürmen. Er prüft, dass die Partie endet, dass Wächter und Bosse erscheinen und fallen und dass Phasenwechsel stattfinden. Außerdem gelten Obergrenzen für die Zahl der Objekte.
+**Begründung:** Die Regeln aus Kapitel 5–8 sollen unabhängig von den Balance-Werten der echten Türme belegt sein. Die echten Türme kommen in Phase 3 und werden in Phase 10 kalibriert; die Systemtests bleiben dabei stabil.

@@ -4,7 +4,8 @@
 import Ajv, { type ErrorObject } from "ajv";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KNOWN_ABILITY_EFFECTS, KNOWN_FLAGS, KNOWN_SPEZIAL } from "../packages/sim/src/towerStats";
+import { KNOWN_ABILITY_EFFECTS, KNOWN_BONUS, KNOWN_BUFF, KNOWN_FELD, KNOWN_FLAGS, KNOWN_SPEZIAL, KNOWN_STATUS } from "../packages/sim/src/towerStats";
+import type { EffectDef } from "../packages/sim/src/types";
 import { readAll, readJson, type RawData } from "./lib/dataFiles";
 
 export interface Report { errors: string[]; checked: string[] }
@@ -39,6 +40,16 @@ export function validateData(d: RawData = readAll()): Report {
   }
   if (errors.length) return { errors, checked };
 
+  /** Prüft, ob die Simulation ein Upgrade-Element kennt. */
+  function checkEffect(where: string, e: EffectDef): void {
+    if (e.modus === "spezial" && !KNOWN_SPEZIAL.includes(e.spezial!)) errors.push(`${where}: unbekanntes Spezialverhalten „${e.spezial}“`);
+    if (e.modus === "flag" && !KNOWN_FLAGS.includes(e.flag!)) errors.push(`${where}: unbekanntes Flag „${e.flag}“`);
+    if (e.modus === "status" && !KNOWN_STATUS.includes(e.status!)) errors.push(`${where}: unbekannter Status „${e.status}“`);
+    if (e.modus === "buff") for (const k of Object.keys(e.param || {})) if (!KNOWN_BUFF.includes(k)) errors.push(`${where}: unbekannter Buff „${k}“`);
+    if (e.modus === "feld") for (const k of Object.keys(e.param || {})) if (!KNOWN_FELD.includes(k) && k !== "radius") errors.push(`${where}: unbekanntes Feld „${k}“`);
+    if (e.modus === "bonus" && !KNOWN_BONUS.includes(String(e.param?.ziel))) errors.push(`${where}: unbekanntes Bonus-Ziel „${e.param?.ziel}“`);
+  }
+
   // ---------- Eindeutige IDs ----------
   const seen = new Map<string, string>();
   const unique = (id: string, where: string) => {
@@ -53,12 +64,18 @@ export function validateData(d: RawData = readAll()): Report {
       const want = `${t.id}${p}${i + 1}`;
       if (u.id !== want) errors.push(`${t.id}: Upgrade ${u.id} steht an Stelle ${want}`);
       if (!u.text.trim() || !u.icon.trim() || !u.sound.trim()) errors.push(`${u.id}: Text, Icon oder Sound fehlt`);
-      for (const e of u.effekte) {
-        if (e.modus === "spezial" && !KNOWN_SPEZIAL.includes(e.spezial!)) errors.push(`${u.id}: unbekanntes Spezialverhalten „${e.spezial}“`);
-        if (e.modus === "flag" && !KNOWN_FLAGS.includes(e.flag!)) errors.push(`${u.id}: unbekanntes Flag „${e.flag}“`);
-      }
+      for (const e of u.effekte) checkEffect(u.id, e);
     });
-    if (!KNOWN_ABILITY_EFFECTS.includes(t.aktiv.wirkung.typ)) errors.push(`${t.aktiv.id}: unbekannte Fähigkeits-Wirkung „${t.aktiv.wirkung.typ}“`);
+    const w = t.aktiv.wirkung;
+    if (!KNOWN_ABILITY_EFFECTS.includes(w.typ)) errors.push(`${t.aktiv.id}: unbekannte Fähigkeits-Wirkung „${w.typ}“`);
+    if (w.typ === "statsWaehrend") for (const e of (w.effekte as EffectDef[]) || []) checkEffect(t.aktiv.id, e);
+    if (w.status) for (const k of Object.keys(w.status as object)) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.aktiv.id}: unbekannter Status „${k}“`);
+    if (w.buff) for (const k of Object.keys(w.buff as object)) if (!KNOWN_BUFF.includes(k)) errors.push(`${t.aktiv.id}: unbekannter Buff „${k}“`);
+    if (w.feld) for (const k of Object.keys(w.feld as object)) if (!KNOWN_FELD.includes(k)) errors.push(`${t.aktiv.id}: unbekanntes Feld „${k}“`);
+    for (const k of Object.keys(t.angriff.status || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.id}: unbekannter Status „${k}“`);
+    for (const k of Object.keys(t.angriff.zoneStatus || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.id}: unbekannter Zonen-Status „${k}“`);
+    for (const k of Object.keys(t.angriff.buff || {})) if (!KNOWN_BUFF.includes(k)) errors.push(`${t.id}: unbekannter Buff „${k}“`);
+    for (const k of Object.keys(t.angriff.feld || {})) if (!KNOWN_FELD.includes(k)) errors.push(`${t.id}: unbekanntes Feld „${k}“`);
     if (!t.aktiv.id.startsWith(t.id + "_")) errors.push(`${t.aktiv.id}: Fähigkeits-ID muss mit ${t.id}_ beginnen`);
   }
   const nums = d.towers.tuerme.map((t) => t.id);

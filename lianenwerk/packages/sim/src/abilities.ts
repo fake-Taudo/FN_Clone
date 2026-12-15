@@ -1,0 +1,185 @@
+// Aktive Fähigkeiten (5.8 und 9.2): freigeschaltet ab Stufe 4, Hauptpfad färbt sie (B: Abklingzeit −20 %, C: Dauer bzw. Radius +25 %).
+import { applyStatuses, strike, type HitSrc } from "./combat";
+import { PK, type Enemy, type Tower } from "./entities";
+import type { Game } from "./game";
+import { explode } from "./projectiles";
+import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
+import { computeStats, type TowerStats } from "./towerStats";
+import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
+
+type W = Record<string, unknown>;
+
+/** Ist die Wirkung zielgerichtet (Zielpunkt wählen)? */
+export function needsPoint(t: Tower): boolean { return !!t.def.aktiv.zielpunkt; }
+
+export function abilityDuration(t: Tower): number { return t.def.aktiv.dauer * (t.mainPath === "C" ? 1.25 : 1); }
+export function abilityCooldown(t: Tower): number { return t.def.aktiv.abklingzeit * (t.mainPath === "B" ? 0.8 : 1); }
+const radiusF = (t: Tower) => (t.mainPath === "C" ? 1.25 : 1);
+
+function statusMap(w: W): Map<StatusId, StatusParams> {
+  return new Map(Object.entries((w.status as Record<string, StatusParams>) || {}) as [StatusId, StatusParams][]);
+}
+
+/** Löst die Fähigkeit aus. Prüfungen (Besitz, Freischaltung, Abklingzeit) macht Game.command. */
+export function activate(g: Game, t: Tower, x?: number, y?: number): void {
+  const a = t.def.aktiv;
+  const w = a.wirkung as W & { typ: string };
+  t.abilityT = abilityDuration(t);
+  t.abilityCd = abilityCooldown(t);
+  const src = srcFor(t);
+  let px = x ?? t.x, py = y ?? t.y;
+  if (a.zielpunkt) {
+    const d = Math.hypot(px - t.x, py - t.y);
+    if (d > t.range && t.range < 900) { px = t.x + ((px - t.x) / d) * t.range; py = t.y + ((py - t.y) / d) * t.range; }
+  }
+  g.events.push({ k: "ability", tower: t.id, name: a.name, x: px, y: py });
+  switch (w.typ) {
+    case "statsWaehrend":
+      t.abilityStats = computeStats(t.def, t.levels, (w.effekte as EffectDef[]) || []);
+      g.buffDirty = true;
+      break;
+    case "auraWaehrend":
+      g.buffDirty = true;
+      if (w.global) g.revealAllT = Math.max(g.revealAllT, t.abilityT);
+      break;
+    case "flaeche": {
+      const r = Number(w.radius ?? t.range) * radiusF(t);
+      const cx = a.zielpunkt ? px : t.x, cy = a.zielpunkt ? py : t.y;
+      const st = statusMap(w);
+      const dmg = Number(w.schaden ?? 0);
+      const art = (w.art as DamageType) || t.s.art;
+      g.events.push({ k: "blast", tower: t.id, x: cx, y: cy, r, art });
+      for (const e of g.queryCircle(cx, cy, r, [])) {
+        if (w.nurBoden && e.offGround) continue;
+        if (dmg > 0) strike(g, e, dmg, art, src, { area: true, noStatus: true });
+        if (e.alive && st.size) applyStatuses(g, e, st, src);
+      }
+      break;
+    }
+    case "einschlaege": {
+      const n = Math.max(1, Number(w.anzahl ?? 1));
+      const dur = Number(w.dauer ?? 0);
+      for (let i = 0; i < n; i++) {
+        const delay = n > 1 ? (dur * i) / n : 0;
+        g.schedule(delay, () => impactAt(g, t.id, w, px, py));
+      }
+      break;
+    }
+    case "zonen": {
+      const n = Math.max(1, Number(w.anzahl ?? 1));
+      const zs = zoneStats(t, w);
+      for (let i = 0; i < n; i++) {
+        let zx = px, zy = py, path = "", dist = 0;
+        if (w.ziel === "weg" || !a.zielpunkt) {
+          const pts = pathPointsInRange(g, t);
+          if (!pts.length) break;
+          const p = pts[Math.floor(((i + g.rng.next()) / n) * pts.length) % pts.length];
+          zx = p.x; zy = p.y; path = p.path; dist = p.dist;
+        }
+        const z = g.addZone({
+          kind: Number(w.optik ?? 0), x: zx, y: zy, r: Number(w.radius ?? 1) * (a.zielpunkt ? radiusF(t) : 1), dur: Number(w.dauerZone ?? w.zoneDauer ?? 5),
+          interval: Number(w.intervall ?? 0.5), damage: Number(w.schaden ?? 0), art: (w.art as DamageType) || zs.zoneArt,
+          owner: t.owner, tower: t.id, stats: zs, hitAir: !!w.luft,
+        });
+        z.path = path; z.dist = dist;
+      }
+      break;
+    }
+    case "heilen":
+      g.heal(Number(w.leben ?? 10));
+      break;
+    case "naechsterSchuss":
+      t.nextShot = Number(w.schaden ?? 1);
+      break;
+    case "kranz": {
+      const n = Number(w.anzahl ?? 12), salven = Math.max(1, Number(w.salven ?? 1)), dur = Number(w.dauer ?? 0);
+      for (let i = 0; i < salven; i++) g.schedule(salven > 1 ? (dur * i) / salven : 0, () => { const tt = g.towerById(t.id); if (tt) ring(g, tt, n, PK.gerade); });
+      break;
+    }
+    case "kreisel": {
+      const n = Number(w.anzahl ?? 6), r = Number(w.radius ?? 3), dur = t.abilityT, dmg = Number(w.schaden ?? 1);
+      const steps = Math.ceil(dur / 0.2);
+      const lastHit = new Map<number, number>();
+      for (let k = 0; k < steps; k++) {
+        g.schedule(k * 0.2, () => {
+          const tt = g.towerById(t.id);
+          if (!tt) return;
+          const ang = g.tickCount * 0.08;
+          for (let b = 0; b < n; b++) {
+            const bx = tt.x + Math.cos(ang + (b / n) * Math.PI * 2) * r, by = tt.y + Math.sin(ang + (b / n) * Math.PI * 2) * r;
+            for (const e of g.queryCircle(bx, by, 0.6, [])) {
+              const last = lastHit.get(e.id) ?? -99;
+              if (g.tickCount - last < 15) continue;
+              lastHit.set(e.id, g.tickCount);
+              strike(g, e, dmg, tt.s.art, srcFor(tt), { area: true, noStatus: true });
+            }
+          }
+        });
+      }
+      g.events.push({ k: "kreisel", tower: t.id, n, r, dauer: dur });
+      break;
+    }
+    case "minen": {
+      const n = Number(w.anzahl ?? 8);
+      const pts = pathPointsInRange(g, t);
+      for (let i = 0; i < n && pts.length; i++) {
+        const p = pts[Math.floor(g.rng.next() * pts.length)];
+        placeMine(g, t, p.x, p.y);
+      }
+      break;
+    }
+  }
+  g.towerVersion++;
+}
+
+/** Zonen-Werte für Fähigkeiten-Zonen: Turmwerte mit eigenem Zonen-Status. */
+function zoneStats(t: Tower, w: W): TowerStats {
+  const s = computeStats(t.def, t.levels);
+  s.zoneStatus = statusMap(w);
+  if (w.art) s.zoneArt = w.art as DamageType;
+  return s;
+}
+
+/** Ein geplanter Einschlag (Raketenschauer, Granaten, Blitze, Tiefenbomben). */
+function impactAt(g: Game, towerId: number, w: W, px: number, py: number): void {
+  const t = g.towerById(towerId);
+  if (!t || g.phase !== "kampf") return;
+  const src: HitSrc = srcFor(t);
+  const r = Number(w.radius ?? 1) * radiusF(t);
+  const dmg = Number(w.schaden ?? t.s.schaden);
+  const art = (w.art as DamageType) || t.s.art;
+  let x = px, y = py;
+  switch (w.ziel) {
+    case "zufall": {
+      const list = g.queryCircle(t.x, t.y, t.range, []).filter((e) => !e.offGround || t.s.trifftLuft);
+      if (!list.length) return;
+      const e = list[Math.floor(g.rng.next() * list.length)];
+      x = e.x; y = e.y;
+      g.events.push({ k: "zap", tower: t.id, art, pts: [t.x, t.y - 0.2, x, y] });
+      break;
+    }
+    case "weg": {
+      const pts = pathPointsInRange(g, t);
+      if (!pts.length) return;
+      const p = pts[Math.floor(g.rng.next() * pts.length)];
+      x = p.x; y = p.y;
+      break;
+    }
+    case "ziel": {
+      const e: Enemy | null = pickTarget(g, t);
+      if (!e) return;
+      x = e.x; y = e.y;
+      break;
+    }
+    default: {
+      const ang = g.rng.next() * Math.PI * 2, rr = Math.sqrt(g.rng.next()) * Number(w.streuung ?? 1.2);
+      x += Math.cos(ang) * rr; y += Math.sin(ang) * rr;
+    }
+  }
+  const st = statusMap(w);
+  const air = w.luft !== undefined ? !!w.luft : t.s.trifftLuft;
+  explode(g, x, y, r, dmg, art, src, null, air, true);
+  if (st.size) for (const e of g.queryCircle(x, y, r, [])) if (e.alive && (!e.offGround || air)) applyStatuses(g, e, st, src);
+}
+
+export { capFor };

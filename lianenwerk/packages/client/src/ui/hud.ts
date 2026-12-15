@@ -1,6 +1,6 @@
 // HUD in der Partie (13.2): Leben, Kerne, Runde; Pause, Vorlauf, Auto-Start, Info; Los!-Knopf mit Vorschau.
 import type { Content } from "@sim/content";
-import type { Hud as HudData } from "@sim/snapshot";
+import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
 import { drawEnemy } from "../render/enemyArt";
@@ -34,12 +34,23 @@ export class HudView {
   private chips: HTMLElement;
   private chipList: HTMLElement;
   private kerne: Counter;
-  private last = { lives: -1, round: -1, rounds: -1, phase: "", speed: -1, paused: false, auto: false, previewKey: "", autoT: -1 };
+  private shieldEl: HTMLElement;
+  private bossEl: HTMLElement;
+  private bossName: HTMLElement;
+  private bossPhase: HTMLElement;
+  private bossFill: HTMLElement;
+  private bossLag: HTMLElement;
+  private bossMarks: HTMLElement;
+  private bossImmun: HTMLElement;
+  private bossKey = "";
+  private bossLagK = 1;
+  private last = { lives: -1, maxLives: -1, shield: -1, round: -1, rounds: -1, phase: "", speed: -1, paused: false, auto: false, previewKey: "", autoT: -1 };
   private iconCache = new Map<string, string>();
 
   constructor(private c: Content, private act: HudActions) {
     this.livesEl = h("b", { class: "num" });
-    this.livesBox = h("div", { class: "pill pill-lives", title: "Leben des Herzbaums" }, h("span", { html: icon("herz") }), this.livesEl);
+    this.shieldEl = h("small", { class: "lives-shield", attrs: { hidden: "" } });
+    this.livesBox = h("div", { class: "pill pill-lives", title: "Leben des Herzbaums" }, h("span", { html: icon("herz") }), this.livesEl, this.shieldEl);
     this.kerneEl = h("b", { class: "num" });
     this.roundEl = h("b", { class: "num" });
     this.kerne = new Counter(this.kerneEl);
@@ -62,17 +73,56 @@ export class HudView {
     this.chips = h("button", { class: "chips", attrs: { type: "button", "aria-label": "Rundenvorschau" } });
     this.chips.addEventListener("click", (e) => { e.stopPropagation(); this.chipList.classList.toggle("open"); });
     const bl = h("div", { class: "hud-bl" }, this.goBtn, h("div", { class: "chip-wrap" }, this.chips, this.chipList));
-    this.el = h("div", { class: "hud" }, tl, tr, bl);
+    this.bossName = h("b", { class: "bb-name" });
+    this.bossPhase = h("span", { class: "bb-phase" });
+    this.bossFill = h("i", { class: "bb-fill" });
+    this.bossLag = h("i", { class: "bb-lag" });
+    this.bossMarks = h("span", { class: "bb-marks" });
+    this.bossImmun = h("span", { class: "bb-immun" });
+    this.bossEl = h("div", { class: "boss-bar", attrs: { hidden: "", role: "status", "aria-live": "polite" } },
+      h("div", { class: "bb-head" }, h("span", { class: "bb-ic" }), this.bossName, this.bossPhase, this.bossImmun),
+      h("div", { class: "bb-track" }, this.bossLag, this.bossFill, this.bossMarks));
+    this.el = h("div", { class: "hud" }, tl, tr, bl, this.bossEl);
+  }
+
+  private updateBoss(b: BossHud | null): void {
+    if (!b) { if (!this.bossEl.hidden) { this.bossEl.hidden = true; this.bossKey = ""; } return; }
+    this.bossEl.hidden = false;
+    const key = b.id + ":" + b.phase + ":" + b.immun.join(",");
+    if (key !== this.bossKey) {
+      const fresh = !this.bossKey.startsWith(b.id + ":");
+      this.bossKey = key;
+      this.bossEl.classList.toggle("is-boss", b.kind === "boss");
+      this.bossEl.querySelector(".bb-ic")!.innerHTML = icon(b.kind === "boss" ? "boss" : "waechter");
+      this.bossName.textContent = b.name;
+      this.bossPhase.textContent = b.phaseName ? `Phase ${b.phase + 1}: ${b.phaseName}` : "";
+      this.bossImmun.innerHTML = b.immun.map((a) => `<span title="Immun gegen ${DMG_NAME[a] || a}">${icon(a)}</span>`).join("");
+      this.bossMarks.innerHTML = b.marks.map((m) => `<i style="left:${(m * 100).toFixed(1)}%"></i>`).join("");
+      if (fresh) this.bossLagK = 1;
+      else { this.bossEl.classList.remove("phase-hit"); void this.bossEl.offsetWidth; this.bossEl.classList.add("phase-hit"); }
+    }
+    const k = Math.max(0, Math.min(1, b.hp / Math.max(1, b.hpMax)));
+    this.bossLagK = Math.max(k, this.bossLagK - 0.006);
+    this.bossFill.style.transform = `scaleX(${k})`;
+    this.bossLag.style.transform = `scaleX(${this.bossLagK})`;
   }
 
   update(d: HudData, kerne: number, speed: number, paused: boolean, now: number): void {
     const L = this.last;
-    if (L.lives !== d.lives) {
+    if (L.lives !== d.lives || L.maxLives !== d.maxLives) {
       if (L.lives > d.lives) { this.livesBox.classList.remove("hurt"); void this.livesBox.offsetWidth; this.livesBox.classList.add("hurt"); }
       this.livesEl.textContent = String(d.lives);
       this.livesBox.classList.toggle("low", d.lives <= d.maxLives * 0.25);
-      L.lives = d.lives;
+      this.livesBox.title = `Leben des Herzbaums: ${d.lives} von höchstens ${d.maxLives}`;
+      L.lives = d.lives; L.maxLives = d.maxLives;
     }
+    if (L.shield !== d.heartShield) {
+      L.shield = d.heartShield;
+      this.shieldEl.hidden = d.heartShield <= 0;
+      this.shieldEl.textContent = "+" + d.heartShield;
+      this.shieldEl.title = `Schild: fängt die nächsten ${d.heartShield} Leben ab`;
+    }
+    this.updateBoss(d.boss);
     if (L.round !== d.round || L.rounds !== d.rounds) { this.roundEl.textContent = `${d.round}/${d.rounds}`; L.round = d.round; L.rounds = d.rounds; }
     this.kerne.set(kerne, now);
     this.kerne.update(now);

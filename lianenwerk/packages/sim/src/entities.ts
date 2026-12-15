@@ -1,18 +1,24 @@
-// Laufzeit-Objekte. Alle werden über Pools wiederverwendet (keine Allokation im Tick).
+// Laufzeit-Objekte. Rostlinge, Geschosse und Zonen werden über Pools wiederverwendet.
 import type { ModId } from "./balance";
 import type { UnitDef } from "./content";
 import type { TowerStats, Levels } from "./towerStats";
 import type { DamageType, TowerDef } from "./types";
 
-export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster";
+export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut";
 export const TARGET_MODES: TargetMode[] = ["erster", "letzter", "staerkster", "naechster"];
-export const TARGET_NAME: Record<TargetMode, string> = { erster: "Erster", letzter: "Letzter", staerkster: "Stärkster", naechster: "Nächster" };
+export const MINE_MODES: TargetMode[] = ["vorn", "nah", "verstreut"];
+export const TARGET_NAME: Record<TargetMode, string> = {
+  erster: "Erster", letzter: "Letzter", staerkster: "Stärkster", naechster: "Nächster", manuell: "Manuell",
+  vorn: "Weit vorn", nah: "Nah am Turm", verstreut: "Verstreut",
+};
 
 export class Enemy {
   id = 0;
   alive = false;
   def!: UnitDef;
   hp = 0;
+  /** Maximale HP der äußeren Hülle (inklusive Elite-Bonus). */
+  hpMax = 0;
   /** Summe der Hüllen-HP inklusive aller Kinder (für Durchbruch und „Stärkster“). */
   totalHp = 0;
   path = "";
@@ -20,58 +26,126 @@ export class Enemy {
   x = 0;
   y = 0;
   dir = 0;
+  /** Seitlicher Versatz zur Wegmitte (Fächer beim Schlüpfen), klingt ab. */
+  lat = 0;
   baseSpeed = 0;
   mods: ModId[] = [];
   camo = false;
   regen = false;
   damped = false;
   elite = false;
+  /** Statusdauer-Faktor (Bosse 0,5, Wächter 0,75). */
+  statusF = 1;
+  /** Aktuelle Immunitäten/Resistenzen (Bosse wechseln sie je Phase). */
+  immun: DamageType[] = [];
+  resist: DamageType[] = [];
+  /** Boss-Schwäche: Eingangsschaden dieser Art × Faktor. */
+  weakArt: DamageType | null = null;
+  weakArtF = 1;
+  /** Tempo-Faktor aus Boss-Phasen. */
+  speedF = 1;
+  /** Rostfraß (3 Säure-Stapel): Immunitäten gegen Stich/Wucht/Explosion/Energie für einige Sekunden aufgehoben. */
+  rustT = 0;
+  /** Eingefroren von (für Splitter beim Zerbrechen). */
+  frostTower = 0;
   // Status (Kapitel 6.6)
   slowPct = 0; slowT = 0;
   freezeT = 0; thawT = 0;
-  burnT = 0; burnTick = 0; burnOwner = ""; burnTower = 0;
-  acidT = [0, 0, 0]; acidOwner = ""; acidTower = 0; acidBonus = 0.1;
+  burnT = 0; burnTick = 0; burnIv = 0.5; burnDmg = 1; burnOwner = ""; burnTower = 0;
+  acidT = [0, 0, 0]; acidOwner = ""; acidTower = 0; acidBonus = 0.1; acidDecayT = 0; acidDecayIv = 0;
   rootT = 0; rootThaw = 0;
-  hackT = 0;
+  hackT = 0; hackBonus = 0; hackDrainT = 0; hackDrainIv = 0; hackOwner = ""; hackTower = 0;
   markT = 0; markBonus = 1;
-  stickyT = 0; stickySlow = 0;
+  stickyT = 0; stickySlow = 0; stickyPct = 0; stickyUndamp = false; stickySeal = false;
   weakT = 0; weakPct = 0.15;
+  haltT = 0; haltCd = 0;
+  revT = 0;
   revealT = 0;
   camoAuraT = 0;
-  shieldHits = 0; shieldT = 0;
+  auraOffT = 0;
+  jumpBlockT = 0;
+  /** Schild (Aegis-Aura, Schildring): ignoriert die nächsten n Treffer. */
+  shieldHits = 0;
+  shieldRenew = 0;
+  /** Im Schild-Feld eines Aegis-Bots (wird jeden Tick neu gesetzt). */
+  inShieldAura = false;
+  /** Feld-Effekte von Türmen (jeden Tick neu gesetzt). */
+  fieldSlow = 0;
+  fieldMarkT = 0;
+  /** Funkstörung: Faktor auf eigene Aura-Radien (jeden Tick neu gesetzt). */
+  auraRadF = 1;
+  /** Zeit in Feldern mit „markiert nach n s“ (Kriegsgesang). */
+  fieldTime = 0;
+  /** Sprung: Tempo während der Flugphase. */
+  jumpSpeed = 0;
+  /** Teilbetrag der Reparatur-Aura (Wächter heilen n HP/s). */
+  healAcc = 0;
+  /** Bereits passierte Weichen (Weg-Id@Abstand). */
+  passed: string[] = [];
+  /** In einem Turm-Feld (jeden Tick neu gesetzt). */
+  inField = false;
+  inZoneSlow = 0;
   regenT = 0;
   immuneFxT = 0;
   dmgFrac = 0;
   hitFlash = 0;
-  /** Weiche-Zähler: welcher Wegabschnitt als nächstes (Round-Robin) – wird global geführt. */
+  /** Sprung (R23, W2): Restzeit in der Luft und Abklingzeit. */
+  airT = 0;
+  jumpT = 0;
   spawnTick = 0;
-  /** Boss-Daten */
+  /** Boss/Wächter: aktuelle Phase (0–3), Unverwundbarkeit, Ersatz-Immunität, Kokon. */
   phase = 0;
-  phaseLock = 0;
-  extra: Record<string, number> = {};
+  invulnT = 0;
+  /** Kokon: nur diese Arten treffen (sonst null). */
+  immunOverride: DamageType[] | null = null;
+  kokonT = 0;
+  timers: number[] = [0, 0, 0, 0, 0, 0];
+  rotIdx = 0;
 
   reset(): void {
-    this.alive = false; this.hp = 0; this.totalHp = 0; this.dist = 0; this.mods = [];
+    this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
     this.camo = this.regen = this.damped = this.elite = false;
+    this.statusF = 1;
     this.slowPct = this.slowT = this.freezeT = this.thawT = this.burnT = this.burnTick = 0;
-    this.burnOwner = ""; this.burnTower = 0;
+    this.burnIv = 0.5; this.burnDmg = 1; this.burnOwner = ""; this.burnTower = 0;
     this.acidT[0] = this.acidT[1] = this.acidT[2] = 0; this.acidOwner = ""; this.acidTower = 0; this.acidBonus = 0.1;
-    this.rootT = this.rootThaw = this.hackT = this.markT = this.stickyT = this.stickySlow = this.weakT = 0;
+    this.acidDecayT = this.acidDecayIv = 0;
+    this.rootT = this.rootThaw = this.hackT = this.hackBonus = this.hackDrainT = this.hackDrainIv = 0; this.hackOwner = ""; this.hackTower = 0;
+    this.markT = this.stickyT = this.stickySlow = this.stickyPct = this.weakT = 0;
+    this.stickyUndamp = this.stickySeal = false;
     this.markBonus = 1; this.weakPct = 0.15;
-    this.revealT = this.camoAuraT = this.shieldHits = this.shieldT = this.regenT = this.immuneFxT = this.dmgFrac = this.hitFlash = 0;
-    this.phase = 0; this.phaseLock = 0; this.extra = {};
+    this.haltT = this.haltCd = this.revT = 0;
+    this.revealT = this.camoAuraT = this.auraOffT = this.jumpBlockT = this.shieldHits = this.shieldRenew = 0;
+    this.inShieldAura = false;
+    this.fieldSlow = this.fieldMarkT = this.inZoneSlow = 0; this.auraRadF = 1; this.fieldTime = 0; this.jumpSpeed = 0; this.healAcc = 0; this.passed = []; this.inField = false;
+    this.regenT = this.immuneFxT = this.dmgFrac = this.hitFlash = 0;
+    this.airT = this.jumpT = 0;
+    this.phase = 0; this.invulnT = 0; this.immunOverride = null; this.kokonT = 0;
+    this.immun = []; this.resist = []; this.weakArt = null; this.weakArtF = 1; this.speedF = 1; this.rustT = 0; this.frostTower = 0;
+    for (let i = 0; i < this.timers.length; i++) this.timers[i] = 0;
+    this.rotIdx = 0;
   }
 
   get flying(): boolean { return this.def.fliegend; }
+  /** Für Boden-Effekte unerreichbar (Flieger oder gerade im Sprung). */
+  get offGround(): boolean { return this.def.fliegend || this.airT > 0; }
   get acidStacks(): number { return (this.acidT[0] > 0 ? 1 : 0) + (this.acidT[1] > 0 ? 1 : 0) + (this.acidT[2] > 0 ? 1 : 0); }
   /** Ist der Rostling für gerichtete Angriffe getarnt? */
-  get hidden(): boolean { return (this.camo || this.camoAuraT > 0) && this.hackT <= 0; }
+  get hidden(): boolean { return (this.camo || this.camoAuraT > 0) && this.hackT <= 0 && !(this.stickySeal && this.stickyT > 0); }
+  get isBossLike(): boolean { return this.def.kind !== "rostling"; }
+  /** Darf der Rostling seine Auren/Sprünge nutzen? */
+  get aurasOn(): boolean { return this.auraOffT <= 0 && !(this.stickySeal && this.stickyT > 0); }
 }
+
+/** Geschossarten (Optik und Flugverhalten). */
+export const PK = { gerade: 0, verfolgend: 1, wurf: 2, prallend: 3, drohne: 4 } as const;
 
 export class Projectile {
   id = 0;
   alive = false;
-  kind = 0; // Optik-Index
+  kind = 0;
+  /** Optik-Variante (Turmtyp-Index), damit der Renderer das passende Geschoss zeichnet. */
+  look = 0;
   x = 0; y = 0;
   vx = 0; vy = 0;
   speed = 0;
@@ -81,18 +155,67 @@ export class Projectile {
   art: DamageType = "stich";
   owner = "";
   tower = 0;
+  stats: TowerStats | null = null;
   hitAir = true;
   hitGround = true;
   ignoreDamped = false;
   crit = 0; critMult = 1;
-  mark = 0; markNet = 0; markNetRadius = 0; markNetDur = 0;
   radius = 0.12;
+  /** Verfolgend/prallend: aktuelles Ziel. */
+  targetId = 0;
+  turn = 0;
+  /** Wurf: Start, Ziel, Flugzeit. */
+  sx = 0; sy = 0; tx = 0; ty = 0; t = 0; T = 0; z = 0;
+  /** Prallend: verbleibende Sprünge. */
+  bounces = 0;
+  returning = false;
   hits: number[] = [];
 
   reset(): void {
-    this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1;
-    this.mark = this.markNet = this.markNetRadius = this.markNetDur = 0; this.ignoreDamped = false;
+    this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
+    this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
+    this.stats = null; this.radius = 0.12; this.look = 0;
   }
+}
+
+/** Zonenarten (Optik). */
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9 } as const;
+
+/** Liegengebliebene Fläche: Pfütze, Wolke, Feuer, Mine … */
+export class Zone {
+  id = 0;
+  alive = false;
+  kind = 0;
+  x = 0; y = 0;
+  r = 1;
+  t = 0;
+  dur = 1;
+  interval = 0.5;
+  tickT = 0;
+  damage = 0;
+  art: DamageType = "saeure";
+  owner = "";
+  tower = 0;
+  stats: TowerStats | null = null;
+  hitAir = false;
+  /** Mine: löst bei Kontakt aus. */
+  mine = false;
+  armed = 0;
+  /** Treibt auf dem Weg rückwärts (Zellen/s), Weg-Id und -Abstand. */
+  drift = 0;
+  path = "";
+  dist = 0;
+  reset(): void { this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; }
+}
+
+export class Drone {
+  x = 0; y = 0;
+  vx = 0; vy = 0;
+  cd = 0;
+  targetId = 0;
+  angle = 0;
+  shots = 0;
+  big = false;
 }
 
 export interface TowerCounters { schaden: number; huellen: number; kerne: number }
@@ -107,22 +230,58 @@ export class Tower {
   levels: Levels = { A: 0, B: 0, C: 0 };
   invested = 0;
   target: TargetMode = "erster";
+  /** Manueller Zielpunkt (Mörser). */
+  aimX = 0;
+  aimY = 0;
   stats!: TowerStats;
+  /** Werte während einer aktiven Fähigkeit mit Stat-Änderung (sonst null). */
+  abilityStats: TowerStats | null = null;
   cooldown = 0;
   salvoLeft = 0;
   salvoT = 0;
-  salvoAngle = 0;
   aim = -Math.PI / 2;
   targetId = 0;
   abilityCd = 0;
   abilityT = 0;
   stunT = 0;
+  /** Gesamtzahl abgefeuerter Salven (für „jeder N-te Schuss“). */
+  shots = 0;
+  /** Strahl: aktuelle Ziele und Fokuszeit. */
+  beam: number[] = [];
+  focusT = 0;
+  focusId = 0;
+  /** Zweite Salve (z. B. Doppelschlag) und Neben-Timer. */
+  auxT = 0;
+  aux2T = 0;
+  /** Nächster Schuss mit Sonderschaden (Todesschuss). */
+  nextShot = 0;
+  drones: Drone[] = [];
+  /** Wegpunkte in Reichweite (Minen, Zonen auf dem Weg), bei Wertänderung neu berechnet. */
+  pathPts: { path: string; dist: number; x: number; y: number; rem: number }[] | null = null;
+  pathPtsRange = 0;
+  /** Eigene liegende Minen. */
+  mines = 0;
   /** Buffs von Unterstützern (werden bei jeder Turmänderung neu berechnet). */
   buffMarkBonus = 0;
   buffSeesMarked = false;
   buffDetect = false;
   buffRange = 0;
   buffRate = 1;
+  buffSpeed = 1;
+  buffPierce = 0;
+  buffDamage = 0;
+  buffDamagePct = 0;
+  buffIgnoreDeflect = false;
+  buffEveryN = 0;
+  buffHull3 = 0;
+  buffStun = 1;
+  buffStunImmune = false;
+  buffKerne = 0;
+  buffSell = 0;
+  buffPrice = 0;
+  /** Laufende Schwächung durch Boss-Effekte (Hitze-Aura): Faktor auf die Rate. */
+  debuffRate = 1;
+  /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
   counters: TowerCounters = { schaden: 0, huellen: 0, kerne: 0 };
   placedTick = 0;
   lastShot = -999;
@@ -134,6 +293,10 @@ export class Tower {
     if (this.levels.C > 2) return "C";
     return null;
   }
-  get range(): number { return this.stats.reichweite + this.buffRange; }
-  get detects(): boolean { return this.stats.erkennung || this.buffDetect; }
+  get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
+  /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
+  get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.stats; }
+  get range(): number { return this.s.reichweite * (1 + this.buffRange); }
+  get detects(): boolean { return this.s.erkennung || this.buffDetect; }
+  get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

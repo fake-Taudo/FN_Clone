@@ -1,6 +1,6 @@
 // Karte zur Laufzeit: Wege, Wasser, Hindernisse, Platzierungsregeln (5.5).
 import { PathRuntime } from "./path";
-import type { MapDef, TowerDef, Vec } from "./types";
+import type { MapDef, MapPathDef, TowerDef, Vec } from "./types";
 
 export const FIELD_W = 32;
 export const FIELD_H = 18;
@@ -31,35 +31,44 @@ export class MapRuntime {
   readonly def: MapDef;
   readonly paths: PathRuntime[];
   readonly pathById: Map<string, PathRuntime>;
-  /** Abstand zum Herzbaum entlang des Weges ab Pfadende (für Wege, die in andere münden). */
-  readonly tailLength: Map<string, number>;
+  readonly wayById: Map<string, MapPathDef>;
+  private restCache = new Map<string, number>();
 
   constructor(def: MapDef) {
     this.def = def;
     this.paths = def.wege.map((w) => new PathRuntime(w.id, w.punkte));
     this.pathById = new Map(this.paths.map((p) => [p.id, p]));
-    this.tailLength = new Map();
-    for (const w of def.wege) {
-      // Weg, der in einen anderen mündet: Restlänge = Länge des Zielwegs ab Mündung
-      let tail = 0;
-      let cur = w;
-      const seen = new Set<string>();
-      while (cur.muendetIn && !seen.has(cur.id)) {
-        seen.add(cur.id);
-        const target = def.wege.find((x) => x.id === cur.muendetIn!.weg);
-        const tp = target && this.pathById.get(target.id);
-        if (!target || !tp) break;
-        tail += tp.length - cur.muendetIn.bei;
-        cur = target;
-      }
-      this.tailLength.set(w.id, tail);
-    }
+    this.wayById = new Map(def.wege.map((w) => [w.id, w]));
   }
 
-  /** Weg-Rest bis zum Herzbaum (für Zielmodus „Erster“). */
-  remaining(pathId: string, dist: number): number {
+  /**
+   * Weg-Rest bis zum Herzbaum ab (Weg, Abstand). Folgt Mündungen; bei Weichen zählt die kürzeste Abzweigung.
+   * Wird für den Zielmodus „Erster“ und für Minen „weit vorn“ gebraucht.
+   */
+  remaining(pathId: string, dist: number, depth = 0): number {
     const p = this.pathById.get(pathId)!;
-    return p.length - dist + (this.tailLength.get(pathId) || 0);
+    const w = this.wayById.get(pathId)!;
+    if (depth > 8) return p.length - dist;
+    if (w.weichen) {
+      for (const wb of w.weichen) {
+        if (dist < wb.bei) {
+          let best = Infinity;
+          for (const z of wb.ziele) best = Math.min(best, z === pathId ? p.length - wb.bei + this.tail(pathId, depth + 1) : this.remaining(z, 0, depth + 1));
+          return wb.bei - dist + best;
+        }
+      }
+    }
+    return p.length - dist + this.tail(pathId, depth + 1);
+  }
+
+  private tail(pathId: string, depth: number): number {
+    const key = pathId;
+    const hit = this.restCache.get(key);
+    if (hit !== undefined) return hit;
+    const w = this.wayById.get(pathId)!;
+    const v = w.muendetIn && this.pathById.has(w.muendetIn.weg) ? this.remaining(w.muendetIn.weg, w.muendetIn.bei, depth) : 0;
+    this.restCache.set(key, v);
+    return v;
   }
 
   isWater(x: number, y: number): boolean {
