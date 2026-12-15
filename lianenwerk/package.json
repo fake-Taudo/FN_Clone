@@ -1,0 +1,26 @@
+{
+  "name": "lianenwerk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Lianenwerk – Tower-Defense mit Affen-Technikern. Solo im Browser, Koop per Einladungscode.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --config packages/client/vite.config.ts",
+    "build:client": "vite build --config packages/client/vite.config.ts",
+    "preview": "vite preview --config packages/client/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "validate": "tsx tools/validate-data.ts",
+    "progress": "node tools/progress.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

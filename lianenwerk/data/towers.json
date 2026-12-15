@@ -1,0 +1,355 @@
+{
+ "tuerme": [
+  {
+   "id": "T01",
+   "name": "Schleuder-Späher",
+   "kategorie": "Fernkampf",
+   "rolle": "Günstiger Allrounder für den Einstieg.",
+   "beschreibung": "Schießt Kiesel mit dem Gummischlauch und trifft Boden und Luft.",
+   "kosten": 220,
+   "reichweite": 4.2,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1.6,
+    "durchschlag": 2,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "projektilTempo": 15,
+    "projektile": 1,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 0
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 0.9,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Präzision",
+    "B": "Tempo",
+    "C": "Erkennung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T01A1",
+      "name": "Spitze Kiesel",
+      "text": "Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2.",
+      "icon": "kiesel",
+      "sound": "up_t01a1",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 4
+       }
+      ],
+      "optik": "kieselbeutel"
+     },
+     {
+      "id": "T01A2",
+      "name": "Zielfernrohr",
+      "text": "Ein Fernrohr aus Flaschenglas: +1 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t01a2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T01A3",
+      "name": "Hartkern-Munition",
+      "text": "Kiesel mit Metallkern: 2 Schaden pro Treffer.",
+      "icon": "hartkern",
+      "sound": "up_t01a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "metallkiesel"
+     },
+     {
+      "id": "T01A4",
+      "name": "Doppelschleuder",
+      "text": "Zwei Schleudern, zwei Kiesel im Fächer, +2 Durchschlag.",
+      "icon": "doppel",
+      "sound": "up_t01a4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 10
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 2
+       }
+      ],
+      "optik": "doppelschleuder"
+     },
+     {
+      "id": "T01A5",
+      "name": "Meisterschütze",
+      "text": "4 Schaden, Durchschlag 6, ignoriert Dämpfung. Manchmal ein Volltreffer!",
+      "icon": "meister",
+      "sound": "up_t01a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "volltreffer",
+        "param": {
+         "chance": 0.1,
+         "faktor": 3
+        }
+       }
+      ],
+      "optik": "meisterhut"
+     }
+    ],
+    "B": [
+     {
+      "id": "T01B1",
+      "name": "Gummiband-Spanner",
+      "text": "Straffere Gummis: +20 % Feuerrate.",
+      "icon": "gummi",
+      "sound": "up_t01b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       }
+      ],
+      "optik": "spanner"
+     },
+     {
+      "id": "T01B2",
+      "name": "Schnellladen",
+      "text": "Kiesel griffbereit am Gürtel: +30 % Feuerrate.",
+      "icon": "laden",
+      "sound": "up_t01b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "guertel"
+     },
+     {
+      "id": "T01B3",
+      "name": "Trommelmagazin",
+      "text": "Ein Magazin aus Bambus: Salven mit 3 Schuss.",
+      "icon": "trommel",
+      "sound": "up_t01b3",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "magazin"
+     },
+     {
+      "id": "T01B4",
+      "name": "Dauerfeuer",
+      "text": "+60 % Feuerrate. Schaltet Sperrfeuer frei.",
+      "icon": "dauerfeuer",
+      "sound": "up_t01b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "kurbel"
+     },
+     {
+      "id": "T01B5",
+      "name": "Maschinen-Schleuder",
+      "text": "Eine Kurbelmaschine: 10 Schuss pro Sekunde, Durchschlag 3.",
+      "icon": "maschine",
+      "sound": "up_t01b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "set",
+        "wert": 10
+       },
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "streuung",
+        "modus": "set",
+        "wert": 6
+       }
+      ],
+      "optik": "maschine"
+     }
+    ],
+    "C": [
+     {
+      "id": "T01C1",
+      "name": "Bessere Brille",
+      "text": "+0,4 Reichweite, Kiesel fliegen 25 % schneller.",
+      "icon": "brille",
+      "sound": "up_t01c1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.4
+       },
+       {
+        "stat": "projektilTempo",
+        "modus": "mul",
+        "wert": 1.25
+       }
+      ],
+      "optik": "brille"
+     },
+     {
+      "id": "T01C2",
+      "name": "Infrarotlinse",
+      "text": "Sieht durch jede Tarnung.",
+      "icon": "infrarot",
+      "sound": "up_t01c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "infrarot"
+     },
+     {
+      "id": "T01C3",
+      "name": "Markierschuss",
+      "text": "Treffer markieren 3 s: jeder Treffer darauf macht +1 Schaden.",
+      "icon": "markier",
+      "sound": "up_t01c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markieren",
+        "param": {
+         "dauer": 3
+        }
+       }
+      ],
+      "optik": "markierer"
+     },
+     {
+      "id": "T01C4",
+      "name": "Netzwerkziel",
+      "text": "Die Markierung springt auf bis zu 3 Rostlinge in der Nähe, 5 s lang.",
+      "icon": "netz",
+      "sound": "up_t01c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markierNetz",
+        "param": {
+         "anzahl": 3,
+         "radius": 1.5,
+         "dauer": 5
+        }
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T01C5",
+      "name": "Zielsystem",
+      "text": "Türme in 4 Zellen sehen Markierte und machen +1 Schaden gegen sie.",
+      "icon": "zielsystem",
+      "sound": "up_t01c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "zielsystem",
+        "param": {
+         "radius": 4,
+         "bonus": 1
+        }
+       }
+      ],
+      "optik": "zielschirm"
+     }
+    ]
+   },
+   "aktiv": {
+    "id": "T01_sperrfeuer",
+    "name": "Sperrfeuer",
+    "text": "8 Sekunden lang dreifache Feuerrate.",
+    "beschreibungsPfad": "B",
+    "dauer": 8,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "rateFaktor",
+     "faktor": 3
+    }
+   },
+   "look": {
+    "leitfarbe": "#2FBF71",
+    "zweitfarbe": "#8BD450",
+    "fell": "#A9714B",
+    "accessoire": "schutzbrille",
+    "silhouette": "schlank"
+   },
+   "platzierSprueche": [
+    "Kiesel geladen, Augen auf!",
+    "Ich halte die Kurve im Blick.",
+    "Gummi gespannt, Rostlinge können kommen."
+   ],
+   "verkaufSpruch": "Ich pack meine Kiesel ein. Bis bald!"
+  }
+ ]
+}

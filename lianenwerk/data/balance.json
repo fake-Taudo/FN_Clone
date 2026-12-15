@@ -1,0 +1,106 @@
+{
+ "tierFaktor": [
+  0.55,
+  1.25,
+  3.0,
+  8.5,
+  28.0
+ ],
+ "kerneProGp": 0.55,
+ "budget": {
+  "basis": 30,
+  "linear": 12,
+  "faktor": 0.85,
+  "exponent": 1.95
+ },
+ "koopFaktorProSpieler": 0.55,
+ "gp": {
+  "tempoGewicht": 0.35,
+  "immunitaet": 0.25,
+  "resistenz": 0.1,
+  "fliegend": 0.2,
+  "aura": 0.35
+ },
+ "gruppen": {
+  "min": 2,
+  "max": 7,
+  "rundenProGruppe": 12,
+  "anteilMin": 0.1,
+  "anteilMax": 0.4,
+  "maxTypAnteil": 0.35
+ },
+ "gruppenarten": [
+  {
+   "id": "strom",
+   "gewicht": 4,
+   "abstand": [
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "id": "mix",
+   "gewicht": 4,
+   "abstand": [
+    0.4,
+    0.9
+   ]
+  },
+  {
+   "id": "truppe",
+   "gewicht": 2,
+   "abstand": [
+    0.9,
+    1.6
+   ]
+  },
+  {
+   "id": "stoss",
+   "gewicht": 2,
+   "block": [
+    6,
+    14
+   ],
+   "versatz": 0.12
+  }
+ ],
+ "spawnDauer": {
+  "basis": 12,
+  "proRunde": 0.35,
+  "max": 45
+ },
+ "gruppenPause": [
+  1.5,
+  3.0
+ ],
+ "einblendRunden": 6,
+ "altTypNachRunden": 30,
+ "altTypFaktor": 0.5,
+ "spezialrunde": {
+  "alle": 5,
+  "budgetFaktor": 1.05,
+  "anteil": 0.7,
+  "familien": [
+   "flieger",
+   "getarnt",
+   "immun",
+   "unterstuetzer",
+   "schwer"
+  ]
+ },
+ "bossRunde": {
+  "start": 0.4,
+  "budgetAnteil": 0.7
+ },
+ "waechterPraemie": 150,
+ "bossPraemie": 600,
+ "durchbruchMax": {
+  "boss": 60,
+  "waechter": 30
+ },
+ "statusFaktor": {
+  "boss": 0.5,
+  "waechter": 0.75
+ },
+ "autoStartCountdown": 4.0
+}

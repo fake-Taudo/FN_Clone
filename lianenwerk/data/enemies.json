@@ -1,0 +1,1242 @@
+{
+ "rostlinge": [
+  {
+   "id": "R01",
+   "name": "Splitter",
+   "huelleHp": 1,
+   "tempo": 1.0,
+   "kinder": [],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 1,
+   "basisgewicht": 10,
+   "optik": {
+    "form": "kugel",
+    "farbe": "#B8C0CC"
+   },
+   "text": "Ein winziger grauer Funkenball. Allein harmlos, im Schwarm lästig."
+  },
+  {
+   "id": "R02",
+   "name": "Schraubling",
+   "huelleHp": 1,
+   "tempo": 1.15,
+   "kinder": [
+    {
+     "id": "R01",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 1,
+   "basisgewicht": 10,
+   "optik": {
+    "form": "mutter",
+    "farbe": "#8ECAE6"
+   },
+   "text": "Dreht sich beim Rollen wie eine lose Schraube."
+  },
+  {
+   "id": "R03",
+   "name": "Kupferspule",
+   "huelleHp": 1,
+   "tempo": 1.3,
+   "kinder": [
+    {
+     "id": "R02",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 3,
+   "basisgewicht": 9,
+   "optik": {
+    "form": "spule",
+    "farbe": "#E0863C"
+   },
+   "text": "Summt leise vor sich hin. Unter der Spule steckt ein Schraubling."
+  },
+  {
+   "id": "R04",
+   "name": "Zahnling",
+   "huelleHp": 1,
+   "tempo": 1.55,
+   "kinder": [
+    {
+     "id": "R03",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 5,
+   "basisgewicht": 9,
+   "optik": {
+    "form": "zahnrad",
+    "farbe": "#F2C14E"
+   },
+   "text": "Klappert mit den Zähnen und hat es eilig."
+  },
+  {
+   "id": "R05",
+   "name": "Rollbot",
+   "huelleHp": 1,
+   "tempo": 1.85,
+   "kinder": [
+    {
+     "id": "R04",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 8,
+   "basisgewicht": 8,
+   "optik": {
+    "form": "rolle",
+    "farbe": "#2FBF71"
+   },
+   "text": "Rollt auf einem einzigen Rad und hält nie an."
+  },
+  {
+   "id": "R06",
+   "name": "Pendler",
+   "huelleHp": 1,
+   "tempo": 2.25,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 12,
+   "basisgewicht": 8,
+   "optik": {
+    "form": "tropfen",
+    "farbe": "#E05297"
+   },
+   "text": "Pendelt im Zickzack, aber immer nach vorn."
+  },
+  {
+   "id": "R07",
+   "name": "Doppelzahn",
+   "huelleHp": 1,
+   "tempo": 1.95,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 15,
+   "basisgewicht": 7,
+   "optik": {
+    "form": "doppel",
+    "farbe": "#7B6CF6"
+   },
+   "text": "Zwei Rollbots unter einem Blech. Platzt in zwei Teile."
+  },
+  {
+   "id": "R08",
+   "name": "Blitzläufer",
+   "huelleHp": 1,
+   "tempo": 3.3,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 20,
+   "basisgewicht": 5,
+   "optik": {
+    "form": "pfeil",
+    "farbe": "#FFE066"
+   },
+   "text": "Sehr schnell. Wer blinzelt, hat ihn verpasst."
+  },
+  {
+   "id": "R09",
+   "name": "Isolator",
+   "huelleHp": 2,
+   "tempo": 1.4,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 1
+    }
+   ],
+   "immun": [
+    "energie"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 11,
+   "basisgewicht": 4,
+   "optik": {
+    "form": "gummi",
+    "farbe": "#3A3F58",
+    "symbol": "energie"
+   },
+   "text": "Dicke Gummi-Ummantelung: Strom prallt einfach ab."
+  },
+  {
+   "id": "R10",
+   "name": "Hitzeschild",
+   "huelleHp": 2,
+   "tempo": 1.4,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 1
+    }
+   ],
+   "immun": [
+    "hitze"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 14,
+   "basisgewicht": 4,
+   "optik": {
+    "form": "kachel",
+    "farbe": "#F4F1E8",
+    "symbol": "hitze"
+   },
+   "text": "Keramikplatten halten jede Flamme aus."
+  },
+  {
+   "id": "R11",
+   "name": "Frostmantel",
+   "huelleHp": 2,
+   "tempo": 1.4,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 1
+    }
+   ],
+   "immun": [
+    "frost"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 14,
+   "basisgewicht": 4,
+   "optik": {
+    "form": "heizspirale",
+    "farbe": "#FF8C42",
+    "symbol": "frost"
+   },
+   "text": "Glühende Heizspiralen tauen jedes Eis sofort auf."
+  },
+  {
+   "id": "R12",
+   "name": "Stahlkäfer",
+   "huelleHp": 3,
+   "tempo": 1.1,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "stich"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 17,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "kaefer",
+    "farbe": "#8D99AE",
+    "symbol": "stich"
+   },
+   "text": "Vollmetall-Panzer. Spitzes prallt einfach ab."
+  },
+  {
+   "id": "R13",
+   "name": "Polsterbot",
+   "huelleHp": 3,
+   "tempo": 1.1,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "wucht"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 19,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "polster",
+    "farbe": "#F7A1C4",
+    "symbol": "wucht"
+   },
+   "text": "Schaumpolster schlucken jeden Schlag."
+  },
+  {
+   "id": "R14",
+   "name": "Schlackeblock",
+   "huelleHp": 3,
+   "tempo": 1.0,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "explosion"
+   ],
+   "resistent": [
+    "wucht"
+   ],
+   "fliegend": false,
+   "abRunde": 24,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "block",
+    "farbe": "#5C4B51",
+    "symbol": "explosion"
+   },
+   "text": "Ein Klotz aus Schlacke. Explosionen kitzeln ihn nur."
+  },
+  {
+   "id": "R15",
+   "name": "Säureglasur",
+   "huelleHp": 3,
+   "tempo": 1.2,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "saeure"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 22,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "glasur",
+    "farbe": "#B5E48C",
+    "symbol": "saeure"
+   },
+   "text": "Eine glänzende Glasurschicht schützt vor Säure."
+  },
+  {
+   "id": "R16",
+   "name": "Rankenpanzer",
+   "huelleHp": 3,
+   "tempo": 1.15,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "natur"
+   ],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 26,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "bast",
+    "farbe": "#6B8F3E",
+    "symbol": "natur"
+   },
+   "text": "Metallbast. Ranken finden keinen Halt."
+  },
+  {
+   "id": "R17",
+   "name": "Quadro-Drohne",
+   "huelleHp": 2,
+   "tempo": 1.6,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": true,
+   "abRunde": 9,
+   "basisgewicht": 5,
+   "optik": {
+    "form": "drohne",
+    "farbe": "#4CC9F0"
+   },
+   "text": "Vier kleine Rotoren tragen einen Rollbot über alles hinweg."
+  },
+  {
+   "id": "R18",
+   "name": "Rotor-Wächter",
+   "huelleHp": 5,
+   "tempo": 1.35,
+   "kinder": [
+    {
+     "id": "R17",
+     "anzahl": 2
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": true,
+   "abRunde": 28,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "rotor",
+    "farbe": "#277DA1"
+   },
+   "text": "Großer Rotor, zwei Drohnen im Bauch."
+  },
+  {
+   "id": "R19",
+   "name": "Reparatur-Drohne",
+   "huelleHp": 4,
+   "tempo": 1.2,
+   "kinder": [
+    {
+     "id": "R04",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": true,
+   "abRunde": 21,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "reparatur",
+    "farbe": "#90BE6D"
+   },
+   "text": "Fliegt umher und flickt verletzte Rostlinge.",
+   "aura": {
+    "typ": "reparatur",
+    "radius": 2.0,
+    "intervall": 3.0,
+    "menge": 1
+   }
+  },
+  {
+   "id": "R20",
+   "name": "Aegis-Bot",
+   "huelleHp": 5,
+   "tempo": 1.1,
+   "kinder": [
+    {
+     "id": "R05",
+     "anzahl": 2
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 25,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "aegis",
+    "farbe": "#00B4D8"
+   },
+   "text": "Projiziert eine Schildblase: Der erste Treffer prallt ab.",
+   "aura": {
+    "typ": "schild",
+    "radius": 2.2,
+    "erneuerung": 6.0
+   }
+  },
+  {
+   "id": "R21",
+   "name": "Chamäleon-Emitter",
+   "huelleHp": 4,
+   "tempo": 1.2,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 23,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "emitter",
+    "farbe": "#C77DFF"
+   },
+   "text": "Hüllt seine Nachbarn in flimmernde Tarnung.",
+   "aura": {
+    "typ": "tarnung",
+    "radius": 2.0,
+    "nachwirkung": 1.5
+   }
+  },
+  {
+   "id": "R22",
+   "name": "Ablenker",
+   "huelleHp": 5,
+   "tempo": 1.25,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 30,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "magnet",
+    "farbe": "#D62828"
+   },
+   "text": "Ein Magnet zieht Geschosse auf sich.",
+   "aura": {
+    "typ": "magnet",
+    "radius": 2.0,
+    "anteil": 0.3
+   }
+  },
+  {
+   "id": "R23",
+   "name": "Hüpfbot",
+   "huelleHp": 3,
+   "tempo": 1.7,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 27,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "feder",
+    "farbe": "#F9844A"
+   },
+   "text": "Springt auf einer Feder über Minen und Pfützen.",
+   "faehigkeiten": [
+    {
+     "typ": "sprung",
+     "intervall": 5.0,
+     "weite": 2.0
+    }
+   ]
+  },
+  {
+   "id": "R24",
+   "name": "Schwarmmutter",
+   "huelleHp": 6,
+   "tempo": 0.9,
+   "kinder": [
+    {
+     "id": "R03",
+     "anzahl": 4
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 18,
+   "basisgewicht": 3,
+   "optik": {
+    "form": "mutterschiff",
+    "farbe": "#9C6644"
+   },
+   "text": "Ein Bauch voller Kupferspulen, die im Fächer ausschwärmen.",
+   "faehigkeiten": [
+    {
+     "typ": "faecher"
+    }
+   ]
+  },
+  {
+   "id": "R25",
+   "name": "Walzenpanzer",
+   "huelleHp": 14,
+   "tempo": 0.75,
+   "kinder": [
+    {
+     "id": "R12",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "stich"
+   ],
+   "resistent": [
+    "wucht"
+   ],
+   "fliegend": false,
+   "abRunde": 32,
+   "basisgewicht": 2,
+   "optik": {
+    "form": "walze",
+    "farbe": "#6C757D",
+    "symbol": "stich"
+   },
+   "text": "Rollt langsam, aber unaufhaltsam. Stich-immun."
+  },
+  {
+   "id": "R26",
+   "name": "Titan-Walze",
+   "huelleHp": 40,
+   "tempo": 0.65,
+   "kinder": [
+    {
+     "id": "R25",
+     "anzahl": 2
+    }
+   ],
+   "immun": [
+    "stich",
+    "explosion"
+   ],
+   "resistent": [
+    "energie"
+   ],
+   "fliegend": false,
+   "abRunde": 52,
+   "basisgewicht": 1,
+   "optik": {
+    "form": "titan",
+    "farbe": "#495057",
+    "symbol": "stich"
+   },
+   "text": "Die größte Walze von Grauwerk. Stich und Explosion prallen ab."
+  },
+  {
+   "id": "R27",
+   "name": "Schaltmeister",
+   "huelleHp": 8,
+   "tempo": 1.4,
+   "kinder": [
+    {
+     "id": "R20",
+     "anzahl": 1
+    },
+    {
+     "id": "R21",
+     "anzahl": 1
+    }
+   ],
+   "immun": [],
+   "resistent": [],
+   "fliegend": false,
+   "abRunde": 45,
+   "basisgewicht": 1,
+   "optik": {
+    "form": "schaltkasten",
+    "farbe": "#3D348B"
+   },
+   "text": "Ein wandelnder Schaltkasten. Zerfällt in Aegis-Bot und Chamäleon-Emitter.",
+   "faehigkeiten": [
+    {
+     "typ": "kinderElite"
+    }
+   ]
+  }
+ ],
+ "modifikatoren": [
+  {
+   "id": "getarnt",
+   "name": "Getarnt",
+   "abRunde": 13,
+   "proRunde": 0.012,
+   "max": 0.4,
+   "gpAufschlag": 0.3,
+   "text": "Nur mit Erkennung anvisierbar."
+  },
+  {
+   "id": "regenerierend",
+   "name": "Regenerierend",
+   "abRunde": 25,
+   "proRunde": 0.01,
+   "max": 0.3,
+   "gpAufschlag": 0.4,
+   "intervall": 4.0,
+   "text": "Repariert alle 4 s ein Stück der äußeren Hülle."
+  },
+  {
+   "id": "gedaempft",
+   "name": "Gedämpft",
+   "abRunde": 35,
+   "proRunde": 0.01,
+   "max": 0.3,
+   "gpAufschlag": 0.25,
+   "text": "Jeder Treffer macht 1 Schaden weniger."
+  },
+  {
+   "id": "elite",
+   "name": "Elite",
+   "abRunde": 50,
+   "proRunde": 0.008,
+   "max": 0.25,
+   "gpAufschlag": 0.3,
+   "hpBonus": 1,
+   "tempoFaktor": 1.08,
+   "text": "Dickere Hüllen und etwas schneller."
+  }
+ ],
+ "waechter": [
+  {
+   "id": "W1",
+   "nummer": 1,
+   "name": "Torwächter",
+   "huelleHp": 120,
+   "tempo": 0.9,
+   "kinder": [
+    {
+     "id": "R06",
+     "anzahl": 6
+    }
+   ],
+   "fliegend": false,
+   "faehigkeiten": [
+    {
+     "typ": "schildring",
+     "fenster": 6.0,
+     "treffer": 1
+    }
+   ],
+   "optik": {
+    "form": "tor",
+    "farbe": "#B08968"
+   },
+   "text": "Ein Schildring schluckt alle 6 Sekunden den ersten Treffer."
+  },
+  {
+   "id": "W2",
+   "nummer": 2,
+   "name": "Seilwächter",
+   "huelleHp": 700,
+   "tempo": 1.0,
+   "kinder": [
+    {
+     "id": "R12",
+     "anzahl": 8
+    }
+   ],
+   "fliegend": false,
+   "faehigkeiten": [
+    {
+     "typ": "getarnt"
+    },
+    {
+     "typ": "sprung",
+     "intervall": 6.0,
+     "weite": 2.0
+    }
+   ],
+   "optik": {
+    "form": "seil",
+    "farbe": "#7F5539"
+   },
+   "text": "Getarnt und springt alle 6 Sekunden zwei Zellen weit."
+  },
+  {
+   "id": "W3",
+   "nummer": 3,
+   "name": "Bauwächter",
+   "huelleHp": 3200,
+   "tempo": 0.95,
+   "kinder": [
+    {
+     "id": "R25",
+     "anzahl": 8
+    }
+   ],
+   "fliegend": false,
+   "faehigkeiten": [
+    {
+     "typ": "reparaturAura",
+     "radius": 2.5,
+     "proSekunde": 2
+    },
+    {
+     "typ": "schildAura",
+     "radius": 2.2,
+     "erneuerung": 6.0
+    }
+   ],
+   "optik": {
+    "form": "kran",
+    "farbe": "#F4A261"
+   },
+   "text": "Repariert Rostlinge in der Nähe und hält eine Schildblase."
+  },
+  {
+   "id": "W4",
+   "nummer": 4,
+   "name": "Schaltwächter",
+   "huelleHp": 11000,
+   "tempo": 1.05,
+   "kinder": [
+    {
+     "id": "R25",
+     "anzahl": 10
+    }
+   ],
+   "fliegend": false,
+   "faehigkeiten": [
+    {
+     "typ": "tarnAura",
+     "radius": 2.0
+    },
+    {
+     "typ": "schildAura",
+     "radius": 2.2,
+     "erneuerung": 6.0
+    },
+    {
+     "typ": "reparaturAura",
+     "radius": 2.5,
+     "proSekunde": 2
+    },
+    {
+     "typ": "wechselImmunitaet",
+     "intervall": 15.0,
+     "arten": [
+      "stich",
+      "energie",
+      "hitze",
+      "frost"
+     ]
+    }
+   ],
+   "optik": {
+    "form": "schaltwerk",
+    "farbe": "#264653"
+   },
+   "text": "Tarnt, schützt, repariert und wechselt alle 15 Sekunden eine Immunität."
+  }
+ ],
+ "bosse": [
+  {
+   "id": "B1",
+   "nummer": 1,
+   "name": "Der Walzenkönig",
+   "huelleHp": 900,
+   "tempo": 0.55,
+   "fliegend": false,
+   "kinder": [
+    {
+     "id": "R12",
+     "anzahl": 6
+    }
+   ],
+   "warnung": "Der Walzenkönig rollt an! Panzer gegen Stich und Wucht. Zeit für Funken und Feuer.",
+   "phasen": [
+    {
+     "ab": 1.0,
+     "name": "Panzerung",
+     "immun": [
+      "stich",
+      "wucht"
+     ],
+     "resistent": [],
+     "effekte": []
+    },
+    {
+     "ab": 0.7,
+     "name": "Rostabwurf",
+     "immun": [],
+     "resistent": [
+      "wucht"
+     ],
+     "effekte": [
+      {
+       "typ": "abwurf",
+       "intervall": 5.0,
+       "id": "R05",
+       "anzahl": 2
+      }
+     ]
+    },
+    {
+     "ab": 0.4,
+     "name": "Überhitzung",
+     "immun": [
+      "hitze"
+     ],
+     "resistent": [
+      "wucht"
+     ],
+     "effekte": [
+      {
+       "typ": "hitzeAura",
+       "radius": 2.5,
+       "feuerrate": 0.7
+      }
+     ]
+    },
+    {
+     "ab": 0.15,
+     "name": "Raserei",
+     "immun": [
+      "hitze",
+      "frost"
+     ],
+     "resistent": [
+      "wucht"
+     ],
+     "effekte": [
+      {
+       "typ": "tempo",
+       "faktor": 1.8
+      }
+     ]
+    }
+   ],
+   "optik": {
+    "form": "koenigswalze",
+    "farbe": "#C8553D"
+   }
+  },
+  {
+   "id": "B2",
+   "nummer": 2,
+   "name": "Der Netzweber",
+   "huelleHp": 3000,
+   "tempo": 0.7,
+   "fliegend": true,
+   "kinder": [
+    {
+     "id": "R18",
+     "anzahl": 4
+    }
+   ],
+   "warnung": "Der Netzweber schwebt heran! Er fängt Türme im Netz. Energie und Natur helfen gegen seinen Kokon.",
+   "phasen": [
+    {
+     "ab": 1.0,
+     "name": "Netzschuss",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "netz",
+       "intervall": 8.0,
+       "anzahl": 2,
+       "radius": 6,
+       "dauer": 4.0
+      }
+     ]
+    },
+    {
+     "ab": 0.7,
+     "name": "Brut",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "abwurf",
+       "intervall": 10.0,
+       "id": "R17",
+       "anzahl": 6
+      }
+     ]
+    },
+    {
+     "ab": 0.4,
+     "name": "Kokon",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "kokon",
+       "intervall": 20.0,
+       "dauer": 6.0,
+       "ausser": [
+        "energie",
+        "natur"
+       ]
+      }
+     ]
+    },
+    {
+     "ab": 0.15,
+     "name": "Spinnfaden",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "tarnAura",
+       "radius": 3.0
+      },
+      {
+       "typ": "tempo",
+       "faktor": 1.4
+      }
+     ]
+    }
+   ],
+   "optik": {
+    "form": "weber",
+    "farbe": "#5E548E"
+   }
+  },
+  {
+   "id": "B3",
+   "nummer": 3,
+   "name": "Der Schmelzer",
+   "huelleHp": 9000,
+   "tempo": 0.6,
+   "fliegend": false,
+   "kinder": [
+    {
+     "id": "R14",
+     "anzahl": 8
+    }
+   ],
+   "warnung": "Der Schmelzer glüht heran! Hitze kann ihm nichts, Frost trifft doppelt.",
+   "phasen": [
+    {
+     "ab": 1.0,
+     "name": "Glut",
+     "immun": [
+      "hitze"
+     ],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "schwaeche",
+       "art": "frost",
+       "faktor": 2.0
+      }
+     ]
+    },
+    {
+     "ab": 0.7,
+     "name": "Schmelzspur",
+     "immun": [
+      "hitze"
+     ],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "schwaeche",
+       "art": "frost",
+       "faktor": 2.0
+      },
+      {
+       "typ": "schmelzspur",
+       "dauer": 5.0
+      }
+     ]
+    },
+    {
+     "ab": 0.4,
+     "name": "Zündung",
+     "immun": [
+      "hitze"
+     ],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "schwaeche",
+       "art": "frost",
+       "faktor": 2.0
+      },
+      {
+       "typ": "zuendung",
+       "intervall": 10.0,
+       "radius": 4,
+       "dauer": 3.0
+      }
+     ]
+    },
+    {
+     "ab": 0.15,
+     "name": "Kernschmelze",
+     "immun": [
+      "hitze"
+     ],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "schwaeche",
+       "art": "frost",
+       "faktor": 2.0
+      },
+      {
+       "typ": "kernschmelze",
+       "radius": 3,
+       "dauer": 5.0
+      }
+     ]
+    }
+   ],
+   "optik": {
+    "form": "schmelzofen",
+    "farbe": "#E85D04"
+   }
+  },
+  {
+   "id": "B4",
+   "nummer": 4,
+   "name": "Der Aufseher",
+   "huelleHp": 25000,
+   "tempo": 0.65,
+   "fliegend": false,
+   "kinder": [
+    {
+     "id": "R26",
+     "anzahl": 4
+    }
+   ],
+   "warnung": "Der Aufseher von Grauwerk persönlich! Er wechselt ständig seine Immunität. Misch deine Türme gut.",
+   "phasen": [
+    {
+     "ab": 1.0,
+     "name": "Rotierende Immunität",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "rotation",
+       "intervall": 10.0,
+       "arten": [
+        "stich",
+        "energie",
+        "hitze",
+        "frost",
+        "saeure",
+        "natur",
+        "explosion",
+        "wucht"
+       ]
+      }
+     ]
+    },
+    {
+     "ab": 0.7,
+     "name": "Auftrag",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "rotation",
+       "intervall": 10.0,
+       "arten": [
+        "stich",
+        "energie",
+        "hitze",
+        "frost",
+        "saeure",
+        "natur",
+        "explosion",
+        "wucht"
+       ]
+      },
+      {
+       "typ": "ruf",
+       "intervall": 12.0,
+       "ids": [
+        "R20",
+        "R21",
+        "R19"
+       ],
+       "anzahl": 4
+      }
+     ]
+    },
+    {
+     "ab": 0.4,
+     "name": "Systemsperre",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "rotation",
+       "intervall": 10.0,
+       "arten": [
+        "stich",
+        "energie",
+        "hitze",
+        "frost",
+        "saeure",
+        "natur",
+        "explosion",
+        "wucht"
+       ]
+      },
+      {
+       "typ": "sperre",
+       "intervall": 15.0,
+       "anzahl": 3,
+       "dauer": 3.0
+      }
+     ]
+    },
+    {
+     "ab": 0.15,
+     "name": "Notprotokoll",
+     "immun": [],
+     "resistent": [],
+     "effekte": [
+      {
+       "typ": "rotation",
+       "intervall": 5.0,
+       "arten": [
+        "stich",
+        "energie",
+        "hitze",
+        "frost",
+        "saeure",
+        "natur",
+        "explosion",
+        "wucht"
+       ]
+      },
+      {
+       "typ": "tempo",
+       "faktor": 1.5
+      },
+      {
+       "typ": "schildring",
+       "intervall": 8.0,
+       "treffer": 5
+      }
+     ]
+    }
+   ],
+   "optik": {
+    "form": "aufseher",
+    "farbe": "#2B2D42"
+   }
+  }
+ ]
+}

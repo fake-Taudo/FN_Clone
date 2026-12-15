@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T10:00:04.578Z",
+  "aktualisiert": "2026-12-15T10:14:58.054Z",
   "phasen": [
     {
       "id": 1,
@@ -22,7 +22,7 @@
         },
         {
           "text": "Sim-Kern: Weg, Gegner, Schaden, Hüllen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Renderer-Basis",
@@ -391,7 +391,7 @@
     {
       "id": "rostlinge",
       "name": "Rostlinge",
-      "ist": 0,
+      "ist": 6,
       "soll": 27
     },
     {
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 0,
-    "gesamt": 0,
-    "stand": null
+    "gruen": 28,
+    "gesamt": 28,
+    "stand": "2026-12-15T10:14:57.981Z"
   },
   "ziellinie": [
     {
@@ -484,6 +484,10 @@
     {
       "zeit": "2026-12-15T10:00:04.578Z",
       "text": "Fortschrittsseite läuft auf Render (lianenwerk.onrender.com) und baut bei jedem Push neu."
+    },
+    {
+      "zeit": "2026-12-15T10:14:58.054Z",
+      "text": "Simulationskern steht: Wege als Splines, Wellen-Generator nach Formel (Budget, GP, Pools, Gruppen, Spezial-, Wächter- und Bossrunden), Hüllen mit Überschuss und Kindern, Immunität, Resistenz, Dämpfung, Platzierung, 5/2/0-Upgrades. 28 Tests grün."
     }
   ]
 }
