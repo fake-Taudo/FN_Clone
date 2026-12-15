@@ -22,7 +22,7 @@ export function srcFor(t: Tower): HitSrc { return { owner: t.owner, tower: t, st
 
 /** Darf der Turm diesen Rostling anvisieren? (Luft/Boden, Tarnung) */
 export function canTarget(g: Game, t: Tower, e: Enemy): boolean {
-  if (!e.alive) return false;
+  if (!e.alive || e.portalT > 0) return false;
   const s = t.s;
   if (e.flying ? !s.trifftLuft : !s.trifftBoden) return false;
   if (!s.trifftLuft && e.airT > 0) return false;
@@ -94,7 +94,7 @@ export function deflect(g: Game, t: Tower, target: Enemy): Enemy {
 }
 
 export function effectiveRate(t: Tower): number {
-  return t.s.rate * t.buffRate * t.debuffRate;
+  return t.s.rate * t.buffRate * t.debuffRate * t.plateRate * t.mapRateMul;
 }
 
 /** Schadensfaktor für „jeder N-te Schuss“ (Kondensator, Finale, Sperrfeuer-Befehl). */

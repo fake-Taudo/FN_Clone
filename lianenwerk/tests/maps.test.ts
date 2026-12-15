@@ -1,0 +1,116 @@
+// Kartentests (Phase 4): Jede der 20 Karten ist spielbar. Rostlinge laufen alle Spawnwege und Abzweigungen,
+// Kartenregeln feuern, Hindernisse lassen sich räumen, und die Daten passen zu den Vorgaben aus Kapitel 10.
+import { describe, expect, it } from "vitest";
+import { Game } from "@sim/game";
+import { ALL_MAPS } from "@sim/maps";
+import { mainPathIds, spawnPathIds } from "@sim/map";
+import { pickSpots } from "../tools/balance/placement";
+import { analyzeSpots, validateMap } from "../tools/validate-maps";
+import { content } from "./helpers";
+
+/** Vorgaben aus 10.2/10.3: Spawns, Weichen, Wasser, Hindernis-Anzahl und Preisrahmen. */
+const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; hindernisse: number; preis: [number, number]; regeln: string[] }> = {
+  M01: { spawns: 1, weichen: 0, wasser: false, hindernisse: 8, preis: [100, 400], regeln: [] },
+  M02: { spawns: 1, weichen: 0, wasser: false, hindernisse: 8, preis: [120, 500], regeln: [] },
+  M03: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [150, 400], regeln: [] },
+  M04: { spawns: 1, weichen: 1, wasser: false, hindernisse: 10, preis: [100, 500], regeln: [] },
+  M05: { spawns: 2, weichen: 0, wasser: false, hindernisse: 8, preis: [150, 700], regeln: ["regen"] },
+  M06: { spawns: 1, weichen: 1, wasser: true, hindernisse: 6, preis: [150, 600], regeln: [] },
+  M07: { spawns: 1, weichen: 2, wasser: false, hindernisse: 10, preis: [200, 900], regeln: [] },
+  M08: { spawns: 2, weichen: 1, wasser: false, hindernisse: 8, preis: [250, 1000], regeln: ["lavafluss"] },
+  M09: { spawns: 1, weichen: 1, wasser: true, hindernisse: 7, preis: [200, 800], regeln: ["nebel"] },
+  M10: { spawns: 2, weichen: 1, wasser: false, hindernisse: 9, preis: [300, 1200], regeln: [] },
+  M11: { spawns: 1, weichen: 1, wasser: false, hindernisse: 8, preis: [250, 1000], regeln: ["schneesturm"] },
+  M12: { spawns: 2, weichen: 1, wasser: true, hindernisse: 8, preis: [250, 1000], regeln: ["hitzewelle"] },
+  M13: { spawns: 2, weichen: 0, wasser: false, hindernisse: 8, preis: [400, 1500], regeln: [] },
+  M14: { spawns: 2, weichen: 2, wasser: false, hindernisse: 9, preis: [250, 1100], regeln: [] },
+  M15: { spawns: 3, weichen: 2, wasser: true, hindernisse: 10, preis: [200, 1200], regeln: ["gezeiten"] },
+  M16: { spawns: 1, weichen: 2, wasser: false, hindernisse: 12, preis: [150, 900], regeln: ["laternen"] },
+  M17: { spawns: 2, weichen: 1, wasser: false, hindernisse: 14, preis: [150, 2500], regeln: ["magnetkran"] },
+  M18: { spawns: 2, weichen: 2, wasser: false, hindernisse: 12, preis: [300, 1500], regeln: [] },
+  M19: { spawns: 2, weichen: 1, wasser: true, hindernisse: 11, preis: [300, 1600], regeln: ["leuchtturm", "sturmwellen"] },
+  M20: { spawns: 3, weichen: 2, wasser: false, hindernisse: 14, preis: [400, 2500], regeln: ["alarm"] },
+};
+
+describe("Karten M01–M20", () => {
+  it("es gibt genau 20 Karten mit Level 1–48 in aufsteigender Reihenfolge", () => {
+    expect(ALL_MAPS.map((m) => m.id)).toEqual(Object.keys(SPEC));
+    for (let i = 1; i < ALL_MAPS.length; i++) expect(ALL_MAPS[i].level).toBeGreaterThanOrEqual(ALL_MAPS[i - 1].level);
+    expect(ALL_MAPS[19].level).toBe(48);
+  });
+
+  for (const def of ALL_MAPS) {
+    const spec = SPEC[def.id];
+    describe(`${def.id} ${def.name}`, () => {
+      it("erfüllt die Vorgaben (Spawns, Weichen, Wasser, Hindernisse, Regeln) und die Validierung", () => {
+        expect(spawnPathIds(def).length).toBe(spec.spawns);
+        expect(def.wege.reduce((a, w) => a + (w.weichen?.length ?? 0), 0)).toBe(spec.weichen);
+        expect(def.wasser.length > 0).toBe(spec.wasser);
+        expect(def.hindernisse.length).toBe(spec.hindernisse);
+        for (const o of def.hindernisse) {
+          expect(o.preis).toBeGreaterThanOrEqual(spec.preis[0]);
+          expect(o.preis).toBeLessThanOrEqual(spec.preis[1]);
+        }
+        expect(def.karteneffekte.map((e) => e.typ).sort()).toEqual([...spec.regeln].sort());
+        expect(mainPathIds(def).length).toBeGreaterThanOrEqual(spec.spawns);
+        const r = validateMap(def);
+        expect(r.fehler).toEqual([]);
+        expect(r.weglaenge).toBeGreaterThanOrEqual(45);
+        expect(r.weglaenge).toBeLessThanOrEqual(110);
+        expect(r.bebaubar).toBeGreaterThanOrEqual(0.18);
+        expect(r.bauplaetze).toBeGreaterThanOrEqual(25);
+        if (spec.wasser) expect(analyzeSpots(def).water.length).toBeGreaterThan(0);
+      });
+
+      it("Rostlinge laufen jeden Weg (Spawns, Abzweigungen im Wechsel, Portal-Ausgänge)", () => {
+        const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 5, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
+        const used = new Set<string>();
+        let portals = 0, ticks = 0;
+        while ((g.phase === "bau" || g.phase === "kampf") && g.round <= 4 && ticks < 60 * 60 * 6) {
+          if (g.phase === "bau") g.command({ c: "start", p: "p1" });
+          g.tick();
+          ticks++;
+          for (const e of g.enemies) {
+            if (!e.alive) continue;
+            used.add(e.path);
+            expect(Number.isFinite(e.x) && Number.isFinite(e.y)).toBe(true);
+          }
+          for (const ev of g.events) if (ev.k === "portal") portals++;
+          g.events.length = 0;
+        }
+        for (const w of def.wege) expect(used.has(w.id), `Weg ${w.id} unbenutzt`).toBe(true);
+        if (def.wege.some((w) => w.muendetIn?.portal)) expect(portals).toBeGreaterThan(0);
+      });
+
+      it("ist spielbar: Türme halten die ersten 12 Runden, Hindernisse lassen sich räumen, Kartenregeln schalten", () => {
+        const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 99, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
+        g.players[0].kerne = 1_000_000;
+        const o = def.hindernisse[0];
+        expect(g.command({ c: "clear", p: "p1", obstacle: o.id }).ok).toBe(true);
+        const t01 = content.tower.get("T01")!;
+        let placed = 0;
+        for (const s of pickSpots(g, t01, 10)) if (g.command({ c: "place", p: "p1", tower: "T01", x: s.x, y: s.y }).ok) placed++;
+        expect(placed).toBeGreaterThanOrEqual(8);
+        for (const t of g.towers) t.stats.schaden *= 3;
+        const kinds = new Set<string>();
+        let ticks = 0;
+        while ((g.phase === "bau" || g.phase === "kampf") && g.round <= 12 && ticks < 60 * 60 * 15) {
+          if (g.phase === "bau") g.command({ c: "start", p: "p1" });
+          g.tick();
+          ticks++;
+          for (const ev of g.events) kinds.add(ev.k + (ev.k === "karte" ? ":" + ev.typ : ""));
+          g.events.length = 0;
+        }
+        expect(g.removed.has(o.id)).toBe(true);
+        expect(g.phase).not.toBe("niederlage");
+        expect(g.round).toBeGreaterThan(12);
+        expect(kinds.has("kill")).toBe(true);
+        // Zyklische Regeln haben mindestens einmal umgeschaltet (Laternen wirken immer, Alarm nur bei Bossen)
+        for (const e of def.karteneffekte) {
+          if (e.typ === "laternen" || e.typ === "alarm") continue;
+          expect(kinds.has("karte:" + e.typ), `Regel ${e.typ} nie aktiv`).toBe(true);
+        }
+      }, 60_000);
+    });
+  }
+});

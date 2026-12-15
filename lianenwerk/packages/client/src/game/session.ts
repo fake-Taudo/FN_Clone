@@ -23,6 +23,7 @@ export const ME = "p1";
 const GHOST_TEXT: Record<PlaceReason, string> = {
   weg: "Weg im Weg", turm: "Zu nah an anderem Turm", hindernis: "Hindernis im Weg", deko: "Hier wächst schon etwas",
   rand: "Zu nah am Rand", wasser: "Nur auf Wasser", land: "Nur an Land", herzbaum: "Platz des Herzbaums", kerne: "Nicht genug Kerne",
+  gelaende: "Kein Baugrund",
 };
 
 export interface SessionOptions { mapId: string; modeId: string; seed: number; playerName: string }

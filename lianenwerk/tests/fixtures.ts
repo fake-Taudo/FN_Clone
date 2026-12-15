@@ -3,8 +3,8 @@ import balance from "@data/balance.json";
 import enemies from "@data/enemies.json";
 import modes from "@data/modes.json";
 import towers from "@data/towers.json";
-import M01 from "@data/maps/M01.json";
 import { buildContent, type Content } from "@sim/content";
+import { ALL_MAPS } from "@sim/maps";
 import { Game, type GameOptions } from "@sim/game";
 import type { Enemy, Tower } from "@sim/entities";
 import type { AttackDef, BalanceFile, EffectDef, EnemiesFile, MapDef, ModesFile, TowerDef, TowersFile } from "@sim/types";
@@ -28,11 +28,11 @@ export function fixtureTower(id: string, angriff: Partial<AttackDef>, o: { reich
   return t;
 }
 
-const palette = (M01 as unknown as MapDef).palette;
+const palette = ALL_MAPS[0].palette;
 
-function testMap(id: string, wege: MapDef["wege"], herz: [number, number]): MapDef {
+export function testMap(id: string, wege: MapDef["wege"], herz: [number, number]): MapDef {
   return {
-    id, name: "Testkarte " + id, thema: "dschungel", schwierigkeit: "mittel", level: 1, beschreibung: "Test.", rankaSatz: "Test.", besonderheit: "Test.",
+    id, name: "Testkarte " + id, thema: "dschungel", stil: "dschungel", schwierigkeit: "mittel", level: 1, beschreibung: "Test.", rankaSatz: "Test.", besonderheit: "Test.",
     palette, herzbaum: herz, wege, wasser: [[[2, 12], [8, 12], [8, 16], [2, 16]]], hindernisse: [], deko: [], karteneffekte: [],
     musik: { bpm: 100, skala: "dur", akkorde: ["I"], instrumente: ["marimba"], stimmung: "test" },
   };
@@ -87,9 +87,25 @@ export function fixtureContent(): Content {
     enemies: enemies as unknown as EnemiesFile,
     modes: modes as unknown as ModesFile,
     towers: tw,
-    maps: [M01 as unknown as MapDef, LINE, FORK],
+    maps: [...ALL_MAPS, LINE, FORK],
   });
   return cache;
+}
+
+/** Inhalte mit zusätzlichen (Test-)Karten. */
+export function contentWith(maps: MapDef[]): Content {
+  const base = fixtureContent();
+  return buildContent({
+    balance: base.balance, enemies: enemies as unknown as EnemiesFile, modes: modes as unknown as ModesFile,
+    towers: { tuerme: base.towers }, maps: [...base.maps, ...maps],
+  });
+}
+
+/** Partie auf einer eigenen Karte (Kartenregeln testen). */
+export function mapArena(map: MapDef, o: Partial<GameOptions> = {}): Game {
+  const g = new Game(contentWith([map]), { mapId: map.id, modeId: "mittel", runSeed: 7, players: [{ id: "p1", name: "Eins", farbe: "#2FBF71" }], ...o });
+  for (const p of g.players) p.kerne = 1_000_000;
+  return g;
 }
 
 export function arena(o: Partial<GameOptions> = {}): Game {

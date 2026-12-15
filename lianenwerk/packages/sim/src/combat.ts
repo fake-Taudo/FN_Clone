@@ -80,7 +80,7 @@ function breakthrough(src: HitSrc, art: DamageType): boolean {
 /** Schaden ohne Status. Wendet Immunität, Boni, Resistenz und Dämpfung an und gibt Überschuss an Kinder weiter. */
 export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: HitSrc, o: HitOpts = {}): number {
   if (!e.alive || amount <= 0) return 0;
-  if (e.invulnT > 0) return 0;
+  if (e.invulnT > 0 || e.portalT > 0) return 0;
   let amt = amount;
   if (isImmune(e, art)) {
     if (!breakthrough(src, art) || (e.kokonT > 0 && e.immunOverride && !e.immunOverride.includes(art))) {

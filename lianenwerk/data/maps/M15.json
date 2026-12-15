@@ -1,0 +1,589 @@
+{
+  "id": "M15",
+  "name": "Mangroven-Delta",
+  "thema": "Dschungel + Wasser",
+  "stil": "mangrove",
+  "schwierigkeit": "fortgeschritten",
+  "level": 33,
+  "beschreibung": "Ein Delta mit drei Wasserarmen und einem Mangrovenwald auf Stelzen. Drei Wege kommen über Stege aus dem Wald.",
+  "rankaSatz": "Bei Flut waten die Rostlinge über die Stege. Genau dann zuschlagen!",
+  "besonderheit": "Gezeiten: Alle 60 s steigt das Wasser (12 s Wechsel). Bei Flut stehen die Stege 20 s unter Wasser und Rostlinge darauf sind 20 % langsamer. Flieger stört das nicht.",
+  "palette": {
+    "boden": "#5FA866",
+    "bodenDunkel": "#1B7F4C",
+    "moos": "#8BD450",
+    "weg": "#B98A5A",
+    "wegRand": "#7A4F2A",
+    "akzent": "#FF9E7A",
+    "erde": "#A9714B",
+    "wasser": "#3DA9FC",
+    "wasserTief": "#1F6FB8",
+    "holz": "#8B5A2B",
+    "abend": "#FFB38A"
+  },
+  "herzbaum": [28, 9.6],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4],
+        [3.2, 4],
+        [6.4, 4.6],
+        [9.4, 3.8],
+        [12.4, 4.6],
+        [14.2, 7],
+        [16.4, 8.6],
+        [19.4, 8.6],
+        [21.8, 8.2],
+        [24.6, 7.4],
+        [26.6, 5],
+        [29.2, 5.6],
+        [29.8, 8.2],
+        [28, 9.6]
+      ],
+      "weichen": [
+        {
+          "bei": 13.95,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 6.1,
+          "bis": 9,
+          "art": "steg"
+        },
+        {
+          "von": 14.65,
+          "bis": 18.7,
+          "art": "steg"
+        },
+        {
+          "von": 24.1,
+          "bis": 27,
+          "art": "steg"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [12.4, 4.6],
+        [15.6, 3.4],
+        [19, 3.6],
+        [22, 4.6],
+        [24.6, 7.4]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 28.1
+      },
+      "abschnitte": [
+        {
+          "von": 0.45,
+          "bis": 3.3,
+          "art": "steg"
+        },
+        {
+          "von": 8.85,
+          "bis": 12.55,
+          "art": "steg"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [-1.2, 14],
+        [3.2, 14.2],
+        [6.4, 13.4],
+        [9.4, 14.4],
+        [12.2, 13.6],
+        [14, 11.4],
+        [16.4, 8.6]
+      ],
+      "weichen": [
+        {
+          "bei": 10.9,
+          "ziele": ["w3", "w4"]
+        }
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 19.7
+      },
+      "abschnitte": [
+        {
+          "von": 6.75,
+          "bis": 9.5,
+          "art": "steg"
+        },
+        {
+          "von": 13.15,
+          "bis": 17.65,
+          "art": "steg"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "punkte": [
+        [9.4, 14.4],
+        [12, 16],
+        [16.8, 14.6]
+      ],
+      "muendetIn": {
+        "weg": "w5",
+        "bei": 15.8
+      },
+      "abschnitte": [
+        {
+          "von": 3,
+          "bis": 5.9,
+          "art": "steg"
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "punkte": [
+        [29.4, 19.2],
+        [28.8, 16.2],
+        [25.8, 15],
+        [22.6, 15.6],
+        [19.4, 15.8],
+        [16.8, 14.6],
+        [15.6, 12.6],
+        [14, 11.4]
+      ],
+      "muendetIn": {
+        "weg": "w3",
+        "bei": 16.7
+      },
+      "abschnitte": [
+        {
+          "von": 9.15,
+          "bis": 11.85,
+          "art": "steg"
+        }
+      ]
+    }
+  ],
+  "wasser": [
+    [
+      [5.01, -0.75],
+      [4.81, 0.92],
+      [4.93, 2.65],
+      [5.16, 4.35],
+      [5.35, 6.01],
+      [5.56, 7.63],
+      [5.86, 9.13],
+      [6.11, 10.59],
+      [6.07, 12.09],
+      [5.71, 13.63],
+      [5.32, 15.22],
+      [5.19, 16.92],
+      [5.3, 18.59],
+      [7.31, 18.64],
+      [7.55, 17.1],
+      [7.69, 15.57],
+      [7.77, 13.95],
+      [8.11, 12.3],
+      [8.36, 10.59],
+      [8.11, 8.86],
+      [7.71, 7.22],
+      [7.54, 5.58],
+      [7.33, 4.04],
+      [7, 2.57],
+      [7.01, 1.08],
+      [7.4, -0.45]
+    ],
+    [
+      [12.28, -0.55],
+      [12.52, 1.11],
+      [12.91, 2.77],
+      [13.12, 4.35],
+      [13.09, 5.83],
+      [12.99, 7.24],
+      [12.82, 8.76],
+      [12.48, 10.38],
+      [12.07, 12.07],
+      [11.86, 13.84],
+      [12.09, 15.57],
+      [12.56, 17.17],
+      [12.85, 18.75],
+      [14.88, 18.45],
+      [14.53, 16.84],
+      [14.4, 15.22],
+      [14.29, 13.74],
+      [14.15, 12.3],
+      [14.41, 10.81],
+      [15.01, 9.28],
+      [15.34, 7.57],
+      [15.27, 5.81],
+      [15.21, 4.07],
+      [15.07, 2.39],
+      [14.69, 0.87],
+      [14.47, -0.67]
+    ],
+    [
+      [20.53, -0.38],
+      [20.99, 1.18],
+      [21.22, 2.73],
+      [21.22, 4.25],
+      [21.18, 5.74],
+      [21.17, 7.26],
+      [21.05, 8.86],
+      [20.74, 10.48],
+      [20.42, 12.15],
+      [20.39, 13.86],
+      [20.7, 15.55],
+      [21.07, 17.18],
+      [21.29, 18.81],
+      [23.53, 18.36],
+      [23.16, 16.79],
+      [22.72, 15.28],
+      [22.67, 13.77],
+      [22.85, 12.28],
+      [22.86, 10.74],
+      [22.97, 9.14],
+      [23.38, 7.53],
+      [23.62, 5.84],
+      [23.42, 4.14],
+      [23.22, 2.45],
+      [23.13, 0.78],
+      [22.78, -0.83]
+    ]
+  ],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "boot",
+      "name": "Gestrandetes Boot",
+      "position": [14.5, 13.5],
+      "radius": 0.85,
+      "preis": 1200
+    },
+    {
+      "id": "h2",
+      "typ": "boot",
+      "name": "Gestrandetes Boot",
+      "position": [16, 6],
+      "radius": 0.85,
+      "preis": 1000
+    },
+    {
+      "id": "h3",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [9.2, 1.2],
+      "radius": 0.7,
+      "preis": 650
+    },
+    {
+      "id": "h4",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [16, 1.7],
+      "radius": 0.7,
+      "preis": 550
+    },
+    {
+      "id": "h5",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [7.8, 15.6],
+      "radius": 0.7,
+      "preis": 500
+    },
+    {
+      "id": "h6",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [8.1, 6.2],
+      "radius": 0.7,
+      "preis": 400
+    },
+    {
+      "id": "h7",
+      "typ": "netz",
+      "name": "Fischernetz",
+      "position": [1.7, 15.9],
+      "radius": 0.6,
+      "preis": 300
+    },
+    {
+      "id": "h8",
+      "typ": "netz",
+      "name": "Fischernetz",
+      "position": [9.9, 12.2],
+      "radius": 0.6,
+      "preis": 250
+    },
+    {
+      "id": "h9",
+      "typ": "netz",
+      "name": "Fischernetz",
+      "position": [20.5, 11.3],
+      "radius": 0.6,
+      "preis": 250
+    },
+    {
+      "id": "h10",
+      "typ": "netz",
+      "name": "Fischernetz",
+      "position": [2.2, 2.2],
+      "radius": 0.6,
+      "preis": 200
+    }
+  ],
+  "deko": [
+    {
+      "typ": "mangrove",
+      "position": [13.9, 1.3],
+      "groesse": 1.21,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [5.9, 6.8],
+      "groesse": 1.14,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [4.9, 0.9],
+      "groesse": 1.16,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "mangrove",
+      "position": [22.5, 9.7],
+      "groesse": 1.22,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [6.3, 8.5],
+      "groesse": 1.27,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [6.9, 7.2],
+      "groesse": 0.96,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "mangrove",
+      "position": [6.3, 1],
+      "groesse": 1.12,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "mangrove",
+      "position": [6.2, 17],
+      "groesse": 0.9,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "mangrove",
+      "position": [6.1, 15.2],
+      "groesse": 1.21,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "mangrove",
+      "position": [0.4, 7.9],
+      "groesse": 1.35,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [26.5, 1.8],
+      "groesse": 1.05,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "mangrove",
+      "position": [11.1, 10],
+      "groesse": 1.32,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "mangrove",
+      "position": [24.6, 17.3],
+      "groesse": 1.11,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [15.6, 17.5],
+      "groesse": 1.06,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "mangrove",
+      "position": [27.6, 17.1],
+      "groesse": 1.22,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "schilf",
+      "position": [22.1, 11.4],
+      "groesse": 0.76,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [12.9, 1.4],
+      "groesse": 0.71,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [7.1, 8.8],
+      "groesse": 0.56,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [20.5, 12.7],
+      "groesse": 0.62,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [7.8, 8.4],
+      "groesse": 0.67,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [13.2, 17.2],
+      "groesse": 0.78,
+      "kollision": false
+    },
+    {
+      "typ": "schilf",
+      "position": [6.8, 1.3],
+      "groesse": 0.66,
+      "kollision": false
+    },
+    {
+      "typ": "krabbe",
+      "position": [31.1, 5.8],
+      "groesse": 0.32,
+      "kollision": false
+    },
+    {
+      "typ": "krabbe",
+      "position": [1.9, 5.4],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "krabbe",
+      "position": [0.5, 5.1],
+      "groesse": 0.33,
+      "kollision": false
+    },
+    {
+      "typ": "krabbe",
+      "position": [10.3, 5.5],
+      "groesse": 0.34,
+      "kollision": false
+    },
+    {
+      "typ": "krabbe",
+      "position": [10.6, 17.1],
+      "groesse": 0.3,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [30.9, 13.1],
+      "groesse": 0.85,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [19, 6.3],
+      "groesse": 0.6,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [2.6, 6.2],
+      "groesse": 0.67,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [17.2, 0.8],
+      "groesse": 0.68,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [3.5, 5.7],
+      "groesse": 0.64,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [3.3, 2.8],
+      "groesse": 0.68,
+      "kollision": false
+    },
+    {
+      "typ": "reiher",
+      "position": [10.6, 7.4],
+      "groesse": 0.75,
+      "kollision": false
+    },
+    {
+      "typ": "reiher",
+      "position": [5.2, 9.9],
+      "groesse": 0.75,
+      "kollision": false
+    },
+    {
+      "typ": "reiher",
+      "position": [10.9, 1.2],
+      "groesse": 0.64,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "gezeiten",
+      "zyklus": 60,
+      "wechsel": 12,
+      "flut": 20,
+      "tempo": -0.2
+    }
+  ],
+  "musik": {
+    "bpm": 100,
+    "skala": "G-Dur",
+    "akkorde": ["G", "Em", "Am", "D"],
+    "instrumente": ["steeldrum", "kalimba", "bassmarimba", "bongo"],
+    "stimmung": "sommerlich"
+  }
+}

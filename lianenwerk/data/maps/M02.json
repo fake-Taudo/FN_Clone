@@ -1,0 +1,373 @@
+{
+  "id": "M02",
+  "name": "Lichtung der Setzlinge",
+  "thema": "Dschungel",
+  "stil": "dschungel",
+  "schwierigkeit": "anfaenger",
+  "level": 1,
+  "beschreibung": "Der Weg windet sich in einer Spirale um eine große, helle Lichtung nach innen. Mittendrin wartet der Herzbaum.",
+  "rankaSatz": "Alle Wege führen zur Mitte. Bau außen, solange du Platz hast!",
+  "besonderheit": "Der Herzbaum steht in der Mitte: Alle Rostlinge kommen von außen. Außen ist viel Platz, innen wenig.",
+  "palette": {
+    "boden": "#8BD450",
+    "bodenDunkel": "#4FA84A",
+    "moos": "#C6EC7A",
+    "weg": "#D9A877",
+    "wegRand": "#A9714B",
+    "akzent": "#FF5C8A",
+    "erde": "#A9714B",
+    "bluete": "#FFD23F"
+  },
+  "herzbaum": [14.4, 8.9],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 12.8],
+        [3, 13.8],
+        [7, 14.3],
+        [14, 14.4],
+        [20.5, 14.2],
+        [24.2, 12.6],
+        [25.2, 9],
+        [24, 5.6],
+        [20.2, 4.1],
+        [14, 3.9],
+        [9, 4.3],
+        [6.4, 6.3],
+        [6.2, 9.4],
+        [8.4, 10.9],
+        [13, 11.1],
+        [17.6, 11],
+        [20.4, 9.6],
+        [20.4, 7.5],
+        [18.2, 6.9],
+        [15.8, 7.5],
+        [14.4, 8.9]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "fels",
+      "name": "Moosfels",
+      "position": [17, 9.5],
+      "radius": 0.8,
+      "preis": 500
+    },
+    {
+      "id": "h2",
+      "typ": "fels",
+      "name": "Moosfels",
+      "position": [21.5, 7],
+      "radius": 0.8,
+      "preis": 400
+    },
+    {
+      "id": "h3",
+      "typ": "fels",
+      "name": "Moosfels",
+      "position": [23.5, 3.4],
+      "radius": 0.8,
+      "preis": 300
+    },
+    {
+      "id": "h4",
+      "typ": "busch",
+      "name": "Beerenbusch",
+      "position": [5.2, 11.6],
+      "radius": 0.65,
+      "preis": 250
+    },
+    {
+      "id": "h5",
+      "typ": "busch",
+      "name": "Beerenbusch",
+      "position": [11.6, 2.1],
+      "radius": 0.65,
+      "preis": 200
+    },
+    {
+      "id": "h6",
+      "typ": "busch",
+      "name": "Beerenbusch",
+      "position": [3.7, 16.3],
+      "radius": 0.65,
+      "preis": 200
+    },
+    {
+      "id": "h7",
+      "typ": "busch",
+      "name": "Beerenbusch",
+      "position": [21.1, 11.5],
+      "radius": 0.65,
+      "preis": 150
+    },
+    {
+      "id": "h8",
+      "typ": "busch",
+      "name": "Beerenbusch",
+      "position": [13.2, 5.7],
+      "radius": 0.65,
+      "preis": 120
+    }
+  ],
+  "deko": [
+    {
+      "typ": "setzling",
+      "position": [9.3, 6.1],
+      "groesse": 0.77,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [7.3, 16.4],
+      "groesse": 0.73,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [27.9, 1.3],
+      "groesse": 0.68,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [3.6, 6.3],
+      "groesse": 0.68,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [2.3, 1.9],
+      "groesse": 0.65,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [26.5, 2.8],
+      "groesse": 0.63,
+      "kollision": true
+    },
+    {
+      "typ": "setzling",
+      "position": [12.8, 0.5],
+      "groesse": 0.71,
+      "kollision": true
+    },
+    {
+      "typ": "blume",
+      "position": [14.8, 5.5],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [22.4, 2.8],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [14, 16.3],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [21.4, 16.6],
+      "groesse": 0.41,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [30.9, 9.3],
+      "groesse": 0.36,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [23.8, 9.3],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [11.2, 12.9],
+      "groesse": 0.41,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [29.1, 9.8],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [30.2, 1.8],
+      "groesse": 0.4,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [10.5, 17.1],
+      "groesse": 0.36,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [16.1, 2.2],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [29.9, 15.1],
+      "groesse": 0.54,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [23.8, 10.8],
+      "groesse": 0.49,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [12, 7.9],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [29.5, 16.3],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [29.7, 16.5],
+      "groesse": 0.44,
+      "kollision": false
+    },
+    {
+      "typ": "baum",
+      "position": [28.1, 11],
+      "groesse": 1.25,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [28.2, 7.6],
+      "groesse": 1.01,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [29.4, 2.5],
+      "groesse": 1.26,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [1.6, 7],
+      "groesse": 1.11,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [21.5, 1.6],
+      "groesse": 1.28,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [0.8, 8.2],
+      "groesse": 1.24,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [31.5, 8.5],
+      "groesse": 1.24,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [27.8, 16.5],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [30.4, 6.5],
+      "groesse": 1.03,
+      "kollision": true
+    },
+    {
+      "typ": "farn",
+      "position": [0.6, 3.3],
+      "groesse": 0.72,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [21.1, 17.3],
+      "groesse": 0.74,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [16, 16.7],
+      "groesse": 0.73,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [31.6, 4.2],
+      "groesse": 0.64,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [15.7, 17.1],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [10.2, 13.2],
+      "groesse": 0.46,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [12.8, 12.9],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [26.7, 10.5],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [17.2, 15.4],
+      "groesse": 0.35,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 100,
+    "skala": "G-Dur-Pentatonik",
+    "akkorde": ["G", "Em", "C", "D"],
+    "instrumente": ["zupfgitarre", "floete", "gloeckchen", "bass"],
+    "stimmung": "hell, zuversichtlich"
+  }
+}

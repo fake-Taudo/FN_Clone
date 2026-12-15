@@ -215,3 +215,29 @@ Außerdem:
 - Der Wasser-Tab der Bauleiste erscheint nur auf Karten mit Wasserflächen.
 - Der Aura-Kreis von Unterstützern ist goldgelb, damit er sich vom grünen Boden abhebt.
 **Begründung:** Eine Datenquelle verhindert widersprüchliche Werte. Ein Knopf pro Turm würde bei 20+ Türmen die Leiste sprengen (gesehen im Browser-Test mit 25 ausgebauten Türmen).
+
+## 2026-12-15 · Phase 4: Karten-Uhr und Kartenregeln
+
+- Jede Karte hat eine eigene Uhr (`fx.t`). Sie läuft nur in der Kampfphase. In der Bauphase ruhen Wetter und Regeln, damit niemand beim Bauen unter Zeitdruck gerät.
+- Zyklische Regeln: Das aktive Fenster liegt am Ende des Zyklus, davor die Warnzeit. Die erste Warnung kommt also nach `zyklus − dauer − warnung` Sekunden Kampf.
+- Gezeiten: `wechsel` Sekunden steigt das Wasser, `flut` Sekunden Flut, dann `wechsel` Sekunden Ablauf. Nur während der Flut gilt das Tempo auf Stegen.
+- Abschnitts-Tempo (Förderband, Eis, Treibsand, Strömung, Gezeiten) wirkt nur auf Rostlinge am Boden, nicht auf Flieger oder springende Rostlinge. Alle Faktoren zusammen sind nach unten auf 0,3 begrenzt.
+- Seilbahn: Rostlinge in der Gondel zählen als fliegend (nur Türme mit Luftabwehr treffen sie, Boden-Effekte wirken nicht).
+- Magnetkran: zieht jeden Rostling einmal je Aktivierung um `zurueck` Zellen zurück; Bosse und Wächter nur halb so weit.
+- Laternen: Türme im Lichtkreis erkennen Tarnung, Rostlinge im Lichtkreis verlieren ihre Tarnung, solange sie darin sind. Der Leuchtturm deckt alle getarnten Rostlinge für die Dauer des Strahls auf.
+- Alarm (M20): startet bei jedem Phasenwechsel eines Bosses.
+- Portale: Ein Weg mündet mit `portal: true` in den Anfang eines anderen Wegs. Der Rostling ist 0,4 s lang unsichtbar, nicht angreifbar und nimmt keinen Schaden.
+
+## 2026-12-15 · Phase 4: Kartengeometrie und Validierung
+
+- Wasser wird nach der Gerade/ungerade-Regel gefüllt: Eine Fläche innerhalb einer Wasserfläche ist eine Insel (M19: Leuchtturm-Felsen).
+- Sperrflächen (Lava, Abgrund, Leere, Kluft) sind nie bebaubar; Wege queren sie auf Brücken oder in der Seilbahn.
+- „Bauplatz“ für die Regel „≥ 25 Positionen mit ≥ 12 Zellen Weg in Reichweite 4“: getrennte Plätze (Abstand ≥ Fußabdruck klein), gierig gepackt in zwei Reihenfolgen, die bessere zählt. Land- und Wasserplätze zählen zusammen; Hindernisse stehen dabei noch.
+- „Wasserplatz“: getrennte Plätze für mittelgroße Wasser-Türme mit ≥ 6 Zellen Weg in Reichweite 4.
+- „Starke Bauplätze“: die besten 8 % (mindestens 6) im Inneren ohne Hindernisse. Mindestens zwei Hindernisse müssen solche Plätze blockieren (10.1: „2–4 starke Bauplätze werden erst durch Entfernen frei“).
+- Weglänge zählt die Hauptwege (Spawnwege und Portal-Ausgänge), nicht die Abzweigungen. Jeder Spawnweg ist bis zum Herzbaum mindestens 30 Zellen lang.
+- Die Längen aus 10.3 sind Richtwerte („ca.“). Wo das 32 × 18-Feld mit HUD-Rand und Mindestabständen keine längeren Wege zuließ, liegen sie bis zu 15 % darunter (am deutlichsten M05, M12, M14 und M15). Alle Karten bleiben im Rahmen 45–110 Zellen.
+- M01 wurde gegenüber Phase 1 enger als Serpentine gelegt (63 statt 78 Zellen), damit genug getrennte Bauplätze entstehen.
+- M13 hat zwei Portalpaare (10.3), M20 eines. Der Portalsprung ist mindestens 12 Zellen weit.
+- Die Karten entstehen aus kompakten Beschreibungen (`tools/mapgen/specs*.ts`). Der Generator verteilt Hindernisse (die teuersten auf starke Plätze), Platten, Laternen und Deko mit festem Zufall je Karte. Die JSON-Dateien sind die Quelle für das Spiel; der Generator ist nur Werkzeug.
+

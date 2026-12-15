@@ -1,0 +1,432 @@
+{
+  "id": "M17",
+  "name": "Schrottfriedhof",
+  "thema": "Schrott",
+  "stil": "schrott",
+  "schwierigkeit": "experte",
+  "level": 39,
+  "beschreibung": "Ein Berg aus ausrangierten Rostlingen und Maschinenteilen. Viel Metall, wenig Platz, und mittendrin ein alter Magnetkran.",
+  "rankaSatz": "Die besten Plätze liegen unter teurem Schrott. Zieht der Kran, staut sich alles!",
+  "besonderheit": "Magnetkran: Alle 70 s zieht der Kran 8 s lang alle Rostlinge in Radius 2 um 1,5 Zellen zurück (Warnung 3 s vorher, Bosse nur halb so weit). 4 teure Schrottberge blockieren die besten Bauplätze.",
+  "palette": {
+    "boden": "#5A4E4A",
+    "bodenDunkel": "#2B2D42",
+    "moos": "#7A6A5E",
+    "weg": "#8D99AE",
+    "wegRand": "#4A5266",
+    "akzent": "#F2C14E",
+    "erde": "#3D3533",
+    "rost": "#C8553D",
+    "stahl": "#8D99AE",
+    "oel": "#2B2D42"
+  },
+  "herzbaum": [16, 9.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 3.4],
+        [3.4, 3.4],
+        [5.6, 4.8],
+        [5, 7.6],
+        [2.8, 9],
+        [2.8, 11.8],
+        [4.6, 14],
+        [7.6, 14.2],
+        [9.2, 11.8],
+        [8.6, 8.8],
+        [9.4, 5.6],
+        [11.6, 3.6],
+        [14.2, 4.2],
+        [14.6, 6.8],
+        [12.8, 9],
+        [13.4, 11.6],
+        [15.6, 12.4],
+        [16, 9.4]
+      ],
+      "weichen": [
+        {
+          "bei": 12.9,
+          "ziele": ["w1", "w2"]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [2.8, 9],
+        [6.2, 10.4],
+        [9.2, 11.8]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 24.7
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [33.2, 14.6],
+        [28.6, 14.6],
+        [26.4, 13.2],
+        [27, 10.4],
+        [29.2, 9],
+        [29.2, 6.2],
+        [27.4, 4],
+        [24.4, 3.8],
+        [22.6, 6.4],
+        [23.4, 9.4],
+        [22.6, 12.4],
+        [20.4, 14.4],
+        [17.8, 14],
+        [17.6, 11.4],
+        [16, 9.4]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "schrottberg",
+      "name": "Schrottberg",
+      "position": [5.5, 11.5],
+      "radius": 0.9,
+      "preis": 2500
+    },
+    {
+      "id": "h2",
+      "typ": "schrottberg",
+      "name": "Schrottberg",
+      "position": [25.5, 7.5],
+      "radius": 0.9,
+      "preis": 2050
+    },
+    {
+      "id": "h3",
+      "typ": "schrottberg",
+      "name": "Schrottberg",
+      "position": [6.5, 7.5],
+      "radius": 0.9,
+      "preis": 1650
+    },
+    {
+      "id": "h4",
+      "typ": "schrottberg",
+      "name": "Schrottberg",
+      "position": [11.5, 7],
+      "radius": 0.9,
+      "preis": 1200
+    },
+    {
+      "id": "h5",
+      "typ": "motorblock",
+      "name": "Motorblock",
+      "position": [29.8, 2.9],
+      "radius": 0.7,
+      "preis": 800
+    },
+    {
+      "id": "h6",
+      "typ": "motorblock",
+      "name": "Motorblock",
+      "position": [17.9, 6.9],
+      "radius": 0.7,
+      "preis": 700
+    },
+    {
+      "id": "h7",
+      "typ": "motorblock",
+      "name": "Motorblock",
+      "position": [8.9, 16.1],
+      "radius": 0.7,
+      "preis": 600
+    },
+    {
+      "id": "h8",
+      "typ": "motorblock",
+      "name": "Motorblock",
+      "position": [11.9, 1.9],
+      "radius": 0.7,
+      "preis": 500
+    },
+    {
+      "id": "h9",
+      "typ": "reifen",
+      "name": "Reifenstapel",
+      "position": [1.6, 4.6],
+      "radius": 0.6,
+      "preis": 400
+    },
+    {
+      "id": "h10",
+      "typ": "reifen",
+      "name": "Reifenstapel",
+      "position": [25.2, 9.6],
+      "radius": 0.6,
+      "preis": 350
+    },
+    {
+      "id": "h11",
+      "typ": "reifen",
+      "name": "Reifenstapel",
+      "position": [15, 2.6],
+      "radius": 0.6,
+      "preis": 250
+    },
+    {
+      "id": "h12",
+      "typ": "oelfass",
+      "name": "Ölfass",
+      "position": [19.3, 11.4],
+      "radius": 0.55,
+      "preis": 200
+    },
+    {
+      "id": "h13",
+      "typ": "oelfass",
+      "name": "Ölfass",
+      "position": [1.8, 14.6],
+      "radius": 0.55,
+      "preis": 200
+    },
+    {
+      "id": "h14",
+      "typ": "oelfass",
+      "name": "Ölfass",
+      "position": [20.1, 8.3],
+      "radius": 0.55,
+      "preis": 150
+    }
+  ],
+  "deko": [
+    {
+      "typ": "schrott",
+      "position": [29.4, 0.9],
+      "groesse": 1.39,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "schrott",
+      "position": [18.6, 1.7],
+      "groesse": 1.01,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "schrott",
+      "position": [31.5, 12.2],
+      "groesse": 1.18,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "schrott",
+      "position": [8.3, 0.7],
+      "groesse": 1.3,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "schrott",
+      "position": [12.7, 17.4],
+      "groesse": 1.07,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "schrott",
+      "position": [3.7, 0.5],
+      "groesse": 1.22,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "schrott",
+      "position": [18.4, 4.4],
+      "groesse": 0.94,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "schrott",
+      "position": [30.2, 16.7],
+      "groesse": 1.1,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "schrott",
+      "position": [19.4, 16.9],
+      "groesse": 1.22,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "schrott",
+      "position": [9.8, 1.5],
+      "groesse": 0.96,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "schrott",
+      "position": [31.5, 8.1],
+      "groesse": 1.35,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "schrott",
+      "position": [1.2, 12.8],
+      "groesse": 1.15,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "zahnrad",
+      "position": [22, 15.8],
+      "groesse": 0.55,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [28.9, 12.2],
+      "groesse": 0.6,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [25.8, 1.7],
+      "groesse": 0.71,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [7.3, 1.5],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [20.2, 2.7],
+      "groesse": 0.53,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [20.5, 12.8],
+      "groesse": 0.72,
+      "kollision": false
+    },
+    {
+      "typ": "zahnrad",
+      "position": [5.1, 15.7],
+      "groesse": 0.55,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [26.8, 15.5],
+      "groesse": 0.9,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [8.6, 4.2],
+      "groesse": 0.61,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [6.9, 9.2],
+      "groesse": 0.95,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [23.7, 0.4],
+      "groesse": 0.96,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [1.2, 10.9],
+      "groesse": 0.65,
+      "kollision": false
+    },
+    {
+      "typ": "oelpfuetze",
+      "position": [17.1, 3.4],
+      "groesse": 0.88,
+      "kollision": false
+    },
+    {
+      "typ": "rostlingkopf",
+      "position": [2.7, 2.3],
+      "groesse": 0.56,
+      "kollision": false
+    },
+    {
+      "typ": "rostlingkopf",
+      "position": [25.1, 13.7],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "rostlingkopf",
+      "position": [7.6, 6.6],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "rostlingkopf",
+      "position": [5.5, 15.5],
+      "groesse": 0.66,
+      "kollision": false
+    },
+    {
+      "typ": "rostlingkopf",
+      "position": [18, 15.7],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "warnschild",
+      "position": [24.7, 4.9],
+      "groesse": 0.51,
+      "kollision": false
+    },
+    {
+      "typ": "warnschild",
+      "position": [25.4, 11.2],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "warnschild",
+      "position": [29.4, 16],
+      "groesse": 0.56,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "magnetkran",
+      "zyklus": 70,
+      "dauer": 8,
+      "warnung": 3,
+      "position": [11.2, 8.6],
+      "radius": 2,
+      "zurueck": 1.5
+    }
+  ],
+  "musik": {
+    "bpm": 126,
+    "skala": "H-Moll",
+    "akkorde": ["Bm", "G", "A", "Bm"],
+    "instrumente": ["metallschlag", "bass", "schrott-hihat"],
+    "stimmung": "dreckig, aber nicht düster"
+  }
+}

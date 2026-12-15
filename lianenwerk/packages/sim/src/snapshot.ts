@@ -8,7 +8,7 @@ import { targetModesFor } from "./towerAI";
 import { abilityCooldown, abilityDuration, needsPoint } from "./abilities";
 import { speedOf } from "./enemyAI";
 
-export const EN_STRIDE = 9; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1)
+export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1), kartenBits (EX)
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
 export const TW_STRIDE = 7; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT
 export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
@@ -21,6 +21,9 @@ export const EF = {
   burning: 256, acid: 512, rooted: 1024, hacked: 2048, sticky: 4096, weak: 8192, flash: 16384, shield: 32768, camo: 65536,
   invuln: 1 << 17, kokon: 1 << 18, halt: 1 << 19, reverse: 1 << 20, rust: 1 << 21, revealed: 1 << 22, airborne: 1 << 23,
 } as const;
+
+/** Kartenbezogene Bits der Rostlinge (zehntes Feld). */
+export const EX = { cable: 1, portal: 2 } as const;
 
 export interface BossHud {
   id: number;
@@ -103,6 +106,9 @@ export interface Snapshot {
   hud: Hud;
   towers: TowerView[] | null;
   towerVersion: number;
+  /** Karten-Uhr (läuft nur im Kampf) und Restzeit der Alarmphase: daraus zeichnet der Client das Wetter. */
+  mapT: number;
+  alarmT: number;
 }
 
 export function towerViews(g: Game): TowerView[] {
@@ -216,6 +222,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     en[o + 6] = e.hp / Math.max(1, e.hpMax);
     en[o + 7] = speedOf(e);
     en[o + 8] = e.airT > 0 ? Math.sin(Math.PI * Math.min(1, 1 - e.airT / 0.4)) : 0;
+    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0);
     n++;
   }
   const pr = new Float32Array(Math.max(1, g.projectiles.length) * PR_STRIDE);
@@ -276,5 +283,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     hud: makeHud(g),
     towers: g.towerVersion !== lastTowerVersion ? towerViews(g) : null,
     towerVersion: g.towerVersion,
+    mapT: g.fx.t,
+    alarmT: g.fx.alarmT,
   };
 }

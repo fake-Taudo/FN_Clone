@@ -1,0 +1,408 @@
+{
+  "id": "M12",
+  "name": "Wüstenrelikt",
+  "thema": "Wüste",
+  "stil": "wueste",
+  "schwierigkeit": "fortgeschritten",
+  "level": 24,
+  "beschreibung": "Alte Grauwerk-Anlagen versinken im Sand, dazwischen liegen Oasen. Zwei Wege führen durch Dünen und Treibsand.",
+  "rankaSatz": "Im Treibsand stecken die Rostlinge fest. Und bei Hitze machen meine Affen Pause!",
+  "besonderheit": "Treibsand: Auf 3 Abschnitten sind Rostlinge 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Oasen für Wasser-Türme.",
+  "palette": {
+    "boden": "#E8C98F",
+    "bodenDunkel": "#D2A86A",
+    "moos": "#F3DCA6",
+    "weg": "#F6E2B4",
+    "wegRand": "#C08A4E",
+    "akzent": "#D9703C",
+    "erde": "#B07A45",
+    "wasser": "#3DA9FC",
+    "wasserTief": "#1F78C8",
+    "himmel": "#FFE8B0"
+  },
+  "herzbaum": [17.4, 3.8],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 8.6],
+        [3.6, 9],
+        [6, 11.6],
+        [9.6, 12.8],
+        [12.8, 11.4],
+        [14.2, 8.4],
+        [16.8, 6.8],
+        [20.4, 6.8],
+        [22.4, 8.6],
+        [21.8, 11.8],
+        [24.4, 14.2],
+        [27.6, 13.2],
+        [28.4, 10],
+        [29, 6.6],
+        [27.6, 3.4],
+        [24, 2.6],
+        [20.6, 3],
+        [17.4, 3.8]
+      ],
+      "weichen": [
+        {
+          "bei": 28.7,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 8.4,
+          "bis": 12.25,
+          "art": "treibsand",
+          "tempo": -0.3
+        },
+        {
+          "von": 35.65,
+          "bis": 39.1,
+          "art": "treibsand",
+          "tempo": -0.3
+        },
+        {
+          "von": 49.5,
+          "bis": 53.25,
+          "art": "treibsand",
+          "tempo": -0.3
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [22.4, 8.6],
+        [24.8, 8.2],
+        [27, 9],
+        [28.4, 10]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 42.45
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [15.4, 19.2],
+        [16, 16],
+        [17.4, 13],
+        [16.6, 10.2],
+        [14.2, 8.4]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 19.15
+      }
+    }
+  ],
+  "wasser": [
+    [
+      [8.77, 6.6],
+      [8.08, 7.12],
+      [7.56, 7.55],
+      [6.78, 7.7],
+      [5.92, 7.97],
+      [4.83, 7.88],
+      [4.86, 7.08],
+      [4.77, 6.6],
+      [4.47, 6],
+      [5.07, 5.52],
+      [5.89, 5.16],
+      [6.81, 5.43],
+      [7.33, 5.84],
+      [8.46, 5.95]
+    ],
+    [
+      [12.2, 15.4],
+      [11.86, 15.93],
+      [11.3, 16.39],
+      [10.4, 16.94],
+      [9.58, 16.3],
+      [8.97, 15.92],
+      [8.4, 15.4],
+      [8.57, 14.73],
+      [9.4, 14.31],
+      [10.4, 14.54],
+      [11.48, 14.22],
+      [12.26, 14.72]
+    ],
+    [
+      [26.07, 11.2],
+      [26.1, 11.75],
+      [25.75, 12.41],
+      [24.8, 12.11],
+      [24.11, 12.08],
+      [23.47, 11.76],
+      [23.07, 11.2],
+      [23.5, 10.65],
+      [24.25, 10.5],
+      [24.8, 9.91],
+      [25.61, 10.17],
+      [26.07, 10.66]
+    ],
+    [
+      [20.69, 9.8],
+      [20.67, 10.35],
+      [19.89, 10.43],
+      [19.4, 10.66],
+      [18.8, 10.58],
+      [18.16, 10.34],
+      [18.29, 9.8],
+      [18.59, 9.45],
+      [18.69, 8.87],
+      [19.4, 8.86],
+      [20, 9.02],
+      [20.24, 9.44]
+    ]
+  ],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "wrack",
+      "name": "Wüstenwrack",
+      "position": [18.5, 9.5],
+      "radius": 0.85,
+      "preis": 1000
+    },
+    {
+      "id": "h2",
+      "typ": "wrack",
+      "name": "Wüstenwrack",
+      "position": [26, 10.5],
+      "radius": 0.85,
+      "preis": 800
+    },
+    {
+      "id": "h3",
+      "typ": "sandstein",
+      "name": "Sandsteinblock",
+      "position": [5.3, 8.3],
+      "radius": 0.75,
+      "preis": 600
+    },
+    {
+      "id": "h4",
+      "typ": "sandstein",
+      "name": "Sandsteinblock",
+      "position": [30.8, 12.7],
+      "radius": 0.75,
+      "preis": 500
+    },
+    {
+      "id": "h5",
+      "typ": "sandstein",
+      "name": "Sandsteinblock",
+      "position": [7.9, 9.9],
+      "radius": 0.75,
+      "preis": 400
+    },
+    {
+      "id": "h6",
+      "typ": "kaktus",
+      "name": "Kaktus",
+      "position": [22.8, 5.9],
+      "radius": 0.55,
+      "preis": 300
+    },
+    {
+      "id": "h7",
+      "typ": "kaktus",
+      "name": "Kaktus",
+      "position": [12.9, 14],
+      "radius": 0.55,
+      "preis": 300
+    },
+    {
+      "id": "h8",
+      "typ": "kaktus",
+      "name": "Kaktus",
+      "position": [26.4, 7.3],
+      "radius": 0.55,
+      "preis": 250
+    }
+  ],
+  "deko": [
+    {
+      "typ": "palme",
+      "position": [17, 8.4],
+      "groesse": 1.04,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [25.4, 0.7],
+      "groesse": 1.2,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [7.6, 14.7],
+      "groesse": 1.19,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [25.9, 4.4],
+      "groesse": 1.21,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [0.3, 13.2],
+      "groesse": 1.07,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [10.5, 2.3],
+      "groesse": 1.19,
+      "kollision": true
+    },
+    {
+      "typ": "duene",
+      "position": [1.9, 14.7],
+      "groesse": 1.51,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [9, 8.2],
+      "groesse": 1.3,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [11.8, 3.4],
+      "groesse": 1.72,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [6, 2.9],
+      "groesse": 1.35,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [20, 14.1],
+      "groesse": 1.52,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [28.8, 16.8],
+      "groesse": 1.65,
+      "kollision": false
+    },
+    {
+      "typ": "duene",
+      "position": [7.8, 3.9],
+      "groesse": 1.44,
+      "kollision": false
+    },
+    {
+      "typ": "ruine",
+      "position": [4.4, 4],
+      "groesse": 1.16,
+      "kollision": true
+    },
+    {
+      "typ": "ruine",
+      "position": [12.7, 16.8],
+      "groesse": 0.94,
+      "kollision": true
+    },
+    {
+      "typ": "ruine",
+      "position": [4.1, 15],
+      "groesse": 1.15,
+      "kollision": true
+    },
+    {
+      "typ": "ruine",
+      "position": [19.5, 16.5],
+      "groesse": 1.19,
+      "kollision": true
+    },
+    {
+      "typ": "ruine",
+      "position": [30.8, 3.1],
+      "groesse": 1.01,
+      "kollision": true
+    },
+    {
+      "typ": "tonkrug",
+      "position": [26.6, 1.2],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "tonkrug",
+      "position": [15.4, 14.1],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "tonkrug",
+      "position": [27.6, 5.8],
+      "groesse": 0.51,
+      "kollision": false
+    },
+    {
+      "typ": "tonkrug",
+      "position": [16.8, 16.9],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "tonkrug",
+      "position": [16.2, 12.5],
+      "groesse": 0.44,
+      "kollision": false
+    },
+    {
+      "typ": "knochenrad",
+      "position": [2.2, 2.4],
+      "groesse": 0.68,
+      "kollision": false
+    },
+    {
+      "typ": "knochenrad",
+      "position": [31.3, 9.7],
+      "groesse": 0.9,
+      "kollision": false
+    },
+    {
+      "typ": "knochenrad",
+      "position": [2.9, 6.2],
+      "groesse": 0.88,
+      "kollision": false
+    },
+    {
+      "typ": "knochenrad",
+      "position": [13.6, 17.5],
+      "groesse": 0.82,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "hitzewelle",
+      "zyklus": 80,
+      "dauer": 8,
+      "warnung": 3,
+      "rate": -0.1
+    }
+  ],
+  "musik": {
+    "bpm": 104,
+    "skala": "D-Phrygisch",
+    "akkorde": ["Dm", "Eb", "Dm", "A"],
+    "instrumente": ["oud", "darbuka", "floete"],
+    "stimmung": "warm, tänzerisch"
+  }
+}

@@ -4,6 +4,11 @@ import type { Enemy, Tower } from "./entities";
 import { ZK } from "./entities";
 import type { Game } from "./game";
 import type { DamageType } from "./types";
+import { PORTAL_TIME } from "./map";
+import { onBossPhase } from "./mapFx";
+
+/** Ablageort für Rostlinge im Portal: weit weg von allen Türmen und Flächen. */
+export const OFF_MAP = -500;
 
 const tmp = [0, 0, 0];
 const near: Enemy[] = [];
@@ -17,7 +22,7 @@ export function speedOf(e: Enemy): number {
   if (e.stickyT > 0) slow = Math.max(slow, e.stickySlow);
   slow = Math.max(slow, e.fieldSlow, e.inZoneSlow);
   if (e.def.kind === "boss") slow *= 0.5;
-  const v = e.baseSpeed * e.speedF * (1 - Math.min(0.8, slow));
+  const v = e.baseSpeed * e.speedF * e.mapTempo * (1 - Math.min(0.8, slow));
   return e.revT > 0 ? -0.5 * v : v;
 }
 
@@ -42,7 +47,20 @@ export function advance(g: Game, e: Enemy, d: number): boolean {
       }
     }
     if (e.dist >= p.length) {
-      if (w.muendetIn) { e.dist = w.muendetIn.bei + (e.dist - p.length); e.path = w.muendetIn.weg; continue; }
+      if (w.muendetIn) {
+        if (w.muendetIn.portal) {
+          // Teleport (M13, M20): kurz unsichtbar, dann am Ausgangsportal weiter
+          p.sample(p.length, tmp);
+          const ex = tmp[0], ey = tmp[1];
+          e.portalT = PORTAL_TIME;
+          e.dist = w.muendetIn.bei;
+          e.path = w.muendetIn.weg;
+          g.map.pathById.get(e.path)!.sample(e.dist, tmp);
+          g.events.push({ k: "portal", id: e.id, x: ex, y: ey, x2: tmp[0], y2: tmp[1] });
+          continue;
+        }
+        e.dist = w.muendetIn.bei + (e.dist - p.length); e.path = w.muendetIn.weg; continue;
+      }
       return true;
     }
     break;
@@ -54,6 +72,7 @@ export function placeOnPath(g: Game, e: Enemy): void {
   const p = g.map.pathById.get(e.path)!;
   p.sample(e.dist, tmp);
   e.dir = tmp[2];
+  if (e.portalT > 0) { e.x = e.y = OFF_MAP; return; }
   e.x = tmp[0] - Math.sin(tmp[2]) * e.lat;
   e.y = tmp[1] + Math.cos(tmp[2]) * e.lat;
 }
@@ -80,6 +99,7 @@ export function stepEnemies(g: Game, dt: number): void {
 
 function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.hitFlash > 0) e.hitFlash -= dt;
+  if (e.portalT > 0) e.portalT -= dt;
   if (e.immuneFxT > 0) e.immuneFxT -= dt;
   if (e.markT > 0) e.markT -= dt;
   if (e.fieldMarkT > 0) e.fieldMarkT -= dt;
@@ -337,6 +357,7 @@ export function checkBossPhase(g: Game, e: Enemy): void {
   e.invulnT = 0.8;
   enterPhase(g, e);
   g.events.push({ k: "phase", id: e.id, unit: e.def.id, phase: target, name: ph[target].name, x: e.x, y: e.y });
+  if (e.def.kind === "boss") onBossPhase(g);
 }
 
 export function enterPhase(g: Game, e: Enemy): void {

@@ -268,12 +268,42 @@ export interface TowersFile { tuerme: TowerDef[] }
 
 export type Vec = [number, number];
 
+/** Wegabschnitt mit eigener Optik und Wirkung (Steg, Förderband, Eis, Treibsand, Seilbahn, Lava …). */
+export type SectionArt = "bruecke" | "steg" | "laufband" | "eis" | "treibsand" | "stroemung" | "seilbahn" | "lava";
+export interface PathSectionDef { von: number; bis: number; art: SectionArt; tempo?: number }
+
 export interface MapPathDef {
   id: string;
   punkte: Vec[];
   weichen?: { bei: number; ziele: string[] }[];
-  muendetIn?: { weg: string; bei: number };
+  /** Weg mündet in einen anderen Weg; mit `portal` springen Rostlinge dorthin (Teleport). */
+  muendetIn?: { weg: string; bei: number; portal?: boolean };
+  abschnitte?: PathSectionDef[];
 }
+
+/** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
+export type MapStyle = "dschungel" | "dorf" | "lagune" | "tempel" | "vulkan" | "moor" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk";
+
+/** Unbebaubare Fläche (Lava, Abgrund, Leere im All, Kluft). */
+export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft"; punkte: Vec[] }
+
+/** Sonderplatte: Türme, deren Mittelpunkt darauf steht, erhalten einen Bonus. */
+export interface PlateDef { art: "leuchtplatte" | "kristallplatte"; position: Vec; radius: number }
+
+/** Kartenregeln (10.3). Zyklische Ereignisse: alle `zyklus` s für `dauer` s, `warnung` s vorher angekündigt. */
+export type MapEffectDef =
+  | { typ: "regen"; zyklus: number; dauer: number; warnung: number; tempo: number }
+  | { typ: "nebel"; zyklus: number; dauer: number; warnung: number; reichweite: number }
+  | { typ: "schneesturm"; zyklus: number; dauer: number; warnung: number; tempo: number; reichweite: number }
+  | { typ: "hitzewelle"; zyklus: number; dauer: number; warnung: number; rate: number }
+  | { typ: "sturmwellen"; zyklus: number; dauer: number; warnung: number; rate: number }
+  | { typ: "lavafluss"; zyklus: number; dauer: number; warnung: number; schaden: number; intervall: number }
+  | { typ: "gezeiten"; zyklus: number; wechsel: number; flut: number; tempo: number }
+  | { typ: "magnetkran"; zyklus: number; dauer: number; warnung: number; position: Vec; radius: number; zurueck: number }
+  | { typ: "leuchtturm"; zyklus: number; dauer: number; position: Vec }
+  | { typ: "laternen"; radius: number; positionen: Vec[] }
+  | { typ: "alarm"; dauer: number; tempo: number };
+export type MapEffectType = MapEffectDef["typ"];
 
 export interface ObstacleDef { id: string; typ: string; name: string; position: Vec; radius: number; preis: number }
 
@@ -283,6 +313,7 @@ export interface MapDef {
   id: string;
   name: string;
   thema: string;
+  stil: MapStyle;
   schwierigkeit: MapDifficultyDef["id"];
   level: number;
   beschreibung: string;
@@ -291,9 +322,12 @@ export interface MapDef {
   palette: Record<string, string>;
   herzbaum: Vec;
   wege: MapPathDef[];
+  /** Wasserflächen; liegt eine Fläche in einer anderen, ist sie eine Insel (gerade/ungerade Regel). */
   wasser: Vec[][];
+  sperrflaechen?: BlockedAreaDef[];
   hindernisse: ObstacleDef[];
   deko: DecoDef[];
-  karteneffekte: { typ: string; [k: string]: unknown }[];
+  sonderplatten?: PlateDef[];
+  karteneffekte: MapEffectDef[];
   musik: { bpm: number; skala: string; akkorde: string[]; instrumente: string[]; stimmung: string };
 }

@@ -111,6 +111,14 @@ export class Enemy {
   rootDmg = 0; rootIv = 0.5; rootTick = 0; rootOwner = ""; rootTower = 0;
   /** Sporenwolke (T23 B3–B5): Zeit in der Wolke, Abstand seit letzter Berührung, Quelle. */
   cloudTime = 0; cloudSeen = 99; cloudTower = 0; cloudEatT = 0; cloudBreak = 0; cloudEat = 0; cloudStorm = false;
+  /** Kartenregeln (10.3): Tempo-Faktor aus Wegabschnitt, Wetter und Alarm (jeden Tick neu gesetzt). */
+  mapTempo = 1;
+  /** Hängt an der Seilbahn (zählt als fliegend). */
+  cable = false;
+  /** Restzeit im Portal (unsichtbar, unangreifbar). */
+  portalT = 0;
+  /** Letzte Kran-Aktivierung, die diesen Rostling schon zurückgezogen hat. */
+  craneN = -1;
 
   reset(): void {
     this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
@@ -139,11 +147,13 @@ export class Enemy {
     this.burnSpread = 0;
     this.rootDmg = 0; this.rootIv = 0.5; this.rootTick = 0; this.rootOwner = ""; this.rootTower = 0;
     this.cloudTime = 0; this.cloudSeen = 99; this.cloudTower = 0; this.cloudEatT = 0; this.cloudBreak = 0; this.cloudEat = 0; this.cloudStorm = false;
+    this.mapTempo = 1; this.cable = false; this.portalT = 0; this.craneN = -1;
   }
 
-  get flying(): boolean { return this.def.fliegend; }
-  /** Für Boden-Effekte unerreichbar (Flieger oder gerade im Sprung). */
-  get offGround(): boolean { return this.def.fliegend || this.airT > 0; }
+  /** Fliegend: Flieger-Typen und Rostlinge an der Seilbahn (M18). */
+  get flying(): boolean { return this.def.fliegend || this.cable; }
+  /** Für Boden-Effekte unerreichbar (Flieger, Seilbahn oder gerade im Sprung). */
+  get offGround(): boolean { return this.def.fliegend || this.cable || this.airT > 0; }
   get acidStacks(): number { return (this.acidT[0] > 0 ? 1 : 0) + (this.acidT[1] > 0 ? 1 : 0) + (this.acidT[2] > 0 ? 1 : 0); }
   /** Ist der Rostling für gerichtete Angriffe getarnt? */
   get hidden(): boolean { return (this.camo || this.camoAuraT > 0) && this.hackT <= 0 && !(this.stickySeal && this.stickyT > 0); }
@@ -318,6 +328,12 @@ export class Tower {
   debuffRate = 1;
   /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
   counters: TowerCounters = { schaden: 0, huellen: 0, kerne: 0 };
+  /** Kartenregeln: Sonderplatten (fest je Ort), Laternen-Erkennung, Wetter (Reichweite/Rate, bei Wechsel gesetzt). */
+  plateRate = 1;
+  mapRangeAdd = 0;
+  mapDetect = false;
+  mapRangeMul = 1;
+  mapRateMul = 1;
   placedTick = 0;
   lastShot = -999;
 
@@ -331,7 +347,7 @@ export class Tower {
   get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
   /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
   get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.stats; }
-  get range(): number { return (this.s.reichweite + this.buffRangeAdd) * (1 + this.buffRange); }
-  get detects(): boolean { return this.s.erkennung || this.buffDetect; }
+  get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul; }
+  get detects(): boolean { return this.s.erkennung || this.buffDetect || this.mapDetect; }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

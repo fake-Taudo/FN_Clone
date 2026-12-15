@@ -2,6 +2,7 @@
 import { gpOfUnit, modifierChance, poolWeight, roundBudget, type ModId } from "./balance";
 import type { Content } from "./content";
 import { Rng, hashSeed } from "./rng";
+import { spawnPathIds } from "./map";
 import type { DamageType, EnemyDef, MapDef, MapDifficultyDef, ModeDef } from "./types";
 
 export interface SpawnEntry {
@@ -106,10 +107,7 @@ export function spawnDuration(c: Content, r: number): number {
 }
 
 export function spawnPaths(map: MapDef): string[] {
-  const targets = new Set<string>();
-  for (const w of map.wege) for (const s of w.weichen || []) for (const z of s.ziele) targets.add(z);
-  const spawns = map.wege.filter((w) => !targets.has(w.id)).map((w) => w.id);
-  return spawns.length ? spawns : [map.wege[0].id];
+  return spawnPathIds(map);
 }
 
 interface Unit { id: string; mods: ModId[]; gp: number }

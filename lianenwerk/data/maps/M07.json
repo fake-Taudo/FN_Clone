@@ -1,0 +1,389 @@
+{
+  "id": "M07",
+  "name": "Tempel der Kabel",
+  "thema": "Ruine + Technik",
+  "stil": "tempel",
+  "schwierigkeit": "mittel",
+  "level": 10,
+  "beschreibung": "Eine uralte Tempelanlage, in die die Kolonie Kabel und Leuchtadern gelegt hat. Der Weg läuft einmal um den Tempel, zwei Weichen kürzen ab.",
+  "rankaSatz": "Stell Türme auf die türkisen Platten. Die alten Kabel geben ordentlich Saft!",
+  "besonderheit": "6 Leuchtplatten: Türme darauf feuern 10 % schneller. Zwei Weichen schicken jeden zweiten Rostling auf eine Abkürzung.",
+  "palette": {
+    "boden": "#7E8C78",
+    "bodenDunkel": "#5E6B5A",
+    "moos": "#7DBA5A",
+    "weg": "#B8BEC8",
+    "wegRand": "#8D99AE",
+    "akzent": "#19D3C5",
+    "erde": "#6B6455",
+    "gold": "#F2C14E",
+    "stein": "#8D99AE"
+  },
+  "herzbaum": [16, 9.6],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 3.4],
+        [5, 3],
+        [12, 2.8],
+        [19, 2.8],
+        [23.6, 3],
+        [27.4, 4],
+        [28.8, 7.4],
+        [28.8, 11],
+        [27.4, 14],
+        [23.6, 15],
+        [17, 15.3],
+        [10.6, 15],
+        [6.2, 14.4],
+        [4.2, 11.6],
+        [4.4, 8],
+        [6.8, 6.2],
+        [10, 6.8],
+        [12.6, 9],
+        [16, 9.6]
+      ],
+      "weichen": [
+        {
+          "bei": 24.8,
+          "ziele": ["w1", "w2"]
+        },
+        {
+          "bei": 56.55,
+          "ziele": ["w1", "w3"]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [23.6, 3],
+        [24.8, 6.6],
+        [24.8, 11.4],
+        [23.6, 15]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 43.5
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [10.6, 15],
+        [11.4, 12.4],
+        [12.6, 9]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 78
+      }
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "steinkopf",
+      "name": "Steinkopf",
+      "position": [26, 11.5],
+      "radius": 0.85,
+      "preis": 900
+    },
+    {
+      "id": "h2",
+      "typ": "steinkopf",
+      "name": "Steinkopf",
+      "position": [13.5, 12.5],
+      "radius": 0.85,
+      "preis": 700
+    },
+    {
+      "id": "h3",
+      "typ": "saeule",
+      "name": "Umgestürzte Säule",
+      "position": [26, 6.5],
+      "radius": 0.75,
+      "preis": 500
+    },
+    {
+      "id": "h4",
+      "typ": "saeule",
+      "name": "Umgestürzte Säule",
+      "position": [9.8, 10.6],
+      "radius": 0.75,
+      "preis": 450
+    },
+    {
+      "id": "h5",
+      "typ": "saeule",
+      "name": "Umgestürzte Säule",
+      "position": [11.7, 4.2],
+      "radius": 0.75,
+      "preis": 400
+    },
+    {
+      "id": "h6",
+      "typ": "saeule",
+      "name": "Umgestürzte Säule",
+      "position": [8.7, 7.9],
+      "radius": 0.75,
+      "preis": 350
+    },
+    {
+      "id": "h7",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [19, 12.3],
+      "radius": 0.65,
+      "preis": 300
+    },
+    {
+      "id": "h8",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [15.5, 12.2],
+      "radius": 0.65,
+      "preis": 250
+    },
+    {
+      "id": "h9",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [28.6, 14.6],
+      "radius": 0.65,
+      "preis": 250
+    },
+    {
+      "id": "h10",
+      "typ": "wurzelgeflecht",
+      "name": "Wurzelgeflecht",
+      "position": [22.4, 4.7],
+      "radius": 0.65,
+      "preis": 200
+    }
+  ],
+  "deko": [
+    {
+      "typ": "tempel",
+      "position": [16, 6.6],
+      "groesse": 2.6,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [19.6, 9.8],
+      "groesse": 0.93,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [19.6, 5.8],
+      "groesse": 0.84,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [2.3, 6.1],
+      "groesse": 0.87,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [0.8, 14.5],
+      "groesse": 0.99,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [3, 16.9],
+      "groesse": 0.91,
+      "kollision": true
+    },
+    {
+      "typ": "saeulenrest",
+      "position": [4.1, 17.5],
+      "groesse": 0.78,
+      "kollision": true
+    },
+    {
+      "typ": "statue",
+      "position": [27.8, 17],
+      "groesse": 1.03,
+      "kollision": true
+    },
+    {
+      "typ": "statue",
+      "position": [5, 1.6],
+      "groesse": 1.18,
+      "kollision": true
+    },
+    {
+      "typ": "statue",
+      "position": [19.2, 7.8],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "farn",
+      "position": [31.4, 6.6],
+      "groesse": 0.63,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [12, 1.4],
+      "groesse": 0.55,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [7, 10.6],
+      "groesse": 0.68,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [2.7, 10.5],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [12.5, 7.4],
+      "groesse": 0.54,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [2.4, 1.8],
+      "groesse": 0.71,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [1.9, 0.6],
+      "groesse": 0.75,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [6, 4.3],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [17.4, 0.6],
+      "groesse": 0.97,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [29.7, 15.6],
+      "groesse": 1.27,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [8.5, 1],
+      "groesse": 1.1,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [17.6, 13.3],
+      "groesse": 1.03,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [2.6, 9],
+      "groesse": 1.05,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [0.6, 6.3],
+      "groesse": 1.2,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [1.5, 10.7],
+      "groesse": 1.03,
+      "kollision": false
+    },
+    {
+      "typ": "baum",
+      "position": [28.3, 0.4],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [9.7, 16.3],
+      "groesse": 1.18,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [29.3, 1.6],
+      "groesse": 1.13,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [21.4, 12.4],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [14.4, 17.6],
+      "groesse": 1.09,
+      "kollision": true
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 118,
+    "skala": "D-Moll harmonisch",
+    "akkorde": ["Dm", "Bb", "A", "Dm"],
+    "instrumente": ["synth-bass", "marimba", "taiko"],
+    "stimmung": "geheimnisvoll, treibend"
+  },
+  "sonderplatten": [
+    {
+      "art": "leuchtplatte",
+      "position": [26.5, 9],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [7.5, 4.5],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [23, 13],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [10, 13],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [13.5, 6],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [4, 5],
+      "radius": 0.65
+    }
+  ]
+}

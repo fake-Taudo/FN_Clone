@@ -1,0 +1,483 @@
+{
+  "id": "M20",
+  "name": "Das Grauwerk-Hauptwerk",
+  "thema": "Finale",
+  "stil": "hauptwerk",
+  "schwierigkeit": "experte",
+  "level": 48,
+  "beschreibung": "Die Zentrale von Grauwerk: Förderbänder, Dampf, Portale und rote Warnlichter. Drei Wege führen ins Herz der Fabrik.",
+  "rankaSatz": "Das Hauptwerk! Wird ein Boss wütend, heulen die Sirenen. Gemeinsam schaffen wir das!",
+  "besonderheit": "Förderbänder: markierte Abschnitte machen Rostlinge 30 % schneller oder langsamer. Ein Portalpaar wirft Rostlinge quer durch die Halle. Alarm: Bei jedem Boss-Phasenwechsel sind alle Rostlinge 6 s lang 10 % schneller.",
+  "palette": {
+    "boden": "#5E6678",
+    "bodenDunkel": "#3B4152",
+    "moos": "#6E778A",
+    "weg": "#8D99AE",
+    "wegRand": "#4A5266",
+    "akzent": "#FF4D4F",
+    "erde": "#343A4A",
+    "alarm": "#FF4D4F",
+    "messing": "#F2C14E",
+    "neon": "#19D3C5"
+  },
+  "herzbaum": [16.4, 9.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 3.4],
+        [4.6, 3.4],
+        [8.6, 3.6],
+        [11.4, 5.2],
+        [10.6, 8],
+        [7.4, 8.6],
+        [4.6, 9.6],
+        [3.4, 12.2],
+        [5.4, 14.4],
+        [8.6, 14.2]
+      ],
+      "weichen": [
+        {
+          "bei": 16.15,
+          "ziele": ["w1", "w6"]
+        }
+      ],
+      "muendetIn": {
+        "weg": "w2",
+        "bei": 0,
+        "portal": true
+      },
+      "abschnitte": [
+        {
+          "von": 1.2,
+          "bis": 5.8,
+          "art": "laufband",
+          "tempo": 0.3
+        }
+      ]
+    },
+    {
+      "id": "w6",
+      "punkte": [
+        [10.6, 8],
+        [12.8, 10.4],
+        [13.2, 13.4],
+        [12.4, 16.6]
+      ],
+      "muendetIn": {
+        "weg": "w5",
+        "bei": 2.7
+      }
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [27.4, 15.4],
+        [28.6, 12.4],
+        [26.8, 10],
+        [23.6, 9.6],
+        [21, 11.2],
+        [18.6, 10.6],
+        [16.4, 9.4]
+      ],
+      "abschnitte": [
+        {
+          "von": 9.65,
+          "bis": 12.75,
+          "art": "laufband",
+          "tempo": -0.3
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [14, -1.2],
+        [14.2, 2.2],
+        [17.2, 3.2],
+        [20.4, 2.6],
+        [23.4, 3.4],
+        [26.6, 3.4],
+        [28.6, 5.6],
+        [27.4, 7.8],
+        [24, 7],
+        [21, 6.2],
+        [18.6, 7.4],
+        [16.4, 9.4]
+      ],
+      "weichen": [
+        {
+          "bei": 19.4,
+          "ziele": ["w3", "w4"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 13.1,
+          "bis": 16.3,
+          "art": "laufband",
+          "tempo": 0.3
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "punkte": [
+        [28.6, 5.6],
+        [29.8, 8.6],
+        [28.6, 12.4]
+      ],
+      "muendetIn": {
+        "weg": "w2",
+        "bei": 3.25
+      }
+    },
+    {
+      "id": "w5",
+      "punkte": [
+        [12, 19.2],
+        [12.4, 16.6],
+        [15.6, 16],
+        [20.6, 16.4],
+        [23.8, 15.8],
+        [25, 13.2],
+        [26.8, 10]
+      ],
+      "muendetIn": {
+        "weg": "w2",
+        "bei": 6.35
+      },
+      "abschnitte": [
+        {
+          "von": 6,
+          "bis": 11,
+          "art": "laufband",
+          "tempo": -0.3
+        }
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "tresor",
+      "name": "Grauwerk-Tresor",
+      "position": [27.5, 9],
+      "radius": 0.9,
+      "preis": 2500
+    },
+    {
+      "id": "h2",
+      "typ": "tresor",
+      "name": "Grauwerk-Tresor",
+      "position": [24.5, 6],
+      "radius": 0.9,
+      "preis": 2000
+    },
+    {
+      "id": "h3",
+      "typ": "maschinenblock",
+      "name": "Maschinenblock",
+      "position": [26.5, 13],
+      "radius": 0.85,
+      "preis": 1400
+    },
+    {
+      "id": "h4",
+      "typ": "maschinenblock",
+      "name": "Maschinenblock",
+      "position": [18.1, 4.9],
+      "radius": 0.85,
+      "preis": 1250
+    },
+    {
+      "id": "h5",
+      "typ": "maschinenblock",
+      "name": "Maschinenblock",
+      "position": [6.5, 6.9],
+      "radius": 0.85,
+      "preis": 1050
+    },
+    {
+      "id": "h6",
+      "typ": "maschinenblock",
+      "name": "Maschinenblock",
+      "position": [3, 14.6],
+      "radius": 0.85,
+      "preis": 900
+    },
+    {
+      "id": "h7",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [30.5, 11.6],
+      "radius": 0.7,
+      "preis": 800
+    },
+    {
+      "id": "h8",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [18.4, 14.2],
+      "radius": 0.7,
+      "preis": 700
+    },
+    {
+      "id": "h9",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [9, 9.8],
+      "radius": 0.7,
+      "preis": 600
+    },
+    {
+      "id": "h10",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [10.3, 14.7],
+      "radius": 0.7,
+      "preis": 500
+    },
+    {
+      "id": "h11",
+      "typ": "kiste",
+      "name": "Ersatzteilkiste",
+      "position": [20.6, 4.6],
+      "radius": 0.6,
+      "preis": 450
+    },
+    {
+      "id": "h12",
+      "typ": "kiste",
+      "name": "Ersatzteilkiste",
+      "position": [3.4, 6.4],
+      "radius": 0.6,
+      "preis": 450
+    },
+    {
+      "id": "h13",
+      "typ": "kiste",
+      "name": "Ersatzteilkiste",
+      "position": [7.3, 1.4],
+      "radius": 0.6,
+      "preis": 400
+    },
+    {
+      "id": "h14",
+      "typ": "kiste",
+      "name": "Ersatzteilkiste",
+      "position": [10.1, 11.7],
+      "radius": 0.6,
+      "preis": 400
+    }
+  ],
+  "deko": [
+    {
+      "typ": "dampfventil",
+      "position": [14.5, 4.6],
+      "groesse": 0.65,
+      "kollision": false
+    },
+    {
+      "typ": "dampfventil",
+      "position": [23.9, 1.5],
+      "groesse": 0.69,
+      "kollision": false
+    },
+    {
+      "typ": "dampfventil",
+      "position": [9.9, 2.2],
+      "groesse": 0.79,
+      "kollision": false
+    },
+    {
+      "typ": "dampfventil",
+      "position": [29, 1.3],
+      "groesse": 0.64,
+      "kollision": false
+    },
+    {
+      "typ": "dampfventil",
+      "position": [23.1, 5.2],
+      "groesse": 0.77,
+      "kollision": false
+    },
+    {
+      "typ": "dampfventil",
+      "position": [8.3, 17.2],
+      "groesse": 0.74,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [2.8, 9.8],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [10.8, 3],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [5.9, 15.9],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [4.4, 8.1],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [11.7, 14],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [5.6, 15.5],
+      "groesse": 0.49,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [6.9, 4.5],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "warnlicht",
+      "position": [23.7, 13],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "maschine",
+      "position": [30.5, 15.7],
+      "groesse": 1.52,
+      "kollision": true,
+      "variante": 1
+    },
+    {
+      "typ": "maschine",
+      "position": [31.6, 8.2],
+      "groesse": 1.52,
+      "kollision": true,
+      "variante": 2
+    },
+    {
+      "typ": "maschine",
+      "position": [1.8, 13.2],
+      "groesse": 1.24,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "maschine",
+      "position": [4.2, 16.8],
+      "groesse": 1.5,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "maschine",
+      "position": [3.9, 0.9],
+      "groesse": 1.35,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "maschine",
+      "position": [14.5, 7.3],
+      "groesse": 1.36,
+      "kollision": true,
+      "variante": 0
+    },
+    {
+      "typ": "kabel",
+      "position": [2.9, 16.2],
+      "groesse": 1.08,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [15.7, 5.3],
+      "groesse": 1.07,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [8.4, 0.4],
+      "groesse": 1.21,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [31.1, 3.2],
+      "groesse": 1.2,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [0.5, 16.9],
+      "groesse": 1.15,
+      "kollision": false
+    },
+    {
+      "typ": "kabel",
+      "position": [31.6, 6.1],
+      "groesse": 1.24,
+      "kollision": false
+    },
+    {
+      "typ": "gitter",
+      "position": [31, 5.2],
+      "groesse": 0.96,
+      "kollision": false
+    },
+    {
+      "typ": "gitter",
+      "position": [19.9, 17.7],
+      "groesse": 1.1,
+      "kollision": false
+    },
+    {
+      "typ": "gitter",
+      "position": [29.6, 0.3],
+      "groesse": 1.19,
+      "kollision": false
+    },
+    {
+      "typ": "gitter",
+      "position": [27.1, 5.9],
+      "groesse": 0.84,
+      "kollision": false
+    },
+    {
+      "typ": "gitter",
+      "position": [1, 15.3],
+      "groesse": 0.94,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "alarm",
+      "dauer": 6,
+      "tempo": 0.1
+    }
+  ],
+  "musik": {
+    "bpm": 132,
+    "skala": "E-Moll (harmonisch)",
+    "akkorde": ["Em", "C", "D", "B7"],
+    "instrumente": ["synthbass", "marimba", "metallperkussion", "pad"],
+    "stimmung": "treibend, heroisch"
+  }
+}

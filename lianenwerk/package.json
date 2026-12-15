@@ -17,7 +17,8 @@
     "abilities": "tsx tools/build-abilities.ts",
     "progress": "node tools/progress.mjs",
     "validate:maps": "tsx tools/validate-maps.ts",
-    "check": "npm run typecheck && npm run validate && npm run validate:maps && npm test"
+    "check": "npm run typecheck && npm run validate && npm run validate:maps && npm test",
+    "maps:gen": "tsx tools/mapgen/gen.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

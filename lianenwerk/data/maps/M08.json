@@ -1,0 +1,409 @@
+{
+  "id": "M08",
+  "name": "Vulkanwerk",
+  "thema": "Vulkan",
+  "stil": "vulkan",
+  "schwierigkeit": "fortgeschritten",
+  "level": 13,
+  "beschreibung": "Ein Grauwerk-Werk im Krater eines Vulkans: Lava, Stahlstege und Rauch. Zwei Wege treffen sich vor dem Lavakanal.",
+  "rankaSatz": "Wenn die Warnlampe blinkt, fließt gleich Lava über den Steg. Heiß, heiß, heiß!",
+  "besonderheit": "Lavafluss: Alle 60 s fließt 8 s lang Lava über den markierten Wegabschnitt (Warnung 3 s vorher). Rostlinge darauf erleiden alle 0,5 s 1 Hitzeschaden, Hitze-Immune nicht. Lavabecken sind unbebaubar.",
+  "palette": {
+    "boden": "#3B3D52",
+    "bodenDunkel": "#2B2D42",
+    "moos": "#5A5C72",
+    "weg": "#8D99AE",
+    "wegRand": "#5C6B8A",
+    "akzent": "#FF6B35",
+    "erde": "#4A3A3A",
+    "lava": "#FF6B35",
+    "glut": "#FFC93C",
+    "rauch": "#9AA0AD"
+  },
+  "herzbaum": [22, 14.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 6.2],
+        [4, 6.4],
+        [7.4, 8],
+        [8.6, 11],
+        [11.2, 13],
+        [14.8, 13.2],
+        [16.6, 10.6],
+        [16.4, 7.4],
+        [14.2, 4.6],
+        [16.6, 2.8],
+        [21, 3],
+        [23.6, 5.6],
+        [26.4, 7],
+        [28.4, 9.8],
+        [27.6, 13],
+        [25, 14.8],
+        [22, 14.4]
+      ],
+      "weichen": [
+        {
+          "bei": 25.8,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 19.3,
+          "bis": 25.8,
+          "art": "lava"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [16.4, 7.4],
+        [19.6, 8.8],
+        [22.8, 8.6],
+        [23.6, 5.6]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 40.7
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [6.6, 19.2],
+        [7.6, 16.2],
+        [11.6, 15.8],
+        [15.4, 15.6],
+        [17.8, 13.6],
+        [16.6, 10.6]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 22.55
+      }
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [20, 6],
+      "radius": 0.85,
+      "preis": 1000
+    },
+    {
+      "id": "h2",
+      "typ": "rohr",
+      "name": "Rohrbündel",
+      "position": [14.5, 12],
+      "radius": 0.85,
+      "preis": 800
+    },
+    {
+      "id": "h3",
+      "typ": "stahlfass",
+      "name": "Stahlfass",
+      "position": [18.5, 10.5],
+      "radius": 0.6,
+      "preis": 600
+    },
+    {
+      "id": "h4",
+      "typ": "stahlfass",
+      "name": "Stahlfass",
+      "position": [28.8, 14],
+      "radius": 0.6,
+      "preis": 500
+    },
+    {
+      "id": "h5",
+      "typ": "stahlfass",
+      "name": "Stahlfass",
+      "position": [25.5, 10.7],
+      "radius": 0.6,
+      "preis": 400
+    },
+    {
+      "id": "h6",
+      "typ": "schlacke",
+      "name": "Schlackehaufen",
+      "position": [5.5, 15.9],
+      "radius": 0.7,
+      "preis": 400
+    },
+    {
+      "id": "h7",
+      "typ": "schlacke",
+      "name": "Schlackehaufen",
+      "position": [6.3, 10],
+      "radius": 0.7,
+      "preis": 350
+    },
+    {
+      "id": "h8",
+      "typ": "schlacke",
+      "name": "Schlackehaufen",
+      "position": [25, 4.4],
+      "radius": 0.7,
+      "preis": 250
+    }
+  ],
+  "deko": [
+    {
+      "typ": "schlot",
+      "position": [11.9, 9],
+      "groesse": 1.51,
+      "kollision": true
+    },
+    {
+      "typ": "schlot",
+      "position": [3.1, 1.7],
+      "groesse": 1.21,
+      "kollision": true
+    },
+    {
+      "typ": "schlot",
+      "position": [25, 1.9],
+      "groesse": 1.44,
+      "kollision": true
+    },
+    {
+      "typ": "schlot",
+      "position": [1.5, 8.4],
+      "groesse": 1.36,
+      "kollision": true
+    },
+    {
+      "typ": "lavastein",
+      "position": [24.4, 11.5],
+      "groesse": 0.69,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [25, 16.6],
+      "groesse": 0.87,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [19.6, 7.6],
+      "groesse": 0.74,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [19.4, 1],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [19, 13],
+      "groesse": 0.76,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [11.9, 11.6],
+      "groesse": 0.85,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [1.5, 17.5],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "lavastein",
+      "position": [21.8, 6.6],
+      "groesse": 0.73,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [6.5, 2.5],
+      "groesse": 1.22,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [17.5, 6.5],
+      "groesse": 1.05,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [4.4, 2.7],
+      "groesse": 1.35,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [21.8, 1.4],
+      "groesse": 1.05,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [9.9, 10.1],
+      "groesse": 1.11,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [4.6, 9.1],
+      "groesse": 1.29,
+      "kollision": false
+    },
+    {
+      "typ": "glutriss",
+      "position": [1.2, 1.4],
+      "groesse": 1.27,
+      "kollision": false
+    },
+    {
+      "typ": "rohrleitung",
+      "position": [0.5, 13.1],
+      "groesse": 1.34,
+      "kollision": true
+    },
+    {
+      "typ": "rohrleitung",
+      "position": [29, 15.8],
+      "groesse": 1.22,
+      "kollision": true
+    },
+    {
+      "typ": "rohrleitung",
+      "position": [1, 11.8],
+      "groesse": 1.25,
+      "kollision": true
+    },
+    {
+      "typ": "rohrleitung",
+      "position": [4.2, 14.7],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "warnlampe",
+      "position": [19.2, 12.6],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "warnlampe",
+      "position": [11.2, 16.9],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "warnlampe",
+      "position": [5.9, 5.7],
+      "groesse": 0.51,
+      "kollision": false
+    },
+    {
+      "typ": "warnlampe",
+      "position": [26.2, 5.3],
+      "groesse": 0.5,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "lavafluss",
+      "zyklus": 60,
+      "dauer": 8,
+      "warnung": 3,
+      "schaden": 1,
+      "intervall": 0.5
+    }
+  ],
+  "musik": {
+    "bpm": 124,
+    "skala": "C-Phrygisch",
+    "akkorde": ["Cm", "Db", "Bb", "Cm"],
+    "instrumente": ["brummen", "industrie-perkussion", "metall"],
+    "stimmung": "bedrohlich, aber spielerisch"
+  },
+  "sperrflaechen": [
+    {
+      "art": "lava",
+      "punkte": [
+        [6.2, 13.2],
+        [5.44, 13.85],
+        [4.88, 14.37],
+        [4.02, 14.55],
+        [3.07, 14.88],
+        [1.88, 14.77],
+        [1.9, 13.79],
+        [1.8, 13.2],
+        [1.48, 12.46],
+        [2.14, 11.87],
+        [3.04, 11.43],
+        [4.05, 11.76],
+        [4.62, 12.27],
+        [5.87, 12.41]
+      ]
+    },
+    {
+      "art": "lava",
+      "punkte": [
+        [11.08, 2.4],
+        [10.69, 2.89],
+        [10.04, 3.3],
+        [9, 3.81],
+        [8.05, 3.22],
+        [7.34, 2.88],
+        [6.68, 2.4],
+        [6.88, 1.79],
+        [7.84, 1.4],
+        [9, 1.61],
+        [10.25, 1.32],
+        [11.15, 1.78]
+      ]
+    },
+    {
+      "art": "lava",
+      "punkte": [
+        [22.47, 11.6],
+        [22.5, 12.15],
+        [22.15, 12.81],
+        [21.2, 12.51],
+        [20.51, 12.48],
+        [19.87, 12.16],
+        [19.47, 11.6],
+        [19.9, 11.05],
+        [20.65, 10.9],
+        [21.2, 10.31],
+        [22.01, 10.57],
+        [22.47, 11.06]
+      ]
+    },
+    {
+      "art": "lava",
+      "punkte": [
+        [30.31, 2.6],
+        [30.3, 3.21],
+        [29.25, 3.3],
+        [28.6, 3.55],
+        [27.8, 3.47],
+        [26.95, 3.2],
+        [27.11, 2.6],
+        [27.53, 2.21],
+        [27.65, 1.57],
+        [28.6, 1.55],
+        [29.4, 1.74],
+        [29.72, 2.2]
+      ]
+    }
+  ]
+}

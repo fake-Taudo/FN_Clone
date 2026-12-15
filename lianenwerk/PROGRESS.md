@@ -63,12 +63,45 @@ Live-Ansicht: siehe Fortschrittsseite auf Render (Adresse in `README.md`). Masch
 - 2026-12-15: Geprüft im Browser (Playwright, 1440 × 810): Galerie aller 27 Türme in vier Ausbaustufen, alle 70 Requisiten. Auf M01 wurden 25 Türme platziert, mit 5/2/0 ausgebaut und alle Fähigkeiten ausgelöst; Runden 1–6 liefen ohne Konsolenfehler.
 - Tests: 148/148 grün. Neu sind ein Kampftest für jeden Turm in allen 6 Pfad-Kombinationen mit Fähigkeit, ein Test „jedes Upgrade ändert die Werte“, 22 Spezialtests, Requisiten-Tests und ein Test für den Abgleich von `abilities.json`.
 
+## Phase 4 · Karten (in Arbeit)
+
+- 2026-12-15: Kartenmodell und Kartenregeln in der Simulation (Phase 4a):
+  - Wegabschnitte: Brücke, Steg, Förderband, Eis, Treibsand, Strömung, Seilbahn (zählt als fliegend), Lava.
+  - Portale (Mündung mit Teleport), Sperrflächen (Lava, Abgrund, Leere, Kluft), Inseln im Wasser, Leucht- und Kristallplatten.
+  - 11 Kartenregeln mit eigener Karten-Uhr: Regen, Nebel, Schneesturm, Hitzewelle, Sturmwellen, Lavafluss, Gezeiten, Magnetkran, Leuchtturm, Laternen, Alarm.
+  - Warnungen und Zustandswechsel als Ereignis `karte`; in der Bauphase ruhen alle Regeln.
+- 2026-12-15: Alle 20 Karten M01–M20 in `data/maps/` (Phase 4b):
+  - Wege, Weichen, Wasser, Hindernisse mit Namen und Preis, Paletten, Deko, Musikbeschreibung, Ranka-Satz und Beschreibung nach Kapitel 10.3.
+  - Erzeugt mit dem deterministischen Kartengenerator `npm run maps:gen` aus den Beschreibungen in `tools/mapgen/specs*.ts`.
+  - `tools/validate-maps` prüft alle Regeln aus 10.1 und 10.4 (Tabelle unten).
+- Tests: 226/226 grün. Neu sind 18 Tests für Kartenregeln und 61 Kartentests: Vorgaben je Karte, Rostlinge auf jedem Weg und jeder Abzweigung, 12 Runden spielbar, jede zyklische Regel schaltet.
+- Offen: Kartendarstellung je Stil (4c), Kartenwahl mit Vorschaubildern, Regel-Box und Info-Knopf (4d), Browser-Durchlauf (4e).
+
 <!-- karten-validierung:start -->
 ### Kartenvalidierung (automatisch, 2026-12-15)
 
-Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 Bauplätze mit ≥ 12 Zellen Weg in Reichweite 4
+Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze mit ≥ 12 Zellen Weg in Reichweite 4 · ≥ 6 Wasserplätze (Karten mit Wasser) · ≥ 2 Hindernisse auf starken Bauplätzen
 
-| Karte | Name | Weg (Zellen) | bebaubar | Bauplätze | Wasserplätze | Ergebnis |
-|---|---|---|---|---|---|---|
-| M01 | Wurzelpfad | 77.9 | 53.2 % | 51 | 0 | ✓ |
+| Karte | Name | Weg (Zellen) | bebaubar | Bauplätze | Wasserplätze | Hindernisse auf starken Plätzen | Ergebnis |
+|---|---|---|---|---|---|---|---|
+| M01 | Wurzelpfad | 63.4 | 57.0 % | 42 | – | 4 | ✓ |
+| M02 | Lichtung der Setzlinge | 78.3 | 50.8 % | 50 | – | 3 | ✓ |
+| M03 | Hängebrücken-Schlucht | 64.7 | 56.7 % | 25 | 12 | 2 | ✓ |
+| M04 | Lianenwerk-Hof | 58.4 | 50.2 % | 34 | – | 3 | ✓ |
+| M05 | Regenwald-Terrassen | 89.8 | 51.0 % | 47 | – | 4 | ✓ |
+| M06 | Algen-Lagune | 58.6 | 55.7 % | 33 | 71 | 2 | ✓ |
+| M07 | Tempel der Kabel | 80.2 | 43.6 % | 48 | – | 4 | ✓ |
+| M08 | Vulkanwerk | 72.1 | 48.6 % | 46 | – | 3 | ✓ |
+| M09 | Nebelmoor | 67.4 | 54.9 % | 29 | 21 | 2 | ✓ |
+| M10 | Zahnradstadt | 79.0 | 50.3 % | 57 | – | 3 | ✓ |
+| M11 | Schneegipfel-Observatorium | 67.2 | 50.1 % | 30 | – | 2 | ✓ |
+| M12 | Wüstenrelikt | 70.1 | 53.7 % | 41 | 6 | 4 | ✓ |
+| M13 | Orbit-Dock | 85.8 | 49.7 % | 30 | – | 3 | ✓ |
+| M14 | Kristallhöhlen | 66.5 | 54.6 % | 43 | – | 3 | ✓ |
+| M15 | Mangroven-Delta | 75.9 | 48.3 % | 46 | 31 | 2 | ✓ |
+| M16 | Nachtmarkt der Lichter | 91.3 | 43.8 % | 82 | – | 2 | ✓ |
+| M17 | Schrottfriedhof | 90.6 | 43.6 % | 60 | – | 5 | ✓ |
+| M18 | Kronendach-Netzwerk | 91.3 | 40.8 % | 70 | – | 2 | ✓ |
+| M19 | Sturmklippen-Leuchtturm | 91.3 | 45.3 % | 67 | 24 | 2 | ✓ |
+| M20 | Das Grauwerk-Hauptwerk | 101.0 | 39.9 % | 67 | – | 3 | ✓ |
 <!-- karten-validierung:ende -->

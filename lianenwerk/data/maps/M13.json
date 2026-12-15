@@ -1,0 +1,390 @@
+{
+  "id": "M13",
+  "name": "Orbit-Dock",
+  "thema": "Raumstation",
+  "stil": "orbit",
+  "schwierigkeit": "fortgeschritten",
+  "level": 27,
+  "beschreibung": "Eine Raumstation mit Docking-Armen, Schwerelosigkeit und Portalen. Wer durch ein Portal geht, taucht am anderen Ende der Station wieder auf.",
+  "rankaSatz": "Die Portale springen quer über die Station. Stell Flächentürme an die Ausgänge!",
+  "besonderheit": "Portale: Rostlinge betreten ein Eingangsportal und erscheinen 0,4 s später am Ausgangsportal, über 20 Zellen weiter. Dazwischen sind sie unsichtbar. Im All kann man nicht bauen.",
+  "palette": {
+    "boden": "#3A2F6B",
+    "bodenDunkel": "#241B4B",
+    "moos": "#4B3E86",
+    "weg": "#8C83B8",
+    "wegRand": "#19D3C5",
+    "akzent": "#E05297",
+    "erde": "#2D2456",
+    "neon": "#19D3C5",
+    "magenta": "#E05297"
+  },
+  "herzbaum": [15.2, 9],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 3.4],
+        [5.4, 3.2],
+        [10, 3.6],
+        [12.4, 5.8],
+        [11, 8.1],
+        [7.6, 8.1],
+        [5.4, 6.6]
+      ],
+      "muendetIn": {
+        "weg": "w2",
+        "bei": 0,
+        "portal": true
+      }
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [28.2, 15.4],
+        [28.8, 12.2],
+        [26.4, 10.8],
+        [23, 11.6],
+        [20.6, 13.6],
+        [17.4, 12.6],
+        [15.2, 9]
+      ]
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [-1.2, 15],
+        [5.4, 15.2],
+        [10, 14.8],
+        [12.4, 12.6],
+        [11, 10.3],
+        [7.6, 10.3],
+        [5.6, 12]
+      ],
+      "muendetIn": {
+        "weg": "w4",
+        "bei": 0,
+        "portal": true
+      }
+    },
+    {
+      "id": "w4",
+      "punkte": [
+        [28.2, 2.6],
+        [28.8, 5.8],
+        [26.4, 7.2],
+        [23, 6.4],
+        [20.6, 4.4],
+        [17.4, 5.4],
+        [15.2, 9]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "solarsegel",
+      "name": "Solarsegel",
+      "position": [8.5, 6.5],
+      "radius": 0.85,
+      "preis": 1500
+    },
+    {
+      "id": "h2",
+      "typ": "solarsegel",
+      "name": "Solarsegel",
+      "position": [9, 11.5],
+      "radius": 0.85,
+      "preis": 1200
+    },
+    {
+      "id": "h3",
+      "typ": "container",
+      "name": "Frachtcontainer",
+      "position": [12.5, 9],
+      "radius": 0.75,
+      "preis": 900
+    },
+    {
+      "id": "h4",
+      "typ": "container",
+      "name": "Frachtcontainer",
+      "position": [24.8, 12.7],
+      "radius": 0.75,
+      "preis": 750
+    },
+    {
+      "id": "h5",
+      "typ": "container",
+      "name": "Frachtcontainer",
+      "position": [22.2, 14.2],
+      "radius": 0.75,
+      "preis": 600
+    },
+    {
+      "id": "h6",
+      "typ": "antenne",
+      "name": "Antennenmast",
+      "position": [25.2, 4.2],
+      "radius": 0.6,
+      "preis": 500
+    },
+    {
+      "id": "h7",
+      "typ": "antenne",
+      "name": "Antennenmast",
+      "position": [6.6, 1.8],
+      "radius": 0.6,
+      "preis": 450
+    },
+    {
+      "id": "h8",
+      "typ": "antenne",
+      "name": "Antennenmast",
+      "position": [2.8, 1.6],
+      "radius": 0.6,
+      "preis": 400
+    }
+  ],
+  "deko": [
+    {
+      "typ": "lichtleiste",
+      "position": [19.3, 11.8],
+      "groesse": 1.18,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [26.2, 3.1],
+      "groesse": 0.85,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [4, 5.1],
+      "groesse": 1.08,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [4.3, 12.2],
+      "groesse": 0.95,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [19.8, 5.7],
+      "groesse": 1.19,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [31.3, 6.1],
+      "groesse": 1.05,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [17.6, 15.5],
+      "groesse": 0.94,
+      "kollision": false
+    },
+    {
+      "typ": "lichtleiste",
+      "position": [4.9, 16.9],
+      "groesse": 1.12,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [31.5, 16],
+      "groesse": 0.66,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [3.4, 8.3],
+      "groesse": 0.89,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [3.1, 11.6],
+      "groesse": 0.61,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [31.2, 5.2],
+      "groesse": 0.77,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [19.2, 3.1],
+      "groesse": 0.87,
+      "kollision": false
+    },
+    {
+      "typ": "luke",
+      "position": [16.8, 15.5],
+      "groesse": 0.8,
+      "kollision": false
+    },
+    {
+      "typ": "tank",
+      "position": [24, 16.6],
+      "groesse": 1.06,
+      "kollision": true
+    },
+    {
+      "typ": "tank",
+      "position": [8.1, 0.7],
+      "groesse": 1.17,
+      "kollision": true
+    },
+    {
+      "typ": "tank",
+      "position": [30.6, 16.7],
+      "groesse": 1.21,
+      "kollision": true
+    },
+    {
+      "typ": "tank",
+      "position": [2.2, 17.6],
+      "groesse": 1.13,
+      "kollision": true
+    },
+    {
+      "typ": "stern",
+      "position": [14.1, 0.6],
+      "groesse": 0.26,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [14.3, 0.8],
+      "groesse": 0.31,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [15.6, 16.5],
+      "groesse": 0.34,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [1.1, 9.2],
+      "groesse": 0.22,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [18.6, 16.4],
+      "groesse": 0.29,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [16.1, 16.5],
+      "groesse": 0.39,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [14, 1.3],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [16.3, 1.7],
+      "groesse": 0.37,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [2.4, 9],
+      "groesse": 0.2,
+      "kollision": false
+    },
+    {
+      "typ": "stern",
+      "position": [17.6, 1.8],
+      "groesse": 0.33,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 128,
+    "skala": "A-Moll mit Quinte-Bass",
+    "akkorde": ["Am", "F", "G", "Em"],
+    "instrumente": ["arpeggiator", "pulsbass", "hihat"],
+    "stimmung": "schwebend, schnell"
+  },
+  "sperrflaechen": [
+    {
+      "art": "leere",
+      "punkte": [
+        [-0.5, 8.9],
+        [4.2, 8.9],
+        [4.2, 9.5],
+        [-0.5, 9.5]
+      ]
+    },
+    {
+      "art": "leere",
+      "punkte": [
+        [19.53, 1.2],
+        [18.65, 1.68],
+        [17.53, 2.03],
+        [16, 2.15],
+        [14.16, 2.2],
+        [13.34, 1.68],
+        [13.13, 1.2],
+        [13.1, 0.68],
+        [14.33, 0.29],
+        [16, 0.15],
+        [17.36, 0.46],
+        [18.88, 0.68]
+      ]
+    },
+    {
+      "art": "leere",
+      "punkte": [
+        [19.1, 16.9],
+        [18.6, 17.37],
+        [17.55, 17.74],
+        [16, 18.06],
+        [14.52, 17.7],
+        [13.43, 17.36],
+        [12.7, 16.9],
+        [13.06, 16.37],
+        [14.35, 16.01],
+        [16, 16.06],
+        [17.72, 15.97],
+        [18.97, 16.36]
+      ]
+    },
+    {
+      "art": "leere",
+      "punkte": [
+        [32.08, 9],
+        [32.01, 9.6],
+        [31.6, 10.19],
+        [30.8, 10.08],
+        [30.13, 9.99],
+        [29.57, 9.61],
+        [29.28, 9],
+        [29.59, 8.4],
+        [30.2, 8.11],
+        [30.8, 7.68],
+        [31.53, 7.91],
+        [31.99, 8.41]
+      ]
+    }
+  ]
+}

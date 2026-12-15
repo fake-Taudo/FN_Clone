@@ -1,0 +1,421 @@
+{
+  "id": "M14",
+  "name": "Kristallhöhlen",
+  "thema": "Höhle",
+  "stil": "hoehle",
+  "schwierigkeit": "fortgeschritten",
+  "level": 30,
+  "beschreibung": "Eine Höhle mit leuchtenden Kristallen in vielen Farben. Zwei Wege treffen sich im Dunkeln und teilen sich wieder.",
+  "rankaSatz": "Die Kristallplatten bündeln das Licht: Türme darauf sehen weiter!",
+  "besonderheit": "8 Kristallplatten: Türme darauf erhalten +1,0 Reichweite. Die Höhle ist dunkel, Reichweitenkreise leuchten hell. Zwei Weichen.",
+  "palette": {
+    "boden": "#1F2E52",
+    "bodenDunkel": "#14213D",
+    "moos": "#2B3D66",
+    "weg": "#4C5C86",
+    "wegRand": "#0E1830",
+    "akzent": "#19D3C5",
+    "erde": "#1A2440",
+    "kristall": "#19D3C5",
+    "violett": "#9B5DE5",
+    "rosa": "#FF5C8A"
+  },
+  "herzbaum": [27.4, 8.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4.6],
+        [5, 4.6],
+        [8.6, 6],
+        [9.4, 9],
+        [7.8, 12],
+        [9, 15],
+        [12.6, 15.4],
+        [15, 13],
+        [17.6, 11.2],
+        [20.6, 11.8],
+        [23.4, 13.8],
+        [26.6, 14],
+        [28.6, 11.4],
+        [27.4, 8.4]
+      ],
+      "weichen": [
+        {
+          "bei": 13.3,
+          "ziele": ["w1", "w2"]
+        },
+        {
+          "bei": 37,
+          "ziele": ["w1", "w4"]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [9.4, 9],
+        [12.6, 9.4],
+        [15, 13]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 27.25
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [24, -1.2],
+        [23.6, 2.6],
+        [20.4, 3.6],
+        [17.4, 2.8],
+        [14.6, 4],
+        [14.4, 7],
+        [16.4, 8.8],
+        [17.6, 11.2]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 30.45
+      }
+    },
+    {
+      "id": "w4",
+      "punkte": [
+        [23.4, 13.8],
+        [24.4, 10.6],
+        [27.4, 8.4]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "kristall",
+      "name": "Kristallgruppe",
+      "position": [11.5, 12],
+      "radius": 0.85,
+      "preis": 1100
+    },
+    {
+      "id": "h2",
+      "typ": "kristall",
+      "name": "Kristallgruppe",
+      "position": [25.5, 11.5],
+      "radius": 0.85,
+      "preis": 900
+    },
+    {
+      "id": "h3",
+      "typ": "stalagmit",
+      "name": "Stalagmit",
+      "position": [9.9, 4.7],
+      "radius": 0.65,
+      "preis": 650
+    },
+    {
+      "id": "h4",
+      "typ": "stalagmit",
+      "name": "Stalagmit",
+      "position": [16.6, 13.3],
+      "radius": 0.65,
+      "preis": 600
+    },
+    {
+      "id": "h5",
+      "typ": "stalagmit",
+      "name": "Stalagmit",
+      "position": [14.9, 9.5],
+      "radius": 0.65,
+      "preis": 500
+    },
+    {
+      "id": "h6",
+      "typ": "stalagmit",
+      "name": "Stalagmit",
+      "position": [21.9, 16.3],
+      "radius": 0.65,
+      "preis": 450
+    },
+    {
+      "id": "h7",
+      "typ": "felsbrocken",
+      "name": "Felsbrocken",
+      "position": [19.8, 14.5],
+      "radius": 0.7,
+      "preis": 350
+    },
+    {
+      "id": "h8",
+      "typ": "felsbrocken",
+      "name": "Felsbrocken",
+      "position": [23.2, 8.4],
+      "radius": 0.7,
+      "preis": 300
+    },
+    {
+      "id": "h9",
+      "typ": "felsbrocken",
+      "name": "Felsbrocken",
+      "position": [25.3, 15.5],
+      "radius": 0.7,
+      "preis": 250
+    }
+  ],
+  "deko": [
+    {
+      "typ": "kristall",
+      "position": [26.4, 16.4],
+      "groesse": 0.84,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "kristall",
+      "position": [4.9, 1.3],
+      "groesse": 0.61,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "kristall",
+      "position": [3.8, 13.1],
+      "groesse": 0.73,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "kristall",
+      "position": [5.1, 2.2],
+      "groesse": 0.93,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "kristall",
+      "position": [3.7, 6.9],
+      "groesse": 0.71,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "kristall",
+      "position": [1.5, 3],
+      "groesse": 0.88,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "kristall",
+      "position": [15.2, 15.9],
+      "groesse": 0.69,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "kristall",
+      "position": [3.7, 3],
+      "groesse": 0.6,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "kristall",
+      "position": [19.7, 6.9],
+      "groesse": 0.95,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "kristall",
+      "position": [0.5, 1.4],
+      "groesse": 0.95,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "stalagmit",
+      "position": [5.5, 16.8],
+      "groesse": 1.02,
+      "kollision": true
+    },
+    {
+      "typ": "stalagmit",
+      "position": [29.6, 16.3],
+      "groesse": 0.95,
+      "kollision": true
+    },
+    {
+      "typ": "stalagmit",
+      "position": [4.6, 15.8],
+      "groesse": 0.91,
+      "kollision": true
+    },
+    {
+      "typ": "stalagmit",
+      "position": [30.2, 0.6],
+      "groesse": 1.07,
+      "kollision": true
+    },
+    {
+      "typ": "stalagmit",
+      "position": [10.1, 0.4],
+      "groesse": 0.84,
+      "kollision": true
+    },
+    {
+      "typ": "stalagmit",
+      "position": [0.4, 6],
+      "groesse": 1.05,
+      "kollision": true
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [23.6, 9.5],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [19.7, 4.8],
+      "groesse": 0.47,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [26.9, 10.8],
+      "groesse": 0.41,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [18.9, 2],
+      "groesse": 0.47,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [19.2, 4.4],
+      "groesse": 0.49,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [23.7, 15.4],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "leuchtpilz",
+      "position": [12.8, 13.7],
+      "groesse": 0.41,
+      "kollision": false
+    },
+    {
+      "typ": "pfuetze",
+      "position": [30.7, 6.9],
+      "groesse": 0.87,
+      "kollision": false
+    },
+    {
+      "typ": "pfuetze",
+      "position": [2.5, 7.9],
+      "groesse": 0.94,
+      "kollision": false
+    },
+    {
+      "typ": "pfuetze",
+      "position": [19.9, 9],
+      "groesse": 1.08,
+      "kollision": false
+    },
+    {
+      "typ": "pfuetze",
+      "position": [3.6, 16.2],
+      "groesse": 1.12,
+      "kollision": false
+    },
+    {
+      "typ": "fels",
+      "position": [16.3, 17.2],
+      "groesse": 0.96,
+      "kollision": true
+    },
+    {
+      "typ": "fels",
+      "position": [0.6, 9.9],
+      "groesse": 1.01,
+      "kollision": true
+    },
+    {
+      "typ": "fels",
+      "position": [27.8, 5.5],
+      "groesse": 1.01,
+      "kollision": true
+    },
+    {
+      "typ": "fels",
+      "position": [1, 13.7],
+      "groesse": 1,
+      "kollision": true
+    },
+    {
+      "typ": "fels",
+      "position": [18.4, 0.4],
+      "groesse": 1.15,
+      "kollision": true
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 86,
+    "skala": "Eb-Lydisch",
+    "akkorde": ["Eb", "F", "Gm", "Bb"],
+    "instrumente": ["glasharfe", "tropfen", "hallsynth"],
+    "stimmung": "funkelnd, ruhig"
+  },
+  "sonderplatten": [
+    {
+      "art": "kristallplatte",
+      "position": [12.5, 8],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [18, 6],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [23, 11],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [8, 8],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [9, 12],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [12, 14.5],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [18, 9.5],
+      "radius": 0.65
+    },
+    {
+      "art": "kristallplatte",
+      "position": [5.5, 6],
+      "radius": 0.65
+    }
+  ]
+}

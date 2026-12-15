@@ -1,6 +1,6 @@
 // Karte zur Laufzeit: Wege, Wasser, Hindernisse, Platzierungsregeln (5.5).
 import { PathRuntime } from "./path";
-import type { MapDef, MapPathDef, TowerDef, Vec } from "./types";
+import type { MapDef, MapEffectDef, MapEffectType, MapPathDef, PathSectionDef, TowerDef, Vec } from "./types";
 
 export const FIELD_W = 32;
 export const FIELD_H = 18;
@@ -8,10 +8,44 @@ export const PATH_HALF_WIDTH = 0.55;
 export const FOOTPRINT: Record<TowerDef["fussabdruck"], number> = { klein: 0.45, mittel: 0.6, gross: 0.8 };
 export const HEART_RADIUS = 1.5;
 export const SNAP = 0.25;
-/** Kartenregeln (Karteneffekte), die die Simulation kennt. Wächst mit Phase 4. */
-export const KNOWN_MAP_EFFECTS: string[] = [];
+/** Kartenregeln (Karteneffekte), die die Simulation kennt (10.3). */
+export const KNOWN_MAP_EFFECTS: MapEffectType[] = ["regen", "nebel", "schneesturm", "hitzewelle", "sturmwellen", "lavafluss", "gezeiten", "magnetkran", "leuchtturm", "laternen", "alarm"];
+/** Teleport-Dauer: so lange sind Rostlinge zwischen den Portalen unsichtbar und unangreifbar. */
+export const PORTAL_TIME = 0.4;
 
-export type PlaceReason = "weg" | "turm" | "hindernis" | "deko" | "rand" | "wasser" | "land" | "herzbaum" | "kerne";
+/** Zustand eines zyklischen Kartenereignisses: 0 Ruhe, 1 Vorlauf (Warnung, steigendes Wasser), 2 aktiv, 3 Nachlauf. */
+export interface CycleState { state: 0 | 1 | 2 | 3; k: number; n: number }
+
+/** Zeitfenster eines Ereignisses (Sekunden), oder null für dauerhafte Regeln. */
+export function effectTiming(e: MapEffectDef): { zyklus: number; dauer: number; vor: number; nach: number } | null {
+  switch (e.typ) {
+    case "gezeiten": return { zyklus: e.zyklus, dauer: e.flut, vor: e.wechsel, nach: e.wechsel };
+    case "leuchtturm": return { zyklus: e.zyklus, dauer: e.dauer, vor: 0, nach: 0 };
+    case "laternen": case "alarm": return null;
+    default: return { zyklus: e.zyklus, dauer: e.dauer, vor: e.warnung, nach: 0 };
+  }
+}
+
+/**
+ * Wo steht ein Ereignis zur Karten-Uhr `mapT`? Das aktive Fenster liegt am Ende jedes Zyklus,
+ * damit die erste Partie-Minute ruhig bleibt und jede Aktivierung vorher angekündigt wird.
+ */
+export function cycleAt(mapT: number, zyklus: number, dauer: number, vor = 0, nach = 0): CycleState {
+  const n = Math.floor(mapT / zyklus);
+  const ph = mapT - n * zyklus;
+  const aEnd = zyklus - nach, aStart = aEnd - dauer, wStart = aStart - vor;
+  if (ph >= aEnd) return { state: 3, k: nach > 0 ? (ph - aEnd) / nach : 1, n };
+  if (ph >= aStart) return { state: 2, k: (ph - aStart) / dauer, n };
+  if (ph >= wStart) return { state: 1, k: vor > 0 ? (ph - wStart) / vor : 1, n };
+  return { state: 0, k: wStart > 0 ? ph / wStart : 0, n };
+}
+
+export function effectCycle(e: MapEffectDef, mapT: number): CycleState | null {
+  const tm = effectTiming(e);
+  return tm ? cycleAt(mapT, tm.zyklus, tm.dauer, tm.vor, tm.nach) : null;
+}
+
+export type PlaceReason = "weg" | "turm" | "hindernis" | "deko" | "rand" | "wasser" | "land" | "herzbaum" | "kerne" | "gelaende";
 
 export const PLACE_TEXT: Record<PlaceReason, string> = {
   weg: "Hier ist der Weg im Weg. Stell den Turm etwas daneben.",
@@ -23,6 +57,7 @@ export const PLACE_TEXT: Record<PlaceReason, string> = {
   land: "Nur an Land.",
   herzbaum: "Der Herzbaum braucht seinen Platz.",
   kerne: "Nicht genug Kerne.",
+  gelaende: "Hier gibt es keinen Baugrund.",
 };
 
 export interface Blocker { x: number; y: number; r: number }
@@ -33,12 +68,45 @@ export class MapRuntime {
   readonly pathById: Map<string, PathRuntime>;
   readonly wayById: Map<string, MapPathDef>;
   private restCache = new Map<string, number>();
+  /** Wegabschnitte je Weg, nach `von` sortiert. */
+  readonly sections = new Map<string, PathSectionDef[]>();
+  /** Spawn-Wege (Wege, die weder Abzweigung noch Portal-Ausgang sind). */
+  readonly spawns: string[];
 
   constructor(def: MapDef) {
     this.def = def;
     this.paths = def.wege.map((w) => new PathRuntime(w.id, w.punkte));
     this.pathById = new Map(this.paths.map((p) => [p.id, p]));
     this.wayById = new Map(def.wege.map((w) => [w.id, w]));
+    for (const w of def.wege) if (w.abschnitte && w.abschnitte.length) this.sections.set(w.id, w.abschnitte.slice().sort((a, b) => a.von - b.von));
+    this.spawns = spawnPathIds(def);
+  }
+
+  /** Wegabschnitt an (Weg, Abstand) oder null. */
+  sectionAt(pathId: string, dist: number): PathSectionDef | null {
+    const list = this.sections.get(pathId);
+    if (!list) return null;
+    for (const s of list) { if (dist < s.von) return null; if (dist <= s.bis) return s; }
+    return null;
+  }
+
+  /** Erste Kartenregel dieses Typs oder null. */
+  effect<T extends MapEffectType>(typ: T): Extract<MapEffectDef, { typ: T }> | null {
+    for (const e of this.def.karteneffekte) if (e.typ === typ) return e as Extract<MapEffectDef, { typ: T }>;
+    return null;
+  }
+
+  /** Bonus einer Sonderplatte und Erkennung durch Laternen an einer Turmposition. */
+  towerBonus(x: number, y: number): { rate: number; range: number; detect: boolean } {
+    let rate = 1, range = 0, detect = false;
+    for (const p of this.def.sonderplatten || []) {
+      if (Math.hypot(x - p.position[0], y - p.position[1]) > p.radius) continue;
+      if (p.art === "leuchtplatte") rate = 1.1;
+      else range = 1;
+    }
+    const lt = this.effect("laternen");
+    if (lt) for (const [lx, ly] of lt.positionen) if (Math.hypot(x - lx, y - ly) <= lt.radius) detect = true;
+    return { rate, range, detect };
   }
 
   /**
@@ -71,8 +139,16 @@ export class MapRuntime {
     return v;
   }
 
+  /** Wasser nach der Gerade/ungerade-Regel: Flächen in Flächen sind Inseln. */
   isWater(x: number, y: number): boolean {
-    for (const poly of this.def.wasser) if (pointInPoly(x, y, poly)) return true;
+    let inside = false;
+    for (const poly of this.def.wasser) if (pointInPoly(x, y, poly)) inside = !inside;
+    return inside;
+  }
+
+  /** Liegt der Punkt in einer unbebaubaren Fläche (Lava, Abgrund …)? */
+  isBlocked(x: number, y: number): boolean {
+    for (const a of this.def.sperrflaechen || []) if (pointInPoly(x, y, a.punkte)) return true;
     return false;
   }
 
@@ -100,6 +176,7 @@ export class MapRuntime {
       if (!d.kollision) continue;
       if (Math.hypot(x - d.position[0], y - d.position[1]) < d.groesse * 0.55 + r) return "deko";
     }
+    if (this.isBlocked(x, y)) return "gelaende";
     const water = this.isWater(x, y);
     if (t.platzierung === "land" && water) return "land";
     if (t.platzierung === "wasser" && !water) return "wasser";
@@ -108,6 +185,24 @@ export class MapRuntime {
     }
     return null;
   }
+}
+
+/** Wege, auf denen Rostlinge erscheinen: weder Ziel einer Weiche noch Ausgang eines Portals. */
+export function spawnPathIds(map: MapDef): string[] {
+  const targets = new Set<string>();
+  for (const w of map.wege) {
+    for (const s of w.weichen || []) for (const z of s.ziele) if (z !== w.id) targets.add(z);
+    if (w.muendetIn?.portal) targets.add(w.muendetIn.weg);
+  }
+  const spawns = map.wege.filter((w) => !targets.has(w.id)).map((w) => w.id);
+  return spawns.length ? spawns : [map.wege[0].id];
+}
+
+/** Wege, die zum Hauptweg zählen (10.1: Summe der Hauptwege): Spawn-Wege und Portal-Ausgänge, keine Abzweigungen. */
+export function mainPathIds(map: MapDef): string[] {
+  const branch = new Set<string>();
+  for (const w of map.wege) for (const s of w.weichen || []) for (const z of s.ziele) if (z !== w.id) branch.add(z);
+  return map.wege.filter((w) => !branch.has(w.id)).map((w) => w.id);
 }
 
 export function snap(v: number): number { return Math.round(v / SNAP) * SNAP; }

@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T22:08:02.836Z",
+  "aktualisiert": "2026-12-15T22:50:20.552Z",
   "phasen": [
     {
       "id": 1,
@@ -138,19 +138,19 @@
       "id": 4,
       "name": "Karten",
       "ergebnis": "Alle 20 Karten spielbar und validiert.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "M01–M20 mit Wegen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Weichen, Wasser, Hindernisse",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Kartenregeln",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Paletten und Deko",
@@ -158,7 +158,7 @@
         },
         {
           "text": "Kartenvalidierung",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -385,7 +385,7 @@
     {
       "id": "karten",
       "name": "Karten",
-      "ist": 1,
+      "ist": 20,
       "soll": 20
     },
     {
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 148,
-    "gesamt": 148,
-    "stand": "2026-12-15T22:08:02.803Z"
+    "gruen": 226,
+    "gesamt": 226,
+    "stand": "2026-12-15T22:50:10.562Z"
   },
   "ziellinie": [
     {
@@ -504,6 +504,10 @@
     {
       "zeit": "2026-12-15T22:08:02.836Z",
       "text": "Phase 3 fertig: Turm-Optik mit Kopfschmuck, Waffen, 70 Requisiten für Upgrades, turmeigene Geschosse, abilities.json, gruppierte Fähigkeiten-Leiste"
+    },
+    {
+      "zeit": "2026-12-15T22:50:20.552Z",
+      "text": "Phase 4a/4b: Kartenregeln in der Simulation (Abschnitte, Portale, Sperrflächen, 11 Regeln) und alle 20 Karten M01–M20 mit Generator und Validierung"
     }
   ]
 }

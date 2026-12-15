@@ -8,11 +8,12 @@ import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, PLACE_TEXT, snap, type PlaceReason } from "./map";
+import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
-import type { DamageType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
+import type { DamageType, MapEffectType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
 import { generateRound, type RoundPlan, type RoundPreview } from "./waves";
 
 export const DT = 1 / 60;
@@ -79,6 +80,9 @@ export type GameEvent =
   | { k: "cleared"; obstacle: string }
   | { k: "roundStart"; round: number }
   | { k: "roundEnd"; round: number; heal: number }
+  | { k: "portal"; id: number; x: number; y: number; x2: number; y2: number }
+  | { k: "karte"; typ: MapEffectType; state: number }
+  | { k: "kran"; id: number; x: number; y: number }
   | { k: "sieg" }
   | { k: "niederlage" };
 
@@ -136,6 +140,8 @@ export class Game {
   buffDirty = true;
   /** Round-Robin-Zähler je Weiche (8.4.5). */
   branchCounter = new Map<string, number>();
+  /** Kartenregeln (10.3). */
+  readonly fx = new MapFxState();
   private scheduled: { at: number; run: () => void }[] = [];
   private enemyPool: Enemy[] = [];
   private projPool: Projectile[] = [];
@@ -258,6 +264,7 @@ export class Game {
         t.aimX = x; t.aimY = y;
         t.placedTick = this.tickCount;
         t.cooldown = 0.25;
+        applyMapBonus(this, t);
         this.towers.push(t);
         this.spend(p, price);
         this.towersChanged();
@@ -370,6 +377,9 @@ export class Game {
     return this.lives - before;
   }
 
+  /** Turmwerte haben sich von außen geändert (Wetter der Karte): Snapshot neu schicken. */
+  markTowersChanged(): void { this.towerVersion++; }
+
   private towersChanged(): void {
     this.towerVersion++;
     this.buffDirty = true;
@@ -432,6 +442,7 @@ export class Game {
     if (this.phase !== "kampf") return;
     this.roundTime += dt;
     this.spawnDue();
+    stepMapFx(this, dt);
     stepEnemies(this, dt);
     if (this.phase !== "kampf") return;
     this.buildGrid();
@@ -601,6 +612,7 @@ export class Game {
     this.round++;
     this.phase = "bau";
     this.plan = null;
+    calmMapFx(this);
     if (this.autoStart) this.autoStartT = this.c.balance.autoStartCountdown;
   }
 

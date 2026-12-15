@@ -1,0 +1,361 @@
+{
+  "id": "M05",
+  "name": "Regenwald-Terrassen",
+  "thema": "Dschungel",
+  "stil": "dschungel",
+  "schwierigkeit": "mittel",
+  "level": 6,
+  "beschreibung": "Drei Terrassenebenen im Nebelwald. Zwei Wege kommen von oben und kreuzen sich einmal auf einer Überführung.",
+  "rankaSatz": "Wenn es regnet, rutschen die Rostlinge. Und Feuer geht aus, denk dran!",
+  "besonderheit": "Regen: Alle 90 s regnet es 12 s lang. Rostlinge sind dann 5 % langsamer, Brennen erlischt sofort.",
+  "palette": {
+    "boden": "#1B7F4C",
+    "bodenDunkel": "#0F5C37",
+    "moos": "#4FA84A",
+    "weg": "#CDB48A",
+    "wegRand": "#8E7550",
+    "akzent": "#B072E8",
+    "erde": "#7A5A3A",
+    "nebel": "#EAF4F0"
+  },
+  "herzbaum": [16, 14.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 2.9],
+        [4.5, 2.9],
+        [8, 4.4],
+        [11.5, 3.3],
+        [15.5, 2.8],
+        [19.5, 3.3],
+        [23, 3.5],
+        [25.6, 5.2],
+        [26.9, 8.6],
+        [27.4, 11.8],
+        [25.6, 14.4],
+        [21.5, 15.4],
+        [16, 14.4]
+      ],
+      "abschnitte": [
+        {
+          "von": 28,
+          "bis": 31.65,
+          "art": "bruecke"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [33.2, 6.8],
+        [28.5, 6.9],
+        [24.5, 7.6],
+        [21, 7.3],
+        [17.5, 8.6],
+        [13.5, 7.8],
+        [10, 8],
+        [6.8, 8.8],
+        [4.6, 11.2],
+        [5.4, 14],
+        [9.5, 15.3],
+        [16, 14.4]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "wurzelknoten",
+      "name": "Wurzelknoten",
+      "position": [23.5, 6.5],
+      "radius": 0.85,
+      "preis": 700
+    },
+    {
+      "id": "h2",
+      "typ": "wurzelknoten",
+      "name": "Wurzelknoten",
+      "position": [28, 8.5],
+      "radius": 0.85,
+      "preis": 500
+    },
+    {
+      "id": "h3",
+      "typ": "fels",
+      "name": "Nebelfels",
+      "position": [8.5, 12],
+      "radius": 0.75,
+      "preis": 450
+    },
+    {
+      "id": "h4",
+      "typ": "fels",
+      "name": "Nebelfels",
+      "position": [17.9, 6.6],
+      "radius": 0.75,
+      "preis": 400
+    },
+    {
+      "id": "h5",
+      "typ": "fels",
+      "name": "Nebelfels",
+      "position": [24.5, 12.4],
+      "radius": 0.75,
+      "preis": 300
+    },
+    {
+      "id": "h6",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [2.5, 11.5],
+      "radius": 0.6,
+      "preis": 250
+    },
+    {
+      "id": "h7",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [17.8, 11.8],
+      "radius": 0.6,
+      "preis": 200
+    },
+    {
+      "id": "h8",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [14.6, 10.2],
+      "radius": 0.6,
+      "preis": 150
+    }
+  ],
+  "deko": [
+    {
+      "typ": "baum",
+      "position": [6.5, 0.7],
+      "groesse": 1.18,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [31.5, 1.3],
+      "groesse": 1.35,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [21.4, 10.8],
+      "groesse": 1.25,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [30.9, 2.9],
+      "groesse": 1.13,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [23.3, 1.7],
+      "groesse": 1.39,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [1.4, 16.2],
+      "groesse": 1.25,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [13.1, 1],
+      "groesse": 1.1,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [26.4, 17.5],
+      "groesse": 1.1,
+      "kollision": true
+    },
+    {
+      "typ": "orchidee",
+      "position": [2.1, 9.5],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [1.6, 5.4],
+      "groesse": 0.56,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [30.3, 17.5],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [3.1, 7.9],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [31.5, 13],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [6.4, 17.3],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [23, 9.5],
+      "groesse": 0.55,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [3, 6.1],
+      "groesse": 0.49,
+      "kollision": false
+    },
+    {
+      "typ": "orchidee",
+      "position": [21.1, 0.8],
+      "groesse": 0.47,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [18.9, 5.6],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [29.7, 10],
+      "groesse": 0.65,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [23.3, 9.8],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [3, 7.2],
+      "groesse": 0.66,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [1.7, 12.9],
+      "groesse": 0.77,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [2.2, 10.2],
+      "groesse": 0.54,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [3.5, 16.9],
+      "groesse": 0.51,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [11, 5.1],
+      "groesse": 0.89,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [24.4, 1.5],
+      "groesse": 0.67,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [15.7, 9.7],
+      "groesse": 0.75,
+      "kollision": false
+    },
+    {
+      "typ": "terrasse",
+      "position": [29, 3.2],
+      "groesse": 1.71,
+      "kollision": false
+    },
+    {
+      "typ": "terrasse",
+      "position": [28.6, 1.1],
+      "groesse": 1.87,
+      "kollision": false
+    },
+    {
+      "typ": "terrasse",
+      "position": [19.9, 1.1],
+      "groesse": 1.97,
+      "kollision": false
+    },
+    {
+      "typ": "terrasse",
+      "position": [10.4, 12.4],
+      "groesse": 1.94,
+      "kollision": false
+    },
+    {
+      "typ": "terrasse",
+      "position": [3.9, 16],
+      "groesse": 1.72,
+      "kollision": false
+    },
+    {
+      "typ": "stein",
+      "position": [0.5, 13.1],
+      "groesse": 0.64,
+      "kollision": true
+    },
+    {
+      "typ": "stein",
+      "position": [28.7, 17.6],
+      "groesse": 0.63,
+      "kollision": true
+    },
+    {
+      "typ": "stein",
+      "position": [31.3, 11.3],
+      "groesse": 0.62,
+      "kollision": true
+    }
+  ],
+  "karteneffekte": [
+    {
+      "typ": "regen",
+      "zyklus": 90,
+      "dauer": 12,
+      "warnung": 3,
+      "tempo": -0.05
+    }
+  ],
+  "musik": {
+    "bpm": 112,
+    "skala": "E-Moll natürlich",
+    "akkorde": ["Em", "C", "D", "Bm"],
+    "instrumente": ["kalimba", "regenrauschen", "pad", "bass"],
+    "stimmung": "verhangen, warm"
+  }
+}

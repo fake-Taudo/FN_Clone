@@ -1,0 +1,418 @@
+{
+  "id": "M06",
+  "name": "Algen-Lagune",
+  "thema": "Lagune",
+  "stil": "lagune",
+  "schwierigkeit": "mittel",
+  "level": 8,
+  "beschreibung": "Eine türkise Lagune mit Inselchen und Stegen. Der Weg läuft über Holzstege durch das Wasser und teilt sich an einer Insel.",
+  "rankaSatz": "Die Strömung schiebt die Rostlinge über die Stege. Bau auf den Inseln!",
+  "besonderheit": "Strömung: Auf den Stegen sind Rostlinge 10 % schneller. Bunte Pfeile zeigen die Strömung. Eine Weiche teilt den Weg.",
+  "palette": {
+    "boden": "#E8D9A8",
+    "bodenDunkel": "#CDB97E",
+    "moos": "#9BD36A",
+    "weg": "#C79B5C",
+    "wegRand": "#8B5A2B",
+    "akzent": "#FF8A7A",
+    "erde": "#C9A56B",
+    "wasser": "#19D3C5",
+    "wasserTief": "#3DA9FC",
+    "holz": "#B07A45"
+  },
+  "herzbaum": [5.4, 13.6],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4],
+        [3.5, 4.2],
+        [6.6, 5.6],
+        [9, 7.6],
+        [11, 8],
+        [12.6, 10.6],
+        [15.6, 11.6],
+        [18.6, 10.6],
+        [20, 8],
+        [22.6, 6.4],
+        [25.6, 6.6],
+        [27.2, 8.8],
+        [26.6, 11.8],
+        [24, 13.6],
+        [19.5, 14.4],
+        [14.5, 14.6],
+        [10, 14.3],
+        [5.4, 13.6]
+      ],
+      "weichen": [
+        {
+          "bei": 13.35,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 6.45,
+          "bis": 57.6,
+          "art": "steg",
+          "tempo": 0.1
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [11, 8],
+        [12.6, 5.4],
+        [15.6, 4.4],
+        [18.6, 5.4],
+        [20, 8]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 25.85
+      },
+      "abschnitte": [
+        {
+          "von": 0,
+          "bis": 12.48,
+          "art": "steg",
+          "tempo": 0.1
+        }
+      ]
+    }
+  ],
+  "wasser": [
+    [
+      [6.2, 1.6],
+      [12, 1],
+      [20, 1.2],
+      [27, 1.6],
+      [29.8, 4.5],
+      [30.2, 10],
+      [29.4, 16.6],
+      [22, 17.2],
+      [14, 17.1],
+      [8.4, 16.4],
+      [7.6, 12.2],
+      [5.6, 9.8],
+      [5.2, 6]
+    ],
+    [
+      [17.68, 8],
+      [17.29, 8.75],
+      [16.64, 9.4],
+      [15.6, 10.18],
+      [14.65, 9.27],
+      [13.94, 8.74],
+      [13.28, 8],
+      [13.48, 7.05],
+      [14.44, 6.45],
+      [15.6, 6.78],
+      [16.85, 6.33],
+      [17.75, 7.04]
+    ],
+    [
+      [25.17, 10.4],
+      [24.16, 11.06],
+      [23.65, 11.73],
+      [22.6, 12],
+      [21.25, 12.1],
+      [20.97, 11.09],
+      [20.77, 10.4],
+      [20.35, 9.46],
+      [21.45, 8.96],
+      [22.6, 8.8],
+      [23.45, 9.32],
+      [24.78, 9.49]
+    ],
+    [
+      [15.07, 15.8],
+      [15.07, 16.34],
+      [14.11, 16.59],
+      [13.21, 16.41],
+      [12.14, 16.33],
+      [11.87, 15.8],
+      [12.48, 15.39],
+      [13.12, 15.07],
+      [14.2, 14.88],
+      [14.72, 15.39]
+    ],
+    [
+      [28.04, 3.6],
+      [27.42, 4.01],
+      [27.03, 4.52],
+      [26.15, 4.55],
+      [25.65, 4.08],
+      [25.44, 3.6],
+      [25.32, 2.96],
+      [26.23, 2.81],
+      [26.96, 2.84],
+      [27.75, 3.02]
+    ]
+  ],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "muschelfels",
+      "name": "Muschelfels",
+      "position": [16, 8],
+      "radius": 0.75,
+      "preis": 600
+    },
+    {
+      "id": "h2",
+      "typ": "muschelfels",
+      "name": "Muschelfels",
+      "position": [23.5, 10],
+      "radius": 0.75,
+      "preis": 450
+    },
+    {
+      "id": "h3",
+      "typ": "tonne",
+      "name": "Treibtonne",
+      "position": [5.3, 2.9],
+      "radius": 0.55,
+      "preis": 300
+    },
+    {
+      "id": "h4",
+      "typ": "algenklumpen",
+      "name": "Algenklumpen",
+      "position": [3.5, 6.3],
+      "radius": 0.65,
+      "preis": 250
+    },
+    {
+      "id": "h5",
+      "typ": "tonne",
+      "name": "Treibtonne",
+      "position": [20.7, 9.8],
+      "radius": 0.55,
+      "preis": 200
+    },
+    {
+      "id": "h6",
+      "typ": "algenklumpen",
+      "name": "Algenklumpen",
+      "position": [14.4, 16.4],
+      "radius": 0.65,
+      "preis": 150
+    }
+  ],
+  "deko": [
+    {
+      "typ": "palme",
+      "position": [10.6, 0.5],
+      "groesse": 1.02,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [30.8, 2.4],
+      "groesse": 1.28,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [31.1, 3.5],
+      "groesse": 1,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [0.9, 7.2],
+      "groesse": 1.16,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [5.7, 1.4],
+      "groesse": 1.02,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [31.1, 13.7],
+      "groesse": 1.02,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [19.1, 0.6],
+      "groesse": 1.11,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [9.2, 17.5],
+      "groesse": 1.06,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [0.9, 6],
+      "groesse": 1.2,
+      "kollision": true
+    },
+    {
+      "typ": "koralle",
+      "position": [8.9, 11.1],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [9, 11.8],
+      "groesse": 0.63,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [8.5, 15.5],
+      "groesse": 0.71,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [20.1, 12.7],
+      "groesse": 0.77,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [6.8, 1.8],
+      "groesse": 0.55,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [12.4, 3.1],
+      "groesse": 0.79,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [19.8, 16.8],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [11.1, 11.6],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "koralle",
+      "position": [10.1, 3.8],
+      "groesse": 0.56,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [10.3, 12.8],
+      "groesse": 0.44,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [25.6, 4],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [7.4, 9.7],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [12.9, 1.3],
+      "groesse": 0.54,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [25.4, 8.9],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "seerose",
+      "position": [22.6, 3.6],
+      "groesse": 0.53,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [4.9, 8.9],
+      "groesse": 0.32,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [5.3, 9.8],
+      "groesse": 0.31,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [30.1, 14.1],
+      "groesse": 0.39,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [26.4, 4],
+      "groesse": 0.41,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [25.5, 0.9],
+      "groesse": 0.44,
+      "kollision": false
+    },
+    {
+      "typ": "muschel",
+      "position": [30.7, 7.7],
+      "groesse": 0.44,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [11.4, 17.3],
+      "groesse": 0.61,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [30.2, 8.5],
+      "groesse": 0.75,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [15.8, 0.5],
+      "groesse": 0.62,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [28.4, 1.2],
+      "groesse": 0.64,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 98,
+    "skala": "F-Lydisch",
+    "akkorde": ["F", "G", "Am", "Bb"],
+    "instrumente": ["steeldrum", "vibraphon", "bass", "shaker"],
+    "stimmung": "sonnig, schwebend"
+  }
+}

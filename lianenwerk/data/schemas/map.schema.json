@@ -3,90 +3,827 @@
   "$id": "map.schema.json",
   "title": "Lianenwerk – Karte",
   "type": "object",
-  "required": ["id", "name", "thema", "schwierigkeit", "level", "beschreibung", "rankaSatz", "besonderheit", "palette", "herzbaum", "wege", "wasser", "hindernisse", "deko", "karteneffekte", "musik"],
+  "required": [
+    "id",
+    "name",
+    "thema",
+    "stil",
+    "schwierigkeit",
+    "level",
+    "beschreibung",
+    "rankaSatz",
+    "besonderheit",
+    "palette",
+    "herzbaum",
+    "wege",
+    "wasser",
+    "hindernisse",
+    "deko",
+    "karteneffekte",
+    "musik"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^M\\d\\d$" },
-    "name": { "type": "string", "minLength": 3 },
-    "thema": { "type": "string", "minLength": 3 },
-    "schwierigkeit": { "enum": ["anfaenger", "mittel", "fortgeschritten", "experte"] },
-    "level": { "type": "integer", "minimum": 1, "maximum": 50 },
-    "beschreibung": { "type": "string", "minLength": 10 },
-    "rankaSatz": { "type": "string", "minLength": 5, "maxLength": 90 },
-    "besonderheit": { "type": "string", "minLength": 5 },
+    "id": {
+      "type": "string",
+      "pattern": "^M\\d\\d$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "thema": {
+      "type": "string",
+      "minLength": 3
+    },
+    "stil": {
+      "enum": [
+        "dschungel",
+        "dorf",
+        "lagune",
+        "tempel",
+        "vulkan",
+        "moor",
+        "zahnrad",
+        "schnee",
+        "wueste",
+        "orbit",
+        "hoehle",
+        "mangrove",
+        "nachtmarkt",
+        "schrott",
+        "krone",
+        "klippe",
+        "hauptwerk"
+      ]
+    },
+    "schwierigkeit": {
+      "enum": [
+        "anfaenger",
+        "mittel",
+        "fortgeschritten",
+        "experte"
+      ]
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "beschreibung": {
+      "type": "string",
+      "minLength": 10
+    },
+    "rankaSatz": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 90
+    },
+    "besonderheit": {
+      "type": "string",
+      "minLength": 5
+    },
     "palette": {
       "type": "object",
-      "required": ["boden", "bodenDunkel", "moos", "weg", "wegRand", "akzent", "erde"],
-      "additionalProperties": { "$ref": "#/definitions/farbe" },
+      "required": [
+        "boden",
+        "bodenDunkel",
+        "moos",
+        "weg",
+        "wegRand",
+        "akzent",
+        "erde"
+      ],
+      "additionalProperties": {
+        "$ref": "#/definitions/farbe"
+      },
       "properties": {
-        "boden": { "$ref": "#/definitions/farbe" }, "bodenDunkel": { "$ref": "#/definitions/farbe" }, "moos": { "$ref": "#/definitions/farbe" },
-        "weg": { "$ref": "#/definitions/farbe" }, "wegRand": { "$ref": "#/definitions/farbe" }, "akzent": { "$ref": "#/definitions/farbe" }, "erde": { "$ref": "#/definitions/farbe" }
+        "boden": {
+          "$ref": "#/definitions/farbe"
+        },
+        "bodenDunkel": {
+          "$ref": "#/definitions/farbe"
+        },
+        "moos": {
+          "$ref": "#/definitions/farbe"
+        },
+        "weg": {
+          "$ref": "#/definitions/farbe"
+        },
+        "wegRand": {
+          "$ref": "#/definitions/farbe"
+        },
+        "akzent": {
+          "$ref": "#/definitions/farbe"
+        },
+        "erde": {
+          "$ref": "#/definitions/farbe"
+        }
       }
     },
-    "herzbaum": { "$ref": "#/definitions/punkt" },
+    "herzbaum": {
+      "$ref": "#/definitions/punkt"
+    },
     "wege": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "required": ["id", "punkte"], "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "punkte"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9]+$" },
-          "punkte": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/punkt" } },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "punkte": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/definitions/punkt"
+            }
+          },
           "weichen": {
             "type": "array",
             "items": {
-              "type": "object", "required": ["bei", "ziele"], "additionalProperties": false,
-              "properties": { "bei": { "type": "number", "minimum": 0 }, "ziele": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+              "type": "object",
+              "required": [
+                "bei",
+                "ziele"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "bei": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "ziele": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
             }
           },
           "muendetIn": {
-            "type": "object", "required": ["weg", "bei"], "additionalProperties": false,
-            "properties": { "weg": { "type": "string" }, "bei": { "type": "number", "minimum": 0 } }
+            "type": "object",
+            "required": [
+              "weg",
+              "bei"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "weg": {
+                "type": "string"
+              },
+              "bei": {
+                "type": "number",
+                "minimum": 0
+              },
+              "portal": {
+                "type": "boolean"
+              }
+            }
+          },
+          "abschnitte": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "von",
+                "bis",
+                "art"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "von": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "bis": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "art": {
+                  "enum": [
+                    "bruecke",
+                    "steg",
+                    "laufband",
+                    "eis",
+                    "treibsand",
+                    "stroemung",
+                    "seilbahn",
+                    "lava"
+                  ]
+                },
+                "tempo": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 0.5
+                }
+              }
+            }
           }
         }
       }
     },
-    "wasser": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "$ref": "#/definitions/punkt" } } },
+    "wasser": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "items": {
+          "$ref": "#/definitions/punkt"
+        }
+      }
+    },
+    "sperrflaechen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "art",
+          "punkte"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "enum": [
+              "lava",
+              "abgrund",
+              "leere",
+              "kluft"
+            ]
+          },
+          "punkte": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "$ref": "#/definitions/punkt"
+            }
+          }
+        }
+      }
+    },
     "hindernisse": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["id", "typ", "name", "position", "radius", "preis"], "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "typ",
+          "name",
+          "position",
+          "radius",
+          "preis"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^h\\d+$" },
-          "typ": { "type": "string", "minLength": 2 },
-          "name": { "type": "string", "minLength": 3 },
-          "position": { "$ref": "#/definitions/punkt" },
-          "radius": { "type": "number", "minimum": 0.2, "maximum": 2 },
-          "preis": { "type": "integer", "minimum": 100, "maximum": 2500 }
+          "id": {
+            "type": "string",
+            "pattern": "^h\\d+$"
+          },
+          "typ": {
+            "type": "string",
+            "minLength": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3
+          },
+          "position": {
+            "$ref": "#/definitions/punkt"
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 2
+          },
+          "preis": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 2500
+          }
         }
       }
     },
     "deko": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["typ", "position", "groesse", "kollision"], "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "typ",
+          "position",
+          "groesse",
+          "kollision"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "typ": { "type": "string", "minLength": 2 },
-          "position": { "$ref": "#/definitions/punkt" },
-          "groesse": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
-          "kollision": { "type": "boolean" },
-          "variante": { "type": "integer", "minimum": 0 }
+          "typ": {
+            "type": "string",
+            "minLength": 2
+          },
+          "position": {
+            "$ref": "#/definitions/punkt"
+          },
+          "groesse": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 4
+          },
+          "kollision": {
+            "type": "boolean"
+          },
+          "variante": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       }
     },
-    "karteneffekte": { "type": "array", "items": { "type": "object", "required": ["typ"], "properties": { "typ": { "type": "string", "minLength": 2 } } } },
+    "karteneffekte": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "tempo"
+            ],
+            "properties": {
+              "typ": {
+                "const": "regen"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "tempo": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0.5
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "reichweite"
+            ],
+            "properties": {
+              "typ": {
+                "const": "nebel"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "reichweite": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "tempo",
+              "reichweite"
+            ],
+            "properties": {
+              "typ": {
+                "const": "schneesturm"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "tempo": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0.5
+              },
+              "reichweite": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "rate"
+            ],
+            "properties": {
+              "typ": {
+                "const": "hitzewelle"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "rate": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "rate"
+            ],
+            "properties": {
+              "typ": {
+                "const": "sturmwellen"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "rate": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "schaden",
+              "intervall"
+            ],
+            "properties": {
+              "typ": {
+                "const": "lavafluss"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "schaden": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "intervall": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "wechsel",
+              "flut",
+              "tempo"
+            ],
+            "properties": {
+              "typ": {
+                "const": "gezeiten"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "wechsel": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "flut": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "tempo": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "warnung",
+              "position",
+              "radius",
+              "zurueck"
+            ],
+            "properties": {
+              "typ": {
+                "const": "magnetkran"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "warnung": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "position": {
+                "$ref": "#/definitions/punkt"
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 5
+              },
+              "zurueck": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "zyklus",
+              "dauer",
+              "position"
+            ],
+            "properties": {
+              "typ": {
+                "const": "leuchtturm"
+              },
+              "zyklus": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 300
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "position": {
+                "$ref": "#/definitions/punkt"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "radius",
+              "positionen"
+            ],
+            "properties": {
+              "typ": {
+                "const": "laternen"
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 5
+              },
+              "positionen": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/definitions/punkt"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typ",
+              "dauer",
+              "tempo"
+            ],
+            "properties": {
+              "typ": {
+                "const": "alarm"
+              },
+              "dauer": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "tempo": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              }
+            }
+          }
+        ]
+      }
+    },
     "musik": {
-      "type": "object", "required": ["bpm", "skala", "akkorde", "instrumente", "stimmung"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "bpm",
+        "skala",
+        "akkorde",
+        "instrumente",
+        "stimmung"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "bpm": { "type": "number", "minimum": 50, "maximum": 200 },
-        "skala": { "type": "string", "minLength": 2 },
-        "akkorde": { "type": "array", "minItems": 2, "items": { "type": "string" } },
-        "instrumente": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "stimmung": { "type": "string", "minLength": 2 }
+        "bpm": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 200
+        },
+        "skala": {
+          "type": "string",
+          "minLength": 2
+        },
+        "akkorde": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "instrumente": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "stimmung": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "sonderplatten": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "art",
+          "position",
+          "radius"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "enum": [
+              "leuchtplatte",
+              "kristallplatte"
+            ]
+          },
+          "position": {
+            "$ref": "#/definitions/punkt"
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 1.2
+          }
+        }
       }
     }
   },
   "definitions": {
-    "farbe": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
-    "punkt": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": -4, "maximum": 36 } }
+    "farbe": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "punkt": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": -4,
+        "maximum": 36
+      }
+    }
   }
 }

@@ -1,0 +1,557 @@
+{
+  "id": "M18",
+  "name": "Kronendach-Netzwerk",
+  "thema": "Dschungel-Baumhäuser",
+  "stil": "krone",
+  "schwierigkeit": "experte",
+  "level": 42,
+  "beschreibung": "Baumhäuser, Hängebrücken und Seilbahnen in der Krone des Herzwalds. Zwischen den Baumkronen klaffen tiefe Lücken.",
+  "rankaSatz": "In der Seilbahn hängen Rostlinge in der Luft. Da helfen nur Türme mit Blick nach oben!",
+  "besonderheit": "2 Seilbahn-Abschnitte: Rostlinge in der Gondel zählen als fliegend, Boden-Effekte wirken dort nicht. In den Lücken zwischen den Kronen kann man nicht bauen.",
+  "palette": {
+    "boden": "#3E9A55",
+    "bodenDunkel": "#1B7F4C",
+    "moos": "#7CC46A",
+    "weg": "#C99A66",
+    "wegRand": "#A9714B",
+    "akzent": "#FFE08A",
+    "erde": "#6B4A2E",
+    "holz": "#A9714B",
+    "sonne": "#FFE08A",
+    "himmel": "#7FDBDA"
+  },
+  "herzbaum": [27.4, 13.4],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4.2],
+        [4, 4.2],
+        [8, 3.8],
+        [12, 4.4],
+        [15.6, 4.2],
+        [18.8, 4.2],
+        [24.2, 4.2],
+        [27.2, 4.4],
+        [28.6, 6.6],
+        [27, 8.8],
+        [23.6, 9],
+        [20, 8.6],
+        [16.4, 9],
+        [13, 8.8],
+        [11.6, 10.6],
+        [13, 12.8],
+        [15.8, 13.2],
+        [18.6, 13.2],
+        [24, 13.2],
+        [27.4, 13.4]
+      ],
+      "weichen": [
+        {
+          "bei": 16.9,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 10,
+          "bis": 11.95,
+          "art": "bruecke"
+        },
+        {
+          "von": 20.1,
+          "bis": 25.5,
+          "art": "seilbahn"
+        },
+        {
+          "von": 37.3,
+          "bis": 40.75,
+          "art": "bruecke"
+        },
+        {
+          "von": 58.9,
+          "bis": 64.3,
+          "art": "seilbahn"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [15.6, 4.2],
+        [16.4, 6.6],
+        [16.4, 9]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 44.75
+      }
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [16.4, 19.2],
+        [16, 16.4],
+        [12.4, 16.2],
+        [8.6, 16],
+        [5.2, 15.4],
+        [3.6, 12.8],
+        [5.6, 10.6],
+        [8.6, 10.8],
+        [11.6, 10.6]
+      ],
+      "weichen": [
+        {
+          "bei": 10.35,
+          "ziele": ["w3", "w4"]
+        }
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 50.55
+      },
+      "abschnitte": [
+        {
+          "von": 8.25,
+          "bis": 10.1,
+          "art": "bruecke"
+        },
+        {
+          "von": 23.7,
+          "bis": 25.65,
+          "art": "bruecke"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "punkte": [
+        [8.6, 16],
+        [10.6, 13.8],
+        [13, 12.8]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 53.25
+      },
+      "abschnitte": [
+        {
+          "von": 0.85,
+          "bis": 3.5,
+          "art": "bruecke"
+        }
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "baumhaus",
+      "name": "Altes Baumhaus",
+      "position": [7.5, 13.5],
+      "radius": 0.9,
+      "preis": 1500
+    },
+    {
+      "id": "h2",
+      "typ": "baumhaus",
+      "name": "Altes Baumhaus",
+      "position": [15.5, 10.5],
+      "radius": 0.9,
+      "preis": 1200
+    },
+    {
+      "id": "h3",
+      "typ": "kistenstapel",
+      "name": "Kistenstapel",
+      "position": [22.6, 14.9],
+      "radius": 0.65,
+      "preis": 700
+    },
+    {
+      "id": "h4",
+      "typ": "kistenstapel",
+      "name": "Kistenstapel",
+      "position": [2.7, 1.9],
+      "radius": 0.65,
+      "preis": 650
+    },
+    {
+      "id": "h5",
+      "typ": "kistenstapel",
+      "name": "Kistenstapel",
+      "position": [16.8, 2.6],
+      "radius": 0.65,
+      "preis": 550
+    },
+    {
+      "id": "h6",
+      "typ": "kistenstapel",
+      "name": "Kistenstapel",
+      "position": [23.8, 7.4],
+      "radius": 0.65,
+      "preis": 500
+    },
+    {
+      "id": "h7",
+      "typ": "seilrolle",
+      "name": "Seilrolle",
+      "position": [30, 6.1],
+      "radius": 0.55,
+      "preis": 450
+    },
+    {
+      "id": "h8",
+      "typ": "kistenstapel",
+      "name": "Kistenstapel",
+      "position": [4.3, 6.8],
+      "radius": 0.65,
+      "preis": 400
+    },
+    {
+      "id": "h9",
+      "typ": "seilrolle",
+      "name": "Seilrolle",
+      "position": [22.3, 1.5],
+      "radius": 0.55,
+      "preis": 400
+    },
+    {
+      "id": "h10",
+      "typ": "seilrolle",
+      "name": "Seilrolle",
+      "position": [2.4, 14.5],
+      "radius": 0.55,
+      "preis": 400
+    },
+    {
+      "id": "h11",
+      "typ": "seilrolle",
+      "name": "Seilrolle",
+      "position": [8.3, 1.2],
+      "radius": 0.55,
+      "preis": 350
+    },
+    {
+      "id": "h12",
+      "typ": "seilrolle",
+      "name": "Seilrolle",
+      "position": [18, 15.7],
+      "radius": 0.55,
+      "preis": 300
+    }
+  ],
+  "deko": [
+    {
+      "typ": "blattwerk",
+      "position": [29.1, 9.3],
+      "groesse": 1.12,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "blattwerk",
+      "position": [28.1, 16.4],
+      "groesse": 1.07,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "blattwerk",
+      "position": [30.6, 3.9],
+      "groesse": 1.08,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "blattwerk",
+      "position": [31.1, 11.9],
+      "groesse": 1.05,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [30.8, 13.5],
+      "groesse": 1.32,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [24.6, 17.4],
+      "groesse": 1.1,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [18.1, 6],
+      "groesse": 1.06,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [3.5, 9.8],
+      "groesse": 1.32,
+      "kollision": false,
+      "variante": 0
+    },
+    {
+      "typ": "blattwerk",
+      "position": [12.9, 7.1],
+      "groesse": 1.17,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [2.5, 6.5],
+      "groesse": 1.1,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [17.4, 11.5],
+      "groesse": 1.58,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "blattwerk",
+      "position": [4.9, 1.6],
+      "groesse": 1.41,
+      "kollision": false,
+      "variante": 2
+    },
+    {
+      "typ": "ast",
+      "position": [0.5, 11],
+      "groesse": 1.15,
+      "kollision": true
+    },
+    {
+      "typ": "ast",
+      "position": [4, 17.4],
+      "groesse": 1.03,
+      "kollision": true
+    },
+    {
+      "typ": "ast",
+      "position": [16.8, 0.9],
+      "groesse": 1.14,
+      "kollision": true
+    },
+    {
+      "typ": "ast",
+      "position": [15, 1.5],
+      "groesse": 1.35,
+      "kollision": true
+    },
+    {
+      "typ": "ast",
+      "position": [1.1, 13.8],
+      "groesse": 1.08,
+      "kollision": true
+    },
+    {
+      "typ": "ast",
+      "position": [19.7, 17],
+      "groesse": 1.25,
+      "kollision": true
+    },
+    {
+      "typ": "nest",
+      "position": [28.9, 1.2],
+      "groesse": 0.65,
+      "kollision": false
+    },
+    {
+      "typ": "nest",
+      "position": [27.8, 2.1],
+      "groesse": 0.52,
+      "kollision": false
+    },
+    {
+      "typ": "nest",
+      "position": [6.6, 1.6],
+      "groesse": 0.62,
+      "kollision": false
+    },
+    {
+      "typ": "nest",
+      "position": [12.3, 1],
+      "groesse": 0.61,
+      "kollision": false
+    },
+    {
+      "typ": "haengematte",
+      "position": [31.1, 1.9],
+      "groesse": 0.98,
+      "kollision": false
+    },
+    {
+      "typ": "haengematte",
+      "position": [7.2, 7.5],
+      "groesse": 0.98,
+      "kollision": false
+    },
+    {
+      "typ": "haengematte",
+      "position": [7.1, 1.2],
+      "groesse": 0.89,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [20.9, 16.2],
+      "groesse": 1.15,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [9.8, 2.6],
+      "groesse": 0.92,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [22.5, 6.9],
+      "groesse": 0.84,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [21.2, 15.6],
+      "groesse": 0.96,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [22, 16.8],
+      "groesse": 0.98,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [21.2, 6.3],
+      "groesse": 1.17,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [10.4, 7.1],
+      "groesse": 1.22,
+      "kollision": false
+    },
+    {
+      "typ": "liane",
+      "position": [10.5, 8.5],
+      "groesse": 0.95,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [5.4, 3],
+      "groesse": 0.37,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [19.1, 2.5],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [4.3, 9.6],
+      "groesse": 0.34,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [13.3, 3.3],
+      "groesse": 0.38,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [5, 2.7],
+      "groesse": 0.32,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [12.2, 17.4],
+      "groesse": 0.31,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 114,
+    "skala": "C-Lydisch",
+    "akkorde": ["C", "D", "Em", "G"],
+    "instrumente": ["floete", "pizzikato", "bongo", "pad"],
+    "stimmung": "luftig, abenteuerlich"
+  },
+  "sperrflaechen": [
+    {
+      "art": "kluft",
+      "punkte": [
+        [9.31, -0.69],
+        [9.08, 1.25],
+        [9.07, 3.23],
+        [9.16, 5.18],
+        [9.27, 7.14],
+        [9.38, 9.06],
+        [9.51, 10.94],
+        [9.56, 12.82],
+        [9.4, 14.7],
+        [9.06, 16.58],
+        [8.7, 18.48],
+        [10.08, 18.7],
+        [10.29, 16.77],
+        [10.62, 14.85],
+        [10.88, 12.89],
+        [10.85, 10.92],
+        [10.67, 8.97],
+        [10.58, 7.02],
+        [10.46, 5.11],
+        [10.3, 3.23],
+        [10.38, 1.36],
+        [10.7, -0.53]
+      ]
+    },
+    {
+      "art": "kluft",
+      "punkte": [
+        [19.56, -0.61],
+        [19.67, 1.4],
+        [20.02, 3.44],
+        [20.35, 5.4],
+        [20.55, 7.26],
+        [20.7, 9],
+        [20.74, 10.77],
+        [20.52, 12.66],
+        [20.11, 14.63],
+        [19.84, 16.7],
+        [20.03, 18.72],
+        [22.76, 18.5],
+        [22.67, 16.68],
+        [22.59, 14.9],
+        [22.87, 13.03],
+        [23.37, 11.06],
+        [23.47, 8.98],
+        [23.11, 6.91],
+        [22.82, 4.91],
+        [22.59, 3.02],
+        [22.25, 1.26],
+        [22.15, -0.57]
+      ]
+    }
+  ]
+}

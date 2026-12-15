@@ -1,0 +1,366 @@
+{
+  "id": "M10",
+  "name": "Zahnradstadt",
+  "thema": "Industrie",
+  "stil": "zahnrad",
+  "schwierigkeit": "fortgeschritten",
+  "level": 18,
+  "beschreibung": "Eine Stadt aus riesigen Zahnrädern, Förderbändern und Dampfrohren. Die Wege laufen als Förderbänder durch die Gassen.",
+  "rankaSatz": "Grüne Pfeile machen die Rostlinge schneller, rote bremsen sie. Bau an die roten!",
+  "besonderheit": "Förderbänder: Auf Abschnitten mit grünen Pfeilen sind Rostlinge 30 % schneller, auf roten 30 % langsamer. Zwei Eingänge, eine Weiche.",
+  "palette": {
+    "boden": "#7C8AA6",
+    "bodenDunkel": "#5C6B8A",
+    "moos": "#9AA6BE",
+    "weg": "#C9CED8",
+    "wegRand": "#4A5670",
+    "akzent": "#F2C14E",
+    "erde": "#6B5A4A",
+    "messing": "#F2C14E",
+    "kupfer": "#E0863C",
+    "dampf": "#F4F6FA"
+  },
+  "herzbaum": [18.6, 14.6],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4.4],
+        [5, 4.4],
+        [9.4, 4.2],
+        [12.6, 3.2],
+        [15.2, 4.8],
+        [14, 7.6],
+        [10.8, 8.4],
+        [11.2, 11.2],
+        [14.6, 12.4],
+        [18, 11.8],
+        [19.6, 9],
+        [18.6, 5.8],
+        [20.6, 3.2],
+        [24.6, 3],
+        [27.4, 5.4],
+        [29, 8.6],
+        [28.6, 12.4],
+        [26, 14.8],
+        [22, 15],
+        [18.6, 14.6]
+      ],
+      "weichen": [
+        {
+          "bei": 37.15,
+          "ziele": ["w1", "w2"]
+        }
+      ],
+      "abschnitte": [
+        {
+          "von": 1.4,
+          "bis": 6.2,
+          "art": "laufband",
+          "tempo": 0.3
+        },
+        {
+          "von": 30.3,
+          "bis": 33.85,
+          "art": "laufband",
+          "tempo": -0.3
+        },
+        {
+          "von": 43.9,
+          "bis": 48,
+          "art": "laufband",
+          "tempo": 0.3
+        },
+        {
+          "von": 59.25,
+          "bis": 62.85,
+          "art": "laufband",
+          "tempo": -0.3
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "punkte": [
+        [19.6, 9],
+        [22.6, 9.8],
+        [25.6, 9],
+        [27.4, 5.4]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 51.75
+      },
+      "abschnitte": [
+        {
+          "von": 1.5,
+          "bis": 5.75,
+          "art": "laufband",
+          "tempo": -0.3
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "punkte": [
+        [4.6, 19.2],
+        [5, 16],
+        [7.6, 14.4],
+        [11.2, 11.2]
+      ],
+      "muendetIn": {
+        "weg": "w1",
+        "bei": 26.65
+      },
+      "abschnitte": [
+        {
+          "von": 2.2,
+          "bis": 6.35,
+          "art": "laufband",
+          "tempo": 0.3
+        }
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "zahnrad",
+      "name": "Riesenzahnrad",
+      "position": [22.5, 6.5],
+      "radius": 0.9,
+      "preis": 1200
+    },
+    {
+      "id": "h2",
+      "typ": "zahnrad",
+      "name": "Riesenzahnrad",
+      "position": [16, 9],
+      "radius": 0.9,
+      "preis": 1000
+    },
+    {
+      "id": "h3",
+      "typ": "kessel",
+      "name": "Dampfkessel",
+      "position": [11.5, 6],
+      "radius": 0.8,
+      "preis": 800
+    },
+    {
+      "id": "h4",
+      "typ": "kessel",
+      "name": "Dampfkessel",
+      "position": [21, 16.5],
+      "radius": 0.8,
+      "preis": 650
+    },
+    {
+      "id": "h5",
+      "typ": "kessel",
+      "name": "Dampfkessel",
+      "position": [21.4, 1.5],
+      "radius": 0.8,
+      "preis": 500
+    },
+    {
+      "id": "h6",
+      "typ": "kiste",
+      "name": "Frachtkiste",
+      "position": [23.4, 11.8],
+      "radius": 0.6,
+      "preis": 450
+    },
+    {
+      "id": "h7",
+      "typ": "kiste",
+      "name": "Frachtkiste",
+      "position": [8.6, 9.7],
+      "radius": 0.6,
+      "preis": 400
+    },
+    {
+      "id": "h8",
+      "typ": "kiste",
+      "name": "Frachtkiste",
+      "position": [4.9, 2.1],
+      "radius": 0.6,
+      "preis": 350
+    },
+    {
+      "id": "h9",
+      "typ": "kiste",
+      "name": "Frachtkiste",
+      "position": [14.3, 2.4],
+      "radius": 0.6,
+      "preis": 300
+    }
+  ],
+  "deko": [
+    {
+      "typ": "zahnradturm",
+      "position": [3.4, 8.3],
+      "groesse": 1.52,
+      "kollision": true
+    },
+    {
+      "typ": "zahnradturm",
+      "position": [31.5, 6.2],
+      "groesse": 1.51,
+      "kollision": true
+    },
+    {
+      "typ": "zahnradturm",
+      "position": [27.5, 17.7],
+      "groesse": 1.3,
+      "kollision": true
+    },
+    {
+      "typ": "zahnradturm",
+      "position": [31.6, 12.6],
+      "groesse": 1.36,
+      "kollision": true
+    },
+    {
+      "typ": "schornstein",
+      "position": [15.9, 1.6],
+      "groesse": 1.21,
+      "kollision": true
+    },
+    {
+      "typ": "schornstein",
+      "position": [28, 0.8],
+      "groesse": 1.13,
+      "kollision": true
+    },
+    {
+      "typ": "schornstein",
+      "position": [30.6, 3.1],
+      "groesse": 1.15,
+      "kollision": true
+    },
+    {
+      "typ": "schornstein",
+      "position": [29.8, 1],
+      "groesse": 1.03,
+      "kollision": true
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [17.7, 7.6],
+      "groesse": 0.98,
+      "kollision": false
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [23.2, 4.1],
+      "groesse": 0.8,
+      "kollision": false
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [4.3, 11.5],
+      "groesse": 0.98,
+      "kollision": false
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [15.2, 16.5],
+      "groesse": 1.08,
+      "kollision": false
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [21.4, 12.1],
+      "groesse": 1.01,
+      "kollision": false
+    },
+    {
+      "typ": "dampfrohr",
+      "position": [17.6, 1.1],
+      "groesse": 0.93,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [29.2, 16.5],
+      "groesse": 1.01,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [1.5, 12.4],
+      "groesse": 1.07,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [31.2, 11.1],
+      "groesse": 1.05,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [5.9, 9.3],
+      "groesse": 0.87,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [14.3, 15.7],
+      "groesse": 1.07,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [4.8, 12.7],
+      "groesse": 0.82,
+      "kollision": false
+    },
+    {
+      "typ": "bodenzahnrad",
+      "position": [10.7, 16.2],
+      "groesse": 1.03,
+      "kollision": false
+    },
+    {
+      "typ": "lampe",
+      "position": [10.4, 2.5],
+      "groesse": 0.59,
+      "kollision": false
+    },
+    {
+      "typ": "lampe",
+      "position": [23.3, 16.3],
+      "groesse": 0.58,
+      "kollision": false
+    },
+    {
+      "typ": "lampe",
+      "position": [8.7, 2.6],
+      "groesse": 0.59,
+      "kollision": false
+    },
+    {
+      "typ": "lampe",
+      "position": [8.3, 3.2],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "lampe",
+      "position": [24.4, 8.3],
+      "groesse": 0.57,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 120,
+    "skala": "G-Mixolydisch",
+    "akkorde": ["G", "F", "C", "G"],
+    "instrumente": ["ticken", "marimba", "pizzikato", "zahnradklick"],
+    "stimmung": "maschinell, fröhlich"
+  }
+}

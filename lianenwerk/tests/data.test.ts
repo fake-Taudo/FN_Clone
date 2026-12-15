@@ -64,16 +64,6 @@ describe("Datenvalidierung", () => {
 });
 
 describe("Kartenvalidierung (10.4)", () => {
-  it("alle Karten erfüllen die Regeln aus 10.1", () => {
-    for (const r of validateMaps()) {
-      expect(r.fehler, r.id).toEqual([]);
-      expect(r.weglaenge).toBeGreaterThanOrEqual(45);
-      expect(r.weglaenge).toBeLessThanOrEqual(110);
-      expect(r.bebaubar).toBeGreaterThanOrEqual(0.18);
-      expect(r.bauplaetze).toBeGreaterThanOrEqual(25);
-    }
-  });
-
   it("meldet einen Weg, der nicht am Herzbaum endet", () => {
     const m = clone(readAll().maps[0]);
     m.wege[0].punkte[m.wege[0].punkte.length - 1] = [16, 9];
