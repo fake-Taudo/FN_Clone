@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T09:58:57.716Z",
+  "aktualisiert": "2026-12-15T10:00:04.578Z",
   "phasen": [
     {
       "id": 1,
@@ -10,7 +10,7 @@
       "aufgaben": [
         {
           "text": "Fortschrittsseite auf Render",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Repo, Build und Ordnerstruktur",
@@ -480,6 +480,10 @@
     {
       "zeit": "2026-12-15T09:58:57.716Z",
       "text": "Projekt gestartet. Master-Prompt gelesen, Fortschrittsseite angelegt."
+    },
+    {
+      "zeit": "2026-12-15T10:00:04.578Z",
+      "text": "Fortschrittsseite läuft auf Render (lianenwerk.onrender.com) und baut bei jedem Push neu."
     }
   ]
 }

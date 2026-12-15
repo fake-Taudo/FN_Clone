@@ -2,7 +2,7 @@
 
 2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Rostlinge des Konzerns Grauwerk. Solo und Koop für bis zu vier Spieler.
 
-Das Projekt ist im Aufbau. Den aktuellen Stand zeigt die Fortschrittsseite auf Render.
+Das Projekt ist im Aufbau. Den aktuellen Stand zeigt die Fortschrittsseite: https://lianenwerk.onrender.com/
 
 ## Fortschrittsseite
 
