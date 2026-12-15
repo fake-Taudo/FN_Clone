@@ -1,5 +1,5 @@
 // Geschosse (6.7) und liegende Zonen: gerade, verfolgend, Wurf, prallend; Pfützen, Wolken, Feuer, Minen.
-import { applyStatus, applyStatuses, hit, strike, type HitSrc } from "./combat";
+import { applyStatus, applyStatuses, hit, isImmune, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
 import { areaHits, canTarget, markNet } from "./towerAI";
@@ -258,9 +258,9 @@ function nearestPathPoint(g: Game, x: number, y: number): { path: string; dist: 
 /** Einschlag eines Wurfs: Fläche, Zone, Submunition, Wolke, Zeitzünder. */
 export function land(g: Game, x: number, y: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats, air: boolean): void {
   const rb = s.spezial.get("regenbogen");
-  if (rb && Array.isArray(rb.arten) && rb.arten.length) art = rb.arten[Math.floor(g.rng.next() * rb.arten.length)] as DamageType;
   const r = s.flaeche || 0.6;
-  if (dmg > 0 || s.status.size) explode(g, x, y, r, dmg, art, src, s, air);
+  if (rb && Array.isArray(rb.arten) && rb.arten.length && dmg > 0) rainbow(g, x, y, r, dmg, rb.arten as DamageType[], src, s, air);
+  else if (dmg > 0 || s.status.size) explode(g, x, y, r, dmg, art, src, s, air);
   if (dmg > 0 && s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, x, y, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, air, true);
   if (dmg > 0 && s.splitter > 0) sparks(g, x, y, Math.round(s.splitter), r + 0.6, s.splitterSchaden || 1, art, src, s, air);
   const tz = s.spezial.get("zeitzuender");
@@ -273,7 +273,7 @@ export function land(g: Game, x: number, y: number, dmg: number, art: DamageType
     });
     if (tw) {
       const pp = nearestPathPoint(g, x, y);
-      if (pp) { z.path = pp.path; z.dist = pp.dist; z.drift = Number(tw.weite ?? 0.4); }
+      if (pp) { z.path = pp.path; z.dist = pp.dist; z.drift = Number(tw.weite ?? 2) / Math.max(0.5, s.zoneDauer); }
     }
   }
   const wk = s.spezial.get("wolke");
@@ -285,7 +285,21 @@ export function land(g: Game, x: number, y: number, dmg: number, art: DamageType
   }
 }
 
+/** Regenbogen-Salve: jeder Getroffene erhält eine Schadensart, gegen die er nicht immun ist. */
+function rainbow(g: Game, x: number, y: number, r: number, dmg: number, arten: DamageType[], src: HitSrc, s: TowerStats, air: boolean): void {
+  g.events.push({ k: "boom", x, y, r, art: arten[Math.floor(g.rng.next() * arten.length)] });
+  for (const e of g.queryCircle(x, y, r, [])) {
+    if (!areaHits(s, e, air)) continue;
+    const off = Math.floor(g.rng.next() * arten.length);
+    let art = arten[off];
+    for (let k = 0; k < arten.length; k++) { const a = arten[(off + k) % arten.length]; if (!isImmune(e, a)) { art = a; break; } }
+    strike(g, e, dmg, art, src, { area: true });
+  }
+}
+
 export function zoneKind(s: TowerStats): number {
+  const zo = s.spezial.get("zoneOptik");
+  if (zo && zo.art !== undefined) return Number(zo.art);
   switch (s.zoneArt) {
     case "saeure": return 0;
     case "natur": return s.zoneSchaden > 0 && s.zoneStatus.size === 0 ? 1 : s.zoneStatus.has("langsam") && !s.zoneStatus.has("klebrig") ? 4 : 1;

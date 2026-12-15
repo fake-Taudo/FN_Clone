@@ -513,11 +513,23 @@ export class Game {
   onPop(e: Enemy, src: HitSrc): void {
     if (e.def.kind === "boss") onBossDeath(this, e);
     const x = e.x, y = e.y;
-    // Reaktivpanzerung (T06 C4): erledigte Rostlinge explodieren kurz darauf
+    // Reaktivstrahl (T06 C4): stirbt ein Ziel, springt ein Blitz zum nächsten Rostling
     const ra = src.stats?.spezial.get("reaktiv");
     if (ra && src.tower) {
       const t = src.tower, s = src.stats!;
-      this.schedule(0.08, () => { if (this.phase === "kampf") explode(this, x, y, Number(ra.radius ?? 1), Number(ra.schaden ?? 3), (String(ra.art ?? "energie")) as DamageType, { owner: t.owner, tower: t, stats: s }, null, s.trifftLuft, true); });
+      const dead = e.id;
+      this.schedule(0.05, () => {
+        if (this.phase !== "kampf") return;
+        let best: Enemy | null = null, bd = Infinity;
+        for (const o of this.queryCircle(x, y, Number(ra.radius ?? 2.5), [])) {
+          if (!o.alive || o.id === dead || (o.offGround && !s.trifftLuft)) continue;
+          const d = Math.hypot(o.x - x, o.y - y);
+          if (d < bd) { bd = d; best = o; }
+        }
+        if (!best) return;
+        this.events.push({ k: "arcs", tower: t.id, art: s.art, pts: [x, y, best.x, best.y] });
+        strike(this, best, Number(ra.schaden ?? 3), (String(ra.art ?? s.art)) as DamageType, { owner: t.owner, tower: t, stats: s }, { noStatus: true });
+      });
     }
     // Gefrierbruch (T15 B5): zerplatzende Eingefrorene frieren ihre Nachbarn ein
     if (e.freezeT > 0 && e.frostTower) {

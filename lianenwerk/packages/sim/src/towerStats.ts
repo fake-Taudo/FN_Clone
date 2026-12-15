@@ -71,7 +71,7 @@ export const KNOWN_SPEZIAL = [
   "globalPuls", "loesen", "netzBlitz", "reaktiv", "randSprung", "teslaNetz", "raketeJedeN", "raketen", "mutterschiff",
   "statusSprung", "doppelZuendung", "magnet", "finale", "zeitzuender", "regenbogen", "gefrierbruch", "nadeln",
   "feuerlache", "gluehkugel", "wolke", "autoZone", "endExplosion", "kette", "flugdauer", "pilze", "treiben",
-  "lenkung", "zusatzPuls",
+  "lenkung", "zusatzPuls", "zoneOptik",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
@@ -191,7 +191,7 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
     case "status": {
       const map = e.ort === "zone" ? s.zoneStatus : s.status;
       const id = e.status!;
-      map.set(id, { ...(map.get(id) || {}), ...((e.param || {}) as StatusParams) });
+      map.set(id, mergeStatus(map.get(id) || {}, (e.param || {}) as StatusParams));
       return;
     }
     case "buff": Object.assign(s.buff, e.param || {}); return;
@@ -214,6 +214,21 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
   else if (e.modus === "add") (s[k] as number) = cur + v;
   else if (e.modus === "mul") (s[k] as number) = cur * v;
   else if (e.modus === "max") (s[k] as number) = Math.max(cur, v);
+}
+
+/** Status-Parameter, bei denen ein späteres Upgrade nie verschlechtert: größer ist stärker bzw. kleiner ist stärker. */
+const STATUS_MAX = ["dauer", "staerke", "chance", "stapel", "max", "bonus", "weite", "schaden", "fliegerStaerke", "fliegerDauer", "rueckwaerts", "fernsteuerung", "fernRadius", "ansteckend", "bossFaktor"];
+const STATUS_MIN = ["intervall", "zerfall", "zerfallBoss", "fressen", "bruchNach"];
+
+/** Führt Status-Parameter zusammen (kumulative Upgrades, 9.1). */
+export function mergeStatus(prev: StatusParams, next: StatusParams): StatusParams {
+  const out: StatusParams = { ...prev };
+  for (const [k, v] of Object.entries(next)) {
+    const old = out[k];
+    if (typeof v === "number" && typeof old === "number") out[k] = STATUS_MAX.includes(k) ? Math.max(old, v) : STATUS_MIN.includes(k) ? Math.min(old, v) : v;
+    else out[k] = v;
+  }
+  return out;
 }
 
 /** Kurztext für Upgrade-Vorschau: welche Zahlen ändern sich? */

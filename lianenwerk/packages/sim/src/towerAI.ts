@@ -502,7 +502,7 @@ function fireLob(g: Game, t: Tower): boolean {
     const p = g.spawnLob(t, tx, ty);
     p.damage *= mult;
     const fin = s.spezial.get("finale");
-    if (fin && t.shots % Math.max(1, Number(fin.n ?? 5)) === 0) {
+    if (fin && i === 0 && t.shots % Math.max(1, Number(fin.n ?? 5)) === 0) {
       p.boomR = Number(fin.radius ?? 2); p.boomDmg = p.damage * Number(fin.faktor ?? 2); p.boomArt = s.art;
       p.funken = Math.round(Number(fin.funken ?? 12));
     }

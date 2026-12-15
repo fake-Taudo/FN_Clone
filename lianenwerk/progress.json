@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T12:38:34.695Z",
+  "aktualisiert": "2026-12-15T13:12:02.424Z",
   "phasen": [
     {
       "id": 1,
@@ -110,11 +110,11 @@
       "aufgaben": [
         {
           "text": "T01–T27 mit Grundwerten",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Alle 405 Upgrades",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Sprites aus Bausteinen",
@@ -130,7 +130,7 @@
         },
         {
           "text": "Texte",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -367,19 +367,19 @@
     {
       "id": "tuerme",
       "name": "Türme",
-      "ist": 1,
+      "ist": 27,
       "soll": 27
     },
     {
       "id": "upgrades",
       "name": "Upgrades",
-      "ist": 15,
+      "ist": 405,
       "soll": 405
     },
     {
       "id": "aktiv",
       "name": "Aktiv-Fähigkeiten",
-      "ist": 1,
+      "ist": 27,
       "soll": 27
     },
     {
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 93,
-    "gesamt": 93,
-    "stand": "2026-12-15T12:38:34.665Z"
+    "gruen": 145,
+    "gesamt": 145,
+    "stand": "2026-12-15T13:12:02.278Z"
   },
   "ziellinie": [
     {
@@ -496,6 +496,10 @@
     {
       "zeit": "2026-12-15T12:38:34.695Z",
       "text": "Phase 2 fertig: alle Statuseffekte, Tarnung, Flieger, Zielmodi, 11 Angriffsarten, Unterstützer-Buffs, Rostling-Fähigkeiten R19–R27, Wächter W1–W4, Bosse B1–B4 mit Phasen, Fähigkeiten-Framework, Wirtschaft; Client zeigt Zonen, Drohnen, Strahlen, Boss-Leiste und Zielpunkt-Wahl. 93 Tests grün."
+    },
+    {
+      "zeit": "2026-12-15T13:12:02.424Z",
+      "text": "Phase 3a: Turmdaten T02–T27 mit 390 weiteren Upgrades, Fähigkeiten und Sprüchen; Kampftest für alle Türme in allen Pfad-Kombinationen"
     }
   ]
 }

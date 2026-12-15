@@ -52,7 +52,7 @@
         "wert": 4
        }
       ],
-      "optik": "kieselbeutel"
+      "optik": "kiesel"
      },
      {
       "id": "T01A2",
@@ -73,7 +73,7 @@
       "id": "T01A3",
       "name": "Hartkern-Munition",
       "text": "Kiesel mit Metallkern: 2 Schaden pro Treffer.",
-      "icon": "hartkern",
+      "icon": "kugel",
       "sound": "up_t01a3",
       "effekte": [
        {
@@ -82,13 +82,13 @@
         "wert": 2
        }
       ],
-      "optik": "metallkiesel"
+      "optik": "kugel"
      },
      {
       "id": "T01A4",
       "name": "Doppelschleuder",
       "text": "Zwei Schleudern, zwei Kiesel im Fächer, +2 Durchschlag.",
-      "icon": "doppel",
+      "icon": "pfeile",
       "sound": "up_t01a4",
       "effekte": [
        {
@@ -107,13 +107,13 @@
         "wert": 2
        }
       ],
-      "optik": "doppelschleuder"
+      "optik": "pfeile"
      },
      {
       "id": "T01A5",
       "name": "Meisterschütze",
       "text": "4 Schaden, Durchschlag 6, ignoriert Dämpfung. Manchmal ein Volltreffer!",
-      "icon": "meister",
+      "icon": "krone",
       "sound": "up_t01a5",
       "effekte": [
        {
@@ -139,7 +139,7 @@
         }
        }
       ],
-      "optik": "meisterhut"
+      "optik": "krone"
      }
     ],
     "B": [
@@ -147,7 +147,7 @@
       "id": "T01B1",
       "name": "Gummiband-Spanner",
       "text": "Straffere Gummis: +20 % Feuerrate.",
-      "icon": "gummi",
+      "icon": "feder",
       "sound": "up_t01b1",
       "effekte": [
        {
@@ -156,13 +156,13 @@
         "wert": 1.2
        }
       ],
-      "optik": "spanner"
+      "optik": "feder"
      },
      {
       "id": "T01B2",
       "name": "Schnellladen",
       "text": "Kiesel griffbereit am Gürtel: +30 % Feuerrate.",
-      "icon": "laden",
+      "icon": "uhr",
       "sound": "up_t01b2",
       "effekte": [
        {
@@ -171,7 +171,7 @@
         "wert": 1.3
        }
       ],
-      "optik": "guertel"
+      "optik": "uhr"
      },
      {
       "id": "T01B3",
@@ -186,13 +186,13 @@
         "wert": 3
        }
       ],
-      "optik": "magazin"
+      "optik": "trommel"
      },
      {
       "id": "T01B4",
       "name": "Dauerfeuer",
       "text": "+60 % Feuerrate. Schaltet Sperrfeuer frei.",
-      "icon": "dauerfeuer",
+      "icon": "motor",
       "sound": "up_t01b4",
       "effekte": [
        {
@@ -201,13 +201,13 @@
         "wert": 1.6
        }
       ],
-      "optik": "kurbel"
+      "optik": "motor"
      },
      {
       "id": "T01B5",
       "name": "Maschinen-Schleuder",
       "text": "Eine Kurbelmaschine: 10 Schuss pro Sekunde, Durchschlag 3.",
-      "icon": "maschine",
+      "icon": "zahnrad",
       "sound": "up_t01b5",
       "effekte": [
        {
@@ -231,7 +231,7 @@
         "wert": 6
        }
       ],
-      "optik": "maschine"
+      "optik": "zahnrad"
      }
     ],
     "C": [
@@ -259,7 +259,7 @@
       "id": "T01C2",
       "name": "Infrarotlinse",
       "text": "Sieht durch jede Tarnung.",
-      "icon": "infrarot",
+      "icon": "auge",
       "sound": "up_t01c2",
       "effekte": [
        {
@@ -267,13 +267,13 @@
         "flag": "erkennung"
        }
       ],
-      "optik": "infrarot"
+      "optik": "auge"
      },
      {
       "id": "T01C3",
       "name": "Markierschuss",
       "text": "Treffer markieren 3 s: jeder Treffer darauf macht +1 Schaden.",
-      "icon": "markier",
+      "icon": "ziel",
       "sound": "up_t01c3",
       "effekte": [
        {
@@ -284,7 +284,7 @@
         }
        }
       ],
-      "optik": "markierer"
+      "optik": "ziel"
      },
      {
       "id": "T01C4",
@@ -303,13 +303,13 @@
         }
        }
       ],
-      "optik": "antenne"
+      "optik": "netz"
      },
      {
       "id": "T01C5",
       "name": "Zielsystem",
       "text": "Türme in 4 Zellen sehen Markierte und machen +1 Schaden gegen sie.",
-      "icon": "zielsystem",
+      "icon": "schuessel",
       "sound": "up_t01c5",
       "effekte": [
        {
@@ -322,7 +322,7 @@
         }
        }
       ],
-      "optik": "zielschirm"
+      "optik": "schuessel"
      }
     ]
    },
@@ -359,6 +359,9028 @@
     "Gummi gespannt, Rostlinge können kommen."
    ],
    "verkaufSpruch": "Ich pack meine Kiesel ein. Bis bald!"
+  },
+  {
+   "id": "T02",
+   "name": "Dornenwerfer",
+   "kategorie": "Fernkampf",
+   "rolle": "Nahbereich-Streuschuss, stark gegen dichte Gruppen.",
+   "beschreibung": "Schleudert einen Fächer aus Dornen auf alles, was zu nah kommt.",
+   "kosten": 300,
+   "reichweite": 2.6,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 1,
+    "rate": 0.8,
+    "durchschlag": 1,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "projektile": 5,
+    "faecher": 40,
+    "projektilTempo": 13,
+    "salve": 1,
+    "streuung": 0
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.2
+   },
+   "pfadNamen": {
+    "A": "Streuung",
+    "B": "Gift",
+    "C": "Kurzstreckenwucht"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T02A1",
+      "name": "Breiter Fächer",
+      "text": "Sieben Dornen pro Salve, der Fächer wird breiter.",
+      "icon": "dorn",
+      "sound": "up_t02a1",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 7
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 55
+       }
+      ],
+      "optik": "dorn"
+     },
+     {
+      "id": "T02A2",
+      "name": "Hohlspitzen",
+      "text": "Leichtere Dornen fliegen weiter: +0,8 Reichweite.",
+      "icon": "pfeile",
+      "sound": "up_t02a2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.8
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T02A3",
+      "name": "Rankdornen",
+      "text": "Dornen mit Rankenschaft durchbohren 3 Rostlinge.",
+      "icon": "wurzel",
+      "sound": "up_t02a3",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "wurzel"
+     },
+     {
+      "id": "T02A4",
+      "name": "Dornenorkan",
+      "text": "Elf Dornen pro Salve, eine Salve pro Sekunde. Schaltet Dornenregen frei.",
+      "icon": "stern",
+      "sound": "up_t02a4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 11
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 70
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.0
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T02A5",
+      "name": "Stachelsturm",
+      "text": "Zusätzlich alle 1,5 s eine Dornensalve rundherum.",
+      "icon": "ring",
+      "sound": "up_t02a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "rundumSalve",
+        "param": {
+         "intervall": 1.5,
+         "anzahl": 16
+        }
+       }
+      ],
+      "optik": "ring"
+     }
+    ],
+    "B": [
+     {
+      "id": "T02B1",
+      "name": "Nervengift",
+      "text": "Getroffene sind 2 s lang um 25 % langsamer.",
+      "icon": "tropfen",
+      "sound": "up_t02b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.25,
+         "dauer": 2
+        }
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T02B2",
+      "name": "Rostfraß-Dornen",
+      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt.",
+      "icon": "kanister",
+      "sound": "up_t02b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "stapel": 1,
+         "dauer": 5,
+         "max": 1
+        }
+       }
+      ],
+      "optik": "kanister"
+     },
+     {
+      "id": "T02B3",
+      "name": "Tiefe Wunden",
+      "text": "Dornen bleiben stecken und ätzen: 1 Säureschaden pro Sekunde.",
+      "icon": "dorn",
+      "sound": "up_t02b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "zerfall": 1
+        }
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T02B4",
+      "name": "Kettenreaktion",
+      "text": "Jeder Treffer legt einen Stapel Verätzt nach, bis zu 3.",
+      "icon": "kette",
+      "sound": "up_t02b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "max": 3
+        }
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T02B5",
+      "name": "Totalzersetzer",
+      "text": "Verätzt wirkt doppelt (+20 % je Stapel), auch bei Bossen voll.",
+      "icon": "kessel",
+      "sound": "up_t02b5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "bonus": 0.2,
+         "bossVoll": true
+        }
+       }
+      ],
+      "optik": "kessel"
+     }
+    ],
+    "C": [
+     {
+      "id": "T02C1",
+      "name": "Schnellspanner",
+      "text": "+25 % Feuerrate.",
+      "icon": "feder",
+      "sound": "up_t02c1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.25
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T02C2",
+      "name": "Doppelsalve",
+      "text": "Zwei Salven kurz nacheinander.",
+      "icon": "pfeile",
+      "sound": "up_t02c2",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "rucksack"
+     },
+     {
+      "id": "T02C3",
+      "name": "Stahldornen",
+      "text": "Dornen aus Stahlresten: 2 Schaden.",
+      "icon": "hammer",
+      "sound": "up_t02c3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T02C4",
+      "name": "Durchschlagsdornen",
+      "text": "Durchschlag 6, ignoriert Dämpfung.",
+      "icon": "bolzen",
+      "sound": "up_t02c4",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T02C5",
+      "name": "Kanonade",
+      "text": "3 Schaden, 9 Dornen pro Salve, Feuerrate 1,4.",
+      "icon": "krone",
+      "sound": "up_t02c5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "projektile",
+        "modus": "max",
+        "wert": 9
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.4
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Dornenregen",
+    "text": "10 Dornensalven rundherum in 4 Sekunden.",
+    "beschreibungsPfad": "A",
+    "dauer": 4,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "kranz",
+     "anzahl": 16,
+     "salven": 10,
+     "dauer": 4
+    },
+    "id": "T02_dornenregen",
+    "icon": "dornenregen",
+    "sound": "faehigkeit_dornenregen"
+   },
+   "look": {
+    "leitfarbe": "#7B4B94",
+    "zweitfarbe": "#8A5A3B",
+    "fell": "#8B5E3C",
+    "accessoire": "dornenhelm",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Stacheln gespitzt, Kamm gezückt!",
+    "Wer zu nah kommt, wird gekämmt.",
+    "Dichte Gruppen? Mein Lieblingsgericht."
+   ],
+   "verkaufSpruch": "Ich nehm meine Dornen mit. Pass auf dich auf!"
+  },
+  {
+   "id": "T03",
+   "name": "Kettenpeitscher",
+   "kategorie": "Fernkampf",
+   "rolle": "Nahbereichs-Wirbel: trifft alle in Reichweite, auch Getarnte.",
+   "beschreibung": "Wirbelt eine Eisenkugel an der Kette und trifft alles ringsum.",
+   "kosten": 380,
+   "reichweite": 1.8,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "wucht",
+    "schaden": 1,
+    "rate": 1.111,
+    "durchschlag": 0,
+    "typ": "puls",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Reichweite",
+    "B": "Tempo",
+    "C": "Elektrokette"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T03A1",
+      "name": "Längere Kette",
+      "text": "Die Kette wird länger: +0,5 Radius.",
+      "icon": "kette",
+      "sound": "up_t03a1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.5
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T03A2",
+      "name": "Doppelkette",
+      "text": "Zwei gegenläufige Ketten: doppelt so viele Treffer.",
+      "icon": "ring",
+      "sound": "up_t03a2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       }
+      ],
+      "optik": "ring"
+     },
+     {
+      "id": "T03A3",
+      "name": "Eisenkugel",
+      "text": "Eine schwere Eisenkugel am Ende: 2 Schaden.",
+      "icon": "kugel",
+      "sound": "up_t03a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "kugel"
+     },
+     {
+      "id": "T03A4",
+      "name": "Schwungrad",
+      "text": "Radius 3,0, die Kugel stößt Rostlinge 0,3 Zellen zurück.",
+      "icon": "zahnrad",
+      "sound": "up_t03a4",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 3.0
+       },
+       {
+        "modus": "status",
+        "status": "rueckstoss",
+        "param": {
+         "weite": 0.3
+        }
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T03A5",
+      "name": "Sturmwirbel",
+      "text": "Radius 3,6, 3 Schaden, Getroffene 1 s lang 30 % langsamer.",
+      "icon": "welle",
+      "sound": "up_t03a5",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 3.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.3,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "welle"
+     }
+    ],
+    "B": [
+     {
+      "id": "T03B1",
+      "name": "Ölgelenk",
+      "text": "Geölte Gelenke: +20 % Drehtempo.",
+      "icon": "kanister",
+      "sound": "up_t03b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       }
+      ],
+      "optik": "kanister"
+     },
+     {
+      "id": "T03B2",
+      "name": "Kugellager",
+      "text": "Kugellager aus Murmeln: +30 % Drehtempo.",
+      "icon": "ring",
+      "sound": "up_t03b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "ring"
+     },
+     {
+      "id": "T03B3",
+      "name": "Elektromotor",
+      "text": "Ein Motor aus dem Schrott: Drehtempo ×1,5.",
+      "icon": "motor",
+      "sound": "up_t03b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T03B4",
+      "name": "Turbinenantrieb",
+      "text": "Turbine an: Drehtempo ×1,6.",
+      "icon": "zahnrad",
+      "sound": "up_t03b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T03B5",
+      "name": "Dauerkreisel",
+      "text": "Die Kette trifft alle 0,15 Sekunden.",
+      "icon": "uhr",
+      "sound": "up_t03b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 6.667
+       }
+      ],
+      "optik": "uhr"
+     }
+    ],
+    "C": [
+     {
+      "id": "T03C1",
+      "name": "Stromkabel",
+      "text": "Zusätzlich 1 Energieschaden pro Treffer.",
+      "icon": "batterie",
+      "sound": "up_t03c1",
+      "effekte": [
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "zweitArt",
+        "modus": "set",
+        "wert": "energie"
+       }
+      ],
+      "optik": "batterie"
+     },
+     {
+      "id": "T03C2",
+      "name": "Kettenblitz",
+      "text": "Blitze springen von jedem Getroffenen auf 2 weitere.",
+      "icon": "blitz",
+      "sound": "up_t03c2",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "sprungweite",
+        "modus": "set",
+        "wert": 1.5
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T03C3",
+      "name": "Isolierter Griff",
+      "text": "2 Energieschaden pro Treffer.",
+      "icon": "faust",
+      "sound": "up_t03c3",
+      "effekte": [
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "faust"
+     },
+     {
+      "id": "T03C4",
+      "name": "Überladung",
+      "text": "Getroffene sind 2 s lang um 40 % langsamer.",
+      "icon": "spule",
+      "sound": "up_t03c4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.4,
+         "dauer": 2
+        }
+       }
+      ],
+      "optik": "spule"
+     },
+     {
+      "id": "T03C5",
+      "name": "Plasmakette",
+      "text": "4 Energieschaden und +0,6 Radius.",
+      "icon": "sonne",
+      "sound": "up_t03c5",
+      "effekte": [
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.6
+       }
+      ],
+      "optik": "sonne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Wirbelwind",
+    "text": "5 Sekunden lang wirbelt die Kette viermal so schnell.",
+    "beschreibungsPfad": "A",
+    "dauer": 5,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "rate",
+       "modus": "mul",
+       "wert": 4
+      }
+     ]
+    },
+    "id": "T03_wirbelwind",
+    "icon": "wirbelwind",
+    "sound": "faehigkeit_wirbelwind"
+   },
+   "look": {
+    "leitfarbe": "#7D8A96",
+    "zweitfarbe": "#D64545",
+    "fell": "#7A5236",
+    "accessoire": "rollhelm",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Kette geölt, Rollschuhe geschnürt!",
+    "Ich dreh hier meine Runden.",
+    "Wer reinrollt, kriegt was ab."
+   ],
+   "verkaufSpruch": "Ich roll dann mal weiter. Tschüss!"
+  },
+  {
+   "id": "T04",
+   "name": "Trommel-Brecher",
+   "kategorie": "Fernkampf",
+   "rolle": "Schockwellen gegen Bodenmassen, stoppt und bremst.",
+   "beschreibung": "Schlägt die Kupfertrommel und schickt Schockwellen über den Boden.",
+   "kosten": 520,
+   "reichweite": 3.0,
+   "fussabdruck": "gross",
+   "platzierung": "land",
+   "angriff": {
+    "art": "wucht",
+    "schaden": 2,
+    "rate": 0.5,
+    "durchschlag": 0,
+    "typ": "puls",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false
+   },
+   "pfadFaktor": {
+    "A": 1.1,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Erschütterung",
+    "B": "Rhythmus",
+    "C": "Betäubung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T04A1",
+      "name": "Dröhntrommel",
+      "text": "Eine größere Trommel: +0,5 Radius.",
+      "icon": "trommel",
+      "sound": "up_t04a1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.5
+       }
+      ],
+      "optik": "trommel"
+     },
+     {
+      "id": "T04A2",
+      "name": "Doppelschlag",
+      "text": "Eine zweite Welle 0,3 s nach der ersten.",
+      "icon": "hammer",
+      "sound": "up_t04a2",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T04A3",
+      "name": "Bebenwelle",
+      "text": "Jede Welle macht 3 Schaden.",
+      "icon": "welle",
+      "sound": "up_t04a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T04A4",
+      "name": "Tektonik",
+      "text": "Radius 4,5, Getroffene werden 0,5 Zellen zurückgestoßen.",
+      "icon": "faust",
+      "sound": "up_t04a4",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 4.5
+       },
+       {
+        "modus": "status",
+        "status": "rueckstoss",
+        "param": {
+         "weite": 0.5
+        }
+       }
+      ],
+      "optik": "faust"
+     },
+     {
+      "id": "T04A5",
+      "name": "Erdbeben",
+      "text": "Alle 4 s erhalten alle Bodenrostlinge der Karte 2 Wuchtschaden.",
+      "icon": "stern",
+      "sound": "up_t04a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "globalPuls",
+        "param": {
+         "intervall": 4,
+         "schaden": 2,
+         "art": "wucht",
+         "nurBoden": true
+        }
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "B": [
+     {
+      "id": "T04B1",
+      "name": "Taktgeber",
+      "text": "+25 % Schlagtempo.",
+      "icon": "uhr",
+      "sound": "up_t04b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.25
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T04B2",
+      "name": "Schnellschlag",
+      "text": "+35 % Schlagtempo.",
+      "icon": "feder",
+      "sound": "up_t04b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.35
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T04B3",
+      "name": "Wirbelschlag",
+      "text": "Schlagtempo ×1,5.",
+      "icon": "zahnrad",
+      "sound": "up_t04b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T04B4",
+      "name": "Trommelfeuer",
+      "text": "Schlagtempo noch einmal ×1,5.",
+      "icon": "motor",
+      "sound": "up_t04b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T04B5",
+      "name": "Dauerwirbel",
+      "text": "Eine Welle alle 0,4 Sekunden.",
+      "icon": "ring",
+      "sound": "up_t04b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 2.5
+       }
+      ],
+      "optik": "ring"
+     }
+    ],
+    "C": [
+     {
+      "id": "T04C1",
+      "name": "Schockresonanz",
+      "text": "Getroffene sind 1,5 s lang 30 % langsamer.",
+      "icon": "welle",
+      "sound": "up_t04c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.3,
+         "dauer": 1.5
+        }
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T04C2",
+      "name": "Schallwand",
+      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Rostling.",
+      "icon": "schild",
+      "sound": "up_t04c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 0.6,
+         "sperre": 4
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T04C3",
+      "name": "Dröhnen",
+      "text": "Getroffene halten 1 s an.",
+      "icon": "trommel",
+      "sound": "up_t04c3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1.0
+        }
+       }
+      ],
+      "optik": "trommel"
+     },
+     {
+      "id": "T04C4",
+      "name": "Zerbrechende Hüllen",
+      "text": "Löst Einfrieren und Verwurzeln, +2 Schaden gegen so Gelöste.",
+      "icon": "hammer",
+      "sound": "up_t04c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "loesen",
+        "param": {}
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gefroren",
+         "plus": 2
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "verwurzelt",
+         "plus": 2
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T04C5",
+      "name": "Resonanzbruch",
+      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Hülle-HP.",
+      "icon": "kristall",
+      "sound": "up_t04c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "art": "wucht",
+         "faktor": 1
+        }
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertResistenz"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "huelle3",
+         "plus": 1
+        }
+       }
+      ],
+      "optik": "kristall"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Großes Beben",
+    "text": "6 Sekunden lang dröhnt alle 0,5 s eine Welle.",
+    "beschreibungsPfad": "A",
+    "dauer": 6,
+    "abklingzeit": 50,
+    "wirkung": {
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "rate",
+       "modus": "max",
+       "wert": 2
+      }
+     ]
+    },
+    "icon": "beben",
+    "id": "T04_grosses_beben",
+    "sound": "faehigkeit_grosses_beben"
+   },
+   "look": {
+    "leitfarbe": "#B87333",
+    "zweitfarbe": "#6B4226",
+    "fell": "#3D3A3A",
+    "accessoire": "kupferreif",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Bumm! Der Takt ist gesetzt.",
+    "Meine Trommel versteht keinen Spaß.",
+    "Bodenrostlinge, hört gut zu!"
+   ],
+   "verkaufSpruch": "Ich trommel woanders weiter. Bis dann!"
+  },
+  {
+   "id": "T05",
+   "name": "Funken-Ingenieur",
+   "kategorie": "Technik",
+   "rolle": "Kettenblitz gegen Gruppen, zuverlässiger Energieschaden.",
+   "beschreibung": "Schickt Blitze, die von Rostling zu Rostling springen.",
+   "kosten": 350,
+   "reichweite": 4.0,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "energie",
+    "schaden": 1,
+    "rate": 1.1,
+    "durchschlag": 1,
+    "typ": "hitscan",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "sprunge": 3,
+    "sprungweite": 1.5
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Kette",
+    "B": "Leistung",
+    "C": "Spezial"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T05A1",
+      "name": "Mehr Sprünge",
+      "text": "Der Blitz springt auf 5 Ziele.",
+      "icon": "blitz",
+      "sound": "up_t05a1",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T05A2",
+      "name": "Fernleitung",
+      "text": "Sprungweite 2,2.",
+      "icon": "seil",
+      "sound": "up_t05a2",
+      "effekte": [
+       {
+        "stat": "sprungweite",
+        "modus": "set",
+        "wert": 2.2
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T05A3",
+      "name": "Starker Blitz",
+      "text": "2 Schaden pro Ziel.",
+      "icon": "batterie",
+      "sound": "up_t05a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "batterie"
+     },
+     {
+      "id": "T05A4",
+      "name": "Gewittersturm",
+      "text": "Der Blitz trifft 9 Ziele. Schaltet Gewitterfront frei.",
+      "icon": "wolke",
+      "sound": "up_t05a4",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 9
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T05A5",
+      "name": "Netz-Blitz",
+      "text": "Der Lichtbogen bleibt 2 s und trifft alle 0,5 s mit 2 Schaden.",
+      "icon": "netz",
+      "sound": "up_t05a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "netzBlitz",
+        "param": {
+         "dauer": 2,
+         "intervall": 0.5,
+         "schaden": 2
+        }
+       }
+      ],
+      "optik": "netz"
+     }
+    ],
+    "B": [
+     {
+      "id": "T05B1",
+      "name": "Dickeres Kabel",
+      "text": "+25 % Feuerrate.",
+      "icon": "seil",
+      "sound": "up_t05b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.25
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T05B2",
+      "name": "Kondensator",
+      "text": "Jeder 3. Blitz macht dreifachen Schaden.",
+      "icon": "batterie",
+      "sound": "up_t05b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "jederN",
+        "param": {
+         "n": 3,
+         "faktor": 3
+        }
+       }
+      ],
+      "optik": "batterie"
+     },
+     {
+      "id": "T05B3",
+      "name": "Hochspannung",
+      "text": "+1 Reichweite.",
+      "icon": "antenne",
+      "sound": "up_t05b3",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T05B4",
+      "name": "Generator",
+      "text": "Feuerrate ×1,6.",
+      "icon": "motor",
+      "sound": "up_t05b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T05B5",
+      "name": "Kraftwerk",
+      "text": "Feuerrate ×2 und +1 Schaden.",
+      "icon": "sonne",
+      "sound": "up_t05b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T05C1",
+      "name": "Isolierte Handschuhe",
+      "text": "Blitze bremsen 1 s lang um 20 %.",
+      "icon": "faust",
+      "sound": "up_t05c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.2,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "faust"
+     },
+     {
+      "id": "T05C2",
+      "name": "Radarpuls",
+      "text": "Erkennt Tarnung.",
+      "icon": "schuessel",
+      "sound": "up_t05c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "schuessel"
+     },
+     {
+      "id": "T05C3",
+      "name": "Durchschlagskraft",
+      "text": "Ignoriert Dämpfung, Blitze springen auch unter Schilde.",
+      "icon": "kristall",
+      "sound": "up_t05c3",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertSchild"
+       }
+      ],
+      "optik": "kristall"
+     },
+     {
+      "id": "T05C4",
+      "name": "Impulsstoß",
+      "text": "Flieger sind 1,5 s lang um 50 % langsamer.",
+      "icon": "welle",
+      "sound": "up_t05c4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "fliegerStaerke": 0.5,
+         "fliegerDauer": 1.5
+        }
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T05C5",
+      "name": "Überspannung",
+      "text": "Dreifacher Schaden gegen Auren-Rostlinge, ihre Aura setzt 4 s aus.",
+      "icon": "spule",
+      "sound": "up_t05c5",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "aura",
+         "faktor": 3
+        }
+       },
+       {
+        "modus": "status",
+        "status": "aurasperre",
+        "param": {
+         "dauer": 4
+        }
+       }
+      ],
+      "optik": "spule"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Gewitterfront",
+    "text": "6 Blitze schlagen in zufällige Ziele in Reichweite, je 4 Schaden.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "einschlaege",
+     "ziel": "zufall",
+     "anzahl": 6,
+     "dauer": 1.5,
+     "radius": 0.6,
+     "schaden": 4,
+     "art": "energie"
+    },
+    "id": "T05_gewitterfront",
+    "icon": "gewitterfront",
+    "sound": "faehigkeit_gewitterfront"
+   },
+   "look": {
+    "leitfarbe": "#F4C430",
+    "zweitfarbe": "#2EC4B6",
+    "fell": "#9A6B44",
+    "accessoire": "lampenhelm",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Spulen geladen, Funken bereit!",
+    "Achtung, hier wird's knisterig.",
+    "Ein Blitz, drei Rostlinge. Effizient!"
+   ],
+   "verkaufSpruch": "Strom aus, ich pack zusammen. Tschüss!"
+  },
+  {
+   "id": "T06",
+   "name": "Laser-Gibbon",
+   "kategorie": "Technik",
+   "rolle": "Präziser Dauerstrahl, später eine Mehrfachziel-Maschine.",
+   "beschreibung": "Hält einen Laserstrahl auf Rostlinge, bis sie nachgeben.",
+   "kosten": 700,
+   "reichweite": 5.0,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "energie",
+    "schaden": 1,
+    "rate": 5,
+    "durchschlag": 1,
+    "typ": "strahl",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "drehrate": 3
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.1,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Fokus",
+    "B": "Spektrum",
+    "C": "Zielsucher"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T06A1",
+      "name": "Fokuslinse",
+      "text": "+0,8 Reichweite.",
+      "icon": "linse",
+      "sound": "up_t06a1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.8
+       }
+      ],
+      "optik": "linse"
+     },
+     {
+      "id": "T06A2",
+      "name": "Starker Strahl",
+      "text": "2 Schaden pro Tick.",
+      "icon": "lampe",
+      "sound": "up_t06a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "lampe"
+     },
+     {
+      "id": "T06A3",
+      "name": "Durchdringender Strahl",
+      "text": "Der Strahl trifft bis zu 3 Rostlinge in einer Linie.",
+      "icon": "pfeile",
+      "sound": "up_t06a3",
+      "effekte": [
+       {
+        "stat": "linie",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T06A4",
+      "name": "Kernstrahl",
+      "text": "3 Schaden pro Tick, bis zu 5 Rostlinge in Linie.",
+      "icon": "sonne",
+      "sound": "up_t06a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "linie",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "sonne"
+     },
+     {
+      "id": "T06A5",
+      "name": "Sonnenfokus",
+      "text": "5 Schaden pro Tick; nach 3 s auf demselben Ziel doppelt.",
+      "icon": "krone",
+      "sound": "up_t06a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       },
+       {
+        "modus": "spezial",
+        "spezial": "fokus",
+        "param": {
+         "nach": 3,
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T06B1",
+      "name": "Rotlicht",
+      "text": "Der Strahl setzt Rostlinge 3 s in Brand.",
+      "icon": "flamme",
+      "sound": "up_t06b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 3,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T06B2",
+      "name": "Blaulicht",
+      "text": "Erkennt Tarnung.",
+      "icon": "auge",
+      "sound": "up_t06b2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T06B3",
+      "name": "Splitterstrahl",
+      "text": "Der Strahl teilt sich auf 2 Ziele.",
+      "icon": "prisma",
+      "sound": "up_t06b3",
+      "effekte": [
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "prisma"
+     },
+     {
+      "id": "T06B4",
+      "name": "Dreifachspektrum",
+      "text": "3 Ziele gleichzeitig.",
+      "icon": "prisma",
+      "sound": "up_t06b4",
+      "effekte": [
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "prisma"
+     },
+     {
+      "id": "T06B5",
+      "name": "Prisma",
+      "text": "5 Ziele gleichzeitig, jedes mit mindestens 2 Schaden pro Tick.",
+      "icon": "kristall",
+      "sound": "up_t06b5",
+      "effekte": [
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 5
+       },
+       {
+        "stat": "schaden",
+        "modus": "max",
+        "wert": 2
+       }
+      ],
+      "optik": "kristall"
+     }
+    ],
+    "C": [
+     {
+      "id": "T06C1",
+      "name": "Servoantrieb",
+      "text": "Der Strahl schwenkt doppelt so schnell.",
+      "icon": "motor",
+      "sound": "up_t06c1",
+      "effekte": [
+       {
+        "stat": "drehrate",
+        "modus": "mul",
+        "wert": 2
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T06C2",
+      "name": "Autofokus",
+      "text": "+1 Schaden pro Sekunde auf demselben Ziel, höchstens +5.",
+      "icon": "ziel",
+      "sound": "up_t06c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "fokus",
+        "param": {
+         "proSekunde": 1,
+         "max": 5
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T06C3",
+      "name": "Lastverteilung",
+      "text": "Ein Tick alle 0,15 Sekunden.",
+      "icon": "uhr",
+      "sound": "up_t06c3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 6.667
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T06C4",
+      "name": "Reaktivstrahl",
+      "text": "Stirbt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten.",
+      "icon": "blitz",
+      "sound": "up_t06c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "reaktiv",
+        "param": {
+         "schaden": 3,
+         "radius": 2.5
+        }
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T06C5",
+      "name": "Perfekter Fokus",
+      "text": "Ignoriert Ablenker und Schilde, doppelter Schaden gegen Bosse.",
+      "icon": "auge",
+      "sound": "up_t06c5",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertAblenker"
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertSchild"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Orbitalstrahl",
+    "text": "5 Sekunden Breitstrahl: 6 Schaden pro Tick auf alle in der Linie.",
+    "beschreibungsPfad": "A",
+    "dauer": 5,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "schaden",
+       "modus": "max",
+       "wert": 6
+      },
+      {
+       "stat": "linie",
+       "modus": "set",
+       "wert": 99
+      }
+     ]
+    },
+    "id": "T06_orbitalstrahl",
+    "icon": "orbitalstrahl",
+    "sound": "faehigkeit_orbitalstrahl"
+   },
+   "look": {
+    "leitfarbe": "#E0218A",
+    "zweitfarbe": "#FF8FC7",
+    "fell": "#6B5B4B",
+    "accessoire": "visier",
+    "silhouette": "schlank"
+   },
+   "platzierSprueche": [
+    "Visier runter, Strahl an!",
+    "Ich hab euch alle im Fokus.",
+    "Ein Gibbon, ein Lichtstrahl, kein Entkommen."
+   ],
+   "verkaufSpruch": "Laser aus, Licht an. Bis bald!"
+  },
+  {
+   "id": "T07",
+   "name": "Tesla-Orang",
+   "kategorie": "Technik",
+   "rolle": "Feldturm: verlangsamt und beschädigt alles in Reichweite.",
+   "beschreibung": "Entlädt die Teslaspule in Pulsen, die alles ringsum bremsen.",
+   "kosten": 600,
+   "reichweite": 3.2,
+   "fussabdruck": "gross",
+   "platzierung": "land",
+   "angriff": {
+    "art": "energie",
+    "schaden": 1,
+    "rate": 0.833,
+    "durchschlag": 0,
+    "typ": "puls",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "status": {
+     "langsam": {
+      "staerke": 0.2,
+      "dauer": 1
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.2
+   },
+   "pfadNamen": {
+    "A": "Feldstärke",
+    "B": "Netz",
+    "C": "Überlastung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T07A1",
+      "name": "Größeres Feld",
+      "text": "+0,5 Feldradius.",
+      "icon": "spule",
+      "sound": "up_t07a1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.5
+       }
+      ],
+      "optik": "spule"
+     },
+     {
+      "id": "T07A2",
+      "name": "Doppelpuls",
+      "text": "Ein Puls alle 0,8 Sekunden.",
+      "icon": "uhr",
+      "sound": "up_t07a2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.25
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T07A3",
+      "name": "Starker Puls",
+      "text": "2 Schaden pro Puls.",
+      "icon": "blitz",
+      "sound": "up_t07a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T07A4",
+      "name": "Starkstrom",
+      "text": "Radius 4,4 und 3 Schaden pro Puls.",
+      "icon": "batterie",
+      "sound": "up_t07a4",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 4.4
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "batterie"
+     },
+     {
+      "id": "T07A5",
+      "name": "Dauer-Plasma",
+      "text": "Dauerentladung alle 0,35 s mit je 2 Schaden.",
+      "icon": "sonne",
+      "sound": "up_t07a5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 2.857
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "B": [
+     {
+      "id": "T07B1",
+      "name": "Leitungsbau",
+      "text": "Pulse springen auf bis zu 2 Rostlinge knapp außerhalb des Felds.",
+      "icon": "seil",
+      "sound": "up_t07b1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "randSprung",
+        "param": {
+         "anzahl": 2,
+         "radius": 1.5
+        }
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T07B2",
+      "name": "Netzknoten",
+      "text": "Verbindung zu Tesla-Orangs im Radius 6: +10 % Rate je Verbindung.",
+      "icon": "netz",
+      "sound": "up_t07b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "teslaNetz",
+        "param": {
+         "radius": 6,
+         "rate": 0.1
+        }
+       }
+      ],
+      "optik": "netz"
+     },
+     {
+      "id": "T07B3",
+      "name": "Fernleitung",
+      "text": "Verbindungsradius 9.",
+      "icon": "antenne",
+      "sound": "up_t07b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "teslaNetz",
+        "param": {
+         "radius": 9
+        }
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T07B4",
+      "name": "Netzstrom",
+      "text": "+25 % Schaden je verbundenem Tesla-Orang, höchstens +100 %.",
+      "icon": "kette",
+      "sound": "up_t07b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "teslaNetz",
+        "param": {
+         "schadenPct": 0.25,
+         "schadenMax": 1
+        }
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T07B5",
+      "name": "Stromnetz",
+      "text": "Alle Kampftürme im Radius 6 erhalten +10 % Feuerrate.",
+      "icon": "spule",
+      "sound": "up_t07b5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "radius": 6,
+         "rate": 0.1,
+         "filter": "nichtSupport"
+        }
+       }
+      ],
+      "optik": "spule"
+     }
+    ],
+    "C": [
+     {
+      "id": "T07C1",
+      "name": "Spulenstörung",
+      "text": "Pulse schwächen: +15 % Eingangsschaden für 3 s.",
+      "icon": "magnet",
+      "sound": "up_t07c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "schwach",
+        "param": {
+         "staerke": 0.15,
+         "dauer": 3
+        }
+       }
+      ],
+      "optik": "magnet"
+     },
+     {
+      "id": "T07C2",
+      "name": "Magnetfeld",
+      "text": "Verlangsamung 40 %.",
+      "icon": "magnet",
+      "sound": "up_t07c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.4
+        }
+       }
+      ],
+      "optik": "magnet"
+     },
+     {
+      "id": "T07C3",
+      "name": "Kurzschluss",
+      "text": "Flieger sind 2 s lang um 60 % langsamer.",
+      "icon": "blitz",
+      "sound": "up_t07c3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "fliegerStaerke": 0.6,
+         "fliegerDauer": 2
+        }
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T07C4",
+      "name": "EMP",
+      "text": "10 % Chance je Puls: Auren der Getroffenen sind 5 s aus.",
+      "icon": "chip",
+      "sound": "up_t07c4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "aurasperre",
+        "param": {
+         "chance": 0.1,
+         "dauer": 5
+        }
+       }
+      ],
+      "optik": "chip"
+     },
+     {
+      "id": "T07C5",
+      "name": "Festhalten",
+      "text": "Verlangsamung 70 % (Bosse 50 %), Geschwächt +25 %.",
+      "icon": "anker",
+      "sound": "up_t07c5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.7,
+         "bossMax": 0.5
+        }
+       },
+       {
+        "modus": "status",
+        "status": "schwach",
+        "param": {
+         "staerke": 0.25
+        }
+       }
+      ],
+      "optik": "anker"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Entladung",
+    "text": "Mega-Puls: 8 Schaden an alle im Radius 5.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "flaeche",
+     "radius": 5,
+     "schaden": 8,
+     "art": "energie"
+    },
+    "id": "T07_entladung",
+    "icon": "entladung",
+    "sound": "faehigkeit_entladung"
+   },
+   "look": {
+    "leitfarbe": "#3A7BD5",
+    "zweitfarbe": "#EAF4FF",
+    "fell": "#B5562A",
+    "accessoire": "teslaspule",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Spule summt, Gummistiefel an!",
+    "Mein Feld, meine Regeln.",
+    "Hier wird jeder ein bisschen langsamer."
+   ],
+   "verkaufSpruch": "Ich zieh den Stecker. Macht's gut!"
+  },
+  {
+   "id": "T08",
+   "name": "Drohnen-Schwarmmeister",
+   "kategorie": "Technik",
+   "rolle": "Fliegende Patrouille, flexibel gegen Tarnung und Flieger.",
+   "beschreibung": "Steuert einen Schwarm Drohnen, die über dem Weg patrouillieren.",
+   "kosten": 650,
+   "reichweite": 5.0,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1.111,
+    "durchschlag": 1,
+    "typ": "drohnen",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "drohnen": 3,
+    "drohnenTempo": 4.5,
+    "drohnenReichweite": 2,
+    "projektilTempo": 14
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Schwarm",
+    "B": "Bewaffnung",
+    "C": "Logistik"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T08A1",
+      "name": "Mehr Drohnen",
+      "text": "5 Drohnen statt 3.",
+      "icon": "drohne",
+      "sound": "up_t08a1",
+      "effekte": [
+       {
+        "stat": "drohnen",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "drohne"
+     },
+     {
+      "id": "T08A2",
+      "name": "Leichtbaurahmen",
+      "text": "Drohnen fliegen 40 % schneller.",
+      "icon": "feder",
+      "sound": "up_t08a2",
+      "effekte": [
+       {
+        "stat": "drohnenTempo",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T08A3",
+      "name": "Schnellfeuer",
+      "text": "Drohnen schießen 40 % schneller.",
+      "icon": "uhr",
+      "sound": "up_t08a3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T08A4",
+      "name": "Großschwarm",
+      "text": "9 Drohnen. Schaltet den Angriffsbefehl frei.",
+      "icon": "drohne",
+      "sound": "up_t08a4",
+      "effekte": [
+       {
+        "stat": "drohnen",
+        "modus": "set",
+        "wert": 9
+       }
+      ],
+      "optik": "drohne"
+     },
+     {
+      "id": "T08A5",
+      "name": "Superschwarm",
+      "text": "14 Drohnen mit je 2 Schaden.",
+      "icon": "krone",
+      "sound": "up_t08a5",
+      "effekte": [
+       {
+        "stat": "drohnen",
+        "modus": "set",
+        "wert": 14
+       },
+       {
+        "stat": "schaden",
+        "modus": "max",
+        "wert": 2
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T08B1",
+      "name": "Zielvisier",
+      "text": "Drohnen schießen 1 Zelle weiter.",
+      "icon": "fernrohr",
+      "sound": "up_t08b1",
+      "effekte": [
+       {
+        "stat": "drohnenReichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T08B2",
+      "name": "Mikroraketen",
+      "text": "Jeder 4. Schuss ist eine Rakete (Radius 0,6, 2 Schaden).",
+      "icon": "rakete",
+      "sound": "up_t08b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "raketeJedeN",
+        "param": {
+         "n": 4,
+         "radius": 0.6,
+         "schaden": 2
+        }
+       }
+      ],
+      "optik": "rakete"
+     },
+     {
+      "id": "T08B3",
+      "name": "Durchschlagmunition",
+      "text": "Drohnenschüsse durchschlagen 3 Rostlinge.",
+      "icon": "bolzen",
+      "sound": "up_t08b3",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T08B4",
+      "name": "Panzerbrecher",
+      "text": "2 Schaden, ignoriert Dämpfung.",
+      "icon": "hammer",
+      "sound": "up_t08b4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "max",
+        "wert": 2
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T08B5",
+      "name": "Raketenschwarm",
+      "text": "Drohnen feuern nur noch Raketen (Radius 0,8, 3 Schaden).",
+      "icon": "rakete",
+      "sound": "up_t08b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "raketen",
+        "param": {
+         "radius": 0.8,
+         "schaden": 3
+        }
+       }
+      ],
+      "optik": "rakete"
+     }
+    ],
+    "C": [
+     {
+      "id": "T08C1",
+      "name": "Infrarotsensor",
+      "text": "Erkennt Tarnung.",
+      "icon": "auge",
+      "sound": "up_t08c1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T08C2",
+      "name": "Fernflug",
+      "text": "Patrouillenradius 7.",
+      "icon": "antenne",
+      "sound": "up_t08c2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 7.0
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T08C3",
+      "name": "Wegmarkierung",
+      "text": "Drohnen bevorzugen markierte, verätzte oder verwurzelte Ziele.",
+      "icon": "ziel",
+      "sound": "up_t08c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bevorzugt",
+        "param": {}
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T08C4",
+      "name": "Nachführung",
+      "text": "Drohnen fliegen 50 % schneller.",
+      "icon": "motor",
+      "sound": "up_t08c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "drohnenBonus",
+        "param": {
+         "tempo": 0.5
+        }
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T08C5",
+      "name": "Mutterschiff",
+      "text": "Eine große Drohne fliegt über die ganze Karte: 4 Explosionsschaden.",
+      "icon": "rucksack",
+      "sound": "up_t08c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "mutterschiff",
+        "param": {
+         "schaden": 4,
+         "radius": 1.0,
+         "intervall": 1.5
+        }
+       }
+      ],
+      "optik": "rucksack"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Angriffsbefehl",
+    "text": "Alle Drohnen greifen 5 s lang das stärkste Ziel an, dreifache Rate.",
+    "beschreibungsPfad": "A",
+    "dauer": 5,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "rate",
+       "modus": "mul",
+       "wert": 3
+      },
+      {
+       "modus": "spezial",
+       "spezial": "zielStaerkster",
+       "param": {
+        "alle": true
+       }
+      }
+     ]
+    },
+    "id": "T08_angriffsbefehl",
+    "icon": "angriffsbefehl",
+    "sound": "faehigkeit_angriffsbefehl"
+   },
+   "look": {
+    "leitfarbe": "#4FC3F7",
+    "zweitfarbe": "#1B6CA8",
+    "fell": "#8C6A4F",
+    "accessoire": "vrbrille",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Schwarm startklar, Brille auf!",
+    "Meine Drohnen sehen mehr als ich.",
+    "Patrouille läuft, Fernbedienung warm."
+   ],
+   "verkaufSpruch": "Drohnen landen, ich lande auch. Tschüss!"
+  },
+  {
+   "id": "T09",
+   "name": "Hacker-Makake",
+   "kategorie": "Technik",
+   "rolle": "Schwächer-Turm: hackt Rostlinge, hebt Tarnung und Immunitäten auf.",
+   "beschreibung": "Schickt Hack-Pakete, die Tarnung und Immunitäten kurz abschalten.",
+   "kosten": 480,
+   "reichweite": 4.5,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "energie",
+    "schaden": 0,
+    "rate": 0.8,
+    "durchschlag": 1,
+    "typ": "hitscan",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": true,
+    "status": {
+     "hack": {
+      "dauer": 3
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Schadenscode",
+    "B": "Umlenken",
+    "C": "Netzwerk"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T09A1",
+      "name": "Fehlerzeile",
+      "text": "Das Paket verursacht 1 Energieschaden.",
+      "icon": "chip",
+      "sound": "up_t09a1",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 1
+       }
+      ],
+      "optik": "chip"
+     },
+     {
+      "id": "T09A2",
+      "name": "Überlauf",
+      "text": "2 Energieschaden pro Paket.",
+      "icon": "laptop",
+      "sound": "up_t09a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "laptop"
+     },
+     {
+      "id": "T09A3",
+      "name": "Schädlingsprogramm",
+      "text": "Gehackte nehmen von allen Quellen +1 Schaden pro Treffer.",
+      "icon": "virus",
+      "sound": "up_t09a3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "bonus": 1
+        }
+       }
+      ],
+      "optik": "virus"
+     },
+     {
+      "id": "T09A4",
+      "name": "Virus",
+      "text": "Der Hack springt auf Rostlinge im Radius 1,2 über.",
+      "icon": "virus",
+      "sound": "up_t09a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "statusSprung",
+        "param": {
+         "radius": 1.2,
+         "status": [
+          "hack"
+         ]
+        }
+       }
+      ],
+      "optik": "virus"
+     },
+     {
+      "id": "T09A5",
+      "name": "Ransomware",
+      "text": "Gehackte verlieren alle 2 s 1 Hülle-HP (Bosse alle 4 s).",
+      "icon": "muenze",
+      "sound": "up_t09a5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "zerfall": 2,
+         "zerfallBoss": 4
+        }
+       }
+      ],
+      "optik": "muenze"
+     }
+    ],
+    "B": [
+     {
+      "id": "T09B1",
+      "name": "Rückwärtsgang",
+      "text": "Gehackte laufen 1 s rückwärts.",
+      "icon": "uhr",
+      "sound": "up_t09b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "rueckwaerts": 1
+        }
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T09B2",
+      "name": "Dauerschleife",
+      "text": "Gehackte laufen 2 s rückwärts.",
+      "icon": "ring",
+      "sound": "up_t09b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "rueckwaerts": 2
+        }
+       }
+      ],
+      "optik": "ring"
+     },
+     {
+      "id": "T09B3",
+      "name": "Fernsteuerung",
+      "text": "Gehackte machen 1 Schaden pro Sekunde an Rostlingen im Radius 1.",
+      "icon": "antenne",
+      "sound": "up_t09b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "fernsteuerung": 1,
+         "fernRadius": 1
+        }
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T09B4",
+      "name": "Systemabsturz",
+      "text": "15 % Chance pro Paket: Der Rostling steht 1,5 s still.",
+      "icon": "blitz",
+      "sound": "up_t09b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "chance": 0.15,
+         "dauer": 1.5
+        }
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T09B5",
+      "name": "Kernel-Panik",
+      "text": "Gehackte laufen 3 s rückwärts (Bosse 1,5 s).",
+      "icon": "stern",
+      "sound": "up_t09b5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "rueckwaerts": 3,
+         "rueckwaertsBoss": 1.5
+        }
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "C": [
+     {
+      "id": "T09C1",
+      "name": "Mehrfachziele",
+      "text": "Jedes Paket trifft 2 Ziele.",
+      "icon": "pfeile",
+      "sound": "up_t09c1",
+      "effekte": [
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T09C2",
+      "name": "Fernzugriff",
+      "text": "+1,5 Reichweite.",
+      "icon": "schuessel",
+      "sound": "up_t09c2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.5
+       }
+      ],
+      "optik": "schuessel"
+     },
+     {
+      "id": "T09C3",
+      "name": "Overclocking",
+      "text": "+40 % Feuerrate.",
+      "icon": "zahnrad",
+      "sound": "up_t09c3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T09C4",
+      "name": "Botnetz",
+      "text": "4 Ziele pro Paket.",
+      "icon": "netz",
+      "sound": "up_t09c4",
+      "effekte": [
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 4
+       }
+      ],
+      "optik": "netz"
+     },
+     {
+      "id": "T09C5",
+      "name": "Zentralserver",
+      "text": "Hack 6 s, 6 Ziele; andere Hacker im Radius 6: +30 % Rate.",
+      "icon": "laptop",
+      "sound": "up_t09c5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "hack",
+        "param": {
+         "dauer": 6
+        }
+       },
+       {
+        "stat": "ziele",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "filter": "gleich",
+         "radius": 6,
+         "rate": 0.3
+        }
+       }
+      ],
+      "optik": "laptop"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Massen-Hack",
+    "text": "Alle Rostlinge in Reichweite sind 5 s gehackt.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "flaeche",
+     "status": {
+      "hack": {
+       "dauer": 5
+      }
+     }
+    },
+    "icon": "massenhack",
+    "id": "T09_massen_hack",
+    "sound": "faehigkeit_massen_hack"
+   },
+   "look": {
+    "leitfarbe": "#3CE05A",
+    "zweitfarbe": "#1E2228",
+    "fell": "#A68A64",
+    "accessoire": "kapuze",
+    "silhouette": "klein"
+   },
+   "platzierSprueche": [
+    "Laptop auf, Kapuze hoch!",
+    "Euer Code ist ja voller Lücken.",
+    "Ich hab Root-Rechte im Dschungel."
+   ],
+   "verkaufSpruch": "Ich logg mich aus. Bis zum nächsten Update!"
+  },
+  {
+   "id": "T10",
+   "name": "Radar-Schimpanse",
+   "kategorie": "Unterstützung",
+   "rolle": "Unterstützer: Erkennung und Reichweite für Türme in der Aura.",
+   "beschreibung": "Kein eigener Angriff: Türme in seiner Aura erkennen getarnte Rostlinge.",
+   "kosten": 400,
+   "reichweite": 5.5,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 0,
+    "rate": 0,
+    "durchschlag": 0,
+    "typ": "aura",
+    "trifft": [],
+    "erkennung": false,
+    "auraRadius": 5.5,
+    "buff": {
+     "erkennung": true
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Reichweite",
+    "B": "Feuerleitung",
+    "C": "Störung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T10A1",
+      "name": "Verstärkte Antenne",
+      "text": "+1 Aura-Radius, Türme in der Aura +10 % Reichweite.",
+      "icon": "antenne",
+      "sound": "up_t10a1",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "reichweite": 0.1
+        }
+       }
+      ],
+      "optik": "antenne"
+     },
+     {
+      "id": "T10A2",
+      "name": "Langwellen",
+      "text": "+1 Aura-Radius, Türme in der Aura +15 % Reichweite.",
+      "icon": "welle",
+      "sound": "up_t10a2",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "reichweite": 0.15
+        }
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T10A3",
+      "name": "Satellitenlink",
+      "text": "Aura-Radius 9,5.",
+      "icon": "schuessel",
+      "sound": "up_t10a3",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 9.5
+       }
+      ],
+      "optik": "schuessel"
+     },
+     {
+      "id": "T10A4",
+      "name": "Fernortung",
+      "text": "Türme in der Aura +20 % Reichweite. Schaltet den Scan frei.",
+      "icon": "fernrohr",
+      "sound": "up_t10a4",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "reichweite": 0.2
+        }
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T10A5",
+      "name": "Globale Abdeckung",
+      "text": "Die Aura deckt die ganze Karte, +25 % Reichweite.",
+      "icon": "stern",
+      "sound": "up_t10a5",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 999
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "reichweite": 0.25
+        }
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "B": [
+     {
+      "id": "T10B1",
+      "name": "Zielhilfe",
+      "text": "Türme in der Aura: Geschosse 25 % schneller.",
+      "icon": "pfeile",
+      "sound": "up_t10b1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "projektilTempo": 0.25
+        }
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T10B2",
+      "name": "Ballistikrechner",
+      "text": "Türme in der Aura: +1 Durchschlag.",
+      "icon": "chip",
+      "sound": "up_t10b2",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "durchschlag": 1
+        }
+       }
+      ],
+      "optik": "chip"
+     },
+     {
+      "id": "T10B3",
+      "name": "Taktische Sicht",
+      "text": "Noch +1 Durchschlag, Türme ignorieren Ablenker.",
+      "icon": "auge",
+      "sound": "up_t10b3",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "durchschlag": 2,
+         "ignoriertAblenker": true
+        }
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T10B4",
+      "name": "Zielzuweisung",
+      "text": "Türme in der Aura: +15 % Feuerrate.",
+      "icon": "ziel",
+      "sound": "up_t10b4",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.15
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T10B5",
+      "name": "Gefechtsvernetzung",
+      "text": "+25 % Feuerrate, +1 Schaden gegen Hüllen ab 3 HP.",
+      "icon": "netz",
+      "sound": "up_t10b5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.25,
+         "huelle3Bonus": 1
+        }
+       }
+      ],
+      "optik": "netz"
+     }
+    ],
+    "C": [
+     {
+      "id": "T10C1",
+      "name": "Funkstörung",
+      "text": "Auren der Rostlinge in der Aura haben 25 % weniger Radius.",
+      "icon": "welle",
+      "sound": "up_t10c1",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "aurenRadius": 0.75
+        }
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T10C2",
+      "name": "Aura-Sperre",
+      "text": "Rostlinge in der Aura können ihre Auren nicht nutzen.",
+      "icon": "schild",
+      "sound": "up_t10c2",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "aurenSperre": true
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T10C3",
+      "name": "Peilung",
+      "text": "Rostlinge in der Aura sind markiert.",
+      "icon": "ziel",
+      "sound": "up_t10c3",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "markieren": true
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T10C4",
+      "name": "Lähmender Funk",
+      "text": "Rostlinge in der Aura sind 15 % langsamer.",
+      "icon": "spule",
+      "sound": "up_t10c4",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "tempo": 0.15
+        }
+       }
+      ],
+      "optik": "spule"
+     },
+     {
+      "id": "T10C5",
+      "name": "Totalstörung",
+      "text": "−25 % Tempo, markiert, Auren und Sprünge gesperrt.",
+      "icon": "blitz",
+      "sound": "up_t10c5",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "tempo": 0.25,
+         "markieren": true,
+         "aurenSperre": true,
+         "sprungSperre": true
+        }
+       }
+      ],
+      "optik": "blitz"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Scan",
+    "text": "6 s lang sind alle Rostlinge sichtbar, Türme in der Aura +25 % Schaden.",
+    "beschreibungsPfad": "A",
+    "dauer": 6,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "auraWaehrend",
+     "global": true,
+     "buff": {
+      "schadenPct": 0.25
+     }
+    },
+    "id": "T10_scan",
+    "icon": "scan",
+    "sound": "faehigkeit_scan"
+   },
+   "look": {
+    "leitfarbe": "#8E5CC9",
+    "zweitfarbe": "#F2EEFA",
+    "fell": "#4A3728",
+    "accessoire": "satellitenschuessel",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Schüssel ausgerichtet, Empfang top!",
+    "Ich sehe was, was ihr nicht seht.",
+    "Funkkontakt zu allen Türmen steht."
+   ],
+   "verkaufSpruch": "Sendeschluss für heute. Tschüss!"
+  },
+  {
+   "id": "T11",
+   "name": "Raketen-Pavian",
+   "kategorie": "Explosiv",
+   "rolle": "Flächenschaden mit Lenkraketen, solide gegen Gruppen und Flieger.",
+   "beschreibung": "Feuert Raketen, die ihr Ziel verfolgen und in einer Fläche explodieren.",
+   "kosten": 520,
+   "reichweite": 5.2,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "explosion",
+    "schaden": 2,
+    "rate": 0.7,
+    "durchschlag": 1,
+    "typ": "verfolgend",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "flaeche": 1.0,
+    "projektilTempo": 8,
+    "drehrate": 5,
+    "faecher": 20
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.1,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Sprengkraft",
+    "B": "Salven",
+    "C": "Lenkung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T11A1",
+      "name": "Größere Sprengköpfe",
+      "text": "+0,3 Explosionsradius.",
+      "icon": "rakete",
+      "sound": "up_t11a1",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "add",
+        "wert": 0.3
+       }
+      ],
+      "optik": "rakete"
+     },
+     {
+      "id": "T11A2",
+      "name": "Panzerbrecher",
+      "text": "3 Schaden pro Explosion.",
+      "icon": "hammer",
+      "sound": "up_t11a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T11A3",
+      "name": "Streusprengkopf",
+      "text": "Beim Einschlag fliegen 4 Splitter mit je 1 Schaden.",
+      "icon": "stern",
+      "sound": "up_t11a3",
+      "effekte": [
+       {
+        "stat": "splitter",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "splitterSchaden",
+        "modus": "set",
+        "wert": 1
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T11A4",
+      "name": "Großsprengkopf",
+      "text": "Radius 2,0 und 5 Schaden. Schaltet Raketenschauer frei.",
+      "icon": "granate",
+      "sound": "up_t11a4",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.0
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T11A5",
+      "name": "Thermobar",
+      "text": "8 Schaden, Radius 2,4, setzt 3 s in Brand.",
+      "icon": "flamme",
+      "sound": "up_t11a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 8
+       },
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.4
+       },
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 3,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "flamme"
+     }
+    ],
+    "B": [
+     {
+      "id": "T11B1",
+      "name": "Zwillingsrohr",
+      "text": "2 Raketen pro Salve.",
+      "icon": "pfeile",
+      "sound": "up_t11b1",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T11B2",
+      "name": "Nachlader",
+      "text": "+40 % Feuerrate.",
+      "icon": "uhr",
+      "sound": "up_t11b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T11B3",
+      "name": "Raketenmagazin",
+      "text": "4 Raketen pro Salve.",
+      "icon": "rucksack",
+      "sound": "up_t11b3",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 40
+       }
+      ],
+      "optik": "rucksack"
+     },
+     {
+      "id": "T11B4",
+      "name": "Schwarmraketen",
+      "text": "6 Raketen pro Salve, Feuerrate ×1,4.",
+      "icon": "rakete",
+      "sound": "up_t11b4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 60
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "rakete"
+     },
+     {
+      "id": "T11B5",
+      "name": "Raketenhagel",
+      "text": "8 Raketen pro Salve, Feuerrate mindestens 1,4.",
+      "icon": "feuerwerk",
+      "sound": "up_t11b5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 8
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 80
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.4
+       }
+      ],
+      "optik": "feuerwerk"
+     }
+    ],
+    "C": [
+     {
+      "id": "T11C1",
+      "name": "Lenkraketen",
+      "text": "Raketen lenken doppelt so scharf nach.",
+      "icon": "ziel",
+      "sound": "up_t11c1",
+      "effekte": [
+       {
+        "stat": "drehrate",
+        "modus": "mul",
+        "wert": 2
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T11C2",
+      "name": "Infrarotsucher",
+      "text": "Erkennt Tarnung.",
+      "icon": "auge",
+      "sound": "up_t11c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T11C3",
+      "name": "Schnelle Rakete",
+      "text": "Raketen fliegen 50 % schneller.",
+      "icon": "motor",
+      "sound": "up_t11c3",
+      "effekte": [
+       {
+        "stat": "projektilTempo",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T11C4",
+      "name": "Weitschuss",
+      "text": "+2 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t11c4",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 2.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T11C5",
+      "name": "Präzisionsschlag",
+      "text": "Ignoriert Ablenker, doppelter Schaden gegen Flieger.",
+      "icon": "krone",
+      "sound": "up_t11c5",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertAblenker"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "flieger",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Raketenschauer",
+    "text": "12 Raketen regnen auf ein Zielgebiet, je 3 Schaden.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 45,
+    "zielpunkt": true,
+    "wirkung": {
+     "typ": "einschlaege",
+     "anzahl": 12,
+     "dauer": 2,
+     "radius": 1.0,
+     "streuung": 2,
+     "schaden": 3,
+     "art": "explosion"
+    },
+    "id": "T11_raketenschauer",
+    "icon": "raketenschauer",
+    "sound": "faehigkeit_raketenschauer"
+   },
+   "look": {
+    "leitfarbe": "#FF7A1A",
+    "zweitfarbe": "#D7263D",
+    "fell": "#9C8467",
+    "accessoire": "gehoerschutz",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Gehörschutz drauf, Raketen drin!",
+    "Countdown läuft: drei, zwei, eins!",
+    "Ich treffe sogar Flieger, versprochen."
+   ],
+   "verkaufSpruch": "Ich heb ab zu neuen Ufern. Tschüss!"
+  },
+  {
+   "id": "T12",
+   "name": "Minen-Legger",
+   "kategorie": "Explosiv",
+   "rolle": "Legt Minen auf den Weg, trifft alle, auch Getarnte.",
+   "beschreibung": "Verteilt Minen auf dem Weg, die beim Drauftreten hochgehen.",
+   "kosten": 360,
+   "reichweite": 4.0,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "explosion",
+    "schaden": 3,
+    "rate": 0.4545,
+    "durchschlag": 0,
+    "typ": "minen",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false,
+    "flaeche": 0.9,
+    "minenMax": 8
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 0.9,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Sprengkraft",
+    "B": "Logistik",
+    "C": "Spezialminen"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T12A1",
+      "name": "Große Mine",
+      "text": "Explosionsradius 1,3.",
+      "icon": "mine",
+      "sound": "up_t12a1",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 1.3
+       }
+      ],
+      "optik": "mine"
+     },
+     {
+      "id": "T12A2",
+      "name": "Schwere Ladung",
+      "text": "5 Schaden pro Mine.",
+      "icon": "granate",
+      "sound": "up_t12a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T12A3",
+      "name": "Doppelmine",
+      "text": "Jede Mine explodiert zweimal, im Abstand von 0,5 s.",
+      "icon": "mine",
+      "sound": "up_t12a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "doppelZuendung",
+        "param": {
+         "abstand": 0.5
+        }
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T12A4",
+      "name": "Streumine",
+      "text": "Jede Explosion verstreut zusätzlich 5 Splitter.",
+      "icon": "stern",
+      "sound": "up_t12a4",
+      "effekte": [
+       {
+        "stat": "splitter",
+        "modus": "set",
+        "wert": 5
+       },
+       {
+        "stat": "splitterSchaden",
+        "modus": "set",
+        "wert": 1
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T12A5",
+      "name": "Megamine",
+      "text": "12 Schaden, Radius 2, aber nur alle 12 s und höchstens 3 Minen.",
+      "icon": "krone",
+      "sound": "up_t12a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 12
+       },
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.0
+       },
+       {
+        "stat": "rate",
+        "modus": "set",
+        "wert": 0.0833
+       },
+       {
+        "stat": "minenMax",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T12B1",
+      "name": "Schnellleger",
+      "text": "Eine Mine alle 1,6 Sekunden.",
+      "icon": "uhr",
+      "sound": "up_t12b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 0.625
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T12B2",
+      "name": "Magazin",
+      "text": "Bis zu 14 Minen gleichzeitig.",
+      "icon": "rucksack",
+      "sound": "up_t12b2",
+      "effekte": [
+       {
+        "stat": "minenMax",
+        "modus": "max",
+        "wert": 14
+       }
+      ],
+      "optik": "rucksack"
+     },
+     {
+      "id": "T12B3",
+      "name": "Automaten",
+      "text": "Eine Mine pro Sekunde.",
+      "icon": "zahnrad",
+      "sound": "up_t12b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.0
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T12B4",
+      "name": "Dauerlieferung",
+      "text": "Eine Mine alle 0,7 s, bis zu 20 Minen.",
+      "icon": "motor",
+      "sound": "up_t12b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.4286
+       },
+       {
+        "stat": "minenMax",
+        "modus": "max",
+        "wert": 20
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T12B5",
+      "name": "Minenfabrik",
+      "text": "Eine Mine alle 0,4 s, bis zu 30 Minen.",
+      "icon": "kessel",
+      "sound": "up_t12b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 2.5
+       },
+       {
+        "stat": "minenMax",
+        "modus": "max",
+        "wert": 30
+       }
+      ],
+      "optik": "kessel"
+     }
+    ],
+    "C": [
+     {
+      "id": "T12C1",
+      "name": "Klebemine",
+      "text": "Getroffene sind 2 s lang um 50 % langsamer.",
+      "icon": "harz",
+      "sound": "up_t12c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.5,
+         "dauer": 2
+        }
+       }
+      ],
+      "optik": "harz"
+     },
+     {
+      "id": "T12C2",
+      "name": "Frostmine",
+      "text": "Friert Getroffene 1 s ein.",
+      "icon": "flocke",
+      "sound": "up_t12c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "frost",
+        "param": {
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "flocke"
+     },
+     {
+      "id": "T12C3",
+      "name": "Säuremine",
+      "text": "Hinterlässt 4 s lang eine Säurepfütze.",
+      "icon": "tropfen",
+      "sound": "up_t12c3",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "zoneRadius",
+        "modus": "set",
+        "wert": 1.0
+       },
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "zoneArt",
+        "modus": "set",
+        "wert": "saeure"
+       },
+       {
+        "stat": "zoneIntervall",
+        "modus": "set",
+        "wert": 0.5
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T12C4",
+      "name": "Magnetmine",
+      "text": "Zieht Rostlinge im Radius 1,5 an: +1 Schaden je Angezogenem.",
+      "icon": "magnet",
+      "sound": "up_t12c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "magnet",
+        "param": {
+         "radius": 1.5
+        }
+       }
+      ],
+      "optik": "magnet"
+     },
+     {
+      "id": "T12C5",
+      "name": "Sturmmine",
+      "text": "Jede Explosion zündet Minen im Radius 1,5 mit.",
+      "icon": "kette",
+      "sound": "up_t12c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "kettenzuendung",
+        "param": {
+         "radius": 1.5
+        }
+       }
+      ],
+      "optik": "kette"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Minenfeld",
+    "text": "12 Minen liegen sofort verteilt auf dem Weg.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "minen",
+     "anzahl": 12
+    },
+    "id": "T12_minenfeld",
+    "icon": "minenfeld",
+    "sound": "faehigkeit_minenfeld"
+   },
+   "look": {
+    "leitfarbe": "#7A8B3A",
+    "zweitfarbe": "#F2C94C",
+    "fell": "#8A6A4A",
+    "accessoire": "minenhelm",
+    "silhouette": "klein"
+   },
+   "platzierSprueche": [
+    "Helm auf, Kabel sortiert!",
+    "Bitte nur auf die Minen treten, die ich lege.",
+    "Der Weg wird heute etwas knallig."
+   ],
+   "verkaufSpruch": "Alle Minen eingesammelt? Fast. Tschüss!"
+  },
+  {
+   "id": "T13",
+   "name": "Mörser-Mandrill",
+   "kategorie": "Explosiv",
+   "rolle": "Artillerie über die ganze Karte, mit Mindestreichweite.",
+   "beschreibung": "Schießt Granaten über die ganze Karte, aber nie ganz in die Nähe.",
+   "kosten": 900,
+   "reichweite": 40,
+   "fussabdruck": "gross",
+   "platzierung": "land",
+   "angriff": {
+    "art": "explosion",
+    "schaden": 5,
+    "rate": 0.35,
+    "durchschlag": 0,
+    "typ": "wurf",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false,
+    "flaeche": 1.6,
+    "projektilTempo": 9,
+    "minReichweite": 3,
+    "flags": [
+     "manuell"
+    ]
+   },
+   "pfadFaktor": {
+    "A": 1.1,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Kaliber",
+    "B": "Feuerrate",
+    "C": "Spezial"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T13A1",
+      "name": "Größeres Kaliber",
+      "text": "Explosionsradius 2,0.",
+      "icon": "granate",
+      "sound": "up_t13a1",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.0
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T13A2",
+      "name": "Schwere Granate",
+      "text": "8 Schaden pro Granate.",
+      "icon": "kugel",
+      "sound": "up_t13a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 8
+       }
+      ],
+      "optik": "kugel"
+     },
+     {
+      "id": "T13A3",
+      "name": "Streugranate",
+      "text": "6 Submunitionen mit je 2 Schaden.",
+      "icon": "stern",
+      "sound": "up_t13a3",
+      "effekte": [
+       {
+        "stat": "splitter",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "stat": "splitterSchaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T13A4",
+      "name": "Schockgranate",
+      "text": "Getroffene halten 1 s an. Schaltet Dauerfeuer frei.",
+      "icon": "blitz",
+      "sound": "up_t13a4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T13A5",
+      "name": "Hammer",
+      "text": "20 Schaden, Radius 2,4, +50 % gegen Bosse und Wächter.",
+      "icon": "hammer",
+      "sound": "up_t13a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 20
+       },
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.4
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.5
+        }
+       }
+      ],
+      "optik": "hammer"
+     }
+    ],
+    "B": [
+     {
+      "id": "T13B1",
+      "name": "Schnelllader",
+      "text": "+30 % Feuerrate.",
+      "icon": "uhr",
+      "sound": "up_t13b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T13B2",
+      "name": "Zwei Rohre",
+      "text": "2 Granaten pro Schuss.",
+      "icon": "pfeile",
+      "sound": "up_t13b2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T13B3",
+      "name": "Automatik",
+      "text": "Feuerrate ×1,6.",
+      "icon": "zahnrad",
+      "sound": "up_t13b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T13B4",
+      "name": "Granatfeuer",
+      "text": "Feuerrate ×1,5.",
+      "icon": "motor",
+      "sound": "up_t13b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T13B5",
+      "name": "Artillerie",
+      "text": "4 Rohre, Feuerrate mindestens 1,4.",
+      "icon": "krone",
+      "sound": "up_t13b5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.4
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "C": [
+     {
+      "id": "T13C1",
+      "name": "Leuchtgranate",
+      "text": "Leuchtfläche (Radius 1,8, 4 s) markiert und zeigt Getarnte.",
+      "icon": "lampe",
+      "sound": "up_t13c1",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.8
+       },
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 4
+       },
+       {
+        "modus": "status",
+        "status": "mark",
+        "param": {
+         "dauer": 1
+        },
+        "ort": "zone"
+       },
+       {
+        "modus": "status",
+        "status": "enthuellen",
+        "param": {
+         "dauer": 1
+        },
+        "ort": "zone"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "zoneOptik",
+        "param": {
+         "art": 6
+        }
+       }
+      ],
+      "optik": "lampe"
+     },
+     {
+      "id": "T13C2",
+      "name": "Säuregranate",
+      "text": "Die Fläche wird 5 s lang zur Säurepfütze.",
+      "icon": "tropfen",
+      "sound": "up_t13c2",
+      "effekte": [
+       {
+        "stat": "zoneArt",
+        "modus": "set",
+        "wert": "saeure"
+       },
+       {
+        "stat": "zoneSchaden",
+        "modus": "max",
+        "wert": 1
+       },
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 5
+       },
+       {
+        "modus": "spezial",
+        "spezial": "zoneOptik",
+        "param": {
+         "art": 0
+        }
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T13C3",
+      "name": "Hitzegranate",
+      "text": "Getroffene brennen 3 s.",
+      "icon": "flamme",
+      "sound": "up_t13c3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 3,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T13C4",
+      "name": "Klebegranate",
+      "text": "Getroffene sind 3 s lang um 60 % langsamer.",
+      "icon": "harz",
+      "sound": "up_t13c4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.6,
+         "dauer": 3
+        }
+       }
+      ],
+      "optik": "harz"
+     },
+     {
+      "id": "T13C5",
+      "name": "Flächenverbot",
+      "text": "6 s Absperrfeld: Rostlinge −40 % Tempo, +20 % Eingangsschaden.",
+      "icon": "fahne",
+      "sound": "up_t13c5",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 6
+       },
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.4,
+         "dauer": 0.7
+        },
+        "ort": "zone"
+       },
+       {
+        "modus": "status",
+        "status": "schwach",
+        "param": {
+         "staerke": 0.2,
+         "dauer": 0.7
+        },
+        "ort": "zone"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "zoneOptik",
+        "param": {
+         "art": 5
+        }
+       }
+      ],
+      "optik": "fahne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Dauerfeuer",
+    "text": "6 Granaten in 6 Sekunden auf das gewählte Ziel.",
+    "beschreibungsPfad": "A",
+    "dauer": 6,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "einschlaege",
+     "ziel": "ziel",
+     "anzahl": 6,
+     "dauer": 6,
+     "radius": 2.0,
+     "luft": false
+    },
+    "id": "T13_dauerfeuer",
+    "icon": "dauerfeuer",
+    "sound": "faehigkeit_dauerfeuer"
+   },
+   "look": {
+    "leitfarbe": "#2F5DA8",
+    "zweitfarbe": "#C8323C",
+    "fell": "#5A4A3A",
+    "accessoire": "stahlhelm",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Rohr ausgerichtet, Helm sitzt!",
+    "Ich schieße über die ganze Karte. Ehrlich.",
+    "Zu nah? Dann muss das jemand anderes machen."
+   ],
+   "verkaufSpruch": "Das Rohr bleibt kalt. Bis bald!"
+  },
+  {
+   "id": "T14",
+   "name": "Feuerwerks-Kapuziner",
+   "kategorie": "Explosiv",
+   "rolle": "Streufeuer mit Hitze und Flächenbrand, spektakulär.",
+   "beschreibung": "Schießt bunte Funkensalven, die Rostlinge in Brand setzen.",
+   "kosten": 560,
+   "reichweite": 4.8,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "hitze",
+    "schaden": 1,
+    "rate": 0.6,
+    "durchschlag": 0,
+    "typ": "wurf",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "flaeche": 0.5,
+    "projektile": 6,
+    "streuung": 1.0,
+    "projektilTempo": 8
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Prunk",
+    "B": "Brand",
+    "C": "Spezialeffekte"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T14A1",
+      "name": "Größere Raketen",
+      "text": "Funkenradius 0,8.",
+      "icon": "feuerwerk",
+      "sound": "up_t14a1",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 0.8
+       }
+      ],
+      "optik": "feuerwerk"
+     },
+     {
+      "id": "T14A2",
+      "name": "Mehr Funken",
+      "text": "9 Funken pro Salve.",
+      "icon": "stern",
+      "sound": "up_t14a2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 9
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T14A3",
+      "name": "Doppelsalve",
+      "text": "Zwei Salven kurz hintereinander.",
+      "icon": "pfeile",
+      "sound": "up_t14a3",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T14A4",
+      "name": "Feuerwerkskünstler",
+      "text": "14 Funken mit je 2 Schaden. Schaltet Silvester frei.",
+      "icon": "sonne",
+      "sound": "up_t14a4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 14
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "sonne"
+     },
+     {
+      "id": "T14A5",
+      "name": "Großes Finale",
+      "text": "Jede 5. Salve ist ein Finale mit 40 Funken.",
+      "icon": "krone",
+      "sound": "up_t14a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "finale",
+        "param": {
+         "n": 5,
+         "funken": 40,
+         "radius": 1.2,
+         "faktor": 1
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T14B1",
+      "name": "Zündschnur",
+      "text": "Getroffene brennen 3 s.",
+      "icon": "seil",
+      "sound": "up_t14b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 3,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T14B2",
+      "name": "Dauerglut",
+      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden.",
+      "icon": "glut",
+      "sound": "up_t14b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "intervall": 0.25
+        }
+       }
+      ],
+      "optik": "glut"
+     },
+     {
+      "id": "T14B3",
+      "name": "Phosphor",
+      "text": "Brennen springt auf Rostlinge im Radius 0,8 über.",
+      "icon": "flamme",
+      "sound": "up_t14b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "statusSprung",
+        "param": {
+         "radius": 0.8,
+         "status": [
+          "brand"
+         ]
+        }
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T14B4",
+      "name": "Flammenregen",
+      "text": "Der Boden brennt nach dem Einschlag 3 s weiter.",
+      "icon": "glut",
+      "sound": "up_t14b4",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "zoneRadius",
+        "modus": "set",
+        "wert": 0.6
+       },
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "zoneArt",
+        "modus": "set",
+        "wert": "hitze"
+       },
+       {
+        "stat": "zoneIntervall",
+        "modus": "set",
+        "wert": 0.5
+       }
+      ],
+      "optik": "kessel"
+     },
+     {
+      "id": "T14B5",
+      "name": "Feuersturm",
+      "text": "Feuerzonen 6 s, Radius 1,6, doppelter Schaden gegen Gedämpfte.",
+      "icon": "sonne",
+      "sound": "up_t14b5",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 6
+       },
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.6
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gedaempft",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T14C1",
+      "name": "Blendraketen",
+      "text": "Getroffene sind 0,5 s lang 30 % langsamer.",
+      "icon": "lampe",
+      "sound": "up_t14c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.3,
+         "dauer": 0.5
+        }
+       }
+      ],
+      "optik": "lampe"
+     },
+     {
+      "id": "T14C2",
+      "name": "Nebelraketen",
+      "text": "Getroffene sind 4 s lang enthüllt.",
+      "icon": "wolke",
+      "sound": "up_t14c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "enthuellen",
+        "param": {
+         "dauer": 4
+        }
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T14C3",
+      "name": "Knallkörper",
+      "text": "Zusätzlich 1 Explosionsschaden im Radius 0,6.",
+      "icon": "granate",
+      "sound": "up_t14c3",
+      "effekte": [
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "zweitRadius",
+        "modus": "set",
+        "wert": 0.6
+       },
+       {
+        "stat": "zweitArt",
+        "modus": "set",
+        "wert": "explosion"
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T14C4",
+      "name": "Zeitzünder",
+      "text": "Funken explodieren nach 1 s noch einmal (Radius 1,0).",
+      "icon": "uhr",
+      "sound": "up_t14c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "zeitzuender",
+        "param": {
+         "verzoegerung": 1,
+         "radius": 1.0
+        }
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T14C5",
+      "name": "Regenbogen-Salve",
+      "text": "Jeder Funke wählt eine Schadensart, gegen die das Ziel nicht immun ist.",
+      "icon": "prisma",
+      "sound": "up_t14c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "regenbogen",
+        "param": {
+         "arten": [
+          "hitze",
+          "energie",
+          "frost",
+          "saeure",
+          "natur"
+         ]
+        }
+       }
+      ],
+      "optik": "prisma"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Silvester",
+    "text": "8 s lang jede Sekunde eine Großsalve mit 40 Funken.",
+    "beschreibungsPfad": "A",
+    "dauer": 8,
+    "abklingzeit": 50,
+    "wirkung": {
+     "typ": "einschlaege",
+     "ziel": "ziel",
+     "anzahl": 8,
+     "dauer": 8,
+     "radius": 1.2,
+     "schaden": 2,
+     "art": "hitze",
+     "funken": 40
+    },
+    "id": "T14_silvester",
+    "icon": "silvester",
+    "sound": "faehigkeit_silvester"
+   },
+   "look": {
+    "leitfarbe": "#D62828",
+    "zweitfarbe": "#F7B32B",
+    "fell": "#6E4B2E",
+    "accessoire": "zylinder",
+    "silhouette": "klein"
+   },
+   "platzierSprueche": [
+    "Zylinder auf, Lunte an!",
+    "Gleich wird's bunt am Himmel.",
+    "Applaus bitte erst nach dem Finale."
+   ],
+   "verkaufSpruch": "Die Show ist aus. Danke, danke!"
+  },
+  {
+   "id": "T15",
+   "name": "Frost-Kühler",
+   "kategorie": "Elemente",
+   "rolle": "Verlangsamer und Einfrierer mit ungerichtetem Kältepuls.",
+   "beschreibung": "Schickt Kältepulse, die alles ringsum bremsen und manchmal einfrieren.",
+   "kosten": 340,
+   "reichweite": 3.2,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "frost",
+    "schaden": 1,
+    "rate": 0.714,
+    "durchschlag": 0,
+    "typ": "puls",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "status": {
+     "langsam": {
+      "staerke": 0.35,
+      "dauer": 2
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Kälte",
+    "B": "Bruch",
+    "C": "Technik"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T15A1",
+      "name": "Größeres Kältefeld",
+      "text": "+0,5 Radius.",
+      "icon": "flocke",
+      "sound": "up_t15a1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.5
+       }
+      ],
+      "optik": "flocke"
+     },
+     {
+      "id": "T15A2",
+      "name": "Tiefkühlung",
+      "text": "Verlangsamung 50 %.",
+      "icon": "kristall",
+      "sound": "up_t15a2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.5
+        }
+       }
+      ],
+      "optik": "kristall"
+     },
+     {
+      "id": "T15A3",
+      "name": "Eissplitter",
+      "text": "2 Frostschaden pro Puls.",
+      "icon": "kristall",
+      "sound": "up_t15a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T15A4",
+      "name": "Kältekammer",
+      "text": "Radius 4,4; 15 % Chance pro Puls, 1 s einzufrieren.",
+      "icon": "kessel",
+      "sound": "up_t15a4",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "max",
+        "wert": 4.4
+       },
+       {
+        "modus": "status",
+        "status": "frost",
+        "param": {
+         "chance": 0.15,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "kessel"
+     },
+     {
+      "id": "T15A5",
+      "name": "Absolute Null",
+      "text": "Ein Puls alle 0,7 s, Eingefrorene nehmen +2 Schaden.",
+      "icon": "krone",
+      "sound": "up_t15a5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.4286
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gefroren",
+         "plus": 2
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T15B1",
+      "name": "Sprödes Material",
+      "text": "Eingefrorene nehmen +1 Schaden.",
+      "icon": "hammer",
+      "sound": "up_t15b1",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gefroren",
+         "plus": 1
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T15B2",
+      "name": "Kältestoß",
+      "text": "30 % Chance pro Puls, 1 s einzufrieren.",
+      "icon": "flocke",
+      "sound": "up_t15b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "frost",
+        "param": {
+         "chance": 0.3,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "flocke"
+     },
+     {
+      "id": "T15B3",
+      "name": "Eisklirren",
+      "text": "Zerbrechendes Eis splittert: 3 Schaden im Radius 1.",
+      "icon": "kristall",
+      "sound": "up_t15b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "eisklirren",
+        "param": {
+         "radius": 1.0,
+         "schaden": 3
+        }
+       }
+      ],
+      "optik": "kristall"
+     },
+     {
+      "id": "T15B4",
+      "name": "Permafrost",
+      "text": "Einfrieren hält 2 s.",
+      "icon": "schild",
+      "sound": "up_t15b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "frost",
+        "param": {
+         "dauer": 2
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T15B5",
+      "name": "Gefrierbruch",
+      "text": "Eingefrorene zerspringen und frieren ihre Umgebung 1 s ein.",
+      "icon": "stern",
+      "sound": "up_t15b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "gefrierbruch",
+        "param": {
+         "radius": 1.5,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "C": [
+     {
+      "id": "T15C1",
+      "name": "Raureif",
+      "text": "Getarnte in der Reichweite sind für alle Türme sichtbar.",
+      "icon": "auge",
+      "sound": "up_t15c1",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "enthuellen": true
+        }
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T15C2",
+      "name": "Kältedämpfung",
+      "text": "Eingefrorene verlieren 3 s lang ihre Auren.",
+      "icon": "schild",
+      "sound": "up_t15c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "aurasperre",
+        "param": {
+         "nurGefroren": true,
+         "dauer": 3
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T15C3",
+      "name": "Kühlschleife",
+      "text": "+30 % Pulsrate.",
+      "icon": "zahnrad",
+      "sound": "up_t15c3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T15C4",
+      "name": "Eisnadeln",
+      "text": "Zusätzlich 3 Eisnadeln (2 Frost, Durchschlag 2) bis 5,5 weit.",
+      "icon": "bolzen",
+      "sound": "up_t15c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "nadeln",
+        "param": {
+         "anzahl": 3,
+         "reichweite": 5.5,
+         "schaden": 2,
+         "durchschlag": 2,
+         "art": "frost"
+        }
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T15C5",
+      "name": "Frostkern",
+      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden.",
+      "icon": "kessel",
+      "sound": "up_t15c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "art": "frost",
+         "faktor": 0.5
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Eiszeit",
+    "text": "Alle Rostlinge im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "flaeche",
+     "radius": 6,
+     "status": {
+      "frost": {
+       "dauer": 2,
+       "bossDauer": 1
+      }
+     }
+    },
+    "id": "T15_eiszeit",
+    "icon": "eiszeit",
+    "sound": "faehigkeit_eiszeit"
+   },
+   "look": {
+    "leitfarbe": "#8FD3F4",
+    "zweitfarbe": "#DFF4FF",
+    "fell": "#C9B79C",
+    "accessoire": "pelzkapuze",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Kühlaggregat läuft, Bart gefroren!",
+    "Hier wird's frostig, zieht euch warm an.",
+    "Ich bin die Ruhe selbst. Eiskalt."
+   ],
+   "verkaufSpruch": "Ich taue jetzt woanders auf. Tschüss!"
+  },
+  {
+   "id": "T16",
+   "name": "Flammen-Schmied",
+   "kategorie": "Elemente",
+   "rolle": "Starker Nahbereichs-Flammenwerfer mit Brandstatus.",
+   "beschreibung": "Speit einen Flammenkegel auf alles, was zu nah an die Esse kommt.",
+   "kosten": 480,
+   "reichweite": 2.6,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "hitze",
+    "schaden": 1,
+    "rate": 4,
+    "durchschlag": 1,
+    "typ": "kegel",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "kegel": 70
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Intensität",
+    "B": "Brand",
+    "C": "Schmiedekunst"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T16A1",
+      "name": "Breiter Kegel",
+      "text": "Der Flammenkegel wird 100° breit.",
+      "icon": "flamme",
+      "sound": "up_t16a1",
+      "effekte": [
+       {
+        "stat": "kegel",
+        "modus": "max",
+        "wert": 100
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T16A2",
+      "name": "Heißere Flamme",
+      "text": "2 Schaden pro Tick.",
+      "icon": "glut",
+      "sound": "up_t16a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "glut"
+     },
+     {
+      "id": "T16A3",
+      "name": "Weißglut",
+      "text": "+0,6 Reichweite, ein Tick alle 0,2 s.",
+      "icon": "sonne",
+      "sound": "up_t16a3",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.6
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 5
+       }
+      ],
+      "optik": "sonne"
+     },
+     {
+      "id": "T16A4",
+      "name": "Schmelzfeuer",
+      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden).",
+      "icon": "kessel",
+      "sound": "up_t16a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "art": "hitze",
+         "faktor": 0.5
+        }
+       }
+      ],
+      "optik": "kessel"
+     },
+     {
+      "id": "T16A5",
+      "name": "Inferno",
+      "text": "5 Schaden pro Tick, ein Tick alle 0,15 s.",
+      "icon": "krone",
+      "sound": "up_t16a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 6.667
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T16B1",
+      "name": "Brennöl",
+      "text": "Getroffene brennen 4 s.",
+      "icon": "kanister",
+      "sound": "up_t16b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 4,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "kanister"
+     },
+     {
+      "id": "T16B2",
+      "name": "Haftfeuer",
+      "text": "Brennen springt auf Rostlinge im Radius 0,6 über.",
+      "icon": "flamme",
+      "sound": "up_t16b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "statusSprung",
+        "param": {
+         "radius": 0.6,
+         "status": [
+          "brand"
+         ]
+        }
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T16B3",
+      "name": "Dauerbrand",
+      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden.",
+      "icon": "glut",
+      "sound": "up_t16b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "intervall": 0.25
+        }
+       }
+      ],
+      "optik": "glut"
+     },
+     {
+      "id": "T16B4",
+      "name": "Feuerlache",
+      "text": "Der Boden am Ziel brennt 4 s.",
+      "icon": "glut",
+      "sound": "up_t16b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "feuerlache",
+        "param": {
+         "intervall": 1,
+         "dauer": 4,
+         "radius": 0.8,
+         "schaden": 1
+        }
+       }
+      ],
+      "optik": "kessel"
+     },
+     {
+      "id": "T16B5",
+      "name": "Flächenbrand",
+      "text": "Feuerzonen mit Radius 1,8 für 6 s, Brennende zünden Nachbarn an.",
+      "icon": "sonne",
+      "sound": "up_t16b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "feuerlache",
+        "param": {
+         "radius": 1.8,
+         "dauer": 6
+        }
+       },
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "ansteckend": 1.2
+        }
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T16C1",
+      "name": "Stahlschürze",
+      "text": "+0,4 Reichweite.",
+      "icon": "schild",
+      "sound": "up_t16c1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.4
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T16C2",
+      "name": "Rauchwerk",
+      "text": "Rauch macht Getarnte im Kegel sichtbar.",
+      "icon": "wolke",
+      "sound": "up_t16c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T16C3",
+      "name": "Heißmetall",
+      "text": "Eingefrorene und Verwurzelte nehmen dreifachen Hitzeschaden.",
+      "icon": "hammer",
+      "sound": "up_t16c3",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gefroren",
+         "faktor": 3
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "verwurzelt",
+         "faktor": 3
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T16C4",
+      "name": "Glühende Kugeln",
+      "text": "Alle 3 s fliegt ein Glühklumpen (4 Hitze, Radius 0,8) bis 6 weit.",
+      "icon": "kugel",
+      "sound": "up_t16c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "gluehkugel",
+        "param": {
+         "intervall": 3,
+         "reichweite": 6,
+         "radius": 0.8,
+         "schaden": 4
+        }
+       }
+      ],
+      "optik": "kugel"
+     },
+     {
+      "id": "T16C5",
+      "name": "Hochofen",
+      "text": "Ignoriert Dämpfung, doppelter Schaden gegen Hüllen ab 3 HP.",
+      "icon": "kessel",
+      "sound": "up_t16c5",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "huelle3",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "kessel"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Drachenatem",
+    "text": "5 s lang: Kegel 140°, +1,5 Reichweite, ein Tick alle 0,1 s.",
+    "beschreibungsPfad": "A",
+    "dauer": 5,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "statsWaehrend",
+     "effekte": [
+      {
+       "stat": "kegel",
+       "modus": "max",
+       "wert": 140
+      },
+      {
+       "stat": "reichweite",
+       "modus": "add",
+       "wert": 1.5
+      },
+      {
+       "stat": "rate",
+       "modus": "max",
+       "wert": 10
+      }
+     ]
+    },
+    "id": "T16_drachenatem",
+    "icon": "drachenatem",
+    "sound": "faehigkeit_drachenatem"
+   },
+   "look": {
+    "leitfarbe": "#FF6B1A",
+    "zweitfarbe": "#4A3B32",
+    "fell": "#7A4E2D",
+    "accessoire": "schutzmaske",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Esse heiß, Maske auf!",
+    "Ich schmiede heute Rostling-Pfannkuchen.",
+    "Wer zu nah kommt, wird angewärmt."
+   ],
+   "verkaufSpruch": "Feuer aus, Schürze ab. Bis bald!"
+  },
+  {
+   "id": "T17",
+   "name": "Säure-Chemiker",
+   "kategorie": "Elemente",
+   "rolle": "Pfützen auf dem Weg, bricht Immunitäten durch Verätzung.",
+   "beschreibung": "Wirft Säurekolben, die zischende Pfützen auf dem Weg hinterlassen.",
+   "kosten": 450,
+   "reichweite": 4.4,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "saeure",
+    "schaden": 0,
+    "rate": 0.5,
+    "durchschlag": 0,
+    "typ": "wurf",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false,
+    "flaeche": 0.8,
+    "projektilTempo": 7,
+    "zone": {
+     "radius": 0.8,
+     "dauer": 6,
+     "intervall": 0.5,
+     "schaden": 1,
+     "art": "saeure"
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.2
+   },
+   "pfadNamen": {
+    "A": "Konzentration",
+    "B": "Rostfraß",
+    "C": "Verteilung"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T17A1",
+      "name": "Größere Pfütze",
+      "text": "Pfützenradius 1,1.",
+      "icon": "tropfen",
+      "sound": "up_t17a1",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.1
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T17A2",
+      "name": "Starke Säure",
+      "text": "2 Schaden pro Tick.",
+      "icon": "kolben",
+      "sound": "up_t17a2",
+      "effekte": [
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "kolben"
+     },
+     {
+      "id": "T17A3",
+      "name": "Lange Wirkung",
+      "text": "Pfützen halten 10 s.",
+      "icon": "uhr",
+      "sound": "up_t17a3",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 10
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T17A4",
+      "name": "Ätzsee",
+      "text": "Radius 1,8, 3 Schaden pro Tick. Schaltet Säureflut frei.",
+      "icon": "kessel",
+      "sound": "up_t17a4",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.8
+       },
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "kessel"
+     },
+     {
+      "id": "T17A5",
+      "name": "Königssäure",
+      "text": "5 Schaden pro Tick, ignoriert Resistenz, jeder Tick verätzt.",
+      "icon": "krone",
+      "sound": "up_t17a5",
+      "effekte": [
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 5
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertResistenz"
+       },
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "stapel": 1,
+         "max": 3,
+         "dauer": 5
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T17B1",
+      "name": "Rostfraß",
+      "text": "Die Pfütze verätzt: 1 Stapel Verätzt.",
+      "icon": "tropfen",
+      "sound": "up_t17b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "stapel": 1,
+         "dauer": 5,
+         "max": 1
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T17B2",
+      "name": "Schneller Stapel",
+      "text": "Wer in der Pfütze steht, sammelt Verätzt-Stapel bis zu 3.",
+      "icon": "kette",
+      "sound": "up_t17b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "max": 3
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T17B3",
+      "name": "Immunitätsbrecher",
+      "text": "Verätzt hält 8 s.",
+      "icon": "schild",
+      "sound": "up_t17b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "dauer": 8
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T17B4",
+      "name": "Zersetzung",
+      "text": "Verätzte verlieren alle 2 s 1 Hülle-HP.",
+      "icon": "virus",
+      "sound": "up_t17b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "zerfall": 2
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "virus"
+     },
+     {
+      "id": "T17B5",
+      "name": "Totalzerfall",
+      "text": "Jeder Verätzt-Stapel erhöht den Eingangsschaden um 25 %.",
+      "icon": "stern",
+      "sound": "up_t17b5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "bonus": 0.25
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "C": [
+     {
+      "id": "T17C1",
+      "name": "Schnellwurf",
+      "text": "+40 % Wurfrate.",
+      "icon": "feder",
+      "sound": "up_t17c1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T17C2",
+      "name": "Doppelkolben",
+      "text": "2 Kolben pro Wurf.",
+      "icon": "kolben",
+      "sound": "up_t17c2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "kolben"
+     },
+     {
+      "id": "T17C3",
+      "name": "Weitwurf",
+      "text": "+1 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t17c3",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T17C4",
+      "name": "Sprühwolke",
+      "text": "Jeder Kolben setzt eine 3-s-Wolke frei, die auch Flieger trifft.",
+      "icon": "wolke",
+      "sound": "up_t17c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "wolke",
+        "param": {
+         "dauer": 3,
+         "radius": 1.0,
+         "schaden": 1,
+         "art": "saeure"
+        }
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T17C5",
+      "name": "Säureregen",
+      "text": "Legt alle 2 s von selbst eine Pfütze auf den Weg.",
+      "icon": "tropfen",
+      "sound": "up_t17c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "autoZone",
+        "param": {
+         "intervall": 2,
+         "anzahl": 1
+        }
+       }
+      ],
+      "optik": "sonne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Säureflut",
+    "text": "5 große Säurepfützen auf dem Weg in Reichweite.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "zonen",
+     "ziel": "weg",
+     "anzahl": 5,
+     "radius": 1.8,
+     "dauerZone": 8,
+     "schaden": 3,
+     "art": "saeure",
+     "intervall": 0.5,
+     "optik": 0
+    },
+    "id": "T17_saeureflut",
+    "icon": "saeureflut",
+    "sound": "faehigkeit_saeureflut"
+   },
+   "look": {
+    "leitfarbe": "#B5D33D",
+    "zweitfarbe": "#7B3FA0",
+    "fell": "#A0805A",
+    "accessoire": "tropfenbrille",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Kolben geschüttelt, nicht gerührt!",
+    "Vorsicht, frisch gewischt. Mit Säure.",
+    "Rost trifft Säure. Rost verliert."
+   ],
+   "verkaufSpruch": "Labor wird geräumt. Tschüssi!"
+  },
+  {
+   "id": "T18",
+   "name": "Harz-Sammler",
+   "kategorie": "Elemente",
+   "rolle": "Verlangsamer mit Panzerbruch-Effekt (Klebrig).",
+   "beschreibung": "Spritzt Harzklumpen, die Rostlinge verkleben und mürbe machen.",
+   "kosten": 280,
+   "reichweite": 4.0,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "wucht",
+    "schaden": 0,
+    "rate": 1.2,
+    "durchschlag": 1,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "projektilTempo": 11,
+    "status": {
+     "klebrig": {
+      "staerke": 0.55,
+      "dauer": 3
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 0.9,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Klebkraft",
+    "B": "Panzerbruch",
+    "C": "Schnelligkeit"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T18A1",
+      "name": "Dickes Harz",
+      "text": "Klebrig hält 5 s.",
+      "icon": "harz",
+      "sound": "up_t18a1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "dauer": 5
+        }
+       }
+      ],
+      "optik": "harz"
+     },
+     {
+      "id": "T18A2",
+      "name": "Superkleber",
+      "text": "Verlangsamung 70 %.",
+      "icon": "eimer",
+      "sound": "up_t18a2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "staerke": 0.7
+        }
+       }
+      ],
+      "optik": "eimer"
+     },
+     {
+      "id": "T18A3",
+      "name": "Zähes Harz",
+      "text": "Klebrig wirkt auch auf Rostlinge im Radius 0,8 ums Ziel.",
+      "icon": "tropfen",
+      "sound": "up_t18a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "statusSprung",
+        "param": {
+         "radius": 0.8,
+         "status": [
+          "klebrig"
+         ]
+        }
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T18A4",
+      "name": "Bernsteinfalle",
+      "text": "15 % Chance, das Ziel 1 s festzukleben.",
+      "icon": "kristall",
+      "sound": "up_t18a4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "chance": 0.15,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "kristall"
+     },
+     {
+      "id": "T18A5",
+      "name": "Ewiger Bernstein",
+      "text": "30 % Chance, das Ziel 1,5 s festzukleben.",
+      "icon": "krone",
+      "sound": "up_t18a5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "chance": 0.3,
+         "dauer": 1.5
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T18B1",
+      "name": "Sprödes Harz",
+      "text": "Klebrige nehmen 10 % mehr Schaden.",
+      "icon": "hammer",
+      "sound": "up_t18b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "bonus": 0.1
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T18B2",
+      "name": "Haftmine",
+      "text": "Der Klumpen bleibt 4 s als klebrige Fläche liegen.",
+      "icon": "mine",
+      "sound": "up_t18b2",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "zoneRadius",
+        "modus": "set",
+        "wert": 0.7
+       },
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "staerke": 0.55,
+         "dauer": 0.6
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "mine"
+     },
+     {
+      "id": "T18B3",
+      "name": "Panzerlöser",
+      "text": "Klebrige verlieren ihre Dämpfung.",
+      "icon": "kanister",
+      "sound": "up_t18b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "panzerloeser": true
+        }
+       }
+      ],
+      "optik": "kanister"
+     },
+     {
+      "id": "T18B4",
+      "name": "Rostharz",
+      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt.",
+      "icon": "tropfen",
+      "sound": "up_t18b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "saeure",
+        "param": {
+         "stapel": 1,
+         "dauer": 5,
+         "max": 1
+        }
+       }
+      ],
+      "optik": "tropfen"
+     },
+     {
+      "id": "T18B5",
+      "name": "Versiegelung",
+      "text": "Klebrige können keine Auren, Sprünge oder Tarnung nutzen.",
+      "icon": "schild",
+      "sound": "up_t18b5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "klebrig",
+        "param": {
+         "versiegeln": true
+        }
+       }
+      ],
+      "optik": "schild"
+     }
+    ],
+    "C": [
+     {
+      "id": "T18C1",
+      "name": "Schnellspritze",
+      "text": "+30 % Feuerrate.",
+      "icon": "feder",
+      "sound": "up_t18c1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T18C2",
+      "name": "Zweiter Klumpen",
+      "text": "2 Klumpen pro Schuss.",
+      "icon": "pfeile",
+      "sound": "up_t18c2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 10
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T18C3",
+      "name": "Lange Spritze",
+      "text": "+1 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t18c3",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T18C4",
+      "name": "Streuharz",
+      "text": "3 Klumpen im Fächer.",
+      "icon": "stern",
+      "sound": "up_t18c4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 30
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T18C5",
+      "name": "Dauerspritze",
+      "text": "Feuerrate ×2, der Harzstrahl trifft alle in einer Linie.",
+      "icon": "motor",
+      "sound": "up_t18c5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 99
+       }
+      ],
+      "optik": "motor"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Harzflut",
+    "text": "Eine Harzfläche (Radius 3) am Zielpunkt: 8 s lang 80 % Klebrig.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "zielpunkt": true,
+    "wirkung": {
+     "typ": "zonen",
+     "anzahl": 1,
+     "radius": 3,
+     "dauerZone": 8,
+     "status": {
+      "klebrig": {
+       "staerke": 0.8,
+       "dauer": 0.6
+      }
+     },
+     "optik": 3
+    },
+    "id": "T18_harzflut",
+    "icon": "harzflut",
+    "sound": "faehigkeit_harzflut"
+   },
+   "look": {
+    "leitfarbe": "#F0A202",
+    "zweitfarbe": "#8C5A12",
+    "fell": "#9E7650",
+    "accessoire": "kopftuch",
+    "silhouette": "klein"
+   },
+   "platzierSprueche": [
+    "Eimer voll, Spachtel bereit!",
+    "Klebt gut, hält lange.",
+    "Hier bleibt jeder ein bisschen hängen."
+   ],
+   "verkaufSpruch": "Ich kratz noch schnell das Harz ab. Tschüss!"
+  },
+  {
+   "id": "T19",
+   "name": "Scharfschützen-Uakari",
+   "kategorie": "Fernkampf",
+   "rolle": "Globale Reichweite, hoher Einzelschaden, Wirtschaftshelfer.",
+   "beschreibung": "Trifft jeden Rostling auf der Karte, langsam, aber mit Wucht.",
+   "kosten": 650,
+   "reichweite": 40,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 3,
+    "rate": 0.5,
+    "durchschlag": 1,
+    "typ": "hitscan",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false
+   },
+   "pfadFaktor": {
+    "A": 1.1,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Kaliber",
+    "B": "Tempo",
+    "C": "Ziel"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T19A1",
+      "name": "Gezogener Lauf",
+      "text": "5 Schaden pro Schuss.",
+      "icon": "fernrohr",
+      "sound": "up_t19a1",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T19A2",
+      "name": "Panzerbrechend",
+      "text": "Der Schuss durchschlägt 3 Rostlinge.",
+      "icon": "bolzen",
+      "sound": "up_t19a2",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T19A3",
+      "name": "Schwere Kugel",
+      "text": "9 Schaden pro Schuss.",
+      "icon": "kugel",
+      "sound": "up_t19a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 9
+       }
+      ],
+      "optik": "kugel"
+     },
+     {
+      "id": "T19A4",
+      "name": "Großkaliber",
+      "text": "18 Schaden, ignoriert Dämpfung. Schaltet den Todesschuss frei.",
+      "icon": "hammer",
+      "sound": "up_t19a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 18
+       },
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T19A5",
+      "name": "Meisterschuss",
+      "text": "40 Schaden, durchschlägt 5 Rostlinge.",
+      "icon": "krone",
+      "sound": "up_t19a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 40
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T19B1",
+      "name": "Repetierer",
+      "text": "+40 % Feuerrate.",
+      "icon": "zahnrad",
+      "sound": "up_t19b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T19B2",
+      "name": "Magazin",
+      "text": "Zwei Schüsse kurz hintereinander.",
+      "icon": "rucksack",
+      "sound": "up_t19b2",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "rucksack"
+     },
+     {
+      "id": "T19B3",
+      "name": "Halbautomatik",
+      "text": "Feuerrate ×2.",
+      "icon": "motor",
+      "sound": "up_t19b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T19B4",
+      "name": "Schnellfeuer",
+      "text": "Feuerrate ×1,6.",
+      "icon": "uhr",
+      "sound": "up_t19b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T19B5",
+      "name": "Dauerfeuer",
+      "text": "6 Schuss pro Sekunde, +2 Schaden.",
+      "icon": "sonne",
+      "sound": "up_t19b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 2
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T19C1",
+      "name": "Nachtsicht",
+      "text": "Erkennt Tarnung.",
+      "icon": "auge",
+      "sound": "up_t19c1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "auge"
+     },
+     {
+      "id": "T19C2",
+      "name": "Spezialmarkierer",
+      "text": "Treffer markieren das Ziel 4 s.",
+      "icon": "ziel",
+      "sound": "up_t19c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "mark",
+        "param": {
+         "dauer": 4
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T19C3",
+      "name": "Flugabwehr",
+      "text": "Doppelter Schaden gegen Flieger.",
+      "icon": "drohne",
+      "sound": "up_t19c3",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "flieger",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "drohne"
+     },
+     {
+      "id": "T19C4",
+      "name": "Anführer-Treffer",
+      "text": "Im Modus „Erster“ zahlen zerstörte Hüllen +50 % Kerne.",
+      "icon": "muenze",
+      "sound": "up_t19c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "anfuehrer",
+        "param": {
+         "bonus": 0.5
+        }
+       }
+      ],
+      "optik": "muenze"
+     },
+     {
+      "id": "T19C5",
+      "name": "Kopfgeld",
+      "text": "Zerstörte Hüllen zahlen +25 % Kerne, +50 % Schaden gegen Bosse.",
+      "icon": "muenze",
+      "sound": "up_t19c5",
+      "effekte": [
+       {
+        "stat": "kerneBonus",
+        "modus": "add",
+        "wert": 0.25
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.5
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Todesschuss",
+    "text": "Der nächste Schuss macht 60 Schaden (bei Bossen begrenzt).",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 25,
+    "wirkung": {
+     "typ": "naechsterSchuss",
+     "schaden": 60
+    },
+    "id": "T19_todesschuss",
+    "icon": "todesschuss",
+    "sound": "faehigkeit_todesschuss"
+   },
+   "look": {
+    "leitfarbe": "#C0392B",
+    "zweitfarbe": "#6B7A2E",
+    "fell": "#B0703C",
+    "accessoire": "tarnkapuze",
+    "silhouette": "schlank"
+   },
+   "platzierSprueche": [
+    "Fernrohr justiert, Wind geprüft.",
+    "Ich sehe dich. Ja, genau dich.",
+    "Ein Schuss, ein Treffer. Meistens."
+   ],
+   "verkaufSpruch": "Umhang eingepackt. Man sieht sich!"
+  },
+  {
+   "id": "T20",
+   "name": "Armbrust-Veteran",
+   "kategorie": "Fernkampf",
+   "rolle": "Durchschlag in der Linie, solider Dauerbrenner.",
+   "beschreibung": "Schießt schwere Bolzen, die ganze Reihen von Rostlingen durchbohren.",
+   "kosten": 430,
+   "reichweite": 5.4,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 2,
+    "rate": 0.9,
+    "durchschlag": 8,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "projektilTempo": 18
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Kraft",
+    "B": "Geschwindigkeit",
+    "C": "Spezial"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T20A1",
+      "name": "Stahlbogen",
+      "text": "3 Schaden pro Bolzen.",
+      "icon": "bolzen",
+      "sound": "up_t20a1",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T20A2",
+      "name": "Langer Bolzen",
+      "text": "Durchschlägt 14 Rostlinge.",
+      "icon": "pfeile",
+      "sound": "up_t20a2",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 14
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T20A3",
+      "name": "Schwere Bolzen",
+      "text": "5 Schaden pro Bolzen.",
+      "icon": "hammer",
+      "sound": "up_t20a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 5
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T20A4",
+      "name": "Sprengbolzen",
+      "text": "Der Bolzen explodiert am Ende: 3 Schaden im Radius 1.",
+      "icon": "granate",
+      "sound": "up_t20a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "endExplosion",
+        "param": {
+         "radius": 1.0,
+         "schaden": 3,
+         "art": "explosion"
+        }
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T20A5",
+      "name": "Riesenbolzen",
+      "text": "12 Schaden, Durchschlag ohne Grenze.",
+      "icon": "krone",
+      "sound": "up_t20a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 12
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 999
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T20B1",
+      "name": "Windenspanner",
+      "text": "+30 % Feuerrate.",
+      "icon": "seil",
+      "sound": "up_t20b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T20B2",
+      "name": "Doppelarmbrust",
+      "text": "2 Bolzen pro Schuss.",
+      "icon": "pfeile",
+      "sound": "up_t20b2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 8
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T20B3",
+      "name": "Revolvermagazin",
+      "text": "Feuerrate ×1,5.",
+      "icon": "trommel",
+      "sound": "up_t20b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "trommel"
+     },
+     {
+      "id": "T20B4",
+      "name": "Vierfachschuss",
+      "text": "4 Bolzen im Fächer (20°).",
+      "icon": "stern",
+      "sound": "up_t20b4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 20
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T20B5",
+      "name": "Sturmarmbrust",
+      "text": "3 Bolzen pro Schuss, 4 Schuss pro Sekunde.",
+      "icon": "motor",
+      "sound": "up_t20b5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 12
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 4
+       }
+      ],
+      "optik": "motor"
+     }
+    ],
+    "C": [
+     {
+      "id": "T20C1",
+      "name": "Widerhaken",
+      "text": "Getroffene sind 2 s lang 25 % langsamer.",
+      "icon": "dorn",
+      "sound": "up_t20c1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.25,
+         "dauer": 2
+        }
+       }
+      ],
+      "optik": "dorn"
+     },
+     {
+      "id": "T20C2",
+      "name": "Zielgenauigkeit",
+      "text": "+1,5 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t20c2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.5
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T20C3",
+      "name": "Brandbolzen",
+      "text": "Getroffene brennen 3 s.",
+      "icon": "flamme",
+      "sound": "up_t20c3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 3,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "flamme"
+     },
+     {
+      "id": "T20C4",
+      "name": "Eisbolzen",
+      "text": "Verlangsamung 40 %, 10 % Chance einzufrieren.",
+      "icon": "flocke",
+      "sound": "up_t20c4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.4
+        }
+       },
+       {
+        "modus": "status",
+        "status": "frost",
+        "param": {
+         "chance": 0.1,
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "flocke"
+     },
+     {
+      "id": "T20C5",
+      "name": "Kettenbolzen",
+      "text": "Verbindet bis zu 5 Rostlinge: Schaden wirkt zu 50 % auf die anderen.",
+      "icon": "kette",
+      "sound": "up_t20c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "kette",
+        "param": {
+         "anzahl": 5,
+         "anteil": 0.5
+        }
+       }
+      ],
+      "optik": "kette"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Bolzenwand",
+    "text": "20 Bolzen fliegen in alle Richtungen.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "kranz",
+     "anzahl": 20,
+     "salven": 1
+    },
+    "id": "T20_bolzenwand",
+    "icon": "bolzenwand",
+    "sound": "faehigkeit_bolzenwand"
+   },
+   "look": {
+    "leitfarbe": "#8E1B1B",
+    "zweitfarbe": "#6E6E6E",
+    "fell": "#3B3B3B",
+    "accessoire": "bandana",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Sehne gespannt, Narbe glänzt.",
+    "Ich hab schon größere Rostlinge gesehen.",
+    "Ein Bolzen, eine ganze Reihe."
+   ],
+   "verkaufSpruch": "Der Veteran geht in Rente. Macht's gut!"
+  },
+  {
+   "id": "T21",
+   "name": "Sägeblatt-Werfer",
+   "kategorie": "Fernkampf",
+   "rolle": "Prallende Sägeblätter, großartig in engen Wegkurven.",
+   "beschreibung": "Wirft Sägeblätter, die von Rostling zu Rostling springen.",
+   "kosten": 420,
+   "reichweite": 4.6,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1.0,
+    "durchschlag": 1,
+    "typ": "prallend",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "sprunge": 6,
+    "sprungweite": 2.0,
+    "projektilTempo": 12
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Prallen",
+    "B": "Schärfe",
+    "C": "Wurf"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T21A1",
+      "name": "Mehr Sprünge",
+      "text": "Das Blatt prallt 10-mal.",
+      "icon": "saege",
+      "sound": "up_t21a1",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 10
+       }
+      ],
+      "optik": "saege"
+     },
+     {
+      "id": "T21A2",
+      "name": "Weite Sprünge",
+      "text": "Sprungweite 3.",
+      "icon": "pfeile",
+      "sound": "up_t21a2",
+      "effekte": [
+       {
+        "stat": "sprungweite",
+        "modus": "set",
+        "wert": 3.0
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T21A3",
+      "name": "Scharfe Zähne",
+      "text": "2 Schaden pro Treffer.",
+      "icon": "saege",
+      "sound": "up_t21a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "dorn"
+     },
+     {
+      "id": "T21A4",
+      "name": "Kettensäge",
+      "text": "20 Sprünge pro Wurf. Schaltet den Sägesturm frei.",
+      "icon": "kette",
+      "sound": "up_t21a4",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 20
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T21A5",
+      "name": "Endlosblatt",
+      "text": "Das Blatt prallt 5 s lang hin und her, 3 Schaden.",
+      "icon": "ring",
+      "sound": "up_t21a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "flugdauer",
+        "param": {
+         "sekunden": 5
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "ring"
+     }
+    ],
+    "B": [
+     {
+      "id": "T21B1",
+      "name": "Gehärtetes Blatt",
+      "text": "Ignoriert Dämpfung.",
+      "icon": "schild",
+      "sound": "up_t21b1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertDaempfung"
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T21B2",
+      "name": "Zackenblatt",
+      "text": "3 Schaden pro Treffer.",
+      "icon": "saege",
+      "sound": "up_t21b2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "saege"
+     },
+     {
+      "id": "T21B3",
+      "name": "Diamantblatt",
+      "text": "Schneidet auch Stich-Immune, mit halbem Schaden.",
+      "icon": "kristall",
+      "sound": "up_t21b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "art": "stich",
+         "faktor": 0.5
+        }
+       }
+      ],
+      "optik": "kristall"
+     },
+     {
+      "id": "T21B4",
+      "name": "Splitterblatt",
+      "text": "Bei jedem Treffer fliegen 2 Splitter.",
+      "icon": "stern",
+      "sound": "up_t21b4",
+      "effekte": [
+       {
+        "stat": "splitter",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "splitterSchaden",
+        "modus": "set",
+        "wert": 1
+       }
+      ],
+      "optik": "stern"
+     },
+     {
+      "id": "T21B5",
+      "name": "Monsterblatt",
+      "text": "6 Schaden, das Blatt ist 50 % größer.",
+      "icon": "krone",
+      "sound": "up_t21b5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "stat": "trefferRadius",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "C": [
+     {
+      "id": "T21C1",
+      "name": "Schnellwurf",
+      "text": "+30 % Wurfrate.",
+      "icon": "feder",
+      "sound": "up_t21c1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T21C2",
+      "name": "Doppelblatt",
+      "text": "2 Blätter pro Wurf.",
+      "icon": "pfeile",
+      "sound": "up_t21c2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 20
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T21C3",
+      "name": "Rückkehr",
+      "text": "Das Blatt fliegt zurück und trifft auf dem Rückweg erneut.",
+      "icon": "ring",
+      "sound": "up_t21c3",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "rueckkehr"
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T21C4",
+      "name": "Magnetblatt",
+      "text": "Bevorzugt markierte Ziele.",
+      "icon": "magnet",
+      "sound": "up_t21c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bevorzugt",
+        "param": {}
+       }
+      ],
+      "optik": "magnet"
+     },
+     {
+      "id": "T21C5",
+      "name": "Dreierwurf",
+      "text": "3 Blätter pro Wurf, Wurfrate ×1,5.",
+      "icon": "saege",
+      "sound": "up_t21c5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 30
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "sonne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Sägesturm",
+    "text": "8 Sägeblätter kreisen 6 s um den Turm, je 2 Schaden.",
+    "beschreibungsPfad": "A",
+    "dauer": 6,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "kreisel",
+     "anzahl": 8,
+     "radius": 3,
+     "schaden": 2
+    },
+    "id": "T21_saegesturm",
+    "icon": "saegesturm",
+    "sound": "faehigkeit_saegesturm"
+   },
+   "look": {
+    "leitfarbe": "#BFC5CC",
+    "zweitfarbe": "#F28C28",
+    "fell": "#8F6B4A",
+    "accessoire": "schweissermaske",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Blätter geschärft, Maske runter!",
+    "Kurven sind mein Lieblingsgelände.",
+    "Zack, zack, zack und zurück!"
+   ],
+   "verkaufSpruch": "Ich roll meine Blätter ein. Tschüss!"
+  },
+  {
+   "id": "T22",
+   "name": "Lianen-Druide",
+   "kategorie": "Natur",
+   "rolle": "Kontrolle: hält Bodenrostlinge mit Wurzeln fest.",
+   "beschreibung": "Lässt Wurzeln aus dem Boden schießen, die Rostlinge festhalten.",
+   "kosten": 500,
+   "reichweite": 4.0,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "natur",
+    "schaden": 1,
+    "rate": 0.5,
+    "durchschlag": 1,
+    "typ": "hitscan",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false,
+    "status": {
+     "wurzel": {
+      "dauer": 1.2
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Wurzelkraft",
+    "B": "Bewuchs",
+    "C": "Kräfte"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T22A1",
+      "name": "Dicke Wurzeln",
+      "text": "Verwurzelt 1,8 s.",
+      "icon": "wurzel",
+      "sound": "up_t22a1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "wurzel",
+        "param": {
+         "dauer": 1.8
+        }
+       }
+      ],
+      "optik": "wurzel"
+     },
+     {
+      "id": "T22A2",
+      "name": "Dornenranken",
+      "text": "3 Schaden pro Wurzel.",
+      "icon": "dorn",
+      "sound": "up_t22a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "dorn"
+     },
+     {
+      "id": "T22A3",
+      "name": "Doppelwurzel",
+      "text": "+50 % Feuerrate.",
+      "icon": "wurzel",
+      "sound": "up_t22a3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T22A4",
+      "name": "Würgefeige",
+      "text": "Verwurzelt 2,5 s, dazu 1 Schaden alle 0,5 s.",
+      "icon": "seil",
+      "sound": "up_t22a4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "wurzel",
+        "param": {
+         "dauer": 2.5,
+         "schaden": 1,
+         "intervall": 0.5
+        }
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T22A5",
+      "name": "Urwaldgriff",
+      "text": "Wurzeln greifen im Radius 1,2 nach mehreren Rostlingen.",
+      "icon": "krone",
+      "sound": "up_t22a5",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 1.2
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T22B1",
+      "name": "Moosteppich",
+      "text": "Wurzeln hinterlassen Moos (Radius 1, 4 s): −25 % Tempo.",
+      "icon": "blatt",
+      "sound": "up_t22b1",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "set",
+        "wert": 1.0
+       },
+       {
+        "stat": "zoneDauer",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "zoneArt",
+        "modus": "set",
+        "wert": "natur"
+       },
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.25,
+         "dauer": 0.7
+        },
+        "ort": "zone"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "zoneOptik",
+        "param": {
+         "art": 4
+        }
+       }
+      ],
+      "optik": "blatt"
+     },
+     {
+      "id": "T22B2",
+      "name": "Blütenstaub",
+      "text": "Das Moos macht 1 Naturschaden alle 0,8 s.",
+      "icon": "pollen",
+      "sound": "up_t22b2",
+      "effekte": [
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 1
+       },
+       {
+        "stat": "zoneIntervall",
+        "modus": "set",
+        "wert": 0.8
+       }
+      ],
+      "optik": "pollen"
+     },
+     {
+      "id": "T22B3",
+      "name": "Dorniger Boden",
+      "text": "Moos hält 8 s.",
+      "icon": "dorn",
+      "sound": "up_t22b3",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 8
+       }
+      ],
+      "optik": "dorn"
+     },
+     {
+      "id": "T22B4",
+      "name": "Rankenwand",
+      "text": "Rostlinge im Moos stoppen 1 s, höchstens alle 4 s je Rostling.",
+      "icon": "schild",
+      "sound": "up_t22b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1,
+         "sperre": 4
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T22B5",
+      "name": "Dschungelreich",
+      "text": "Moosradius 1,8.",
+      "icon": "blatt",
+      "sound": "up_t22b5",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.8
+       }
+      ],
+      "optik": "sonne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T22C1",
+      "name": "Fernreichweite",
+      "text": "+1 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t22c1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T22C2",
+      "name": "Pollenflug",
+      "text": "Pollen enthüllen Tarnung.",
+      "icon": "pollen",
+      "sound": "up_t22c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "pollen"
+     },
+     {
+      "id": "T22C3",
+      "name": "Schnelles Wachstum",
+      "text": "+40 % Feuerrate.",
+      "icon": "blume",
+      "sound": "up_t22c3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "blume"
+     },
+     {
+      "id": "T22C4",
+      "name": "Wurzelknoten",
+      "text": "Verwurzelte nehmen doppelten Naturschaden.",
+      "icon": "wurzel",
+      "sound": "up_t22c4",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "verwurzelt",
+         "faktor": 2
+        }
+       }
+      ],
+      "optik": "wurzel"
+     },
+     {
+      "id": "T22C5",
+      "name": "Weltenbaum",
+      "text": "Wurzeln sperren Sprünge und Auren, Bosse 60 % der Dauer verwurzelt.",
+      "icon": "sonne",
+      "sound": "up_t22c5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "sprungsperre",
+        "param": {
+         "dauer": 2.5
+        }
+       },
+       {
+        "modus": "status",
+        "status": "aurasperre",
+        "param": {
+         "dauer": 2.5
+        }
+       },
+       {
+        "modus": "status",
+        "status": "wurzel",
+        "param": {
+         "bossFaktor": 0.6
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Dschungelaufstand",
+    "text": "Alle Bodenrostlinge in Reichweite sind 3 s verwurzelt.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "flaeche",
+     "nurBoden": true,
+     "status": {
+      "wurzel": {
+       "dauer": 3
+      }
+     }
+    },
+    "id": "T22_dschungelaufstand",
+    "icon": "dschungelaufstand",
+    "sound": "faehigkeit_dschungelaufstand"
+   },
+   "look": {
+    "leitfarbe": "#4F7942",
+    "zweitfarbe": "#A3C585",
+    "fell": "#B5562A",
+    "accessoire": "lianenkrone",
+    "silhouette": "massig"
+   },
+   "platzierSprueche": [
+    "Wurzeln wach, Bart gekämmt.",
+    "Der Dschungel hält euch fest.",
+    "Ich sprech mit den Lianen. Sie hören zu."
+   ],
+   "verkaufSpruch": "Ich geh zurück in den Wald. Bis bald!"
+  },
+  {
+   "id": "T23",
+   "name": "Sporen-Gärtner",
+   "kategorie": "Natur",
+   "rolle": "Sporenwolken auf dem Weg, wirkt auch gegen Flieger.",
+   "beschreibung": "Wirft Sporenkolben, aus denen Wolken über dem Weg wabern.",
+   "kosten": 480,
+   "reichweite": 4.2,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "natur",
+    "schaden": 0,
+    "rate": 0.5,
+    "durchschlag": 0,
+    "typ": "wurf",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "flaeche": 0.6,
+    "projektilTempo": 7,
+    "flags": [
+     "zoneLuft"
+    ],
+    "zone": {
+     "radius": 1.2,
+     "dauer": 5,
+     "intervall": 0.6,
+     "schaden": 1,
+     "art": "natur"
+    },
+    "spezial": {
+     "zoneOptik": {
+      "art": 1
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Wolke",
+    "B": "Wirkung",
+    "C": "Zucht"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T23A1",
+      "name": "Größere Wolke",
+      "text": "Wolkenradius 1,6.",
+      "icon": "wolke",
+      "sound": "up_t23a1",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 1.6
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T23A2",
+      "name": "Dauerspore",
+      "text": "Wolken halten 8 s.",
+      "icon": "uhr",
+      "sound": "up_t23a2",
+      "effekte": [
+       {
+        "stat": "zoneDauer",
+        "modus": "max",
+        "wert": 8
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T23A3",
+      "name": "Starke Sporen",
+      "text": "2 Schaden pro Tick.",
+      "icon": "pilz",
+      "sound": "up_t23a3",
+      "effekte": [
+       {
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "pilz"
+     },
+     {
+      "id": "T23A4",
+      "name": "Sporenmeer",
+      "text": "Wolkenradius 2,2. Schaltet den Sporensturm frei.",
+      "icon": "wolke",
+      "sound": "up_t23a4",
+      "effekte": [
+       {
+        "stat": "zoneRadius",
+        "modus": "max",
+        "wert": 2.2
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T23A5",
+      "name": "Pilzwald",
+      "text": "Aus den Wolken wachsen Pilze, die alle 0,8 s schießen.",
+      "icon": "pilz",
+      "sound": "up_t23a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pilze",
+        "param": {
+         "intervall": 0.8,
+         "schaden": 1,
+         "reichweite": 2
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T23B1",
+      "name": "Schlafspore",
+      "text": "Rostlinge in der Wolke sind 30 % langsamer.",
+      "icon": "blume",
+      "sound": "up_t23b1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "langsam",
+        "param": {
+         "staerke": 0.3,
+         "dauer": 0.8
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "blume"
+     },
+     {
+      "id": "T23B2",
+      "name": "Verwirrung",
+      "text": "Rostlinge in der Wolke laufen ein Viertel der Zeit rückwärts.",
+      "icon": "ring",
+      "sound": "up_t23b2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "rueckwaerts",
+        "param": {
+         "chance": 0.25,
+         "dauer": 0.6,
+         "bossDauer": 0.3
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "ring"
+     },
+     {
+      "id": "T23B3",
+      "name": "Rostlähmer",
+      "text": "Nach 4 s in der Wolke bricht Stich- und Wucht-Immunität.",
+      "icon": "virus",
+      "sound": "up_t23b3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "spore",
+        "param": {
+         "intervall": 0.6,
+         "bruchNach": 4
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "virus"
+     },
+     {
+      "id": "T23B4",
+      "name": "Sporenfraß",
+      "text": "In der Wolke: alle 3 s zusätzlich 1 Hülle-HP weg.",
+      "icon": "pilz",
+      "sound": "up_t23b4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "spore",
+        "param": {
+         "fressen": 3
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "pilz"
+     },
+     {
+      "id": "T23B5",
+      "name": "Pilzsturm",
+      "text": "Wer in der Wolke vergeht, hinterlässt eine kleine Wolke.",
+      "icon": "stern",
+      "sound": "up_t23b5",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "spore",
+        "param": {
+         "pilzsturm": true
+        },
+        "ort": "zone"
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "C": [
+     {
+      "id": "T23C1",
+      "name": "Schnellzucht",
+      "text": "+40 % Wurfrate.",
+      "icon": "feder",
+      "sound": "up_t23c1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T23C2",
+      "name": "Doppelkolben",
+      "text": "2 Wolken pro Wurf.",
+      "icon": "kolben",
+      "sound": "up_t23c2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       }
+      ],
+      "optik": "kolben"
+     },
+     {
+      "id": "T23C3",
+      "name": "Weitwurf",
+      "text": "+1 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t23c3",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.0
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T23C4",
+      "name": "Treibende Sporen",
+      "text": "Wolken wandern 2 Zellen auf dem Weg rückwärts.",
+      "icon": "welle",
+      "sound": "up_t23c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "treiben",
+        "param": {
+         "weite": 2
+        }
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T23C5",
+      "name": "Sporenregen",
+      "text": "Legt von selbst 4 Wolken auf den Weg, Wurfrate ×1,5.",
+      "icon": "pilz",
+      "sound": "up_t23c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "autoZone",
+        "param": {
+         "intervall": 5,
+         "anzahl": 4
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "sonne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Sporensturm",
+    "text": "Sporenwolken überall auf dem Weg in Reichweite.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "wirkung": {
+     "typ": "zonen",
+     "ziel": "weg",
+     "anzahl": 8,
+     "radius": 1.4,
+     "dauerZone": 6,
+     "schaden": 1,
+     "art": "natur",
+     "intervall": 0.6,
+     "luft": true,
+     "optik": 1
+    },
+    "id": "T23_sporensturm",
+    "icon": "sporensturm",
+    "sound": "faehigkeit_sporensturm"
+   },
+   "look": {
+    "leitfarbe": "#E85A71",
+    "zweitfarbe": "#FFD1DC",
+    "fell": "#8B6A52",
+    "accessoire": "pilzhut",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Gießkanne voll, Pilze munter!",
+    "Tief einatmen? Lieber nicht.",
+    "Meine Sporen fliegen auch nach oben."
+   ],
+   "verkaufSpruch": "Ich topf mich woanders ein. Tschüss!"
+  },
+  {
+   "id": "T24",
+   "name": "Herzbaum-Pfleger",
+   "kategorie": "Unterstützung",
+   "rolle": "Unterstützer: heilt den Herzbaum und verstärkt Türme.",
+   "beschreibung": "Kein eigener Angriff: pflegt den Herzbaum, der jede Runde Leben zurückbekommt.",
+   "kosten": 750,
+   "reichweite": 5.0,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "natur",
+    "schaden": 0,
+    "rate": 0,
+    "durchschlag": 0,
+    "typ": "aura",
+    "trifft": [],
+    "erkennung": false,
+    "auraRadius": 5.0,
+    "spezial": {
+     "pflege": {
+      "leben": 1
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Heilung",
+    "B": "Segen",
+    "C": "Wachstum"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T24A1",
+      "name": "Mehr Pflege",
+      "text": "+2 Herzbaum-Leben am Ende jeder Runde.",
+      "icon": "herz",
+      "sound": "up_t24a1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pflege",
+        "param": {
+         "leben": 2
+        }
+       }
+      ],
+      "optik": "herz"
+     },
+     {
+      "id": "T24A2",
+      "name": "Kräutertrunk",
+      "text": "+4 Leben pro Runde.",
+      "icon": "blume",
+      "sound": "up_t24a2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pflege",
+        "param": {
+         "leben": 4
+        }
+       }
+      ],
+      "optik": "blume"
+     },
+     {
+      "id": "T24A3",
+      "name": "Rindenschild",
+      "text": "Jede Runde 10 Schildpunkte für den Herzbaum.",
+      "icon": "schild",
+      "sound": "up_t24a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pflege",
+        "param": {
+         "schild": 10
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T24A4",
+      "name": "Wurzelgeflecht",
+      "text": "+8 Leben pro Runde, Schild 20. Schaltet die Lebensquelle frei.",
+      "icon": "wurzel",
+      "sound": "up_t24a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pflege",
+        "param": {
+         "leben": 8,
+         "schild": 20
+        }
+       }
+      ],
+      "optik": "wurzel"
+     },
+     {
+      "id": "T24A5",
+      "name": "Ewiger Baum",
+      "text": "+12 Leben pro Runde, Schild 40, +25 maximale Leben.",
+      "icon": "krone",
+      "sound": "up_t24a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "pflege",
+        "param": {
+         "leben": 12,
+         "schild": 40,
+         "maxPlus": 25
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T24B1",
+      "name": "Blütenglück",
+      "text": "Türme in der Aura +5 % Reichweite.",
+      "icon": "blume",
+      "sound": "up_t24b1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "reichweite": 0.05
+        }
+       }
+      ],
+      "optik": "blume"
+     },
+     {
+      "id": "T24B2",
+      "name": "Blattschutz",
+      "text": "Betäubungen in der Aura halten nur halb so lang.",
+      "icon": "blatt",
+      "sound": "up_t24b2",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "betaeubung": -0.5
+        }
+       }
+      ],
+      "optik": "blatt"
+     },
+     {
+      "id": "T24B3",
+      "name": "Rankenkraft",
+      "text": "Türme in der Aura +10 % Feuerrate.",
+      "icon": "wurzel",
+      "sound": "up_t24b3",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.1
+        }
+       }
+      ],
+      "optik": "wurzel"
+     },
+     {
+      "id": "T24B4",
+      "name": "Sonnenlicht",
+      "text": "Aura-Radius 8, +15 % Feuerrate.",
+      "icon": "sonne",
+      "sound": "up_t24b4",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 8
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.15
+        }
+       }
+      ],
+      "optik": "sonne"
+     },
+     {
+      "id": "T24B5",
+      "name": "Waldsegen",
+      "text": "Aura-Radius 10, +20 % Feuerrate und +15 % Schaden.",
+      "icon": "stern",
+      "sound": "up_t24b5",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 10
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.2,
+         "schadenPct": 0.15
+        }
+       }
+      ],
+      "optik": "stern"
+     }
+    ],
+    "C": [
+     {
+      "id": "T24C1",
+      "name": "Wurzelnetz",
+      "text": "Türme in der Aura verkaufen sich 10 % teurer.",
+      "icon": "muenze",
+      "sound": "up_t24c1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "verkauf": 0.1
+        }
+       }
+      ],
+      "optik": "muenze"
+     },
+     {
+      "id": "T24C2",
+      "name": "Gärtnerglück",
+      "text": "Hüllen, die Türme in der Aura zerstören, zahlen +10 % Kerne.",
+      "icon": "muenze",
+      "sound": "up_t24c2",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "kerne": 0.1
+        }
+       }
+      ],
+      "optik": "blume"
+     },
+     {
+      "id": "T24C3",
+      "name": "Rankenhilfe",
+      "text": "Hindernisse entfernen kostet dich 25 % weniger.",
+      "icon": "hammer",
+      "sound": "up_t24c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "rodung",
+        "param": {
+         "rabatt": 0.25
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T24C4",
+      "name": "Schnellbau",
+      "text": "Turm- und Upgrade-Preise in der Aura −5 %.",
+      "icon": "zahnrad",
+      "sound": "up_t24c4",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "preis": -0.05
+        }
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T24C5",
+      "name": "Dschungelrat",
+      "text": "Hüllen von Türmen in der Aura zahlen +25 % Kerne.",
+      "icon": "krone",
+      "sound": "up_t24c5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "kerne": 0.25
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Lebensquelle",
+    "text": "Stellt sofort 20 Herzbaum-Leben wieder her.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 90,
+    "wirkung": {
+     "typ": "heilen",
+     "leben": 20
+    },
+    "id": "T24_lebensquelle",
+    "icon": "lebensquelle",
+    "sound": "faehigkeit_lebensquelle"
+   },
+   "look": {
+    "leitfarbe": "#7ED957",
+    "zweitfarbe": "#FF9EC4",
+    "fell": "#A8805C",
+    "accessoire": "blumenkranz",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Gießkanne bereit, Herzbaum, ich bin da!",
+    "Ein bisschen Liebe, und alles wächst.",
+    "Schmetterlinge sind auch eine Art Team."
+   ],
+   "verkaufSpruch": "Ich gieß jetzt woanders. Pass auf den Baum auf!"
+  },
+  {
+   "id": "T25",
+   "name": "Signalfeuer-Häuptling",
+   "kategorie": "Unterstützung",
+   "rolle": "Unterstützer: Feuerraten-Bonus und bremst Rostlinge.",
+   "beschreibung": "Kein eigener Angriff: sein Signalfeuer lässt Türme in der Aura schneller feuern.",
+   "kosten": 520,
+   "reichweite": 4.5,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "art": "hitze",
+    "schaden": 0,
+    "rate": 0,
+    "durchschlag": 0,
+    "typ": "aura",
+    "trifft": [],
+    "erkennung": false,
+    "auraRadius": 4.5,
+    "buff": {
+     "rate": 0.15
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Taktgeber",
+    "B": "Zielhilfe",
+    "C": "Schutz"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T25A1",
+      "name": "Lauter Takt",
+      "text": "Türme in der Aura +20 % Feuerrate.",
+      "icon": "trommel",
+      "sound": "up_t25a1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.2
+        }
+       }
+      ],
+      "optik": "trommel"
+     },
+     {
+      "id": "T25A2",
+      "name": "Fernes Feuer",
+      "text": "Aura-Radius 5,5.",
+      "icon": "fackel",
+      "sound": "up_t25a2",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 5.5
+       }
+      ],
+      "optik": "fackel"
+     },
+     {
+      "id": "T25A3",
+      "name": "Kriegstrommel",
+      "text": "+25 % Feuerrate in der Aura.",
+      "icon": "trommel",
+      "sound": "up_t25a3",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.25
+        }
+       }
+      ],
+      "optik": "hammer"
+     },
+     {
+      "id": "T25A4",
+      "name": "Großes Signal",
+      "text": "Aura-Radius 6,5, +30 % Feuerrate. Schaltet den Kriegsruf frei.",
+      "icon": "fahne",
+      "sound": "up_t25a4",
+      "effekte": [
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 6.5
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.3
+        }
+       }
+      ],
+      "optik": "fahne"
+     },
+     {
+      "id": "T25A5",
+      "name": "Flammenbund",
+      "text": "+40 % Feuerrate, Aura-Radius 8.",
+      "icon": "krone",
+      "sound": "up_t25a5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.4
+        }
+       },
+       {
+        "stat": "auraRadius",
+        "modus": "max",
+        "wert": 8
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T25B1",
+      "name": "Signalrauch",
+      "text": "Türme in der Aura erkennen Tarnung.",
+      "icon": "wolke",
+      "sound": "up_t25b1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "erkennung": true
+        }
+       }
+      ],
+      "optik": "wolke"
+     },
+     {
+      "id": "T25B2",
+      "name": "Rauchzeichen",
+      "text": "Türme in der Aura: +1 Durchschlag.",
+      "icon": "pfeile",
+      "sound": "up_t25b2",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "durchschlag": 1
+        }
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T25B3",
+      "name": "Signalpfeile",
+      "text": "Geschosse 15 % schneller, +1 Reichweite.",
+      "icon": "bolzen",
+      "sound": "up_t25b3",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "projektilTempo": 0.15,
+         "reichweitePlus": 1
+        }
+       }
+      ],
+      "optik": "bolzen"
+     },
+     {
+      "id": "T25B4",
+      "name": "Sperrfeuer-Befehl",
+      "text": "Jeder 4. Schuss in der Aura macht doppelten Schaden.",
+      "icon": "ziel",
+      "sound": "up_t25b4",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "jederN": 4
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T25B5",
+      "name": "Kommandant",
+      "text": "Türme in der Aura: +1 Schaden pro Treffer.",
+      "icon": "helm",
+      "sound": "up_t25b5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "schaden": 1
+        }
+       }
+      ],
+      "optik": "helm"
+     }
+    ],
+    "C": [
+     {
+      "id": "T25C1",
+      "name": "Schutzzeichen",
+      "text": "Betäubungen in der Aura halten nur halb so lang.",
+      "icon": "schild",
+      "sound": "up_t25c1",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "betaeubung": -0.5
+        }
+       }
+      ],
+      "optik": "schild"
+     },
+     {
+      "id": "T25C2",
+      "name": "Schutzgeist",
+      "text": "Türme in der Aura ignorieren Betäubung (nicht die Kernschmelze).",
+      "icon": "sonne",
+      "sound": "up_t25c2",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "betaeubungImmun": true
+        }
+       }
+      ],
+      "optik": "sonne"
+     },
+     {
+      "id": "T25C3",
+      "name": "Kampflied",
+      "text": "Rostlinge in der Aura sind 10 % langsamer.",
+      "icon": "trommel",
+      "sound": "up_t25c3",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "tempo": 0.1
+        }
+       }
+      ],
+      "optik": "trommel"
+     },
+     {
+      "id": "T25C4",
+      "name": "Kriegsgesang",
+      "text": "−15 % Tempo, Rostlinge werden nach 2 s markiert.",
+      "icon": "ziel",
+      "sound": "up_t25c4",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "tempo": 0.15,
+         "markierenNach": 2
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T25C5",
+      "name": "Kriegsgeist",
+      "text": "Auren der Rostlinge sind gesperrt, −20 % Tempo.",
+      "icon": "fackel",
+      "sound": "up_t25c5",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "aurenSperre": true,
+         "tempo": 0.2
+        }
+       }
+      ],
+      "optik": "fackel"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Kriegsruf",
+    "text": "8 s lang Feuerrate ×1,6 für alle Türme in der Aura.",
+    "beschreibungsPfad": "A",
+    "dauer": 8,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "auraWaehrend",
+     "buff": {
+      "rateFaktor": 1.6
+     }
+    },
+    "id": "T25_kriegsruf",
+    "icon": "kriegsruf",
+    "sound": "faehigkeit_kriegsruf"
+   },
+   "look": {
+    "leitfarbe": "#C1121F",
+    "zweitfarbe": "#F4B400",
+    "fell": "#7A5034",
+    "accessoire": "federschmuck",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Fackel hoch, Trommel bereit!",
+    "Alle mal herhören: schneller schießen!",
+    "Mein Feuer gibt den Takt an."
+   ],
+   "verkaufSpruch": "Signal aus. Ich zieh weiter. Tschüss!"
+  },
+  {
+   "id": "T26",
+   "name": "Kanu-Harpunier",
+   "kategorie": "Wasser",
+   "rolle": "Wasserturm: zieht Rostlinge zurück. Nur auf Wasser.",
+   "beschreibung": "Paddelt im Kanu und zieht Rostlinge mit der Harpune zurück.",
+   "kosten": 380,
+   "reichweite": 4.6,
+   "fussabdruck": "mittel",
+   "platzierung": "wasser",
+   "angriff": {
+    "art": "stich",
+    "schaden": 2,
+    "rate": 0.8,
+    "durchschlag": 1,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "projektilTempo": 13,
+    "status": {
+     "zurueck": {
+      "weite": 0.8,
+      "bossMax": 0.3
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Zugkraft",
+    "B": "Fang",
+    "C": "Kenntnis"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T26A1",
+      "name": "Widerhaken",
+      "text": "Zieht Rostlinge 1,4 Zellen zurück.",
+      "icon": "harpune",
+      "sound": "up_t26a1",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "zurueck",
+        "param": {
+         "weite": 1.4
+        }
+       }
+      ],
+      "optik": "harpune"
+     },
+     {
+      "id": "T26A2",
+      "name": "Schnellwinde",
+      "text": "+30 % Feuerrate.",
+      "icon": "seil",
+      "sound": "up_t26a2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "seil"
+     },
+     {
+      "id": "T26A3",
+      "name": "Stahlseil",
+      "text": "3 Schaden pro Harpune.",
+      "icon": "kette",
+      "sound": "up_t26a3",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 3
+       }
+      ],
+      "optik": "kette"
+     },
+     {
+      "id": "T26A4",
+      "name": "Ankerharpune",
+      "text": "Getroffene halten 1 s fest. Schaltet den Netzfischzug frei.",
+      "icon": "anker",
+      "sound": "up_t26a4",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1
+        }
+       }
+      ],
+      "optik": "anker"
+     },
+     {
+      "id": "T26A5",
+      "name": "Tiefsee-Harpune",
+      "text": "6 Schaden, zieht 2,5 Zellen zurück.",
+      "icon": "krone",
+      "sound": "up_t26a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "modus": "status",
+        "status": "zurueck",
+        "param": {
+         "weite": 2.5
+        }
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T26B1",
+      "name": "Doppelharpune",
+      "text": "2 Harpunen pro Wurf.",
+      "icon": "pfeile",
+      "sound": "up_t26b1",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 10
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T26B2",
+      "name": "Schnellwurf",
+      "text": "+40 % Feuerrate.",
+      "icon": "feder",
+      "sound": "up_t26b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       }
+      ],
+      "optik": "feder"
+     },
+     {
+      "id": "T26B3",
+      "name": "Fangnetz",
+      "text": "3 Harpunen im Fächer.",
+      "icon": "netz",
+      "sound": "up_t26b3",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 30
+       }
+      ],
+      "optik": "netz"
+     },
+     {
+      "id": "T26B4",
+      "name": "Fischerchor",
+      "text": "Ein zweiter Affe paddelt mit: Feuerrate ×2.",
+      "icon": "ring",
+      "sound": "up_t26b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       }
+      ],
+      "optik": "helm"
+     },
+     {
+      "id": "T26B5",
+      "name": "Hochseeflotte",
+      "text": "Drei Würfe pro Salve, Feuerrate mindestens 1,6.",
+      "icon": "anker",
+      "sound": "up_t26b5",
+      "effekte": [
+       {
+        "stat": "salve",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 1.6
+       }
+      ],
+      "optik": "fahne"
+     }
+    ],
+    "C": [
+     {
+      "id": "T26C1",
+      "name": "Sonar",
+      "text": "Erkennt Tarnung.",
+      "icon": "welle",
+      "sound": "up_t26c1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T26C2",
+      "name": "Fernwurf",
+      "text": "+1,5 Reichweite.",
+      "icon": "fernrohr",
+      "sound": "up_t26c2",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.5
+       }
+      ],
+      "optik": "fernrohr"
+     },
+     {
+      "id": "T26C3",
+      "name": "Wellenreiter",
+      "text": "Harpunen ignorieren Ablenker.",
+      "icon": "welle",
+      "sound": "up_t26c3",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "ignoriertAblenker"
+       }
+      ],
+      "optik": "blase"
+     },
+     {
+      "id": "T26C4",
+      "name": "Fang des Tages",
+      "text": "Zerstörte Hüllen zahlen +20 % Kerne.",
+      "icon": "muenze",
+      "sound": "up_t26c4",
+      "effekte": [
+       {
+        "stat": "kerneBonus",
+        "modus": "add",
+        "wert": 0.2
+       }
+      ],
+      "optik": "muenze"
+     },
+     {
+      "id": "T26C5",
+      "name": "Flottenkommando",
+      "text": "Andere Wasser-Türme im Radius 5: +20 % Feuerrate.",
+      "icon": "fahne",
+      "sound": "up_t26c5",
+      "effekte": [
+       {
+        "modus": "buff",
+        "param": {
+         "filter": "wasser",
+         "radius": 5,
+         "rate": 0.2
+        }
+       }
+      ],
+      "optik": "fahne"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Netzfischzug",
+    "text": "Ein Netz (Radius 2,5) zieht Rostlinge 3 Zellen zurück und hält sie 2 s.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 40,
+    "zielpunkt": true,
+    "wirkung": {
+     "typ": "flaeche",
+     "radius": 2.5,
+     "status": {
+      "zurueck": {
+       "weite": 3,
+       "bossMax": 1
+      },
+      "halt": {
+       "dauer": 2
+      }
+     }
+    },
+    "id": "T26_netzfischzug",
+    "icon": "netzfischzug",
+    "sound": "faehigkeit_netzfischzug"
+   },
+   "look": {
+    "leitfarbe": "#1FB5AC",
+    "zweitfarbe": "#F6D743",
+    "fell": "#9A7656",
+    "accessoire": "blaetterhut",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Kanu dicht, Harpune scharf!",
+    "Petri Heil, Rostlinge!",
+    "Ich zieh euch zurück, wo ihr hergekommen seid."
+   ],
+   "verkaufSpruch": "Ich paddel weiter. Ahoi!"
+  },
+  {
+   "id": "T27",
+   "name": "Torpedo-Taucher",
+   "kategorie": "Wasser",
+   "rolle": "Wasserturm: schwere Explosionen gegen Bodenrostlinge. Nur auf Wasser.",
+   "beschreibung": "Taucht im Wasser und schießt Torpedos auf Bodenrostlinge.",
+   "kosten": 600,
+   "reichweite": 5.5,
+   "fussabdruck": "mittel",
+   "platzierung": "wasser",
+   "angriff": {
+    "art": "explosion",
+    "schaden": 4,
+    "rate": 0.6,
+    "durchschlag": 1,
+    "typ": "geradlinig",
+    "trifft": [
+     "boden"
+    ],
+    "erkennung": false,
+    "flaeche": 1.0,
+    "projektilTempo": 7
+   },
+   "pfadFaktor": {
+    "A": 1.1,
+    "B": 1.0,
+    "C": 1.0
+   },
+   "pfadNamen": {
+    "A": "Sprengkraft",
+    "B": "Antrieb",
+    "C": "Technik"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T27A1",
+      "name": "Größerer Sprengkopf",
+      "text": "Explosionsradius 1,4.",
+      "icon": "torpedo",
+      "sound": "up_t27a1",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 1.4
+       }
+      ],
+      "optik": "torpedo"
+     },
+     {
+      "id": "T27A2",
+      "name": "Starke Ladung",
+      "text": "6 Schaden pro Torpedo.",
+      "icon": "granate",
+      "sound": "up_t27a2",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 6
+       }
+      ],
+      "optik": "granate"
+     },
+     {
+      "id": "T27A3",
+      "name": "Doppeltorpedo",
+      "text": "2 Torpedos pro Schuss.",
+      "icon": "pfeile",
+      "sound": "up_t27a3",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 12
+       }
+      ],
+      "optik": "pfeile"
+     },
+     {
+      "id": "T27A4",
+      "name": "Tiefenbombe",
+      "text": "12 Schaden, Radius 2. Schaltet den Tiefenbombenteppich frei.",
+      "icon": "mine",
+      "sound": "up_t27a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 12
+       },
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.0
+       }
+      ],
+      "optik": "mine"
+     },
+     {
+      "id": "T27A5",
+      "name": "Seebeben",
+      "text": "25 Schaden, Radius 2,6.",
+      "icon": "krone",
+      "sound": "up_t27a5",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "set",
+        "wert": 25
+       },
+       {
+        "stat": "flaeche",
+        "modus": "max",
+        "wert": 2.6
+       }
+      ],
+      "optik": "krone"
+     }
+    ],
+    "B": [
+     {
+      "id": "T27B1",
+      "name": "Schnelllader",
+      "text": "+30 % Feuerrate.",
+      "icon": "uhr",
+      "sound": "up_t27b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       }
+      ],
+      "optik": "uhr"
+     },
+     {
+      "id": "T27B2",
+      "name": "Schnelle Torpedos",
+      "text": "Torpedos sind 60 % schneller.",
+      "icon": "motor",
+      "sound": "up_t27b2",
+      "effekte": [
+       {
+        "stat": "projektilTempo",
+        "modus": "mul",
+        "wert": 1.6
+       }
+      ],
+      "optik": "motor"
+     },
+     {
+      "id": "T27B3",
+      "name": "Turbinenantrieb",
+      "text": "Feuerrate ×1,5.",
+      "icon": "zahnrad",
+      "sound": "up_t27b3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       }
+      ],
+      "optik": "zahnrad"
+     },
+     {
+      "id": "T27B4",
+      "name": "Drillingsrohr",
+      "text": "3 Torpedos pro Schuss.",
+      "icon": "rucksack",
+      "sound": "up_t27b4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 3
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 18
+       }
+      ],
+      "optik": "rucksack"
+     },
+     {
+      "id": "T27B5",
+      "name": "Torpedofeuer",
+      "text": "Drei Torpedos pro Sekunde.",
+      "icon": "blase",
+      "sound": "up_t27b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "max",
+        "wert": 3
+       }
+      ],
+      "optik": "blase"
+     }
+    ],
+    "C": [
+     {
+      "id": "T27C1",
+      "name": "Sonar",
+      "text": "Erkennt Tarnung.",
+      "icon": "welle",
+      "sound": "up_t27c1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       }
+      ],
+      "optik": "welle"
+     },
+     {
+      "id": "T27C2",
+      "name": "Lenktorpedos",
+      "text": "Torpedos folgen ihrem Ziel.",
+      "icon": "ziel",
+      "sound": "up_t27c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "lenkung",
+        "param": {
+         "drehrate": 4
+        }
+       }
+      ],
+      "optik": "ziel"
+     },
+     {
+      "id": "T27C3",
+      "name": "Elektrotorpedo",
+      "text": "Zusätzlich 2 Energieschaden im Radius 1,4.",
+      "icon": "blitz",
+      "sound": "up_t27c3",
+      "effekte": [
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "zweitRadius",
+        "modus": "set",
+        "wert": 1.4
+       },
+       {
+        "stat": "zweitArt",
+        "modus": "set",
+        "wert": "energie"
+       }
+      ],
+      "optik": "blitz"
+     },
+     {
+      "id": "T27C4",
+      "name": "Kühltorpedo",
+      "text": "Ein Frostpuls (Radius 1,6) bremst 1,5 s lang um 40 %.",
+      "icon": "flocke",
+      "sound": "up_t27c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "zusatzPuls",
+        "param": {
+         "radius": 1.6,
+         "schaden": 1,
+         "art": "frost",
+         "langsamStaerke": 0.4,
+         "langsamDauer": 1.5
+        }
+       }
+      ],
+      "optik": "flocke"
+     },
+     {
+      "id": "T27C5",
+      "name": "Hydraulikstoß",
+      "text": "Wasserwand: Explosionsradius +50 %, stößt 1 Zelle zurück.",
+      "icon": "blase",
+      "sound": "up_t27c5",
+      "effekte": [
+       {
+        "stat": "flaeche",
+        "modus": "mul",
+        "wert": 1.5
+       },
+       {
+        "modus": "status",
+        "status": "rueckstoss",
+        "param": {
+         "weite": 1
+        }
+       }
+      ],
+      "optik": "welle"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Tiefenbombenteppich",
+    "text": "10 Tiefenbomben entlang des Wegs in Reichweite, je 6 Schaden.",
+    "beschreibungsPfad": "A",
+    "dauer": 0,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "einschlaege",
+     "ziel": "weg",
+     "anzahl": 10,
+     "dauer": 3,
+     "radius": 1.5,
+     "schaden": 6,
+     "art": "explosion",
+     "luft": false
+    },
+    "icon": "tiefenbomben",
+    "id": "T27_tiefenbombenteppich",
+    "sound": "faehigkeit_tiefenbombenteppich"
+   },
+   "look": {
+    "leitfarbe": "#B5A642",
+    "zweitfarbe": "#1D4E89",
+    "fell": "#7D6248",
+    "accessoire": "messinghelm",
+    "silhouette": "mittel"
+   },
+   "platzierSprueche": [
+    "Helm dicht, Rohr geladen!",
+    "Blubb. Das heißt: Feuer frei.",
+    "Unter Wasser hört mich keiner kommen."
+   ],
+   "verkaufSpruch": "Ich tauch ab. Blubb und tschüss!"
   }
  ]
 }

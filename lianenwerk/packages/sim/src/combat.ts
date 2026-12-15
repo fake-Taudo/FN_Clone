@@ -47,7 +47,9 @@ export function srcOf(g: Game, owner: string, towerId: number, stats: TowerStats
 export function strike(g: Game, e: Enemy, amount: number, art: DamageType, src: HitSrc, o: HitOpts = {}): number {
   if (!e.alive) return 0;
   const id = e.id;
-  const immune = amount > 0 && isImmune(e, art) && !breakthrough(src, art);
+  const st0 = src.stats;
+  // Hack-Pakete wirken immer: der Hack hebt Immunitäten erst auf
+  const immune = amount > 0 && isImmune(e, art) && !breakthrough(src, art) && !(st0 && st0.status.has("hack"));
   const dmg = amount > 0 ? hit(g, e, amount, art, src, o) : 0;
   const st = src.stats;
   if (!o.noStatus && !immune && st && st.status.size > 0 && e.alive && e.id === id) {
@@ -235,13 +237,14 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
     case "langsam": {
       let st = p.staerke ?? 0.3, dd = d;
       if (e.flying && p.fliegerStaerke !== undefined) { st = Math.max(st, Number(p.fliegerStaerke)); dd = Math.max(d, Number(p.fliegerDauer ?? p.dauer ?? 1) * f); }
+      if (e.isBossLike && p.bossMax !== undefined) st = Math.min(st, Number(p.bossMax));
       if (e.slowT <= 0) { e.slowPct = st; e.slowT = dd; }
       else { e.slowPct = Math.max(e.slowPct, st); e.slowT = Math.max(e.slowT, dd); }
       return true;
     }
     case "frost": {
       if (isImmune(e, "frost") || e.freezeT > 0 || e.thawT > 0) return false;
-      e.freezeT = d;
+      e.freezeT = e.isBossLike && p.bossDauer !== undefined ? Number(p.bossDauer) * f : d;
       e.frostTower = towerId;
       g.events.push({ k: "freeze", id: e.id, x: e.x, y: e.y });
       return true;
