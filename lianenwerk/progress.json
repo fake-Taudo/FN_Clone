@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T22:50:20.552Z",
+  "aktualisiert": "2026-12-15T23:21:29.844Z",
   "phasen": [
     {
       "id": 1,
@@ -138,7 +138,7 @@
       "id": 4,
       "name": "Karten",
       "ergebnis": "Alle 20 Karten spielbar und validiert.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "M01–M20 mit Wegen",
@@ -154,7 +154,7 @@
         },
         {
           "text": "Paletten und Deko",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Kartenvalidierung",
@@ -421,14 +421,14 @@
     {
       "id": "bildschirme",
       "name": "Bildschirme",
-      "ist": 5,
+      "ist": 6,
       "soll": 14
     }
   ],
   "tests": {
-    "gruen": 226,
-    "gesamt": 226,
-    "stand": "2026-12-15T22:50:10.562Z"
+    "gruen": 230,
+    "gesamt": 230,
+    "stand": "2026-12-15T23:21:21.911Z"
   },
   "ziellinie": [
     {
@@ -508,6 +508,10 @@
     {
       "zeit": "2026-12-15T22:50:20.552Z",
       "text": "Phase 4a/4b: Kartenregeln in der Simulation (Abschnitte, Portale, Sperrflächen, 11 Regeln) und alle 20 Karten M01–M20 mit Generator und Validierung"
+    },
+    {
+      "zeit": "2026-12-15T23:21:29.844Z",
+      "text": "Phase 4 fertig: Kartendarstellung je Stil, bewegte Kartenebene, Kartenwahl mit Vorschaubildern aus dem Spiel, Ladebildschirm mit Ranka, Regel-Box, Info-Knopf und Ereignis-Ansagen. 230/230 Tests."
     }
   ]
 }

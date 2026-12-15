@@ -155,26 +155,26 @@
     },
     {
       "typ": "seilbahnmast",
-      "position": [1.6, 1],
-      "groesse": 1.2,
+      "position": [1.6, 2],
+      "groesse": 1,
       "kollision": true
     },
     {
       "typ": "seilbahnmast",
-      "position": [11, 0.8],
-      "groesse": 1.2,
+      "position": [11, 2],
+      "groesse": 1,
       "kollision": true
     },
     {
       "typ": "seilbahnmast",
-      "position": [21.5, 0.9],
-      "groesse": 1.2,
+      "position": [21.5, 2],
+      "groesse": 1,
       "kollision": true
     },
     {
       "typ": "seilbahnmast",
-      "position": [30.6, 1.2],
-      "groesse": 1.2,
+      "position": [30.6, 2],
+      "groesse": 1,
       "kollision": true
     },
     {
@@ -197,14 +197,8 @@
     },
     {
       "typ": "huette",
-      "position": [29.5, 2.2],
-      "groesse": 1.51,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
       "position": [30.1, 6.7],
-      "groesse": 1.17,
+      "groesse": 1.62,
       "kollision": true
     },
     {
@@ -235,6 +229,12 @@
       "typ": "palme",
       "position": [1.1, 7.8],
       "groesse": 1.3,
+      "kollision": true
+    },
+    {
+      "typ": "palme",
+      "position": [8.4, 3.3],
+      "groesse": 1.09,
       "kollision": true
     },
     {
@@ -305,14 +305,20 @@
     },
     {
       "typ": "blume",
+      "position": [0.9, 1.2],
+      "groesse": 0.36,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
       "position": [9.5, 14.4],
       "groesse": 0.38,
       "kollision": false
     },
     {
-      "typ": "blume",
+      "typ": "busch",
       "position": [24, 4.3],
-      "groesse": 0.48,
+      "groesse": 0.86,
       "kollision": false
     },
     {
@@ -329,14 +335,20 @@
     },
     {
       "typ": "busch",
-      "position": [14.6, 7.2],
-      "groesse": 0.73,
+      "position": [10.9, 0.3],
+      "groesse": 0.69,
       "kollision": false
     },
     {
-      "typ": "busch",
+      "typ": "fackel",
+      "position": [29.4, 12.5],
+      "groesse": 0.56,
+      "kollision": false
+    },
+    {
+      "typ": "fackel",
       "position": [23.4, 14.3],
-      "groesse": 0.68,
+      "groesse": 0.53,
       "kollision": false
     },
     {
@@ -354,18 +366,6 @@
     {
       "typ": "fackel",
       "position": [20.9, 11.2],
-      "groesse": 0.51,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [26.1, 10.2],
-      "groesse": 0.54,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [2.3, 2.1],
       "groesse": 0.51,
       "kollision": false
     }

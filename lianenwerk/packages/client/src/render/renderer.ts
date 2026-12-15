@@ -2,7 +2,7 @@
 // Sprites der Rostlinge werden einmal pro Maßstab vorgerendert (4 Frames + Treffer-Blitz).
 import type { Content } from "@sim/content";
 import type { MapRuntime } from "@sim/map";
-import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
@@ -10,7 +10,9 @@ import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } 
 import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
 import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
 import { preloadProps } from "./props";
-import { drawBackground, drawDeco, drawHeartTree } from "./worldArt";
+import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
+import { MapFxView, gondolaBasket } from "./map/mapFx";
+import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
 
 /** Sprunghöhe in Welt-Pixeln (R23, W2). */
@@ -62,6 +64,9 @@ export class Renderer {
   private hpOf: number[] = [];
   private sprites = new Map<number, Sprite>();
   private treeSprites: { x: number; y: number; sp: Sprite }[] = [];
+  private mapFx: MapFxView;
+  /** Nacht- oder Höhlenkarte: Reichweitenkreise kräftiger (M14). */
+  private dark: boolean;
   private removedKey = "";
   private anims = new Map<number, TowerAnim>();
   private sold: Sold[] = [];
@@ -82,6 +87,8 @@ export class Renderer {
     stage.append(this.bg, this.main);
     this.bgc = this.bg.getContext("2d", { alpha: false })!;
     this.mc = this.main.getContext("2d")!;
+    this.mapFx = new MapFxView(map.def, map);
+    this.dark = lookOf(map.def).night > 0;
     for (const u of c.unitList) {
       let look: EnemyLook;
       if (u.kind === "rostling") {
@@ -132,15 +139,18 @@ export class Renderer {
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
     // Bäume kommen als Sprites in die sortierte Ebene, damit Türme dahinter verschwinden können.
     const def = this.map.def;
-    drawBackground(c, this.map, new Set(removed), (typ) => typ === "baum");
+    drawBackground(c, this.map, new Set(removed));
     if (!this.treeSprites.length) {
-      for (const d of def.deko) {
-        if (d.typ !== "baum") continue;
+      def.deko.forEach((d, i) => {
+        if (!isSpriteDeco(d)) return;
         const size = d.groesse * CELL;
-        const w = size * 2.6, h = size * 3.1;
-        const sp = this.makeSprite(w, h, w / 2, h * 0.82, (cc) => drawDeco(cc, "baum", 0, 0, size, def.palette, ((d.position[0] * 7 + d.position[1] * 13) % 10) / 10));
+        const w = size * 3.4, h = size * 4.4;
+        const sp = this.makeSprite(w, h, w / 2, h * 0.8, (cc) => {
+          cc.translate(-d.position[0] * CELL, -d.position[1] * CELL);
+          drawSpriteDeco(cc, def, i);
+        });
         this.treeSprites.push({ x: d.position[0] * CELL, y: d.position[1] * CELL, sp });
-      }
+      });
     }
   }
 
@@ -245,6 +255,10 @@ export class Renderer {
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
     c.lineJoin = "round";
     c.lineCap = "round";
+    const mapT = snap && snap.hud.phase === "kampf" ? snap.mapT : -1;
+    this.mapFx.drawLow(c, mapT, now);
+    c.lineJoin = "round";
+    c.lineCap = "round";
 
     // Zeit seit Snapshot (für flüssige Bewegung zwischen Ticks)
     const ext = S.paused || !snap ? 0 : Math.min(3 * DT, S.alpha * DT + Math.max(0, now - S.recvAt)) * S.speed;
@@ -274,6 +288,7 @@ export class Renderer {
       for (let i = 0; i < snap.enN; i++) {
         const o = i * EN_STRIDE;
         const u = snap.en[o + 1], f = snap.en[o + 5];
+        if (snap.en[o + 9] & EX.portal) continue;
         const L = this.looks[u];
         const [x, y] = this.extrap(snap.en, o, ext);
         const fly = (f & EF.flying) !== 0 || (f & EF.airborne) !== 0;
@@ -354,6 +369,7 @@ export class Renderer {
     }
 
     this.fx.draw(c, this.ppu);
+    this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
     if (S.ghost) this.drawGhost(c, S.ghost, now);
     if (S.aim) {
@@ -485,14 +501,24 @@ export class Renderer {
 
   private drawEnemyAt(c: Ctx, snap: Snapshot, i: number, now: number, ext: number): void {
     const o = i * EN_STRIDE;
+    const ex = snap.en[o + 9];
+    if (ex & EX.portal) return; // gerade im Portal unterwegs
     const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7];
     const L = this.looks[u];
     const [x, y0] = this.extrap(snap.en, o, ext);
-    const fly = (f & EF.flying) !== 0;
+    const cable = (ex & EX.cable) !== 0 && !L.flying;
+    const fly = (f & EF.flying) !== 0 && !cable;
     const frozen = (f & EF.frozen) !== 0;
     const phase = now * (4 + spd * 5) + id * 1.7;
-    const bob = frozen ? 0 : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
-    const y = y0 - (fly ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
+    const bob = frozen || cable ? 0 : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
+    let y = y0 - (fly ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
+    let yCable = 0;
+    if (cable) {
+      // Rostling sitzt in einer Gondel unter dem Seil; leichtes Pendeln
+      yCable = y0 - this.mapFx.cableHeight(x, y0);
+      y = yCable + 18 + L.size * 0.9 + Math.sin(now * 2.2 + id) * 1.5;
+      gondolaBasket(c, x, yCable, y, L.size, this.map.def, true);
+    }
     const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
     const flash = (f & EF.flash) !== 0;
     const flip = Math.cos(dir) < -0.1;
@@ -504,6 +530,7 @@ export class Renderer {
     }
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
     this.blit(c, this.enemySprite(u, frame, flash || inv), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
+    if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
     if (f & (EF.marked | EF.regen | EF.damped | EF.slowed | EF.frozen | EF.burning | EF.acid | EF.shield | EF.sticky | EF.weak | EF.rooted | EF.hacked | EF.elite | EF.kokon | EF.halt | EF.reverse | EF.rust | EF.revealed)) {
       this.drawStatus(c, f, x, y, L.size, now, id);
     }
@@ -614,10 +641,17 @@ export class Renderer {
 
   private drawRange(c: Ctx, x: number, y: number, r: number, minR: number, color: string, fillA: number): void {
     const px = x * CELL, py = y * CELL, pr = r * CELL;
-    c.fillStyle = rgba(color, fillA);
+    c.fillStyle = rgba(color, this.dark ? Math.min(0.3, fillA * 1.6) : fillA);
     ellipse(c, px, py, pr, pr); c.fill();
-    c.strokeStyle = rgba(color, 0.85); c.lineWidth = 3; c.setLineDash([12, 8]);
-    c.stroke(); c.setLineDash([]);
+    if (this.dark) {
+      // Höhle/Nacht: dunkler Saum und durchgehende helle Linie, damit der Kreis klar lesbar bleibt
+      c.strokeStyle = rgba(INK, 0.9); c.lineWidth = 7; c.stroke();
+      c.strokeStyle = color; c.lineWidth = 3.5; c.stroke();
+      c.strokeStyle = rgba("#FFFFFF", 0.9); c.lineWidth = 1.5; c.setLineDash([12, 8]); c.stroke(); c.setLineDash([]);
+    } else {
+      c.strokeStyle = rgba(color, 0.85); c.lineWidth = 3; c.setLineDash([12, 8]);
+      c.stroke(); c.setLineDash([]);
+    }
     if (minR > 0) { c.fillStyle = "rgba(20,20,40,0.25)"; ellipse(c, px, py, minR * CELL, minR * CELL); c.fill(); }
   }
 

@@ -241,3 +241,15 @@ Außerdem:
 - M13 hat zwei Portalpaare (10.3), M20 eines. Der Portalsprung ist mindestens 12 Zellen weit.
 - Die Karten entstehen aus kompakten Beschreibungen (`tools/mapgen/specs*.ts`). Der Generator verteilt Hindernisse (die teuersten auf starke Plätze), Platten, Laternen und Deko mit festem Zufall je Karte. Die JSON-Dateien sind die Quelle für das Spiel; der Generator ist nur Werkzeug.
 
+## 2026-12-15 · Phase 4: Kartendarstellung
+
+- Die Farben kommen aus der Palette jeder Karte. `render/map/look.ts` legt je Stil nur fest, wie gezeichnet wird: Bodenart, Wegoberfläche, Randabdunklung, Lichttupfer, Nacht.
+- Statischer Hintergrund (einmal je Größe und Hindernisstand gezeichnet): Boden, Wasser, Sperrflächen, Wege, Abschnitte, Platten, Weichen, Spawn-Tore, Portalrahmen, flache Deko, Hindernisse.
+- Hohe Deko mit Kollision (Bäume, Masten, Stände, Laternen …) wird als Figur nach y sortiert gezeichnet, damit Türme und Rostlinge dahinter verschwinden können.
+- Nacht und Höhle: Der dunkle Schleier mit Lichtlöchern ist in den Hintergrund eingebacken. Figuren, Geschosse und Reichweitenkreise liegen darüber und bleiben hell (10.3, M14). Das ist günstiger als eine Lichtmaske pro Bild.
+- Flächenumrisse (Wasser, Lava, Abgrund) werden weich gerundet gezeichnet; die Spiellogik nutzt weiter das Polygon. Der Unterschied liegt unter einer halben Zelle.
+- Die bewegte Ebene liest nur die Karten-Uhr aus dem Snapshot und rechnet den Zustand mit derselben Funktion wie die Sim (`effectCycle`). In der Bauphase gilt alles als ruhend.
+- Seilbahn: Das Seil liegt 46 Einheiten über dem Weg und hängt in der Mitte 10 Einheiten durch. Rostlinge in der Gondel sitzen in einem Korb am Seil, ihr Schatten bleibt am Boden.
+- Kartenwahl ohne Level-Sperren und Siegel: Diese hängen am Fortschritt (Phase 6) und kommen dort dazu. Gespielt wird vorerst immer der Modus Mittel; die Modus-Wahl folgt in Phase 5.
+- Vorschaubilder werden beim Öffnen der Kartenwahl nacheinander mit den Spiel-Zeichenfunktionen gerendert (zusammen etwa 0,7 s am Desktop) und im Speicher gehalten. Sie sind nicht gemalt und nicht als Dateien abgelegt.
+- Ranka erscheint vorerst als einfaches Porträt (SVG aus Grundformen) auf dem Kartenladebildschirm. Ausbau mit Sprüchen und Tutorial in Phase 9.

@@ -63,7 +63,7 @@ Live-Ansicht: siehe Fortschrittsseite auf Render (Adresse in `README.md`). Masch
 - 2026-12-15: Geprüft im Browser (Playwright, 1440 × 810): Galerie aller 27 Türme in vier Ausbaustufen, alle 70 Requisiten. Auf M01 wurden 25 Türme platziert, mit 5/2/0 ausgebaut und alle Fähigkeiten ausgelöst; Runden 1–6 liefen ohne Konsolenfehler.
 - Tests: 148/148 grün. Neu sind ein Kampftest für jeden Turm in allen 6 Pfad-Kombinationen mit Fähigkeit, ein Test „jedes Upgrade ändert die Werte“, 22 Spezialtests, Requisiten-Tests und ein Test für den Abgleich von `abilities.json`.
 
-## Phase 4 · Karten (in Arbeit)
+## Phase 4 · Karten (fertig)
 
 - 2026-12-15: Kartenmodell und Kartenregeln in der Simulation (Phase 4a):
   - Wegabschnitte: Brücke, Steg, Förderband, Eis, Treibsand, Strömung, Seilbahn (zählt als fliegend), Lava.
@@ -74,8 +74,39 @@ Live-Ansicht: siehe Fortschrittsseite auf Render (Adresse in `README.md`). Masch
   - Wege, Weichen, Wasser, Hindernisse mit Namen und Preis, Paletten, Deko, Musikbeschreibung, Ranka-Satz und Beschreibung nach Kapitel 10.3.
   - Erzeugt mit dem deterministischen Kartengenerator `npm run maps:gen` aus den Beschreibungen in `tools/mapgen/specs*.ts`.
   - `tools/validate-maps` prüft alle Regeln aus 10.1 und 10.4 (Tabelle unten).
-- Tests: 226/226 grün. Neu sind 18 Tests für Kartenregeln und 61 Kartentests: Vorgaben je Karte, Rostlinge auf jedem Weg und jeder Abzweigung, 12 Runden spielbar, jede zyklische Regel schaltet.
-- Offen: Kartendarstellung je Stil (4c), Kartenwahl mit Vorschaubildern, Regel-Box und Info-Knopf (4d), Browser-Durchlauf (4e).
+- 2026-12-15: Kartendarstellung je Stil (Phase 4c, `packages/client/src/render/map/`):
+  - Eigener Boden, eigene Wegoberfläche und Randstimmung für alle 17 Kartenstile.
+  - Wasser mit Tiefe und Ufer, im Moor schlammig mit Entengrütze. Sperrflächen: Lava, Abgrund, Himmel zwischen den Kronen, Weltraum.
+  - Gezeichnete Wegabschnitte: Brücke, Steg, Eis, Treibsand, Förderband, Strömung, Lavarinne, Seilbahn. Dazu Weichenschilder, Spawn-Tore und Portalrahmen.
+  - 82 Deko- und 48 Hindernisarten. Hohe Deko steht als eigene Figur zwischen Türmen und Rostlingen.
+  - Höhle und Nachtmarkt sind dunkel mit Lichtlöchern um Laternen, Kristalle und Leuchtpilze. Reichweitenkreise bekommen dort einen dunklen Saum und eine helle durchgehende Linie.
+  - Bewegte Ebene:
+    - Laufpfeile auf Förderbändern und Strömungen, Lavafluss mit Warnlampen, Flut über den Stegen.
+    - Portalwirbel, pulsierende Platten, Laternenschein, Magnetkran mit Bodenring.
+    - Leuchtturm-Strahl, Regen, Nebel, Schneesturm, Hitzewelle, Sturmwellen, Alarm-Rand.
+  - Rostlinge in der Seilbahn hängen in Gondeln am Seil. Rostlinge im Portal sind unsichtbar.
+  - M04: Eine Zier-Seilbahn fährt zwischen den Masten.
+- 2026-12-15: Kartenwahl, Regeln und Ansagen (Phase 4d):
+  - Kartenwahl mit allen 20 Karten: Vorschaubild aus den Spiel-Zeichenfunktionen, Nummer, Name, Schwierigkeit, Thema. `?karte=M07` startet eine Karte direkt.
+  - Ladebildschirm je Karte mit Ranka-Porträt und Ranka-Satz.
+  - Danach eine Box mit Beschreibung und Besonderheit; das Spiel ruht, bis „Los geht's“ gedrückt wird.
+  - Der Info-Knopf im HUD zeigt die Box erneut (mit Pause) und führt zurück zur Kartenwahl. Pause und Endbildschirm haben ebenfalls „Kartenwahl“.
+  - Kartenereignisse werden angesagt: zuerst die Warnung, dann der Beginn. Ereignisse mit kurzem Zyklus (z. B. Leuchtfeuer alle 20 s) nur einmal pro Runde.
+- 2026-12-15: Prüfung und Korrekturen (Phase 4e):
+  - Mit Playwright geprüft, ohne Konsolenfehler:
+    - alle 20 Karten in Ruhe;
+    - jede zyklische Regel in Warnung und aktiv;
+    - Kämpfe auf M13 (Portale) und M18 (Gondeln);
+    - Ablauf Kartenwahl → Laden → Regeln → Info → Kartenwahl.
+  - Korrekturen:
+    - Wetter und Kran werden in der Bauphase nicht mehr gezeichnet; die Anzeige folgt jetzt der Sim.
+    - M03: Der Regeltext versprach schwankende Brücken, die es nicht gibt. Neuer Text: „Über die Brücken führt nur der Weg der Rostlinge.“
+    - M04: Die Masten der Zier-Seilbahn standen zu weit oben (Seil außerhalb des Bildes) und stehen jetzt tiefer.
+- Tests: 230/230 grün. Neu sind 4 Tests zur Kartengrafik:
+  - Jede Deko- und Hindernisart der Karten hat eine eigene Zeichnung.
+  - Jeder Stil hat eine eigene Darstellung.
+  - Alle Arten zeichnen ohne NaN oder negative Radien.
+  - Hintergrund und bewegte Ebene laufen auf allen 20 Karten in jeder Regelphase fehlerfrei.
 
 <!-- karten-validierung:start -->
 ### Kartenvalidierung (automatisch, 2026-12-15)
@@ -87,7 +118,7 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
 | M01 | Wurzelpfad | 63.4 | 57.0 % | 42 | – | 4 | ✓ |
 | M02 | Lichtung der Setzlinge | 78.3 | 50.8 % | 50 | – | 3 | ✓ |
 | M03 | Hängebrücken-Schlucht | 64.7 | 56.7 % | 25 | 12 | 2 | ✓ |
-| M04 | Lianenwerk-Hof | 58.4 | 50.2 % | 34 | – | 3 | ✓ |
+| M04 | Lianenwerk-Hof | 58.4 | 50.1 % | 34 | – | 3 | ✓ |
 | M05 | Regenwald-Terrassen | 89.8 | 51.0 % | 47 | – | 4 | ✓ |
 | M06 | Algen-Lagune | 58.6 | 55.7 % | 33 | 71 | 2 | ✓ |
 | M07 | Tempel der Kabel | 80.2 | 43.6 % | 48 | – | 4 | ✓ |

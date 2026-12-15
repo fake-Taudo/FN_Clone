@@ -312,3 +312,45 @@ kbd { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Kartenwahl ---------- */
+.screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--sat) + 1rem) calc(var(--sar) + 1.2rem) calc(var(--sab) + 1.5rem) calc(var(--sal) + 1.2rem); }
+.ms-head { text-align: center; color: var(--cream); margin-bottom: 1rem; }
+.ms-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; color: var(--gold); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; text-shadow: 0 .1em 0 var(--ink); }
+.ms-head p { margin: .3rem 0 0; font-size: 1.05rem; }
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: 1rem; max-width: 84rem; margin: 0 auto; }
+.ms-card { display: flex; flex-direction: column; padding: 0; text-align: left; border: 4px solid var(--ink); border-radius: 1.2rem; overflow: hidden; background: var(--cream); box-shadow: 0 5px 0 var(--ink); cursor: pointer; transition: transform .12s; }
+.ms-card:hover { transform: translateY(-3px); }
+.ms-card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.ms-card:focus-visible { outline: 4px solid var(--teal); outline-offset: 3px; }
+.ms-shot { position: relative; aspect-ratio: 16 / 9; background: var(--mc); border-bottom: 3px solid var(--ink); }
+.ms-img { width: 100%; height: 100%; display: block; object-fit: cover; opacity: 0; transition: opacity .3s; }
+.ms-img.ready { opacity: 1; }
+.ms-no { position: absolute; left: .45rem; top: .45rem; min-width: 2rem; height: 2rem; padding: 0 .4rem; display: grid; place-items: center; border-radius: 999px; background: var(--cream); border: 3px solid var(--ink); font-weight: 700; }
+.ms-info { padding: .55rem .75rem .7rem; display: grid; gap: .35rem; }
+.ms-name { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+.ms-tags { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .92rem; font-weight: 600; }
+.ms-diff, .ms-theme { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .55rem; border-radius: 999px; border: 2px solid var(--ink); background: #fff; }
+.ms-diff.d1 { background: #C9F2A6; } .ms-diff.d2 { background: #FFE08A; } .ms-diff.d3 { background: #FFB38A; } .ms-diff.d4 { background: #FF9A9B; }
+.ms-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ma); border: 2px solid var(--ink); }
+
+/* ---------- Ladebildschirm einer Karte ---------- */
+.map-load { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 1.1rem; pointer-events: auto;
+  background: radial-gradient(ellipse at 50% 40%, rgba(31,122,79,.97), rgba(15,59,41,.99) 75%); transition: opacity .4s; }
+.map-load.out { opacity: 0; pointer-events: none; }
+.ml-name { font-weight: 700; font-size: clamp(2rem, 6vw, 3.6rem); color: var(--gold); -webkit-text-stroke: .14em var(--ink); paint-order: stroke fill; text-shadow: 0 .1em 0 var(--ink); text-align: center; padding: 0 1rem; }
+.ml-ranka { display: flex; align-items: center; gap: .8rem; max-width: min(36rem, 90vw); }
+.ml-face { width: 5.5rem; height: 5.5rem; flex: none; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
+.ml-face svg { width: 100%; height: 100%; display: block; }
+.ml-ranka p { position: relative; margin: 0; background: var(--cream); border: 3px solid var(--ink); border-radius: 1rem; box-shadow: 0 4px 0 var(--ink); padding: .6rem .9rem; font-size: 1.1rem; font-weight: 600; }
+.ml-ranka p::before { content: ""; position: absolute; left: -.75rem; top: 50%; margin-top: -.55rem; border: .55rem solid transparent; border-right: .75rem solid var(--ink); border-left: 0; }
+
+/* ---------- Kartenregeln ---------- */
+.rules-card { max-width: min(34rem, 92vw); }
+.rules { display: grid; gap: .6rem; margin-bottom: 1rem; text-align: left; }
+.rules-tags { display: flex; gap: .4rem; justify-content: center; font-weight: 600; }
+.rules-desc { margin: 0 !important; text-align: center; }
+.rules-box { background: #fff; border: 3px solid var(--ink); border-radius: 1rem; padding: .55rem .8rem .7rem; box-shadow: inset 0 -3px 0 rgba(0,0,0,.06); }
+.rules-box b { display: flex; align-items: center; gap: .35rem; font-size: 1.05rem; color: #1B7F4C; }
+.rules-box b .ic { width: 1.3rem; height: 1.3rem; }
+.rules-box p { margin: .25rem 0 0 !important; font-size: 1.05rem; }

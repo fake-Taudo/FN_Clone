@@ -1,14 +1,16 @@
-// Einstieg: Ladebildschirm → Partie. (Hauptmenü, Kartenwahl und weitere Bildschirme folgen in Phase 5.)
+// Einstieg: Ladebildschirm → Kartenwahl → Partie. (Hauptmenü, Modus-Wahl und weitere Bildschirme folgen in Phase 5.)
 import "./style.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import texts from "@data/texts.json";
 import { GameSession } from "./game/session";
+import { MapSelect } from "./screens/mapSelect";
 import { h } from "./ui/dom";
 
 const app = document.getElementById("app")!;
 let content: Content;
 let session: GameSession | null = null;
+let picker: MapSelect | null = null;
 
 function setBoot(k: number): void {
   const fill = document.getElementById("boot-fill");
@@ -41,9 +43,25 @@ function showError(msg: string): void {
   document.body.append(card);
 }
 
-function start(): void {
+/** Karte aus der Adresse (?karte=M07) startet sofort, sonst geht es zur Kartenwahl. */
+function mapFromUrl(): string | null {
+  const id = new URLSearchParams(location.search).get("karte")?.toUpperCase();
+  return id && content.maps.some((m) => m.id === id) ? id : null;
+}
+
+function showMapSelect(): void {
   session?.dispose();
-  session = new GameSession(app, content, { mapId: "M01", modeId: "mittel", seed: (Math.random() * 2 ** 31) | 0, playerName: "Du" }, () => start());
+  session = null;
+  picker?.dispose();
+  picker = new MapSelect(app, content, (id) => play(id));
+}
+
+function play(mapId: string): void {
+  picker?.dispose();
+  picker = null;
+  session?.dispose();
+  session = new GameSession(app, content, { mapId, modeId: "mittel", seed: (Math.random() * 2 ** 31) | 0, playerName: "Du" },
+    (action) => (action === "menu" ? showMapSelect() : play(mapId)));
 }
 
 async function boot(): Promise<void> {
@@ -63,7 +81,9 @@ async function boot(): Promise<void> {
   } catch { /* Schrift kommt später nach */ }
   setBoot(1);
   const bootEl = document.getElementById("boot");
-  start();
+  const direct = mapFromUrl();
+  if (direct) play(direct);
+  else showMapSelect();
   if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 450); }
 }
 

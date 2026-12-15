@@ -1,6 +1,7 @@
 // Banner, Hinweise, Menüs über dem Spielfeld.
 import { button, h } from "./dom";
 import { icon } from "./icons";
+import { rankaSvg } from "./ranka";
 
 export class Overlays {
   readonly el: HTMLElement;
@@ -36,6 +37,19 @@ export class Overlays {
     setTimeout(() => b.remove(), 1900);
   }
 
+  /** Ladebildschirm einer Karte (10.1): Name, Ranka-Satz, Fortschrittsbalken; blendet nach `ms` aus. */
+  mapLoading(name: string, ranka: string, ms: number, done: () => void): void {
+    const fill = h("i");
+    const el = h("div", { class: "map-load", attrs: { role: "status", "aria-live": "polite" } },
+      h("div", { class: "ml-name", text: name }),
+      h("div", { class: "ml-ranka" }, h("div", { class: "ml-face", html: rankaSvg() }), h("p", { text: ranka })),
+      h("div", { class: "boot-bar" }, fill),
+    );
+    this.el.append(el);
+    requestAnimationFrame(() => { fill.style.transition = `width ${ms / 1000}s ease-out`; fill.style.width = "100%"; });
+    setTimeout(() => { el.classList.add("out"); done(); setTimeout(() => el.remove(), 400); }, ms);
+  }
+
   hurt(): void {
     this.vignette.classList.remove("on");
     void this.vignette.offsetWidth;
@@ -46,12 +60,12 @@ export class Overlays {
 
   closeModal(): void { this.modal?.remove(); this.modal = null; }
 
-  /** Kleines Menü mit Titel, Text und Knöpfen. */
-  menu(title: string, text: string, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = ""): HTMLElement {
+  /** Kleines Menü mit Titel, Text (oder eigenem Inhalt) und Knöpfen. */
+  menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = ""): HTMLElement {
     this.closeModal();
     const card = h("div", { class: "card pop " + cls, attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
       h("h2", { text: title }),
-      text ? h("p", { text }) : null,
+      typeof text === "string" ? (text ? h("p", { text }) : null) : text,
     );
     const row = h("div", { class: "card-btns" });
     for (const b of buttons) row.append(button("big-btn " + (b.cls || ""), (b.icon ? icon(b.icon) : "") + `<span>${b.label}</span>`, b.on));

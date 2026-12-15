@@ -5,7 +5,7 @@ import { towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
 import type { Command, CommandResult, GameEvent } from "@sim/game";
 import { TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
-import type { ModeDef, PathId, TowerDef } from "@sim/types";
+import type { MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
 import { WorkerLink, type SimLink } from "../simClient";
 import { Renderer, type Ghost, type SceneState } from "../render/renderer";
 import { CELL } from "../render/art";
@@ -16,6 +16,7 @@ import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 
 export const ME = "p1";
 
@@ -81,6 +82,8 @@ export class GameSession implements SceneState {
   private abilKey = "";
   private abilGroups: { typ: string; ids: number[]; ready: number[] }[] = [];
   private kerneSeen = 0;
+  /** In dieser Runde schon angesagte Kartenereignisse (Typ + Zustand). */
+  private announced = new Set<string>();
   private mouse = { x: -1, y: -1, inside: false };
   private onKey = (e: KeyboardEvent) => this.key(e);
   private onResize = () => this.layout();
@@ -137,6 +140,10 @@ export class GameSession implements SceneState {
     this.layout();
     this.hud.jumpKerne(this.mode.startKerne);
     this.raf = requestAnimationFrame(this.loop);
+    // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
+    this.userPaused = true;
+    this.setPaused(true);
+    this.ov.mapLoading(this.map.def.name, this.map.def.rankaSatz, this.ov.reduceMotion ? 500 : 1100, () => this.showRules(true));
   }
 
   // ---------------- Ablauf ----------------
@@ -284,17 +291,34 @@ export class GameSession implements SceneState {
         break;
       }
       case "roundStart": {
+        this.announced.clear();
         const pv = this.snap?.hud.preview;
         const sub = pv?.boss ? "Boss im Anmarsch!" : pv?.waechter ? "Ein Wächter kommt!" : pv?.spezial ? "Spezialrunde" : "";
         this.ov.banner("Runde " + ev.round, sub, pv?.boss || pv?.waechter ? "warn" : "");
         this.hud.closePreview();
         break;
       }
+      case "karte": this.mapEvent(ev.typ, ev.state); break;
       case "roundEnd": if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good"); break;
       case "sieg": this.ended = true; setTimeout(() => this.endScreen(true), 1200); break;
       case "niederlage": this.ended = true; setTimeout(() => this.endScreen(false), 900); break;
       default: break;
     }
+  }
+
+  /** Kartenereignisse ankündigen (Warnung vorher, Beginn, bei Gezeiten auch die Ebbe). */
+  private mapEvent(typ: MapEffectType, state: number): void {
+    const t = MAP_EVENT_TEXT[typ];
+    if (!t || state === 0) return;
+    // Häufige Ereignisse (Zyklus unter 40 s) nur einmal pro Runde ansagen, das Bild zeigt sie ohnehin
+    const e = this.map.def.karteneffekte.find((x) => x.typ === typ);
+    if (e && "zyklus" in e && e.zyklus < 40) {
+      if (this.announced.has(typ + state)) return;
+      this.announced.add(typ + state);
+    }
+    if (state === 1 && t.warn) this.ov.banner(t.warn, t.warnSub || "", "small warn");
+    else if (state === 2 && t.on) this.ov.banner(t.on, t.onSub || "", "small" + (t.bad === false ? " good" : " warn"));
+    else if (state === 3 && t.end) this.ov.toast(t.end, 1800);
   }
 
   private frameUi(now: number): void {
@@ -749,6 +773,7 @@ export class GameSession implements SceneState {
     this.ov.menu("Pause", "Der Dschungel hält kurz die Luft an.", [
       { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
       { label: "Neu starten", icon: "neustart", on: () => this.confirmRestart() },
+      { label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") },
     ]);
   }
 
@@ -765,9 +790,27 @@ export class GameSession implements SceneState {
     if (!this.root.classList.contains("portrait")) this.setPaused(false);
   }
 
+  /** Info-Knopf im HUD: zeigt die Kartenregeln erneut, das Spiel ruht so lange. */
   private showInfo(): void {
+    if (this.ended || this.ov.modalOpen) return;
+    this.userPaused = true;
+    this.setPaused(true);
+    this.showRules(false);
+  }
+
+  /** Box mit Kartenname, Beschreibung und Besonderheit (Regeln). */
+  private showRules(first: boolean): void {
     const m = this.map.def;
-    this.ov.toast(`${m.name}: ${m.besonderheit}`, 4200);
+    const diff = this.c.mapDifficulty.get(m.schwierigkeit);
+    const body = h("div", { class: "rules" },
+      h("div", { class: "rules-tags" }, h("span", { class: "ms-diff " + ({ anfaenger: "d1", mittel: "d2", fortgeschritten: "d3", experte: "d4" } as const)[m.schwierigkeit], text: diff?.name || "" }), h("span", { class: "ms-theme", text: m.thema })),
+      h("p", { class: "rules-desc", text: m.beschreibung }),
+      h("div", { class: "rules-box" }, h("b", { html: icon("info") + "<span>Besonderheit</span>" }), h("p", { text: m.besonderheit })),
+    );
+    this.ov.menu(m.name, body, [
+      { label: first ? "Los geht's" : "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
+      ...(first ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") }]),
+    ], "rules-card");
   }
 
   private endScreen(win: boolean): void {
@@ -780,6 +823,7 @@ export class GameSession implements SceneState {
     this.setPaused(true);
     this.ov.menu(title, text, [
       { label: "Nochmal", icon: "neustart", cls: "primary", on: () => this.exit("restart") },
+      { label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") },
     ], win ? "win" : "lose");
   }
 

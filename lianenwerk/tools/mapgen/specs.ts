@@ -61,7 +61,7 @@ export const SPECS: MapSpec[] = [
     id: "M03", name: "Hängebrücken-Schlucht", thema: "Dschungel + Fluss", stil: "dschungel", schwierigkeit: "anfaenger", level: 2,
     beschreibung: "Ein Fluss teilt das Tal. Der Weg überquert ihn zweimal auf schwankenden Hängebrücken.",
     rankaSatz: "Im Fluss stehen meine Kanu-Freunde. Wasser-Türme sind hier Gold wert!",
-    besonderheit: "Der Fluss gehört den Wasser-Türmen (Kanu-Harpunier, Torpedo-Taucher). Die Brücken schwanken nur zum Anschauen.",
+    besonderheit: "Der Fluss gehört den Wasser-Türmen (Kanu-Harpunier, Torpedo-Taucher). Über die Brücken führt nur der Weg der Rostlinge.",
     palette: { boden: "#2FBF71", bodenDunkel: "#1B7F4C", moos: "#8BD450", weg: "#E8C98F", wegRand: "#C79B5C", akzent: "#A9714B", erde: "#A9714B", wasser: "#3DA9FC", wasserTief: "#1F6FB8", holz: "#A9714B" },
     herzbaum: [4.8, 7.4],
     wege: [{
@@ -110,10 +110,10 @@ export const SPECS: MapSpec[] = [
     ],
     dekoFix: [
       { typ: "werkhalle", position: [18, 8.4], groesse: 2.4, kollision: true },
-      { typ: "seilbahnmast", position: [1.6, 1.0], groesse: 1.2, kollision: true },
-      { typ: "seilbahnmast", position: [11, 0.8], groesse: 1.2, kollision: true },
-      { typ: "seilbahnmast", position: [21.5, 0.9], groesse: 1.2, kollision: true },
-      { typ: "seilbahnmast", position: [30.6, 1.2], groesse: 1.2, kollision: true },
+      { typ: "seilbahnmast", position: [1.6, 2.0], groesse: 1.0, kollision: true },
+      { typ: "seilbahnmast", position: [11, 2.0], groesse: 1.0, kollision: true },
+      { typ: "seilbahnmast", position: [21.5, 2.0], groesse: 1.0, kollision: true },
+      { typ: "seilbahnmast", position: [30.6, 2.0], groesse: 1.0, kollision: true },
     ],
     effekte: [],
     musik: { bpm: 108, skala: "A-Moll-Pentatonik", akkorde: ["Am", "F", "C", "Em"], instrumente: ["marimba", "pizzikato-bass", "handclaps", "kalimba"], stimmung: "geschäftig, gemütlich" },
