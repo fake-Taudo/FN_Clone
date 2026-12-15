@@ -22,7 +22,7 @@ function git(cmd) {
 // Falls ein Client-Paket existiert, wird es hier gebaut (ab Phase 1).
 if (existsSync(join(root, "package.json"))) {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  if (pkg.scripts && pkg.scripts["build:client"]) {
+  if (pkg.scripts && pkg.scripts["build:client"] && existsSync(join(root, "packages", "client", "index.html"))) {
     execSync("npm ci --no-audit --no-fund && npm run build:client", { cwd: root, stdio: "inherit" });
   }
 }
