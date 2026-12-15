@@ -1,0 +1,41 @@
+// Liest alle Datendateien direkt von der Platte (für Validatoren, Simulator und Tests).
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildContent, type Content } from "../../packages/sim/src/content";
+import type { BalanceFile, EnemiesFile, MapDef, ModesFile, TowersFile } from "../../packages/sim/src/types";
+
+export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
+
+export function readJson<T = unknown>(rel: string): T {
+  return JSON.parse(readFileSync(join(DATA_DIR, rel), "utf8")) as T;
+}
+
+export function mapFiles(): string[] {
+  return readdirSync(join(DATA_DIR, "maps")).filter((f) => /^M\d\d\.json$/.test(f)).sort();
+}
+
+export interface RawData {
+  towers: TowersFile;
+  enemies: EnemiesFile;
+  modes: ModesFile;
+  balance: BalanceFile;
+  texts: unknown;
+  maps: MapDef[];
+}
+
+export function readAll(): RawData {
+  return {
+    towers: readJson("towers.json"),
+    enemies: readJson("enemies.json"),
+    modes: readJson("modes.json"),
+    balance: readJson("balance.json"),
+    texts: readJson("texts.json"),
+    maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
+  };
+}
+
+export function contentFromDisk(): Content {
+  const d = readAll();
+  return buildContent({ balance: d.balance, enemies: d.enemies, modes: d.modes, towers: d.towers, maps: d.maps });
+}

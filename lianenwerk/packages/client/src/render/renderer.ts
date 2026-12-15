@@ -1,0 +1,486 @@
+// Renderer: statische Hintergrund-Ebene + dynamische Ebene (Türme, Rostlinge, Geschosse, Effekte).
+// Sprites der Rostlinge werden einmal pro Maßstab vorgerendert (4 Frames + Treffer-Blitz).
+import type { Content } from "@sim/content";
+import type { MapRuntime } from "@sim/map";
+import { EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
+import type { TowerDef, PathId } from "@sim/types";
+import { DT } from "@sim/game";
+import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
+import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
+import { drawTower, drawProjectileSprite, PATH_COLOR } from "./towerArt";
+import { drawBackground, drawDeco, drawHeartTree } from "./worldArt";
+import { Effects } from "./effects";
+
+/** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
+export const ENEMY_VIS = 1.45;
+export const TOWER_VIS = 1.25;
+
+export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean; reason: string | null }
+
+/** Was der Renderer pro Frame wissen muss (die Sitzung stellt es bereit). */
+export interface SceneState {
+  snap: Snapshot | null;
+  recvAt: number;      // performance.now()/1000 beim Empfang
+  alpha: number;
+  speed: number;
+  paused: boolean;
+  towers: TowerView[];
+  selected: number | null;
+  selectedObstacle: string | null;
+  ghost: Ghost | null;
+  placing: boolean;
+}
+
+interface Sprite { cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number }
+interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number }
+interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
+
+export class Renderer {
+  readonly stage: HTMLElement;
+  readonly bg: HTMLCanvasElement;
+  readonly main: HTMLCanvasElement;
+  private bgc: CanvasRenderingContext2D;
+  private mc: CanvasRenderingContext2D;
+  readonly fx = new Effects();
+  /** CSS-Pixel pro Welt-Einheit und Gerätepixel pro Welt-Einheit. */
+  ppu = 1;
+  k = 1;
+  dpr = 1;
+  rect = { left: 0, top: 0, width: 1600, height: 900 };
+  private looks: EnemyLook[] = [];
+  private hpOf: number[] = [];
+  private sprites = new Map<number, Sprite>();
+  private treeSprites: { x: number; y: number; sp: Sprite }[] = [];
+  private removedKey = "";
+  private anims = new Map<number, TowerAnim>();
+  private sold: Sold[] = [];
+  private heartHitAt = -10;
+  private shakeT = 0;
+  private shakeAmp = 0;
+  private twIndex = new Map<number, number>();
+  private order: { y: number; kind: number; i: number }[] = [];
+  shakeEnabled = true;
+
+  constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
+    this.stage = stage;
+    this.bg = document.createElement("canvas");
+    this.main = document.createElement("canvas");
+    this.bg.className = "layer layer-bg";
+    this.main.className = "layer layer-main";
+    stage.append(this.bg, this.main);
+    this.bgc = this.bg.getContext("2d", { alpha: false })!;
+    this.mc = this.main.getContext("2d")!;
+    for (const u of c.unitList) {
+      let look: EnemyLook;
+      if (u.kind === "rostling") {
+        const e = c.enemy.get(u.id)!;
+        look = { id: u.id, form: e.optik.form, color: e.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
+      } else if (u.kind === "waechter") {
+        const g = c.guardians.find((x) => x.id === u.id)!;
+        look = { id: u.id, form: g.optik.form, color: g.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
+      } else {
+        const b = c.bosses.find((x) => x.id === u.id)!;
+        look = { id: u.id, form: b.optik.form, color: b.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
+      }
+      this.looks[u.index] = look;
+      this.hpOf[u.index] = u.huelleHp;
+    }
+  }
+
+  /** Spielfeld in ein Rechteck (CSS-Pixel) einpassen. */
+  layout(rect: { left: number; top: number; width: number; height: number }, dpr: number): void {
+    this.rect = rect;
+    this.dpr = dpr;
+    this.ppu = rect.width / WORLD_W;
+    this.k = this.ppu * dpr;
+    const s = this.stage.style;
+    s.left = rect.left + "px"; s.top = rect.top + "px"; s.width = rect.width + "px"; s.height = rect.height + "px";
+    for (const cv of [this.bg, this.main]) {
+      cv.width = Math.round(rect.width * dpr);
+      cv.height = Math.round(rect.height * dpr);
+    }
+    this.sprites.clear();
+    this.treeSprites = [];
+    this.removedKey = "\u0000";
+  }
+
+  /** Weltkoordinaten (Zellen) aus Client-Pixeln. */
+  toCells(clientX: number, clientY: number): [number, number] {
+    return [(clientX - this.rect.left) / this.ppu / CELL, (clientY - this.rect.top) / this.ppu / CELL];
+  }
+  toClient(cx: number, cy: number): [number, number] {
+    return [this.rect.left + cx * CELL * this.ppu, this.rect.top + cy * CELL * this.ppu];
+  }
+
+  private ensureBackground(removed: readonly string[]): void {
+    const key = removed.slice().sort().join(",");
+    if (key === this.removedKey) return;
+    this.removedKey = key;
+    const c = this.bgc;
+    c.setTransform(this.k, 0, 0, this.k, 0, 0);
+    // Bäume kommen als Sprites in die sortierte Ebene, damit Türme dahinter verschwinden können.
+    const def = this.map.def;
+    drawBackground(c, this.map, new Set(removed), (typ) => typ === "baum");
+    if (!this.treeSprites.length) {
+      for (const d of def.deko) {
+        if (d.typ !== "baum") continue;
+        const size = d.groesse * CELL;
+        const w = size * 2.6, h = size * 3.1;
+        const sp = this.makeSprite(w, h, w / 2, h * 0.82, (cc) => drawDeco(cc, "baum", 0, 0, size, def.palette, ((d.position[0] * 7 + d.position[1] * 13) % 10) / 10));
+        this.treeSprites.push({ x: d.position[0] * CELL, y: d.position[1] * CELL, sp });
+      }
+    }
+  }
+
+  private makeSprite(w: number, h: number, ox: number, oy: number, paint: (c: CanvasRenderingContext2D) => void): Sprite {
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.ceil(w * this.k));
+    cv.height = Math.max(1, Math.ceil(h * this.k));
+    const cc = cv.getContext("2d")!;
+    cc.setTransform(this.k, 0, 0, this.k, ox * this.k, oy * this.k);
+    paint(cc);
+    return { cv, w, h, ox, oy };
+  }
+
+  private enemySprite(unit: number, frame: number, flash: boolean): Sprite {
+    const key = unit * 8 + frame * 2 + (flash ? 1 : 0);
+    let sp = this.sprites.get(key);
+    if (sp) return sp;
+    const L = this.looks[unit];
+    const f = L.kind === "rostling" ? 4.8 : 6;
+    const w = L.size * f, h = L.size * f;
+    sp = this.makeSprite(w, h, w / 2, h * 0.64, (cc) => {
+      drawEnemy(cc, L, frame);
+      if (flash) {
+        cc.setTransform(1, 0, 0, 1, 0, 0);
+        cc.globalCompositeOperation = "source-atop";
+        cc.fillStyle = "rgba(255,255,255,0.82)";
+        cc.fillRect(0, 0, cc.canvas.width, cc.canvas.height);
+        cc.globalCompositeOperation = "source-over";
+      }
+    });
+    this.sprites.set(key, sp);
+    return sp;
+  }
+
+  private blit(c: Ctx, sp: Sprite, x: number, y: number, flip = false, sx = 1, sy = 1, a = 1): void {
+    if (flip || sx !== 1 || sy !== 1) {
+      c.save();
+      c.translate(x, y);
+      c.scale(flip ? -sx : sx, sy);
+      if (a !== 1) c.globalAlpha = a;
+      c.drawImage(sp.cv, -sp.ox, -sp.oy, sp.w, sp.h);
+      c.restore();
+    } else {
+      if (a !== 1) c.globalAlpha = a;
+      c.drawImage(sp.cv, x - sp.ox, y - sp.oy, sp.w, sp.h);
+      if (a !== 1) c.globalAlpha = 1;
+    }
+  }
+
+  // ---------- Ereignisse aus der Simulation ----------
+
+  onPlace(id: number, x: number, y: number, now: number, big: boolean): void {
+    this.anims.set(id, { placedAt: now, upAt: -10, upPath: null, seed: Math.random() * 10 });
+    setTimeout(() => this.fx.dust(x * CELL, y * CELL + 4, 7), 170);
+    if (big) this.shake(3, 0.2);
+  }
+  onUpgrade(id: number, path: PathId, x: number, y: number, now: number): void {
+    const a = this.anims.get(id) || { placedAt: -10, upAt: -10, upPath: null, seed: 0 };
+    a.upAt = now; a.upPath = path;
+    this.anims.set(id, a);
+    this.fx.ring(x * CELL, y * CELL - 6, "#FFC93C", 70, 0.5, 6);
+    this.fx.confetti(x * CELL, y * CELL - 30, PATH_COLOR[path]);
+  }
+  onSell(t: TowerView, now: number): void {
+    const def = this.c.tower.get(t.typ);
+    if (def) this.sold.push({ def, x: t.x, y: t.y, r: t.r, levels: t.levels, t0: now });
+    this.anims.delete(t.id);
+    this.fx.smoke(t.x * CELL, t.y * CELL - 10, 8);
+  }
+  onLeak(now: number, amount: number): void {
+    this.heartHitAt = now;
+    const [hx, hy] = this.map.def.herzbaum;
+    this.fx.leaves(hx * CELL, hy * CELL - 40, 6);
+    this.fx.text(hx * CELL, hy * CELL - 120, "−" + amount, "#FF5C8A", true);
+    this.shake(Math.min(6, 2 + amount * 0.5), 0.25);
+  }
+  shake(amp: number, dur: number): void {
+    if (!this.shakeEnabled) return;
+    this.shakeAmp = Math.max(this.shakeAmp, amp);
+    this.shakeT = Math.max(this.shakeT, dur);
+  }
+
+  // ---------- Frame ----------
+
+  render(S: SceneState, now: number, dt: number): void {
+    const snap = S.snap;
+    const hud = snap?.hud;
+    this.ensureBackground(hud ? hud.removed : []);
+    this.fx.update(S.paused ? 0 : dt * Math.max(1, S.speed * 0.75), now);
+
+    // Bildschirmwackeln (max. 6 Einheiten)
+    if (this.shakeT > 0) {
+      this.shakeT -= dt;
+      const a = this.shakeT > 0 ? this.shakeAmp * this.ppu : 0;
+      this.stage.style.transform = a ? `translate(${(Math.random() - 0.5) * 2 * a}px, ${(Math.random() - 0.5) * 2 * a}px)` : "";
+      if (this.shakeT <= 0) this.shakeAmp = 0;
+    }
+
+    const c = this.mc;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, this.main.width, this.main.height);
+    c.setTransform(this.k, 0, 0, this.k, 0, 0);
+    c.lineJoin = "round";
+    c.lineCap = "round";
+
+    // Zeit seit Snapshot (für flüssige Bewegung zwischen Ticks)
+    const ext = S.paused || !snap ? 0 : Math.min(3 * DT, S.alpha * DT + Math.max(0, now - S.recvAt)) * S.speed;
+
+    // Turm-Tick-Werte indizieren
+    this.twIndex.clear();
+    if (snap) for (let i = 0; i < snap.twN; i++) this.twIndex.set(snap.tw[i * TW_STRIDE], i * TW_STRIDE);
+
+    // Reichweitenkreis des gewählten Turms und Räumfortschritt
+    const sel = S.selected !== null ? S.towers.find((t) => t.id === S.selected) : undefined;
+    if (sel) this.drawRange(c, sel.x, sel.y, sel.range, sel.minRange, "#FFFFFF", 0.16);
+    if (hud) for (const cl of hud.clearing) this.drawClearing(c, cl.id, 1 - cl.t / 1.5);
+    if (S.selectedObstacle) {
+      const o = this.map.def.hindernisse.find((x) => x.id === S.selectedObstacle);
+      if (o) { c.strokeStyle = "#FFC93C"; c.lineWidth = 4; c.setLineDash([8, 6]); ellipse(c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL + 6, (o.radius * CELL + 6) * 0.8); c.stroke(); c.setLineDash([]); }
+    }
+    if (S.placing) this.drawFootprints(c, S.towers);
+
+    // Schatten
+    if (snap) {
+      for (let i = 0; i < snap.enN; i++) {
+        const o = i * EN_STRIDE;
+        const u = snap.en[o + 1], f = snap.en[o + 5];
+        const L = this.looks[u];
+        const [x, y] = this.extrap(snap.en, o, ext);
+        const fly = (f & EF.flying) !== 0;
+        c.fillStyle = fly ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.25)";
+        ellipse(c, x, y + 2, L.size * (fly ? 0.7 : 0.95), L.size * (fly ? 0.26 : 0.36));
+        c.fill();
+      }
+    }
+    for (const t of S.towers) {
+      c.fillStyle = "rgba(0,0,0,0.25)";
+      ellipse(c, t.x * CELL + 3, t.y * CELL + 4, t.r * CELL * TOWER_VIS * 1.15, t.r * CELL * TOWER_VIS * 0.5);
+      c.fill();
+    }
+    this.fx.drawLow(c);
+
+    // Sortierte Figuren: 0 = Turm, 1 = Rostling, 2 = Baum, 3 = Herzbaum
+    const order = this.order;
+    order.length = 0;
+    for (let i = 0; i < S.towers.length; i++) order.push({ y: S.towers[i].y * CELL, kind: 0, i });
+    if (snap) for (let i = 0; i < snap.enN; i++) order.push({ y: snap.en[i * EN_STRIDE + 3] * CELL, kind: 1, i });
+    for (let i = 0; i < this.treeSprites.length; i++) order.push({ y: this.treeSprites[i].y, kind: 2, i });
+    order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
+    order.sort((a, b) => a.y - b.y);
+
+    for (const it of order) {
+      if (it.kind === 0) this.drawTowerAt(c, S.towers[it.i], snap, now, ext, S.speed);
+      else if (it.kind === 1 && snap) this.drawEnemyAt(c, snap, it.i, now, ext);
+      else if (it.kind === 2) { const t = this.treeSprites[it.i]; this.blit(c, t.sp, t.x, t.y); }
+      else if (it.kind === 3) {
+        const [hx, hy] = this.map.def.herzbaum;
+        const hit = Math.max(0, 1 - (now - this.heartHitAt) / 0.5);
+        drawHeartTree(c, hx * CELL, hy * CELL, now, hit, hud ? hud.lives / Math.max(1, hud.maxLives) : 1);
+      }
+    }
+
+    // Verkaufte Türme schrumpfen in einer Rauchwolke
+    for (let i = this.sold.length - 1; i >= 0; i--) {
+      const s = this.sold[i];
+      const k = (now - s.t0) / 0.45;
+      if (k >= 1) { this.sold.splice(i, 1); continue; }
+      c.save();
+      c.translate(s.x * CELL, s.y * CELL);
+      c.globalAlpha = 1 - k;
+      const sc = 1 - k * k;
+      c.scale(sc, sc);
+      drawTower(c, s.def, s.r * CELL * TOWER_VIS, { t: now, aim: -Math.PI / 2 + Math.sin(now * 18) * 0.6, shotAge: 9, levels: s.levels, happy: 1 });
+      c.restore();
+    }
+
+    // Geschosse
+    if (snap) {
+      for (let i = 0; i < snap.prN; i++) {
+        const o = i * PR_STRIDE;
+        const a = snap.pr[o + 4], sp = snap.pr[o + 5];
+        const x = (snap.pr[o + 2] + Math.cos(a) * sp * ext) * CELL;
+        const y = (snap.pr[o + 3] + Math.sin(a) * sp * ext) * CELL;
+        c.save();
+        c.translate(x, y - 14);
+        c.rotate(a);
+        drawProjectileSprite(c, snap.pr[o + 1], false);
+        c.restore();
+      }
+    }
+
+    this.fx.draw(c, this.ppu);
+
+    if (S.ghost) this.drawGhost(c, S.ghost, now);
+  }
+
+  private extrap(en: Float32Array, o: number, ext: number): [number, number] {
+    const f = en[o + 5];
+    const sp = f & EF.frozen ? 0 : en[o + 7];
+    const d = en[o + 4];
+    return [(en[o + 2] + Math.cos(d) * sp * ext) * CELL, (en[o + 3] + Math.sin(d) * sp * ext) * CELL];
+  }
+
+  private drawEnemyAt(c: Ctx, snap: Snapshot, i: number, now: number, ext: number): void {
+    const o = i * EN_STRIDE;
+    const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7];
+    const L = this.looks[u];
+    const [x, y0] = this.extrap(snap.en, o, ext);
+    const fly = (f & EF.flying) !== 0;
+    const frozen = (f & EF.frozen) !== 0;
+    const phase = now * (4 + spd * 5) + id * 1.7;
+    const bob = frozen ? 0 : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
+    const y = y0 - (fly ? FLY_HEIGHT : 0) + bob;
+    const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
+    const flash = (f & EF.flash) !== 0;
+    const flip = Math.cos(dir) < -0.1;
+    const hidden = (f & EF.hidden) !== 0;
+    const sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
+    if (f & EF.elite) {
+      c.strokeStyle = rgba("#FFC93C", 0.85); c.lineWidth = 3;
+      ellipse(c, x, y0 + 2, L.size * 1.05, L.size * 0.42); c.stroke();
+    }
+    this.blit(c, this.enemySprite(u, frame, flash), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
+    if (f & (EF.marked | EF.regen | EF.damped | EF.slowed | EF.frozen | EF.burning | EF.acid | EF.shield | EF.sticky | EF.weak | EF.rooted | EF.hacked | EF.elite)) {
+      this.drawStatus(c, f, x, y, L.size, now, id);
+    }
+    const maxHp = this.hpOf[u];
+    if ((maxHp >= 3 || L.kind !== "rostling") && hp < 0.999) {
+      const w = Math.max(28, L.size * 1.8), hh = L.kind === "rostling" ? 5 : 8;
+      const by = y - L.size * (L.kind === "rostling" ? 1.9 : 2.2);
+      rrect(c, x - w / 2, by, w, hh, hh / 2); c.fillStyle = INK; c.fill();
+      rrect(c, x - w / 2 + 1.5, by + 1.5, Math.max(0, (w - 3) * hp), hh - 3, (hh - 3) / 2);
+      c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
+    }
+  }
+
+  private drawStatus(c: Ctx, f: number, x: number, y: number, s: number, now: number, id: number): void {
+    if (f & EF.shield) {
+      c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 2.5; c.fillStyle = rgba("#8ECAE6", 0.18);
+      ellipse(c, x, y - s * 0.3, s * 1.3, s * 1.25); c.fill(); c.stroke();
+    }
+    if (f & EF.frozen) {
+      rrect(c, x - s, y - s * 1.3, s * 2, s * 1.6, 6); c.fillStyle = rgba("#BDE8FF", 0.55); c.fill(); c.strokeStyle = "#8ECAE6"; c.lineWidth = 2; c.stroke();
+    } else if (f & EF.slowed) {
+      c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 3; ellipse(c, x, y + s * 0.5, s * 0.9, s * 0.3); c.stroke();
+    }
+    if (f & EF.sticky) { ellipse(c, x - s * 0.2, y + s * 0.4, s * 0.7, s * 0.3); c.fillStyle = rgba("#F2C14E", 0.75); c.fill(); }
+    if (f & EF.rooted) {
+      c.strokeStyle = "#1B7F4C"; c.lineWidth = 3;
+      for (const dx of [-0.6, 0, 0.6]) { c.beginPath(); c.moveTo(x + dx * s, y + s * 0.6); c.quadraticCurveTo(x + dx * s + 6, y, x + dx * s - 2, y - s * 0.3); c.stroke(); }
+    }
+    if (f & EF.burning) {
+      for (let i = 0; i < 2; i++) {
+        const fx = x + (i ? s * 0.4 : -s * 0.35), fy = y - s * (1 + 0.15 * Math.sin(now * 14 + i * 2 + id));
+        c.beginPath(); c.moveTo(fx - 4, fy + 6); c.quadraticCurveTo(fx, fy - 10, fx + 4, fy + 6); c.closePath(); c.fillStyle = "#FF7A3D"; c.fill();
+      }
+    }
+    if (f & EF.acid) { for (let i = 0; i < 2; i++) { ellipse(c, x + (i - 0.5) * s * 0.8, y + ((now * 30 + i * 10 + id) % 14) - 4, 2.4, 3); c.fillStyle = "#8BD450"; c.fill(); } }
+    if (f & EF.hacked) { c.fillStyle = rgba("#19D3C5", 0.8); for (let i = 0; i < 3; i++) c.fillRect(x - s + ((now * 90 + i * 17 + id * 7) % (s * 2)), y - s * (0.2 + i * 0.4), 5, 2); }
+    if (f & EF.weak) { c.fillStyle = "#9B5DE5"; c.beginPath(); c.moveTo(x + s * 0.9, y - s * 1.1); c.lineTo(x + s * 1.3, y - s * 1.1); c.lineTo(x + s * 1.1, y - s * 0.7); c.closePath(); c.fill(); }
+    if (f & EF.regen) {
+      const a = 0.5 + 0.5 * Math.sin(now * 5 + id);
+      c.fillStyle = rgba("#2FBF71", 0.6 + a * 0.4);
+      c.fillRect(x - s * 1.05 - 2, y - s * 1.2 - 6, 4, 12); c.fillRect(x - s * 1.05 - 6, y - s * 1.2 - 2, 12, 4);
+    }
+    if (f & EF.damped) { rrect(c, x - s * 0.7, y - s * 0.05, s * 1.4, 5, 2); c.fillStyle = "#6C757D"; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke(); }
+    if (f & EF.marked) {
+      c.save(); c.translate(x, y - s * 0.3); c.rotate(now * 2);
+      c.strokeStyle = "#FF4D4F"; c.lineWidth = 2.5;
+      const r = s * 1.15;
+      ellipse(c, 0, 0, r, r); c.stroke();
+      c.beginPath(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; c.moveTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7); c.lineTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); } c.stroke();
+      c.restore();
+    }
+  }
+
+  private drawTowerAt(c: Ctx, t: TowerView, snap: Snapshot | null, now: number, ext: number, speed: number): void {
+    const def = this.c.tower.get(t.typ);
+    if (!def) return;
+    const o = this.twIndex.get(t.id);
+    let aim = -0.35, shotAge = 9;
+    if (snap && o !== undefined) { aim = snap.tw[o + 1]; shotAge = snap.tw[o + 2] * DT + ext / Math.max(1, speed); }
+    const a = this.anims.get(t.id);
+    let sx = 1, sy = 1, dy = 0, happy = 0;
+    if (a) {
+      const pk = (now - a.placedAt) / 0.35;
+      if (pk >= 0 && pk < 1) {
+        if (pk < 0.45) { const q = pk / 0.45; dy = -(1 - q * q) * 70; sy = 1.05; sx = 0.95; }
+        else { const q = (pk - 0.45) / 0.55; sy = q < 0.35 ? 0.75 + (q / 0.35) * 0.37 : 1.12 - ((q - 0.35) / 0.65) * 0.12; sx = 2 - sy; }
+      }
+      const uk = (now - a.upAt) / 0.5;
+      if (uk >= 0 && uk < 1) {
+        const s = 1 + 0.25 * Math.pow(1 - uk, 2) * Math.cos(uk * 9);
+        sx *= s; sy *= s; happy = 1 - uk;
+        dy += -Math.abs(Math.sin(uk * Math.PI * 2)) * 10 * (1 - uk);
+      }
+    }
+    c.save();
+    c.translate(t.x * CELL, t.y * CELL + dy);
+    drawTower(c, def, t.r * CELL * TOWER_VIS, { t: now, aim, shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id });
+    c.restore();
+  }
+
+  private drawRange(c: Ctx, x: number, y: number, r: number, minR: number, color: string, fillA: number): void {
+    const px = x * CELL, py = y * CELL, pr = r * CELL;
+    c.fillStyle = rgba(color, fillA);
+    ellipse(c, px, py, pr, pr); c.fill();
+    c.strokeStyle = rgba(color, 0.85); c.lineWidth = 3; c.setLineDash([12, 8]);
+    c.stroke(); c.setLineDash([]);
+    if (minR > 0) { c.fillStyle = "rgba(20,20,40,0.25)"; ellipse(c, px, py, minR * CELL, minR * CELL); c.fill(); }
+  }
+
+  private drawFootprints(c: Ctx, towers: TowerView[]): void {
+    c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 2; c.setLineDash([5, 5]);
+    for (const t of towers) { ellipse(c, t.x * CELL, t.y * CELL, t.r * CELL, t.r * CELL * 0.75); c.stroke(); }
+    c.setLineDash([]);
+  }
+
+  private drawClearing(c: Ctx, id: string, k: number): void {
+    const o = this.map.def.hindernisse.find((x) => x.id === id);
+    if (!o) return;
+    const x = o.position[0] * CELL, y = o.position[1] * CELL - o.radius * CELL * 0.4, r = o.radius * CELL * 0.75;
+    c.lineWidth = 9; c.strokeStyle = "rgba(43,45,66,0.75)";
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 5.5; c.strokeStyle = "#FFC93C";
+    c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke();
+    if (Math.random() < 0.3) this.fx.sparks(x + (Math.random() - 0.5) * r, y + r * 0.5, 1, "#C79B5C");
+  }
+
+  private drawGhost(c: Ctx, g: Ghost, now: number): void {
+    const col = g.ok ? "#2FBF71" : "#FF4D4F";
+    this.drawRange(c, g.x, g.y, g.def.reichweite, 0, col, 0.2);
+    const r = { klein: 0.45, mittel: 0.6, gross: 0.8 }[g.def.fussabdruck] * CELL;
+    c.fillStyle = rgba(col, 0.35);
+    ellipse(c, g.x * CELL, g.y * CELL, r, r * 0.75); c.fill();
+    c.strokeStyle = col; c.lineWidth = 3; c.stroke();
+    c.save();
+    c.translate(g.x * CELL, g.y * CELL);
+    c.globalAlpha = g.ok ? 0.85 : 0.55;
+    drawTower(c, g.def, r * TOWER_VIS, { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true });
+    c.restore();
+    if (!g.ok && g.reason) {
+      const fs = Math.max(16, 14 / this.ppu);
+      c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
+      const w = c.measureText(g.reason).width + fs * 1.2;
+      let bx = g.x * CELL - w / 2, by = g.y * CELL - r - fs * 4.2;
+      bx = Math.max(6, Math.min(WORLD_W - w - 6, bx));
+      by = Math.max(6, Math.min(WORLD_H - fs * 2 - 6, by));
+      rrect(c, bx, by, w, fs * 1.9, fs * 0.6);
+      c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = "#C03A3C"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(g.reason, bx + w / 2, by + fs * 0.98);
+    }
+  }
+}

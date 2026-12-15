@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "balance.schema.json",
+  "title": "Lianenwerk – Balance-Konstanten (Kapitel 5 und 8)",
+  "type": "object",
+  "required": ["tierFaktor", "kerneProGp", "budget", "koopFaktorProSpieler", "gp", "gruppen", "gruppenarten", "spawnDauer", "gruppenPause", "einblendRunden", "altTypNachRunden", "altTypFaktor", "spezialrunde", "bossRunde", "waechterPraemie", "bossPraemie", "durchbruchMax", "statusFaktor", "autoStartCountdown"],
+  "additionalProperties": false,
+  "properties": {
+    "tierFaktor": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "exclusiveMinimum": 0 } },
+    "kerneProGp": { "type": "number", "exclusiveMinimum": 0 },
+    "budget": {
+      "type": "object", "required": ["basis", "linear", "faktor", "exponent"], "additionalProperties": false,
+      "properties": { "basis": { "type": "number" }, "linear": { "type": "number" }, "faktor": { "type": "number" }, "exponent": { "type": "number" } }
+    },
+    "koopFaktorProSpieler": { "type": "number", "minimum": 0 },
+    "gp": {
+      "type": "object", "required": ["tempoGewicht", "immunitaet", "resistenz", "fliegend", "aura"], "additionalProperties": false,
+      "properties": { "tempoGewicht": { "type": "number" }, "immunitaet": { "type": "number" }, "resistenz": { "type": "number" }, "fliegend": { "type": "number" }, "aura": { "type": "number" } }
+    },
+    "gruppen": {
+      "type": "object", "required": ["min", "max", "rundenProGruppe", "anteilMin", "anteilMax", "maxTypAnteil"], "additionalProperties": false,
+      "properties": {
+        "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 }, "rundenProGruppe": { "type": "number", "exclusiveMinimum": 0 },
+        "anteilMin": { "type": "number", "minimum": 0, "maximum": 1 }, "anteilMax": { "type": "number", "minimum": 0, "maximum": 1 }, "maxTypAnteil": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "gruppenarten": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "gewicht"], "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["strom", "mix", "truppe", "stoss"] },
+          "gewicht": { "type": "number", "exclusiveMinimum": 0 },
+          "abstand": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } },
+          "block": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 } },
+          "versatz": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "spawnDauer": {
+      "type": "object", "required": ["basis", "proRunde", "max"], "additionalProperties": false,
+      "properties": { "basis": { "type": "number" }, "proRunde": { "type": "number" }, "max": { "type": "number" } }
+    },
+    "gruppenPause": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } },
+    "einblendRunden": { "type": "integer", "minimum": 0 },
+    "altTypNachRunden": { "type": "integer", "minimum": 0 },
+    "altTypFaktor": { "type": "number", "minimum": 0 },
+    "spezialrunde": {
+      "type": "object", "required": ["alle", "budgetFaktor", "anteil", "familien"], "additionalProperties": false,
+      "properties": {
+        "alle": { "type": "integer", "minimum": 2 }, "budgetFaktor": { "type": "number" }, "anteil": { "type": "number", "minimum": 0, "maximum": 1 },
+        "familien": { "type": "array", "minItems": 1, "items": { "enum": ["flieger", "getarnt", "immun", "unterstuetzer", "schwer"] } }
+      }
+    },
+    "bossRunde": {
+      "type": "object", "required": ["start", "budgetAnteil"], "additionalProperties": false,
+      "properties": { "start": { "type": "number", "minimum": 0, "maximum": 1 }, "budgetAnteil": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
+    "waechterPraemie": { "type": "integer", "minimum": 0 },
+    "bossPraemie": { "type": "integer", "minimum": 0 },
+    "durchbruchMax": {
+      "type": "object", "required": ["boss", "waechter"], "additionalProperties": false,
+      "properties": { "boss": { "type": "integer", "minimum": 1 }, "waechter": { "type": "integer", "minimum": 1 } }
+    },
+    "statusFaktor": {
+      "type": "object", "required": ["boss", "waechter"], "additionalProperties": false,
+      "properties": { "boss": { "type": "number", "minimum": 0 }, "waechter": { "type": "number", "minimum": 0 } }
+    },
+    "autoStartCountdown": { "type": "number", "minimum": 0 }
+  }
+}

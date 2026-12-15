@@ -6,7 +6,7 @@ import type { PathId } from "./types";
 import type { RoundPreview } from "./waves";
 
 export const EN_STRIDE = 8; // id, unit, x, y, dir, flags, hpFrac, speed
-export const PR_STRIDE = 5; // id, kind, x, y, angle
+export const PR_STRIDE = 6; // id, kind, x, y, angle, speed (Zellen/s)
 export const TW_STRIDE = 5; // id, aim, ticksSinceShot, abilityCd, abilityT
 
 export const EF = {
@@ -147,7 +147,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
   for (const p of g.projectiles) {
     if (!p.alive) continue;
     const o = m * PR_STRIDE;
-    pr[o] = p.id; pr[o + 1] = p.kind; pr[o + 2] = p.x; pr[o + 3] = p.y; pr[o + 4] = Math.atan2(p.vy, p.vx);
+    pr[o] = p.id; pr[o + 1] = p.kind; pr[o + 2] = p.x; pr[o + 3] = p.y; pr[o + 4] = Math.atan2(p.vy, p.vx); pr[o + 5] = Math.hypot(p.vx, p.vy);
     m++;
   }
   const tw = new Float32Array(Math.max(1, g.towers.length) * TW_STRIDE);

@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "map.schema.json",
+  "title": "Lianenwerk – Karte",
+  "type": "object",
+  "required": ["id", "name", "thema", "schwierigkeit", "level", "beschreibung", "rankaSatz", "besonderheit", "palette", "herzbaum", "wege", "wasser", "hindernisse", "deko", "karteneffekte", "musik"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^M\\d\\d$" },
+    "name": { "type": "string", "minLength": 3 },
+    "thema": { "type": "string", "minLength": 3 },
+    "schwierigkeit": { "enum": ["anfaenger", "mittel", "fortgeschritten", "experte"] },
+    "level": { "type": "integer", "minimum": 1, "maximum": 50 },
+    "beschreibung": { "type": "string", "minLength": 10 },
+    "rankaSatz": { "type": "string", "minLength": 5, "maxLength": 90 },
+    "besonderheit": { "type": "string", "minLength": 5 },
+    "palette": {
+      "type": "object",
+      "required": ["boden", "bodenDunkel", "moos", "weg", "wegRand", "akzent", "erde"],
+      "additionalProperties": { "$ref": "#/definitions/farbe" },
+      "properties": {
+        "boden": { "$ref": "#/definitions/farbe" }, "bodenDunkel": { "$ref": "#/definitions/farbe" }, "moos": { "$ref": "#/definitions/farbe" },
+        "weg": { "$ref": "#/definitions/farbe" }, "wegRand": { "$ref": "#/definitions/farbe" }, "akzent": { "$ref": "#/definitions/farbe" }, "erde": { "$ref": "#/definitions/farbe" }
+      }
+    },
+    "herzbaum": { "$ref": "#/definitions/punkt" },
+    "wege": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "punkte"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+$" },
+          "punkte": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/punkt" } },
+          "weichen": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["bei", "ziele"], "additionalProperties": false,
+              "properties": { "bei": { "type": "number", "minimum": 0 }, "ziele": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+            }
+          },
+          "muendetIn": {
+            "type": "object", "required": ["weg", "bei"], "additionalProperties": false,
+            "properties": { "weg": { "type": "string" }, "bei": { "type": "number", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "wasser": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "$ref": "#/definitions/punkt" } } },
+    "hindernisse": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "typ", "name", "position", "radius", "preis"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^h\\d+$" },
+          "typ": { "type": "string", "minLength": 2 },
+          "name": { "type": "string", "minLength": 3 },
+          "position": { "$ref": "#/definitions/punkt" },
+          "radius": { "type": "number", "minimum": 0.2, "maximum": 2 },
+          "preis": { "type": "integer", "minimum": 100, "maximum": 2500 }
+        }
+      }
+    },
+    "deko": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["typ", "position", "groesse", "kollision"], "additionalProperties": false,
+        "properties": {
+          "typ": { "type": "string", "minLength": 2 },
+          "position": { "$ref": "#/definitions/punkt" },
+          "groesse": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+          "kollision": { "type": "boolean" },
+          "variante": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "karteneffekte": { "type": "array", "items": { "type": "object", "required": ["typ"], "properties": { "typ": { "type": "string", "minLength": 2 } } } },
+    "musik": {
+      "type": "object", "required": ["bpm", "skala", "akkorde", "instrumente", "stimmung"], "additionalProperties": false,
+      "properties": {
+        "bpm": { "type": "number", "minimum": 50, "maximum": 200 },
+        "skala": { "type": "string", "minLength": 2 },
+        "akkorde": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+        "instrumente": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "stimmung": { "type": "string", "minLength": 2 }
+      }
+    }
+  },
+  "definitions": {
+    "farbe": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "punkt": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": -4, "maximum": 36 } }
+  }
+}

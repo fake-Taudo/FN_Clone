@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "modes.schema.json",
+  "title": "Lianenwerk – Spielmodi und Kartenschwierigkeit",
+  "type": "object",
+  "required": ["modi", "kartenSchwierigkeit"],
+  "additionalProperties": false,
+  "properties": {
+    "modi": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "runden", "leben", "startKerne", "kostenFaktor", "verkauf", "tempoFaktor", "budgetFaktor", "kerneFaktor", "waechter", "bosse", "letzterBoss"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["leicht", "mittel", "schwer"] },
+          "name": { "type": "string", "minLength": 3 },
+          "runden": { "type": "integer", "minimum": 10, "maximum": 200 },
+          "leben": { "type": "integer", "minimum": 1 },
+          "startKerne": { "type": "integer", "minimum": 0 },
+          "kostenFaktor": { "type": "number", "exclusiveMinimum": 0 },
+          "verkauf": { "type": "number", "minimum": 0, "maximum": 1 },
+          "tempoFaktor": { "type": "number", "exclusiveMinimum": 0 },
+          "budgetFaktor": { "type": "number", "exclusiveMinimum": 0 },
+          "kerneFaktor": { "type": "number", "exclusiveMinimum": 0 },
+          "waechter": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true },
+          "bosse": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true },
+          "letzterBoss": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "kartenSchwierigkeit": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object", "required": ["id", "name", "budgetFaktor"], "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["anfaenger", "mittel", "fortgeschritten", "experte"] },
+          "name": { "type": "string", "minLength": 3 },
+          "budgetFaktor": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    }
+  }
+}

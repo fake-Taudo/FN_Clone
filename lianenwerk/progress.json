@@ -1,12 +1,12 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T10:14:58.054Z",
+  "aktualisiert": "2026-12-15T12:06:15.138Z",
   "phasen": [
     {
       "id": 1,
       "name": "Fundament",
       "ergebnis": "Man kann auf M01 den Schleuder-Späher bauen und Runden mit R01–R06 spielen.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Fortschrittsseite auf Render",
@@ -14,11 +14,11 @@
         },
         {
           "text": "Repo, Build und Ordnerstruktur",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Datenformate und JSON-Schemas",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Sim-Kern: Weg, Gegner, Schaden, Hüllen",
@@ -26,27 +26,27 @@
         },
         {
           "text": "Renderer-Basis",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Platzierung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Turm T01 Schleuder-Späher",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Karte M01",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Runden R01–R06 spielbar",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Tests der Phase grün",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -54,7 +54,7 @@
       "id": 2,
       "name": "Systeme",
       "ergebnis": "Alle Regeln aus Kapitel 5–8 arbeiten in der Simulation, durch Tests belegt.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Alle Statuseffekte",
@@ -367,25 +367,25 @@
     {
       "id": "tuerme",
       "name": "Türme",
-      "ist": 0,
+      "ist": 1,
       "soll": 27
     },
     {
       "id": "upgrades",
       "name": "Upgrades",
-      "ist": 0,
+      "ist": 15,
       "soll": 405
     },
     {
       "id": "aktiv",
       "name": "Aktiv-Fähigkeiten",
-      "ist": 0,
+      "ist": 1,
       "soll": 27
     },
     {
       "id": "karten",
       "name": "Karten",
-      "ist": 0,
+      "ist": 1,
       "soll": 20
     },
     {
@@ -421,14 +421,14 @@
     {
       "id": "bildschirme",
       "name": "Bildschirme",
-      "ist": 0,
+      "ist": 5,
       "soll": 14
     }
   ],
   "tests": {
-    "gruen": 28,
-    "gesamt": 28,
-    "stand": "2026-12-15T10:14:57.981Z"
+    "gruen": 33,
+    "gesamt": 33,
+    "stand": "2026-12-15T12:06:14.939Z"
   },
   "ziellinie": [
     {
@@ -488,6 +488,10 @@
     {
       "zeit": "2026-12-15T10:14:58.054Z",
       "text": "Simulationskern steht: Wege als Splines, Wellen-Generator nach Formel (Budget, GP, Pools, Gruppen, Spezial-, Wächter- und Bossrunden), Hüllen mit Überschuss und Kindern, Immunität, Resistenz, Dämpfung, Platzierung, 5/2/0-Upgrades. 28 Tests grün."
+    },
+    {
+      "zeit": "2026-12-15T12:06:15.138Z",
+      "text": "Phase 1 fertig: M01 spielbar mit Schleuder-Späher, Runden mit R01–R06, Platzieren per Ziehen und Tippen, Turm-Panel, Datenschemas und Kartenvalidierung. Das Spiel liegt jetzt unter / , diese Seite unter /fortschritt/."
     }
   ]
 }

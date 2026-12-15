@@ -1,0 +1,28 @@
+{
+ "ranka": {
+  "ladetipps": [
+   "Ranka schraubt noch an den Lianen …",
+   "Rostlinge sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
+   "Jede Hülle zahlt Kerne. Zerstören lohnt sich, Sparen nicht.",
+   "Ein Turm nah an einer Kurve sieht die Rostlinge doppelt so lange.",
+   "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
+   "Getarnte Rostlinge sieht nur, wer Erkennung hat. Augen auf!",
+   "Flieger lachen über Bodentürme. Nicht jeder Turm trifft in die Luft.",
+   "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
+   "Ein Baumstumpf im Weg? Wegräumen kostet Kerne, schafft aber Platz.",
+   "Leertaste startet die Runde. F macht alles schneller.",
+   "Der Herzbaum spürt jeden Rostling, der durchkommt. Pass gut auf ihn auf.",
+   "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
+   "Lieber drei gute Türme als zehn halbe.",
+   "Grauwerk schickt die dicken Brocken später. Plan voraus!",
+   "Ein markierter Rostling bekommt mehr Schaden. Präzision zahlt sich aus.",
+   "Verkaufen bringt nur einen Teil zurück. Überleg dir den Platz gut.",
+   "Wächter und Bosse zahlen eine fette Prämie. Halt durch!",
+   "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
+   "Ich hab mal einen Rostling repariert. Er hat sich bedankt und ist weitergerollt.",
+   "Kerne sind Palmkerne. Sie schmecken nach Metall und Abenteuer."
+  ],
+  "sieg": ["Geschafft! Der Herzbaum rauscht vor Freude."],
+  "niederlage": ["Das war knapp! Der Herzbaum hat durchgehalten, so lange er konnte. Nächster Versuch?"]
+ }
+}

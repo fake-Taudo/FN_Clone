@@ -26,6 +26,11 @@ export interface TowerStats {
 
 export type Levels = Record<PathId, number>;
 
+/** Benannte Spezialverhalten, Flags und Fähigkeits-Wirkungen, die die Simulation kennt. Die Datenvalidierung prüft dagegen. */
+export const KNOWN_SPEZIAL = ["volltreffer", "markieren", "markierNetz", "zielsystem"];
+export const KNOWN_FLAGS = ["erkennung", "trifftLuft", "ignoriertDaempfung"];
+export const KNOWN_ABILITY_EFFECTS = ["rateFaktor"];
+
 const NUMERIC: StatKey[] = ["reichweite", "minReichweite", "schaden", "rate", "durchschlag", "projektile", "faecher", "salve", "streuung", "projektilTempo", "flaeche", "dauer", "staerke"];
 
 /** Alle gekauften Upgrades in Kaufreihenfolge-unabhängiger, fester Ordnung (Stufe, dann Pfad). */

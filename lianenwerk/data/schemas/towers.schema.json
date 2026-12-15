@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "towers.schema.json",
+  "title": "Lianenwerk – Türme",
+  "type": "object",
+  "required": ["tuerme"],
+  "additionalProperties": false,
+  "properties": {
+    "tuerme": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/turm" } }
+  },
+  "definitions": {
+    "schadensart": { "enum": ["stich", "wucht", "energie", "hitze", "frost", "saeure", "explosion", "natur"] },
+    "farbe": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "pfad": { "enum": ["A", "B", "C"] },
+    "text": { "type": "string", "minLength": 3 },
+    "statKey": { "enum": ["reichweite", "schaden", "rate", "durchschlag", "projektile", "faecher", "salve", "streuung", "projektilTempo", "flaeche", "dauer", "staerke", "minReichweite", "art"] },
+    "effekt": {
+      "type": "object",
+      "required": ["modus"],
+      "additionalProperties": false,
+      "properties": {
+        "stat": { "$ref": "#/definitions/statKey" },
+        "modus": { "enum": ["set", "add", "mul", "flag", "spezial"] },
+        "wert": { "type": ["number", "string", "boolean"] },
+        "flag": { "type": "string", "minLength": 2 },
+        "spezial": { "type": "string", "minLength": 2 },
+        "param": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "modus": { "enum": ["set", "add", "mul"] } } }, "then": { "required": ["stat", "wert"] } },
+        { "if": { "properties": { "modus": { "const": "flag" } } }, "then": { "required": ["flag"] } },
+        { "if": { "properties": { "modus": { "const": "spezial" } } }, "then": { "required": ["spezial"] } }
+      ]
+    },
+    "upgrade": {
+      "type": "object",
+      "required": ["id", "name", "text", "icon", "sound", "effekte"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^T\\d\\d[ABC][1-5]$" },
+        "name": { "type": "string", "minLength": 2 },
+        "text": { "type": "string", "minLength": 8 },
+        "icon": { "type": "string", "minLength": 2 },
+        "sound": { "type": "string", "minLength": 2 },
+        "optik": { "type": "string" },
+        "effekte": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/effekt" } }
+      }
+    },
+    "angriff": {
+      "type": "object",
+      "required": ["art", "schaden", "rate", "durchschlag", "typ", "trifft", "erkennung"],
+      "additionalProperties": false,
+      "properties": {
+        "art": { "$ref": "#/definitions/schadensart" },
+        "schaden": { "type": "number", "minimum": 0 },
+        "rate": { "type": "number", "minimum": 0 },
+        "durchschlag": { "type": "integer", "minimum": 0 },
+        "typ": { "enum": ["hitscan", "geradlinig", "verfolgend", "wurf", "prallend", "zone", "aura", "keiner"] },
+        "trifft": { "type": "array", "items": { "enum": ["boden", "luft"] }, "uniqueItems": true },
+        "erkennung": { "type": "boolean" },
+        "projektilTempo": { "type": "number", "exclusiveMinimum": 0 },
+        "projektile": { "type": "integer", "minimum": 0 },
+        "faecher": { "type": "number", "minimum": 0 },
+        "salve": { "type": "integer", "minimum": 1 },
+        "streuung": { "type": "number", "minimum": 0 },
+        "flaeche": { "type": "number", "minimum": 0 }
+      }
+    },
+    "turm": {
+      "type": "object",
+      "required": ["id", "name", "kategorie", "rolle", "beschreibung", "kosten", "reichweite", "fussabdruck", "platzierung", "angriff", "pfadFaktor", "pfadNamen", "pfade", "aktiv", "look", "platzierSprueche", "verkaufSpruch"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^T\\d\\d$" },
+        "name": { "type": "string", "minLength": 3 },
+        "kategorie": { "enum": ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser"] },
+        "rolle": { "$ref": "#/definitions/text" },
+        "beschreibung": { "$ref": "#/definitions/text" },
+        "kosten": { "type": "integer", "minimum": 50, "maximum": 5000 },
+        "reichweite": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
+        "fussabdruck": { "enum": ["klein", "mittel", "gross"] },
+        "platzierung": { "enum": ["land", "wasser"] },
+        "angriff": { "$ref": "#/definitions/angriff" },
+        "pfadFaktor": {
+          "type": "object", "required": ["A", "B", "C"], "additionalProperties": false,
+          "properties": { "A": { "type": "number", "exclusiveMinimum": 0 }, "B": { "type": "number", "exclusiveMinimum": 0 }, "C": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "pfadNamen": {
+          "type": "object", "required": ["A", "B", "C"], "additionalProperties": false,
+          "properties": { "A": { "type": "string", "minLength": 2 }, "B": { "type": "string", "minLength": 2 }, "C": { "type": "string", "minLength": 2 } }
+        },
+        "pfade": {
+          "type": "object", "required": ["A", "B", "C"], "additionalProperties": false,
+          "properties": {
+            "A": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/definitions/upgrade" } },
+            "B": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/definitions/upgrade" } },
+            "C": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/definitions/upgrade" } }
+          }
+        },
+        "aktiv": {
+          "type": "object",
+          "required": ["id", "name", "text", "beschreibungsPfad", "dauer", "abklingzeit", "wirkung"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^T\\d\\d_[a-z0-9_]+$" },
+            "name": { "type": "string", "minLength": 2 },
+            "text": { "$ref": "#/definitions/text" },
+            "beschreibungsPfad": { "$ref": "#/definitions/pfad" },
+            "dauer": { "type": "number", "minimum": 0 },
+            "abklingzeit": { "type": "number", "exclusiveMinimum": 0 },
+            "zielpunkt": { "type": "boolean" },
+            "wirkung": { "type": "object", "required": ["typ"], "properties": { "typ": { "type": "string", "minLength": 2 } } }
+          }
+        },
+        "look": {
+          "type": "object",
+          "required": ["leitfarbe", "zweitfarbe", "fell", "accessoire", "silhouette"],
+          "additionalProperties": false,
+          "properties": {
+            "leitfarbe": { "$ref": "#/definitions/farbe" },
+            "zweitfarbe": { "$ref": "#/definitions/farbe" },
+            "fell": { "$ref": "#/definitions/farbe" },
+            "accessoire": { "type": "string", "minLength": 2 },
+            "silhouette": { "type": "string", "minLength": 2 }
+          }
+        },
+        "platzierSprueche": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/text" } },
+        "verkaufSpruch": { "$ref": "#/definitions/text" }
+      }
+    }
+  }
+}

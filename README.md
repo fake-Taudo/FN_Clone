@@ -4,7 +4,7 @@ Ein 2D-Weltraum-Außenposten-Tycoon für den Browser (Desktop und Mobil). Das ko
 
 Live-Version: https://ares-outpost-nn6s.onrender.com/ · Entwicklungsfortschritt: https://ares-outpost-nn6s.onrender.com/fortschritt.html
 
-Im Ordner `lianenwerk/` entsteht ein zweites Projekt, das Tower-Defense-Spiel „Lianenwerk“ (Fortschritt: https://lianenwerk.onrender.com/).
+Im Ordner `lianenwerk/` entsteht ein zweites Projekt, das Tower-Defense-Spiel „Lianenwerk“ (Spiel: https://lianenwerk.onrender.com/, Fortschritt: https://lianenwerk.onrender.com/fortschritt/).
 
 ## Entwicklung
 

@@ -1,0 +1,128 @@
+// Bauleiste (13.2): rechts, vertikal, Kategorie-Tabs, Turm-Icons mit Preis, ausgegraut bei zu wenig Kernen.
+import type { Content } from "@sim/content";
+import type { ModeDef, TowerDef } from "@sim/types";
+import { towerPrice } from "@sim/balance";
+import { drawTowerIcon } from "../render/towerArt";
+import { fmtInt, h } from "./dom";
+import { icon } from "./icons";
+
+export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser"];
+const CAT_ICON: Record<TowerDef["kategorie"], string> = {
+  Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser",
+};
+const DMG_NAME: Record<string, string> = { stich: "Stich", wucht: "Wucht", energie: "Energie", hitze: "Hitze", frost: "Frost", saeure: "Säure", explosion: "Explosion", natur: "Natur" };
+
+export interface BuildActions {
+  /** Pointer auf einem Turm gedrückt: Platzieren beginnt (Ziehen oder Tippen). */
+  pick(def: TowerDef, ev: PointerEvent): void;
+}
+
+export class BuildBar {
+  readonly el: HTMLElement;
+  private tabs: HTMLElement;
+  private list: HTMLElement;
+  private items: { def: TowerDef; el: HTMLElement; price: number }[] = [];
+  private cat: TowerDef["kategorie"];
+  private tip: HTMLElement;
+  private lastKerne = -1;
+  private cats: TowerDef["kategorie"][];
+  active: string | null = null;
+
+  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true) {
+    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
+    this.cat = this.cats[0] ?? "Fernkampf";
+    this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist" } });
+    this.list = h("div", { class: "bb-list" });
+    this.tip = h("div", { class: "bb-tip", attrs: { role: "tooltip" } });
+    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": "Bauleiste" } }, this.tabs, this.list);
+    document.body.append(this.tip);
+    this.renderTabs();
+    this.renderList();
+  }
+
+  get categories(): TowerDef["kategorie"][] { return this.cats; }
+  get visible(): TowerDef[] { return this.items.map((i) => i.def); }
+
+  setCategory(k: TowerDef["kategorie"]): void { if (this.cats.includes(k)) { this.cat = k; this.renderTabs(); this.renderList(); } }
+  cycleCategory(d: number): void {
+    const i = this.cats.indexOf(this.cat);
+    this.setCategory(this.cats[(i + d + this.cats.length) % this.cats.length]);
+  }
+
+  private renderTabs(): void {
+    this.tabs.innerHTML = "";
+    this.tabs.hidden = this.cats.length < 2;
+    for (const k of this.cats) {
+      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : ""), html: icon(CAT_ICON[k]), title: k, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": k } });
+      b.addEventListener("click", () => this.setCategory(k));
+      this.tabs.append(b);
+    }
+  }
+
+  private renderList(): void {
+    this.list.innerHTML = "";
+    this.items = [];
+    const keys = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
+    this.c.towers.filter((t) => t.kategorie === this.cat && this.allowed(t)).forEach((def, i) => {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 128;
+      const cc = cv.getContext("2d")!;
+      drawTowerIcon(cc, def, 128);
+      const price = towerPrice(def, this.mode);
+      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": `${def.name}, ${price} Kerne` } },
+        cv,
+        h("span", { class: "bb-price", html: icon("kern") + `<b>${fmtInt(price)}</b>` }),
+        i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,
+      );
+      el.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0) return;
+        ev.preventDefault();
+        this.hideTip();
+        this.act.pick(def, ev);
+      });
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
+      // Kurzinfo: Hover (Maus) oder langes Drücken (Touch, über pick → Sitzung)
+      el.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") this.showTip(def, el); });
+      el.addEventListener("pointerleave", () => this.hideTip());
+      this.list.append(el);
+      this.items.push({ def, el, price });
+    });
+    this.lastKerne = -1;
+  }
+
+  update(kerne: number): void {
+    if (kerne === this.lastKerne) return;
+    this.lastKerne = kerne;
+    for (const it of this.items) it.el.classList.toggle("poor", kerne < it.price);
+  }
+
+  setActive(id: string | null): void {
+    this.active = id;
+    for (const it of this.items) it.el.classList.toggle("active", it.def.id === id);
+  }
+
+  showTip(def: TowerDef, anchor: HTMLElement): void {
+    const a = def.angriff;
+    this.tip.innerHTML = "";
+    this.tip.append(
+      h("div", { class: "tt-name", text: def.name }),
+      h("div", { class: "tt-role", text: def.rolle }),
+      h("div", { class: "tt-stats" },
+        h("span", { html: icon("reichweite") + ` Reichweite <b>${String(def.reichweite).replace(".", ",")}</b>` }),
+        h("span", { html: icon(a.art) + ` ${DMG_NAME[a.art]} <b>${a.schaden}</b> × ${String(a.rate).replace(".", ",")}/s` }),
+        h("span", { html: icon(def.platzierung === "wasser" ? "wasser" : "land") + (def.platzierung === "wasser" ? " Nur auf Wasser" : " Nur an Land") }),
+        h("span", { html: icon("flieger") + (a.trifft.includes("luft") ? " Trifft Flieger" : " Trifft keine Flieger") }),
+        h("span", { html: icon("getarnt") + (a.erkennung ? " Sieht Getarnte" : " Sieht keine Getarnten") }),
+      ),
+      h("p", { class: "tt-desc", text: def.beschreibung }),
+    );
+    const r = anchor.getBoundingClientRect();
+    this.tip.classList.add("show");
+    const tr = this.tip.getBoundingClientRect();
+    this.tip.style.left = Math.max(8, r.left - tr.width - 12) + "px";
+    this.tip.style.top = Math.max(8, Math.min(innerHeight - tr.height - 8, r.top + r.height / 2 - tr.height / 2)) + "px";
+  }
+  hideTip(): void { this.tip.classList.remove("show"); }
+
+  dispose(): void { this.tip.remove(); }
+}

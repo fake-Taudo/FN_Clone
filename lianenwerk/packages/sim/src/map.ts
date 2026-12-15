@@ -8,6 +8,8 @@ export const PATH_HALF_WIDTH = 0.55;
 export const FOOTPRINT: Record<TowerDef["fussabdruck"], number> = { klein: 0.45, mittel: 0.6, gross: 0.8 };
 export const HEART_RADIUS = 1.5;
 export const SNAP = 0.25;
+/** Kartenregeln (Karteneffekte), die die Simulation kennt. Wächst mit Phase 4. */
+export const KNOWN_MAP_EFFECTS: string[] = [];
 
 export type PlaceReason = "weg" | "turm" | "hindernis" | "deko" | "rand" | "wasser" | "land" | "herzbaum" | "kerne";
 
