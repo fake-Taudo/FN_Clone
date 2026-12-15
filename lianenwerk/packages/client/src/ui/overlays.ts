@@ -29,6 +29,8 @@ export class Overlays {
 
   /** Großes Banner (Rundenstart, Boss …), rutscht ein und aus. */
   banner(title: string, sub = "", kind = ""): void {
+    // Kleine Banner (Fähigkeiten) ersetzen einander, statt übereinander zu liegen.
+    if (kind.includes("small")) for (const old of [...this.bannerEl.querySelectorAll(".banner.small")]) old.remove();
     const b = h("div", { class: "banner " + kind + (this.reduceMotion ? " calm" : "") }, h("b", { text: title }), sub ? h("span", { text: sub }) : null);
     this.bannerEl.append(b);
     setTimeout(() => b.remove(), 1900);

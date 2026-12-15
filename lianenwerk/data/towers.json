@@ -343,7 +343,7 @@
       }
      ]
     },
-    "icon": "sperrfeuer",
+    "icon": "pfeile",
     "sound": "faehigkeit_sperrfeuer"
    },
    "look": {
@@ -689,7 +689,7 @@
      "dauer": 4
     },
     "id": "T02_dornenregen",
-    "icon": "dornenregen",
+    "icon": "dorn",
     "sound": "faehigkeit_dornenregen"
    },
    "look": {
@@ -1026,7 +1026,7 @@
      ]
     },
     "id": "T03_wirbelwind",
-    "icon": "wirbelwind",
+    "icon": "kette",
     "sound": "faehigkeit_wirbelwind"
    },
    "look": {
@@ -1371,7 +1371,7 @@
       }
      ]
     },
-    "icon": "beben",
+    "icon": "trommel",
     "id": "T04_grosses_beben",
     "sound": "faehigkeit_grosses_beben"
    },
@@ -1701,7 +1701,7 @@
      "art": "energie"
     },
     "id": "T05_gewitterfront",
-    "icon": "gewitterfront",
+    "icon": "blitz",
     "sound": "faehigkeit_gewitterfront"
    },
    "look": {
@@ -2043,7 +2043,7 @@
      ]
     },
     "id": "T06_orbitalstrahl",
-    "icon": "orbitalstrahl",
+    "icon": "prisma",
     "sound": "faehigkeit_orbitalstrahl"
    },
    "look": {
@@ -2389,7 +2389,7 @@
      "art": "energie"
     },
     "id": "T07_entladung",
-    "icon": "entladung",
+    "icon": "spule",
     "sound": "faehigkeit_entladung"
    },
    "look": {
@@ -2720,7 +2720,7 @@
      ]
     },
     "id": "T08_angriffsbefehl",
-    "icon": "angriffsbefehl",
+    "icon": "drohne",
     "sound": "faehigkeit_angriffsbefehl"
    },
    "look": {
@@ -3059,7 +3059,7 @@
       }
      }
     },
-    "icon": "massenhack",
+    "icon": "virus",
     "id": "T09_massen_hack",
     "sound": "faehigkeit_massen_hack"
    },
@@ -3391,7 +3391,7 @@
      }
     },
     "id": "T10_scan",
-    "icon": "scan",
+    "icon": "schuessel",
     "sound": "faehigkeit_scan"
    },
    "look": {
@@ -3748,7 +3748,7 @@
      "art": "explosion"
     },
     "id": "T11_raketenschauer",
-    "icon": "raketenschauer",
+    "icon": "rakete",
     "sound": "faehigkeit_raketenschauer"
    },
    "look": {
@@ -4103,7 +4103,7 @@
      "anzahl": 12
     },
     "id": "T12_minenfeld",
-    "icon": "minenfeld",
+    "icon": "mine",
     "sound": "faehigkeit_minenfeld"
    },
    "look": {
@@ -4506,7 +4506,7 @@
      "luft": false
     },
     "id": "T13_dauerfeuer",
-    "icon": "dauerfeuer",
+    "icon": "granate",
     "sound": "faehigkeit_dauerfeuer"
    },
    "look": {
@@ -4888,7 +4888,7 @@
      "funken": 40
     },
     "id": "T14_silvester",
-    "icon": "silvester",
+    "icon": "feuerwerk",
     "sound": "faehigkeit_silvester"
    },
    "look": {
@@ -5236,7 +5236,7 @@
      }
     },
     "id": "T15_eiszeit",
-    "icon": "eiszeit",
+    "icon": "flocke",
     "sound": "faehigkeit_eiszeit"
    },
    "look": {
@@ -5609,7 +5609,7 @@
      ]
     },
     "id": "T16_drachenatem",
-    "icon": "drachenatem",
+    "icon": "flamme",
     "sound": "faehigkeit_drachenatem"
    },
    "look": {
@@ -5961,7 +5961,7 @@
      "optik": 0
     },
     "id": "T17_saeureflut",
-    "icon": "saeureflut",
+    "icon": "kolben",
     "sound": "faehigkeit_saeureflut"
    },
    "look": {
@@ -6325,7 +6325,7 @@
      "optik": 3
     },
     "id": "T18_harzflut",
-    "icon": "harzflut",
+    "icon": "harz",
     "sound": "faehigkeit_harzflut"
    },
    "look": {
@@ -6644,7 +6644,7 @@
      "schaden": 60
     },
     "id": "T19_todesschuss",
-    "icon": "todesschuss",
+    "icon": "ziel",
     "sound": "faehigkeit_todesschuss"
    },
    "look": {
@@ -6988,7 +6988,7 @@
      "salven": 1
     },
     "id": "T20_bolzenwand",
-    "icon": "bolzenwand",
+    "icon": "bolzen",
     "sound": "faehigkeit_bolzenwand"
    },
    "look": {
@@ -7319,7 +7319,7 @@
      "schaden": 2
     },
     "id": "T21_saegesturm",
-    "icon": "saegesturm",
+    "icon": "saege",
     "sound": "faehigkeit_saegesturm"
    },
    "look": {
@@ -7679,7 +7679,7 @@
      }
     },
     "id": "T22_dschungelaufstand",
-    "icon": "dschungelaufstand",
+    "icon": "wurzel",
     "sound": "faehigkeit_dschungelaufstand"
    },
    "look": {
@@ -8030,7 +8030,7 @@
      "optik": 1
     },
     "id": "T23_sporensturm",
-    "icon": "sporensturm",
+    "icon": "pilz",
     "sound": "faehigkeit_sporensturm"
    },
    "look": {
@@ -8361,7 +8361,7 @@
      "leben": 20
     },
     "id": "T24_lebensquelle",
-    "icon": "lebensquelle",
+    "icon": "herz",
     "sound": "faehigkeit_lebensquelle"
    },
    "look": {
@@ -8684,7 +8684,7 @@
      }
     },
     "id": "T25_kriegsruf",
-    "icon": "kriegsruf",
+    "icon": "fahne",
     "sound": "faehigkeit_kriegsruf"
    },
    "look": {
@@ -9021,7 +9021,7 @@
      }
     },
     "id": "T26_netzfischzug",
-    "icon": "netzfischzug",
+    "icon": "netz",
     "sound": "faehigkeit_netzfischzug"
    },
    "look": {
@@ -9364,7 +9364,7 @@
      "art": "explosion",
      "luft": false
     },
-    "icon": "tiefenbomben",
+    "icon": "torpedo",
     "id": "T27_tiefenbombenteppich",
     "sound": "faehigkeit_tiefenbombenteppich"
    },

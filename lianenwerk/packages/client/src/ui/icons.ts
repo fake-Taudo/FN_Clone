@@ -1,4 +1,6 @@
 // Eigene Icon-Sprache (4.6): dicke Kontur, satte Füllung, 32×32-Raster. Keine fremden Icon-Sätze.
+import { PROP_SVG } from "../render/props";
+
 const K = "#2B2D42";
 const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -54,6 +56,6 @@ const P: Record<string, string> = {
 export type IconName = keyof typeof P | string;
 
 export function icon(name: IconName, cls = ""): string {
-  const body = P[name] ?? P.info;
+  const body = P[name] ?? (PROP_SVG as Record<string, string>)[name] ?? P.info;
   return `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
 }

@@ -8,7 +8,8 @@ import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
 import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
 import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
-import { drawTower, drawProjectileSprite, PATH_COLOR } from "./towerArt";
+import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
+import { preloadProps } from "./props";
 import { drawBackground, drawDeco, drawHeartTree } from "./worldArt";
 import { ART_COLOR, Effects } from "./effects";
 
@@ -72,6 +73,7 @@ export class Renderer {
   shakeEnabled = true;
 
   constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
+    preloadProps();
     this.stage = stage;
     this.bg = document.createElement("canvas");
     this.main = document.createElement("canvas");
@@ -253,7 +255,13 @@ export class Renderer {
 
     // Reichweitenkreis des gewählten Turms und Räumfortschritt
     const sel = S.selected !== null ? S.towers.find((t) => t.id === S.selected) : undefined;
-    if (sel) this.drawRange(c, sel.x, sel.y, sel.range, sel.minRange, "#FFFFFF", 0.16);
+    if (sel) {
+      if (sel.support) this.drawRange(c, sel.x, sel.y, sel.aura, 0, "#FFD23F", 0.2);
+      else {
+        this.drawRange(c, sel.x, sel.y, sel.range, sel.minRange, "#FFFFFF", 0.16);
+        if (sel.aura > 0) this.drawRange(c, sel.x, sel.y, sel.aura, 0, "#FFD23F", 0.07);
+      }
+    }
     if (hud) for (const cl of hud.clearing) this.drawClearing(c, cl.id, 1 - cl.t / 1.5);
     if (S.selectedObstacle) {
       const o = this.map.def.hindernisse.find((x) => x.id === S.selectedObstacle);
@@ -333,14 +341,14 @@ export class Renderer {
           c.fillStyle = "rgba(0,0,0,0.22)";
           ellipse(c, x, y + 2, 7 - z, 3 - z * 0.4); c.fill();
           c.save(); c.translate(x, y - 14 - z * CELL); c.rotate(now * 9);
-          drawProjectileSprite(c, kind, true, col);
+          drawShot(c, def, kind, col, now);
           c.restore();
           continue;
         }
         c.save();
         c.translate(x, y - 14);
         c.rotate(a);
-        drawProjectileSprite(c, kind, false, col);
+        drawShot(c, def, kind, col, now);
         c.restore();
       }
     }
@@ -431,16 +439,32 @@ export class Renderer {
     for (let i = 0; i < snap.drN; i++) {
       const o = i * DR_STRIDE;
       const x = snap.dr[o + 1] * CELL, y = snap.dr[o + 2] * CELL, a = snap.dr[o + 3], big = snap.dr[o + 4] > 0;
-      const s = big ? 1.4 : 1;
-      c.fillStyle = "rgba(0,0,0,0.18)"; ellipse(c, x, y + 4, 10 * s, 4 * s); c.fill();
-      const h = y - 44 + Math.sin(now * 5 + i) * 3;
+      const s = big ? 1.9 : 1;
+      c.fillStyle = "rgba(0,0,0,0.18)"; ellipse(c, x, y + 4, 11 * s, 4 * s); c.fill();
+      const h = y - (big ? 62 : 44) + Math.sin(now * (big ? 2 : 5) + i) * 3;
+      if (big) {
+        // Mutterschiff: Scheibe mit Leuchtring, Bombenschacht und vier Rotoren
+        const g = 0.45 + 0.25 * Math.sin(now * 4);
+        c.fillStyle = `rgba(79,195,247,${g * 0.45})`; ellipse(c, x, h + 2, 30, 12); c.fill();
+        for (const [dx, dy] of [[-20, -6], [20, -6], [-14, 6], [14, 6]]) {
+          c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h); c.lineTo(x + dx, h + dy - 6); c.stroke();
+          const r = Math.cos(now * 38 + dx) * 10;
+          c.strokeStyle = "rgba(43,45,66,0.75)"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + dx - r, h + dy - 8); c.lineTo(x + dx + r, h + dy - 8); c.stroke();
+        }
+        ellipse(c, x, h, 24, 10); c.fillStyle = "#1B6CA8"; c.fill(); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke();
+        ellipse(c, x, h - 4, 12, 6); c.fillStyle = "#4FC3F7"; c.fill(); c.stroke();
+        c.fillStyle = "#EAF4FF"; ellipse(c, x - 4, h - 6, 3, 1.4); c.fill();
+        for (let k = 0; k < 6; k++) { const aa = (k / 6) * Math.PI * 2 + now; c.fillStyle = Math.sin(now * 6 + k) > 0 ? "#FFE066" : "#F2C14E"; ellipse(c, x + Math.cos(aa) * 19, h + Math.sin(aa) * 6.5, 1.8, 1.8); c.fill(); }
+        rrect(c, x - 5, h + 6, 10, 4, 1.5); c.fillStyle = INK; c.fill();
+        continue;
+      }
       c.save(); c.translate(x, h); c.rotate(a);
-      rrect(c, -9 * s, -6 * s, 18 * s, 12 * s, 5 * s); c.fillStyle = "#F2C14E"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-      c.fillStyle = INK; c.fillRect(6 * s, -2 * s, 7 * s, 4 * s);
+      rrect(c, -9, -6, 18, 12, 5); c.fillStyle = "#4FC3F7"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      ellipse(c, 3, 0, 3.4, 3.4); c.fillStyle = "#1B6CA8"; c.fill(); c.stroke();
+      c.fillStyle = INK; c.fillRect(8, -1.5, 5, 3);
       c.restore();
       c.strokeStyle = rgba("#2B2D42", 0.7); c.lineWidth = 2;
-      const r = Math.cos(now * 40 + i) * 12 * s;
-      c.beginPath(); c.moveTo(x - r, h - 9 * s); c.lineTo(x + r, h - 9 * s); c.stroke();
+      for (const dx of [-7, 7]) { const r = Math.cos(now * 40 + i + dx) * 7; c.beginPath(); c.moveTo(x + dx - r, h - 9); c.lineTo(x + dx + r, h - 9); c.stroke(); }
     }
   }
 
@@ -616,7 +640,8 @@ export class Renderer {
 
   private drawGhost(c: Ctx, g: Ghost, now: number): void {
     const col = g.ok ? "#2FBF71" : "#FF4D4F";
-    this.drawRange(c, g.x, g.y, g.def.reichweite, 0, col, 0.2);
+    const support = g.def.angriff.typ === "aura" || g.def.angriff.typ === "keiner";
+    this.drawRange(c, g.x, g.y, support ? g.def.angriff.auraRadius ?? g.def.reichweite : g.def.reichweite, 0, support && g.ok ? "#FFD23F" : col, 0.2);
     const r = { klein: 0.45, mittel: 0.6, gross: 0.8 }[g.def.fussabdruck] * CELL;
     c.fillStyle = rgba(col, 0.35);
     ellipse(c, g.x * CELL, g.y * CELL, r, r * 0.75); c.fill();

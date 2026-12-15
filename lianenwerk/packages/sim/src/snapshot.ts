@@ -1,7 +1,7 @@
 // Kompakte Zustandsbilder für das Rendering (Solo-Worker) und das Netz (Koop).
 import { canUpgradePath } from "./balance";
 import type { Game, GameEvent, Phase } from "./game";
-import type { TargetMode } from "./entities";
+import type { TargetMode, Tower } from "./entities";
 import { DAMAGE_TYPES, type PathId } from "./types";
 import type { RoundPreview } from "./waves";
 import { targetModesFor } from "./towerAI";
@@ -49,6 +49,10 @@ export interface TowerView {
   sell: number;
   range: number;
   minRange: number;
+  /** Unterstützer: Aura statt Reichweite. */
+  support: boolean;
+  /** Radius der Aura/des Felds (0 = keiner). */
+  aura: number;
   detects: boolean;
   abilityUnlocked: boolean;
   abilityMax: number;
@@ -113,12 +117,21 @@ export function towerViews(g: Game): TowerView[] {
     return {
       id: t.id, typ: t.def.id, x: t.x, y: t.y, r: t.r, owner: t.owner, levels: { ...t.levels }, target: t.target,
       invested: t.invested, sell: g.sellFor(t), range: t.range, minRange: t.stats.minReichweite,
+      support: t.isSupport, aura: auraOf(t),
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
       counters: { ...t.counters }, next,
     };
   });
+}
+
+/** Wirkradius auf andere Türme bzw. Rostlinge (Unterstützer, Turm-Buffs wie Zentralserver). */
+function auraOf(t: Tower): number {
+  const s = t.s;
+  if (s.buff && Object.keys(s.buff).length) return Number(s.buff.radius ?? (s.auraRadius || t.range));
+  if (s.feld && Object.keys(s.feld).length) return Number(s.feld.radius ?? (s.auraRadius || t.range));
+  return t.isSupport ? s.auraRadius || t.range : 0;
 }
 
 let previewCache: { key: string; cur: RoundPreview | null; next: RoundPreview | null } = { key: "", cur: null, next: null };

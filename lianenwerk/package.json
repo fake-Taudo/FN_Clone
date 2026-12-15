@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "validate": "tsx tools/validate-data.ts",
+    "abilities": "tsx tools/build-abilities.ts",
     "progress": "node tools/progress.mjs",
     "validate:maps": "tsx tools/validate-maps.ts",
     "check": "npm run typecheck && npm run validate && npm run validate:maps && npm test"

@@ -41,6 +41,28 @@ Live-Ansicht: siehe Fortschrittsseite auf Render (Adresse in `README.md`). Masch
 - 2026-12-15: Geprüft im Browser (Playwright, 1280 × 720): Runde 1–6 auf M01 ohne Konsolenfehler.
 - Tests: 93/93 grün. Neu sind 55 Systemtests, 4 Snapshot-Tests und ein Dauerlauf über 60 Runden (etwa 0,02 ms pro Tick).
 
+## Phase 3 · Türme (fertig)
+
+- 2026-12-15: Alle 27 Türme T01–T27 in `data/towers.json`:
+  - Grundwerte, 405 Upgrades (Name, Text ≤ 90 Zeichen, Icon, Optik, Sound).
+  - Je Turm eine Fähigkeit, eine 1-Satz-Beschreibung, 3 Platzierungs-Sprüche und ein Verkaufs-Spruch.
+- 2026-12-15: Spezialverhalten aus Kapitel 9 in der Simulation:
+  - Globaler Puls, Durchschuss, Blitznetz, Tesla-Netz, Randsprung, Eisnadeln, Feuerlache, Glühklumpen, Auto-Zonen.
+  - Drohnen-Raketen und Mutterschiff, Endlosblatt, Kettenbolzen, Finale, Funken, Zeitzünder, Regenbogen-Schadensart.
+  - Treibende und doppelte Zonen, Magnet- und Doppelminen, Pilze, Reaktivstrahl, Gefrierbruch, Flächenbrand, Würgefeige, Fernsteuerung, Sporenfraß und Pilzsturm.
+- 2026-12-15: Statusparameter werden pro Feld zusammengeführt. Hack wirkt auch auf Immune. Boss-Obergrenzen für Verlangsamung, Frost und Säure.
+- 2026-12-15: Turm-Optik:
+  - 27 Kopfschmuck-Arten, 27 Waffen mit Leerlauf- und Schussbewegung, Mündungsblitz, vier Silhouetten, Kanu und Schwimmring für Wasser-Türme.
+  - 70 Requisiten als gemeinsame Icon-Sprache. Jedes gekaufte Upgrade hängt seine Requisite an den Turm: A an die Waffe, B an den Rücken, C an den Kopf.
+  - Turmeigene Geschosse, Drohnen und Mutterschiff, goldener Aura-Kreis für Unterstützer.
+- 2026-12-15: `data/abilities.json` (27 Fähigkeiten mit Zielart, Icon, Sound), erzeugt mit `npm run abilities` und gegen `towers.json` geprüft.
+- 2026-12-15: Oberfläche:
+  - Upgrade-Icons im Turm-Panel und in der Vorschau, Fähigkeits-Icon am Panel-Knopf.
+  - Fähigkeiten-Leiste nach Turmart gruppiert (Taste 1–9).
+  - Bauleiste mit Kategorie-Tabs; der Wasser-Tab erscheint nur auf Karten mit Wasser.
+- 2026-12-15: Geprüft im Browser (Playwright, 1440 × 810): Galerie aller 27 Türme in vier Ausbaustufen, alle 70 Requisiten. Auf M01 wurden 25 Türme platziert, mit 5/2/0 ausgebaut und alle Fähigkeiten ausgelöst; Runden 1–6 liefen ohne Konsolenfehler.
+- Tests: 148/148 grün. Neu sind ein Kampftest für jeden Turm in allen 6 Pfad-Kombinationen mit Fähigkeit, ein Test „jedes Upgrade ändert die Werte“, 22 Spezialtests, Requisiten-Tests und ein Test für den Abgleich von `abilities.json`.
+
 <!-- karten-validierung:start -->
 ### Kartenvalidierung (automatisch, 2026-12-15)
 

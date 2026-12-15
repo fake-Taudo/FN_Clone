@@ -1,5 +1,5 @@
 // Liest alle Datendateien direkt von der Platte (für Validatoren, Simulator und Tests).
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent, type Content } from "../../packages/sim/src/content";
@@ -21,6 +21,8 @@ export interface RawData {
   modes: ModesFile;
   balance: BalanceFile;
   texts: unknown;
+  /** Fähigkeiten-Übersicht (aus towers.json erzeugt, fehlt sie, meldet die Validierung das). */
+  abilities?: unknown;
   maps: MapDef[];
 }
 
@@ -31,6 +33,7 @@ export function readAll(): RawData {
     modes: readJson("modes.json"),
     balance: readJson("balance.json"),
     texts: readJson("texts.json"),
+    abilities: existsSync(join(DATA_DIR, "abilities.json")) ? readJson("abilities.json") : undefined,
     maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
   };
 }

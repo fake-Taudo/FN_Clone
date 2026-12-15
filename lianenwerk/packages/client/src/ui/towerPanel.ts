@@ -137,7 +137,7 @@ export class TowerPanel {
         const armedHere = armedKey === "up" + p;
         const unlocks = lv + 1 === 4 && !v.abilityUnlocked;
         actionEl = button("tp-up" + (poor ? " poor" : "") + (armedHere ? " armed" : ""),
-          `<span class="tp-up-name">${armedHere ? "Nochmal tippen zum Kaufen" : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
+          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? "Nochmal tippen zum Kaufen" : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
           () => this.tryUpgrade(p, lv + 1),
           `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})`);
         actionEl.addEventListener("pointerenter", () => this.showPreview(p));
@@ -158,7 +158,7 @@ export class TowerPanel {
     const foot = h("div", { class: "tp-foot" });
     this.abilBtn = null;
     if (v.abilityUnlocked) {
-      this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon("faehigkeit")}<span><b>${esc(def.aktiv.name)}</b><small class="ab-cd">bereit</small></span>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
+      this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}<span><b>${esc(def.aktiv.name)}</b><small class="ab-cd">bereit</small></span>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
       foot.append(this.abilBtn);
     }
     const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C);
@@ -217,7 +217,7 @@ export class TowerPanel {
     this.preview.innerHTML = "";
     this.preview.style.setProperty("--pc", PATH_COLOR[p]);
     this.preview.append(
-      h("div", { class: "pv-name", html: `<b>${p}${lv + 1}</b> ${esc(up.name)}` }),
+      h("div", { class: "pv-name", html: `${icon(up.icon, "pv-ic")}<b>${p}${lv + 1}</b> ${esc(up.name)}` }),
       h("p", { class: "pv-text", text: up.text }),
     );
     if (rows.length) {

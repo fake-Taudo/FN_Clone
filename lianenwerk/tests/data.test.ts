@@ -27,6 +27,18 @@ describe("Datenvalidierung", () => {
     }
   });
 
+  it("abilities.json enthält alle 27 Fähigkeiten und muss zu towers.json passen", () => {
+    const d = clone(readAll());
+    const a = d.abilities as { faehigkeiten: { turm: string; zielart: string; icon: string }[] };
+    expect(a.faehigkeiten.map((x) => x.turm)).toEqual(d.towers.tuerme.map((t) => t.id));
+    expect(new Set(a.faehigkeiten.map((x) => x.zielart))).toEqual(new Set(["sofort", "Zielpunkt", "Auswahl"]));
+    d.towers.tuerme[3].aktiv.abklingzeit += 5;
+    expect(validateData(d).errors.join("\n")).toMatch(/abilities.json passt nicht/);
+    const d2 = clone(readAll());
+    d2.towers.tuerme[0].pfade.C[2].icon = "gibtsnicht";
+    expect(validateData(d2).errors.join("\n")).toMatch(/unbekanntes Icon/);
+  });
+
   it("erkennt fehlende Felder, doppelte IDs und kaputte Referenzen", () => {
     const d = clone(readAll());
     // Upgrade ohne Sound

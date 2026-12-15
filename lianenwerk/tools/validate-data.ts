@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KNOWN_ABILITY_EFFECTS, KNOWN_BONUS, KNOWN_BUFF, KNOWN_FELD, KNOWN_FLAGS, KNOWN_SPEZIAL, KNOWN_STATUS } from "../packages/sim/src/towerStats";
 import type { EffectDef } from "../packages/sim/src/types";
+import { isProp } from "../packages/client/src/render/props";
+import { buildAbilities } from "./lib/abilities";
 import { readAll, readJson, type RawData } from "./lib/dataFiles";
 
 export interface Report { errors: string[]; checked: string[] }
@@ -27,6 +29,14 @@ export function validateData(d: RawData = readAll()): Report {
     ["balance.json", d.balance, "balance.schema.json"],
     ["texts.json", d.texts, "texts.schema.json"],
   ];
+  // abilities.json: gültig und auf dem Stand von towers.json (npm run abilities)
+  if (d.abilities === undefined) errors.push("abilities.json fehlt (npm run abilities)");
+  else {
+    const v = schema("abilities.schema.json");
+    if (!v(d.abilities)) errors.push(...fmt("abilities.json", v.errors));
+    else if (JSON.stringify(d.abilities) !== JSON.stringify(buildAbilities(d.towers))) errors.push("abilities.json passt nicht zu towers.json (npm run abilities)");
+    checked.push("abilities.json");
+  }
   const mapSchema = schema("map.schema.json");
   for (const [file, data, sch] of files) {
     const v = schema(sch);
@@ -64,9 +74,12 @@ export function validateData(d: RawData = readAll()): Report {
       const want = `${t.id}${p}${i + 1}`;
       if (u.id !== want) errors.push(`${t.id}: Upgrade ${u.id} steht an Stelle ${want}`);
       if (!u.text.trim() || !u.icon.trim() || !u.sound.trim()) errors.push(`${u.id}: Text, Icon oder Sound fehlt`);
+      if (!isProp(u.icon)) errors.push(`${u.id}: unbekanntes Icon „${u.icon}“ (keine Requisite)`);
+      if (u.optik && !isProp(u.optik)) errors.push(`${u.id}: unbekannte Optik „${u.optik}“ (keine Requisite)`);
       for (const e of u.effekte) checkEffect(u.id, e);
     });
     const w = t.aktiv.wirkung;
+    if (!t.aktiv.icon || !isProp(t.aktiv.icon)) errors.push(`${t.aktiv.id}: unbekanntes Icon „${t.aktiv.icon}“ (keine Requisite)`);
     if (!KNOWN_ABILITY_EFFECTS.includes(w.typ)) errors.push(`${t.aktiv.id}: unbekannte Fähigkeits-Wirkung „${w.typ}“`);
     if (w.typ === "statsWaehrend") for (const e of (w.effekte as EffectDef[]) || []) checkEffect(t.aktiv.id, e);
     if (w.status) for (const k of Object.keys(w.status as object)) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.aktiv.id}: unbekannter Status „${k}“`);

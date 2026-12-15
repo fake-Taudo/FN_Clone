@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T13:12:02.424Z",
+  "aktualisiert": "2026-12-15T22:08:02.836Z",
   "phasen": [
     {
       "id": 1,
@@ -106,7 +106,7 @@
       "id": 3,
       "name": "Türme",
       "ergebnis": "Alle 27 Türme spielbar.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "T01–T27 mit Grundwerten",
@@ -118,15 +118,15 @@
         },
         {
           "text": "Sprites aus Bausteinen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Animationen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Effekte",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Texte",
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 145,
-    "gesamt": 145,
-    "stand": "2026-12-15T13:12:02.278Z"
+    "gruen": 148,
+    "gesamt": 148,
+    "stand": "2026-12-15T22:08:02.803Z"
   },
   "ziellinie": [
     {
@@ -500,6 +500,10 @@
     {
       "zeit": "2026-12-15T13:12:02.424Z",
       "text": "Phase 3a: Turmdaten T02–T27 mit 390 weiteren Upgrades, Fähigkeiten und Sprüchen; Kampftest für alle Türme in allen Pfad-Kombinationen"
+    },
+    {
+      "zeit": "2026-12-15T22:08:02.836Z",
+      "text": "Phase 3 fertig: Turm-Optik mit Kopfschmuck, Waffen, 70 Requisiten für Upgrades, turmeigene Geschosse, abilities.json, gruppierte Fähigkeiten-Leiste"
     }
   ]
 }

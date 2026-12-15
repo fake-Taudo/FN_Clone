@@ -78,6 +78,7 @@ export class GameSession implements SceneState {
   private slowT = 0;
   private fpsAcc = { t: 0, n: 0 };
   private abilKey = "";
+  private abilGroups: { typ: string; ids: number[]; ready: number[] }[] = [];
   private kerneSeen = 0;
   private mouse = { x: -1, y: -1, inside: false };
   private onKey = (e: KeyboardEvent) => this.key(e);
@@ -96,7 +97,9 @@ export class GameSession implements SceneState {
       info: () => this.showInfo(),
       start: () => this.startOrSpeed(),
     });
-    this.bar = new BuildBar(c, this.mode, { pick: (def, ev) => this.beginPlace(def, ev) });
+    // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
+    const hasWater = this.map.def.wasser.length > 0;
+    this.bar = new BuildBar(c, this.mode, { pick: (def, ev) => this.beginPlace(def, ev) }, (def) => hasWater || def.platzierung !== "wasser");
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
       sell: (id) => this.sell(id),
@@ -302,30 +305,42 @@ export class GameSession implements SceneState {
     if (kerne !== this.kerneSeen) { this.kerneSeen = kerne; if (this.panel.open) this.panel.refresh(this.towerById.get(this.selected!), kerne); if (this.selectedObstacle) this.renderObstacleTip(); }
     // Ghost bei Kerne-Änderung neu bewerten
     if (this.ghost) this.updateGhost(this.ghost.x, this.ghost.y);
-    // Fähigkeiten
-    const ready: { t: TowerView; cd: number; act: number }[] = [];
+    // Fähigkeiten-Leiste: ein Knopf je Turmart (eigene Türme mit freigeschalteter Fähigkeit)
+    const groups = new Map<string, { typ: string; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
     for (const t of this.towers) {
       if (!t.abilityUnlocked || t.owner !== ME) continue;
       const o = this.twOffset(t.id);
-      ready.push({ t, cd: o >= 0 ? s.tw[o + 3] : 0, act: o >= 0 ? s.tw[o + 4] : 0 });
+      const cd = o >= 0 ? s.tw[o + 3] : 0, act = o >= 0 ? s.tw[o + 4] : 0;
+      let g = groups.get(t.typ);
+      if (!g) { g = { typ: t.typ, ids: [], ready: [], cd: Infinity, max: 1, act: false }; groups.set(t.typ, g); }
+      g.ids.push(t.id);
+      if (cd <= 0) g.ready.push(t.id);
+      if (cd < g.cd) { g.cd = cd; g.max = Math.max(1, t.abilityMax); }
+      if (act > 0) g.act = true;
     }
-    const key = ready.map((r) => r.t.id).join(",");
+    const order = [...groups.values()].sort((a, b) => this.c.towers.findIndex((d) => d.id === a.typ) - this.c.towers.findIndex((d) => d.id === b.typ));
+    this.abilGroups = order;
+    const key = order.map((g) => g.typ + ":" + g.ids.length).join(",");
     if (key !== this.abilKey) {
       this.abilKey = key;
       this.abilBar.innerHTML = "";
-      ready.forEach((r, i) => {
-        const def = this.c.tower.get(r.t.typ)!;
-        const b = button("abil", `<i class="ab-ring"></i>${icon("faehigkeit")}<kbd>${i + 1}</kbd>`, () => this.ability(r.t.id), `${def.aktiv.name} (${i + 1})`);
-        b.dataset.id = String(r.t.id);
+      order.forEach((g, i) => {
+        const def = this.c.tower.get(g.typ)!;
+        const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
+        const b = button("abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
+        b.dataset.typ = g.typ;
         this.abilBar.append(b);
       });
     }
     const btns = this.abilBar.children;
-    for (let i = 0; i < ready.length && i < btns.length; i++) {
-      const b = btns[i] as HTMLElement, r = ready[i];
-      b.style.setProperty("--k", String(r.cd > 0 ? r.cd / Math.max(1, r.t.abilityMax) : 0));
-      b.classList.toggle("ready", r.cd <= 0);
-      b.classList.toggle("running", r.act > 0);
+    for (let i = 0; i < order.length && i < btns.length; i++) {
+      const b = btns[i] as HTMLElement, g = order[i];
+      b.style.setProperty("--k", String(g.ready.length ? 0 : g.cd / g.max));
+      b.classList.toggle("ready", g.ready.length > 0);
+      b.classList.toggle("running", g.act);
+      const n = b.querySelector(".ab-n") as HTMLElement;
+      const txt = g.ids.length > 1 ? `${g.ready.length}/${g.ids.length}` : "";
+      if (n.textContent !== txt) n.textContent = txt;
     }
     if (this.panel.open && this.selected !== null) {
       const o = this.twOffset(this.selected);
@@ -412,6 +427,14 @@ export class GameSession implements SceneState {
 
   private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: ME, id, path: p }); }
   private sell(id: number): void { this.send({ c: "sell", p: ME, id }); this.deselect(); }
+  /** Knopf der Fähigkeiten-Leiste: löst den nächsten bereiten Turm dieser Art aus. */
+  private abilityGroup(i: number): void {
+    const g = this.abilGroups[i];
+    if (!g) return;
+    if (!g.ready.length) { this.ov.toast("Die Fähigkeit lädt noch."); return; }
+    this.ability(g.ready[0]);
+  }
+
   private ability(id: number): void {
     const t = this.towerById.get(id);
     if (t && t.abilityPoint) {
@@ -708,10 +731,7 @@ export class GameSession implements SceneState {
       }
       return;
     }
-    if (k >= "1" && k <= "9") {
-      const b = this.abilBar.children[Number(k) - 1] as HTMLElement | undefined;
-      if (b?.dataset.id) this.ability(Number(b.dataset.id));
-    }
+    if (k >= "1" && k <= "9") this.abilityGroup(Number(k) - 1);
   }
 
   // ---------------- Pause, Info, Ende ----------------

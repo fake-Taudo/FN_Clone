@@ -162,3 +162,56 @@ Alle Typed Arrays werden ohne Kopie aus dem Worker übertragen.
 - Die Systemtests nutzen eigene Testtürme X01–X18 und Testkarten mit gerader Linie und Weiche (`tests/fixtures.ts`), nicht die echten Türme.
 - Ein Dauerlauf-Test spielt 60 Runden mit 26 gemischten Testtürmen. Er prüft, dass die Partie endet, dass Wächter und Bosse erscheinen und fallen und dass Phasenwechsel stattfinden. Außerdem gelten Obergrenzen für die Zahl der Objekte.
 **Begründung:** Die Regeln aus Kapitel 5–8 sollen unabhängig von den Balance-Werten der echten Türme belegt sein. Die echten Türme kommen in Phase 3 und werden in Phase 10 kalibriert; die Systemtests bleiben dabei stabil.
+
+## 2026-12-15 · Phase 3: Deutung unklarer Turmwerte
+
+**Entscheidung:** Wo Kapitel 9 knapp oder mehrdeutig ist, gilt:
+- „Reichweite global“ (T13 C5, T19 A5) = 40 Zellen. Das ist das Schema-Maximum und deckt die ganze Karte (32 × 18) ab.
+- T19 B5 „Schaden 2“ heißt +2 Schaden, nicht „Schaden auf 2 setzen“ (sonst wäre es eine Verschlechterung).
+- T26 B5 schießt eine Salve von 3 Harpunen.
+- „Rate X“ in Endstufen setzt einen Mindestwert (Höchstwert aus bisheriger und neuer Rate), damit frühere Boni nicht verloren gehen.
+- „Springt über“ (T14 B3, T16 B2) heißt: Der Status springt beim Treffer auf Nachbarn über (`statusSprung`). „Zünden andere an“ (T16 B5) ist ein ansteckender Brand.
+- Fehlende Upgrade-Namen ergänzt: T18 C3 „Lange Spritze“, T21 A2 „Weite Sprünge“, T21 A3 „Scharfe Zähne“.
+- Die Zonen von T13 (C-Pfad), T22 und T23 bekommen eine eigene Optik über `zoneOptik` (Leucht-, Pfützen-, Absperr-, Moos- und Wolkenfläche).
+**Begründung:** Keine Rückfragen (Arbeitsregel). Die Deutungen folgen dem Upgrade-Namen und dem Ziel „jedes Upgrade ist spürbar besser“. Der Test `towers.test.ts` prüft, dass jedes der 405 Upgrades die Werte verändert.
+
+## 2026-12-15 · Statusparameter zusammenführen
+
+**Entscheidung:** Mehrere Upgrades können denselben Status ändern (z. B. Brand: Dauer, Stärke, Intervall). Die Parameter werden einzeln zusammengeführt:
+- Höchstwert: dauer, staerke, chance, stapel, max, bonus, weite, schaden, fliegerStaerke, fliegerDauer, rueckwaerts, fernsteuerung, fernRadius, ansteckend, bossFaktor.
+- Mindestwert: intervall, zerfall, zerfallBoss, fressen, bruchNach.
+- Alle anderen Parameter: Das spätere Upgrade überschreibt.
+
+Außerdem:
+- Gehackt wirkt auch auf Rostlinge, die gegen Energie immun sind. Der Hack ist eine Steuerung, kein Schaden.
+- Säure wirkt auf Bosse nur halb, außer ein Upgrade setzt `bossVoll`.
+- Verlangsamung und Frost haben je Turm eigene Obergrenzen für Bosse (`bossMax`, `bossDauer`).
+**Begründung:** Ein einfaches Überschreiben würde frühere Upgrades entwerten. Ohne Hack-Ausnahme wäre T09 gegen R09 (Isolator) nutzlos, obwohl der Hack keinen Energieschaden macht.
+
+## 2026-12-15 · Turm-Optik: Requisiten statt 405 Einzelzeichnungen
+
+**Entscheidung:**
+- Jeder Turm hat eigenen Kopfschmuck (27 Arten), eine eigene Waffe mit Leerlauf- und Schussbewegung sowie eine Silhouette (schlank, mittel, massig, klein). Wasser-Türme sitzen im Kanu (T26) oder im Messing-Schwimmring (T27).
+- Für Upgrades gibt es 70 Requisiten im eigenen Icon-Stil (`packages/client/src/render/props.ts`). Jedes Upgrade nennt eine Requisite (`icon`, optional `optik`). Gekaufte Upgrades hängen sie sichtbar an den Turm:
+  - Pfad A an die Waffe, Pfad B an den Rücken, Pfad C an den Kopf.
+  - Stufe 5 ist größer und leuchtet in der Pfadfarbe.
+  - Hohe Hüte schieben die Kopf-Requisite nach oben.
+- Dieselben Requisiten sind die Upgrade- und Fähigkeits-Icons im Panel und in der Fähigkeiten-Leiste.
+- Die Requisiten werden als SVG-Bilder geladen. Doppelte Attribute sind verboten, weil Bilder als strenges XML gelesen werden. Ein Test prüft das, die Datenvalidierung prüft alle Icon-Namen.
+- Geschosse sind turmeigen: Kiesel, Dorn, Rakete, Granate, Feuerwerk, Eisnadel, Kolben, Harzklumpen, Bolzen, Sägeblatt, Sporenball, Harpune, Torpedo, Drohnenpfeil. Das Mutterschiff (T08 C5) ist eine große Scheibe mit Leuchtring.
+- Der Kopfschmuck „federschmuck“ (T25) wird als geflochtene Dschungelkappe mit einer Papageienfeder gezeichnet, nicht als Federhaube.
+**Begründung:** 405 sichtbare Veränderungen (Kap. 9) sind mit einem Baukasten gleichmäßig und wartbar machbar. Eine gemeinsame Bildsprache für Icon und Optik hilft Kindern, Upgrade und Wirkung zuzuordnen. Die Federhaube wäre ein kulturelles Klischee und passt nicht zu einem kindgerechten, eigenständigen Spiel.
+
+## 2026-12-15 · Fähigkeiten-Übersicht und Fähigkeiten-Leiste
+
+**Entscheidung:**
+- `data/abilities.json` wird mit `npm run abilities` aus `towers.json` erzeugt. Die Datenvalidierung meldet einen Fehler, wenn beide Dateien nicht übereinstimmen.
+- Zielarten:
+  - **Zielpunkt:** Der Spieler tippt auf die Karte (T11, T18, T26).
+  - **Auswahl:** Die Fähigkeit trifft das aktuelle Ziel des Turms bzw. dessen manuellen Zielpunkt (T13, T14, T19).
+  - **sofort:** alle anderen.
+- Die Fähigkeiten-Leiste zeigt einen Knopf je Turmart mit dem eigenen Icon und „bereit/gesamt“. Ein Druck (oder Taste 1–9) löst den nächsten bereiten Turm dieser Art aus. Bei vielen Arten bricht die Leiste nach oben um, statt die Bedienelemente zu überdecken.
+- Kleine Fähigkeits-Banner ersetzen einander, statt übereinander zu liegen.
+- Der Wasser-Tab der Bauleiste erscheint nur auf Karten mit Wasserflächen.
+- Der Aura-Kreis von Unterstützern ist goldgelb, damit er sich vom grünen Boden abhebt.
+**Begründung:** Eine Datenquelle verhindert widersprüchliche Werte. Ein Knopf pro Turm würde bei 20+ Türmen die Leiste sprengen (gesehen im Browser-Test mit 25 ausgebauten Türmen).
