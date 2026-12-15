@@ -1,0 +1,485 @@
+{
+  "projekt": "Lianenwerk",
+  "aktualisiert": "2026-12-15T09:58:57.716Z",
+  "phasen": [
+    {
+      "id": 1,
+      "name": "Fundament",
+      "ergebnis": "Man kann auf M01 den Schleuder-Späher bauen und Runden mit R01–R06 spielen.",
+      "status": "aktiv",
+      "aufgaben": [
+        {
+          "text": "Fortschrittsseite auf Render",
+          "erledigt": false
+        },
+        {
+          "text": "Repo, Build und Ordnerstruktur",
+          "erledigt": false
+        },
+        {
+          "text": "Datenformate und JSON-Schemas",
+          "erledigt": false
+        },
+        {
+          "text": "Sim-Kern: Weg, Gegner, Schaden, Hüllen",
+          "erledigt": false
+        },
+        {
+          "text": "Renderer-Basis",
+          "erledigt": false
+        },
+        {
+          "text": "Platzierung",
+          "erledigt": false
+        },
+        {
+          "text": "Turm T01 Schleuder-Späher",
+          "erledigt": false
+        },
+        {
+          "text": "Karte M01",
+          "erledigt": false
+        },
+        {
+          "text": "Runden R01–R06 spielbar",
+          "erledigt": false
+        },
+        {
+          "text": "Tests der Phase grün",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Systeme",
+      "ergebnis": "Alle Regeln aus Kapitel 5–8 arbeiten in der Simulation, durch Tests belegt.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Alle Statuseffekte",
+          "erledigt": false
+        },
+        {
+          "text": "Immunitäten und Tarnung",
+          "erledigt": false
+        },
+        {
+          "text": "Flieger",
+          "erledigt": false
+        },
+        {
+          "text": "Zielmodi",
+          "erledigt": false
+        },
+        {
+          "text": "Upgrade-Engine (5/2/0)",
+          "erledigt": false
+        },
+        {
+          "text": "Aktiv-Fähigkeiten",
+          "erledigt": false
+        },
+        {
+          "text": "Wirtschaft",
+          "erledigt": false
+        },
+        {
+          "text": "Wellen-Generator",
+          "erledigt": false
+        },
+        {
+          "text": "Wächter",
+          "erledigt": false
+        },
+        {
+          "text": "Bosse",
+          "erledigt": false
+        },
+        {
+          "text": "Tests der Phase grün",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Türme",
+      "ergebnis": "Alle 27 Türme spielbar.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "T01–T27 mit Grundwerten",
+          "erledigt": false
+        },
+        {
+          "text": "Alle 405 Upgrades",
+          "erledigt": false
+        },
+        {
+          "text": "Sprites aus Bausteinen",
+          "erledigt": false
+        },
+        {
+          "text": "Animationen",
+          "erledigt": false
+        },
+        {
+          "text": "Effekte",
+          "erledigt": false
+        },
+        {
+          "text": "Texte",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Karten",
+      "ergebnis": "Alle 20 Karten spielbar und validiert.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "M01–M20 mit Wegen",
+          "erledigt": false
+        },
+        {
+          "text": "Weichen, Wasser, Hindernisse",
+          "erledigt": false
+        },
+        {
+          "text": "Kartenregeln",
+          "erledigt": false
+        },
+        {
+          "text": "Paletten und Deko",
+          "erledigt": false
+        },
+        {
+          "text": "Kartenvalidierung",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Oberfläche",
+      "ergebnis": "Voll bedienbar auf Handy und PC.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Alle Bildschirme",
+          "erledigt": false
+        },
+        {
+          "text": "HUD",
+          "erledigt": false
+        },
+        {
+          "text": "Turm-Panel und Bauleiste",
+          "erledigt": false
+        },
+        {
+          "text": "Touch-Steuerung",
+          "erledigt": false
+        },
+        {
+          "text": "PC-Steuerung",
+          "erledigt": false
+        },
+        {
+          "text": "Einstellungen",
+          "erledigt": false
+        },
+        {
+          "text": "Barrierefreiheit",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Fortschritt",
+      "ergebnis": "Meta-Schleife vollständig.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Werkbank-Level und XP",
+          "erledigt": false
+        },
+        {
+          "text": "Freischaltungen",
+          "erledigt": false
+        },
+        {
+          "text": "Werkbuch",
+          "erledigt": false
+        },
+        {
+          "text": "Profil",
+          "erledigt": false
+        },
+        {
+          "text": "Speichern und Fortsetzen",
+          "erledigt": false
+        },
+        {
+          "text": "Statistik",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Koop",
+      "ergebnis": "4-Spieler-Koop stabil.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Server und Räume",
+          "erledigt": false
+        },
+        {
+          "text": "Einladungscodes",
+          "erledigt": false
+        },
+        {
+          "text": "Befehle und Snapshots",
+          "erledigt": false
+        },
+        {
+          "text": "Wiederverbinden",
+          "erledigt": false
+        },
+        {
+          "text": "Kerne verteilen",
+          "erledigt": false
+        },
+        {
+          "text": "Chat, Emotes, Ping",
+          "erledigt": false
+        },
+        {
+          "text": "Koop-Tests",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Audio",
+      "ergebnis": "Hörbar fertig.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Audio-Engine",
+          "erledigt": false
+        },
+        {
+          "text": "Alle Soundeffekte",
+          "erledigt": false
+        },
+        {
+          "text": "20 Musikstücke",
+          "erledigt": false
+        },
+        {
+          "text": "Mischung",
+          "erledigt": false
+        },
+        {
+          "text": "Boss-Varianten",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Politur",
+      "ergebnis": "Fühlt sich fertig an.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Animationen",
+          "erledigt": false
+        },
+        {
+          "text": "VFX",
+          "erledigt": false
+        },
+        {
+          "text": "Ranka: Sprüche, Tutorial, Hinweise",
+          "erledigt": false
+        },
+        {
+          "text": "Texte",
+          "erledigt": false
+        },
+        {
+          "text": "Übergänge",
+          "erledigt": false
+        },
+        {
+          "text": "Menü-Szene",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Balance & Abnahme",
+      "ergebnis": "Auslieferbar.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Simulator-Läufe und Balance-Bericht",
+          "erledigt": false
+        },
+        {
+          "text": "Daten-Feinschliff",
+          "erledigt": false
+        },
+        {
+          "text": "Performance",
+          "erledigt": false
+        },
+        {
+          "text": "Soak-Test",
+          "erledigt": false
+        },
+        {
+          "text": "Abnahme-Checkliste",
+          "erledigt": false
+        },
+        {
+          "text": "README und Deploy-Anleitung",
+          "erledigt": false
+        },
+        {
+          "text": "Originalitätsprüfung",
+          "erledigt": false
+        }
+      ]
+    }
+  ],
+  "inhalte": [
+    {
+      "id": "tuerme",
+      "name": "Türme",
+      "ist": 0,
+      "soll": 27
+    },
+    {
+      "id": "upgrades",
+      "name": "Upgrades",
+      "ist": 0,
+      "soll": 405
+    },
+    {
+      "id": "aktiv",
+      "name": "Aktiv-Fähigkeiten",
+      "ist": 0,
+      "soll": 27
+    },
+    {
+      "id": "karten",
+      "name": "Karten",
+      "ist": 0,
+      "soll": 20
+    },
+    {
+      "id": "rostlinge",
+      "name": "Rostlinge",
+      "ist": 0,
+      "soll": 27
+    },
+    {
+      "id": "modifikatoren",
+      "name": "Modifikatoren",
+      "ist": 0,
+      "soll": 4
+    },
+    {
+      "id": "waechter",
+      "name": "Wächter",
+      "ist": 0,
+      "soll": 4
+    },
+    {
+      "id": "bosse",
+      "name": "Bosse",
+      "ist": 0,
+      "soll": 4
+    },
+    {
+      "id": "musik",
+      "name": "Musikstücke",
+      "ist": 0,
+      "soll": 20
+    },
+    {
+      "id": "bildschirme",
+      "name": "Bildschirme",
+      "ist": 0,
+      "soll": 14
+    }
+  ],
+  "tests": {
+    "gruen": 0,
+    "gesamt": 0,
+    "stand": null
+  },
+  "ziellinie": [
+    {
+      "text": "27 Türme mit je 15 Upgrades und Aktiv-Fähigkeit",
+      "erledigt": false
+    },
+    {
+      "text": "20 Karten spielbar, validiert, mit Kartenregeln und Musik",
+      "erledigt": false
+    },
+    {
+      "text": "Alle Rostlinge, Modifikatoren, 4 Wächter, 4 Bosse",
+      "erledigt": false
+    },
+    {
+      "text": "Leicht, Mittel, Schwer mit 40, 60, 80 Runden und Rundenvorschau",
+      "erledigt": false
+    },
+    {
+      "text": "Solo: Autospeichern, Fortsetzen, Statistik, Level, Werkbuch",
+      "erledigt": false
+    },
+    {
+      "text": "Koop für bis zu 4 Spieler per Einladungscode",
+      "erledigt": false
+    },
+    {
+      "text": "Touch und Maus/Tastatur, Querformat, Barrierefreiheit",
+      "erledigt": false
+    },
+    {
+      "text": "Flüssig auf Mittelklasse-Handys, Qualitätsautomatik",
+      "erledigt": false
+    },
+    {
+      "text": "Alle Tests grün, Balance-Bericht, Checkliste abgehakt",
+      "erledigt": false
+    },
+    {
+      "text": "README, DECISIONS.md, PROGRESS.md, BALANCE_REPORT.md",
+      "erledigt": false
+    },
+    {
+      "text": "Originalität belegt",
+      "erledigt": false
+    }
+  ],
+  "protokoll": [
+    {
+      "zeit": "2026-12-15T09:58:57.716Z",
+      "text": "Projekt gestartet. Master-Prompt gelesen, Fortschrittsseite angelegt."
+    }
+  ]
+}

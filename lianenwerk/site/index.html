@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14563a">
+<meta name="robots" content="noindex">
+<title>Lianenwerk – Werkstattbuch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23F2C14E' stroke='%232B2D42' stroke-width='3'/%3E%3Cpath d='M9 19c4-1 6-5 7-10 1 5 3 9 7 10-3 2-5 3-7 5-2-2-4-3-7-5z' fill='%232FBF71' stroke='%232B2D42' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Fredoka;font-weight:400;font-display:swap;src:url(fonts/fredoka-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --ink:#2B2D42;
+  --ink-soft:#5b5e78;
+  --jungle:#2FBF71;
+  --leaf:#1B7F4C;
+  --moss:#8BD450;
+  --copper:#E0863C;
+  --brass:#F2C14E;
+  --kerne:#FFC93C;
+  --teal:#19D3C5;
+  --heart:#FF5C8A;
+  --violet:#9B5DE5;
+  --paper:#FFF6E3;
+  --paper-deep:#F3E4C4;
+  --track:#E6D5B3;
+  --line:3px solid var(--ink);
+  --pop:0 5px 0 var(--ink);
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font:17px/1.45 Fredoka,ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 15% -10%,#2a8a57 0%,transparent 60%),
+    radial-gradient(900px 700px at 110% 30%,#1d6e47 0%,transparent 55%),
+    #14563a;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px 56px}
+
+/* Kopf mit Liane */
+.vine{display:block;width:100%;height:84px;margin-bottom:-26px}
+header.card{position:relative;padding:26px 26px 22px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wordmark{
+  margin:0;font-weight:700;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:.01em;
+  color:var(--brass);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;
+  text-shadow:0 5px 0 var(--ink);
+}
+.tag{
+  display:inline-block;padding:5px 12px;border:var(--line);border-radius:999px;background:var(--moss);
+  font-weight:600;font-size:15px;box-shadow:0 3px 0 var(--ink);transform:rotate(-3deg)
+}
+.lead{margin:14px 0 18px;max-width:60ch;color:var(--ink-soft)}
+
+.bigbar{position:relative;height:34px;border:var(--line);border-radius:999px;background:var(--track);overflow:hidden;box-shadow:inset 0 3px 0 rgba(43,45,66,.12)}
+.bigbar>i{position:absolute;inset:0 auto 0 0;width:0;background:var(--kerne);border-right:3px solid var(--ink);transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.bigbar>i::after{content:"";position:absolute;left:10px;right:10px;top:5px;height:7px;border-radius:9px;background:rgba(255,255,255,.55)}
+.bigbar>.ticks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);pointer-events:none}
+.bigbar>.ticks span{border-right:2px dashed rgba(43,45,66,.18)}
+.bigbar>.ticks span:last-child{border:0}
+.bigbar>b{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px;color:var(--ink-soft)}
+.meta strong{color:var(--ink);font-weight:600}
+
+.play{
+  display:none;align-items:center;gap:10px;margin-top:18px;min-height:56px;padding:0 24px;
+  border:var(--line);border-radius:16px;background:var(--copper);color:#fff;font:700 20px Fredoka,system-ui,sans-serif;
+  text-decoration:none;box-shadow:var(--pop);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;
+  transition:transform .12s,box-shadow .12s;
+}
+.play.on{display:inline-flex}
+.play:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--ink)}
+.play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.play svg{flex:none}
+
+/* Karten */
+.card{background:var(--paper);border:var(--line);border-radius:var(--r);box-shadow:var(--pop)}
+section.card{padding:20px 22px;margin-top:22px}
+h2{margin:0 0 14px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2 .count{font-size:15px;font-weight:500;color:var(--ink-soft)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 22px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+
+/* Gerade dran */
+.now{background:#fffdf6}
+.now .kicker{font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--copper)}
+.now h3{margin:2px 0 4px;font-size:28px;font-weight:700}
+.now .goal{margin:0 0 14px;color:var(--ink-soft)}
+.latest{margin-top:16px;padding:12px 14px;border:2px dashed rgba(43,45,66,.35);border-radius:14px;background:var(--paper)}
+.latest time{display:block;font-size:13px;color:var(--ink-soft)}
+
+/* Aufgabenlisten */
+ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.tasks li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.box{width:24px;height:24px;border:3px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;margin-top:1px}
+li.ok .box{background:var(--jungle)}
+li.ok .t{color:var(--ink-soft);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(43,45,66,.35)}
+
+/* Phasen */
+ol.phases{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ol.phases details{border:var(--line);border-radius:16px;background:#fff;overflow:hidden}
+ol.phases summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 14px;min-height:56px}
+ol.phases summary::-webkit-details-marker{display:none}
+ol.phases summary:focus-visible{outline:3px solid var(--teal);outline-offset:-6px;border-radius:12px}
+.num{width:38px;height:38px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--paper-deep)}
+.done .num{background:var(--jungle)}
+.active .num{background:var(--kerne);animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pname{font-weight:600;font-size:18px;line-height:1.2}
+.psub{display:block;font-weight:400;font-size:14px;color:var(--ink-soft)}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--paper-deep);white-space:nowrap}
+.done .pill{background:#c8f0d8}
+.active .pill{background:var(--kerne)}
+.minibar{height:8px;margin-top:6px;border:2px solid var(--ink);border-radius:9px;background:var(--track);overflow:hidden}
+.minibar i{display:block;height:100%;background:var(--jungle)}
+.active .minibar i{background:var(--copper)}
+.pbody{padding:2px 16px 14px 66px}
+@media (max-width:520px){.pbody{padding-left:16px}}
+
+/* Inhalte */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:9px 11px 10px}
+.tile .lbl{font-size:14px;color:var(--ink-soft);line-height:1.2}
+.tile .val{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.25}
+.tile .val small{font-weight:500;font-size:15px;color:var(--ink-soft)}
+.tile.full{background:#e3f8ea}
+
+.tests{display:flex;align-items:center;gap:14px}
+.tests .dial{flex:none;width:64px;height:64px}
+.tests p{margin:0;color:var(--ink-soft);font-size:15px}
+.tests strong{display:block;color:var(--ink);font-size:20px}
+
+/* Protokoll */
+ol.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ol.log li{display:grid;grid-template-columns:12px 1fr;gap:12px}
+ol.log li::before{content:"";width:12px;height:12px;margin-top:6px;border:3px solid var(--ink);border-radius:50%;background:var(--moss)}
+ol.log time{display:block;font-size:13px;color:var(--ink-soft)}
+ol.log .c{font-size:13px;color:var(--ink-soft);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.more{margin-top:12px}
+.more summary{cursor:pointer;font-weight:600;color:var(--leaf);min-height:44px;display:flex;align-items:center}
+
+footer{margin-top:26px;color:#cfe9d9;font-size:14px;text-align:center}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.err{display:none;margin-top:14px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:#ffd9df}
+.err.on{display:block}
+
+@media (prefers-reduced-motion:reduce){
+  .active .num{animation:none}
+  .bigbar>i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="vine" viewBox="0 0 1000 84" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-10 20 C 120 70, 230 -10, 360 34 S 600 78, 720 26 S 900 -6, 1010 36" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-10 20 C 120 70, 230 -10, 360 34 S 600 78, 720 26 S 900 -6, 1010 36" fill="none" stroke="#8BD450" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#2B2D42" stroke-width="3" stroke-linejoin="round">
+      <path d="M140 46c-6 14-2 26 10 32 4-14-1-26-10-32z" fill="#2FBF71"/>
+      <path d="M300 22c10 10 22 12 32 4-10-10-22-11-32-4z" fill="#8BD450"/>
+      <path d="M470 60c-2 14 6 22 18 24 0-14-7-22-18-24z" fill="#2FBF71"/>
+      <path d="M640 44c12 4 22 0 28-10-12-4-22 0-28 10z" fill="#1B7F4C"/>
+      <path d="M810 12c-8 12-6 24 4 32 6-12 4-24-4-32z" fill="#2FBF71"/>
+      <circle cx="560" cy="62" r="9" fill="#E0863C"/>
+      <circle cx="560" cy="62" r="3" fill="#2B2D42" stroke="none"/>
+      <circle cx="905" cy="24" r="7" fill="#F2C14E"/>
+    </g>
+  </svg>
+
+  <header class="card">
+    <div class="brand">
+      <h1 class="wordmark">Lianenwerk</h1>
+      <span class="tag">Werkstattbuch</span>
+    </div>
+    <p class="lead">Hier wächst ein Tower-Defense-Spiel: Affen-Techniker verteidigen den Herzbaum gegen die Rostlinge von Grauwerk. Diese Seite zeigt, woran gerade gebaut wird.</p>
+    <div class="bigbar" role="progressbar" aria-label="Gesamtfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bigbar">
+      <i id="bigfill"></i>
+      <div class="ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <b id="bigtxt">0 %</b>
+    </div>
+    <div class="meta" id="meta">Lade den aktuellen Stand …</div>
+    <a class="play" id="play" href="../">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.5v15l12-7.5z" fill="#fff" stroke="#2B2D42" stroke-width="3" stroke-linejoin="round"/></svg>
+      Aktuellen Stand spielen
+    </a>
+    <div class="err" id="err">Der Stand konnte gerade nicht geladen werden. Die Seite versucht es gleich noch einmal.</div>
+  </header>
+
+  <section class="card now" id="now" aria-live="polite"></section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>Alle Phasen <span class="count" id="phasecount"></span></h2>
+        <ol class="phases" id="phases"></ol>
+      </section>
+      <section class="card">
+        <h2>Protokoll</h2>
+        <ol class="log" id="log"></ol>
+        <details class="more" id="logmore" hidden><summary>Ältere Einträge zeigen</summary><ol class="log" id="logold"></ol></details>
+      </section>
+    </div>
+    <div>
+      <section class="card">
+        <h2>Inhalte</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <section class="card">
+        <h2>Tests</h2>
+        <div class="tests" id="tests"></div>
+      </section>
+      <section class="card">
+        <h2>Ziellinie <span class="count" id="dodcount"></span></h2>
+        <ul class="tasks" id="dod"></ul>
+      </section>
+    </div>
+  </div>
+
+  <footer id="foot">Die Seite schaut jede Minute nach Neuigkeiten.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#2B2D42" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var STATUS = { fertig:"Fertig", aktiv:"In Arbeit", offen:"Offen" };
+  var rtf = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat("de", { numeric:"auto" }) : null;
+
+  function when(iso){
+    if (!iso) return "";
+    var d = new Date(iso); if (isNaN(d)) return "";
+    var s = (d.getTime() - Date.now()) / 1000, a = Math.abs(s);
+    if (rtf && (a < 60 || s > 0)) return "gerade eben";
+    if (rtf && a < 3600) return rtf.format(Math.round(s/60), "minute");
+    if (rtf && a < 86400) return rtf.format(Math.round(s/3600), "hour");
+    return d.toLocaleString("de-DE", { dateStyle:"medium", timeStyle:"short" });
+  }
+  function abs(iso){ var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("de-DE", { dateStyle:"medium", timeStyle:"short" }); }
+  function share(p){ var a = p.aufgaben || []; if (!a.length) return p.status === "fertig" ? 1 : 0; var n = 0; a.forEach(function(t){ if (t.erledigt) n++; }); return p.status === "fertig" ? 1 : n / a.length; }
+  function taskList(list){
+    return list.map(function(t){
+      return '<li class="' + (t.erledigt ? "ok" : "") + '"><span class="box">' + (t.erledigt ? CHECK : "") + '</span><span class="t">' + esc(t.text) + (t.erledigt ? '<span class="sr"> (erledigt)</span>' : "") + "</span></li>";
+    }).join("");
+  }
+  function logItem(l){
+    return '<li><div><time datetime="' + esc(l.zeit) + '" title="' + esc(abs(l.zeit)) + '">' + esc(when(l.zeit)) + "</time>" + esc(l.text) + (l.commit ? ' <span class="c">' + esc(String(l.commit).slice(0,7)) + "</span>" : "") + "</div></li>";
+  }
+
+  function render(p, b){
+    var open = {}; document.querySelectorAll("ol.phases details").forEach(function(d){ open[d.dataset.id] = d.open; });
+
+    var phases = p.phasen || [];
+    var total = 0; phases.forEach(function(x){ total += share(x); });
+    var pct = phases.length ? Math.round(total / phases.length * 100) : 0;
+    var done = phases.filter(function(x){ return x.status === "fertig"; }).length;
+    var cur = phases.filter(function(x){ return x.status === "aktiv"; })[0] || phases.filter(function(x){ return x.status !== "fertig"; })[0];
+
+    $("bigfill").style.width = pct + "%";
+    $("bigtxt").textContent = pct + " %";
+    $("bigbar").setAttribute("aria-valuenow", pct);
+    var meta = ["<span><strong>" + done + " von " + phases.length + "</strong> Phasen fertig</span>"];
+    if (cur) meta.push("<span>Phase " + cur.id + ": <strong>" + esc(cur.name) + "</strong></span>");
+    meta.push('<span title="' + esc(abs(p.aktualisiert)) + '">aktualisiert ' + esc(when(p.aktualisiert)) + "</span>");
+    $("meta").innerHTML = meta.join("");
+    $("play").classList.toggle("on", !!(b && b.spiel));
+
+    var log = (p.protokoll || []).slice().sort(function(a, c){ return String(c.zeit).localeCompare(String(a.zeit)); });
+
+    if (cur) {
+      var a = cur.aufgaben || [], ok = a.filter(function(t){ return t.erledigt; }).length;
+      $("now").innerHTML = '<div class="kicker">Gerade dran · Phase ' + cur.id + " von " + phases.length + "</div><h3>" + esc(cur.name) + '</h3><p class="goal">Ziel: ' + esc(cur.ergebnis) + " <strong>" + ok + "/" + a.length + "</strong> erledigt.</p>" +
+        '<ul class="tasks">' + taskList(a) + "</ul>" +
+        (log[0] ? '<div class="latest"><time title="' + esc(abs(log[0].zeit)) + '">Zuletzt · ' + esc(when(log[0].zeit)) + "</time>" + esc(log[0].text) + "</div>" : "");
+    } else {
+      $("now").innerHTML = '<div class="kicker">Geschafft</div><h3>Alle Phasen fertig</h3><p class="goal">Der Herzbaum rauscht vor Freude.</p>';
+    }
+
+    $("phasecount").textContent = done + "/" + phases.length;
+    $("phases").innerHTML = phases.map(function(x){
+      var st = x.status === "fertig" ? "done" : x.status === "aktiv" ? "active" : "";
+      var a = x.aufgaben || [], ok = a.filter(function(t){ return t.erledigt; }).length;
+      var isOpen = (x.id in open) ? open[x.id] : false;
+      return '<li class="' + st + '"><details data-id="' + x.id + '"' + (isOpen ? " open" : "") + "><summary>" +
+        '<span class="num">' + (x.status === "fertig" ? CHECK.replace(/14/g, "18") : x.id) + "</span>" +
+        '<span><span class="pname">' + esc(x.name) + '</span><span class="psub">' + ok + " von " + a.length + " Aufgaben</span>" +
+        '<div class="minibar"><i style="width:' + Math.round(share(x) * 100) + '%"></i></div></span>' +
+        '<span class="pill">' + (STATUS[x.status] || "Offen") + "</span></summary>" +
+        '<div class="pbody"><p style="margin:4px 0 10px;color:var(--ink-soft)">' + esc(x.ergebnis) + '</p><ul class="tasks">' + taskList(a) + "</ul></div></details></li>";
+    }).join("");
+
+    $("tiles").innerHTML = (p.inhalte || []).map(function(c){
+      var full = c.soll && c.ist >= c.soll;
+      return '<div class="tile' + (full ? " full" : "") + '"><div class="lbl">' + esc(c.name) + '</div><div class="val">' + c.ist + " <small>/ " + c.soll + "</small></div>" +
+        '<div class="minibar"><i style="width:' + (c.soll ? Math.min(100, Math.round(c.ist / c.soll * 100)) : 0) + '%"></i></div></div>';
+    }).join("");
+
+    var t = p.tests || {}, g = t.gruen || 0, n = t.gesamt || 0, frac = n ? g / n : 0;
+    var C = 2 * Math.PI * 24;
+    $("tests").innerHTML = '<svg class="dial" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#2B2D42" stroke-width="10"/><circle cx="32" cy="32" r="24" fill="none" stroke="#E6D5B3" stroke-width="5"/>' +
+      (n ? '<circle cx="32" cy="32" r="24" fill="none" stroke="' + (g === n ? "#2FBF71" : "#FF4D4F") + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 32 32)"/>' : "") + "</svg>" +
+      "<p>" + (n ? "<strong>" + g + " von " + n + " grün</strong>" + (t.stand ? "Lauf " + esc(when(t.stand)) : "") : "<strong>Noch keine Tests</strong>Sie kommen mit dem Sim-Kern in Phase 1.") + "</p>";
+
+    var dod = p.ziellinie || [];
+    $("dodcount").textContent = dod.filter(function(d){ return d.erledigt; }).length + "/" + dod.length;
+    $("dod").innerHTML = taskList(dod);
+
+    $("log").innerHTML = log.slice(0, 8).map(logItem).join("");
+    var older = log.slice(8);
+    $("logmore").hidden = !older.length;
+    $("logold").innerHTML = older.map(logItem).join("");
+
+    var foot = "Die Seite schaut jede Minute nach Neuigkeiten.";
+    if (b && b.commit) foot += " Stand <code>" + esc(String(b.commit).slice(0, 7)) + "</code>" + (b.gebaut ? ", gebaut " + esc(when(b.gebaut)) : "") + ".";
+    $("foot").innerHTML = foot;
+  }
+
+  function get(url){
+    return fetch(url + "?t=" + Date.now(), { cache:"no-store" }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function load(){
+    Promise.all([get("progress.json"), get("build.json").catch(function(){ return null; })]).then(function(res){
+      $("err").classList.remove("on");
+      render(res[0], res[1]);
+    }).catch(function(){ $("err").classList.add("on"); });
+  }
+  load();
+  setInterval(load, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
