@@ -226,17 +226,17 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     if (!z.alive) continue;
     const o = zN * ZN_STRIDE;
     zn[o] = z.id; zn[o + 1] = z.kind; zn[o + 2] = z.x; zn[o + 3] = z.y; zn[o + 4] = z.r;
-    zn[o + 5] = z.mine ? (z.armed > 0 ? 0 : 1) : Math.max(0, 1 - z.t / Math.max(0.01, z.dur));
+    zn[o + 5] = z.mine ? (z.armed > 0 ? 1 : 0) : Math.max(0, Math.min(1, z.t / Math.max(0.01, z.dur)));
     zn[o + 6] = DAMAGE_TYPES.indexOf(z.art);
     zN++;
   }
   let dCount = 0, bCount = 0;
-  for (const t of g.towers) { dCount += t.drones.length; bCount += t.beam.length * (g.phase === "kampf" ? 1 : 0); }
+  for (const t of g.towers) { dCount += t.drones.length + (t.mother ? 1 : 0); bCount += t.beam.length * (g.phase === "kampf" ? 1 : 0); }
   const dr = new Float32Array(Math.max(1, dCount) * DR_STRIDE);
   const bm = new Float32Array(Math.max(1, bCount) * BM_STRIDE);
   let dN = 0, bN = 0;
   for (const t of g.towers) {
-    for (const d of t.drones) {
+    for (const d of t.mother ? [...t.drones, t.mother] : t.drones) {
       const o = dN * DR_STRIDE;
       dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.angle; dr[o + 4] = d.big ? 1 : 0;
       dN++;

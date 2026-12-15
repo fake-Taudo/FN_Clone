@@ -2,7 +2,7 @@
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
-import { explode } from "./projectiles";
+import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
 import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
@@ -166,6 +166,11 @@ function impactAt(g: Game, towerId: number, w: W, px: number, py: number): void 
       break;
     }
     case "ziel": {
+      if (t.target === "manuell" && t.s.flags.has("manuell")) {
+        const ang = g.rng.next() * Math.PI * 2, rr = Math.sqrt(g.rng.next()) * 0.6;
+        x = t.aimX + Math.cos(ang) * rr; y = t.aimY + Math.sin(ang) * rr;
+        break;
+      }
       const e: Enemy | null = pickTarget(g, t);
       if (!e) return;
       x = e.x; y = e.y;
@@ -180,6 +185,8 @@ function impactAt(g: Game, towerId: number, w: W, px: number, py: number): void 
   const air = w.luft !== undefined ? !!w.luft : t.s.trifftLuft;
   explode(g, x, y, r, dmg, art, src, null, air, true);
   if (st.size) for (const e of g.queryCircle(x, y, r, [])) if (e.alive && (!e.offGround || air)) applyStatuses(g, e, st, src);
+  const n = Math.round(Number(w.funken ?? 0));
+  if (n > 0) sparks(g, x, y, n, r + 0.8, Math.max(1, Math.round(dmg / 2)), art, src, null, air);
 }
 
 export { capFor };

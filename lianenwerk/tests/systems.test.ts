@@ -69,10 +69,20 @@ describe("Statuseffekte (6.6)", () => {
     const g = fight(arena());
     const e = spawn(g, "B1", 5);
     pin(e);
-    applyStatus(g, e, "saeure", { stapel: 2, dauer: 5 }, src);
+    applyStatus(g, e, "saeure", { stapel: 2, dauer: 5, bossVoll: true }, src);
     let sum = 0;
     for (let i = 0; i < 10; i++) sum += g.hit(e, 2, "explosion");
     expect(sum).toBe(24); // 2 × 1,2 × 10
+  });
+
+  it("Verätzt wirkt auf Bosse nur halb (außer mit Ätz-Vollwirkung)", () => {
+    const g = fight(arena());
+    const e = spawn(g, "B1", 5);
+    pin(e);
+    applyStatus(g, e, "saeure", { stapel: 2, dauer: 5 }, src);
+    let sum = 0;
+    for (let i = 0; i < 10; i++) sum += g.hit(e, 2, "explosion");
+    expect(sum).toBe(22); // 2 × 1,1 × 10
   });
 
   it("Verwurzelt: steht; Bosse nur 40 % der Dauer; Flieger nie", () => {

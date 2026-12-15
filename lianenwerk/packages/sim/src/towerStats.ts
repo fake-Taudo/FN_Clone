@@ -67,6 +67,11 @@ export type Levels = Record<PathId, number>;
 export const KNOWN_SPEZIAL = [
   "volltreffer", "markierNetz", "jederN", "durchbruch", "zielStaerkster", "bevorzugt", "rundumSalve", "anfuehrer",
   "salvenAbstand", "fokus", "pflege", "rodung", "eisklirren", "kettenzuendung", "drohnenBonus",
+  // Phase 3: Turm-Spezialitäten aus Kapitel 9
+  "globalPuls", "loesen", "netzBlitz", "reaktiv", "randSprung", "teslaNetz", "raketeJedeN", "raketen", "mutterschiff",
+  "statusSprung", "doppelZuendung", "magnet", "finale", "zeitzuender", "regenbogen", "gefrierbruch", "nadeln",
+  "feuerlache", "gluehkugel", "wolke", "autoZone", "endExplosion", "kette", "flugdauer", "pilze", "treiben",
+  "lenkung", "zusatzPuls",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
@@ -77,13 +82,13 @@ export const KNOWN_ABILITY_EFFECTS = [
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
-  "halt", "rueckstoss", "zurueck", "rueckwaerts", "enthuellen", "aurasperre", "sprungsperre",
+  "halt", "rueckstoss", "zurueck", "rueckwaerts", "enthuellen", "aurasperre", "sprungsperre", "spore",
 ];
 export const KNOWN_BONUS = ["flieger", "boss", "huelle3", "gedaempft", "gefroren", "verwurzelt", "markiert", "aura", "klebrig"];
 export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf", "preis",
-  "filter", "rateFaktor", "radius", "selbst",
+  "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
 ];
 export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
 
@@ -110,7 +115,7 @@ export function baseStats(def: TowerDef): TowerStats {
   const z = a.zone;
   return {
     reichweite: def.reichweite,
-    minReichweite: 0,
+    minReichweite: a.minReichweite ?? 0,
     schaden: a.schaden,
     rate: a.rate,
     durchschlag: a.durchschlag,
@@ -150,8 +155,8 @@ export function baseStats(def: TowerDef): TowerStats {
     trifftBoden: a.trifft.includes("boden"),
     trifftLuft: a.trifft.includes("luft"),
     erkennung: a.erkennung,
-    flags: new Set(),
-    spezial: new Map(),
+    flags: new Set((a.flags || []).filter((f) => f !== "erkennung" && f !== "trifftLuft" && f !== "nurBoden")),
+    spezial: new Map(Object.entries(a.spezial || {}).map(([k, v]) => [k, { ...v }])),
     status: new Map(Object.entries(a.status || {}) as [StatusId, StatusParams][]),
     zoneStatus: new Map(Object.entries(a.zoneStatus || {}) as [StatusId, StatusParams][]),
     buff: { ...(a.buff || {}) },
@@ -208,6 +213,7 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
   if (e.modus === "set") (s[k] as number) = v;
   else if (e.modus === "add") (s[k] as number) = cur + v;
   else if (e.modus === "mul") (s[k] as number) = cur * v;
+  else if (e.modus === "max") (s[k] as number) = Math.max(cur, v);
 }
 
 /** Kurztext für Upgrade-Vorschau: welche Zahlen ändern sich? */

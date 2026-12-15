@@ -101,6 +101,16 @@ export class Enemy {
   kokonT = 0;
   timers: number[] = [0, 0, 0, 0, 0, 0];
   rotIdx = 0;
+  /** Säure wirkt auch bei Bossen voll (T02 B5). */
+  acidFull = false;
+  /** Fernsteuerung (T09 B3): Gehackte schaden Nachbarn (Schaden/s, Radius). */
+  hackRemote = 0; hackRemoteR = 1; hackRemoteT = 0;
+  /** Brennen springt über (T16 B5): Radius. */
+  burnSpread = 0;
+  /** Würgefeige (T22 A4): Schaden während der Verwurzelung. */
+  rootDmg = 0; rootIv = 0.5; rootTick = 0; rootOwner = ""; rootTower = 0;
+  /** Sporenwolke (T23 B3–B5): Zeit in der Wolke, Abstand seit letzter Berührung, Quelle. */
+  cloudTime = 0; cloudSeen = 99; cloudTower = 0; cloudEatT = 0; cloudBreak = 0; cloudEat = 0; cloudStorm = false;
 
   reset(): void {
     this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
@@ -124,6 +134,11 @@ export class Enemy {
     this.immun = []; this.resist = []; this.weakArt = null; this.weakArtF = 1; this.speedF = 1; this.rustT = 0; this.frostTower = 0;
     for (let i = 0; i < this.timers.length; i++) this.timers[i] = 0;
     this.rotIdx = 0;
+    this.acidFull = false;
+    this.hackRemote = 0; this.hackRemoteR = 1; this.hackRemoteT = 0;
+    this.burnSpread = 0;
+    this.rootDmg = 0; this.rootIv = 0.5; this.rootTick = 0; this.rootOwner = ""; this.rootTower = 0;
+    this.cloudTime = 0; this.cloudSeen = 99; this.cloudTower = 0; this.cloudEatT = 0; this.cloudBreak = 0; this.cloudEat = 0; this.cloudStorm = false;
   }
 
   get flying(): boolean { return this.def.fliegend; }
@@ -170,11 +185,20 @@ export class Projectile {
   bounces = 0;
   returning = false;
   hits: number[] = [];
+  /** Eigene Explosion beim Einschlag (Drohnen-Raketen, Finale, Glühklumpen): Radius, Schaden, Art. */
+  boomR = 0; boomDmg = 0; boomArt: DamageType = "explosion";
+  /** Flugzeit und Höchstdauer (Endlosblatt). */
+  age = 0; maxAge = 0;
+  /** Eigener Status statt der Turmwerte (Eisnadeln: keiner). */
+  noStatus = false;
+  /** Feuerwerk: Zahl der Funken (Mini-Explosionen) beim Einschlag. */
+  funken = 0;
 
   reset(): void {
     this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
     this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
+    this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0;
   }
 }
 
@@ -205,7 +229,9 @@ export class Zone {
   drift = 0;
   path = "";
   dist = 0;
-  reset(): void { this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; }
+  /** Freier Zeitgeber (Pilze). */
+  aux = 0;
+  reset(): void { this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
 }
 
 export class Drone {
@@ -255,6 +281,11 @@ export class Tower {
   aux2T = 0;
   /** Nächster Schuss mit Sonderschaden (Todesschuss). */
   nextShot = 0;
+  /** Weitere Neben-Timer (Glühklumpen, Feuerlache, Auto-Zonen, Mutterschiff). */
+  aux3T = 0;
+  aux4T = 0;
+  /** Mutterschiff (T08 C5). */
+  mother: Drone | null = null;
   drones: Drone[] = [];
   /** Wegpunkte in Reichweite (Minen, Zonen auf dem Weg), bei Wertänderung neu berechnet. */
   pathPts: { path: string; dist: number; x: number; y: number; rem: number }[] | null = null;
@@ -266,6 +297,10 @@ export class Tower {
   buffSeesMarked = false;
   buffDetect = false;
   buffRange = 0;
+  /** Absolute Reichweite in Zellen (Signalpfeile). */
+  buffRangeAdd = 0;
+  /** Tesla-Netz: Zahl verbundener gleicher Türme. */
+  netLinks = 0;
   buffRate = 1;
   buffSpeed = 1;
   buffPierce = 0;
@@ -296,7 +331,7 @@ export class Tower {
   get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
   /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
   get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.stats; }
-  get range(): number { return this.s.reichweite * (1 + this.buffRange); }
+  get range(): number { return (this.s.reichweite + this.buffRangeAdd) * (1 + this.buffRange); }
   get detects(): boolean { return this.s.erkennung || this.buffDetect; }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

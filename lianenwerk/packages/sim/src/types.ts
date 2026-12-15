@@ -147,7 +147,7 @@ export type StatKey =
 /** Statuseffekte, die Türme verursachen können (Kapitel 6.6). */
 export type StatusId =
   | "langsam" | "frost" | "brand" | "saeure" | "wurzel" | "hack" | "mark" | "klebrig" | "schwach"
-  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre";
+  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore";
 
 export interface StatusParams {
   dauer?: number;
@@ -168,7 +168,7 @@ export interface StatusParams {
 
 export interface EffectDef {
   stat?: StatKey;
-  modus: "set" | "add" | "mul" | "flag" | "spezial" | "status" | "buff" | "feld" | "bonus";
+  modus: "set" | "add" | "mul" | "max" | "flag" | "spezial" | "status" | "buff" | "feld" | "bonus";
   wert?: number | string | boolean;
   flag?: string;
   spezial?: string;
@@ -222,6 +222,11 @@ export interface AttackDef {
   zoneStatus?: Partial<Record<StatusId, StatusParams>>;
   buff?: Record<string, number | boolean | string>;
   feld?: Record<string, number | boolean | string>;
+  /** Grund-Flags (z. B. „manuell“ beim Mörser, „zoneLuft“ bei Sporen). */
+  flags?: string[];
+  minReichweite?: number;
+  /** Grund-Spezialverhalten (z. B. „pflege“ beim Herzbaum-Pfleger). */
+  spezial?: Record<string, Record<string, unknown>>;
 }
 
 export interface AbilityDef {

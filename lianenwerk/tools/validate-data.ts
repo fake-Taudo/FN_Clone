@@ -76,6 +76,8 @@ export function validateData(d: RawData = readAll()): Report {
     for (const k of Object.keys(t.angriff.zoneStatus || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.id}: unbekannter Zonen-Status „${k}“`);
     for (const k of Object.keys(t.angriff.buff || {})) if (!KNOWN_BUFF.includes(k)) errors.push(`${t.id}: unbekannter Buff „${k}“`);
     for (const k of Object.keys(t.angriff.feld || {})) if (!KNOWN_FELD.includes(k)) errors.push(`${t.id}: unbekanntes Feld „${k}“`);
+    for (const f of t.angriff.flags || []) if (!KNOWN_FLAGS.includes(f)) errors.push(`${t.id}: unbekanntes Flag „${f}“`);
+    for (const k of Object.keys(t.angriff.spezial || {})) if (!KNOWN_SPEZIAL.includes(k)) errors.push(`${t.id}: unbekanntes Spezialverhalten „${k}“`);
     if (!t.aktiv.id.startsWith(t.id + "_")) errors.push(`${t.aktiv.id}: Fähigkeits-ID muss mit ${t.id}_ beginnen`);
   }
   const nums = d.towers.tuerme.map((t) => t.id);

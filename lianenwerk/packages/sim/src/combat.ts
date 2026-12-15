@@ -49,10 +49,25 @@ export function strike(g: Game, e: Enemy, amount: number, art: DamageType, src: 
   const id = e.id;
   const immune = amount > 0 && isImmune(e, art) && !breakthrough(src, art);
   const dmg = amount > 0 ? hit(g, e, amount, art, src, o) : 0;
-  if (!o.noStatus && !immune && src.stats && src.stats.status.size > 0 && e.alive && e.id === id) {
-    applyStatuses(g, e, src.stats.status, src, art);
+  const st = src.stats;
+  if (!o.noStatus && !immune && st && st.status.size > 0 && e.alive && e.id === id) {
+    applyStatuses(g, e, st.status, src, art);
+    const sp = st.spezial.get("statusSprung");
+    if (sp) spreadStatus(g, e, st, sp, src);
   }
+  // Zerbrechende Hüllen (T04 C4): Wucht löst Verwurzeln
+  if (st && e.alive && e.rootT > 0 && st.spezial.has("loesen") && (art === "wucht" || art === "explosion")) { e.rootT = 0; e.rootThaw = 2; }
   return dmg;
+}
+
+/** Status springt auf Nachbarn über (Virus, Phosphor, Haftfeuer, Zähes Harz). Kein Weiterspringen. */
+function spreadStatus(g: Game, e: Enemy, st: TowerStats, sp: Record<string, unknown>, src: HitSrc): void {
+  const ids = (sp.status as StatusId[]) || [];
+  const r = Number(sp.radius ?? 1);
+  for (const o of g.queryCircle(e.x, e.y, r, [])) {
+    if (o === e || !o.alive) continue;
+    for (const id of ids) { const p = st.status.get(id); if (p) applyStatus(g, o, id, p, src); }
+  }
 }
 
 function breakthrough(src: HitSrc, art: DamageType): boolean {
@@ -104,7 +119,7 @@ export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: Hit
     let mult = 1;
     if (e.stickyT > 0 && e.stickyPct > 0) mult *= 1 + e.stickyPct;
     const stacks = e.acidStacks;
-    if (stacks > 0) mult *= 1 + e.acidBonus * stacks;
+    if (stacks > 0) mult *= 1 + (e.def.kind === "boss" && !e.acidFull ? e.acidBonus / 2 : e.acidBonus) * stacks;
     if (e.weakArt === art) mult *= e.weakArtF;
     if (mult !== 1) {
       const f = amt * mult;
@@ -218,9 +233,10 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
   const towerId = src.tower ? src.tower.id : 0;
   switch (id) {
     case "langsam": {
-      const st = p.staerke ?? 0.3;
-      if (e.slowT <= 0) { e.slowPct = st; e.slowT = d; }
-      else { e.slowPct = Math.max(e.slowPct, st); e.slowT = Math.max(e.slowT, d); }
+      let st = p.staerke ?? 0.3, dd = d;
+      if (e.flying && p.fliegerStaerke !== undefined) { st = Math.max(st, Number(p.fliegerStaerke)); dd = Math.max(d, Number(p.fliegerDauer ?? p.dauer ?? 1) * f); }
+      if (e.slowT <= 0) { e.slowPct = st; e.slowT = dd; }
+      else { e.slowPct = Math.max(e.slowPct, st); e.slowT = Math.max(e.slowT, dd); }
       return true;
     }
     case "frost": {
@@ -238,17 +254,25 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
       if (e.burnTick <= 0) e.burnTick = e.burnIv;
       e.burnOwner = src.owner;
       e.burnTower = towerId;
+      if (p.ansteckend) e.burnSpread = Math.max(e.burnSpread, Number(p.ansteckend));
       return true;
     }
     case "saeure": {
       if (isImmune(e, "saeure")) return false;
       const n = Math.max(1, Math.round(p.stapel ?? 1));
       const dur = (p.dauer ?? 5) * f;
+      const max = Math.min(3, Math.round(Number(p.max ?? 3)));
       for (let k = 0; k < n; k++) {
-        let slot = e.acidT.findIndex((x) => x <= 0);
-        if (slot < 0) slot = e.acidT.indexOf(Math.min(...e.acidT));
-        e.acidT[slot] = dur;
+        let slot = e.acidStacks < max ? e.acidT.findIndex((x) => x <= 0) : -1;
+        if (slot < 0) {
+          // volle Quelle: nur auffrischen (den kürzesten aktiven Stapel)
+          let best = -1;
+          for (let i = 0; i < 3; i++) if (e.acidT[i] > 0 && (best < 0 || e.acidT[i] < e.acidT[best])) best = i;
+          slot = best >= 0 ? best : 0;
+        }
+        e.acidT[slot] = Math.max(e.acidT[slot], dur);
       }
+      if (p.bossVoll) e.acidFull = true;
       e.acidBonus = Math.max(e.acidBonus, p.bonus ?? 0.1);
       e.acidOwner = src.owner;
       e.acidTower = towerId;
@@ -263,6 +287,8 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
       if (e.offGround || e.rootT > 0 || e.rootThaw > 0) return false;
       const bf = e.def.kind === "boss" ? (p.bossFaktor ?? 0.4) : e.def.kind === "waechter" ? 0.75 : 1;
       e.rootT = (p.dauer ?? 1) * bf;
+      if (p.schaden) { e.rootDmg = Number(p.schaden); e.rootIv = Number(p.intervall ?? 0.5); e.rootTick = e.rootIv; e.rootOwner = src.owner; e.rootTower = towerId; }
+      else e.rootDmg = 0;
       return true;
     }
     case "hack": {
@@ -275,6 +301,7 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
         if (e.hackDrainT <= 0) e.hackDrainT = e.hackDrainIv;
       }
       if (p.rueckwaerts) e.revT = Math.max(e.revT, e.isBossLike ? Number(p.rueckwaertsBoss ?? Number(p.rueckwaerts) / 2) : Number(p.rueckwaerts));
+      if (p.fernsteuerung) { e.hackRemote = Number(p.fernsteuerung); e.hackRemoteR = Number(p.fernRadius ?? 1); }
       return true;
     }
     case "mark": e.markT = Math.max(e.markT, d); return true;
@@ -308,7 +335,22 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
     }
     case "rueckwaerts": e.revT = Math.max(e.revT, e.isBossLike ? Number(p.bossDauer ?? (p.dauer ?? 1) / 2) : p.dauer ?? 1); return true;
     case "enthuellen": e.revealT = Math.max(e.revealT, p.dauer ?? 1); return true;
-    case "aurasperre": e.auraOffT = Math.max(e.auraOffT, p.dauer ?? 1); return true;
+    case "aurasperre":
+      if (p.nurGefroren && e.freezeT <= 0) return false;
+      e.auraOffT = Math.max(e.auraOffT, p.dauer ?? 1);
+      return true;
+    case "spore": {
+      // Sporenwolke: Zeit in der Wolke zählt (Immunitätsbruch, Fraß, Pilzsturm)
+      const iv = Number(p.intervall ?? 0.6);
+      e.cloudTime = e.cloudSeen <= iv + 0.25 ? e.cloudTime + iv : iv;
+      e.cloudSeen = 0;
+      e.cloudTower = towerId;
+      e.cloudBreak = Number(p.bruchNach ?? 0);
+      e.cloudEat = Number(p.fressen ?? 0);
+      e.cloudStorm = !!p.pilzsturm;
+      if (e.cloudBreak > 0 && e.cloudTime >= e.cloudBreak) e.rustT = Math.max(e.rustT, iv + 0.3);
+      return true;
+    }
     case "sprungsperre": e.jumpBlockT = Math.max(e.jumpBlockT, p.dauer ?? 1); return true;
   }
   return false;

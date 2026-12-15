@@ -1,5 +1,5 @@
 // Geschosse (6.7) und liegende Zonen: gerade, verfolgend, Wurf, prallend; Pfützen, Wolken, Feuer, Minen.
-import { applyStatuses, hit, strike, type HitSrc } from "./combat";
+import { applyStatus, applyStatuses, hit, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
 import { areaHits, canTarget, markNet } from "./towerAI";
@@ -18,6 +18,10 @@ export function stepProjectiles(g: Game, dt: number): void {
     const p = list[i];
     if (!p.alive) continue;
     if (p.kind === PK.wurf) { stepLob(g, p, dt); continue; }
+    if (p.maxAge > 0) {
+      p.age += dt;
+      if (p.age >= p.maxAge && !p.returning) { p.maxAge = 0; p.bounces = 0; endOf(g, p); continue; }
+    }
     if (p.kind === PK.verfolgend || p.kind === PK.prallend) steer(g, p, dt);
     const step = p.speed * dt;
     const sub = Math.max(1, Math.ceil(step / 0.25));
@@ -30,7 +34,11 @@ export function stepProjectiles(g: Game, dt: number): void {
         if (!t || Math.hypot(t.x - p.x, t.y - p.y) < 0.4) { p.alive = false; break; }
       }
       if (p.life <= 0 || p.x < -2 || p.y < -2 || p.x > 34 || p.y > 20) {
-        if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0 && p.life <= 0) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir);
+        if (p.life <= 0) {
+          if (p.boomR > 0) explode(g, p.x, p.y, p.boomR, p.boomDmg, p.boomArt, srcOfP(g, p), null, p.hitAir, true);
+          else if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir, p.noStatus);
+          else endBoom(g, p);
+        }
         p.alive = false;
         break;
       }
@@ -97,25 +105,74 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   let dmg = p.damage;
   if (p.crit > 0 && g.rng.next() < p.crit) dmg *= p.critMult;
   const hx = e.x, hy = e.y;
-  if (p.kind === PK.verfolgend && s && s.flaeche > 0) {
-    explode(g, hx, hy, s.flaeche, dmg, p.art, src, s, p.hitAir);
+  // eigene Explosion (Drohnen-Rakete, Glühklumpen)
+  if (p.boomR > 0) {
+    if (dmg > 0) strike(g, e, dmg, p.art, src, { noStatus: p.noStatus });
+    explode(g, hx, hy, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true);
     p.alive = false;
     return;
   }
-  strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed });
+  // Flächengeschoss (Rakete, Tiefenbombe): explodiert beim ersten Treffer
+  if (s && s.flaeche > 0 && p.kind !== PK.prallend) {
+    explode(g, hx, hy, s.flaeche, dmg, p.art, src, s, p.hitAir, p.noStatus);
+    afterHit(g, p, s, hx, hy, src);
+    p.alive = false;
+    return;
+  }
+  strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus });
   if (s) {
-    markNet(g, s, hx, hy);
-    if (s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, hx, hy, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, p.hitAir, true);
-    if (s.splitter > 0 && p.kind !== PK.drohne) splinters(g, p, hx, hy, s);
+    afterHit(g, p, s, hx, hy, src);
+    // Kettenbolzen: der Treffer wirkt anteilig auf die vorherigen Ziele
+    const kt = s.spezial.get("kette");
+    if (kt && p.hits.length > 1) {
+      const prev = p.hits.slice(Math.max(0, p.hits.length - 1 - Number(kt.anzahl ?? 5)), p.hits.length - 1);
+      for (const id of prev) { const o = g.enemyById(id); if (o && o.alive) strike(g, o, dmg * Number(kt.anteil ?? 0.5), p.art, src, { noStatus: true, area: true }); }
+    }
   }
   if (p.kind === PK.prallend) { bounce(g, p, hx, hy); return; }
   p.pierce--;
-  if (p.pierce <= 0) p.alive = false;
+  if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
+}
+
+/** Folgewirkungen eines Treffers: Markier-Netz, Zweitschaden, Splitter, Zusatzpuls, Zone beim ersten Treffer. */
+function afterHit(g: Game, p: Projectile, s: TowerStats, hx: number, hy: number, src: HitSrc): void {
+  if (p.noStatus) return;
+  markNet(g, s, hx, hy);
+  if (s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, hx, hy, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, p.hitAir, true);
+  if (s.splitter > 0 && p.kind !== PK.drohne) splinters(g, p, hx, hy, s);
+  const zp = s.spezial.get("zusatzPuls");
+  if (zp) {
+    const art = String(zp.art ?? "frost") as DamageType;
+    const r = Number(zp.radius ?? 1.5);
+    g.events.push({ k: "pulse", tower: p.tower, r, art, x: hx, y: hy });
+    for (const o of g.queryCircle(hx, hy, r, [])) {
+      if (!areaHits(s, o, p.hitAir)) continue;
+      if (Number(zp.schaden ?? 0) > 0) strike(g, o, Number(zp.schaden), art, src, { area: true, noStatus: true });
+      if (o.alive && zp.langsamStaerke) applyStatus(g, o, "langsam", { staerke: Number(zp.langsamStaerke), dauer: Number(zp.langsamDauer ?? 1.5) }, src);
+    }
+  }
+  if (s.zoneDauer > 0 && p.hits.length === 1 && p.kind !== PK.wurf) {
+    g.addZone({ kind: zoneKind(s), x: hx, y: hy, r: s.zoneRadius || 1, dur: s.zoneDauer, interval: s.zoneIntervall, damage: s.zoneSchaden, art: s.zoneArt, owner: p.owner, tower: p.tower, stats: s, hitAir: s.flags.has("zoneLuft") });
+  }
+}
+
+/** Ende eines Geschosses mit Endexplosion (Bolzen, Endlosblatt). */
+function endBoom(g: Game, p: Projectile): void {
+  const ee = p.stats?.spezial.get("endExplosion");
+  if (ee && !p.noStatus) explode(g, p.x, p.y, Number(ee.radius ?? 1), Number(ee.schaden ?? p.damage), (String(ee.art ?? "explosion")) as DamageType, srcOfP(g, p), p.stats, p.hitAir, true);
+}
+
+function endOf(g: Game, p: Projectile): void {
+  const t = g.towerById(p.tower);
+  if (p.stats && p.stats.flags.has("rueckkehr") && t) { p.returning = true; p.hits.length = 0; p.life = 40; return; }
+  endBoom(g, p);
+  p.alive = false;
 }
 
 /** Prallendes Geschoss: springt zum nächsten Ziel in Sprungweite. */
 function bounce(g: Game, p: Projectile, x: number, y: number): void {
-  p.bounces--;
+  if (p.maxAge > 0) { if (p.hits.length > 2) p.hits.splice(0, p.hits.length - 2); }
+  else p.bounces--;
   const t = g.towerById(p.tower);
   if (p.bounces > 0 && p.stats) {
     let best: Enemy | null = null, bd = Infinity;
@@ -126,6 +183,7 @@ function bounce(g: Game, p: Projectile, x: number, y: number): void {
       if (d < bd) { bd = d; best = o; }
     }
     if (best) { p.targetId = best.id; p.life = Math.max(p.life, (p.stats.sprungweite || 2) + 1); return; }
+    if (p.maxAge > 0) { p.life = Math.max(p.life, 3); p.targetId = 0; return; }
   }
   if (p.stats && p.stats.flags.has("rueckkehr") && !p.returning && t) {
     p.returning = true;
@@ -163,17 +221,66 @@ function stepLob(g: Game, p: Projectile, dt: number): void {
   p.vy = (p.ty - p.sy) / p.T;
   if (k < 1) return;
   p.alive = false;
-  if (g.phase !== "kampf" || !p.stats) return;
-  land(g, p.tx, p.ty, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir);
+  if (g.phase !== "kampf") return;
+  const src = srcOfP(g, p);
+  if (p.boomR > 0) {
+    explode(g, p.tx, p.ty, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true);
+    if (p.funken > 0) sparks(g, p.tx, p.ty, p.funken, p.boomR + 1, Math.max(1, Math.round(p.boomDmg / 3)), p.boomArt, src, p.stats, p.hitAir);
+    if (p.noStatus || !p.stats) return;
+  }
+  if (!p.stats) return;
+  land(g, p.tx, p.ty, p.damage, p.art, src, p.stats, p.hitAir);
 }
 
-/** Einschlag eines Wurfs: Fläche, Zone, Splitter. */
+/** Funken/Submunition: verzögerte Mini-Explosionen um einen Punkt. */
+export function sparks(g: Game, x: number, y: number, n: number, spread: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats | null, air: boolean): void {
+  for (let i = 0; i < n; i++) {
+    const a = g.rng.next() * Math.PI * 2, rr = 0.4 + Math.sqrt(g.rng.next()) * spread;
+    const sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
+    g.schedule(0.12 + g.rng.next() * 0.3, () => { if (g.phase === "kampf") explode(g, sx, sy, 0.5, dmg, art, src, s, air, s === null); });
+  }
+}
+
+/** Nächster Wegpunkt zu (x, y): Weg-Id und Abstand. */
+function nearestPathPoint(g: Game, x: number, y: number): { path: string; dist: number } | null {
+  let best: { path: string; dist: number } | null = null, bd = Infinity;
+  const o = [0, 0, 0];
+  for (const p of g.map.paths) {
+    for (let d = 0; d <= p.length; d += 0.25) {
+      p.sample(d, o);
+      const dd = (o[0] - x) ** 2 + (o[1] - y) ** 2;
+      if (dd < bd) { bd = dd; best = { path: p.id, dist: d }; }
+    }
+  }
+  return best && bd < 2.25 ? best : null;
+}
+
+/** Einschlag eines Wurfs: Fläche, Zone, Submunition, Wolke, Zeitzünder. */
 export function land(g: Game, x: number, y: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats, air: boolean): void {
-  if (dmg > 0 || s.status.size) explode(g, x, y, s.flaeche || 0.6, dmg, art, src, s, air);
+  const rb = s.spezial.get("regenbogen");
+  if (rb && Array.isArray(rb.arten) && rb.arten.length) art = rb.arten[Math.floor(g.rng.next() * rb.arten.length)] as DamageType;
+  const r = s.flaeche || 0.6;
+  if (dmg > 0 || s.status.size) explode(g, x, y, r, dmg, art, src, s, air);
+  if (dmg > 0 && s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, x, y, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, air, true);
+  if (dmg > 0 && s.splitter > 0) sparks(g, x, y, Math.round(s.splitter), r + 0.6, s.splitterSchaden || 1, art, src, s, air);
+  const tz = s.spezial.get("zeitzuender");
+  if (tz && dmg > 0) g.schedule(Number(tz.verzoegerung ?? 1), () => { if (g.phase === "kampf") explode(g, x, y, Number(tz.radius ?? r), dmg, art, src, s, air, true); });
+  const tw = s.spezial.get("treiben");
   if (s.zoneDauer > 0) {
-    g.addZone({
+    const z = g.addZone({
       kind: zoneKind(s), x, y, r: s.zoneRadius || 1, dur: s.zoneDauer, interval: s.zoneIntervall, damage: s.zoneSchaden,
       art: s.zoneArt, owner: src.owner, tower: src.tower ? src.tower.id : 0, stats: s, hitAir: s.flags.has("zoneLuft"),
+    });
+    if (tw) {
+      const pp = nearestPathPoint(g, x, y);
+      if (pp) { z.path = pp.path; z.dist = pp.dist; z.drift = Number(tw.weite ?? 0.4); }
+    }
+  }
+  const wk = s.spezial.get("wolke");
+  if (wk) {
+    g.addZone({
+      kind: 1, x, y, r: Number(wk.radius ?? 1.2), dur: Number(wk.dauer ?? 3), interval: s.zoneIntervall || 0.5, damage: Number(wk.schaden ?? Math.max(1, s.zoneSchaden)),
+      art: (String(wk.art ?? s.zoneArt ?? "natur")) as DamageType, owner: src.owner, tower: src.tower ? src.tower.id : 0, stats: s, hitAir: true,
     });
   }
 }
@@ -215,6 +322,23 @@ export function stepZones(g: Game, dt: number): void {
       if (p) { z.dist = Math.max(0, z.dist - z.drift * dt); const o = [0, 0, 0]; p.sample(z.dist, o); z.x = o[0]; z.y = o[1]; }
     }
     if (z.mine) { stepMine(g, z, dt); continue; }
+    const pz = z.stats?.spezial.get("pilze");
+    if (pz) {
+      z.aux -= dt;
+      if (z.aux <= 0) {
+        z.aux = Number(pz.intervall ?? 0.8);
+        let best: Enemy | null = null, bd = Infinity;
+        for (const e of g.queryCircle(z.x, z.y, Number(pz.reichweite ?? 2), cand)) {
+          if (e.offGround) continue;
+          const d = Math.hypot(e.x - z.x, e.y - z.y);
+          if (d < bd) { bd = d; best = e; }
+        }
+        if (best) {
+          g.events.push({ k: "arcs", tower: z.tower, art: "natur", pts: [z.x, z.y, best.x, best.y] });
+          hit(g, best, Number(pz.schaden ?? 1), "natur", srcOfP(g, z), { area: true });
+        }
+      }
+    }
     if (!z.stats && z.damage <= 0) continue;
     z.tickT -= dt;
     if (z.tickT > 0) continue;
@@ -250,7 +374,30 @@ export function detonate(g: Game, z: Zone): void {
   mineGone(g, z);
   const s = z.stats;
   const src = srcOfP(g, z);
-  explode(g, z.x, z.y, z.r, z.damage, z.art, src, s, false);
+  let dmg = z.damage;
+  const mg = s?.spezial.get("magnet");
+  if (mg) {
+    // Magnetmine: zieht Rostlinge auf dem gleichen Weg heran, +1 Schaden je Angezogenem
+    const o = [0, 0, 0];
+    let n = 0;
+    for (const e of g.queryCircle(z.x, z.y, Number(mg.radius ?? 1.5), [])) {
+      if (e.offGround || e.isBossLike) continue;
+      n++;
+      if (z.path && e.path === z.path) {
+        e.dist += (z.dist - e.dist) * 0.8;
+        const p = g.map.pathById.get(e.path);
+        if (p) { p.sample(e.dist, o); e.x = o[0]; e.y = o[1]; }
+      }
+    }
+    dmg += n;
+    if (n) g.events.push({ k: "pulse", tower: z.tower, r: Number(mg.radius ?? 1.5), art: "energie", x: z.x, y: z.y });
+  }
+  explode(g, z.x, z.y, z.r, dmg, z.art, src, s, false);
+  const dz = s?.spezial.get("doppelZuendung");
+  if (dz) {
+    const x = z.x, y = z.y, r = z.r, art = z.art;
+    g.schedule(Number(dz.abstand ?? 0.5), () => { if (g.phase === "kampf") explode(g, x, y, r, dmg, art, src, s, false, true); });
+  }
   if (s) {
     if (s.splitter > 0) {
       const t = g.towerById(z.tower);

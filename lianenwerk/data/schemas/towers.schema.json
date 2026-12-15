@@ -100,6 +100,7 @@
       "set",
       "add",
       "mul",
+      "max",
       "flag",
       "spezial",
       "status",
@@ -144,7 +145,8 @@
         "enum": [
          "set",
          "add",
-         "mul"
+         "mul",
+         "max"
         ]
        }
       }
@@ -429,6 +431,23 @@
     },
     "feld": {
      "type": "object"
+    },
+    "flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
+    "minReichweite": {
+     "type": "number",
+     "minimum": 0
+    },
+    "spezial": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object"
+     }
     }
    }
   },
@@ -706,7 +725,8 @@
     "rueckwaerts",
     "enthuellen",
     "aurasperre",
-    "sprungsperre"
+    "sprungsperre",
+    "spore"
    ]
   },
   "statusMap": {

@@ -1,5 +1,5 @@
 // Rostlinge: Bewegung (mit Weichen und Mündungen), Status-Zeitgeber, Auren, Sprünge, Wächter und Bosse (Kapitel 6–7).
-import { hit, NO_SRC, srcOf } from "./combat";
+import { applyStatus, hit, NO_SRC, srcOf } from "./combat";
 import type { Enemy, Tower } from "./entities";
 import { ZK } from "./entities";
 import type { Game } from "./game";
@@ -86,7 +86,8 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.slowT > 0) e.slowT -= dt;
   if (e.revealT > 0) e.revealT -= dt;
   if (e.camoAuraT > 0) e.camoAuraT -= dt;
-  if (e.hackT > 0) { e.hackT -= dt; if (e.hackT <= 0) { e.hackBonus = 0; e.hackDrainIv = 0; } }
+  if (e.hackT > 0) { e.hackT -= dt; if (e.hackT <= 0) { e.hackBonus = 0; e.hackDrainIv = 0; e.hackRemote = 0; } }
+  if (e.cloudSeen < 99) e.cloudSeen += dt;
   if (e.weakT > 0) e.weakT -= dt;
   if (e.stickyT > 0) { e.stickyT -= dt; if (e.stickyT <= 0) { e.stickyPct = 0; e.stickyUndamp = false; e.stickySeal = false; } }
   if (e.thawT > 0) e.thawT -= dt;
@@ -116,10 +117,43 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
     e.burnTick -= dt;
     if (e.burnTick <= 0) {
       e.burnTick += e.burnIv;
-      hit(g, e, e.burnDmg, "hitze", srcOf(g, e.burnOwner, e.burnTower, null), { dot: true });
+      const bsrc = srcOf(g, e.burnOwner, e.burnTower, null);
+      if (e.burnSpread > 0) {
+        // Flächenbrand: brennende Rostlinge zünden Nachbarn an
+        for (const o of g.queryCircle(e.x, e.y, e.burnSpread, [])) {
+          if (o === e || !o.alive || o.burnT > 0) continue;
+          applyStatus(g, o, "brand", { dauer: 3, schaden: e.burnDmg, intervall: e.burnIv, ansteckend: e.burnSpread }, bsrc);
+        }
+      }
+      hit(g, e, e.burnDmg, "hitze", bsrc, { dot: true });
       if (!e.alive) return;
     }
-  } else e.burnTick = 0;
+  } else { e.burnTick = 0; e.burnSpread = 0; }
+  if (e.rootDmg > 0 && e.rootT > 0) {
+    e.rootTick -= dt;
+    if (e.rootTick <= 0) {
+      e.rootTick += e.rootIv;
+      hit(g, e, e.rootDmg, "natur", srcOf(g, e.rootOwner, e.rootTower, null), { dot: true });
+      if (!e.alive) return;
+    }
+  }
+  if (e.hackRemote > 0 && e.hackT > 0) {
+    // Fernsteuerung: gehackte Rostlinge beschädigen ihre Nachbarn
+    e.hackRemoteT += dt;
+    if (e.hackRemoteT >= 1) {
+      e.hackRemoteT -= 1;
+      const hsrc = srcOf(g, e.hackOwner, e.hackTower, null);
+      for (const o of g.queryCircle(e.x, e.y, e.hackRemoteR, [])) if (o !== e && o.alive && !o.offGround) hit(g, o, e.hackRemote, "energie", hsrc, { area: true, dot: true });
+    }
+  }
+  if (e.cloudEat > 0 && e.cloudSeen < 0.9) {
+    e.cloudEatT += dt;
+    if (e.cloudEatT >= e.cloudEat) {
+      e.cloudEatT -= e.cloudEat;
+      hit(g, e, 1, "natur", srcOf(g, "", e.cloudTower, null), { dot: true });
+      if (!e.alive) return;
+    }
+  }
   if (e.acidDecayIv > 0 && e.acidStacks > 0) {
     e.acidDecayT -= dt;
     if (e.acidDecayT <= 0) {

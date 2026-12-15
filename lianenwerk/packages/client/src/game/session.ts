@@ -235,7 +235,9 @@ export class GameSession implements SceneState {
       }
       case "pulse": {
         const t = this.towerById.get(ev.tower);
-        if (t) fx.ring(t.x * CELL, t.y * CELL, ART_COLOR[ev.art] || "#fff", ev.r * CELL * 2, 0.32, 6);
+        if (ev.r >= 90) { R.shake(5, 0.35); if (t) fx.ring(t.x * CELL, t.y * CELL, ART_COLOR[ev.art] || "#fff", 40 * CELL, 0.6, 10); break; }
+        const px = ev.x ?? t?.x, py = ev.y ?? t?.y;
+        if (px !== undefined && py !== undefined) fx.ring(px * CELL, py * CELL, ART_COLOR[ev.art] || "#fff", ev.r * CELL * 2, 0.32, 6);
         break;
       }
       case "boom": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, ART_COLOR[ev.art] || "#FFB703"); break;

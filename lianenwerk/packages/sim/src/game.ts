@@ -3,7 +3,7 @@
 // projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
 import { activate, abilityCooldown } from "./abilities";
 import { canUpgradePath, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
-import { deal, hit, strike, type HitSrc } from "./combat";
+import { applyStatus, deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, type TargetMode } from "./entities";
@@ -66,7 +66,7 @@ export type GameEvent =
   | { k: "shot"; tower: number; angle: number }
   | { k: "zap"; tower: number; art: DamageType; pts: number[] }
   | { k: "arcs"; tower: number; art: DamageType; pts: number[] }
-  | { k: "pulse"; tower: number; r: number; art: DamageType }
+  | { k: "pulse"; tower: number; r: number; art: DamageType; x?: number; y?: number }
   | { k: "boom"; x: number; y: number; r: number; art: DamageType }
   | { k: "blast"; tower: number; x: number; y: number; r: number; art: DamageType }
   | { k: "kreisel"; tower: number; n: number; r: number; dauer: number }
@@ -510,8 +510,36 @@ export class Game {
   checkBossPhase(e: Enemy): void { checkBossPhase(this, e); }
 
   /** Nach dem Platzen einer Hülle (vor dem Erzeugen der Kinder). */
-  onPop(e: Enemy, _src: HitSrc): void {
+  onPop(e: Enemy, src: HitSrc): void {
     if (e.def.kind === "boss") onBossDeath(this, e);
+    const x = e.x, y = e.y;
+    // Reaktivpanzerung (T06 C4): erledigte Rostlinge explodieren kurz darauf
+    const ra = src.stats?.spezial.get("reaktiv");
+    if (ra && src.tower) {
+      const t = src.tower, s = src.stats!;
+      this.schedule(0.08, () => { if (this.phase === "kampf") explode(this, x, y, Number(ra.radius ?? 1), Number(ra.schaden ?? 3), (String(ra.art ?? "energie")) as DamageType, { owner: t.owner, tower: t, stats: s }, null, s.trifftLuft, true); });
+    }
+    // Gefrierbruch (T15 B5): zerplatzende Eingefrorene frieren ihre Nachbarn ein
+    if (e.freezeT > 0 && e.frostTower) {
+      const ft = this.towerById(e.frostTower);
+      const gb = ft?.s.spezial.get("gefrierbruch");
+      if (ft && gb) {
+        const fsrc: HitSrc = { owner: ft.owner, tower: ft, stats: ft.s };
+        for (const o of this.queryCircle(x, y, Number(gb.radius ?? 1.5), [])) {
+          if (o === e || !o.alive || o.offGround) continue;
+          applyStatus(this, o, "frost", { dauer: Number(gb.dauer ?? 1) }, fsrc);
+        }
+        this.events.push({ k: "pulse", tower: ft.id, r: Number(gb.radius ?? 1.5), art: "frost", x, y });
+      }
+    }
+    // Pilzsturm (T23 B5): Rostlinge, die in der Sporenwolke vergehen, hinterlassen eine kleine Wolke
+    if (e.cloudStorm && e.cloudSeen < 0.3 && e.cloudTower) {
+      const ct = this.towerById(e.cloudTower);
+      if (ct && ct.s.zoneDauer > 0) {
+        const s = ct.s;
+        this.addZone({ kind: 1, x, y, r: (s.zoneRadius || 1) * 0.5, dur: 3, interval: s.zoneIntervall, damage: s.zoneSchaden, art: s.zoneArt, owner: ct.owner, tower: ct.id, stats: s, hitAir: s.flags.has("zoneLuft") });
+      }
+    }
   }
 
   /** Eis zerbricht (Wucht/Explosion auf Eingefrorene): Eisklirren des Frost-Turms. */
@@ -602,6 +630,8 @@ export class Game {
     if (kind === PK.prallend) { p.bounces = Math.max(1, Math.round(s.sprunge)); p.pierce = 999; }
     const vt = s.spezial.get("volltreffer");
     if (vt) { p.crit = Number(vt.chance); p.critMult = Number(vt.faktor); }
+    const fd = s.spezial.get("flugdauer");
+    if (fd && kind === PK.prallend) { p.maxAge = Number(fd.sekunden ?? 5); p.bounces = 999; p.life = 99; }
     return p;
   }
 
