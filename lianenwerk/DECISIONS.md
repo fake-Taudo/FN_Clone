@@ -384,3 +384,66 @@ Außerdem:
   - Liegt das erste Messfenster über 8 ms, misst der Test ein zweites und wertet das bessere. Die Arbeit des Servers ist in beiden gleich; das zweite Fenster filtert nur fremde Last.
 - Der Encoder vergleicht zwischengespeicherte HUD-Teile (Rundenvorschau) zuerst über die Objekt-Referenz und erzeugt nur bei neuen Objekten JSON.
 - `testTimeout` ist global 30 Sekunden, weil Codec- und Kartentests unter Parallel-Last länger brauchen.
+
+## 2026-12-16 · Phase 8: Ton und Musik
+
+- Alles wird im Browser erzeugt: Oszillatoren mit Hüllkurve, gefiltertes Rauschen, FM, Karplus-Strong und Waveshaper. Auch der Hall ist eine berechnete Impulsantwort. Es gibt keine Samples und keine heruntergeladenen Klänge.
+- Signalfluss:
+  - Quelle → Stimmen-Gain → Panorama → Bus (Musik, Effekte, Oberfläche) → Kompressor (−16 dB, 3:1) → Limiter (−2 dB, 20:1) → Gesamt → Hintergrund-Blende → Ausgang.
+  - Jeder Bus schickt etwas in den gemeinsamen Hall (Musik 0,22, Effekte 0,1, Oberfläche 0,04).
+  - Musik: Ducking → Tiefpass 9 kHz → Musikbus, der 6 dB unter dem Effektbus liegt.
+- Entsperren: Der AudioContext entsteht erst bei der ersten Geste (Zeiger, Taste, Touch) im Capture-Durchlauf. Musikwünsche vorher (Hauptmenü) warten und starten dann sofort.
+  - Schlägt `new AudioContext()` fehl, läuft das Spiel stumm weiter.
+  - Fehler beim Aufbau werden nicht verschluckt. Das ist beim Prüfen aufgefallen: Ein try/catch um den ganzen Aufbau hätte jeden Fehler der Musik unsichtbar gemacht.
+- Hinweis auf den Stummschalter: Er erscheint nur auf iPhone und iPad, einmal pro Gerät, als Banner für 6 Sekunden, das keine Eingaben blockiert.
+- Hintergrund: Mit „Ton bei App im Hintergrund stumm“ (Standard an) blendet der Ton in etwa 0,1 s aus, nach 220 ms wird der Kontext angehalten. Beim Zurückkommen geht er weiter und blendet in etwa 0,75 s ein. Ist die Einstellung aus, läuft der Ton weiter. Die Musik plant dann 1,6 s statt 0,35 s voraus, weil Browser Timer in versteckten Tabs bremsen.
+- Stimmen- und Ratengrenze gelten nur für Effekte und Oberfläche.
+  - Musiknoten werden taktweise vorausgeplant. Wie dicht sie sind, legt der Generator fest.
+  - Ein Stück darf nie Effekte verdrängen und Effekte nie Noten mitten im Takt abschneiden.
+  - Bei vollen 24 Stimmen weicht die Stimme mit der niedrigsten Priorität und dem ältesten Start, aber nur, wenn sie nicht wichtiger ist als der neue Klang.
+  - Priorität: leise < normal < wichtig < Oberfläche < top. Top sind Boss-Intro, Level-Up und Herzbaum-Treffer.
+- Zusammenfassen: Ähnliche Klänge teilen eine Gruppe, etwa die drei Hüllen-Varianten oder alle Einschläge. Über 6 Auslösungen pro Sekunde und Gruppe werden die zusätzlichen gezählt. Der nächste erlaubte Klang wird dafür lauter, höchstens um 4 dB.
+- Klänge ohne Ereignis in der Simulation:
+  - Laser und Drohnen schießen ohne „shot“-Ereignis. Sie bekommen Schleifen, die laufen, solange ein Strahl brennt oder Drohnen fliegen.
+  - Auren pulsieren leise alle 3,5–5,5 Sekunden.
+  - Das Ende einer Fähigkeit erkennt der Client am Snapshot, wenn deren Laufzeit abläuft.
+- Tonhöhe der Hüllen: nach der Helligkeit der Hüllenfarbe. Helle Hüllen klingen höher, dunkle tiefer.
+- Upgrade-Klänge: Die 405 IDs `up_tXX[abc][1-5]` aus towers.json zeigen auf einen gemeinsamen Klang. Die Stufe kommt aus der Position im Pfad (steigende Töne, Stufe 5 mit Fanfare), die Tonhöhe aus dem Turm. Die Datenvalidierung prüft, dass jede ID auflöst.
+- Pegelausgleich:
+  - Jeder Effekt, jede Schleife, jedes Stück und beide Stinger werden in Chromium offline gerendert und gemessen: Effekte nach Spitzenpegel, Schleifen und Musik nach dem lautesten 400-ms-Fenster.
+  - `tools/audio-levels.ts` schreibt die Korrekturen nach `audio/levels.ts`. Die Zielwerte stehen in `mix.ts`: häufige Klänge leise, seltene und wichtige laut.
+  - Gemessen statt von Hand, weil die Rohpegel um 36 dB und die Stücke um 9 dB auseinanderlagen.
+  - Ein Test prüft, dass jeder Klang eine Korrektur hat. Die Messung selbst braucht einen Browser und läuft deshalb nicht in `npm run check`, sondern mit `npm run audio:pegel`.
+  - Der Kompressor von Chromium hat eine eingebaute Aufholverstärkung, leise Klänge kommen dadurch etwa 6 dB lauter an. Das ist gewollt: Treffer bleiben unter der Musik hörbar.
+  - Stresstest mit Boss-Musik und 120 Effekten in 3 s, alle Regler auf 100 %: Spitze −0,4 dBFS, kein Übersteuern.
+- Lautstärkeregler (Gesamt, Musik, Effekte, Oberfläche) wirken quadratisch, damit die Mitte nicht schon fast voll klingt. Beim Loslassen kommt ein Probeklang. Beim Musikregler entfällt er, weil die Musik ohnehin läuft.
+- Musik:
+  - Ein Generator, Daten je Stück in `data/music.json`: Tonart, Modus, Akkorde, Instrumente je Ebene, Rhythmus, Bassmuster, Arpeggio, Melodie-Dichte und Lage, Swing, Seed.
+  - Tempo und Akkorde werden gegen die Karte geprüft.
+  - Akkorde mit der Endung „(lyd)“ bekommen die lydische Quarte. Das ist eine Farbe des Stücks und wird beim Abgleich mit der Karte ignoriert.
+- Aufbau eines Durchlaufs: A, A′, B, A″ mit je 8 Takten.
+  - B spielt die Akkordfolge um zwei Akkorde versetzt, liegt zwei Stufen höher und kehrt Arpeggio-Richtungen um.
+  - A″ wiederholt die ersten zwei Phrasen von A und variiert den Rest.
+- Melodie:
+  - Das Motiv (Rhythmus und Abstände des ersten Takts) ist pro Karte fest und kehrt alle 8 Takte wieder. Alle anderen Phrasen sind pro Karte und Durchlauf geseedet; jeder Durchlauf klingt dadurch leicht anders.
+  - Etwa 62 % Schritte, Sprünge über eine Terz selten, nach einem Sprung Gegenbewegung.
+  - Fragen enden offen auf Sekunde oder Quinte, Antworten auf dem Grundton bzw. dem Akkordgrundton.
+  - Antworten übernehmen den Rhythmus der Frage. Auf schweren Zählzeiten liegen Akkordtöne, die vierte Zählzeit des Phrasenendes bleibt frei.
+  - Umfang höchstens zwei Oktaven. Das Motiv startet auf einem Akkordton, von dem aus es ganz in der Lage bleibt. Vorher wurde jeder Ton einzeln an den Rand gedrückt, und das Motiv klang dann nicht mehr gleich.
+- Intensität = 0,15 + 0,4 × Rundenfortschritt + 0,45 × lebende Rostlinge ÷ (6 + 0,5 × Runde), der letzte Teil nur im Kampf; mit Boss mindestens 0,85.
+  - Sie steigt mit 1,2 s Zeitkonstante und fällt mit 4 s, damit die Musik nach einer Welle nicht abrupt zusammenfällt.
+  - Ebenen ab: Bass und Pad 0, Rhythmus 0,15, Arpeggio 0,35, Melodie 0,5, Spezial 0,7.
+  - Wären alle sechs laut, wird das Pad auf 0,3 zurückgenommen.
+- Bau ↔ Kampf: Ein Takt Fill (Kick, Snare-Wirbel, Tom-Sechzehntel), danach gelten die neuen Pegel und ein Becken markiert den Einsatz. In der Bauphase laufen Rhythmus und Melodie mit halbem Pegel.
+- Boss-Variante:
+  - +6 BPM, Achtel-Ostinato im Bass, Viertel-Kick, Toms und alle 4 Takte ein Becken.
+  - Molltöne: Dur wird zu Moll, Lydisch und Mixolydisch werden zu Dorisch.
+  - Ein Phasenwechsel versetzt die Harmonie um eine Quinte abwärts (Quintfall), gefaltet in −6…+5 Halbtöne, damit es nicht immer tiefer wird.
+  - Wechsel greifen erst an der nächsten Taktgrenze.
+- Stinger: Sieg ist ein aufsteigender Dreiklang, Niederlage fallende Mollschritte, beide in der Tonart der Karte auf dem Musikbus. Nach 4,2 s beginnt leise die Menümusik.
+- Pausenmenü: Die Musik bleibt hörbar, Bass und Pad mit 55 %, die übrigen Ebenen mit 25 %.
+- Oberflächenklänge:
+  - Sie hängen global im Capture-Durchlauf, weil `button()` die Weitergabe von Klicks stoppt.
+  - Die Art folgt aus Klasse, Rolle oder `data-sfx`: Bestätigen, Abbrechen, Reiter, sonst Klick.
+  - Hover klingt nur mit der Maus, nicht bei Touch.
+  - Dialoge erkennt ein MutationObserver und spielt Auf/Zu.

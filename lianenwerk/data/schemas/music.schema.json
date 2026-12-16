@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "music.schema.json",
+  "title": "Lianenwerk – Musik je Karte (14.4). Nur Regeln und Klangfarben, keine Melodien: die erzeugt der Generator.",
+  "type": "object",
+  "required": ["schemaVersion", "stuecke"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "stuecke": { "type": "array", "minItems": 21, "items": { "$ref": "#/definitions/stueck" } }
+  },
+  "definitions": {
+    "muster": { "type": "string", "pattern": "^[xo.]{16}$" },
+    "stueck": {
+      "type": "object",
+      "required": ["id", "titel", "karte", "bpm", "grundton", "modus", "akkorde", "instrumente", "rhythmus", "bassMuster", "arpeggio", "melodie", "spezialDichte", "swing", "stimmung", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^(M\\d\\d|MENU)$" },
+        "titel": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "karte": { "type": ["string", "null"], "pattern": "^M\\d\\d$" },
+        "bpm": { "type": "integer", "minimum": 60, "maximum": 160 },
+        "grundton": { "type": "string", "pattern": "^[A-G](#|b)?$" },
+        "modus": { "enum": ["dur", "moll", "dorisch", "phrygisch", "lydisch", "mixolydisch", "moll_harmonisch", "dur_penta", "moll_penta"] },
+        "akkorde": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "string", "pattern": "^[A-G](#|b)?(m(?!aj))?(maj7|7)?(\\(lyd\\))?$" } },
+        "instrumente": {
+          "type": "object",
+          "required": ["bass", "pad", "melodie", "arpeggio", "spezial"],
+          "additionalProperties": false,
+          "properties": {
+            "bass": { "type": "string" },
+            "pad": { "type": "string" },
+            "melodie": { "type": "string" },
+            "arpeggio": { "type": "string" },
+            "spezial": { "type": "string" }
+          }
+        },
+        "rhythmus": { "type": "object", "minProperties": 1, "maxProperties": 5, "additionalProperties": { "$ref": "#/definitions/muster" } },
+        "bassMuster": { "type": "string", "pattern": "^1[1358.\\-]{15}$" },
+        "arpeggio": {
+          "type": "object",
+          "required": ["muster", "teilung", "oktave"],
+          "additionalProperties": false,
+          "properties": {
+            "muster": { "enum": ["auf", "ab", "aufab", "gebrochen", "ostinato"] },
+            "teilung": { "enum": [8, 16] },
+            "oktave": { "type": "integer", "minimum": 3, "maximum": 6 }
+          }
+        },
+        "melodie": {
+          "type": "object",
+          "required": ["oktave", "dichte"],
+          "additionalProperties": false,
+          "properties": {
+            "oktave": { "type": "integer", "minimum": 4, "maximum": 6 },
+            "dichte": { "type": "number", "minimum": 0.1, "maximum": 0.9 }
+          }
+        },
+        "spezialDichte": { "type": "number", "minimum": 0, "maximum": 1 },
+        "swing": { "type": "number", "minimum": 0, "maximum": 0.4 },
+        "stimmung": { "type": "string", "minLength": 3 },
+        "seed": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

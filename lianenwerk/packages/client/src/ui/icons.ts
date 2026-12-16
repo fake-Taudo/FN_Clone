@@ -27,6 +27,7 @@ const P: Record<string, string> = {
   stift: `<path d="M6 26l1.5-6L21 6.5l4.5 4.5L12 24.5z" fill="#F2C14E" ${S}/><path d="M18 9.5l4.5 4.5" ${S}/><path d="M6 26l1.5-6 4.5 4.5z" fill="#FFE8C2" ${S} stroke-width="2"/>`,
   zufall: `<rect x="5" y="5" width="22" height="22" rx="5" fill="#fff" ${S}/><circle cx="11" cy="11" r="2" fill="${K}"/><circle cx="21" cy="11" r="2" fill="${K}"/><circle cx="16" cy="16" r="2" fill="${K}"/><circle cx="11" cy="21" r="2" fill="${K}"/><circle cx="21" cy="21" r="2" fill="${K}"/>`,
   vollbild: `<path d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7" fill="none" ${S} stroke-width="3"/>`,
+  ton: `<path d="M4 12h6l8-6v20l-8-6H4z" fill="#FFC93C" ${S}/><path d="M22 11.5c1.6 1.2 2.4 2.7 2.4 4.5s-.8 3.3-2.4 4.5M25 7.5c3 2.3 4.5 5.1 4.5 8.5s-1.5 6.2-4.5 8.5" fill="none" ${S} stroke-width="2.8"/>`,
   herz: `<path d="M16 27C9 22 4 17.5 4 12a6 6 0 0 1 12-1.5A6 6 0 0 1 28 12c0 5.5-5 10-12 15z" fill="#FF5C8A" ${S}/><path d="M8.5 10.5a3 3 0 0 1 3-2.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>`,
   kern: `<circle cx="16" cy="16" r="12" fill="#FFC93C" ${S}/><circle cx="16" cy="16" r="8" fill="none" stroke="#E0A21C" stroke-width="2"/><path d="M16 9.5c3 2.5 3 10 0 13-3-3-3-10.5 0-13z" fill="#8BD450" ${S} stroke-width="2"/><path d="M9.5 11a7 7 0 0 1 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`,
   runde: `<path d="M8 28V5" fill="none" ${S}/><path d="M8 6h15l-3.5 5L23 16H8z" fill="#19D3C5" ${S}/><circle cx="8" cy="28" r="2" fill="${K}"/>`,

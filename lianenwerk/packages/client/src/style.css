@@ -1173,3 +1173,17 @@ kbd { font-family: inherit; }
 .rs-card.in .tm-bar { transform: scaleX(1); transition: transform .7s cubic-bezier(.22,1,.36,1) .15s; }
 .rs-wait { flex-basis: 100%; margin: 0; text-align: center; color: var(--cream); font-weight: 600; }
 @media (max-width: 640px) { .tm-row { grid-template-columns: minmax(5.5rem, 1fr) repeat(4, minmax(0, 1fr)); gap: .3rem; } .tm-head small { display: none; } }
+/* Ton (14.1): einmaliger Hinweis auf den Stummschalter (iPhone/iPad) */
+.audio-hint { position: fixed; left: 50%; top: calc(var(--sat, 0px) + 1rem); z-index: 90; transform: translate(-50%, -1rem); max-width: min(30rem, 86vw); background: var(--cream); border: 3px solid var(--ink); border-radius: 1rem; box-shadow: 0 4px 0 var(--ink); padding: .55rem 1rem; font-weight: 600; text-align: center; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+.audio-hint.show { opacity: 1; transform: translate(-50%, 0); }
+/* Lautstärke-Regler (13.5 Ton) */
+.st-row-range .st-label { flex: 1 1 9rem; }
+.st-range-wrap { display: flex; align-items: center; gap: .6rem; flex: 1 1 14rem; min-width: 12rem; }
+.st-range { -webkit-appearance: none; appearance: none; flex: 1; height: var(--tap); background: transparent; cursor: pointer; margin: 0; touch-action: pan-y; }
+.st-range::-webkit-slider-runnable-track { height: 14px; border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(90deg, var(--green) calc(var(--k, .5) * 100%), #E9E2D0 calc(var(--k, .5) * 100%)); }
+.st-range::-moz-range-track { height: 8px; border: 3px solid var(--ink); border-radius: 8px; background: #E9E2D0; }
+.st-range::-moz-range-progress { height: 8px; border: 3px solid var(--ink); border-radius: 8px; background: var(--green); }
+.st-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.st-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.st-range:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+.st-val { min-width: 3.4rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }

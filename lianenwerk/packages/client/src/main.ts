@@ -21,6 +21,9 @@ import { rankaSvg } from "./ui/ranka";
 import { applyFontScale, profile, store } from "./store/app";
 import { deleteSave, type SaveFile } from "./store/saves";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
+import { installAudio } from "./audio/uiSounds";
+import { music } from "./audio";
+import { MENU_SONG } from "./audio/music";
 
 const app = document.getElementById("app")!;
 let content: Content;
@@ -101,6 +104,7 @@ function show(next: () => { dispose(): void }): void {
 
 function showMenu(): void {
   if (hub) { const h = hub; hub = null; h.dispose(); }
+  music.play(MENU_SONG);
   show(() => new MainMenu(app, content, {
     play: showMapSelect,
     coop: () => openCoop(),
@@ -114,6 +118,7 @@ function showMenu(): void {
 /** „Zusammen spielen“ (12.1); mit Code direkt beitreten (Einladungslink ?raum=…). */
 function openCoop(code?: string): void {
   if (hub) hub.dispose();
+  music.play(MENU_SONG);
   const h: CoopHub = new CoopHub({
     app, content, show,
     home: () => { if (hub === h) hub = null; showMenu(); },
@@ -129,6 +134,7 @@ function showInfo(): void {
 }
 
 function showMapSelect(): void {
+  music.play(MENU_SONG);
   show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap));
 }
 
@@ -167,6 +173,7 @@ async function boot(): Promise<void> {
   bootTip();
   setBoot(0.15);
   guardGestures();
+  installAudio();
   window.addEventListener("error", (e) => showCrash(String(e.error?.stack || e.message)));
   window.addEventListener("unhandledrejection", (e) => showCrash(String(e.reason?.stack || e.reason)));
   const why = unsupportedReason();

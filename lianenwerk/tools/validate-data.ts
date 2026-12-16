@@ -9,6 +9,8 @@ import type { EffectDef } from "../packages/sim/src/types";
 import { isProp } from "../packages/client/src/render/props";
 import { buildAbilities } from "./lib/abilities";
 import { readAll, readJson, type RawData } from "./lib/dataFiles";
+import { checkMusic } from "./lib/music";
+import { upgradeSound } from "../packages/client/src/audio/sfx";
 
 export interface Report { errors: string[]; checked: string[] }
 
@@ -30,6 +32,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["texts.json", d.texts, "texts.schema.json"],
     ["progression.json", d.progression, "progression.schema.json"],
     ["blocklist.json", d.blocklist, "blocklist.schema.json"],
+    ["music.json", d.music, "music.schema.json"],
   ];
   // abilities.json: gültig und auf dem Stand von towers.json (npm run abilities)
   if (d.abilities === undefined) errors.push("abilities.json fehlt (npm run abilities)");
@@ -76,6 +79,7 @@ export function validateData(d: RawData = readAll()): Report {
       const want = `${t.id}${p}${i + 1}`;
       if (u.id !== want) errors.push(`${t.id}: Upgrade ${u.id} steht an Stelle ${want}`);
       if (!u.text.trim() || !u.icon.trim() || !u.sound.trim()) errors.push(`${u.id}: Text, Icon oder Sound fehlt`);
+      else if (!upgradeSound(u.sound)) errors.push(`${u.id}: Sound „${u.sound}“ ist kein bekannter Upgrade-Klang`);
       if (!isProp(u.icon)) errors.push(`${u.id}: unbekanntes Icon „${u.icon}“ (keine Requisite)`);
       if (u.optik && !isProp(u.optik)) errors.push(`${u.id}: unbekannte Optik „${u.optik}“ (keine Requisite)`);
       for (const e of u.effekte) checkEffect(u.id, e);
@@ -166,6 +170,8 @@ export function validateData(d: RawData = readAll()): Report {
   if (pr.modusLevel.leicht !== 1) errors.push("progression.json: Leicht muss ab Level 1 spielbar sein");
   for (const m of d.maps) if (m.level > pr.maxLevel) errors.push(`${m.id}: Level ${m.level} liegt über dem höchsten Level ${pr.maxLevel}`);
   if (!d.maps.some((m) => m.level === 1)) errors.push("Mindestens eine Karte muss ab Level 1 spielbar sein");
+  // Musik (14.4): ein Stück je Karte plus Menü, passend zur Karte, nur bekannte Instrumente
+  errors.push(...checkMusic(d.music as never, d.maps));
   return { errors, checked };
 }
 

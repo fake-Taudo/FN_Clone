@@ -258,3 +258,45 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
   - 9 zu Server, Räumen und Rechten;
   - 3 Koop-Pflichttests;
   - 12 zu Koop-Regeln in der Simulation und zum Netz-Codec.
+
+## Phase 8 · Audio (fertig)
+
+- 2026-12-16: Audio-Engine (Phase 8a):
+  - Ein AudioContext, Busse für Musik, Effekte und Oberfläche, Kompressor und Limiter, prozeduraler Hall.
+  - Entsperren bei der ersten Geste, einmaliger Stummschalter-Hinweis auf iPhone und iPad, Anhalten im Hintergrund.
+  - Höchstens 24 Stimmen mit Prioritäten, höchstens 6 Auslösungen pro Sekunde und Klanggruppe (der Rest wird zusammengefasst), Panorama ±0,6 nach x-Position, Tonhöhe ±4 %.
+  - Ducking −6 dB für 1,5 s bei Boss-Intro und Level-Up; fremde Türme im Koop −3 dB.
+  - Einstellungen: neuer Reiter „Ton“ mit Reglern für Gesamt, Musik, Effekte und Oberfläche und dem Schalter „Ton bei App im Hintergrund stumm“.
+- 2026-12-16: Klangbausteine und Effekte (Phase 8b):
+  - Bausteine: Oszillatoren mit ADSR, gefiltertes Rauschen, FM, Karplus-Strong, Bitcrusher, Sättigung.
+  - 145 Effekte:
+    - Oberfläche: 13 Klänge.
+    - Türme: 27 eigene Schussklänge, Fähigkeit Anfang und Ende je Turm, Setzen, Upgrade Stufe 1–5 mit Fanfare, Verkaufen, Betäubt, Schutz, Übernehmen, Kerne senden.
+    - Rostlinge: Hüllen in 3 Varianten mit Tonhöhe nach Farbe, Zerstören, Durchbruch, Tarnen, Schild, Heilung, Sprung, Boss-Intro, Phasenwechsel, Boss-Tod, Immun-Ping und Einschlag in 8 Varianten nach Schadensart.
+    - Umwelt: 11 Schleifen (Regen, Wind, Sturm, Wasser, Gezeiten, Lava, Dampf, Laterne, Magnetkran, Laser, Drohnen) und Einzelklänge.
+    - Meta: Rundenstart-Gong, Rundenende, Boss-Warnung, Countdown, Kartenwarnung.
+  - Alle Spielereignisse der Simulation sind Klängen zugeordnet. Die 405 Upgrade-Klang-IDs lösen auf.
+- 2026-12-16: Musik (Phase 8c):
+  - `data/music.json` mit 20 Kartenstücken und dem Menüstück (88 BPM, C-Dur, Flöte, Marimba, Kalimba), mit Schema und Prüfung gegen die Karten.
+  - Generator: 32 Takte (A, A′, B, A″), sechs Ebenen, Motiv alle 8 Takte, Frage und Antwort, Schritte bevorzugt, jeder Durchlauf leicht anders.
+  - Intensität aus Rundenfortschritt und lebenden Rostlingen, Ebenen gestaffelt, höchstens 5 laut.
+  - Fill beim Wechsel Bau ↔ Kampf.
+  - Boss-Variante (+6 BPM, Ostinato, Moll, mehr Schlagwerk) mit Quintfall bei jedem Phasenwechsel.
+  - Sieg- und Niederlagen-Stinger.
+- 2026-12-16: Mischung, Prüfung und Tests (Phase 8d):
+  - Pegelausgleich: Alle Effekte, Schleifen, Stücke und Stinger werden im Browser offline gerendert, gemessen und auf Zielpegel gebracht (`npm run audio:pegel`).
+    - Vorher lagen Treffer und Schüsse bis zu 30 dB unter der Musik, und die Stücke wichen um 9 dB voneinander ab.
+    - Stresstest mit Boss-Musik und 120 Effekten in 3 s: Spitze −0,4 dBFS, keine ungültigen Werte.
+  - Mit Playwright geprüft auf Desktop 1280 × 720 und iPhone 13 quer, ohne Konsolenfehler:
+    - vor der ersten Geste kein AudioContext, danach läuft er, Menümusik spielt;
+    - Ton-Reiter mit Reglern, Wert wird gespeichert;
+    - Partie auf M01: Bauphase-Musik, nach dem Rundenstart Kampf mit steigender Intensität;
+    - Pausenmenü, Tab im Hintergrund (angehalten) und zurück (läuft weiter).
+  - Gefunden und behoben:
+    - Das Melodie-Motiv konnte am Rand der Lage verformt werden und sprang dann über mehr als zwei Oktaven. Es startet jetzt so, dass es ganz in die Lage passt.
+    - `unlock()` hätte Fehler beim Musikstart verschluckt.
+- Tests: 320/320 grün. Neu sind 29 Tests in `tests/audio.test.ts`:
+  - Musiktheorie, Musikdaten und Generator-Regeln;
+  - Mischregeln und Klangbausteine;
+  - Vollständigkeit des Effektkatalogs und des Pegelausgleichs;
+  - Engine, Musik-Spieler und Spielereignisse mit einem Ersatz-AudioContext.

@@ -28,6 +28,13 @@ npm run validate:maps   # Kartenregeln (Weglänge, Bauplätze, …); mit -- --pr
 npm test
 ```
 
+Ton und Musik (`packages/client/src/audio`): Alles wird im Browser erzeugt, es gibt keine Samples. Nach Änderungen an Klangrezepten oder an `data/music.json` die Pegel neu messen; das braucht Chromium über Playwright:
+
+```bash
+npm run audio:pegel             # prüft den Pegelausgleich (rendert alle Klänge offline im Browser)
+npm run audio:pegel -- --write  # misst neu und schreibt packages/client/src/audio/levels.ts
+```
+
 ## Aufbau
 
 - `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und später auf dem Koop-Server)

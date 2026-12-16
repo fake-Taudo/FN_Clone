@@ -26,6 +26,8 @@ export interface RawData {
   blocklist: unknown;
   /** Fähigkeiten-Übersicht (aus towers.json erzeugt, fehlt sie, meldet die Validierung das). */
   abilities?: unknown;
+  /** Musik je Karte (14.4). */
+  music: unknown;
   maps: MapDef[];
 }
 
@@ -39,6 +41,7 @@ export function readAll(): RawData {
     progression: readJson("progression.json"),
     blocklist: readJson("blocklist.json"),
     abilities: existsSync(join(DATA_DIR, "abilities.json")) ? readJson("abilities.json") : undefined,
+    music: readJson("music.json"),
     maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
   };
 }

@@ -32,6 +32,8 @@ import type { Settings } from "../store/settings";
 import { settingsView, toggleFullscreen } from "../screens/settingsView";
 import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
+import { GameAudio } from "../audio/gameAudio";
+import { audio } from "../audio";
 
 export const ME = "p1";
 
@@ -154,6 +156,9 @@ export class GameSession implements SceneState {
   private connEl: HTMLElement | null = null;
   private pausedEl: HTMLElement | null = null;
   private pingTimer = 0;
+  /** Ton der Partie (14): Ereignisklänge, Umwelt, Musik. */
+  private sound!: GameAudio;
+  private lastSnapAt = 0;
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
@@ -192,6 +197,7 @@ export class GameSession implements SceneState {
       adopt: (id) => { void this.send({ c: "adopt", p: this.me, id }); },
     });
     this.ov = new Overlays();
+    this.sound = new GameAudio({ map: this.map.def, content: c, me: this.me, coop: !!co });
     this.abilBar = h("div", { class: "abil-bar", attrs: { "aria-label": "Fähigkeiten" } });
     this.obstacleTip = h("div", { class: "obst-tip" });
     this.obstacleTip.hidden = true;
@@ -263,6 +269,7 @@ export class GameSession implements SceneState {
     this.last = now;
     if (!this.paused && !this.ended && !document.hidden) this.playTime += dt;
     this.link.frame(dt);
+    this.sound.setPaused(this.paused || this.ended);
     this.renderer.render(this, now, dt);
     this.frameUi(now);
     this.watchFps(dt);
@@ -272,7 +279,7 @@ export class GameSession implements SceneState {
   private onSnap(s: Snapshot, alpha: number): void {
     const old = this.towerById;
     const now = performance.now() / 1000;
-    for (const ev of s.ev) this.onEvent(ev, old, now);
+    for (const ev of s.ev) { this.onEvent(ev, old, now); this.sound.event(ev, old, this.towerById); }
     this.snap = s;
     this.alpha = alpha;
     this.recvAt = now;
@@ -284,6 +291,8 @@ export class GameSession implements SceneState {
         if (!v) this.deselect(); else this.panel.refresh(v, this.kerne);
       }
     }
+    this.sound.frame(s, this.towerById, this.lastSnapAt ? Math.min(0.5, now - this.lastSnapAt) : 0);
+    this.lastSnapAt = now;
   }
 
   get kerne(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.kerne ?? this.mode.startKerne; }
@@ -665,7 +674,7 @@ export class GameSession implements SceneState {
 
   private async send(cmd: Command): Promise<CommandResult> {
     const r = await this.link.send(cmd);
-    if (!r.ok && r.grund !== "laeuft") this.ov.toast(r.text);
+    if (!r.ok && r.grund !== "laeuft") { this.ov.toast(r.text); audio.play("ui_fehler"); }
     return r;
   }
 
@@ -1041,6 +1050,7 @@ export class GameSession implements SceneState {
       const g = this.ghost;
       if (!g) { if (p.state === "drag") this.cancelPlace(); return; }
       if (!g.ok) {
+        audio.play("ui_fehler");
         if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? `Noch ein paar Kerne fehlen: ${towerPrice(p.def, this.mode) - this.kerne} mehr, dann kann's losgehen.` : g.reason);
         if (p.state === "drag") this.cancelPlace(); else if (p.touch) this.ghost = null;
         return;
@@ -1277,6 +1287,7 @@ export class GameSession implements SceneState {
     if (this.finishing || this.disposed) return;
     this.finishing = true;
     this.setPaused(true);
+    this.sound.finish(end === "sieg" ? "sieg" : "niederlage");
     if (!this.coop) deleteSave(store, this.opts.mapId, this.opts.modeId);
     let rep: MatchReport;
     try { rep = await this.link.report(); } catch { rep = null as never; }
@@ -1364,6 +1375,7 @@ export class GameSession implements SceneState {
 
   dispose(): void {
     this.disposed = true;
+    this.sound.dispose();
     this.results?.dispose();
     clearTimeout(this.pressTimer);
     clearTimeout(this.pingTimer);

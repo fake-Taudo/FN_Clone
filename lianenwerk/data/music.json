@@ -1,0 +1,842 @@
+{
+  "schemaVersion": 1,
+  "stuecke": [
+    {
+      "id": "M01",
+      "titel": "Kurven im Blätterdach",
+      "karte": "M01",
+      "bpm": 96,
+      "grundton": "C",
+      "modus": "dur_penta",
+      "akkorde": [
+        "C",
+        "Am",
+        "F",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "marimba",
+        "arpeggio": "kalimba",
+        "spezial": "blaetter"
+      },
+      "rhythmus": {
+        "kick": "x.......x.......",
+        "shaker": "o.o.x.o.o.o.x.o."
+      },
+      "bassMuster": "1.....5.1...5...",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.12,
+      "stimmung": "freundlich, verspielt",
+      "seed": 1101
+    },
+    {
+      "id": "M02",
+      "titel": "Setzlinge im Licht",
+      "karte": "M02",
+      "bpm": 100,
+      "grundton": "G",
+      "modus": "dur_penta",
+      "akkorde": [
+        "G",
+        "Em",
+        "C",
+        "D"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "floete",
+        "arpeggio": "zupf",
+        "spezial": "glitzer"
+      },
+      "rhythmus": {
+        "kick": "x.....x...x.....",
+        "shaker": "..o...o...o...o.",
+        "handtrommel": "....x.......x..o"
+      },
+      "bassMuster": "1...1.5.1...5.8.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.45
+      },
+      "spezialDichte": 0.3,
+      "swing": 0.08,
+      "stimmung": "hell, zuversichtlich",
+      "seed": 1202
+    },
+    {
+      "id": "M03",
+      "titel": "Brücken über dem Fluss",
+      "karte": "M03",
+      "bpm": 104,
+      "grundton": "D",
+      "modus": "dorisch",
+      "akkorde": [
+        "Dm",
+        "G",
+        "Dm",
+        "C"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "floete",
+        "arpeggio": "kalimba",
+        "spezial": "wasserlauf"
+      },
+      "rhythmus": {
+        "holzblock": "x..x..x...x..x..",
+        "bongo_tief": "x.......x.x.....",
+        "bongo": "....o..o....o..o"
+      },
+      "bassMuster": "1..1..5.1..8.5..",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.06,
+      "stimmung": "abenteuerlich, fließend",
+      "seed": 1303
+    },
+    {
+      "id": "M04",
+      "titel": "Werkstatt-Trubel",
+      "karte": "M04",
+      "bpm": 108,
+      "grundton": "A",
+      "modus": "moll_penta",
+      "akkorde": [
+        "Am",
+        "F",
+        "C",
+        "Em"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_warm",
+        "melodie": "kalimba",
+        "arpeggio": "marimba",
+        "spezial": "zahnrad"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "clap": "....x.......x...",
+        "shaker": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1.1...5.1.1...8.",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 16,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.4,
+      "swing": 0,
+      "stimmung": "geschäftig, gemütlich",
+      "seed": 1404
+    },
+    {
+      "id": "M05",
+      "titel": "Regen auf den Terrassen",
+      "karte": "M05",
+      "bpm": 112,
+      "grundton": "E",
+      "modus": "moll",
+      "akkorde": [
+        "Em",
+        "C",
+        "D",
+        "Bm"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "floete",
+        "arpeggio": "kalimba",
+        "spezial": "regen"
+      },
+      "rhythmus": {
+        "kick": "x.....x.x.......",
+        "snare": "....o.......o...",
+        "shaker": "o.o.x.o.o.o.x.o."
+      },
+      "bassMuster": "1.....1.5.....8.",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 16,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.45
+      },
+      "spezialDichte": 0,
+      "swing": 0.05,
+      "stimmung": "verhangen, warm",
+      "seed": 1505
+    },
+    {
+      "id": "M06",
+      "titel": "Algen und Sonne",
+      "karte": "M06",
+      "bpm": 98,
+      "grundton": "F",
+      "modus": "lydisch",
+      "akkorde": [
+        "F",
+        "G",
+        "Am",
+        "Bb(lyd)"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "steeldrum",
+        "arpeggio": "vibraphon",
+        "spezial": "blasen"
+      },
+      "rhythmus": {
+        "kick": "x.......x.......",
+        "shaker": "o.o.o.o.o.o.o.o.",
+        "bongo": "...o..o....o..o."
+      },
+      "bassMuster": "1...1.5.1...5...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.15,
+      "stimmung": "sonnig, schwebend",
+      "seed": 1606
+    },
+    {
+      "id": "M07",
+      "titel": "Kabel im Gemäuer",
+      "karte": "M07",
+      "bpm": 118,
+      "grundton": "D",
+      "modus": "moll_harmonisch",
+      "akkorde": [
+        "Dm",
+        "Bb",
+        "A",
+        "Dm"
+      ],
+      "instrumente": {
+        "bass": "synthbass",
+        "pad": "pad_brumm",
+        "melodie": "marimba",
+        "arpeggio": "synth_arp",
+        "spezial": "funken"
+      },
+      "rhythmus": {
+        "taiko": "x.....x...x.....",
+        "hat": "..o...o...o...o.",
+        "holzblock": "....x.......x..."
+      },
+      "bassMuster": "1.1.1.1.1.1.5.8.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 16,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0.35,
+      "swing": 0,
+      "stimmung": "geheimnisvoll, treibend",
+      "seed": 1707
+    },
+    {
+      "id": "M08",
+      "titel": "Glut und Getriebe",
+      "karte": "M08",
+      "bpm": 124,
+      "grundton": "C",
+      "modus": "phrygisch",
+      "akkorde": [
+        "Cm",
+        "Db",
+        "Bb",
+        "Cm"
+      ],
+      "instrumente": {
+        "bass": "synthbass",
+        "pad": "pad_brumm",
+        "melodie": "metall_fm",
+        "arpeggio": "synth_arp",
+        "spezial": "dampf"
+      },
+      "rhythmus": {
+        "kick": "x..x..x...x..x..",
+        "metall": "....x.......x..o",
+        "hat": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1..1..1.1..1.5..",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.3,
+      "swing": 0,
+      "stimmung": "bedrohlich, aber spielerisch",
+      "seed": 1808
+    },
+    {
+      "id": "M09",
+      "titel": "Lichter im Nebel",
+      "karte": "M09",
+      "bpm": 90,
+      "grundton": "A",
+      "modus": "moll",
+      "akkorde": [
+        "Am",
+        "Em",
+        "F",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "blubberbass",
+        "pad": "pad_weit",
+        "melodie": "floete",
+        "arpeggio": "kalimba",
+        "spezial": "froesche"
+      },
+      "rhythmus": {
+        "kick": "x.........x.....",
+        "shaker": "....o.......o..o"
+      },
+      "bassMuster": "1.......5...1...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.3
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.05,
+      "stimmung": "neblig, sanft unheimlich",
+      "seed": 1909
+    },
+    {
+      "id": "M10",
+      "titel": "Takt der Zahnräder",
+      "karte": "M10",
+      "bpm": 120,
+      "grundton": "G",
+      "modus": "mixolydisch",
+      "akkorde": [
+        "G",
+        "F",
+        "C",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_warm",
+        "melodie": "marimba",
+        "arpeggio": "pizz",
+        "spezial": "zahnrad"
+      },
+      "rhythmus": {
+        "ticken": "x.x.x.x.x.x.x.x.",
+        "kick": "x...x...x...x...",
+        "clap": "....x.......x...",
+        "zahnrad_perk": "......o.......o."
+      },
+      "bassMuster": "1.5.1.5.1.5.8.5.",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0.45,
+      "swing": 0,
+      "stimmung": "maschinell, fröhlich",
+      "seed": 2010
+    },
+    {
+      "id": "M11",
+      "titel": "Klare Gipfelluft",
+      "karte": "M11",
+      "bpm": 92,
+      "grundton": "E",
+      "modus": "dur_penta",
+      "akkorde": [
+        "E",
+        "C#m",
+        "A",
+        "B"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "glockenspiel",
+        "arpeggio": "vibraphon",
+        "spezial": "wind"
+      },
+      "rhythmus": {
+        "kick": "x...............",
+        "shaker": "....o.......o..."
+      },
+      "bassMuster": "1.......5.......",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.4
+      },
+      "spezialDichte": 0,
+      "swing": 0,
+      "stimmung": "klar, weit",
+      "seed": 2111
+    },
+    {
+      "id": "M12",
+      "titel": "Tanz im Sand",
+      "karte": "M12",
+      "bpm": 104,
+      "grundton": "D",
+      "modus": "phrygisch",
+      "akkorde": [
+        "Dm",
+        "Eb",
+        "Dm",
+        "A"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "floete",
+        "arpeggio": "oud",
+        "spezial": "sand"
+      },
+      "rhythmus": {
+        "darbuka_dum": "x.....x...x.....",
+        "darbuka_tek": "...o.o..x..o.o.o",
+        "shaker": "o...o...o...o..."
+      },
+      "bassMuster": "1..1..5.1..1..5.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0.25,
+      "swing": 0.1,
+      "stimmung": "warm, tänzerisch",
+      "seed": 2212
+    },
+    {
+      "id": "M13",
+      "titel": "Schwerelos im Dock",
+      "karte": "M13",
+      "bpm": 128,
+      "grundton": "A",
+      "modus": "moll",
+      "akkorde": [
+        "Am",
+        "F",
+        "G",
+        "Em"
+      ],
+      "instrumente": {
+        "bass": "pulsbass",
+        "pad": "pad_hoch",
+        "melodie": "synth_lead",
+        "arpeggio": "synth_arp",
+        "spezial": "sterne"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "hat": "o.x.o.x.o.x.o.x.",
+        "snare": "....o.......o..."
+      },
+      "bassMuster": "1.5.1.5.1.5.1.5.",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 16,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.4,
+      "swing": 0,
+      "stimmung": "schwebend, schnell",
+      "seed": 2313
+    },
+    {
+      "id": "M14",
+      "titel": "Funkelnde Stille",
+      "karte": "M14",
+      "bpm": 86,
+      "grundton": "Eb",
+      "modus": "lydisch",
+      "akkorde": [
+        "Eb",
+        "F",
+        "Gm",
+        "Bb"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_glas",
+        "melodie": "glasharfe",
+        "arpeggio": "kalimba",
+        "spezial": "tropfen"
+      },
+      "rhythmus": {
+        "tropfen_perk": "x.....x.....x...",
+        "kick": "x..............."
+      },
+      "bassMuster": "1.......1.......",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.35
+      },
+      "spezialDichte": 0.45,
+      "swing": 0,
+      "stimmung": "funkelnd, ruhig",
+      "seed": 2414
+    },
+    {
+      "id": "M15",
+      "titel": "Sommer im Delta",
+      "karte": "M15",
+      "bpm": 100,
+      "grundton": "G",
+      "modus": "dur",
+      "akkorde": [
+        "G",
+        "Em",
+        "Am",
+        "D"
+      ],
+      "instrumente": {
+        "bass": "bassmarimba",
+        "pad": "pad_warm",
+        "melodie": "steeldrum",
+        "arpeggio": "kalimba",
+        "spezial": "voegel"
+      },
+      "rhythmus": {
+        "bongo": "..o.x..o..o.x..o",
+        "bongo_tief": "x.......x..x....",
+        "shaker": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1..1..5.1..1.5..",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.12,
+      "stimmung": "sommerlich",
+      "seed": 2515
+    },
+    {
+      "id": "M16",
+      "titel": "Laternen und Geheimnisse",
+      "karte": "M16",
+      "bpm": 110,
+      "grundton": "G#",
+      "modus": "moll_penta",
+      "akkorde": [
+        "G#m",
+        "E",
+        "B",
+        "F#"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "zupf",
+        "arpeggio": "gloeckchen",
+        "spezial": "laternen"
+      },
+      "rhythmus": {
+        "handtrommel": "x..o..x.o.x..o..",
+        "shaker": "..o...o...o...o.",
+        "kick": "x.......x......."
+      },
+      "bassMuster": "1...5.1.1...8...",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.08,
+      "stimmung": "festlich, geheimnisvoll",
+      "seed": 2616
+    },
+    {
+      "id": "M17",
+      "titel": "Schrottplatz-Stampfer",
+      "karte": "M17",
+      "bpm": 126,
+      "grundton": "B",
+      "modus": "moll",
+      "akkorde": [
+        "Bm",
+        "G",
+        "A",
+        "Bm"
+      ],
+      "instrumente": {
+        "bass": "zerrbass",
+        "pad": "pad_brumm",
+        "melodie": "synth_lead",
+        "arpeggio": "metall_fm",
+        "spezial": "metallklang"
+      },
+      "rhythmus": {
+        "kick": "x..x....x..x....",
+        "schrott": "....x.......x...",
+        "schrott_hat": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1.1.5.1.1.1.8.5.",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0,
+      "stimmung": "dreckig, aber nicht düster",
+      "seed": 2717
+    },
+    {
+      "id": "M18",
+      "titel": "Über den Kronen",
+      "karte": "M18",
+      "bpm": 114,
+      "grundton": "C",
+      "modus": "lydisch",
+      "akkorde": [
+        "C",
+        "D",
+        "Em",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_hoch",
+        "melodie": "floete",
+        "arpeggio": "pizz",
+        "spezial": "voegel"
+      },
+      "rhythmus": {
+        "bongo": "x..o..o.x..o.o..",
+        "kick": "x.......x.......",
+        "shaker": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1...1.5.1...5.8.",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.06,
+      "stimmung": "luftig, abenteuerlich",
+      "seed": 2818
+    },
+    {
+      "id": "M19",
+      "titel": "Wind am Leuchtturm",
+      "karte": "M19",
+      "bpm": 118,
+      "grundton": "D",
+      "modus": "dorisch",
+      "akkorde": [
+        "Dm",
+        "G",
+        "Bb",
+        "C"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "akkordeon",
+        "arpeggio": "zupf",
+        "spezial": "wellen"
+      },
+      "rhythmus": {
+        "pauke": "x.......x...x.x.",
+        "snare": "....o.......o...",
+        "kick": "x.....x.x......."
+      },
+      "bassMuster": "1..5..1.1..5..8.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.55
+      },
+      "spezialDichte": 0,
+      "swing": 0.1,
+      "stimmung": "seefahrerisch, dramatisch",
+      "seed": 2919
+    },
+    {
+      "id": "M20",
+      "titel": "Herz aus Grauwerk",
+      "karte": "M20",
+      "bpm": 132,
+      "grundton": "E",
+      "modus": "moll_harmonisch",
+      "akkorde": [
+        "Em",
+        "C",
+        "D",
+        "B7"
+      ],
+      "instrumente": {
+        "bass": "synthbass",
+        "pad": "pad_held",
+        "melodie": "blech",
+        "arpeggio": "marimba",
+        "spezial": "funken"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x..x",
+        "snare": "....x.......x...",
+        "metall": "..o...o...o.o.o.",
+        "hat": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1.1.1.1.1.1.5.8.",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 16,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.6
+      },
+      "spezialDichte": 0.35,
+      "swing": 0,
+      "stimmung": "treibend, heroisch",
+      "seed": 3020
+    },
+    {
+      "id": "MENU",
+      "titel": "Willkommen im Lianenwerk",
+      "karte": null,
+      "bpm": 88,
+      "grundton": "C",
+      "modus": "dur",
+      "akkorde": [
+        "C",
+        "F",
+        "Am",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "floete",
+        "arpeggio": "marimba",
+        "spezial": "kalimba_tupfer"
+      },
+      "rhythmus": {
+        "kick": "x.......x.......",
+        "shaker": "o...o...o...o..."
+      },
+      "bassMuster": "1.......5.......",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.4
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.1,
+      "stimmung": "ruhig, freundlich",
+      "seed": 9001
+    }
+  ]
+}

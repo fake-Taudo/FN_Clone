@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-16T12:26:57.058Z",
+  "aktualisiert": "2026-12-16T22:07:11.491Z",
   "phasen": [
     {
       "id": 1,
@@ -270,27 +270,27 @@
       "id": 8,
       "name": "Audio",
       "ergebnis": "Hörbar fertig.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Audio-Engine",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Alle Soundeffekte",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "20 Musikstücke",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Mischung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Boss-Varianten",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -298,7 +298,7 @@
       "id": 9,
       "name": "Politur",
       "ergebnis": "Fühlt sich fertig an.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Animationen",
@@ -415,7 +415,7 @@
     {
       "id": "musik",
       "name": "Musikstücke",
-      "ist": 0,
+      "ist": 20,
       "soll": 20
     },
     {
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 291,
-    "gesamt": 291,
-    "stand": "2026-12-16T12:26:57.014Z"
+    "gruen": 320,
+    "gesamt": 320,
+    "stand": "2026-12-16T22:07:11.386Z"
   },
   "ziellinie": [
     {
@@ -529,6 +529,10 @@
     {
       "zeit": "2026-12-16T12:26:57.058Z",
       "text": "Phase 7 fertig: Koop im Spiel (Lobby, Spielerleiste, Kerne senden, Schnell-Chat, Ping-Marker, Besitzerringe, Wiederverbinden), Pflichttests mit 4 Bots über 20 Runden, Chaos und 50 Räumen; Server-Tick ca. 5 ms"
+    },
+    {
+      "zeit": "2026-12-16T22:07:11.491Z",
+      "text": "Phase 8 fertig: Audio-Engine, 145 Effekte, 11 Umweltschleifen, 20 Kartenstücke und Menümusik aus einem Generator, Boss-Varianten mit Quintfall, gemessener Pegelausgleich. 320 Tests grün."
     }
   ]
 }

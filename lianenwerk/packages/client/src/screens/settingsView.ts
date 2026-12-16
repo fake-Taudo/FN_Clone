@@ -1,17 +1,25 @@
-// Einstellungen (13.5): Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Jede Änderung gilt sofort und wird gespeichert.
-// Ton (Phase 8) sowie Ranka-Tipps und Tutorial (Phase 9) kommen mit ihren Funktionen dazu.
+// Einstellungen (13.5): Ton, Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Jede Änderung gilt sofort und wird gespeichert.
+// Ranka-Tipps und Tutorial (Phase 9) kommen mit ihren Funktionen dazu.
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { deviceDefaults, profile, settings, store } from "../store/app";
 import { exportAll, importAll } from "../store/storage";
 import type { Settings } from "../store/settings";
 import { knownVersion } from "../store/known";
+import { audio } from "../audio";
 
 type Opt = [value: string | number, label: string];
 
-interface Row { path: string; label: string; hint?: string; opts?: Opt[] }
+interface Row { path: string; label: string; hint?: string; opts?: Opt[]; regler?: boolean; probe?: string }
 
 const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
+  { id: "ton", title: "Ton", icon: "ton", rows: [
+    { path: "ton.gesamt", label: "Gesamt", regler: true, probe: "ui_lautstaerke" },
+    { path: "ton.musik", label: "Musik", regler: true },
+    { path: "ton.effekte", label: "Effekte", hint: "Türme, Rostlinge, Umwelt.", regler: true, probe: "zerstoeren" },
+    { path: "ton.oberflaeche", label: "Oberfläche", hint: "Knöpfe, Menüs, Kauf und Verkauf.", regler: true, probe: "ui_bestaetigen" },
+    { path: "ton.hintergrundStumm", label: "Ton bei App im Hintergrund stumm" },
+  ] },
   { id: "grafik", title: "Grafik", icon: "vollbild", rows: [
     { path: "grafik.qualitaet", label: "Qualität", hint: "Auto senkt die Auflösung, wenn es ruckelt.", opts: [["auto", "Auto"], ["hoch", "Hoch"], ["mittel", "Mittel"], ["niedrig", "Niedrig"]] },
     { path: "grafik.partikel", label: "Partikel", opts: [["viel", "Viel"], ["normal", "Normal"], ["wenig", "Wenig"]] },
@@ -63,6 +71,22 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
     const v = get(s, r.path);
     const id = "st-" + r.path.replace(".", "-");
     const head = h("div", { class: "st-label" }, h("b", { text: r.label, attrs: { id } }), r.hint ? h("span", { text: r.hint }) : null);
+    if (r.regler) {
+      const val = Number(v);
+      const out = h("output", { class: "st-val", text: `${val} %` });
+      const inp = h("input", { class: "st-range", attrs: { type: "range", min: "0", max: "100", step: "5", value: String(val), "aria-labelledby": id, "aria-valuetext": `${val} Prozent` } });
+      inp.style.setProperty("--k", String(val / 100));
+      inp.addEventListener("input", () => {
+        const n = Number(inp.value);
+        out.textContent = `${n} %`;
+        inp.setAttribute("aria-valuetext", `${n} Prozent`);
+        inp.style.setProperty("--k", String(n / 100));
+        settings.set(r.path, n);
+      });
+      // Probeklang beim Loslassen, damit man die neue Lautstärke hört
+      inp.addEventListener("change", () => { if (r.probe) audio.play(r.probe); });
+      return h("div", { class: "st-row st-row-range" }, head, h("div", { class: "st-range-wrap" }, inp, out));
+    }
     if (r.opts) {
       const seg = h("div", { class: "st-seg", attrs: { role: "radiogroup", "aria-labelledby": id } });
       for (const [val, label] of r.opts) {

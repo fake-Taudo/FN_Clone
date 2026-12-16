@@ -16,6 +16,7 @@ import { towerIconUrl } from "../ui/sprites";
 import { drawTowerIcon } from "../render/towerArt";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
+import { audio } from "../audio";
 import { shapeSvg } from "../ui/coopBar";
 import type { PlayerShape } from "@sim/net/protocol";
 
@@ -500,6 +501,9 @@ export class ResultsView {
     this.el.append(this.overlay);
     close.focus();
     if (!calm()) confetti(cv);
+    // Fanfare, dann für jedes Geschenk ein Glitzern, sobald es aufgeht
+    audio.play("ui_levelup");
+    unlocks.forEach((_, i) => this.timers.push(setTimeout(() => audio.play("ui_freischaltung"), (0.65 + i * 0.35) * 1000 + 600)));
   }
 
   private closeLevelUp(): void {
