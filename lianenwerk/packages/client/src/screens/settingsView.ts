@@ -1,0 +1,183 @@
+// Einstellungen (13.5): Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Jede Änderung gilt sofort und wird gespeichert.
+// Ton (Phase 8) sowie Ranka-Tipps und Tutorial (Phase 9) kommen mit ihren Funktionen dazu.
+import { button, h } from "../ui/dom";
+import { icon } from "../ui/icons";
+import { deviceDefaults, settings, store } from "../store/app";
+import { exportAll, importAll } from "../store/storage";
+import { knownVersion, type Settings } from "../store/settings";
+
+type Opt = [value: string | number, label: string];
+
+interface Row { path: string; label: string; hint?: string; opts?: Opt[] }
+
+const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
+  { id: "grafik", title: "Grafik", icon: "vollbild", rows: [
+    { path: "grafik.qualitaet", label: "Qualität", hint: "Auto senkt die Auflösung, wenn es ruckelt.", opts: [["auto", "Auto"], ["hoch", "Hoch"], ["mittel", "Mittel"], ["niedrig", "Niedrig"]] },
+    { path: "grafik.partikel", label: "Partikel", opts: [["viel", "Viel"], ["normal", "Normal"], ["wenig", "Wenig"]] },
+    { path: "grafik.wackeln", label: "Bildschirmwackeln" },
+    { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Weniger Wackeln, Partikel und Banner-Bewegung." },
+    { path: "grafik.schadenszahlen", label: "Schadenszahlen anzeigen" },
+  ] },
+  { id: "steuerung", title: "Steuerung", icon: "manuell", rows: [
+    { path: "steuerung.platzieren", label: "Türme platzieren", hint: "Ziehen: aus der Leiste aufs Feld ziehen oder antippen. Tippen: erst Turm, dann Platz antippen.", opts: [["ziehen", "Ziehen"], ["tippen", "Tippen"]] },
+    { path: "steuerung.upgradeBestaetigung", label: "Upgrade-Bestätigung", hint: "Bestätigen heißt: ein zweites Mal drücken (oder doppelt klicken).", opts: [["aus", "Aus"], ["ab4", "Ab Stufe 4"], ["immer", "Immer"]] },
+    { path: "steuerung.haptik", label: "Vibration", hint: "Kurz beim Bauen, Upgraden und bei Treffern am Herzbaum." },
+    { path: "steuerung.kuerzelZeigen", label: "Tastenkürzel anzeigen" },
+  ] },
+  { id: "zugang", title: "Barrierefreiheit", icon: "info", rows: [
+    { path: "zugang.farbenblind", label: "Farbenblind-Modus", hint: "Zeichen an Reichweitenkreisen und Pfaden A, B, C." },
+    { path: "zugang.kontrast", label: "Hoher Kontrast", hint: "Kräftige Reichweitenkreise, deutliche Ränder." },
+    { path: "zugang.schrift", label: "Schriftgröße", opts: [["klein", "Klein"], ["normal", "Normal"], ["gross", "Groß"]] },
+  ] },
+  { id: "spiel", title: "Spiel", icon: "runde", rows: [
+    { path: "spiel.autoStart", label: "Auto-Start eingeschaltet", hint: "Neue Partien starten die nächste Runde nach kurzer Zeit von selbst." },
+    { path: "spiel.vorlaufZuruecksetzen", label: "Vorlauf pro Partie zurücksetzen", hint: "Aus: Jede Partie beginnt mit dem zuletzt gewählten Tempo." },
+  ] },
+];
+
+function get(s: Settings, path: string): unknown {
+  const [g, k] = path.split(".");
+  return (s as unknown as Record<string, Record<string, unknown>>)[g][k];
+}
+
+/** Baut den Einstellungs-Dialog. `onClose` schließt ihn. `inGame`: Import ist in der Partie gesperrt. `tab`: Start-Reiter. */
+export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?: string } = {}): HTMLElement {
+  const status = h("p", { class: "st-status", attrs: { role: "status", "aria-live": "polite" } });
+  const say = (t: string) => { status.textContent = t; };
+  const tabs = h("div", { class: "st-tabs", attrs: { role: "tablist" } });
+  const body = h("div", { class: "st-body" });
+  const all = [...SECTIONS.map((x) => ({ id: x.id, title: x.title, icon: x.icon })), { id: "daten", title: "Daten", icon: "download" }];
+  let current = opts.tab && all.some((x) => x.id === opts.tab) ? opts.tab : all[0].id;
+
+  const renderBody = () => {
+    body.innerHTML = "";
+    const s = settings.value;
+    const sec = SECTIONS.find((x) => x.id === current);
+    if (sec) {
+      for (const r of sec.rows) body.append(rowEl(r, s));
+      if (sec.id === "grafik") body.append(fullscreenRow());
+    } else body.append(dataSection(say, renderBody, !!opts.inGame));
+  };
+  const rowEl = (r: Row, s: Settings): HTMLElement => {
+    const v = get(s, r.path);
+    const id = "st-" + r.path.replace(".", "-");
+    const head = h("div", { class: "st-label" }, h("b", { text: r.label, attrs: { id } }), r.hint ? h("span", { text: r.hint }) : null);
+    if (r.opts) {
+      const seg = h("div", { class: "st-seg", attrs: { role: "radiogroup", "aria-labelledby": id } });
+      for (const [val, label] of r.opts) {
+        const on = v === val;
+        const b = h("button", { class: "st-opt" + (on ? " on" : ""), text: label, attrs: { type: "button", role: "radio", "aria-checked": String(on) } });
+        b.addEventListener("click", () => { settings.set(r.path, val); renderBody(); });
+        seg.append(b);
+      }
+      return h("div", { class: "st-row" }, head, seg);
+    }
+    const on = v === true;
+    const sw = h("button", { class: "st-switch" + (on ? " on" : ""), attrs: { type: "button", role: "switch", "aria-checked": String(on), "aria-labelledby": id } }, h("i"));
+    sw.addEventListener("click", () => { settings.set(r.path, !on); renderBody(); });
+    return h("div", { class: "st-row" }, head, sw);
+  };
+  const renderTabs = () => {
+    tabs.innerHTML = "";
+    for (const t of all) {
+      const b = h("button", { class: "st-tab" + (t.id === current ? " on" : ""), html: icon(t.icon) + `<span>${t.title}</span>`, attrs: { type: "button", role: "tab", "aria-selected": String(t.id === current) } });
+      b.addEventListener("click", () => { current = t.id; say(""); renderTabs(); renderBody(); });
+      tabs.append(b);
+    }
+  };
+  renderTabs();
+  renderBody();
+  const close = button("round-btn st-close", icon("schliessen"), onClose, "Schließen");
+  const card = h("div", { class: "card settings-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Einstellungen" } },
+    h("div", { class: "st-head" }, h("h2", { text: "Einstellungen" }), close),
+    tabs, body, status,
+  );
+  if (settings.hinweis) say(settings.hinweis);
+  const wrap = h("div", { class: "modal settings-modal" }, card);
+  wrap.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (e.target === wrap) onClose(); });
+  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); onClose(); } });
+  setTimeout(() => (tabs.querySelector("button") as HTMLButtonElement | null)?.focus(), 0);
+  return wrap;
+}
+
+function fullscreenRow(): HTMLElement {
+  const supported = !!document.documentElement.requestFullscreen;
+  const on = !!document.fullscreenElement;
+  const sw = h("button", { class: "st-switch" + (on ? " on" : ""), attrs: { type: "button", role: "switch", "aria-checked": String(on), "aria-labelledby": "st-vollbild" } }, h("i"));
+  sw.disabled = !supported;
+  sw.addEventListener("click", async () => {
+    await toggleFullscreen();
+    const now = !!document.fullscreenElement;
+    sw.classList.toggle("on", now);
+    sw.setAttribute("aria-checked", String(now));
+  });
+  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: "Vollbild", attrs: { id: "st-vollbild" } }), h("span", { text: supported ? "Auch mit F11." : "Dieser Browser kann kein Vollbild." })), sw);
+}
+
+export async function toggleFullscreen(): Promise<void> {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+  } catch { /* abgelehnt (z. B. ohne Nutzergeste) */ }
+}
+
+function dataSection(say: (t: string) => void, rerender: () => void, inGame: boolean): HTMLElement {
+  const box = h("div", { class: "st-data" });
+  const exp = button("big-btn", icon("download") + "<span>Exportieren</span>", () => {
+    const file = exportAll(store);
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+    const a = h("a", { attrs: { href: URL.createObjectURL(blob), download: `lianenwerk-daten-${file.datum.slice(0, 10)}.json` } });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    say(Object.keys(file.daten).length ? "Export erstellt. Die Datei liegt in deinen Downloads." : "Es gibt noch nichts zu exportieren.");
+  });
+  const input = h("input", { attrs: { type: "file", accept: "application/json,.json", hidden: "" } }) as HTMLInputElement;
+  input.addEventListener("change", async () => {
+    const f = input.files?.[0];
+    input.value = "";
+    if (!f) return;
+    if (f.size > 5_000_000) { say("Die Datei ist zu groß für einen Lianenwerk-Export."); return; }
+    const r = importAll(store, await f.text(), knownVersion);
+    if (!r.ok) { say(r.text); return; }
+    settings.reload(deviceDefaults());
+    rerender();
+    say(`Import fertig: ${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} übernommen.`);
+  });
+  const imp = button("big-btn", icon("upload") + "<span>Importieren</span>", () => input.click());
+  if (inGame) { imp.disabled = true; imp.title = "Importieren geht nur im Hauptmenü."; }
+
+  // Zweistufig (13.5): erst tippen, dann „Wirklich löschen“ gedrückt halten
+  const del = button("big-btn danger", icon("verkaufen") + "<span>Alles löschen</span>", () => { del.hidden = true; hold.hidden = false; hold.focus(); say("Halte „Wirklich löschen“ gedrückt, bis der Balken voll ist."); });
+  const fill = h("i");
+  const hold = h("button", { class: "btn big-btn danger st-hold", attrs: { type: "button", hidden: "" } }, fill, h("span", { text: "Wirklich löschen" }));
+  let t0 = 0, raf = 0;
+  const HOLD = 1.6;
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; };
+  const step = () => {
+    const k = (performance.now() - t0) / 1000 / HOLD;
+    fill.style.width = Math.min(100, k * 100) + "%";
+    if (k < 1) { raf = requestAnimationFrame(step); return; }
+    stop();
+    store.clearAll();
+    settings.reload(deviceDefaults());
+    hold.hidden = true; del.hidden = false;
+    rerender();
+    say("Alle Lianenwerk-Daten auf diesem Gerät sind gelöscht.");
+  };
+  const start = (e: Event) => { e.preventDefault(); if (t0) return; t0 = performance.now(); raf = requestAnimationFrame(step); };
+  hold.addEventListener("pointerdown", start);
+  hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") start(e); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) hold.addEventListener(ev, stop);
+  hold.addEventListener("keyup", stop);
+  hold.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  box.append(
+    h("p", { class: "st-note", text: "Lianenwerk speichert nur auf diesem Gerät. Mit dem Export kannst du deine Daten sichern oder auf ein anderes Gerät mitnehmen." }),
+    h("div", { class: "card-btns" }, exp, imp, input),
+    h("p", { class: "st-note", text: "Löschen entfernt Einstellungen und Fortschritt auf diesem Gerät. Das lässt sich nicht rückgängig machen." }),
+    h("div", { class: "card-btns" }, del, hold),
+  );
+  if (!store.available) box.prepend(h("p", { class: "st-warn", text: "Dieser Browser erlaubt kein Speichern (privater Modus?). Änderungen gelten nur bis zum Schließen." }));
+  return box;
+}

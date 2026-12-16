@@ -67,6 +67,9 @@ export class Renderer {
   private mapFx: MapFxView;
   /** Nacht- oder Höhlenkarte: Reichweitenkreise kräftiger (M14). */
   private dark: boolean;
+  /** Barrierefreiheit (4.7): hoher Kontrast und Muster statt nur Farben. */
+  private hiContrast = false;
+  private colorblind = false;
   private removedKey = "";
   private anims = new Map<number, TowerAnim>();
   private sold: Sold[] = [];
@@ -639,11 +642,15 @@ export class Renderer {
     }
   }
 
+  setAccess(contrast: boolean, colorblind: boolean): void { this.hiContrast = contrast; this.colorblind = colorblind; }
+
   private drawRange(c: Ctx, x: number, y: number, r: number, minR: number, color: string, fillA: number): void {
     const px = x * CELL, py = y * CELL, pr = r * CELL;
-    c.fillStyle = rgba(color, this.dark ? Math.min(0.3, fillA * 1.6) : fillA);
+    const strong = this.dark || this.hiContrast;
+    c.fillStyle = rgba(color, strong ? Math.min(0.3, fillA * 1.6) : fillA);
     ellipse(c, px, py, pr, pr); c.fill();
-    if (this.dark) {
+    if (this.colorblind) this.rangePattern(c, px, py, pr, color);
+    if (strong) {
       // Höhle/Nacht: dunkler Saum und durchgehende helle Linie, damit der Kreis klar lesbar bleibt
       c.strokeStyle = rgba(INK, 0.9); c.lineWidth = 7; c.stroke();
       c.strokeStyle = color; c.lineWidth = 3.5; c.stroke();
@@ -653,6 +660,26 @@ export class Renderer {
       c.stroke(); c.setLineDash([]);
     }
     if (minR > 0) { c.fillStyle = "rgba(20,20,40,0.25)"; ellipse(c, px, py, minR * CELL, minR * CELL); c.fill(); }
+  }
+
+  /** Farbenblind-Modus: jede Kreisart trägt ein eigenes Zeichen am Rand (Reichweite: Striche, Aura: Rauten, Zielen: Kreuze, ungültig: Balken). */
+  private rangePattern(c: Ctx, px: number, py: number, pr: number, color: string): void {
+    const kind = color === "#FFD23F" ? 1 : color === "#9B5DE5" ? 2 : color === "#FFFFFF" ? 0 : 3;
+    const n = Math.max(8, Math.round(pr / 22));
+    c.save();
+    c.lineWidth = 3; c.strokeStyle = INK; c.fillStyle = "#FFFFFF";
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, cx = px + Math.cos(a) * pr, cy = py + Math.sin(a) * pr;
+      c.save(); c.translate(cx, cy); c.rotate(a);
+      c.beginPath();
+      if (kind === 0) { c.rect(-7, -2, 14, 4); }
+      else if (kind === 1) { c.moveTo(0, -6); c.lineTo(6, 0); c.lineTo(0, 6); c.lineTo(-6, 0); c.closePath(); }
+      else if (kind === 2) { c.rect(-6, -1.5, 12, 3); c.rect(-1.5, -6, 3, 12); }
+      else { c.rect(-2, -7, 4, 14); }
+      c.stroke(); c.fill();
+      c.restore();
+    }
+    c.restore();
   }
 
   private drawFootprints(c: Ctx, towers: TowerView[]): void {

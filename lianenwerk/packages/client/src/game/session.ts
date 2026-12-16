@@ -4,10 +4,12 @@ import { MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
 import { towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
 import type { Command, CommandResult, GameEvent } from "@sim/game";
-import { TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
+import { EF, EN_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import type { MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
 import { WorkerLink, type SimLink } from "../simClient";
-import { Renderer, type Ghost, type SceneState } from "../render/renderer";
+import { ENEMY_VIS, Renderer, type Ghost, type SceneState } from "../render/renderer";
+import { FLY_HEIGHT } from "../render/enemyArt";
+import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
 import { HudView } from "../ui/hud";
@@ -17,6 +19,9 @@ import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
+import { applyFontScale, settings } from "../store/app";
+import type { Settings } from "../store/settings";
+import { settingsView, toggleFullscreen } from "../screens/settingsView";
 
 export const ME = "p1";
 
@@ -28,6 +33,8 @@ const GHOST_TEXT: Record<PlaceReason, string> = {
 };
 
 export interface SessionOptions { mapId: string; modeId: string; seed: number; playerName: string }
+/** Wohin die Partie verlassen wird: neu starten, zur Kartenwahl oder ins Hauptmenü. */
+export type SessionExit = "restart" | "maps" | "home";
 
 interface Placing {
   def: TowerDef;
@@ -68,7 +75,7 @@ export class GameSession implements SceneState {
   private abilBar: HTMLElement;
   private obstacleTip: HTMLElement;
   private place: Placing | null = null;
-  private fieldDown: { id: number; x: number; y: number; t: number } | null = null;
+  private fieldDown: { id: number; x: number; y: number; t: number; moved?: boolean } | null = null;
   private raf = 0;
   private last = 0;
   private disposed = false;
@@ -84,12 +91,27 @@ export class GameSession implements SceneState {
   private kerneSeen = 0;
   /** In dieser Runde schon angesagte Kartenereignisse (Typ + Zustand). */
   private announced = new Set<string>();
+  // Einstellungen (13.5), live angewendet
+  private haptics = true;
+  private dmgNumbers = false;
+  private autoQuality = true;
+  private baseDensity = 1;
+  private autoDensity = 1;
+  private dmgAcc = new Map<number, { amt: number; x: number; y: number; art: string; t: number }>();
+  private unsubSettings: () => void = () => {};
+  // Rostling-Info (13.2): Blase am Rostling; Hover am PC, langes Drücken auf Touch
+  private enemyTip: EnemyTip;
+  private tipId: number | null = null;
+  private tipUntil = 0;
+  private tipHover = false;
+  private pressTimer = 0;
+  private pressUsed = -1;
   private mouse = { x: -1, y: -1, inside: false };
   private onKey = (e: KeyboardEvent) => this.key(e);
   private onResize = () => this.layout();
   private onVis = () => { if (document.hidden && !this.ended) this.openPause(); };
 
-  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: "restart" | "menu") => void) {
+  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
     this.mode = c.mode.get(opts.modeId)!;
     this.stage = h("div", { class: "stage" });
@@ -119,7 +141,8 @@ export class GameSession implements SceneState {
     this.obstacleTip.addEventListener("pointerdown", (e) => e.stopPropagation());
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
-    this.root = h("div", { class: "game" }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.aimHint, this.bar.el, this.panel.el, this.ov.el, rot);
+    this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id));
+    this.root = h("div", { class: "game" }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bar.el, this.panel.el, this.ov.el, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -137,6 +160,11 @@ export class GameSession implements SceneState {
     this.link.onSnapshot = (s, a) => this.onSnap(s, a);
     this.link.onError = (m) => { console.error(m); this.ov.toast("Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht."); };
     this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }] });
+    this.applySettings(settings.value);
+    this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
+    const sp = settings.value.spiel;
+    if (sp.autoStart) this.send({ c: "auto", p: ME, on: true });
+    if (!sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
     this.hud.jumpKerne(this.mode.startKerne);
     this.raf = requestAnimationFrame(this.loop);
@@ -182,7 +210,14 @@ export class GameSession implements SceneState {
   private onEvent(ev: GameEvent, old: Map<number, TowerView>, now: number): void {
     const R = this.renderer, fx = R.fx;
     switch (ev.k) {
-      case "hit": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 2, "#FFE066", ev.dx, ev.dy, 110); break;
+      case "hit": {
+        fx.sparks(ev.x * CELL, ev.y * CELL - 10, 2, "#FFE066", ev.dx, ev.dy, 110);
+        if (this.dmgNumbers) {
+          const d = this.dmgAcc.get(ev.id);
+          if (d) { d.amt += ev.amt; d.x = ev.x; d.y = ev.y; } else this.dmgAcc.set(ev.id, { amt: ev.amt, x: ev.x, y: ev.y, art: ev.art, t: now });
+        }
+        break;
+      }
       case "pop": {
         const u = this.c.units.get(ev.unit);
         const col = u && u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : "#8D99AE";
@@ -193,7 +228,7 @@ export class GameSession implements SceneState {
       case "kill": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 5, "#FFC93C"); fx.bits(ev.x * CELL, ev.y * CELL - 8); break;
       case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, "Immun!", "#DDE3EE"); break;
       case "leak":
-        if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); vibrate(30); }
+        if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); this.buzz(30); }
         if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, "Schild −" + ev.schild, "#8ECAE6"); }
         break;
       case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
@@ -211,7 +246,7 @@ export class GameSession implements SceneState {
         this.ov.banner(ev.name, "Phase " + (ev.phase + 1), "warn");
         fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
         R.shake(5, 0.35);
-        vibrate(40);
+        this.buzz(40);
         break;
       }
       case "bossIn": {
@@ -264,11 +299,11 @@ export class GameSession implements SceneState {
         if (t) fx.flash(t.x * CELL + Math.cos(ev.angle) * t.r * CELL * 1.1, t.y * CELL - t.r * CELL * 1.25 + Math.sin(ev.angle) * t.r * CELL * 0.5, ev.angle, 11);
         break;
       }
-      case "place": R.onPlace(ev.tower, ev.x, ev.y, now, false); if (ev.owner === ME) vibrate(10); break;
+      case "place": R.onPlace(ev.tower, ev.x, ev.y, now, false); if (ev.owner === ME) this.buzz(10); break;
       case "upgrade": {
         const t = old.get(ev.tower);
         if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now);
-        vibrate(15);
+        this.buzz(15);
         break;
       }
       case "sell": {
@@ -322,8 +357,10 @@ export class GameSession implements SceneState {
   }
 
   private frameUi(now: number): void {
+    if (this.dmgAcc.size) this.flushDamage(performance.now() / 1000);
     const s = this.snap;
     if (!s) return;
+    this.updateEnemyTip(s);
     const kerne = this.kerne;
     this.hud.update(s.hud, kerne, this.link.speed, this.paused, now);
     this.bar.update(kerne);
@@ -387,18 +424,18 @@ export class GameSession implements SceneState {
     this.fpsAcc = { t: 0, n: 0 };
     if (document.hidden) return;
     this.slowT = fps < 40 ? this.slowT + 0.5 : 0;
-    if (this.slowT >= 3 && this.dprCap > 1) {
+    if (this.autoQuality && this.slowT >= 3 && this.dprCap > 1) {
       this.slowT = 0;
       this.dprCap = this.dprCap > 2 ? 2 : this.dprCap > 1.5 ? 1.5 : 1;
-      this.renderer.fx.density = Math.max(0.4, this.renderer.fx.density - 0.3);
+      this.autoDensity = Math.max(0.4, this.autoDensity - 0.3);
+      this.renderer.fx.density = this.baseDensity * this.autoDensity;
       this.layout();
     }
   }
 
   layout(): void {
     const W = window.innerWidth, H = window.innerHeight;
-    const ui = Math.max(0.72, Math.min(1.25, Math.min(H / 720, W / 1280)));
-    document.documentElement.style.fontSize = (16 * ui).toFixed(2) + "px";
+    applyFontScale();
     const sl = this.safeLeft();
     const barW = this.bar.el.getBoundingClientRect().width || 0;
     const availL = sl, availR = W - barW;
@@ -448,6 +485,42 @@ export class GameSession implements SceneState {
     const n = this.link.speed >= 3 ? 1 : this.link.speed + 1;
     this.link.setSpeed(n);
     this.speed = n;
+    if (!settings.value.spiel.vorlaufZuruecksetzen) settings.set("spiel.vorlauf", n);
+  }
+
+  /** Einstellungen auf Darstellung, Effekte, Bedienung und Qualität übertragen. */
+  private applySettings(st: Settings): void {
+    const g = st.grafik;
+    const calm = g.bewegungReduzieren;
+    this.renderer.shakeEnabled = g.wackeln && !calm;
+    this.renderer.fx.reduceMotion = calm;
+    this.ov.reduceMotion = calm;
+    this.renderer.setAccess(st.zugang.kontrast, st.zugang.farbenblind);
+    this.baseDensity = ({ viel: 1.4, normal: 1, wenig: 0.5 } as const)[g.partikel] * (g.qualitaet === "niedrig" ? 0.7 : 1);
+    this.autoQuality = g.qualitaet === "auto";
+    if (!this.autoQuality) this.autoDensity = 1;
+    this.renderer.fx.density = this.baseDensity * this.autoDensity;
+    const cap = ({ auto: 3, hoch: 3, mittel: 1.5, niedrig: 1 } as const)[g.qualitaet];
+    const changed = this.autoQuality ? this.dprCap > cap : this.dprCap !== cap;
+    if (changed) this.dprCap = cap;
+    this.dmgNumbers = g.schadenszahlen;
+    if (!this.dmgNumbers) this.dmgAcc.clear();
+    this.haptics = st.steuerung.haptik;
+    this.panel.confirmMode = st.steuerung.upgradeBestaetigung;
+    if (this.raf) this.layout();
+  }
+
+  /** Haptik (13.3), abschaltbar. */
+  private buzz(ms: number): void { if (this.haptics) vibrate(ms); }
+
+  /** Schadenszahlen: je Rostling 0,3 s zusammengefasst, damit es nicht flimmert. */
+  private flushDamage(now: number): void {
+    for (const [id, d] of this.dmgAcc) {
+      if (now - d.t < 0.3) continue;
+      this.dmgAcc.delete(id);
+      if (d.amt < 0.5) continue;
+      this.renderer.fx.text(d.x * CELL, d.y * CELL - 34, fmtInt(d.amt), ART_COLOR[d.art] || "#FFFFFF", false, 0.7);
+    }
   }
 
   private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: ME, id, path: p }); }
@@ -625,15 +698,85 @@ export class GameSession implements SceneState {
       return;
     }
     this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    if (e.pointerType !== "mouse") {
+      // Langes Drücken (ab 0,35 s) auf einen Rostling zeigt seine Info
+      clearTimeout(this.pressTimer);
+      const id = e.pointerId;
+      this.pressTimer = window.setTimeout(() => {
+        const d = this.fieldDown;
+        if (!d || d.id !== id || d.moved) return;
+        const hit = this.enemyAt(d.x, d.y);
+        if (hit === null) return;
+        this.pressUsed = id;
+        this.tipId = hit;
+        this.tipHover = false;
+        this.tipUntil = Infinity;
+        this.buzz(8);
+      }, 350);
+    }
+  }
+
+  /** Rostling unter einem Bildschirmpunkt (Id) oder null. Großzügige Trefferfläche um den Körper. */
+  private enemyAt(clientX: number, clientY: number): number | null {
+    const s = this.snap;
+    if (!s) return null;
+    const [x, y] = this.renderer.toCells(clientX, clientY);
+    let best: number | null = null, bd = Infinity;
+    for (let i = 0; i < s.enN; i++) {
+      const o = i * EN_STRIDE;
+      const u = this.c.unitList[s.en[o + 1]];
+      if (!u) continue;
+      const size = u.radius * CELL * ENEMY_VIS;
+      const fly = (s.en[o + 5] & EF.flying) !== 0 ? FLY_HEIGHT : 0;
+      const ex = s.en[o + 2], ey = s.en[o + 3] - (size * 0.45 + fly) / CELL;
+      const d = Math.hypot(x - ex, y - ey);
+      if (d < Math.max(0.5, (size * 1.05) / CELL) && d < bd) { bd = d; best = s.en[o]; }
+    }
+    return best;
+  }
+
+  /** Blase zum gewählten Rostling nachführen; verschwindet, wenn er weg ist oder die Zeit abläuft. */
+  private updateEnemyTip(s: Snapshot): void {
+    if (this.tipId === null) { if (this.enemyTip.visible) this.enemyTip.hide(); return; }
+    if (this.ov.modalOpen || performance.now() > this.tipUntil) { this.tipId = null; this.enemyTip.hide(); return; }
+    if (this.tipHover) {
+      // Maus steht still, Rostling rollt weiter: Blase nur, solange er unter dem Zeiger ist
+      const hit = this.enemyAt(this.mouse.x, this.mouse.y);
+      if (hit === null) { this.tipId = null; this.tipHover = false; this.enemyTip.hide(); return; }
+      this.tipId = hit;
+    }
+    for (let i = 0; i < s.enN; i++) {
+      const o = i * EN_STRIDE;
+      if (s.en[o] !== this.tipId) continue;
+      const u = this.c.unitList[s.en[o + 1]];
+      const size = u.radius * CELL * ENEMY_VIS;
+      const fly = (s.en[o + 5] & EF.flying) !== 0 ? FLY_HEIGHT : 0;
+      const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (size * 1.1 + fly) / CELL);
+      this.enemyTip.show({ unit: u, hp: s.en[o + 6], flags: s.en[o + 5] }, cx, cy);
+      return;
+    }
+    this.tipId = null;
+    this.enemyTip.hide();
+  }
+
+  private hover(e: PointerEvent): void {
+    if (e.pointerType !== "mouse" || this.ov.modalOpen) return;
+    const t = e.target as HTMLElement | null;
+    const onField = !!t && !!t.closest(".stage, .hud, .overlays") && !t.closest(".btn, .chips, .chip-list, .abil-bar, .tpanel, .obst-tip, .buildbar");
+    const hit = onField ? this.enemyAt(e.clientX, e.clientY) : null;
+    if (hit !== null) { this.tipId = hit; this.tipHover = true; this.tipUntil = Infinity; }
+    else if (this.tipHover) { this.tipId = null; this.tipHover = false; this.enemyTip.hide(); }
   }
 
   private pm = (e: PointerEvent) => {
     this.mouse.x = e.clientX; this.mouse.y = e.clientY;
+    const fd = this.fieldDown;
+    if (fd && fd.id === e.pointerId && Math.hypot(e.clientX - fd.x, e.clientY - fd.y) > 12) fd.moved = true;
     if (this.aiming) { this.moveAim(e.clientX, e.clientY); return; }
     const p = this.place;
-    if (!p) return;
+    if (!p) { this.hover(e); return; }
     if (p.state === "pending" && e.pointerId === p.pointerId) {
-      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) { p.state = "drag"; this.bar.hideTip(); }
+      if (settings.value.steuerung.platzieren === "ziehen" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) { p.state = "drag"; this.bar.hideTip(); }
       else return;
     }
     if (p.state === "drag" && e.pointerId !== p.pointerId) return;
@@ -670,8 +813,17 @@ export class GameSession implements SceneState {
       return;
     }
     const d = this.fieldDown;
+    if (d && d.id === e.pointerId) clearTimeout(this.pressTimer);
+    if (this.pressUsed === e.pointerId) {
+      // Langes Drücken hat die Rostling-Info geöffnet: kein Antippen, Blase bleibt noch kurz stehen
+      this.pressUsed = -1;
+      this.fieldDown = null;
+      this.tipUntil = performance.now() + 2500;
+      return;
+    }
     if (d && d.id === e.pointerId) {
       this.fieldDown = null;
+      if (this.tipId !== null && !this.tipHover) { this.tipId = null; this.enemyTip.hide(); }
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
       if (this.aiming) { this.commitAim(e.clientX, e.clientY); return; }
       this.tapField(e.clientX, e.clientY);
@@ -679,6 +831,8 @@ export class GameSession implements SceneState {
   };
 
   private pc = (e: PointerEvent) => {
+    clearTimeout(this.pressTimer);
+    if (this.pressUsed === e.pointerId) { this.pressUsed = -1; this.tipUntil = performance.now() + 2500; }
     if (this.place && this.place.pointerId === e.pointerId && this.place.state !== "tap") this.cancelPlace();
     if (this.fieldDown && this.fieldDown.id === e.pointerId) this.fieldDown = null;
   };
@@ -709,8 +863,9 @@ export class GameSession implements SceneState {
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA")) return;
     const k = e.key;
+    if (k === "F11") { e.preventDefault(); void toggleFullscreen(); return; }
     if (this.ov.modalOpen) {
-      if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); if (!this.ended) this.resume(); }
+      if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); if (!this.ended) this.ov.escape(() => this.resume()); }
       return;
     }
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
@@ -770,18 +925,40 @@ export class GameSession implements SceneState {
     if (this.ended || this.ov.modalOpen) return;
     this.userPaused = true;
     this.setPaused(true);
-    this.ov.menu("Pause", "Der Dschungel hält kurz die Luft an.", [
-      { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
-      { label: "Neu starten", icon: "neustart", on: () => this.confirmRestart() },
-      { label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") },
-    ]);
+    this.pauseMenu();
   }
 
-  private confirmRestart(): void {
-    this.ov.menu("Neu starten?", "Die laufende Partie geht dabei verloren.", [
-      { label: "Ja, neu starten", icon: "neustart", cls: "danger", on: () => this.exit("restart") },
-      { label: "Zurück", icon: "weiter", on: () => { this.ov.closeModal(); this.openPause(); } },
-    ]);
+  /** Pause-Menü (13.1 Nr. 6). Werkbuch kommt mit Phase 6 dazu. */
+  private pauseMenu(): void {
+    const r = this.snap?.hud;
+    const text = r ? `Runde ${Math.max(1, r.round)} von ${r.rounds} · ${this.mode.name}` : this.mode.name;
+    this.ov.menu("Pause", text, [
+      { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
+      { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
+      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", "Die laufende Partie geht dabei verloren.", "Ja, neu starten", "neustart", () => this.exit("restart")) },
+      { label: "Kartenwahl", icon: "menue", on: () => this.confirm("Zur Kartenwahl?", "Laufende Partien werden noch nicht gespeichert. Diese Partie geht verloren.", "Zur Kartenwahl", "menue", () => this.exit("maps")) },
+      { label: "Hauptmenü", icon: "haus", on: () => this.confirm("Zum Hauptmenü?", "Laufende Partien werden noch nicht gespeichert. Diese Partie geht verloren.", "Zum Hauptmenü", "haus", () => this.exit("home")) },
+      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", "Die Partie endet sofort und zählt als verloren.", "Ja, aufgeben", "flagge", () => this.giveUp()) },
+    ], "pause-card");
+  }
+
+  private confirm(title: string, text: string, yes: string, ic: string, act: () => void): void {
+    const back = () => this.pauseMenu();
+    this.ov.menu(title, text, [
+      { label: yes, icon: ic, cls: "danger", on: act },
+      { label: "Zurück", icon: "weiter", on: back },
+    ], "", back);
+  }
+
+  private openSettings(): void {
+    const back = () => this.pauseMenu();
+    this.ov.custom(settingsView(back, { inGame: true }), back);
+  }
+
+  private giveUp(): void {
+    this.ov.closeModal();
+    this.ended = true;
+    this.endScreen(false, true);
   }
 
   resume(): void {
@@ -809,26 +986,31 @@ export class GameSession implements SceneState {
     );
     this.ov.menu(m.name, body, [
       { label: first ? "Los geht's" : "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
-      ...(first ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") }]),
+      ...(first ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") }]),
     ], "rules-card");
   }
 
-  private endScreen(win: boolean): void {
+  private endScreen(win: boolean, gaveUp = false): void {
     const hud = this.snap?.hud;
     const r = hud ? (win ? hud.rounds : hud.round) : 0;
-    const title = win ? "Geschafft!" : "Das war knapp!";
+    const title = win ? "Geschafft!" : gaveUp ? "Aufgegeben" : "Das war knapp!";
     const text = win
       ? "Der Herzbaum rauscht vor Freude."
-      : `Der Herzbaum hat durchgehalten, so lange er konnte. Erreicht: Runde ${r}. Nächster Versuch?`;
+      : gaveUp
+        ? `Manchmal braucht der Dschungel einen neuen Plan. Erreicht: Runde ${r}.`
+        : `Der Herzbaum hat durchgehalten, so lange er konnte. Erreicht: Runde ${r}. Nächster Versuch?`;
     this.setPaused(true);
     this.ov.menu(title, text, [
       { label: "Nochmal", icon: "neustart", cls: "primary", on: () => this.exit("restart") },
-      { label: "Kartenwahl", icon: "menue", on: () => this.exit("menu") },
-    ], win ? "win" : "lose");
+      { label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") },
+      { label: "Hauptmenü", icon: "haus", on: () => this.exit("home") },
+    ], win ? "win" : "lose", () => {});
   }
 
   dispose(): void {
     this.disposed = true;
+    clearTimeout(this.pressTimer);
+    this.unsubSettings();
     cancelAnimationFrame(this.raf);
     this.link.dispose();
     this.bar.dispose();

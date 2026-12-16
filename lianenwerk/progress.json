@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-15T23:21:29.844Z",
+  "aktualisiert": "2026-12-16T06:56:13.033Z",
   "phasen": [
     {
       "id": 1,
@@ -166,35 +166,35 @@
       "id": 5,
       "name": "Oberfläche",
       "ergebnis": "Voll bedienbar auf Handy und PC.",
-      "status": "offen",
+      "status": "fertig",
       "aufgaben": [
         {
-          "text": "Alle Bildschirme",
-          "erledigt": false
+          "text": "Alle Bildschirme ohne Fortschritt und Koop (Werkbuch, Profil, Level-Up und Lobby folgen in Phase 6 und 7)",
+          "erledigt": true
         },
         {
           "text": "HUD",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Turm-Panel und Bauleiste",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Touch-Steuerung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "PC-Steuerung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Einstellungen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Barrierefreiheit",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -202,7 +202,7 @@
       "id": 6,
       "name": "Fortschritt",
       "ergebnis": "Meta-Schleife vollständig.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Werkbank-Level und XP",
@@ -421,14 +421,14 @@
     {
       "id": "bildschirme",
       "name": "Bildschirme",
-      "ist": 6,
+      "ist": 10,
       "soll": 14
     }
   ],
   "tests": {
-    "gruen": 230,
-    "gesamt": 230,
-    "stand": "2026-12-15T23:21:21.911Z"
+    "gruen": 244,
+    "gesamt": 244,
+    "stand": "2026-12-16T06:55:59.954Z"
   },
   "ziellinie": [
     {
@@ -512,6 +512,10 @@
     {
       "zeit": "2026-12-15T23:21:29.844Z",
       "text": "Phase 4 fertig: Kartendarstellung je Stil, bewegte Kartenebene, Kartenwahl mit Vorschaubildern aus dem Spiel, Ladebildschirm mit Ranka, Regel-Box, Info-Knopf und Ereignis-Ansagen. 230/230 Tests."
+    },
+    {
+      "zeit": "2026-12-16T06:56:13.033Z",
+      "text": "Phase 5 fertig: Hauptmenü mit Kampfszene und gezeichnetem Logo, Modus-Wahl, Pause-Menü, Einstellungen mit Barrierefreiheit, Export/Import, Info mit Datenschutz und Impressum, Fehlerbildschirme, Rostling-Info, Turmwerte, Touch-Kategorie-Wahl. 244/244 Tests."
     }
   ]
 }

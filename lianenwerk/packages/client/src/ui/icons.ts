@@ -5,6 +5,16 @@ const K = "#2B2D42";
 const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 
 const P: Record<string, string> = {
+  zurueck: `<path d="M22 6L12 16l10 10" fill="none" ${S} stroke-width="4"/>`,
+  zahnrad: `<path d="M14 3h4l.8 3.6 2.6 1.1 3.1-2 2.8 2.8-2 3.1 1.1 2.6L30 14v4l-3.6.8-1.1 2.6 2 3.1-2.8 2.8-3.1-2-2.6 1.1L18 30h-4l-.8-3.6-2.6-1.1-3.1 2-2.8-2.8 2-3.1-1.1-2.6L2 18v-4l3.6-.8 1.1-2.6-2-3.1 2.8-2.8 3.1 2 2.6-1.1z" fill="#F2C14E" ${S}/><circle cx="16" cy="16" r="4.5" fill="#FFF6E5" ${S}/>`,
+  flagge: `<path d="M8 29V4" fill="none" ${S} stroke-width="3"/><path d="M8.5 5c5-2.5 8 2.5 15 0v12c-7 2.5-10-2.5-15 0z" fill="#fff" ${S}/>`,
+  haus: `<path d="M4 16L16 5l12 11" fill="none" ${S} stroke-width="3"/><path d="M8 14v13h16V14" fill="#E0863C" ${S}/><rect x="13" y="19" width="6" height="8" rx="1.5" fill="#FFF6E5" ${S} stroke-width="2"/>`,
+  karte: `<path d="M3 8l8-3 10 3 8-3v19l-8 3-10-3-8 3z" fill="#C9F2A6" ${S}/><path d="M11 5v19M21 8v19" fill="none" ${S} stroke-width="2"/><path d="M14 13l4 4M18 13l-4 4" stroke="#FF4D4F" stroke-width="2.4" stroke-linecap="round"/>`,
+  spielen: `<circle cx="16" cy="16" r="13" fill="#2FBF71" ${S}/><path d="M13 10l9 6-9 6z" fill="#fff" ${S} stroke-width="2.2"/>`,
+  siegel: `<circle cx="16" cy="14" r="10" fill="#FFC93C" ${S}/><path d="M10 22l-2 7 4-2 2 3 2-6M22 22l2 7-4-2-2 3-2-6" fill="#E0863C" ${S} stroke-width="2"/><path d="M12 14l3 3 5-6" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  download: `<path d="M16 4v15M10 13l6 6 6-6" fill="none" ${S} stroke-width="3"/><path d="M5 21v5h22v-5" fill="none" ${S} stroke-width="3"/>`,
+  upload: `<path d="M16 20V5M10 11l6-6 6 6" fill="none" ${S} stroke-width="3"/><path d="M5 21v5h22v-5" fill="none" ${S} stroke-width="3"/>`,
+  vollbild: `<path d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7" fill="none" ${S} stroke-width="3"/>`,
   herz: `<path d="M16 27C9 22 4 17.5 4 12a6 6 0 0 1 12-1.5A6 6 0 0 1 28 12c0 5.5-5 10-12 15z" fill="#FF5C8A" ${S}/><path d="M8.5 10.5a3 3 0 0 1 3-2.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>`,
   kern: `<circle cx="16" cy="16" r="12" fill="#FFC93C" ${S}/><circle cx="16" cy="16" r="8" fill="none" stroke="#E0A21C" stroke-width="2"/><path d="M16 9.5c3 2.5 3 10 0 13-3-3-3-10.5 0-13z" fill="#8BD450" ${S} stroke-width="2"/><path d="M9.5 11a7 7 0 0 1 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`,
   runde: `<path d="M8 28V5" fill="none" ${S}/><path d="M8 6h15l-3.5 5L23 16H8z" fill="#19D3C5" ${S}/><circle cx="8" cy="28" r="2" fill="${K}"/>`,
@@ -54,6 +64,11 @@ const P: Record<string, string> = {
 };
 
 export type IconName = keyof typeof P | string;
+
+/** Gibt es ein Icon mit diesem Namen (eigenes oder Requisit)? */
+export function hasIcon(name: string): boolean {
+  return name in P || name in (PROP_SVG as Record<string, string>);
+}
 
 export function icon(name: IconName, cls = ""): string {
   const body = P[name] ?? (PROP_SVG as Record<string, string>)[name] ?? P.info;

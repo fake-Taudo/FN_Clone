@@ -5,12 +5,12 @@ import { towerPrice } from "@sim/balance";
 import { drawTowerIcon } from "../render/towerArt";
 import { fmtInt, h } from "./dom";
 import { icon } from "./icons";
+import { DMG_NAME } from "./names";
 
 export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser"];
 const CAT_ICON: Record<TowerDef["kategorie"], string> = {
   Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser",
 };
-const DMG_NAME: Record<string, string> = { stich: "Stich", wucht: "Wucht", energie: "Energie", hitze: "Hitze", frost: "Frost", saeure: "Säure", explosion: "Explosion", natur: "Natur" };
 
 export interface BuildActions {
   /** Pointer auf einem Turm gedrückt: Platzieren beginnt (Ziehen oder Tippen). */
@@ -26,6 +26,14 @@ export class BuildBar {
   private tip: HTMLElement;
   private lastKerne = -1;
   private cats: TowerDef["kategorie"][];
+  /** Kompakte Kategorie-Wahl (Touch und kleine Bildschirme): ein großer Knopf plus Auswahl, statt kleiner Reiter. */
+  private catBtn: HTMLButtonElement;
+  private catMenu: HTMLElement;
+  private onDocDown = (e: PointerEvent) => {
+    if (this.catMenu.hidden) return;
+    const t = e.target as Node;
+    if (!this.catMenu.contains(t) && !this.catBtn.contains(t)) this.closeCatMenu();
+  };
   active: string | null = null;
 
   constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true) {
@@ -34,8 +42,13 @@ export class BuildBar {
     this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist" } });
     this.list = h("div", { class: "bb-list" });
     this.tip = h("div", { class: "bb-tip", attrs: { role: "tooltip" } });
-    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": "Bauleiste" } }, this.tabs, this.list);
+    this.catBtn = h("button", { class: "bb-cat", attrs: { type: "button", "aria-haspopup": "true", "aria-expanded": "false" } });
+    this.catBtn.addEventListener("click", () => (this.catMenu.hidden ? this.openCatMenu() : this.closeCatMenu()));
+    this.catMenu = h("div", { class: "bb-cat-menu", attrs: { role: "menu", hidden: "" } });
+    this.catMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); this.closeCatMenu(); this.catBtn.focus(); } });
+    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": "Bauleiste" } }, this.tabs, this.catBtn, this.list, this.catMenu);
     document.body.append(this.tip);
+    document.addEventListener("pointerdown", this.onDocDown, true);
     this.renderTabs();
     this.renderList();
   }
@@ -43,7 +56,18 @@ export class BuildBar {
   get categories(): TowerDef["kategorie"][] { return this.cats; }
   get visible(): TowerDef[] { return this.items.map((i) => i.def); }
 
-  setCategory(k: TowerDef["kategorie"]): void { if (this.cats.includes(k)) { this.cat = k; this.renderTabs(); this.renderList(); } }
+  setCategory(k: TowerDef["kategorie"]): void { if (this.cats.includes(k)) { this.cat = k; this.renderTabs(); this.renderList(); this.list.scrollTop = 0; } }
+
+  private openCatMenu(): void {
+    this.catMenu.hidden = false;
+    this.catBtn.setAttribute("aria-expanded", "true");
+    (this.catMenu.querySelector(".on") as HTMLElement | null)?.focus();
+  }
+
+  private closeCatMenu(): void {
+    this.catMenu.hidden = true;
+    this.catBtn.setAttribute("aria-expanded", "false");
+  }
   cycleCategory(d: number): void {
     const i = this.cats.indexOf(this.cat);
     this.setCategory(this.cats[(i + d + this.cats.length) % this.cats.length]);
@@ -56,6 +80,15 @@ export class BuildBar {
       const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : ""), html: icon(CAT_ICON[k]), title: k, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": k } });
       b.addEventListener("click", () => this.setCategory(k));
       this.tabs.append(b);
+    }
+    this.catBtn.hidden = this.cats.length < 2;
+    this.catBtn.innerHTML = icon(CAT_ICON[this.cat]) + `<span>${this.cat}</span>` + '<i class="bb-cat-arrow" aria-hidden="true"></i>';
+    this.catBtn.setAttribute("aria-label", `Kategorie: ${this.cat}. Antippen zum Wechseln`);
+    this.catMenu.innerHTML = "";
+    for (const k of this.cats) {
+      const b = h("button", { class: "bb-cat-opt" + (k === this.cat ? " on" : ""), html: icon(CAT_ICON[k]) + `<span>${k}</span>`, attrs: { type: "button", role: "menuitemradio", "aria-checked": String(k === this.cat) } });
+      b.addEventListener("click", () => { this.closeCatMenu(); this.setCategory(k); });
+      this.catMenu.append(b);
     }
   }
 
@@ -124,5 +157,5 @@ export class BuildBar {
   }
   hideTip(): void { this.tip.classList.remove("show"); }
 
-  dispose(): void { this.tip.remove(); }
+  dispose(): void { this.tip.remove(); document.removeEventListener("pointerdown", this.onDocDown, true); }
 }

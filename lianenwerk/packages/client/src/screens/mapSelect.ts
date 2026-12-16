@@ -3,7 +3,13 @@
 import type { Content } from "@sim/content";
 import type { MapDef } from "@sim/types";
 import { mapPreview } from "../render/preview";
-import { h } from "../ui/dom";
+import { button, h } from "../ui/dom";
+import { icon } from "../ui/icons";
+
+/** Breite der Vorschaubilder (auch von der Modus-Wahl genutzt, damit der Zwischenspeicher trifft). */
+export function previewWidth(): number {
+  return Math.min(640, Math.round(320 * Math.min(2, window.devicePixelRatio || 1)));
+}
 
 const DIFF_CLASS: Record<MapDef["schwierigkeit"], string> = { anfaenger: "d1", mittel: "d2", fortgeschritten: "d3", experte: "d4" };
 
@@ -11,8 +17,9 @@ export class MapSelect {
   readonly el: HTMLElement;
   private timer = 0;
   private disposed = false;
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && this.onBack) { e.preventDefault(); this.onBack(); } };
 
-  constructor(parent: HTMLElement, private c: Content, onPick: (mapId: string) => void) {
+  constructor(parent: HTMLElement, private c: Content, onPick: (mapId: string) => void, private onBack: (() => void) | null = null, focusMap: string | null = null) {
     const grid = h("div", { class: "ms-grid", attrs: { role: "list" } });
     const pending: { def: MapDef; img: HTMLImageElement }[] = [];
     for (const def of c.maps) {
@@ -34,13 +41,17 @@ export class MapSelect {
       pending.push({ def, img });
     }
     this.el = h("div", { class: "screen map-select" },
-      h("header", { class: "ms-head" }, h("h1", { text: "Wähle eine Karte" }), h("p", { text: "Jede Karte hat ihre eigene Besonderheit. Vor dem Start erklärt Ranka sie dir." })),
+      h("header", { class: "ms-head" },
+        onBack ? button("round-btn ms-back", icon("zurueck"), () => onBack(), "Zurück zum Hauptmenü") : null,
+        h("h1", { text: "Wähle eine Karte" }), h("p", { text: "Jede Karte hat ihre eigene Besonderheit. Vor dem Start erklärt Ranka sie dir." })),
       grid,
     );
     parent.append(this.el);
-    (grid.querySelector("button") as HTMLButtonElement | null)?.focus({ preventScroll: true });
+    const idx = focusMap ? Math.max(0, c.maps.findIndex((m) => m.id === focusMap)) : 0;
+    (grid.children[idx] as HTMLButtonElement | undefined)?.focus({ preventScroll: !focusMap });
+    window.addEventListener("keydown", this.onKey);
     // Vorschaubilder nacheinander rendern, damit die Seite sofort bedienbar ist
-    const w = Math.min(640, Math.round(320 * Math.min(2, window.devicePixelRatio || 1)));
+    const w = previewWidth();
     const next = () => {
       if (this.disposed) return;
       const p = pending.shift();
@@ -55,6 +66,7 @@ export class MapSelect {
   dispose(): void {
     this.disposed = true;
     clearTimeout(this.timer);
+    window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }
 }

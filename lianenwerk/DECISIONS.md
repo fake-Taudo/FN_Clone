@@ -253,3 +253,42 @@ Außerdem:
 - Kartenwahl ohne Level-Sperren und Siegel: Diese hängen am Fortschritt (Phase 6) und kommen dort dazu. Gespielt wird vorerst immer der Modus Mittel; die Modus-Wahl folgt in Phase 5.
 - Vorschaubilder werden beim Öffnen der Kartenwahl nacheinander mit den Spiel-Zeichenfunktionen gerendert (zusammen etwa 0,7 s am Desktop) und im Speicher gehalten. Sie sind nicht gemalt und nicht als Dateien abgelegt.
 - Ranka erscheint vorerst als einfaches Porträt (SVG aus Grundformen) auf dem Kartenladebildschirm. Ausbau mit Sprüchen und Tutorial in Phase 9.
+
+## 2026-12-16 · Phase 5: Was in Phase 5 steckt und was später kommt
+
+- Phase 5 liefert die Bildschirme, die ohne Fortschritt, Koop und Ton schon vollständig sind: Laden, Hauptmenü, Kartenwahl, Modus-Wahl, Partie, Pause, Sieg/Niederlage, Einstellungen, Info und Fehler/Drehen. Das sind 10 von 14.
+- Phase 6 (Fortschritt):
+  - Werkbuch (auch im Pause-Menü und mit Taste H), Profil, Level-Up-Bildschirm.
+  - Statistik und XP auf dem Endbildschirm.
+  - Level-Sperren und Siegel der Karten, „Schwer ab Level 5“.
+  - Laufende Partien speichern. Bis dahin warnt das Pause-Menü bei Hauptmenü und Kartenwahl: „Laufende Partien werden noch nicht gespeichert.“
+- Phase 7 (Koop): Lobby, Bildschirm für Verbindungsfehler und der Datenschutz-Absatz zum Koop-Server.
+- Phase 8 (Audio): Die Ton-Werte sind schon in den Einstellungen gespeichert. Die Regler und die Taste M kommen erst mit der Audio-Engine, damit kein Regler ohne Wirkung sichtbar ist.
+- Phase 9 (Politur): Ranka-Tipps, „Tutorial wiederholen“ und alle Texte zentral in `data/texts.de.json` (17.3).
+
+## 2026-12-16 · Phase 5: Bildschirme und Navigation
+
+- Ablauf: Hauptmenü → Kartenwahl → Modus-Wahl → Partie. Aus der Partie geht es über Pause oder Endbildschirm zurück zu Neustart, Kartenwahl oder Hauptmenü. `?karte=Mxx&modus=leicht|mittel|schwer` startet direkt.
+- Hinter dem Hauptmenü läuft eine kleine Partie auf M01 (Türme schießen echte Geschosse, Rostlinge zerfallen, Türme werden gebaut, verbessert und abgebaut). Die Mitte bleibt für Logo und Knöpfe frei. Bei „Bewegungen reduzieren“ steht die Szene still.
+- Das Logo wird zur Laufzeit gezeichnet (Fredoka, Lianengeflecht, drei Zahnräder, Blätter). Keine Bilddatei, damit es zur prozeduralen Grafik passt und scharf skaliert.
+- Pause-Menü: Weiter, Einstellungen, Neu starten, Kartenwahl, Hauptmenü, Aufgeben. Alles außer Weiter und Einstellungen fragt nach.
+- „Aufgeben“ zählt als Niederlage (Endbildschirm mit Titel „Aufgegeben“). So bleibt die spätere Statistik ehrlich.
+- ESC schließt immer die oberste Ebene: Einstellungen aus der Pause führen zurück zur Pause, nicht ins Spiel.
+- Info-Bildschirm mit „Über das Spiel“, Datenschutz und Impressum. Betreiberangaben stehen in `config.json` in der Wurzel von `lianenwerk/`. Leere Felder zeigen sichtbar „Vom Betreiber auszufüllen“. Erfundene Angaben wären schlimmer als eine sichtbare Lücke.
+- Die Versionsnummer kommt beim Bauen aus `package.json` (`__APP_VERSION__`).
+- Fehlerbildschirme mit Ranka: Browser zu alt (Worker, Canvas 2D, ResizeObserver, requestAnimationFrame fehlen), Absturz (einmal), Speicher voll oder gesperrt (einmal pro Sitzung, mit Weg zu Export).
+
+## 2026-12-16 · Phase 5: Einstellungen und Bedienung
+
+- Einstellungen in Reitern: Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Die Reiter stehen links, auf schmalen Bildschirmen oben. So passen auch „Barrierefreiheit“ und „Daten“ ohne Abschneiden.
+- Jede Änderung wird sofort gespeichert und angewendet. Der Speicher hat eine Schema-Version und migriert alte Stände.
+- Export und Import als JSON-Datei. „Alles löschen“ braucht Gedrückthalten, damit es nicht aus Versehen passiert.
+- Barrierefreiheit:
+  - Farbenblind-Modus: Pfade A/B/C tragen Kreis, Quadrat und Dreieck. Reichweitenkreise tragen Zeichen am Rand (Striche, Rauten, Kreuze, Balken).
+  - Hoher Kontrast: kräftige Kreise mit dunklem Saum wie auf Nachtkarten, deutliche Ränder.
+  - Schriftgröße in drei Stufen. Bei „Bewegungen reduzieren“ entfallen Wackeln, Banner-Bewegung und viele Partikel.
+- Schadenszahlen sind standardmäßig aus und dann klein und kurzlebig, damit sie das Feld nicht zudecken.
+- Rostling-Info: am PC beim Überfahren mit der Maus, am Touchgerät durch Drücken ab 0,35 s. Danach zählt der Finger nicht als Tippen, die Blase bleibt 2,5 s stehen. Sie zeigt Hülle, Zerfall, Eigenschaften, Immunitäten und welche Schadensarten helfen.
+- Bauleiste auf Touchgeräten und niedrigen Bildschirmen: statt kleiner Reiter ein Knopf mit der aktuellen Kategorie, der ein Menü mit 52 px hohen Einträgen öffnet. Die Reiter wären dort nur etwa 38 px groß gewesen (Vorgabe: mindestens 48 px).
+- Turm-Panel: Knopf „i“ mit den echten Werten aus `computeStats` (Schaden × Rate, Reichweite, Durchschlag, Fläche …). Upgrade-Bestätigung je nach Gerät mit „Nochmal klicken“ oder „Nochmal tippen“.
+- F11 schaltet Vollbild, das Mausrad scrollt die Bauleiste, Doppelklick bestätigt Upgrades.

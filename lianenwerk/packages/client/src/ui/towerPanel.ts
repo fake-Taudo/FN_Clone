@@ -1,10 +1,12 @@
 // Turm-Panel (13.2): erscheint auf der gegenüberliegenden Bildschirmseite. Zielmodi, drei Pfade mit 5 Stufen,
 // Vorschau der Änderung, Fähigkeit, Verkaufen, Turm-Statistik.
+import type { UpgradeConfirm } from "../store/settings";
 import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { PathId, TowerDef } from "@sim/types";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
-import { statDiff } from "@sim/towerStats";
+import { computeStats, statDiff } from "@sim/towerStats";
+import { DMG_NAME } from "./names";
 import { drawTowerIcon, PATH_COLOR } from "../render/towerArt";
 import { button, fmtInt, h } from "./dom";
 import { icon } from "./icons";
@@ -32,8 +34,10 @@ export class TowerPanel {
   private preview: HTMLElement;
   private abilBtn: HTMLButtonElement | null = null;
   private kerne = 0;
-  /** Touch: ab Stufe 4 Bestätigung (13.5 Standard). */
-  confirmTouch = true;
+  /** „i“-Knopf: aktuelle Werte und Beschreibung aufgeklappt. Bleibt für weitere Türme offen. */
+  private infoOpen = false;
+  /** Upgrade-Bestätigung (13.5): aus, ab Stufe 4 oder immer. Zweiter Druck (oder Doppelklick) kauft. */
+  confirmMode: UpgradeConfirm = "ab4";
   lastPointer: string = "mouse";
 
   constructor(private c: Content, private act: PanelActions) {
@@ -89,7 +93,7 @@ export class TowerPanel {
     const v = this.view!, def = this.def;
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey]);
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen]);
     if (key === this.key) return;
     this.key = key;
     const b = this.body;
@@ -100,7 +104,10 @@ export class TowerPanel {
     cv.width = cv.height = 112;
     drawTowerIcon(cv.getContext("2d")!, def, 112, v.levels);
     const close = button("tp-close", icon("schliessen"), () => this.act.close(), "Schließen (Esc)");
-    b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), close));
+    const info = button("tp-close tp-info-btn" + (this.infoOpen ? " on" : ""), icon("info"), () => { this.infoOpen = !this.infoOpen; this.key = ""; this.render(); }, this.infoOpen ? "Werte ausblenden" : "Werte und Beschreibung");
+    info.setAttribute("aria-expanded", String(this.infoOpen));
+    b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), info, close));
+    if (this.infoOpen) b.append(infoBlock(def, v));
 
     // Zielmodi
     if (v.targetModes.length) {
@@ -137,14 +144,14 @@ export class TowerPanel {
         const armedHere = armedKey === "up" + p;
         const unlocks = lv + 1 === 4 && !v.abilityUnlocked;
         actionEl = button("tp-up" + (poor ? " poor" : "") + (armedHere ? " armed" : ""),
-          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? "Nochmal tippen zum Kaufen" : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
+          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? (this.lastPointer === "mouse" ? "Nochmal klicken zum Kaufen" : "Nochmal tippen zum Kaufen") : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
           () => this.tryUpgrade(p, lv + 1),
           `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})`);
         actionEl.addEventListener("pointerenter", () => this.showPreview(p));
         actionEl.addEventListener("focus", () => this.showPreview(p));
         if (unlocks) actionEl.append(h("span", { class: "tp-unlock", html: icon("faehigkeit") + "Schaltet Fähigkeit frei" }));
       }
-      paths.append(h("div", { class: "tp-path", style: { "--pc": PATH_COLOR[p] } as Record<string, string> },
+      paths.append(h("div", { class: "tp-path", attrs: { "data-p": p }, style: { "--pc": PATH_COLOR[p] } as Record<string, string> },
         h("div", { class: "tp-path-head" }, h("b", { class: "tp-path-id", text: p }), h("span", { text: def.pfadNamen[p] }), chain),
         actionEl));
     }
@@ -189,7 +196,7 @@ export class TowerPanel {
     const next = v.next[p];
     if (!next) return;
     if (!next.ok) { this.act.toast(LOCK_TEXT); return; }
-    const needConfirm = this.confirmTouch && this.lastPointer === "touch" && stufe >= 4;
+    const needConfirm = this.confirmMode === "immer" || (this.confirmMode === "ab4" && stufe >= 4);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "up" + p;
     if (needConfirm && !armedHere) { this.arm("up" + p); return; }
     this.armed = null;
@@ -230,4 +237,26 @@ export class TowerPanel {
 
 function esc(s: string): string {
   return s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+}
+
+const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
+
+/** Aktuelle Werte mit allen gekauften Upgrades, dazu die Beschreibung. */
+function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
+  const s = computeStats(def, v.levels);
+  const rows: [string, string, string][] = [];
+  if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
+  if (v.support) rows.push(["reichweite", "Aura", num(v.aura)]);
+  else rows.push(["reichweite", "Reichweite", num(v.range)]);
+  if (s.durchschlag > 1) rows.push(["stich", "Durchschlag", num(s.durchschlag)]);
+  if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
+  if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
+  if (s.sprunge > 0) rows.push(["energie", "Sprünge", num(s.sprunge)]);
+  if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
+  rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
+  rows.push(["getarnt", "Getarnte", v.detects ? "sieht" : "sieht nicht"]);
+  return h("div", { class: "tp-info" },
+    h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val })))),
+    h("p", { text: def.beschreibung }),
+  );
 }

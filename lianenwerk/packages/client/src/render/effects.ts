@@ -197,10 +197,10 @@ export class Effects {
   }
 
   /** Schwebender Text. coin = Münzoptik für Kerne. Ab 20 Zahlen/s wird zusammengefasst. */
-  text(x: number, y: number, text: string, color = "#fff", big = false): void {
+  text(x: number, y: number, text: string, color = "#fff", big = false, size?: number): void {
     const p = this.spawn(PK.Text, x, y);
     if (!p) return;
-    p.text = text; p.color = color; p.size = big ? 1.5 : 1; p.life = big ? 1.4 : 0.9; p.vy = -38;
+    p.text = text; p.color = color; p.size = size ?? (big ? 1.5 : 1); p.life = big ? 1.4 : size !== undefined && size < 1 ? 0.6 : 0.9; p.vy = -38;
   }
 
   coins(x: number, y: number, n: number): void {

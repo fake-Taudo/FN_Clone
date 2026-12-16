@@ -10,6 +10,7 @@ export class Overlays {
   private bannerEl: HTMLElement;
   private vignette: HTMLElement;
   private modal: HTMLElement | null = null;
+  private onEsc: (() => void) | null = null;
   reduceMotion = false;
 
   constructor() {
@@ -58,11 +59,23 @@ export class Overlays {
 
   get modalOpen(): boolean { return !!this.modal; }
 
-  closeModal(): void { this.modal?.remove(); this.modal = null; }
+  closeModal(): void { this.modal?.remove(); this.modal = null; this.onEsc = null; }
 
-  /** Kleines Menü mit Titel, Text (oder eigenem Inhalt) und Knöpfen. */
-  menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = ""): HTMLElement {
+  /** ESC/P bei offenem Fenster: eigene Rückkehr des Fensters, sonst `fallback`. */
+  escape(fallback: () => void): void { (this.onEsc || fallback)(); }
+
+  /** Fertiges Fenster (z. B. Einstellungen) als einziges offenes Fenster zeigen. */
+  custom(el: HTMLElement, onEsc: () => void): void {
     this.closeModal();
+    this.modal = el;
+    this.onEsc = onEsc;
+    this.el.append(el);
+  }
+
+  /** Kleines Menü mit Titel, Text (oder eigenem Inhalt) und Knöpfen. `onEsc`: was ESC tut (sonst das Standardverhalten der Partie). */
+  menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = "", onEsc: (() => void) | null = null): HTMLElement {
+    this.closeModal();
+    this.onEsc = onEsc;
     const card = h("div", { class: "card pop " + cls, attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
       h("h2", { text: title }),
       typeof text === "string" ? (text ? h("p", { text }) : null) : text,

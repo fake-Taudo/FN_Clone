@@ -136,3 +136,38 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
 | M19 | Sturmklippen-Leuchtturm | 91.3 | 45.3 % | 67 | 24 | 2 | ✓ |
 | M20 | Das Grauwerk-Hauptwerk | 101.0 | 39.9 % | 67 | – | 3 | ✓ |
 <!-- karten-validierung:ende -->
+
+## Phase 5 · Oberfläche (fertig)
+
+- 2026-12-16: Speicher und Einstellungen (Phase 5a):
+  - Speicher mit Schema-Version, Migration, Export/Import als Datei und Fehlerweg bei vollem oder gesperrtem Speicher.
+  - Einstellungen mit den Reitern Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Jede Änderung wirkt sofort und wird gespeichert.
+  - Barrierefreiheit: Farbenblind-Modus mit Formen und Randzeichen, hoher Kontrast, drei Schriftgrößen, Bewegungen reduzieren, Tastenkürzel ausblendbar.
+- 2026-12-16: Bildschirme (Phase 5b):
+  - Ladebildschirm mit gezeichnetem Logo und Ranka-Tipp.
+  - Hauptmenü mit laufender Kampfszene auf M01, Logo „Lianenwerk“ und den Knöpfen Spielen, Einstellungen, Info.
+  - Kartenwahl mit Zurück, Modus-Wahl (Leicht 40 / Mittel 60 / Schwer 80 Runden mit Leben, Kernen und Bossen).
+  - Pause-Menü mit Einstellungen, Neustart, Kartenwahl, Hauptmenü und Aufgeben, jeweils mit Rückfrage.
+  - Info mit „Über das Spiel“, Datenschutz und Impressum (Angaben aus `config.json`).
+  - Fehlerbildschirme: Browser zu alt, Absturz, Speicher voll oder gesperrt.
+- 2026-12-16: Bedienung im Spiel (Phase 5c/5d):
+  - Rostling-Info mit Hülle, Zerfall, Eigenschaften, Immunitäten und Tipp, welche Schadensarten helfen. Am PC per Maus, am Handy durch längeres Drücken.
+  - Turm-Panel mit „i“ für die genauen Werte.
+  - Bauleiste: kompakte Kategorie-Wahl mit großen Einträgen auf Touchgeräten; Mausrad scrollt.
+  - F11 für Vollbild, Doppelklick bestätigt Upgrades, ESC schließt immer die oberste Ebene.
+- 2026-12-16: Prüfung und Korrekturen (Phase 5e):
+  - Mit Playwright auf Desktop 1280 × 720 und iPhone 13 quer geprüft, ohne Konsolenfehler:
+    - kompletter Ablauf Hauptmenü → Kartenwahl → Modus → Partie → Pause → Einstellungen → zurück → Aufgeben → Endbildschirm → Hauptmenü;
+    - Schwer auf M05 startet mit 100 Leben, 550 Kernen, Runde 1/80;
+    - Einstellungen bleiben nach dem Neuladen erhalten;
+    - Hinweis „Speicher voll“ erscheint bei simuliertem vollem Speicher;
+    - auf dem Handy kein sichtbarer Knopf unter 44 px.
+  - Korrekturen:
+    - Die Kategorie-Reiter der Bauleiste waren auf dem Handy nur etwa 38 px groß. Sie sind dort jetzt eine Kategorie-Wahl mit 52 px hohen Einträgen.
+    - Langes Drücken auf Rostlinge ging am Touchgerät nicht, weil die Mausposition veraltet war. Jetzt zählt die Fingerbewegung selbst.
+    - Der Pfeil der Rostling-Blase zeigte am Bildschirmrand daneben und zeigt jetzt immer auf den Rostling.
+    - Die Reiter der Einstellungen wurden abgeschnitten, der Dialog war auf dem Handy zu hoch. Die Reiter stehen jetzt links, mit kompakten Größen bei wenig Höhe.
+    - Vitest meldete beim Gesamtlauf „Timeout calling onTaskUpdate“, weil die Kartentests über 60 s am Stück rechneten. Nach jedem Kartentest gibt der Test jetzt kurz an die Ereignisschleife ab; der Fehler ist weg.
+- Tests: 244/244 grün. Neu sind 14 Tests:
+  - 8 zu Speicher und Einstellungen: Standardwerte, Migration, Export/Import, Fehlerfälle.
+  - 6 zu den Bildschirmen: alle Icons vorhanden, Betreiberfelder, Modi, Plätze der Menü-Szene.

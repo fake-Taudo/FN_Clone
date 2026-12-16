@@ -1,0 +1,116 @@
+// Info, Credits, Datenschutz, Impressum (17.4). Betreiberangaben kommen aus config.json;
+// solange sie leer sind, steht dort sichtbar „Vom Betreiber auszufüllen“.
+import { button, h } from "../ui/dom";
+import { icon } from "../ui/icons";
+import { APP_VERSION, OPEN_FIELD, OPERATOR } from "../appInfo";
+import { PREFIX } from "../store/storage";
+
+type Tab = "info" | "datenschutz" | "impressum";
+
+export class InfoScreen {
+  readonly el: HTMLElement;
+  private body: HTMLElement;
+  private tabs: HTMLElement;
+  private current: Tab = "info";
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); this.back(); } };
+
+  constructor(parent: HTMLElement, private back: () => void) {
+    this.tabs = h("div", { class: "st-tabs info-tabs", attrs: { role: "tablist" } });
+    this.body = h("div", { class: "info-body", attrs: { role: "tabpanel", tabindex: "0" } });
+    this.el = h("div", { class: "screen info-screen" },
+      h("div", { class: "card info-card" },
+        h("div", { class: "st-head" }, button("round-btn mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"), h("h2", { text: "Info" })),
+        this.tabs,
+        this.body,
+      ),
+    );
+    parent.append(this.el);
+    this.render();
+    window.addEventListener("keydown", this.onKey);
+    setTimeout(() => (this.tabs.querySelector("button") as HTMLElement | null)?.focus({ preventScroll: true }), 0);
+  }
+
+  private render(): void {
+    this.tabs.innerHTML = "";
+    const all: [Tab, string, string][] = [["info", "Über das Spiel", "info"], ["datenschutz", "Datenschutz", "schloss"], ["impressum", "Impressum", "haus"]];
+    for (const [id, label, ic] of all) {
+      const on = id === this.current;
+      const b = h("button", { class: "st-tab" + (on ? " on" : ""), html: icon(ic) + `<span>${label}</span>`, attrs: { type: "button", role: "tab", "aria-selected": String(on) } });
+      b.addEventListener("click", () => { this.current = id; this.render(); });
+      this.tabs.append(b);
+    }
+    this.body.innerHTML = "";
+    this.body.scrollTop = 0;
+    if (this.current === "info") this.body.append(...about());
+    else if (this.current === "datenschutz") this.body.append(...privacy());
+    else this.body.append(...imprint());
+  }
+
+  dispose(): void {
+    window.removeEventListener("keydown", this.onKey);
+    this.el.remove();
+  }
+}
+
+function sec(title: string, ...kids: (HTMLElement | string)[]): HTMLElement {
+  return h("section", { class: "info-sec" }, h("h3", { text: title }), ...kids);
+}
+
+function p(text: string): HTMLElement { return h("p", { text }); }
+
+/** Betreiberangabe oder sichtbarer Hinweis, dass sie noch fehlt. */
+function field(v: string): HTMLElement {
+  if (!v) return h("span", { class: "info-open", text: OPEN_FIELD });
+  const span = h("span", { class: "info-val" });
+  v.split("\n").forEach((line, i) => { if (i) span.append(h("br")); span.append(line); });
+  return span;
+}
+
+function about(): HTMLElement[] {
+  return [
+    sec("Lianenwerk",
+      p("Im Dschungel von Lianenwerk haben Affen-Techniker eine Werkstatt aus Lianen, Zahnrädern und Bambus gebaut. Die Rostlinge aus Grauwerk wollen den Herzbaum erreichen. Baue Türme, rüste sie auf und halte sie auf."),
+      h("p", { class: "info-meta" }, h("b", { text: "Version " }), APP_VERSION),
+    ),
+    sec("Credits",
+      h("p", {}, "Spielidee und Entwurf: ", field(OPERATOR.name)),
+      p("Grafik, Figuren, Karten und Musik entstehen beim Spielen im Browser aus Programmcode. Es gibt keine fremden Bilder, Klänge oder Figuren."),
+      h("p", {}, "Schrift: Fredoka, unter der SIL Open Font License. ", h("a", { text: "Lizenztext", attrs: { href: "fonts/OFL.txt", target: "_blank", rel: "noopener" } })),
+    ),
+    sec("Ohne Konto, nur auf deinem Gerät",
+      p("Lianenwerk braucht keine Anmeldung. Alles, was das Spiel speichert, bleibt im Speicher deines Browsers auf diesem Gerät. Unter Einstellungen → Daten kannst du es exportieren, importieren oder löschen."),
+    ),
+  ];
+}
+
+function privacy(): HTMLElement[] {
+  return [
+    sec("Kurz gesagt",
+      p("Lianenwerk sammelt keine persönlichen Daten. Es gibt keine Tracker, keine Werbung, keine Analyse-Werkzeuge und keine Skripte oder Schriften von fremden Servern."),
+    ),
+    sec("Was gespeichert wird",
+      p(`Was Lianenwerk speichert, zum Beispiel deine Einstellungen, liegt im lokalen Speicher deines Browsers unter Schlüsseln, die mit „${PREFIX}“ beginnen. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit unter Einstellungen → Daten löschen oder als Datei sichern.`),
+    ),
+    sec("Beim Laden der Seite",
+      p("Wenn du Lianenwerk öffnest, ruft dein Browser die Spieldateien vom Server des Betreibers ab. Dabei verarbeitet der Hosting-Anbieter technisch nötige Angaben wie deine IP-Adresse, um die Dateien auszuliefern. Lianenwerk selbst wertet diese Angaben nicht aus."),
+    ),
+    sec("Verantwortlich",
+      h("p", {}, field(OPERATOR.name)),
+      h("p", {}, field(OPERATOR.anschrift)),
+      h("p", {}, "Kontakt: ", field(OPERATOR.kontakt)),
+    ),
+  ];
+}
+
+function imprint(): HTMLElement[] {
+  return [
+    sec("Angaben zum Betreiber",
+      h("p", {}, h("b", { text: "Name: " }), field(OPERATOR.name)),
+      h("p", {}, h("b", { text: "Anschrift: " }), field(OPERATOR.anschrift)),
+      h("p", {}, h("b", { text: "Kontakt: " }), field(OPERATOR.kontakt)),
+    ),
+    sec("Hinweis",
+      p("Die Angaben trägt der Betreiber in die Datei config.json ein (BETREIBER_NAME, BETREIBER_ANSCHRIFT, BETREIBER_KONTAKT)."),
+    ),
+  ];
+}

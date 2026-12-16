@@ -7,6 +7,7 @@ import { drawEnemy } from "../render/enemyArt";
 import { CELL } from "../render/art";
 import { Counter, button, h } from "./dom";
 import { icon } from "./icons";
+import { DMG_NAME, MOD_NAME } from "./names";
 
 export interface HudActions {
   pause(): void;
@@ -16,8 +17,6 @@ export interface HudActions {
   start(): void;
 }
 
-const MOD_NAME: Record<string, string> = { getarnt: "Getarnt", regenerierend: "Regenerierend", gedaempft: "Gedämpft", elite: "Elite" };
-const DMG_NAME: Record<string, string> = { stich: "Stich", wucht: "Wucht", energie: "Energie", hitze: "Hitze", frost: "Frost", saeure: "Säure", explosion: "Explosion", natur: "Natur" };
 
 export class HudView {
   readonly el: HTMLElement;
@@ -155,7 +154,8 @@ export class HudView {
 
   jumpKerne(v: number): void { this.kerne.jump(v); }
 
-  private enemyIcon(id: string): string {
+  /** Kleines Bild eines Rostlings (Daten-URL, zwischengespeichert). */
+  enemyIcon(id: string): string {
     let url = this.iconCache.get(id);
     if (url) return url;
     const u = this.c.units.get(id);

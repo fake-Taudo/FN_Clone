@@ -1,12 +1,16 @@
 // Kartentests (Phase 4): Jede der 20 Karten ist spielbar. Rostlinge laufen alle Spawnwege und Abzweigungen,
 // Kartenregeln feuern, Hindernisse lassen sich räumen, und die Daten passen zu den Vorgaben aus Kapitel 10.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Game } from "@sim/game";
 import { ALL_MAPS } from "@sim/maps";
 import { mainPathIds, spawnPathIds } from "@sim/map";
 import { pickSpots } from "../tools/balance/placement";
 import { analyzeSpots, validateMap } from "../tools/validate-maps";
 import { content } from "./helpers";
+
+// Die Kartentests rechnen lange synchron. Nach jedem Test kurz an die Ereignisschleife abgeben,
+// damit der Test-Worker seine Statusmeldungen loswird (sonst meldet Vitest eine Zeitüberschreitung).
+afterEach(() => new Promise<void>((r) => setTimeout(r, 0)));
 
 /** Vorgaben aus 10.2/10.3: Spawns, Weichen, Wasser, Hindernis-Anzahl und Preisrahmen. */
 const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; hindernisse: number; preis: [number, number]; regeln: string[] }> = {
