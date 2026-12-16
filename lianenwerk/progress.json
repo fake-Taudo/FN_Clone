@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-16T07:43:39.213Z",
+  "aktualisiert": "2026-12-16T07:43:48.871Z",
   "phasen": [
     {
       "id": 1,
@@ -516,6 +516,11 @@
     {
       "zeit": "2026-12-16T06:56:13.033Z",
       "text": "Phase 5 fertig: Hauptmenü mit Kampfszene und gezeichnetem Logo, Modus-Wahl, Pause-Menü, Einstellungen mit Barrierefreiheit, Export/Import, Info mit Datenschutz und Impressum, Fehlerbildschirme, Rostling-Info, Turmwerte, Touch-Kategorie-Wahl. 244/244 Tests."
+    },
+    {
+      "zeit": "2026-12-16T07:43:48.871Z",
+      "text": "Phase 6 fertig: Level und XP, Freischaltungen, Speichern und Fortsetzen, Statistik mit Diagrammen, Level-Up, Werkbuch und Profil. 267 Tests grün.",
+      "commit": "1b34c64"
     }
   ]
 }
