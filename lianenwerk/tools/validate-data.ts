@@ -29,6 +29,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["balance.json", d.balance, "balance.schema.json"],
     ["texts.json", d.texts, "texts.schema.json"],
     ["progression.json", d.progression, "progression.schema.json"],
+    ["blocklist.json", d.blocklist, "blocklist.schema.json"],
   ];
   // abilities.json: gültig und auf dem Stand von towers.json (npm run abilities)
   if (d.abilities === undefined) errors.push("abilities.json fehlt (npm run abilities)");

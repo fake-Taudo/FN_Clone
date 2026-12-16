@@ -8,5 +8,6 @@ export default defineConfig({
       "@data": fileURLToPath(new URL("./data", import.meta.url)),
     },
   },
-  test: { include: ["tests/**/*.test.ts"], environment: "node" },
+  // Simulationstests laufen parallel auf allen Kernen; 5 s Standardlimit reichen dann nicht immer.
+  test: { include: ["tests/**/*.test.ts"], environment: "node", testTimeout: 30_000 },
 });

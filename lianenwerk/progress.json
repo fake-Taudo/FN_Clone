@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-16T07:43:48.871Z",
+  "aktualisiert": "2026-12-16T11:34:32.115Z",
   "phasen": [
     {
       "id": 1,
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 267,
-    "gesamt": 267,
-    "stand": "2026-12-16T07:39:28.559Z"
+    "gruen": 288,
+    "gesamt": 288,
+    "stand": "2026-12-16T11:34:32.115Z"
   },
   "ziellinie": [
     {
@@ -521,6 +521,10 @@
       "zeit": "2026-12-16T07:43:48.871Z",
       "text": "Phase 6 fertig: Level und XP, Freischaltungen, Speichern und Fortsetzen, Statistik mit Diagrammen, Level-Up, Werkbuch und Profil. 267 Tests grün.",
       "commit": "1b34c64"
+    },
+    {
+      "zeit": "2026-12-16T11:34:32.085Z",
+      "text": "Koop-Server steht: Räume mit Einladungscode, Lobby, server-autoritative Partie, binäre Delta-Snapshots (≈1,3 KB/s je Spieler), Wiederverbinden, Host-Wechsel, Grenzen; 288/288 Tests grün"
     }
   ]
 }

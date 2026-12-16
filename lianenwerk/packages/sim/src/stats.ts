@@ -8,7 +8,7 @@ export interface LeakRecord { r: number; unit: string; leben: number; n: number;
 export interface BossTime { unit: string; runde: number; sek: number }
 
 /** Turm mit seinen Zählern (auch verkaufte Türme bleiben in der Statistik). */
-export interface TowerRecord { id: number; typ: string; owner: string; schaden: number; huellen: number; kerne: number; stufen: [number, number, number]; verkauft: boolean }
+export interface TowerRecord { id: number; typ: string; owner: string; placer: string; schaden: number; huellen: number; kerne: number; stufen: [number, number, number]; verkauft: boolean }
 
 export interface MatchStats {
   huellen: number;
@@ -31,12 +31,14 @@ export interface MatchStats {
   hindernisse: number;
   /** Verkaufte Türme mit ihren Zählern. */
   archiv: TowerRecord[];
+  /** Koop: geholfene Upgrades und verteilte/erhaltene Kerne je Spieler. */
+  beitrag: Record<string, { geholfen: number; gesendet: number; erhalten: number }>;
 }
 
 export function newStats(): MatchStats {
   return {
     huellen: 0, durchbrueche: 0, schaden: {}, getoetet: {}, lebenProRunde: [], kerneProRunde: [], geheilt: 0,
-    begegnet: {}, leaks: [], bossZeiten: [], faehigkeiten: 0, verkauft: 0, upgrades: 0, gebaut: {}, hindernisse: 0, archiv: [],
+    begegnet: {}, leaks: [], bossZeiten: [], faehigkeiten: 0, verkauft: 0, upgrades: 0, gebaut: {}, hindernisse: 0, archiv: [], beitrag: {},
   };
 }
 

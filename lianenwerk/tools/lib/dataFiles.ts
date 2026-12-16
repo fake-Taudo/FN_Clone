@@ -22,6 +22,8 @@ export interface RawData {
   balance: BalanceFile;
   texts: unknown;
   progression: ProgressionFile;
+  /** Namensfilter für Koop (12.3). */
+  blocklist: unknown;
   /** Fähigkeiten-Übersicht (aus towers.json erzeugt, fehlt sie, meldet die Validierung das). */
   abilities?: unknown;
   maps: MapDef[];
@@ -35,6 +37,7 @@ export function readAll(): RawData {
     balance: readJson("balance.json"),
     texts: readJson("texts.json"),
     progression: readJson("progression.json"),
+    blocklist: readJson("blocklist.json"),
     abilities: existsSync(join(DATA_DIR, "abilities.json")) ? readJson("abilities.json") : undefined,
     maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
   };

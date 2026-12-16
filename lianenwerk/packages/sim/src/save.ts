@@ -117,6 +117,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.x = st.x; t.y = st.y;
     t.r = FOOTPRINT[def.fussabdruck];
     t.owner = st.owner;
+    t.placer = st.owner;
     t.levels = levels;
     t.invested = num(st.invested) ? Math.max(0, st.invested) : 0;
     t.stats = computeStats(def, levels);

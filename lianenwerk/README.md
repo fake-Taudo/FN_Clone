@@ -16,6 +16,7 @@ npm ci
 npm run dev            # Spiel lokal mit Vite (http://localhost:5173)
 npm run check          # Typprüfung, Datenvalidierung, Kartenvalidierung, Tests
 npm run build:client   # Spiel nach packages/client/dist bauen
+npm run dev:server     # Koop-Server lokal (ws://localhost:8787/ws), Spiel findet ihn auf localhost von selbst
 ```
 
 Einzelne Prüfungen:
@@ -30,6 +31,7 @@ npm test
 ## Aufbau
 
 - `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und später auf dem Koop-Server)
+- `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, Delta-Snapshots
 - `packages/client` – Rendering (Canvas), Oberfläche, Eingabe
 - `data` – Türme, Rostlinge, Modi, Balance, Karten, Texte als JSON; Schemas in `data/schemas`
 - `tools` – Validatoren, Platzwahl für Tests, Fortschrittsseite
@@ -52,3 +54,25 @@ node tools/progress.mjs zeigen
 ```
 
 Lokal ansehen: `node tools/build-site.mjs && python3 -m http.server -d public 8080`, dann `http://localhost:8080/` (Spiel) und `http://localhost:8080/fortschritt/` öffnen.
+
+## Koop-Server
+
+Der Koop-Server ist ein eigener Node-Dienst. Er führt die Partie aus (server-autoritativ), die Browser schicken nur Befehle und bekommen 20-mal pro Sekunde einen binären Delta-Snapshot (etwa 1–3 KB/s pro Spieler).
+
+```bash
+npm run build:server   # bündelt packages/server nach dist-server/server.cjs (esbuild)
+npm run server         # startet das Bündel; PORT (Standard 8787), ALLOWED_ORIGINS, MAX_ROOMS
+curl localhost:8787/health
+```
+
+Auf Render als Web Service (Free reicht), siehe `render.yaml`:
+
+| Einstellung | Wert |
+|---|---|
+| Root Directory | `lianenwerk` |
+| Build Command | `npm ci --include=dev && npm run build:server` |
+| Start Command | `node dist-server/server.cjs` |
+| Health Check Path | `/health` |
+| Umgebung | `NODE_VERSION=22`, `ALLOWED_ORIGINS=https://lianenwerk.onrender.com` |
+
+Das Spiel verbindet sich auf `localhost` mit `ws://localhost:8787/ws`, sonst mit der Adresse aus `config.json` (`KOOP_SERVER`). Zum Ausprobieren eines anderen Servers: `?server=wss://…/ws` an die Spiel-Adresse hängen. Ein schlafender Free-Dienst braucht beim ersten Aufruf bis zu einer Minute; das Spiel zeigt dann „Server wird geweckt …“.

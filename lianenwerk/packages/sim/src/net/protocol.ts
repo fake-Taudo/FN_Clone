@@ -1,0 +1,167 @@
+// Koop-Protokoll (Kapitel 12): Nachrichten zwischen Browser und Server, Grenzen, Spielerfarben, Schnell-Chat.
+// Steuer-Nachrichten sind JSON-Text, Snapshots binär (siehe snapcodec.ts). Keine Konten, keine personenbezogenen Daten:
+// Der Server kennt nur den Spielernamen, die freigeschalteten Türme und die Befehle im Raum.
+import type { Command, CommandResult, PlayerInfo } from "../game";
+import type { MatchReport } from "../report";
+
+export const PROTOCOL_VERSION = 1;
+export const MAX_PLAYERS = 4;
+/** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
+export const CMD_PER_SECOND = 20;
+/** 12.4: Nach so vielen ungültigen Nachrichten wird die Verbindung getrennt. */
+export const INVALID_LIMIT = 100;
+/** 3.2: So lange hält der Raum die Türme eines getrennten Spielers. */
+export const HOLD_SECONDS = 120;
+/** 3.2: Raum ohne verbundene Spieler wird nach 30 Minuten gelöscht. */
+export const ROOM_IDLE_SECONDS = 30 * 60;
+export const SNAPSHOT_HZ = 20;
+/** Ab dieser Latenz zeigt das HUD ein Warnsymbol (12.4). */
+export const PING_WARN_MS = 250;
+export const NAME_MAX = 12;
+
+/** 6 Zeichen, Großbuchstaben und Ziffern ohne I, O, 0, 1 (12.1). */
+export const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const CODE_LENGTH = 6;
+
+/** Eingabe säubern: groß, ohne Leer- und Trennzeichen; erlaubt auch ganze Einladungslinks. */
+export function normalizeCode(input: string): string {
+  let s = String(input || "").trim();
+  const m = /[?&]raum=([A-Za-z0-9]+)/.exec(s);
+  if (m) s = m[1];
+  return s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LENGTH);
+}
+
+export function isRoomCode(s: string): boolean {
+  if (s.length !== CODE_LENGTH) return false;
+  for (const ch of s) if (!CODE_CHARS.includes(ch)) return false;
+  return true;
+}
+
+export type PlayerShape = "kreis" | "quadrat" | "dreieck" | "stern";
+
+/** 12.1: vier Farben plus Formen, bewusst anders als die Pfadfarben Türkis, Orange und Violett. */
+export const PLAYER_LOOKS: { farbe: string; form: PlayerShape; name: string }[] = [
+  { farbe: "#3D7BFF", form: "kreis", name: "Blau" },
+  { farbe: "#A8E05F", form: "quadrat", name: "Limette" },
+  { farbe: "#FFFFFF", form: "dreieck", name: "Weiß" },
+  { farbe: "#FF6FB5", form: "stern", name: "Pink" },
+];
+
+/** 12.3: Schnell-Chat statt freiem Text (Schutz für Kinder, keine Moderation nötig). */
+export const QUICK_CHAT: string[] = [
+  "Wir brauchen mehr Erkennung!",
+  "Ich brauche Kerne!",
+  "Danke!",
+  "Boss kommt!",
+  "Gut gemacht!",
+  "Warte kurz.",
+  "Ich baue hier.",
+  "Flieger im Anmarsch!",
+  "Getarnte kommen!",
+  "Ich rüste auf.",
+  "Wer hat Kerne übrig?",
+  "Bereit!",
+  "Achtung, Durchbruch!",
+  "Schick mir Hilfe hierher!",
+  "Ich räume das Hindernis weg.",
+  "Super Team!",
+];
+
+/** 12.3: acht Affen-Gesichter. */
+export const EMOTES: { id: string; name: string }[] = [
+  { id: "lachen", name: "Lachen" },
+  { id: "staunen", name: "Staunen" },
+  { id: "jubel", name: "Jubel" },
+  { id: "traurig", name: "Traurig" },
+  { id: "grummel", name: "Grummeln" },
+  { id: "cool", name: "Cool" },
+  { id: "gruebeln", name: "Grübeln" },
+  { id: "herz", name: "Herz" },
+];
+
+export type MarkKind = "achtung" | "bauen" | "hilfe";
+export const MARK_KINDS: MarkKind[] = ["achtung", "bauen", "hilfe"];
+export const MARK_TEXT: Record<MarkKind, string> = { achtung: "Achtung", bauen: "Hier bauen", hilfe: "Hilfe" };
+/** So lange bleibt ein Ping-Marker sichtbar (12.3). */
+export const MARK_SECONDS = 3;
+
+export type Beute = "verursacher" | "geteilt";
+
+export interface RoomSettings { map: string; mode: string; beute: Beute }
+
+export type PlayerStatus = "da" | "getrennt" | "weg";
+
+export interface LobbyPlayer {
+  id: string;
+  name: string;
+  /** 0–3: Farbe und Form aus PLAYER_LOOKS. */
+  slot: number;
+  host: boolean;
+  ready: boolean;
+  /** Latenz in ms (0 = noch unbekannt). */
+  ping: number;
+  status: PlayerStatus;
+  /** Sekunden bis die Türme herrenlos werden (nur bei „getrennt“). */
+  hold?: number;
+}
+
+export interface RoomView {
+  code: string;
+  phase: "lobby" | "spiel" | "ende";
+  players: LobbyPlayer[];
+  settings: RoomSettings;
+  paused: boolean;
+  speed: number;
+}
+
+/** Was der Client zum Start braucht (ohne Freischaltlisten der Mitspieler). */
+export interface StartInfo { mapId: string; modeId: string; runSeed: number; beute: Beute; players: PlayerInfo[] }
+
+export type FailReason = "code" | "voll" | "laeuft" | "version" | "limit" | "raum" | "token" | "format";
+
+/** Befehle, die nur der Host geben darf (12.2). */
+export const HOST_COMMANDS: ReadonlySet<Command["c"]> = new Set(["start", "auto", "adopt"]);
+
+export type ClientMsg =
+  | { t: "create"; v: number; name: string; towers: string[]; settings: RoomSettings }
+  | { t: "join"; v: number; code: string; name: string; towers: string[] }
+  | { t: "rejoin"; v: number; code: string; token: string }
+  | { t: "cmd"; s: number; cmd: Command }
+  | { t: "settings"; settings: Partial<RoomSettings> }
+  | { t: "kick"; id: string }
+  | { t: "ready"; on: boolean }
+  | { t: "begin" }
+  | { t: "again" }
+  | { t: "lobby" }
+  | { t: "speed"; n: number }
+  | { t: "pause"; on: boolean }
+  | { t: "chat"; i: number }
+  | { t: "emote"; i: number }
+  | { t: "mark"; x: number; y: number; kind: MarkKind }
+  | { t: "pong"; ts: number }
+  | { t: "leave" };
+
+export type ServerMsg =
+  | { t: "welcome"; code: string; id: string; token: string }
+  | { t: "fail"; grund: FailReason; text: string }
+  | { t: "room"; room: RoomView }
+  | { t: "start"; info: StartInfo }
+  | { t: "res"; s: number; res: CommandResult }
+  | { t: "chat"; from: string; i: number }
+  | { t: "emote"; from: string; i: number }
+  | { t: "mark"; from: string; x: number; y: number; kind: MarkKind }
+  | { t: "ping"; ts: number }
+  | { t: "end"; report: MatchReport }
+  | { t: "notice"; text: string }
+  | { t: "kicked"; text: string };
+
+export const FAIL_TEXT: Record<FailReason, string> = {
+  code: "Diesen Raum gibt es nicht. Prüfe den Code.",
+  voll: "Der Raum ist schon voll (4 Spieler).",
+  laeuft: "In diesem Raum läuft schon eine Partie.",
+  version: "Dein Spiel ist älter als der Server. Lade die Seite neu.",
+  limit: "Gerade sind alle Räume belegt. Versuch es gleich noch mal.",
+  raum: "Der Raum wurde geschlossen.",
+  token: "Die Verbindung ließ sich nicht wiederherstellen.",
+  format: "Unbekannte Nachricht.",
+};

@@ -182,16 +182,18 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   let kerne = kerneForHull(g.c, def.id, e.mods, g.mode);
   const bonus = (src.stats ? src.stats.kerneBonus : 0) + (tower ? tower.buffKerne : 0) + leaderBonus(g, e, src);
   if (bonus > 0) kerne = Math.round(kerne * (1 + bonus));
-  g.pay(src.owner, kerne, tower);
-  if (def.kind === "waechter") g.pay(src.owner, g.c.balance.waechterPraemie * def.nummer, tower);
-  if (def.kind === "boss") g.pay(src.owner, g.c.balance.bossPraemie * def.nummer, tower);
+  // Beute an den jetzigen Besitzer des Turms (herrenlos: an alle verbundenen Spieler, 3.2)
+  const who = tower ? tower.owner : src.owner;
+  g.pay(who, kerne, tower);
+  if (def.kind === "waechter") g.pay(who, g.c.balance.waechterPraemie * def.nummer, tower);
+  if (def.kind === "boss") g.pay(who, g.c.balance.bossPraemie * def.nummer, tower);
   g.stats.huellen++;
   g.stats.getoetet[def.id] = (g.stats.getoetet[def.id] || 0) + 1;
   if (tower) tower.counters.huellen++;
   const kids = def.kinder;
   const total = kids.reduce((a, k) => a + k.anzahl, 0);
   const firstKid = kids.length ? kids[0].id : null;
-  g.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner: src.owner });
+  g.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner: who });
   if (def.kind === "boss" || def.kind === "waechter") { g.events.push({ k: "bossDown", id: e.id, unit: def.id, x: e.x, y: e.y }); g.noteBossDown(e); }
   g.onPop(e, src);
   if (!total) {

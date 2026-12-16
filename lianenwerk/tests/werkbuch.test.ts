@@ -104,7 +104,7 @@ describe("Partie-Auswertung", () => {
   });
 
   it("Ranglisten: Türme nach Schaden, Hüllen je Typ, Schadensarten in fester Reihenfolge", () => {
-    const t = (id: number, schaden: number, huellen = 0) => ({ id, typ: "T01", owner: "p1", schaden, huellen, kerne: 0, stufen: [0, 0, 0] as [number, number, number], verkauft: false });
+    const t = (id: number, schaden: number, huellen = 0) => ({ id, typ: "T01", owner: "p1", placer: "p1", schaden, huellen, kerne: 0, stufen: [0, 0, 0] as [number, number, number], verkauft: false });
     const r = report({ getoetet: { R02: 5, R01: 9, R03: 5, R04: 0 }, schaden: { natur: 10, stich: 30 } }, [t(1, 10), t(2, 50), t(3, 50, 4), t(4, 0)]);
     expect(rankTowers(r).map((x) => x.id)).toEqual([3, 2, 1]);
     expect(mvpTower(r)?.id).toBe(3);

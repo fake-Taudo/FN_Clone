@@ -19,17 +19,23 @@ import { addLeak, newStats, type MatchStats, type TowerRecord } from "./stats";
 
 /** Zähler eines Turms für die Statistik (16.3). */
 export function towerRecord(t: Tower, verkauft: boolean): TowerRecord {
-  return { id: t.id, typ: t.def.id, owner: t.owner, schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, stufen: [t.levels.A, t.levels.B, t.levels.C], verkauft };
+  return { id: t.id, typ: t.def.id, owner: t.owner, placer: t.placer || t.owner, schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, stufen: [t.levels.A, t.levels.B, t.levels.C], verkauft };
 }
 
 export const DT = 1 / 60;
 export const TICKS_PER_SECOND = 60;
 
-export interface PlayerInfo { id: string; name: string; farbe: string }
+export interface PlayerInfo {
+  id: string; name: string; farbe: string;
+  /** Koop: Türme, die dieser Spieler selbst freigeschaltet hat (12.2). Fehlt die Liste, ist alles erlaubt. */
+  towers?: string[];
+}
 export interface PlayerState extends PlayerInfo {
   kerne: number;
   verdient: number;
   ausgegeben: number;
+  /** Koop: false, solange der Spieler getrennt ist oder den Raum verlassen hat. */
+  aktiv: boolean;
 }
 
 export type Phase = "bau" | "kampf" | "sieg" | "niederlage";
@@ -43,6 +49,12 @@ export type Command =
   | { c: "clear"; p: string; obstacle: string }
   | { c: "start"; p: string }
   | { c: "auto"; p: string; on: boolean }
+  /** Koop: Mitspieler dürfen an diesem Turm helfen (Upgrades mit eigenem Geld, Zielmodus). */
+  | { c: "share"; p: string; id: number; on: boolean }
+  /** Koop: Kerne an einen Mitspieler senden (12.2). */
+  | { c: "transfer"; p: string; to: string; n: number }
+  /** Koop: herrenlosen Turm übernehmen (nur der Host, prüft der Raum). */
+  | { c: "adopt"; p: string; id: number }
   | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number };
 
 export type CommandResult = { ok: true; id?: number } | { ok: false; grund: string; text: string };
@@ -90,6 +102,9 @@ export type GameEvent =
   | { k: "portal"; id: number; x: number; y: number; x2: number; y2: number }
   | { k: "karte"; typ: MapEffectType; state: number }
   | { k: "kran"; id: number; x: number; y: number }
+  | { k: "transfer"; from: string; to: string; n: number }
+  | { k: "herrenlos"; owner: string; n: number }
+  | { k: "adopt"; tower: number; owner: string }
   | { k: "sieg" }
   | { k: "niederlage" };
 
@@ -176,7 +191,7 @@ export class Game {
     this.mode = c.mode.get(o.modeId)!;
     this.mapDiff = c.mapDifficulty.get(mapDef.schwierigkeit)!;
     this.runSeed = o.runSeed >>> 0;
-    this.players = o.players.map((p) => ({ ...p, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0 }));
+    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0, aktiv: true }));
     this.beute = o.beute || "verursacher";
     this.debug = !!o.debug;
     this.lives = this.mode.leben;
@@ -258,6 +273,7 @@ export class Game {
       case "place": {
         const def = this.c.tower.get(cmd.tower);
         if (!def) return fail("turm", "Diesen Turm gibt es nicht.");
+        if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", "Diesen Turm hast du noch nicht freigeschaltet.");
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", "Ungültiger Ort.");
         const x = snap(cmd.x), y = snap(cmd.y);
         const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
@@ -270,6 +286,7 @@ export class Game {
         t.x = x; t.y = y;
         t.r = FOOTPRINT[def.fussabdruck];
         t.owner = p.id;
+        t.placer = p.id;
         t.invested = price;
         t.stats = computeStats(def, t.levels);
         t.target = targetModesFor(t)[0] || "erster";
@@ -287,7 +304,8 @@ export class Game {
       case "upgrade": {
         const t = this.towerById(cmd.id);
         if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
+        const helper = t.owner !== p.id;
+        if (helper && !(t.shared && t.owner)) return fail("besitz", t.owner ? "Das ist nicht dein Turm. Der Besitzer kann Hilfe erlauben." : "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.");
         const can = canUpgradePath(t.levels, cmd.path);
         if (!can.ok) return fail(can.grund!, can.grund === "max" ? "Dieser Pfad ist schon voll ausgebaut." : "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.");
         const stufe = t.levels[cmd.path] + 1;
@@ -305,6 +323,7 @@ export class Game {
         if (!hadAbility && t.abilityUnlocked) t.abilityCd = 0;
         this.spend(p, price);
         this.stats.upgrades++;
+        if (helper) this.contrib(p.id).geholfen++;
         this.towersChanged();
         this.events.push({ k: "upgrade", tower: t.id, path: cmd.path, stufe });
         return { ok: true };
@@ -328,7 +347,7 @@ export class Game {
       case "target": {
         const t = this.towerById(cmd.id);
         if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
+        if (t.owner !== p.id && !(t.shared && t.owner)) return fail("besitz", "Das ist nicht dein Turm.");
         if (!targetModesFor(t).includes(cmd.mode)) return fail("modus", "Unbekannter Zielmodus.");
         t.target = cmd.mode;
         if (cmd.mode === "manuell" && Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) { t.aimX = cmd.x!; t.aimY = cmd.y!; }
@@ -367,6 +386,37 @@ export class Game {
         this.autoStartT = this.autoStart && this.phase === "bau" && this.round > 1 ? this.c.balance.autoStartCountdown : 0;
         return { ok: true };
       }
+      case "share": {
+        const t = this.towerById(cmd.id);
+        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
+        if (t.owner !== p.id) return fail("besitz", "Nur der Besitzer kann Hilfe erlauben.");
+        t.shared = !!cmd.on;
+        this.towerVersion++;
+        return { ok: true };
+      }
+      case "transfer": {
+        const to = this.player(cmd.to);
+        if (!to || to.id === p.id) return fail("empfaenger", "Diesen Mitspieler gibt es nicht.");
+        const n = Math.floor(Number(cmd.n));
+        if (!Number.isFinite(n) || n <= 0) return fail("betrag", "Wähle einen Betrag.");
+        if (n > p.kerne) return fail("kerne", "So viele Kerne hast du nicht.");
+        p.kerne -= n;
+        to.kerne += n;
+        this.contrib(p.id).gesendet += n;
+        this.contrib(to.id).erhalten += n;
+        this.events.push({ k: "transfer", from: p.id, to: to.id, n });
+        return { ok: true };
+      }
+      case "adopt": {
+        const t = this.towerById(cmd.id);
+        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
+        if (t.owner) return fail("besitz", "Dieser Turm hat schon einen Besitzer.");
+        t.owner = p.id;
+        t.shared = false;
+        this.towersChanged();
+        this.events.push({ k: "adopt", tower: t.id, owner: p.id });
+        return { ok: true };
+      }
       case "debug": {
         if (!this.debug) return fail("debug", "Nicht erlaubt.");
         return this.debugCommand(p, cmd.op, cmd.n);
@@ -375,6 +425,28 @@ export class Game {
   }
 
   private spend(p: PlayerState, n: number): void { p.kerne -= n; p.ausgegeben += n; }
+
+  /** Beiträge eines Spielers für die Koop-Statistik (16.3). */
+  contrib(id: string): { geholfen: number; gesendet: number; erhalten: number } {
+    let b = this.stats.beitrag[id];
+    if (!b) { b = { geholfen: 0, gesendet: 0, erhalten: 0 }; this.stats.beitrag[id] = b; }
+    return b;
+  }
+
+  /** Koop: Spieler ist getrennt (false) oder wieder da (true). */
+  setActive(id: string, on: boolean): void { const p = this.player(id); if (p) p.aktiv = on; }
+
+  /**
+   * Koop (3.2): Nach 120 s ohne Verbindung werden die Türme eines Spielers herrenlos.
+   * Sie arbeiten weiter; ihre Beute geht an die verbundenen Spieler, der Host kann sie übernehmen.
+   */
+  freezePlayer(id: string): number {
+    let n = 0;
+    for (const t of this.towers) if (t.owner === id) { t.owner = ""; t.shared = false; n++; }
+    this.setActive(id, false);
+    if (n) { this.towersChanged(); this.events.push({ k: "herrenlos", owner: id, n }); }
+    return n;
+  }
 
   /** Entwicklermenü (11.6): Kerne, Runde überspringen, Boss sofort. */
   private debugCommand(p: PlayerState, op: "kerne" | "runde" | "boss", n?: number): CommandResult {
@@ -405,7 +477,17 @@ export class Game {
       while (rest-- > 0) { const p = this.players[this.loot++ % this.players.length]; p.kerne++; p.verdient++; }
       return;
     }
-    const p = this.player(owner) || this.players[0];
+    const p = this.player(owner);
+    if (!p) {
+      // Herrenloser Turm: gleichmäßig an die verbundenen Spieler
+      const act = this.players.filter((x) => x.aktiv);
+      const to = act.length ? act : this.players;
+      const each = Math.floor(n / to.length);
+      let rest = n - each * to.length;
+      for (const q of to) { q.kerne += each; q.verdient += each; }
+      while (rest-- > 0) { const q = to[this.loot++ % to.length]; q.kerne++; q.verdient++; }
+      return;
+    }
     p.kerne += n;
     p.verdient += n;
   }

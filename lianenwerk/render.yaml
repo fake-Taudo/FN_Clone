@@ -1,0 +1,22 @@
+# Render-Blueprint für den Koop-Server (Kapitel 12).
+# Die Static Site „lianenwerk“ (Spiel + Fortschrittsseite) ist bereits direkt in Render angelegt und steht deshalb nicht hier.
+# Anlegen: Render → New → Blueprint → dieses Repo, Blueprint-Pfad „lianenwerk/render.yaml“.
+services:
+  - type: web
+    name: lianenwerk-koop
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: lianenwerk
+    buildCommand: npm ci --include=dev && npm run build:server
+    startCommand: node dist-server/server.cjs
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Erlaubte Herkunft der Browser-Verbindungen (kommagetrennt). localhost ist immer erlaubt.
+      - key: ALLOWED_ORIGINS
+        value: https://lianenwerk.onrender.com
+      - key: MAX_ROOMS
+        value: "200"

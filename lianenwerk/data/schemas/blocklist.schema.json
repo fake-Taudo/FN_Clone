@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "blocklist.schema.json",
+  "title": "Lianenwerk – Namensfilter (12.3)",
+  "type": "object",
+  "required": ["ersatz", "ueberall", "wortanfang"],
+  "additionalProperties": false,
+  "properties": {
+    "_hinweis": { "type": "string" },
+    "ersatz": { "type": "string", "minLength": 3, "maxLength": 11 },
+    "ueberall": { "$ref": "#/definitions/liste" },
+    "wortanfang": { "$ref": "#/definitions/liste" }
+  },
+  "definitions": {
+    "liste": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]{3,20}$" } }
+  }
+}

@@ -263,6 +263,10 @@ export class Tower {
   y = 0;
   r = 0.45;
   owner = "";
+  /** Wer den Turm gebaut hat (bleibt, auch wenn er herrenlos wird; für die Statistik). */
+  placer = "";
+  /** Koop: Mitspieler dürfen helfen (12.2). */
+  shared = false;
   levels: Levels = { A: 0, B: 0, C: 0 };
   invested = 0;
   target: TargetMode = "erster";

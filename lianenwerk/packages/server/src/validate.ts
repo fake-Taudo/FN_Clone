@@ -1,0 +1,62 @@
+// Prüft eingehende Nachrichten auf Form und Typen, bevor sie die Simulation erreichen (12.4).
+// Inhaltliche Regeln (Besitz, Kerne, Bauplatz) prüft die Simulation selbst.
+import type { Command } from "@sim/game";
+import { MARK_KINDS, type ClientMsg } from "@sim/net/protocol";
+
+const TARGETS = new Set(["erster", "letzter", "staerkster", "naechster", "manuell", "vorn", "nah", "verstreut"]);
+const PATHS = new Set(["A", "B", "C"]);
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const int = (v: unknown): v is number => num(v) && Number.isInteger(v);
+const str = (v: unknown, max = 64): v is string => typeof v === "string" && v.length <= max;
+const optNum = (v: unknown) => v === undefined || num(v);
+
+/** Gültiger Spielbefehl? `p` setzt der Server selbst. Debug-Befehle gibt es im Koop nicht. */
+export function validCommand(raw: unknown): Command | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Record<string, unknown>;
+  switch (c.c) {
+    case "place": return str(c.tower, 8) && num(c.x) && num(c.y) ? { c: "place", p: "", tower: c.tower, x: c.x, y: c.y } : null;
+    case "upgrade": return int(c.id) && PATHS.has(c.path as string) ? { c: "upgrade", p: "", id: c.id, path: c.path as "A" } : null;
+    case "sell": return int(c.id) ? { c: "sell", p: "", id: c.id } : null;
+    case "target":
+      return int(c.id) && TARGETS.has(c.mode as string) && optNum(c.x) && optNum(c.y)
+        ? { c: "target", p: "", id: c.id, mode: c.mode as "erster", x: c.x as number | undefined, y: c.y as number | undefined } : null;
+    case "ability": return int(c.id) && optNum(c.x) && optNum(c.y) ? { c: "ability", p: "", id: c.id, x: c.x as number | undefined, y: c.y as number | undefined } : null;
+    case "clear": return str(c.obstacle, 16) ? { c: "clear", p: "", obstacle: c.obstacle } : null;
+    case "start": return { c: "start", p: "" };
+    case "auto": return typeof c.on === "boolean" ? { c: "auto", p: "", on: c.on } : null;
+    case "share": return int(c.id) && typeof c.on === "boolean" ? { c: "share", p: "", id: c.id, on: c.on } : null;
+    case "transfer": return str(c.to, 4) && num(c.n) ? { c: "transfer", p: "", to: c.to, n: c.n } : null;
+    case "adopt": return int(c.id) ? { c: "adopt", p: "", id: c.id } : null;
+    default: return null;
+  }
+}
+
+/** Grobe Formprüfung aller Nachrichten vom Browser. */
+export function validMessage(raw: unknown): ClientMsg | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const m = raw as Record<string, unknown>;
+  const towers = (v: unknown) => Array.isArray(v) && v.length <= 64 && v.every((x) => str(x, 8));
+  const settings = (v: unknown, partial: boolean) => {
+    if (!v || typeof v !== "object") return false;
+    const s = v as Record<string, unknown>;
+    const ok = (k: string, f: (x: unknown) => boolean) => (partial && s[k] === undefined) || f(s[k]);
+    return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt");
+  };
+  switch (m.t) {
+    case "create": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) ? (m as ClientMsg) : null;
+    case "join": return int(m.v) && str(m.code, 200) && str(m.name, 64) && towers(m.towers) ? (m as ClientMsg) : null;
+    case "rejoin": return int(m.v) && str(m.code, 200) && str(m.token, 64) ? (m as ClientMsg) : null;
+    case "cmd": return int(m.s) && m.s >= 0 && !!m.cmd && typeof m.cmd === "object" ? (m as ClientMsg) : null;
+    case "settings": return settings(m.settings, true) ? (m as ClientMsg) : null;
+    case "kick": return str(m.id, 4) ? (m as ClientMsg) : null;
+    case "ready": case "pause": return typeof m.on === "boolean" ? (m as ClientMsg) : null;
+    case "speed": return int(m.n) ? (m as ClientMsg) : null;
+    case "chat": case "emote": return int(m.i) ? (m as ClientMsg) : null;
+    case "mark": return num(m.x) && num(m.y) && MARK_KINDS.includes(m.kind as never) ? (m as ClientMsg) : null;
+    case "pong": return num(m.ts) ? (m as ClientMsg) : null;
+    case "begin": case "again": case "lobby": case "leave": return m as ClientMsg;
+    default: return null;
+  }
+}
