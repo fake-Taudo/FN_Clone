@@ -4,6 +4,9 @@ import { PROP_SVG } from "../render/props";
 const K = "#2B2D42";
 const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 
+/** Affenkopf als Grundlage der Emotes: Ohren, Kopf, helles Gesicht. */
+const FACE = `<circle cx="6" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="26" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="16" cy="16" r="12" fill="#A9714B" ${S}/><ellipse cx="16" cy="18.5" rx="8.5" ry="7.5" fill="#FFE8C2"/>`;
+
 const P: Record<string, string> = {
   zurueck: `<path d="M22 6L12 16l10 10" fill="none" ${S} stroke-width="4"/>`,
   zahnrad: `<path d="M14 3h4l.8 3.6 2.6 1.1 3.1-2 2.8 2.8-2 3.1 1.1 2.6L30 14v4l-3.6.8-1.1 2.6 2 3.1-2.8 2.8-3.1-2-2.6 1.1L18 30h-4l-.8-3.6-2.6-1.1-3.1 2-2.8-2.8 2-3.1-1.1-2.6L2 18v-4l3.6-.8 1.1-2.6-2-3.1 2.8-2.8 3.1 2 2.6-1.1z" fill="#F2C14E" ${S}/><circle cx="16" cy="16" r="4.5" fill="#FFF6E5" ${S}/>`,
@@ -70,6 +73,28 @@ const P: Record<string, string> = {
   faehigkeit: `<circle cx="16" cy="16" r="12" fill="#9B5DE5" ${S}/><path d="M17.5 6l-7 11h5l-1.5 9 7-11h-5z" fill="#FFC93C" ${S} stroke-width="1.8"/>`,
   menue: `<path d="M7 9h18M7 16h18M7 23h18" ${S} stroke-width="3.4"/>`,
   neustart: `<path d="M24.5 11.5A9.5 9.5 0 1 0 25.5 18" fill="none" ${S} stroke-width="3"/><path d="M26.5 5.5v7h-7" fill="none" ${S} stroke-width="3"/>`,
+  // Koop (12)
+  zusammen: `<circle cx="21" cy="11.5" r="6" fill="#19D3C5" ${S}/><path d="M11.5 29c0-6 4-9.5 9.5-9.5s9.5 3.5 9.5 9.5z" fill="#19D3C5" ${S}/><circle cx="11" cy="14" r="6" fill="#FFC93C" ${S}/><path d="M1.5 30c0-6 4-9.5 9.5-9.5s9.5 3.5 9.5 9.5z" fill="#FFC93C" ${S}/>`,
+  senden: `<circle cx="11" cy="19" r="8" fill="#FFC93C" ${S}/><circle cx="11" cy="19" r="4.5" fill="none" stroke="#E0A21C" stroke-width="2"/><path d="M16 9h11M22.5 4.5L27 9l-4.5 4.5" fill="none" ${S} stroke-width="3"/>`,
+  chat: `<path d="M6 6h20a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H15l-6.5 5v-5H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#fff" ${S}/><circle cx="10.5" cy="14.5" r="2" fill="${K}"/><circle cx="16" cy="14.5" r="2" fill="${K}"/><circle cx="21.5" cy="14.5" r="2" fill="${K}"/>`,
+  krone: `<path d="M4.5 24L3 10.5l7 5.5 6-9.5 6 9.5 7-5.5L27.5 24z" fill="#FFC93C" ${S}/><rect x="4.5" y="23" width="23" height="4.5" rx="2" fill="#E0863C" ${S}/>`,
+  haken: `<path d="M6 16.5l6.5 6.5L26 9.5" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5l6.5 6.5L26 9.5" fill="none" stroke="#2FBF71" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  signal: `<rect x="4" y="19" width="6" height="9" rx="2" fill="#2FBF71" ${S} stroke-width="2"/><rect x="13" y="13" width="6" height="15" rx="2" fill="#2FBF71" ${S} stroke-width="2"/><rect x="22" y="6" width="6" height="22" rx="2" fill="#2FBF71" ${S} stroke-width="2"/>`,
+  kopieren: `<rect x="10" y="9" width="16" height="19" rx="3" fill="#fff" ${S}/><path d="M7 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1" fill="none" ${S}/>`,
+  einfuegen: `<rect x="5" y="6" width="22" height="23" rx="3" fill="#E8C98F" ${S}/><rect x="10.5" y="3" width="11" height="6" rx="2" fill="#fff" ${S} stroke-width="2.2"/><path d="M10 15h12M10 20h12M10 25h7" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`,
+  achtung: `<path d="M16 3.5l13.5 23.5h-27z" fill="#FFC93C" ${S}/><path d="M16 11.5v8" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="23.5" r="2" fill="${K}"/>`,
+  hilfe: `<circle cx="16" cy="16" r="12.5" fill="#FF4D4F" ${S}/><path d="M16 8.5v10" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><circle cx="16" cy="23.5" r="2.2" fill="#fff"/>`,
+  bauen: `<path d="M18.5 12.5L5.5 25.5l3 3 13-13" fill="#A9714B" ${S}/><path d="M13.5 8l5.5-4.5 9.5 9.5-4.5 5.5-3-3-3 1-3.5-3.5 1-3z" fill="#8D99AE" ${S}/>`,
+  tuer: `<path d="M6 4h13v24H6z" fill="#A9714B" ${S}/><circle cx="15.5" cy="16.5" r="1.6" fill="#FFC93C"/><path d="M19 16h10M25 11.5l4.5 4.5-4.5 4.5" fill="none" ${S} stroke-width="3"/>`,
+  // Emotes: acht Affen-Gesichter (12.3)
+  emo_lachen: `${FACE}<path d="M10.5 15.5q2-2.5 4 0M17.5 15.5q2-2.5 4 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M11 19.5q5 6.5 10 0z" fill="#C03A3C" ${S} stroke-width="2"/>`,
+  emo_staunen: `${FACE}<circle cx="12.5" cy="15" r="2.1" fill="#fff" ${S} stroke-width="1.6"/><circle cx="19.5" cy="15" r="2.1" fill="#fff" ${S} stroke-width="1.6"/><circle cx="12.5" cy="15" r=".9" fill="${K}"/><circle cx="19.5" cy="15" r=".9" fill="${K}"/><ellipse cx="16" cy="22" rx="2.3" ry="2.8" fill="#C03A3C" ${S} stroke-width="2"/>`,
+  emo_jubel: `<path d="M4 9l2.5-6M28 9l-2.5-6" stroke="#C98A4B" stroke-width="4" stroke-linecap="round"/>${FACE}<path d="M10.5 15q2-2.5 4 0M17.5 15q2-2.5 4 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M10.5 19q5.5 7.5 11 0z" fill="#C03A3C" ${S} stroke-width="2"/><path d="M27 18l1.5 1.5M5 18l-1.5 1.5" stroke="#FFC93C" stroke-width="2.4" stroke-linecap="round"/>`,
+  emo_traurig: `${FACE}<circle cx="12.5" cy="15.5" r="1.5" fill="${K}"/><circle cx="19.5" cy="15.5" r="1.5" fill="${K}"/><path d="M12.5 23.5q3.5-3.5 7 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M11 18.5q-1.5 2.5 0 3.5 1.5-1 0-3.5z" fill="#8ECAE6" stroke="${K}" stroke-width="1.2"/>`,
+  emo_grummel: `${FACE}<path d="M10 12.5l4.5 2M22 12.5l-4.5 2" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="16" r="1.4" fill="${K}"/><circle cx="19.5" cy="16" r="1.4" fill="${K}"/><path d="M12 22.5l2-1.2 2 1.2 2-1.2 2 1.2" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  emo_cool: `${FACE}<path d="M8.5 14h15" stroke="${K}" stroke-width="2.2"/><rect x="9" y="13" width="6.5" height="4.5" rx="2" fill="${K}"/><rect x="16.5" y="13" width="6.5" height="4.5" rx="2" fill="${K}"/><path d="M13 21.5q4 2.5 7-1" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,
+  emo_gruebeln: `${FACE}<path d="M10.5 12l4 .5M17.5 11.5q2-1.5 4 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="15" r="1.4" fill="${K}"/><circle cx="20" cy="14.5" r="1.4" fill="${K}"/><path d="M13 22l6-1.5" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="25.5" r="3" fill="#C98A4B" ${S} stroke-width="2"/>`,
+  emo_herz: `${FACE}<path d="M12.5 17.5c-2-1.4-3-2.5-3-3.7a1.6 1.6 0 0 1 3-.7 1.6 1.6 0 0 1 3 .7c0 1.2-1 2.3-3 3.7zM19.5 17.5c-2-1.4-3-2.5-3-3.7a1.6 1.6 0 0 1 3-.7 1.6 1.6 0 0 1 3 .7c0 1.2-1 2.3-3 3.7z" fill="#FF5C8A" stroke="${K}" stroke-width="1.2"/><path d="M12 20.5q4 4 8 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,
 };
 
 export type IconName = keyof typeof P | string;

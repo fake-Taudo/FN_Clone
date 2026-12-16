@@ -56,7 +56,7 @@ export function validMessage(raw: unknown): ClientMsg | null {
     case "chat": case "emote": return int(m.i) ? (m as ClientMsg) : null;
     case "mark": return num(m.x) && num(m.y) && MARK_KINDS.includes(m.kind as never) ? (m as ClientMsg) : null;
     case "pong": return num(m.ts) ? (m as ClientMsg) : null;
-    case "begin": case "again": case "lobby": case "leave": return m as ClientMsg;
+    case "begin": case "again": case "lobby": case "giveup": case "leave": return m as ClientMsg;
     default: return null;
   }
 }

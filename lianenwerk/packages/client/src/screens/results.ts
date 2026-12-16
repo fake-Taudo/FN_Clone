@@ -16,6 +16,8 @@ import { towerIconUrl } from "../ui/sprites";
 import { drawTowerIcon } from "../render/towerArt";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
+import { shapeSvg } from "../ui/coopBar";
+import type { PlayerShape } from "@sim/net/protocol";
 
 export type ResultEnd = "sieg" | "niederlage" | "aufgegeben";
 
@@ -31,6 +33,8 @@ export interface ResultsOptions {
   restart(): void;
   maps(): void;
   home(): void;
+  /** Koop (12.1 Nr. 6, 16.3): Beiträge je Spieler; Knöpfe Nochmal (Host), Lobby, Hauptmenü. */
+  coop?: { me: string; host: boolean; look(id: string): { name: string; farbe: string; form: PlayerShape } | undefined; lobby(): void } | null;
 }
 
 /** Farben je Schadensart für den Kreis (geprüft auf Farbsehschwäche, Reihenfolge fest wie DAMAGE_TYPES). */
@@ -78,22 +82,36 @@ export class ResultsView {
   private xpDone = false;
   private overlay: HTMLElement | null = null;
   private disposed = false;
+  private waitEl: HTMLElement | null = null;
   private onKey = (e: KeyboardEvent) => {
     if (this.overlay) { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); this.closeLevelUp(); } return; }
     if (e.key === "Escape" || e.key === " ") { if (!this.xpDone || this.cards.some((c) => !c.classList.contains("in"))) { e.preventDefault(); this.skip(); } }
   };
+
+  /** Koop: Der Host ist schon in der Lobby, Gäste kommen nach, sobald sie die Statistik gesehen haben. */
+  coopPhase(phase: "lobby" | "spiel" | "ende"): void {
+    if (this.waitEl && phase === "lobby") this.waitEl.textContent = "Der Host wartet in der Lobby. Komm nach, wenn du fertig bist.";
+  }
 
   constructor(private c: Content, private o: ResultsOptions) {
     const r = o.report;
     this.wrap = h("div", { class: "rs-wrap" });
     this.status = h("p", { class: "rs-status sr-only", attrs: { role: "status" } });
     this.skipBtn = button("rs-skip", icon("vorlauf") + "<span>Überspringen</span>", () => this.skip(), "Alles sofort zeigen");
-    const actions = h("div", { class: "rs-actions" },
-      button("big-btn", icon("teilen") + "<span>Teilen</span>", () => void this.share()),
-      button("big-btn primary", icon("neustart") + "<span>Nochmal</span>", () => o.restart()),
-      button("big-btn", icon("menue") + "<span>Kartenwahl</span>", () => o.maps()),
-      button("big-btn", icon("haus") + "<span>Hauptmenü</span>", () => o.home()),
-    );
+    const co = o.coop;
+    const actions = co
+      ? h("div", { class: "rs-actions" },
+        button("big-btn", icon("teilen") + "<span>Teilen</span>", () => void this.share()),
+        co.host ? button("big-btn primary", icon("neustart") + "<span>Nochmal</span>", () => o.restart(), "Gleiche Karte, gleiche Gruppe") : null,
+        button("big-btn" + (co.host ? "" : " primary"), icon("zusammen") + "<span>Lobby</span>", () => co.lobby(), "Zurück in die Lobby"),
+        button("big-btn", icon("haus") + "<span>Hauptmenü</span>", () => o.home(), "Raum verlassen"),
+        co.host ? null : (this.waitEl = h("p", { class: "rs-wait", attrs: { "aria-live": "polite" }, text: "Der Host entscheidet, ob es mit derselben Gruppe weitergeht." })))
+      : h("div", { class: "rs-actions" },
+        button("big-btn", icon("teilen") + "<span>Teilen</span>", () => void this.share()),
+        button("big-btn primary", icon("neustart") + "<span>Nochmal</span>", () => o.restart()),
+        button("big-btn", icon("menue") + "<span>Kartenwahl</span>", () => o.maps()),
+        button("big-btn", icon("haus") + "<span>Hauptmenü</span>", () => o.home()),
+      );
     this.el = h("div", { class: "results " + o.end, attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Statistik der Partie" } },
       h("div", { class: "rs-scroll" }, this.wrap), this.skipBtn, actions, this.status);
     this.el.addEventListener("pointerdown", (e) => {
@@ -104,7 +122,7 @@ export class ResultsView {
     });
 
     const sections = [
-      this.headCard(), this.xpCard(), this.coreCard(), this.mvpCard(), this.towerCard(), this.artCard(),
+      this.headCard(), this.xpCard(), this.coreCard(), this.teamCard(), this.mvpCard(), this.towerCard(), this.artCard(),
       this.historyCard(), this.leakCard(), this.killCard(), this.bossCard(),
     ].filter((x): x is HTMLElement => !!x);
     for (const sec of sections) { sec.classList.add("rs-card"); this.cards.push(sec); this.wrap.append(sec); }
@@ -244,14 +262,17 @@ export class ResultsView {
 
   private coreCard(): HTMLElement {
     const r = this.o.report;
-    const me = r.spieler[0];
+    const myId = this.o.coop?.me;
+    const me = (myId && r.spieler.find((p) => p.id === myId)) || r.spieler[0];
     const st = r.stats;
     const built = Object.values(st.gebaut).reduce((a, b) => a + b, 0);
+    const mine = me ? st.beitrag?.[me.id] : undefined;
     return h("section", { class: "rs-core" },
       h("h3", { html: icon("kern") + "<span>Kerne und Werkstatt</span>" }),
       h("div", { class: "rs-tiles" },
         tile("kern", "Verdient", fmtInt(me?.verdient || 0)),
         tile("verkaufen", "Ausgegeben", fmtInt(me?.ausgegeben || 0)),
+        this.o.coop ? tile("senden", "Verteilt / erhalten", `${fmtInt(mine?.gesendet || 0)} / ${fmtInt(mine?.erhalten || 0)}`) : null,
         tile("zahnrad", "Türme gebaut", fmtInt(built)),
         tile("stern", "Upgrades gekauft", fmtInt(st.upgrades)),
         tile("faehigkeit", "Fähigkeiten genutzt", fmtInt(st.faehigkeiten)),
@@ -260,6 +281,39 @@ export class ResultsView {
         st.geheilt ? tile("herz", "Herzbaum geheilt", fmtInt(st.geheilt)) : null,
       ),
     );
+  }
+
+  // ---------- Koop: Beiträge je Spieler (16.3) ----------
+
+  private teamCard(): HTMLElement | null {
+    const co = this.o.coop, r = this.o.report;
+    if (!co || r.spieler.length < 1) return null;
+    const rows = r.spieler.map((p) => {
+      const mine = r.tuerme.filter((t) => (t.owner || t.placer) === p.id);
+      const b = r.stats.beitrag?.[p.id];
+      return {
+        p, look: co.look(p.id),
+        schaden: mine.reduce((a, t) => a + t.schaden, 0),
+        huellen: mine.reduce((a, t) => a + t.huellen, 0),
+        geholfen: b?.geholfen || 0,
+        gesendet: b?.gesendet || 0,
+      };
+    });
+    const max = { schaden: 1, huellen: 1, geholfen: 1, gesendet: 1 };
+    for (const x of rows) for (const k of Object.keys(max) as (keyof typeof max)[]) max[k] = Math.max(max[k], x[k]);
+    const cols: { k: keyof typeof max; label: string; ic: string }[] = [
+      { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: "Hüllen", ic: "kern" },
+      { k: "geholfen", label: "Geholfene Upgrades", ic: "stern" }, { k: "gesendet", label: "Kerne verteilt", ic: "senden" },
+    ];
+    const table = h("div", { class: "tm-grid", attrs: { role: "table", "aria-label": "Beiträge je Spieler" } },
+      h("div", { class: "tm-row tm-head", attrs: { role: "row" } }, h("span", { attrs: { role: "columnheader" }, text: "Spieler" }), ...cols.map((c) => h("span", { attrs: { role: "columnheader" }, html: icon(c.ic) + `<small>${c.label}</small>` }))),
+      ...rows.map((x) => h("div", { class: "tm-row" + (x.p.id === co.me ? " me" : ""), attrs: { role: "row" }, style: { "--pc": x.look?.farbe || "#B8C0CC" } as Record<string, string> },
+        h("span", { class: "tm-who", attrs: { role: "rowheader" }, html: (x.look ? shapeSvg(x.look.form, x.look.farbe) : "") + "<b></b>" }),
+        ...cols.map((c) => h("span", { class: "tm-cell", attrs: { role: "cell", "aria-label": `${c.label}: ${fmtInt(x[c.k])}` } },
+          h("i", { class: "tm-bar", style: { "--k": (x[c.k] / max[c.k]).toFixed(4) } }), h("b", { text: compact(x[c.k]) }))))),
+    );
+    table.querySelectorAll(".tm-who b").forEach((el, i) => { el.textContent = rows[i].p.name + (rows[i].p.id === co.me ? " (du)" : ""); });
+    return h("section", { class: "rs-team" }, h("h3", { html: icon("zusammen") + "<span>Beiträge im Team</span>" }), table);
   }
 
   // ---------- MVP ----------

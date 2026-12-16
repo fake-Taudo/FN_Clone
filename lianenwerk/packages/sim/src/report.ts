@@ -19,6 +19,8 @@ export interface MatchReport {
   stats: MatchStats;
   /** Alle Türme der Partie, auch verkaufte. */
   tuerme: TowerRecord[];
+  /** Im Koop vom Host aufgegeben (zählt als Niederlage). */
+  aufgegeben?: boolean;
 }
 
 export function matchReport(g: Game): MatchReport {

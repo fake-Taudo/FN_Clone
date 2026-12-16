@@ -5,11 +5,13 @@ import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { PathId, TowerDef } from "@sim/types";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
+import type { PlayerShape } from "@sim/net/protocol";
 import { computeStats, statDiff } from "@sim/towerStats";
 import { DMG_NAME } from "./names";
 import { drawTowerIcon, PATH_COLOR } from "../render/towerArt";
 import { button, fmtInt, h } from "./dom";
 import { icon } from "./icons";
+import { shapeSvg } from "./coopBar";
 
 export interface PanelActions {
   upgrade(id: number, path: PathId): void;
@@ -20,6 +22,17 @@ export interface PanelActions {
   toast(text: string): void;
   /** Turm im Werkbuch nachschlagen (11.4). */
   book?(typ: string): void;
+  /** Koop: „Mitspieler dürfen helfen“ umschalten (12.2). */
+  share?(id: number, on: boolean): void;
+  /** Koop: herrenlosen Turm übernehmen (nur Host, 3.2). */
+  adopt?(id: number): void;
+}
+
+/** Koop-Sicht für das Panel: wer bin ich, bin ich Host, wie sehen die Spieler aus. */
+export interface PanelCoop {
+  me: string;
+  host: boolean;
+  look(id: string): { name: string; farbe: string; form: PlayerShape } | undefined;
 }
 
 const LOCK_TEXT = "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.";
@@ -41,6 +54,8 @@ export class TowerPanel {
   /** Upgrade-Bestätigung (13.5): aus, ab Stufe 4 oder immer. Zweiter Druck (oder Doppelklick) kauft. */
   confirmMode: UpgradeConfirm = "ab4";
   lastPointer: string = "mouse";
+  /** Koop-Rechte (12.2); im Solo null. */
+  coop: PanelCoop | null = null;
 
   constructor(private c: Content, private act: PanelActions) {
     this.body = h("div", { class: "tp-body" });
@@ -95,7 +110,8 @@ export class TowerPanel {
     const v = this.view!, def = this.def;
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen]);
+    const co = this.coop;
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen, v.owner, v.shared, co ? [co.me, co.host] : 0]);
     if (key === this.key) return;
     this.key = key;
     const b = this.body;
@@ -109,6 +125,8 @@ export class TowerPanel {
     const info = button("tp-close tp-info-btn" + (this.infoOpen ? " on" : ""), icon("info"), () => { this.infoOpen = !this.infoOpen; this.key = ""; this.render(); }, this.infoOpen ? "Werte ausblenden" : "Werte und Beschreibung");
     info.setAttribute("aria-expanded", String(this.infoOpen));
     b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), info, close));
+    const mine = this.mine(v), tune = this.canTune(v);
+    if (co) b.append(this.ownerLine(v, co));
     if (this.infoOpen) {
       const info = infoBlock(def, v);
       if (this.act.book) info.append(button("tp-book", icon("buch") + "<span>Im Werkbuch</span>", () => this.act.book!(def.id), "Im Werkbuch nachschlagen (H)"));
@@ -120,7 +138,7 @@ export class TowerPanel {
       const row = h("div", { class: "tp-targets", attrs: { role: "radiogroup", "aria-label": "Zielmodus" } });
       if (v.targetModes.length > 4) row.classList.add("many");
       for (const m of v.targetModes) {
-        const btn = button("tp-tgt" + (v.target === m ? " on" : ""), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => this.act.target(v.id, m), "Ziel: " + TARGET_NAME[m] + " (Tab)");
+        const btn = button("tp-tgt" + (v.target === m ? " on" : "") + (tune ? "" : " ro"), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); }, "Ziel: " + TARGET_NAME[m] + " (Tab)");
         btn.setAttribute("role", "radio");
         btn.setAttribute("aria-checked", String(v.target === m));
         row.append(btn);
@@ -144,6 +162,9 @@ export class TowerPanel {
         actionEl = h("div", { class: "tp-up max", html: icon("stern") + "<span>Voll ausgebaut</span>" });
       } else if (!next.ok) {
         actionEl = button("tp-up locked", icon("schloss") + "<span>Gesperrt</span>", () => this.act.toast(LOCK_TEXT), LOCK_TEXT);
+      } else if (!tune) {
+        const up = ups[lv];
+        actionEl = button("tp-up foreign", `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${esc(up.name)}</span><span class="tp-up-price">${icon("schloss")}<b>${fmtInt(next.price)}</b></span>`, () => this.act.toast(this.notYours(v)), this.notYours(v));
       } else {
         const up = ups[lv];
         const poor = this.kerne < next.price;
@@ -170,7 +191,7 @@ export class TowerPanel {
     // Fähigkeit + Verkaufen
     const foot = h("div", { class: "tp-foot" });
     this.abilBtn = null;
-    if (v.abilityUnlocked) {
+    if (v.abilityUnlocked && mine) {
       this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}<span><b>${esc(def.aktiv.name)}</b><small class="ab-cd">bereit</small></span>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
       foot.append(this.abilBtn);
     }
@@ -180,13 +201,41 @@ export class TowerPanel {
       if (maxTier >= 4 && !sellArmed) { this.arm("sell"); return; }
       this.act.sell(v.id);
     }, "Verkaufen (Entf)");
-    foot.append(sell);
-    b.append(foot);
+    if (mine) foot.append(sell);
+    if (co && mine && this.act.share) {
+      const sh = button("tp-share" + (v.shared ? " on" : ""), `<i class="sw"></i><span>Mitspieler dürfen helfen</span>`, () => this.act.share!(v.id, !v.shared), "Mitspieler dürfen hier Upgrades mit eigenem Geld kaufen und den Zielmodus ändern");
+      sh.setAttribute("role", "switch");
+      sh.setAttribute("aria-checked", String(v.shared));
+      foot.append(sh);
+    }
+    if (co && !v.owner) {
+      if (co.host && this.act.adopt) foot.append(button("tp-adopt", icon("krone") + "<span>Übernehmen</span>", () => this.act.adopt!(v.id), "Herrenlosen Turm übernehmen"));
+      else foot.append(h("p", { class: "tp-note", text: "Der Host kann diesen Turm übernehmen." }));
+    }
+    if (foot.childElementCount) b.append(foot);
     b.append(h("div", { class: "tp-stats" },
       h("span", { html: `Hüllen <b>${fmtInt(v.counters.huellen)}</b>` }),
       h("span", { html: `Schaden <b>${fmtInt(v.counters.schaden)}</b>` }),
       h("span", { html: `${icon("kern")}<b>${fmtInt(v.counters.kerne)}</b>` }),
     ));
+  }
+
+  /** Eigener Turm (im Solo immer). */
+  mine(v: TowerView): boolean { return !this.coop || v.owner === this.coop.me; }
+  /** Upgrades und Zielmodus: Besitzer oder Helfer bei „Mitspieler dürfen helfen“ (12.2). */
+  canTune(v: TowerView): boolean { return this.mine(v) || (!!v.owner && v.shared); }
+
+  private notYours(v: TowerView): string {
+    if (!v.owner) return "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.";
+    const name = this.coop?.look(v.owner)?.name || "jemand anderem";
+    return v.shared ? `Das darf nur ${name}.` : `Das ist der Turm von ${name}. Bitte darum, „Mitspieler dürfen helfen“ einzuschalten.`;
+  }
+
+  private ownerLine(v: TowerView, co: PanelCoop): HTMLElement {
+    const look = v.owner ? co.look(v.owner) : undefined;
+    const text = !v.owner ? "Herrenlos" : v.owner === co.me ? (v.shared ? "Dein Turm · Mitspieler helfen mit" : "Dein Turm") : `Gehört ${look?.name || "?"}` + (v.shared ? " · du darfst helfen" : "");
+    const dot = h("span", { class: "tp-owner-ic", html: look ? shapeSvg(look.form, look.farbe) : icon("schloss") });
+    return h("div", { class: "tp-owner" + (v.owner ? "" : " none") }, dot, h("span", { text }));
   }
 
   private arm(what: string): void {
@@ -199,6 +248,7 @@ export class TowerPanel {
   tryUpgrade(p: PathId, stufe: number): void {
     const v = this.view;
     if (!v) return;
+    if (!this.canTune(v)) { this.act.toast(this.notYours(v)); return; }
     const next = v.next[p];
     if (!next) return;
     if (!next.ok) { this.act.toast(LOCK_TEXT); return; }
@@ -213,6 +263,7 @@ export class TowerPanel {
   trySell(): void {
     const v = this.view;
     if (!v) return;
+    if (!this.mine(v)) { this.act.toast(this.notYours(v)); return; }
     const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "sell";
     if (maxTier >= 4 && !armedHere) { this.arm("sell"); this.act.toast("Stufe 4 oder höher: Zum Verkaufen nochmal drücken."); return; }

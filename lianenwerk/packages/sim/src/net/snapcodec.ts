@@ -123,6 +123,8 @@ export class SnapDecoder {
     }
     if (sec & S_MAP) { m.mapT = r.f32(); m.mapTick = T; }
     if (sec & S_ALARM) { m.alarmT = r.f32(); m.mapTick = T; }
+    // Schlüsselbild: Stand der Uhr unverändert plus sein Alter in Ticks, damit der Spiegel Byte für Byte gleich bleibt
+    if (key && sec & (S_MAP | S_ALARM)) m.mapTick = T - r.uv();
     // Rostlinge
     this.removals(r, m.en);
     for (let n = r.uv(); n > 0; n--) {
@@ -241,6 +243,8 @@ export class SnapEncoder {
   readonly dec: SnapDecoder;
   private ev: EventCodec;
   private w = new ByteWriter(16384);
+  /** Zuletzt verglichene HUD-Objekte: Die Rundenvorschau ist zwischengespeichert, dieselbe Referenz muss nicht erneut als JSON verglichen werden. */
+  private hudRef: Record<string, unknown> = {};
   lastTowerVersion = -1;
 
   constructor(c: Content) {
@@ -263,8 +267,11 @@ export class SnapEncoder {
     const patch: Record<string, unknown> = {};
     let hudN = 0;
     for (const k of Object.keys(hud)) {
-      const j = JSON.stringify(hud[k]);
-      if (m.hudJson[k] !== j) { patch[k] = hud[k]; hudN++; }
+      const v = hud[k];
+      if (v !== null && typeof v === "object" && this.hudRef[k] === v && k in m.hudJson) continue;
+      this.hudRef[k] = v;
+      const j = JSON.stringify(v);
+      if (m.hudJson[k] !== j) { patch[k] = v; hudN++; }
     }
     let tow: { u: TowerView[]; r: number[] } | null = null;
     if (s.towers) {
@@ -447,8 +454,8 @@ export function writeKeyframe(m: Mirror): Uint8Array {
   w.u8((hud ? S_HUD : 0) | S_TOW | S_MAP | S_ALARM);
   if (hud) w.str(JSON.stringify(hud));
   w.str(JSON.stringify({ u: [...m.towers.values()], r: [] }));
-  // Uhr auf den Kopf-Tick umrechnen (der Client setzt mapTick = T)
-  w.f32(m.mapTAt(T)); w.f32(m.alarmAt(T));
+  // Uhr wie gespeichert, dazu ihr Alter (ein Umrechnen auf T würde durch Rundung vom Server-Spiegel abweichen)
+  w.f32(m.mapT); w.f32(m.alarmT); w.uv(Math.max(0, T - m.mapTick));
   w.uv(0); w.uv(m.en.size);
   for (const e of m.en.values()) {
     w.uv(e.id); w.uv(B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX);

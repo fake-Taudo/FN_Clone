@@ -207,3 +207,54 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
   - 8 zu Level und XP;
   - 7 zu Spielstand und Partiebericht;
   - 8 zu Werkbuch-Texten und Statistik.
+
+## Phase 7 · Koop (fertig)
+
+- 2026-12-16: Simulation für Koop (Phase 7a):
+  - Eigene Kerne je Spieler, Kerne senden, „Mitspieler dürfen helfen“ je Turm.
+  - Herrenlose Türme nach 120 s, Übernahme durch den Host.
+  - Freischaltungen je Spieler, Beute „Verursacher“ oder „Gleichmäßig geteilt“, Beiträge je Spieler, KoopFaktor und KoopXP.
+- 2026-12-16: Netzprotokoll (Phase 7b):
+  - Binäre Delta-Snapshots mit Vorhersage, Schlüsselbilder, Ereignisse mit eigenem Schema.
+  - JSON-Steuernachrichten für Lobby, Befehle, Chat, Emotes und Marker.
+- 2026-12-16: Server (Phase 7c):
+  - Räume mit Einladungscode und Link, Lobby mit Host-Rechten (Karte, Modus, Beute, Entfernen, Start).
+  - Befehle mit laufender Nummer, Wiederverbinden mit Token, Host-Wechsel, Grenzen für Befehle, ungültige Nachrichten und Räume.
+  - Namensfilter mit Blockliste, `/health`, `render.yaml`.
+  - Der Render-Dienst konnte noch nicht angelegt werden: Das Konto hat das Limit von 25 Diensten erreicht.
+- 2026-12-16: Koop im Spiel (Phase 7d):
+  - Einstieg „Zusammen spielen“ mit Raum erstellen und beitreten; Code-Feld mit Einfügen; „Server wird geweckt …“ mit Ranka und Fortschrittsbalken.
+  - Lobby mit vier Plätzen (Farbe und Form), Bereit-Haken, Ping, Code kopieren, Link teilen, Einstellungen für den Host.
+  - Spielerleiste im HUD mit Kerne-Senden (Schnellwahl, Regler, fliegende Münzen, Protokollzeile) und Schnell-Chat mit 16 Sätzen und 8 Affen-Emotes.
+  - Ping-Marker per Radialmenü, Besitzerringe in Spielerfarbe und -form, Wunsch-Geister beim Bauen.
+  - Turm-Panel mit Besitzer, Helfen-Schalter und Übernehmen.
+  - Gäste sehen „Bereit?“ statt „Los!“, Pause und Vorlauf nur beim Host.
+  - Hinweis „Verbindung verloren“ mit Versuchszähler und automatischem Wiederverbinden (1, 2, 4, 8 s).
+  - Aufgeben für den Host, Statistik mit „Beiträge im Team“, Nochmal, Lobby, Hauptmenü.
+  - Datenschutz-Abschnitt „Zusammen spielen“ auf der Info-Seite.
+- 2026-12-16: Prüfung und Tests (Phase 7e):
+  - Mit Playwright geprüft (Desktop 1280 × 720, iPhone 13 hoch und quer), mit zwei und drei Spielern, ohne Konsolenfehler:
+    - Beitritt per Link, Bereit, Start;
+    - Turmbau beider Seiten, Kerne senden, Chat und Emote, Ping-Marker;
+    - fremder und geteilter Turm im Panel;
+    - Pause durch den Host, Trennen und Wiederverbinden;
+    - Aufgeben, zurück in die Lobby, zweite Partie.
+  - Korrekturen:
+    - Der Startknopf der Lobby lag auf 720 Pixel Höhe unter dem Rand. Das Kartenbild ist jetzt niedriger.
+    - Das Schnell-Chat-Fenster war abgeschnitten.
+    - In der Spielerleiste wurden Namen durch „(du)“ gekürzt.
+    - Auf Handys quer verdeckte die Spielerleiste den Weg; sie ist dort jetzt kompakt.
+  - Pflichttests (12.5) in `tests/coopnet.test.ts`:
+    - Mehrclient: 4 Bots, zufällige Befehle über 20 Runden. Keine Abstürze, keine negativen Kerne, alle Spiegel Byte für Byte gleich dem Server.
+    - Chaos: harte Trennungen mit Wiederverbinden, doppelte, verspätete und alte Befehle. Kein Befehl wird doppelt ausgeführt, alle landen beim gleichen Stand.
+    - Last: 50 Räume à 4 Bots, Server-Tick im Mittel etwa 5 ms (Ziel unter 8 ms).
+  - Gefunden und behoben:
+    - Ein gemeinsamer Zwischenspeicher für die Rundenvorschau rechnete bei vielen Räumen ständig neu (15,8 ms je Tick, jetzt etwa 5 ms).
+    - Das Schlüsselbild rundete die Karten-Uhr anders als der Server-Spiegel (jetzt exakt, Protokollversion 2).
+    - Die Emote-Icons fielen durch die Icon-Prüfung, weil ihr Name zusammengesetzt wird. Die Prüfung kennt jetzt alle acht.
+    - Im Mehrclient-Test konnte ein Bot durch Pech im Zufallsspiel alle Kerne verschenken und danach nie mehr bauen. Jeder Bot bekommt jetzt eine feste Eröffnung. Der Test war unter Last 8 von 8 Mal grün, der Chaos-Test ebenso.
+  - Unter voller Parallel-Last des ganzen Testlaufs liegt der Lasttest bei etwa 7 ms je Tick, allein bei etwa 5 ms.
+- Tests: 291/291 grün. Neu sind 24 Tests:
+  - 9 zu Server, Räumen und Rechten;
+  - 3 Koop-Pflichttests;
+  - 12 zu Koop-Regeln in der Simulation und zum Netz-Codec.

@@ -14,6 +14,7 @@ import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./w
 import { MapFxView, gondolaBasket } from "./map/mapFx";
 import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
+import { MARK_SECONDS, MARK_TEXT, type MarkKind, type PlayerShape } from "@sim/net/protocol";
 
 /** Sprunghöhe in Welt-Pixeln (R23, W2). */
 const JUMP_PX = 46;
@@ -27,6 +28,12 @@ export const ENEMY_VIS = 1.45;
 export const TOWER_VIS = 1.25;
 
 export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean; reason: string | null }
+/** Koop: Farbe und Form eines Spielers (12.1). */
+export interface OwnerLook { farbe: string; form: PlayerShape; name: string }
+/** Koop: Ping-Marker auf der Karte (12.3); t0 in Sekunden (performance.now). */
+export interface MapMark { x: number; y: number; kind: MarkKind; farbe: string; form: PlayerShape; name: string; t0: number }
+/** Koop: gesendeter, vom Server noch nicht bestätigter Turm (12.4). */
+export interface Wish { def: TowerDef; x: number; y: number }
 
 /** Was der Renderer pro Frame wissen muss (die Sitzung stellt es bereit). */
 export interface SceneState {
@@ -42,6 +49,10 @@ export interface SceneState {
   placing: boolean;
   /** Zielpunkt-Wahl (Fähigkeit/Manuell): Position, Turm, Wirkradius. */
   aim: { x: number; y: number; tower: TowerView; r: number } | null;
+  /** Koop: Besitzer der Türme (Ring in Spielerfarbe am Sockel). Fehlt im Solo. */
+  owners?: Map<string, OwnerLook> | null;
+  marks?: MapMark[];
+  wishes?: Wish[];
 }
 
 interface Sprite { cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number }
@@ -273,9 +284,11 @@ export class Renderer {
     // Reichweitenkreis des gewählten Turms und Räumfortschritt
     const sel = S.selected !== null ? S.towers.find((t) => t.id === S.selected) : undefined;
     if (sel) {
+      // Koop: Reichweitenring in der Farbe des Besitzers (im Farbenblind-Modus bleibt das Zeichen der Kreisart)
+      const own = S.owners && !this.colorblind ? S.owners.get(sel.owner)?.farbe : undefined;
       if (sel.support) this.drawRange(c, sel.x, sel.y, sel.aura, 0, "#FFD23F", 0.2);
       else {
-        this.drawRange(c, sel.x, sel.y, sel.range, sel.minRange, "#FFFFFF", 0.16);
+        this.drawRange(c, sel.x, sel.y, sel.range, sel.minRange, own || "#FFFFFF", 0.16);
         if (sel.aura > 0) this.drawRange(c, sel.x, sel.y, sel.aura, 0, "#FFD23F", 0.07);
       }
     }
@@ -319,7 +332,7 @@ export class Renderer {
     order.sort((a, b) => a.y - b.y);
 
     for (const it of order) {
-      if (it.kind === 0) this.drawTowerAt(c, S.towers[it.i], snap, now, ext, S.speed);
+      if (it.kind === 0) this.drawTowerAt(c, S.towers[it.i], snap, now, ext, S.speed, S.owners);
       else if (it.kind === 1 && snap) this.drawEnemyAt(c, snap, it.i, now, ext);
       else if (it.kind === 2) { const t = this.treeSprites[it.i]; this.blit(c, t.sp, t.x, t.y); }
       else if (it.kind === 3) {
@@ -374,7 +387,9 @@ export class Renderer {
     this.fx.draw(c, this.ppu);
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
+    if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
     if (S.ghost) this.drawGhost(c, S.ghost, now);
+    if (S.marks) for (const m of S.marks) this.drawMark(c, m, now);
     if (S.aim) {
       const A = S.aim;
       if (A.tower.range < 900) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
@@ -598,7 +613,7 @@ export class Renderer {
     }
   }
 
-  private drawTowerAt(c: Ctx, t: TowerView, snap: Snapshot | null, now: number, ext: number, speed: number): void {
+  private drawTowerAt(c: Ctx, t: TowerView, snap: Snapshot | null, now: number, ext: number, speed: number, owners?: Map<string, OwnerLook> | null): void {
     const def = this.c.tower.get(t.typ);
     if (!def) return;
     const o = this.twIndex.get(t.id);
@@ -622,6 +637,7 @@ export class Renderer {
     const stun = snap && o !== undefined ? snap.tw[o + 5] : 0;
     const act = snap && o !== undefined ? snap.tw[o + 4] : 0;
     const R = t.r * CELL * TOWER_VIS;
+    if (owners) this.drawOwnerRing(c, t, R, owners.get(t.owner));
     if (act > 0) {
       c.strokeStyle = rgba("#9B5DE5", 0.55 + 0.25 * Math.sin(now * 10)); c.lineWidth = 4;
       ellipse(c, t.x * CELL, t.y * CELL + 4, R * 1.15, R * 0.5); c.stroke();
@@ -640,6 +656,92 @@ export class Renderer {
         c.closePath(); c.fill(); c.stroke();
       }
     }
+  }
+
+  /** Koop: Ring in Spielerfarbe am Sockel, vorn die Form des Spielers; herrenlose Türme grau gestrichelt (12.1, 3.2). */
+  private drawOwnerRing(c: Ctx, t: TowerView, R: number, look: OwnerLook | undefined): void {
+    const x = t.x * CELL, y = t.y * CELL + 4, rx = R * 1.12, ry = R * 0.48;
+    c.lineWidth = 7; c.strokeStyle = rgba(INK, 0.55);
+    ellipse(c, x, y, rx, ry); c.stroke();
+    if (!look) {
+      c.lineWidth = 3.5; c.strokeStyle = "#B8C0CC"; c.setLineDash([7, 6]);
+      ellipse(c, x, y, rx, ry); c.stroke(); c.setLineDash([]);
+      return;
+    }
+    c.lineWidth = 3.5; c.strokeStyle = look.farbe;
+    ellipse(c, x, y, rx, ry); c.stroke();
+    drawShape(c, look.form, x, y + ry, 6.5, look.farbe);
+    if (t.shared) {
+      // Mitspieler dürfen helfen: kleine Hand-Markierung als zweiter Punkt am Ring
+      c.fillStyle = "#FFF6E5"; c.strokeStyle = INK; c.lineWidth = 2;
+      c.beginPath(); c.arc(x + rx * 0.82, y + ry * 0.58, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(x + rx * 0.82 - 2.5, y + ry * 0.58); c.lineTo(x + rx * 0.82 + 2.5, y + ry * 0.58); c.moveTo(x + rx * 0.82, y + ry * 0.58 - 2.5); c.lineTo(x + rx * 0.82, y + ry * 0.58 + 2.5); c.stroke();
+    }
+  }
+
+  /** Wunsch-Geist: halbtransparent, bis der Server den Turm bestätigt (12.4). */
+  private drawWish(c: Ctx, w: Wish, now: number): void {
+    const r = { klein: 0.45, mittel: 0.6, gross: 0.8 }[w.def.fussabdruck] * CELL;
+    c.strokeStyle = rgba("#FFFFFF", 0.8); c.lineWidth = 2.5; c.setLineDash([6, 5]);
+    ellipse(c, w.x * CELL, w.y * CELL, r, r * 0.75); c.stroke(); c.setLineDash([]);
+    c.save();
+    c.translate(w.x * CELL, w.y * CELL);
+    c.globalAlpha = 0.45 + 0.1 * Math.sin(now * 8);
+    drawTower(c, w.def, r * TOWER_VIS, { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true });
+    c.restore();
+  }
+
+  /** Ping-Marker (12.3): Stecknadel in Spielerfarbe mit Zeichen, pulsierender Ring, Beschriftung; 3 s sichtbar. */
+  private drawMark(c: Ctx, m: MapMark, now: number): void {
+    const age = now - m.t0;
+    if (age < 0 || age > MARK_SECONDS) return;
+    const x = m.x * CELL, y = m.y * CELL;
+    const fade = Math.min(1, (MARK_SECONDS - age) / 0.5);
+    const pop = Math.min(1, age / 0.18);
+    c.save();
+    c.globalAlpha = fade;
+    for (let i = 0; i < 2; i++) {
+      const k = ((age * 1.4 + i * 0.5) % 1);
+      c.strokeStyle = rgba(m.farbe, 1 - k); c.lineWidth = 4;
+      ellipse(c, x, y, 18 + k * 60, (18 + k * 60) * 0.55); c.stroke();
+    }
+    const by = y - 34 * pop - 8 * Math.abs(Math.sin(age * 5)) * (1 - age / MARK_SECONDS);
+    // Nadel
+    c.fillStyle = m.farbe; c.strokeStyle = INK; c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.bezierCurveTo(x - 6, by + 18, x - 22, by + 8, x - 22, by - 8);
+    c.arc(x, by - 8, 22, Math.PI, 0);
+    c.bezierCurveTo(x + 22, by + 8, x + 6, by + 18, x, y);
+    c.closePath(); c.fill(); c.stroke();
+    // Zeichen
+    c.fillStyle = INK; c.strokeStyle = INK; c.lineWidth = 4.5; c.lineCap = "round";
+    const cy = by - 8;
+    if (m.kind === "achtung") {
+      c.beginPath(); c.moveTo(x, cy - 11); c.lineTo(x, cy + 3); c.stroke();
+      c.beginPath(); c.arc(x, cy + 10, 2.8, 0, Math.PI * 2); c.fill();
+    } else if (m.kind === "bauen") {
+      c.beginPath(); c.moveTo(x - 10, cy); c.lineTo(x + 10, cy); c.moveTo(x, cy - 10); c.lineTo(x, cy + 10); c.stroke();
+    } else {
+      c.beginPath(); c.arc(x, cy - 4, 7, Math.PI * 1.1, Math.PI * 0.45); c.stroke();
+      c.beginPath(); c.moveTo(x + 1, cy + 3); c.lineTo(x, cy + 5); c.stroke();
+      c.beginPath(); c.arc(x, cy + 11, 2.8, 0, Math.PI * 2); c.fill();
+    }
+    // Beschriftung
+    const label = `${MARK_TEXT[m.kind]} · ${m.name}`;
+    const fs = Math.max(16, 14 / this.ppu);
+    c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
+    const tw = c.measureText(label).width;
+    const w = tw + fs * 1.9;
+    let lx = x - w / 2;
+    lx = Math.max(6, Math.min(WORLD_W - w - 6, lx));
+    const ly = Math.max(6, by - 40 - fs * 1.7);
+    rrect(c, lx, ly, w, fs * 1.6, fs * 0.5);
+    c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    drawShape(c, m.form, lx + fs * 0.7, ly + fs * 0.8, fs * 0.3, m.farbe);
+    c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(label, lx + fs * 1.4 + tw / 2, ly + fs * 0.82);
+    c.restore();
   }
 
   setAccess(contrast: boolean, colorblind: boolean): void { this.hiContrast = contrast; this.colorblind = colorblind; }
@@ -725,4 +827,15 @@ export class Renderer {
       c.fillText(g.reason, bx + w / 2, by + fs * 0.98);
     }
   }
+}
+
+/** Form eines Spielers (Kreis, Quadrat, Dreieck, Stern) mit dunkler Kontur. */
+export function drawShape(c: Ctx, form: PlayerShape, x: number, y: number, r: number, color: string): void {
+  c.fillStyle = color; c.strokeStyle = INK; c.lineWidth = 2.2;
+  c.beginPath();
+  if (form === "kreis") c.arc(x, y, r, 0, Math.PI * 2);
+  else if (form === "quadrat") c.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+  else if (form === "dreieck") { c.moveTo(x, y - r * 1.15); c.lineTo(x + r * 1.1, y + r * 0.8); c.lineTo(x - r * 1.1, y + r * 0.8); c.closePath(); }
+  else for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.5 : r * 1.2; const a = (k * Math.PI) / 5 - Math.PI / 2; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  c.closePath(); c.fill(); c.stroke();
 }

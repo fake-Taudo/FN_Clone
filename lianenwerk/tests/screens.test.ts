@@ -6,6 +6,7 @@ import { loadContent } from "@sim/data";
 import { FIELD_W, MapRuntime } from "@sim/map";
 import { hasIcon } from "../packages/client/src/ui/icons";
 import { OPEN_FIELD, OPERATOR } from "../packages/client/src/appInfo";
+import { EMOTES } from "@sim/net/protocol";
 import { SCENE_MAP_ID, sceneSlots } from "../packages/client/src/render/menuScene";
 import config from "../config.json";
 
@@ -26,6 +27,8 @@ describe("Oberfläche", () => {
       const src = readFileSync(f, "utf8");
       for (const m of src.matchAll(/icon\("([a-zA-Z_]+)"/g)) if (!hasIcon(m[1])) missing.push(`${m[1]} in ${f.slice(SRC.length + 1)}`);
     }
+    // zusammengesetzte Namen: Affen-Gesichter im Schnell-Chat (12.3)
+    for (const e of EMOTES) if (!hasIcon(`emo_${e.id}`)) missing.push(`emo_${e.id} (Emote)`);
     expect(missing).toEqual([]);
   });
 

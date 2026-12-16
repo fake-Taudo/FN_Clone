@@ -13,3 +13,20 @@ export const OPERATOR: Operator = {
 
 /** Text, der erscheint, solange eine Angabe fehlt. */
 export const OPEN_FIELD = "Vom Betreiber auszufüllen";
+
+/** Adresse des Koop-Servers (12.4). Auf localhost der lokale Entwicklungsserver, mit ?server=… frei wählbar. */
+export function koopServerUrl(loc: Pick<Location, "hostname" | "search"> = location): string {
+  const q = new URLSearchParams(loc.search).get("server");
+  if (q && /^wss?:\/\/[^\s]+$/.test(q)) return q;
+  if (loc.hostname === "localhost" || loc.hostname === "127.0.0.1") return `ws://${loc.hostname}:8787/ws`;
+  return String((config as { KOOP_SERVER?: string }).KOOP_SERVER || "wss://lianenwerk-koop.onrender.com/ws");
+}
+
+/** Gesundheitsseite zum Server: ws→http, wss→https, Pfad /health. */
+export function healthUrl(ws: string): string {
+  const u = new URL(ws);
+  u.protocol = u.protocol === "wss:" ? "https:" : "http:";
+  u.pathname = "/health";
+  u.search = "";
+  return u.toString();
+}

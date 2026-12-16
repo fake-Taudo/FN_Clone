@@ -86,13 +86,17 @@ function about(): HTMLElement[] {
 function privacy(): HTMLElement[] {
   return [
     sec("Kurz gesagt",
-      p("Lianenwerk sammelt keine persönlichen Daten. Es gibt keine Tracker, keine Werbung, keine Analyse-Werkzeuge und keine Skripte oder Schriften von fremden Servern."),
+      p("Lianenwerk sammelt keine persönlichen Daten und braucht kein Konto. Es gibt keine Tracker, keine Werbung, keine Analyse-Werkzeuge und keine Skripte oder Schriften von fremden Servern."),
     ),
     sec("Was gespeichert wird",
       p(`Was Lianenwerk speichert, zum Beispiel deine Einstellungen, liegt im lokalen Speicher deines Browsers unter Schlüsseln, die mit „${PREFIX}“ beginnen. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit unter Einstellungen → Daten löschen oder als Datei sichern.`),
     ),
     sec("Beim Laden der Seite",
       p("Wenn du Lianenwerk öffnest, ruft dein Browser die Spieldateien vom Server des Betreibers ab. Dabei verarbeitet der Hosting-Anbieter technisch nötige Angaben wie deine IP-Adresse, um die Dateien auszuliefern. Lianenwerk selbst wertet diese Angaben nicht aus."),
+    ),
+    sec("Zusammen spielen",
+      p("Nur wenn du „Zusammen spielen“ wählst, verbindet sich das Spiel mit dem Koop-Server. Der Server bekommt dabei deinen Spielernamen, welche Türme du freigeschaltet hast, und deine Befehle im Raum (Türme bauen, Kerne senden, Schnell-Chat, Marker). Freien Text gibt es nicht."),
+      p("Räume liegen nur im Arbeitsspeicher des Servers und verschwinden, sobald alle gegangen sind (spätestens nach 30 Minuten ohne Spieler). Nichts davon wird auf Dauer gespeichert oder ausgewertet. Wie beim Laden der Seite sieht der Hosting-Anbieter technisch nötige Verbindungsdaten wie deine IP-Adresse."),
     ),
     sec("Verantwortlich",
       h("p", {}, field(OPERATOR.name)),

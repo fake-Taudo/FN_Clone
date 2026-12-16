@@ -1,5 +1,5 @@
 // Hauptmenü (13.1 Nr. 2): prozedurales Logo, lebendige Szene im Hintergrund, große Knöpfe.
-// „Fortsetzen“ nur mit Spielstand (16.2). „Zusammen spielen“ kommt mit dem Koop (Phase 7).
+// „Fortsetzen“ nur mit Spielstand (16.2). „Zusammen spielen“ führt in den Koop (12.1).
 import type { Content } from "@sim/content";
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
@@ -13,6 +13,7 @@ import { APP_VERSION } from "../appInfo";
 
 export interface MainMenuActions {
   play: () => void;
+  coop: () => void;
   resume: (save: SaveFile) => void;
   book: () => void;
   profile: () => void;
@@ -56,9 +57,11 @@ export class MainMenu {
     const p = profile.value;
     const title = masterTitle(profile.pr, p.meister);
     const badge = button("mm-profile", icon("profil") + `<span><b>${esc(p.name)}</b><small>Level ${p.level}${title ? " · " + esc(title) : ""}</small></span>`, () => this.act.profile(), `Profil: ${p.name}, Level ${p.level}`);
+    const coop = button("big-btn mm-coop", icon("zusammen") + "<span>Zusammen spielen</span>", () => this.act.coop(), "Zusammen spielen: Koop für bis zu 4 Spieler");
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
       play,
       resume,
+      coop,
       h("div", { class: "mm-row" },
         button("big-btn", icon("buch") + "<span>Werkbuch</span>", () => this.act.book()),
         button("big-btn", icon("profil") + "<span>Profil</span>", () => this.act.profile()),

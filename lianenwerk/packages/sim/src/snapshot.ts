@@ -46,6 +46,8 @@ export interface TowerView {
   y: number;
   r: number;
   owner: string;
+  /** Koop: Mitspieler dürfen helfen (Upgrades mit eigenem Geld, Zielmodus). */
+  shared: boolean;
   levels: Record<PathId, number>;
   target: TargetMode;
   invested: number;
@@ -121,7 +123,7 @@ export function towerViews(g: Game): TowerView[] {
       next[p] = stufe > 5 ? null : { price: g.upgradeCost(t, p, stufe), ok: can.ok, grund: can.grund };
     }
     return {
-      id: t.id, typ: t.def.id, x: t.x, y: t.y, r: t.r, owner: t.owner, levels: { ...t.levels }, target: t.target,
+      id: t.id, typ: t.def.id, x: t.x, y: t.y, r: t.r, owner: t.owner, shared: t.shared, levels: { ...t.levels }, target: t.target,
       invested: t.invested, sell: g.sellFor(t), range: t.range, minRange: t.stats.minReichweite,
       support: t.isSupport, aura: auraOf(t),
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
@@ -140,11 +142,15 @@ function auraOf(t: Tower): number {
   return t.isSupport ? s.auraRadius || t.range : 0;
 }
 
-let previewCache: { key: string; cur: RoundPreview | null; next: RoundPreview | null } = { key: "", cur: null, next: null };
+/** Rundenvorschau je Partie zwischenspeichern: Der Server führt viele Partien nebeneinander, ein gemeinsamer Speicher würde ständig neu rechnen. */
+const previews = new WeakMap<Game, { round: number; cur: RoundPreview | null; next: RoundPreview | null }>();
 
 export function makeHud(g: Game): Hud {
-  const key = g.map.def.id + g.mode.id + g.runSeed + ":" + g.round;
-  if (previewCache.key !== key) previewCache = { key, cur: g.previewFor(g.round), next: g.previewFor(g.round + 1) };
+  let previewCache = previews.get(g);
+  if (!previewCache || previewCache.round !== g.round) {
+    previewCache = { round: g.round, cur: g.previewFor(g.round), next: g.previewFor(g.round + 1) };
+    previews.set(g, previewCache);
+  }
   const total = g.plan ? g.plan.spawns.length : 0;
   return {
     lives: g.lives,

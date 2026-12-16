@@ -170,6 +170,14 @@ describe("Koop-Server: Partie", () => {
     expect(host.last("emote")).toEqual({ t: "emote", from: "p2", i: 7 });
     expect(host.last("mark")).toEqual({ t: "mark", from: "p2", x: 10.12, y: 5, kind: "hilfe" });
     expect(host.msgs.filter((m) => m.t === "chat")).toHaveLength(1);
+    // Aufgeben darf nur der Host; die Partie endet für alle als Niederlage
+    guest.send({ t: "giveup" });
+    await t.step(3);
+    expect(t.room(host.code).phase).toBe("spiel");
+    host.send({ t: "giveup" });
+    await until(() => !!guest.last("end") && !!host.last("end"), () => t.step());
+    expect(guest.last("end")!.report).toMatchObject({ ergebnis: "niederlage", aufgegeben: true });
+    expect(host.room!.phase).toBe("ende");
   });
 
   it("doppelte Befehle werden nur einmal ausgeführt", async () => {

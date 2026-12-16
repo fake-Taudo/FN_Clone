@@ -6,6 +6,8 @@ import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
 import texts from "@data/texts.json";
 import { GameSession, type SessionExit } from "./game/session";
+import { CoopHub } from "./screens/coop";
+import { normalizeCode } from "@sim/net/protocol";
 import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect } from "./screens/modeSelect";
 import { MainMenu } from "./screens/mainMenu";
@@ -25,6 +27,8 @@ let content: Content;
 /** Der gerade sichtbare Bildschirm (genau einer). */
 let screen: { dispose(): void } | null = null;
 let session: GameSession | null = null;
+/** Koop-Verbindung, solange man im Koop ist (über mehrere Bildschirme). */
+let hub: CoopHub | null = null;
 let lastMap: string | null = null;
 let lastMode: ModeDef["id"] = "mittel";
 const query = new URLSearchParams(location.search);
@@ -96,13 +100,28 @@ function show(next: () => { dispose(): void }): void {
 }
 
 function showMenu(): void {
+  if (hub) { const h = hub; hub = null; h.dispose(); }
   show(() => new MainMenu(app, content, {
     play: showMapSelect,
+    coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
     book: () => show(() => new WerkbuchScreen(app, content, showMenu)),
     profile: () => show(() => new ProfileScreen(app, content, showMenu)),
     info: showInfo,
   }));
+}
+
+/** „Zusammen spielen“ (12.1); mit Code direkt beitreten (Einladungslink ?raum=…). */
+function openCoop(code?: string): void {
+  if (hub) hub.dispose();
+  const h: CoopHub = new CoopHub({
+    app, content, show,
+    home: () => { if (hub === h) hub = null; showMenu(); },
+    setSession: (s) => { session = s; },
+    lastMap: () => lastMap,
+  });
+  hub = h;
+  h.open(code);
 }
 
 function showInfo(): void {
@@ -169,9 +188,13 @@ async function boot(): Promise<void> {
   setBoot(1);
   const bootEl = document.getElementById("boot");
   const direct = fromUrl();
+  // Einladungslink (12.1): ?raum=K7M2QD öffnet „Raum beitreten“ mit dem Code; der Parameter verschwindet aus der Adresse
+  const invite = query.get("raum") ? normalizeCode(query.get("raum") || "") : "";
+  if (invite) { query.delete("raum"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
   // Kurz das Logo zeigen, dann geht es los
-  await new Promise((r) => setTimeout(r, direct ? 0 : 350));
-  if (direct) play(direct.map, direct.mode);
+  await new Promise((r) => setTimeout(r, direct || invite ? 0 : 350));
+  if (invite) openCoop(invite);
+  else if (direct) play(direct.map, direct.mode);
   else showMenu();
   if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
   if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 450); }

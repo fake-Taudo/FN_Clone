@@ -75,4 +75,8 @@ Auf Render als Web Service (Free reicht), siehe `render.yaml`:
 | Health Check Path | `/health` |
 | Umgebung | `NODE_VERSION=22`, `ALLOWED_ORIGINS=https://lianenwerk.onrender.com` |
 
+Lokal zu zweit ausprobieren: `npm run dev:server` und `npm run dev` starten, im Spiel „Zusammen spielen“ → „Raum erstellen“, den Einladungslink in einem zweiten Browserfenster (privates Fenster, damit es ein eigenes Profil hat) öffnen.
+
+Koop-Tests: `npx vitest run tests/server.test.ts tests/coopnet.test.ts` (Räume und Rechte, 4 Bots über 20 Runden, Chaos mit Trennungen und doppelten Befehlen, Last mit 50 Räumen).
+
 Das Spiel verbindet sich auf `localhost` mit `ws://localhost:8787/ws`, sonst mit der Adresse aus `config.json` (`KOOP_SERVER`). Zum Ausprobieren eines anderen Servers: `?server=wss://…/ws` an die Spiel-Adresse hängen. Ein schlafender Free-Dienst braucht beim ersten Aufruf bis zu einer Minute; das Spiel zeigt dann „Server wird geweckt …“.

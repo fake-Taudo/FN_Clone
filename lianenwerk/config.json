@@ -1,6 +1,7 @@
 {
-  "_hinweis": "Vom Betreiber auszufüllen. Diese Angaben erscheinen auf der Info-Seite unter Credits und Impressum. Zeilenumbrüche in der Anschrift mit \\n.",
+  "_hinweis": "Vom Betreiber auszufüllen. Diese Angaben erscheinen auf der Info-Seite unter Credits und Impressum. Zeilenumbrüche in der Anschrift mit \\n. KOOP_SERVER: Adresse des Koop-Servers (WebSocket, Pfad /ws).",
   "BETREIBER_NAME": "",
   "BETREIBER_ANSCHRIFT": "",
-  "BETREIBER_KONTAKT": ""
+  "BETREIBER_KONTAKT": "",
+  "KOOP_SERVER": "wss://lianenwerk-koop.onrender.com/ws"
 }

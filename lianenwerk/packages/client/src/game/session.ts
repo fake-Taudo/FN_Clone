@@ -1,13 +1,18 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
-import { MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
+import { FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
 import { towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
 import type { Command, CommandResult, GameEvent } from "@sim/game";
 import { EF, EN_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import type { MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
 import { WorkerLink, type SimLink } from "../simClient";
-import { ENEMY_VIS, Renderer, type Ghost, type SceneState } from "../render/renderer";
+import { NetLink } from "../net/netLink";
+import type { CoopClient, CoopState } from "../net/coopClient";
+import { CoopBar, lookOf } from "../ui/coopBar";
+import { PingMenu } from "../ui/pingMenu";
+import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
+import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
 import { FLY_HEIGHT } from "../render/enemyArt";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
@@ -46,12 +51,14 @@ export interface SessionOptions {
   save?: SaveFile | null;
   /** Entwicklermenü (11.6, nur mit ?debug=1). */
   debug?: boolean;
+  /** Koop (12): Verbindung und Startdaten vom Server. Dann gibt es kein Speichern und kein Entwicklermenü (16.2). */
+  coop?: { client: CoopClient; info: StartInfo } | null;
 }
 
 /** Ende einer Partie: Sieg, Niederlage oder Aufgeben (zählt als Niederlage). */
 export type MatchEnd = "sieg" | "niederlage" | "aufgegeben";
-/** Wohin die Partie verlassen wird: neu starten, zur Kartenwahl oder ins Hauptmenü. */
-export type SessionExit = "restart" | "maps" | "home";
+/** Wohin die Partie verlassen wird: neu starten, zur Kartenwahl, ins Hauptmenü oder (Koop) zurück in die Lobby. */
+export type SessionExit = "restart" | "maps" | "home" | "lobby";
 
 interface Placing {
   def: TowerDef;
@@ -75,6 +82,10 @@ export class GameSession implements SceneState {
   ghost: Ghost | null = null;
   placing = false;
   aim: { x: number; y: number; tower: TowerView; r: number } | null = null;
+  // Koop (12)
+  owners: Map<string, OwnerLook> | null = null;
+  marks: MapMark[] = [];
+  wishes: (Wish & { until?: number })[] = [];
   /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
   private aiming: { id: number; kind: "ability" | "manuell"; r: number } | null = null;
   private aimHint!: HTMLElement;
@@ -126,23 +137,35 @@ export class GameSession implements SceneState {
   private mouse = { x: -1, y: -1, inside: false };
   private onKey = (e: KeyboardEvent) => this.key(e);
   private onResize = () => this.layout();
-  private onVis = () => { if (document.hidden && !this.ended) this.openPause(); };
+  /** Tab im Hintergrund: Solo pausiert; im Koop läuft das Spiel für die anderen weiter. */
+  private onVis = () => { if (document.hidden && !this.ended && !this.coop) this.openPause(); };
   /** Echte Spielzeit ohne Pausen (für Statistik und Spielstand). */
   private playTime = 0;
   /** In dieser Partie begegnete Rostlinge (für das Werkbuch, je Runde gespeichert). */
   private seen = new Set<string>();
   private finishing = false;
   private results: ResultsView | null = null;
+  /** Eigene Spieler-Id (Solo „p1“, im Koop vom Server). */
+  private me = ME;
+  private coop: CoopClient | null = null;
+  private coopBar: CoopBar | null = null;
+  private pingMenu: PingMenu | null = null;
+  private coopOff: (() => void)[] = [];
+  private connEl: HTMLElement | null = null;
+  private pausedEl: HTMLElement | null = null;
+  private pingTimer = 0;
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
     this.mode = c.mode.get(opts.modeId)!;
+    const co = opts.coop || null;
+    if (co) { this.coop = co.client; this.me = co.client.id; }
     this.stage = h("div", { class: "stage" });
     this.renderer = new Renderer(this.stage, c, this.map);
     this.hud = new HudView(c, {
-      pause: () => (this.paused ? this.resume() : this.openPause()),
+      pause: () => this.pauseButton(),
       speed: () => this.cycleSpeed(),
-      auto: () => this.send({ c: "auto", p: ME, on: !(this.snap?.hud.autoStart) }),
+      auto: () => this.toggleAuto(),
       info: () => this.showInfo(),
       start: () => this.startOrSpeed(),
     });
@@ -165,6 +188,8 @@ export class GameSession implements SceneState {
       close: () => this.deselect(),
       toast: (t) => this.ov.toast(t),
       book: (typ) => this.openBookDirect({ kind: "turm", id: typ }),
+      share: (id, on) => { void this.send({ c: "share", p: this.me, id, on }); },
+      adopt: (id) => { void this.send({ c: "adopt", p: this.me, id }); },
     });
     this.ov = new Overlays();
     this.abilBar = h("div", { class: "abil-bar", attrs: { "aria-label": "Fähigkeiten" } });
@@ -174,7 +199,17 @@ export class GameSession implements SceneState {
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
     this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id));
-    this.root = h("div", { class: "game" }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bar.el, this.panel.el, this.ov.el, rot);
+    if (co) {
+      this.coopBar = new CoopBar(this.me, {
+        send: (to, n) => { void this.send({ c: "transfer", p: this.me, to, n }); },
+        chat: (i) => co.client.msg({ t: "chat", i }),
+        emote: (i) => co.client.msg({ t: "emote", i }),
+      });
+      this.pingMenu = new PingMenu();
+      this.connEl = h("div", { class: "conn-lost", attrs: { hidden: "", role: "alert" } });
+      this.pausedEl = h("div", { class: "coop-paused", attrs: { hidden: "", role: "status" } }, h("span", { html: icon("pause") }), h("b", { text: "Pausiert vom Host" }));
+    }
+    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bar.el, this.panel.el, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -183,12 +218,14 @@ export class GameSession implements SceneState {
     window.addEventListener("pointerup", this.pu);
     window.addEventListener("pointercancel", this.pc);
     this.root.addEventListener("contextmenu", (e) => { e.preventDefault(); if (this.aiming) this.stopAim(); else if (this.place) this.cancelPlace(); });
+    // Mittelklick setzt im Koop einen Marker; der Browser soll dabei nicht automatisch scrollen
+    this.root.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("resize", this.onResize);
     window.addEventListener("orientationchange", this.onResize);
     document.addEventListener("visibilitychange", this.onVis);
 
-    this.link = new WorkerLink();
+    this.link = co ? new NetLink(co.client) : new WorkerLink();
     this.link.onSnapshot = (s, a) => this.onSnap(s, a);
     this.link.onError = (m, restore) => {
       console.error(m);
@@ -196,21 +233,23 @@ export class GameSession implements SceneState {
       else this.ov.toast("Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.");
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
-    this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
+    // Koop hat kein Speichern, nur Wiederverbinden (16.2).
+    if (!co) this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
     this.playTime = opts.save?.dauer ?? 0;
-    this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug }, opts.save?.state ?? null);
+    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug }, opts.save?.state ?? null);
+    else this.setupCoop(co.client);
     profile.markUsed("karte", opts.mapId);
     profile.markUsed("modus", opts.modeId);
     this.applySettings(settings.value);
     this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
     const sp = settings.value.spiel;
-    if (sp.autoStart) this.send({ c: "auto", p: ME, on: true });
-    if (!sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
+    if (sp.autoStart && (!co || co.client.isHost)) this.send({ c: "auto", p: this.me, on: true });
+    if (!co && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
-    this.userPaused = true;
+    this.userPaused = !co;
     this.setPaused(true);
     this.ov.mapLoading(this.map.def.name, this.map.def.rankaSatz, this.ov.reduceMotion ? 500 : 1100, () => this.showRules(true));
   }
@@ -247,7 +286,7 @@ export class GameSession implements SceneState {
     }
   }
 
-  get kerne(): number { return this.snap?.hud.players.find((p) => p.id === ME)?.kerne ?? this.mode.startKerne; }
+  get kerne(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.kerne ?? this.mode.startKerne; }
 
   private onEvent(ev: GameEvent, old: Map<number, TowerView>, now: number): void {
     const R = this.renderer, fx = R.fx;
@@ -265,7 +304,7 @@ export class GameSession implements SceneState {
         const col = u && u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : "#8D99AE";
         if (ev.next) this.seen.add(ev.next);
         fx.shard(ev.x * CELL, ev.y * CELL - 8, col);
-        if (ev.owner === ME && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
+        if (ev.owner === this.me && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
         break;
       }
       case "kill": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 5, "#FFC93C"); fx.bits(ev.x * CELL, ev.y * CELL - 8); break;
@@ -346,7 +385,7 @@ export class GameSession implements SceneState {
       }
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
-        if (ev.owner === ME) { this.buzz(10); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        if (ev.owner === this.me) { this.buzz(10); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
         break;
       case "upgrade": {
         const t = old.get(ev.tower);
@@ -357,7 +396,7 @@ export class GameSession implements SceneState {
       case "sell": {
         const t = old.get(ev.tower);
         if (t) R.onSell(t, now);
-        if (ev.owner === ME) fx.coins(ev.x * CELL, ev.y * CELL - 30, ev.kerne);
+        if (ev.owner === this.me) fx.coins(ev.x * CELL, ev.y * CELL - 30, ev.kerne);
         break;
       }
       case "ability": {
@@ -386,6 +425,12 @@ export class GameSession implements SceneState {
         if (this.seen.size) profile.see(this.seen);
         if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good");
         break;
+      case "transfer": this.coopBar?.transfer(ev.from, ev.to, ev.n); break;
+      case "adopt": {
+        const who = this.owners?.get(ev.owner)?.name;
+        if (who) this.ov.toast(ev.owner === this.me ? "Du hast einen herrenlosen Turm übernommen." : `${who} hat einen herrenlosen Turm übernommen.`);
+        break;
+      }
       case "sieg": this.ended = true; setTimeout(() => this.finish("sieg"), 1200); break;
       case "niederlage": this.ended = true; setTimeout(() => this.finish("niederlage"), 900); break;
       default: break;
@@ -413,6 +458,7 @@ export class GameSession implements SceneState {
     if (!s) return;
     this.updateEnemyTip(s);
     const kerne = this.kerne;
+    if (this.coop) this.frameCoop(s, now);
     this.hud.update(s.hud, kerne, this.link.speed, this.paused, now);
     this.bar.update(kerne);
     if (kerne !== this.kerneSeen) { this.kerneSeen = kerne; if (this.panel.open) this.panel.refresh(this.towerById.get(this.selected!), kerne); if (this.selectedObstacle) this.renderObstacleTip(); }
@@ -421,7 +467,7 @@ export class GameSession implements SceneState {
     // Fähigkeiten-Leiste: ein Knopf je Turmart (eigene Türme mit freigeschalteter Fähigkeit)
     const groups = new Map<string, { typ: string; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
     for (const t of this.towers) {
-      if (!t.abilityUnlocked || t.owner !== ME) continue;
+      if (!t.abilityUnlocked || t.owner !== this.me) continue;
       const o = this.twOffset(t.id);
       const cd = o >= 0 ? s.tw[o + 3] : 0, act = o >= 0 ? s.tw[o + 4] : 0;
       let g = groups.get(t.typ);
@@ -515,6 +561,106 @@ export class GameSession implements SceneState {
     return parseFloat(getComputedStyle(this.probe).paddingLeft) || 0;
   }
 
+  // ---------------- Koop ----------------
+
+  private get myReady(): boolean { return !!this.coop?.room?.players.find((p) => p.id === this.me)?.ready; }
+
+  private setupCoop(cc: CoopClient): void {
+    this.owners = new Map();
+    if (cc.room) this.onRoom(cc.room);
+    this.panel.coop = { me: this.me, host: cc.isHost, look: (id) => this.owners?.get(id) };
+    if (this.coopBar) this.coopBar.reduceMotion = this.ov.reduceMotion;
+    this.coopOff.push(cc.on((m) => this.onServer(m)), cc.onStatus((st) => this.onConn(st.state, st.text)));
+    // Schon während des Wiederverbindens gestartet: Zustand gleich zeigen
+    if (cc.status.state !== "offen") this.onConn(cc.status.state, cc.status.text);
+  }
+
+  private onRoom(room: RoomView): void {
+    for (const p of room.players) { const L = lookOf(p.slot); this.owners!.set(p.id, { farbe: L.farbe, form: L.form, name: p.name }); }
+    const host = room.players.find((p) => p.id === this.me)?.host ?? false;
+    if (this.panel.coop && this.panel.coop.host !== host) {
+      this.panel.coop = { ...this.panel.coop, host };
+      if (this.selected !== null) this.panel.refresh(this.towerById.get(this.selected), this.kerne);
+    }
+    this.hud.setRole(host ? "host" : "gast");
+    if (!host) this.results?.coopPhase(room.phase);
+  }
+
+  private onServer(m: ServerMsg): void {
+    const now = performance.now() / 1000;
+    switch (m.t) {
+      case "room": this.onRoom(m.room); break;
+      case "chat": this.coopBar?.bubble(m.from, "chat", m.i); break;
+      case "emote": this.coopBar?.bubble(m.from, "emote", m.i); break;
+      case "mark": {
+        const o = this.owners?.get(m.from);
+        this.marks.push({ x: m.x, y: m.y, kind: m.kind, farbe: o?.farbe || "#FFFFFF", form: o?.form || "kreis", name: o?.name || "", t0: now });
+        if (this.marks.length > 12) this.marks.shift();
+        break;
+      }
+      case "notice": this.ov.toast(m.text, 3600); break;
+      case "end":
+        // Auch wer die Sieg-/Niederlage-Meldung verpasst hat (z. B. beim Wiederverbinden), sieht die Statistik
+        if (!this.finishing) {
+          this.ended = true;
+          const end: MatchEnd = m.report.aufgegeben ? "aufgegeben" : m.report.ergebnis === "sieg" ? "sieg" : "niederlage";
+          if (end === "aufgegeben") this.ov.closeModal();
+          setTimeout(() => this.finish(end), end === "aufgegeben" ? 200 : 1300);
+        }
+        break;
+      default: break;
+    }
+  }
+
+  /** Verbindungszustand (12.4): Hinweis bei Abbruch, Ende mit Rückweg ins Hauptmenü. */
+  private onConn(state: CoopState, text: string): void {
+    const el = this.connEl;
+    if (!el) return;
+    if (state === "getrennt") {
+      el.hidden = false;
+      el.innerHTML = "";
+      el.append(h("div", { class: "cl-card" }, h("span", { class: "cl-spin" }), h("b", { text: "Verbindung verloren" }), h("span", { text: text.replace("Verbindung verloren. ", "") }),
+        h("small", { text: "Deine Türme sind 2 Minuten lang geschützt." })));
+      return;
+    }
+    el.hidden = true;
+    if (state === "beendet" && !this.disposed) {
+      if (this.results) { this.ov.toast(text, 4000); return; }
+      this.ended = true;
+      this.ov.menu("Verbindung beendet", text || "Die Verbindung zum Raum ist weg.", [
+        { label: "Hauptmenü", icon: "haus", cls: "primary", on: () => this.exit("home") },
+      ], "lose", () => {});
+    }
+  }
+
+  /** Pro Bild: Spielerleiste, Rollen, Pause-Banner, Marker und Wunsch-Geister aufräumen. */
+  private frameCoop(s: Snapshot, now: number): void {
+    const cc = this.coop!;
+    this.coopBar?.update(cc.room, s.hud);
+    this.hud.setReady(this.myReady);
+    this.speed = this.link.speed;
+    this.paused = this.link.paused;
+    if (this.pausedEl) this.pausedEl.hidden = !this.paused || this.ended;
+    const t = performance.now() / 1000;
+    if (this.marks.length && t - this.marks[0].t0 > MARK_SECONDS) this.marks = this.marks.filter((m) => t - m.t0 <= MARK_SECONDS);
+    if (this.wishes.length) {
+      this.wishes = this.wishes.filter((w) => {
+        if (!w.until) return true;
+        if (t > w.until) return false;
+        return !this.towers.some((tw) => Math.abs(tw.x - w.x) < 0.05 && Math.abs(tw.y - w.y) < 0.05);
+      });
+    }
+    void now;
+  }
+
+  private openPing(clientX: number, clientY: number): void {
+    const cc = this.coop, menu = this.pingMenu;
+    if (!cc || !menu || this.ended) return;
+    const [x, y] = this.renderer.toCells(clientX, clientY);
+    const cx = Math.max(0, Math.min(32, x)), cy = Math.max(0, Math.min(18, y));
+    menu.show(clientX, clientY, (kind: MarkKind) => cc.msg({ t: "mark", x: cx, y: cy, kind }));
+  }
+
   // ---------------- Befehle ----------------
 
   private async send(cmd: Command): Promise<CommandResult> {
@@ -525,18 +671,43 @@ export class GameSession implements SceneState {
 
   private startOrSpeed(): void {
     const ph = this.snap?.hud.phase;
+    if (this.coop && !this.coop.isHost) {
+      // Gäste melden „Bereit“; Runden startet nur der Host (12.2)
+      if (ph === "bau") this.coop.msg({ t: "ready", on: !this.myReady });
+      else if (ph === "kampf") this.ov.toast("Den Vorlauf bestimmt der Host.");
+      return;
+    }
     if (ph === "bau") {
-      if (this.snap?.hud.autoStart && this.snap.hud.autoStartT > 0) { this.send({ c: "start", p: ME }); return; }
-      this.send({ c: "start", p: ME });
+      if (this.snap?.hud.autoStart && this.snap.hud.autoStartT > 0) { this.send({ c: "start", p: this.me }); return; }
+      this.send({ c: "start", p: this.me });
       if (this.paused && !this.ended) this.resume();
     } else if (ph === "kampf") this.cycleSpeed();
   }
 
   private cycleSpeed(): void {
+    if (this.coop && !this.coop.isHost) { this.ov.toast("Den Vorlauf bestimmt der Host."); return; }
     const n = this.link.speed >= 3 ? 1 : this.link.speed + 1;
     this.link.setSpeed(n);
     this.speed = n;
-    if (!settings.value.spiel.vorlaufZuruecksetzen) settings.set("spiel.vorlauf", n);
+    if (!this.coop && !settings.value.spiel.vorlaufZuruecksetzen) settings.set("spiel.vorlauf", n);
+  }
+
+  private toggleAuto(): void {
+    if (this.coop && !this.coop.isHost) { this.ov.toast("Auto-Start bestimmt der Host."); return; }
+    this.send({ c: "auto", p: this.me, on: !(this.snap?.hud.autoStart) });
+  }
+
+  /** Turm setzen; im Koop erscheint sofort ein Wunsch-Geist, bis der Server antwortet (12.4). */
+  private placeTower(def: TowerDef, x: number, y: number): void {
+    const cmd: Command = { c: "place", p: this.me, tower: def.id, x, y };
+    if (!this.coop) { void this.send(cmd); return; }
+    const w: Wish & { until?: number } = { def, x, y };
+    this.wishes.push(w);
+    void this.link.send(cmd).then((r) => {
+      if (r.ok) { w.until = performance.now() / 1000 + 0.5; return; }
+      this.wishes = this.wishes.filter((o) => o !== w);
+      this.ov.toast(r.grund === "turm" ? "Hier war gerade jemand schneller." : r.text);
+    });
   }
 
   /** Einstellungen auf Darstellung, Effekte, Bedienung und Qualität übertragen. */
@@ -574,8 +745,8 @@ export class GameSession implements SceneState {
     }
   }
 
-  private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: ME, id, path: p }); }
-  private sell(id: number): void { this.send({ c: "sell", p: ME, id }); this.deselect(); }
+  private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: this.me, id, path: p }); }
+  private sell(id: number): void { this.send({ c: "sell", p: this.me, id }); this.deselect(); }
   /** Knopf der Fähigkeiten-Leiste: löst den nächsten bereiten Turm dieser Art aus. */
   private abilityGroup(i: number): void {
     const g = this.abilGroups[i];
@@ -586,13 +757,14 @@ export class GameSession implements SceneState {
 
   private ability(id: number): void {
     const t = this.towerById.get(id);
+    if (this.coop && t && t.owner !== this.me) { this.ov.toast("Nur der Besitzer darf die Fähigkeit auslösen."); return; }
     if (t && t.abilityPoint) {
       const def = this.c.tower.get(t.typ)!;
       const w = def.aktiv.wirkung as { radius?: number; streuung?: number };
       this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), `${def.aktiv.name}: Zielpunkt auf dem Feld wählen`);
       return;
     }
-    this.send({ c: "ability", p: ME, id });
+    this.send({ c: "ability", p: this.me, id });
   }
 
   private setTarget(id: number, mode: TargetMode): void {
@@ -602,7 +774,7 @@ export class GameSession implements SceneState {
       this.startAim(id, "manuell", Math.max(0.6, def?.angriff.flaeche ?? 0.8), "Zielpunkt für den Turm wählen");
       return;
     }
-    this.send({ c: "target", p: ME, id, mode });
+    this.send({ c: "target", p: this.me, id, mode });
   }
 
   private startAim(id: number, kind: "ability" | "manuell", r: number, text: string): void {
@@ -638,8 +810,8 @@ export class GameSession implements SceneState {
     const p = this.aim;
     this.stopAim();
     if (!p) return;
-    if (a.kind === "ability") this.send({ c: "ability", p: ME, id: a.id, x: p.x, y: p.y });
-    else this.send({ c: "target", p: ME, id: a.id, mode: "manuell", x: p.x, y: p.y });
+    if (a.kind === "ability") this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y });
+    else this.send({ c: "target", p: this.me, id: a.id, mode: "manuell", x: p.x, y: p.y });
   }
 
   // ---------------- Auswahl ----------------
@@ -675,7 +847,7 @@ export class GameSession implements SceneState {
       h("span", { text: busy ? "Wird weggeräumt …" : "Blockiert einen Bauplatz." }),
     );
     if (!busy) {
-      const b = button("obst-btn" + (this.kerne < price ? " poor" : ""), `<span>Wegräumen</span>${icon("kern")}<b>${fmtInt(price)}</b>`, () => { this.send({ c: "clear", p: ME, obstacle: o.id }).then((r) => { if (r.ok) this.closeObstacle(); }); }, "Hindernis wegräumen");
+      const b = button("obst-btn" + (this.kerne < price ? " poor" : ""), `<span>Wegräumen</span>${icon("kern")}<b>${fmtInt(price)}</b>`, () => { this.send({ c: "clear", p: this.me, obstacle: o.id }).then((r) => { if (r.ok) this.closeObstacle(); }); }, "Hindernis wegräumen");
       this.obstacleTip.append(b);
     }
     this.obstacleTip.hidden = false;
@@ -726,6 +898,7 @@ export class GameSession implements SceneState {
     const p = this.place;
     if (!p) { this.ghost = null; return; }
     const blockers = this.towers.map((t) => ({ x: t.x, y: t.y, r: t.r }));
+    for (const w of this.wishes) if (!w.until) blockers.push({ x: w.x, y: w.y, r: FOOTPRINT[w.def.fussabdruck] });
     let reason: PlaceReason | null = this.map.checkPlacement(p.def, x, y, blockers, new Set(this.snap?.hud.removed || []));
     if (!reason && this.kerne < towerPrice(p.def, this.mode)) reason = "kerne";
     this.ghost = { def: p.def, x, y, ok: !reason, reason: reason ? GHOST_TEXT[reason] : null };
@@ -735,8 +908,10 @@ export class GameSession implements SceneState {
     this.panel.lastPointer = e.pointerType;
     if (this.ov.modalOpen) return;
     const t = e.target as HTMLElement;
-    if (t.closest(".buildbar, .hud .btn, .hud .chips, .chip-list, .abil-bar, .tpanel, .obst-tip")) return;
+    if (t.closest(".buildbar, .hud .btn, .hud .chips, .chip-list, .abil-bar, .tpanel, .obst-tip, .coop-bar, .ping-menu")) return;
     this.hud.closePreview();
+    // Koop: Alt+Klick oder Mittelklick setzt einen Marker (12.3)
+    if (this.coop && !this.place && !this.aiming && (e.button === 1 || (e.button === 0 && e.altKey))) { e.preventDefault(); this.openPing(e.clientX, e.clientY); return; }
     if (this.aiming) { if (e.button === 2) this.stopAim(); else this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
     if (e.button === 2) { if (this.place) this.cancelPlace(); else this.deselect(); return; }
     if (this.place && this.place.state === "tap") {
@@ -750,6 +925,19 @@ export class GameSession implements SceneState {
     }
     this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
     if (e.pointerType !== "mouse") {
+      // Koop: langes Drücken auf freie Fläche öffnet das Ping-Menü
+      clearTimeout(this.pingTimer);
+      if (this.coop) {
+        const pid = e.pointerId;
+        this.pingTimer = window.setTimeout(() => {
+          const d = this.fieldDown;
+          if (!d || d.id !== pid || d.moved || this.tipId !== null) return;
+          if (this.towerAt(d.x, d.y) || this.obstacleAt(d.x, d.y)) return;
+          this.pressUsed = pid;
+          this.buzz(12);
+          this.openPing(d.x, d.y);
+        }, 600);
+      }
       // Langes Drücken (ab 0,35 s) auf einen Rostling zeigt seine Info
       clearTimeout(this.pressTimer);
       const id = e.pointerId;
@@ -858,13 +1046,13 @@ export class GameSession implements SceneState {
         return;
       }
       const keep = p.state === "tap" && (e.shiftKey || p.multi);
-      this.send({ c: "place", p: ME, tower: g.def.id, x: g.x, y: g.y });
+      this.placeTower(g.def, g.x, g.y);
       if (keep) { this.ghost = null; this.updateGhost(g.x, g.y); }
       else this.cancelPlace();
       return;
     }
     const d = this.fieldDown;
-    if (d && d.id === e.pointerId) clearTimeout(this.pressTimer);
+    if (d && d.id === e.pointerId) { clearTimeout(this.pressTimer); clearTimeout(this.pingTimer); }
     if (this.pressUsed === e.pointerId) {
       // Langes Drücken hat die Rostling-Info geöffnet: kein Antippen, Blase bleibt noch kurz stehen
       this.pressUsed = -1;
@@ -883,28 +1071,39 @@ export class GameSession implements SceneState {
 
   private pc = (e: PointerEvent) => {
     clearTimeout(this.pressTimer);
+    clearTimeout(this.pingTimer);
     if (this.pressUsed === e.pointerId) { this.pressUsed = -1; this.tipUntil = performance.now() + 2500; }
     if (this.place && this.place.pointerId === e.pointerId && this.place.state !== "tap") this.cancelPlace();
     if (this.fieldDown && this.fieldDown.id === e.pointerId) this.fieldDown = null;
   };
 
-  private tapField(clientX: number, clientY: number): void {
+  /** Turm unter einem Bildschirmpunkt (großzügige Trefferfläche, auch der Körper oberhalb des Fußpunkts). */
+  private towerAt(clientX: number, clientY: number): TowerView | null {
     const [x, y] = this.renderer.toCells(clientX, clientY);
-    // Turm unter dem Finger? (großzügige Trefferfläche, auch der Körper oberhalb des Fußpunkts)
     let best: TowerView | null = null, bd = Infinity;
     for (const t of this.towers) {
       const d = Math.min(Math.hypot(x - t.x, y - t.y), Math.hypot(x - t.x, y - (t.y - t.r * 1.2)));
       if (d < Math.max(0.55, t.r + 0.2) && d < bd) { bd = d; best = t; }
     }
-    if (best) { if (this.selected === best.id) this.deselect(); else this.select(best.id); return; }
+    return best;
+  }
+
+  /** Hindernis unter einem Bildschirmpunkt (Id) oder null. */
+  private obstacleAt(clientX: number, clientY: number): string | null {
+    const [x, y] = this.renderer.toCells(clientX, clientY);
     const removed = new Set(this.snap?.hud.removed || []);
     for (const o of this.map.def.hindernisse) {
       if (removed.has(o.id)) continue;
-      if (Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + 0.15 || Math.hypot(x - o.position[0], y - (o.position[1] - o.radius * 0.6)) < o.radius) {
-        if (this.selectedObstacle === o.id) this.closeObstacle(); else this.openObstacle(o.id);
-        return;
-      }
+      if (Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + 0.15 || Math.hypot(x - o.position[0], y - (o.position[1] - o.radius * 0.6)) < o.radius) return o.id;
     }
+    return null;
+  }
+
+  private tapField(clientX: number, clientY: number): void {
+    const best = this.towerAt(clientX, clientY);
+    if (best) { if (this.selected === best.id) this.deselect(); else this.select(best.id); return; }
+    const ob = this.obstacleAt(clientX, clientY);
+    if (ob) { if (this.selectedObstacle === ob) this.closeObstacle(); else this.openObstacle(ob); return; }
     this.deselect();
     this.closeObstacle();
   }
@@ -920,6 +1119,7 @@ export class GameSession implements SceneState {
       if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); if (!this.ended) this.ov.escape(() => this.resume()); }
       return;
     }
+    if (k === "Escape" && (this.pingMenu?.open || this.coopBar?.popOpen)) { e.preventDefault(); this.pingMenu?.close(); this.coopBar?.closePop(); return; }
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
     switch (k) {
       case " ": e.preventDefault(); this.startOrSpeed(); return;
@@ -933,7 +1133,7 @@ export class GameSession implements SceneState {
       case "p": case "P": this.openPause(); return;
       case "h": case "H": this.openBookDirect(sel ? { kind: "turm", id: sel.typ } : undefined); return;
       case "f": case "F": this.cycleSpeed(); return;
-      case "a": case "A": this.send({ c: "auto", p: ME, on: !(this.snap?.hud.autoStart) }); return;
+      case "a": case "A": this.toggleAuto(); return;
       case "[": this.bar.cycleCategory(-1); return;
       case "]": this.bar.cycleCategory(1); return;
       case "Tab":
@@ -969,7 +1169,9 @@ export class GameSession implements SceneState {
 
   // ---------------- Pause, Info, Ende ----------------
 
-  private setPaused(on: boolean): void {
+  /** Solo: Simulation anhalten. Koop: nur der Host und nur auf eigenen Wunsch (`user`), dann ruht das Spiel für alle (12.2). */
+  private setPaused(on: boolean, user = false): void {
+    if (this.coop) { if (user && this.coop.isHost && this.link.paused !== on) this.link.setPaused(on); return; }
     this.paused = on;
     this.link.setPaused(on);
   }
@@ -977,14 +1179,32 @@ export class GameSession implements SceneState {
   openPause(): void {
     if (this.ended || this.ov.modalOpen) return;
     this.userPaused = true;
-    this.setPaused(true);
+    this.setPaused(true, true);
     this.pauseMenu();
+  }
+
+  /** Pause-Knopf im HUD: Solo umschalten; im Koop öffnet er das Menü (der Host hebt eine Pause damit auch wieder auf). */
+  private pauseButton(): void {
+    if (!this.coop) { if (this.paused) this.resume(); else this.openPause(); return; }
+    if (this.coop.isHost && this.link.paused) this.resume();
+    else this.openPause();
   }
 
   /** Pause-Menü (13.1 Nr. 6). */
   private pauseMenu(): void {
     const r = this.snap?.hud;
     const text = r ? `Runde ${Math.max(1, r.round)} von ${r.rounds} · ${this.mode.name}` : this.mode.name;
+    if (this.coop) {
+      const host = this.coop.isHost;
+      this.ov.menu(host ? "Pause" : "Menü", `${text}. ${host ? "Das Spiel ruht für alle." : "Das Spiel läuft weiter."}`, [
+        { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
+        { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
+        { label: "Werkbuch", icon: "buch", on: () => this.openBook() },
+        ...(host ? [{ label: "Aufgeben", icon: "flagge", on: () => this.confirm("Für alle aufgeben?", "Die Partie endet sofort für alle Mitspieler und zählt als verloren. Danach geht es zur Statistik.", "Ja, aufgeben", "flagge", () => { this.ov.closeModal(); this.coop?.msg({ t: "giveup" }); }) }] : []),
+        { label: "Raum verlassen", icon: "tuer", cls: "pause-quit", on: () => this.confirm("Raum verlassen?", "Deine Türme bleiben stehen und werden herrenlos; der Host kann sie übernehmen. Zurück geht es nur mit einem neuen Raum.", "Ja, verlassen", "tuer", () => this.exit("home")) },
+      ], "pause-card");
+      return;
+    }
     // 16.2: Gespeichert wird nur in der Bauphase. Wer mitten in der Runde geht, fängt diese Runde neu an.
     const leave = this.snap?.hud.phase === "kampf"
       ? "Die laufende Runde wird zurückgesetzt. Beim Fortsetzen beginnt sie von vorn, mit deinem Stand vom Rundenstart."
@@ -1021,6 +1241,7 @@ export class GameSession implements SceneState {
 
   /** Entwicklermenü (11.6): Befehl an die Simulation, Antwort als kurzer Text. */
   async debug(op: "kerne" | "runde" | "boss", n?: number): Promise<string> {
+    if (this.coop) return "Im Koop nicht verfügbar.";
     const r = await this.link.send({ c: "debug", p: ME, op, n });
     return r.ok ? "Erledigt." : r.text;
   }
@@ -1034,7 +1255,7 @@ export class GameSession implements SceneState {
   /** Werkbuch direkt aus der Partie (Taste H, „Im Werkbuch“ im Turm-Panel); das Spiel ruht so lange. */
   private openBookDirect(focus?: { kind: "turm" | "rostling"; id: string }): void {
     if (this.ended || this.ov.modalOpen) return;
-    this.userPaused = true;
+    this.userPaused = !this.coop;
     this.setPaused(true);
     const back = () => this.resume();
     this.ov.custom(new Werkbuch(this.c, back, { inGame: true, focus, backLabel: "Zurück zum Spiel" }).el, back);
@@ -1056,7 +1277,7 @@ export class GameSession implements SceneState {
     if (this.finishing || this.disposed) return;
     this.finishing = true;
     this.setPaused(true);
-    deleteSave(store, this.opts.mapId, this.opts.modeId);
+    if (!this.coop) deleteSave(store, this.opts.mapId, this.opts.modeId);
     let rep: MatchReport;
     try { rep = await this.link.report(); } catch { rep = null as never; }
     if (this.disposed) return;
@@ -1074,7 +1295,7 @@ export class GameSession implements SceneState {
       huellen: rep.stats.huellen,
       gebaut: rep.stats.gebaut,
       bosseBesiegt: rep.stats.bossZeiten.map((b) => b.unit).filter((u) => u.startsWith("B")),
-      spieler: 1,
+      spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
     const reward = profile.recordMatch(summary);
     this.ov.closeModal();
@@ -1082,6 +1303,7 @@ export class GameSession implements SceneState {
       report: rep, end, reward, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
       restart: () => this.exit("restart"), maps: () => this.exit("maps"), home: () => this.exit("home"),
+      coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,
     });
     this.root.append(view.el);
     this.results = view;
@@ -1090,13 +1312,13 @@ export class GameSession implements SceneState {
   resume(): void {
     this.ov.closeModal();
     this.userPaused = false;
-    if (!this.root.classList.contains("portrait")) this.setPaused(false);
+    if (!this.root.classList.contains("portrait")) this.setPaused(false, true);
   }
 
   /** Info-Knopf im HUD: zeigt die Kartenregeln erneut, das Spiel ruht so lange. */
   private showInfo(): void {
     if (this.ended || this.ov.modalOpen) return;
-    this.userPaused = true;
+    this.userPaused = !this.coop;
     this.setPaused(true);
     this.showRules(false);
   }
@@ -1112,7 +1334,7 @@ export class GameSession implements SceneState {
     );
     this.ov.menu(m.name, body, [
       { label: first ? "Los geht's" : "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
-      ...(first ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") }]),
+      ...(first || this.coop ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") }]),
     ], "rules-card");
   }
 
@@ -1126,17 +1348,28 @@ export class GameSession implements SceneState {
         ? `Manchmal braucht der Dschungel einen neuen Plan. Erreicht: Runde ${r}.`
         : `Der Herzbaum hat durchgehalten, so lange er konnte. Erreicht: Runde ${r}. Nächster Versuch?`;
     this.setPaused(true);
-    this.ov.menu(title, text, [
-      { label: "Nochmal", icon: "neustart", cls: "primary", on: () => this.exit("restart") },
-      { label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") },
-      { label: "Hauptmenü", icon: "haus", on: () => this.exit("home") },
-    ], win ? "win" : "lose", () => {});
+    const btns = this.coop
+      ? [
+        ...(this.coop.isHost ? [{ label: "Nochmal", icon: "neustart", cls: "primary", on: () => this.exit("restart") }] : []),
+        { label: "Lobby", icon: "zusammen", on: () => this.exit("lobby") },
+        { label: "Hauptmenü", icon: "haus", on: () => this.exit("home") },
+      ]
+      : [
+        { label: "Nochmal", icon: "neustart", cls: "primary", on: () => this.exit("restart") },
+        { label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") },
+        { label: "Hauptmenü", icon: "haus", on: () => this.exit("home") },
+      ];
+    this.ov.menu(title, text, btns, win ? "win" : "lose", () => {});
   }
 
   dispose(): void {
     this.disposed = true;
     this.results?.dispose();
     clearTimeout(this.pressTimer);
+    clearTimeout(this.pingTimer);
+    for (const off of this.coopOff) off();
+    this.coopBar?.dispose();
+    this.pingMenu?.dispose();
     this.unsubSettings();
     cancelAnimationFrame(this.raf);
     this.link.dispose();

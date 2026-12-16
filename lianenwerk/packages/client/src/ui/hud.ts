@@ -43,6 +43,9 @@ export class HudView {
   private bossKey = "";
   private bossLagK = 1;
   private last = { lives: -1, maxLives: -1, shield: -1, round: -1, rounds: -1, phase: "", speed: -1, paused: false, auto: false, previewKey: "", autoT: -1 };
+  /** Koop (12.2): Nur der Host startet Runden und bestimmt Vorlauf, Pause, Auto-Start; Gäste melden „Bereit“. */
+  private role: "solo" | "host" | "gast" = "solo";
+  private ready = false;
 
   constructor(private c: Content, private act: HudActions) {
     this.livesEl = h("b", { class: "num" });
@@ -104,6 +107,23 @@ export class HudView {
     this.bossLag.style.transform = `scaleX(${this.bossLagK})`;
   }
 
+  setRole(role: "solo" | "host" | "gast"): void {
+    if (this.role === role) return;
+    this.role = role;
+    const guest = role === "gast";
+    for (const b of [this.speedBtn, this.autoBtn]) {
+      b.classList.toggle("locked", guest);
+      b.setAttribute("aria-disabled", String(guest));
+    }
+    this.speedBtn.title = guest ? "Vorlauf bestimmt der Host" : "Vorlauf (F)";
+    this.autoBtn.title = guest ? "Auto-Start bestimmt der Host" : "Auto-Start (A)";
+    this.pauseBtn.title = guest ? "Menü (P)" : "Pause (P)";
+    this.last.phase = "";
+    this.last.paused = !this.last.paused;
+  }
+
+  setReady(on: boolean): void { if (this.ready !== on) { this.ready = on; this.last.phase = ""; this.last.autoT = -1; } }
+
   update(d: HudData, kerne: number, speed: number, paused: boolean, now: number): void {
     const L = this.last;
     if (L.lives !== d.lives || L.maxLives !== d.maxLives) {
@@ -124,18 +144,24 @@ export class HudView {
     this.kerne.set(kerne, now);
     this.kerne.update(now);
     if (L.speed !== speed) { this.speedBtn.querySelector(".spd")!.textContent = "×" + speed; L.speed = speed; this.speedBtn.classList.toggle("on", speed > 1); }
-    if (L.paused !== paused) { this.pauseBtn.innerHTML = icon(paused ? "weiter" : "pause"); L.paused = paused; }
+    if (L.paused !== paused) { this.pauseBtn.innerHTML = icon(this.role === "gast" ? "menue" : paused ? "weiter" : "pause"); L.paused = paused; }
     if (L.auto !== d.autoStart) { this.autoBtn.classList.toggle("on", d.autoStart); L.auto = d.autoStart; }
     // Los!-Knopf: in der Bauphase Start, im Kampf Vorlauf-Anzeige
-    const phaseKey = d.phase + ":" + speed;
+    const guest = this.role === "gast";
+    const phaseKey = d.phase + ":" + speed + ":" + this.role + ":" + this.ready;
+    const idle = guest ? (this.ready ? "Bereit ✓" : "Bereit?") : "Los!";
     if (L.phase !== phaseKey) {
       L.phase = phaseKey;
       const fight = d.phase === "kampf";
       this.goBtn.classList.toggle("fight", fight);
       this.goBtn.classList.toggle("done", d.phase === "sieg" || d.phase === "niederlage");
-      this.goLabel.textContent = fight ? "×" + speed : "Los!";
-      this.goBtn.querySelector(".go-ic")!.innerHTML = icon(fight ? "vorlauf" : "weiter");
-      this.goBtn.title = fight ? "Vorlauf wechseln (F)" : "Runde starten (Leertaste)";
+      this.goBtn.classList.toggle("guest", guest);
+      this.goBtn.classList.toggle("is-ready", guest && this.ready && !fight);
+      this.goLabel.textContent = fight ? "×" + speed : idle;
+      this.goBtn.querySelector(".go-ic")!.innerHTML = icon(fight ? "vorlauf" : guest ? "haken" : "weiter");
+      this.goBtn.title = guest
+        ? (fight ? "Vorlauf bestimmt der Host" : "Dem Host zeigen, dass du bereit bist (Leertaste)")
+        : fight ? "Vorlauf wechseln (F)" : "Runde starten (Leertaste)";
     }
     const autoT = d.phase === "bau" && d.autoStart ? d.autoStartT : 0;
     if (Math.abs(L.autoT - autoT) > 0.02) {
@@ -143,7 +169,7 @@ export class HudView {
       const k = autoT > 0 ? autoT / 4 : 0;
       this.goRing.style.setProperty("--k", String(k));
       this.goRing.classList.toggle("on", autoT > 0);
-      if (d.phase === "bau") this.goLabel.textContent = autoT > 0 ? String(Math.ceil(autoT)) : "Los!";
+      if (d.phase === "bau") this.goLabel.textContent = autoT > 0 && !guest ? String(Math.ceil(autoT)) : idle;
     }
     const pv = d.phase === "kampf" ? d.preview : d.preview;
     const key = pv ? `${d.round}:${d.phase}` : "";

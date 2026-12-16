@@ -4,7 +4,7 @@
 import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
@@ -132,6 +132,8 @@ export type ClientMsg =
   | { t: "ready"; on: boolean }
   | { t: "begin" }
   | { t: "again" }
+  /** Host gibt die Partie für alle auf (zählt als Niederlage). */
+  | { t: "giveup" }
   | { t: "lobby" }
   | { t: "speed"; n: number }
   | { t: "pause"; on: boolean }

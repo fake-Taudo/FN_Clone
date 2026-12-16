@@ -215,6 +215,14 @@ export class Room {
           this.broadcastRoom();
         }
         return;
+      case "giveup":
+        if (this.phase === "spiel" && this.sim) {
+          this.report = { ...matchReport(this.sim.game), ergebnis: "niederlage", aufgegeben: true };
+          this.phase = "ende";
+          this.broadcast({ t: "end", report: this.report });
+          this.broadcastRoom();
+        }
+        return;
       case "speed": if (this.sim && msg.n >= 1 && msg.n <= 3) { this.sim.speed = msg.n; this.broadcastRoom(); } return;
       case "pause": if (this.sim) { this.sim.paused = !!msg.on; this.broadcastRoom(); } return;
     }

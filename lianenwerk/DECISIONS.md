@@ -338,3 +338,49 @@ Außerdem:
 - Wertvollster Turm: der mit dem meisten Schaden, auch wenn er verkauft wurde. Sein Spruch kommt aus seinen eigenen Sätzen.
 - Level-Up nach dem XP-Balken mit Konfetti, Rankas Kommentar und einem Geschenk je Freischaltung. Der Balken läuft über jedes gewonnene Level einzeln.
 - Teilen erzeugt ein Bild in 1080 × 1350 (4:5): Ergebnis, vier Kennzahlen, wertvollster Turm, Schaden der besten fünf Türme, Name, Level und XP. Wo der Browser Dateien teilen kann, öffnet sich das Teilen-Menü, sonst wird das Bild heruntergeladen.
+
+## 2026-12-16 · Phase 7: Koop-Server und Netzprotokoll
+
+- Die Partie läuft nur auf dem Server, mit derselben Simulation wie im Browser-Worker. Browser schicken nur Befehle mit laufender Nummer.
+  - Der Server führt jede Nummer genau einmal aus.
+  - Eine Wiederholung (z. B. nach dem Wiederverbinden) bekommt die gespeicherte Antwort. Gespeichert werden die letzten 64 Antworten je Spieler.
+- Snapshots: 20-mal pro Sekunde, binär, als Delta gegen einen Spiegel, den Server und Browser gleich führen.
+  - Rostlinge und Geschosse werden aus Ort, Richtung, Tempo und Starttick vorhergesagt. Geschickt wird nur, was davon abweicht.
+  - Gemessen: etwa 1,3 KB/s je Spieler.
+  - Beim Beitreten und Wiederverbinden kommt ein Schlüsselbild mit dem ganzen Spiegel.
+- Das Schlüsselbild überträgt die Karten-Uhr so, wie sie gespeichert ist, plus ihr Alter in Ticks. Vorher wurde sie auf den aktuellen Tick umgerechnet; durch Rundung war der Spiegel danach nicht mehr Byte für Byte gleich. Gefunden hat das der Chaos-Test. Die Protokollversion ist deshalb 2.
+- Die Rundenvorschau im HUD wird je Partie zwischengespeichert. Vorher gab es einen gemeinsamen Speicher, und bei vielen Räumen rechnete der Server die Vorschau bei jedem Snapshot neu. Der Lasttest ging damit von 15,8 ms auf etwa 5 ms je Server-Tick.
+- Grenzen:
+  - 20 Befehle pro Sekunde und Spieler (Eimer mit Nachfüllung);
+  - nach 100 ungültigen Nachrichten wird getrennt (Code 1008);
+  - 4 Spieler je Raum, höchstens 200 Räume (`MAX_ROOMS`);
+  - ein Raum ohne verbundene Spieler verschwindet nach 30 Minuten.
+- Wer die Verbindung verliert, hat 120 Sekunden Zeit, um mit seinem Token zurückzukommen. Danach werden seine Türme herrenlos und der Host kann sie übernehmen.
+- Einladungscodes: 6 Zeichen aus 32 Zeichen ohne I, O, 0 und 1. Der Link `?raum=CODE` wird nach dem Lesen aus der Adresszeile entfernt, damit ein Neuladen nicht erneut beitritt.
+- Render: Der Web Service `lianenwerk-koop` ist in `render.yaml` beschrieben. Anlegen ging nicht, weil das Konto das Limit von 25 Diensten erreicht hat. Fremde Dienste werden nicht gelöscht.
+- Wecken: Der Browser ruft `/health` mit `no-cors` auf. Die Antwort wird nicht gelesen, nur die Erreichbarkeit zählt. Dauert es länger als 1,5 Sekunden, erscheint „Server wird geweckt …“ mit Fortschrittsbalken; nach 90 Sekunden kommt eine Fehlermeldung. Solo bleibt davon unberührt.
+
+## 2026-12-16 · Phase 7: Koop im Spiel
+
+- Zeit im Browser: letzter Server-Tick plus vergangene Zeit, höchstens 0,15 Sekunden voraus. Abweichungen werden geglättet, erst ab 20 Ticks springt die Uhr.
+- Wunsch-Geister: Ein gesetzter Turm erscheint sofort halbtransparent und belegt den Platz schon lokal. Lehnt der Server ab, weil gerade jemand anderes dort gebaut hat, steht da „Hier war gerade jemand schneller.“
+- Pause: Nur der Host pausiert, für alle. Gäste sehen ein Banner, ihr Menü hält das Spiel nicht an. Im Koop gibt es kein Speichern, kein Entwicklermenü und keine Auto-Pause bei verstecktem Tab.
+- Aufgeben gibt es im Koop nur für den Host, mit Bestätigung. Die Partie endet für alle als Niederlage, der Bericht trägt `aufgegeben`. Dürfte jeder aufgeben, könnte ein einzelner Gast die Partie aller beenden.
+- Ende einer Partie:
+  - Statistik mit der Kachel „Verteilt / erhalten“ und der Karte „Beiträge im Team“ (Schaden und Hüllen nach Turmbesitzer, geholfene Upgrades, verschenkte Kerne) in Spielerfarben.
+  - „Nochmal“ kann nur der Host; dann startet die neue Partie für alle sofort.
+  - „Lobby“ beim Host holt die Gruppe in die Lobby. Gäste dürfen ihre Statistik zu Ende ansehen; ihr Hinweis wechselt zu „Der Host wartet in der Lobby“.
+- Spielerleiste: Form, Farbe, Name, Kerne und Ping (ab 250 ms mit Warnsymbol), Krone für den Host. Auf flachen Handys quer zeigt sie nur Form und Kerne, damit sie wenig Karte verdeckt.
+- Ping-Marker: Alt+Klick, Mittelklick oder 600 ms Halten auf freier Fläche öffnet ein Radialmenü mit drei Markern. Ein Marker ist 3 Sekunden für alle sichtbar.
+- Gäste bauen nur Türme, die sie selbst freigeschaltet haben. Für die Karte zählen die Freischaltungen des Hosts.
+- Der QR-Code (P2) ist weggelassen. Code und Link teilen decken das ab; ein eigener QR-Generator wäre viel Code für wenig Nutzen.
+
+## 2026-12-16 · Phase 7: Koop-Tests
+
+- Mehrclient- und Chaos-Test geben dem Herzbaum im Test sehr viele Leben, weil Zufalls-Bots schlecht spielen. Geprüft werden Stabilität, Kerne und gleiche Zustände, nicht die Balance.
+- „Verspätete Pakete“ heißt im Chaos-Test: Der Bot entscheidet sich, sein Befehl kommt aber bis zu 2 Sekunden später an, wenn der Platz schon belegt oder der Turm verkauft sein kann. Eine alte Befehlsnummer, die nach einer neueren ankommt, wird nie mehr ausgeführt. Über eine WebSocket-Verbindung kommen Pakete nicht vertauscht an, und nach dem Wiederverbinden schickt der Client Offenes in Reihenfolge erneut.
+- Der Lasttest misst `lobby.tick()` (Wanduhr) mit 50 Räumen à 4 Bots im selben Prozess, über 30 Sekunden Spielzeit im Kampf.
+  - Allein laufend sind es etwa 5–6 ms, im vollen parallelen Testlauf etwa 7 ms, weil die anderen Testdateien dieselben CPU-Kerne belegen.
+  - Liegt das erste Messfenster über 8 ms, misst der Test ein zweites und wertet das bessere. Die Arbeit des Servers ist in beiden gleich; das zweite Fenster filtert nur fremde Last.
+- Der Encoder vergleicht zwischengespeicherte HUD-Teile (Rundenvorschau) zuerst über die Objekt-Referenz und erzeugt nur bei neuen Objekten JSON.
+- `testTimeout` ist global 30 Sekunden, weil Codec- und Kartentests unter Parallel-Last länger brauchen.
