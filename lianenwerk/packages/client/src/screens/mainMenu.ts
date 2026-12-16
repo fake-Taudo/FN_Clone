@@ -1,17 +1,31 @@
 // Hauptmenü (13.1 Nr. 2): prozedurales Logo, lebendige Szene im Hintergrund, große Knöpfe.
-// Weitere Knöpfe (Zusammen spielen, Fortsetzen, Werkbuch, Profil) erscheinen, sobald es ihre Bildschirme gibt.
+// „Fortsetzen“ nur mit Spielstand (16.2). „Zusammen spielen“ kommt mit dem Koop (Phase 7).
 import type { Content } from "@sim/content";
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { Logo } from "../render/logo";
 import { MenuScene } from "../render/menuScene";
-import { settings } from "../store/app";
+import { profile, settings, store } from "../store/app";
+import { listSaves, type SaveFile } from "../store/saves";
+import { masterTitle } from "@sim/progression";
 import { settingsView, toggleFullscreen } from "./settingsView";
 import { APP_VERSION } from "../appInfo";
 
 export interface MainMenuActions {
   play: () => void;
+  resume: (save: SaveFile) => void;
+  book: () => void;
+  profile: () => void;
   info: () => void;
+}
+
+const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** „Regenwald-Terrassen · Schwer · Runde 12 · 16.12., 14:30“ */
+export function saveLabel(c: Content, f: SaveFile): string {
+  const map = c.map.get(f.karte)?.name || f.karte;
+  const mode = c.mode.get(f.modus)?.name || f.modus;
+  return `${map} · ${mode} · Runde ${f.runde} · ${DATE.format(new Date(f.datum))}`;
 }
 
 export class MainMenu {
@@ -36,9 +50,18 @@ export class MainMenu {
     this.sceneCv = h("canvas", { class: "mm-scene", attrs: { "aria-hidden": "true" } });
     this.logoCv = h("canvas", { class: "mm-logo-cv", attrs: { "aria-hidden": "true" } });
     const play = button("big-btn primary mm-play", icon("spielen") + "<span>Spielen</span>", () => this.act.play());
+    const last = listSaves(store)[0];
+    const resume = last ? button("big-btn mm-resume", icon("fortsetzen") + `<span><b>Fortsetzen</b><small>${esc(saveLabel(c, last))}</small></span>`, () => this.act.resume(last)) : null;
+    if (resume) resume.setAttribute("aria-label", "Fortsetzen: " + saveLabel(c, last));
+    const p = profile.value;
+    const title = masterTitle(profile.pr, p.meister);
+    const badge = button("mm-profile", icon("profil") + `<span><b>${esc(p.name)}</b><small>Level ${p.level}${title ? " · " + esc(title) : ""}</small></span>`, () => this.act.profile(), `Profil: ${p.name}, Level ${p.level}`);
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
       play,
+      resume,
       h("div", { class: "mm-row" },
+        button("big-btn", icon("buch") + "<span>Werkbuch</span>", () => this.act.book()),
+        button("big-btn", icon("profil") + "<span>Profil</span>", () => this.act.profile()),
         button("big-btn", icon("zahnrad") + "<span>Einstellungen</span>", () => this.openSettings()),
         button("big-btn", icon("info") + "<span>Info</span>", () => this.act.info()),
       ),
@@ -46,6 +69,7 @@ export class MainMenu {
     this.el = h("div", { class: "main-menu" },
       this.sceneCv,
       h("div", { class: "mm-shade" }),
+      badge,
       h("div", { class: "mm-inner" },
         h("h1", { class: "mm-logo" }, this.logoCv, h("span", { class: "sr-only", text: "Lianenwerk" })),
         h("p", { class: "mm-tag", text: "Affen-Techniker verteidigen den Herzbaum gegen die Rostlinge" }),
@@ -124,4 +148,8 @@ export class MainMenu {
     window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }
+}
+
+function esc(t: string): string {
+  return t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 }

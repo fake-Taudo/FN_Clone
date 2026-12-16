@@ -109,6 +109,18 @@ export interface MapDifficultyDef { id: "anfaenger" | "mittel" | "fortgeschritte
 
 export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficultyDef[] }
 
+/** Werkbank-Level, XP und Freischaltungen (Kapitel 11, data/progression.json). */
+export interface ProgressionFile {
+  maxLevel: number;
+  xp: { basis: number; linear: number; quadrat: number; proRunde: number; sieg: number };
+  modusFaktor: Record<ModeDef["id"], number>;
+  kartenFaktor: Record<MapDifficultyDef["id"], number>;
+  koopFaktorProSpieler: number;
+  modusLevel: Record<ModeDef["id"], number>;
+  turmLevel: Record<string, number>;
+  meisterTitel: string[];
+}
+
 export interface GroupKindDef { id: "strom" | "mix" | "truppe" | "stoss"; gewicht: number; abstand?: [number, number]; block?: [number, number]; versatz?: number }
 
 export interface BalanceFile {

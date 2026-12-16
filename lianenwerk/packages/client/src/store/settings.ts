@@ -130,9 +130,3 @@ export function applyToDocument(s: Settings, root: HTMLElement = document.docume
   root.classList.toggle("ruhig", s.grafik.bewegungReduzieren);
   root.classList.toggle("ohne-kuerzel", !s.steuerung.kuerzelZeigen);
 }
-
-/** Bekannte Datenarten und ihre höchste Schema-Version (für den Import). Profil und Spielstände kommen in Phase 6 dazu. */
-export function knownVersion(name: string): number | null {
-  if (name === SETTINGS_KEY) return SETTINGS_VERSION;
-  return null;
-}

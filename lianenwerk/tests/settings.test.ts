@@ -1,7 +1,8 @@
 // Einstellungen und lokale Daten (13.5, 16.1): Standardwerte, Migration, neuere Versionen, Export/Import, Löschen, Speicher voll.
 import { describe, expect, it } from "vitest";
 import { MemoryKV, PREFIX, Store, exportAll, importAll } from "../packages/client/src/store/storage";
-import { SETTINGS_KEY, SETTINGS_VERSION, SettingsStore, defaultSettings, knownVersion, migrateSettings } from "../packages/client/src/store/settings";
+import { SETTINGS_KEY, SETTINGS_VERSION, SettingsStore, defaultSettings, migrateSettings } from "../packages/client/src/store/settings";
+import { knownVersion } from "../packages/client/src/store/known";
 
 const base = defaultSettings();
 

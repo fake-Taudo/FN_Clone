@@ -292,3 +292,49 @@ Außerdem:
 - Bauleiste auf Touchgeräten und niedrigen Bildschirmen: statt kleiner Reiter ein Knopf mit der aktuellen Kategorie, der ein Menü mit 52 px hohen Einträgen öffnet. Die Reiter wären dort nur etwa 38 px groß gewesen (Vorgabe: mindestens 48 px).
 - Turm-Panel: Knopf „i“ mit den echten Werten aus `computeStats` (Schaden × Rate, Reichweite, Durchschlag, Fläche …). Upgrade-Bestätigung je nach Gerät mit „Nochmal klicken“ oder „Nochmal tippen“.
 - F11 schaltet Vollbild, das Mausrad scrollt die Bauleiste, Doppelklick bestätigt Upgrades.
+
+## 2026-12-16 · Phase 6: Level, XP und Freischaltungen
+
+- Alle Zahlen zum Fortschritt stehen in `data/progression.json` (mit Schema und Prüfung in `validate-data`):
+  - XP-Formel: XP für den Schritt von Level L auf L+1 = 250 + 90·L + 4·L².
+  - XP je Partie: (Runden × 25 + Sieg 800) × Modus × Kartenschwierigkeit × Koop.
+  - Freischalt-Level der Türme gemäß 11.3.
+- Die Rechnung steckt in `packages/sim/src/progression.ts` als reine Funktionen. Der spätere Koop-Server rechnet damit genauso wie der Client.
+- Ein erster Sieg auf Mittel bringt etwa 2300 XP, also Level 5. Das fühlt sich nach Fortschritt an, ohne dass die Hälfte der Türme sofort offen ist.
+- Nach Level 50 geht es in Meisterstufen weiter. Jede kostet so viel wie der letzte Levelschritt (14 750 XP) und bringt einen Ehrentitel aus `meisterTitel`. Meisterstufen sind rein kosmetisch.
+- Auch verlorene und aufgegebene Partien bringen XP für die geschafften Runden. Aufgeben zählt in der Statistik in einer eigenen Spalte, nicht als Niederlage.
+- Freigeschaltetes trägt ein „NEU“-Abzeichen bis zum ersten Gebrauch:
+  - in der Bauleiste mit einem Punkt am Kategorie-Reiter;
+  - in Kartenwahl, Modus-Wahl und Werkbuch.
+- Gesperrte Karten und Modi bleiben sichtbar, ausgegraut, mit Schloss und „Ab Level N“. Ein Tipp darauf wackelt kurz und erklärt, dass jede Partie XP bringt.
+- In der Partie zeigt die Bauleiste nur freigeschaltete Türme und am Ende einen „Gesperrt“-Platz mit dem nächsten Turm und seinem Level.
+- `?karte=` beachtet Sperren. `?unlockall=1` und das Entwicklermenü (`?debug=1`) gelten nur für die laufende Sitzung. Debug-Befehle führt die Simulation nur aus, wenn die Partie mit `debug` gestartet wurde.
+- Standardname „Affenfreund“ plus eine Ziffer von 1 bis 9. So bleibt er innerhalb der 12 Zeichen.
+
+## 2026-12-16 · Phase 6: Speichern und Fortsetzen
+
+- Gespeichert wird nur in der Bauphase, nach jeder Änderung (Turm, Upgrade, Verkauf, Zielmodus, Hindernis, Runde). Eine laufende Runde wird nie gespeichert. Wer mitten im Kampf geht, beginnt diese Runde beim Fortsetzen neu, mit dem Stand vom Rundenstart. Das steht so auch im Pause-Menü.
+- Ein Spielstand je Karte und Modus (`spielstand:M01:mittel`). „Neu beginnen“ und „Aufgeben“ löschen ihn, ebenso das Partieende.
+- Der Spielstand enthält den Rundenseed. Jede Runde ist deterministisch, Fortsetzen ergibt also dieselbe Runde wie ohne Unterbrechung (getestet auf M01 und M13).
+- Ein beschädigter oder unpassender Spielstand wird abgelehnt (`SaveError`). Die Partie bietet dann „Neu starten“ oder „Hauptmenü“ an, statt mit kaputten Daten zu spielen.
+- Während des Räumens gilt ein Hindernis schon als entfernt. Die Kerne sind ja bezahlt.
+- Die Dauer einer Partie ist echte Spielzeit ohne Pausen und ohne verdeckten Tab.
+
+## 2026-12-16 · Phase 6: Werkbuch, Profil und Statistik
+
+- Werkbuch: Rostlinge und Wächter erscheinen nach der ersten Begegnung, Bosse erst nach dem Besiegen.
+  - Gesperrte Türme zeigen Silhouette, Name und „Ab Level N“, aber keine Werte. Der Name macht neugierig und passt zum „Gesperrt“-Platz der Bauleiste.
+  - Ein Status ist sichtbar, sobald ein freigeschalteter Turm ihn auslöst. Schadensarten sind immer sichtbar.
+- Alle Texte im Werkbuch werden aus den Spieldaten erzeugt (`ui/lexicon.ts`): Fähigkeiten, Boss-Phasen, Status-Quellen, Tipps zu Fliegern und Tarnung, Immunitäten. So kann das Werkbuch nichts anderes sagen, als die Simulation tut. Tests prüfen, dass kein Text `undefined` oder `NaN` enthält.
+- Ein Upgrade im Werkbuch anzutippen zeigt Aussehen und Werte des Turms mit diesem Upgrade. Die Preise gelten für den Modus Mittel.
+- Werkbuch-Zugänge: Hauptmenü, Pause, Taste H (mit ausgewähltem Turm direkt dessen Eintrag) und „Im Werkbuch“ im „i“-Bereich des Turm-Panels. Aus der Partie heraus pausiert es das Spiel, „Zurück“ führt ins Spiel.
+- Statistik am Partieende (16.3): Karten erscheinen nacheinander. „Überspringen“, Leertaste, ESC oder Tippen ins Leere zeigt sofort alles. Mit „Bewegungen reduzieren“ ist alles gleich sichtbar.
+- Diagramme:
+  - Schaden nach Turm und Hüllen je Rostling als waagrechte Balken, nach Größe sortiert, in einem Farbton, Wert am Balkenende.
+  - Leben und Kerne je Runde als zwei getrennte Linien mit eigener Achse, nicht als ein Diagramm mit zwei Achsen.
+  - Schaden nach Art als Kreis, weil 16.3 das so vorgibt. Die Farben sind eine eigene Kreis-Palette, die auf Farbsehschwäche geprüft ist. Die Legende nennt jede Art mit Wert und Anteil.
+  - Fadenkreuz mit Tooltip, auch per Pfeiltasten. Jedes Diagramm hat eine Tabellenansicht.
+- „Verloren durch“: Je Runde zählt der Rostling, der die meisten Leben gekostet hat. Tarnung und Flieger stehen im Durchbruch selbst. Sonst wird eine Immunität gegen die Schadensart genannt, mit der in der Partie am meisten Schaden gemacht wurde.
+- Wertvollster Turm: der mit dem meisten Schaden, auch wenn er verkauft wurde. Sein Spruch kommt aus seinen eigenen Sätzen.
+- Level-Up nach dem XP-Balken mit Konfetti, Rankas Kommentar und einem Geschenk je Freischaltung. Der Balken läuft über jedes gewonnene Level einzeln.
+- Teilen erzeugt ein Bild in 1080 × 1350 (4:5): Ergebnis, vier Kennzahlen, wertvollster Turm, Schaden der besten fünf Türme, Name, Level und XP. Wo der Browser Dateien teilen kann, öffnet sich das Teilen-Menü, sonst wird das Bild heruntergeladen.

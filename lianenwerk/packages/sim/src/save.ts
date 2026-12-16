@@ -1,0 +1,153 @@
+// Solo-Spielstand (16.2): nur in der Bauphase. Gespeichert wird, was die nächste Runde bestimmt:
+// Seed, Karte, Modus, Runde, Kerne, Leben, Türme, Minen, entfernte Hindernisse, Karten-Uhr, Weichenzähler, Statistik.
+// Die Runde selbst ist deterministisch (Seed je Runde), deshalb braucht es keine Rostlinge oder Geschosse.
+import { canUpgradePath } from "./balance";
+import type { Content } from "./content";
+import { Tower, type TargetMode } from "./entities";
+import { Game, type GameOptions } from "./game";
+import { FOOTPRINT } from "./map";
+import { applyMapBonus } from "./mapFx";
+import { newStats, type MatchStats } from "./stats";
+import { targetModesFor } from "./towerAI";
+import { computeStats } from "./towerStats";
+import type { DamageType } from "./types";
+
+export const SAVE_VERSION = 1;
+
+export interface SaveTower {
+  id: number; typ: string; x: number; y: number; owner: string;
+  levels: [number, number, number]; invested: number; target: TargetMode; aimX: number; aimY: number;
+  abilityCd: number; schaden: number; huellen: number; kerne: number; shots: number;
+}
+
+export interface SaveMine {
+  tower: number; x: number; y: number; r: number; damage: number; art: DamageType; armed: number; path: string; dist: number; drift: number; t: number;
+}
+
+export interface SaveState {
+  schemaVersion: number;
+  opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt" };
+  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number }[];
+  round: number;
+  lives: number;
+  tick: number;
+  autoStart: boolean;
+  removed: string[];
+  towers: SaveTower[];
+  mines: SaveMine[];
+  fxT: number;
+  branch: [string, number][];
+  nextTowerId: number;
+  stats: MatchStats;
+}
+
+/** Stand am Ende der Bauphase. In einer laufenden Runde gibt es keinen Spielstand (null). */
+export function captureState(g: Game): SaveState | null {
+  if (g.phase !== "bau") return null;
+  // Hindernisse, die gerade weggeräumt werden, sind bezahlt: Sie gelten als entfernt.
+  const removed = [...g.removed, ...g.clearing.map((c) => c.id)];
+  return {
+    schemaVersion: SAVE_VERSION,
+    opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute },
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben })),
+    round: g.round,
+    lives: g.lives,
+    tick: g.tickCount,
+    autoStart: g.autoStart,
+    removed: [...new Set(removed)].sort(),
+    towers: g.towers.map((t) => ({
+      id: t.id, typ: t.def.id, x: t.x, y: t.y, owner: t.owner, levels: [t.levels.A, t.levels.B, t.levels.C], invested: t.invested,
+      target: t.target, aimX: t.aimX, aimY: t.aimY, abilityCd: Math.round(t.abilityCd * 100) / 100,
+      schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, shots: t.shots,
+    })),
+    mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t })),
+    fxT: g.fx.t,
+    branch: [...g.branchCounter.entries()],
+    nextTowerId: g.nextTowerId,
+    stats: structuredClone(g.stats),
+  };
+}
+
+export class SaveError extends Error {}
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** Baut eine Partie aus einem Spielstand. Unstimmige Daten werfen SaveError (der Client bietet dann einen Neustart an). */
+export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions> = {}): Game {
+  if (!s || typeof s !== "object") throw new SaveError("Kein Spielstand.");
+  if (s.schemaVersion !== SAVE_VERSION) throw new SaveError("Spielstand aus einer anderen Version.");
+  const o = s.opts;
+  if (!o || !c.map.has(o.mapId) || !c.mode.has(o.modeId) || !num(o.runSeed)) throw new SaveError("Karte oder Modus unbekannt.");
+  if (!Array.isArray(s.players) || !s.players.length) throw new SaveError("Keine Spieler.");
+  const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe) })), ...extra });
+  if (!num(s.round) || s.round < 1 || s.round > g.mode.runden) throw new SaveError("Ungültige Runde.");
+  if (!num(s.lives) || s.lives <= 0) throw new SaveError("Ungültige Leben.");
+  g.round = Math.floor(s.round);
+  g.lives = Math.min(Math.floor(s.lives), 100000);
+  g.tickCount = num(s.tick) ? Math.max(0, Math.floor(s.tick)) : 0;
+  g.autoStart = !!s.autoStart;
+  g.players.forEach((p, i) => {
+    const sp = s.players[i];
+    p.kerne = num(sp.kerne) ? Math.max(0, Math.floor(sp.kerne)) : 0;
+    p.verdient = num(sp.verdient) ? Math.max(0, Math.floor(sp.verdient)) : 0;
+    p.ausgegeben = num(sp.ausgegeben) ? Math.max(0, Math.floor(sp.ausgegeben)) : 0;
+  });
+  const obstacles = new Set(g.map.def.hindernisse.map((h) => h.id));
+  for (const id of s.removed || []) if (obstacles.has(id)) g.removed.add(id);
+  const ids = new Set<number>();
+  for (const st of s.towers || []) {
+    const def = c.tower.get(st.typ);
+    if (!def) throw new SaveError(`Turm ${st.typ} unbekannt.`);
+    if (!num(st.id) || ids.has(st.id) || !num(st.x) || !num(st.y) || st.x < 0 || st.y < 0 || st.x > 32 || st.y > 18) throw new SaveError("Ungültiger Turm.");
+    const [A, B, C] = Array.isArray(st.levels) ? st.levels : [];
+    const levels = { A: 0, B: 0, C: 0 };
+    for (const [path, n] of [["A", A], ["B", B], ["C", C]] as const) {
+      if (!num(n) || n < 0 || n > 5) throw new SaveError("Ungültige Stufe.");
+      for (let k = 0; k < n; k++) {
+        const ok = canUpgradePath(levels, path);
+        if (!ok.ok) throw new SaveError("Stufen verletzen die 5/2/0-Regel.");
+        levels[path]++;
+      }
+    }
+    if (!g.players.some((p) => p.id === st.owner)) throw new SaveError("Unbekannter Besitzer.");
+    ids.add(st.id);
+    const t = new Tower();
+    t.id = st.id;
+    t.def = def;
+    t.x = st.x; t.y = st.y;
+    t.r = FOOTPRINT[def.fussabdruck];
+    t.owner = st.owner;
+    t.levels = levels;
+    t.invested = num(st.invested) ? Math.max(0, st.invested) : 0;
+    t.stats = computeStats(def, levels);
+    const modes = targetModesFor(t);
+    t.target = modes.includes(st.target) ? st.target : modes[0] || "erster";
+    t.aimX = num(st.aimX) ? st.aimX : st.x; t.aimY = num(st.aimY) ? st.aimY : st.y;
+    t.abilityCd = num(st.abilityCd) ? Math.max(0, st.abilityCd) : 0;
+    t.counters = { schaden: num(st.schaden) ? st.schaden : 0, huellen: num(st.huellen) ? st.huellen : 0, kerne: num(st.kerne) ? st.kerne : 0 };
+    t.shots = num(st.shots) ? st.shots : 0;
+    t.placedTick = g.tickCount;
+    t.cooldown = 0.25;
+    applyMapBonus(g, t);
+    g.towers.push(t);
+  }
+  g.nextTowerId = Math.max(num(s.nextTowerId) ? s.nextTowerId : 1, ...[...ids].map((i) => i + 1), 1);
+  for (const m of s.mines || []) {
+    const t = g.towerById(m.tower);
+    if (!t || !num(m.x) || !num(m.y)) continue;
+    const z = g.addZone({ kind: 7, x: m.x, y: m.y, r: num(m.r) ? m.r : 0.9, dur: 999, damage: num(m.damage) ? m.damage : t.s.schaden, art: m.art || t.s.art, owner: t.owner, tower: t.id, stats: t.s });
+    z.mine = true;
+    z.armed = num(m.armed) ? m.armed : 0;
+    z.path = typeof m.path === "string" ? m.path : "";
+    z.dist = num(m.dist) ? m.dist : 0;
+    z.drift = num(m.drift) ? m.drift : 0;
+    z.t = num(m.t) ? m.t : 0;
+    t.mines++;
+  }
+  g.fx.t = num(s.fxT) ? Math.max(0, s.fxT) : 0;
+  for (const [k, v] of s.branch || []) if (typeof k === "string" && num(v)) g.branchCounter.set(k, v);
+  Object.assign(g.stats, newStats(), s.stats && typeof s.stats === "object" ? structuredClone(s.stats) : {});
+  g.markTowersChanged();
+  g.buffDirty = true;
+  return g;
+}

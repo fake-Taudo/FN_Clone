@@ -1,0 +1,296 @@
+// Profil (11.5, 16.1): Name, Werkbank-Level, XP, Freischaltungen, Siegel, Gesamtstatistik, Werkbuch-Fortschritt.
+// Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
+import { addXp, matchXp, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
+import type { MapDifficultyDef, ModeDef, ProgressionFile } from "@sim/types";
+import type { Store } from "./storage";
+
+export const PROFILE_KEY = "profil";
+export const PROFILE_VERSION = 1;
+export const NAME_MAX = 12;
+export const DEFAULT_NAME = "Affenfreund";
+
+export interface ProfileStats {
+  partien: number;
+  siege: number;
+  niederlagen: number;
+  aufgegeben: number;
+  /** Zerstörte Hüllen über alle Partien. */
+  huellen: number;
+  /** Gespielte Zeit in Sekunden. */
+  spielzeit: number;
+  bosseBesiegt: number;
+  /** Höchste erreichte Runde in einer Partie. */
+  besteRunde: number;
+  /** Gebaute Türme je Typ (für „meistgenutzter Turm“). */
+  turmNutzung: Record<string, number>;
+  /** Partien je Karte (für „Lieblingskarte“). */
+  kartenNutzung: Record<string, number>;
+}
+
+export interface Profile {
+  schemaVersion: number;
+  name: string;
+  level: number;
+  /** XP im aktuellen Level (bzw. in der aktuellen Meisterstufe). */
+  xp: number;
+  /** Meisterstufen nach dem höchsten Level (rein kosmetisch). */
+  meister: number;
+  /** Datum der ersten Partie (ISO) oder null. */
+  erstesSpiel: string | null;
+  tutorialErledigt: boolean;
+  /** Freischaltungen mit „NEU“-Badge bis zum ersten Gebrauch, z. B. „turm:T05“. */
+  neu: string[];
+  /** Gewonnene Modi je Karte (Siegel in der Kartenwahl). */
+  siegel: Record<string, ModeDef["id"][]>;
+  stats: ProfileStats;
+  /** Werkbuch: Rostlinge und Wächter nach erster Begegnung, Bosse nach dem Besiegen. */
+  werkbuch: { rostlinge: string[]; waechter: string[]; bosse: string[] };
+}
+
+const MODES: ModeDef["id"][] = ["leicht", "mittel", "schwer"];
+
+export function defaultProfile(rand: () => number = Math.random): Profile {
+  // „Affenfreund“ hat 11 Zeichen: eine Ziffer passt noch in die 12 Zeichen des Namens.
+  const n = 1 + Math.floor(Math.max(0, Math.min(0.999, rand())) * 9);
+  return {
+    schemaVersion: PROFILE_VERSION,
+    name: DEFAULT_NAME + n,
+    level: 1, xp: 0, meister: 0,
+    erstesSpiel: null,
+    tutorialErledigt: false,
+    neu: [],
+    siegel: {},
+    stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
+    werkbuch: { rostlinge: [], waechter: [], bosse: [] },
+  };
+}
+
+/** Steuerzeichen, unsichtbare Zeichen und Richtungswechsel (Code-Punkte statt Escapes, damit nichts verrutscht). */
+function badChar(c: number): boolean {
+  return c < 0x20 || (c >= 0x7f && c <= 0x9f) || (c >= 0x200b && c <= 0x200f) || (c >= 0x2028 && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069) || c === 0xfeff;
+}
+
+/** Name säubern: keine Steuerzeichen, Leerraum zusammengefasst, höchstens 12 Zeichen. Leer → null. */
+export function sanitizeName(raw: string): string | null {
+  const clean = [...String(raw)].filter((ch) => !badChar(ch.codePointAt(0)!)).join("").replace(/\s+/g, " ").trim();
+  const s = [...clean].slice(0, NAME_MAX).join("").trim();
+  return s ? s : null;
+}
+
+const int = (v: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.floor(v))) : null;
+const strList = (v: unknown, ok: (s: string) => boolean): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && ok(x)))] : [];
+const countMap = (v: unknown, ok: (s: string) => boolean): Record<string, number> => {
+  const out: Record<string, number> = {};
+  if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) { const i = int(n); if (ok(k) && i !== null && i > 0) out[k] = i; }
+  return out;
+};
+
+/** Übernimmt jeden gültigen Wert; Unbrauchbares bleibt beim Standard. */
+function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): Profile {
+  const out = structuredClone(base);
+  const name = typeof raw.name === "string" ? sanitizeName(raw.name) : null;
+  if (name) out.name = name;
+  out.level = int(raw.level, 1, maxLevel) ?? 1;
+  out.xp = int(raw.xp) ?? 0;
+  out.meister = out.level >= maxLevel ? int(raw.meister) ?? 0 : 0;
+  out.erstesSpiel = typeof raw.erstesSpiel === "string" && !Number.isNaN(Date.parse(raw.erstesSpiel)) ? raw.erstesSpiel : null;
+  out.tutorialErledigt = raw.tutorialErledigt === true;
+  out.neu = strList(raw.neu, (s) => /^(turm|karte|modus):[A-Za-z0-9]+$/.test(s));
+  if (raw.siegel && typeof raw.siegel === "object") {
+    for (const [map, list] of Object.entries(raw.siegel as Record<string, unknown>)) {
+      const modes = strList(list, (s) => (MODES as string[]).includes(s)) as ModeDef["id"][];
+      if (/^M\d\d$/.test(map) && modes.length) out.siegel[map] = modes;
+    }
+  }
+  const st = (raw.stats && typeof raw.stats === "object" ? raw.stats : {}) as Record<string, unknown>;
+  for (const k of ["partien", "siege", "niederlagen", "aufgegeben", "huellen", "spielzeit", "bosseBesiegt", "besteRunde"] as const) out.stats[k] = int(st[k]) ?? 0;
+  out.stats.turmNutzung = countMap(st.turmNutzung, (s) => /^T\d\d$/.test(s));
+  out.stats.kartenNutzung = countMap(st.kartenNutzung, (s) => /^M\d\d$/.test(s));
+  const wb = (raw.werkbuch && typeof raw.werkbuch === "object" ? raw.werkbuch : {}) as Record<string, unknown>;
+  out.werkbuch.rostlinge = strList(wb.rostlinge, (s) => /^R\d\d$/.test(s));
+  out.werkbuch.waechter = strList(wb.waechter, (s) => /^W\d$/.test(s));
+  out.werkbuch.bosse = strList(wb.bosse, (s) => /^B\d$/.test(s));
+  return out;
+}
+
+/** Ältere Versionen schrittweise anheben. Version 1 ist die erste. */
+const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {};
+
+export type ProfileLoad = { profile: Profile; hinweis?: string; schreibgeschuetzt?: boolean };
+
+export function migrateProfile(raw: unknown, base: Profile, maxLevel: number): ProfileLoad {
+  if (raw === null || raw === undefined) return { profile: base };
+  if (typeof raw !== "object" || Array.isArray(raw)) return { profile: base, hinweis: "Dein Profil war beschädigt. Lianenwerk hat ein neues angelegt." };
+  let obj = raw as Record<string, unknown>;
+  let ver = typeof obj.schemaVersion === "number" ? obj.schemaVersion : 0;
+  if (ver > PROFILE_VERSION) {
+    return { profile: merge(base, obj, maxLevel), hinweis: "Dein Profil stammt aus einer neueren Version von Lianenwerk. Es wird gelesen, aber nicht verändert, bis du das Spiel aktualisierst.", schreibgeschuetzt: true };
+  }
+  while (ver < PROFILE_VERSION) {
+    const step = MIGRATIONS[ver];
+    if (step) obj = step(obj);
+    ver++;
+  }
+  return { profile: merge(base, obj, maxLevel) };
+}
+
+/** Zusammenfassung einer beendeten Partie (aus der Statistik der Simulation). */
+export interface MatchSummary {
+  mapId: string;
+  modus: ModeDef["id"];
+  kartenSchwierigkeit: MapDifficultyDef["id"];
+  ergebnis: "sieg" | "niederlage" | "aufgegeben";
+  /** Vollständig geschaffte Runden. */
+  runden: number;
+  /** Erreichte Runde (für „beste Runde“). */
+  erreicht: number;
+  dauer: number;
+  huellen: number;
+  /** Gebaute Türme je Typ. */
+  gebaut: Record<string, number>;
+  bosseBesiegt: string[];
+  spieler: number;
+}
+
+export interface MatchReward {
+  xp: MatchXp;
+  stufen: XpResult;
+  /** Siegel neu gewonnen (Karte + Modus). */
+  neuesSiegel: boolean;
+}
+
+export const unlockKey = (kind: UnlockKind, id: string): string => `${kind}:${id}`;
+
+export class ProfileStore {
+  private p: Profile;
+  private readOnly = false;
+  private subs = new Set<(p: Profile) => void>();
+  /** `?unlockall=1`: alles frei, nur für diese Sitzung (11.6). */
+  unlockAll = false;
+  hinweis?: string;
+
+  constructor(private store: Store, private base: () => Profile, readonly pr: ProgressionFile, readonly table: Unlock[]) {
+    const r = migrateProfile(store.read(PROFILE_KEY), base(), pr.maxLevel);
+    this.p = r.profile;
+    this.readOnly = !!r.schreibgeschuetzt;
+    this.hinweis = r.hinweis;
+  }
+
+  get value(): Readonly<Profile> { return this.p; }
+  get levelState(): LevelState { return { level: this.p.level, xp: this.p.xp, meister: this.p.meister }; }
+  get readonly(): boolean { return this.readOnly; }
+
+  subscribe(fn: (p: Profile) => void): () => void { this.subs.add(fn); return () => this.subs.delete(fn); }
+
+  unlockLevel(kind: UnlockKind, id: string): number {
+    return this.table.find((u) => u.kind === kind && u.id === id)?.level ?? 1;
+  }
+
+  isUnlocked(kind: UnlockKind, id: string): boolean {
+    return this.unlockAll || this.p.level >= this.unlockLevel(kind, id);
+  }
+
+  isNew(kind: UnlockKind, id: string): boolean { return this.p.neu.includes(unlockKey(kind, id)); }
+
+  /** Erster Gebrauch: „NEU“ verschwindet. */
+  markUsed(kind: UnlockKind, id: string): void {
+    const k = unlockKey(kind, id);
+    if (!this.p.neu.includes(k)) return;
+    this.p = { ...this.p, neu: this.p.neu.filter((x) => x !== k) };
+    this.save();
+  }
+
+  rename(raw: string): string | null {
+    const n = sanitizeName(raw);
+    if (!n) return null;
+    this.p = { ...this.p, name: n };
+    this.save();
+    return n;
+  }
+
+  /** Begegnungen der laufenden Partie ins Werkbuch übernehmen (Rostlinge, Wächter). */
+  see(unitIds: Iterable<string>): boolean {
+    const wb = this.p.werkbuch;
+    const r = new Set(wb.rostlinge), w = new Set(wb.waechter);
+    let changed = false;
+    for (const id of unitIds) {
+      if (/^R\d\d$/.test(id) && !r.has(id)) { r.add(id); changed = true; }
+      else if (/^W\d$/.test(id) && !w.has(id)) { w.add(id); changed = true; }
+    }
+    if (!changed) return false;
+    this.p = { ...this.p, werkbuch: { ...wb, rostlinge: [...r].sort(), waechter: [...w].sort() } };
+    this.save();
+    return true;
+  }
+
+  /** Besiegter Boss: sofort ins Werkbuch (auch wenn die Partie danach verloren geht). */
+  defeat(bossId: string): void {
+    if (!/^B\d$/.test(bossId) || this.p.werkbuch.bosse.includes(bossId)) return;
+    this.p = { ...this.p, werkbuch: { ...this.p.werkbuch, bosse: [...this.p.werkbuch.bosse, bossId].sort() } };
+    this.save();
+  }
+
+  /** Partie verbuchen: XP, Level-Ups mit Freischaltungen, Siegel, Gesamtstatistik. */
+  recordMatch(m: MatchSummary, now = new Date()): MatchReward {
+    const sieg = m.ergebnis === "sieg";
+    const xp = matchXp(this.pr, { runden: m.runden, sieg, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler });
+    const stufen = addXp(this.pr, this.table, this.levelState, xp.gesamt);
+    const p = structuredClone(this.p);
+    p.level = stufen.nachher.level; p.xp = stufen.nachher.xp; p.meister = stufen.nachher.meister;
+    for (const s of stufen.schritte) for (const u of s.unlocks) { const k = unlockKey(u.kind, u.id); if (!p.neu.includes(k)) p.neu.push(k); }
+    let neuesSiegel = false;
+    if (sieg) {
+      const list = p.siegel[m.mapId] || [];
+      if (!list.includes(m.modus)) { p.siegel[m.mapId] = [...list, m.modus].sort((a, b) => MODES.indexOf(a) - MODES.indexOf(b)); neuesSiegel = true; }
+    }
+    const st = p.stats;
+    st.partien++;
+    if (sieg) st.siege++; else if (m.ergebnis === "aufgegeben") st.aufgegeben++; else st.niederlagen++;
+    st.huellen += Math.max(0, Math.floor(m.huellen));
+    st.spielzeit += Math.max(0, Math.round(m.dauer));
+    st.bosseBesiegt += m.bosseBesiegt.length;
+    st.besteRunde = Math.max(st.besteRunde, Math.floor(m.erreicht));
+    for (const [id, n] of Object.entries(m.gebaut)) if (n > 0) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
+    st.kartenNutzung[m.mapId] = (st.kartenNutzung[m.mapId] || 0) + 1;
+    if (!p.erstesSpiel) p.erstesSpiel = now.toISOString();
+    for (const b of m.bosseBesiegt) if (/^B\d$/.test(b) && !p.werkbuch.bosse.includes(b)) p.werkbuch.bosse.push(b);
+    p.werkbuch.bosse.sort();
+    this.p = p;
+    this.save();
+    return { xp, stufen, neuesSiegel };
+  }
+
+  /** Entwicklermenü (11.6): Level direkt setzen. Neue Freischaltungen bekommen „NEU“. */
+  setLevel(level: number): void {
+    const L = Math.max(1, Math.min(this.pr.maxLevel, Math.floor(level)));
+    const neu = [...this.p.neu];
+    for (const u of this.table) if (u.level > this.p.level && u.level <= L) { const k = unlockKey(u.kind, u.id); if (!neu.includes(k)) neu.push(k); }
+    this.p = { ...this.p, level: L, xp: 0, meister: L >= this.pr.maxLevel ? this.p.meister : 0, neu: neu.filter((k) => this.table.some((u) => unlockKey(u.kind, u.id) === k && u.level <= L)) };
+    this.save();
+  }
+
+  setTutorialDone(): void { if (!this.p.tutorialErledigt) { this.p = { ...this.p, tutorialErledigt: true }; this.save(); } }
+
+  /** Nach Import oder „Alles löschen“. */
+  reload(): void {
+    const r = migrateProfile(this.store.read(PROFILE_KEY), this.base(), this.pr.maxLevel);
+    this.p = r.profile;
+    this.readOnly = !!r.schreibgeschuetzt;
+    this.hinweis = r.hinweis;
+    for (const fn of this.subs) fn(this.p);
+  }
+
+  private save(): void {
+    if (!this.readOnly) this.store.write(PROFILE_KEY, this.p);
+    for (const fn of this.subs) fn(this.p);
+  }
+}
+
+/** Meistgenutzter Eintrag einer Zählung (bei Gleichstand die kleinere ID). */
+export function topOf(counts: Record<string, number>): string | null {
+  let best: string | null = null, n = 0;
+  for (const [k, v] of Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))) if (v > n) { best = k; n = v; }
+  return best;
+}

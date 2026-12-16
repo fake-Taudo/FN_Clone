@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-16T06:56:13.033Z",
+  "aktualisiert": "2026-12-16T07:43:39.213Z",
   "phasen": [
     {
       "id": 1,
@@ -202,31 +202,31 @@
       "id": 6,
       "name": "Fortschritt",
       "ergebnis": "Meta-Schleife vollständig.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Werkbank-Level und XP",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Freischaltungen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Werkbuch",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Profil",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Speichern und Fortsetzen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Statistik",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -234,7 +234,7 @@
       "id": 7,
       "name": "Koop",
       "ergebnis": "4-Spieler-Koop stabil.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Server und Räume",
@@ -421,14 +421,14 @@
     {
       "id": "bildschirme",
       "name": "Bildschirme",
-      "ist": 10,
+      "ist": 13,
       "soll": 14
     }
   ],
   "tests": {
-    "gruen": 244,
-    "gesamt": 244,
-    "stand": "2026-12-16T06:55:59.954Z"
+    "gruen": 267,
+    "gesamt": 267,
+    "stand": "2026-12-16T07:39:28.559Z"
   },
   "ziellinie": [
     {

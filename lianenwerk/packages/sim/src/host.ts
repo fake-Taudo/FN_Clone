@@ -1,6 +1,7 @@
 // Zeitsteuerung: fester Zeitschritt mit Akkumulator (3.2). Wird im Worker und auf dem Server benutzt.
 import type { Content } from "./content";
 import { DT, Game, type Command, type CommandResult, type GameOptions } from "./game";
+import { restoreGame, type SaveState } from "./save";
 import { makeSnapshot, type Snapshot } from "./snapshot";
 
 export const MAX_TICKS_PER_STEP = 6;
@@ -12,8 +13,9 @@ export class SimHost {
   private acc = 0;
   private towerVersion = -1;
 
-  constructor(c: Content, o: GameOptions) {
-    this.game = new Game(c, o);
+  /** Mit Spielstand: die Partie geht in dessen Bauphase weiter (16.2). */
+  constructor(c: Content, o: GameOptions, save?: SaveState | null) {
+    this.game = save ? restoreGame(c, save, { debug: o.debug }) : new Game(c, o);
   }
 
   command(cmd: Command): CommandResult { return this.game.command(cmd); }

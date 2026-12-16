@@ -19,9 +19,14 @@ import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
-import { applyFontScale, settings } from "../store/app";
+import { applyFontScale, profile, settings, store } from "../store/app";
+import { deleteSave, writeSave, type SaveFile } from "../store/saves";
+import type { MatchSummary } from "../store/profile";
+import type { MatchReport } from "@sim/report";
 import type { Settings } from "../store/settings";
 import { settingsView, toggleFullscreen } from "../screens/settingsView";
+import { ResultsView } from "../screens/results";
+import { Werkbuch } from "../screens/werkbuch";
 
 export const ME = "p1";
 
@@ -32,7 +37,19 @@ const GHOST_TEXT: Record<PlaceReason, string> = {
   gelaende: "Kein Baugrund",
 };
 
-export interface SessionOptions { mapId: string; modeId: string; seed: number; playerName: string }
+export interface SessionOptions {
+  mapId: string;
+  modeId: string;
+  seed: number;
+  playerName: string;
+  /** Fortsetzen (16.2): Partie aus diesem Spielstand. */
+  save?: SaveFile | null;
+  /** Entwicklermenü (11.6, nur mit ?debug=1). */
+  debug?: boolean;
+}
+
+/** Ende einer Partie: Sieg, Niederlage oder Aufgeben (zählt als Niederlage). */
+export type MatchEnd = "sieg" | "niederlage" | "aufgegeben";
 /** Wohin die Partie verlassen wird: neu starten, zur Kartenwahl oder ins Hauptmenü. */
 export type SessionExit = "restart" | "maps" | "home";
 
@@ -110,6 +127,12 @@ export class GameSession implements SceneState {
   private onKey = (e: KeyboardEvent) => this.key(e);
   private onResize = () => this.layout();
   private onVis = () => { if (document.hidden && !this.ended) this.openPause(); };
+  /** Echte Spielzeit ohne Pausen (für Statistik und Spielstand). */
+  private playTime = 0;
+  /** In dieser Partie begegnete Rostlinge (für das Werkbuch, je Runde gespeichert). */
+  private seen = new Set<string>();
+  private finishing = false;
+  private results: ResultsView | null = null;
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
@@ -125,7 +148,15 @@ export class GameSession implements SceneState {
     });
     // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
     const hasWater = this.map.def.wasser.length > 0;
-    this.bar = new BuildBar(c, this.mode, { pick: (def, ev) => this.beginPlace(def, ev) }, (def) => hasWater || def.platzierung !== "wasser");
+    const nextTower = () => {
+      const u = profile.unlockAll ? null : profile.table.find((x) => x.kind === "turm" && x.level > profile.value.level);
+      return u ? { name: c.tower.get(u.id)?.name || u.id, level: u.level } : null;
+    };
+    this.bar = new BuildBar(c, this.mode, { pick: (def, ev) => this.beginPlace(def, ev) }, (def) => hasWater || def.platzierung !== "wasser", {
+      unlocked: (id) => profile.isUnlocked("turm", id),
+      isNew: (id) => profile.isNew("turm", id),
+      next: nextTower,
+    });
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
       sell: (id) => this.sell(id),
@@ -133,6 +164,7 @@ export class GameSession implements SceneState {
       ability: (id) => this.ability(id),
       close: () => this.deselect(),
       toast: (t) => this.ov.toast(t),
+      book: (typ) => this.openBookDirect({ kind: "turm", id: typ }),
     });
     this.ov = new Overlays();
     this.abilBar = h("div", { class: "abil-bar", attrs: { "aria-label": "Fähigkeiten" } });
@@ -158,15 +190,24 @@ export class GameSession implements SceneState {
 
     this.link = new WorkerLink();
     this.link.onSnapshot = (s, a) => this.onSnap(s, a);
-    this.link.onError = (m) => { console.error(m); this.ov.toast("Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht."); };
-    this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }] });
+    this.link.onError = (m, restore) => {
+      console.error(m);
+      if (restore) this.restoreFailed();
+      else this.ov.toast("Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.");
+    };
+    // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
+    this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
+    this.playTime = opts.save?.dauer ?? 0;
+    this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug }, opts.save?.state ?? null);
+    profile.markUsed("karte", opts.mapId);
+    profile.markUsed("modus", opts.modeId);
     this.applySettings(settings.value);
     this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
     const sp = settings.value.spiel;
     if (sp.autoStart) this.send({ c: "auto", p: ME, on: true });
     if (!sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
-    this.hud.jumpKerne(this.mode.startKerne);
+    this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = true;
@@ -181,6 +222,7 @@ export class GameSession implements SceneState {
     const now = ts / 1000;
     const dt = this.last ? Math.min(0.1, now - this.last) : 1 / 60;
     this.last = now;
+    if (!this.paused && !this.ended && !document.hidden) this.playTime += dt;
     this.link.frame(dt);
     this.renderer.render(this, now, dt);
     this.frameUi(now);
@@ -221,6 +263,7 @@ export class GameSession implements SceneState {
       case "pop": {
         const u = this.c.units.get(ev.unit);
         const col = u && u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : "#8D99AE";
+        if (ev.next) this.seen.add(ev.next);
         fx.shard(ev.x * CELL, ev.y * CELL - 8, col);
         if (ev.owner === ME && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
         break;
@@ -249,6 +292,7 @@ export class GameSession implements SceneState {
         this.buzz(40);
         break;
       }
+      case "spawn": this.seen.add(ev.unit); break;
       case "bossIn": {
         const u = this.c.units.get(ev.unit);
         if (u) this.ov.banner(u.name, u.kind === "boss" ? "Boss!" : "Wächter", "warn");
@@ -256,6 +300,7 @@ export class GameSession implements SceneState {
         break;
       }
       case "bossDown": {
+        if (ev.unit.startsWith("B")) profile.defeat(ev.unit);
         fx.boom(ev.x * CELL, ev.y * CELL, 2.4 * CELL, "#FFC93C");
         fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
         this.ov.banner("Geschafft!", (this.c.units.get(ev.unit)?.name || "") + " ist hinüber.", "good");
@@ -299,7 +344,10 @@ export class GameSession implements SceneState {
         if (t) fx.flash(t.x * CELL + Math.cos(ev.angle) * t.r * CELL * 1.1, t.y * CELL - t.r * CELL * 1.25 + Math.sin(ev.angle) * t.r * CELL * 0.5, ev.angle, 11);
         break;
       }
-      case "place": R.onPlace(ev.tower, ev.x, ev.y, now, false); if (ev.owner === ME) this.buzz(10); break;
+      case "place":
+        R.onPlace(ev.tower, ev.x, ev.y, now, false);
+        if (ev.owner === ME) { this.buzz(10); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        break;
       case "upgrade": {
         const t = old.get(ev.tower);
         if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now);
@@ -334,9 +382,12 @@ export class GameSession implements SceneState {
         break;
       }
       case "karte": this.mapEvent(ev.typ, ev.state); break;
-      case "roundEnd": if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good"); break;
-      case "sieg": this.ended = true; setTimeout(() => this.endScreen(true), 1200); break;
-      case "niederlage": this.ended = true; setTimeout(() => this.endScreen(false), 900); break;
+      case "roundEnd":
+        if (this.seen.size) profile.see(this.seen);
+        if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good");
+        break;
+      case "sieg": this.ended = true; setTimeout(() => this.finish("sieg"), 1200); break;
+      case "niederlage": this.ended = true; setTimeout(() => this.finish("niederlage"), 900); break;
       default: break;
     }
   }
@@ -862,6 +913,7 @@ export class GameSession implements SceneState {
     if (e.repeat && e.key !== "Tab") return;
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA")) return;
+    if (this.results) return; // Statistik-Bildschirm hat eigene Tasten
     const k = e.key;
     if (k === "F11") { e.preventDefault(); void toggleFullscreen(); return; }
     if (this.ov.modalOpen) {
@@ -879,6 +931,7 @@ export class GameSession implements SceneState {
         else this.openPause();
         return;
       case "p": case "P": this.openPause(); return;
+      case "h": case "H": this.openBookDirect(sel ? { kind: "turm", id: sel.typ } : undefined); return;
       case "f": case "F": this.cycleSpeed(); return;
       case "a": case "A": this.send({ c: "auto", p: ME, on: !(this.snap?.hud.autoStart) }); return;
       case "[": this.bar.cycleCategory(-1); return;
@@ -928,17 +981,22 @@ export class GameSession implements SceneState {
     this.pauseMenu();
   }
 
-  /** Pause-Menü (13.1 Nr. 6). Werkbuch kommt mit Phase 6 dazu. */
+  /** Pause-Menü (13.1 Nr. 6). */
   private pauseMenu(): void {
     const r = this.snap?.hud;
     const text = r ? `Runde ${Math.max(1, r.round)} von ${r.rounds} · ${this.mode.name}` : this.mode.name;
+    // 16.2: Gespeichert wird nur in der Bauphase. Wer mitten in der Runde geht, fängt diese Runde neu an.
+    const leave = this.snap?.hud.phase === "kampf"
+      ? "Die laufende Runde wird zurückgesetzt. Beim Fortsetzen beginnt sie von vorn, mit deinem Stand vom Rundenstart."
+      : "Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.";
     this.ov.menu("Pause", text, [
       { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
       { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
-      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", "Die laufende Partie geht dabei verloren.", "Ja, neu starten", "neustart", () => this.exit("restart")) },
-      { label: "Kartenwahl", icon: "menue", on: () => this.confirm("Zur Kartenwahl?", "Laufende Partien werden noch nicht gespeichert. Diese Partie geht verloren.", "Zur Kartenwahl", "menue", () => this.exit("maps")) },
-      { label: "Hauptmenü", icon: "haus", on: () => this.confirm("Zum Hauptmenü?", "Laufende Partien werden noch nicht gespeichert. Diese Partie geht verloren.", "Zum Hauptmenü", "haus", () => this.exit("home")) },
-      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", "Die Partie endet sofort und zählt als verloren.", "Ja, aufgeben", "flagge", () => this.giveUp()) },
+      { label: "Werkbuch", icon: "buch", on: () => this.openBook() },
+      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.", "Ja, neu starten", "neustart", () => { deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
+      { label: "Kartenwahl", icon: "menue", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "menue", () => this.exit("maps")) },
+      { label: "Hauptmenü", icon: "haus", on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
+      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.", "Ja, aufgeben", "flagge", () => this.giveUp()) },
     ], "pause-card");
   }
 
@@ -958,7 +1016,75 @@ export class GameSession implements SceneState {
   private giveUp(): void {
     this.ov.closeModal();
     this.ended = true;
-    this.endScreen(false, true);
+    void this.finish("aufgegeben");
+  }
+
+  /** Entwicklermenü (11.6): Befehl an die Simulation, Antwort als kurzer Text. */
+  async debug(op: "kerne" | "runde" | "boss", n?: number): Promise<string> {
+    const r = await this.link.send({ c: "debug", p: ME, op, n });
+    return r.ok ? "Erledigt." : r.text;
+  }
+
+  /** Werkbuch über der Pause (11.4); zurück führt ins Pause-Menü. */
+  private openBook(focus?: { kind: "turm" | "rostling"; id: string }): void {
+    const back = () => this.pauseMenu();
+    this.ov.custom(new Werkbuch(this.c, back, { inGame: true, focus }).el, back);
+  }
+
+  /** Werkbuch direkt aus der Partie (Taste H, „Im Werkbuch“ im Turm-Panel); das Spiel ruht so lange. */
+  private openBookDirect(focus?: { kind: "turm" | "rostling"; id: string }): void {
+    if (this.ended || this.ov.modalOpen) return;
+    this.userPaused = true;
+    this.setPaused(true);
+    const back = () => this.resume();
+    this.ov.custom(new Werkbuch(this.c, back, { inGame: true, focus, backLabel: "Zurück zum Spiel" }).el, back);
+  }
+
+  /** Spielstand ließ sich nicht laden: löschen und neu anbieten. */
+  private restoreFailed(): void {
+    deleteSave(store, this.opts.mapId, this.opts.modeId);
+    this.ended = true;
+    this.ov.closeModal();
+    this.ov.menu("Spielstand beschädigt", "Dieser Spielstand ließ sich nicht laden und wurde gelöscht. Starte die Karte neu, dann geht es sofort weiter.", [
+      { label: "Neu starten", icon: "neustart", cls: "primary", on: () => this.exit("restart") },
+      { label: "Hauptmenü", icon: "haus", on: () => this.exit("home") },
+    ], "lose", () => {});
+  }
+
+  /** Partieende (16.2/16.3): Spielstand löschen, Bericht holen, XP verbuchen, Statistik zeigen. */
+  private async finish(end: MatchEnd): Promise<void> {
+    if (this.finishing || this.disposed) return;
+    this.finishing = true;
+    this.setPaused(true);
+    deleteSave(store, this.opts.mapId, this.opts.modeId);
+    let rep: MatchReport;
+    try { rep = await this.link.report(); } catch { rep = null as never; }
+    if (this.disposed) return;
+    if (!rep) { this.endScreen(end === "sieg", end === "aufgegeben"); return; }
+    for (const id of Object.keys(rep.stats.begegnet)) this.seen.add(id);
+    profile.see(this.seen);
+    const summary: MatchSummary = {
+      mapId: this.opts.mapId,
+      modus: this.mode.id,
+      kartenSchwierigkeit: this.map.def.schwierigkeit,
+      ergebnis: end,
+      runden: rep.geschafft,
+      erreicht: end === "sieg" ? rep.runden : rep.runde,
+      dauer: this.playTime,
+      huellen: rep.stats.huellen,
+      gebaut: rep.stats.gebaut,
+      bosseBesiegt: rep.stats.bossZeiten.map((b) => b.unit).filter((u) => u.startsWith("B")),
+      spieler: 1,
+    };
+    const reward = profile.recordMatch(summary);
+    this.ov.closeModal();
+    const view = new ResultsView(this.c, {
+      report: rep, end, reward, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
+      enemyIcon: (id) => this.hud.enemyIcon(id),
+      restart: () => this.exit("restart"), maps: () => this.exit("maps"), home: () => this.exit("home"),
+    });
+    this.root.append(view.el);
+    this.results = view;
   }
 
   resume(): void {
@@ -1009,6 +1135,7 @@ export class GameSession implements SceneState {
 
   dispose(): void {
     this.disposed = true;
+    this.results?.dispose();
     clearTimeout(this.pressTimer);
     this.unsubSettings();
     cancelAnimationFrame(this.raf);

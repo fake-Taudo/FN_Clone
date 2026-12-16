@@ -2,9 +2,10 @@
 // Ton (Phase 8) sowie Ranka-Tipps und Tutorial (Phase 9) kommen mit ihren Funktionen dazu.
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { deviceDefaults, settings, store } from "../store/app";
+import { deviceDefaults, profile, settings, store } from "../store/app";
 import { exportAll, importAll } from "../store/storage";
-import { knownVersion, type Settings } from "../store/settings";
+import type { Settings } from "../store/settings";
+import { knownVersion } from "../store/known";
 
 type Opt = [value: string | number, label: string];
 
@@ -141,6 +142,7 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     const r = importAll(store, await f.text(), knownVersion);
     if (!r.ok) { say(r.text); return; }
     settings.reload(deviceDefaults());
+    profile.reload();
     rerender();
     say(`Import fertig: ${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} übernommen.`);
   });
@@ -161,6 +163,7 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     stop();
     store.clearAll();
     settings.reload(deviceDefaults());
+    profile.reload();
     hold.hidden = true; del.hidden = false;
     rerender();
     say("Alle Lianenwerk-Daten auf diesem Gerät sind gelöscht.");

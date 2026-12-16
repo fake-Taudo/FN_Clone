@@ -1,6 +1,8 @@
 // Gemeinsame Ablage und Einstellungen der App (eine Instanz je Seite).
 import { Store, browserKV } from "./storage";
 import { SettingsStore, applyToDocument, defaultSettings, type Settings } from "./settings";
+import { ProfileStore, defaultProfile } from "./profile";
+import { PROGRESSION, loadUnlocks } from "@sim/data";
 
 export function deviceDefaults(): Settings {
   const mq = (q: string) => typeof matchMedia === "function" && matchMedia(q).matches;
@@ -9,6 +11,7 @@ export function deviceDefaults(): Settings {
 
 export const store = new Store(browserKV());
 export const settings = new SettingsStore(store, deviceDefaults());
+export const profile = new ProfileStore(store, () => defaultProfile(), PROGRESSION, loadUnlocks());
 
 const FONT = { klein: 0.9, normal: 1, gross: 1.15 } as const;
 

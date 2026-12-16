@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent, type Content } from "../../packages/sim/src/content";
-import type { BalanceFile, EnemiesFile, MapDef, ModesFile, TowersFile } from "../../packages/sim/src/types";
+import type { BalanceFile, EnemiesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
 
 export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
 
@@ -21,6 +21,7 @@ export interface RawData {
   modes: ModesFile;
   balance: BalanceFile;
   texts: unknown;
+  progression: ProgressionFile;
   /** Fähigkeiten-Übersicht (aus towers.json erzeugt, fehlt sie, meldet die Validierung das). */
   abilities?: unknown;
   maps: MapDef[];
@@ -33,6 +34,7 @@ export function readAll(): RawData {
     modes: readJson("modes.json"),
     balance: readJson("balance.json"),
     texts: readJson("texts.json"),
+    progression: readJson("progression.json"),
     abilities: existsSync(join(DATA_DIR, "abilities.json")) ? readJson("abilities.json") : undefined,
     maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
   };

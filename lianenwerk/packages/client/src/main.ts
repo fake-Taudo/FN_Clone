@@ -1,4 +1,5 @@
-// Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie. Info und Einstellungen vom Hauptmenü aus.
+// Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
+// Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
 import "./style.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
@@ -9,10 +10,14 @@ import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect } from "./screens/modeSelect";
 import { MainMenu } from "./screens/mainMenu";
 import { InfoScreen } from "./screens/info";
+import { WerkbuchScreen } from "./screens/werkbuch";
+import { ProfileScreen } from "./screens/profileScreen";
+import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
 import { Logo } from "./render/logo";
 import { rankaSvg } from "./ui/ranka";
-import { applyFontScale, store } from "./store/app";
+import { applyFontScale, profile, store } from "./store/app";
+import { deleteSave, type SaveFile } from "./store/saves";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 
 const app = document.getElementById("app")!;
@@ -22,6 +27,9 @@ let screen: { dispose(): void } | null = null;
 let session: GameSession | null = null;
 let lastMap: string | null = null;
 let lastMode: ModeDef["id"] = "mittel";
+const query = new URLSearchParams(location.search);
+/** Entwicklermenü und „alles frei“ nur mit Adress-Parameter, nie in der normalen Oberfläche (11.6). */
+const DEBUG = query.get("debug") === "1";
 
 function setBoot(k: number): void {
   const fill = document.getElementById("boot-fill");
@@ -73,8 +81,11 @@ function fromUrl(): { map: string; mode: ModeDef["id"] } | null {
   const q = new URLSearchParams(location.search);
   const id = q.get("karte")?.toUpperCase();
   if (!id || !content.maps.some((m) => m.id === id)) return null;
-  const mode = q.get("modus");
-  return { map: id, mode: mode === "leicht" || mode === "schwer" ? mode : "mittel" };
+  const m = q.get("modus");
+  const mode: ModeDef["id"] = m === "leicht" || m === "schwer" ? m : "mittel";
+  // Gesperrtes bleibt gesperrt (außer mit ?unlockall=1): dann geht es zur Kartenwahl.
+  if (!profile.isUnlocked("karte", id) || !profile.isUnlocked("modus", mode)) return null;
+  return { map: id, mode };
 }
 
 function show(next: () => { dispose(): void }): void {
@@ -85,7 +96,13 @@ function show(next: () => { dispose(): void }): void {
 }
 
 function showMenu(): void {
-  show(() => new MainMenu(app, content, { play: showMapSelect, info: showInfo }));
+  show(() => new MainMenu(app, content, {
+    play: showMapSelect,
+    resume: (f: SaveFile) => play(f.karte, f.modus, f),
+    book: () => show(() => new WerkbuchScreen(app, content, showMenu)),
+    profile: () => show(() => new ProfileScreen(app, content, showMenu)),
+    info: showInfo,
+  }));
 }
 
 function showInfo(): void {
@@ -98,14 +115,16 @@ function showMapSelect(): void {
 
 function showModeSelect(mapId: string): void {
   lastMap = mapId;
-  show(() => new ModeSelect(app, content, mapId, (mode) => play(mapId, mode), showMapSelect));
+  show(() => new ModeSelect(app, content, mapId, (mode, save) => play(mapId, mode, save), showMapSelect));
 }
 
-function play(mapId: string, modeId: ModeDef["id"]): void {
+function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null): void {
   lastMap = mapId;
   lastMode = modeId;
+  // Neubeginn überschreibt den alten Stand dieser Karte und dieses Modus (16.1: höchstens einer je Karte und Modus)
+  if (!save) deleteSave(store, mapId, modeId);
   show(() => {
-    const s = new GameSession(app, content, { mapId, modeId, seed: (Math.random() * 2 ** 31) | 0, playerName: "Du" }, onExit);
+    const s = new GameSession(app, content, { mapId, modeId, seed: (Math.random() * 2 ** 31) | 0, playerName: profile.value.name, save, debug: DEBUG }, onExit);
     session = s;
     return s;
   });
@@ -134,6 +153,7 @@ async function boot(): Promise<void> {
   const why = unsupportedReason();
   if (why) { document.getElementById("boot")?.remove(); showUnsupported(why); return; }
   store.onError((r) => { if (!r.ok) showStorageProblem(r.grund, openDataSettings); });
+  if (query.get("unlockall") === "1") profile.unlockAll = true;
   applyFontScale();
   window.addEventListener("resize", applyFontScale);
   await new Promise((r) => setTimeout(r, 30));
@@ -153,6 +173,7 @@ async function boot(): Promise<void> {
   await new Promise((r) => setTimeout(r, direct ? 0 : 350));
   if (direct) play(direct.map, direct.mode);
   else showMenu();
+  if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
   if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 450); }
 }
 

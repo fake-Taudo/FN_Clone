@@ -3,8 +3,7 @@ import type { Content } from "@sim/content";
 import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
-import { drawEnemy } from "../render/enemyArt";
-import { CELL } from "../render/art";
+import { enemyIconUrl } from "./sprites";
 import { Counter, button, h } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME, MOD_NAME } from "./names";
@@ -44,7 +43,6 @@ export class HudView {
   private bossKey = "";
   private bossLagK = 1;
   private last = { lives: -1, maxLives: -1, shield: -1, round: -1, rounds: -1, phase: "", speed: -1, paused: false, auto: false, previewKey: "", autoT: -1 };
-  private iconCache = new Map<string, string>();
 
   constructor(private c: Content, private act: HudActions) {
     this.livesEl = h("b", { class: "num" });
@@ -155,24 +153,7 @@ export class HudView {
   jumpKerne(v: number): void { this.kerne.jump(v); }
 
   /** Kleines Bild eines Rostlings (Daten-URL, zwischengespeichert). */
-  enemyIcon(id: string): string {
-    let url = this.iconCache.get(id);
-    if (url) return url;
-    const u = this.c.units.get(id);
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = 72;
-    const cc = cv.getContext("2d")!;
-    if (u) {
-      const optik = u.kind === "rostling" ? this.c.enemy.get(id)!.optik : u.kind === "waechter" ? this.c.guardians.find((g) => g.id === id)!.optik : this.c.bosses.find((b) => b.id === id)!.optik;
-      const size = u.radius * CELL;
-      const sc = 72 / (size * 4.2);
-      cc.setTransform(sc, 0, 0, sc, 36, 72 * 0.64);
-      drawEnemy(cc, { id, form: optik.form, color: optik.farbe, size, flying: u.fliegend, kind: u.kind }, 0);
-    }
-    url = cv.toDataURL();
-    this.iconCache.set(id, url);
-    return url;
-  }
+  enemyIcon(id: string): string { return enemyIconUrl(this.c, id); }
 
   private renderPreview(pv: RoundPreview | null, round: number, running: boolean): void {
     this.chips.innerHTML = "";

@@ -1,0 +1,44 @@
+// Entwicklermenü (11.6): nur mit ?debug=1. Level setzen, alles freischalten, Kerne, Runde überspringen, Boss sofort.
+// Unauffällig unten links; nie in der normalen Oberfläche.
+import type { Content } from "@sim/content";
+import type { GameSession } from "../game/session";
+import { profile } from "../store/app";
+import { button, h } from "./dom";
+import { icon } from "./icons";
+
+export class DebugMenu {
+  readonly el: HTMLElement;
+  private panel: HTMLElement;
+
+  constructor(private c: Content, private session: () => GameSession | null, private refresh: () => void) {
+    this.panel = h("div", { class: "dbg-panel", attrs: { hidden: "", role: "dialog", "aria-label": "Entwicklermenü" } });
+    const toggle = button("dbg-toggle", icon("zahnrad") + "<span>Debug</span>", () => this.toggle(), "Entwicklermenü");
+    this.el = h("div", { class: "dbg" }, toggle, this.panel);
+    document.body.append(this.el);
+  }
+
+  private toggle(): void {
+    this.panel.hidden = !this.panel.hidden;
+    if (!this.panel.hidden) this.render();
+  }
+
+  private render(): void {
+    const s = this.session();
+    const lvl = h("input", { attrs: { type: "number", min: "1", max: String(profile.pr.maxLevel), value: String(profile.value.level), "aria-label": "Level" } }) as HTMLInputElement;
+    const boss = h("select", { attrs: { "aria-label": "Boss" } }, ...this.c.bosses.map((b) => h("option", { attrs: { value: String(b.nummer) }, text: `${b.id} ${b.name}` }))) as HTMLSelectElement;
+    const note = h("p", { class: "dbg-note", attrs: { role: "status" } });
+    const say = (t: string) => { note.textContent = t; };
+    this.panel.innerHTML = "";
+    const parts: (HTMLElement | null)[] = [
+      h("b", { text: "Entwicklermenü" }),
+      h("div", { class: "dbg-row" }, lvl, button("dbg-btn", "Level setzen", () => { profile.setLevel(Number(lvl.value)); say(`Level ${profile.value.level}`); if (!s) this.refresh(); })),
+      h("div", { class: "dbg-row" }, button("dbg-btn", profile.unlockAll ? "Freischaltung normal" : "Alles freischalten", () => { profile.unlockAll = !profile.unlockAll; this.render(); if (!s) this.refresh(); })),
+      s ? h("div", { class: "dbg-row" },
+        button("dbg-btn", "+1000 Kerne", () => void s.debug("kerne", 1000).then(say)),
+        button("dbg-btn", "Runde überspringen", () => void s.debug("runde").then(say))) : null,
+      s ? h("div", { class: "dbg-row" }, boss, button("dbg-btn", "Boss sofort", () => void s.debug("boss", Number(boss.value)).then(say))) : null,
+      note,
+    ];
+    this.panel.append(...parts.filter((x): x is HTMLElement => x !== null));
+  }
+}

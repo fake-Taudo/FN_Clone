@@ -18,6 +18,8 @@ export interface PanelActions {
   ability(id: number): void;
   close(): void;
   toast(text: string): void;
+  /** Turm im Werkbuch nachschlagen (11.4). */
+  book?(typ: string): void;
 }
 
 const LOCK_TEXT = "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.";
@@ -107,7 +109,11 @@ export class TowerPanel {
     const info = button("tp-close tp-info-btn" + (this.infoOpen ? " on" : ""), icon("info"), () => { this.infoOpen = !this.infoOpen; this.key = ""; this.render(); }, this.infoOpen ? "Werte ausblenden" : "Werte und Beschreibung");
     info.setAttribute("aria-expanded", String(this.infoOpen));
     b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), info, close));
-    if (this.infoOpen) b.append(infoBlock(def, v));
+    if (this.infoOpen) {
+      const info = infoBlock(def, v);
+      if (this.act.book) info.append(button("tp-book", icon("buch") + "<span>Im Werkbuch</span>", () => this.act.book!(def.id), "Im Werkbuch nachschlagen (H)"));
+      b.append(info);
+    }
 
     // Zielmodi
     if (v.targetModes.length) {

@@ -1,4 +1,5 @@
 // Bauleiste (13.2): rechts, vertikal, Kategorie-Tabs, Turm-Icons mit Preis, ausgegraut bei zu wenig Kernen.
+// In der Partie nur freigeschaltete Türme (11.3), am Ende ein „Gesperrt“-Platz mit dem nächsten Level; Neues trägt „NEU“.
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
@@ -16,6 +17,16 @@ export interface BuildActions {
   /** Pointer auf einem Turm gedrückt: Platzieren beginnt (Ziehen oder Tippen). */
   pick(def: TowerDef, ev: PointerEvent): void;
 }
+
+/** Freischaltungen aus dem Profil. Ohne Angabe ist alles frei (Tests, Menü-Szene). */
+export interface BuildAccess {
+  unlocked(id: string): boolean;
+  isNew(id: string): boolean;
+  /** Nächster gesperrter Turm mit Level, oder null, wenn alles frei ist. */
+  next(): { name: string; level: number } | null;
+}
+
+const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, next: () => null };
 
 export class BuildBar {
   readonly el: HTMLElement;
@@ -36,8 +47,8 @@ export class BuildBar {
   };
   active: string | null = null;
 
-  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true) {
-    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
+  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN) {
+    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t) && access.unlocked(t.id)));
     this.cat = this.cats[0] ?? "Fernkampf";
     this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist" } });
     this.list = h("div", { class: "bb-list" });
@@ -77,16 +88,19 @@ export class BuildBar {
     this.tabs.innerHTML = "";
     this.tabs.hidden = this.cats.length < 2;
     for (const k of this.cats) {
-      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : ""), html: icon(CAT_ICON[k]), title: k, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": k } });
+      const fresh = this.hasNew(k);
+      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : "") + (fresh ? " fresh" : ""), html: icon(CAT_ICON[k]), title: k, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": k + (fresh ? ", mit neuem Turm" : "") } });
       b.addEventListener("click", () => this.setCategory(k));
       this.tabs.append(b);
     }
     this.catBtn.hidden = this.cats.length < 2;
+    const anyNew = this.cats.some((k) => k !== this.cat && this.hasNew(k));
+    this.catBtn.classList.toggle("fresh", anyNew);
     this.catBtn.innerHTML = icon(CAT_ICON[this.cat]) + `<span>${this.cat}</span>` + '<i class="bb-cat-arrow" aria-hidden="true"></i>';
     this.catBtn.setAttribute("aria-label", `Kategorie: ${this.cat}. Antippen zum Wechseln`);
     this.catMenu.innerHTML = "";
     for (const k of this.cats) {
-      const b = h("button", { class: "bb-cat-opt" + (k === this.cat ? " on" : ""), html: icon(CAT_ICON[k]) + `<span>${k}</span>`, attrs: { type: "button", role: "menuitemradio", "aria-checked": String(k === this.cat) } });
+      const b = h("button", { class: "bb-cat-opt" + (k === this.cat ? " on" : "") + (this.hasNew(k) ? " fresh" : ""), html: icon(CAT_ICON[k]) + `<span>${k}</span>`, attrs: { type: "button", role: "menuitemradio", "aria-checked": String(k === this.cat) } });
       b.addEventListener("click", () => { this.closeCatMenu(); this.setCategory(k); });
       this.catMenu.append(b);
     }
@@ -96,7 +110,7 @@ export class BuildBar {
     this.list.innerHTML = "";
     this.items = [];
     const keys = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
-    this.c.towers.filter((t) => t.kategorie === this.cat && this.allowed(t)).forEach((def, i) => {
+    this.c.towers.filter((t) => t.kategorie === this.cat && this.allowed(t) && this.access.unlocked(t.id)).forEach((def, i) => {
       const cv = document.createElement("canvas");
       cv.width = cv.height = 128;
       const cc = cv.getContext("2d")!;
@@ -106,6 +120,7 @@ export class BuildBar {
         cv,
         h("span", { class: "bb-price", html: icon("kern") + `<b>${fmtInt(price)}</b>` }),
         i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,
+        this.access.isNew(def.id) ? h("span", { class: "new-badge", text: "NEU" }) : null,
       );
       el.addEventListener("pointerdown", (ev) => {
         if (ev.button !== 0) return;
@@ -120,7 +135,29 @@ export class BuildBar {
       this.list.append(el);
       this.items.push({ def, el, price });
     });
+    // „Gesperrt“-Platz: nennt den nächsten Turm und sein Level (11.3)
+    const nx = this.access.next();
+    if (nx) {
+      const lock = h("div", { class: "bb-locked", attrs: { role: "note", "aria-label": `Nächster Turm: ${nx.name} ab Level ${nx.level}` }, title: `${nx.name} ab Level ${nx.level}` },
+        h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: `Level ${nx.level}` }), h("small", { text: nx.name }));
+      this.list.append(lock);
+    }
     this.lastKerne = -1;
+  }
+
+  private hasNew(k: TowerDef["kategorie"]): boolean {
+    return this.c.towers.some((t) => t.kategorie === k && this.allowed(t) && this.access.unlocked(t.id) && this.access.isNew(t.id));
+  }
+
+  /** „NEU“ nach dem ersten Bau entfernen. */
+  refreshBadges(): void {
+    for (const it of this.items) {
+      const b = it.el.querySelector(".new-badge");
+      if (b && !this.access.isNew(it.def.id)) b.remove();
+    }
+    const scroll = this.list.scrollTop;
+    this.renderTabs();
+    this.list.scrollTop = scroll;
   }
 
   update(kerne: number): void {

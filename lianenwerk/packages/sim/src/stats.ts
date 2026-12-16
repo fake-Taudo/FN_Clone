@@ -1,0 +1,54 @@
+// Statistik einer Partie (16.3). Nur JSON-fähige Werte, damit sie im Spielstand mitgespeichert werden kann.
+import type { DamageType } from "./types";
+
+/** Durchbrüche, zusammengefasst je Runde, Rostling-Typ und Eigenschaft. */
+export interface LeakRecord { r: number; unit: string; leben: number; n: number; tarn: boolean; flug: boolean }
+
+/** Zeit vom Auftauchen bis zum Besiegen eines Wächters oder Bosses (Spielsekunden). */
+export interface BossTime { unit: string; runde: number; sek: number }
+
+/** Turm mit seinen Zählern (auch verkaufte Türme bleiben in der Statistik). */
+export interface TowerRecord { id: number; typ: string; owner: string; schaden: number; huellen: number; kerne: number; stufen: [number, number, number]; verkauft: boolean }
+
+export interface MatchStats {
+  huellen: number;
+  /** Verlorene Leben gesamt. */
+  durchbrueche: number;
+  schaden: Partial<Record<DamageType, number>>;
+  /** Zerstörte Hüllen je Typ. */
+  getoetet: Record<string, number>;
+  lebenProRunde: number[];
+  kerneProRunde: number[];
+  geheilt: number;
+  /** Erschienene Rostlinge je Typ (auch Kinder), für Werkbuch und Statistik. */
+  begegnet: Record<string, number>;
+  leaks: LeakRecord[];
+  bossZeiten: BossTime[];
+  faehigkeiten: number;
+  verkauft: number;
+  upgrades: number;
+  gebaut: Record<string, number>;
+  hindernisse: number;
+  /** Verkaufte Türme mit ihren Zählern. */
+  archiv: TowerRecord[];
+}
+
+export function newStats(): MatchStats {
+  return {
+    huellen: 0, durchbrueche: 0, schaden: {}, getoetet: {}, lebenProRunde: [], kerneProRunde: [], geheilt: 0,
+    begegnet: {}, leaks: [], bossZeiten: [], faehigkeiten: 0, verkauft: 0, upgrades: 0, gebaut: {}, hindernisse: 0, archiv: [],
+  };
+}
+
+export function addLeak(s: MatchStats, r: number, unit: string, leben: number, tarn: boolean, flug: boolean): void {
+  const rec = s.leaks.find((l) => l.r === r && l.unit === unit && l.tarn === tarn && l.flug === flug);
+  if (rec) { rec.leben += leben; rec.n++; }
+  else s.leaks.push({ r, unit, leben, n: 1, tarn, flug });
+}
+
+/** Verlorene Leben je Runde (Index 0 = Runde 1). */
+export function leaksPerRound(s: MatchStats, rounds: number): number[] {
+  const out = new Array<number>(Math.max(0, rounds)).fill(0);
+  for (const l of s.leaks) if (l.r >= 1 && l.r <= out.length) out[l.r - 1] += l.leben;
+  return out;
+}

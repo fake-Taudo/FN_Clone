@@ -192,7 +192,7 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   const total = kids.reduce((a, k) => a + k.anzahl, 0);
   const firstKid = kids.length ? kids[0].id : null;
   g.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner: src.owner });
-  if (def.kind === "boss" || def.kind === "waechter") g.events.push({ k: "bossDown", id: e.id, unit: def.id, x: e.x, y: e.y });
+  if (def.kind === "boss" || def.kind === "waechter") { g.events.push({ k: "bossDown", id: e.id, unit: def.id, x: e.x, y: e.y }); g.noteBossDown(e); }
   g.onPop(e, src);
   if (!total) {
     e.alive = false;

@@ -171,3 +171,39 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
 - Tests: 244/244 grün. Neu sind 14 Tests:
   - 8 zu Speicher und Einstellungen: Standardwerte, Migration, Export/Import, Fehlerfälle.
   - 6 zu den Bildschirmen: alle Icons vorhanden, Betreiberfelder, Modi, Plätze der Menü-Szene.
+
+## Phase 6 · Fortschritt (fertig)
+
+- 2026-12-16: Level, XP und Freischaltungen (Phase 6a/6b):
+  - `data/progression.json` mit XP-Formel, Faktoren, Freischalt-Leveln und Meistertiteln, geprüft per Schema.
+  - Profil auf dem Gerät mit Name, Level, XP, Meisterstufe, NEU-Abzeichen, Siegeln je Karte und Modus, Gesamtstatistik und Werkbuch-Fortschritt; mit Migration.
+  - Sperren in Kartenwahl, Modus-Wahl und Bauleiste (Gesperrt-Platz mit nächstem Turm). Hauptmenü mit Profil-Abzeichen.
+  - Entwicklermenü mit `?debug=1`: Level setzen, alles freischalten, +1000 Kerne, Runde überspringen, Boss sofort.
+- 2026-12-16: Speichern und Fortsetzen (Phase 6c):
+  - Autospeichern in der Bauphase, ein Stand je Karte und Modus.
+  - „Fortsetzen“ im Hauptmenü und Rückfrage in der Modus-Wahl.
+  - Beschädigte Stände werden erkannt und abgelehnt.
+- 2026-12-16: Statistik und Level-Up (Phase 6d):
+  - Ergebnisbildschirm mit Kennzahlen, XP-Aufschlüsselung, Kernen, wertvollstem Turm, Schaden nach Turm und Art, Hüllen je Rostling, Verlauf, Durchbrüchen mit Ursache und Boss-Zeiten.
+  - Level-Up mit Konfetti, Ranka und Geschenken. Teilen als Bild.
+- 2026-12-16: Werkbuch und Profil (Phase 6e):
+  - Werkbuch mit Türmen (Werte, Fähigkeit, alle 15 Upgrades mit Vorschau, Tipps), Rostlingen, Wächtern und Bossen (mit Phasen), 17 Statuseffekten und 8 Schadensarten.
+  - Profil mit Namen ändern, Level, XP, nächster Freischaltung, Statistik und Siegeln.
+- 2026-12-16: Prüfung und Korrekturen (Phase 6f):
+  - Mit Playwright auf Desktop 1280 × 720 und iPhone 13 quer geprüft, ohne Konsolenfehler:
+    - Name ändern;
+    - Sperrhinweis bei Karte 7, Schwer auf Level 1 gesperrt;
+    - Partie auf M01, Hauptmenü in Runde 3, „Fortsetzen“ lädt Runde 3 mit denselben Türmen;
+    - „Im Werkbuch“ aus dem Turm-Panel öffnet den richtigen Turm;
+    - Aufgeben führt zur Statistik, Teilen speichert das Bild;
+    - Level-Up von 2 auf 3 zeigt den Funken-Ingenieur als Geschenk, danach mit „NEU“ im Werkbuch und in der Bauleiste.
+  - Korrekturen:
+    - Kacheln im Werkbuch waren abgeschnitten, weil Chrome die Zeilenhöhe einer Raster-Liste in einem Scroll-Bereich zu klein berechnete. Behoben mit `grid-auto-rows: max-content`.
+    - Die Tooltip-Blase der Diagramme war trotz `hidden` als kleiner Punkt sichtbar.
+    - Die Knöpfe im Entwicklermenü hatten weiße Schrift auf hellem Grund.
+    - Die Fähigkeit schaltet mit Stufe 4 in einem beliebigen Pfad frei. Das Werkbuch hatte zuerst „Stufe 3“ geschrieben.
+    - Die Testbauplätze im Prüfskript lagen seit Phase 4 auf dem Weg und wurden ersetzt.
+- Tests: 267/267 grün. Neu sind 23 Tests:
+  - 8 zu Level und XP;
+  - 7 zu Spielstand und Partiebericht;
+  - 8 zu Werkbuch-Texten und Statistik.

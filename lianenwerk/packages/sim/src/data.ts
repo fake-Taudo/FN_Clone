@@ -2,12 +2,15 @@
 import balance from "@data/balance.json";
 import enemies from "@data/enemies.json";
 import modes from "@data/modes.json";
+import progression from "@data/progression.json";
 import towers from "@data/towers.json";
 import { buildContent, type Content } from "./content";
 import { ALL_MAPS } from "./maps";
-import type { BalanceFile, EnemiesFile, ModesFile, TowersFile } from "./types";
+import { unlockTable, type Unlock } from "./progression";
+import type { BalanceFile, EnemiesFile, ModesFile, ProgressionFile, TowersFile } from "./types";
 
 let cached: Content | null = null;
+let unlocks: Unlock[] | null = null;
 
 export function loadContent(): Content {
   if (!cached) {
@@ -20,4 +23,13 @@ export function loadContent(): Content {
     });
   }
   return cached;
+}
+
+/** Fortschrittsdaten (Kapitel 11). */
+export const PROGRESSION = progression as unknown as ProgressionFile;
+
+/** Freischaltungen aller Türme, Karten und Modi, nach Level sortiert. */
+export function loadUnlocks(): Unlock[] {
+  if (!unlocks) unlocks = unlockTable(PROGRESSION, ALL_MAPS);
+  return unlocks;
 }

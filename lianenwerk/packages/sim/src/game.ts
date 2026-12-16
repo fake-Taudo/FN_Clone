@@ -14,7 +14,13 @@ import { Rng, hashSeed } from "./rng";
 import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
 import type { DamageType, MapEffectType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
-import { generateRound, type RoundPlan, type RoundPreview } from "./waves";
+import { generateRound, spawnPaths, type RoundPlan, type RoundPreview } from "./waves";
+import { addLeak, newStats, type MatchStats, type TowerRecord } from "./stats";
+
+/** Zähler eines Turms für die Statistik (16.3). */
+export function towerRecord(t: Tower, verkauft: boolean): TowerRecord {
+  return { id: t.id, typ: t.def.id, owner: t.owner, schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, stufen: [t.levels.A, t.levels.B, t.levels.C], verkauft };
+}
 
 export const DT = 1 / 60;
 export const TICKS_PER_SECOND = 60;
@@ -36,7 +42,8 @@ export type Command =
   | { c: "ability"; p: string; id: number; x?: number; y?: number }
   | { c: "clear"; p: string; obstacle: string }
   | { c: "start"; p: string }
-  | { c: "auto"; p: string; on: boolean };
+  | { c: "auto"; p: string; on: boolean }
+  | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number };
 
 export type CommandResult = { ok: true; id?: number } | { ok: false; grund: string; text: string };
 
@@ -93,6 +100,8 @@ export interface GameOptions {
   players: PlayerInfo[];
   /** Koop: Kerne an den Verursacher (Standard) oder gleichmäßig geteilt (5.4). */
   beute?: "verursacher" | "geteilt";
+  /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
+  debug?: boolean;
 }
 
 const GRID = 2; // Zellgröße des Raumrasters (2 × 2 Zellen)
@@ -150,12 +159,14 @@ export class Game {
   private nextEnemyId = 1;
   private nextProjId = 1;
   private nextZoneId = 1;
-  private nextTowerId = 1;
+  nextTowerId = 1;
   private gridStart = new Int32Array(GCOLS * GROWS + 1);
   private gridItems = new Int32Array(4096);
   private gridCell = new Int32Array(4096);
   private loot = 0;
-  readonly stats = { huellen: 0, durchbrueche: 0, schaden: {} as Record<string, number>, getoetet: {} as Record<string, number>, lebenProRunde: [] as number[], kerneProRunde: [] as number[], geheilt: 0 };
+  readonly stats: MatchStats = newStats();
+  /** Entwicklermenü (11.6): Debug-Befehle nur mit dieser Option (nie im Koop). */
+  readonly debug: boolean;
 
   constructor(c: Content, o: GameOptions) {
     this.c = c;
@@ -167,6 +178,7 @@ export class Game {
     this.runSeed = o.runSeed >>> 0;
     this.players = o.players.map((p) => ({ ...p, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0 }));
     this.beute = o.beute || "verursacher";
+    this.debug = !!o.debug;
     this.lives = this.mode.leben;
     this.baseLives = this.mode.leben;
     this.rng = new Rng(hashSeed(mapDef.id, this.mode.id, this.runSeed, "kampf", 0));
@@ -267,6 +279,7 @@ export class Game {
         applyMapBonus(this, t);
         this.towers.push(t);
         this.spend(p, price);
+        this.stats.gebaut[def.id] = (this.stats.gebaut[def.id] || 0) + 1;
         this.towersChanged();
         this.events.push({ k: "place", tower: t.id, typ: def.id, x, y, owner: p.id });
         return { ok: true, id: t.id };
@@ -291,6 +304,7 @@ export class Game {
         if (!targetModesFor(t).includes(t.target)) t.target = targetModesFor(t)[0] || "erster";
         if (!hadAbility && t.abilityUnlocked) t.abilityCd = 0;
         this.spend(p, price);
+        this.stats.upgrades++;
         this.towersChanged();
         this.events.push({ k: "upgrade", tower: t.id, path: cmd.path, stufe });
         return { ok: true };
@@ -305,6 +319,8 @@ export class Game {
         // eigene Minen verschwinden mit dem Turm
         for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
         p.kerne += value;
+        this.stats.verkauft++;
+        this.stats.archiv.push(towerRecord(t, true));
         this.towersChanged();
         this.events.push({ k: "sell", tower: t.id, typ: t.def.id, x: t.x, y: t.y, kerne: value, owner: p.id });
         return { ok: true };
@@ -327,6 +343,7 @@ export class Game {
         if (t.abilityCd > 0) return fail("abklingen", "Die Fähigkeit lädt noch.");
         if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", "Wähle einen Zielpunkt.");
         activate(this, t, cmd.x, cmd.y);
+        this.stats.faehigkeiten++;
         return { ok: true };
       }
       case "clear": {
@@ -335,6 +352,7 @@ export class Game {
         const price = this.obstaclePrice(o.preis, p.id);
         if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
         this.spend(p, price);
+        this.stats.hindernisse++;
         this.clearing.push({ id: o.id, t: 1.5, owner: p.id });
         this.events.push({ k: "clearStart", obstacle: o.id });
         return { ok: true };
@@ -349,10 +367,33 @@ export class Game {
         this.autoStartT = this.autoStart && this.phase === "bau" && this.round > 1 ? this.c.balance.autoStartCountdown : 0;
         return { ok: true };
       }
+      case "debug": {
+        if (!this.debug) return fail("debug", "Nicht erlaubt.");
+        return this.debugCommand(p, cmd.op, cmd.n);
+      }
     }
   }
 
   private spend(p: PlayerState, n: number): void { p.kerne -= n; p.ausgegeben += n; }
+
+  /** Entwicklermenü (11.6): Kerne, Runde überspringen, Boss sofort. */
+  private debugCommand(p: PlayerState, op: "kerne" | "runde" | "boss", n?: number): CommandResult {
+    if (op === "kerne") { const add = Math.max(0, Math.min(1e6, Math.floor(n ?? 1000))); p.kerne += add; p.verdient += add; return { ok: true }; }
+    if (op === "runde") {
+      if (this.phase === "bau") { if (this.round < this.mode.runden) { this.round++; this.events.push({ k: "roundEnd", round: this.round - 1, heal: 0 }); } return { ok: true }; }
+      for (const e of this.enemies) { e.alive = false; this.enemyMap.delete(e.id); }
+      this.enemies.length = 0;
+      if (this.plan) this.spawnIdx = this.plan.spawns.length;
+      return { ok: true };
+    }
+    const nr = Math.max(1, Math.min(this.c.bosses.length, Math.floor(n ?? (this.mode.bosse.findIndex((r) => r >= this.round) + 1 || 1))));
+    const def = this.c.units.get(this.c.bosses.find((b) => b.nummer === nr)?.id || "");
+    if (!def) return fail("boss", "Diesen Boss gibt es nicht.");
+    if (this.phase === "bau") this.startRound();
+    const e = this.makeEnemy(def, [], spawnPaths(this.map.def)[0], 0);
+    this.events.push({ k: "spawn", id: e.id, unit: def.id }, { k: "bossIn", id: e.id, unit: def.id });
+    return { ok: true };
+  }
 
   /** Zahlt Kerne aus: an den Verursacher oder gleichmäßig geteilt (Koop-Option). */
   pay(owner: string, n: number, tower: Tower | null): void {
@@ -494,6 +535,7 @@ export class Game {
     if (jump) e.jumpT = Number(jump.intervall);
     if (def.aura && def.aura.intervall) e.timers[0] = def.aura.intervall;
     e.spawnTick = this.tickCount;
+    this.stats.begegnet[def.id] = (this.stats.begegnet[def.id] || 0) + 1;
     if (def.kind === "boss") enterPhase(this, e);
     placeOnPath(this, e);
     return e;
@@ -565,6 +607,11 @@ export class Game {
     }
   }
 
+  /** Wächter oder Boss besiegt: Zeit seit dem Auftauchen festhalten (16.3). */
+  noteBossDown(e: Enemy): void {
+    this.stats.bossZeiten.push({ unit: e.def.id, runde: this.round, sek: Math.round(((this.tickCount - e.spawnTick) / TICKS_PER_SECOND) * 10) / 10 });
+  }
+
   /** Eis zerbricht (Wucht/Explosion auf Eingefrorene): Eisklirren des Frost-Turms. */
   onShatter(e: Enemy): void {
     const t = e.frostTower ? this.towerById(e.frostTower) : null;
@@ -581,10 +628,13 @@ export class Game {
     dmg -= absorbed;
     this.lives -= dmg;
     this.stats.durchbrueche += dmg;
+    if (dmg > 0) addLeak(this.stats, this.round, e.def.id, dmg, e.camo || e.hidden, e.flying);
     e.alive = false;
     this.events.push({ k: "leak", id: e.id, unit: e.def.id, leben: dmg, schild: absorbed });
     if (this.lives <= 0) {
       this.lives = 0;
+      this.stats.lebenProRunde.push(0);
+      this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
       this.phase = "niederlage";
       this.events.push({ k: "niederlage" });
     }
