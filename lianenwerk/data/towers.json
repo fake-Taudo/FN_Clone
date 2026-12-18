@@ -42,7 +42,7 @@
      {
       "id": "T01A1",
       "name": "Spitze Kiesel",
-      "text": "Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2.",
+      "text": "Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2. (Durchschlag 2 → 4)",
       "icon": "kiesel",
       "sound": "up_t01a1",
       "effekte": [
@@ -57,7 +57,7 @@
      {
       "id": "T01A2",
       "name": "Zielfernrohr",
-      "text": "Ein Fernrohr aus Flaschenglas: +1 Reichweite.",
+      "text": "Ein Fernrohr aus Flaschenglas: +1 Reichweite. (Reichweite 4,2 → 5,2)",
       "icon": "fernrohr",
       "sound": "up_t01a2",
       "effekte": [
@@ -72,7 +72,7 @@
      {
       "id": "T01A3",
       "name": "Hartkern-Munition",
-      "text": "Kiesel mit Metallkern: 2 Schaden pro Treffer.",
+      "text": "Kiesel mit Metallkern: 2 Schaden pro Treffer. (Schaden 1 → 2)",
       "icon": "kugel",
       "sound": "up_t01a3",
       "effekte": [
@@ -87,7 +87,7 @@
      {
       "id": "T01A4",
       "name": "Doppelschleuder",
-      "text": "Zwei Schleudern, zwei Kiesel im Fächer, +2 Durchschlag.",
+      "text": "Zwei Schleudern, zwei Kiesel im Fächer, +2 Durchschlag. (Durchschlag 4 → 6; Geschosse 1 → 2; Fächer 0 → 10)",
       "icon": "pfeile",
       "sound": "up_t01a4",
       "effekte": [
@@ -112,7 +112,7 @@
      {
       "id": "T01A5",
       "name": "Meisterschütze",
-      "text": "4 Schaden, Durchschlag 6, ignoriert Dämpfung. Manchmal ein Volltreffer!",
+      "text": "4 Schaden, Durchschlag 6, ignoriert Dämpfung. Manchmal ein Volltreffer! (Schaden 2 → 4; Ignoriert Dämpfung nein → ja; Volltreffer aus → Faktor ×3, Chance 10 %)",
       "icon": "krone",
       "sound": "up_t01a5",
       "effekte": [
@@ -146,7 +146,7 @@
      {
       "id": "T01B1",
       "name": "Gummiband-Spanner",
-      "text": "Straffere Gummis: +20 % Feuerrate.",
+      "text": "Straffere Gummis: +20 % Feuerrate. (Feuerrate 1,6 → 1,92)",
       "icon": "feder",
       "sound": "up_t01b1",
       "effekte": [
@@ -161,7 +161,7 @@
      {
       "id": "T01B2",
       "name": "Schnellladen",
-      "text": "Kiesel griffbereit am Gürtel: +30 % Feuerrate.",
+      "text": "Kiesel griffbereit am Gürtel: +30 % Feuerrate. (Feuerrate 1,92 → 2,5)",
       "icon": "uhr",
       "sound": "up_t01b2",
       "effekte": [
@@ -176,7 +176,7 @@
      {
       "id": "T01B3",
       "name": "Trommelmagazin",
-      "text": "Ein Magazin aus Bambus: Salven mit 3 Schuss.",
+      "text": "Ein Magazin aus Bambus: Salven mit 3 Schuss. (Salve 1 → 3)",
       "icon": "trommel",
       "sound": "up_t01b3",
       "effekte": [
@@ -191,7 +191,7 @@
      {
       "id": "T01B4",
       "name": "Dauerfeuer",
-      "text": "+60 % Feuerrate. Schaltet Sperrfeuer frei.",
+      "text": "+60 % Feuerrate. Schaltet Sperrfeuer frei. (Feuerrate 2,5 → 3,99)",
       "icon": "motor",
       "sound": "up_t01b4",
       "effekte": [
@@ -206,7 +206,7 @@
      {
       "id": "T01B5",
       "name": "Maschinen-Schleuder",
-      "text": "Eine Kurbelmaschine: 10 Schuss pro Sekunde, Durchschlag 3.",
+      "text": "Eine Kurbelmaschine: 10 Schuss pro Sekunde, Durchschlag 3. (Feuerrate 3,99 → 10; Durchschlag 2 → 3; Salve 3 → 1)",
       "icon": "zahnrad",
       "sound": "up_t01b5",
       "effekte": [
@@ -238,7 +238,7 @@
      {
       "id": "T01C1",
       "name": "Bessere Brille",
-      "text": "+0,4 Reichweite, Kiesel fliegen 25 % schneller.",
+      "text": "+0,4 Reichweite, Kiesel fliegen 25 % schneller. (Reichweite 4,2 → 4,6; Geschosstempo 15 → 18,75)",
       "icon": "brille",
       "sound": "up_t01c1",
       "effekte": [
@@ -258,7 +258,7 @@
      {
       "id": "T01C2",
       "name": "Infrarotlinse",
-      "text": "Sieht durch jede Tarnung.",
+      "text": "Sieht durch jede Tarnung. (Erkennung nein → ja)",
       "icon": "auge",
       "sound": "up_t01c2",
       "effekte": [
@@ -272,7 +272,7 @@
      {
       "id": "T01C3",
       "name": "Markierschuss",
-      "text": "Treffer markieren 3 s: jeder Treffer darauf macht +1 Schaden.",
+      "text": "Treffer markieren 3 s: jeder Treffer darauf macht +1 Schaden. (Markieren aus → Dauer 3 s)",
       "icon": "ziel",
       "sound": "up_t01c3",
       "effekte": [
@@ -289,7 +289,7 @@
      {
       "id": "T01C4",
       "name": "Netzwerkziel",
-      "text": "Die Markierung springt auf bis zu 3 Rostlinge in der Nähe, 5 s lang.",
+      "text": "Die Markierung springt auf bis zu 3 Rostlinge in der Nähe, 5 s lang. (Markiernetz aus → Anzahl 3, Radius 1,5)",
       "icon": "netz",
       "sound": "up_t01c4",
       "effekte": [
@@ -308,7 +308,7 @@
      {
       "id": "T01C5",
       "name": "Zielsystem",
-      "text": "Türme in 4 Zellen sehen Markierte und machen +1 Schaden gegen sie.",
+      "text": "Türme in 4 Zellen sehen Markierte und machen +1 Schaden gegen sie. (Wirkradius – → 4; Sieht Markierte – → ja; Bonus auf Markierte – → +1)",
       "icon": "schuessel",
       "sound": "up_t01c5",
       "effekte": [
@@ -402,7 +402,7 @@
      {
       "id": "T02A1",
       "name": "Breiter Fächer",
-      "text": "Sieben Dornen pro Salve, der Fächer wird breiter.",
+      "text": "Sieben Dornen pro Salve, der Fächer wird breiter. (Geschosse 5 → 7; Fächer 40 → 55)",
       "icon": "dorn",
       "sound": "up_t02a1",
       "effekte": [
@@ -422,7 +422,7 @@
      {
       "id": "T02A2",
       "name": "Hohlspitzen",
-      "text": "Leichtere Dornen fliegen weiter: +0,8 Reichweite.",
+      "text": "Leichtere Dornen fliegen weiter: +0,8 Reichweite. (Reichweite 2,6 → 3,4)",
       "icon": "pfeile",
       "sound": "up_t02a2",
       "effekte": [
@@ -437,7 +437,7 @@
      {
       "id": "T02A3",
       "name": "Rankdornen",
-      "text": "Dornen mit Rankenschaft durchbohren 3 Rostlinge.",
+      "text": "Dornen mit Rankenschaft durchbohren 3 Rostlinge. (Durchschlag 1 → 3)",
       "icon": "wurzel",
       "sound": "up_t02a3",
       "effekte": [
@@ -452,7 +452,7 @@
      {
       "id": "T02A4",
       "name": "Dornenorkan",
-      "text": "Elf Dornen pro Salve, eine Salve pro Sekunde. Schaltet Dornenregen frei.",
+      "text": "Elf Dornen pro Salve, eine Salve pro Sekunde. Schaltet Dornenregen frei. (Feuerrate 0,8 → 1; Geschosse 7 → 11; Fächer 55 → 70)",
       "icon": "stern",
       "sound": "up_t02a4",
       "effekte": [
@@ -477,7 +477,7 @@
      {
       "id": "T02A5",
       "name": "Stachelsturm",
-      "text": "Zusätzlich alle 1,5 s eine Dornensalve rundherum.",
+      "text": "Zusätzlich alle 1,5 s eine Dornensalve rundherum. (Rundumsalve aus → Anzahl 16, Takt 1,5 s)",
       "icon": "ring",
       "sound": "up_t02a5",
       "effekte": [
@@ -497,7 +497,7 @@
      {
       "id": "T02B1",
       "name": "Nervengift",
-      "text": "Getroffene sind 2 s lang um 25 % langsamer.",
+      "text": "Getroffene sind 2 s lang um 25 % langsamer. (Bremsen aus → Stärke 25 %, Dauer 2 s)",
       "icon": "tropfen",
       "sound": "up_t02b1",
       "effekte": [
@@ -515,7 +515,7 @@
      {
       "id": "T02B2",
       "name": "Rostfraß-Dornen",
-      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt.",
+      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "kanister",
       "sound": "up_t02b2",
       "effekte": [
@@ -534,7 +534,7 @@
      {
       "id": "T02B3",
       "name": "Tiefe Wunden",
-      "text": "Dornen bleiben stecken und ätzen: 1 Säureschaden pro Sekunde.",
+      "text": "Dornen bleiben stecken und ätzen: 1 Säureschaden pro Sekunde. (Säure: Zerfall – → 1 s)",
       "icon": "dorn",
       "sound": "up_t02b3",
       "effekte": [
@@ -551,7 +551,7 @@
      {
       "id": "T02B4",
       "name": "Kettenreaktion",
-      "text": "Jeder Treffer legt einen Stapel Verätzt nach, bis zu 3.",
+      "text": "Jeder Treffer legt einen Stapel Verätzt nach, bis zu 3. (Säure: Höchststapel 1 → 3)",
       "icon": "kette",
       "sound": "up_t02b4",
       "effekte": [
@@ -568,7 +568,7 @@
      {
       "id": "T02B5",
       "name": "Totalzersetzer",
-      "text": "Verätzt wirkt doppelt (+20 % je Stapel), auch bei Bossen voll.",
+      "text": "Verätzt wirkt doppelt (+20 % je Stapel), auch bei Bossen voll. (Säure: Bonus – → 20 %; Säure: volle Wirkung auf Bosse – → ja)",
       "icon": "kessel",
       "sound": "up_t02b5",
       "effekte": [
@@ -588,7 +588,7 @@
      {
       "id": "T02C1",
       "name": "Schnellspanner",
-      "text": "+25 % Feuerrate.",
+      "text": "+25 % Feuerrate. (Feuerrate 0,8 → 1)",
       "icon": "feder",
       "sound": "up_t02c1",
       "effekte": [
@@ -603,7 +603,7 @@
      {
       "id": "T02C2",
       "name": "Doppelsalve",
-      "text": "Zwei Salven kurz nacheinander.",
+      "text": "Zwei Salven kurz nacheinander. (Salve 1 → 2)",
       "icon": "pfeile",
       "sound": "up_t02c2",
       "effekte": [
@@ -618,7 +618,7 @@
      {
       "id": "T02C3",
       "name": "Stahldornen",
-      "text": "Dornen aus Stahlresten: 2 Schaden.",
+      "text": "Dornen aus Stahlresten: 2 Schaden. (Schaden 1 → 2)",
       "icon": "hammer",
       "sound": "up_t02c3",
       "effekte": [
@@ -633,7 +633,7 @@
      {
       "id": "T02C4",
       "name": "Durchschlagsdornen",
-      "text": "Durchschlag 6, ignoriert Dämpfung.",
+      "text": "Durchschlag 6, ignoriert Dämpfung. (Durchschlag 1 → 6; Ignoriert Dämpfung nein → ja)",
       "icon": "bolzen",
       "sound": "up_t02c4",
       "effekte": [
@@ -652,7 +652,7 @@
      {
       "id": "T02C5",
       "name": "Kanonade",
-      "text": "3 Schaden, 9 Dornen pro Salve, Feuerrate 1,4.",
+      "text": "3 Schaden, 9 Dornen pro Salve, Feuerrate 1,4. (Schaden 2 → 3; Feuerrate 1 → 1,4; Geschosse 5 → 9)",
       "icon": "krone",
       "sound": "up_t02c5",
       "effekte": [
@@ -743,7 +743,7 @@
      {
       "id": "T03A1",
       "name": "Längere Kette",
-      "text": "Die Kette wird länger: +0,5 Radius.",
+      "text": "Die Kette wird länger: +0,5 Radius. (Reichweite 1,8 → 2,3)",
       "icon": "kette",
       "sound": "up_t03a1",
       "effekte": [
@@ -758,7 +758,7 @@
      {
       "id": "T03A2",
       "name": "Doppelkette",
-      "text": "Zwei gegenläufige Ketten: doppelt so viele Treffer.",
+      "text": "Zwei gegenläufige Ketten: doppelt so viele Treffer. (Feuerrate 1,11 → 2,22)",
       "icon": "ring",
       "sound": "up_t03a2",
       "effekte": [
@@ -773,7 +773,7 @@
      {
       "id": "T03A3",
       "name": "Eisenkugel",
-      "text": "Eine schwere Eisenkugel am Ende: 2 Schaden.",
+      "text": "Eine schwere Eisenkugel am Ende: 2 Schaden. (Schaden 1 → 2)",
       "icon": "kugel",
       "sound": "up_t03a3",
       "effekte": [
@@ -788,7 +788,7 @@
      {
       "id": "T03A4",
       "name": "Schwungrad",
-      "text": "Radius 3,0, die Kugel stößt Rostlinge 0,3 Zellen zurück.",
+      "text": "Radius 3,0, die Kugel stößt Rostlinge 0,3 Zellen zurück. (Reichweite 2,3 → 3; Rückstoß aus → Weite 0,3)",
       "icon": "zahnrad",
       "sound": "up_t03a4",
       "effekte": [
@@ -810,7 +810,7 @@
      {
       "id": "T03A5",
       "name": "Sturmwirbel",
-      "text": "Radius 3,6, 3 Schaden, Getroffene 1 s lang 30 % langsamer.",
+      "text": "Radius 3,6, 3 Schaden, Getroffene 1 s lang 30 % langsamer. (Reichweite 3 → 3,6; Schaden 2 → 3; Bremsen aus → Stärke 30 %, Dauer 1 s)",
       "icon": "welle",
       "sound": "up_t03a5",
       "effekte": [
@@ -840,7 +840,7 @@
      {
       "id": "T03B1",
       "name": "Ölgelenk",
-      "text": "Geölte Gelenke: +20 % Drehtempo.",
+      "text": "Geölte Gelenke: +20 % Drehtempo. (Feuerrate 1,11 → 1,33)",
       "icon": "kanister",
       "sound": "up_t03b1",
       "effekte": [
@@ -855,7 +855,7 @@
      {
       "id": "T03B2",
       "name": "Kugellager",
-      "text": "Kugellager aus Murmeln: +30 % Drehtempo.",
+      "text": "Kugellager aus Murmeln: +30 % Drehtempo. (Feuerrate 1,33 → 1,73)",
       "icon": "ring",
       "sound": "up_t03b2",
       "effekte": [
@@ -870,7 +870,7 @@
      {
       "id": "T03B3",
       "name": "Elektromotor",
-      "text": "Ein Motor aus dem Schrott: Drehtempo ×1,5.",
+      "text": "Ein Motor aus dem Schrott: Drehtempo ×1,5. (Feuerrate 1,73 → 2,6)",
       "icon": "motor",
       "sound": "up_t03b3",
       "effekte": [
@@ -885,7 +885,7 @@
      {
       "id": "T03B4",
       "name": "Turbinenantrieb",
-      "text": "Turbine an: Drehtempo ×1,6.",
+      "text": "Turbine an: Drehtempo ×1,6. (Feuerrate 2,6 → 4,16)",
       "icon": "zahnrad",
       "sound": "up_t03b4",
       "effekte": [
@@ -900,7 +900,7 @@
      {
       "id": "T03B5",
       "name": "Dauerkreisel",
-      "text": "Die Kette trifft alle 0,15 Sekunden.",
+      "text": "Die Kette trifft alle 0,15 Sekunden. (Feuerrate 4,16 → 6,67)",
       "icon": "uhr",
       "sound": "up_t03b5",
       "effekte": [
@@ -917,7 +917,7 @@
      {
       "id": "T03C1",
       "name": "Stromkabel",
-      "text": "Zusätzlich 1 Energieschaden pro Treffer.",
+      "text": "Zusätzlich 1 Energieschaden pro Treffer. (Zusatzschaden 0 → 1; Zusatzart Wucht → Energie)",
       "icon": "batterie",
       "sound": "up_t03c1",
       "effekte": [
@@ -937,7 +937,7 @@
      {
       "id": "T03C2",
       "name": "Kettenblitz",
-      "text": "Blitze springen von jedem Getroffenen auf 2 weitere.",
+      "text": "Blitze springen von jedem Getroffenen auf 2 weitere. (Sprünge 0 → 2; Sprungweite 0 → 1,5)",
       "icon": "blitz",
       "sound": "up_t03c2",
       "effekte": [
@@ -957,7 +957,7 @@
      {
       "id": "T03C3",
       "name": "Isolierter Griff",
-      "text": "2 Energieschaden pro Treffer.",
+      "text": "2 Energieschaden pro Treffer. (Zusatzschaden 1 → 2)",
       "icon": "faust",
       "sound": "up_t03c3",
       "effekte": [
@@ -972,7 +972,7 @@
      {
       "id": "T03C4",
       "name": "Überladung",
-      "text": "Getroffene sind 2 s lang um 40 % langsamer.",
+      "text": "Getroffene sind 2 s lang um 40 % langsamer. (Bremsen aus → Stärke 40 %, Dauer 2 s)",
       "icon": "spule",
       "sound": "up_t03c4",
       "effekte": [
@@ -990,7 +990,7 @@
      {
       "id": "T03C5",
       "name": "Plasmakette",
-      "text": "4 Energieschaden und +0,6 Radius.",
+      "text": "4 Energieschaden und +0,6 Radius. (Reichweite 1,8 → 2,4; Zusatzschaden 2 → 4)",
       "icon": "sonne",
       "sound": "up_t03c5",
       "effekte": [
@@ -1079,7 +1079,7 @@
      {
       "id": "T04A1",
       "name": "Dröhntrommel",
-      "text": "Eine größere Trommel: +0,5 Radius.",
+      "text": "Eine größere Trommel: +0,5 Radius. (Reichweite 3 → 3,5)",
       "icon": "trommel",
       "sound": "up_t04a1",
       "effekte": [
@@ -1094,7 +1094,7 @@
      {
       "id": "T04A2",
       "name": "Doppelschlag",
-      "text": "Eine zweite Welle 0,3 s nach der ersten.",
+      "text": "Eine zweite Welle 0,3 s nach der ersten. (Salve 1 → 2)",
       "icon": "hammer",
       "sound": "up_t04a2",
       "effekte": [
@@ -1109,7 +1109,7 @@
      {
       "id": "T04A3",
       "name": "Bebenwelle",
-      "text": "Jede Welle macht 3 Schaden.",
+      "text": "Jede Welle macht 3 Schaden. (Schaden 2 → 3)",
       "icon": "welle",
       "sound": "up_t04a3",
       "effekte": [
@@ -1124,7 +1124,7 @@
      {
       "id": "T04A4",
       "name": "Tektonik",
-      "text": "Radius 4,5, Getroffene werden 0,5 Zellen zurückgestoßen.",
+      "text": "Radius 4,5, Getroffene werden 0,5 Zellen zurückgestoßen. (Reichweite 3,5 → 4,5; Rückstoß aus → Weite 0,5)",
       "icon": "faust",
       "sound": "up_t04a4",
       "effekte": [
@@ -1146,7 +1146,7 @@
      {
       "id": "T04A5",
       "name": "Erdbeben",
-      "text": "Alle 4 s erhalten alle Bodenrostlinge der Karte 2 Wuchtschaden.",
+      "text": "Alle 4 s erhalten alle Bodenrostlinge der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
       "icon": "stern",
       "sound": "up_t04a5",
       "effekte": [
@@ -1168,7 +1168,7 @@
      {
       "id": "T04B1",
       "name": "Taktgeber",
-      "text": "+25 % Schlagtempo.",
+      "text": "+25 % Schlagtempo. (Feuerrate 0,5 → 0,63)",
       "icon": "uhr",
       "sound": "up_t04b1",
       "effekte": [
@@ -1183,7 +1183,7 @@
      {
       "id": "T04B2",
       "name": "Schnellschlag",
-      "text": "+35 % Schlagtempo.",
+      "text": "+35 % Schlagtempo. (Feuerrate 0,63 → 0,84)",
       "icon": "feder",
       "sound": "up_t04b2",
       "effekte": [
@@ -1198,7 +1198,7 @@
      {
       "id": "T04B3",
       "name": "Wirbelschlag",
-      "text": "Schlagtempo ×1,5.",
+      "text": "Schlagtempo ×1,5. (Feuerrate 0,84 → 1,27)",
       "icon": "zahnrad",
       "sound": "up_t04b3",
       "effekte": [
@@ -1213,7 +1213,7 @@
      {
       "id": "T04B4",
       "name": "Trommelfeuer",
-      "text": "Schlagtempo noch einmal ×1,5.",
+      "text": "Schlagtempo noch einmal ×1,5. (Feuerrate 1,27 → 1,9)",
       "icon": "motor",
       "sound": "up_t04b4",
       "effekte": [
@@ -1228,7 +1228,7 @@
      {
       "id": "T04B5",
       "name": "Dauerwirbel",
-      "text": "Eine Welle alle 0,4 Sekunden.",
+      "text": "Eine Welle alle 0,4 Sekunden. (Feuerrate 1,9 → 2,5)",
       "icon": "ring",
       "sound": "up_t04b5",
       "effekte": [
@@ -1245,7 +1245,7 @@
      {
       "id": "T04C1",
       "name": "Schockresonanz",
-      "text": "Getroffene sind 1,5 s lang 30 % langsamer.",
+      "text": "Getroffene sind 1,5 s lang 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 1,5 s)",
       "icon": "welle",
       "sound": "up_t04c1",
       "effekte": [
@@ -1263,7 +1263,7 @@
      {
       "id": "T04C2",
       "name": "Schallwand",
-      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Rostling.",
+      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Rostling. (Anhalten aus → Dauer 0,6 s, Sperre 4 s)",
       "icon": "schild",
       "sound": "up_t04c2",
       "effekte": [
@@ -1281,7 +1281,7 @@
      {
       "id": "T04C3",
       "name": "Dröhnen",
-      "text": "Getroffene halten 1 s an.",
+      "text": "Getroffene halten 1 s an. (Anhalten: Dauer 0,6 s → 1 s)",
       "icon": "trommel",
       "sound": "up_t04c3",
       "effekte": [
@@ -1298,7 +1298,7 @@
      {
       "id": "T04C4",
       "name": "Zerbrechende Hüllen",
-      "text": "Löst Einfrieren und Verwurzeln, +2 Schaden gegen so Gelöste.",
+      "text": "Löst Einfrieren und Verwurzeln, +2 Schaden gegen so Gelöste. (Lösen aus → an; Schaden gegen Eingefrorene +0 → +2; Schaden gegen Verwurzelte +0 → +2)",
       "icon": "hammer",
       "sound": "up_t04c4",
       "effekte": [
@@ -1327,7 +1327,7 @@
      {
       "id": "T04C5",
       "name": "Resonanzbruch",
-      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Hülle-HP.",
+      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Hülle-HP. (Ignoriert Resistenz nein → ja; Durchbruch aus → Faktor ×1, Art Wucht; Schaden gegen dicke Hüllen +0 → +1)",
       "icon": "kristall",
       "sound": "up_t04c5",
       "effekte": [
@@ -1428,7 +1428,7 @@
      {
       "id": "T05A1",
       "name": "Mehr Sprünge",
-      "text": "Der Blitz springt auf 5 Ziele.",
+      "text": "Der Blitz springt auf 5 Ziele. (Sprünge 3 → 5)",
       "icon": "blitz",
       "sound": "up_t05a1",
       "effekte": [
@@ -1443,7 +1443,7 @@
      {
       "id": "T05A2",
       "name": "Fernleitung",
-      "text": "Sprungweite 2,2.",
+      "text": "Sprungweite 2,2. (Sprungweite 1,5 → 2,2)",
       "icon": "seil",
       "sound": "up_t05a2",
       "effekte": [
@@ -1458,7 +1458,7 @@
      {
       "id": "T05A3",
       "name": "Starker Blitz",
-      "text": "2 Schaden pro Ziel.",
+      "text": "2 Schaden pro Ziel. (Schaden 1 → 2)",
       "icon": "batterie",
       "sound": "up_t05a3",
       "effekte": [
@@ -1473,7 +1473,7 @@
      {
       "id": "T05A4",
       "name": "Gewittersturm",
-      "text": "Der Blitz trifft 9 Ziele. Schaltet Gewitterfront frei.",
+      "text": "Der Blitz trifft 9 Ziele. Schaltet Gewitterfront frei. (Sprünge 5 → 9)",
       "icon": "wolke",
       "sound": "up_t05a4",
       "effekte": [
@@ -1488,7 +1488,7 @@
      {
       "id": "T05A5",
       "name": "Netz-Blitz",
-      "text": "Der Lichtbogen bleibt 2 s und trifft alle 0,5 s mit 2 Schaden.",
+      "text": "Der Lichtbogen bleibt 2 s und trifft alle 0,5 s mit 2 Schaden. (Netzblitz aus → Schaden 2, Dauer 2 s)",
       "icon": "netz",
       "sound": "up_t05a5",
       "effekte": [
@@ -1509,7 +1509,7 @@
      {
       "id": "T05B1",
       "name": "Dickeres Kabel",
-      "text": "+25 % Feuerrate.",
+      "text": "+25 % Feuerrate. (Feuerrate 1,1 → 1,38)",
       "icon": "seil",
       "sound": "up_t05b1",
       "effekte": [
@@ -1524,7 +1524,7 @@
      {
       "id": "T05B2",
       "name": "Kondensator",
-      "text": "Jeder 3. Blitz macht dreifachen Schaden.",
+      "text": "Jeder 3. Blitz macht dreifachen Schaden. (Starker Schuss aus → Faktor ×3, jeder 3. Schuss)",
       "icon": "batterie",
       "sound": "up_t05b2",
       "effekte": [
@@ -1542,7 +1542,7 @@
      {
       "id": "T05B3",
       "name": "Hochspannung",
-      "text": "+1 Reichweite.",
+      "text": "+1 Reichweite. (Reichweite 4 → 5)",
       "icon": "antenne",
       "sound": "up_t05b3",
       "effekte": [
@@ -1557,7 +1557,7 @@
      {
       "id": "T05B4",
       "name": "Generator",
-      "text": "Feuerrate ×1,6.",
+      "text": "Feuerrate ×1,6. (Feuerrate 1,38 → 2,2)",
       "icon": "motor",
       "sound": "up_t05b4",
       "effekte": [
@@ -1572,7 +1572,7 @@
      {
       "id": "T05B5",
       "name": "Kraftwerk",
-      "text": "Feuerrate ×2 und +1 Schaden.",
+      "text": "Feuerrate ×2 und +1 Schaden. (Schaden 1 → 2; Feuerrate 2,2 → 4,4)",
       "icon": "sonne",
       "sound": "up_t05b5",
       "effekte": [
@@ -1594,7 +1594,7 @@
      {
       "id": "T05C1",
       "name": "Isolierte Handschuhe",
-      "text": "Blitze bremsen 1 s lang um 20 %.",
+      "text": "Blitze bremsen 1 s lang um 20 %. (Bremsen aus → Stärke 20 %, Dauer 1 s)",
       "icon": "faust",
       "sound": "up_t05c1",
       "effekte": [
@@ -1612,7 +1612,7 @@
      {
       "id": "T05C2",
       "name": "Radarpuls",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "schuessel",
       "sound": "up_t05c2",
       "effekte": [
@@ -1626,7 +1626,7 @@
      {
       "id": "T05C3",
       "name": "Durchschlagskraft",
-      "text": "Ignoriert Dämpfung, Blitze springen auch unter Schilde.",
+      "text": "Ignoriert Dämpfung, Blitze springen auch unter Schilde. (Ignoriert Dämpfung nein → ja; Ignoriert Schilde nein → ja)",
       "icon": "kristall",
       "sound": "up_t05c3",
       "effekte": [
@@ -1644,7 +1644,7 @@
      {
       "id": "T05C4",
       "name": "Impulsstoß",
-      "text": "Flieger sind 1,5 s lang um 50 % langsamer.",
+      "text": "Flieger sind 1,5 s lang um 50 % langsamer. (Bremsen: Stärke bei Fliegern – → 50 %; Bremsen: Dauer bei Fliegern – → 1,5 s)",
       "icon": "welle",
       "sound": "up_t05c4",
       "effekte": [
@@ -1662,7 +1662,7 @@
      {
       "id": "T05C5",
       "name": "Überspannung",
-      "text": "Dreifacher Schaden gegen Auren-Rostlinge, ihre Aura setzt 4 s aus.",
+      "text": "Dreifacher Schaden gegen Auren-Rostlinge, ihre Aura setzt 4 s aus. (Aurensperre aus → Dauer 4 s; Schaden gegen Aura-Rostlinge ×1 → ×3)",
       "icon": "spule",
       "sound": "up_t05c5",
       "effekte": [
@@ -1756,7 +1756,7 @@
      {
       "id": "T06A1",
       "name": "Fokuslinse",
-      "text": "+0,8 Reichweite.",
+      "text": "+0,8 Reichweite. (Reichweite 5 → 5,8)",
       "icon": "linse",
       "sound": "up_t06a1",
       "effekte": [
@@ -1771,7 +1771,7 @@
      {
       "id": "T06A2",
       "name": "Starker Strahl",
-      "text": "2 Schaden pro Tick.",
+      "text": "2 Schaden pro Tick. (Schaden 1 → 2)",
       "icon": "lampe",
       "sound": "up_t06a2",
       "effekte": [
@@ -1786,7 +1786,7 @@
      {
       "id": "T06A3",
       "name": "Durchdringender Strahl",
-      "text": "Der Strahl trifft bis zu 3 Rostlinge in einer Linie.",
+      "text": "Der Strahl trifft bis zu 3 Rostlinge in einer Linie. (Linie 1 → 3)",
       "icon": "pfeile",
       "sound": "up_t06a3",
       "effekte": [
@@ -1801,7 +1801,7 @@
      {
       "id": "T06A4",
       "name": "Kernstrahl",
-      "text": "3 Schaden pro Tick, bis zu 5 Rostlinge in Linie.",
+      "text": "3 Schaden pro Tick, bis zu 5 Rostlinge in Linie. (Schaden 2 → 3; Linie 3 → 5)",
       "icon": "sonne",
       "sound": "up_t06a4",
       "effekte": [
@@ -1821,7 +1821,7 @@
      {
       "id": "T06A5",
       "name": "Sonnenfokus",
-      "text": "5 Schaden pro Tick; nach 3 s auf demselben Ziel doppelt.",
+      "text": "5 Schaden pro Tick; nach 3 s auf demselben Ziel doppelt. (Schaden 3 → 5; Fokus aus → Faktor ×2, nach 3 s)",
       "icon": "krone",
       "sound": "up_t06a5",
       "effekte": [
@@ -1846,7 +1846,7 @@
      {
       "id": "T06B1",
       "name": "Rotlicht",
-      "text": "Der Strahl setzt Rostlinge 3 s in Brand.",
+      "text": "Der Strahl setzt Rostlinge 3 s in Brand. (Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "flamme",
       "sound": "up_t06b1",
       "effekte": [
@@ -1865,7 +1865,7 @@
      {
       "id": "T06B2",
       "name": "Blaulicht",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "auge",
       "sound": "up_t06b2",
       "effekte": [
@@ -1879,7 +1879,7 @@
      {
       "id": "T06B3",
       "name": "Splitterstrahl",
-      "text": "Der Strahl teilt sich auf 2 Ziele.",
+      "text": "Der Strahl teilt sich auf 2 Ziele. (Ziele 1 → 2)",
       "icon": "prisma",
       "sound": "up_t06b3",
       "effekte": [
@@ -1894,7 +1894,7 @@
      {
       "id": "T06B4",
       "name": "Dreifachspektrum",
-      "text": "3 Ziele gleichzeitig.",
+      "text": "3 Ziele gleichzeitig. (Ziele 2 → 3)",
       "icon": "prisma",
       "sound": "up_t06b4",
       "effekte": [
@@ -1909,7 +1909,7 @@
      {
       "id": "T06B5",
       "name": "Prisma",
-      "text": "5 Ziele gleichzeitig, jedes mit mindestens 2 Schaden pro Tick.",
+      "text": "5 Ziele gleichzeitig, jedes mit mindestens 2 Schaden pro Tick. (Schaden 1 → 2; Ziele 3 → 5)",
       "icon": "kristall",
       "sound": "up_t06b5",
       "effekte": [
@@ -1931,7 +1931,7 @@
      {
       "id": "T06C1",
       "name": "Servoantrieb",
-      "text": "Der Strahl schwenkt doppelt so schnell.",
+      "text": "Der Strahl schwenkt doppelt so schnell. (Drehtempo 3 → 6)",
       "icon": "motor",
       "sound": "up_t06c1",
       "effekte": [
@@ -1946,7 +1946,7 @@
      {
       "id": "T06C2",
       "name": "Autofokus",
-      "text": "+1 Schaden pro Sekunde auf demselben Ziel, höchstens +5.",
+      "text": "+1 Schaden pro Sekunde auf demselben Ziel, höchstens +5. (Fokus aus → pro Sekunde 1, Höchststapel 5)",
       "icon": "ziel",
       "sound": "up_t06c2",
       "effekte": [
@@ -1964,7 +1964,7 @@
      {
       "id": "T06C3",
       "name": "Lastverteilung",
-      "text": "Ein Tick alle 0,15 Sekunden.",
+      "text": "Ein Tick alle 0,15 Sekunden. (Feuerrate 5 → 6,67)",
       "icon": "uhr",
       "sound": "up_t06c3",
       "effekte": [
@@ -1979,7 +1979,7 @@
      {
       "id": "T06C4",
       "name": "Reaktivstrahl",
-      "text": "Stirbt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten.",
+      "text": "Stirbt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten. (Reaktivpanzer aus → Schaden 3, Radius 2,5)",
       "icon": "blitz",
       "sound": "up_t06c4",
       "effekte": [
@@ -1997,7 +1997,7 @@
      {
       "id": "T06C5",
       "name": "Perfekter Fokus",
-      "text": "Ignoriert Ablenker und Schilde, doppelter Schaden gegen Bosse.",
+      "text": "Ignoriert Ablenker und Schilde, doppelter Schaden gegen Bosse. (Ignoriert Ablenker nein → ja; Ignoriert Schilde nein → ja; Schaden gegen Bosse ×1 → ×2)",
       "icon": "auge",
       "sound": "up_t06c5",
       "effekte": [
@@ -2103,7 +2103,7 @@
      {
       "id": "T07A1",
       "name": "Größeres Feld",
-      "text": "+0,5 Feldradius.",
+      "text": "+0,5 Feldradius. (Reichweite 3,2 → 3,7)",
       "icon": "spule",
       "sound": "up_t07a1",
       "effekte": [
@@ -2118,7 +2118,7 @@
      {
       "id": "T07A2",
       "name": "Doppelpuls",
-      "text": "Ein Puls alle 0,8 Sekunden.",
+      "text": "Ein Puls alle 0,8 Sekunden. (Feuerrate 0,83 → 1,25)",
       "icon": "uhr",
       "sound": "up_t07a2",
       "effekte": [
@@ -2133,7 +2133,7 @@
      {
       "id": "T07A3",
       "name": "Starker Puls",
-      "text": "2 Schaden pro Puls.",
+      "text": "2 Schaden pro Puls. (Schaden 1 → 2)",
       "icon": "blitz",
       "sound": "up_t07a3",
       "effekte": [
@@ -2148,7 +2148,7 @@
      {
       "id": "T07A4",
       "name": "Starkstrom",
-      "text": "Radius 4,4 und 3 Schaden pro Puls.",
+      "text": "Radius 4,4 und 3 Schaden pro Puls. (Reichweite 3,7 → 4,4; Schaden 2 → 3)",
       "icon": "batterie",
       "sound": "up_t07a4",
       "effekte": [
@@ -2168,7 +2168,7 @@
      {
       "id": "T07A5",
       "name": "Dauer-Plasma",
-      "text": "Dauerentladung alle 0,35 s mit je 2 Schaden.",
+      "text": "Dauerentladung alle 0,35 s mit je 2 Schaden. (Schaden 3 → 2; Feuerrate 1,25 → 2,86)",
       "icon": "sonne",
       "sound": "up_t07a5",
       "effekte": [
@@ -2190,7 +2190,7 @@
      {
       "id": "T07B1",
       "name": "Leitungsbau",
-      "text": "Pulse springen auf bis zu 2 Rostlinge knapp außerhalb des Felds.",
+      "text": "Pulse springen auf bis zu 2 Rostlinge knapp außerhalb des Felds. (Randsprung aus → Anzahl 2, Radius 1,5)",
       "icon": "seil",
       "sound": "up_t07b1",
       "effekte": [
@@ -2208,7 +2208,7 @@
      {
       "id": "T07B2",
       "name": "Netzknoten",
-      "text": "Verbindung zu Tesla-Orangs im Radius 6: +10 % Rate je Verbindung.",
+      "text": "Verbindung zu Tesla-Orangs im Radius 6: +10 % Rate je Verbindung. (Spulennetz aus → Radius 6, Rate 10 %)",
       "icon": "netz",
       "sound": "up_t07b2",
       "effekte": [
@@ -2226,7 +2226,7 @@
      {
       "id": "T07B3",
       "name": "Fernleitung",
-      "text": "Verbindungsradius 9.",
+      "text": "Verbindungsradius 9. (Spulennetz: Radius 6 → 9)",
       "icon": "antenne",
       "sound": "up_t07b3",
       "effekte": [
@@ -2243,7 +2243,7 @@
      {
       "id": "T07B4",
       "name": "Netzstrom",
-      "text": "+25 % Schaden je verbundenem Tesla-Orang, höchstens +100 %.",
+      "text": "+25 % Schaden je verbundenem Tesla-Orang, höchstens +100 %. (Spulennetz: Schadensanteil – → 25 %; Spulennetz: Höchstschaden – → 1)",
       "icon": "kette",
       "sound": "up_t07b4",
       "effekte": [
@@ -2261,7 +2261,7 @@
      {
       "id": "T07B5",
       "name": "Stromnetz",
-      "text": "Alle Kampftürme im Radius 6 erhalten +10 % Feuerrate.",
+      "text": "Alle Kampftürme im Radius 6 erhalten +10 % Feuerrate. (Wirkradius – → 6; Feuerrate für Nachbarn – → +10 %; Wirkt auf – → Angriffstürme)",
       "icon": "spule",
       "sound": "up_t07b5",
       "effekte": [
@@ -2281,7 +2281,7 @@
      {
       "id": "T07C1",
       "name": "Spulenstörung",
-      "text": "Pulse schwächen: +15 % Eingangsschaden für 3 s.",
+      "text": "Pulse schwächen: +15 % Eingangsschaden für 3 s. (Schwächen aus → Stärke 15 %, Dauer 3 s)",
       "icon": "magnet",
       "sound": "up_t07c1",
       "effekte": [
@@ -2299,7 +2299,7 @@
      {
       "id": "T07C2",
       "name": "Magnetfeld",
-      "text": "Verlangsamung 40 %.",
+      "text": "Verlangsamung 40 %. (Bremsen: Stärke 20 % → 40 %)",
       "icon": "magnet",
       "sound": "up_t07c2",
       "effekte": [
@@ -2316,7 +2316,7 @@
      {
       "id": "T07C3",
       "name": "Kurzschluss",
-      "text": "Flieger sind 2 s lang um 60 % langsamer.",
+      "text": "Flieger sind 2 s lang um 60 % langsamer. (Bremsen: Stärke bei Fliegern – → 60 %; Bremsen: Dauer bei Fliegern – → 2 s)",
       "icon": "blitz",
       "sound": "up_t07c3",
       "effekte": [
@@ -2334,7 +2334,7 @@
      {
       "id": "T07C4",
       "name": "EMP",
-      "text": "10 % Chance je Puls: Auren der Getroffenen sind 5 s aus.",
+      "text": "10 % Chance je Puls: Auren der Getroffenen sind 5 s aus. (Aurensperre aus → Chance 10 %, Dauer 5 s)",
       "icon": "chip",
       "sound": "up_t07c4",
       "effekte": [
@@ -2352,7 +2352,7 @@
      {
       "id": "T07C5",
       "name": "Festhalten",
-      "text": "Verlangsamung 70 % (Bosse 50 %), Geschwächt +25 %.",
+      "text": "Verlangsamung 70 % (Bosse 50 %), Geschwächt +25 %. (Bremsen: Stärke 40 % → 70 %; Bremsen: Höchstwert bei Bossen – → 50 %; Schwächen: Stärke 15 % → 25 %)",
       "icon": "anker",
       "sound": "up_t07c5",
       "effekte": [
@@ -2447,7 +2447,7 @@
      {
       "id": "T08A1",
       "name": "Mehr Drohnen",
-      "text": "5 Drohnen statt 3.",
+      "text": "5 Drohnen statt 3. (Drohnen 3 → 5)",
       "icon": "drohne",
       "sound": "up_t08a1",
       "effekte": [
@@ -2462,7 +2462,7 @@
      {
       "id": "T08A2",
       "name": "Leichtbaurahmen",
-      "text": "Drohnen fliegen 40 % schneller.",
+      "text": "Drohnen fliegen 40 % schneller. (Drohnentempo 4,5 → 6,3)",
       "icon": "feder",
       "sound": "up_t08a2",
       "effekte": [
@@ -2477,7 +2477,7 @@
      {
       "id": "T08A3",
       "name": "Schnellfeuer",
-      "text": "Drohnen schießen 40 % schneller.",
+      "text": "Drohnen schießen 40 % schneller. (Feuerrate 1,11 → 1,56)",
       "icon": "uhr",
       "sound": "up_t08a3",
       "effekte": [
@@ -2492,7 +2492,7 @@
      {
       "id": "T08A4",
       "name": "Großschwarm",
-      "text": "9 Drohnen. Schaltet den Angriffsbefehl frei.",
+      "text": "9 Drohnen. Schaltet den Angriffsbefehl frei. (Drohnen 5 → 9)",
       "icon": "drohne",
       "sound": "up_t08a4",
       "effekte": [
@@ -2507,7 +2507,7 @@
      {
       "id": "T08A5",
       "name": "Superschwarm",
-      "text": "14 Drohnen mit je 2 Schaden.",
+      "text": "14 Drohnen mit je 2 Schaden. (Schaden 1 → 2; Drohnen 9 → 14)",
       "icon": "krone",
       "sound": "up_t08a5",
       "effekte": [
@@ -2529,7 +2529,7 @@
      {
       "id": "T08B1",
       "name": "Zielvisier",
-      "text": "Drohnen schießen 1 Zelle weiter.",
+      "text": "Drohnen schießen 1 Zelle weiter. (Drohnenreichweite 2 → 3)",
       "icon": "fernrohr",
       "sound": "up_t08b1",
       "effekte": [
@@ -2544,7 +2544,7 @@
      {
       "id": "T08B2",
       "name": "Mikroraketen",
-      "text": "Jeder 4. Schuss ist eine Rakete (Radius 0,6, 2 Schaden).",
+      "text": "Jeder 4. Schuss ist eine Rakete (Radius 0,6, 2 Schaden). (Rakete aus → Schaden 2, Radius 0,6)",
       "icon": "rakete",
       "sound": "up_t08b2",
       "effekte": [
@@ -2563,7 +2563,7 @@
      {
       "id": "T08B3",
       "name": "Durchschlagmunition",
-      "text": "Drohnenschüsse durchschlagen 3 Rostlinge.",
+      "text": "Drohnenschüsse durchschlagen 3 Rostlinge. (Durchschlag 1 → 3)",
       "icon": "bolzen",
       "sound": "up_t08b3",
       "effekte": [
@@ -2578,7 +2578,7 @@
      {
       "id": "T08B4",
       "name": "Panzerbrecher",
-      "text": "2 Schaden, ignoriert Dämpfung.",
+      "text": "2 Schaden, ignoriert Dämpfung. (Schaden 1 → 2; Ignoriert Dämpfung nein → ja)",
       "icon": "hammer",
       "sound": "up_t08b4",
       "effekte": [
@@ -2597,7 +2597,7 @@
      {
       "id": "T08B5",
       "name": "Raketenschwarm",
-      "text": "Drohnen feuern nur noch Raketen (Radius 0,8, 3 Schaden).",
+      "text": "Drohnen feuern nur noch Raketen (Radius 0,8, 3 Schaden). (Raketen aus → Schaden 3, Radius 0,8)",
       "icon": "rakete",
       "sound": "up_t08b5",
       "effekte": [
@@ -2617,7 +2617,7 @@
      {
       "id": "T08C1",
       "name": "Infrarotsensor",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "auge",
       "sound": "up_t08c1",
       "effekte": [
@@ -2631,7 +2631,7 @@
      {
       "id": "T08C2",
       "name": "Fernflug",
-      "text": "Patrouillenradius 7.",
+      "text": "Patrouillenradius 7. (Reichweite 5 → 7)",
       "icon": "antenne",
       "sound": "up_t08c2",
       "effekte": [
@@ -2646,7 +2646,7 @@
      {
       "id": "T08C3",
       "name": "Wegmarkierung",
-      "text": "Drohnen bevorzugen markierte, verätzte oder verwurzelte Ziele.",
+      "text": "Drohnen bevorzugen markierte, verätzte oder verwurzelte Ziele. (Vorrangziel aus → an)",
       "icon": "ziel",
       "sound": "up_t08c3",
       "effekte": [
@@ -2661,7 +2661,7 @@
      {
       "id": "T08C4",
       "name": "Nachführung",
-      "text": "Drohnen fliegen 50 % schneller.",
+      "text": "Drohnen fliegen 50 % schneller. (Drohnenbonus aus → Tempo 50 %)",
       "icon": "motor",
       "sound": "up_t08c4",
       "effekte": [
@@ -2678,7 +2678,7 @@
      {
       "id": "T08C5",
       "name": "Mutterschiff",
-      "text": "Eine große Drohne fliegt über die ganze Karte: 4 Explosionsschaden.",
+      "text": "Eine große Drohne fliegt über die ganze Karte: 4 Explosionsschaden. (Mutterschiff aus → Schaden 4, Radius 1)",
       "icon": "rucksack",
       "sound": "up_t08c5",
       "effekte": [
@@ -2779,7 +2779,7 @@
      {
       "id": "T09A1",
       "name": "Fehlerzeile",
-      "text": "Das Paket verursacht 1 Energieschaden.",
+      "text": "Das Paket verursacht 1 Energieschaden. (Schaden 0 → 1)",
       "icon": "chip",
       "sound": "up_t09a1",
       "effekte": [
@@ -2794,7 +2794,7 @@
      {
       "id": "T09A2",
       "name": "Überlauf",
-      "text": "2 Energieschaden pro Paket.",
+      "text": "2 Energieschaden pro Paket. (Schaden 1 → 2)",
       "icon": "laptop",
       "sound": "up_t09a2",
       "effekte": [
@@ -2809,7 +2809,7 @@
      {
       "id": "T09A3",
       "name": "Schädlingsprogramm",
-      "text": "Gehackte nehmen von allen Quellen +1 Schaden pro Treffer.",
+      "text": "Gehackte nehmen von allen Quellen +1 Schaden pro Treffer. (Hacken: Bonus – → 100 %)",
       "icon": "virus",
       "sound": "up_t09a3",
       "effekte": [
@@ -2826,7 +2826,7 @@
      {
       "id": "T09A4",
       "name": "Virus",
-      "text": "Der Hack springt auf Rostlinge im Radius 1,2 über.",
+      "text": "Der Hack springt auf Rostlinge im Radius 1,2 über. (Überspringen aus → Radius 1,2, Status Hacken)",
       "icon": "virus",
       "sound": "up_t09a4",
       "effekte": [
@@ -2846,7 +2846,7 @@
      {
       "id": "T09A5",
       "name": "Ransomware",
-      "text": "Gehackte verlieren alle 2 s 1 Hülle-HP (Bosse alle 4 s).",
+      "text": "Gehackte verlieren alle 2 s 1 Hülle-HP (Bosse alle 4 s). (Hacken: Zerfall – → 2 s; Hacken: Zerfall bei Bossen – → 4 s)",
       "icon": "muenze",
       "sound": "up_t09a5",
       "effekte": [
@@ -2866,7 +2866,7 @@
      {
       "id": "T09B1",
       "name": "Rückwärtsgang",
-      "text": "Gehackte laufen 1 s rückwärts.",
+      "text": "Gehackte laufen 1 s rückwärts. (Hacken: Rückwärts – → 1 s)",
       "icon": "uhr",
       "sound": "up_t09b1",
       "effekte": [
@@ -2883,7 +2883,7 @@
      {
       "id": "T09B2",
       "name": "Dauerschleife",
-      "text": "Gehackte laufen 2 s rückwärts.",
+      "text": "Gehackte laufen 2 s rückwärts. (Hacken: Rückwärts 1 s → 2 s)",
       "icon": "ring",
       "sound": "up_t09b2",
       "effekte": [
@@ -2900,7 +2900,7 @@
      {
       "id": "T09B3",
       "name": "Fernsteuerung",
-      "text": "Gehackte machen 1 Schaden pro Sekunde an Rostlingen im Radius 1.",
+      "text": "Gehackte machen 1 Schaden pro Sekunde an Rostlingen im Radius 1. (Hacken: Fernsteuerung – → 1; Hacken: Fernradius – → 1)",
       "icon": "antenne",
       "sound": "up_t09b3",
       "effekte": [
@@ -2918,7 +2918,7 @@
      {
       "id": "T09B4",
       "name": "Systemabsturz",
-      "text": "15 % Chance pro Paket: Der Rostling steht 1,5 s still.",
+      "text": "15 % Chance pro Paket: Der Rostling steht 1,5 s still. (Anhalten aus → Chance 15 %, Dauer 1,5 s)",
       "icon": "blitz",
       "sound": "up_t09b4",
       "effekte": [
@@ -2936,7 +2936,7 @@
      {
       "id": "T09B5",
       "name": "Kernel-Panik",
-      "text": "Gehackte laufen 3 s rückwärts (Bosse 1,5 s).",
+      "text": "Gehackte laufen 3 s rückwärts (Bosse 1,5 s). (Hacken: Rückwärts 2 s → 3 s; Hacken: Rückwärts bei Bossen – → 1,5 s)",
       "icon": "stern",
       "sound": "up_t09b5",
       "effekte": [
@@ -2956,7 +2956,7 @@
      {
       "id": "T09C1",
       "name": "Mehrfachziele",
-      "text": "Jedes Paket trifft 2 Ziele.",
+      "text": "Jedes Paket trifft 2 Ziele. (Ziele 1 → 2)",
       "icon": "pfeile",
       "sound": "up_t09c1",
       "effekte": [
@@ -2971,7 +2971,7 @@
      {
       "id": "T09C2",
       "name": "Fernzugriff",
-      "text": "+1,5 Reichweite.",
+      "text": "+1,5 Reichweite. (Reichweite 4,5 → 6)",
       "icon": "schuessel",
       "sound": "up_t09c2",
       "effekte": [
@@ -2986,7 +2986,7 @@
      {
       "id": "T09C3",
       "name": "Overclocking",
-      "text": "+40 % Feuerrate.",
+      "text": "+40 % Feuerrate. (Feuerrate 0,8 → 1,12)",
       "icon": "zahnrad",
       "sound": "up_t09c3",
       "effekte": [
@@ -3001,7 +3001,7 @@
      {
       "id": "T09C4",
       "name": "Botnetz",
-      "text": "4 Ziele pro Paket.",
+      "text": "4 Ziele pro Paket. (Ziele 2 → 4)",
       "icon": "netz",
       "sound": "up_t09c4",
       "effekte": [
@@ -3016,7 +3016,7 @@
      {
       "id": "T09C5",
       "name": "Zentralserver",
-      "text": "Hack 6 s, 6 Ziele; andere Hacker im Radius 6: +30 % Rate.",
+      "text": "Hack 6 s, 6 Ziele; andere Hacker im Radius 6: +30 % Rate. (Ziele 4 → 6; Hacken: Dauer 3 s → 6 s; Wirkt auf – → gleiche Türme)",
       "icon": "laptop",
       "sound": "up_t09c5",
       "effekte": [
@@ -3115,7 +3115,7 @@
      {
       "id": "T10A1",
       "name": "Verstärkte Antenne",
-      "text": "+1 Aura-Radius, Türme in der Aura +10 % Reichweite.",
+      "text": "+1 Aura-Radius, Türme in der Aura +10 % Reichweite. (Aura 5,5 → 6,5; Reichweite für Nachbarn – → +10 %)",
       "icon": "antenne",
       "sound": "up_t10a1",
       "effekte": [
@@ -3136,7 +3136,7 @@
      {
       "id": "T10A2",
       "name": "Langwellen",
-      "text": "+1 Aura-Radius, Türme in der Aura +15 % Reichweite.",
+      "text": "+1 Aura-Radius, Türme in der Aura +15 % Reichweite. (Aura 6,5 → 7,5; Reichweite für Nachbarn +10 % → +15 %)",
       "icon": "welle",
       "sound": "up_t10a2",
       "effekte": [
@@ -3157,7 +3157,7 @@
      {
       "id": "T10A3",
       "name": "Satellitenlink",
-      "text": "Aura-Radius 9,5.",
+      "text": "Aura-Radius 9,5. (Aura 7,5 → 9,5)",
       "icon": "schuessel",
       "sound": "up_t10a3",
       "effekte": [
@@ -3172,7 +3172,7 @@
      {
       "id": "T10A4",
       "name": "Fernortung",
-      "text": "Türme in der Aura +20 % Reichweite. Schaltet den Scan frei.",
+      "text": "Türme in der Aura +20 % Reichweite. Schaltet den Scan frei. (Reichweite für Nachbarn +15 % → +20 %)",
       "icon": "fernrohr",
       "sound": "up_t10a4",
       "effekte": [
@@ -3188,7 +3188,7 @@
      {
       "id": "T10A5",
       "name": "Globale Abdeckung",
-      "text": "Die Aura deckt die ganze Karte, +25 % Reichweite.",
+      "text": "Die Aura deckt die ganze Karte, +25 % Reichweite. (Aura 9,5 → ∞; Reichweite für Nachbarn +20 % → +25 %)",
       "icon": "stern",
       "sound": "up_t10a5",
       "effekte": [
@@ -3211,7 +3211,7 @@
      {
       "id": "T10B1",
       "name": "Zielhilfe",
-      "text": "Türme in der Aura: Geschosse 25 % schneller.",
+      "text": "Türme in der Aura: Geschosse 25 % schneller. (Geschosstempo für Nachbarn – → +25 %)",
       "icon": "pfeile",
       "sound": "up_t10b1",
       "effekte": [
@@ -3227,7 +3227,7 @@
      {
       "id": "T10B2",
       "name": "Ballistikrechner",
-      "text": "Türme in der Aura: +1 Durchschlag.",
+      "text": "Türme in der Aura: +1 Durchschlag. (Durchschlag für Nachbarn – → +1)",
       "icon": "chip",
       "sound": "up_t10b2",
       "effekte": [
@@ -3243,7 +3243,7 @@
      {
       "id": "T10B3",
       "name": "Taktische Sicht",
-      "text": "Noch +1 Durchschlag, Türme ignorieren Ablenker.",
+      "text": "Noch +1 Durchschlag, Türme ignorieren Ablenker. (Durchschlag für Nachbarn +1 → +2; Ablenker-Schutz für Nachbarn – → ja)",
       "icon": "auge",
       "sound": "up_t10b3",
       "effekte": [
@@ -3260,7 +3260,7 @@
      {
       "id": "T10B4",
       "name": "Zielzuweisung",
-      "text": "Türme in der Aura: +15 % Feuerrate.",
+      "text": "Türme in der Aura: +15 % Feuerrate. (Feuerrate für Nachbarn – → +15 %)",
       "icon": "ziel",
       "sound": "up_t10b4",
       "effekte": [
@@ -3276,7 +3276,7 @@
      {
       "id": "T10B5",
       "name": "Gefechtsvernetzung",
-      "text": "+25 % Feuerrate, +1 Schaden gegen Hüllen ab 3 HP.",
+      "text": "+25 % Feuerrate, +1 Schaden gegen Hüllen ab 3 HP. (Feuerrate für Nachbarn +15 % → +25 %; Bonus auf dicke Hüllen – → +1)",
       "icon": "netz",
       "sound": "up_t10b5",
       "effekte": [
@@ -3295,7 +3295,7 @@
      {
       "id": "T10C1",
       "name": "Funkstörung",
-      "text": "Auren der Rostlinge in der Aura haben 25 % weniger Radius.",
+      "text": "Auren der Rostlinge in der Aura haben 25 % weniger Radius. (Auren-Reichweite – → ×0,75)",
       "icon": "welle",
       "sound": "up_t10c1",
       "effekte": [
@@ -3311,7 +3311,7 @@
      {
       "id": "T10C2",
       "name": "Aura-Sperre",
-      "text": "Rostlinge in der Aura können ihre Auren nicht nutzen.",
+      "text": "Rostlinge in der Aura können ihre Auren nicht nutzen. (Aurensperre – → ja)",
       "icon": "schild",
       "sound": "up_t10c2",
       "effekte": [
@@ -3327,7 +3327,7 @@
      {
       "id": "T10C3",
       "name": "Peilung",
-      "text": "Rostlinge in der Aura sind markiert.",
+      "text": "Rostlinge in der Aura sind markiert. (Markierfeld – → ja)",
       "icon": "ziel",
       "sound": "up_t10c3",
       "effekte": [
@@ -3343,7 +3343,7 @@
      {
       "id": "T10C4",
       "name": "Lähmender Funk",
-      "text": "Rostlinge in der Aura sind 15 % langsamer.",
+      "text": "Rostlinge in der Aura sind 15 % langsamer. (Bremsfeld – → −15 %)",
       "icon": "spule",
       "sound": "up_t10c4",
       "effekte": [
@@ -3359,7 +3359,7 @@
      {
       "id": "T10C5",
       "name": "Totalstörung",
-      "text": "−25 % Tempo, markiert, Auren und Sprünge gesperrt.",
+      "text": "−25 % Tempo, markiert, Auren und Sprünge gesperrt. (Bremsfeld −15 % → −25 %; Sprungsperre – → ja)",
       "icon": "blitz",
       "sound": "up_t10c5",
       "effekte": [
@@ -3449,7 +3449,7 @@
      {
       "id": "T11A1",
       "name": "Größere Sprengköpfe",
-      "text": "+0,3 Explosionsradius.",
+      "text": "+0,3 Explosionsradius. (Fläche 1 → 1,3)",
       "icon": "rakete",
       "sound": "up_t11a1",
       "effekte": [
@@ -3464,7 +3464,7 @@
      {
       "id": "T11A2",
       "name": "Panzerbrecher",
-      "text": "3 Schaden pro Explosion.",
+      "text": "3 Schaden pro Explosion. (Schaden 2 → 3)",
       "icon": "hammer",
       "sound": "up_t11a2",
       "effekte": [
@@ -3479,7 +3479,7 @@
      {
       "id": "T11A3",
       "name": "Streusprengkopf",
-      "text": "Beim Einschlag fliegen 4 Splitter mit je 1 Schaden.",
+      "text": "Beim Einschlag fliegen 4 Splitter mit je 1 Schaden. (Splitter 0 → 4; Splitterschaden 0 → 1)",
       "icon": "stern",
       "sound": "up_t11a3",
       "effekte": [
@@ -3499,7 +3499,7 @@
      {
       "id": "T11A4",
       "name": "Großsprengkopf",
-      "text": "Radius 2,0 und 5 Schaden. Schaltet Raketenschauer frei.",
+      "text": "Radius 2,0 und 5 Schaden. Schaltet Raketenschauer frei. (Schaden 3 → 5; Fläche 1,3 → 2)",
       "icon": "granate",
       "sound": "up_t11a4",
       "effekte": [
@@ -3519,7 +3519,7 @@
      {
       "id": "T11A5",
       "name": "Thermobar",
-      "text": "8 Schaden, Radius 2,4, setzt 3 s in Brand.",
+      "text": "8 Schaden, Radius 2,4, setzt 3 s in Brand. (Schaden 5 → 8; Fläche 2 → 2,4; Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "flamme",
       "sound": "up_t11a5",
       "effekte": [
@@ -3550,7 +3550,7 @@
      {
       "id": "T11B1",
       "name": "Zwillingsrohr",
-      "text": "2 Raketen pro Salve.",
+      "text": "2 Raketen pro Salve. (Geschosse 1 → 2)",
       "icon": "pfeile",
       "sound": "up_t11b1",
       "effekte": [
@@ -3565,7 +3565,7 @@
      {
       "id": "T11B2",
       "name": "Nachlader",
-      "text": "+40 % Feuerrate.",
+      "text": "+40 % Feuerrate. (Feuerrate 0,7 → 0,98)",
       "icon": "uhr",
       "sound": "up_t11b2",
       "effekte": [
@@ -3580,7 +3580,7 @@
      {
       "id": "T11B3",
       "name": "Raketenmagazin",
-      "text": "4 Raketen pro Salve.",
+      "text": "4 Raketen pro Salve. (Geschosse 2 → 4; Fächer 20 → 40)",
       "icon": "rucksack",
       "sound": "up_t11b3",
       "effekte": [
@@ -3600,7 +3600,7 @@
      {
       "id": "T11B4",
       "name": "Schwarmraketen",
-      "text": "6 Raketen pro Salve, Feuerrate ×1,4.",
+      "text": "6 Raketen pro Salve, Feuerrate ×1,4. (Feuerrate 0,98 → 1,37; Geschosse 4 → 6; Fächer 40 → 60)",
       "icon": "rakete",
       "sound": "up_t11b4",
       "effekte": [
@@ -3625,7 +3625,7 @@
      {
       "id": "T11B5",
       "name": "Raketenhagel",
-      "text": "8 Raketen pro Salve, Feuerrate mindestens 1,4.",
+      "text": "8 Raketen pro Salve, Feuerrate mindestens 1,4. (Feuerrate 1,37 → 1,4; Geschosse 6 → 8; Fächer 60 → 80)",
       "icon": "feuerwerk",
       "sound": "up_t11b5",
       "effekte": [
@@ -3652,7 +3652,7 @@
      {
       "id": "T11C1",
       "name": "Lenkraketen",
-      "text": "Raketen lenken doppelt so scharf nach.",
+      "text": "Raketen lenken doppelt so scharf nach. (Drehtempo 5 → 10)",
       "icon": "ziel",
       "sound": "up_t11c1",
       "effekte": [
@@ -3667,7 +3667,7 @@
      {
       "id": "T11C2",
       "name": "Infrarotsucher",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "auge",
       "sound": "up_t11c2",
       "effekte": [
@@ -3681,7 +3681,7 @@
      {
       "id": "T11C3",
       "name": "Schnelle Rakete",
-      "text": "Raketen fliegen 50 % schneller.",
+      "text": "Raketen fliegen 50 % schneller. (Geschosstempo 8 → 12)",
       "icon": "motor",
       "sound": "up_t11c3",
       "effekte": [
@@ -3696,7 +3696,7 @@
      {
       "id": "T11C4",
       "name": "Weitschuss",
-      "text": "+2 Reichweite.",
+      "text": "+2 Reichweite. (Reichweite 5,2 → 7,2)",
       "icon": "fernrohr",
       "sound": "up_t11c4",
       "effekte": [
@@ -3711,7 +3711,7 @@
      {
       "id": "T11C5",
       "name": "Präzisionsschlag",
-      "text": "Ignoriert Ablenker, doppelter Schaden gegen Flieger.",
+      "text": "Ignoriert Ablenker, doppelter Schaden gegen Flieger. (Ignoriert Ablenker nein → ja; Schaden gegen Flieger ×1 → ×2)",
       "icon": "krone",
       "sound": "up_t11c5",
       "effekte": [
@@ -3803,7 +3803,7 @@
      {
       "id": "T12A1",
       "name": "Große Mine",
-      "text": "Explosionsradius 1,3.",
+      "text": "Explosionsradius 1,3. (Fläche 0,9 → 1,3)",
       "icon": "mine",
       "sound": "up_t12a1",
       "effekte": [
@@ -3818,7 +3818,7 @@
      {
       "id": "T12A2",
       "name": "Schwere Ladung",
-      "text": "5 Schaden pro Mine.",
+      "text": "5 Schaden pro Mine. (Schaden 3 → 5)",
       "icon": "granate",
       "sound": "up_t12a2",
       "effekte": [
@@ -3833,7 +3833,7 @@
      {
       "id": "T12A3",
       "name": "Doppelmine",
-      "text": "Jede Mine explodiert zweimal, im Abstand von 0,5 s.",
+      "text": "Jede Mine explodiert zweimal, im Abstand von 0,5 s. (Doppelzündung aus → Abstand 0,5 s)",
       "icon": "mine",
       "sound": "up_t12a3",
       "effekte": [
@@ -3850,7 +3850,7 @@
      {
       "id": "T12A4",
       "name": "Streumine",
-      "text": "Jede Explosion verstreut zusätzlich 5 Splitter.",
+      "text": "Jede Explosion verstreut zusätzlich 5 Splitter. (Splitter 0 → 5; Splitterschaden 0 → 1)",
       "icon": "stern",
       "sound": "up_t12a4",
       "effekte": [
@@ -3870,7 +3870,7 @@
      {
       "id": "T12A5",
       "name": "Megamine",
-      "text": "12 Schaden, Radius 2, aber nur alle 12 s und höchstens 3 Minen.",
+      "text": "12 Schaden, Radius 2, aber nur alle 12 s und höchstens 3 Minen. (Schaden 5 → 12; Feuerrate 0,45 → 0,08; Fläche 1,3 → 2)",
       "icon": "krone",
       "sound": "up_t12a5",
       "effekte": [
@@ -3902,7 +3902,7 @@
      {
       "id": "T12B1",
       "name": "Schnellleger",
-      "text": "Eine Mine alle 1,6 Sekunden.",
+      "text": "Eine Mine alle 1,6 Sekunden. (Feuerrate 0,45 → 0,63)",
       "icon": "uhr",
       "sound": "up_t12b1",
       "effekte": [
@@ -3917,7 +3917,7 @@
      {
       "id": "T12B2",
       "name": "Magazin",
-      "text": "Bis zu 14 Minen gleichzeitig.",
+      "text": "Bis zu 14 Minen gleichzeitig. (Minen 8 → 14)",
       "icon": "rucksack",
       "sound": "up_t12b2",
       "effekte": [
@@ -3932,7 +3932,7 @@
      {
       "id": "T12B3",
       "name": "Automaten",
-      "text": "Eine Mine pro Sekunde.",
+      "text": "Eine Mine pro Sekunde. (Feuerrate 0,63 → 1)",
       "icon": "zahnrad",
       "sound": "up_t12b3",
       "effekte": [
@@ -3947,7 +3947,7 @@
      {
       "id": "T12B4",
       "name": "Dauerlieferung",
-      "text": "Eine Mine alle 0,7 s, bis zu 20 Minen.",
+      "text": "Eine Mine alle 0,7 s, bis zu 20 Minen. (Feuerrate 1 → 1,43; Minen 14 → 20)",
       "icon": "motor",
       "sound": "up_t12b4",
       "effekte": [
@@ -3967,7 +3967,7 @@
      {
       "id": "T12B5",
       "name": "Minenfabrik",
-      "text": "Eine Mine alle 0,4 s, bis zu 30 Minen.",
+      "text": "Eine Mine alle 0,4 s, bis zu 30 Minen. (Feuerrate 1,43 → 2,5; Minen 20 → 30)",
       "icon": "kessel",
       "sound": "up_t12b5",
       "effekte": [
@@ -3989,7 +3989,7 @@
      {
       "id": "T12C1",
       "name": "Klebemine",
-      "text": "Getroffene sind 2 s lang um 50 % langsamer.",
+      "text": "Getroffene sind 2 s lang um 50 % langsamer. (Bremsen aus → Stärke 50 %, Dauer 2 s)",
       "icon": "harz",
       "sound": "up_t12c1",
       "effekte": [
@@ -4007,7 +4007,7 @@
      {
       "id": "T12C2",
       "name": "Frostmine",
-      "text": "Friert Getroffene 1 s ein.",
+      "text": "Friert Getroffene 1 s ein. (Einfrieren aus → Dauer 1 s)",
       "icon": "flocke",
       "sound": "up_t12c2",
       "effekte": [
@@ -4024,7 +4024,7 @@
      {
       "id": "T12C3",
       "name": "Säuremine",
-      "text": "Hinterlässt 4 s lang eine Säurepfütze.",
+      "text": "Hinterlässt 4 s lang eine Säurepfütze. (Zonenradius 0 → 1; Zonendauer 0 s → 4 s; Zonenschaden 0 → 1)",
       "icon": "tropfen",
       "sound": "up_t12c3",
       "effekte": [
@@ -4059,7 +4059,7 @@
      {
       "id": "T12C4",
       "name": "Magnetmine",
-      "text": "Zieht Rostlinge im Radius 1,5 an: +1 Schaden je Angezogenem.",
+      "text": "Zieht Rostlinge im Radius 1,5 an: +1 Schaden je Angezogenem. (Magnet aus → Radius 1,5)",
       "icon": "magnet",
       "sound": "up_t12c4",
       "effekte": [
@@ -4076,7 +4076,7 @@
      {
       "id": "T12C5",
       "name": "Sturmmine",
-      "text": "Jede Explosion zündet Minen im Radius 1,5 mit.",
+      "text": "Jede Explosion zündet Minen im Radius 1,5 mit. (Kettenzündung aus → Radius 1,5)",
       "icon": "kette",
       "sound": "up_t12c5",
       "effekte": [
@@ -4162,7 +4162,7 @@
      {
       "id": "T13A1",
       "name": "Größeres Kaliber",
-      "text": "Explosionsradius 2,0.",
+      "text": "Explosionsradius 2,0. (Fläche 1,6 → 2)",
       "icon": "granate",
       "sound": "up_t13a1",
       "effekte": [
@@ -4177,7 +4177,7 @@
      {
       "id": "T13A2",
       "name": "Schwere Granate",
-      "text": "8 Schaden pro Granate.",
+      "text": "8 Schaden pro Granate. (Schaden 5 → 8)",
       "icon": "kugel",
       "sound": "up_t13a2",
       "effekte": [
@@ -4192,7 +4192,7 @@
      {
       "id": "T13A3",
       "name": "Streugranate",
-      "text": "6 Submunitionen mit je 2 Schaden.",
+      "text": "6 Submunitionen mit je 2 Schaden. (Splitter 0 → 6; Splitterschaden 0 → 2)",
       "icon": "stern",
       "sound": "up_t13a3",
       "effekte": [
@@ -4212,7 +4212,7 @@
      {
       "id": "T13A4",
       "name": "Schockgranate",
-      "text": "Getroffene halten 1 s an. Schaltet Dauerfeuer frei.",
+      "text": "Getroffene halten 1 s an. Schaltet Dauerfeuer frei. (Anhalten aus → Dauer 1 s)",
       "icon": "blitz",
       "sound": "up_t13a4",
       "effekte": [
@@ -4229,7 +4229,7 @@
      {
       "id": "T13A5",
       "name": "Hammer",
-      "text": "20 Schaden, Radius 2,4, +50 % gegen Bosse und Wächter.",
+      "text": "20 Schaden, Radius 2,4, +50 % gegen Bosse und Wächter. (Schaden 8 → 20; Fläche 2 → 2,4; Schaden gegen Bosse ×1 → ×1,5)",
       "icon": "hammer",
       "sound": "up_t13a5",
       "effekte": [
@@ -4258,7 +4258,7 @@
      {
       "id": "T13B1",
       "name": "Schnelllader",
-      "text": "+30 % Feuerrate.",
+      "text": "+30 % Feuerrate. (Feuerrate 0,35 → 0,45)",
       "icon": "uhr",
       "sound": "up_t13b1",
       "effekte": [
@@ -4273,7 +4273,7 @@
      {
       "id": "T13B2",
       "name": "Zwei Rohre",
-      "text": "2 Granaten pro Schuss.",
+      "text": "2 Granaten pro Schuss. (Geschosse 1 → 2)",
       "icon": "pfeile",
       "sound": "up_t13b2",
       "effekte": [
@@ -4288,7 +4288,7 @@
      {
       "id": "T13B3",
       "name": "Automatik",
-      "text": "Feuerrate ×1,6.",
+      "text": "Feuerrate ×1,6. (Feuerrate 0,45 → 0,73)",
       "icon": "zahnrad",
       "sound": "up_t13b3",
       "effekte": [
@@ -4303,7 +4303,7 @@
      {
       "id": "T13B4",
       "name": "Granatfeuer",
-      "text": "Feuerrate ×1,5.",
+      "text": "Feuerrate ×1,5. (Feuerrate 0,73 → 1,09)",
       "icon": "motor",
       "sound": "up_t13b4",
       "effekte": [
@@ -4318,7 +4318,7 @@
      {
       "id": "T13B5",
       "name": "Artillerie",
-      "text": "4 Rohre, Feuerrate mindestens 1,4.",
+      "text": "4 Rohre, Feuerrate mindestens 1,4. (Feuerrate 1,09 → 1,4; Geschosse 2 → 4)",
       "icon": "krone",
       "sound": "up_t13b5",
       "effekte": [
@@ -4340,7 +4340,7 @@
      {
       "id": "T13C1",
       "name": "Leuchtgranate",
-      "text": "Leuchtfläche (Radius 1,8, 4 s) markiert und zeigt Getarnte.",
+      "text": "Leuchtfläche (Radius 1,8, 4 s) markiert und zeigt Getarnte. (Zonenradius 0 → 1,8; Zonendauer 0 s → 4 s; Markieren aus → Dauer 1 s)",
       "icon": "lampe",
       "sound": "up_t13c1",
       "effekte": [
@@ -4383,7 +4383,7 @@
      {
       "id": "T13C2",
       "name": "Säuregranate",
-      "text": "Die Fläche wird 5 s lang zur Säurepfütze.",
+      "text": "Die Fläche wird 5 s lang zur Säurepfütze. (Zonendauer 4 s → 5 s; Zonenschaden 0 → 1; Zonenart Explosion → Säure)",
       "icon": "tropfen",
       "sound": "up_t13c2",
       "effekte": [
@@ -4415,7 +4415,7 @@
      {
       "id": "T13C3",
       "name": "Hitzegranate",
-      "text": "Getroffene brennen 3 s.",
+      "text": "Getroffene brennen 3 s. (Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "flamme",
       "sound": "up_t13c3",
       "effekte": [
@@ -4434,7 +4434,7 @@
      {
       "id": "T13C4",
       "name": "Klebegranate",
-      "text": "Getroffene sind 3 s lang um 60 % langsamer.",
+      "text": "Getroffene sind 3 s lang um 60 % langsamer. (Bremsen aus → Stärke 60 %, Dauer 3 s)",
       "icon": "harz",
       "sound": "up_t13c4",
       "effekte": [
@@ -4452,7 +4452,7 @@
      {
       "id": "T13C5",
       "name": "Flächenverbot",
-      "text": "6 s Absperrfeld: Rostlinge −40 % Tempo, +20 % Eingangsschaden.",
+      "text": "6 s Absperrfeld: Rostlinge −40 % Tempo, +20 % Eingangsschaden. (Zonendauer 5 s → 6 s; Bremsen aus → Stärke 40 %, Dauer 0,7 s; Schwächen aus → Stärke 20 %, Dauer 0,7 s)",
       "icon": "fahne",
       "sound": "up_t13c5",
       "effekte": [
@@ -4564,7 +4564,7 @@
      {
       "id": "T14A1",
       "name": "Größere Raketen",
-      "text": "Funkenradius 0,8.",
+      "text": "Funkenradius 0,8. (Fläche 0,5 → 0,8)",
       "icon": "feuerwerk",
       "sound": "up_t14a1",
       "effekte": [
@@ -4579,7 +4579,7 @@
      {
       "id": "T14A2",
       "name": "Mehr Funken",
-      "text": "9 Funken pro Salve.",
+      "text": "9 Funken pro Salve. (Geschosse 6 → 9)",
       "icon": "stern",
       "sound": "up_t14a2",
       "effekte": [
@@ -4594,7 +4594,7 @@
      {
       "id": "T14A3",
       "name": "Doppelsalve",
-      "text": "Zwei Salven kurz hintereinander.",
+      "text": "Zwei Salven kurz hintereinander. (Salve 1 → 2)",
       "icon": "pfeile",
       "sound": "up_t14a3",
       "effekte": [
@@ -4609,7 +4609,7 @@
      {
       "id": "T14A4",
       "name": "Feuerwerkskünstler",
-      "text": "14 Funken mit je 2 Schaden. Schaltet Silvester frei.",
+      "text": "14 Funken mit je 2 Schaden. Schaltet Silvester frei. (Schaden 1 → 2; Geschosse 9 → 14)",
       "icon": "sonne",
       "sound": "up_t14a4",
       "effekte": [
@@ -4629,7 +4629,7 @@
      {
       "id": "T14A5",
       "name": "Großes Finale",
-      "text": "Jede 5. Salve ist ein Finale mit 40 Funken.",
+      "text": "Jede 5. Salve ist ein Finale mit 40 Funken. (Finale aus → Faktor ×1, Radius 1,2)",
       "icon": "krone",
       "sound": "up_t14a5",
       "effekte": [
@@ -4651,7 +4651,7 @@
      {
       "id": "T14B1",
       "name": "Zündschnur",
-      "text": "Getroffene brennen 3 s.",
+      "text": "Getroffene brennen 3 s. (Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "seil",
       "sound": "up_t14b1",
       "effekte": [
@@ -4670,7 +4670,7 @@
      {
       "id": "T14B2",
       "name": "Dauerglut",
-      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden.",
+      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden. (Brand: Takt 0,5 s → 0,25 s)",
       "icon": "glut",
       "sound": "up_t14b2",
       "effekte": [
@@ -4687,7 +4687,7 @@
      {
       "id": "T14B3",
       "name": "Phosphor",
-      "text": "Brennen springt auf Rostlinge im Radius 0,8 über.",
+      "text": "Brennen springt auf Rostlinge im Radius 0,8 über. (Überspringen aus → Radius 0,8, Status Brand)",
       "icon": "flamme",
       "sound": "up_t14b3",
       "effekte": [
@@ -4707,7 +4707,7 @@
      {
       "id": "T14B4",
       "name": "Flammenregen",
-      "text": "Der Boden brennt nach dem Einschlag 3 s weiter.",
+      "text": "Der Boden brennt nach dem Einschlag 3 s weiter. (Zonenradius 0 → 0,6; Zonendauer 0 s → 3 s; Zonenschaden 0 → 1)",
       "icon": "glut",
       "sound": "up_t14b4",
       "effekte": [
@@ -4742,7 +4742,7 @@
      {
       "id": "T14B5",
       "name": "Feuersturm",
-      "text": "Feuerzonen 6 s, Radius 1,6, doppelter Schaden gegen Gedämpfte.",
+      "text": "Feuerzonen 6 s, Radius 1,6, doppelter Schaden gegen Gedämpfte. (Zonenradius 0,6 → 1,6; Zonendauer 3 s → 6 s; Schaden gegen Gedämpfte ×1 → ×2)",
       "icon": "sonne",
       "sound": "up_t14b5",
       "effekte": [
@@ -4771,7 +4771,7 @@
      {
       "id": "T14C1",
       "name": "Blendraketen",
-      "text": "Getroffene sind 0,5 s lang 30 % langsamer.",
+      "text": "Getroffene sind 0,5 s lang 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 0,5 s)",
       "icon": "lampe",
       "sound": "up_t14c1",
       "effekte": [
@@ -4789,7 +4789,7 @@
      {
       "id": "T14C2",
       "name": "Nebelraketen",
-      "text": "Getroffene sind 4 s lang enthüllt.",
+      "text": "Getroffene sind 4 s lang enthüllt. (Enttarnen aus → Dauer 4 s)",
       "icon": "wolke",
       "sound": "up_t14c2",
       "effekte": [
@@ -4806,7 +4806,7 @@
      {
       "id": "T14C3",
       "name": "Knallkörper",
-      "text": "Zusätzlich 1 Explosionsschaden im Radius 0,6.",
+      "text": "Zusätzlich 1 Explosionsschaden im Radius 0,6. (Zusatzschaden 0 → 1; Zusatzradius 0 → 0,6; Zusatzart Hitze → Explosion)",
       "icon": "granate",
       "sound": "up_t14c3",
       "effekte": [
@@ -4831,7 +4831,7 @@
      {
       "id": "T14C4",
       "name": "Zeitzünder",
-      "text": "Funken explodieren nach 1 s noch einmal (Radius 1,0).",
+      "text": "Funken explodieren nach 1 s noch einmal (Radius 1,0). (Zeitzünder aus → Radius 1, Verzögerung 1 s)",
       "icon": "uhr",
       "sound": "up_t14c4",
       "effekte": [
@@ -4849,7 +4849,7 @@
      {
       "id": "T14C5",
       "name": "Regenbogen-Salve",
-      "text": "Jeder Funke wählt eine Schadensart, gegen die das Ziel nicht immun ist.",
+      "text": "Jeder Funke wählt eine Schadensart, gegen die das Ziel nicht immun ist. (Farbwechsel aus → Arten Hitze/Energie/Frost/Säure/Natur)",
       "icon": "prisma",
       "sound": "up_t14c5",
       "effekte": [
@@ -4948,7 +4948,7 @@
      {
       "id": "T15A1",
       "name": "Größeres Kältefeld",
-      "text": "+0,5 Radius.",
+      "text": "+0,5 Radius. (Reichweite 3,2 → 3,7)",
       "icon": "flocke",
       "sound": "up_t15a1",
       "effekte": [
@@ -4963,7 +4963,7 @@
      {
       "id": "T15A2",
       "name": "Tiefkühlung",
-      "text": "Verlangsamung 50 %.",
+      "text": "Verlangsamung 50 %. (Bremsen: Stärke 35 % → 50 %)",
       "icon": "kristall",
       "sound": "up_t15a2",
       "effekte": [
@@ -4980,7 +4980,7 @@
      {
       "id": "T15A3",
       "name": "Eissplitter",
-      "text": "2 Frostschaden pro Puls.",
+      "text": "2 Frostschaden pro Puls. (Schaden 1 → 2)",
       "icon": "kristall",
       "sound": "up_t15a3",
       "effekte": [
@@ -4995,7 +4995,7 @@
      {
       "id": "T15A4",
       "name": "Kältekammer",
-      "text": "Radius 4,4; 15 % Chance pro Puls, 1 s einzufrieren.",
+      "text": "Radius 4,4; 15 % Chance pro Puls, 1 s einzufrieren. (Reichweite 3,7 → 4,4; Einfrieren aus → Chance 15 %, Dauer 1 s)",
       "icon": "kessel",
       "sound": "up_t15a4",
       "effekte": [
@@ -5018,7 +5018,7 @@
      {
       "id": "T15A5",
       "name": "Absolute Null",
-      "text": "Ein Puls alle 0,7 s, Eingefrorene nehmen +2 Schaden.",
+      "text": "Ein Puls alle 0,7 s, Eingefrorene nehmen +2 Schaden. (Feuerrate 0,71 → 1,43; Schaden gegen Eingefrorene +0 → +2)",
       "icon": "krone",
       "sound": "up_t15a5",
       "effekte": [
@@ -5042,7 +5042,7 @@
      {
       "id": "T15B1",
       "name": "Sprödes Material",
-      "text": "Eingefrorene nehmen +1 Schaden.",
+      "text": "Eingefrorene nehmen +1 Schaden. (Schaden gegen Eingefrorene +0 → +1)",
       "icon": "hammer",
       "sound": "up_t15b1",
       "effekte": [
@@ -5059,7 +5059,7 @@
      {
       "id": "T15B2",
       "name": "Kältestoß",
-      "text": "30 % Chance pro Puls, 1 s einzufrieren.",
+      "text": "30 % Chance pro Puls, 1 s einzufrieren. (Einfrieren aus → Chance 30 %, Dauer 1 s)",
       "icon": "flocke",
       "sound": "up_t15b2",
       "effekte": [
@@ -5077,7 +5077,7 @@
      {
       "id": "T15B3",
       "name": "Eisklirren",
-      "text": "Zerbrechendes Eis splittert: 3 Schaden im Radius 1.",
+      "text": "Zerbrechendes Eis splittert: 3 Schaden im Radius 1. (Eisklirren aus → Schaden 3, Radius 1)",
       "icon": "kristall",
       "sound": "up_t15b3",
       "effekte": [
@@ -5095,7 +5095,7 @@
      {
       "id": "T15B4",
       "name": "Permafrost",
-      "text": "Einfrieren hält 2 s.",
+      "text": "Einfrieren hält 2 s. (Einfrieren: Dauer 1 s → 2 s)",
       "icon": "schild",
       "sound": "up_t15b4",
       "effekte": [
@@ -5112,7 +5112,7 @@
      {
       "id": "T15B5",
       "name": "Gefrierbruch",
-      "text": "Eingefrorene zerspringen und frieren ihre Umgebung 1 s ein.",
+      "text": "Eingefrorene zerspringen und frieren ihre Umgebung 1 s ein. (Gefrierbruch aus → Radius 1,5, Dauer 1 s)",
       "icon": "stern",
       "sound": "up_t15b5",
       "effekte": [
@@ -5132,7 +5132,7 @@
      {
       "id": "T15C1",
       "name": "Raureif",
-      "text": "Getarnte in der Reichweite sind für alle Türme sichtbar.",
+      "text": "Getarnte in der Reichweite sind für alle Türme sichtbar. (Enttarnfeld – → ja)",
       "icon": "auge",
       "sound": "up_t15c1",
       "effekte": [
@@ -5148,7 +5148,7 @@
      {
       "id": "T15C2",
       "name": "Kältedämpfung",
-      "text": "Eingefrorene verlieren 3 s lang ihre Auren.",
+      "text": "Eingefrorene verlieren 3 s lang ihre Auren. (Aurensperre aus → Dauer 3 s)",
       "icon": "schild",
       "sound": "up_t15c2",
       "effekte": [
@@ -5166,7 +5166,7 @@
      {
       "id": "T15C3",
       "name": "Kühlschleife",
-      "text": "+30 % Pulsrate.",
+      "text": "+30 % Pulsrate. (Feuerrate 0,71 → 0,93)",
       "icon": "zahnrad",
       "sound": "up_t15c3",
       "effekte": [
@@ -5181,7 +5181,7 @@
      {
       "id": "T15C4",
       "name": "Eisnadeln",
-      "text": "Zusätzlich 3 Eisnadeln (2 Frost, Durchschlag 2) bis 5,5 weit.",
+      "text": "Zusätzlich 3 Eisnadeln (2 Frost, Durchschlag 2) bis 5,5 weit. (Nadeln aus → Schaden 2, Anzahl 3)",
       "icon": "bolzen",
       "sound": "up_t15c4",
       "effekte": [
@@ -5202,7 +5202,7 @@
      {
       "id": "T15C5",
       "name": "Frostkern",
-      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden.",
+      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden. (Durchbruch aus → Faktor ×0,5, Art Frost)",
       "icon": "kessel",
       "sound": "up_t15c5",
       "effekte": [
@@ -5291,7 +5291,7 @@
      {
       "id": "T16A1",
       "name": "Breiter Kegel",
-      "text": "Der Flammenkegel wird 100° breit.",
+      "text": "Der Flammenkegel wird 100° breit. (Kegel 70 → ∞)",
       "icon": "flamme",
       "sound": "up_t16a1",
       "effekte": [
@@ -5306,7 +5306,7 @@
      {
       "id": "T16A2",
       "name": "Heißere Flamme",
-      "text": "2 Schaden pro Tick.",
+      "text": "2 Schaden pro Tick. (Schaden 1 → 2)",
       "icon": "glut",
       "sound": "up_t16a2",
       "effekte": [
@@ -5321,7 +5321,7 @@
      {
       "id": "T16A3",
       "name": "Weißglut",
-      "text": "+0,6 Reichweite, ein Tick alle 0,2 s.",
+      "text": "+0,6 Reichweite, ein Tick alle 0,2 s. (Reichweite 2,6 → 3,2; Feuerrate 4 → 5)",
       "icon": "sonne",
       "sound": "up_t16a3",
       "effekte": [
@@ -5341,7 +5341,7 @@
      {
       "id": "T16A4",
       "name": "Schmelzfeuer",
-      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden).",
+      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden). (Schaden 2 → 3; Durchbruch aus → Faktor ×0,5, Art Hitze)",
       "icon": "kessel",
       "sound": "up_t16a4",
       "effekte": [
@@ -5364,7 +5364,7 @@
      {
       "id": "T16A5",
       "name": "Inferno",
-      "text": "5 Schaden pro Tick, ein Tick alle 0,15 s.",
+      "text": "5 Schaden pro Tick, ein Tick alle 0,15 s. (Schaden 3 → 5; Feuerrate 5 → 6,67)",
       "icon": "krone",
       "sound": "up_t16a5",
       "effekte": [
@@ -5386,7 +5386,7 @@
      {
       "id": "T16B1",
       "name": "Brennöl",
-      "text": "Getroffene brennen 4 s.",
+      "text": "Getroffene brennen 4 s. (Brand aus → Schaden 1, Dauer 4 s)",
       "icon": "kanister",
       "sound": "up_t16b1",
       "effekte": [
@@ -5405,7 +5405,7 @@
      {
       "id": "T16B2",
       "name": "Haftfeuer",
-      "text": "Brennen springt auf Rostlinge im Radius 0,6 über.",
+      "text": "Brennen springt auf Rostlinge im Radius 0,6 über. (Überspringen aus → Radius 0,6, Status Brand)",
       "icon": "flamme",
       "sound": "up_t16b2",
       "effekte": [
@@ -5425,7 +5425,7 @@
      {
       "id": "T16B3",
       "name": "Dauerbrand",
-      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden.",
+      "text": "Brennen macht alle 0,25 s 1 Hitzeschaden. (Brand: Takt 0,5 s → 0,25 s)",
       "icon": "glut",
       "sound": "up_t16b3",
       "effekte": [
@@ -5442,7 +5442,7 @@
      {
       "id": "T16B4",
       "name": "Feuerlache",
-      "text": "Der Boden am Ziel brennt 4 s.",
+      "text": "Der Boden am Ziel brennt 4 s. (Feuerlache aus → Schaden 1, Radius 0,8)",
       "icon": "glut",
       "sound": "up_t16b4",
       "effekte": [
@@ -5462,7 +5462,7 @@
      {
       "id": "T16B5",
       "name": "Flächenbrand",
-      "text": "Feuerzonen mit Radius 1,8 für 6 s, Brennende zünden Nachbarn an.",
+      "text": "Feuerzonen mit Radius 1,8 für 6 s, Brennende zünden Nachbarn an. (Brand: Ansteckung – → 1,2; Feuerlache: Dauer 4 s → 6 s; Feuerlache: Radius 0,8 → 1,8)",
       "icon": "sonne",
       "sound": "up_t16b5",
       "effekte": [
@@ -5489,7 +5489,7 @@
      {
       "id": "T16C1",
       "name": "Stahlschürze",
-      "text": "+0,4 Reichweite.",
+      "text": "+0,4 Reichweite. (Reichweite 2,6 → 3)",
       "icon": "schild",
       "sound": "up_t16c1",
       "effekte": [
@@ -5504,7 +5504,7 @@
      {
       "id": "T16C2",
       "name": "Rauchwerk",
-      "text": "Rauch macht Getarnte im Kegel sichtbar.",
+      "text": "Rauch macht Getarnte im Kegel sichtbar. (Erkennung nein → ja)",
       "icon": "wolke",
       "sound": "up_t16c2",
       "effekte": [
@@ -5518,7 +5518,7 @@
      {
       "id": "T16C3",
       "name": "Heißmetall",
-      "text": "Eingefrorene und Verwurzelte nehmen dreifachen Hitzeschaden.",
+      "text": "Eingefrorene und Verwurzelte nehmen dreifachen Hitzeschaden. (Schaden gegen Eingefrorene ×1 → ×3; Schaden gegen Verwurzelte ×1 → ×3)",
       "icon": "hammer",
       "sound": "up_t16c3",
       "effekte": [
@@ -5542,7 +5542,7 @@
      {
       "id": "T16C4",
       "name": "Glühende Kugeln",
-      "text": "Alle 3 s fliegt ein Glühklumpen (4 Hitze, Radius 0,8) bis 6 weit.",
+      "text": "Alle 3 s fliegt ein Glühklumpen (4 Hitze, Radius 0,8) bis 6 weit. (Glühkugel aus → Schaden 4, Radius 0,8)",
       "icon": "kugel",
       "sound": "up_t16c4",
       "effekte": [
@@ -5562,7 +5562,7 @@
      {
       "id": "T16C5",
       "name": "Hochofen",
-      "text": "Ignoriert Dämpfung, doppelter Schaden gegen Hüllen ab 3 HP.",
+      "text": "Ignoriert Dämpfung, doppelter Schaden gegen Hüllen ab 3 HP. (Ignoriert Dämpfung nein → ja; Schaden gegen dicke Hüllen ×1 → ×2)",
       "icon": "kessel",
       "sound": "up_t16c5",
       "effekte": [
@@ -5671,7 +5671,7 @@
      {
       "id": "T17A1",
       "name": "Größere Pfütze",
-      "text": "Pfützenradius 1,1.",
+      "text": "Pfützenradius 1,1. (Zonenradius 0,8 → 1,1)",
       "icon": "tropfen",
       "sound": "up_t17a1",
       "effekte": [
@@ -5686,7 +5686,7 @@
      {
       "id": "T17A2",
       "name": "Starke Säure",
-      "text": "2 Schaden pro Tick.",
+      "text": "2 Schaden pro Tick. (Zonenschaden 1 → 2)",
       "icon": "kolben",
       "sound": "up_t17a2",
       "effekte": [
@@ -5701,7 +5701,7 @@
      {
       "id": "T17A3",
       "name": "Lange Wirkung",
-      "text": "Pfützen halten 10 s.",
+      "text": "Pfützen halten 10 s. (Zonendauer 6 s → 10 s)",
       "icon": "uhr",
       "sound": "up_t17a3",
       "effekte": [
@@ -5716,7 +5716,7 @@
      {
       "id": "T17A4",
       "name": "Ätzsee",
-      "text": "Radius 1,8, 3 Schaden pro Tick. Schaltet Säureflut frei.",
+      "text": "Radius 1,8, 3 Schaden pro Tick. Schaltet Säureflut frei. (Zonenradius 1,1 → 1,8; Zonenschaden 2 → 3)",
       "icon": "kessel",
       "sound": "up_t17a4",
       "effekte": [
@@ -5736,7 +5736,7 @@
      {
       "id": "T17A5",
       "name": "Königssäure",
-      "text": "5 Schaden pro Tick, ignoriert Resistenz, jeder Tick verätzt.",
+      "text": "5 Schaden pro Tick, ignoriert Resistenz, jeder Tick verätzt. (Zonenschaden 3 → 5; Ignoriert Resistenz nein → ja; Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "krone",
       "sound": "up_t17a5",
       "effekte": [
@@ -5767,7 +5767,7 @@
      {
       "id": "T17B1",
       "name": "Rostfraß",
-      "text": "Die Pfütze verätzt: 1 Stapel Verätzt.",
+      "text": "Die Pfütze verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "tropfen",
       "sound": "up_t17b1",
       "effekte": [
@@ -5787,7 +5787,7 @@
      {
       "id": "T17B2",
       "name": "Schneller Stapel",
-      "text": "Wer in der Pfütze steht, sammelt Verätzt-Stapel bis zu 3.",
+      "text": "Wer in der Pfütze steht, sammelt Verätzt-Stapel bis zu 3. (Säure: Höchststapel 1 → 3)",
       "icon": "kette",
       "sound": "up_t17b2",
       "effekte": [
@@ -5805,7 +5805,7 @@
      {
       "id": "T17B3",
       "name": "Immunitätsbrecher",
-      "text": "Verätzt hält 8 s.",
+      "text": "Verätzt hält 8 s. (Säure: Dauer 5 s → 8 s)",
       "icon": "schild",
       "sound": "up_t17b3",
       "effekte": [
@@ -5823,7 +5823,7 @@
      {
       "id": "T17B4",
       "name": "Zersetzung",
-      "text": "Verätzte verlieren alle 2 s 1 Hülle-HP.",
+      "text": "Verätzte verlieren alle 2 s 1 Hülle-HP. (Säure: Zerfall – → 2 s)",
       "icon": "virus",
       "sound": "up_t17b4",
       "effekte": [
@@ -5841,7 +5841,7 @@
      {
       "id": "T17B5",
       "name": "Totalzerfall",
-      "text": "Jeder Verätzt-Stapel erhöht den Eingangsschaden um 25 %.",
+      "text": "Jeder Verätzt-Stapel erhöht den Eingangsschaden um 25 %. (Säure: Bonus – → 25 %)",
       "icon": "stern",
       "sound": "up_t17b5",
       "effekte": [
@@ -5861,7 +5861,7 @@
      {
       "id": "T17C1",
       "name": "Schnellwurf",
-      "text": "+40 % Wurfrate.",
+      "text": "+40 % Wurfrate. (Feuerrate 0,5 → 0,7)",
       "icon": "feder",
       "sound": "up_t17c1",
       "effekte": [
@@ -5876,7 +5876,7 @@
      {
       "id": "T17C2",
       "name": "Doppelkolben",
-      "text": "2 Kolben pro Wurf.",
+      "text": "2 Kolben pro Wurf. (Geschosse 1 → 2)",
       "icon": "kolben",
       "sound": "up_t17c2",
       "effekte": [
@@ -5891,7 +5891,7 @@
      {
       "id": "T17C3",
       "name": "Weitwurf",
-      "text": "+1 Reichweite.",
+      "text": "+1 Reichweite. (Reichweite 4,4 → 5,4)",
       "icon": "fernrohr",
       "sound": "up_t17c3",
       "effekte": [
@@ -5906,7 +5906,7 @@
      {
       "id": "T17C4",
       "name": "Sprühwolke",
-      "text": "Jeder Kolben setzt eine 3-s-Wolke frei, die auch Flieger trifft.",
+      "text": "Jeder Kolben setzt eine 3-s-Wolke frei, die auch Flieger trifft. (Wolke aus → Schaden 1, Radius 1)",
       "icon": "wolke",
       "sound": "up_t17c4",
       "effekte": [
@@ -5926,7 +5926,7 @@
      {
       "id": "T17C5",
       "name": "Säureregen",
-      "text": "Legt alle 2 s von selbst eine Pfütze auf den Weg.",
+      "text": "Legt alle 2 s von selbst eine Pfütze auf den Weg. (Selbstzone aus → Anzahl 1, Takt 2 s)",
       "icon": "tropfen",
       "sound": "up_t17c5",
       "effekte": [
@@ -6022,7 +6022,7 @@
      {
       "id": "T18A1",
       "name": "Dickes Harz",
-      "text": "Klebrig hält 5 s.",
+      "text": "Klebrig hält 5 s. (Kleben: Dauer 3 s → 5 s)",
       "icon": "harz",
       "sound": "up_t18a1",
       "effekte": [
@@ -6039,7 +6039,7 @@
      {
       "id": "T18A2",
       "name": "Superkleber",
-      "text": "Verlangsamung 70 %.",
+      "text": "Verlangsamung 70 %. (Kleben: Stärke 55 % → 70 %)",
       "icon": "eimer",
       "sound": "up_t18a2",
       "effekte": [
@@ -6056,7 +6056,7 @@
      {
       "id": "T18A3",
       "name": "Zähes Harz",
-      "text": "Klebrig wirkt auch auf Rostlinge im Radius 0,8 ums Ziel.",
+      "text": "Klebrig wirkt auch auf Rostlinge im Radius 0,8 ums Ziel. (Überspringen aus → Radius 0,8, Status Kleben)",
       "icon": "tropfen",
       "sound": "up_t18a3",
       "effekte": [
@@ -6076,7 +6076,7 @@
      {
       "id": "T18A4",
       "name": "Bernsteinfalle",
-      "text": "15 % Chance, das Ziel 1 s festzukleben.",
+      "text": "15 % Chance, das Ziel 1 s festzukleben. (Anhalten aus → Chance 15 %, Dauer 1 s)",
       "icon": "kristall",
       "sound": "up_t18a4",
       "effekte": [
@@ -6094,7 +6094,7 @@
      {
       "id": "T18A5",
       "name": "Ewiger Bernstein",
-      "text": "30 % Chance, das Ziel 1,5 s festzukleben.",
+      "text": "30 % Chance, das Ziel 1,5 s festzukleben. (Anhalten: Chance 15 % → 30 %; Anhalten: Dauer 1 s → 1,5 s)",
       "icon": "krone",
       "sound": "up_t18a5",
       "effekte": [
@@ -6114,7 +6114,7 @@
      {
       "id": "T18B1",
       "name": "Sprödes Harz",
-      "text": "Klebrige nehmen 10 % mehr Schaden.",
+      "text": "Klebrige nehmen 10 % mehr Schaden. (Kleben: Bonus – → 10 %)",
       "icon": "hammer",
       "sound": "up_t18b1",
       "effekte": [
@@ -6131,7 +6131,7 @@
      {
       "id": "T18B2",
       "name": "Haftmine",
-      "text": "Der Klumpen bleibt 4 s als klebrige Fläche liegen.",
+      "text": "Der Klumpen bleibt 4 s als klebrige Fläche liegen. (Zonenradius 0 → 0,7; Zonendauer 0 s → 4 s; Kleben aus → Stärke 55 %, Dauer 0,6 s)",
       "icon": "mine",
       "sound": "up_t18b2",
       "effekte": [
@@ -6160,7 +6160,7 @@
      {
       "id": "T18B3",
       "name": "Panzerlöser",
-      "text": "Klebrige verlieren ihre Dämpfung.",
+      "text": "Klebrige verlieren ihre Dämpfung. (Kleben: Panzerlöser – → ja)",
       "icon": "kanister",
       "sound": "up_t18b3",
       "effekte": [
@@ -6177,7 +6177,7 @@
      {
       "id": "T18B4",
       "name": "Rostharz",
-      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt.",
+      "text": "Jeder Treffer verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "tropfen",
       "sound": "up_t18b4",
       "effekte": [
@@ -6196,7 +6196,7 @@
      {
       "id": "T18B5",
       "name": "Versiegelung",
-      "text": "Klebrige können keine Auren, Sprünge oder Tarnung nutzen.",
+      "text": "Klebrige können keine Auren, Sprünge oder Tarnung nutzen. (Kleben: Versiegeln – → ja)",
       "icon": "schild",
       "sound": "up_t18b5",
       "effekte": [
@@ -6215,7 +6215,7 @@
      {
       "id": "T18C1",
       "name": "Schnellspritze",
-      "text": "+30 % Feuerrate.",
+      "text": "+30 % Feuerrate. (Feuerrate 1,2 → 1,56)",
       "icon": "feder",
       "sound": "up_t18c1",
       "effekte": [
@@ -6230,7 +6230,7 @@
      {
       "id": "T18C2",
       "name": "Zweiter Klumpen",
-      "text": "2 Klumpen pro Schuss.",
+      "text": "2 Klumpen pro Schuss. (Geschosse 1 → 2; Fächer 0 → 10)",
       "icon": "pfeile",
       "sound": "up_t18c2",
       "effekte": [
@@ -6250,7 +6250,7 @@
      {
       "id": "T18C3",
       "name": "Lange Spritze",
-      "text": "+1 Reichweite.",
+      "text": "+1 Reichweite. (Reichweite 4 → 5)",
       "icon": "fernrohr",
       "sound": "up_t18c3",
       "effekte": [
@@ -6265,7 +6265,7 @@
      {
       "id": "T18C4",
       "name": "Streuharz",
-      "text": "3 Klumpen im Fächer.",
+      "text": "3 Klumpen im Fächer. (Geschosse 2 → 3; Fächer 10 → 30)",
       "icon": "stern",
       "sound": "up_t18c4",
       "effekte": [
@@ -6285,7 +6285,7 @@
      {
       "id": "T18C5",
       "name": "Dauerspritze",
-      "text": "Feuerrate ×2, der Harzstrahl trifft alle in einer Linie.",
+      "text": "Feuerrate ×2, der Harzstrahl trifft alle in einer Linie. (Feuerrate 1,56 → 3,12; Durchschlag 1 → ∞)",
       "icon": "motor",
       "sound": "up_t18c5",
       "effekte": [
@@ -6379,7 +6379,7 @@
      {
       "id": "T19A1",
       "name": "Gezogener Lauf",
-      "text": "5 Schaden pro Schuss.",
+      "text": "5 Schaden pro Schuss. (Schaden 3 → 5)",
       "icon": "fernrohr",
       "sound": "up_t19a1",
       "effekte": [
@@ -6394,7 +6394,7 @@
      {
       "id": "T19A2",
       "name": "Panzerbrechend",
-      "text": "Der Schuss durchschlägt 3 Rostlinge.",
+      "text": "Der Schuss durchschlägt 3 Rostlinge. (Durchschlag 1 → 3)",
       "icon": "bolzen",
       "sound": "up_t19a2",
       "effekte": [
@@ -6409,7 +6409,7 @@
      {
       "id": "T19A3",
       "name": "Schwere Kugel",
-      "text": "9 Schaden pro Schuss.",
+      "text": "9 Schaden pro Schuss. (Schaden 5 → 9)",
       "icon": "kugel",
       "sound": "up_t19a3",
       "effekte": [
@@ -6424,7 +6424,7 @@
      {
       "id": "T19A4",
       "name": "Großkaliber",
-      "text": "18 Schaden, ignoriert Dämpfung. Schaltet den Todesschuss frei.",
+      "text": "18 Schaden, ignoriert Dämpfung. Schaltet den Todesschuss frei. (Schaden 9 → 18; Ignoriert Dämpfung nein → ja)",
       "icon": "hammer",
       "sound": "up_t19a4",
       "effekte": [
@@ -6443,7 +6443,7 @@
      {
       "id": "T19A5",
       "name": "Meisterschuss",
-      "text": "40 Schaden, durchschlägt 5 Rostlinge.",
+      "text": "40 Schaden, durchschlägt 5 Rostlinge. (Schaden 18 → 40; Durchschlag 3 → 5)",
       "icon": "krone",
       "sound": "up_t19a5",
       "effekte": [
@@ -6465,7 +6465,7 @@
      {
       "id": "T19B1",
       "name": "Repetierer",
-      "text": "+40 % Feuerrate.",
+      "text": "+40 % Feuerrate. (Feuerrate 0,5 → 0,7)",
       "icon": "zahnrad",
       "sound": "up_t19b1",
       "effekte": [
@@ -6480,7 +6480,7 @@
      {
       "id": "T19B2",
       "name": "Magazin",
-      "text": "Zwei Schüsse kurz hintereinander.",
+      "text": "Zwei Schüsse kurz hintereinander. (Salve 1 → 2)",
       "icon": "rucksack",
       "sound": "up_t19b2",
       "effekte": [
@@ -6495,7 +6495,7 @@
      {
       "id": "T19B3",
       "name": "Halbautomatik",
-      "text": "Feuerrate ×2.",
+      "text": "Feuerrate ×2. (Feuerrate 0,7 → 1,4)",
       "icon": "motor",
       "sound": "up_t19b3",
       "effekte": [
@@ -6510,7 +6510,7 @@
      {
       "id": "T19B4",
       "name": "Schnellfeuer",
-      "text": "Feuerrate ×1,6.",
+      "text": "Feuerrate ×1,6. (Feuerrate 1,4 → 2,24)",
       "icon": "uhr",
       "sound": "up_t19b4",
       "effekte": [
@@ -6525,7 +6525,7 @@
      {
       "id": "T19B5",
       "name": "Dauerfeuer",
-      "text": "6 Schuss pro Sekunde, +2 Schaden.",
+      "text": "6 Schuss pro Sekunde, +2 Schaden. (Schaden 3 → 5; Feuerrate 2,24 → 6)",
       "icon": "sonne",
       "sound": "up_t19b5",
       "effekte": [
@@ -6547,7 +6547,7 @@
      {
       "id": "T19C1",
       "name": "Nachtsicht",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "auge",
       "sound": "up_t19c1",
       "effekte": [
@@ -6561,7 +6561,7 @@
      {
       "id": "T19C2",
       "name": "Spezialmarkierer",
-      "text": "Treffer markieren das Ziel 4 s.",
+      "text": "Treffer markieren das Ziel 4 s. (Markieren aus → Dauer 4 s)",
       "icon": "ziel",
       "sound": "up_t19c2",
       "effekte": [
@@ -6578,7 +6578,7 @@
      {
       "id": "T19C3",
       "name": "Flugabwehr",
-      "text": "Doppelter Schaden gegen Flieger.",
+      "text": "Doppelter Schaden gegen Flieger. (Schaden gegen Flieger ×1 → ×2)",
       "icon": "drohne",
       "sound": "up_t19c3",
       "effekte": [
@@ -6595,7 +6595,7 @@
      {
       "id": "T19C4",
       "name": "Anführer-Treffer",
-      "text": "Im Modus „Erster“ zahlen zerstörte Hüllen +50 % Kerne.",
+      "text": "Im Modus „Erster“ zahlen zerstörte Hüllen +50 % Kerne. (Anführer aus → Bonus 50 %)",
       "icon": "muenze",
       "sound": "up_t19c4",
       "effekte": [
@@ -6612,7 +6612,7 @@
      {
       "id": "T19C5",
       "name": "Kopfgeld",
-      "text": "Zerstörte Hüllen zahlen +25 % Kerne, +50 % Schaden gegen Bosse.",
+      "text": "Zerstörte Hüllen zahlen +25 % Kerne, +50 % Schaden gegen Bosse. (Kerne-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
       "icon": "muenze",
       "sound": "up_t19c5",
       "effekte": [
@@ -6699,7 +6699,7 @@
      {
       "id": "T20A1",
       "name": "Stahlbogen",
-      "text": "3 Schaden pro Bolzen.",
+      "text": "3 Schaden pro Bolzen. (Schaden 2 → 3)",
       "icon": "bolzen",
       "sound": "up_t20a1",
       "effekte": [
@@ -6714,7 +6714,7 @@
      {
       "id": "T20A2",
       "name": "Langer Bolzen",
-      "text": "Durchschlägt 14 Rostlinge.",
+      "text": "Durchschlägt 14 Rostlinge. (Durchschlag 8 → 14)",
       "icon": "pfeile",
       "sound": "up_t20a2",
       "effekte": [
@@ -6729,7 +6729,7 @@
      {
       "id": "T20A3",
       "name": "Schwere Bolzen",
-      "text": "5 Schaden pro Bolzen.",
+      "text": "5 Schaden pro Bolzen. (Schaden 3 → 5)",
       "icon": "hammer",
       "sound": "up_t20a3",
       "effekte": [
@@ -6744,7 +6744,7 @@
      {
       "id": "T20A4",
       "name": "Sprengbolzen",
-      "text": "Der Bolzen explodiert am Ende: 3 Schaden im Radius 1.",
+      "text": "Der Bolzen explodiert am Ende: 3 Schaden im Radius 1. (Endknall aus → Schaden 3, Radius 1)",
       "icon": "granate",
       "sound": "up_t20a4",
       "effekte": [
@@ -6763,7 +6763,7 @@
      {
       "id": "T20A5",
       "name": "Riesenbolzen",
-      "text": "12 Schaden, Durchschlag ohne Grenze.",
+      "text": "12 Schaden, Durchschlag ohne Grenze. (Schaden 5 → 12; Durchschlag 14 → ∞)",
       "icon": "krone",
       "sound": "up_t20a5",
       "effekte": [
@@ -6785,7 +6785,7 @@
      {
       "id": "T20B1",
       "name": "Windenspanner",
-      "text": "+30 % Feuerrate.",
+      "text": "+30 % Feuerrate. (Feuerrate 0,9 → 1,17)",
       "icon": "seil",
       "sound": "up_t20b1",
       "effekte": [
@@ -6800,7 +6800,7 @@
      {
       "id": "T20B2",
       "name": "Doppelarmbrust",
-      "text": "2 Bolzen pro Schuss.",
+      "text": "2 Bolzen pro Schuss. (Geschosse 1 → 2; Fächer 0 → 8)",
       "icon": "pfeile",
       "sound": "up_t20b2",
       "effekte": [
@@ -6820,7 +6820,7 @@
      {
       "id": "T20B3",
       "name": "Revolvermagazin",
-      "text": "Feuerrate ×1,5.",
+      "text": "Feuerrate ×1,5. (Feuerrate 1,17 → 1,76)",
       "icon": "trommel",
       "sound": "up_t20b3",
       "effekte": [
@@ -6835,7 +6835,7 @@
      {
       "id": "T20B4",
       "name": "Vierfachschuss",
-      "text": "4 Bolzen im Fächer (20°).",
+      "text": "4 Bolzen im Fächer (20°). (Geschosse 2 → 4; Fächer 8 → 20)",
       "icon": "stern",
       "sound": "up_t20b4",
       "effekte": [
@@ -6855,7 +6855,7 @@
      {
       "id": "T20B5",
       "name": "Sturmarmbrust",
-      "text": "3 Bolzen pro Schuss, 4 Schuss pro Sekunde.",
+      "text": "3 Bolzen pro Schuss, 4 Schuss pro Sekunde. (Feuerrate 1,76 → 4; Geschosse 4 → 3; Fächer 20 → 12)",
       "icon": "motor",
       "sound": "up_t20b5",
       "effekte": [
@@ -6882,7 +6882,7 @@
      {
       "id": "T20C1",
       "name": "Widerhaken",
-      "text": "Getroffene sind 2 s lang 25 % langsamer.",
+      "text": "Getroffene sind 2 s lang 25 % langsamer. (Bremsen aus → Stärke 25 %, Dauer 2 s)",
       "icon": "dorn",
       "sound": "up_t20c1",
       "effekte": [
@@ -6900,7 +6900,7 @@
      {
       "id": "T20C2",
       "name": "Zielgenauigkeit",
-      "text": "+1,5 Reichweite.",
+      "text": "+1,5 Reichweite. (Reichweite 5,4 → 6,9)",
       "icon": "fernrohr",
       "sound": "up_t20c2",
       "effekte": [
@@ -6915,7 +6915,7 @@
      {
       "id": "T20C3",
       "name": "Brandbolzen",
-      "text": "Getroffene brennen 3 s.",
+      "text": "Getroffene brennen 3 s. (Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "flamme",
       "sound": "up_t20c3",
       "effekte": [
@@ -6934,7 +6934,7 @@
      {
       "id": "T20C4",
       "name": "Eisbolzen",
-      "text": "Verlangsamung 40 %, 10 % Chance einzufrieren.",
+      "text": "Verlangsamung 40 %, 10 % Chance einzufrieren. (Bremsen: Stärke 25 % → 40 %; Einfrieren aus → Chance 10 %, Dauer 1 s)",
       "icon": "flocke",
       "sound": "up_t20c4",
       "effekte": [
@@ -6959,7 +6959,7 @@
      {
       "id": "T20C5",
       "name": "Kettenbolzen",
-      "text": "Verbindet bis zu 5 Rostlinge: Schaden wirkt zu 50 % auf die anderen.",
+      "text": "Verbindet bis zu 5 Rostlinge: Schaden wirkt zu 50 % auf die anderen. (Kette aus → Anzahl 5, Anteil 50 %)",
       "icon": "kette",
       "sound": "up_t20c5",
       "effekte": [
@@ -7045,7 +7045,7 @@
      {
       "id": "T21A1",
       "name": "Mehr Sprünge",
-      "text": "Das Blatt prallt 10-mal.",
+      "text": "Das Blatt prallt 10-mal. (Sprünge 6 → 10)",
       "icon": "saege",
       "sound": "up_t21a1",
       "effekte": [
@@ -7060,7 +7060,7 @@
      {
       "id": "T21A2",
       "name": "Weite Sprünge",
-      "text": "Sprungweite 3.",
+      "text": "Sprungweite 3. (Sprungweite 2 → 3)",
       "icon": "pfeile",
       "sound": "up_t21a2",
       "effekte": [
@@ -7075,7 +7075,7 @@
      {
       "id": "T21A3",
       "name": "Scharfe Zähne",
-      "text": "2 Schaden pro Treffer.",
+      "text": "2 Schaden pro Treffer. (Schaden 1 → 2)",
       "icon": "saege",
       "sound": "up_t21a3",
       "effekte": [
@@ -7090,7 +7090,7 @@
      {
       "id": "T21A4",
       "name": "Kettensäge",
-      "text": "20 Sprünge pro Wurf. Schaltet den Sägesturm frei.",
+      "text": "20 Sprünge pro Wurf. Schaltet den Sägesturm frei. (Sprünge 10 → 20)",
       "icon": "kette",
       "sound": "up_t21a4",
       "effekte": [
@@ -7105,7 +7105,7 @@
      {
       "id": "T21A5",
       "name": "Endlosblatt",
-      "text": "Das Blatt prallt 5 s lang hin und her, 3 Schaden.",
+      "text": "Das Blatt prallt 5 s lang hin und her, 3 Schaden. (Schaden 2 → 3; Flugdauer aus → Flugdauer 5 s)",
       "icon": "ring",
       "sound": "up_t21a5",
       "effekte": [
@@ -7129,7 +7129,7 @@
      {
       "id": "T21B1",
       "name": "Gehärtetes Blatt",
-      "text": "Ignoriert Dämpfung.",
+      "text": "Ignoriert Dämpfung. (Ignoriert Dämpfung nein → ja)",
       "icon": "schild",
       "sound": "up_t21b1",
       "effekte": [
@@ -7143,7 +7143,7 @@
      {
       "id": "T21B2",
       "name": "Zackenblatt",
-      "text": "3 Schaden pro Treffer.",
+      "text": "3 Schaden pro Treffer. (Schaden 1 → 3)",
       "icon": "saege",
       "sound": "up_t21b2",
       "effekte": [
@@ -7158,7 +7158,7 @@
      {
       "id": "T21B3",
       "name": "Diamantblatt",
-      "text": "Schneidet auch Stich-Immune, mit halbem Schaden.",
+      "text": "Schneidet auch Stich-Immune, mit halbem Schaden. (Durchbruch aus → Faktor ×0,5, Art Stich)",
       "icon": "kristall",
       "sound": "up_t21b3",
       "effekte": [
@@ -7176,7 +7176,7 @@
      {
       "id": "T21B4",
       "name": "Splitterblatt",
-      "text": "Bei jedem Treffer fliegen 2 Splitter.",
+      "text": "Bei jedem Treffer fliegen 2 Splitter. (Splitter 0 → 2; Splitterschaden 0 → 1)",
       "icon": "stern",
       "sound": "up_t21b4",
       "effekte": [
@@ -7196,7 +7196,7 @@
      {
       "id": "T21B5",
       "name": "Monsterblatt",
-      "text": "6 Schaden, das Blatt ist 50 % größer.",
+      "text": "6 Schaden, das Blatt ist 50 % größer. (Schaden 3 → 6; Trefferradius 0,12 → 0,18)",
       "icon": "krone",
       "sound": "up_t21b5",
       "effekte": [
@@ -7218,7 +7218,7 @@
      {
       "id": "T21C1",
       "name": "Schnellwurf",
-      "text": "+30 % Wurfrate.",
+      "text": "+30 % Wurfrate. (Feuerrate 1 → 1,3)",
       "icon": "feder",
       "sound": "up_t21c1",
       "effekte": [
@@ -7233,7 +7233,7 @@
      {
       "id": "T21C2",
       "name": "Doppelblatt",
-      "text": "2 Blätter pro Wurf.",
+      "text": "2 Blätter pro Wurf. (Geschosse 1 → 2; Fächer 0 → 20)",
       "icon": "pfeile",
       "sound": "up_t21c2",
       "effekte": [
@@ -7253,7 +7253,7 @@
      {
       "id": "T21C3",
       "name": "Rückkehr",
-      "text": "Das Blatt fliegt zurück und trifft auf dem Rückweg erneut.",
+      "text": "Das Blatt fliegt zurück und trifft auf dem Rückweg erneut. (Rückkehr nein → ja)",
       "icon": "ring",
       "sound": "up_t21c3",
       "effekte": [
@@ -7267,7 +7267,7 @@
      {
       "id": "T21C4",
       "name": "Magnetblatt",
-      "text": "Bevorzugt markierte Ziele.",
+      "text": "Bevorzugt markierte Ziele. (Vorrangziel aus → an)",
       "icon": "magnet",
       "sound": "up_t21c4",
       "effekte": [
@@ -7282,7 +7282,7 @@
      {
       "id": "T21C5",
       "name": "Dreierwurf",
-      "text": "3 Blätter pro Wurf, Wurfrate ×1,5.",
+      "text": "3 Blätter pro Wurf, Wurfrate ×1,5. (Feuerrate 1,3 → 1,95; Geschosse 2 → 3; Fächer 20 → 30)",
       "icon": "saege",
       "sound": "up_t21c5",
       "effekte": [
@@ -7377,7 +7377,7 @@
      {
       "id": "T22A1",
       "name": "Dicke Wurzeln",
-      "text": "Verwurzelt 1,8 s.",
+      "text": "Verwurzelt 1,8 s. (Wurzeln: Dauer 1,2 s → 1,8 s)",
       "icon": "wurzel",
       "sound": "up_t22a1",
       "effekte": [
@@ -7394,7 +7394,7 @@
      {
       "id": "T22A2",
       "name": "Dornenranken",
-      "text": "3 Schaden pro Wurzel.",
+      "text": "3 Schaden pro Wurzel. (Schaden 1 → 3)",
       "icon": "dorn",
       "sound": "up_t22a2",
       "effekte": [
@@ -7409,7 +7409,7 @@
      {
       "id": "T22A3",
       "name": "Doppelwurzel",
-      "text": "+50 % Feuerrate.",
+      "text": "+50 % Feuerrate. (Feuerrate 0,5 → 0,75)",
       "icon": "wurzel",
       "sound": "up_t22a3",
       "effekte": [
@@ -7424,7 +7424,7 @@
      {
       "id": "T22A4",
       "name": "Würgefeige",
-      "text": "Verwurzelt 2,5 s, dazu 1 Schaden alle 0,5 s.",
+      "text": "Verwurzelt 2,5 s, dazu 1 Schaden alle 0,5 s. (Wurzeln: Dauer 1,8 s → 2,5 s; Wurzeln: Schaden – → 1; Wurzeln: Takt – → 0,5 s)",
       "icon": "seil",
       "sound": "up_t22a4",
       "effekte": [
@@ -7443,7 +7443,7 @@
      {
       "id": "T22A5",
       "name": "Urwaldgriff",
-      "text": "Wurzeln greifen im Radius 1,2 nach mehreren Rostlingen.",
+      "text": "Wurzeln greifen im Radius 1,2 nach mehreren Rostlingen. (Fläche 0 → 1,2)",
       "icon": "krone",
       "sound": "up_t22a5",
       "effekte": [
@@ -7460,7 +7460,7 @@
      {
       "id": "T22B1",
       "name": "Moosteppich",
-      "text": "Wurzeln hinterlassen Moos (Radius 1, 4 s): −25 % Tempo.",
+      "text": "Wurzeln hinterlassen Moos (Radius 1, 4 s): −25 % Tempo. (Zonenradius 0 → 1; Zonendauer 0 s → 4 s; Bremsen aus → Stärke 25 %, Dauer 0,7 s)",
       "icon": "blatt",
       "sound": "up_t22b1",
       "effekte": [
@@ -7501,7 +7501,7 @@
      {
       "id": "T22B2",
       "name": "Blütenstaub",
-      "text": "Das Moos macht 1 Naturschaden alle 0,8 s.",
+      "text": "Das Moos macht 1 Naturschaden alle 0,8 s. (Zonentakt 0,5 s → 0,8 s; Zonenschaden 0 → 1)",
       "icon": "pollen",
       "sound": "up_t22b2",
       "effekte": [
@@ -7521,7 +7521,7 @@
      {
       "id": "T22B3",
       "name": "Dorniger Boden",
-      "text": "Moos hält 8 s.",
+      "text": "Moos hält 8 s. (Zonendauer 4 s → 8 s)",
       "icon": "dorn",
       "sound": "up_t22b3",
       "effekte": [
@@ -7536,7 +7536,7 @@
      {
       "id": "T22B4",
       "name": "Rankenwand",
-      "text": "Rostlinge im Moos stoppen 1 s, höchstens alle 4 s je Rostling.",
+      "text": "Rostlinge im Moos stoppen 1 s, höchstens alle 4 s je Rostling. (Anhalten aus → Dauer 1 s, Sperre 4 s)",
       "icon": "schild",
       "sound": "up_t22b4",
       "effekte": [
@@ -7555,7 +7555,7 @@
      {
       "id": "T22B5",
       "name": "Dschungelreich",
-      "text": "Moosradius 1,8.",
+      "text": "Moosradius 1,8. (Zonenradius 1 → 1,8)",
       "icon": "blatt",
       "sound": "up_t22b5",
       "effekte": [
@@ -7572,7 +7572,7 @@
      {
       "id": "T22C1",
       "name": "Fernreichweite",
-      "text": "+1 Reichweite.",
+      "text": "+1 Reichweite. (Reichweite 4 → 5)",
       "icon": "fernrohr",
       "sound": "up_t22c1",
       "effekte": [
@@ -7587,7 +7587,7 @@
      {
       "id": "T22C2",
       "name": "Pollenflug",
-      "text": "Pollen enthüllen Tarnung.",
+      "text": "Pollen enthüllen Tarnung. (Erkennung nein → ja)",
       "icon": "pollen",
       "sound": "up_t22c2",
       "effekte": [
@@ -7601,7 +7601,7 @@
      {
       "id": "T22C3",
       "name": "Schnelles Wachstum",
-      "text": "+40 % Feuerrate.",
+      "text": "+40 % Feuerrate. (Feuerrate 0,5 → 0,7)",
       "icon": "blume",
       "sound": "up_t22c3",
       "effekte": [
@@ -7616,7 +7616,7 @@
      {
       "id": "T22C4",
       "name": "Wurzelknoten",
-      "text": "Verwurzelte nehmen doppelten Naturschaden.",
+      "text": "Verwurzelte nehmen doppelten Naturschaden. (Schaden gegen Verwurzelte ×1 → ×2)",
       "icon": "wurzel",
       "sound": "up_t22c4",
       "effekte": [
@@ -7633,7 +7633,7 @@
      {
       "id": "T22C5",
       "name": "Weltenbaum",
-      "text": "Wurzeln sperren Sprünge und Auren, Bosse 60 % der Dauer verwurzelt.",
+      "text": "Wurzeln sperren Sprünge und Auren, Bosse 60 % der Dauer verwurzelt. (Wurzeln: Faktor bei Bossen – → 60 %; Sprungsperre aus → Dauer 2,5 s; Aurensperre aus → Dauer 2,5 s)",
       "icon": "sonne",
       "sound": "up_t22c5",
       "effekte": [
@@ -7750,7 +7750,7 @@
      {
       "id": "T23A1",
       "name": "Größere Wolke",
-      "text": "Wolkenradius 1,6.",
+      "text": "Wolkenradius 1,6. (Zonenradius 1,2 → 1,6)",
       "icon": "wolke",
       "sound": "up_t23a1",
       "effekte": [
@@ -7765,7 +7765,7 @@
      {
       "id": "T23A2",
       "name": "Dauerspore",
-      "text": "Wolken halten 8 s.",
+      "text": "Wolken halten 8 s. (Zonendauer 5 s → 8 s)",
       "icon": "uhr",
       "sound": "up_t23a2",
       "effekte": [
@@ -7780,7 +7780,7 @@
      {
       "id": "T23A3",
       "name": "Starke Sporen",
-      "text": "2 Schaden pro Tick.",
+      "text": "2 Schaden pro Tick. (Zonenschaden 1 → 2)",
       "icon": "pilz",
       "sound": "up_t23a3",
       "effekte": [
@@ -7795,7 +7795,7 @@
      {
       "id": "T23A4",
       "name": "Sporenmeer",
-      "text": "Wolkenradius 2,2. Schaltet den Sporensturm frei.",
+      "text": "Wolkenradius 2,2. Schaltet den Sporensturm frei. (Zonenradius 1,6 → 2,2)",
       "icon": "wolke",
       "sound": "up_t23a4",
       "effekte": [
@@ -7810,7 +7810,7 @@
      {
       "id": "T23A5",
       "name": "Pilzwald",
-      "text": "Aus den Wolken wachsen Pilze, die alle 0,8 s schießen.",
+      "text": "Aus den Wolken wachsen Pilze, die alle 0,8 s schießen. (Pilze aus → Schaden 1, Takt 0,8 s)",
       "icon": "pilz",
       "sound": "up_t23a5",
       "effekte": [
@@ -7831,7 +7831,7 @@
      {
       "id": "T23B1",
       "name": "Schlafspore",
-      "text": "Rostlinge in der Wolke sind 30 % langsamer.",
+      "text": "Rostlinge in der Wolke sind 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 0,8 s)",
       "icon": "blume",
       "sound": "up_t23b1",
       "effekte": [
@@ -7850,7 +7850,7 @@
      {
       "id": "T23B2",
       "name": "Verwirrung",
-      "text": "Rostlinge in der Wolke laufen ein Viertel der Zeit rückwärts.",
+      "text": "Rostlinge in der Wolke laufen ein Viertel der Zeit rückwärts. (Rückwärtsgang aus → Chance 25 %, Dauer 0,6 s)",
       "icon": "ring",
       "sound": "up_t23b2",
       "effekte": [
@@ -7870,7 +7870,7 @@
      {
       "id": "T23B3",
       "name": "Rostlähmer",
-      "text": "Nach 4 s in der Wolke bricht Stich- und Wucht-Immunität.",
+      "text": "Nach 4 s in der Wolke bricht Stich- und Wucht-Immunität. (Sporen aus → Takt 0,6 s, Bruch nach 4 s)",
       "icon": "virus",
       "sound": "up_t23b3",
       "effekte": [
@@ -7889,7 +7889,7 @@
      {
       "id": "T23B4",
       "name": "Sporenfraß",
-      "text": "In der Wolke: alle 3 s zusätzlich 1 Hülle-HP weg.",
+      "text": "In der Wolke: alle 3 s zusätzlich 1 Hülle-HP weg. (Sporen: Fressen – → 3)",
       "icon": "pilz",
       "sound": "up_t23b4",
       "effekte": [
@@ -7907,7 +7907,7 @@
      {
       "id": "T23B5",
       "name": "Pilzsturm",
-      "text": "Wer in der Wolke vergeht, hinterlässt eine kleine Wolke.",
+      "text": "Wer in der Wolke vergeht, hinterlässt eine kleine Wolke. (Sporen: Pilzsturm – → ja)",
       "icon": "stern",
       "sound": "up_t23b5",
       "effekte": [
@@ -7927,7 +7927,7 @@
      {
       "id": "T23C1",
       "name": "Schnellzucht",
-      "text": "+40 % Wurfrate.",
+      "text": "+40 % Wurfrate. (Feuerrate 0,5 → 0,7)",
       "icon": "feder",
       "sound": "up_t23c1",
       "effekte": [
@@ -7942,7 +7942,7 @@
      {
       "id": "T23C2",
       "name": "Doppelkolben",
-      "text": "2 Wolken pro Wurf.",
+      "text": "2 Wolken pro Wurf. (Geschosse 1 → 2)",
       "icon": "kolben",
       "sound": "up_t23c2",
       "effekte": [
@@ -7957,7 +7957,7 @@
      {
       "id": "T23C3",
       "name": "Weitwurf",
-      "text": "+1 Reichweite.",
+      "text": "+1 Reichweite. (Reichweite 4,2 → 5,2)",
       "icon": "fernrohr",
       "sound": "up_t23c3",
       "effekte": [
@@ -7972,7 +7972,7 @@
      {
       "id": "T23C4",
       "name": "Treibende Sporen",
-      "text": "Wolken wandern 2 Zellen auf dem Weg rückwärts.",
+      "text": "Wolken wandern 2 Zellen auf dem Weg rückwärts. (Treiben aus → Weite 2)",
       "icon": "welle",
       "sound": "up_t23c4",
       "effekte": [
@@ -7989,7 +7989,7 @@
      {
       "id": "T23C5",
       "name": "Sporenregen",
-      "text": "Legt von selbst 4 Wolken auf den Weg, Wurfrate ×1,5.",
+      "text": "Legt von selbst 4 Wolken auf den Weg, Wurfrate ×1,5. (Feuerrate 0,7 → 1,05; Selbstzone aus → Anzahl 4, Takt 5 s)",
       "icon": "pilz",
       "sound": "up_t23c5",
       "effekte": [
@@ -8087,7 +8087,7 @@
      {
       "id": "T24A1",
       "name": "Mehr Pflege",
-      "text": "+2 Herzbaum-Leben am Ende jeder Runde.",
+      "text": "+2 Herzbaum-Leben am Ende jeder Runde. (Pflege: Leben 1 → 2)",
       "icon": "herz",
       "sound": "up_t24a1",
       "effekte": [
@@ -8104,7 +8104,7 @@
      {
       "id": "T24A2",
       "name": "Kräutertrunk",
-      "text": "+4 Leben pro Runde.",
+      "text": "+4 Leben pro Runde. (Pflege: Leben 2 → 4)",
       "icon": "blume",
       "sound": "up_t24a2",
       "effekte": [
@@ -8121,7 +8121,7 @@
      {
       "id": "T24A3",
       "name": "Rindenschild",
-      "text": "Jede Runde 10 Schildpunkte für den Herzbaum.",
+      "text": "Jede Runde 10 Schildpunkte für den Herzbaum. (Pflege: Schild – → 10)",
       "icon": "schild",
       "sound": "up_t24a3",
       "effekte": [
@@ -8138,7 +8138,7 @@
      {
       "id": "T24A4",
       "name": "Wurzelgeflecht",
-      "text": "+8 Leben pro Runde, Schild 20. Schaltet die Lebensquelle frei.",
+      "text": "+8 Leben pro Runde, Schild 20. Schaltet die Lebensquelle frei. (Pflege: Leben 4 → 8; Pflege: Schild 10 → 20)",
       "icon": "wurzel",
       "sound": "up_t24a4",
       "effekte": [
@@ -8156,7 +8156,7 @@
      {
       "id": "T24A5",
       "name": "Ewiger Baum",
-      "text": "+12 Leben pro Runde, Schild 40, +25 maximale Leben.",
+      "text": "+12 Leben pro Runde, Schild 40, +25 maximale Leben. (Pflege: Leben 8 → 12; Pflege: Schild 20 → 40; Pflege: Höchstleben – → 25)",
       "icon": "krone",
       "sound": "up_t24a5",
       "effekte": [
@@ -8177,7 +8177,7 @@
      {
       "id": "T24B1",
       "name": "Blütenglück",
-      "text": "Türme in der Aura +5 % Reichweite.",
+      "text": "Türme in der Aura +5 % Reichweite. (Reichweite für Nachbarn – → +5 %)",
       "icon": "blume",
       "sound": "up_t24b1",
       "effekte": [
@@ -8193,7 +8193,7 @@
      {
       "id": "T24B2",
       "name": "Blattschutz",
-      "text": "Betäubungen in der Aura halten nur halb so lang.",
+      "text": "Betäubungen in der Aura halten nur halb so lang. (Betäubungsdauer – → −50 %)",
       "icon": "blatt",
       "sound": "up_t24b2",
       "effekte": [
@@ -8209,7 +8209,7 @@
      {
       "id": "T24B3",
       "name": "Rankenkraft",
-      "text": "Türme in der Aura +10 % Feuerrate.",
+      "text": "Türme in der Aura +10 % Feuerrate. (Feuerrate für Nachbarn – → +10 %)",
       "icon": "wurzel",
       "sound": "up_t24b3",
       "effekte": [
@@ -8225,7 +8225,7 @@
      {
       "id": "T24B4",
       "name": "Sonnenlicht",
-      "text": "Aura-Radius 8, +15 % Feuerrate.",
+      "text": "Aura-Radius 8, +15 % Feuerrate. (Aura 5 → 8; Feuerrate für Nachbarn +10 % → +15 %)",
       "icon": "sonne",
       "sound": "up_t24b4",
       "effekte": [
@@ -8246,7 +8246,7 @@
      {
       "id": "T24B5",
       "name": "Waldsegen",
-      "text": "Aura-Radius 10, +20 % Feuerrate und +15 % Schaden.",
+      "text": "Aura-Radius 10, +20 % Feuerrate und +15 % Schaden. (Aura 8 → 10; Feuerrate für Nachbarn +15 % → +20 %; Schaden für Nachbarn – → +15 %)",
       "icon": "stern",
       "sound": "up_t24b5",
       "effekte": [
@@ -8270,7 +8270,7 @@
      {
       "id": "T24C1",
       "name": "Wurzelnetz",
-      "text": "Türme in der Aura verkaufen sich 10 % teurer.",
+      "text": "Türme in der Aura verkaufen sich 10 % teurer. (Verkaufserlös – → +10 %)",
       "icon": "muenze",
       "sound": "up_t24c1",
       "effekte": [
@@ -8286,7 +8286,7 @@
      {
       "id": "T24C2",
       "name": "Gärtnerglück",
-      "text": "Hüllen, die Türme in der Aura zerstören, zahlen +10 % Kerne.",
+      "text": "Hüllen, die Türme in der Aura zerstören, zahlen +10 % Kerne. (Kerne-Bonus – → +10 %)",
       "icon": "muenze",
       "sound": "up_t24c2",
       "effekte": [
@@ -8302,7 +8302,7 @@
      {
       "id": "T24C3",
       "name": "Rankenhilfe",
-      "text": "Hindernisse entfernen kostet dich 25 % weniger.",
+      "text": "Hindernisse entfernen kostet dich 25 % weniger. (Rodung aus → Rabatt 25 %)",
       "icon": "hammer",
       "sound": "up_t24c3",
       "effekte": [
@@ -8319,7 +8319,7 @@
      {
       "id": "T24C4",
       "name": "Schnellbau",
-      "text": "Turm- und Upgrade-Preise in der Aura −5 %.",
+      "text": "Turm- und Upgrade-Preise in der Aura −5 %. (Turmpreise – → −5 %)",
       "icon": "zahnrad",
       "sound": "up_t24c4",
       "effekte": [
@@ -8335,7 +8335,7 @@
      {
       "id": "T24C5",
       "name": "Dschungelrat",
-      "text": "Hüllen von Türmen in der Aura zahlen +25 % Kerne.",
+      "text": "Hüllen von Türmen in der Aura zahlen +25 % Kerne. (Kerne-Bonus +10 % → +25 %)",
       "icon": "krone",
       "sound": "up_t24c5",
       "effekte": [
@@ -8416,7 +8416,7 @@
      {
       "id": "T25A1",
       "name": "Lauter Takt",
-      "text": "Türme in der Aura +20 % Feuerrate.",
+      "text": "Türme in der Aura +20 % Feuerrate. (Feuerrate für Nachbarn +15 % → +20 %)",
       "icon": "trommel",
       "sound": "up_t25a1",
       "effekte": [
@@ -8432,7 +8432,7 @@
      {
       "id": "T25A2",
       "name": "Fernes Feuer",
-      "text": "Aura-Radius 5,5.",
+      "text": "Aura-Radius 5,5. (Aura 4,5 → 5,5)",
       "icon": "fackel",
       "sound": "up_t25a2",
       "effekte": [
@@ -8447,7 +8447,7 @@
      {
       "id": "T25A3",
       "name": "Kriegstrommel",
-      "text": "+25 % Feuerrate in der Aura.",
+      "text": "+25 % Feuerrate in der Aura. (Feuerrate für Nachbarn +20 % → +25 %)",
       "icon": "trommel",
       "sound": "up_t25a3",
       "effekte": [
@@ -8463,7 +8463,7 @@
      {
       "id": "T25A4",
       "name": "Großes Signal",
-      "text": "Aura-Radius 6,5, +30 % Feuerrate. Schaltet den Kriegsruf frei.",
+      "text": "Aura-Radius 6,5, +30 % Feuerrate. Schaltet den Kriegsruf frei. (Aura 5,5 → 6,5; Feuerrate für Nachbarn +25 % → +30 %)",
       "icon": "fahne",
       "sound": "up_t25a4",
       "effekte": [
@@ -8484,7 +8484,7 @@
      {
       "id": "T25A5",
       "name": "Flammenbund",
-      "text": "+40 % Feuerrate, Aura-Radius 8.",
+      "text": "+40 % Feuerrate, Aura-Radius 8. (Aura 6,5 → 8; Feuerrate für Nachbarn +30 % → +40 %)",
       "icon": "krone",
       "sound": "up_t25a5",
       "effekte": [
@@ -8507,7 +8507,7 @@
      {
       "id": "T25B1",
       "name": "Signalrauch",
-      "text": "Türme in der Aura erkennen Tarnung.",
+      "text": "Türme in der Aura erkennen Tarnung. (Erkennung für Nachbarn – → ja)",
       "icon": "wolke",
       "sound": "up_t25b1",
       "effekte": [
@@ -8523,7 +8523,7 @@
      {
       "id": "T25B2",
       "name": "Rauchzeichen",
-      "text": "Türme in der Aura: +1 Durchschlag.",
+      "text": "Türme in der Aura: +1 Durchschlag. (Durchschlag für Nachbarn – → +1)",
       "icon": "pfeile",
       "sound": "up_t25b2",
       "effekte": [
@@ -8539,7 +8539,7 @@
      {
       "id": "T25B3",
       "name": "Signalpfeile",
-      "text": "Geschosse 15 % schneller, +1 Reichweite.",
+      "text": "Geschosse 15 % schneller, +1 Reichweite. (Geschosstempo für Nachbarn – → +15 %; Reichweite für Nachbarn – → +1)",
       "icon": "bolzen",
       "sound": "up_t25b3",
       "effekte": [
@@ -8556,7 +8556,7 @@
      {
       "id": "T25B4",
       "name": "Sperrfeuer-Befehl",
-      "text": "Jeder 4. Schuss in der Aura macht doppelten Schaden.",
+      "text": "Jeder 4. Schuss in der Aura macht doppelten Schaden. (Starker Schuss für Nachbarn – → jeder 4. Schuss)",
       "icon": "ziel",
       "sound": "up_t25b4",
       "effekte": [
@@ -8572,7 +8572,7 @@
      {
       "id": "T25B5",
       "name": "Kommandant",
-      "text": "Türme in der Aura: +1 Schaden pro Treffer.",
+      "text": "Türme in der Aura: +1 Schaden pro Treffer. (Schaden für Nachbarn – → +1)",
       "icon": "helm",
       "sound": "up_t25b5",
       "effekte": [
@@ -8590,7 +8590,7 @@
      {
       "id": "T25C1",
       "name": "Schutzzeichen",
-      "text": "Betäubungen in der Aura halten nur halb so lang.",
+      "text": "Betäubungen in der Aura halten nur halb so lang. (Betäubungsdauer – → −50 %)",
       "icon": "schild",
       "sound": "up_t25c1",
       "effekte": [
@@ -8606,7 +8606,7 @@
      {
       "id": "T25C2",
       "name": "Schutzgeist",
-      "text": "Türme in der Aura ignorieren Betäubung (nicht die Kernschmelze).",
+      "text": "Türme in der Aura ignorieren Betäubung (nicht die Kernschmelze). (Schutz vor Betäubung – → ja)",
       "icon": "sonne",
       "sound": "up_t25c2",
       "effekte": [
@@ -8622,7 +8622,7 @@
      {
       "id": "T25C3",
       "name": "Kampflied",
-      "text": "Rostlinge in der Aura sind 10 % langsamer.",
+      "text": "Rostlinge in der Aura sind 10 % langsamer. (Bremsfeld – → −10 %)",
       "icon": "trommel",
       "sound": "up_t25c3",
       "effekte": [
@@ -8638,7 +8638,7 @@
      {
       "id": "T25C4",
       "name": "Kriegsgesang",
-      "text": "−15 % Tempo, Rostlinge werden nach 2 s markiert.",
+      "text": "−15 % Tempo, Rostlinge werden nach 2 s markiert. (Bremsfeld −10 % → −15 %; Markieren nach – → 2 s)",
       "icon": "ziel",
       "sound": "up_t25c4",
       "effekte": [
@@ -8655,7 +8655,7 @@
      {
       "id": "T25C5",
       "name": "Kriegsgeist",
-      "text": "Auren der Rostlinge sind gesperrt, −20 % Tempo.",
+      "text": "Auren der Rostlinge sind gesperrt, −20 % Tempo. (Bremsfeld −15 % → −20 %; Aurensperre – → ja)",
       "icon": "fackel",
       "sound": "up_t25c5",
       "effekte": [
@@ -8745,7 +8745,7 @@
      {
       "id": "T26A1",
       "name": "Widerhaken",
-      "text": "Zieht Rostlinge 1,4 Zellen zurück.",
+      "text": "Zieht Rostlinge 1,4 Zellen zurück. (Zurückwerfen: Weite 0,8 → 1,4)",
       "icon": "harpune",
       "sound": "up_t26a1",
       "effekte": [
@@ -8762,7 +8762,7 @@
      {
       "id": "T26A2",
       "name": "Schnellwinde",
-      "text": "+30 % Feuerrate.",
+      "text": "+30 % Feuerrate. (Feuerrate 0,8 → 1,04)",
       "icon": "seil",
       "sound": "up_t26a2",
       "effekte": [
@@ -8777,7 +8777,7 @@
      {
       "id": "T26A3",
       "name": "Stahlseil",
-      "text": "3 Schaden pro Harpune.",
+      "text": "3 Schaden pro Harpune. (Schaden 2 → 3)",
       "icon": "kette",
       "sound": "up_t26a3",
       "effekte": [
@@ -8792,7 +8792,7 @@
      {
       "id": "T26A4",
       "name": "Ankerharpune",
-      "text": "Getroffene halten 1 s fest. Schaltet den Netzfischzug frei.",
+      "text": "Getroffene halten 1 s fest. Schaltet den Netzfischzug frei. (Anhalten aus → Dauer 1 s)",
       "icon": "anker",
       "sound": "up_t26a4",
       "effekte": [
@@ -8809,7 +8809,7 @@
      {
       "id": "T26A5",
       "name": "Tiefsee-Harpune",
-      "text": "6 Schaden, zieht 2,5 Zellen zurück.",
+      "text": "6 Schaden, zieht 2,5 Zellen zurück. (Schaden 3 → 6; Zurückwerfen: Weite 1,4 → 2,5)",
       "icon": "krone",
       "sound": "up_t26a5",
       "effekte": [
@@ -8833,7 +8833,7 @@
      {
       "id": "T26B1",
       "name": "Doppelharpune",
-      "text": "2 Harpunen pro Wurf.",
+      "text": "2 Harpunen pro Wurf. (Geschosse 1 → 2; Fächer 0 → 10)",
       "icon": "pfeile",
       "sound": "up_t26b1",
       "effekte": [
@@ -8853,7 +8853,7 @@
      {
       "id": "T26B2",
       "name": "Schnellwurf",
-      "text": "+40 % Feuerrate.",
+      "text": "+40 % Feuerrate. (Feuerrate 0,8 → 1,12)",
       "icon": "feder",
       "sound": "up_t26b2",
       "effekte": [
@@ -8868,7 +8868,7 @@
      {
       "id": "T26B3",
       "name": "Fangnetz",
-      "text": "3 Harpunen im Fächer.",
+      "text": "3 Harpunen im Fächer. (Geschosse 2 → 3; Fächer 10 → 30)",
       "icon": "netz",
       "sound": "up_t26b3",
       "effekte": [
@@ -8888,7 +8888,7 @@
      {
       "id": "T26B4",
       "name": "Fischerchor",
-      "text": "Ein zweiter Affe paddelt mit: Feuerrate ×2.",
+      "text": "Ein zweiter Affe paddelt mit: Feuerrate ×2. (Feuerrate 1,12 → 2,24)",
       "icon": "ring",
       "sound": "up_t26b4",
       "effekte": [
@@ -8903,7 +8903,7 @@
      {
       "id": "T26B5",
       "name": "Hochseeflotte",
-      "text": "Drei Würfe pro Salve, Feuerrate mindestens 1,6.",
+      "text": "Drei Würfe pro Salve, Feuerrate mindestens 1,6. (Salve 1 → 3)",
       "icon": "anker",
       "sound": "up_t26b5",
       "effekte": [
@@ -8925,7 +8925,7 @@
      {
       "id": "T26C1",
       "name": "Sonar",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "welle",
       "sound": "up_t26c1",
       "effekte": [
@@ -8939,7 +8939,7 @@
      {
       "id": "T26C2",
       "name": "Fernwurf",
-      "text": "+1,5 Reichweite.",
+      "text": "+1,5 Reichweite. (Reichweite 4,6 → 6,1)",
       "icon": "fernrohr",
       "sound": "up_t26c2",
       "effekte": [
@@ -8954,7 +8954,7 @@
      {
       "id": "T26C3",
       "name": "Wellenreiter",
-      "text": "Harpunen ignorieren Ablenker.",
+      "text": "Harpunen ignorieren Ablenker. (Ignoriert Ablenker nein → ja)",
       "icon": "welle",
       "sound": "up_t26c3",
       "effekte": [
@@ -8968,7 +8968,7 @@
      {
       "id": "T26C4",
       "name": "Fang des Tages",
-      "text": "Zerstörte Hüllen zahlen +20 % Kerne.",
+      "text": "Zerstörte Hüllen zahlen +20 % Kerne. (Kerne-Bonus 0 % → +20 %)",
       "icon": "muenze",
       "sound": "up_t26c4",
       "effekte": [
@@ -8983,7 +8983,7 @@
      {
       "id": "T26C5",
       "name": "Flottenkommando",
-      "text": "Andere Wasser-Türme im Radius 5: +20 % Feuerrate.",
+      "text": "Andere Wasser-Türme im Radius 5: +20 % Feuerrate. (Wirkt auf – → Wassertürme; Wirkradius – → 5; Feuerrate für Nachbarn – → +20 %)",
       "icon": "fahne",
       "sound": "up_t26c5",
       "effekte": [
@@ -9076,7 +9076,7 @@
      {
       "id": "T27A1",
       "name": "Größerer Sprengkopf",
-      "text": "Explosionsradius 1,4.",
+      "text": "Explosionsradius 1,4. (Fläche 1 → 1,4)",
       "icon": "torpedo",
       "sound": "up_t27a1",
       "effekte": [
@@ -9091,7 +9091,7 @@
      {
       "id": "T27A2",
       "name": "Starke Ladung",
-      "text": "6 Schaden pro Torpedo.",
+      "text": "6 Schaden pro Torpedo. (Schaden 4 → 6)",
       "icon": "granate",
       "sound": "up_t27a2",
       "effekte": [
@@ -9106,7 +9106,7 @@
      {
       "id": "T27A3",
       "name": "Doppeltorpedo",
-      "text": "2 Torpedos pro Schuss.",
+      "text": "2 Torpedos pro Schuss. (Geschosse 1 → 2; Fächer 0 → 12)",
       "icon": "pfeile",
       "sound": "up_t27a3",
       "effekte": [
@@ -9126,7 +9126,7 @@
      {
       "id": "T27A4",
       "name": "Tiefenbombe",
-      "text": "12 Schaden, Radius 2. Schaltet den Tiefenbombenteppich frei.",
+      "text": "12 Schaden, Radius 2. Schaltet den Tiefenbombenteppich frei. (Schaden 6 → 12; Fläche 1,4 → 2)",
       "icon": "mine",
       "sound": "up_t27a4",
       "effekte": [
@@ -9146,7 +9146,7 @@
      {
       "id": "T27A5",
       "name": "Seebeben",
-      "text": "25 Schaden, Radius 2,6.",
+      "text": "25 Schaden, Radius 2,6. (Schaden 12 → 25; Fläche 2 → 2,6)",
       "icon": "krone",
       "sound": "up_t27a5",
       "effekte": [
@@ -9168,7 +9168,7 @@
      {
       "id": "T27B1",
       "name": "Schnelllader",
-      "text": "+30 % Feuerrate.",
+      "text": "+30 % Feuerrate. (Feuerrate 0,6 → 0,78)",
       "icon": "uhr",
       "sound": "up_t27b1",
       "effekte": [
@@ -9183,7 +9183,7 @@
      {
       "id": "T27B2",
       "name": "Schnelle Torpedos",
-      "text": "Torpedos sind 60 % schneller.",
+      "text": "Torpedos sind 60 % schneller. (Geschosstempo 7 → 11,2)",
       "icon": "motor",
       "sound": "up_t27b2",
       "effekte": [
@@ -9198,7 +9198,7 @@
      {
       "id": "T27B3",
       "name": "Turbinenantrieb",
-      "text": "Feuerrate ×1,5.",
+      "text": "Feuerrate ×1,5. (Feuerrate 0,78 → 1,17)",
       "icon": "zahnrad",
       "sound": "up_t27b3",
       "effekte": [
@@ -9213,7 +9213,7 @@
      {
       "id": "T27B4",
       "name": "Drillingsrohr",
-      "text": "3 Torpedos pro Schuss.",
+      "text": "3 Torpedos pro Schuss. (Geschosse 1 → 3; Fächer 0 → 18)",
       "icon": "rucksack",
       "sound": "up_t27b4",
       "effekte": [
@@ -9233,7 +9233,7 @@
      {
       "id": "T27B5",
       "name": "Torpedofeuer",
-      "text": "Drei Torpedos pro Sekunde.",
+      "text": "Drei Torpedos pro Sekunde. (Feuerrate 1,17 → 3)",
       "icon": "blase",
       "sound": "up_t27b5",
       "effekte": [
@@ -9250,7 +9250,7 @@
      {
       "id": "T27C1",
       "name": "Sonar",
-      "text": "Erkennt Tarnung.",
+      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
       "icon": "welle",
       "sound": "up_t27c1",
       "effekte": [
@@ -9264,7 +9264,7 @@
      {
       "id": "T27C2",
       "name": "Lenktorpedos",
-      "text": "Torpedos folgen ihrem Ziel.",
+      "text": "Torpedos folgen ihrem Ziel. (Lenkung aus → Drehtempo 4)",
       "icon": "ziel",
       "sound": "up_t27c2",
       "effekte": [
@@ -9281,7 +9281,7 @@
      {
       "id": "T27C3",
       "name": "Elektrotorpedo",
-      "text": "Zusätzlich 2 Energieschaden im Radius 1,4.",
+      "text": "Zusätzlich 2 Energieschaden im Radius 1,4. (Zusatzschaden 0 → 2; Zusatzradius 0 → 1,4; Zusatzart Explosion → Energie)",
       "icon": "blitz",
       "sound": "up_t27c3",
       "effekte": [
@@ -9306,7 +9306,7 @@
      {
       "id": "T27C4",
       "name": "Kühltorpedo",
-      "text": "Ein Frostpuls (Radius 1,6) bremst 1,5 s lang um 40 %.",
+      "text": "Ein Frostpuls (Radius 1,6) bremst 1,5 s lang um 40 %. (Zusatzpuls aus → Schaden 1, Radius 1,6)",
       "icon": "flocke",
       "sound": "up_t27c4",
       "effekte": [
@@ -9327,7 +9327,7 @@
      {
       "id": "T27C5",
       "name": "Hydraulikstoß",
-      "text": "Wasserwand: Explosionsradius +50 %, stößt 1 Zelle zurück.",
+      "text": "Wasserwand: Explosionsradius +50 %, stößt 1 Zelle zurück. (Fläche 1 → 1,5; Rückstoß aus → Weite 1)",
       "icon": "blase",
       "sound": "up_t27c5",
       "effekte": [

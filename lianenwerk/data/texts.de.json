@@ -1,0 +1,913 @@
+{
+ "schemaVersion": 1,
+ "ranka": {
+  "ladetipps": [
+   "Ranka schraubt noch an den Lianen …",
+   "Rostlinge sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
+   "Jede Hülle zahlt Kerne. Zerstören lohnt sich, Sparen nicht.",
+   "Ein Turm nah an einer Kurve sieht die Rostlinge doppelt so lange.",
+   "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
+   "Getarnte Rostlinge sieht nur, wer Erkennung hat. Augen auf!",
+   "Flieger lachen über Bodentürme. Nicht jeder Turm trifft in die Luft.",
+   "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
+   "Ein Baumstumpf im Weg? Wegräumen kostet Kerne, schafft aber Platz.",
+   "Leertaste startet die Runde. F macht alles schneller.",
+   "Der Herzbaum spürt jeden Rostling, der durchkommt. Pass gut auf ihn auf.",
+   "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
+   "Lieber drei gute Türme als zehn halbe.",
+   "Grauwerk schickt die dicken Brocken später. Plan voraus!",
+   "Ein markierter Rostling bekommt mehr Schaden. Präzision zahlt sich aus.",
+   "Verkaufen bringt nur einen Teil zurück. Überleg dir den Platz gut.",
+   "Wächter und Bosse zahlen eine fette Prämie. Halt durch!",
+   "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
+   "Ich hab mal einen Rostling repariert. Er hat sich bedankt und ist weitergerollt.",
+   "Kerne sind Palmkerne. Sie schmecken nach Metall und Abenteuer.",
+   "Schleuder-Späher treffen Boden und Luft. Ein guter erster Turm auf jeder Karte.",
+   "Wasserplätze gehören dem Kanu-Harpunier und dem Torpedo-Taucher. Sonst niemandem.",
+   "Tipp einen Rostling an, dann siehst du seine Stärken und Schwächen.",
+   "Die Vorschau oben verrät, wer als Nächstes kommt. Ein Blick lohnt sich.",
+   "Jede fünfte Runde ist eine Spezialrunde: Dann kommt eine Familie besonders oft.",
+   "Wächter kommen in Runde 10, 30 und 50. Bosse in Runde 20, 40 und 60.",
+   "Der Radar-Schimpanse schießt nicht, aber mit ihm sehen alle Türme in seiner Nähe mehr.",
+   "Explosionen treffen viele auf einmal. Gut gegen dichte Gruppen.",
+   "Stahlkäfer lachen über Stich. Gegen sie helfen Energie und Explosionen.",
+   "Isolatoren schlucken Energie. Da müssen Schleudern, Dornen und Feuer ran.",
+   "Der Herzbaum-Pfleger gibt dem Herzbaum nach jeder Runde Leben zurück.",
+   "Das Signalfeuer lässt Türme in seiner Aura schneller feuern. Bau eng drumherum!",
+   "Frost bremst, Feuer brennt nach, Säure ätzt. Jede Schadensart hat ihren Trick.",
+   "Der Scharfschütze trifft überall auf der Karte. Langsam, aber mit Wumms.",
+   "Der Mörser schießt weit, aber nie ganz in die Nähe. Stell ihn nicht direkt an den Weg.",
+   "Minen liegen auf dem Weg und warten. Am besten vor einer Kurve.",
+   "Der Hacker-Makake schaltet Tarnung und Immunitäten kurz ab. Sehr praktisch!",
+   "Laserstrahlen bleiben dran, bis der Rostling nachgibt. Gut gegen dicke Brocken.",
+   "Harz verklebt Rostlinge und macht sie mürbe. Danach tut jeder Treffer mehr weh.",
+   "Lianen halten Rostlinge fest. Dann haben die anderen Türme Zeit zum Zielen.",
+   "Zielmodus „Stärkster“ ist gut gegen Bosse, „Erster“ gegen schnelle Rostlinge.",
+   "Mit Tab wechselst du den Zielmodus. Mit Z, X und C kaufst du Upgrades.",
+   "Taste H öffnet das Werkbuch. Da steht alles über Türme und Rostlinge.",
+   "A schaltet den Auto-Start um. Dann geht die nächste Runde von allein los.",
+   "Mit Shift und Klick baust du mehrere Türme gleicher Art nacheinander.",
+   "Ein Turm auf Stufe 5 bekommt ein neues Aussehen. Sieh genau hin!",
+   "Pfad A, B oder C: Jeder Pfad macht aus einem Turm etwas ganz anderes.",
+   "Weichen schicken Rostlinge abwechselnd links und rechts. Deck beide Seiten ab.",
+   "Portale werfen Rostlinge woanders hin. Bau auch hinter dem Ausgang.",
+   "Auf Förderbändern rollen Rostlinge schneller. Bau lieber an langsame Stellen.",
+   "Leuchtplatten und Kristallplatten geben Türmen einen Bonus. Gute Plätze!",
+   "Bei Nebel und Schneesturm sehen Türme weniger weit. Nah am Weg bauen hilft.",
+   "Regen löscht Feuer. Auf nassen Karten lohnen sich andere Schadensarten.",
+   "In der Hitzewelle feuern alle Türme langsamer. Halte etwas Reserve bereit.",
+   "Reparatur-Drohnen flicken andere Rostlinge. Hol sie zuerst runter!",
+   "Aegis-Bots spannen Schilde auf. Ein schneller Turm knackt sie am besten.",
+   "Ablenker ziehen Geschosse auf sich. Flächenschaden hilft dagegen.",
+   "Hüpfbots springen über Minen und Pfützen. Gut gezielte Türme erwischen sie.",
+   "Eine Schwarmmutter steckt voller Kupferspulen. Wenn sie platzt, wird es voll.",
+   "Elite-Rostlinge tragen einen goldenen Ring: dickere Hüllen, etwas schneller.",
+   "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
+   "In der Pause kannst du in Ruhe bauen und verbessern. Niemand hetzt dich.",
+   "Im Koop kannst du Mitspielern Kerne schicken. Teilen macht stark!",
+   "Ein Turm mit Hand-Zeichen darf von Mitspielern verbessert werden.",
+   "Tippe die Rundenvorschau an. Dann siehst du alle Gruppen der nächsten Runde.",
+   "Wer klug verkauft und neu baut, ist kein Verlierer, sondern ein Planer.",
+   "Bei Bewegungsempfindlichkeit hilft „Bewegungen reduzieren“ in den Einstellungen.",
+   "Ich trage meine Schweißerbrille immer auf der Stirn. Die Augen brauch ich zum Staunen.",
+   "Meine Kabelzöpfe? Selbst geflochten. Sie leiten sogar ein bisschen Strom.",
+   "Grauwerk schickt Rostlinge sogar in die Wüste und ins All. Hier halten wir sie auf."
+  ],
+  "sprueche": {
+   "partieStart": [
+    "Werkzeug bereit? Dann zeigen wir Grauwerk, wer hier im Dschungel schraubt!",
+    "Neue Karte, neues Glück. Schau dir die Wege gut an, bevor du baust.",
+    "Ich hab Tee aufgesetzt. Bis er fertig ist, stehen deine ersten Türme.",
+    "Der Herzbaum zählt auf dich. Und ich auch, ein kleines bisschen.",
+    "Kurven sind deine Freunde. Rostlinge fahren dort länger an deinen Türmen vorbei.",
+    "Los geht's! Erst bauen, dann auf „Los!“ drücken."
+   ],
+   "rundeStart": [
+    "Da kommen sie. Ruhig bleiben, die Türme machen das schon.",
+    "Ohren auf, Lianen gespannt!",
+    "Rostlinge im Anmarsch. Ich hör schon die Zahnräder knirschen.",
+    "Nächste Welle! Hast du an Flieger gedacht?",
+    "Und wieder rollen sie. Grauwerk gibt wirklich nie auf.",
+    "Achtung, Achtung: Blech auf dem Weg!"
+   ],
+   "rundeOhneVerlust": [
+    "Kein Rostling durchgekommen. Saubere Arbeit!",
+    "Perfekte Runde! Der Herzbaum hat nicht mal gezuckt.",
+    "So muss das. Keine Delle im Herzbaum.",
+    "Da ist kein Schräubchen durchgerutscht. Respekt!",
+    "Alles abgefangen. Ich bin ein bisschen stolz auf dich."
+   ],
+   "durchbruch": [
+    "Autsch! Einer ist durchgekommen.",
+    "Da ist was durchgerutscht. Schau mal, wo die Lücke ist.",
+    "Der Herzbaum hat einen Kratzer abbekommen. Mehr Türme an dieser Stelle?",
+    "Ein Rostling am Herzbaum! Prüf in der Vorschau, was ihn so stark macht.",
+    "Huch, der war flink. Vielleicht hilft ein Turm, der bremst?"
+   ],
+   "knapp": [
+    "Das wird eng! Jeder Kern zählt jetzt.",
+    "Der Herzbaum wackelt. Bau, was das Zeug hält!",
+    "Nicht aufgeben! Eine gute Fähigkeit kann jetzt alles retten.",
+    "Ruhig atmen. Pause drücken, umbauen, weitermachen.",
+    "Wir brauchen jetzt jeden Ast und jedes Zahnrad!"
+   ],
+   "waechter": [
+    "Ein Wächter! Der hält mehr aus als alles bisher.",
+    "Wächter im Anmarsch. Er zahlt eine fette Prämie, wenn du ihn erwischst.",
+    "Der Wächter hat Tricks. Tipp ihn an und schau, welche.",
+    "Grauwerk schickt einen Aufpasser. Zeigen wir ihm den Dschungel!"
+   ],
+   "bossBesiegt": [
+    "Der Boss ist Schrott! Der ganze Dschungel jubelt.",
+    "Geschafft! Daraus bau ich mir einen neuen Werkzeugkasten.",
+    "Boss erledigt! Das war Ingenieurskunst vom Feinsten.",
+    "Bumm! Und weg. Grauwerk muss jetzt neu planen.",
+    "Ich hab's gewusst. Du hast das Zeug zur Meister-Tüftlerin oder zum Meister-Tüftler."
+   ],
+   "waechterBesiegt": [
+    "Der Wächter ist hinüber. Gute Prämie, gute Arbeit!",
+    "Wächter geknackt! Die Kerne kannst du gut gebrauchen.",
+    "Der hat lange gehalten. Aber nicht lange genug.",
+    "Ein Wächter weniger. Weiter so!"
+   ],
+   "phasenwechsel": [
+    "Er ändert seine Taktik! Pass deine Türme an.",
+    "Neue Phase, neue Tricks. Schau in die Info, was jetzt hilft.",
+    "Jetzt wird er wütend. Bleib dran!",
+    "Achtung, er schaltet um!"
+   ],
+   "stufe5": [
+    "Stufe 5! Der Turm sieht ja aus wie neu gebaut.",
+    "Voll ausgebaut. Dieser Turm ist jetzt eine Legende.",
+    "Das ist ein Meisterstück. Den hätte ich auch gern gebaut.",
+    "Stufe 5 erreicht. Rostlinge, nehmt euch in Acht!",
+    "Mehr geht nicht. Jetzt glänzt er richtig."
+   ],
+   "faehigkeit": [
+    "Fähigkeit bereit! Heb sie dir für einen dicken Brocken auf.",
+    "Ein Turm hat seine Fähigkeit freigeschaltet. In der Fähigkeiten-Leiste löst du sie aus.",
+    "Neue Fähigkeit! Mit V oder dem Knopf im Turm-Panel geht's los.",
+    "Jetzt kann der Turm mehr. Probier die Fähigkeit mal aus!"
+   ],
+   "hindernisWeg": [
+    "Weg damit! Jetzt ist Platz für einen richtig guten Turm.",
+    "Aufgeräumt. Hier lässt sich prima bauen.",
+    "Platz geschaffen. Der Dschungel sagt danke.",
+    "Hindernis entfernt. Der Platz da ist Gold wert."
+   ],
+   "sieg": [
+    "Geschafft! Der Herzbaum rauscht vor Freude.",
+    "Sieg! Heute Abend gibt es Bananen-Kuchen für alle.",
+    "Grauwerk zieht ab. Der Dschungel gehört wieder uns!",
+    "Gewonnen! So ein Werk hätte ich mir nicht schöner ausdenken können.",
+    "Der letzte Rostling ist Schrott. Ich bin richtig stolz."
+   ],
+   "niederlage": [
+    "Das war knapp! Der Herzbaum hat durchgehalten, so lange er konnte. Nächster Versuch?",
+    "Diesmal hat es nicht gereicht. Aber du hast viel gelernt.",
+    "Grauwerk hatte heute Glück. Beim nächsten Mal sind wir schlauer.",
+    "Kopf hoch! Jeder große Ingenieur hat mal was gesprengt, das halten sollte.",
+    "Ich flick den Herzbaum. Und du planst schon die nächste Runde, oder?"
+   ],
+   "levelUp": [
+    "Neues Level! Deine Werkbank wächst mit dir.",
+    "Aufgestiegen! Schau mal, was ich dir mitgebracht habe.",
+    "Ein Level mehr. Bald baust du Dinge, die ich nicht mal kenne.",
+    "Werkbank-Level hoch! Die Kolonie spricht schon von dir."
+   ],
+   "freischaltung": [
+    "Neu in der Werkbank! Probier es gleich in der nächsten Partie aus.",
+    "Frisch geschraubt und bereit. Viel Spaß damit!",
+    "Ein neues Spielzeug. Ich meine natürlich: ein neues Werkzeug.",
+    "Etwas Neues ist freigeschaltet. Das NEU-Zeichen zeigt dir, wo."
+   ],
+   "menue": [
+    "Na, wieder da? Die Rostlinge haben dich vermisst. Ich auch.",
+    "Ich schraube gerade an einer Liane mit Turbo. Frag nicht.",
+    "Wusstest du? Kerne schmecken nach Metall und Abenteuer.",
+    "Der Herzbaum ist über tausend Jahre alt. Und kein bisschen müde.",
+    "Meine Brille? Die ist für Notfälle. Und für Stil.",
+    "Grauwerk schreibt uns Briefe. Wir bauen Schleudern daraus.",
+    "Heute schon einen Turm umarmt? Sie mögen das.",
+    "Tippe mich ruhig öfter an. Ich hab noch mehr Geschichten."
+   ],
+   "koop": [
+    "Zusammen spielen? Wunderbar! Vier Köpfe denken mehr als einer.",
+    "Teilt die Kerne klug. Wer gerade baut, braucht sie am meisten.",
+    "Absprechen hilft: Einer baut vorn, einer hinten, einer kümmert sich um Flieger.",
+    "Mit dem Ping-Marker zeigt ihr euch, wo es brennt."
+   ]
+  },
+  "spezialrunde": {
+   "flieger": "Spezialrunde: Heute fliegen viele! Bodentürme reichen nicht.",
+   "getarnt": "Spezialrunde: Getarnte Rostlinge! Radar und Erkennung helfen.",
+   "immun": "Spezialrunde: Viele sind gegen {art} immun. Misch deine Schadensarten!",
+   "unterstuetzer": "Spezialrunde: Unterstützer heilen und schützen. Schalt sie zuerst aus!",
+   "schwer": "Spezialrunde: Schwergewichte rollen an. Jetzt zählt roher Schaden."
+  },
+  "bossVorwarnung": {
+   "B1": "Nächste Runde rollt der Walzenkönig an. Panzer gegen Stich und Wucht: Setz auf Energie!",
+   "B2": "Der Netzweber kommt bald. Er fesselt Türme mit Netzen. Verteil deine Türme gut.",
+   "B3": "Der Schmelzer naht. Hitze macht ihm nichts, aber Frost tut ihm richtig weh.",
+   "B4": "Der Aufseher kommt. Er wechselt seine Immunität. Bau Türme mit vielen Schadensarten."
+  },
+  "bossAuftritt": {
+   "B1": "Der Walzenkönig rollt an! Panzer gegen Stich und Wucht. Zeit für Funken und Feuer.",
+   "B2": "Der Netzweber ist da! Pass auf deine stärksten Türme auf, die nimmt er zuerst.",
+   "B3": "Der Schmelzer kommt! Frost ist seine Schwäche. Und Abstand, wenn er platzt.",
+   "B4": "Der Aufseher ist da! Er sperrt Türme und ruft Verstärkung. Bleib flexibel!"
+  },
+  "waechterAuftritt": {
+   "W1": "Der Torwächter! Sein Schildring schluckt Treffer. Schnelle Türme knacken ihn.",
+   "W2": "Der Seilwächter ist getarnt und springt. Ohne Erkennung siehst du ihn nicht.",
+   "W3": "Der Bauwächter repariert andere. Hol ihn runter, bevor er alles flickt.",
+   "W4": "Der Schaltwächter kann alles ein bisschen. Viele Schadensarten helfen."
+  }
+ },
+ "tutorial": {
+  "titel": "Tutorial",
+  "ueberspringen": "Tutorial überspringen",
+  "ueberspringenFrage": "Tutorial überspringen? Du kannst es später in den Einstellungen wiederholen.",
+  "weiter": "Weiter",
+  "fertig": "Los geht's",
+  "schritt": "Schritt {n} von {gesamt}",
+  "schritte": [
+   {
+    "id": "begruessung",
+    "titel": "Willkommen in Lianenwerk!",
+    "text": "Ich bin Ranka. Grauwerks Rostlinge wollen den Herzbaum ernten. Bau Türme am Weg, damit keiner durchkommt!"
+   },
+   {
+    "id": "platzieren",
+    "titel": "Deinen ersten Turm bauen",
+    "text": "Wähl unten den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
+    "textTouch": "Tipp unten auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
+   },
+   {
+    "id": "los",
+    "titel": "Los!",
+    "text": "Drück auf „Los!“. Dann kommen die ersten Rostlinge."
+   },
+   {
+    "id": "kerne",
+    "titel": "Kerne verdienen",
+    "text": "Jede zerstörte Hülle bringt Kerne. Oben siehst du, wie viele du hast. Damit baust und verbesserst du."
+   },
+   {
+    "id": "upgrade",
+    "titel": "Verbessern",
+    "text": "Tipp deinen Turm an. Er hat drei Pfade: A, B und C. Ein Pfad geht bis Stufe 5, ein zweiter bis 2, der dritte bleibt zu. Kauf ein Upgrade!"
+   },
+   {
+    "id": "ziel",
+    "titel": "Zielmodus",
+    "text": "Im Turm-Panel stellst du ein, wen der Turm zuerst angreift: den Ersten, den Letzten, den Stärksten oder den Nächsten."
+   },
+   {
+    "id": "vorlauf",
+    "titel": "Vorlauf und Auto-Start",
+    "text": "Mit dem Vorlauf läuft alles schneller (×1, ×2, ×3). Mit Auto-Start beginnt die nächste Runde von allein."
+   },
+   {
+    "id": "rostling",
+    "titel": "Rostlinge verstehen",
+    "text": "Tipp einen Rostling an. Manche sind gegen eine Schadensart immun, manche getarnt. Dann brauchst du passende Türme."
+   },
+   {
+    "id": "faehigkeit",
+    "titel": "Fähigkeit nutzen",
+    "text": "Ab Stufe 4 bekommt ein Turm eine Fähigkeit. Hier schenke ich dir eine vorab. Drück auf den leuchtenden Knopf!"
+   }
+  ],
+  "abschluss": {
+   "titel": "Du bist bereit!",
+   "text": "Das war's schon. Als Dankeschön gibt's einen Schub Erfahrung für Werkbank-Level 2. Viel Spaß!"
+  },
+  "wiederholen": "Tutorial wiederholen",
+  "wiederholenText": "Startet das Tutorial auf Der Dschungelpfad (Leicht) neu."
+ },
+ "hinweise": {
+  "tarnung": {
+   "titel": "Getarnte Rostlinge",
+   "icon": "getarnt",
+   "text": "Getarnte Gegner! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
+  },
+  "flieger": {
+   "titel": "Flieger",
+   "icon": "flieger",
+   "text": "Flieger schweben über dem Weg. Nicht jeder Turm trifft in die Luft, der Schleuder-Späher schon."
+  },
+  "aura_reparatur": {
+   "titel": "Reparatur-Aura",
+   "icon": "aura",
+   "text": "Dieser Rostling flickt alle in seiner Nähe. Schalt ihn zuerst aus!"
+  },
+  "aura_schild": {
+   "titel": "Schild-Aura",
+   "icon": "aura",
+   "text": "Dieser Rostling spannt Schilde um seine Nachbarn. Schnelle Treffer knacken sie."
+  },
+  "aura_tarnung": {
+   "titel": "Tarn-Aura",
+   "icon": "aura",
+   "text": "Dieser Rostling tarnt alle um sich herum. Mit Erkennung siehst du sie trotzdem."
+  },
+  "aura_magnet": {
+   "titel": "Magnet",
+   "icon": "aura",
+   "text": "Der Ablenker zieht Geschosse auf sich. Flächenschaden und Strahlen helfen dagegen."
+  },
+  "waechter": {
+   "titel": "Ein Wächter!",
+   "icon": "waechter",
+   "text": "Wächter halten viel aus und haben Tricks. Tipp ihn an, dann siehst du welche. Er zahlt eine Prämie."
+  },
+  "boss": {
+   "titel": "Ein Boss!",
+   "icon": "boss",
+   "text": "Bosse haben mehrere Phasen und wechseln ihre Taktik. Heb dir Fähigkeiten für sie auf!"
+  },
+  "wasserplatz": {
+   "titel": "Wasserplätze",
+   "icon": "wasser",
+   "text": "Auf dem Wasser können nur der Kanu-Harpunier und der Torpedo-Taucher stehen."
+  },
+  "hindernis": {
+   "titel": "Hindernisse",
+   "icon": "hindernis",
+   "text": "Tipp ein Hindernis an. Für ein paar Kerne räumst du es weg und bekommst einen guten Bauplatz."
+  },
+  "spezialrunde": {
+   "titel": "Spezialrunde",
+   "icon": "stern",
+   "text": "Jede fünfte Runde kommt eine Familie Rostlinge besonders zahlreich. Die Vorschau zeigt welche."
+  },
+  "koopStart": {
+   "titel": "Zusammen spielen",
+   "icon": "zusammen",
+   "text": "Jeder hat eigene Kerne. Mit dem Knopf an einem Mitspieler schickst du ihm welche. Pings zeigen Gefahr."
+  },
+  "karte_regen": {
+   "titel": "Regen",
+   "icon": "tropfen",
+   "text": "Bei Regen rutschen Rostlinge langsamer, aber Feuer geht aus."
+  },
+  "karte_nebel": {
+   "titel": "Nebel",
+   "icon": "wolke",
+   "text": "Im Nebel sehen alle Türme weniger weit. Bau nah am Weg."
+  },
+  "karte_schneesturm": {
+   "titel": "Schneesturm",
+   "icon": "flocke",
+   "text": "Im Schneesturm sind Rostlinge langsamer, aber Türme sehen weniger weit."
+  },
+  "karte_hitzewelle": {
+   "titel": "Hitzewelle",
+   "icon": "hitze",
+   "text": "In der Hitzewelle feuern alle Türme langsamer. Plane etwas mehr Schaden ein."
+  },
+  "karte_sturmwellen": {
+   "titel": "Sturmwellen",
+   "icon": "welle",
+   "text": "Bei Sturmwellen feuern Türme auf dem Wasser langsamer."
+  },
+  "karte_lavafluss": {
+   "titel": "Lavafluss",
+   "icon": "glut",
+   "text": "Wenn Lava über die Rinne fließt, nehmen Rostlinge dort Hitzeschaden. Gut für dich!"
+  },
+  "karte_gezeiten": {
+   "titel": "Gezeiten",
+   "icon": "welle",
+   "text": "Bei Flut laufen die Stege voll und Rostlinge darauf werden langsamer."
+  },
+  "karte_magnetkran": {
+   "titel": "Magnetkran",
+   "icon": "magnet",
+   "text": "Der Kran zieht Rostlinge unter sich ein Stück zurück. Bau in seiner Nähe!"
+  },
+  "karte_leuchtturm": {
+   "titel": "Leuchtturm",
+   "icon": "lampe",
+   "text": "Wenn der Leuchtturm strahlt, werden getarnte Rostlinge sichtbar."
+  },
+  "karte_laternen": {
+   "titel": "Laternen",
+   "icon": "lampe",
+   "text": "Türme im Licht der Laternen erkennen getarnte Rostlinge. Bau in ihre Nähe."
+  },
+  "karte_alarm": {
+   "titel": "Alarm",
+   "icon": "achtung",
+   "text": "Beim Alarm sind alle Rostlinge kurz schneller. Halte die Lücken dicht."
+  },
+  "karte_portal": {
+   "titel": "Portale",
+   "icon": "portal",
+   "text": "Portale schicken Rostlinge an eine andere Stelle. Bau auch hinter dem Ausgang."
+  },
+  "karte_laufband": {
+   "titel": "Förderbänder",
+   "icon": "pfeile",
+   "text": "Auf Förderbändern rollen Rostlinge schneller. Ihre Pfeile zeigen die Richtung."
+  },
+  "karte_eis": {
+   "titel": "Eis",
+   "icon": "flocke",
+   "text": "Auf Eis schlittern Rostlinge schneller. Bremsende Türme helfen hier besonders."
+  },
+  "karte_treibsand": {
+   "titel": "Treibsand",
+   "icon": "sand",
+   "text": "Im Treibsand kommen Rostlinge nur langsam voran. Ein guter Platz für Flächenschaden."
+  },
+  "karte_seilbahn": {
+   "titel": "Seilbahn",
+   "icon": "seil",
+   "text": "Auf der Seilbahn schweben Rostlinge in Gondeln. Nur Türme, die in die Luft treffen, erreichen sie."
+  },
+  "karte_weiche": {
+   "titel": "Weichen",
+   "icon": "weiche",
+   "text": "An Weichen teilen sich die Rostlinge abwechselnd auf. Deck beide Wege ab."
+  },
+  "karte_leuchtplatte": {
+   "titel": "Leuchtplatten",
+   "icon": "sonne",
+   "text": "Ein Turm auf einer Leuchtplatte bekommt einen Bonus. Gute Plätze!"
+  },
+  "karte_kristallplatte": {
+   "titel": "Kristallplatten",
+   "icon": "kristall",
+   "text": "Kristallplatten verstärken Türme, die darauf stehen. Gute Plätze!"
+  },
+  "immun_stich": {
+   "titel": "Immun gegen Stich",
+   "icon": "immun",
+   "text": "Immun gegen Stich. Probier Energie oder Explosionen!",
+   "art": "stich"
+  },
+  "immun_wucht": {
+   "titel": "Immun gegen Wucht",
+   "icon": "immun",
+   "text": "Immun gegen Wucht. Fast alle anderen Türme kommen durch.",
+   "art": "wucht"
+  },
+  "immun_energie": {
+   "titel": "Immun gegen Energie",
+   "icon": "immun",
+   "text": "Immun gegen Energie. Schleudern, Dornen und Raketen helfen.",
+   "art": "energie"
+  },
+  "immun_hitze": {
+   "titel": "Immun gegen Hitze",
+   "icon": "immun",
+   "text": "Immun gegen Hitze. Feuer prallt ab, Frost und Stich nicht.",
+   "art": "hitze"
+  },
+  "immun_frost": {
+   "titel": "Immun gegen Frost",
+   "icon": "immun",
+   "text": "Immun gegen Frost. Kälte bremst ihn nicht, Feuer und Blitze schon.",
+   "art": "frost"
+  },
+  "immun_saeure": {
+   "titel": "Immun gegen Säure",
+   "icon": "immun",
+   "text": "Immun gegen Säure. Die Pfützen stören ihn nicht, Bolzen schon.",
+   "art": "saeure"
+  },
+  "immun_explosion": {
+   "titel": "Immun gegen Explosion",
+   "icon": "immun",
+   "text": "Immun gegen Explosionen. Laser, Flammen und Säure kommen durch.",
+   "art": "explosion"
+  },
+  "immun_natur": {
+   "titel": "Immun gegen Natur",
+   "icon": "immun",
+   "text": "Immun gegen Natur. Lianen und Sporen helfen hier nicht.",
+   "art": "natur"
+  }
+ },
+ "karteneffekte": {
+  "regen": {
+   "warn": "Regen zieht auf",
+   "warnSub": "Gleich wird es nass.",
+   "on": "Regen!",
+   "onSub": "Rostlinge rutschen, Feuer geht aus.",
+   "end": "Der Regen hört auf."
+  },
+  "nebel": {
+   "warn": "Nebel zieht auf",
+   "warnSub": "Gleich sehen die Türme weniger weit.",
+   "on": "Nebel!",
+   "onSub": "Alle Türme haben weniger Reichweite.",
+   "end": "Der Nebel lichtet sich."
+  },
+  "schneesturm": {
+   "warn": "Schneesturm naht",
+   "warnSub": "Gleich wird es ungemütlich.",
+   "on": "Schneesturm!",
+   "onSub": "Rostlinge sind langsamer, Türme sehen weniger weit.",
+   "end": "Der Schneesturm legt sich."
+  },
+  "hitzewelle": {
+   "warn": "Hitze steigt",
+   "warnSub": "Gleich wird es heiß.",
+   "on": "Hitzewelle!",
+   "onSub": "Alle Türme feuern langsamer.",
+   "end": "Die Hitze lässt nach."
+  },
+  "sturmwellen": {
+   "warn": "Sturm kommt auf",
+   "warnSub": "Gleich schlagen die Wellen hoch.",
+   "on": "Sturmwellen!",
+   "onSub": "Wasser-Türme feuern langsamer.",
+   "end": "Das Meer beruhigt sich."
+  },
+  "lavafluss": {
+   "warn": "Lava brodelt!",
+   "warnSub": "Gleich fließt Lava über den Weg.",
+   "on": "Lavafluss!",
+   "onSub": "Rostlinge auf der Rinne nehmen Hitzeschaden.",
+   "bad": false,
+   "end": "Die Lava kühlt ab."
+  },
+  "gezeiten": {
+   "warn": "Die Flut steigt",
+   "warnSub": "Die Stege laufen voll.",
+   "on": "Flut!",
+   "onSub": "Rostlinge auf den Stegen sind langsamer.",
+   "bad": false,
+   "end": "Ebbe: Die Stege werden wieder trocken."
+  },
+  "magnetkran": {
+   "warn": "Der Kran schwenkt ein",
+   "warnSub": "Gleich senkt sich der Magnet.",
+   "on": "Magnetkran!",
+   "onSub": "Er zieht Rostlinge unter sich zurück.",
+   "bad": false
+  },
+  "leuchtturm": {
+   "on": "Leuchtfeuer!",
+   "onSub": "Getarnte Rostlinge werden sichtbar.",
+   "bad": false
+  },
+  "alarm": {
+   "on": "Alarm!",
+   "onSub": "Alle Rostlinge sind kurz schneller."
+  }
+ },
+ "platzieren": {
+  "kurz": {
+   "weg": "Weg im Weg",
+   "turm": "Zu nah an anderem Turm",
+   "hindernis": "Hindernis im Weg",
+   "deko": "Hier wächst schon etwas",
+   "rand": "Zu nah am Rand",
+   "wasser": "Nur auf Wasser",
+   "land": "Nur an Land",
+   "herzbaum": "Platz des Herzbaums",
+   "kerne": "Nicht genug Kerne",
+   "gelaende": "Kein Baugrund"
+  },
+  "lang": {
+   "weg": "Hier ist der Weg im Weg. Stell den Turm etwas daneben.",
+   "turm": "Zu nah an einem anderen Turm.",
+   "hindernis": "Da steht noch etwas. Räum es erst weg.",
+   "deko": "Hier wächst schon etwas. Such dir einen freien Platz.",
+   "rand": "So nah am Rand passt der Turm nicht hin.",
+   "wasser": "Nur auf Wasser.",
+   "land": "Nur an Land.",
+   "herzbaum": "Der Herzbaum braucht seinen Platz.",
+   "kerne": "Nicht genug Kerne.",
+   "gelaende": "Hier gibt es keinen Baugrund."
+  }
+ },
+ "fehler": {
+  "spieler": "Unbekannter Spieler.",
+  "ende": "Die Partie ist vorbei.",
+  "turmUnbekannt": "Diesen Turm gibt es nicht.",
+  "turmWeg": "Diesen Turm gibt es nicht mehr.",
+  "turmGesperrt": "Diesen Turm hast du noch nicht freigeschaltet.",
+  "ort": "Ungültiger Ort.",
+  "kerneFehlen": "Noch ein paar Kerne fehlen: {n} mehr, dann kann's losgehen.",
+  "kerneZuWenig": "So viele Kerne hast du nicht.",
+  "nichtDeinTurm": "Das ist nicht dein Turm.",
+  "nichtDeinTurmHilfe": "Das ist nicht dein Turm. Der Besitzer kann Hilfe erlauben.",
+  "herrenlos": "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.",
+  "pfadVoll": "Dieser Pfad ist schon voll ausgebaut.",
+  "pfadGesperrt": "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.",
+  "zielmodus": "Unbekannter Zielmodus.",
+  "faehigkeitBesitzer": "Nur der Besitzer darf die Fähigkeit auslösen.",
+  "faehigkeitGesperrt": "Die Fähigkeit kommt mit Stufe 4.",
+  "faehigkeitLaedt": "Die Fähigkeit lädt noch.",
+  "zielpunkt": "Wähle einen Zielpunkt.",
+  "hindernisWeg": "Das ist schon weg.",
+  "rundeLaeuft": "Die Runde läuft schon.",
+  "hilfeBesitzer": "Nur der Besitzer kann Hilfe erlauben.",
+  "empfaenger": "Diesen Mitspieler gibt es nicht.",
+  "betrag": "Wähle einen Betrag.",
+  "hatBesitzer": "Dieser Turm hat schon einen Besitzer.",
+  "nichtErlaubt": "Nicht erlaubt.",
+  "bossUnbekannt": "Diesen Boss gibt es nicht.",
+  "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht."
+ },
+ "meldungen": {
+  "vorlaufHost": "Den Vorlauf bestimmt der Host.",
+  "autoStartHost": "Auto-Start bestimmt der Host.",
+  "verkaufBestaetigen": "Stufe 4 oder höher: Zum Verkaufen nochmal drücken.",
+  "adoptIch": "Du hast einen herrenlosen Turm übernommen.",
+  "adoptAndere": "{name} hat einen herrenlosen Turm übernommen.",
+  "rundeGeschafft": "Runde geschafft!",
+  "herzbaumHeilung": "Herzbaum +{n}",
+  "runde": "Runde {n}",
+  "bossKommt": "Boss im Anmarsch!",
+  "waechterKommt": "Ein Wächter kommt!",
+  "spezialrunde": "Spezialrunde",
+  "bossBesiegt": "Geschafft!",
+  "bossBesiegtSub": "{name} ist hinüber.",
+  "phase": "Phase {n}",
+  "immun": "Immun!",
+  "abgelenkt": "Abgelenkt",
+  "panzerWechsel": "Panzer wechselt!",
+  "kokon": "Kokon!",
+  "rostfrass": "Rostfraß!",
+  "betaeubt": "Betäubt!",
+  "geschuetzt": "Geschützt",
+  "schild": "Schild −{n}",
+  "warnungNetz": "Netz!",
+  "warnungZuendung": "Zündung!",
+  "warnungSperre": "Sperre!",
+  "kernschmelzeDroht": "Kernschmelze droht"
+ },
+ "tooltips": {
+  "leben": "Leben des Herzbaums",
+  "kerne": "Kerne",
+  "runde": "Runde",
+  "vorschau": "Rundenvorschau",
+  "los": "Runde starten (Leertaste)",
+  "vorlauf": "Vorlauf (F)",
+  "autoStart": "Auto-Start (A)",
+  "pause": "Pause (P)",
+  "verkaufen": "Verkaufen (Entf)",
+  "ziel_erster": "Greift den Rostling an, der am weitesten vorn ist.",
+  "ziel_letzter": "Greift den Rostling an, der am weitesten hinten ist.",
+  "ziel_staerkster": "Greift den Rostling mit den meisten Hüllen an.",
+  "ziel_naechster": "Greift den Rostling an, der dem Turm am nächsten ist.",
+  "ziel_manuell": "Greift dort an, wo du hintippst.",
+  "ziel_vorn": "Zielt auf den Weg weit vorn, kurz vor dem Herzbaum.",
+  "ziel_nah": "Zielt auf den Weg dicht am Turm.",
+  "ziel_verstreut": "Verteilt die Treffer über den ganzen Weg in Reichweite.",
+  "menue": "Menü (P)",
+  "vorlaufHost": "Vorlauf bestimmt der Host",
+  "vorlaufWechseln": "Vorlauf wechseln (F)",
+  "autoStartHost": "Auto-Start bestimmt der Host",
+  "karteninfo": "Karteninfo",
+  "losGast": "Dem Host zeigen, dass du bereit bist (Leertaste)",
+  "lebenDetail": "Leben des Herzbaums: {n} von höchstens {max}",
+  "schild": "Schild: fängt die nächsten {n} Leben ab",
+  "immunGegen": "Immun gegen {art}",
+  "zielModus": "Ziel: {name} (Tab). {text}"
+ },
+ "werte": {
+  "ja": "ja",
+  "nein": "nein",
+  "aus": "aus",
+  "an": "an",
+  "unbegrenzt": "∞",
+  "sekunden": "{n} s",
+  "prozent": "{n} %",
+  "mal": "×{n}",
+  "nter": "jeder {n}. Schuss",
+  "stat": {
+   "reichweite": "Reichweite",
+   "minReichweite": "Mindestreichweite",
+   "schaden": "Schaden",
+   "rate": "Feuerrate",
+   "durchschlag": "Durchschlag",
+   "projektile": "Geschosse",
+   "faecher": "Fächer",
+   "salve": "Salve",
+   "streuung": "Streuung",
+   "projektilTempo": "Geschosstempo",
+   "flaeche": "Fläche",
+   "dauer": "Dauer",
+   "staerke": "Stärke",
+   "sprunge": "Sprünge",
+   "sprungweite": "Sprungweite",
+   "kegel": "Kegel",
+   "ziele": "Ziele",
+   "linie": "Linie",
+   "drehrate": "Drehtempo",
+   "trefferRadius": "Trefferradius",
+   "zoneRadius": "Zonenradius",
+   "zoneDauer": "Zonendauer",
+   "zoneIntervall": "Zonentakt",
+   "zoneSchaden": "Zonenschaden",
+   "minenMax": "Minen",
+   "drohnen": "Drohnen",
+   "drohnenTempo": "Drohnentempo",
+   "drohnenReichweite": "Drohnenreichweite",
+   "zweitSchaden": "Zusatzschaden",
+   "zweitRadius": "Zusatzradius",
+   "splitter": "Splitter",
+   "splitterSchaden": "Splitterschaden",
+   "auraRadius": "Aura",
+   "kerneBonus": "Kerne-Bonus",
+   "art": "Schadensart",
+   "zweitArt": "Zusatzart",
+   "zoneArt": "Zonenart",
+   "erkennung": "Erkennung",
+   "trifftLuft": "Trifft Flieger"
+  },
+  "status": {
+   "langsam": "Bremsen",
+   "frost": "Einfrieren",
+   "brand": "Brand",
+   "saeure": "Säure",
+   "wurzel": "Wurzeln",
+   "hack": "Hacken",
+   "mark": "Markieren",
+   "klebrig": "Kleben",
+   "schwach": "Schwächen",
+   "halt": "Anhalten",
+   "rueckstoss": "Rückstoß",
+   "zurueck": "Zurückwerfen",
+   "rueckwaerts": "Rückwärtsgang",
+   "enthuellen": "Enttarnen",
+   "aurasperre": "Aurensperre",
+   "sprungsperre": "Sprungsperre",
+   "spore": "Sporen"
+  },
+  "param": {
+   "dauer": "Dauer",
+   "intervall": "Takt",
+   "schaden": "Schaden",
+   "radius": "Radius",
+   "chance": "Chance",
+   "staerke": "Stärke",
+   "anzahl": "Anzahl",
+   "faktor": "Faktor",
+   "n": "Schuss",
+   "bonus": "Bonus",
+   "max": "Höchststapel",
+   "stapel": "Stapel",
+   "zerfall": "Zerfall",
+   "zerfallBoss": "Zerfall bei Bossen",
+   "bossVoll": "volle Wirkung auf Bosse",
+   "bossMax": "Höchstwert bei Bossen",
+   "bossFaktor": "Faktor bei Bossen",
+   "bossDauer": "Dauer bei Bossen",
+   "fliegerStaerke": "Stärke bei Fliegern",
+   "fliegerDauer": "Dauer bei Fliegern",
+   "ansteckend": "Ansteckung",
+   "weite": "Weite",
+   "sperre": "Sperre",
+   "nurGefroren": "nur Eingefrorene",
+   "panzerloeser": "Panzerlöser",
+   "versiegeln": "Versiegeln",
+   "pilzsturm": "Pilzsturm",
+   "fressen": "Fressen",
+   "bruchNach": "Bruch nach",
+   "rueckwaerts": "Rückwärts",
+   "rueckwaertsBoss": "Rückwärts bei Bossen",
+   "fernsteuerung": "Fernsteuerung",
+   "fernRadius": "Fernradius",
+   "art": "Art",
+   "arten": "Arten",
+   "status": "Status",
+   "abstand": "Abstand",
+   "anteil": "Anteil",
+   "drehrate": "Drehtempo",
+   "durchschlag": "Durchschlag",
+   "funken": "Funken",
+   "langsamDauer": "Bremsdauer",
+   "langsamStaerke": "Bremsstärke",
+   "leben": "Leben",
+   "maxPlus": "Höchstleben",
+   "nach": "nach",
+   "nurBoden": "nur Boden",
+   "proSekunde": "pro Sekunde",
+   "rabatt": "Rabatt",
+   "rate": "Rate",
+   "reichweite": "Reichweite",
+   "schadenMax": "Höchstschaden",
+   "schadenPct": "Schadensanteil",
+   "schild": "Schild",
+   "sekunden": "Flugdauer",
+   "tempo": "Tempo",
+   "verzoegerung": "Verzögerung"
+  },
+  "spezial": {
+   "volltreffer": "Volltreffer",
+   "markierNetz": "Markiernetz",
+   "jederN": "Starker Schuss",
+   "durchbruch": "Durchbruch",
+   "zielStaerkster": "Zielt auf Stärkste",
+   "bevorzugt": "Vorrangziel",
+   "rundumSalve": "Rundumsalve",
+   "anfuehrer": "Anführer",
+   "salvenAbstand": "Salventakt",
+   "fokus": "Fokus",
+   "pflege": "Pflege",
+   "rodung": "Rodung",
+   "eisklirren": "Eisklirren",
+   "kettenzuendung": "Kettenzündung",
+   "drohnenBonus": "Drohnenbonus",
+   "globalPuls": "Weitpuls",
+   "loesen": "Lösen",
+   "netzBlitz": "Netzblitz",
+   "reaktiv": "Reaktivpanzer",
+   "randSprung": "Randsprung",
+   "teslaNetz": "Spulennetz",
+   "raketeJedeN": "Rakete",
+   "raketen": "Raketen",
+   "mutterschiff": "Mutterschiff",
+   "statusSprung": "Überspringen",
+   "doppelZuendung": "Doppelzündung",
+   "magnet": "Magnet",
+   "finale": "Finale",
+   "zeitzuender": "Zeitzünder",
+   "regenbogen": "Farbwechsel",
+   "gefrierbruch": "Gefrierbruch",
+   "nadeln": "Nadeln",
+   "feuerlache": "Feuerlache",
+   "gluehkugel": "Glühkugel",
+   "wolke": "Wolke",
+   "autoZone": "Selbstzone",
+   "endExplosion": "Endknall",
+   "kette": "Kette",
+   "flugdauer": "Flugdauer",
+   "pilze": "Pilze",
+   "treiben": "Treiben",
+   "lenkung": "Lenkung",
+   "zoneOptik": "Zonenbild",
+   "zusatzPuls": "Zusatzpuls"
+  },
+  "buff": {
+   "rate": "Feuerrate für Nachbarn",
+   "reichweite": "Reichweite für Nachbarn",
+   "projektilTempo": "Geschosstempo für Nachbarn",
+   "durchschlag": "Durchschlag für Nachbarn",
+   "schaden": "Schaden für Nachbarn",
+   "schadenPct": "Schaden für Nachbarn",
+   "erkennung": "Erkennung für Nachbarn",
+   "ignoriertAblenker": "Ablenker-Schutz für Nachbarn",
+   "siehtMarkierte": "Sieht Markierte",
+   "markBonus": "Bonus auf Markierte",
+   "jederN": "Starker Schuss für Nachbarn",
+   "huelle3Bonus": "Bonus auf dicke Hüllen",
+   "betaeubung": "Betäubungsdauer",
+   "betaeubungImmun": "Schutz vor Betäubung",
+   "kerne": "Kerne-Bonus",
+   "verkauf": "Verkaufserlös",
+   "preis": "Turmpreise",
+   "filter": "Wirkt auf",
+   "rateFaktor": "Feuerrate-Faktor",
+   "radius": "Wirkradius",
+   "selbst": "Wirkt auf sich selbst",
+   "reichweitePlus": "Reichweite für Nachbarn"
+  },
+  "filter": {
+   "gleich": "gleiche Türme",
+   "nichtSupport": "Angriffstürme",
+   "wasser": "Wassertürme"
+  },
+  "feld": {
+   "tempo": "Bremsfeld",
+   "markieren": "Markierfeld",
+   "markierenNach": "Markieren nach",
+   "aurenSperre": "Aurensperre",
+   "aurenRadius": "Auren-Reichweite",
+   "sprungSperre": "Sprungsperre",
+   "enthuellen": "Enttarnfeld",
+   "enthuellenGlobal": "Enttarnen überall"
+  },
+  "bonus": {
+   "flieger": "gegen Flieger",
+   "boss": "gegen Bosse",
+   "huelle3": "gegen dicke Hüllen",
+   "gedaempft": "gegen Gedämpfte",
+   "gefroren": "gegen Eingefrorene",
+   "verwurzelt": "gegen Verwurzelte",
+   "markiert": "gegen Markierte",
+   "aura": "gegen Aura-Rostlinge",
+   "klebrig": "gegen Klebrige"
+  },
+  "flag": {
+   "erkennung": "Erkennung",
+   "trifftLuft": "Trifft Flieger",
+   "nurBoden": "Nur Boden",
+   "ignoriertDaempfung": "Ignoriert Dämpfung",
+   "ignoriertAblenker": "Ignoriert Ablenker",
+   "ignoriertSchild": "Ignoriert Schilde",
+   "ignoriertResistenz": "Ignoriert Resistenz",
+   "manuell": "Manuelles Zielen",
+   "rueckkehr": "Rückkehr",
+   "zoneLuft": "Zone trifft Flieger"
+  }
+ }
+}

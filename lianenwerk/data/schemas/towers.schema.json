@@ -243,7 +243,8 @@
     "text": {
      "type": "string",
      "minLength": 8,
-     "maxLength": 90
+     "maxLength": 200,
+     "description": "Eigener Satz (höchstens 90 Zeichen) plus berechnete Zahlenänderung in Klammern (npm run upgrade-texte)"
     },
     "icon": {
      "type": "string",

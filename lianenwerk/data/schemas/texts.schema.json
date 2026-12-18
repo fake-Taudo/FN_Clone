@@ -1,23 +1,429 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "texts.schema.json",
-  "title": "Lianenwerk – Texte (Ranka-Sprüche)",
+  "title": "Lianenwerk – Texte (texts.de.json, 17.3)",
+  "description": "Alle Texte, die nicht zu einem Datensatz gehören: Ranka, Tutorial, Hinweise, Ansagen, Meldungen, Fehler, Tooltips. Türme, Upgrades, Rostlinge, Karten und Hindernisse tragen ihre Texte selbst (stabile ID = Schlüssel). Platzhalter in geschweiften Klammern, z. B. {n}.",
   "type": "object",
-  "required": ["ranka"],
+  "required": [
+    "schemaVersion",
+    "ranka",
+    "tutorial",
+    "hinweise",
+    "karteneffekte",
+    "platzieren",
+    "fehler",
+    "meldungen",
+    "tooltips",
+    "werte"
+  ],
   "additionalProperties": false,
   "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
     "ranka": {
       "type": "object",
-      "required": ["ladetipps", "sieg", "niederlage"],
-      "additionalProperties": { "$ref": "#/definitions/sprueche" },
+      "required": [
+        "ladetipps",
+        "sprueche",
+        "spezialrunde",
+        "bossVorwarnung",
+        "bossAuftritt",
+        "waechterAuftritt"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "ladetipps": { "$ref": "#/definitions/sprueche" },
-        "sieg": { "$ref": "#/definitions/sprueche" },
-        "niederlage": { "$ref": "#/definitions/sprueche" }
+        "ladetipps": {
+          "type": "array",
+          "minItems": 60,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/blase"
+          }
+        },
+        "sprueche": {
+          "type": "object",
+          "required": [
+            "partieStart",
+            "rundeStart",
+            "rundeOhneVerlust",
+            "durchbruch",
+            "knapp",
+            "waechter",
+            "bossBesiegt",
+            "waechterBesiegt",
+            "phasenwechsel",
+            "stufe5",
+            "faehigkeit",
+            "hindernisWeg",
+            "sieg",
+            "niederlage",
+            "levelUp",
+            "freischaltung",
+            "menue",
+            "koop"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][A-Za-z0-9]*$": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/definitions/blase"
+              }
+            }
+          }
+        },
+        "spezialrunde": {
+          "type": "object",
+          "required": [
+            "flieger",
+            "getarnt",
+            "immun",
+            "unterstuetzer",
+            "schwer"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z]+$": {
+              "$ref": "#/definitions/blase"
+            }
+          }
+        },
+        "bossVorwarnung": {
+          "$ref": "#/definitions/jeId"
+        },
+        "bossAuftritt": {
+          "$ref": "#/definitions/jeId"
+        },
+        "waechterAuftritt": {
+          "$ref": "#/definitions/jeId"
+        }
+      }
+    },
+    "tutorial": {
+      "type": "object",
+      "required": [
+        "titel",
+        "ueberspringen",
+        "ueberspringenFrage",
+        "weiter",
+        "fertig",
+        "schritt",
+        "schritte",
+        "abschluss",
+        "wiederholen",
+        "wiederholenText"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titel": {
+          "$ref": "#/definitions/kurz"
+        },
+        "ueberspringen": {
+          "$ref": "#/definitions/kurz"
+        },
+        "ueberspringenFrage": {
+          "$ref": "#/definitions/satz"
+        },
+        "weiter": {
+          "$ref": "#/definitions/kurz"
+        },
+        "fertig": {
+          "$ref": "#/definitions/kurz"
+        },
+        "schritt": {
+          "$ref": "#/definitions/kurz"
+        },
+        "schritte": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "titel",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "begruessung",
+                  "platzieren",
+                  "los",
+                  "kerne",
+                  "upgrade",
+                  "ziel",
+                  "vorlauf",
+                  "rostling",
+                  "faehigkeit"
+                ]
+              },
+              "titel": {
+                "$ref": "#/definitions/kurz"
+              },
+              "text": {
+                "$ref": "#/definitions/satz"
+              },
+              "textTouch": {
+                "$ref": "#/definitions/satz"
+              }
+            }
+          }
+        },
+        "abschluss": {
+          "type": "object",
+          "required": [
+            "titel",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "titel": {
+              "$ref": "#/definitions/kurz"
+            },
+            "text": {
+              "$ref": "#/definitions/satz"
+            }
+          }
+        },
+        "wiederholen": {
+          "$ref": "#/definitions/kurz"
+        },
+        "wiederholenText": {
+          "$ref": "#/definitions/satz"
+        }
+      }
+    },
+    "hinweise": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "type": "object",
+          "required": [
+            "titel",
+            "text",
+            "icon"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "titel": {
+              "$ref": "#/definitions/kurz"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 130
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z]+$"
+            },
+            "art": {
+              "enum": [
+                "stich",
+                "wucht",
+                "energie",
+                "hitze",
+                "frost",
+                "saeure",
+                "explosion",
+                "natur"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "karteneffekte": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "$ref": "#/definitions/kurz"
+            },
+            "warnSub": {
+              "$ref": "#/definitions/satz"
+            },
+            "on": {
+              "$ref": "#/definitions/kurz"
+            },
+            "onSub": {
+              "$ref": "#/definitions/satz"
+            },
+            "end": {
+              "$ref": "#/definitions/satz"
+            },
+            "bad": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "platzieren": {
+      "type": "object",
+      "required": [
+        "kurz",
+        "lang"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kurz": {
+          "$ref": "#/definitions/tabelle"
+        },
+        "lang": {
+          "$ref": "#/definitions/tabelle"
+        }
+      }
+    },
+    "fehler": {
+      "$ref": "#/definitions/tabelle"
+    },
+    "meldungen": {
+      "$ref": "#/definitions/tabelle"
+    },
+    "tooltips": {
+      "$ref": "#/definitions/tabelle"
+    },
+    "werte": {
+      "type": "object",
+      "required": [
+        "ja",
+        "nein",
+        "aus",
+        "an",
+        "unbegrenzt",
+        "sekunden",
+        "prozent",
+        "mal",
+        "nter",
+        "stat",
+        "status",
+        "param",
+        "spezial",
+        "buff",
+        "filter",
+        "feld",
+        "bonus",
+        "flag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ja": {
+          "$ref": "#/definitions/kurz"
+        },
+        "nein": {
+          "$ref": "#/definitions/kurz"
+        },
+        "aus": {
+          "$ref": "#/definitions/kurz"
+        },
+        "an": {
+          "$ref": "#/definitions/kurz"
+        },
+        "unbegrenzt": {
+          "$ref": "#/definitions/kurz"
+        },
+        "sekunden": {
+          "type": "string",
+          "pattern": "\\{n\\}"
+        },
+        "prozent": {
+          "type": "string",
+          "pattern": "\\{n\\}"
+        },
+        "mal": {
+          "type": "string",
+          "pattern": "\\{n\\}"
+        },
+        "stat": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "status": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "param": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "spezial": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "buff": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "filter": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "feld": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "bonus": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "flag": {
+          "$ref": "#/definitions/kurzTabelle"
+        },
+        "nter": {
+          "type": "string",
+          "pattern": "\\{n\\}"
+        }
       }
     }
   },
   "definitions": {
-    "sprueche": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 5, "maxLength": 90 } }
+    "blase": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 90
+    },
+    "kurz": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "satz": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "tabelle": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "$ref": "#/definitions/satz"
+        }
+      }
+    },
+    "jeId": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Z][0-9]+$": {
+          "$ref": "#/definitions/blase"
+        }
+      }
+    },
+    "kurzTabelle": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "$ref": "#/definitions/kurz"
+        }
+      }
+    }
   }
 }

@@ -24,6 +24,7 @@ import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
+import { TEXTS, fehler, meldung } from "@sim/texts";
 import { applyFontScale, profile, settings, store } from "../store/app";
 import { deleteSave, writeSave, type SaveFile } from "../store/saves";
 import type { MatchSummary } from "../store/profile";
@@ -38,11 +39,7 @@ import { audio } from "../audio";
 export const ME = "p1";
 
 /** Kurzgründe für den Geist-Turm (5.5). */
-const GHOST_TEXT: Record<PlaceReason, string> = {
-  weg: "Weg im Weg", turm: "Zu nah an anderem Turm", hindernis: "Hindernis im Weg", deko: "Hier wächst schon etwas",
-  rand: "Zu nah am Rand", wasser: "Nur auf Wasser", land: "Nur an Land", herzbaum: "Platz des Herzbaums", kerne: "Nicht genug Kerne",
-  gelaende: "Kein Baugrund",
-};
+const GHOST_TEXT: Record<PlaceReason, string> = TEXTS.platzieren.kurz;
 
 export interface SessionOptions {
   mapId: string;
@@ -236,7 +233,7 @@ export class GameSession implements SceneState {
     this.link.onError = (m, restore) => {
       console.error(m);
       if (restore) this.restoreFailed();
-      else this.ov.toast("Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.");
+      else this.ov.toast(fehler("gehakt"));
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
     // Koop hat kein Speichern, nur Wiederverbinden (16.2).
@@ -317,24 +314,24 @@ export class GameSession implements SceneState {
         break;
       }
       case "kill": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 5, "#FFC93C"); fx.bits(ev.x * CELL, ev.y * CELL - 8); break;
-      case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, "Immun!", "#DDE3EE"); break;
+      case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, meldung("immun"), "#DDE3EE"); break;
       case "leak":
         if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); this.buzz(30); }
-        if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, "Schild −" + ev.schild, "#8ECAE6"); }
+        if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, meldung("schild", { n: ev.schild }), "#8ECAE6"); }
         break;
       case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
       case "heal": fx.text(ev.x * CELL, ev.y * CELL - 40, "+", "#2FBF71"); break;
       case "freeze": fx.ring(ev.x * CELL, ev.y * CELL, "#BDE8FF", 46, 0.3, 4); break;
       case "shatter": fx.shatter(ev.x * CELL, ev.y * CELL - 12); break;
-      case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, "Rostfraß!", "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
+      case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("rostfrass"), "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
       case "push": fx.dust(ev.x * CELL, ev.y * CELL, 3); break;
       case "jump": fx.dust(ev.x * CELL, ev.y * CELL, 4, "#E8C98F", 18); break;
-      case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, "Abgelenkt", "#FFC93C"); break;
-      case "immunWechsel": fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, "Panzer wechselt!", ART_COLOR[ev.art] || "#fff"); break;
-      case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, "Kokon!", "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
+      case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("abgelenkt"), "#FFC93C"); break;
+      case "immunWechsel": fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, meldung("panzerWechsel"), ART_COLOR[ev.art] || "#fff"); break;
+      case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, meldung("kokon"), "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
       case "drop": fx.dust(ev.x * CELL, ev.y * CELL, 6, "#8D99AE", 30); break;
       case "phase": {
-        this.ov.banner(ev.name, "Phase " + (ev.phase + 1), "warn");
+        this.ov.banner(ev.name, meldung("phase", { n: ev.phase + 1 }), "warn");
         fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
         R.shake(5, 0.35);
         this.buzz(40);
@@ -351,19 +348,19 @@ export class GameSession implements SceneState {
         if (ev.unit.startsWith("B")) profile.defeat(ev.unit);
         fx.boom(ev.x * CELL, ev.y * CELL, 2.4 * CELL, "#FFC93C");
         fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
-        this.ov.banner("Geschafft!", (this.c.units.get(ev.unit)?.name || "") + " ist hinüber.", "good");
+        this.ov.banner(meldung("bossBesiegt"), meldung("bossBesiegtSub", { name: this.c.units.get(ev.unit)?.name || "" }), "good");
         R.shake(6, 0.4);
         break;
       }
       case "kernschmelze": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); R.shake(6, 0.4); break;
       case "stun": {
         const t = this.towerById.get(ev.tower);
-        if (t) fx.text(t.x * CELL, t.y * CELL - 90, "Betäubt!", "#FFE066");
+        if (t) fx.text(t.x * CELL, t.y * CELL - 90, meldung("betaeubt"), "#FFE066");
         break;
       }
       case "stunBlocked": {
         const t = this.towerById.get(ev.tower);
-        if (t) { fx.ring(t.x * CELL, t.y * CELL - 30, "#8ECAE6", 60, 0.35, 5); fx.text(t.x * CELL, t.y * CELL - 90, "Geschützt", "#8ECAE6"); }
+        if (t) { fx.ring(t.x * CELL, t.y * CELL - 30, "#8ECAE6", 60, 0.35, 5); fx.text(t.x * CELL, t.y * CELL - 90, meldung("geschuetzt"), "#8ECAE6"); }
         break;
       }
       case "zap": case "arcs": {
@@ -424,20 +421,20 @@ export class GameSession implements SceneState {
       case "roundStart": {
         this.announced.clear();
         const pv = this.snap?.hud.preview;
-        const sub = pv?.boss ? "Boss im Anmarsch!" : pv?.waechter ? "Ein Wächter kommt!" : pv?.spezial ? "Spezialrunde" : "";
-        this.ov.banner("Runde " + ev.round, sub, pv?.boss || pv?.waechter ? "warn" : "");
+        const sub = pv?.boss ? meldung("bossKommt") : pv?.waechter ? meldung("waechterKommt") : pv?.spezial ? meldung("spezialrunde") : "";
+        this.ov.banner(meldung("runde", { n: ev.round }), sub, pv?.boss || pv?.waechter ? "warn" : "");
         this.hud.closePreview();
         break;
       }
       case "karte": this.mapEvent(ev.typ, ev.state); break;
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
-        if (!this.ended) this.ov.banner("Runde geschafft!", ev.heal > 0 ? `Herzbaum +${ev.heal}` : "", "small good");
+        if (!this.ended) this.ov.banner(meldung("rundeGeschafft"), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good");
         break;
       case "transfer": this.coopBar?.transfer(ev.from, ev.to, ev.n); break;
       case "adopt": {
         const who = this.owners?.get(ev.owner)?.name;
-        if (who) this.ov.toast(ev.owner === this.me ? "Du hast einen herrenlosen Turm übernommen." : `${who} hat einen herrenlosen Turm übernommen.`);
+        if (who) this.ov.toast(ev.owner === this.me ? meldung("adoptIch") : meldung("adoptAndere", { name: who }));
         break;
       }
       case "sieg": this.ended = true; setTimeout(() => this.finish("sieg"), 1200); break;
@@ -683,7 +680,7 @@ export class GameSession implements SceneState {
     if (this.coop && !this.coop.isHost) {
       // Gäste melden „Bereit“; Runden startet nur der Host (12.2)
       if (ph === "bau") this.coop.msg({ t: "ready", on: !this.myReady });
-      else if (ph === "kampf") this.ov.toast("Den Vorlauf bestimmt der Host.");
+      else if (ph === "kampf") this.ov.toast(meldung("vorlaufHost"));
       return;
     }
     if (ph === "bau") {
@@ -694,7 +691,7 @@ export class GameSession implements SceneState {
   }
 
   private cycleSpeed(): void {
-    if (this.coop && !this.coop.isHost) { this.ov.toast("Den Vorlauf bestimmt der Host."); return; }
+    if (this.coop && !this.coop.isHost) { this.ov.toast(meldung("vorlaufHost")); return; }
     const n = this.link.speed >= 3 ? 1 : this.link.speed + 1;
     this.link.setSpeed(n);
     this.speed = n;
@@ -702,7 +699,7 @@ export class GameSession implements SceneState {
   }
 
   private toggleAuto(): void {
-    if (this.coop && !this.coop.isHost) { this.ov.toast("Auto-Start bestimmt der Host."); return; }
+    if (this.coop && !this.coop.isHost) { this.ov.toast(meldung("autoStartHost")); return; }
     this.send({ c: "auto", p: this.me, on: !(this.snap?.hud.autoStart) });
   }
 
@@ -760,13 +757,13 @@ export class GameSession implements SceneState {
   private abilityGroup(i: number): void {
     const g = this.abilGroups[i];
     if (!g) return;
-    if (!g.ready.length) { this.ov.toast("Die Fähigkeit lädt noch."); return; }
+    if (!g.ready.length) { this.ov.toast(fehler("faehigkeitLaedt")); return; }
     this.ability(g.ready[0]);
   }
 
   private ability(id: number): void {
     const t = this.towerById.get(id);
-    if (this.coop && t && t.owner !== this.me) { this.ov.toast("Nur der Besitzer darf die Fähigkeit auslösen."); return; }
+    if (this.coop && t && t.owner !== this.me) { this.ov.toast(fehler("faehigkeitBesitzer")); return; }
     if (t && t.abilityPoint) {
       const def = this.c.tower.get(t.typ)!;
       const w = def.aktiv.wirkung as { radius?: number; streuung?: number };
@@ -1051,7 +1048,7 @@ export class GameSession implements SceneState {
       if (!g) { if (p.state === "drag") this.cancelPlace(); return; }
       if (!g.ok) {
         audio.play("ui_fehler");
-        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? `Noch ein paar Kerne fehlen: ${towerPrice(p.def, this.mode) - this.kerne} mehr, dann kann's losgehen.` : g.reason);
+        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: towerPrice(p.def, this.mode) - this.kerne }) : g.reason);
         if (p.state === "drag") this.cancelPlace(); else if (p.touch) this.ghost = null;
         return;
       }

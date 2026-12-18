@@ -1,6 +1,8 @@
 // Upgrade-Engine: rechnet aus Grundwerten und gekauften Upgrades die aktuellen Turmwerte.
 // Alle Upgrades sind kumulativ (9.1). Reihenfolge: Stufe 1 aller Pfade, dann Stufe 2 usw. (A vor B vor C).
 import type { AttackType, DamageType, EffectDef, PathId, StatKey, StatusId, StatusParams, TowerDef, UpgradeDef } from "./types";
+import { DAMAGE_TYPES } from "./types";
+import { TEXTS, fill } from "./texts";
 
 /** Bonus gegen bestimmte Ziele (z. B. Flieger ×2, Bosse +100 %, Hüllen ≥ 3 +1). */
 export interface BonusDef { faktor: number; plus: number }
@@ -92,13 +94,13 @@ export const KNOWN_BUFF = [
 ];
 export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
 
-const NUMERIC: StatKey[] = [
+export const NUMERIC: StatKey[] = [
   "reichweite", "minReichweite", "schaden", "rate", "durchschlag", "projektile", "faecher", "salve", "streuung",
   "projektilTempo", "flaeche", "dauer", "staerke", "sprunge", "sprungweite", "kegel", "ziele", "linie", "drehrate",
   "trefferRadius", "zoneRadius", "zoneDauer", "zoneIntervall", "zoneSchaden", "minenMax", "drohnen", "drohnenTempo",
   "drohnenReichweite", "zweitSchaden", "zweitRadius", "splitter", "splitterSchaden", "auraRadius", "kerneBonus",
 ];
-const TYPE_KEYS: StatKey[] = ["art", "zweitArt", "zoneArt"];
+export const TYPE_KEYS: StatKey[] = ["art", "zweitArt", "zoneArt"];
 
 /** Alle gekauften Upgrades in fester Ordnung (Stufe, dann Pfad). */
 export function ownedUpgrades(def: TowerDef, levels: Levels): UpgradeDef[] {
@@ -231,26 +233,129 @@ export function mergeStatus(prev: StatusParams, next: StatusParams): StatusParam
   return out;
 }
 
-/** Kurztext für Upgrade-Vorschau: welche Zahlen ändern sich? */
-export function statDiff(def: TowerDef, before: Levels, after: Levels): { key: string; label: string; vorher: string; nachher: string }[] {
-  const a = computeStats(def, before), b = computeStats(def, after);
-  const rows: { key: string; label: string; vorher: string; nachher: string }[] = [];
-  const label: Partial<Record<StatKey, string>> = {
-    reichweite: "Reichweite", schaden: "Schaden", rate: "Feuerrate", durchschlag: "Durchschlag", projektile: "Geschosse",
-    salve: "Salve", flaeche: "Fläche", projektilTempo: "Geschosstempo", sprunge: "Sprünge", sprungweite: "Sprungweite",
-    kegel: "Kegel", ziele: "Ziele", linie: "Linie", zoneRadius: "Zonenradius", zoneDauer: "Zonendauer", zoneSchaden: "Zonenschaden",
-    minenMax: "Minen", drohnen: "Drohnen", auraRadius: "Aura", zweitSchaden: "Zusatzschaden", splitter: "Splitter",
-  };
-  for (const k of Object.keys(label) as StatKey[]) {
-    const x = a[k as keyof TowerStats] as number, y = b[k as keyof TowerStats] as number;
-    if (Math.abs(x - y) > 1e-6) rows.push({ key: k, label: label[k]!, vorher: fmt(x), nachher: fmt(y) });
+/** Eine Zeile der Werteänderung: „Reichweite 3,2 → 3,7“. */
+export interface DiffRow { key: string; label: string; vorher: string; nachher: string }
+
+const W = TEXTS.werte;
+/** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
+const PCT_PARAM = new Set(["staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "bossDauer", "tempo", "rate"]);
+const SEC_PARAM = new Set(["dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach"]);
+const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis"]);
+const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
+const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
+/** Reihenfolge, in der eine neue Wirkung zusammengefasst wird (die zwei wichtigsten Werte). */
+const MAIN_PARAM = ["staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
+
+const num = (x: number) => (x >= 99 ? W.unbegrenzt : (Math.round(x * 100) / 100).toLocaleString("de-DE"));
+const pctTxt = (x: number, sign = false) => {
+  const v = Math.round(x * 100);
+  return fill(W.prozent, { n: (sign && v > 0 ? "+" : "") + (v < 0 ? "−" + Math.abs(v) : String(v)) });
+};
+const secTxt = (x: number) => fill(W.sekunden, { n: num(x) });
+const dmgName = (a: unknown) => (typeof a === "string" ? (DMG_LABEL[a] ?? a) : String(a));
+const DMG_LABEL: Record<string, string> = { stich: "Stich", wucht: "Wucht", energie: "Energie", hitze: "Hitze", frost: "Frost", saeure: "Säure", explosion: "Explosion", natur: "Natur" };
+const label = (tab: Record<string, string>, k: string) => tab[k] ?? k;
+
+/** Formatiert einen Parameterwert (Status, Spezial, Feld). */
+function paramTxt(k: string, v: unknown): string {
+  if (v === undefined || v === null) return "–";
+  if (typeof v === "boolean") return v ? W.ja : W.nein;
+  if (Array.isArray(v)) return v.map((x) => (k === "status" ? label(W.status, String(x)) : dmgName(x))).join("/");
+  if (typeof v === "string") return k === "art" ? dmgName(v) : v;
+  const n = Number(v);
+  if (k === "art") return dmgName(DAMAGE_TYPES[n] ?? String(n));
+  if (k === "faktor") return fill(W.mal, { n: num(n) });
+  if (k === "n") return fill(W.nter, { n: num(n) });
+  if (PCT_PARAM.has(k)) return pctTxt(n);
+  if (SEC_PARAM.has(k)) return secTxt(n);
+  return num(n);
+}
+
+/** Kurzfassung einer neuen Wirkung: die zwei wichtigsten Werte. */
+function summary(p: Record<string, unknown>): string {
+  const keys = Object.keys(p).filter((k) => typeof p[k] === "number" || typeof p[k] === "string" || Array.isArray(p[k]));
+  keys.sort((a, b) => rank(a) - rank(b));
+  const top = keys.slice(0, 2).map((k) => (k === "n" ? "" : label(W.param, k) + " ") + paramTxt(k, p[k]));
+  return top.length ? top.join(", ") : W.an;
+}
+const rank = (k: string) => { const i = MAIN_PARAM.indexOf(k); return i < 0 ? 99 : i; };
+
+/** Unterschiede zweier Parameter-Sätze (gleicher Status bzw. gleiches Spezialverhalten). */
+function paramRows(out: DiffRow[], key: string, name: string, a: Record<string, unknown> | undefined, b: Record<string, unknown> | undefined): void {
+  if (!b) return;
+  if (!a) { out.push({ key, label: name, vorher: W.aus, nachher: summary(b) }); return; }
+  for (const k of Object.keys(b)) {
+    if (JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
+    out.push({ key: key + "." + k, label: name + ": " + label(W.param, k), vorher: paramTxt(k, a[k]), nachher: paramTxt(k, b[k]) });
   }
-  if (!a.erkennung && b.erkennung) rows.push({ key: "erkennung", label: "Erkennung", vorher: "nein", nachher: "ja" });
-  if (!a.trifftLuft && b.trifftLuft) rows.push({ key: "luft", label: "Trifft Flieger", vorher: "nein", nachher: "ja" });
-  const rateBuff = (s: TowerStats) => Number(s.buff.rate || 0);
-  if (rateBuff(a) !== rateBuff(b)) rows.push({ key: "buffRate", label: "Rate-Bonus", vorher: pct(rateBuff(a)), nachher: pct(rateBuff(b)) });
+}
+
+function buffTxt(k: string, v: unknown): string {
+  if (v === undefined) return "–";
+  if (typeof v === "boolean") return v ? W.ja : W.nein;
+  if (typeof v === "string") return k === "filter" ? label(W.filter, v) : v;
+  const n = Number(v);
+  if (PCT_BUFF.has(k)) return pctTxt(n, true);
+  if (k === "jederN") return fill(W.nter, { n: num(n) });
+  if (k === "radius") return num(n);
+  return (n > 0 ? "+" : "") + num(n);
+}
+
+/** Alle sichtbaren Unterschiede zweier Turmwerte, in fester Reihenfolge (Zahlen zuerst). */
+export function diffStats(a: TowerStats, b: TowerStats): DiffRow[] {
+  const rows: DiffRow[] = [];
+  for (const k of NUMERIC) {
+    const x = a[k as keyof TowerStats] as number, y = b[k as keyof TowerStats] as number;
+    if (Math.abs(x - y) < 1e-6) continue;
+    const f = PCT_STAT.has(k) ? (v: number) => pctTxt(v, true) : SEC_STAT.has(k) ? secTxt : num;
+    rows.push({ key: k, label: label(W.stat, k), vorher: f(x), nachher: f(y) });
+  }
+  for (const k of TYPE_KEYS) {
+    const x = a[k as keyof TowerStats], y = b[k as keyof TowerStats];
+    if (x !== y) rows.push({ key: k, label: label(W.stat, k), vorher: dmgName(x), nachher: dmgName(y) });
+  }
+  if (a.erkennung !== b.erkennung) rows.push({ key: "erkennung", label: W.stat.erkennung, vorher: a.erkennung ? W.ja : W.nein, nachher: b.erkennung ? W.ja : W.nein });
+  if (a.trifftLuft !== b.trifftLuft) rows.push({ key: "luft", label: W.stat.trifftLuft, vorher: a.trifftLuft ? W.ja : W.nein, nachher: b.trifftLuft ? W.ja : W.nein });
+  for (const f of b.flags) if (!a.flags.has(f)) rows.push({ key: "flag." + f, label: label(W.flag, f), vorher: W.nein, nachher: W.ja });
+  for (const [map, pre] of [[b.status, a.status], [b.zoneStatus, a.zoneStatus]] as const) {
+    for (const [id, p] of map) paramRows(rows, "status." + id, label(W.status, id), pre.get(id) as Record<string, unknown> | undefined, p as Record<string, unknown>);
+  }
+  for (const [id, p] of b.spezial) paramRows(rows, "spezial." + id, label(W.spezial, id), a.spezial.get(id), p);
+  for (const k of Object.keys(b.buff)) {
+    if (a.buff[k] === b.buff[k]) continue;
+    rows.push({ key: "buff." + k, label: label(W.buff, k), vorher: buffTxt(k, a.buff[k]), nachher: buffTxt(k, b.buff[k]) });
+  }
+  for (const k of Object.keys(b.feld)) {
+    if (a.feld[k] === b.feld[k]) continue;
+    const t = (v: unknown) => (v === undefined ? "–" : typeof v === "boolean" ? (v ? W.ja : W.nein) : k === "tempo" ? pctTxt(-Number(v)) : k === "aurenRadius" ? fill(W.mal, { n: num(Number(v)) }) : k === "markierenNach" ? secTxt(Number(v)) : num(Number(v)));
+    rows.push({ key: "feld." + k, label: label(W.feld, k), vorher: t(a.feld[k]), nachher: t(b.feld[k]) });
+  }
+  for (const [k, v] of b.boni) {
+    const o = a.boni.get(k) || { faktor: 1, plus: 0 };
+    const name = W.stat.schaden + " " + label(W.bonus, k);
+    if (o.faktor !== v.faktor) rows.push({ key: "bonus." + k, label: name, vorher: fill(W.mal, { n: num(o.faktor) }), nachher: fill(W.mal, { n: num(v.faktor) }) });
+    if (o.plus !== v.plus) rows.push({ key: "bonusPlus." + k, label: name, vorher: "+" + num(o.plus), nachher: "+" + num(v.plus) });
+  }
   return rows;
 }
 
-const fmt = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
-const pct = (x: number) => "+" + Math.round(x * 100) + " %";
+/** Werteänderung beim Kauf (Vorschau im Turm-Panel). */
+export function statDiff(def: TowerDef, before: Levels, after: Levels): DiffRow[] {
+  return diffStats(computeStats(def, before), computeStats(def, after));
+}
+
+/** Höchstens so viele Werte stehen in der Klammer eines Upgrade-Texts. */
+export const UPGRADE_NOTE_ROWS = 3;
+
+/** Klammer am Ende eines Upgrade-Texts (17.3): Änderung, wenn nur dieser Pfad bis zu dieser Stufe gekauft ist. */
+export function upgradeNote(def: TowerDef, p: PathId, stufe: number): string {
+  const before: Levels = { A: 0, B: 0, C: 0, [p]: stufe - 1 } as Levels;
+  const after: Levels = { ...before, [p]: stufe };
+  const rows = statDiff(def, before, after).slice(0, UPGRADE_NOTE_ROWS);
+  return "(" + rows.map((r) => `${r.label} ${r.vorher} → ${r.nachher}`).join("; ") + ")";
+}
+
+/** Upgrade-Text ohne die angehängte Klammer. */
+export function upgradeBaseText(text: string): string {
+  return text.replace(/\s*\([^()]*→[^()]*\)\s*$/, "");
+}

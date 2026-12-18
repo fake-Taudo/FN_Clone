@@ -10,6 +10,8 @@ import { isProp } from "../packages/client/src/render/props";
 import { buildAbilities } from "./lib/abilities";
 import { readAll, readJson, type RawData } from "./lib/dataFiles";
 import { checkMusic } from "./lib/music";
+import { checkTexts } from "./lib/texts";
+import { upgradeTextMismatches } from "./upgrade-texts";
 import { upgradeSound } from "../packages/client/src/audio/sfx";
 
 export interface Report { errors: string[]; checked: string[] }
@@ -29,7 +31,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["enemies.json", d.enemies, "enemies.schema.json"],
     ["modes.json", d.modes, "modes.schema.json"],
     ["balance.json", d.balance, "balance.schema.json"],
-    ["texts.json", d.texts, "texts.schema.json"],
+    ["texts.de.json", d.texts, "texts.schema.json"],
     ["progression.json", d.progression, "progression.schema.json"],
     ["blocklist.json", d.blocklist, "blocklist.schema.json"],
     ["music.json", d.music, "music.schema.json"],
@@ -172,6 +174,9 @@ export function validateData(d: RawData = readAll()): Report {
   if (!d.maps.some((m) => m.level === 1)) errors.push("Mindestens eine Karte muss ab Level 1 spielbar sein");
   // Musik (14.4): ein Stück je Karte plus Menü, passend zur Karte, nur bekannte Instrumente
   errors.push(...checkMusic(d.music as never, d.maps));
+  // Texte (17.2/17.3): Abdeckung und Mindestmengen; Upgrade-Texte mit Zahlenänderung in Klammern
+  errors.push(...checkTexts(d));
+  for (const m of upgradeTextMismatches(d.towers)) errors.push(`${m.id}: Upgrade-Text ohne passende Zahlenänderung (npm run upgrade-texte -- --write)`);
   return { errors, checked };
 }
 

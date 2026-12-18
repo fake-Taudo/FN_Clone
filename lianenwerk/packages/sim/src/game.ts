@@ -7,7 +7,8 @@ import { applyStatus, deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, type TargetMode } from "./entities";
-import { FOOTPRINT, MapRuntime, PLACE_TEXT, snap, type PlaceReason } from "./map";
+import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
+import { TEXTS, fehler } from "./texts";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
@@ -267,19 +268,19 @@ export class Game {
 
   command(cmd: Command): CommandResult {
     const p = this.player(cmd.p);
-    if (!p) return fail("spieler", "Unbekannter Spieler.");
-    if (this.phase === "sieg" || this.phase === "niederlage") return fail("ende", "Die Partie ist vorbei.");
+    if (!p) return fail("spieler", fehler("spieler"));
+    if (this.phase === "sieg" || this.phase === "niederlage") return fail("ende", fehler("ende"));
     switch (cmd.c) {
       case "place": {
         const def = this.c.tower.get(cmd.tower);
-        if (!def) return fail("turm", "Diesen Turm gibt es nicht.");
-        if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", "Diesen Turm hast du noch nicht freigeschaltet.");
-        if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", "Ungültiger Ort.");
+        if (!def) return fail("turm", fehler("turmUnbekannt"));
+        if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
+        if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
         const x = snap(cmd.x), y = snap(cmd.y);
         const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
-        if (reason) return fail(reason, PLACE_TEXT[reason]);
+        if (reason) return fail(reason, TEXTS.platzieren.lang[reason]);
         const price = this.priceAt(def, x, y);
-        if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
+        if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         const t = new Tower();
         t.id = this.nextTowerId++;
         t.def = def;
@@ -303,14 +304,14 @@ export class Game {
       }
       case "upgrade": {
         const t = this.towerById(cmd.id);
-        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
+        if (!t) return fail("turm", fehler("turmWeg"));
         const helper = t.owner !== p.id;
-        if (helper && !(t.shared && t.owner)) return fail("besitz", t.owner ? "Das ist nicht dein Turm. Der Besitzer kann Hilfe erlauben." : "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.");
+        if (helper && !(t.shared && t.owner)) return fail("besitz", fehler(t.owner ? "nichtDeinTurmHilfe" : "herrenlos"));
         const can = canUpgradePath(t.levels, cmd.path);
-        if (!can.ok) return fail(can.grund!, can.grund === "max" ? "Dieser Pfad ist schon voll ausgebaut." : "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.");
+        if (!can.ok) return fail(can.grund!, fehler(can.grund === "max" ? "pfadVoll" : "pfadGesperrt"));
         const stufe = t.levels[cmd.path] + 1;
         const price = this.upgradeCost(t, cmd.path, stufe);
-        if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
+        if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         const hadAbility = t.abilityUnlocked;
         t.levels = { ...t.levels, [cmd.path]: stufe };
         t.invested += price;
@@ -330,9 +331,9 @@ export class Game {
       }
       case "sell": {
         const i = this.towers.findIndex((x) => x.id === cmd.id);
-        if (i < 0) return fail("turm", "Diesen Turm gibt es nicht mehr.");
+        if (i < 0) return fail("turm", fehler("turmWeg"));
         const t = this.towers[i];
-        if (t.owner !== p.id) return fail("besitz", "Das ist nicht dein Turm.");
+        if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
         const value = this.sellFor(t);
         this.towers.splice(i, 1);
         // eigene Minen verschwinden mit dem Turm
@@ -346,9 +347,9 @@ export class Game {
       }
       case "target": {
         const t = this.towerById(cmd.id);
-        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner !== p.id && !(t.shared && t.owner)) return fail("besitz", "Das ist nicht dein Turm.");
-        if (!targetModesFor(t).includes(cmd.mode)) return fail("modus", "Unbekannter Zielmodus.");
+        if (!t) return fail("turm", fehler("turmWeg"));
+        if (t.owner !== p.id && !(t.shared && t.owner)) return fail("besitz", fehler("nichtDeinTurm"));
+        if (!targetModesFor(t).includes(cmd.mode)) return fail("modus", fehler("zielmodus"));
         t.target = cmd.mode;
         if (cmd.mode === "manuell" && Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) { t.aimX = cmd.x!; t.aimY = cmd.y!; }
         this.towerVersion++;
@@ -356,20 +357,20 @@ export class Game {
       }
       case "ability": {
         const t = this.towerById(cmd.id);
-        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner !== p.id) return fail("besitz", "Nur der Besitzer darf die Fähigkeit auslösen.");
-        if (!t.abilityUnlocked) return fail("gesperrt", "Die Fähigkeit kommt mit Stufe 4.");
-        if (t.abilityCd > 0) return fail("abklingen", "Die Fähigkeit lädt noch.");
-        if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", "Wähle einen Zielpunkt.");
+        if (!t) return fail("turm", fehler("turmWeg"));
+        if (t.owner !== p.id) return fail("besitz", fehler("faehigkeitBesitzer"));
+        if (!t.abilityUnlocked) return fail("gesperrt", fehler("faehigkeitGesperrt"));
+        if (t.abilityCd > 0) return fail("abklingen", fehler("faehigkeitLaedt"));
+        if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
         activate(this, t, cmd.x, cmd.y);
         this.stats.faehigkeiten++;
         return { ok: true };
       }
       case "clear": {
         const o = this.map.def.hindernisse.find((x) => x.id === cmd.obstacle);
-        if (!o || this.removed.has(o.id) || this.clearing.some((x) => x.id === o.id)) return fail("hindernis", "Das ist schon weg.");
+        if (!o || this.removed.has(o.id) || this.clearing.some((x) => x.id === o.id)) return fail("hindernis", fehler("hindernisWeg"));
         const price = this.obstaclePrice(o.preis, p.id);
-        if (p.kerne < price) return fail("kerne", `Noch ein paar Kerne fehlen: ${price - p.kerne} mehr, dann kann's losgehen.`);
+        if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         this.spend(p, price);
         this.stats.hindernisse++;
         this.clearing.push({ id: o.id, t: 1.5, owner: p.id });
@@ -377,7 +378,7 @@ export class Game {
         return { ok: true };
       }
       case "start": {
-        if (this.phase !== "bau") return fail("laeuft", "Die Runde läuft schon.");
+        if (this.phase !== "bau") return fail("laeuft", fehler("rundeLaeuft"));
         this.startRound();
         return { ok: true };
       }
@@ -388,18 +389,18 @@ export class Game {
       }
       case "share": {
         const t = this.towerById(cmd.id);
-        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner !== p.id) return fail("besitz", "Nur der Besitzer kann Hilfe erlauben.");
+        if (!t) return fail("turm", fehler("turmWeg"));
+        if (t.owner !== p.id) return fail("besitz", fehler("hilfeBesitzer"));
         t.shared = !!cmd.on;
         this.towerVersion++;
         return { ok: true };
       }
       case "transfer": {
         const to = this.player(cmd.to);
-        if (!to || to.id === p.id) return fail("empfaenger", "Diesen Mitspieler gibt es nicht.");
+        if (!to || to.id === p.id) return fail("empfaenger", fehler("empfaenger"));
         const n = Math.floor(Number(cmd.n));
-        if (!Number.isFinite(n) || n <= 0) return fail("betrag", "Wähle einen Betrag.");
-        if (n > p.kerne) return fail("kerne", "So viele Kerne hast du nicht.");
+        if (!Number.isFinite(n) || n <= 0) return fail("betrag", fehler("betrag"));
+        if (n > p.kerne) return fail("kerne", fehler("kerneZuWenig"));
         p.kerne -= n;
         to.kerne += n;
         this.contrib(p.id).gesendet += n;
@@ -409,8 +410,8 @@ export class Game {
       }
       case "adopt": {
         const t = this.towerById(cmd.id);
-        if (!t) return fail("turm", "Diesen Turm gibt es nicht mehr.");
-        if (t.owner) return fail("besitz", "Dieser Turm hat schon einen Besitzer.");
+        if (!t) return fail("turm", fehler("turmWeg"));
+        if (t.owner) return fail("besitz", fehler("hatBesitzer"));
         t.owner = p.id;
         t.shared = false;
         this.towersChanged();
@@ -418,7 +419,7 @@ export class Game {
         return { ok: true };
       }
       case "debug": {
-        if (!this.debug) return fail("debug", "Nicht erlaubt.");
+        if (!this.debug) return fail("debug", fehler("nichtErlaubt"));
         return this.debugCommand(p, cmd.op, cmd.n);
       }
     }
@@ -460,7 +461,7 @@ export class Game {
     }
     const nr = Math.max(1, Math.min(this.c.bosses.length, Math.floor(n ?? (this.mode.bosse.findIndex((r) => r >= this.round) + 1 || 1))));
     const def = this.c.units.get(this.c.bosses.find((b) => b.nummer === nr)?.id || "");
-    if (!def) return fail("boss", "Diesen Boss gibt es nicht.");
+    if (!def) return fail("boss", fehler("bossUnbekannt"));
     if (this.phase === "bau") this.startRound();
     const e = this.makeEnemy(def, [], spawnPaths(this.map.def)[0], 0);
     this.events.push({ k: "spawn", id: e.id, unit: def.id }, { k: "bossIn", id: e.id, unit: def.id });

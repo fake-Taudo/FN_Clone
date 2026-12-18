@@ -4,7 +4,7 @@ import "./style.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
-import texts from "@data/texts.json";
+import { TEXTS } from "@sim/texts";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
@@ -45,7 +45,7 @@ function setBoot(k: number): void {
 
 /** Ladetipp mit Ranka (13.1 Nr. 1). */
 function bootTip(): void {
-  const tips = texts.ranka.ladetipps;
+  const tips = TEXTS.ranka.ladetipps;
   const el = document.getElementById("boot-tip");
   if (!el) return;
   const face = document.createElement("span");

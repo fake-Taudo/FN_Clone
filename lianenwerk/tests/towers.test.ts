@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Game } from "@sim/game";
 import type { Tower } from "@sim/entities";
 import type { PathId, TowerDef } from "@sim/types";
+import { upgradeBaseText } from "@sim/towerStats";
 import { arena, fixtureContent, spawn } from "./fixtures";
 
 const c = fixtureContent();
@@ -85,7 +86,8 @@ describe("Alle Türme", () => {
         for (const u of t.pfade[p]) {
           expect(ids.has(u.id)).toBe(false);
           ids.add(u.id);
-          expect(u.text.length).toBeLessThanOrEqual(90);
+          expect(upgradeBaseText(u.text).length).toBeLessThanOrEqual(90);
+          expect(u.text).toMatch(/\([^()]*→[^()]*\)$/);
           expect(u.effekte.length).toBeGreaterThan(0);
         }
       }

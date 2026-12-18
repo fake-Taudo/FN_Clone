@@ -1,5 +1,6 @@
 // HUD in der Partie (13.2): Leben, Kerne, Runde; Pause, Vorlauf, Auto-Start, Info; Los!-Knopf mit Vorschau.
 import type { Content } from "@sim/content";
+import { fill, tooltip } from "@sim/texts";
 import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
@@ -50,27 +51,27 @@ export class HudView {
   constructor(private c: Content, private act: HudActions) {
     this.livesEl = h("b", { class: "num" });
     this.shieldEl = h("small", { class: "lives-shield", attrs: { hidden: "" } });
-    this.livesBox = h("div", { class: "pill pill-lives", title: "Leben des Herzbaums" }, h("span", { html: icon("herz") }), this.livesEl, this.shieldEl);
+    this.livesBox = h("div", { class: "pill pill-lives", title: tooltip("leben") }, h("span", { html: icon("herz") }), this.livesEl, this.shieldEl);
     this.kerneEl = h("b", { class: "num" });
     this.roundEl = h("b", { class: "num" });
     this.kerne = new Counter(this.kerneEl);
     const tl = h("div", { class: "hud-tl" },
       this.livesBox,
-      h("div", { class: "pill pill-kerne", title: "Kerne" }, h("span", { html: icon("kern") }), this.kerneEl),
-      h("div", { class: "pill pill-round", title: "Runde" }, h("span", { html: icon("runde") }), this.roundEl),
+      h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("kern") }), this.kerneEl),
+      h("div", { class: "pill pill-round", title: tooltip("runde") }, h("span", { html: icon("runde") }), this.roundEl),
     );
-    this.pauseBtn = button("round-btn", icon("pause"), () => act.pause(), "Pause (P)");
-    this.speedBtn = button("round-btn speed", `<span class="spd">×1</span>`, () => act.speed(), "Vorlauf (F)");
-    this.autoBtn = button("round-btn auto", icon("auto"), () => act.auto(), "Auto-Start (A)");
-    const infoBtn = button("round-btn", icon("info"), () => act.info(), "Karteninfo");
+    this.pauseBtn = button("round-btn", icon("pause"), () => act.pause(), tooltip("pause"));
+    this.speedBtn = button("round-btn speed", `<span class="spd">×1</span>`, () => act.speed(), tooltip("vorlauf"));
+    this.autoBtn = button("round-btn auto", icon("auto"), () => act.auto(), tooltip("autoStart"));
+    const infoBtn = button("round-btn", icon("info"), () => act.info(), tooltip("karteninfo"));
     const tr = h("div", { class: "hud-tr" }, this.pauseBtn, this.speedBtn, this.autoBtn, infoBtn);
 
     this.goLabel = h("span", { class: "go-label", text: "Los!" });
     this.goRing = h("i", { class: "go-ring" });
-    this.goBtn = button("go-btn", "", () => act.start(), "Runde starten (Leertaste)");
+    this.goBtn = button("go-btn", "", () => act.start(), tooltip("los"));
     this.goBtn.append(this.goRing, h("span", { class: "go-ic", html: icon("weiter") }), this.goLabel);
     this.chipList = h("div", { class: "chip-list" });
-    this.chips = h("button", { class: "chips", attrs: { type: "button", "aria-label": "Rundenvorschau" } });
+    this.chips = h("button", { class: "chips", attrs: { type: "button", "aria-label": tooltip("vorschau") } });
     this.chips.addEventListener("click", (e) => { e.stopPropagation(); this.chipList.classList.toggle("open"); });
     const bl = h("div", { class: "hud-bl" }, this.goBtn, h("div", { class: "chip-wrap" }, this.chips, this.chipList));
     this.bossName = h("b", { class: "bb-name" });
@@ -96,7 +97,7 @@ export class HudView {
       this.bossEl.querySelector(".bb-ic")!.innerHTML = icon(b.kind === "boss" ? "boss" : "waechter");
       this.bossName.textContent = b.name;
       this.bossPhase.textContent = b.phaseName ? `Phase ${b.phase + 1}: ${b.phaseName}` : "";
-      this.bossImmun.innerHTML = b.immun.map((a) => `<span title="Immun gegen ${DMG_NAME[a] || a}">${icon(a)}</span>`).join("");
+      this.bossImmun.innerHTML = b.immun.map((a) => `<span title="${fill(tooltip("immunGegen"), { art: DMG_NAME[a] || a })}">${icon(a)}</span>`).join("");
       this.bossMarks.innerHTML = b.marks.map((m) => `<i style="left:${(m * 100).toFixed(1)}%"></i>`).join("");
       if (fresh) this.bossLagK = 1;
       else { this.bossEl.classList.remove("phase-hit"); void this.bossEl.offsetWidth; this.bossEl.classList.add("phase-hit"); }
@@ -115,9 +116,9 @@ export class HudView {
       b.classList.toggle("locked", guest);
       b.setAttribute("aria-disabled", String(guest));
     }
-    this.speedBtn.title = guest ? "Vorlauf bestimmt der Host" : "Vorlauf (F)";
-    this.autoBtn.title = guest ? "Auto-Start bestimmt der Host" : "Auto-Start (A)";
-    this.pauseBtn.title = guest ? "Menü (P)" : "Pause (P)";
+    this.speedBtn.title = tooltip(guest ? "vorlaufHost" : "vorlauf");
+    this.autoBtn.title = tooltip(guest ? "autoStartHost" : "autoStart");
+    this.pauseBtn.title = tooltip(guest ? "menue" : "pause");
     this.last.phase = "";
     this.last.paused = !this.last.paused;
   }
@@ -130,14 +131,14 @@ export class HudView {
       if (L.lives > d.lives) { this.livesBox.classList.remove("hurt"); void this.livesBox.offsetWidth; this.livesBox.classList.add("hurt"); }
       this.livesEl.textContent = String(d.lives);
       this.livesBox.classList.toggle("low", d.lives <= d.maxLives * 0.25);
-      this.livesBox.title = `Leben des Herzbaums: ${d.lives} von höchstens ${d.maxLives}`;
+      this.livesBox.title = fill(tooltip("lebenDetail"), { n: d.lives, max: d.maxLives });
       L.lives = d.lives; L.maxLives = d.maxLives;
     }
     if (L.shield !== d.heartShield) {
       L.shield = d.heartShield;
       this.shieldEl.hidden = d.heartShield <= 0;
       this.shieldEl.textContent = "+" + d.heartShield;
-      this.shieldEl.title = `Schild: fängt die nächsten ${d.heartShield} Leben ab`;
+      this.shieldEl.title = fill(tooltip("schild"), { n: d.heartShield });
     }
     this.updateBoss(d.boss);
     if (L.round !== d.round || L.rounds !== d.rounds) { this.roundEl.textContent = `${d.round}/${d.rounds}`; L.round = d.round; L.rounds = d.rounds; }
@@ -160,8 +161,8 @@ export class HudView {
       this.goLabel.textContent = fight ? "×" + speed : idle;
       this.goBtn.querySelector(".go-ic")!.innerHTML = icon(fight ? "vorlauf" : guest ? "haken" : "weiter");
       this.goBtn.title = guest
-        ? (fight ? "Vorlauf bestimmt der Host" : "Dem Host zeigen, dass du bereit bist (Leertaste)")
-        : fight ? "Vorlauf wechseln (F)" : "Runde starten (Leertaste)";
+        ? tooltip(fight ? "vorlaufHost" : "losGast")
+        : tooltip(fight ? "vorlaufWechseln" : "los");
     }
     const autoT = d.phase === "bau" && d.autoStart ? d.autoStartT : 0;
     if (Math.abs(L.autoT - autoT) > 0.02) {

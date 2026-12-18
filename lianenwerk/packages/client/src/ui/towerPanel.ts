@@ -5,8 +5,9 @@ import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { PathId, TowerDef } from "@sim/types";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
+import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
-import { computeStats, statDiff } from "@sim/towerStats";
+import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
 import { DMG_NAME } from "./names";
 import { drawTowerIcon, PATH_COLOR } from "../render/towerArt";
 import { button, fmtInt, h } from "./dom";
@@ -138,7 +139,7 @@ export class TowerPanel {
       const row = h("div", { class: "tp-targets", attrs: { role: "radiogroup", "aria-label": "Zielmodus" } });
       if (v.targetModes.length > 4) row.classList.add("many");
       for (const m of v.targetModes) {
-        const btn = button("tp-tgt" + (v.target === m ? " on" : "") + (tune ? "" : " ro"), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); }, "Ziel: " + TARGET_NAME[m] + " (Tab)");
+        const btn = button("tp-tgt" + (v.target === m ? " on" : "") + (tune ? "" : " ro"), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); }, fill(tooltip("zielModus"), { name: TARGET_NAME[m], text: TEXTS.tooltips[("ziel_" + m) as "ziel_erster"] ?? "" }));
         btn.setAttribute("role", "radio");
         btn.setAttribute("aria-checked", String(v.target === m));
         row.append(btn);
@@ -200,7 +201,7 @@ export class TowerPanel {
     const sell = button("tp-sell" + (sellArmed ? " armed" : ""), icon("verkaufen") + `<span>${sellArmed ? "Wirklich?" : "Verkaufen"}</span><b>+${fmtInt(v.sell)}</b>`, () => {
       if (maxTier >= 4 && !sellArmed) { this.arm("sell"); return; }
       this.act.sell(v.id);
-    }, "Verkaufen (Entf)");
+    }, tooltip("verkaufen"));
     if (mine) foot.append(sell);
     if (co && mine && this.act.share) {
       const sh = button("tp-share" + (v.shared ? " on" : ""), `<i class="sw"></i><span>Mitspieler dürfen helfen</span>`, () => this.act.share!(v.id, !v.shared), "Mitspieler dürfen hier Upgrades mit eigenem Geld kaufen und den Zielmodus ändern");
@@ -266,7 +267,7 @@ export class TowerPanel {
     if (!this.mine(v)) { this.act.toast(this.notYours(v)); return; }
     const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "sell";
-    if (maxTier >= 4 && !armedHere) { this.arm("sell"); this.act.toast("Stufe 4 oder höher: Zum Verkaufen nochmal drücken."); return; }
+    if (maxTier >= 4 && !armedHere) { this.arm("sell"); this.act.toast(meldung("verkaufBestaetigen")); return; }
     this.act.sell(v.id);
   }
 
@@ -282,7 +283,8 @@ export class TowerPanel {
     this.preview.style.setProperty("--pc", PATH_COLOR[p]);
     this.preview.append(
       h("div", { class: "pv-name", html: `${icon(up.icon, "pv-ic")}<b>${p}${lv + 1}</b> ${esc(up.name)}` }),
-      h("p", { class: "pv-text", text: up.text }),
+      // Mit Vorschau-Liste ohne die Klammer: die Liste zeigt die Änderung für genau diesen Turm (alle Pfade eingerechnet).
+      h("p", { class: "pv-text", text: rows.length ? upgradeBaseText(up.text) : up.text }),
     );
     if (rows.length) {
       const ul = h("ul", { class: "pv-diff" });

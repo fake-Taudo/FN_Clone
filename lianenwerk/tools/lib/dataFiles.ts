@@ -37,7 +37,7 @@ export function readAll(): RawData {
     enemies: readJson("enemies.json"),
     modes: readJson("modes.json"),
     balance: readJson("balance.json"),
-    texts: readJson("texts.json"),
+    texts: readJson("texts.de.json"),
     progression: readJson("progression.json"),
     blocklist: readJson("blocklist.json"),
     abilities: existsSync(join(DATA_DIR, "abilities.json")) ? readJson("abilities.json") : undefined,

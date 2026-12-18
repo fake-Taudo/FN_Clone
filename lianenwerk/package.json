@@ -22,7 +22,8 @@
     "maps:gen": "tsx tools/mapgen/gen.ts",
     "build:server": "node tools/build-server.mjs",
     "server": "node dist-server/server.cjs",
-    "dev:server": "tsx packages/server/src/index.ts"
+    "dev:server": "tsx packages/server/src/index.ts",
+    "upgrade-texte": "tsx tools/upgrade-texts.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

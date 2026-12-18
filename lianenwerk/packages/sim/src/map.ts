@@ -45,20 +45,9 @@ export function effectCycle(e: MapEffectDef, mapT: number): CycleState | null {
   return tm ? cycleAt(mapT, tm.zyklus, tm.dauer, tm.vor, tm.nach) : null;
 }
 
-export type PlaceReason = "weg" | "turm" | "hindernis" | "deko" | "rand" | "wasser" | "land" | "herzbaum" | "kerne" | "gelaende";
+export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasser", "land", "herzbaum", "kerne", "gelaende"] as const;
+export type PlaceReason = (typeof PLACE_REASONS)[number];
 
-export const PLACE_TEXT: Record<PlaceReason, string> = {
-  weg: "Hier ist der Weg im Weg. Stell den Turm etwas daneben.",
-  turm: "Zu nah an einem anderen Turm.",
-  hindernis: "Da steht noch etwas. Räum es erst weg.",
-  deko: "Hier wächst schon etwas. Such dir einen freien Platz.",
-  rand: "So nah am Rand passt der Turm nicht hin.",
-  wasser: "Nur auf Wasser.",
-  land: "Nur an Land.",
-  herzbaum: "Der Herzbaum braucht seinen Platz.",
-  kerne: "Nicht genug Kerne.",
-  gelaende: "Hier gibt es keinen Baugrund.",
-};
 
 export interface Blocker { x: number; y: number; r: number }
 
