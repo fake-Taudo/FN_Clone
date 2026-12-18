@@ -300,3 +300,43 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
   - Mischregeln und Klangbausteine;
   - Vollständigkeit des Effektkatalogs und des Pegelausgleichs;
   - Engine, Musik-Spieler und Spielereignisse mit einem Ersatz-AudioContext.
+
+## Phase 9 · Politur (fertig)
+
+- 2026-12-18: Zentrale Texte (Phase 9a):
+  - `data/texts.de.json` mit Schema: 70 Ladetipps, 87 Ranka-Sprüche in 18 Gruppen, 9 Tutorial-Schritte, 39 Kontext-Hinweise, 27 Fehler, 27 Tooltips, dazu Karteneffekte, Platzierungsgründe, Meldungen und Werte-Beschriftungen.
+  - Prüfung auf Mindestmengen und Abdeckung (Schadensarten, Kartenregeln, Bosse, Wächter, Zielmodi, Hinweis-Icons).
+  - Upgrade-Texte enden mit der berechneten Zahlenänderung in Klammern; die Upgrade-Vorschau zeigt auch Status-, Spezial-, Buff- und Bonus-Änderungen.
+- 2026-12-18: Ranka in der Partie (Phase 9b):
+  - Situative Sprüche mit Abstand, Boss-Vorwarnung eine Runde vorher, Auftritte von Bossen und Wächtern, Spezialrunden, knappe Leben, Stufe 5, Fähigkeiten.
+  - Kontext-Hinweise einmalig je Profil, höchstens einer alle 20 s.
+  - Einstellungen → Spiel: Ranka-Tipps, Hinweise wieder zeigen, Tutorial wiederholen.
+- 2026-12-18: Tutorial (Phase 9c):
+  - 9 Schritte auf M01 Leicht mit festem Seed, Spotlight-Ring und Ranka-Karte; weiter erst nach der passenden Handlung.
+  - Überspringen mit Rückfrage, wiederholbar, Belohnung einmalig bis Level 2.
+  - Speichert nicht und löscht keinen echten Spielstand; eigene Pausentexte.
+- 2026-12-18: VFX nach Katalog (Phase 9d):
+  - Treffer je Schadensart, Explosionen in drei Größen, Statussymbole (höchstens 3 + „+“, Säure-Stapelpunkte), Auren als pulsierende Ringe, Gefahrenring der Kernschmelze.
+  - Boss-Warnmarker mit Countdown über den Zieltürmen (Ziele stehen 3 s vorher fest), Warnton.
+  - Boss-Tod mit Zeitlupe (nur Solo) und Konfetti; Partikel-Vorrang für Boss-Effekte; Drossel für Treffer-Effekte.
+- 2026-12-18: Animationen und Übergänge (Phase 9e):
+  - Boss-Auftritt als Karte (per Tippen überspringbar), Münzbogen beim Verkauf, Morph des Start-Knopfs, weiche Bildschirmwechsel.
+  - Ranka im Hauptmenü: grüßt einmal pro Sitzung und erzählt beim Antippen Sprüche.
+- 2026-12-18: Prüfung und Abschluss (Phase 9f):
+  - `npm run check` grün.
+  - Mit Playwright auf dem Produktions-Build geprüft, Desktop 1280 × 720 und iPhone 13 quer, ohne Konsolenfehler: Menü, Einstellungen, Tutorial-Start und Überspringen, Kartenwahl, Partie, Pause, Zurück zur Kartenwahl, Fehlerbildschirm „Speicher voll“.
+  - Auf dem Dev-Server: Tutorial komplett in 9 Schritten bis Level 2, Boss-Auftritt, Münzbogen, Morph, Menü-Ranka, Warnmarker in einer echten Bossrunde.
+  - Gefunden und behoben:
+    - „Neu starten“ und das Ende des Tutorials hätten einen echten Spielstand von M01 Leicht gelöscht.
+    - Die Pausentexte im Tutorial versprachen Speichern.
+    - „1 Hinweise schon gesehen“.
+    - Große Explosionen verdeckten als volle gelbe Scheibe die Türme.
+    - Die Morph-Animation des Start-Knopfs lief trotz „Bewegung reduzieren“.
+    - Die neue Verkaufs-Münze hätte über einen gleichnamigen CSS-Klassennamen die Münze beim Kerne-Senden im Koop verformt.
+    - Im Menü auf dem Handy verdeckte Rankas Blase die Unterzeile.
+    - Ranka-Sprüche konnten sich an der Grenze zweier Mischdurchgänge direkt wiederholen.
+- Tests: 348/348 grün. Neu sind 28 Tests:
+  - 5 zu Texten (Mindestmengen, Platzhalter, Prüfung) und Upgrade-Texten;
+  - 10 zu Ranka (Hinweise, Abstände, Boss-Vorwarnung, Spruch-Stapel);
+  - 6 zum Tutorial (Schritte, Belohnung, Hinweise im Profil, Geschenk und Speichern);
+  - 7 zu VFX-Regeln (Boss-Vorwarnung, Säure-Bits, Zeitlupe, Status-Auswahl, Explosionsgrößen, Vorrang und Drossel).

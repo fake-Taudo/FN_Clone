@@ -71,7 +71,7 @@ export class Overlays {
     const r = target.getBoundingClientRect();
     const tx = r.left + r.height * 0.5, ty = r.top + r.height * 0.5;
     for (let i = 0; i < n; i++) {
-      const coin = h("i", { class: "fly-coin" });
+      const coin = h("i", { class: "sell-coin" });
       document.body.append(coin);
       const mx = (x + tx) / 2 + (i - 1) * 24, my = Math.min(y, ty) - 70 - i * 12;
       const a = coin.animate([

@@ -447,3 +447,40 @@ Außerdem:
   - Die Art folgt aus Klasse, Rolle oder `data-sfx`: Bestätigen, Abbrechen, Reiter, sonst Klick.
   - Hover klingt nur mit der Maus, nicht bei Touch.
   - Dialoge erkennt ein MutationObserver und spielt Auf/Zu.
+
+## 2026-12-18 · Phase 9: Texte, Ranka und Tutorial
+
+- Alle sichtbaren Texte liegen zentral in `data/texts.de.json`, mit JSON-Schema und stabilen Schlüsseln:
+  - Ladetipps, Ranka-Sprüche in Gruppen, Tutorial, Kontext-Hinweise, Karteneffekte, Platzierungsgründe, Fehler, Meldungen, Tooltips und Werte-Beschriftungen.
+  - Simulation und Oberfläche lesen sie über `@sim/texts`. Lehnt die Simulation einen Befehl ab, gibt sie einen Code und den fertigen Text aus `fehler` zurück. Weil der Koop-Server dieselbe Simulation rechnet, sehen alle denselben Wortlaut.
+  - Die Prüfung (`npm run validate`) zählt Mindestmengen und verlangt Abdeckung: je Schadensart, Kartenregel, Boss, Wächter, Platzierungsgrund und Zielmodus ein Text, jedes Hinweis-Icon existiert.
+- Upgrade-Texte enden mit der Zahlenänderung in Klammern. Sie wird aus den Turmdaten berechnet (`npm run upgrade-texte`) und nicht von Hand geschrieben, damit Text und Wirkung nie auseinanderlaufen. Die Prüfung schlägt fehl, wenn eine Klammer veraltet ist.
+- Ranka in der Partie:
+  - Logik ohne DOM (`RankaCoach`); die Partie reicht Ereignisse und Snapshots herein.
+  - Gewöhnliche Sprüche mit mindestens 14 s Abstand. Wichtige (Boss-Vorwarnung eine Runde vorher, Boss- und Wächter-Auftritt, Spezialrunde, Sieg, Niederlage) dürfen immer.
+  - Sprüche kommen aus einem gemischten Stapel (`LineDeck`): jeder einmal pro Durchgang, nie derselbe zweimal hintereinander, auch nicht über die Grenze zweier Durchgänge.
+  - Schalter „Ranka-Tipps“ unter Einstellungen → Spiel. Aus heißt: keine Sprechblasen und keine Hinweis-Karten.
+- Kontext-Hinweise:
+  - Je Profil einmalig. Gesehene Hinweise stehen im Profil, nicht in den Einstellungen, damit ein zweites Profil sie wieder bekommt.
+  - Höchstens einer alle 20 s, der erste frühestens 3 s nach dem Start. Weitere warten in einer Schlange.
+  - „Hinweise wieder zeigen“ setzt die Liste zurück.
+- Tutorial:
+  - Startet bei frischem Profil mit „Spielen“, auf M01 Leicht mit festem Seed, damit jeder dieselben Rostlinge sieht.
+  - Ohne Regel-Box, damit die erste Partie sofort mit Ranka beginnt.
+  - Speichert nicht und löscht keinen echten Spielstand von M01. „Neu starten“ beginnt das Tutorial von vorn. Die Pausentexte sagen das.
+  - Weiter geht es nur nach der passenden Handlung. Ausnahme: Der Rostling-Schritt bietet nach 10 s „Weiter“ an, falls nichts passiert.
+  - Die Fähigkeit im Tutorial ist ein Geschenk: neuer Sim-Befehl `geschenk`, nur mit der Option `tutorial`. Der Server lässt ihn nicht durch, damit niemand im Koop Fähigkeiten freischaltet.
+  - Belohnung: einmalig XP bis Level 2. Überspringen gibt keine XP, markiert das Tutorial aber als erledigt.
+  - Wiederholbar unter Einstellungen → Spiel.
+
+## 2026-12-18 · Phase 9: VFX und Animationen
+
+- Boss-Vorwarnung (15.3): Netz, Zündung und Systemsperre wählen ihre Ziele 3 s vor dem Auslösen und melden sie mit dem Ereignis `bossWarn`, auch im Koop-Codec. Beim Auslösen treffen sie die gewarnten Türme, die es noch gibt. Sind alle weg (verkauft), wird neu gesucht. So stimmt die Warnung fast immer, und Verkaufen bleibt als Ausweg erlaubt.
+- Zeitlupe beim Boss-Tod: 0,6 s auf ×0,4, in Worker und Darstellung, nur Solo. Im Koop würde sie den Server-Takt stören.
+- Treffer-Effekte je Schadensart, gedrosselt: je Rostling höchstens alle 0,07 s, höchstens 24 neue je Frame. Sonst füllen Kettenblitze und Strahlen bei vielen Rostlingen den Partikel-Pool in wenigen Frames.
+- Partikel-Vorrang: Boss-, Phasen- und Kernschmelze-Effekte verdrängen bei vollem Pool gewöhnliche Partikel und behalten auch bei niedriger Effektstufe mindestens 70 % Dichte.
+- Explosionen in drei Größen nach Radius (unter 1,2 / 2,4 / darüber Felder). Der Feuerball bleibt klein mit dunklerem Rand; eine Scheibe über den ganzen Radius verdeckte die Türme.
+- Statusanzeigen: höchstens drei Symbole in fester Reihenfolge, der Rest als „+“. „Verlangsamt“ entfällt, wenn der Rostling eingefroren ist. Säure-Stapel stehen in zwei Bits des Snapshot-Felds `ex`, damit die Stapelpunkte ohne neues Feld auskommen.
+- Boss-Auftritt als Karte mit Namen, 2,2 s, per Tippen überspringbar. Wächter behalten das kleinere Banner. Während der Karte schweigt Ranka.
+- Bei „Bewegung reduzieren“ entfallen Münzbogen, Hüpfer und der Morph des Start-Knopfs. Bildschirme, Boss-Karte, Sprechblasen in der Partie und Tutorial-Karte blenden nur kurz ein, ohne Bewegung; Rankas Blase im Menü erscheint sofort.
+- Ranka im Hauptmenü: grüßt einmal pro Sitzung, beim Antippen ein Spruch aus `menue`. Auf niedrigen Bildschirmen (unter 520 px Höhe) steht die Blase über ihr, sonst verdeckt sie die Unterzeile.

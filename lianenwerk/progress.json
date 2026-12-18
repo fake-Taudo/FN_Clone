@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-16T22:07:11.491Z",
+  "aktualisiert": "2026-12-18T12:54:15.263Z",
   "phasen": [
     {
       "id": 1,
@@ -298,31 +298,31 @@
       "id": 9,
       "name": "Politur",
       "ergebnis": "Fühlt sich fertig an.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Animationen",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "VFX",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Ranka: Sprüche, Tutorial, Hinweise",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Texte",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Übergänge",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Menü-Szene",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -330,7 +330,7 @@
       "id": 10,
       "name": "Balance & Abnahme",
       "ergebnis": "Auslieferbar.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Simulator-Läufe und Balance-Bericht",
@@ -426,9 +426,9 @@
     }
   ],
   "tests": {
-    "gruen": 320,
-    "gesamt": 320,
-    "stand": "2026-12-16T22:07:11.386Z"
+    "gruen": 348,
+    "gesamt": 348,
+    "stand": "2026-12-18T12:54:10.174Z"
   },
   "ziellinie": [
     {
@@ -533,6 +533,10 @@
     {
       "zeit": "2026-12-16T22:07:11.491Z",
       "text": "Phase 8 fertig: Audio-Engine, 145 Effekte, 11 Umweltschleifen, 20 Kartenstücke und Menümusik aus einem Generator, Boss-Varianten mit Quintfall, gemessener Pegelausgleich. 320 Tests grün."
+    },
+    {
+      "zeit": "2026-12-18T12:54:15.263Z",
+      "text": "Phase 9 fertig: zentrale Texte (70 Ladetipps, 87 Ranka-Sprüche, 39 Hinweise), Ranka in Partie und Menü, Tutorial in 9 Schritten, VFX-Katalog mit Boss-Warnmarkern und Zeitlupe, Boss-Auftritt, Münzbogen, weiche Übergänge. 348 Tests grün."
     }
   ]
 }

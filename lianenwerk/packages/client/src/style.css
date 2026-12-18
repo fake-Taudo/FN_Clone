@@ -1276,6 +1276,7 @@ kbd { font-family: inherit; }
 /* Start-Knopf morpht zum Vorlauf-Knopf */
 .go-btn.morph { animation: goMorph .6s cubic-bezier(.34,1.56,.64,1) !important; }
 .go-btn.morph .go-ic { animation: goMorphIc .6s ease-out; }
+.ruhig .go-btn.morph, .ruhig .go-btn.morph .go-ic { animation: none !important; }
 @keyframes goMorph { 0% { transform: scale(1); } 28% { transform: scale(.78) rotate(-10deg); } 62% { transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
 @keyframes goMorphIc { 0% { transform: rotate(0) scale(1); } 35% { transform: rotate(-180deg) scale(.4); } 100% { transform: rotate(-360deg) scale(1); } }
 
@@ -1289,7 +1290,7 @@ kbd { font-family: inherit; }
 .boss-intro.calm .bi-card, .ruhig .bi-card { animation: fade-in .3s both; }
 
 /* Münzbogen beim Verkauf */
-.fly-coin { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; z-index: 60; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c8 0 18%, #FFC93C 22% 70%, #e0a21a 72%); border: 2.5px solid var(--ink); }
+.sell-coin { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; z-index: 60; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c8 0 18%, #FFC93C 22% 70%, #e0a21a 72%); border: 2.5px solid var(--ink); }
 .pill-kerne.hop { animation: hop .3s ease-out; }
 
 /* Ranka im Hauptmenü */
