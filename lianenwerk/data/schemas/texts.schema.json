@@ -152,7 +152,10 @@
         "schritte",
         "abschluss",
         "wiederholen",
-        "wiederholenText"
+        "wiederholenText",
+        "pauseVerlassen",
+        "pauseNeustart",
+        "pauseAufgeben"
       ],
       "additionalProperties": false,
       "properties": {
@@ -232,6 +235,15 @@
           "$ref": "#/definitions/kurz"
         },
         "wiederholenText": {
+          "$ref": "#/definitions/satz"
+        },
+        "pauseVerlassen": {
+          "$ref": "#/definitions/satz"
+        },
+        "pauseNeustart": {
+          "$ref": "#/definitions/satz"
+        },
+        "pauseAufgeben": {
           "$ref": "#/definitions/satz"
         }
       }

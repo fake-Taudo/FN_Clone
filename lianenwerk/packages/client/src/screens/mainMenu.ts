@@ -18,6 +18,8 @@ export interface MainMenuActions {
   book: () => void;
   profile: () => void;
   info: () => void;
+  /** Tutorial neu starten (Einstellungen → Spiel). */
+  tutorial: () => void;
 }
 
 const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -139,7 +141,7 @@ export class MainMenu {
 
   private openSettings(): void {
     const close = () => { this.overlay?.remove(); this.overlay = null; (this.el.querySelector(".mm-play") as HTMLElement | null)?.focus(); };
-    this.overlay = settingsView(close);
+    this.overlay = settingsView(close, { tutorial: this.act.tutorial });
     this.el.append(this.overlay);
   }
 

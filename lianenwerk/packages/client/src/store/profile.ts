@@ -1,6 +1,6 @@
 // Profil (11.5, 16.1): Name, Werkbank-Level, XP, Freischaltungen, Siegel, Gesamtstatistik, Werkbuch-Fortschritt.
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
-import { addXp, matchXp, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
+import { addXp, matchXp, xpForLevel, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, ProgressionFile } from "@sim/types";
 import type { Store } from "./storage";
 
@@ -276,6 +276,18 @@ export class ProfileStore {
   }
 
   setTutorialDone(): void { if (!this.p.tutorialErledigt) { this.p = { ...this.p, tutorialErledigt: true }; this.save(); } }
+
+  /** Tutorial abgeschlossen (17.1): einmalig so viel XP, dass Level 2 erreicht ist. Null, wenn schon erledigt. */
+  finishTutorial(): XpResult | null {
+    if (this.p.tutorialErledigt) return null;
+    const gain = this.p.level === 1 ? Math.max(0, xpForLevel(this.pr, 1) - this.p.xp) : 0;
+    const r = addXp(this.pr, this.table, this.levelState, gain);
+    const neu = [...this.p.neu];
+    for (const s of r.schritte) for (const u of s.unlocks) { const k = unlockKey(u.kind, u.id); if (!neu.includes(k)) neu.push(k); }
+    this.p = { ...this.p, level: r.nachher.level, xp: r.nachher.xp, meister: r.nachher.meister, neu, tutorialErledigt: true };
+    this.save();
+    return r;
+  }
 
   /** Wurde dieser Kontext-Hinweis schon gezeigt? */
   hintSeen(key: string): boolean { return this.p.hinweise.includes(key); }

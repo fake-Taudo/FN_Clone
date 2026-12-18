@@ -116,7 +116,7 @@ export class BuildBar {
       const cc = cv.getContext("2d")!;
       drawTowerIcon(cc, def, 128);
       const price = towerPrice(def, this.mode);
-      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": `${def.name}, ${price} Kerne` } },
+      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": `${def.name}, ${price} Kerne`, "data-turm": def.id } },
         cv,
         h("span", { class: "bb-price", html: icon("kern") + `<b>${fmtInt(price)}</b>` }),
         i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,

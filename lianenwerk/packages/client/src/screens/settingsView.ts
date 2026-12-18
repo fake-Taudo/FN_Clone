@@ -138,7 +138,7 @@ function hintsRow(say: (t: string) => void): HTMLElement {
     say("Ranka zeigt ihre Hinweise beim nächsten Auftreten wieder.");
   });
   b.disabled = n === 0;
-  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: "Hinweise wieder zeigen" }), h("span", { text: n ? `${n} Hinweise schon gesehen.` : "Noch keine Hinweise gesehen." })), b);
+  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: "Hinweise wieder zeigen" }), h("span", { text: n ? n === 1 ? "1 Hinweis schon gesehen." : `${n} Hinweise schon gesehen.` : "Noch keine Hinweise gesehen." })), b);
 }
 
 function tutorialRow(start: (() => void) | null): HTMLElement {

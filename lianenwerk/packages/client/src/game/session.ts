@@ -35,6 +35,7 @@ import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
+import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME } from "../ui/names";
 import { audio } from "../audio";
@@ -53,6 +54,8 @@ export interface SessionOptions {
   save?: SaveFile | null;
   /** Entwicklermenü (11.6, nur mit ?debug=1). */
   debug?: boolean;
+  /** Tutorial (17.1): geführte erste Partie, ohne Speichern. */
+  tutorial?: boolean;
   /** Koop (12): Verbindung und Startdaten vom Server. Dann gibt es kein Speichern und kein Entwicklermenü (16.2). */
   coop?: { client: CoopClient; info: StartInfo } | null;
 }
@@ -163,6 +166,8 @@ export class GameSession implements SceneState {
   private ranka: RankaCoach;
   private bubble = new RankaBubble();
   private hintCard = new HintCard();
+  /** Tutorial (17.1), nur in der Tutorial-Partie. */
+  private tut: TutorialView | null = null;
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
@@ -214,9 +219,10 @@ export class GameSession implements SceneState {
       hint: (k) => this.hintCard.show(TEXTS.hinweise[k], () => this.ranka.hintClosed()),
       hintSeen: (k) => profile.hintSeen(k),
       markHint: (k) => profile.markHint(k),
-      enabled: () => settings.value.spiel.rankaTipps,
+      enabled: () => settings.value.spiel.rankaTipps && !this.tut?.active,
       rand: Math.random,
     }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner });
+    if (opts.tutorial && !co) this.tut = this.makeTutorial();
     if (co) {
       this.coopBar = new CoopBar(this.me, {
         send: (to, n) => { void this.send({ c: "transfer", p: this.me, to, n }); },
@@ -227,7 +233,7 @@ export class GameSession implements SceneState {
       this.connEl = h("div", { class: "conn-lost", attrs: { hidden: "", role: "alert" } });
       this.pausedEl = h("div", { class: "coop-paused", attrs: { hidden: "", role: "status" } }, h("span", { html: icon("pause") }), h("b", { text: "Pausiert vom Host" }));
     }
-    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bubble.el, this.hintCard.el, this.bar.el, this.panel.el, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
+    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bubble.el, this.hintCard.el, this.bar.el, this.panel.el, this.tut?.el ?? null, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -252,24 +258,25 @@ export class GameSession implements SceneState {
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
     // Koop hat kein Speichern, nur Wiederverbinden (16.2).
-    if (!co) this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
+    if (!co && !opts.tutorial) this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
     this.playTime = opts.save?.dauer ?? 0;
-    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug }, opts.save?.state ?? null);
+    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
     profile.markUsed("karte", opts.mapId);
     profile.markUsed("modus", opts.modeId);
     this.applySettings(settings.value);
     this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
     const sp = settings.value.spiel;
-    if (sp.autoStart && (!co || co.client.isHost)) this.send({ c: "auto", p: this.me, on: true });
-    if (!co && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
+    if (sp.autoStart && !opts.tutorial && (!co || co.client.isHost)) this.send({ c: "auto", p: this.me, on: true });
+    if (!co && !opts.tutorial && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = !co;
     this.setPaused(true);
-    this.ov.mapLoading(this.map.def.name, this.map.def.rankaSatz, this.ov.reduceMotion ? 500 : 1100, () => this.showRules(true));
+    // Im Tutorial erklärt Ranka selbst: keine Regel-Box
+    this.ov.mapLoading(this.map.def.name, this.map.def.rankaSatz, this.ov.reduceMotion ? 500 : 1100, () => (this.tut ? this.resume() : this.showRules(true)));
   }
 
   // ---------------- Ablauf ----------------
@@ -285,6 +292,10 @@ export class GameSession implements SceneState {
     this.renderer.render(this, now, dt);
     this.frameUi(now);
     this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results);
+    if (this.tut?.active) {
+      if (this.tipId !== null) this.tut.signal("enemyTip");
+      this.tut.frame(now);
+    }
     this.watchFps(dt);
     this.raf = requestAnimationFrame(this.loop);
   };
@@ -407,11 +418,12 @@ export class GameSession implements SceneState {
       }
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
-        if (ev.owner === this.me) { this.buzz(10); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        if (ev.owner === this.me) { this.buzz(10); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
         break;
       case "upgrade": {
         const t = old.get(ev.tower);
         if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now);
+        if (t?.owner === this.me) this.tut?.signal("upgrade");
         this.buzz(15);
         break;
       }
@@ -426,6 +438,7 @@ export class GameSession implements SceneState {
         if (t && Math.hypot(ev.x - t.x, ev.y - t.y) > 0.3) { fx.ring(ev.x * CELL, ev.y * CELL, "#9B5DE5", 2.4 * CELL, 0.5, 6); fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", 1.5 * CELL, 0.4, 5); }
         else if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", Math.min(t.range, 8) * CELL, 0.6, 7);
         this.ov.banner(ev.name + "!", "", "small");
+        if (t?.owner === this.me) this.tut?.signal("ability");
         break;
       }
       case "cleared": {
@@ -440,6 +453,7 @@ export class GameSession implements SceneState {
         const sub = pv?.boss ? meldung("bossKommt") : pv?.waechter ? meldung("waechterKommt") : pv?.spezial ? meldung("spezialrunde") : "";
         this.ov.banner(meldung("runde", { n: ev.round }), sub, pv?.boss || pv?.waechter ? "warn" : "");
         this.hud.closePreview();
+        this.tut?.signal("roundStart");
         break;
       }
       case "karte": this.mapEvent(ev.typ, ev.state); break;
@@ -797,6 +811,7 @@ export class GameSession implements SceneState {
       return;
     }
     this.send({ c: "target", p: this.me, id, mode });
+    this.tut?.signal("target");
   }
 
   private startAim(id: number, kind: "ability" | "manuell", r: number, text: string): void {
@@ -1230,17 +1245,22 @@ export class GameSession implements SceneState {
       return;
     }
     // 16.2: Gespeichert wird nur in der Bauphase. Wer mitten in der Runde geht, fängt diese Runde neu an.
-    const leave = this.snap?.hud.phase === "kampf"
-      ? "Die laufende Runde wird zurückgesetzt. Beim Fortsetzen beginnt sie von vorn, mit deinem Stand vom Rundenstart."
-      : "Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.";
+    const tut = !!this.opts.tutorial;
+    const leave = tut ? TEXTS.tutorial.pauseVerlassen
+      : this.snap?.hud.phase === "kampf"
+        ? "Die laufende Runde wird zurückgesetzt. Beim Fortsetzen beginnt sie von vorn, mit deinem Stand vom Rundenstart."
+        : "Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.";
+    // Tutorial: kein Spielstand, also auch keiner zum Löschen; „Neu starten“ beginnt das Tutorial von vorn (main.ts)
+    const restart = tut ? TEXTS.tutorial.pauseNeustart : "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.";
+    const quit = tut ? TEXTS.tutorial.pauseAufgeben : "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.";
     this.ov.menu("Pause", text, [
       { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
       { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
       { label: "Werkbuch", icon: "buch", on: () => this.openBook() },
-      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.", "Ja, neu starten", "neustart", () => { deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
+      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => { if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
       { label: "Kartenwahl", icon: "menue", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "menue", () => this.exit("maps")) },
       { label: "Hauptmenü", icon: "haus", on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
-      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.", "Ja, aufgeben", "flagge", () => this.giveUp()) },
+      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) },
     ], "pause-card");
   }
 
@@ -1302,7 +1322,7 @@ export class GameSession implements SceneState {
     this.finishing = true;
     this.setPaused(true);
     this.sound.finish(end === "sieg" ? "sieg" : "niederlage");
-    if (!this.coop) deleteSave(store, this.opts.mapId, this.opts.modeId);
+    if (!this.coop && !this.opts.tutorial) deleteSave(store, this.opts.mapId, this.opts.modeId);
     let rep: MatchReport;
     try { rep = await this.link.report(); } catch { rep = null as never; }
     if (this.disposed) return;
@@ -1350,6 +1370,67 @@ export class GameSession implements SceneState {
   }
 
   /** Box mit Kartenname, Beschreibung und Besonderheit (Regeln). */
+  /** Tutorial (17.1): Ziele für das Spotlight, Zustand, Geschenk, Belohnung. */
+  private makeTutorial(): TutorialView {
+    const mine = () => {
+      const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
+      return sel && sel.owner === this.me ? sel : this.towers.find((t) => t.owner === this.me);
+    };
+    const el = (sel: string) => {
+      const e = this.root.querySelector(sel) as HTMLElement | null;
+      return e && e.offsetParent !== null ? e.getBoundingClientRect() : null;
+    };
+    const circle = (cx: number, cy: number, rCells: number) => {
+      const [x, y] = this.renderer.toClient(cx, cy);
+      const [x2] = this.renderer.toClient(cx + rCells, cy);
+      const r = Math.max(24, x2 - x);
+      return new DOMRect(x - r, y - r, r * 2, r * 2);
+    };
+    const rectOf = (t: Exclude<TutTarget, null>): DOMRect | null => {
+      switch (t) {
+        case "herz": { const [hx, hy] = this.map.def.herzbaum; return circle(hx, hy - 0.9, 1.9); }
+        case "bar": return el('.bb-item[data-turm="T01"]') ?? el(".bb-item");
+        case "go": return el(".go-btn");
+        case "kerne": return el(".pill-kerne");
+        case "paths": return el(".tpanel .tp-paths");
+        case "targets": return el(".tpanel .tp-targets");
+        case "speed": {
+          const a = el(".round-btn.speed"), b = el(".round-btn.auto");
+          if (!a || !b) return a ?? b;
+          const l = Math.min(a.left, b.left), tp = Math.min(a.top, b.top);
+          return new DOMRect(l, tp, Math.max(a.right, b.right) - l, Math.max(a.bottom, b.bottom) - tp);
+        }
+        case "abil": return el(".abil-bar .abil") ?? el(".tpanel .tp-abil");
+        case "tower": { const m = mine(); return m ? circle(m.x, m.y - 0.5, m.r + 0.55) : null; }
+      }
+    };
+    return new TutorialView({
+      rectOf,
+      ctx: () => {
+        const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
+        return {
+          phase: this.snap?.hud.phase ?? "bau",
+          selected: !!sel && sel.owner === this.me,
+          enemies: this.snap?.hud.enemies ?? 0,
+          abilityReady: this.towers.some((t) => t.owner === this.me && t.abilityUnlocked),
+        };
+      },
+      grantAbility: () => { const m = mine(); if (m) void this.send({ c: "geschenk", p: this.me, id: m.id }); },
+      finish: () => {
+        const r = profile.finishTutorial();
+        if (!r) return "";
+        const gain = r.schritte.length ? `Level ${r.nachher.level}` : "";
+        const names = r.schritte.flatMap((s) => s.unlocks).map((u) => (u.kind === "turm" ? this.c.tower.get(u.id)?.name : u.kind === "karte" ? this.c.map.get(u.id)?.name : this.c.mode.get(u.id as ModeDef["id"])?.name) || u.id);
+        this.bar.refreshBadges();
+        return [gain, names.length ? "Neu: " + names.join(", ") : ""].filter(Boolean).join(" · ");
+      },
+      skip: () => profile.setTutorialDone(),
+      avoid: () => el(".tpanel"),
+      closed: () => { /* Partie läuft normal weiter; Ranka meldet sich ab jetzt selbst */ },
+      touch: matchMedia("(pointer: coarse)").matches,
+    });
+  }
+
   private showRules(first: boolean): void {
     const m = this.map.def;
     const diff = this.c.mapDifficulty.get(m.schwierigkeit);

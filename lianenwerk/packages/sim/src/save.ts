@@ -18,6 +18,8 @@ export interface SaveTower {
   id: number; typ: string; x: number; y: number; owner: string;
   levels: [number, number, number]; invested: number; target: TargetMode; aimX: number; aimY: number;
   abilityCd: number; schaden: number; huellen: number; kerne: number; shots: number;
+  /** Tutorial: Fähigkeit vorab geschenkt (fehlt sonst). */
+  gift?: true;
 }
 
 export interface SaveMine {
@@ -59,6 +61,7 @@ export function captureState(g: Game): SaveState | null {
       id: t.id, typ: t.def.id, x: t.x, y: t.y, owner: t.owner, levels: [t.levels.A, t.levels.B, t.levels.C], invested: t.invested,
       target: t.target, aimX: t.aimX, aimY: t.aimY, abilityCd: Math.round(t.abilityCd * 100) / 100,
       schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, shots: t.shots,
+      ...(t.abilityGift ? { gift: true as const } : {}),
     })),
     mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t })),
     fxT: g.fx.t,
@@ -125,6 +128,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.target = modes.includes(st.target) ? st.target : modes[0] || "erster";
     t.aimX = num(st.aimX) ? st.aimX : st.x; t.aimY = num(st.aimY) ? st.aimY : st.y;
     t.abilityCd = num(st.abilityCd) ? Math.max(0, st.abilityCd) : 0;
+    t.abilityGift = st.gift === true;
     t.counters = { schaden: num(st.schaden) ? st.schaden : 0, huellen: num(st.huellen) ? st.huellen : 0, kerne: num(st.kerne) ? st.kerne : 0 };
     t.shots = num(st.shots) ? st.shots : 0;
     t.placedTick = g.tickCount;

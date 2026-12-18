@@ -34,9 +34,14 @@ let session: GameSession | null = null;
 let hub: CoopHub | null = null;
 let lastMap: string | null = null;
 let lastMode: ModeDef["id"] = "mittel";
+/** Letzte Partie war das Tutorial (für „Neu starten“). */
+let lastTutorial = false;
 const query = new URLSearchParams(location.search);
 /** Entwicklermenü und „alles frei“ nur mit Adress-Parameter, nie in der normalen Oberfläche (11.6). */
 const DEBUG = query.get("debug") === "1";
+/** Tutorial (17.1): immer dieselbe Karte, derselbe Modus und dieselben Wellen. */
+const TUTORIAL_MAP = "M01";
+const TUTORIAL_SEED = 1709;
 
 function setBoot(k: number): void {
   const fill = document.getElementById("boot-fill");
@@ -106,12 +111,14 @@ function showMenu(): void {
   if (hub) { const h = hub; hub = null; h.dispose(); }
   music.play(MENU_SONG);
   show(() => new MainMenu(app, content, {
-    play: showMapSelect,
+    // Erste Partie (17.1): das Tutorial auf M01 (Leicht)
+    play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
     book: () => show(() => new WerkbuchScreen(app, content, showMenu)),
     profile: () => show(() => new ProfileScreen(app, content, showMenu)),
     info: showInfo,
+    tutorial: playTutorial,
   }));
 }
 
@@ -146,6 +153,7 @@ function showModeSelect(mapId: string): void {
 function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null): void {
   lastMap = mapId;
   lastMode = modeId;
+  lastTutorial = false;
   // Neubeginn überschreibt den alten Stand dieser Karte und dieses Modus (16.1: höchstens einer je Karte und Modus)
   if (!save) deleteSave(store, mapId, modeId);
   show(() => {
@@ -155,8 +163,22 @@ function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null
   });
 }
 
+/** Tutorial-Partie (17.1): M01 Leicht, fester Seed, ohne Speichern; „Neu starten“ beginnt das Tutorial von vorn. */
+function playTutorial(): void {
+  lastMap = TUTORIAL_MAP;
+  lastMode = "leicht";
+  lastTutorial = true;
+  show(() => {
+    const s = new GameSession(app, content, { mapId: TUTORIAL_MAP, modeId: "leicht", seed: TUTORIAL_SEED, playerName: profile.value.name, tutorial: true }, onExit);
+    session = s;
+    return s;
+  });
+}
+
 function onExit(action: SessionExit): void {
-  if (action === "restart" && lastMap) play(lastMap, lastMode);
+  // Neustart aus dem Tutorial: wieder das Tutorial (ein echter Spielstand auf M01 Leicht bleibt unberührt)
+  if (action === "restart" && lastTutorial) playTutorial();
+  else if (action === "restart" && lastMap) play(lastMap, lastMode);
   else if (action === "maps") showMapSelect();
   else showMenu();
 }

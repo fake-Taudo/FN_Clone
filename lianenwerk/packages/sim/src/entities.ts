@@ -341,7 +341,9 @@ export class Tower {
   placedTick = 0;
   lastShot = -999;
 
-  get abilityUnlocked(): boolean { return this.levels.A >= 4 || this.levels.B >= 4 || this.levels.C >= 4; }
+  /** Tutorial (17.1): Fähigkeit vorab geschenkt. */
+  abilityGift = false;
+  get abilityUnlocked(): boolean { return this.abilityGift || this.levels.A >= 4 || this.levels.B >= 4 || this.levels.C >= 4; }
   get mainPath(): "A" | "B" | "C" | null {
     if (this.levels.A > 2) return "A";
     if (this.levels.B > 2) return "B";

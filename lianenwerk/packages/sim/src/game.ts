@@ -56,7 +56,9 @@ export type Command =
   | { c: "transfer"; p: string; to: string; n: number }
   /** Koop: herrenlosen Turm übernehmen (nur der Host, prüft der Raum). */
   | { c: "adopt"; p: string; id: number }
-  | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number };
+  | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number }
+  /** Tutorial (17.1, Schritt 9): Fähigkeit dieses Turms vorab freischalten. */
+  | { c: "geschenk"; p: string; id: number };
 
 export type CommandResult = { ok: true; id?: number } | { ok: false; grund: string; text: string };
 
@@ -118,6 +120,8 @@ export interface GameOptions {
   beute?: "verursacher" | "geteilt";
   /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
   debug?: boolean;
+  /** Tutorial (17.1): erlaubt das Vorab-Geschenk einer Fähigkeit. */
+  tutorial?: boolean;
 }
 
 const GRID = 2; // Zellgröße des Raumrasters (2 × 2 Zellen)
@@ -183,6 +187,8 @@ export class Game {
   readonly stats: MatchStats = newStats();
   /** Entwicklermenü (11.6): Debug-Befehle nur mit dieser Option (nie im Koop). */
   readonly debug: boolean;
+  /** Tutorial-Partie (17.1). */
+  readonly tutorial: boolean;
 
   constructor(c: Content, o: GameOptions) {
     this.c = c;
@@ -195,6 +201,7 @@ export class Game {
     this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0, aktiv: true }));
     this.beute = o.beute || "verursacher";
     this.debug = !!o.debug;
+    this.tutorial = !!o.tutorial;
     this.lives = this.mode.leben;
     this.baseLives = this.mode.leben;
     this.rng = new Rng(hashSeed(mapDef.id, this.mode.id, this.runSeed, "kampf", 0));
@@ -421,6 +428,13 @@ export class Game {
       case "debug": {
         if (!this.debug) return fail("debug", fehler("nichtErlaubt"));
         return this.debugCommand(p, cmd.op, cmd.n);
+      }
+      case "geschenk": {
+        if (!this.tutorial) return fail("tutorial", fehler("nichtErlaubt"));
+        const t = this.towers.find((x) => x.id === cmd.id);
+        if (!t || t.owner !== p.id) return fail("turm", fehler("turmWeg"));
+        if (!t.abilityUnlocked) { t.abilityGift = true; t.abilityCd = 0; this.towerVersion++; }
+        return { ok: true, id: t.id };
       }
     }
   }
