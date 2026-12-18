@@ -1,5 +1,5 @@
 // Einstellungen (13.5): Ton, Grafik, Steuerung, Barrierefreiheit, Spiel, Daten. Jede Änderung gilt sofort und wird gespeichert.
-// Ranka-Tipps und Tutorial (Phase 9) kommen mit ihren Funktionen dazu.
+// Im Reiter „Spiel“ außerdem: Ranka-Tipps, Kontext-Hinweise wieder zeigen und Tutorial wiederholen (17.1/17.2).
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { deviceDefaults, profile, settings, store } from "../store/app";
@@ -7,6 +7,7 @@ import { exportAll, importAll } from "../store/storage";
 import type { Settings } from "../store/settings";
 import { knownVersion } from "../store/known";
 import { audio } from "../audio";
+import { TEXTS } from "@sim/texts";
 
 type Opt = [value: string | number, label: string];
 
@@ -41,6 +42,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   { id: "spiel", title: "Spiel", icon: "runde", rows: [
     { path: "spiel.autoStart", label: "Auto-Start eingeschaltet", hint: "Neue Partien starten die nächste Runde nach kurzer Zeit von selbst." },
     { path: "spiel.vorlaufZuruecksetzen", label: "Vorlauf pro Partie zurücksetzen", hint: "Aus: Jede Partie beginnt mit dem zuletzt gewählten Tempo." },
+    { path: "spiel.rankaTipps", label: "Ranka-Tipps", hint: "Sprüche, Ansagen und einmalige Hinweise während der Partie." },
   ] },
 ];
 
@@ -49,8 +51,9 @@ function get(s: Settings, path: string): unknown {
   return (s as unknown as Record<string, Record<string, unknown>>)[g][k];
 }
 
-/** Baut den Einstellungs-Dialog. `onClose` schließt ihn. `inGame`: Import ist in der Partie gesperrt. `tab`: Start-Reiter. */
-export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?: string } = {}): HTMLElement {
+/** Baut den Einstellungs-Dialog. `onClose` schließt ihn. `inGame`: Import ist in der Partie gesperrt. `tab`: Start-Reiter.
+ *  `tutorial`: startet das Tutorial neu (nur außerhalb einer Partie). */
+export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?: string; tutorial?: () => void } = {}): HTMLElement {
   const status = h("p", { class: "st-status", attrs: { role: "status", "aria-live": "polite" } });
   const say = (t: string) => { status.textContent = t; };
   const tabs = h("div", { class: "st-tabs", attrs: { role: "tablist" } });
@@ -65,6 +68,7 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
     if (sec) {
       for (const r of sec.rows) body.append(rowEl(r, s));
       if (sec.id === "grafik") body.append(fullscreenRow());
+      if (sec.id === "spiel") body.append(hintsRow(say), tutorialRow(opts.tutorial ? () => { onClose(); opts.tutorial!(); } : null));
     } else body.append(dataSection(say, renderBody, !!opts.inGame));
   };
   const rowEl = (r: Row, s: Settings): HTMLElement => {
@@ -123,6 +127,25 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
   wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); onClose(); } });
   setTimeout(() => (tabs.querySelector("button") as HTMLButtonElement | null)?.focus(), 0);
   return wrap;
+}
+
+/** Kontext-Hinweise (17.2) erscheinen je Profil nur einmal – hier lassen sie sich wieder einschalten. */
+function hintsRow(say: (t: string) => void): HTMLElement {
+  const n = profile.value.hinweise.length;
+  const b = button("big-btn st-act", icon("neustart") + "<span>Wieder zeigen</span>", () => {
+    profile.resetHints();
+    b.disabled = true;
+    say("Ranka zeigt ihre Hinweise beim nächsten Auftreten wieder.");
+  });
+  b.disabled = n === 0;
+  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: "Hinweise wieder zeigen" }), h("span", { text: n ? `${n} Hinweise schon gesehen.` : "Noch keine Hinweise gesehen." })), b);
+}
+
+function tutorialRow(start: (() => void) | null): HTMLElement {
+  const T = TEXTS.tutorial;
+  const b = button("big-btn st-act", icon("spielen") + "<span>Starten</span>", () => start?.());
+  b.disabled = !start;
+  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: T.wiederholen }), h("span", { text: start ? T.wiederholenText : "Im Hauptmenü verfügbar." })), b);
 }
 
 function fullscreenRow(): HTMLElement {

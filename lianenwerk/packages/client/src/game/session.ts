@@ -34,6 +34,9 @@ import { settingsView, toggleFullscreen } from "../screens/settingsView";
 import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
+import { RankaCoach } from "./rankaCoach";
+import { HintCard, RankaBubble } from "../ui/rankaBubble";
+import { DMG_NAME } from "../ui/names";
 import { audio } from "../audio";
 
 export const ME = "p1";
@@ -156,6 +159,10 @@ export class GameSession implements SceneState {
   /** Ton der Partie (14): Ereignisklänge, Umwelt, Musik. */
   private sound!: GameAudio;
   private lastSnapAt = 0;
+  /** Ranka (17.2): Sprüche, Ansagen und einmalige Kontext-Hinweise. */
+  private ranka: RankaCoach;
+  private bubble = new RankaBubble();
+  private hintCard = new HintCard();
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
@@ -202,6 +209,14 @@ export class GameSession implements SceneState {
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
     this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id));
+    this.ranka = new RankaCoach(c, this.map.def, {
+      say: (t) => this.bubble.show(t),
+      hint: (k) => this.hintCard.show(TEXTS.hinweise[k], () => this.ranka.hintClosed()),
+      hintSeen: (k) => profile.hintSeen(k),
+      markHint: (k) => profile.markHint(k),
+      enabled: () => settings.value.spiel.rankaTipps,
+      rand: Math.random,
+    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner });
     if (co) {
       this.coopBar = new CoopBar(this.me, {
         send: (to, n) => { void this.send({ c: "transfer", p: this.me, to, n }); },
@@ -212,7 +227,7 @@ export class GameSession implements SceneState {
       this.connEl = h("div", { class: "conn-lost", attrs: { hidden: "", role: "alert" } });
       this.pausedEl = h("div", { class: "coop-paused", attrs: { hidden: "", role: "status" } }, h("span", { html: icon("pause") }), h("b", { text: "Pausiert vom Host" }));
     }
-    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bar.el, this.panel.el, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
+    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bubble.el, this.hintCard.el, this.bar.el, this.panel.el, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -269,6 +284,7 @@ export class GameSession implements SceneState {
     this.sound.setPaused(this.paused || this.ended);
     this.renderer.render(this, now, dt);
     this.frameUi(now);
+    this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results);
     this.watchFps(dt);
     this.raf = requestAnimationFrame(this.loop);
   };
@@ -276,7 +292,7 @@ export class GameSession implements SceneState {
   private onSnap(s: Snapshot, alpha: number): void {
     const old = this.towerById;
     const now = performance.now() / 1000;
-    for (const ev of s.ev) { this.onEvent(ev, old, now); this.sound.event(ev, old, this.towerById); }
+    for (const ev of s.ev) { this.onEvent(ev, old, now); this.sound.event(ev, old, this.towerById); this.ranka.event(ev, this.snap); }
     this.snap = s;
     this.alpha = alpha;
     this.recvAt = now;
@@ -1126,6 +1142,7 @@ export class GameSession implements SceneState {
       if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); if (!this.ended) this.ov.escape(() => this.resume()); }
       return;
     }
+    if (k === "Enter" && this.hintCard.visible) { e.preventDefault(); this.hintCard.close(); return; }
     if (k === "Escape" && (this.pingMenu?.open || this.coopBar?.popOpen)) { e.preventDefault(); this.pingMenu?.close(); this.coopBar?.closePop(); return; }
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
     switch (k) {
@@ -1319,6 +1336,7 @@ export class GameSession implements SceneState {
 
   resume(): void {
     this.ov.closeModal();
+    this.ranka.start(performance.now() / 1000);
     this.userPaused = false;
     if (!this.root.classList.contains("portrait")) this.setPaused(false, true);
   }

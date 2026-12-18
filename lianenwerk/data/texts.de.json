@@ -222,7 +222,14 @@
    "W2": "Der Seilwächter ist getarnt und springt. Ohne Erkennung siehst du ihn nicht.",
    "W3": "Der Bauwächter repariert andere. Hol ihn runter, bevor er alles flickt.",
    "W4": "Der Schaltwächter kann alles ein bisschen. Viele Schadensarten helfen."
-  }
+  },
+  "aufstieg": {
+   "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
+   "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste.",
+   "karte": "Eine neue Karte ist frei: {name}. Ich hab die Lianen schon gespannt.",
+   "modus": "Schwer ist jetzt offen. Nur für Affen mit Mut!"
+  },
+  "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan."
  },
  "tutorial": {
   "titel": "Tutorial",

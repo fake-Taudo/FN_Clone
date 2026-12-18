@@ -38,6 +38,8 @@ export interface Profile {
   /** Datum der ersten Partie (ISO) oder null. */
   erstesSpiel: string | null;
   tutorialErledigt: boolean;
+  /** Kontext-Hinweise (17.2), die schon gezeigt wurden – jeder erscheint nur einmal. */
+  hinweise: string[];
   /** Freischaltungen mit „NEU“-Badge bis zum ersten Gebrauch, z. B. „turm:T05“. */
   neu: string[];
   /** Gewonnene Modi je Karte (Siegel in der Kartenwahl). */
@@ -58,6 +60,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     level: 1, xp: 0, meister: 0,
     erstesSpiel: null,
     tutorialErledigt: false,
+    hinweise: [],
     neu: [],
     siegel: {},
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
@@ -97,6 +100,7 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.meister = out.level >= maxLevel ? int(raw.meister) ?? 0 : 0;
   out.erstesSpiel = typeof raw.erstesSpiel === "string" && !Number.isNaN(Date.parse(raw.erstesSpiel)) ? raw.erstesSpiel : null;
   out.tutorialErledigt = raw.tutorialErledigt === true;
+  out.hinweise = strList(raw.hinweise, (s) => /^[a-z][A-Za-z0-9_]{1,40}$/.test(s)).slice(0, 200);
   out.neu = strList(raw.neu, (s) => /^(turm|karte|modus):[A-Za-z0-9]+$/.test(s));
   if (raw.siegel && typeof raw.siegel === "object") {
     for (const [map, list] of Object.entries(raw.siegel as Record<string, unknown>)) {
@@ -272,6 +276,19 @@ export class ProfileStore {
   }
 
   setTutorialDone(): void { if (!this.p.tutorialErledigt) { this.p = { ...this.p, tutorialErledigt: true }; this.save(); } }
+
+  /** Wurde dieser Kontext-Hinweis schon gezeigt? */
+  hintSeen(key: string): boolean { return this.p.hinweise.includes(key); }
+
+  /** Kontext-Hinweis als gezeigt merken. */
+  markHint(key: string): void {
+    if (this.p.hinweise.includes(key) || !/^[a-z][A-Za-z0-9_]{1,40}$/.test(key)) return;
+    this.p = { ...this.p, hinweise: [...this.p.hinweise, key] };
+    this.save();
+  }
+
+  /** Einstellungen → „Hinweise wieder zeigen“. */
+  resetHints(): void { if (this.p.hinweise.length) { this.p = { ...this.p, hinweise: [] }; this.save(); } }
 
   /** Nach Import oder „Alles löschen“. */
   reload(): void {

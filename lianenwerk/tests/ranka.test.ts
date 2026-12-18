@@ -1,0 +1,151 @@
+// Ranka in der Partie (17.2): Hinweise einmalig, höchstens einer alle 20 s, Sprüche mit Abstand, Boss-Vorwarnung.
+import { describe, expect, it } from "vitest";
+import type { GameEvent } from "@sim/game";
+import type { Snapshot } from "@sim/snapshot";
+import { EF, EN_STRIDE } from "@sim/snapshot";
+import type { RoundPreview } from "@sim/waves";
+import { TEXTS } from "@sim/texts";
+import { HINT_GAP, LINE_GAP, RankaCoach, type CoachIO } from "../packages/client/src/game/rankaCoach";
+import { fixtureContent } from "./fixtures";
+
+function setup(mapId = "M01", opts: { coop?: boolean; enabled?: boolean } = {}) {
+  const c = fixtureContent();
+  const seen = new Set<string>();
+  const said: string[] = [];
+  const hints: string[] = [];
+  let on = opts.enabled ?? true;
+  const io: CoachIO = {
+    say: (t) => said.push(t),
+    hint: (k) => hints.push(k),
+    hintSeen: (k) => seen.has(k),
+    markHint: (k) => seen.add(k),
+    enabled: () => on,
+    rand: () => 0.1,
+  };
+  const coach = new RankaCoach(c, c.map.get(mapId)!, io, { coop: !!opts.coop, me: "p1", dmgName: { frost: "Frost", stich: "Stich" }, ownerOf: () => "p1" });
+  return { c, coach, said, hints, seen, setOn: (v: boolean) => { on = v; } };
+}
+
+const pv = (o: Partial<RoundPreview> = {}): RoundPreview => ({ count: 10, typen: [], flieger: false, getarnt: false, immun: [], modifikatoren: [], waechter: null, boss: null, spezial: null, ...o });
+function snap(o: { preview?: RoundPreview; next?: RoundPreview; flags?: number[]; lives?: number } = {}): Snapshot {
+  const flags = o.flags ?? [];
+  const en = new Float32Array(Math.max(1, flags.length) * EN_STRIDE);
+  flags.forEach((f, i) => { en[i * EN_STRIDE + 5] = f; });
+  return {
+    tick: 0, en, enN: flags.length, pr: new Float32Array(1), prN: 0, tw: new Float32Array(1), twN: 0, ev: [], towers: null,
+    hud: { lives: o.lives ?? 100, maxLives: 100, round: 1, rounds: 40, phase: "kampf", players: [], autoStart: false, autoStartT: 0, roundProgress: 0,
+      preview: o.preview ?? pv(), nextPreview: o.next ?? pv(), clearing: [], removed: [], enemies: flags.length, heartShield: 0, boss: null },
+  } as unknown as Snapshot;
+}
+
+describe("Ranka", () => {
+  it("begrüßt beim Start und zeigt höchstens einen Hinweis alle 20 s, jeden nur einmal", () => {
+    const { coach, said, hints, seen } = setup("M15");
+    coach.start(0);
+    expect(TEXTS.ranka.sprueche.partieStart).toContain(said[0]);
+    expect(coach.pending.length).toBeGreaterThan(1);
+    coach.update(1, null, false);
+    expect(hints).toEqual([]); // noch im Startfenster
+    coach.update(4, null, false);
+    expect(hints.length).toBe(1);
+    expect(seen.has(hints[0])).toBe(true);
+    coach.hintClosed();
+    coach.update(10, null, false);
+    expect(hints.length).toBe(1); // 20-s-Abstand
+    coach.update(4 + HINT_GAP, null, false);
+    expect(hints.length).toBe(2);
+    expect(new Set(hints).size).toBe(2);
+    // Solange eine Karte offen ist, kommt keine weitere
+    coach.update(4 + 3 * HINT_GAP, null, false);
+    expect(hints.length).toBe(2);
+    coach.hintClosed();
+    // Blockiert (Pause, Fenster) → wartet
+    coach.update(5 + 3 * HINT_GAP, null, true);
+    expect(hints.length).toBe(2);
+  });
+
+  it("ein schon gesehener Hinweis erscheint in einer neuen Partie nicht wieder", () => {
+    const a = setup("M15");
+    a.coach.start(0);
+    a.coach.update(4, null, false);
+    const first = a.hints[0];
+    const b = setup("M15");
+    for (const k of a.seen) b.seen.add(k);
+    b.coach.start(0);
+    b.coach.update(4, null, false);
+    expect(b.hints[0]).not.toBe(first);
+  });
+
+  it("meldet Immunitäten, Flieger und Tarnung beim ersten Auftreten vorrangig", () => {
+    const { c, coach, hints } = setup("M01");
+    coach.start(0);
+    const flyer = c.unitList.find((u) => u.kind === "rostling" && u.fliegend)!;
+    coach.event({ k: "spawn", id: 1, unit: flyer.id } as GameEvent, null);
+    coach.update(4, null, false);
+    expect(hints[0]).toBe("flieger");
+    coach.hintClosed();
+    coach.update(4 + HINT_GAP, snap({ flags: [EF.camo] }), false);
+    expect(hints[1]).toBe("tarnung");
+    const imm = c.unitList.find((u) => u.immun.length)!;
+    coach.hintClosed();
+    coach.event({ k: "spawn", id: 2, unit: imm.id } as GameEvent, null);
+    coach.update(4 + 2 * HINT_GAP, null, false);
+    expect(hints[2]).toBe("immun_" + imm.immun[imm.immun.length - 1]);
+  });
+
+  it("warnt eine Runde vor dem Boss und sagt Spezialrunden mit Schadensart an", () => {
+    const { coach, said } = setup();
+    coach.start(0);
+    coach.event({ k: "roundStart", round: 19 }, snap({ next: pv({ boss: "B1" }) }));
+    expect(said.at(-1)).toBe(TEXTS.ranka.bossVorwarnung.B1);
+    coach.event({ k: "roundStart", round: 5 }, snap({ preview: pv({ spezial: "immun", immun: ["frost"] }) }));
+    expect(said.at(-1)).toContain("Frost");
+    expect(said.at(-1)).not.toContain("{art}");
+    coach.event({ k: "bossIn", id: 9, unit: "B1" }, null);
+    expect(said.at(-1)).toBe(TEXTS.ranka.bossAuftritt.B1);
+  });
+
+  it("hält Abstand zwischen gewöhnlichen Sprüchen und schweigt, wenn die Tipps aus sind", () => {
+    const { coach, said, hints, setOn } = setup();
+    coach.start(0);
+    const n = said.length;
+    coach.update(2, null, false);
+    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    expect(said.length).toBe(n); // zu kurz nach der Begrüßung
+    coach.update(2 + LINE_GAP, null, false);
+    coach.event({ k: "roundEnd", round: 1, heal: 0 }, null); // Runde hatte einen Durchbruch → kein Lob
+    coach.event({ k: "roundStart", round: 2 }, snap());
+    expect(TEXTS.ranka.sprueche.rundeStart).toContain(said.at(-1));
+    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    expect(TEXTS.ranka.sprueche.rundeStart).toContain(said.at(-1)); // Abstand: der Durchbruch wartet nicht, er entfällt
+    coach.update(2 + 3 * LINE_GAP, null, false);
+    coach.event({ k: "roundStart", round: 3 }, snap({ preview: pv({ waechter: "W1" }) }));
+    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    expect(TEXTS.ranka.sprueche.durchbruch).toContain(said.at(-1));
+    setOn(false);
+    const m = said.length, hm = hints.length;
+    coach.update(100, snap({ lives: 10 }), false);
+    coach.event({ k: "bossIn", id: 9, unit: "B2" }, null);
+    expect(said.length).toBe(m);
+    coach.hintClosed();
+    coach.update(500, null, false);
+    expect(hints.length).toBe(hm);
+  });
+
+  it("knappe Leben: einmal je Partie", () => {
+    const { coach, said } = setup();
+    coach.start(0);
+    coach.update(30, snap({ lives: 20 }), false);
+    expect(TEXTS.ranka.sprueche.knapp).toContain(said.at(-1));
+    const n = said.length;
+    coach.update(60, snap({ lives: 10 }), false);
+    expect(said.length).toBe(n);
+  });
+
+  it("mischt Sprüche ohne direkte Wiederholung", () => {
+    const { coach } = setup();
+    const group = TEXTS.ranka.sprueche.menue;
+    const got = Array.from({ length: group.length }, () => coach.pick("menue"));
+    expect(new Set(got).size).toBe(group.length);
+  });
+});

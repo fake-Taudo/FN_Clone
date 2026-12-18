@@ -12,6 +12,7 @@ import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { DMG_NAME } from "../ui/names";
 import { rankaSvg } from "../ui/ranka";
+import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { towerIconUrl } from "../ui/sprites";
 import { drawTowerIcon } from "../render/towerArt";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../game/matchFacts";
@@ -160,7 +161,7 @@ export class ResultsView {
   private headCard(): HTMLElement {
     const r = this.o.report;
     const reached = r.ergebnis === "sieg" ? r.runden : r.runde;
-    const sub = this.o.end === "sieg" ? "Der Herzbaum rauscht vor Freude." : this.o.end === "aufgegeben" ? "Manchmal braucht der Dschungel einen neuen Plan." : "Der Herzbaum hat durchgehalten, so lange er konnte.";
+    const sub = this.o.end === "aufgegeben" ? TEXTS.ranka.aufgegeben : pickLine(this.o.end === "sieg" ? "sieg" : "niederlage");
     return h("section", { class: "rs-top" },
       h("div", { class: "rs-ranka", html: rankaSvg() }),
       h("div", { class: "rs-title" },
@@ -762,13 +763,20 @@ function columnChart(values: number[], label: (i: number) => string, marked: Set
 
 /** Rankas Kommentar zum Aufstieg. */
 function rankaLine(c: Content, unlocks: Unlock[], meister: number): string {
-  if (meister > 0) return `Meisterstufe ${meister}! Die ganze Werkstatt klatscht mit den Füßen.`;
+  const A = TEXTS.ranka.aufstieg;
+  if (meister > 0) return fill(A.meister, { n: meister });
   const t = unlocks.find((u) => u.kind === "turm");
-  if (t) return `Neues Werkzeug! ${c.tower.get(t.id)?.name || t.id} wartet schon in der Bauleiste.`;
+  if (t) return fill(A.turm, { name: c.tower.get(t.id)?.name || t.id });
   const m = unlocks.find((u) => u.kind === "karte");
-  if (m) return `Eine neue Karte ist frei: ${c.map.get(m.id)?.name || m.id}. Ich hab die Lianen schon gespannt.`;
-  if (unlocks.some((u) => u.kind === "modus")) return "Schwer ist jetzt offen. Nur für Affen mit Mut!";
-  return "Weiter so! Die Werkstatt wächst mit jeder Runde.";
+  if (m) return fill(A.karte, { name: c.map.get(m.id)?.name || m.id });
+  if (unlocks.some((u) => u.kind === "modus")) return A.modus;
+  return pickLine(unlocks.length ? "freischaltung" : "levelUp");
+}
+
+/** Zufälliger Ranka-Spruch einer Gruppe. */
+function pickLine(group: SpruchKey): string {
+  const list = TEXTS.ranka.sprueche[group] as string[];
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 /** Konfetti über dem Level-Up (Canvas, etwa 2,5 s). */

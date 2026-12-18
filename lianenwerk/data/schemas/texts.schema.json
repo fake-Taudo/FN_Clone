@@ -29,7 +29,9 @@
         "spezialrunde",
         "bossVorwarnung",
         "bossAuftritt",
-        "waechterAuftritt"
+        "waechterAuftritt",
+        "aufstieg",
+        "aufgegeben"
       ],
       "additionalProperties": false,
       "properties": {
@@ -99,6 +101,42 @@
         },
         "waechterAuftritt": {
           "$ref": "#/definitions/jeId"
+        },
+        "aufstieg": {
+          "type": "object",
+          "required": [
+            "meister",
+            "turm",
+            "karte",
+            "modus"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "meister": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 90,
+              "pattern": "\\{n\\}"
+            },
+            "turm": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 90,
+              "pattern": "\\{name\\}"
+            },
+            "karte": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 90,
+              "pattern": "\\{name\\}"
+            },
+            "modus": {
+              "$ref": "#/definitions/blase"
+            }
+          }
+        },
+        "aufgegeben": {
+          "$ref": "#/definitions/blase"
         }
       }
     },
