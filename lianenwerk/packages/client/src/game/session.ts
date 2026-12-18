@@ -291,7 +291,7 @@ export class GameSession implements SceneState {
     this.sound.setPaused(this.paused || this.ended);
     this.renderer.render(this, now, dt);
     this.frameUi(now);
-    this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results);
+    this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results || this.ov.introOpen);
     if (this.tut?.active) {
       if (this.tipId !== null) this.tut.signal("enemyTip");
       this.tut.frame(now);
@@ -372,7 +372,8 @@ export class GameSession implements SceneState {
       case "spawn": this.seen.add(ev.unit); break;
       case "bossIn": {
         const u = this.c.units.get(ev.unit);
-        if (u) this.ov.banner(u.name, u.kind === "boss" ? "Boss!" : "Wächter", "warn");
+        if (u?.kind === "boss") this.ov.bossIntro(u.name, "Boss!");
+        else if (u) this.ov.banner(u.name, "Wächter", "warn");
         R.shake(3, 0.3);
         break;
       }
@@ -444,7 +445,11 @@ export class GameSession implements SceneState {
       case "sell": {
         const t = old.get(ev.tower);
         if (t) R.onSell(t, now);
-        if (ev.owner === this.me) fx.coins(ev.x * CELL, ev.y * CELL - 30, ev.kerne);
+        if (ev.owner === this.me) {
+          fx.coins(ev.x * CELL, ev.y * CELL - 30, ev.kerne);
+          const [cx, cy] = R.toClient(ev.x, ev.y - 0.6);
+          this.ov.coinArc(cx, cy, this.root.querySelector(".pill-kerne"), Math.min(5, 2 + Math.floor(ev.kerne / 150)));
+        }
         break;
       }
       case "ability": {

@@ -5,6 +5,7 @@ import type { GameEvent } from "@sim/game";
 import { EF, EN_STRIDE, type Snapshot } from "@sim/snapshot";
 import type { MapDef } from "@sim/types";
 import { TEXTS, fill, type HinweisKey, type SpruchKey } from "@sim/texts";
+import { LineDeck } from "./lineDeck";
 
 /** Höchstens ein Kontext-Hinweis alle 20 s (17.2). */
 export const HINT_GAP = 20;
@@ -39,7 +40,7 @@ export class RankaCoach {
   private open: HintKey | null = null;
   private started = -1;
   private now = 0;
-  private decks = new Map<string, string[]>();
+  private decks = new Map<string, LineDeck>();
   private leaked = false;
   private knapp = false;
   private abilitySaid = false;
@@ -145,12 +146,8 @@ export class RankaCoach {
   /** Spruch aus einer Gruppe, gemischt und ohne direkte Wiederholung. */
   pick(group: SpruchKey): string {
     let deck = this.decks.get(group);
-    if (!deck || !deck.length) {
-      deck = [...(TEXTS.ranka.sprueche[group] as string[])];
-      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(this.io.rand() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-      this.decks.set(group, deck);
-    }
-    return deck.pop()!;
+    if (!deck) { deck = new LineDeck(TEXTS.ranka.sprueche[group] as string[], () => this.io.rand()); this.decks.set(group, deck); }
+    return deck.next();
   }
 
   private line(group: SpruchKey, prio = false): void { this.say(this.pick(group), prio); }

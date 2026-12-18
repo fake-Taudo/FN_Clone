@@ -11,6 +11,7 @@ export class Overlays {
   private vignette: HTMLElement;
   private modal: HTMLElement | null = null;
   private onEsc: (() => void) | null = null;
+  private intro: HTMLElement | null = null;
   reduceMotion = false;
 
   constructor() {
@@ -36,6 +37,55 @@ export class Overlays {
     const b = h("div", { class: "banner " + kind + (this.reduceMotion ? " calm" : "") }, h("b", { text: title }), sub ? h("span", { text: sub }) : null);
     this.bannerEl.append(b);
     setTimeout(() => b.remove(), 1900);
+  }
+
+  /**
+   * Boss-Auftritt (4.5): Das Bild dunkelt leicht ab, der Name springt als großes Banner herein (Overshoot-Pop).
+   * Nach `ms` vorbei; Tippen oder Klicken überspringt.
+   */
+  bossIntro(title: string, sub: string, ms = 2200): void {
+    this.intro?.remove();
+    const card = h("div", { class: "bi-card" }, h("span", { text: sub }), h("b", { text: title }));
+    const el = h("div", { class: "boss-intro" + (this.reduceMotion ? " calm" : ""), attrs: { role: "alert" } }, card);
+    const close = () => {
+      if (!el.isConnected || el.classList.contains("out")) return;
+      el.classList.add("out");
+      setTimeout(() => el.remove(), 260);
+      if (this.intro === el) this.intro = null;
+    };
+    el.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); close(); });
+    this.el.append(el);
+    this.intro = el;
+    setTimeout(close, ms);
+  }
+
+  /** Läuft gerade ein Boss-Auftritt? */
+  get introOpen(): boolean { return !!this.intro; }
+
+  /**
+   * Verkauf (4.5): Kerne fliegen als Münzbogen vom Turm ins HUD. x/y in Client-Pixeln.
+   * Bei „Bewegung reduzieren“ entfällt der Flug (die schwebende Zahl bleibt).
+   */
+  coinArc(x: number, y: number, target: HTMLElement | null, n = 3): void {
+    if (this.reduceMotion || !target || typeof Element.prototype.animate !== "function") return;
+    const r = target.getBoundingClientRect();
+    const tx = r.left + r.height * 0.5, ty = r.top + r.height * 0.5;
+    for (let i = 0; i < n; i++) {
+      const coin = h("i", { class: "fly-coin" });
+      document.body.append(coin);
+      const mx = (x + tx) / 2 + (i - 1) * 24, my = Math.min(y, ty) - 70 - i * 12;
+      const a = coin.animate([
+        { transform: `translate(${x}px, ${y}px) scale(.6)`, opacity: 0 },
+        { transform: `translate(${x + (mx - x) * 0.25}px, ${y + (my - y) * 0.5}px) scale(1.1)`, opacity: 1, offset: 0.2 },
+        { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${tx}px, ${ty}px) scale(.7)`, opacity: 0.9 },
+      ], { duration: 520 + i * 60, delay: i * 60, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
+      a.onfinish = () => {
+        coin.remove();
+        if (i === n - 1) { target.classList.remove("hop"); void target.offsetWidth; target.classList.add("hop"); }
+      };
+      a.oncancel = () => coin.remove();
+    }
   }
 
   /** Ladebildschirm einer Karte (10.1): Name, Ranka-Satz, Fortschrittsbalken; blendet nach `ms` aus. */

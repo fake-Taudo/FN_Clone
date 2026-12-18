@@ -152,8 +152,13 @@ export class HudView {
     const phaseKey = d.phase + ":" + speed + ":" + this.role + ":" + this.ready;
     const idle = guest ? (this.ready ? "Bereit ✓" : "Bereit?") : "Los!";
     if (L.phase !== phaseKey) {
+      const first = L.phase === "";
       L.phase = phaseKey;
       const fight = d.phase === "kampf";
+      // 4.5: Start-Knopf wird zum Vorlauf-Knopf (Morph) und zurück
+      if (!first && this.goBtn.classList.contains("fight") !== fight) {
+        this.goBtn.classList.remove("morph"); void this.goBtn.offsetWidth; this.goBtn.classList.add("morph");
+      }
       this.goBtn.classList.toggle("fight", fight);
       this.goBtn.classList.toggle("done", d.phase === "sieg" || d.phase === "niederlage");
       this.goBtn.classList.toggle("guest", guest);

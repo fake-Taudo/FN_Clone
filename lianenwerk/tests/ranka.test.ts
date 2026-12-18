@@ -6,6 +6,7 @@ import { EF, EN_STRIDE } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { TEXTS } from "@sim/texts";
 import { HINT_GAP, LINE_GAP, RankaCoach, type CoachIO } from "../packages/client/src/game/rankaCoach";
+import { LineDeck } from "../packages/client/src/game/lineDeck";
 import { fixtureContent } from "./fixtures";
 
 function setup(mapId = "M01", opts: { coop?: boolean; enabled?: boolean } = {}) {
@@ -147,5 +148,38 @@ describe("Ranka", () => {
     const group = TEXTS.ranka.sprueche.menue;
     const got = Array.from({ length: group.length }, () => coach.pick("menue"));
     expect(new Set(got).size).toBe(group.length);
+  });
+});
+
+describe("Spruch-Stapel (Menü und Partie)", () => {
+  /** Kleiner deterministischer Zufall (LCG), damit der Test jedes Mal gleich mischt. */
+  function lcg(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+
+  it("jeder Spruch kommt pro Durchgang genau einmal, nie zweimal direkt hintereinander", () => {
+    const lines = TEXTS.ranka.sprueche.menue;
+    expect(lines.length).toBeGreaterThan(2);
+    for (const seed of [1, 7, 42, 1709, 99991]) {
+      const deck = new LineDeck(lines, lcg(seed));
+      const seq = Array.from({ length: lines.length * 6 }, () => deck.next());
+      for (let round = 0; round < 6; round++) {
+        const part = seq.slice(round * lines.length, (round + 1) * lines.length);
+        expect(new Set(part).size).toBe(lines.length);
+      }
+      for (let i = 1; i < seq.length; i++) expect(seq[i]).not.toBe(seq[i - 1]);
+    }
+  });
+
+  it("liegt der zuletzt gesagte Spruch nach dem Mischen oben, wandert er nach unten", () => {
+    // Zwei Sprüche, ein Zufallswert pro Mischung: 0,9 lässt [a, b] stehen (gezogen: b, a),
+    // 0,0 tauscht zu [b, a] – dann käme a sofort wieder. Ohne Umlegen hieße die Folge b, a, a, b.
+    const vals = [0.9, 0.0];
+    let k = 0;
+    const deck = new LineDeck(["a", "b"], () => vals[k++ % vals.length]);
+    expect(Array.from({ length: 6 }, () => deck.next())).toEqual(["b", "a", "b", "a", "b", "a"]);
+  });
+
+  it("ein einzelner Spruch und eine leere Liste brechen nicht", () => {
+    expect(new LineDeck(["nur"]).next()).toBe("nur");
+    expect(new LineDeck([]).next()).toBe("");
   });
 });

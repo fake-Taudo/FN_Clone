@@ -10,6 +10,9 @@ import { listSaves, type SaveFile } from "../store/saves";
 import { masterTitle } from "@sim/progression";
 import { settingsView, toggleFullscreen } from "./settingsView";
 import { APP_VERSION } from "../appInfo";
+import { TEXTS } from "@sim/texts";
+import { rankaSvg } from "../ui/ranka";
+import { LineDeck } from "../game/lineDeck";
 
 export interface MainMenuActions {
   play: () => void;
@@ -31,8 +34,45 @@ export function saveLabel(c: Content, f: SaveFile): string {
   return `${map} · ${mode} · Runde ${f.runde} · ${DATE.format(new Date(f.datum))}`;
 }
 
+/** Ranka hat in dieser Sitzung schon begrüßt (nur beim ersten Hauptmenü von selbst). */
+let greeted = false;
+
+/**
+ * Ranka in der Menü-Szene (17.2): sitzt unten links, antippen → ein Spruch aus `menue`
+ * (gemischt, nie zweimal hintereinander). Begrüßt einmal pro Sitzung von selbst.
+ */
+export class MenuRanka {
+  readonly el: HTMLElement;
+  private face: HTMLButtonElement;
+  private bubble: HTMLElement;
+  private deck: LineDeck;
+  private hideT = 0;
+  private greetT = 0;
+
+  constructor(lines: readonly string[] = TEXTS.ranka.sprueche.menue, rand: () => number = Math.random) {
+    this.deck = new LineDeck(lines, rand);
+    this.bubble = h("p", { class: "mmr-bubble", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
+    this.face = button("mmr-face", rankaSvg(), () => this.say(), "Ranka antippen");
+    this.el = h("div", { class: "mm-ranka" }, this.face, this.bubble);
+    if (!greeted) { greeted = true; this.greetT = window.setTimeout(() => this.say(), 1400); }
+  }
+
+  say(): void {
+    clearTimeout(this.greetT);
+    const text = this.deck.next();
+    this.bubble.textContent = text;
+    this.bubble.hidden = false;
+    for (const [el, cls] of [[this.bubble, "show"], [this.face, "hop"]] as const) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    clearTimeout(this.hideT);
+    this.hideT = window.setTimeout(() => { this.bubble.hidden = true; }, Math.min(9000, 2600 + text.length * 55));
+  }
+
+  dispose(): void { clearTimeout(this.hideT); clearTimeout(this.greetT); }
+}
+
 export class MainMenu {
   readonly el: HTMLElement;
+  private ranka = new MenuRanka();
   private scene: MenuScene;
   private logo: Logo;
   private logoCv: HTMLCanvasElement;
@@ -80,6 +120,7 @@ export class MainMenu {
         h("p", { class: "mm-tag", text: "Affen-Techniker verteidigen den Herzbaum gegen die Rostlinge" }),
         nav,
       ),
+      this.ranka.el,
       h("p", { class: "mm-foot", text: `Version ${APP_VERSION} · ohne Konto · speichert nur auf diesem Gerät` }),
     );
     parent.append(this.el);
@@ -147,6 +188,7 @@ export class MainMenu {
 
   dispose(): void {
     cancelAnimationFrame(this.raf);
+    this.ranka.dispose();
     this.unsub();
     this.ro.disconnect();
     this.scene.dispose();

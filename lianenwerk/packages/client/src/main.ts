@@ -104,7 +104,15 @@ function show(next: () => { dispose(): void }): void {
   screen?.dispose();
   screen = null;
   session = null;
+  const before = new Set(app.children);
   screen = next();
+  // Übergang (4.5): der neue Bildschirm blendet weich ein (bei „Bewegung reduzieren“ nur kurz)
+  for (const el of [...app.children]) {
+    if (before.has(el)) continue;
+    el.classList.add("screen-in");
+    const done = (e: Event) => { if (e.target !== el) return; el.classList.remove("screen-in"); el.removeEventListener("animationend", done); };
+    el.addEventListener("animationend", done);
+  }
 }
 
 function showMenu(): void {
