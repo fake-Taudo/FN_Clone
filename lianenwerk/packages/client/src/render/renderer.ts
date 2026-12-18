@@ -14,6 +14,8 @@ import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./w
 import { MapFxView, gondolaBasket } from "./map/mapFx";
 import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
+import { ANY_STATUS, drawStatus } from "./status";
+import { BossFx } from "./bossFx";
 import { MARK_SECONDS, MARK_TEXT, type MarkKind, type PlayerShape } from "@sim/net/protocol";
 
 /** Sprunghöhe in Welt-Pixeln (R23, W2). */
@@ -66,6 +68,11 @@ export class Renderer {
   private bgc: CanvasRenderingContext2D;
   private mc: CanvasRenderingContext2D;
   readonly fx = new Effects();
+  /** Auren, Boss-Warnmarker, Kernschmelze-Ring (15.3). */
+  readonly bossFx: BossFx;
+  /** Zeitlupe der Darstellung (Boss-Tod): Faktor und Restzeit in Echtzeit-Sekunden. */
+  private slowF = 1;
+  private slowT = 0;
   /** CSS-Pixel pro Welt-Einheit und Gerätepixel pro Welt-Einheit. */
   ppu = 1;
   k = 1;
@@ -92,6 +99,7 @@ export class Renderer {
   shakeEnabled = true;
 
   constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
+    this.bossFx = new BossFx(c);
     preloadProps();
     this.stage = stage;
     this.bg = document.createElement("canvas");
@@ -241,6 +249,9 @@ export class Renderer {
     this.fx.text(hx * CELL, hy * CELL - 120, "−" + amount, "#FF5C8A", true);
     this.shake(Math.min(6, 2 + amount * 0.5), 0.25);
   }
+  /** Zeitlupe der Effekte (15.3: Boss-Tod 0,6 s auf ×0,4); die Simulation verlangsamt der Worker selbst. */
+  slowmo(factor: number, seconds: number): void { this.slowF = factor; this.slowT = seconds; }
+
   shake(amp: number, dur: number): void {
     if (!this.shakeEnabled) return;
     this.shakeAmp = Math.max(this.shakeAmp, amp);
@@ -253,7 +264,10 @@ export class Renderer {
     const snap = S.snap;
     const hud = snap?.hud;
     this.ensureBackground(hud ? hud.removed : []);
-    this.fx.update(S.paused ? 0 : dt * Math.max(1, S.speed * 0.75), now);
+    const slow = this.slowT > 0 ? this.slowF : 1;
+    this.slowT = Math.max(0, this.slowT - dt);
+    this.fx.update(S.paused ? 0 : dt * Math.max(1, S.speed * 0.75) * slow, now);
+    this.bossFx.update(S.paused ? 0 : dt * S.speed * slow);
 
     // Bildschirmwackeln (max. 6 Einheiten)
     if (this.shakeT > 0) {
@@ -314,6 +328,7 @@ export class Renderer {
         c.fill();
       }
       this.drawZones(c, snap, now);
+      this.bossFx.drawLow(c, snap, now, (i) => this.extrap(snap.en, i * EN_STRIDE, ext));
     }
     for (const t of S.towers) {
       c.fillStyle = "rgba(0,0,0,0.25)";
@@ -385,6 +400,7 @@ export class Renderer {
     }
 
     this.fx.draw(c, this.ppu);
+    if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now);
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
     if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
@@ -549,9 +565,7 @@ export class Renderer {
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
     this.blit(c, this.enemySprite(u, frame, flash || inv), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
     if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
-    if (f & (EF.marked | EF.regen | EF.damped | EF.slowed | EF.frozen | EF.burning | EF.acid | EF.shield | EF.sticky | EF.weak | EF.rooted | EF.hacked | EF.elite | EF.kokon | EF.halt | EF.reverse | EF.rust | EF.revealed)) {
-      this.drawStatus(c, f, x, y, L.size, now, id);
-    }
+    if (f & ANY_STATUS) drawStatus(c, f, ex, x, y, L.size, now, id, dir);
     const maxHp = this.hpOf[u];
     if ((maxHp >= 3 || L.kind !== "rostling") && hp < 0.999) {
       const w = Math.max(28, L.size * 1.8), hh = L.kind === "rostling" ? 5 : 8;
@@ -559,57 +573,6 @@ export class Renderer {
       rrect(c, x - w / 2, by, w, hh, hh / 2); c.fillStyle = INK; c.fill();
       rrect(c, x - w / 2 + 1.5, by + 1.5, Math.max(0, (w - 3) * hp), hh - 3, (hh - 3) / 2);
       c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
-    }
-  }
-
-  private drawStatus(c: Ctx, f: number, x: number, y: number, s: number, now: number, id: number): void {
-    if (f & EF.kokon) {
-      c.strokeStyle = rgba("#E9ECEF", 0.9); c.lineWidth = 3;
-      for (let i = 0; i < 4; i++) { const yy = y - s * (1.1 - i * 0.45); c.beginPath(); c.ellipse(x, yy, s * 1.05, s * 0.28, Math.sin(i + now) * 0.2, 0, Math.PI * 2); c.stroke(); }
-    }
-    if (f & EF.revealed) { c.strokeStyle = rgba("#FFE066", 0.8); c.lineWidth = 2; c.setLineDash([4, 4]); ellipse(c, x, y - s * 0.3, s * 1.2, s * 1.2); c.stroke(); c.setLineDash([]); }
-    if (f & EF.rust) { for (let i = 0; i < 3; i++) { const k = (now * 1.3 + i / 3 + id) % 1; c.fillStyle = rgba("#C1693C", 1 - k); c.fillRect(x + (i - 1) * s * 0.6, y - s * 0.6 + k * s * 1.2, 3.5, 3.5); } }
-    if (f & EF.halt) { c.strokeStyle = "#FFC93C"; c.lineWidth = 3; ellipse(c, x, y + s * 0.45, s * 1.1, s * 0.35); c.stroke(); }
-    if (f & EF.reverse) {
-      c.strokeStyle = "#9B5DE5"; c.lineWidth = 3;
-      c.beginPath(); c.arc(x, y - s * 1.6, s * 0.45, 0.3, Math.PI * 1.7); c.stroke();
-    }
-    if (f & EF.shield) {
-      c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 2.5; c.fillStyle = rgba("#8ECAE6", 0.18);
-      ellipse(c, x, y - s * 0.3, s * 1.3, s * 1.25); c.fill(); c.stroke();
-    }
-    if (f & EF.frozen) {
-      rrect(c, x - s, y - s * 1.3, s * 2, s * 1.6, 6); c.fillStyle = rgba("#BDE8FF", 0.55); c.fill(); c.strokeStyle = "#8ECAE6"; c.lineWidth = 2; c.stroke();
-    } else if (f & EF.slowed) {
-      c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 3; ellipse(c, x, y + s * 0.5, s * 0.9, s * 0.3); c.stroke();
-    }
-    if (f & EF.sticky) { ellipse(c, x - s * 0.2, y + s * 0.4, s * 0.7, s * 0.3); c.fillStyle = rgba("#F2C14E", 0.75); c.fill(); }
-    if (f & EF.rooted) {
-      c.strokeStyle = "#1B7F4C"; c.lineWidth = 3;
-      for (const dx of [-0.6, 0, 0.6]) { c.beginPath(); c.moveTo(x + dx * s, y + s * 0.6); c.quadraticCurveTo(x + dx * s + 6, y, x + dx * s - 2, y - s * 0.3); c.stroke(); }
-    }
-    if (f & EF.burning) {
-      for (let i = 0; i < 2; i++) {
-        const fx = x + (i ? s * 0.4 : -s * 0.35), fy = y - s * (1 + 0.15 * Math.sin(now * 14 + i * 2 + id));
-        c.beginPath(); c.moveTo(fx - 4, fy + 6); c.quadraticCurveTo(fx, fy - 10, fx + 4, fy + 6); c.closePath(); c.fillStyle = "#FF7A3D"; c.fill();
-      }
-    }
-    if (f & EF.acid) { for (let i = 0; i < 2; i++) { ellipse(c, x + (i - 0.5) * s * 0.8, y + ((now * 30 + i * 10 + id) % 14) - 4, 2.4, 3); c.fillStyle = "#8BD450"; c.fill(); } }
-    if (f & EF.hacked) { c.fillStyle = rgba("#19D3C5", 0.8); for (let i = 0; i < 3; i++) c.fillRect(x - s + ((now * 90 + i * 17 + id * 7) % (s * 2)), y - s * (0.2 + i * 0.4), 5, 2); }
-    if (f & EF.weak) { c.fillStyle = "#9B5DE5"; c.beginPath(); c.moveTo(x + s * 0.9, y - s * 1.1); c.lineTo(x + s * 1.3, y - s * 1.1); c.lineTo(x + s * 1.1, y - s * 0.7); c.closePath(); c.fill(); }
-    if (f & EF.regen) {
-      const a = 0.5 + 0.5 * Math.sin(now * 5 + id);
-      c.fillStyle = rgba("#2FBF71", 0.6 + a * 0.4);
-      c.fillRect(x - s * 1.05 - 2, y - s * 1.2 - 6, 4, 12); c.fillRect(x - s * 1.05 - 6, y - s * 1.2 - 2, 12, 4);
-    }
-    if (f & EF.damped) { rrect(c, x - s * 0.7, y - s * 0.05, s * 1.4, 5, 2); c.fillStyle = "#6C757D"; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke(); }
-    if (f & EF.marked) {
-      c.save(); c.translate(x, y - s * 0.3); c.rotate(now * 2);
-      c.strokeStyle = "#FF4D4F"; c.lineWidth = 2.5;
-      const r = s * 1.15;
-      ellipse(c, 0, 0, r, r); c.stroke();
-      c.beginPath(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; c.moveTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7); c.lineTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); } c.stroke();
-      c.restore();
     }
   }
 

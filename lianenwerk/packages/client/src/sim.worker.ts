@@ -60,8 +60,12 @@ self.onmessage = (ev: MessageEvent<In>) => {
   }
 };
 
+/** Zeitlupe beim Boss-Tod (15.3): 0,6 s Echtzeit auf ×0,4, nur Solo. */
+export const BOSS_SLOWMO = { factor: 0.4, seconds: 0.6 } as const;
+
 function post() {
   if (!host) return;
   const s = host.snapshot();
+  for (const ev of s.ev) if (ev.k === "bossDown" && content.units.get(ev.unit)?.kind === "boss") host.slowmo(BOSS_SLOWMO.factor, BOSS_SLOWMO.seconds);
   out.postMessage({ t: "snap", snap: s, alpha: host.alpha, speed: host.speed, paused: host.paused }, [s.en.buffer, s.pr.buffer, s.tw.buffer, s.zn.buffer, s.dr.buffer, s.bm.buffer]);
 }

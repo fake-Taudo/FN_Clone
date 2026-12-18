@@ -84,6 +84,8 @@ export type GameEvent =
   | { k: "bossIn"; id: number; unit: string }
   | { k: "bossDown"; id: number; unit: string; x: number; y: number }
   | { k: "kernschmelze"; x: number; y: number; r: number }
+  /** Große Boss-Fähigkeit kündigt sich an (15.3): diese Türme trifft es in `t` Sekunden. */
+  | { k: "bossWarn"; id: number; unit: string; typ: string; towers: number[]; t: number }
   | { k: "stun"; tower: number; dauer: number; cause: string; from: number }
   | { k: "stunBlocked"; tower: number }
   | { k: "shot"; tower: number; angle: number }

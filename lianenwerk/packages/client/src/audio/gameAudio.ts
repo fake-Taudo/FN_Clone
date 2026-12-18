@@ -98,6 +98,7 @@ export class GameAudio {
       }
       case "bossDown": audio.play("boss_tod", this.at(ev.x)); if (ev.id === this.bossId) this.bossId = 0; break;
       case "kernschmelze": audio.play("kernschmelze", this.at(ev.x)); break;
+      case "bossWarn": audio.play("karte_warnung"); break;
       case "stun": audio.play("turm_betaeubt", this.towerOpts(tw(ev.tower))); break;
       case "stunBlocked": audio.play("turm_schutz", this.towerOpts(tw(ev.tower))); break;
       case "shot": {

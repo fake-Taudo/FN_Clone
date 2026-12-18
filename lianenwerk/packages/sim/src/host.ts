@@ -12,6 +12,9 @@ export class SimHost {
   paused = false;
   private acc = 0;
   private towerVersion = -1;
+  /** Zeitlupe (15.3: Boss-Tod 0,6 s auf ×0,4): Faktor und verbleibende Echtzeit. */
+  private slowF = 1;
+  private slowT = 0;
 
   /** Mit Spielstand: die Partie geht in dessen Bauphase weiter (16.2). */
   constructor(c: Content, o: GameOptions, save?: SaveState | null) {
@@ -23,7 +26,10 @@ export class SimHost {
   /** Echte vergangene Zeit in Sekunden. Gibt die Anzahl ausgeführter Ticks zurück. */
   advance(realSeconds: number): number {
     if (this.paused) { this.acc = 0; return 0; }
-    this.acc += Math.min(0.25, Math.max(0, realSeconds)) * this.speed;
+    const real = Math.min(0.25, Math.max(0, realSeconds));
+    const slow = this.slowT > 0 ? this.slowF : 1;
+    this.slowT = this.slowT - real > 1e-6 ? this.slowT - real : 0;
+    this.acc += real * this.speed * slow;
     let n = 0;
     while (this.acc >= DT && n < MAX_TICKS_PER_STEP) {
       this.game.tick();
@@ -44,4 +50,10 @@ export class SimHost {
   }
 
   forceTowers(): void { this.towerVersion = -1; }
+
+  /** Zeitlupe für `realSeconds` Sekunden Echtzeit (nur Solo; der Koop-Server nutzt sie nicht). */
+  slowmo(factor: number, realSeconds: number): void { this.slowF = factor; this.slowT = realSeconds; }
+
+  /** Läuft gerade eine Zeitlupe? (Faktor für Darstellung und Ton) */
+  get timeScale(): number { return this.slowT > 0 ? this.slowF : 1; }
 }

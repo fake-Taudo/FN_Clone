@@ -100,6 +100,8 @@ export class Enemy {
   immunOverride: DamageType[] | null = null;
   kokonT = 0;
   timers: number[] = [0, 0, 0, 0, 0, 0];
+  /** Boss-Vorwarnung (15.3): schon angekündigte Ziel-Türme je Effekt (null = noch nicht gewarnt). */
+  warned: (number[] | null)[] = [null, null, null, null, null, null];
   rotIdx = 0;
   /** Säure wirkt auch bei Bossen voll (T02 B5). */
   acidFull = false;
@@ -140,7 +142,7 @@ export class Enemy {
     this.airT = this.jumpT = 0;
     this.phase = 0; this.invulnT = 0; this.immunOverride = null; this.kokonT = 0;
     this.immun = []; this.resist = []; this.weakArt = null; this.weakArtF = 1; this.speedF = 1; this.rustT = 0; this.frostTower = 0;
-    for (let i = 0; i < this.timers.length; i++) this.timers[i] = 0;
+    for (let i = 0; i < this.timers.length; i++) { this.timers[i] = 0; this.warned[i] = null; }
     this.rotIdx = 0;
     this.acidFull = false;
     this.hackRemote = 0; this.hackRemoteR = 1; this.hackRemoteT = 0;

@@ -63,6 +63,7 @@ export const EVENT_SCHEMA: { [K in Kind]: [string, F][] } = {
   adopt: [["tower", "u"], ["owner", "s"]],
   sieg: [],
   niederlage: [],
+  bossWarn: [["id", ID], ["unit", "U"], ["typ", "s"], ["towers", "C"], ["t", "c"]],
 };
 
 export const EVENT_KINDS = Object.keys(EVENT_SCHEMA) as Kind[];

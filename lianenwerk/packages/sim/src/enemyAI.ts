@@ -366,7 +366,7 @@ export function enterPhase(g: Game, e: Enemy): void {
   e.resist = p.resistent.slice();
   e.speedF = 1;
   e.weakArt = null; e.weakArtF = 1;
-  for (let i = 0; i < e.timers.length; i++) e.timers[i] = 0;
+  for (let i = 0; i < e.timers.length; i++) { e.timers[i] = 0; e.warned[i] = null; }
   p.effekte.forEach((fx, i) => {
     if (fx.typ === "tempo") e.speedF = Number(fx.faktor);
     if (fx.typ === "schwaeche") { e.weakArt = fx.art as DamageType; e.weakArtF = Number(fx.faktor); }
@@ -394,11 +394,8 @@ function stepBoss(g: Game, e: Enemy, dt: number): void {
       case "hitzeAura":
         for (const t of g.towers) if (Math.hypot(t.x - e.x, t.y - e.y) <= Number(fx.radius) + t.r) t.debuffRate = Math.min(t.debuffRate, Number(fx.feuerrate));
         break;
-      case "netz":
-        if (due()) {
-          const cand = g.towers.filter((t) => Math.hypot(t.x - e.x, t.y - e.y) <= Number(fx.radius)).sort((a, b) => b.totalLevel - a.totalLevel || a.id - b.id);
-          cand.slice(0, Number(fx.anzahl)).forEach((t) => stunTower(g, t, Number(fx.dauer), "netz", e));
-        }
+      case "netz": case "zuendung": case "sperre":
+        telegraphed(g, e, i, dt, fx);
         break;
       case "kokon":
         if (due()) { e.kokonT = Number(fx.dauer); e.immunOverride = (fx.ausser as DamageType[]).slice(); g.events.push({ k: "kokon", id: e.id, x: e.x, y: e.y }); }
@@ -415,22 +412,6 @@ function stepBoss(g: Game, e: Enemy, dt: number): void {
         if (e.timers[i] <= 0) { e.timers[i] = 0.35; g.addZone({ kind: ZK.glut, x: e.x, y: e.y, r: 0.55, dur: Number(fx.dauer ?? 5), damage: 0 }); }
         break;
       }
-      case "zuendung":
-        if (due()) {
-          let best: Tower | null = null, bd = Infinity;
-          for (const t of g.towers) { const d = Math.hypot(t.x - e.x, t.y - e.y); if (d <= Number(fx.radius) && d < bd) { bd = d; best = t; } }
-          if (best) stunTower(g, best, Number(fx.dauer), "zuendung", e);
-        }
-        break;
-      case "sperre":
-        if (due()) {
-          const pool = g.towers.slice().sort((a, b) => a.id - b.id);
-          for (let k = 0; k < Number(fx.anzahl) && pool.length; k++) {
-            const t = pool.splice(Math.floor(g.rng.next() * pool.length), 1)[0];
-            stunTower(g, t, Number(fx.dauer), "sperre", e);
-          }
-        }
-        break;
       case "rotation":
         if (due()) {
           const arten = fx.arten as DamageType[];
@@ -444,6 +425,47 @@ function stepBoss(g: Game, e: Enemy, dt: number): void {
         break;
     }
   });
+}
+
+/** Vorwarnzeit großer Boss-Fähigkeiten (15.3: Warnmarker 3 s). */
+export const BOSS_WARN = 3;
+
+/** Ziele einer großen Boss-Fähigkeit, zum Zeitpunkt der Vorwarnung gewählt. */
+function bossTargets(g: Game, e: Enemy, fx: { typ: string; [k: string]: unknown }): Tower[] {
+  const r = Number(fx.radius);
+  switch (fx.typ) {
+    case "netz":
+      return g.towers.filter((t) => Math.hypot(t.x - e.x, t.y - e.y) <= r).sort((a, b) => b.totalLevel - a.totalLevel || a.id - b.id).slice(0, Number(fx.anzahl));
+    case "zuendung": {
+      let best: Tower | null = null, bd = Infinity;
+      for (const t of g.towers) { const d = Math.hypot(t.x - e.x, t.y - e.y); if (d <= r && d < bd) { bd = d; best = t; } }
+      return best ? [best] : [];
+    }
+    default: {
+      const pool = g.towers.slice().sort((a, b) => a.id - b.id), out: Tower[] = [];
+      for (let k = 0; k < Number(fx.anzahl) && pool.length; k++) out.push(pool.splice(Math.floor(g.rng.next() * pool.length), 1)[0]);
+      return out;
+    }
+  }
+}
+
+/**
+ * Netz, Zündung, Systemsperre: Ziele werden {@link BOSS_WARN} s vorher gewählt und angekündigt (Warnmarker),
+ * dann trifft es genau diese Türme, sofern sie noch stehen. Ohne Ziel bei der Vorwarnung wird beim Auslösen neu gesucht.
+ */
+function telegraphed(g: Game, e: Enemy, i: number, dt: number, fx: { typ: string; [k: string]: unknown }): void {
+  e.timers[i] -= dt;
+  if (e.warned[i] === null && e.timers[i] <= BOSS_WARN) {
+    const ids = bossTargets(g, e, fx).map((t) => t.id);
+    e.warned[i] = ids;
+    if (ids.length) g.events.push({ k: "bossWarn", id: e.id, unit: e.def.id, typ: fx.typ, towers: ids, t: Math.max(0, e.timers[i]) });
+  }
+  if (e.timers[i] > 0) return;
+  e.timers[i] += Number(fx.intervall);
+  const ids = e.warned[i] ?? [];
+  e.warned[i] = null;
+  const hit = ids.length ? ids.map((id) => g.towerById(id)).filter((t): t is Tower => !!t) : bossTargets(g, e, fx);
+  for (const t of hit) stunTower(g, t, Number(fx.dauer), fx.typ, e);
 }
 
 /** Kernschmelze (B3 Phase 4): beim Tod alle Türme im Radius außer Betrieb, ohne Schutz. */

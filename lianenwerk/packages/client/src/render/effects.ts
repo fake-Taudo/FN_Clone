@@ -1,7 +1,13 @@
 // Partikel und schwebende Texte (4.5). Fester Pool, keine Allokationen pro Frame.
 import { INK, ellipse, gearPath, shade, type Ctx } from "./art";
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff }
+/** #RRGGBB mit Deckkraft als rgba(). */
+function rgbaHex(hex: string, a: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig }
 
 class Particle {
   alive = false;
@@ -17,9 +23,13 @@ class Particle {
   text = "";
   value = 0;
   born = 0;
+  /** Wichtiger Effekt (Boss, Phasenwechsel, Level-Up): wird nicht verdrängt. */
+  prio = false;
 }
 
 const POOL = 2000;
+const HITS_PER_FRAME = 24;
+const HIT_GAP = 0.07;
 const BOLTS = 96;
 
 /** Blitz-/Bogenlinie (Kettenblitz, Zweitschaden): Punktefolge in Welt-Pixeln. */
@@ -30,6 +40,9 @@ export const ART_COLOR: Record<string, string> = {
   stich: "#E9ECEF", wucht: "#F4A261", energie: "#4CC9F0", hitze: "#FF7A3D", frost: "#8ECAE6", saeure: "#8BD450", explosion: "#FFB703", natur: "#2FBF71",
 };
 
+/** Explosionsgröße (15.1: Feuerball + Rauchring + Funken in 3 Größen) nach Radius in Zellen. */
+export function explosionSize(rCells: number): 0 | 1 | 2 { return rCells < 1.2 ? 0 : rCells < 2.4 ? 1 : 2; }
+
 export class Effects {
   private pool: Particle[] = [];
   private free: number[] = [];
@@ -39,6 +52,11 @@ export class Effects {
   private now = 0;
   private textTimes: number[] = [];
   private bolts: Bolt[] = [];
+  /** Gerade wird ein wichtiger Effekt erzeugt (verdrängt bei vollem Pool gewöhnliche Partikel). */
+  private prioMode = false;
+  /** Treffer-Drossel: letzter Effekt je Rostling und Anzahl in diesem Frame. */
+  private hitSeen = new Map<number, number>();
+  private hitsThisFrame = 0;
 
   constructor() {
     for (let i = 0; i < POOL; i++) { this.pool.push(new Particle()); this.free.push(POOL - 1 - i); }
@@ -74,15 +92,43 @@ export class Effects {
   }
 
   private spawn(kind: PK, x: number, y: number): Particle | null {
-    const i = this.free.pop();
-    if (i === undefined) return null;
+    let i = this.free.pop();
+    if (i === undefined) {
+      if (!this.prioMode) return null;
+      i = this.victim();
+      if (i < 0) return null;
+    }
     const p = this.pool[i];
     p.alive = true; p.kind = kind; p.x = x; p.y = y; p.z = 0; p.vx = p.vy = p.vz = 0; p.g = 0;
     p.rot = 0; p.vr = 0; p.size = 1; p.t = 0; p.life = 1; p.color = "#fff"; p.color2 = ""; p.text = ""; p.value = 0; p.born = this.now;
+    p.prio = this.prioMode;
     return p;
   }
 
-  private n(base: number): number { return Math.max(1, Math.round(base * this.density * (this.reduceMotion ? 0.5 : 1))); }
+  /** Voller Pool: das gewöhnliche Partikel, das am weitesten abgelaufen ist, macht Platz. */
+  private victim(): number {
+    let best = -1, bk = -1;
+    for (let i = 0; i < POOL; i++) {
+      const p = this.pool[i];
+      if (p.prio || p.kind === PK.Text || p.kind === PK.Coin) continue;
+      const k = p.t / p.life;
+      if (k > bk) { bk = k; best = i; }
+    }
+    return best;
+  }
+
+  /** Wichtige Effekte (15.3: Boss, Phasenwechsel, Level-Up) haben Vorrang vor dem Partikel-Budget. */
+  important(f: () => void): void {
+    const was = this.prioMode;
+    this.prioMode = true;
+    try { f(); } finally { this.prioMode = was; }
+  }
+
+  private n(base: number): number {
+    // Qualitätsstufen skalieren die Menge; wichtige Effekte werden höchstens auf 70 % gekürzt
+    const d = this.prioMode ? Math.max(0.7, this.density) : this.density;
+    return Math.max(1, Math.round(base * d * (this.reduceMotion ? 0.5 : 1)));
+  }
 
   clear(): void {
     for (let i = 0; i < POOL; i++) if (this.pool[i].alive) { this.pool[i].alive = false; this.free.push(i); }
@@ -222,10 +268,154 @@ export class Effects {
     p.value = n; p.text = "+" + n; p.vy = -44; p.life = 0.85;
   }
 
+  // ---------- Schadensarten (15.1) ----------
+
+  /**
+   * Treffer-Effekt je Schadensart: Stich = Funke + „Pling“-Ring, Wucht = Druckwelle + Staub, Energie = Zickzack mit Glow,
+   * Hitze = Flammenzungen + Glut, Frost = Eiskristalle, Säure = Blasen + Tropfen, Explosion = kleiner Feuerball, Natur = Blüten + Pollen.
+   */
+  hit(x: number, y: number, art: string, dx = 0, dy = 0): void {
+    switch (art) {
+      case "stich":
+        this.sparks(x, y, 1, "#E9ECEF", dx, dy, 150);
+        this.glint(x, y, "#F8F9FA", 9);
+        break;
+      case "wucht":
+        this.ring(x, y + 8, "#FFF6E5", 22, 0.22, 3);
+        this.dust(x, y + 8, 2, "#B08968", 12);
+        break;
+      case "energie":
+        this.zig(x, y, Math.random() < 0.5 ? "#FFE066" : "#4CC9F0");
+        break;
+      case "hitze":
+        this.flames(x, y, 2);
+        this.sparks(x, y, 1, "#FFB703", 0, -1, 90);
+        break;
+      case "frost":
+        this.crystals(x, y, 2);
+        break;
+      case "saeure":
+        this.bubbles(x, y, 2);
+        break;
+      case "explosion":
+        this.explosion(x, y + 6, 0.5);
+        break;
+      case "natur":
+        this.petals(x, y, 2);
+        break;
+      default:
+        this.sparks(x, y, 2, "#FFE066", dx, dy, 110);
+    }
+  }
+
+  /** Treffer auf Rostling `id`: höchstens ein Effekt je Rostling alle 0,07 s und 24 je Frame (viele Türme, viele Treffer). */
+  hitOn(id: number, x: number, y: number, art: string, dx = 0, dy = 0): boolean {
+    if (this.hitsThisFrame >= HITS_PER_FRAME) return false;
+    const last = this.hitSeen.get(id);
+    if (last !== undefined && this.now - last < HIT_GAP) return false;
+    this.hitSeen.set(id, this.now);
+    this.hitsThisFrame++;
+    this.hit(x, y, art, dx, dy);
+    return true;
+  }
+
+  /** Flächentreffer (Explosion, Puls, Zone) in der Optik der Schadensart. */
+  burst(x: number, y: number, rCells: number, art: string, color: string): void {
+    if (art === "explosion") { this.explosion(x, y, rCells, color); return; }
+    this.boom(x, y, rCells * 50, color);
+    const k = Math.min(4, 1 + Math.round(rCells));
+    for (let i = 0; i < k; i++) {
+      const a = (i / k) * Math.PI * 2 + Math.random();
+      this.hit(x + Math.cos(a) * rCells * 22, y - 8 + Math.sin(a) * rCells * 12, art);
+    }
+  }
+
+  /** Kleiner Lichtring („Pling“). */
+  glint(x: number, y: number, color: string, size = 10): void {
+    const p = this.spawn(PK.Glint, x, y);
+    if (!p) return;
+    p.size = size; p.life = 0.2; p.color = color; p.rot = Math.random() * Math.PI;
+  }
+
+  /** Kurzer Zickzack-Blitz mit Glow. */
+  zig(x: number, y: number, color: string): void {
+    const p = this.spawn(PK.Zig, x, y);
+    if (!p) return;
+    p.size = 14 + Math.random() * 6; p.life = 0.14; p.color = color; p.rot = Math.random() * Math.PI * 2; p.value = Math.random() * 100;
+  }
+
+  /** Flammenzungen, die aufsteigen und verglühen. */
+  flames(x: number, y: number, n = 3): void {
+    const k = this.n(n);
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Flame, x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 6);
+      if (!p) return;
+      p.vx = (Math.random() - 0.5) * 16; p.vy = -50 - Math.random() * 40;
+      p.size = 5 + Math.random() * 4; p.life = 0.32 + Math.random() * 0.15; p.color = Math.random() < 0.5 ? "#FF7A3D" : "#FFB703";
+    }
+  }
+
+  /** Eiskristalle (sechszackig), die kurz glitzern. */
+  crystals(x: number, y: number, n = 3): void {
+    const k = this.n(n);
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Crystal, x + (Math.random() - 0.5) * 16, y + (Math.random() - 0.5) * 12);
+      if (!p) return;
+      const a = Math.random() * Math.PI * 2;
+      p.vx = Math.cos(a) * 30; p.vy = Math.sin(a) * 20 - 10;
+      p.rot = Math.random(); p.vr = (Math.random() - 0.5) * 4;
+      p.size = 3.5 + Math.random() * 2.5; p.life = 0.42; p.color = i % 2 ? "#FFFFFF" : "#BDE8FF";
+    }
+  }
+
+  /** Säureblasen, die aufsteigen und platzen, dazu ein fallender Tropfen. */
+  bubbles(x: number, y: number, n = 3): void {
+    const k = this.n(n);
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Bubble, x + (Math.random() - 0.5) * 16, y + (Math.random() - 0.5) * 8);
+      if (!p) return;
+      p.vx = (Math.random() - 0.5) * 12; p.vy = -24 - Math.random() * 20;
+      p.size = 2.5 + Math.random() * 2.5; p.life = 0.45 + Math.random() * 0.2; p.color = i % 3 === 2 ? "#9B5DE5" : "#B5E61D";
+    }
+    const d = this.spawn(PK.Bubble, x, y);
+    if (!d) return;
+    d.vz = 40; d.g = 400; d.z = 6; d.size = 2.2; d.life = 0.35; d.color = "#8BD450"; d.value = 1; // 1 = Tropfen
+  }
+
+  /** Blütenblätter und Pollen. */
+  petals(x: number, y: number, n = 3): void {
+    const k = this.n(n);
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Petal, x + (Math.random() - 0.5) * 12, y + (Math.random() - 0.5) * 8);
+      if (!p) return;
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      p.vx = Math.cos(a) * 40; p.vy = Math.sin(a) * 30;
+      p.rot = Math.random() * 6; p.vr = (Math.random() - 0.5) * 8;
+      p.size = i % 2 ? 2 : 4; p.value = i % 2; // 1 = Pollenkorn
+      p.life = 0.5 + Math.random() * 0.2; p.color = i % 2 ? "#FFE066" : Math.random() < 0.6 ? "#FF8FAB" : "#2FBF71";
+    }
+  }
+
+  /** Explosion (15.1): Feuerball, Rauchring und Funken; Größe 0–2 nach Radius in Zellen. */
+  explosion(x: number, y: number, rCells: number, color = "#FFB703"): 0 | 1 | 2 {
+    const size = explosionSize(rCells);
+    const R = Math.max(18, rCells * 54);
+    const fb = this.spawn(PK.Fireball, x, y - 8);
+    if (fb) { fb.size = R * [0.55, 0.42, 0.34][size]; fb.life = 0.24 + size * 0.06; fb.color = color; }
+    this.ring(x, y, "#ADB5BD", R * 1.9, 0.38 + size * 0.1, 4 + size * 2); // Rauchring
+    this.ring(x, y, "#FFF6E5", R * 1.1, 0.2, 3 + size);
+    this.sparks(x, y - 6, [3, 6, 10][size], size ? "#FFF6E5" : color, 0, 0, 160 + size * 60);
+    if (size >= 1) this.smoke(x, y - 6, size === 2 ? 7 : 4);
+    if (size === 2) this.dust(x, y, 6, "#C9B79C", R * 0.6);
+    return size;
+  }
+
   // ---------- Ablauf ----------
 
   update(dt: number, now: number): void {
     this.now = now;
+    this.hitsThisFrame = 0;
+    if (this.hitSeen.size > 300) for (const [id, t] of this.hitSeen) if (now - t > 1) this.hitSeen.delete(id);
     for (const b of this.bolts) if (b.alive && (b.t += dt) >= b.life) b.alive = false;
     for (let i = 0; i < POOL; i++) {
       const p = this.pool[i];
@@ -241,6 +431,8 @@ export class Effects {
         case PK.Dust: case PK.Smoke: p.vx *= 0.92; p.vy *= 0.92; break;
         case PK.Leaf: p.vx = Math.sin(p.t * 4 + i) * 30; break;
         case PK.Text: case PK.Coin: p.vy *= 0.94; break;
+        case PK.Flame: case PK.Bubble: p.vx *= 0.95; break;
+        case PK.Crystal: case PK.Petal: p.vx *= 0.9; p.vy = p.vy * 0.9 + (p.kind === PK.Petal ? 18 * dt : 0); break;
       }
     }
   }
@@ -351,6 +543,68 @@ export class Effects {
           c.fillStyle = "#FFE066";
           c.beginPath(); c.moveTo(0, -p.size * 0.35); c.lineTo(p.size, 0); c.lineTo(0, p.size * 0.35); c.lineTo(p.size * 0.25, 0); c.closePath(); c.fill();
           ellipse(c, p.size * 0.2, 0, p.size * 0.35, p.size * 0.35); c.fillStyle = "#fff"; c.fill();
+          c.restore();
+          break;
+        }
+        case PK.Flame: {
+          // Flammenzunge: Tropfenform, wird kleiner und gelber
+          const s = p.size * (1 - k * 0.6);
+          c.globalAlpha = 1 - k * 0.8;
+          c.beginPath(); c.moveTo(p.x - s * 0.6, y); c.quadraticCurveTo(p.x - s * 0.5, y - s * 1.4, p.x + Math.sin(p.t * 30 + p.born) * s * 0.3, y - s * 2);
+          c.quadraticCurveTo(p.x + s * 0.5, y - s * 1.4, p.x + s * 0.6, y); c.closePath();
+          c.fillStyle = k < 0.5 ? p.color : "#FFE066"; c.fill();
+          break;
+        }
+        case PK.Crystal: {
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1;
+          c.strokeStyle = p.color; c.lineWidth = 1.8;
+          c.beginPath();
+          for (let j = 0; j < 3; j++) { const a = (j * Math.PI) / 3; c.moveTo(-Math.cos(a) * p.size, -Math.sin(a) * p.size); c.lineTo(Math.cos(a) * p.size, Math.sin(a) * p.size); }
+          c.stroke();
+          c.restore();
+          break;
+        }
+        case PK.Bubble: {
+          c.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+          if (p.value === 1) { ellipse(c, p.x, y, p.size * 0.8, p.size * 1.15); c.fillStyle = p.color; c.fill(); break; }
+          const r = p.size * (k > 0.85 ? 1 + (k - 0.85) * 4 : 1);
+          ellipse(c, p.x, y, r, r); c.fillStyle = rgbaHex(p.color, 0.35); c.fill(); c.strokeStyle = p.color; c.lineWidth = 1.4; c.stroke();
+          ellipse(c, p.x - r * 0.35, y - r * 0.35, r * 0.25, r * 0.2); c.fillStyle = "rgba(255,255,255,0.85)"; c.fill();
+          break;
+        }
+        case PK.Petal: {
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+          if (p.value === 1) { ellipse(c, 0, 0, p.size, p.size); c.fillStyle = p.color; c.fill(); }
+          else { ellipse(c, 0, 0, p.size, p.size * 0.5); c.fillStyle = p.color; c.fill(); }
+          c.restore();
+          break;
+        }
+        case PK.Fireball: {
+          const e = 1 - Math.pow(1 - k, 2);
+          const r = p.size * (0.45 + e * 0.6);
+          c.globalAlpha = (1 - k) * (1 - k * 0.3);
+          ellipse(c, p.x, y, r, r * 0.9); c.fillStyle = p.color; c.fill(); c.lineWidth = 2.5; c.strokeStyle = shade(p.color, -0.3); c.stroke();
+          ellipse(c, p.x, y - r * 0.1, r * 0.62, r * 0.55); c.fillStyle = "#FFE066"; c.fill();
+          ellipse(c, p.x, y - r * 0.15, r * 0.3 * (1 - k), r * 0.26 * (1 - k)); c.fillStyle = "#FFFFFF"; c.fill();
+          break;
+        }
+        case PK.Glint: {
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = 1 - k;
+          const r = p.size * (0.4 + k * 0.8);
+          ellipse(c, 0, 0, r, r); c.strokeStyle = p.color; c.lineWidth = 2; c.stroke();
+          c.beginPath(); c.moveTo(-r * 1.3, 0); c.lineTo(r * 1.3, 0); c.moveTo(0, -r * 1.3); c.lineTo(0, r * 1.3); c.lineWidth = 1.2; c.stroke();
+          c.restore();
+          break;
+        }
+        case PK.Zig: {
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = 1 - k * 0.6;
+          const L = p.size, flick = Math.floor(p.t * 50);
+          for (let pass = 0; pass < 2; pass++) {
+            c.strokeStyle = pass ? "#FFFFFF" : p.color; c.lineWidth = pass ? 1.2 : 4;
+            c.beginPath(); c.moveTo(-L, 0);
+            for (let j = 1; j < 5; j++) c.lineTo(-L + (j * L) / 2.5, Math.sin(p.value + j * 2.3 + flick) * L * 0.35);
+            c.lineTo(L, 0); c.stroke();
+          }
           c.restore();
           break;
         }

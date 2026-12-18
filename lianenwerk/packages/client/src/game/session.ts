@@ -325,7 +325,7 @@ export class GameSession implements SceneState {
     const R = this.renderer, fx = R.fx;
     switch (ev.k) {
       case "hit": {
-        fx.sparks(ev.x * CELL, ev.y * CELL - 10, 2, "#FFE066", ev.dx, ev.dy, 110);
+        fx.hitOn(ev.id, ev.x * CELL, ev.y * CELL - 12, ev.art, ev.dx, ev.dy);
         if (this.dmgNumbers) {
           const d = this.dmgAcc.get(ev.id);
           if (d) { d.amt += ev.amt; d.x = ev.x; d.y = ev.y; } else this.dmgAcc.set(ev.id, { amt: ev.amt, x: ev.x, y: ev.y, art: ev.art, t: now });
@@ -359,7 +359,12 @@ export class GameSession implements SceneState {
       case "drop": fx.dust(ev.x * CELL, ev.y * CELL, 6, "#8D99AE", 30); break;
       case "phase": {
         this.ov.banner(ev.name, meldung("phase", { n: ev.phase + 1 }), "warn");
-        fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
+        // Phasenwechsel-Ring (15.3): doppelter Ring, Funken; hat Vorrang vor dem Partikel-Budget
+        fx.important(() => {
+          fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
+          fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FFE066", 100, 0.45, 5);
+          fx.sparks(ev.x * CELL, ev.y * CELL - 30, 10, "#FF4D4F", 0, 0, 260);
+        });
         R.shake(5, 0.35);
         this.buzz(40);
         break;
@@ -372,20 +377,29 @@ export class GameSession implements SceneState {
         break;
       }
       case "bossDown": {
-        if (ev.unit.startsWith("B")) profile.defeat(ev.unit);
-        fx.boom(ev.x * CELL, ev.y * CELL, 2.4 * CELL, "#FFC93C");
-        fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
+        const boss = this.c.units.get(ev.unit)?.kind === "boss";
+        if (boss) profile.defeat(ev.unit);
+        fx.important(() => {
+          fx.explosion(ev.x * CELL, ev.y * CELL, 2.6, "#FFC93C");
+          fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
+          if (boss) { fx.confetti(ev.x * CELL - 40, ev.y * CELL - 60, "#FF5C8A", 18); fx.confetti(ev.x * CELL + 40, ev.y * CELL - 60, "#4CC9F0", 18); }
+        });
+        // Zeitlupe (15.3): 0,6 s auf ×0,4 – nur Solo, im Koop läuft die Zeit für alle gleich
+        if (boss && !this.coop) R.slowmo(0.4, 0.6);
         this.ov.banner(meldung("bossBesiegt"), meldung("bossBesiegtSub", { name: this.c.units.get(ev.unit)?.name || "" }), "good");
         R.shake(6, 0.4);
         break;
       }
-      case "kernschmelze": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); R.shake(6, 0.4); break;
+      case "kernschmelze": fx.important(() => { fx.explosion(ev.x * CELL, ev.y * CELL, ev.r, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); }); R.shake(6, 0.4); break;
+      case "bossWarn": R.bossFx.warn(ev.towers, ev.typ, ev.t); break;
       case "stun": {
+        R.bossFx.resolve(ev.tower);
         const t = this.towerById.get(ev.tower);
         if (t) fx.text(t.x * CELL, t.y * CELL - 90, meldung("betaeubt"), "#FFE066");
         break;
       }
       case "stunBlocked": {
+        R.bossFx.resolve(ev.tower);
         const t = this.towerById.get(ev.tower);
         if (t) { fx.ring(t.x * CELL, t.y * CELL - 30, "#8ECAE6", 60, 0.35, 5); fx.text(t.x * CELL, t.y * CELL - 90, meldung("geschuetzt"), "#8ECAE6"); }
         break;
@@ -403,8 +417,8 @@ export class GameSession implements SceneState {
         if (px !== undefined && py !== undefined) fx.ring(px * CELL, py * CELL, ART_COLOR[ev.art] || "#fff", ev.r * CELL * 2, 0.32, 6);
         break;
       }
-      case "boom": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, ART_COLOR[ev.art] || "#FFB703"); break;
-      case "blast": fx.boom(ev.x * CELL, ev.y * CELL, ev.r * CELL, ART_COLOR[ev.art] || "#9B5DE5"); R.shake(3, 0.2); break;
+      case "boom": fx.burst(ev.x * CELL, ev.y * CELL, ev.r, ev.art, ART_COLOR[ev.art] || "#FFB703"); break;
+      case "blast": fx.burst(ev.x * CELL, ev.y * CELL, ev.r, ev.art, ART_COLOR[ev.art] || "#9B5DE5"); R.shake(ev.r >= 2.4 ? 4 : 3, 0.2); break;
       case "kreisel": {
         const t = this.towerById.get(ev.tower);
         if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", ev.r * CELL * 2, 0.5, 5);

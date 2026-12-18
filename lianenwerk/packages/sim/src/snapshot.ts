@@ -24,6 +24,8 @@ export const EF = {
 
 /** Kartenbezogene Bits der Rostlinge (zehntes Feld). */
 export const EX = { cable: 1, portal: 2 } as const;
+/** Säure-Stapel (0–3) stecken in den Bits 2–3 des zehnten Felds (15.2: Stapelpunkte über dem Kopf). */
+export const EX_ACID_SHIFT = 2;
 
 export interface BossHud {
   id: number;
@@ -228,7 +230,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     en[o + 6] = e.hp / Math.max(1, e.hpMax);
     en[o + 7] = speedOf(e);
     en[o + 8] = e.airT > 0 ? Math.sin(Math.PI * Math.min(1, 1 - e.airT / 0.4)) : 0;
-    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0);
+    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
     n++;
   }
   const pr = new Float32Array(Math.max(1, g.projectiles.length) * PR_STRIDE);
