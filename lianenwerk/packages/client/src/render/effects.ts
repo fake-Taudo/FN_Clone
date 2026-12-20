@@ -130,6 +130,9 @@ export class Effects {
     return Math.max(1, Math.round(base * d * (this.reduceMotion ? 0.5 : 1)));
   }
 
+  /** Aktive Partikel (für ?perf=1). */
+  get live(): number { return POOL - this.free.length; }
+
   clear(): void {
     for (let i = 0; i < POOL; i++) if (this.pool[i].alive) { this.pool[i].alive = false; this.free.push(i); }
     for (const b of this.bolts) b.alive = false;

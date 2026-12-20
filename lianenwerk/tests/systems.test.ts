@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { kerneForHull } from "@sim/balance";
 import { applyStatus, NO_SRC } from "@sim/combat";
 import { speedOf } from "@sim/enemyAI";
-import { pickTarget } from "@sim/towerAI";
+import { deflect, pickTarget } from "@sim/towerAI";
 import { arena, fight, pin, place, run, spawn, upgrade } from "./fixtures";
 
 const src = NO_SRC;
@@ -364,6 +364,19 @@ describe("Unterstützer, Felder, Ablenker", () => {
     }
     expect(deflected / total).toBeGreaterThan(0.2);
     expect(deflected / total).toBeLessThan(0.42);
+  });
+
+  it("ein Ablenker, dessen Objekt im selben Tick für einen anderen Rostling wiederverwendet wurde, bricht nichts (Fund aus dem Balance-Simulator)", () => {
+    const g = fight(arena());
+    const t = place(g, "X03", 10, 7.5);
+    const m = spawn(g, "R22", 9);
+    run(g, 0.05);
+    expect(g.magnets).toContain(m);
+    // wie nach dem Tod im selben Tick: gleiches Objekt, jetzt ein Rostling ohne Aura
+    m.def = g.c.units.get("R01")!;
+    const target = spawn(g, "R04", 9.2);
+    expect(() => deflect(g, t, target)).not.toThrow();
+    expect(deflect(g, t, target)).toBe(target);
   });
 });
 

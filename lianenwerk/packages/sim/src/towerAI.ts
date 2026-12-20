@@ -84,7 +84,9 @@ export function deflect(g: Game, t: Tower, target: Enemy): Enemy {
   if (!g.magnets.length || t.s.flags.has("ignoriertAblenker") || t.buffIgnoreDeflect) return target;
   for (const m of g.magnets) {
     if (m === target || !m.alive || !m.aurasOn) continue;
-    const a = m.def.aura!;
+    // Die Liste entsteht zu Tickbeginn; ein Objekt aus dem Pool kann inzwischen ein anderer Rostling ohne Aura sein.
+    const a = m.def.aura;
+    if (!a || a.typ !== "magnet") continue;
     if (Math.hypot(m.x - target.x, m.y - target.y) > a.radius * m.auraRadF) continue;
     if (!canTarget(g, t, m)) continue;
     if (g.rng.next() < (a.anteil ?? 0.3)) { g.events.push({ k: "deflect", id: m.id, x: m.x, y: m.y }); return m; }

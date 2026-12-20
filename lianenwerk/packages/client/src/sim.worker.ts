@@ -67,5 +67,5 @@ function post() {
   if (!host) return;
   const s = host.snapshot();
   for (const ev of s.ev) if (ev.k === "bossDown" && content.units.get(ev.unit)?.kind === "boss") host.slowmo(BOSS_SLOWMO.factor, BOSS_SLOWMO.seconds);
-  out.postMessage({ t: "snap", snap: s, alpha: host.alpha, speed: host.speed, paused: host.paused }, [s.en.buffer, s.pr.buffer, s.tw.buffer, s.zn.buffer, s.dr.buffer, s.bm.buffer]);
+  out.postMessage({ t: "snap", snap: s, alpha: host.alpha, speed: host.speed, paused: host.paused, tickMs: host.tickMs, tickPeakMs: host.tickPeakMs }, [s.en.buffer, s.pr.buffer, s.tw.buffer, s.zn.buffer, s.dr.buffer, s.bm.buffer]);
 }

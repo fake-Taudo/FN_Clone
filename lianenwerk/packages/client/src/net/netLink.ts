@@ -28,6 +28,9 @@ export class NetLink implements SimLink {
 
   get speed(): number { return this.cc.room?.speed ?? 1; }
   get paused(): boolean { return this.cc.room?.paused ?? false; }
+  /** Die Sim läuft auf dem Server: keine Tick-Zeit im Client. */
+  readonly tickMs = -1;
+  readonly tickPeakMs = -1;
 
   /** Die Partie startet der Server (Host drückt „Starten“); hier gibt es nichts zu tun. */
   start(): void { /* läuft schon */ }

@@ -20,6 +20,9 @@ export interface SimLink {
   dispose(): void;
   readonly speed: number;
   readonly paused: boolean;
+  /** Rechenzeit je Sim-Tick in ms (Mittel und Spitze); -1, wenn die Sim woanders läuft (Koop-Server). */
+  readonly tickMs: number;
+  readonly tickPeakMs: number;
 }
 
 export class WorkerLink implements SimLink {
@@ -34,6 +37,8 @@ export class WorkerLink implements SimLink {
   onSave: ((s: SaveState) => void) | null = null;
   speed = 1;
   paused = false;
+  tickMs = 0;
+  tickPeakMs = 0;
 
   constructor() {
     this.w = new Worker(new URL("./sim.worker.ts", import.meta.url), { type: "module" });
@@ -41,6 +46,8 @@ export class WorkerLink implements SimLink {
       const m = ev.data;
       if (m.t === "snap") {
         this.waiting = false;
+        this.tickMs = m.tickMs ?? 0;
+        this.tickPeakMs = m.tickPeakMs ?? 0;
         this.onSnapshot?.(m.snap as Snapshot, m.alpha);
       } else if (m.t === "res") {
         this.resolvers.get(m.req)?.(m.res);

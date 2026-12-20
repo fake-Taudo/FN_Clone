@@ -15,6 +15,10 @@ export class SimHost {
   /** Zeitlupe (15.3: Boss-Tod 0,6 s auf ×0,4): Faktor und verbleibende Echtzeit. */
   private slowF = 1;
   private slowT = 0;
+  /** Rechenzeit je Tick in ms: gleitendes Mittel und Spitze der letzten Sekunde (für ?perf=1). */
+  tickMs = 0;
+  tickPeakMs = 0;
+  private peakAge = 0;
 
   /** Mit Spielstand: die Partie geht in dessen Bauphase weiter (16.2). */
   constructor(c: Content, o: GameOptions, save?: SaveState | null) {
@@ -32,7 +36,12 @@ export class SimHost {
     this.acc += real * this.speed * slow;
     let n = 0;
     while (this.acc >= DT && n < MAX_TICKS_PER_STEP) {
+      const t0 = performance.now();
       this.game.tick();
+      const ms = performance.now() - t0;
+      this.tickMs = this.tickMs ? this.tickMs * 0.95 + ms * 0.05 : ms;
+      if (ms > this.tickPeakMs || this.peakAge > 60) { this.tickPeakMs = ms; this.peakAge = 0; }
+      this.peakAge++;
       this.acc -= DT;
       n++;
     }

@@ -18,6 +18,7 @@ import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
 import { HudView } from "../ui/hud";
+import { PerfOverlay, perfRequested } from "../ui/perfOverlay";
 import { BuildBar } from "../ui/buildBar";
 import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
@@ -128,6 +129,9 @@ export class GameSession implements SceneState {
   private haptics = true;
   private dmgNumbers = false;
   private autoQuality = true;
+  private qualityName = "auto";
+  /** ?perf=1: Performance-Overlay (18). */
+  private perf: PerfOverlay | null = null;
   private baseDensity = 1;
   private autoDensity = 1;
   private dmgAcc = new Map<number, { amt: number; x: number; y: number; art: string; t: number }>();
@@ -271,6 +275,7 @@ export class GameSession implements SceneState {
     if (!co && !opts.tutorial && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne);
+    if (perfRequested()) this.perf = new PerfOverlay(this.root);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = !co;
@@ -297,6 +302,14 @@ export class GameSession implements SceneState {
       this.tut.frame(now);
     }
     this.watchFps(dt);
+    if (this.perf) {
+      const s = this.snap;
+      this.perf.frame(now, dt, {
+        enemies: s?.enN ?? 0, projectiles: s?.prN ?? 0, towers: s?.twN ?? 0, zones: s?.znN ?? 0,
+        particles: this.renderer.fx.live, tickMs: this.link.tickMs, tickPeakMs: this.link.tickPeakMs,
+        dprCap: Math.min(window.devicePixelRatio || 1, this.dprCap), quality: this.qualityName, speed: this.link.speed,
+      });
+    }
     this.raf = requestAnimationFrame(this.loop);
   };
 
@@ -775,6 +788,7 @@ export class GameSession implements SceneState {
     this.renderer.setAccess(st.zugang.kontrast, st.zugang.farbenblind);
     this.baseDensity = ({ viel: 1.4, normal: 1, wenig: 0.5 } as const)[g.partikel] * (g.qualitaet === "niedrig" ? 0.7 : 1);
     this.autoQuality = g.qualitaet === "auto";
+    this.qualityName = g.qualitaet;
     if (!this.autoQuality) this.autoDensity = 1;
     this.renderer.fx.density = this.baseDensity * this.autoDensity;
     const cap = ({ auto: 3, hoch: 3, mittel: 1.5, niedrig: 1 } as const)[g.qualitaet];
@@ -1499,6 +1513,7 @@ export class GameSession implements SceneState {
     this.pingMenu?.dispose();
     this.unsubSettings();
     cancelAnimationFrame(this.raf);
+    this.perf?.dispose();
     this.link.dispose();
     this.bar.dispose();
     window.removeEventListener("pointermove", this.pm);

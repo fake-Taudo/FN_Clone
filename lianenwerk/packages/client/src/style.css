@@ -1310,3 +1310,10 @@ kbd { font-family: inherit; }
   .mmr-face { width: 56px; height: 56px; border-width: 3px; }
   .mmr-bubble { margin: 0; font-size: .86rem; max-width: min(15rem, 30vw); padding: .4rem .7rem; }
 }
+
+/* Performance-Overlay (?perf=1) */
+.perf-overlay {
+  position: fixed; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); z-index: 9000;
+  padding: 6px 9px; border-radius: 6px; background: rgba(12, 20, 16, 0.82); color: #e8f5e9;
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; pointer-events: none;
+}
