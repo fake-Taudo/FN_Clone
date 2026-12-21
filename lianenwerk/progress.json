@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T16:36:10.944Z",
+  "aktualisiert": "2026-12-21T18:02:25.202Z",
   "phasen": [
     {
       "id": 1,
@@ -374,11 +374,11 @@
         },
         {
           "text": "Begriffe und Texte zentralisieren",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Namen und Daten der Ballons",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Basiskette, Schichten, Platzen, Katalogseite",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 397,
-    "gesamt": 397,
-    "stand": "2026-12-21T12:59:32.604Z"
+    "gruen": 399,
+    "gesamt": 399,
+    "stand": "2026-12-21T18:02:25.177Z"
   },
   "ziellinie": [
     {
@@ -706,6 +706,11 @@
       "zeit": "2026-12-21T16:36:10.944Z",
       "text": "Gesamtprompt gelesen (Teil 2–4). Ballon-Umbau Phase 0: Bestandsaufnahme, Prüfskripte (verify-unchanged, Sim-Fingerabdruck, Altstand) und Vorher-Screenshots auf Branch ballon-umbau.",
       "commit": "b8ff0f4"
+    },
+    {
+      "zeit": "2026-12-21T18:02:25.202Z",
+      "text": "Ballon-Umbau Phase 1+2: Glossar und alle Gegnertexte zentral in der Textdatei, 27 Ballons, 4 Zeppeline und 4 Luftschiffe mit neuen Namen, Konter-Tipps und Look-Daten. Simulation bit-identisch, alle Tests grün (Branch ballon-umbau).",
+      "commit": "62d2ea6"
     }
   ]
 }
