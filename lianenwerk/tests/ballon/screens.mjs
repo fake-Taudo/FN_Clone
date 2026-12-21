@@ -89,6 +89,17 @@ async function main() {
       }
       await ctx.close();
     }
+    // Szene mit dem echten Renderer: Auren, Status, Schwergewichte, Flieger (5.5, 5.6), nur wenn es sie schon gibt
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+      const page = await ctx.newPage(); watch(page, "szene", log);
+      await page.goto(base + "?ballon-katalog=szene");
+      if (await page.waitForFunction(() => window.__katalogSzene === true, null, { timeout: 15000 }).catch(() => null)) {
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: join(OUT, "00-szene-auren-status.jpg"), type: "jpeg", quality: 88 }); done.push("00-szene-auren-status"); console.log("  ✓ 00-szene-auren-status");
+      }
+      await ctx.close();
+    }
     // Hauptmenü
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -116,10 +127,11 @@ async function main() {
       await startRound(page, 7000);
       await shot(page, "05-runde-flieger");
       // Info-Blase mit Schichtenleiter über dem dicksten Ballon (am PC beim Darüberfahren)
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 6; i++) {
         const pt = await page.evaluate(() => window.__lwEnemyPoint?.());
         if (!pt) break;
-        await page.mouse.move(pt[0] - 2, pt[1]); await page.mouse.move(pt[0], pt[1], { steps: 3 }); await page.waitForTimeout(120);
+        await page.mouse.move(pt[0] - 2, pt[1]); await page.mouse.move(pt[0], pt[1], { steps: 2 });
+        await page.locator(".en-tip:not([hidden])").first().waitFor({ timeout: 400 }).catch(() => {});
         if (await page.locator(".en-tip:not([hidden])").count()) { await page.screenshot({ path: join(OUT, "05b-info-blase.jpg"), type: "jpeg", quality: 82 }); done.push("05b-info-blase"); console.log("  ✓ 05b-info-blase"); break; }
       }
       await page.mouse.move(640, 880);

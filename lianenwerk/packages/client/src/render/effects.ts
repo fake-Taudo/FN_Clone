@@ -1,5 +1,5 @@
 // Partikel und schwebende Texte (4.5). Fester Pool, keine Allokationen pro Frame.
-import { INK, ellipse, gearPath, shade, type Ctx } from "./art";
+import { INK, ellipse, gearPath, rrect, shade, type Ctx } from "./art";
 
 /** #RRGGBB mit Deckkraft als rgba(). */
 function rgbaHex(hex: string, a: number): string {
@@ -7,7 +7,7 @@ function rgbaHex(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen }
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Pflaster }
 
 class Particle {
   alive = false;
@@ -176,6 +176,19 @@ export class Effects {
       p.value = Math.random() < 0.5 ? 1 : -1; // Krümmung
     }
     if (!busy && !this.reduceMotion) { const r = this.spawn(PK.Ring, x, y); if (r) { r.size = 26 * big; r.life = 0.14; r.value = 2.5; r.color = "#FFFFFF"; } }
+  }
+
+  /**
+   * Flickballon heilt (5.5): ein grünes Pflaster mit Pluszeichen fliegt im Bogen vom Heiler zum geheilten Ballon.
+   * Ohne Heiler (Selbstflicken) springt es kurz über dem Ballon auf.
+   */
+  pflaster(x0: number, y0: number, x1: number, y1: number): void {
+    const p = this.spawn(PK.Pflaster, x0, y0);
+    if (!p) return;
+    const life = x0 === x1 && y0 === y1 ? 0.45 : 0.55;
+    p.life = life; p.vx = (x1 - x0) / life; p.vy = (y1 - y0) / life;
+    p.g = 420; p.vz = (p.g * life) / 2;
+    p.vr = (Math.random() - 0.5) * 4; p.rot = (Math.random() - 0.5) * 0.6; p.size = 6;
   }
 
   sparks(x: number, y: number, n = 4, color = "#FFE066", dx = 0, dy = 0, speed = 140): void {
@@ -519,6 +532,15 @@ export class Effects {
           c.beginPath(); c.moveTo(-p.size, -p.size * 0.6); c.lineTo(p.size, -p.size * 0.8); c.lineTo(p.size * 0.7, p.size * 0.6); c.lineTo(-p.size * 0.8, p.size * 0.5); c.closePath();
           c.fillStyle = p.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
           c.fillStyle = "rgba(255,255,255,0.5)"; c.fillRect(-p.size * 0.6, -p.size * 0.5, p.size * 0.9, p.size * 0.25);
+          c.restore();
+          break;
+        }
+        case PK.Pflaster: {
+          // weißes Pflaster mit grünem Plus; erscheint, fliegt, verblasst kurz vor dem Ziel
+          const s = p.size;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
+          rrect(c, -s * 1.3, -s * 0.75, s * 2.6, s * 1.5, s * 0.5); c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
+          c.fillStyle = "#2FBF71"; c.fillRect(-s * 0.18, -s * 0.55, s * 0.36, s * 1.1); c.fillRect(-s * 0.55, -s * 0.18, s * 1.1, s * 0.36);
           c.restore();
           break;
         }

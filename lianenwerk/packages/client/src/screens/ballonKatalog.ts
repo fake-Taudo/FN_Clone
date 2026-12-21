@@ -4,7 +4,7 @@
 // Renderer, ?ballon-katalog=last&n=400 startet ihn sofort).
 import type { Content, UnitDef } from "@sim/content";
 import { MapRuntime } from "@sim/map";
-import { EF, EN_STRIDE, type Hud, type Snapshot } from "@sim/snapshot";
+import { EF, EN_STRIDE, EX_ACID_SHIFT, type Hud, type Snapshot } from "@sim/snapshot";
 import { TEXTS, fill } from "@sim/texts";
 import { CELL } from "../render/art";
 import { MOD, balloonBox } from "../render/balloonArt";
@@ -114,6 +114,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
         pressed(button("", K.grau, () => { gray = !gray; render(); }), gray),
         pressed(button("", K.muster, () => { cb = !cb; render(); }), cb),
         button("", fill(K.lastStart, { n: 400 }), () => runLast(400)),
+        button("", K.szene, () => runSzene()),
       ),
     );
     const section = (title: string, cards: HTMLElement[]) => root.append(h("h2", { text: title }), h("div", { class: "grid" }, ...cards));
@@ -195,6 +196,66 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     requestAnimationFrame(tick);
   }
 
+  /**
+   * Feste Szene mit dem echten Renderer (Teil 2, 5.5 und 5.6): Auren mit betroffenen Ballons, jeder Status einzeln,
+   * Schwergewichte, Sprungballon im Sprung, Flieger. Für Sichtprüfung und Screenshots.
+   */
+  function runSzene(): void {
+    const host = h("div", { class: "katalog-last" });
+    const stage = h("div", { class: "stage" });
+    host.append(stage);
+    document.body.append(host);
+    const map = new MapRuntime(c.map.get("M01")!);
+    const R = new Renderer(stage, c, map);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight, aspect = 1600 / 900;
+    const w = Math.min(W, H * aspect), hh = w / aspect;
+    R.layout({ left: (W - w) / 2, top: (H - hh) / 2, width: w, height: hh }, dpr);
+    type E = { id: string; x: number; y: number; f?: number; ex?: number; z?: number; hp?: number; dir?: number };
+    const list: E[] = [
+      { id: "R20", x: 3.5, y: 4.2 }, { id: "R05", x: 5, y: 4.9, f: EF.shield }, { id: "R04", x: 2.3, y: 5.1, f: EF.shield },
+      { id: "R21", x: 10.5, y: 4.2 }, { id: "R05", x: 11.9, y: 4.8, f: EF.hidden | EF.camo }, { id: "R03", x: 9.2, y: 5, f: EF.hidden },
+      { id: "R19", x: 17.5, y: 4.2 }, { id: "R06", x: 18.9, y: 4.9, hp: 0.5 },
+      { id: "R22", x: 24.5, y: 4.2 }, { id: "R04", x: 25.9, y: 4.9 },
+    ];
+    const keys = ["slowed", "frozen", "burning", "acid", "rooted", "hacked", "marked", "sticky", "weak", "reverse", "rust", "halt"] as const;
+    keys.forEach((k, i) => list.push({ id: i % 2 ? "R06" : "R05", x: 2 + i * 2.5, y: 10.2, f: EF[k], ex: k === "acid" ? 3 << EX_ACID_SHIFT : 0 }));
+    list.push(
+      { id: "R23", x: 2, y: 15.8, z: 0.7 }, { id: "R24", x: 4.6, y: 15.8 }, { id: "R25", x: 7.4, y: 15.8, hp: 0.5 }, { id: "R26", x: 11, y: 15.8, hp: 0.25 },
+      { id: "R27", x: 14.6, y: 15.8, f: EF.elite }, { id: "R18", x: 17.6, y: 15.8 }, { id: "R17", x: 20.2, y: 15.8, dir: Math.PI },
+      { id: "R06", x: 22.6, y: 15.8, f: EF.slowed | EF.burning | EF.acid | EF.marked }, { id: "R05", x: 25, y: 15.8, f: EF.kokon }, { id: "R04", x: 27.4, y: 15.8, f: EF.revealed | EF.regen | EF.damped },
+      { id: "R09", x: 30, y: 15.8, f: EF.frozen },
+    );
+    const count = list.length;
+    const en = new Float32Array(count * EN_STRIDE);
+    list.forEach((e, i) => {
+      const u = c.units.get(e.id)!, o = i * EN_STRIDE;
+      en[o] = i + 1; en[o + 1] = u.index; en[o + 2] = e.x; en[o + 3] = e.y; en[o + 4] = e.dir ?? 0;
+      en[o + 5] = (u.fliegend ? EF.flying : 0) | (e.f ?? 0); en[o + 6] = e.hp ?? 1; en[o + 7] = 0; en[o + 8] = e.z ?? 0; en[o + 9] = e.ex ?? 0;
+    });
+    const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
+    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0 } as Snapshot;
+    const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers: [], selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
+    let last = performance.now(), frames = 0, healT = 0;
+    const tick = (ts: number) => {
+      const now = ts / 1000, dt = Math.min(0.1, (ts - last) / 1000);
+      last = ts; frames++;
+      S.recvAt = now;
+      // Flickballon heilt alle 1,5 s den Ballon neben sich
+      healT += dt;
+      if (healT > 1.5) {
+        healT = 0;
+        const a = list.findIndex((e) => e.id === "R19"), b = a + 1;
+        R.fx.pflaster(list[a].x * CELL, list[a].y * CELL - R.liftOf(en[a * EN_STRIDE + 1]), list[b].x * CELL, list[b].y * CELL - R.liftOf(en[b * EN_STRIDE + 1]));
+      }
+      R.render(S, now, dt);
+      if (frames === 40) (window as unknown as { __katalogSzene: boolean }).__katalogSzene = true;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   render();
   if (mode === "last") runLast(n);
+  if (mode === "szene") runSzene();
 }

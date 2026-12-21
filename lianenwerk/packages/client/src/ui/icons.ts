@@ -114,3 +114,8 @@ export function icon(name: IconName, cls = ""): string {
   const body = P[name] ?? (PROP_SVG as Record<string, string>)[name] ?? P.info;
   return `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
 }
+
+/** Rohes SVG-Innenleben eines eigenen Icons (für das Zeichnen auf Canvas, z. B. Immunitäts-Abzeichen am Ballon). */
+export function iconBody(name: string): string | undefined {
+  return P[name];
+}

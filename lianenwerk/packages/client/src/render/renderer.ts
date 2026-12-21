@@ -16,7 +16,7 @@ import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./w
 import { MapFxView, gondolaBasket } from "./map/mapFx";
 import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
-import { ANY_STATUS, drawStatus } from "./status";
+import { ANY_STATUS, drawBalloonStatus, drawStatus, type BalloonG } from "./status";
 import { BossFx } from "./bossFx";
 import { MARK_SECONDS, MARK_TEXT, type MarkKind, type PlayerShape } from "@sim/net/protocol";
 
@@ -68,7 +68,14 @@ export interface SceneState {
   wishes?: Wish[];
 }
 
-interface Sprite { cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number }
+/**
+ * Vorgerendertes Bild. Ballon-Sprites werden nach dem Zeichnen auf den sichtbaren Bereich zugeschnitten
+ * (Quell-Rechteck in Gerätepixeln, Ziel in Welt-Pixeln relativ zur linken oberen Ecke): weniger Füllfläche je Frame.
+ */
+interface Sprite {
+  cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number;
+  sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number;
+}
 interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
 
@@ -90,7 +97,15 @@ export class Renderer {
   dpr = 1;
   rect = { left: 0, top: 0, width: 1600, height: 900 };
   private looks: EnemyLook[] = [];
+  /** Ballon-Maße je Typ (für Status, Düsenstoß). */
+  private geoms: BalloonG[] = [];
+  /** Typen mit Blinklicht (Köder, Kommando): Sprite wechselt im Takt. */
+  private blinker: boolean[] = [];
   private hpOf: number[] = [];
+  /** Flieger des laufenden Frames (eigene Ebene über den Türmen, 5.4). */
+  private flyers: { y: number; i: number }[] = [];
+  /** Letzter gezeichneter Snapshot (Positionssuche für Heil-Pflaster). */
+  private lastSnap: Snapshot | null = null;
   /** Schichten bis zum letzten Kind (für die Schichten-Punkte, 5.2 Punkt 6). */
   private layersOf: number[] = [];
   private sprites = new Map<number, Sprite>();
@@ -136,7 +151,10 @@ export class Renderer {
     this.mapFx = new MapFxView(map.def, map);
     this.dark = lookOf(map.def).night > 0;
     for (const u of c.unitList) {
-      this.looks[u.index] = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
+      const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
+      this.looks[u.index] = L;
+      this.geoms[u.index] = balloonGeom(L);
+      this.blinker[u.index] = L.form === "koeder" || L.form === "kommando";
       this.hpOf[u.index] = u.huelleHp;
     }
     const depth = (id: string, seen: number): number => {
@@ -160,6 +178,7 @@ export class Renderer {
       cv.height = Math.round(rect.height * dpr);
     }
     this.sprites.clear();
+    this.bossFx.setScale(this.k);
     this.treeSprites = [];
     this.removedKey = "\u0000";
   }
@@ -202,7 +221,30 @@ export class Renderer {
     const cc = cv.getContext("2d")!;
     cc.setTransform(this.k, 0, 0, this.k, ox * this.k, oy * this.k);
     paint(cc);
-    return { cv, w, h, ox, oy };
+    return { cv, w, h, ox, oy, sx: 0, sy: 0, sw: cv.width, sh: cv.height, dx: 0, dy: 0, dw: w, dh: h };
+  }
+
+  /** Sprite auf die sichtbaren Pixel zuschneiden (einmal beim Erzeugen). */
+  private trim(sp: Sprite): void {
+    const W = sp.cv.width, H = sp.cv.height;
+    const d = sp.cv.getContext("2d")!.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) {
+      const row = y * W * 4;
+      let any = false;
+      for (let x = 0; x < W; x++) {
+        if (d[row + x * 4 + 3] === 0) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        any = true;
+      }
+      if (any) { if (y < y0) y0 = y; y1 = y; }
+    }
+    if (x1 < 0) return;
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
+    const kx = sp.w / W, ky = sp.h / H;
+    sp.sx = x0; sp.sy = y0; sp.sw = x1 - x0 + 1; sp.sh = y1 - y0 + 1;
+    sp.dx = x0 * kx; sp.dy = y0 * ky; sp.dw = sp.sw * kx; sp.dh = sp.sh * ky;
   }
 
   /**
@@ -235,6 +277,7 @@ export class Renderer {
         cc.globalCompositeOperation = "source-over";
       }
     });
+    if (L.kind === "rostling") this.trim(sp);
     this.sprites.set(key, sp);
     if (this.sprites.size > SPRITE_CAP) this.sprites.delete(this.sprites.keys().next().value!);
     return sp;
@@ -246,11 +289,11 @@ export class Renderer {
       c.translate(x, y);
       c.scale(flip ? -sx : sx, sy);
       if (a !== 1) c.globalAlpha = a;
-      c.drawImage(sp.cv, -sp.ox, -sp.oy, sp.w, sp.h);
+      c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + sp.dy, sp.dw, sp.dh);
       c.restore();
     } else {
       if (a !== 1) c.globalAlpha = a;
-      c.drawImage(sp.cv, x - sp.ox, y - sp.oy, sp.w, sp.h);
+      c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, x - sp.ox + sp.dx, y - sp.oy + sp.dy, sp.dw, sp.dh);
       if (a !== 1) c.globalAlpha = 1;
     }
   }
@@ -295,6 +338,7 @@ export class Renderer {
 
   render(S: SceneState, now: number, dt: number): void {
     const snap = S.snap;
+    this.lastSnap = snap ?? null;
     const hud = snap?.hud;
     this.ensureBackground(hud ? hud.removed : []);
     const slow = this.slowT > 0 ? this.slowF : 1;
@@ -376,7 +420,14 @@ export class Renderer {
     const order = this.order;
     order.length = 0;
     for (let i = 0; i < S.towers.length; i++) order.push({ y: S.towers[i].y * CELL, kind: 0, i });
-    if (snap) for (let i = 0; i < snap.enN; i++) order.push({ y: snap.en[i * EN_STRIDE + 3] * CELL, kind: 1, i });
+    // Boden-Ballons sortiert zwischen Türmen und Bäumen, Flieger danach in eigener Ebene (5.4)
+    const flyers = this.flyers;
+    flyers.length = 0;
+    if (snap) for (let i = 0; i < snap.enN; i++) {
+      const o = i * EN_STRIDE, yy = snap.en[o + 3] * CELL;
+      if (snap.en[o + 5] & EF.flying && !(snap.en[o + 9] & EX.cable && !this.looks[snap.en[o + 1]].flying)) flyers.push({ y: yy, i });
+      else order.push({ y: yy, kind: 1, i });
+    }
     for (let i = 0; i < this.treeSprites.length; i++) order.push({ y: this.treeSprites[i].y, kind: 2, i });
     order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
     order.sort((a, b) => a.y - b.y);
@@ -391,6 +442,10 @@ export class Renderer {
         const hit = Math.max(0, 1 - (now - this.heartHitAt) / 0.5);
         drawHeartTree(c, hx * CELL, hy * CELL, now, hit, hud ? hud.lives / Math.max(1, hud.maxLives) : 1);
       }
+    }
+    if (snap && flyers.length) {
+      flyers.sort((a, b) => a.y - b.y);
+      for (const it of flyers) this.drawEnemyAt(c, snap, it.i, now, ext);
     }
 
     if (snap) { this.drawBeams(c, snap, now); this.drawDrones(c, snap, now); }
@@ -608,7 +663,8 @@ export class Renderer {
       const mods = (f & EF.elite ? MOD.elite : 0) | (f & EF.regen ? MOD.regen : 0) | (f & EF.damped ? MOD.damped : 0) | (f & EF.camo ? MOD.camo : 0);
       const face = Math.cos(dir) < -0.1 ? -1 : 1;
       const blink = !frozen && (now * 0.31 + seed * 0.7) % 1 < 0.035;
-      const frame = f & EF.regen ? Math.floor(now * 3) & 1 : 0;
+      // Selbstflickend und Blinklicht (Köder, Kommando) wechseln das Sprite im Takt
+      const frame = f & EF.regen ? Math.floor(now * 3) & 1 : this.blinker[u] && !frozen ? Math.floor(now * 2.5 + seed) & 1 : 0;
       // Pendeln um den Knoten (Ballast hält ihn am Boden), eingefroren steht er still
       let tilt = 0;
       if (this.swing && !frozen && !cable) {
@@ -637,16 +693,21 @@ export class Renderer {
         c.translate(x, y - lift);
         c.scale(sq, sy);
         if (alpha !== 1) c.globalAlpha = alpha;
-        c.drawImage(sp.cv, -sp.ox, -sp.oy + lift, sp.w, sp.h);
+        c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + lift + sp.dy, sp.dw, sp.dh);
         c.restore();
       } else this.blit(c, sp, x, y, false, 1, 1, alpha);
       // Ballast schleift über den Boden und wirbelt ab und zu Staub auf
       if (!fly && !cable && !frozen && spd > 0.2 && this.dustOn && Math.random() < 0.006) this.fx.dust(x - Math.cos(dir) * 4, y0 + 1, 1, "#E9DCC0", 8);
+      // Sprungballon in der Luft: Düsenstoß unten, Funkenspur (5.5)
+      if (L.form === "sprung" && snap.en[o + 8] > 0.02) this.drawJet(c, x, y + this.geoms[u].knot, L.size, now, id, dir);
     } else this.blit(c, sp, x, y, flip, sq, sy, alpha);
     if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
-    // Statusbilder sitzen am Körper (Feinschliff je Status in Phase 4)
-    if (f & ANY_STATUS) drawStatus(c, f, ex, x, ball ? y - lift + L.size * 0.45 : y, L.size, now, id, dir);
-    const top = ball ? y - lift - balloonGeom(L).ry : y - L.size * 2.2;
+    // Statusbilder sitzen am Ballon (5.6): Körper, Knoten, Auge, Ballast
+    if (f & ANY_STATUS) {
+      if (ball) drawBalloonStatus(c, f, ex, x, y, this.geoms[u], Math.cos(dir) < -0.1 ? -1 : 1, fly, now, id);
+      else drawStatus(c, f, ex, x, y, L.size, now, id, dir);
+    }
+    const top = ball ? y - lift - this.geoms[u].ry : y - L.size * 2.2;
     // Lebensleiste: Wächter und Bosse immer, dicke Ballons nur angeschlagen
     let barTop = top;
     if (L.kind !== "rostling" || (maxHp >= 3 && hp < 0.999)) {
@@ -658,6 +719,27 @@ export class Renderer {
       c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
     }
     if (this.layerDots && ball) this.drawLayerDots(c, x, barTop - 5, this.layersOf[u]);
+  }
+
+  /** Düsenstoß unter dem Sprungballon (Flamme aus der Düse, Funken hinterher). */
+  private drawJet(c: Ctx, x: number, knotY: number, s: number, now: number, id: number, dir: number): void {
+    const y = knotY + s * 0.36, h = s * (0.55 + 0.15 * Math.sin(now * 40 + id));
+    c.beginPath(); c.moveTo(x - s * 0.15, y); c.quadraticCurveTo(x, y + h * 1.4, x + s * 0.15, y); c.closePath();
+    c.fillStyle = "rgba(255,201,60,0.85)"; c.fill();
+    c.beginPath(); c.moveTo(x - s * 0.07, y); c.quadraticCurveTo(x, y + h * 0.8, x + s * 0.07, y); c.closePath();
+    c.fillStyle = "#FFFFFF"; c.fill();
+    if (this.dustOn && Math.random() < 0.35) this.fx.sparks(x, y + h * 0.6, 1, "#FFC93C", -Math.cos(dir) * 60, 40, 50);
+  }
+
+  /** Weltposition (Pixel) und Körperhöhe eines Gegners nach Id im zuletzt gezeichneten Snapshot. */
+  enemyWorld(id: number): [number, number, number] | null {
+    const snap = this.lastSnap;
+    if (!snap) return null;
+    for (let i = 0; i < snap.enN; i++) {
+      const o = i * EN_STRIDE;
+      if (snap.en[o] === id) return [snap.en[o + 2] * CELL, snap.en[o + 3] * CELL, this.liftOf(snap.en[o + 1])];
+    }
+    return null;
   }
 
   /** Schichten-Punkte über dem Ballon: einer je verbleibender Schicht, ab 7 „6+“ (5.2 Punkt 6). */

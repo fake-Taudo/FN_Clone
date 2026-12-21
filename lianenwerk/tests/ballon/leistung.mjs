@@ -6,6 +6,7 @@
 //   node tests/ballon/leistung.mjs                        400 Ballons der Basiskette, ohne Drossel
 //   node tests/ballon/leistung.mjs --n 400 --drossel 4    mit vierfach gedrosselter CPU (Tablet-Ersatz)
 //   node tests/ballon/leistung.mjs --typen alle           alle Ballon-Arten gemischt (inklusive Auren)
+//   node tests/ballon/leistung.mjs --query auren=0         Zusatz-Parameter für die Seite (hier: keine vollen Aura-Bilder)
 //
 // Hinweis: Das kopflose Chromium zeichnet in Software. Die Werte sind deshalb strenger als auf einem Gerät mit GPU;
 // verglichen wird immer mit der leeren Szene (n = 0) im selben Lauf.
@@ -27,7 +28,7 @@ async function run(count) {
   const page = await ctx.newPage();
   watch(page, "leistung", log);
   if (throttle > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle }); }
-  await page.goto(`${base}?ballon-katalog=last&n=${count}` + (typen === "basis" ? "&typen=basis" : ""));
+  await page.goto(`${base}?ballon-katalog=last&n=${count}` + (typen === "basis" ? "&typen=basis" : "") + (opt.query ? "&" + opt.query : ""));
   await page.waitForFunction(() => window.__katalogLast, null, { timeout: 90000 });
   const r = await page.evaluate(() => window.__katalogLast);
   await ctx.close();

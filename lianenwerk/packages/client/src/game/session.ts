@@ -366,12 +366,25 @@ export class GameSession implements SceneState {
         if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, meldung("schild", { n: ev.schild }), "#8ECAE6"); }
         break;
       case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
-      case "heal": fx.text(ev.x * CELL, ev.y * CELL - 40, "+", "#2FBF71"); break;
+      case "heal": {
+        // Pflaster fliegt vom Flickballon zum geheilten Ballon (5.5); Selbstflicken: kurz über dem Ballon
+        const to = R.enemyWorld(ev.id), from = ev.from !== undefined ? R.enemyWorld(ev.from) : null;
+        const tx = to ? to[0] : ev.x * CELL, ty = to ? to[1] - to[2] : ev.y * CELL - 20;
+        if (from) fx.pflaster(from[0], from[1] - from[2], tx, ty);
+        else fx.pflaster(tx, ty - 8, tx, ty - 8);
+        break;
+      }
       case "freeze": fx.ring(ev.x * CELL, ev.y * CELL, "#BDE8FF", 46, 0.3, 4); break;
       case "shatter": fx.shatter(ev.x * CELL, ev.y * CELL - 12); break;
       case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("rostfrass"), "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
       case "push": fx.dust(ev.x * CELL, ev.y * CELL, 3); break;
-      case "jump": fx.dust(ev.x * CELL, ev.y * CELL, 4, "#E8C98F", 18); break;
+      case "jump": {
+        // Düsenstoß: Staub am Boden, heller Druckring unter dem Knoten
+        fx.dust(ev.x * CELL, ev.y * CELL, 4, "#E8C98F", 18);
+        const w = R.enemyWorld(ev.id);
+        fx.ring(ev.x * CELL, ev.y * CELL - (w ? w[2] * 0.45 : 10), "#FFF6E5", 22, 0.22, 3);
+        break;
+      }
       case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("abgelenkt"), "#FFC93C"); break;
       case "immunWechsel": fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, meldung("panzerWechsel"), ART_COLOR[ev.art] || "#fff"); break;
       case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, meldung("kokon"), "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
@@ -796,6 +809,8 @@ export class GameSession implements SceneState {
     this.renderer.layerDots = st.zugang.schichtenPunkte;
     this.hud.colorblind = st.zugang.farbenblind;
     this.renderer.dustOn = g.qualitaet !== "niedrig" && !calm;
+    // Auren voll animiert nur in Hoch/Mittel (5.5), sonst statisches Grundbild
+    this.renderer.bossFx.anim = g.qualitaet !== "niedrig" && !calm;
     this.baseDensity = ({ viel: 1.4, normal: 1, wenig: 0.5 } as const)[g.partikel] * (g.qualitaet === "niedrig" ? 0.7 : 1);
     this.autoQuality = g.qualitaet === "auto";
     this.qualityName = g.qualitaet;

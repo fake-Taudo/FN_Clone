@@ -9,7 +9,11 @@ export type { EnemyLook, DrawOpts } from "./balloonArt";
 export function lookFor(c: Content, u: UnitDef, size: number): EnemyLook {
   const optik: { form: string; farbe: string; muster?: string; material?: string; groesse?: number; laenge?: number } =
     u.kind === "rostling" ? c.enemy.get(u.id)!.optik : u.kind === "waechter" ? c.guardians.find((g) => g.id === u.id)!.optik : c.bosses.find((b) => b.id === u.id)!.optik;
-  return { id: u.id, form: optik.form, color: optik.farbe, size, flying: u.fliegend, kind: u.kind, muster: optik.muster, material: optik.material, groesse: optik.groesse, laenge: optik.laenge, hp: u.huelleHp };
+  const kid = u.kind === "rostling" && u.kinder.length ? c.enemy.get(u.kinder[0].id) : undefined;
+  return {
+    id: u.id, form: optik.form, color: optik.farbe, size, flying: u.fliegend, kind: u.kind, muster: optik.muster, material: optik.material,
+    groesse: optik.groesse, laenge: optik.laenge, hp: u.huelleHp, immun: u.kind === "rostling" ? u.immun : undefined, kidColor: kid?.optik.farbe,
+  };
 }
 
 /** Zeichnet einen Gegner eingepasst in ein Quadrat der Kantenlänge px (Symbole in HUD, Werkbuch, Statistik). */
