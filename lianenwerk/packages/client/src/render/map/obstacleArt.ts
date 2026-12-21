@@ -362,32 +362,50 @@ export function drawObstacle(c: Ctx, def: MapDef, typ: string, x: number, y: num
       break;
     }
     case "schrottberg": {
-      const rost = pal(def, "rost", "#C8553D"), stahl = pal(def, "stahl", "#8D99AE");
-      heap(c, x, y + r * 0.2, r * 1.05, shade(rost, -0.3), [stahl, "#F2C14E", rost, "#2B2D42"], Math.floor(x));
-      gearPath(c, x - r * 0.35, y - r * 0.5, r * 0.3, r * 0.22, 8, 0.3); inkFill(c, stahl, 2.4);
-      rrect(c, x + r * 0.05, y - r * 0.95, r * 0.6, r * 0.3, 4); inkFill(c, rost, 2.4);
-      for (const sd of [-1, 1]) { ellipse(c, x + r * 0.2 + sd * r * 0.12, y - r * 0.8, r * 0.06, r * 0.06); c.fillStyle = "#1d1f30"; c.fill(); }
-      c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(x + r * 0.5, y - r * 0.4); c.lineTo(x + r * 0.8, y - r * 1.2); c.stroke();
-      c.strokeStyle = stahl; c.lineWidth = 3.5; c.stroke();
-      // Wertvoll: goldene Kernsplitter blitzen
-      for (const [dx, dy] of [[-0.6, -0.2], [0.3, -0.5], [0.0, -0.1]]) { ellipse(c, x + dx * r, y + dy * r, 3.5, 3.5); c.fillStyle = "#19D3C5"; c.fill(); glow(c, x + dx * r, y + dy * r, 10, "#19D3C5", 0.5); }
+      // Fetzenhaufen (Teil 2 Kapitel 8): geplatzte Ballonhäute, ein Körbchen und ein verbogener Ankermast.
+      heap(c, x, y + r * 0.2, r * 1.05, "#7C6A5A", ["#C41A30", "#5B4BDB", "#FFD60A", "#1FD1C4", "#FF7A00", "#E03AAE"], Math.floor(x));
+      // obenauf ein schlaffer Ballon mit schläfrigem Sensorauge
+      const top = y - r * 0.75;
+      c.beginPath(); c.moveTo(x - r * 0.65, top + r * 0.3);
+      c.bezierCurveTo(x - r * 0.6, top - r * 0.15, x - r * 0.1, top - r * 0.25, x + r * 0.1, top);
+      c.bezierCurveTo(x + r * 0.3, top - r * 0.2, x + r * 0.6, top + r * 0.05, x + r * 0.45, top + r * 0.3);
+      c.closePath(); inkFill(c, "#E03AAE", 2.4);
+      ellipse(c, x - r * 0.28, top + r * 0.04, r * 0.11, r * 0.11); inkFill(c, "#F4EBD0", 2);
+      c.beginPath(); c.arc(x - r * 0.28, top + r * 0.04, r * 0.11, Math.PI, 0); c.closePath(); c.fillStyle = "#A12A80"; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke();
+      // Frachtkörbchen
+      rrect(c, x + r * 0.15, y - r * 0.35, r * 0.42, r * 0.3, 4); inkFill(c, "#C9A66B", 2.2);
+      c.strokeStyle = alpha("#7A5A3A", 0.8); c.lineWidth = 1.2;
+      for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x + r * 0.15 + k * r * 0.105, y - r * 0.35); c.lineTo(x + r * 0.15 + k * r * 0.105, y - r * 0.05); c.stroke(); }
+      // verbogener Ankermast
+      c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(x - r * 0.75, y - r * 0.1); c.lineTo(x - r * 0.85, y - r * 0.8); c.lineTo(x - r * 0.6, y - r * 1.1); c.stroke();
+      c.strokeStyle = "#8D99AE"; c.lineWidth = 3.5; c.stroke();
       break;
     }
     case "motorblock": {
+      // Propellermotor eines abgestürzten Gondelballons
       block(c, x - r * 0.85, y - r * 0.85, r * 1.7, r * 0.9, 8, "#5C6B8A", 5, 3);
       for (let k = 0; k < 4; k++) { rrect(c, x - r * 0.7 + k * r * 0.38, y - r * 1.1, r * 0.28, r * 0.3, 3); inkFill(c, "#8D99AE", 2.2); }
-      c.strokeStyle = pal(def, "rost", "#C8553D"); c.lineWidth = 3; c.beginPath(); c.moveTo(x - r * 0.6, y - r * 0.4); c.lineTo(x + r * 0.6, y - r * 0.4); c.stroke();
       ellipse(c, x + r * 0.55, y - r * 0.2, r * 0.18, r * 0.18); inkFill(c, "#3d4058", 2);
+      // Propeller mit zwei Flügeln, schief abgeknickt
+      c.save(); c.translate(x - r * 0.95, y - r * 0.45); c.rotate(0.5);
+      for (const sd of [-1, 1]) { ellipse(c, 0, sd * r * 0.32, r * 0.1, r * 0.3); inkFill(c, "#C9A66B", 2.2); }
+      ellipse(c, 0, 0, r * 0.1, r * 0.1); inkFill(c, "#F2C14E", 2);
+      c.restore();
       break;
     }
     case "reifen": {
-      for (let k = 0; k < 3; k++) {
-        const yy = y + r * 0.2 - k * r * 0.35;
-        ellipse(c, x + (k === 1 ? 3 : 0), yy, r * 0.8, r * 0.32); inkFill(c, "#2B2D42", 3);
-        ellipse(c, x + (k === 1 ? 3 : 0), yy - 2, r * 0.42, r * 0.15); c.fillStyle = "#14151F"; c.fill();
-      }
-      c.strokeStyle = alpha("#6C757D", 0.7); c.lineWidth = 1.5;
-      c.beginPath(); c.ellipse(x, y - r * 0.5, r * 0.7, r * 0.26, 0, 0.2, 2.9); c.stroke();
+      // Ballastsäcke: Sandsäcke, wie Grauwerks Boden-Ballons sie tragen (Schlüssel bleibt „reifen“)
+      const sack = (sx: number, sy: number, w: number, h: number, tone: number) => {
+        rrect(c, sx - w / 2, sy - h / 2, w, h, h * 0.45); inkFill(c, shade("#D9C089", tone), 2.6);
+        c.strokeStyle = alpha("#8A6A3A", 0.8); c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(sx - w * 0.3, sy); c.lineTo(sx + w * 0.3, sy); c.stroke();
+        c.strokeStyle = "#7A5A3A"; c.lineWidth = 2; c.beginPath(); c.moveTo(sx + w / 2 - 3, sy - h * 0.3); c.lineTo(sx + w / 2 + 4, sy - h * 0.5); c.stroke();
+      };
+      sack(x - r * 0.42, y + r * 0.05, r * 0.8, r * 0.46, -0.08);
+      sack(x + r * 0.42, y + r * 0.08, r * 0.8, r * 0.46, 0.02);
+      sack(x, y - r * 0.36, r * 0.82, r * 0.46, 0.08);
+      c.fillStyle = INK; c.font = `700 ${Math.round(r * 0.26)}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("kg", x, y - r * 0.36);
       break;
     }
     case "seilrolle": {

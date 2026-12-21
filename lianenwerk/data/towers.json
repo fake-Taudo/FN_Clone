@@ -1146,7 +1146,7 @@
      {
       "id": "T04A5",
       "name": "Erdbeben",
-      "text": "Alle 4 s erhalten alle Bodenrostlinge der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
+      "text": "Alle 4 s erhalten alle Boden-Ballons der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
       "icon": "stern",
       "sound": "up_t04a5",
       "effekte": [
@@ -1327,7 +1327,7 @@
      {
       "id": "T04C5",
       "name": "Resonanzbruch",
-      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Schicht-HP. (Ignoriert Resistenz nein → ja; Landung aus → Faktor ×1, Art Wucht; Schaden gegen dicke Schichten +0 → +1)",
+      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Schicht-HP. (Ignoriert Resistenz nein → ja; Immunbrecher aus → Faktor ×1, Art Wucht; Schaden gegen dicke Schichten +0 → +1)",
       "icon": "kristall",
       "sound": "up_t04c5",
       "effekte": [
@@ -1385,7 +1385,7 @@
    "platzierSprueche": [
     "Bumm! Der Takt ist gesetzt.",
     "Meine Trommel versteht keinen Spaß.",
-    "Bodenrostlinge, hört gut zu!"
+    "Boden-Ballons, hört gut zu!"
    ],
    "verkaufSpruch": "Ich trommel woanders weiter. Bis dann!"
   },
@@ -1979,7 +1979,7 @@
      {
       "id": "T06C4",
       "name": "Reaktivstrahl",
-      "text": "Stirbt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten. (Reaktivpanzer aus → Schaden 3, Radius 2,5)",
+      "text": "Platzt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten. (Sprungblitz aus → Schaden 3, Radius 2,5)",
       "icon": "blitz",
       "sound": "up_t06c4",
       "effekte": [
@@ -5202,7 +5202,7 @@
      {
       "id": "T15C5",
       "name": "Frostkern",
-      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden. (Landung aus → Faktor ×0,5, Art Frost)",
+      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden. (Immunbrecher aus → Faktor ×0,5, Art Frost)",
       "icon": "kessel",
       "sound": "up_t15c5",
       "effekte": [
@@ -5341,7 +5341,7 @@
      {
       "id": "T16A4",
       "name": "Schmelzfeuer",
-      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden). (Schaden 2 → 3; Landung aus → Faktor ×0,5, Art Hitze)",
+      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden). (Schaden 2 → 3; Immunbrecher aus → Faktor ×0,5, Art Hitze)",
       "icon": "kessel",
       "sound": "up_t16a4",
       "effekte": [
@@ -7158,7 +7158,7 @@
      {
       "id": "T21B3",
       "name": "Diamantblatt",
-      "text": "Schneidet auch Stich-Immune, mit halbem Schaden. (Landung aus → Faktor ×0,5, Art Stich)",
+      "text": "Schneidet auch Stich-Immune, mit halbem Schaden. (Immunbrecher aus → Faktor ×0,5, Art Stich)",
       "icon": "kristall",
       "sound": "up_t21b3",
       "effekte": [
@@ -7340,7 +7340,7 @@
    "id": "T22",
    "name": "Lianen-Druide",
    "kategorie": "Natur",
-   "rolle": "Kontrolle: hält Bodenrostlinge mit Wurzeln fest.",
+   "rolle": "Kontrolle: hält Boden-Ballons mit Wurzeln fest.",
    "beschreibung": "Lässt Wurzeln aus dem Boden schießen, die Ballons festhalten.",
    "kosten": 500,
    "reichweite": 4.0,
@@ -7665,7 +7665,7 @@
    },
    "aktiv": {
     "name": "Dschungelaufstand",
-    "text": "Alle Bodenrostlinge in Reichweite sind 3 s verwurzelt.",
+    "text": "Alle Boden-Ballons in Reichweite sind 3 s verwurzelt.",
     "beschreibungsPfad": "A",
     "dauer": 0,
     "abklingzeit": 40,
@@ -8286,7 +8286,7 @@
      {
       "id": "T24C2",
       "name": "Gärtnerglück",
-      "text": "Schichten, die Türme in der Aura zerstören, zahlen +10 % Kerne. (Kerne-Bonus – → +10 %)",
+      "text": "Schichten, die in der Aura platzen, zahlen +10 % Kerne. (Kerne-Bonus – → +10 %)",
       "icon": "muenze",
       "sound": "up_t24c2",
       "effekte": [
@@ -9042,8 +9042,8 @@
    "id": "T27",
    "name": "Torpedo-Taucher",
    "kategorie": "Wasser",
-   "rolle": "Wasserturm: schwere Explosionen gegen Bodenrostlinge. Nur auf Wasser.",
-   "beschreibung": "Taucht im Wasser und schießt Torpedos auf Bodenrostlinge.",
+   "rolle": "Wasserturm: schwere Explosionen gegen Boden-Ballons. Nur auf Wasser.",
+   "beschreibung": "Taucht im Wasser und schießt Torpedos auf Boden-Ballons.",
    "kosten": 600,
    "reichweite": 5.5,
    "fussabdruck": "mittel",

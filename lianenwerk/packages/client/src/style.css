@@ -716,6 +716,7 @@ kbd { font-family: inherit; }
 .wb-stat > span:nth-child(2) { color: var(--sub); }
 .wb-stat b { text-align: right; }
 .wb-stat.bad b { color: #b3261e; }
+.wb-stat.wide { grid-column: 1 / -1; }
 .wb-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .wb-path { display: grid; gap: .3rem; align-content: start; }
 .wb-path h4 { margin: 0; padding: .2rem .5rem; border-radius: .6rem; color: #fff; font-size: .9rem; -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill; border: 2px solid var(--ink); }
@@ -736,6 +737,26 @@ kbd { font-family: inherit; }
 .wb-kid img { width: 2.2rem; height: 2.2rem; object-fit: contain; }
 .wb-kid.unknown img { filter: brightness(0) opacity(.45); }
 .wb-kid:disabled { cursor: default; color: var(--sub); background: #f3ecdd; }
+/* Ballonkunde (Teil 2 Kapitel 9): Güteklassenfarbe, Schichtenfolge, Ballast, Konter-Tipp */
+.wb-klasse { display: inline-flex; align-items: center; gap: .4rem; margin: .1rem 0 .2rem; padding: .15rem .7rem .15rem .25rem; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 700; font-size: .9rem; }
+.wb-klasse i { width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--kc); border: 2px solid var(--ink); box-shadow: inset -3px -3px 0 rgba(0,0,0,.18); }
+.wb-chain { list-style: none; margin: .1rem 0 .2rem; padding: .35rem .4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .25rem; border-radius: .9rem; background: rgba(255,255,255,.65); border: 2px dashed rgba(43,45,66,.35); }
+.wb-link { position: relative; display: grid; justify-items: center; gap: 0; min-width: 3.6rem; padding: .15rem .3rem .2rem; border-radius: .7rem; border: 2px solid var(--ink); background: #fff; font-size: .74rem; font-weight: 700; line-height: 1.1; text-align: center; }
+.wb-link.now { background: #fff3c4; box-shadow: inset 0 0 0 2px var(--gold); }
+.wb-link.go { cursor: pointer; }
+.wb-link.go:hover { background: #eefbe3; }
+.wb-link img { width: 2rem; height: 2rem; object-fit: contain; }
+.wb-link small { color: var(--sub); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wb-link.unknown img { filter: brightness(0) opacity(.45); }
+.wb-n { position: absolute; top: -.45rem; right: -.4rem; padding: 0 .3rem; border-radius: .5rem; background: var(--ink); color: #fff; font-style: normal; font-size: .7rem; line-height: 1.35; }
+.wb-arrow { font-weight: 800; color: var(--sub); font-size: 1rem; }
+.wb-note { margin: 0 0 .3rem !important; color: var(--sub); font-size: .85rem; }
+.wb-ballast, .wb-konter, .wb-warn { display: flex; align-items: flex-start; gap: .45rem; margin: .45rem 0 .1rem !important; padding: .4rem .6rem; border-radius: .8rem; border: 2px solid var(--ink); background: #fff; line-height: 1.3; }
+.wb-ballast .ic, .wb-konter .ic, .wb-warn .ic { width: 1.3rem; height: 1.3rem; flex: none; margin-top: .05rem; }
+.wb-ballast.luft { background: #e7f6fd; }
+.wb-ballast.boden { background: #f6efe1; }
+.wb-konter { background: #eefbe3; }
+.wb-warn { background: #fff0e8; }
 .wb-phase { margin: .35rem 0; padding: .45rem .6rem; border-radius: .8rem; background: #fff; border: 2px solid var(--ink); }
 .wb-phase h5 { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: 1rem; }
 .wb-phase h5 small { margin-left: auto; color: var(--sub); font-weight: 600; }

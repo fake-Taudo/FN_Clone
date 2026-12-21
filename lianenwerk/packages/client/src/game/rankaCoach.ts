@@ -30,7 +30,13 @@ type HintKey = HinweisKey;
 const HINTS = TEXTS.hinweise as Record<string, { titel: string; text: string; icon: string; art?: string }>;
 const has = (k: string): k is HintKey => k in HINTS;
 
-/** Abschnittsarten mit eigener Hinweis-Karte (Bewegung der Rostlinge). */
+/**
+ * Türme, die nur Boden-Ballons erwischen (Minen, Säurepfützen, Wurzeln): Wer einen davon baut, bekommt den
+ * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Minen auf den Ballast wirken und Hochballons drüberfliegen.
+ */
+export const BALLAST_TOWERS = new Set(["T12", "T17", "T22"]);
+
+/** Abschnittsarten mit eigener Hinweis-Karte (Bewegung der Ballons). */
 const SECTION_HINTS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn"];
 
 export class RankaCoach {
@@ -136,6 +142,7 @@ export class RankaCoach {
         if (ev.stufe === 5 && this.opts.ownerOf(ev.tower) === this.opts.me) this.line("stufe5");
         break;
       case "cleared": if (this.io.rand() < 0.6) this.line("hindernisWeg"); break;
+      case "place": if (ev.owner === this.opts.me && BALLAST_TOWERS.has(ev.typ)) this.want("ballast", true); break;
       case "karte": if (ev.state > 0) this.want("karte_" + ev.typ, true); break;
       case "sieg": this.line("sieg", true); break;
       case "niederlage": this.line("niederlage", true); break;

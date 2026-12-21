@@ -130,6 +130,8 @@ export class Renderer {
   dustOn = true;
   /** Pendeln der Ballons (gedrehte Sprites); in Qualität Niedrig aus. */
   swing = true;
+  /** Windstärke 0–1 bei Schneesturm und Sturmwellen: Ballons neigen sich leicht mit dem Wind (nur Optik). */
+  private wind = 0;
   private treeSprites: { x: number; y: number; sp: Sprite }[] = [];
   private mapFx: MapFxView;
   /** Nacht- oder Höhlenkarte: Reichweitenkreise kräftiger (M14). */
@@ -381,6 +383,7 @@ export class Renderer {
     c.lineJoin = "round";
     c.lineCap = "round";
     const mapT = snap && snap.hud.phase === "kampf" ? snap.mapT : -1;
+    this.wind = this.mapFx.wind(mapT);
     this.mapFx.drawLow(c, mapT, now);
     c.lineJoin = "round";
     c.lineCap = "round";
@@ -703,7 +706,8 @@ export class Renderer {
       // Pendeln um den Knoten (Ballast hält ihn am Boden), eingefroren steht er still
       let tilt = 0;
       if (this.swing && !frozen && !cable) {
-        const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025;
+        // Wind (Schneesturm, Sturmwellen) drückt sie nach rechts; Hochballons ohne Ballast etwas stärker
+        const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025 + this.wind * (fly ? 0.05 : 0.035);
         tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
       }
       sp = this.enemySprite(u, frame, flash || inv, face, dmg, mods, blink, 0, tilt);

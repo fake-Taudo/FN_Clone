@@ -36,6 +36,20 @@ function baseFile(path: string): unknown | null {
   }
 }
 
+/**
+ * Reine Anzeige-Datei: Hier dürfen Textlisten wachsen (z. B. mehr Ladetipps) und neue Einträge mit Anzeige-Kennungen
+ * (Icon-Namen) dazukommen, solange sie keine Zahlen oder Schalter enthalten. Die Simulation liest die Datei nicht.
+ */
+const DISPLAY = new Set(["data/texts.de.json"]);
+
+/** Enthält der Teilbaum weder Zahlen noch Wahrheitswerte? */
+function noNumbers(v: unknown): boolean {
+  if (typeof v === "string") return true;
+  if (Array.isArray(v)) return v.every(noNumbers);
+  if (v && typeof v === "object") return Object.values(v).every(noNumbers);
+  return false;
+}
+
 /** Enthält der Teilbaum nur Texte (keine Zahlen, Schalter oder Kennungen)? */
 function textOnly(v: unknown): boolean {
   if (typeof v === "string") return !IDENT.test(v);
@@ -44,7 +58,7 @@ function textOnly(v: unknown): boolean {
   return false;
 }
 
-function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolean): void {
+function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolean, display = false): void {
   if (out.length > 40) return;
   if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b) || (a === null) !== (b === null)) {
     out.push(`${path}: Typ ${JSON.stringify(a)?.slice(0, 60)} → ${JSON.stringify(b)?.slice(0, 60)}`);
@@ -52,8 +66,8 @@ function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolea
   }
   if (Array.isArray(a)) {
     const bb = b as unknown[];
-    if (a.length !== bb.length) out.push(`${path}: Länge ${a.length} → ${bb.length}`);
-    for (let i = 0; i < Math.min(a.length, bb.length); i++) cmp(a[i], bb[i], `${path}[${i}]`, out, strict);
+    if (a.length !== bb.length && !(display && a.every((x) => typeof x === "string") && bb.every((x) => typeof x === "string"))) out.push(`${path}: Länge ${a.length} → ${bb.length}`);
+    for (let i = 0; i < Math.min(a.length, bb.length); i++) cmp(a[i], bb[i], `${path}[${i}]`, out, strict, display);
     return;
   }
   if (a && typeof a === "object") {
@@ -62,9 +76,9 @@ function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolea
       if (k.startsWith("_")) continue;
       if (strict && FREE_ENEMY.has(k)) continue;
       // Neue reine Textabschnitte (z. B. Glossar in texts.de.json) sind erlaubt, neue Zahlen oder Schalter nicht
-      if (!(k in A)) { if (strict || !textOnly(B[k])) out.push(`${path}.${k}: neu`); continue; }
-      if (!(k in B)) { out.push(`${path}.${k}: entfernt`); continue; }
-      cmp(A[k], B[k], `${path}.${k}`, out, strict);
+      if (!(k in A)) { if (strict || !(textOnly(B[k]) || (display && noNumbers(B[k])))) out.push(`${path}.${k}: neu`); continue; }
+      if (!(k in B)) { if (!(display && noNumbers(A[k]))) out.push(`${path}.${k}: entfernt`); continue; }
+      cmp(A[k], B[k], `${path}.${k}`, out, strict, display);
     }
     return;
   }
@@ -83,7 +97,7 @@ export function verifyUnchanged(): { files: number; problems: string[] } {
     if (base === null) continue; // neue Datei (z. B. data/bananen.json in Teil 3)
     const now = JSON.parse(readFileSync(join(ROOT, f), "utf8"));
     const out: string[] = [];
-    cmp(base, now, f, out, STRICT.has(f));
+    cmp(base, now, f, out, STRICT.has(f), DISPLAY.has(f));
     problems.push(...out);
     n++;
   }

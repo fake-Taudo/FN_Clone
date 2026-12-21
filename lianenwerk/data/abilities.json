@@ -256,7 +256,7 @@
    "id": "T22_dschungelaufstand",
    "turm": "T22",
    "name": "Dschungelaufstand",
-   "wirkung": "Alle Bodenrostlinge in Reichweite sind 3 s verwurzelt.",
+   "wirkung": "Alle Boden-Ballons in Reichweite sind 3 s verwurzelt.",
    "typ": "flaeche",
    "dauer": 0,
    "abklingzeit": 40,

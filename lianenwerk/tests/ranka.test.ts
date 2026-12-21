@@ -94,6 +94,27 @@ describe("Ranka", () => {
     expect(hints[2]).toBe("immun_" + imm.immun[imm.immun.length - 1]);
   });
 
+  it("erklärt den Ballast, sobald ein Turm nur Boden-Ballons trifft (Minen, Pfützen, Wurzeln)", () => {
+    const { coach, hints } = setup("M01");
+    coach.start(0);
+    coach.event({ k: "place", tower: 1, typ: "T01", x: 3, y: 3, owner: "p1" } as GameEvent, null);
+    coach.event({ k: "place", tower: 2, typ: "T12", x: 4, y: 3, owner: "p2" } as GameEvent, null); // fremder Turm zählt nicht
+    expect(coach.pending).not.toContain("ballast");
+    coach.event({ k: "place", tower: 3, typ: "T12", x: 5, y: 3, owner: "p1" } as GameEvent, null);
+    expect(coach.pending[0]).toBe("ballast");
+    coach.update(4, null, false);
+    expect(hints[0]).toBe("ballast");
+    expect(TEXTS.hinweise.ballast.text).toContain("Ballast");
+  });
+
+  it("Hinweis-Texte aus Anhang B: Hochballons, Tarnung, Wächter-Zeppelin", () => {
+    expect(TEXTS.hinweise.flieger.text).toMatch(/^Hochballons! Ohne Ballast\. Minen und Pfützen erwischen sie nicht\./);
+    expect(TEXTS.hinweise.tarnung.text).toBe("Getarnte Ballons! Radar-Schimpansen oder Erkennungs-Upgrades helfen.");
+    expect(TEXTS.hinweise.waechter.text).toMatch(/^Ein Wächter-Zeppelin! Der hält mehr aus\. Alle Türme ran!/);
+    expect(TEXTS.hinweise.immun_energie.text).toBe("Gummiballon: immun gegen Energie. Probier Stich oder Hitze!");
+    expect(TEXTS.hinweise.immun_stich.text).toBe("Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.");
+  });
+
   it("warnt eine Runde vor dem Boss und sagt Spezialrunden mit Schadensart an", () => {
     const { coach, said } = setup();
     coach.start(0);

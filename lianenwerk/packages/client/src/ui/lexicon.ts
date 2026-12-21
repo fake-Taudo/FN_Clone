@@ -4,6 +4,7 @@ import type { Content, UnitDef } from "@sim/content";
 import { computeStats } from "@sim/towerStats";
 import type { DamageType, PathId, StatusId, TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
+import { bossForRound, guardianForRound } from "@sim/waves";
 import { DMG_NAME } from "./names";
 
 const L = TEXTS.lexikon, B = TEXTS.begriffe;
@@ -56,6 +57,37 @@ export function abilityText(c: Content, x: { typ: string; [k: string]: unknown }
 }
 
 /** Alle Fähigkeiten eines Ballons, Zeppelins oder Luftschiffs (ohne Phasen) als Text. */
+/** Schichtenfolge (Ballonkunde): diese Schicht und alle darunter, je Stufe das erste Kind mit seiner Anzahl. */
+export function layerChain(c: Content, u: UnitDef): { unit: UnitDef; anzahl: number }[] {
+  const out: { unit: UnitDef; anzahl: number }[] = [];
+  let cur: UnitDef | undefined = u, anzahl = 1;
+  while (cur && out.length < 10) {
+    out.push({ unit: cur, anzahl });
+    const next: { id: string; anzahl: number } | undefined = cur.kinder[0];
+    if (!next) break;
+    anzahl = next.anzahl;
+    cur = c.units.get(next.id);
+  }
+  return out;
+}
+
+/**
+ * Erste Runde (Ballonkunde): Ballons aus den Daten (`abRunde`), Wächter-Zeppeline und Luftschiffe je Modus aus der
+ * Wellen-Regel. Gleiche Runden werden zusammengefasst; `modi` sind die Anzeigenamen der Modi.
+ */
+export function firstRounds(c: Content, u: UnitDef): { runde: number; modi: string[] }[] {
+  if (u.kind === "rostling") return [{ runde: c.enemy.get(u.id)!.abRunde, modi: c.modes.map((m) => m.name) }];
+  const by = new Map<number, string[]>();
+  for (const m of c.modes) {
+    for (let r = 1; r <= m.runden; r++) {
+      if ((u.kind === "waechter" ? guardianForRound(m, r) : bossForRound(m, r)) !== u.nummer) continue;
+      by.set(r, [...(by.get(r) || []), m.name]);
+      break;
+    }
+  }
+  return [...by].sort((a, b) => a[0] - b[0]).map(([runde, modi]) => ({ runde, modi }));
+}
+
 export function unitAbilities(c: Content, u: UnitDef): string[] {
   const out: string[] = [];
   if (u.aura) out.push(abilityText(c, u.aura as unknown as { typ: string }));

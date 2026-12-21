@@ -51,6 +51,20 @@ export class MapFxView {
     return { typ, state: cs.state, k: cs.k, level };
   }
 
+  /**
+   * Windstärke 0–1 für die kosmetische Windneigung der Ballons (Teil 2 Kapitel 8): Schneesturm und Sturmwellen,
+   * weich ein- und ausgeblendet. Nur Optik, die Simulation weiß davon nichts.
+   */
+  wind(mapT: number): number {
+    let w = 0;
+    for (const typ of ["schneesturm", "sturmwellen"] as const) {
+      const st = this.state(typ, mapT);
+      if (!st || st.state === 0) continue;
+      w = Math.max(w, st.state === 2 ? 1 : st.state === 1 ? st.k * 0.5 : 1 - st.k);
+    }
+    return w;
+  }
+
   /** Unter den Figuren: Bandpfeile, Strömung, Lava, Flut, Portale, Platten-Glühen, Kran-Ring, Laternen-Flackern. */
   drawLow(c: Ctx, mapT: number, now: number): void {
     const def = this.def;

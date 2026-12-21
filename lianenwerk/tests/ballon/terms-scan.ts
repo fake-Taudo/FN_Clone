@@ -15,7 +15,8 @@ const ROOT = join(HERE, "..", "..");
 const B = "(?<![A-Za-zÄÖÜäöüß])"; // Wortanfang (Frost ≠ Rost)
 /** Altbegriffe aus Teil 2 (Gegner) – verboten in sichtbarem Text. */
 export const BALLON_TERMS: [string, RegExp][] = [
-  ["Rostling", /Rostling/],
+  // auch in Zusammensetzungen („Bodenrostlinge“); reine Kennungen wie „rostling“ fallen oben heraus
+  ["Rostling", /[Rr]ostling/],
   ["Rost…", new RegExp(B + "[Rr]ost(?!ock)")],
   ["Roboter", /Roboter/i],
   ["Maschine", /Maschine/i],

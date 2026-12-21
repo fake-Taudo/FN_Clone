@@ -38,6 +38,8 @@ export interface EnemyDef {
   optik: { form: string; farbe: string; symbol?: string; muster?: string; material?: string; groesse?: number };
   klang?: UnitKlang;
   text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
 }
 
 export interface ModifierDef {
@@ -65,6 +67,8 @@ export interface GuardianDef {
   optik: { form: string; farbe: string; laenge?: number };
   klang?: UnitKlang;
   text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
 }
 
 export interface BossPhaseDef {
@@ -84,6 +88,10 @@ export interface BossDef {
   fliegend: boolean;
   kinder: ChildRef[];
   warnung: string;
+  /** Beschreibung für die Ballonkunde (nur Anzeige). */
+  text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
   phasen: BossPhaseDef[];
   optik: { form: string; farbe: string; laenge?: number };
   klang?: UnitKlang;

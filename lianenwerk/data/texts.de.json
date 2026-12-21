@@ -4,7 +4,7 @@
   "ladetipps": [
    "Ranka schraubt noch an den Lianen …",
    "Ballons sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
-   "Jede Schicht zahlt Kerne. Zerstören lohnt sich, Sparen nicht.",
+   "Jede geplatzte Schicht zahlt Kerne. Platzen lassen lohnt sich, Sparen nicht.",
    "Ein Turm nah an einer Kurve sieht die Ballons doppelt so lange.",
    "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
    "Getarnte Ballons sieht nur, wer Erkennung hat. Augen auf!",
@@ -12,13 +12,13 @@
    "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
    "Ein Baumstumpf im Weg? Wegräumen kostet Kerne, schafft aber Platz.",
    "Leertaste startet die Runde. F macht alles schneller.",
-   "Der Herzbaum spürt jeden Ballon, der durchkommt. Pass gut auf ihn auf.",
+   "Der Herzbaum spürt jeden Ballon, der landet. Pass gut auf ihn auf.",
    "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
    "Lieber drei gute Türme als zehn halbe.",
    "Grauwerk schickt die dicken Brocken später. Plan voraus!",
    "Ein markierter Ballon bekommt mehr Schaden. Präzision zahlt sich aus.",
    "Verkaufen bringt nur einen Teil zurück. Überleg dir den Platz gut.",
-   "Wächter und Bosse zahlen eine fette Prämie. Halt durch!",
+   "Wächter-Zeppeline und Luftschiffe zahlen eine fette Prämie. Halt durch!",
    "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
    "Ich hab mal einen Ballon geflickt. Er hat sich bedankt und ist weitergeschwebt.",
    "Kerne sind Palmkerne. Sie schmecken nach Metall und Abenteuer.",
@@ -27,7 +27,7 @@
    "Tipp einen Ballon an, dann siehst du seine Stärken und Schwächen.",
    "Die Vorschau oben verrät, wer als Nächstes kommt. Ein Blick lohnt sich.",
    "Jede fünfte Runde ist eine Spezialrunde: Dann kommt eine Familie besonders oft.",
-   "Wächter kommen in Runde 10, 30 und 50. Bosse in Runde 20, 40 und 60.",
+   "Wächter-Zeppeline kommen in Runde 10, 30 und 50, Luftschiffe in 20, 40 und 60.",
    "Der Radar-Schimpanse schießt nicht, aber mit ihm sehen alle Türme in seiner Nähe mehr.",
    "Explosionen treffen viele auf einmal. Gut gegen dichte Gruppen.",
    "Käfigballons lachen über Stich. Gegen sie helfen Energie und Explosionen.",
@@ -61,7 +61,7 @@
    "Schirmballons spannen Schirmkuppeln auf. Ein schneller Turm knackt sie am besten.",
    "Köderballons locken Geschosse mit ihrem Blinklicht an. Flächenschaden hilft dagegen.",
    "Sprungballons hüpfen per Düse über Minen und Pfützen. Gut gezielte Türme erwischen sie.",
-   "Ein Traubenballon steckt voller Türkis-Ballons. Wenn er platzt, wird es voll.",
+   "Ein Traubenballon steckt voller Türkis-Ballons. Wenn er platzt, wird der Himmel bunt.",
    "Elite-Ballons tragen einen goldenen Ring: dickere Schichten, etwas schneller.",
    "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
    "In der Pause kannst du in Ruhe bauen und verbessern. Niemand hetzt dich.",
@@ -72,7 +72,13 @@
    "Bei Bewegungsempfindlichkeit hilft „Bewegungen reduzieren“ in den Einstellungen.",
    "Ich trage meine Schweißerbrille immer auf der Stirn. Die Augen brauch ich zum Staunen.",
    "Meine Kabelzöpfe? Selbst geflochten. Sie leiten sogar ein bisschen Strom.",
-   "Grauwerk schickt Ballons sogar in die Wüste und ins All. Hier halten wir sie auf."
+   "Grauwerk schickt Ballons sogar in die Wüste und ins All. Hier halten wir sie auf.",
+   "Mehrere Schichten? Starke Treffer platzen gleich mehrere auf einmal.",
+   "Luft raus! Wer zuerst die Außenschicht knackt, spart sich viel Arbeit.",
+   "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
+   "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
+   "Hochballons haben keinen Ballast. Minen und Pfützen erwischen nur Boden-Ballons.",
+   "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen."
   ],
   "sprueche": {
    "partieStart": [
@@ -92,44 +98,44 @@
     "Achtung, Achtung: Gummi auf dem Weg!"
    ],
    "rundeOhneVerlust": [
-    "Kein Ballon durchgekommen. Saubere Arbeit!",
+    "Kein Ballon gelandet. Saubere Arbeit!",
     "Perfekte Runde! Der Herzbaum hat nicht mal gezuckt.",
     "So muss das. Keine Delle im Herzbaum.",
-    "Da ist kein Schräubchen durchgerutscht. Respekt!",
+    "Pieks, pieks, pieks! Kein einziger ist durchgeschwebt. Respekt!",
     "Alles abgefangen. Ich bin ein bisschen stolz auf dich."
    ],
    "durchbruch": [
-    "Autsch! Einer ist durchgekommen.",
-    "Da ist was durchgerutscht. Schau mal, wo die Lücke ist.",
+    "Ein Ballon ist gelandet und erntet Leben. Der Herzbaum hält das aus.",
+    "Da ist einer durchgeschwebt. Schau mal, wo die Lücke ist.",
     "Der Herzbaum hat einen Kratzer abbekommen. Mehr Türme an dieser Stelle?",
     "Ein Ballon am Herzbaum! Prüf in der Vorschau, was ihn so stark macht.",
     "Huch, der war flink. Vielleicht hilft ein Turm, der bremst?"
    ],
    "knapp": [
     "Das wird eng! Jeder Kern zählt jetzt.",
-    "Der Herzbaum wackelt. Bau, was das Zeug hält!",
+    "Der Herzbaum wackelt. Lass sie platzen, bevor sie landen!",
     "Nicht aufgeben! Eine gute Fähigkeit kann jetzt alles retten.",
     "Ruhig atmen. Pause drücken, umbauen, weitermachen.",
     "Wir brauchen jetzt jeden Ast und jedes Zahnrad!"
    ],
    "waechter": [
-    "Ein Wächter! Der hält mehr aus als alles bisher.",
-    "Wächter im Anmarsch. Er zahlt eine fette Prämie, wenn du ihn erwischst.",
-    "Der Wächter hat Tricks. Tipp ihn an und schau, welche.",
+    "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran!",
+    "Ein Wächter-Zeppelin schwebt heran. Wer ihn platzen lässt, kriegt eine fette Prämie.",
+    "Der Zeppelin hat Tricks. Tipp ihn an und schau, welche.",
     "Grauwerk schickt einen Aufpasser. Zeigen wir ihm den Dschungel!"
    ],
    "bossBesiegt": [
-    "Das Luftschiff ist abgestürzt! Der ganze Dschungel jubelt.",
+    "Dem Luftschiff ist die Luft ausgegangen! Der ganze Dschungel jubelt.",
     "Geschafft! Daraus bau ich mir einen neuen Werkzeugkasten.",
-    "Boss erledigt! Das war Ingenieurskunst vom Feinsten.",
-    "Bumm! Und weg. Grauwerk muss jetzt neu planen.",
+    "Luftschiff geplatzt! Das war Ingenieurskunst vom Feinsten.",
+    "Pfffft! Und weg. Grauwerk muss jetzt neu planen.",
     "Ich hab's gewusst. Du hast das Zeug zur Meister-Tüftlerin oder zum Meister-Tüftler."
    ],
    "waechterBesiegt": [
-    "Der Wächter ist hinüber. Gute Prämie, gute Arbeit!",
+    "Der Wächter-Zeppelin ist geplatzt. Gute Prämie, gute Arbeit!",
     "Wächter geknackt! Die Kerne kannst du gut gebrauchen.",
     "Der hat lange gehalten. Aber nicht lange genug.",
-    "Ein Wächter weniger. Weiter so!"
+    "Ein Zeppelin weniger am Himmel. Weiter so!"
    ],
    "phasenwechsel": [
     "Er ändert seine Taktik! Pass deine Türme an.",
@@ -161,7 +167,7 @@
     "Sieg! Heute Abend gibt es Bananen-Kuchen für alle.",
     "Grauwerk zieht ab. Der Dschungel gehört wieder uns!",
     "Gewonnen! So ein Werk hätte ich mir nicht schöner ausdenken können.",
-    "Der letzte Ballon ist geplatzt. Ich bin richtig stolz."
+    "Der letzte Ballon ist geplatzt. Das war ein Knaller! Ich bin richtig stolz."
    ],
    "niederlage": [
     "Das war knapp! Der Herzbaum hat durchgehalten, so lange er konnte. Nächster Versuch?",
@@ -243,7 +249,7 @@
    {
     "id": "begruessung",
     "titel": "Willkommen in Lianenwerk!",
-    "text": "Ich bin Ranka. Grauwerks Ballons wollen den Herzbaum ernten. Bau Türme am Weg, damit keiner durchkommt!"
+    "text": "Ich bin Ranka. Grauwerks Ballons wollen den Herzbaum ernten. Bau Türme am Weg, damit keiner landet!"
    },
    {
     "id": "platzieren",
@@ -254,12 +260,12 @@
    {
     "id": "los",
     "titel": "Los!",
-    "text": "Drück auf „Los!“. Dann kommen die ersten Ballons."
+    "text": "Drück auf „Los!“. Dann schweben die ersten Ballons heran. Ballons stecken ineinander: Platzt außen einer, schwebt der nächste weiter."
    },
    {
     "id": "kerne",
-    "titel": "Kerne verdienen",
-    "text": "Jede zerstörte Schicht bringt Kerne. Oben siehst du, wie viele du hast. Damit baust und verbesserst du."
+    "titel": "Schichten platzen lassen",
+    "text": "Jeder Treffer nimmt einer Schicht Luft. Ist sie leer, platzt sie, und der Ballon darin schwebt weiter. Jede geplatzte Schicht bringt Kerne. Damit baust und verbesserst du."
    },
    {
     "id": "upgrade",
@@ -279,7 +285,7 @@
    {
     "id": "rostling",
     "titel": "Ballons verstehen",
-    "text": "Tipp einen Ballon an. Manche sind gegen eine Schadensart immun, manche getarnt. Dann brauchst du passende Türme."
+    "text": "Tipp einen Ballon an. Die Info-Blase zeigt seine Schichten von außen nach innen. Darunter steht, ob er immun ist, getarnt oder ohne Ballast fliegt. Dann brauchst du passende Türme."
    },
    {
     "id": "faehigkeit",
@@ -301,42 +307,47 @@
   "tarnung": {
    "titel": "Getarnte Ballons",
    "icon": "getarnt",
-   "text": "Getarnte Gegner! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
+   "text": "Getarnte Ballons! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
   },
   "flieger": {
-   "titel": "Flieger",
+   "titel": "Hochballons",
    "icon": "flieger",
-   "text": "Flieger schweben über dem Weg. Nicht jeder Turm trifft in die Luft, der Schleuder-Späher schon."
+   "text": "Hochballons! Ohne Ballast. Minen und Pfützen erwischen sie nicht. Der Schleuder-Späher trifft sie."
+  },
+  "ballast": {
+   "titel": "Boden-Ballons",
+   "icon": "land",
+   "text": "Der Ballast schleift am Boden. Minen und Pfützen wirken darauf. Hochballons ohne Ballast fliegen drüber."
   },
   "aura_reparatur": {
-   "titel": "Reparatur-Aura",
+   "titel": "Flick-Aura",
    "icon": "aura",
-   "text": "Dieser Ballon flickt alle in seiner Nähe. Schalt ihn zuerst aus!"
+   "text": "Der Flickballon klebt Pflaster auf alle in seiner Nähe. Hol ihn zuerst runter!"
   },
   "aura_schild": {
-   "titel": "Schild-Aura",
+   "titel": "Schirm-Aura",
    "icon": "aura",
-   "text": "Dieser Ballon spannt Schilde um seine Nachbarn. Schnelle Treffer knacken sie."
+   "text": "Der Schirmballon spannt Schirmkuppeln über seine Nachbarn. Schnelle Treffer knacken sie."
   },
   "aura_tarnung": {
-   "titel": "Tarn-Aura",
+   "titel": "Nebel-Aura",
    "icon": "aura",
-   "text": "Dieser Ballon tarnt alle um sich herum. Mit Erkennung siehst du sie trotzdem."
+   "text": "Der Nebelballon tarnt alle um sich herum mit Nebel. Mit Erkennung siehst du sie trotzdem."
   },
   "aura_magnet": {
-   "titel": "Magnet",
+   "titel": "Köder-Blinklicht",
    "icon": "aura",
-   "text": "Der Köderballon lockt Geschosse auf sich. Flächenschaden und Strahlen helfen dagegen."
+   "text": "Der Köderballon lockt Geschosse mit seinem Blinklicht an. Flächenschaden und Strahlen helfen."
   },
   "waechter": {
-   "titel": "Ein Wächter!",
+   "titel": "Ein Wächter-Zeppelin!",
    "icon": "waechter",
-   "text": "Wächter halten viel aus und haben Tricks. Tipp ihn an, dann siehst du welche. Er zahlt eine Prämie."
+   "text": "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran! Tipp ihn an, dann siehst du seine Tricks."
   },
   "boss": {
-   "titel": "Ein Boss!",
+   "titel": "Ein Luftschiff!",
    "icon": "boss",
-   "text": "Bosse haben mehrere Phasen und wechseln ihre Taktik. Heb dir Fähigkeiten für sie auf!"
+   "text": "Luftschiffe haben vier Phasen und wechseln dabei ihre Taktik. Heb dir Fähigkeiten für sie auf!"
   },
   "wasserplatz": {
    "titel": "Wasserplätze",
@@ -456,49 +467,49 @@
   "immun_stich": {
    "titel": "Immun gegen Stich",
    "icon": "immun",
-   "text": "Immun gegen Stich. Probier Energie oder Explosionen!",
+   "text": "Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.",
    "art": "stich"
   },
   "immun_wucht": {
    "titel": "Immun gegen Wucht",
    "icon": "immun",
-   "text": "Immun gegen Wucht. Fast alle anderen Türme kommen durch.",
+   "text": "Polsterballon: Wucht federt im Polster ab. Stich, Energie und Hitze kommen durch.",
    "art": "wucht"
   },
   "immun_energie": {
    "titel": "Immun gegen Energie",
    "icon": "immun",
-   "text": "Immun gegen Energie. Schleudern, Dornen und Raketen helfen.",
+   "text": "Gummiballon: immun gegen Energie. Probier Stich oder Hitze!",
    "art": "energie"
   },
   "immun_hitze": {
    "titel": "Immun gegen Hitze",
    "icon": "immun",
-   "text": "Immun gegen Hitze. Feuer prallt ab, Frost und Stich nicht.",
+   "text": "Kachelballon: Hitze prallt an den Kacheln ab. Frost, Stich und Wucht kommen durch.",
    "art": "hitze"
   },
   "immun_frost": {
    "titel": "Immun gegen Frost",
    "icon": "immun",
-   "text": "Immun gegen Frost. Kälte bremst ihn nicht, Feuer und Blitze schon.",
+   "text": "Glühballon: Sein Glühdraht taut jeden Frost weg. Stich und Blitze wirken.",
    "art": "frost"
   },
   "immun_saeure": {
    "titel": "Immun gegen Säure",
    "icon": "immun",
-   "text": "Immun gegen Säure. Die Pfützen stören ihn nicht, Bolzen schon.",
+   "text": "Glasurballon: Säure perlt an der Glasur ab. Bolzen und Wucht helfen.",
    "art": "saeure"
   },
   "immun_explosion": {
    "titel": "Immun gegen Explosion",
    "icon": "immun",
-   "text": "Immun gegen Explosionen. Laser, Flammen und Säure kommen durch.",
+   "text": "Schlackeballon: Explosionen verpuffen an der Schlacke. Laser, Flammen und Säure kommen durch.",
    "art": "explosion"
   },
   "immun_natur": {
    "titel": "Immun gegen Natur",
    "icon": "immun",
-   "text": "Immun gegen Natur. Lianen und Sporen helfen hier nicht.",
+   "text": "Flechtballon: Lianen und Sporen rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
    "art": "natur"
   }
  },
@@ -816,7 +827,7 @@
    "volltreffer": "Volltreffer",
    "markierNetz": "Markiernetz",
    "jederN": "Starker Schuss",
-   "durchbruch": "Landung",
+   "durchbruch": "Immunbrecher",
    "zielStaerkster": "Zielt auf Stärkste",
    "bevorzugt": "Vorrangziel",
    "rundumSalve": "Rundumsalve",
@@ -831,7 +842,7 @@
    "globalPuls": "Weitpuls",
    "loesen": "Lösen",
    "netzBlitz": "Netzblitz",
-   "reaktiv": "Reaktivpanzer",
+   "reaktiv": "Sprungblitz",
    "randSprung": "Randsprung",
    "teslaNetz": "Spulennetz",
    "raketeJedeN": "Rakete",
@@ -1116,8 +1127,37 @@
    "artBoss": "Luftschiff {n}",
    "bossGesperrt": "Hol dieses Luftschiff vom Himmel, um seinen Eintrag zu öffnen.",
    "ungesehen": "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht.",
-   "volleSchicht": "volle Schicht",
-   "keinImmun": "Kein gewöhnlicher Ballon ist immun."
+   "keinImmun": "Kein gewöhnlicher Ballon ist immun.",
+   "gueteklasse": "Güteklasse {n}",
+   "farbe": "Farbe {farbe}",
+   "schichtenfolge": "Schichtenfolge",
+   "schichtenfolgeHinweis": "Von außen nach innen. Platzt außen einer, schwebt der nächste weiter.",
+   "folgeSchritt": "{anzahl} × {name}, Schicht-HP {hp}",
+   "innenLeer": "Innen ist nichts mehr.",
+   "tempo": "Tempo",
+   "tempoWert": "{v} Zellen/s",
+   "bewegung": "Bewegung",
+   "boden": "Boden-Ballon",
+   "luft": "Hochballon",
+   "bodenText": "Mit Ballast: Der Ballast schleift am Boden. Minen und Pfützen wirken darauf.",
+   "luftText": "Ohne Ballast: Er schwebt hoch über dem Weg. Minen und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
+   "immun": "Immun",
+   "immunNichts": "gegen nichts",
+   "halberSchaden": "Halber Schaden",
+   "ersteRunde": "Erste Runde",
+   "rundeModi": "Runde {r} ({modi})",
+   "alleModi": "alle Modi",
+   "konterTipp": "Konter-Tipp",
+   "platztIn": "Platzt in",
+   "eigenschaften": "Eigenschaften",
+   "aura": "Aura",
+   "phasen": "Vier Phasen",
+   "phaseVoll": "volle Schicht",
+   "phaseUnter": "unter {p} %",
+   "phaseImmun": "Immun: {arten}.",
+   "phaseOhneImmun": "Keine feste Immunität.",
+   "phaseHalb": "Halber Schaden durch {arten}.",
+   "warnung": "Ranka warnt"
   },
   "gegnerTipp": {
    "fliegt": "Fliegt ohne Ballast: nur Türme mit Luftangriff treffen",
