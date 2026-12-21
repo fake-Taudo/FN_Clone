@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T18:02:25.202Z",
+  "aktualisiert": "2026-12-21T18:36:11.921Z",
   "phasen": [
     {
       "id": 1,
@@ -382,7 +382,7 @@
         },
         {
           "text": "Basiskette, Schichten, Platzen, Katalogseite",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Spezial-Ballons, Auren, Status",
@@ -584,7 +584,7 @@
   "tests": {
     "gruen": 399,
     "gesamt": 399,
-    "stand": "2026-12-21T18:02:25.177Z"
+    "stand": "2026-12-21T18:36:11.896Z"
   },
   "ziellinie": [
     {
@@ -711,6 +711,11 @@
       "zeit": "2026-12-21T18:02:25.202Z",
       "text": "Ballon-Umbau Phase 1+2: Glossar und alle Gegnertexte zentral in der Textdatei, 27 Ballons, 4 Zeppeline und 4 Luftschiffe mit neuen Namen, Konter-Tipps und Look-Daten. Simulation bit-identisch, alle Tests grün (Branch ballon-umbau).",
       "commit": "62d2ea6"
+    },
+    {
+      "zeit": "2026-12-21T18:36:11.921Z",
+      "text": "Ballon-Umbau Phase 3: neue Ballon-Grafik der Basiskette (Birnenform, Sensorauge, Etikett, Körbchen, Ballast), Platzen mit Gummifetzen und Plopp, Schichtenleiter in der Info-Blase, Rundenvorschau in Außenfarbe, Katalogseite mit Graustufen- und Lasttest (400 Ballons 56 Bilder/s).",
+      "commit": "270b8a4"
     }
   ]
 }
