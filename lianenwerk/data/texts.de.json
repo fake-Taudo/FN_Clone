@@ -1159,7 +1159,8 @@
    "lastErgebnis": "{n} Ballons: {fps} Bilder/s, Frame Ø {avg} ms, P95 {spitze} ms",
    "schichten": "{n} Schichten · Schicht-HP {hp}",
    "fliegt": "Flieger",
-   "szene": "Szene: Auren und Status"
+   "szene": "Szene: Auren und Status",
+   "szeneLuft": "Szene: Zeppeline und Luftschiffe"
   }
  }
 }

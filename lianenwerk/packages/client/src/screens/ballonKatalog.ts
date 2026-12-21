@@ -4,10 +4,11 @@
 // Renderer, ?ballon-katalog=last&n=400 startet ihn sofort).
 import type { Content, UnitDef } from "@sim/content";
 import { MapRuntime } from "@sim/map";
-import { EF, EN_STRIDE, EX_ACID_SHIFT, type Hud, type Snapshot } from "@sim/snapshot";
+import { EF, EN_STRIDE, EX_ACID_SHIFT, type Hud, type Snapshot, type TowerView } from "@sim/snapshot";
 import { TEXTS, fill } from "@sim/texts";
 import { CELL } from "../render/art";
 import { MOD, balloonBox } from "../render/balloonArt";
+import { zeppelinBox, zeppelinOverlay } from "../render/zeppelinArt";
 import { drawEnemy, lookFor, type DrawOpts } from "../render/enemyArt";
 import { ENEMY_VIS, Renderer, type SceneState } from "../render/renderer";
 import { button, h } from "../ui/dom";
@@ -60,6 +61,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     .katalog .bar button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 2px solid #2B2D42; background: #fff; cursor: pointer; }
     .katalog .bar button[aria-pressed=true] { background: #2B2D42; color: #fff; }
     .katalog .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .katalog .grid.boss { margin-bottom: 18px; }
     .katalog .kcard { background: #7BB662; border: 2px solid #2B2D42; border-radius: 14px; padding: 8px; text-align: center; min-width: 120px; }
     .katalog .kcard.dark { background: #3C4A3A; color: #F5EFE0; }
     .katalog .kcard canvas { display: block; margin: 0 auto; }
@@ -82,7 +84,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
 
   function figure(u: UnitDef, opts: DrawOpts, label?: string, sub?: string): HTMLElement {
     const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
-    const box = L.kind === "rostling" ? balloonBox(L) : { w: L.size * 6, h: L.size * 6, ox: L.size * 3, oy: L.size * 6 * 0.64 };
+    const box = L.kind === "rostling" ? balloonBox(L) : zeppelinBox(L);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cv = document.createElement("canvas");
     const k = scale * dpr;
@@ -92,6 +94,12 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     cc.setTransform(k, 0, 0, k, box.ox * k, box.oy * k);
     cc.lineJoin = "round"; cc.lineCap = "round";
     drawEnemy(cc, L, opts.frame ?? 0, { detail: true, cb, ...opts });
+    // Zeppeline: Propeller, Lichter, Radar und Immunitäts-Anzeige wie im Spiel (Standbild)
+    if (L.kind !== "rostling") {
+      const ph = opts.phase ?? 0;
+      const immun = L.form === "zeppelin-schalt" ? "energie" : L.form === "aufseher" ? ["stich", "energie", "hitze", "frost"][ph] : undefined;
+      zeppelinOverlay(cc, L, opts.face ?? 1, { now: 0.35 + ph * 0.21, spd: 1, phase: ph, id: 3, still: false, immun });
+    }
     const card = h("div", { class: "kcard" + (L.flying ? " dark" : ""), attrs: { "data-unit": u.id } }, cv);
     if (label) card.append(h("b", { text: label }));
     if (sub) card.append(h("small", { text: sub }));
@@ -115,6 +123,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
         pressed(button("", K.muster, () => { cb = !cb; render(); }), cb),
         button("", fill(K.lastStart, { n: 400 }), () => runLast(400)),
         button("", K.szene, () => runSzene()),
+        button("", K.szeneLuft, () => runLuftschiffe()),
       ),
     );
     const section = (title: string, cards: HTMLElement[]) => root.append(h("h2", { text: title }), h("div", { class: "grid" }, ...cards));
@@ -126,8 +135,12 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     section(K.modifikatoren, [...mods.map(([n, m]) => figure(r05, { mods: m }, n || r05.name)), ...mods.slice(1).map(([n, m]) => figure(r14, { mods: m }, n))]);
     const dmgUnits = [c.units.get("R06")!, c.units.get("R12")!, c.units.get("R25")!, c.units.get("R26")!];
     section(K.schaden, dmgUnits.flatMap((u) => [0, 1, 2].map((d) => figure(u, { dmg: d }, u.name, [K.stufe0, K.stufe1, K.stufe2][d]))));
-    section(K.zeppeline, guards.flatMap((u) => [0, 2].map((d) => figure(u, { dmg: d }, u.name, u.id + " · " + [K.stufe0, K.stufe1, K.stufe2][d]))));
-    section(K.luftschiffe, bosses.flatMap((u) => [0, 1, 2, 3].map((p) => figure(u, { phase: p, dmg: p === 3 ? 2 : p === 2 ? 1 : 0 }, u.name, fill(K.phase, { n: p + 1 })))));
+    const stufe = [K.stufe0, K.stufe1, K.stufe2];
+    section(K.zeppeline, guards.flatMap((u) => [0, 1, 2].map((d) => figure(u, { dmg: d }, u.name, u.id + " · " + stufe[d]))));
+    // Luftschiffe: je Boss alle vier Phasen in drei Schadensstufen (eigene Zeile je Boss)
+    root.append(h("h2", { text: K.luftschiffe }));
+    for (const u of bosses) root.append(h("div", { class: "grid boss", attrs: { "data-boss": u.id } },
+      ...[0, 1, 2, 3].flatMap((p) => [0, 1, 2].map((d) => figure(u, { phase: p, dmg: d }, u.name + " · " + fill(K.phase, { n: p + 1 }), (u.phasen[p]?.name ?? "") + " · " + stufe[d])))));
     // Graustufentest
     const pairs = grayPairs(c);
     (window as unknown as { __katalogCheck: unknown }).__katalogCheck = { pairs, ok: pairs.every((p) => p.ok), min: GRAY_MIN };
@@ -255,7 +268,81 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     requestAnimationFrame(tick);
   }
 
+  /**
+   * Zeppelin-Szene mit dem echten Renderer (Teil 2, 4.7, 4.8, 5.7): alle Wächter-Zeppeline in drei Schadensstufen, alle
+   * Luftschiffe in verschiedenen Phasen, Warnmarker mit Netzkegel, Brennerstrahl und Sperr-Blitz; alle 3 s platzt der
+   * Torwächter-Zeppelin und seine Kinder fliegen aus dem Rumpf.
+   */
+  function runLuftschiffe(): void {
+    const host = h("div", { class: "katalog-last" });
+    const stage = h("div", { class: "stage" });
+    host.append(stage);
+    document.body.append(host);
+    const map = new MapRuntime(c.map.get("M01")!);
+    const R = new Renderer(stage, c, map);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight, aspect = 1600 / 900;
+    const w = Math.min(W, H * aspect), hh = w / aspect;
+    R.layout({ left: (W - w) / 2, top: (H - hh) / 2, width: w, height: hh }, dpr);
+    type E = { id: string; x: number; y: number; f?: number; hp?: number; dir?: number; ph?: number; spd?: number };
+    const list: E[] = [
+      { id: "W1", x: 3.2, y: 4.6, spd: 1 }, { id: "W2", x: 10, y: 4.6, hp: 0.6, f: EF.hidden | EF.camo, spd: 1.2 }, { id: "W3", x: 17.5, y: 4.6, hp: 0.3, spd: 0.8 },
+      { id: "W4", x: 25.5, y: 4.6, f: EF.shield, dir: Math.PI, spd: 1 },
+      { id: "B1", x: 5, y: 10.4, ph: 0, spd: 0.6 }, { id: "B2", x: 16, y: 10.4, ph: 1, hp: 0.6, spd: 0.8 }, { id: "B3", x: 27, y: 10.4, ph: 2, hp: 0.35, dir: Math.PI, spd: 0.6 },
+      { id: "B4", x: 7, y: 16.2, ph: 3, hp: 0.12, f: EF.shield, spd: 1.4 }, { id: "B1", x: 23, y: 16.2, ph: 3, hp: 0.1, f: EF.slowed | EF.burning, spd: 1.6 },
+    ];
+    const KIDS = 6, count = list.length + KIDS;
+    const en = new Float32Array(count * EN_STRIDE);
+    const phase = new Map<number, number>();
+    const put = (i: number, id: number, e: E) => {
+      const u = c.units.get(e.id)!, o = i * EN_STRIDE;
+      en[o] = id; en[o + 1] = u.index; en[o + 2] = e.x; en[o + 3] = e.y; en[o + 4] = e.dir ?? 0;
+      en[o + 5] = (u.fliegend ? EF.flying : 0) | (e.f ?? 0); en[o + 6] = e.hp ?? 1; en[o + 7] = e.spd ?? 0; en[o + 8] = 0; en[o + 9] = 0;
+      if (e.ph !== undefined) phase.set(id, e.ph);
+    };
+    list.forEach((e, i) => put(i, i + 1, e));
+    R.phaseOf = (id) => phase.get(id) ?? 0;
+    R.onImmun(4, "hitze");
+    // Türme als Ziele der Warnmarker
+    const tower = (id: number, x: number, y: number) => ({ id, typ: "T01", x, y, r: 0.42, owner: "", shared: false, levels: { a: 0, b: 0, c: 0 }, target: "erster", invested: 0, sell: 0, range: 3, minRange: 0, support: false }) as unknown as TowerView;
+    const towers = [tower(901, 13.2, 14.2), tower(902, 30.2, 14.6), tower(903, 12.6, 17.2)];
+    const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
+    const snap = { tick: 0, en, enN: list.length, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0 } as Snapshot;
+    const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers, selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
+    let last = performance.now(), frames = 0, warnT = 99, burstT = 0, nextId = 100, w1Back = -1;
+    const w1 = list[0], w1u = c.units.get("W1")!;
+    const tick = (ts: number) => {
+      const now = ts / 1000, dt = Math.min(0.1, (ts - last) / 1000);
+      last = ts; frames++;
+      S.recvAt = now;
+      warnT += dt;
+      if (warnT > 3) { warnT = 0; R.bossFx.warn([901], "netz", 3, 6); R.bossFx.warn([902], "zuendung", 3, 7); R.bossFx.warn([903], "sperre", 3, 8); }
+      // Torwächter platzt: Fetzen, Segmente, Kinder fliegen aus dem Rumpf; nach 1 s kommt ein neuer
+      burstT += dt;
+      if (burstT > 3 && snap.enN === list.length && w1Back < 0) {
+        burstT = 0;
+        const x = w1.x * CELL, y = w1.y * CELL, G = R.zepGeom(w1u.index)!;
+        R.fx.fetzen(x, y + G.cy, c.guardians.find((g) => g.id === "W1")!.optik.farbe, 1.6);
+        R.fx.segmente(x, y, -G.cy, G.len, G.hh, c.guardians.find((g) => g.id === "W1")!.optik.farbe, 4);
+        R.onBurst(x, y, w1u.index, now);
+        en[1] = c.units.get("R06")!.index; // Platz 0 wird kurz frei: der Wächter ist weg
+        en[0] = -1;
+        for (let k = 0; k < KIDS; k++) put(list.length + k, ++nextId, { id: "R06", x: w1.x - 0.75 + k * 0.3, y: w1.y + (k % 2) * 0.25 });
+        // Platz 0 leeren: Kinder belegen die Plätze hinter der Liste, der Wächter fehlt bis w1Back
+        put(0, -1, { id: "R06", x: -50, y: -50 });
+        snap.enN = count;
+        w1Back = now + 1.6;
+      }
+      if (w1Back > 0 && now > w1Back) { w1Back = -1; put(0, ++nextId, w1); snap.enN = list.length; burstT = 0; }
+      R.render(S, now, dt);
+      if (frames === 40) (window as unknown as { __katalogSzene: boolean }).__katalogSzene = true;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   render();
   if (mode === "last") runLast(n);
   if (mode === "szene") runSzene();
+  if (mode === "luftschiffe") runLuftschiffe();
 }

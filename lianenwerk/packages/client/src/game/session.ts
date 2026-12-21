@@ -349,12 +349,14 @@ export class GameSession implements SceneState {
       }
       case "pop": {
         const u = this.c.units.get(ev.unit);
-        const col = u && u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : "#8D99AE";
+        const col = !u ? "#8D99AE" : u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : (u.kind === "waechter" ? this.c.guardians.find((g) => g.id === ev.unit) : this.c.bosses.find((b) => b.id === ev.unit))?.optik.farbe ?? "#8D99AE";
         if (ev.next) this.seen.add(ev.next);
         if (u) {
           // Platzen: Fetzen in Schichtfarbe aus der Körpermitte, Kind ploppt auf (5.2 Punkt 2)
           fx.fetzen(ev.x * CELL, ev.y * CELL - R.liftOf(u.index), col, u.kind === "rostling" ? 1 : 1.6);
           R.onPop(ev.id, now);
+          // Zeppelinhülle platzt: Kinder fliegen aus dem Rumpf (5.7)
+          if (u.kind !== "rostling") R.onBurst(ev.x * CELL, ev.y * CELL, u.index, now);
         }
         if (ev.owner === this.me && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
         break;
@@ -386,7 +388,7 @@ export class GameSession implements SceneState {
         break;
       }
       case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("abgelenkt"), "#FFC93C"); break;
-      case "immunWechsel": fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, meldung("panzerWechsel"), ART_COLOR[ev.art] || "#fff"); break;
+      case "immunWechsel": R.onImmun(ev.id, ev.art); fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, meldung("panzerWechsel"), ART_COLOR[ev.art] || "#fff"); break;
       case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, meldung("kokon"), "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
       case "drop": fx.dust(ev.x * CELL, ev.y * CELL, 6, "#8D99AE", 30); break;
       case "phase": {
@@ -412,7 +414,13 @@ export class GameSession implements SceneState {
       case "bossDown": {
         const boss = this.c.units.get(ev.unit)?.kind === "boss";
         if (boss) profile.defeat(ev.unit);
+        const du = this.c.units.get(ev.unit);
         fx.important(() => {
+          // Rumpf zerfällt in Segmente (5.7), danach Explosion und Konfetti
+          if (du) {
+            const G = R.zepGeom(du.index), farbe = (boss ? this.c.bosses.find((b) => b.id === ev.unit) : this.c.guardians.find((g) => g.id === ev.unit))?.optik.farbe;
+            if (G && farbe) fx.segmente(ev.x * CELL, ev.y * CELL, -G.cy, G.len, G.hh, farbe, boss ? 7 : 4);
+          }
           fx.explosion(ev.x * CELL, ev.y * CELL, 2.6, "#FFC93C");
           fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
           if (boss) { fx.confetti(ev.x * CELL - 40, ev.y * CELL - 60, "#FF5C8A", 18); fx.confetti(ev.x * CELL + 40, ev.y * CELL - 60, "#4CC9F0", 18); }
@@ -424,7 +432,7 @@ export class GameSession implements SceneState {
         break;
       }
       case "kernschmelze": fx.important(() => { fx.explosion(ev.x * CELL, ev.y * CELL, ev.r, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); }); R.shake(6, 0.4); break;
-      case "bossWarn": R.bossFx.warn(ev.towers, ev.typ, ev.t); break;
+      case "bossWarn": R.bossFx.warn(ev.towers, ev.typ, ev.t, ev.id); break;
       case "stun": {
         R.bossFx.resolve(ev.tower);
         const t = this.towerById.get(ev.tower);

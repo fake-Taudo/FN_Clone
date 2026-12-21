@@ -29,7 +29,7 @@ const MAX_ANIM = 24;
 export const MAX_FULL = Number(new URLSearchParams(globalThis.location?.search ?? "").get("auren") ?? 16);
 /** Grundbild-Art je Aura-Typ. */
 const AURA_KIND: Record<string, string> = { schild: "kuppel", schildAura: "kuppel", tarnung: "nebel", tarnAura: "nebel", reparatur: "pflaster", reparaturAura: "pflaster", magnet: "magnet" };
-interface Warn { tower: number; typ: string; end: number; dur: number }
+interface Warn { tower: number; typ: string; end: number; dur: number; boss: number }
 
 export class BossFx {
   /** Aura-Ringe je Rostling-Index; Bosse je Phase. */
@@ -70,11 +70,11 @@ export class BossFx {
   }
 
   /** Boss kündigt eine große Fähigkeit an: diese Türme trifft es in `t` Sekunden Spielzeit. */
-  warn(towers: number[], typ: string, t: number): void {
+  warn(towers: number[], typ: string, t: number, boss = -1): void {
     const dur = Math.max(0.5, t);
     for (const id of towers) {
       const old = this.warns.find((w) => w.tower === id);
-      if (old) { old.end = this.clock + dur; old.dur = dur; old.typ = typ; } else this.warns.push({ tower: id, typ, end: this.clock + dur, dur });
+      if (old) { old.end = this.clock + dur; old.dur = dur; old.typ = typ; old.boss = boss; } else this.warns.push({ tower: id, typ, end: this.clock + dur, dur, boss });
     }
   }
 
@@ -232,7 +232,7 @@ export class BossFx {
   }
 
   /** Warnmarker über den betroffenen Türmen: pulsierender Ring, Ausrufezeichen und ablaufender Countdown. */
-  drawHigh(c: Ctx, towers: Map<number, TowerView>, now: number): void {
+  drawHigh(c: Ctx, towers: Map<number, TowerView>, now: number, bossAt?: (id: number) => [number, number, number] | null): void {
     for (const w of this.warns) {
       const t = towers.get(w.tower);
       if (!t) continue;
@@ -240,6 +240,9 @@ export class BossFx {
       const x = t.x * CELL, y = t.y * CELL, R = t.r * CELL * 1.6;
       const col = WARN_LOOK[w.typ] ?? "#FF4D4F";
       const blink = 0.5 + 0.5 * Math.sin(now * (8 + k * 10));
+      // Vom Luftschiff zum Ziel (5.7): Netzkegel, Brennerstrahl oder Sperr-Blitz, wird bis zum Auslösen kräftiger
+      const from = w.boss >= 0 && bossAt ? bossAt(w.boss) : null;
+      if (from) aim(c, w.typ, from[0], from[1] - from[2], x, y - t.r * CELL * 0.6, R, k, now);
       c.fillStyle = rgba("#FF4D4F", 0.12 + blink * 0.12); ellipse(c, x, y, R, R * 0.62); c.fill();
       c.strokeStyle = rgba("#FF4D4F", 0.7 + blink * 0.3); c.lineWidth = 3.5; c.stroke();
       // Schild mit Ausrufezeichen und Countdown-Bogen
@@ -249,6 +252,50 @@ export class BossFx {
       c.fillStyle = "#FF4D4F"; c.fillRect(x - 3, by - 11, 6, 13); ellipse(c, x, by + 7.5, 3.3, 3.3); c.fill();
     }
   }
+}
+
+/** Zielanzeige einer großen Fähigkeit vom Luftschiff (x0, y0) zum Turm (x1, y1). */
+function aim(c: Ctx, typ: string, x0: number, y0: number, x1: number, y1: number, R: number, k: number, now: number): void {
+  const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+  c.save();
+  c.lineCap = "round"; c.lineJoin = "round";
+  if (typ === "netz") {
+    // Netzkegel: von der Spitze am Rumpf zur Breite des Zielrings, mit Fäden und Querbögen
+    const wEnd = R * (0.55 + 0.45 * k);
+    const ax = x1 + nx * wEnd, ay = y1 + ny * wEnd, bx = x1 - nx * wEnd, by = y1 - ny * wEnd;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(ax, ay); c.lineTo(bx, by); c.closePath();
+    c.fillStyle = rgba("#E9ECEF", 0.12 + k * 0.14); c.fill();
+    c.strokeStyle = rgba("#E9ECEF", 0.55 + k * 0.35); c.lineWidth = 1.6;
+    for (let i = 0; i <= 4; i++) { const q = i / 4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(ax + (bx - ax) * q, ay + (by - ay) * q); c.stroke(); }
+    for (let j = 1; j <= 4; j++) {
+      const q = j / 4.4, cx = x0 + dx * q, cy = y0 + dy * q, hw = wEnd * q;
+      c.beginPath(); c.moveTo(cx + nx * hw, cy + ny * hw); c.quadraticCurveTo(cx + dx / d * hw * 0.25, cy + dy / d * hw * 0.25, cx - nx * hw, cy - ny * hw); c.stroke();
+    }
+    c.setLineDash([6, 6]); c.lineDashOffset = -now * 30; c.strokeStyle = rgba(INK, 0.6); c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(ax, ay); c.moveTo(x0, y0); c.lineTo(bx, by); c.stroke(); c.setLineDash([]);
+  } else if (typ === "zuendung") {
+    // Brennerstrahl: heißer, flackernder Strahl, der breiter wird
+    const w = 4 + k * 12 + Math.sin(now * 30) * 1.5;
+    c.strokeStyle = rgba("#FF7A3D", 0.25 + k * 0.25); c.lineWidth = w * 2.2;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.setLineDash([14, 10]); c.lineDashOffset = -now * 120;
+    c.strokeStyle = rgba("#FF7A3D", 0.75); c.lineWidth = w; c.stroke();
+    c.strokeStyle = rgba("#FFE066", 0.9); c.lineWidth = Math.max(1.5, w * 0.35); c.stroke();
+    c.setLineDash([]);
+  } else if (typ === "sperre") {
+    // Sperr-Blitz: violetter Zickzack, springt im Takt
+    const n = Math.max(4, Math.round(d / 26)), seed = Math.floor(now * 12);
+    c.beginPath(); c.moveTo(x0, y0);
+    for (let i = 1; i < n; i++) { const q = i / n, off = ((((seed + i) * 2654435761) >>> 0) / 4294967296 - 0.5) * 22; c.lineTo(x0 + dx * q + nx * off, y0 + dy * q + ny * off); }
+    c.lineTo(x1, y1);
+    c.strokeStyle = rgba("#9B5DE5", 0.4 + k * 0.3); c.lineWidth = 7; c.stroke();
+    c.strokeStyle = rgba("#E9D8FD", 0.9); c.lineWidth = 2; c.stroke();
+  } else {
+    c.setLineDash([8, 8]); c.lineDashOffset = -now * 40;
+    c.strokeStyle = rgba("#FF4D4F", 0.6); c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]);
+  }
+  c.restore();
 }
 
 /** Grünes Pluszeichen (Pflaster-Ring). */

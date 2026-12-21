@@ -8,15 +8,16 @@ import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
 import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
-import { drawEnemy, FLY_HEIGHT, lookFor, type EnemyLook } from "./enemyArt";
+import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
+import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
 import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
 import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
 import { MapFxView, gondolaBasket } from "./map/mapFx";
 import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
-import { ANY_STATUS, drawBalloonStatus, drawStatus, type BalloonG } from "./status";
+import { ANY_STATUS, drawBalloonStatus, type BalloonG } from "./status";
 import { BossFx } from "./bossFx";
 import { MARK_SECONDS, MARK_TEXT, type MarkKind, type PlayerShape } from "@sim/net/protocol";
 
@@ -99,6 +100,13 @@ export class Renderer {
   private looks: EnemyLook[] = [];
   /** Ballon-Maße je Typ (für Status, Düsenstoß). */
   private geoms: BalloonG[] = [];
+  /** Zeppelin-Maße je Typ (Wächter, Bosse), sonst null. */
+  private zgeo: (ZepG | null)[] = [];
+  /** Aktuelle Immunität der Wechselpanzer (aus immunWechsel; Bosse zusätzlich aus dem HUD). */
+  private immunNow = new Map<number, string>();
+  /** Zuletzt geplatzte Zeppeline: ihre Kinder fliegen aus dem Rumpf (5.7). */
+  private bursts: { x: number; y: number; t: number; len: number; lift: number }[] = [];
+  private fling = new Map<number, { t0: number; dx: number; dy: number }>();
   /** Typen mit Blinklicht (Köder, Kommando): Sprite wechselt im Takt. */
   private blinker: boolean[] = [];
   private hpOf: number[] = [];
@@ -116,6 +124,8 @@ export class Renderer {
   /** Ids des letzten und des laufenden Frames (neue Ballons ploppen auf). */
   private seenPrev = new Set<number>();
   private seenNow = new Set<number>();
+  /** Nur Katalog-Szene: Boss-Phase je Id, wenn das HUD keinen Boss meldet. */
+  phaseOf: ((id: number) => number) | null = null;
   /** Staub vom Ballast nur in den Qualitätsstufen Hoch/Mittel. */
   dustOn = true;
   /** Pendeln der Ballons (gedrehte Sprites); in Qualität Niedrig aus. */
@@ -153,7 +163,10 @@ export class Renderer {
     for (const u of c.unitList) {
       const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
       this.looks[u.index] = L;
-      this.geoms[u.index] = balloonGeom(L);
+      const zg = L.kind === "rostling" ? null : zeppelinGeom(L);
+      this.zgeo[u.index] = zg;
+      // Status am Zeppelin: Rumpf als breiter „Körper“, Gondel als Knoten
+      this.geoms[u.index] = zg ? { s: zg.s, rx: zg.len * 0.5, ry: zg.hh * 1.15, knot: zg.gy + zg.gh, cy: zg.cy } : balloonGeom(L);
       this.blinker[u.index] = L.form === "koeder" || L.form === "kommando";
       this.hpOf[u.index] = u.huelleHp;
     }
@@ -245,6 +258,13 @@ export class Renderer {
     const kx = sp.w / W, ky = sp.h / H;
     sp.sx = x0; sp.sy = y0; sp.sw = x1 - x0 + 1; sp.sh = y1 - y0 + 1;
     sp.dx = x0 * kx; sp.dy = y0 * ky; sp.dw = sp.sw * kx; sp.dh = sp.sh * ky;
+    // Große Sprites (Zeppeline) auf die sichtbare Fläche umkopieren: spart Speicher im Cache
+    if (sp.sw * sp.sh < W * H * 0.7 && W * H > 60000) {
+      const cv = document.createElement("canvas");
+      cv.width = sp.sw; cv.height = sp.sh;
+      cv.getContext("2d")!.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, 0, 0, sp.sw, sp.sh);
+      sp.cv = cv; sp.sx = 0; sp.sy = 0;
+    }
   }
 
   /**
@@ -263,7 +283,7 @@ export class Renderer {
       // Platz für die vorgerenderte Neigung (Pendeln um den Knoten bzw. die Körpermitte)
       if (tilt) { const m = Math.ceil(h * Math.abs(tilt) * TILT_STEP * 1.1); w += 2 * m; ox += m; }
       pivot = L.flying ? -bodyLift(L) : -bodyLift(L) * 0.35;
-    } else { w = h = L.size * 6; ox = w / 2; oy = h * 0.64; }
+    } else ({ w, h, ox, oy } = zeppelinBox(L));
     // Körbchen und Feinheiten nur, wenn der Ballon auf dem Bildschirm groß genug ist (5.1)
     const detail = L.size * this.k >= 26;
     sp = this.makeSprite(w, h, ox, oy, (cc) => {
@@ -277,7 +297,7 @@ export class Renderer {
         cc.globalCompositeOperation = "source-over";
       }
     });
-    if (L.kind === "rostling") this.trim(sp);
+    this.trim(sp);
     this.sprites.set(key, sp);
     if (this.sprites.size > SPRITE_CAP) this.sprites.delete(this.sprites.keys().next().value!);
     return sp;
@@ -401,9 +421,11 @@ export class Renderer {
         const fly = (f & EF.flying) !== 0 || (f & EF.airborne) !== 0;
         const zk = 1 - snap.en[o + 8] * 0.35;
         // Ballons schweben: weicher Schatten unter dem Körper, Flieger kleiner und blasser (5.1)
-        const ball = L.kind === "rostling";
-        c.fillStyle = fly ? "rgba(0,0,0,0.15)" : ball ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.25)";
-        ellipse(c, x, y + 2, L.size * (fly ? 0.62 : ball ? 0.8 : 0.95) * zk, L.size * (fly ? 0.24 : ball ? 0.3 : 0.36) * zk);
+        const zg = this.zgeo[u];
+        c.fillStyle = fly ? "rgba(0,0,0,0.15)" : zg ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.2)";
+        // Zeppeline werfen einen langen, flachen Schatten in Rumpflänge
+        if (zg) ellipse(c, x, y + 2, zg.len * (fly ? 0.34 : 0.42), zg.hh * (fly ? 0.32 : 0.45));
+        else ellipse(c, x, y + 2, L.size * (fly ? 0.62 : 0.8) * zk, L.size * (fly ? 0.24 : 0.3) * zk);
         c.fill();
       }
       this.drawZones(c, snap, now);
@@ -491,7 +513,7 @@ export class Renderer {
     }
 
     this.fx.draw(c, this.ppu);
-    if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now);
+    if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now, (id) => this.enemyWorld(id));
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
     if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
@@ -625,7 +647,7 @@ export class Renderer {
   }
 
   /** Körpermitte über dem Bodenpunkt (Pixel) – für Info-Blase, Treffer und Fetzen. */
-  liftOf(unit: number): number { const L = this.looks[unit]; return L ? bodyLift(L) : 0; }
+  liftOf(unit: number): number { const L = this.looks[unit]; return L ? enemyLift(L) : 0; }
 
   private drawEnemyAt(c: Ctx, snap: Snapshot, i: number, now: number, ext: number): void {
     const o = i * EN_STRIDE;
@@ -634,21 +656,32 @@ export class Renderer {
     const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7];
     const L = this.looks[u];
     const ball = L.kind === "rostling";
-    const [x, y0] = this.extrap(snap.en, o, ext);
+    const [x0, y0] = this.extrap(snap.en, o, ext);
     const cable = (ex & EX.cable) !== 0 && !L.flying;
     const fly = (f & EF.flying) !== 0 && !cable;
     const frozen = (f & EF.frozen) !== 0;
     const seed = seedOf(id);
     this.seenNow.add(id);
-    if (!this.seenPrev.has(id) && !this.popAt.has(id)) this.popAt.set(id, now);
-    const phase = now * (4 + spd * 5) + id * 1.7;
+    if (!this.seenPrev.has(id)) {
+      if (!this.popAt.has(id)) this.popAt.set(id, now);
+      if (this.bursts.length) this.flingFrom(id, x0, y0, now);
+    }
     // Schweben mit zufälliger Phase (5.1): Flieger weiter und langsamer, Boden-Ballons knapp über dem Ballast
-    const bob = frozen || cable ? 0 : ball ? Math.sin(now * (fly ? 1.7 : 2.4) + seed) * (fly ? 2.6 : 1.3) : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
-    let y = y0 - (fly && !ball ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
+    // Zeppeline schweben träge (ihre Flughöhe steckt schon in der Geometrie)
+    const bob = frozen || cable ? 0 : ball ? Math.sin(now * (fly ? 1.7 : 2.4) + seed) * (fly ? 2.6 : 1.3) : Math.sin(now * 1.1 + seed) * (fly ? 3 : 1.8);
+    let y = y0 + bob - snap.en[o + 8] * JUMP_PX;
+    let x = x0;
+    // Kinder eines geplatzten Zeppelins fliegen aus dem Rumpf an ihren Platz (0,4 s Bogen)
+    const fl = this.fling.get(id);
+    if (fl) {
+      const k = (now - fl.t0) / 0.4;
+      if (k >= 1 || k < 0) this.fling.delete(id);
+      else { const e = 1 - (1 - k) * (1 - k); x += fl.dx * (1 - e); y += fl.dy * (1 - e) - Math.sin(k * Math.PI) * 26; }
+    }
     let yCable = 0;
     if (cable) {
       // Ballon hängt in einer Gondel unter dem Seil; leichtes Pendeln
-      yCable = y0 - this.mapFx.cableHeight(x, y0);
+      yCable = y0 - this.mapFx.cableHeight(x0, y0);
       y = yCable + 18 + L.size * 0.9 + Math.sin(now * 2.2 + id) * 1.5;
       gondolaBasket(c, x, yCable, y, L.size, this.map.def, true);
     }
@@ -656,12 +689,14 @@ export class Renderer {
     const hidden = (f & EF.hidden) !== 0;
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
     const maxHp = this.hpOf[u];
-    const lift = bodyLift(L);
-    let sp: Sprite, flip = false;
+    const lift = enemyLift(L);
+    let sp: Sprite;
+    const face = Math.cos(dir) < -0.1 ? -1 : 1;
+    const bossHud = !ball && snap.hud.boss && snap.hud.boss.id === id ? snap.hud.boss : null;
+    const bossPh = L.kind !== "boss" ? 0 : bossHud ? Math.max(0, Math.min(3, bossHud.phase)) : this.phaseOf ? this.phaseOf(id) : 0;
     if (ball) {
       const dmg = maxHp >= 2 ? (hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2) : 0;
       const mods = (f & EF.elite ? MOD.elite : 0) | (f & EF.regen ? MOD.regen : 0) | (f & EF.damped ? MOD.damped : 0) | (f & EF.camo ? MOD.camo : 0);
-      const face = Math.cos(dir) < -0.1 ? -1 : 1;
       const blink = !frozen && (now * 0.31 + seed * 0.7) % 1 < 0.035;
       // Selbstflickend und Blinklicht (Köder, Kommando) wechseln das Sprite im Takt
       const frame = f & EF.regen ? Math.floor(now * 3) & 1 : this.blinker[u] && !frozen ? Math.floor(now * 2.5 + seed) & 1 : 0;
@@ -673,9 +708,9 @@ export class Renderer {
       }
       sp = this.enemySprite(u, frame, flash || inv, face, dmg, mods, blink, 0, tilt);
     } else {
-      const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
-      sp = this.enemySprite(u, frame, flash || inv);
-      flip = Math.cos(dir) < -0.1;
+      // Zeppelin: Sprite je Blickrichtung, Schadensstufe und Phase; Propeller und Lichter kommen live dazu
+      const dmg = hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2;
+      sp = this.enemySprite(u, 0, flash || inv, face, dmg, 0, false, bossPh);
     }
     let sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
     // „Plopp“: neuer Ballon (Kind nach dem Platzen) wächst in 0,12 s von 80 auf 100 % mit Überschwingen
@@ -700,18 +735,21 @@ export class Renderer {
       if (!fly && !cable && !frozen && spd > 0.2 && this.dustOn && Math.random() < 0.006) this.fx.dust(x - Math.cos(dir) * 4, y0 + 1, 1, "#E9DCC0", 8);
       // Sprungballon in der Luft: Düsenstoß unten, Funkenspur (5.5)
       if (L.form === "sprung" && snap.en[o + 8] > 0.02) this.drawJet(c, x, y + this.geoms[u].knot, L.size, now, id, dir);
-    } else this.blit(c, sp, x, y, flip, sq, sy, alpha);
+    } else {
+      const live: ZepLive = { now, spd, phase: bossPh, id, still: frozen || (f & EF.hacked) !== 0, immun: bossHud?.immun[0] ?? this.immunNow.get(id), blink: !frozen && (now * 0.23 + seed * 0.7) % 1 < 0.03 };
+      this.drawZeppelinAt(c, this.zgeo[u]!, L, sp, x, y, face, sq, sy, alpha, live, hp);
+    }
     if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
     // Statusbilder sitzen am Ballon (5.6): Körper, Knoten, Auge, Ballast
     if (f & ANY_STATUS) {
-      if (ball) drawBalloonStatus(c, f, ex, x, y, this.geoms[u], Math.cos(dir) < -0.1 ? -1 : 1, fly, now, id);
-      else drawStatus(c, f, ex, x, y, L.size, now, id, dir);
+      drawBalloonStatus(c, f, ex, x, y, this.geoms[u], face, fly, now, id);
     }
-    const top = ball ? y - lift - this.geoms[u].ry : y - L.size * 2.2;
+    const zg = this.zgeo[u];
+    const top = zg ? y + zg.cy - zg.hh * 1.7 : y - lift - this.geoms[u].ry;
     // Lebensleiste: Wächter und Bosse immer, dicke Ballons nur angeschlagen
     let barTop = top;
     if (L.kind !== "rostling" || (maxHp >= 3 && hp < 0.999)) {
-      const w = Math.max(28, L.size * 1.8), hh = ball ? 5 : 8;
+      const w = zg ? Math.max(44, zg.len * 0.55) : Math.max(28, L.size * 1.8), hh = ball ? 5 : 8;
       const by = top - hh - (ball ? 4 : 0);
       barTop = by;
       rrect(c, x - w / 2, by, w, hh, hh / 2); c.fillStyle = INK; c.fill();
@@ -719,6 +757,57 @@ export class Renderer {
       c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
     }
     if (this.layerDots && ball) this.drawLayerDots(c, x, barTop - 5, this.layersOf[u]);
+  }
+
+  /** Zeppelin mit langsamem Nicken und Gieren um die Rumpfmitte, darüber die Live-Teile (5.7). */
+  private drawZeppelinAt(c: Ctx, zg: ZepG, L: EnemyLook, sp: Sprite, x: number, y: number, face: number, sq: number, sy: number, a: number, live: ZepLive, hp: number): void {
+    const seed = seedOf(live.id);
+    const pitch = live.still ? 0 : Math.sin(live.now * 0.9 + seed * 2.3) * 0.028 * face;
+    const yaw = live.still ? 1 : 1 - 0.03 * (0.5 + 0.5 * Math.sin(live.now * 0.55 + seed));
+    c.save();
+    c.translate(x, y + zg.cy);
+    c.rotate(pitch);
+    c.scale(yaw * sq, sy);
+    c.translate(0, -zg.cy);
+    if (a !== 1) c.globalAlpha = a;
+    c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + sp.dy, sp.dw, sp.dh);
+    zeppelinOverlay(c, L, face, live);
+    c.restore();
+    // Schaden: Rauch aus dem Riss, bei starkem Schaden Funken (5.7)
+    if (this.dustOn && !live.still && hp <= 0.66) {
+      const rx = x - face * zg.len * 0.14, ry = y + zg.cy - zg.hh * 0.6;
+      if (Math.random() < (hp > 0.33 ? 0.05 : 0.12)) this.fx.smoke(rx, ry, 1);
+      if (hp <= 0.33 && Math.random() < 0.06) this.fx.sparks(rx, ry + zg.hh * 0.3, 2, "#FFC93C", 0, 30, 90);
+    }
+  }
+
+  /** Zeppelin-Maße eines Typs (null bei Ballons). */
+  zepGeom(unit: number): ZepG | null { return this.zgeo[unit] ?? null; }
+
+  /** Ein Zeppelin ist geplatzt: neue Ballons in seiner Nähe kommen aus dem Rumpf geflogen. */
+  onBurst(x: number, y: number, unit: number, now: number): void {
+    const zg = this.zgeo[unit];
+    if (!zg) return;
+    this.bursts.push({ x, y, t: now, len: zg.len, lift: -zg.cy });
+    if (this.bursts.length > 8) this.bursts.shift();
+  }
+
+  private flingFrom(id: number, x: number, y: number, now: number): void {
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const b = this.bursts[i];
+      if (now - b.t > 0.35) { this.bursts.splice(i, 1); continue; }
+      if (Math.abs(x - b.x) > CELL * 1.2 || Math.abs(y - b.y) > CELL * 1.2) continue;
+      // Startpunkt im Rumpf: entlang der Länge gestreut, auf Höhe der Rumpfmitte
+      const sx = b.x + (seedOf(id) / (Math.PI * 2) - 0.5) * b.len * 0.7;
+      this.fling.set(id, { t0: now, dx: sx - x, dy: b.y - b.lift - y });
+      return;
+    }
+  }
+
+  /** Immunität eines Wechselpanzers hat gewechselt. */
+  onImmun(id: number, art: string): void {
+    this.immunNow.set(id, art);
+    if (this.immunNow.size > 64) this.immunNow.delete(this.immunNow.keys().next().value!);
   }
 
   /** Düsenstoß unter dem Sprungballon (Flamme aus der Düse, Funken hinterher). */

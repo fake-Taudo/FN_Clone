@@ -65,9 +65,8 @@ export function balloonGeom(L: EnemyLook): { s: number; rx: number; ry: number; 
   return { s, rx, ry, knot, cy: knot - ry };
 }
 
-/** Senkrechter Abstand der Körpermitte über dem Bodenpunkt (für Info-Blase, Treffer, Effekte). */
+/** Senkrechter Abstand der Körpermitte über dem Bodenpunkt (für Info-Blase, Treffer, Effekte). Nur Ballons; für alle Gegner enemyLift. */
 export function bodyLift(L: EnemyLook): number {
-  if (L.kind !== "rostling") return L.flying ? 15 + L.size * 0.4 : L.size * 0.4;
   return -balloonGeom(L).cy;
 }
 

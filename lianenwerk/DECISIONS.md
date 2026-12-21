@@ -587,3 +587,16 @@ Außerdem:
 - **Flieger in eigener Ebene.** Boden-Ballons bleiben in der nach y sortierten Ebene mit Türmen und Bäumen (sie können hinter einem Turm verschwinden), Flieger werden danach gezeichnet und liegen immer obenauf (5.4).
 - **Status am Ballon, nicht am Roboter.** Für Ballons gibt es eine eigene Zeichnung je Status, die sich an Knoten, Auge und Ballast ausrichtet. Selbstflickend und Gepolstert zeigt das Sprite selbst; das frühere Pluszeichen und der graue Balken entfallen für Ballons. Wächter und Bosse nutzen bis Phase 5 die bisherige Statusoptik.
 - **Schwergewichte hängen tiefer.** Panzer- und Titanballon haben den Knoten bei 0,74 statt 0,92 Körpergrößen über dem Boden („tief hängend“, 4.5). Das ist reine Darstellung; Trefferpunkt und Info-Blase folgen über `bodyLift`.
+
+## 2026-12-21 · Ballon-Umbau Phase 5: Wächter-Zeppeline und Luftschiffe
+
+- **Zeppelin-Sprite ohne Frames, Bewegtes live.** Ein Zeppelin-Sprite gibt es je Typ, Blickrichtung, Schadensstufe, Phase und Treffer-Blitz. Propeller, Positionslichter, Radar, Funkringe, Brennerflammen, Immunitäts-Anzeige und Blinzeln zeichnet `zeppelinOverlay` jedes Frame darüber. So drehen die Propeller wirklich (schneller bei mehr Tempo), ohne dass der Cache wächst. Bei höchstens einer Handvoll Zeppelinen im Bild kostet das kaum Zeit (Szene mit 9 Zeppelinen: 59 Bilder/s).
+- **Nicken und Gieren per Transformation.** Der Zeppelin wird um seine Rumpfmitte leicht gedreht (±1,6°) und in der Breite um bis zu 3 % gestaucht (Gieren). Ballons pendeln weiter über vorgerenderte Stufen; für wenige große Sprites ist die echte Drehung günstiger als mehr Sprites.
+- **Schrift und Logo werden nicht gespiegelt.** Der Rumpf wird für die Blickrichtung gespiegelt gezeichnet; Grauwerk-Etikett, Firmenzeichen und Immunitäts-Symbol werden danach ungespiegelt aufgesetzt.
+- **Phase aus dem HUD, Immunität aus dem Ereignis.** Die sichtbare Phase eines Luftschiffs kommt aus `hud.boss.phase` (nur für das Luftschiff mit dieser Id). Die Anzeige des Schaltwächters folgt dem Ereignis `immunWechsel`; das HUD hat Vorrang, wenn es den Gegner meldet. Keine Änderung an Sim, Snapshot oder Protokoll.
+- **Kinder fliegen aus dem Rumpf.** Platzt ein Zeppelin, merkt sich der Renderer Ort und Rumpfmaße. Neue Ballons, die in den nächsten 0,35 s in der Nähe auftauchen, starten an einer Stelle im Rumpf und fliegen in 0,4 s im Bogen an ihren echten Platz. Reine Darstellung: die Sim-Position ist sofort die echte.
+- **Warnmarker zeigen die Fähigkeit.** `bossWarn` liefert schon die Id des Luftschiffs; der Marker zeichnet jetzt zusätzlich einen Netzkegel, Brennerstrahl oder Sperr-Blitz vom Luftschiff zum Zielturm. Der Ring mit Ausrufezeichen und Countdown bleibt.
+- **Status am Rumpf mit der Ballon-Optik.** Statt einer dritten Statuszeichnung bekommt der Zeppelin eine Ersatz-Geometrie (Rumpf als breiter Körper, Gondel als Knoten). Die alte Roboter-Statusoptik und die alten Großformen sind entfernt.
+- **Große Sprites umkopieren.** Nach dem Zuschneiden werden große Sprites (Zeppeline) in eine passende Leinwand kopiert, damit der Cache keinen leeren Rand im Speicher hält.
+- **Katalog-Szene darf die Phase setzen.** `Renderer.phaseOf` gibt es nur für die Szene `?ballon-katalog=luftschiffe`, damit vier Luftschiffe in verschiedenen Phasen gleichzeitig zu sehen sind. Im Spiel bleibt es `null`.
+

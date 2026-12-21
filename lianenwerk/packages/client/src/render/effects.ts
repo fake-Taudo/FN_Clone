@@ -7,7 +7,7 @@ function rgbaHex(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Pflaster }
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Pflaster, Segment }
 
 class Particle {
   alive = false;
@@ -176,6 +176,24 @@ export class Effects {
       p.value = Math.random() < 0.5 ? 1 : -1; // Krümmung
     }
     if (!busy && !this.reduceMotion) { const r = this.spawn(PK.Ring, x, y); if (r) { r.size = 26 * big; r.life = 0.14; r.value = 2.5; r.color = "#FFFFFF"; } }
+  }
+
+  /**
+   * Zeppelin- oder Luftschiff-Rumpf zerfällt (5.7): n gewölbte Rumpfsegmente mit Rippe fliegen aus der Mitte
+   * im Bogen davon, drehen sich, schlagen auf und verblassen. (x, y) = Bodenpunkt, lift = Höhe der Rumpfmitte.
+   */
+  segmente(x: number, y: number, lift: number, len: number, hh: number, color: string, n = 5): void {
+    const k = Math.max(3, this.n(n));
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Segment, x + (i / (k - 1) - 0.5) * len * 0.8, y);
+      if (!p) return;
+      const side = i / (k - 1) - 0.5;
+      p.z = lift; p.vz = 90 + Math.random() * 120; p.g = 380;
+      p.vx = side * 260 + (Math.random() - 0.5) * 60; p.vy = (Math.random() - 0.5) * 50;
+      p.rot = (Math.random() - 0.5) * 0.6; p.vr = (Math.random() - 0.5) * 7;
+      p.size = Math.max(8, (len / k) * 0.55); p.value = hh * (0.55 + Math.random() * 0.35);
+      p.life = 1.0 + Math.random() * 0.3; p.color = color;
+    }
   }
 
   /**
@@ -483,7 +501,7 @@ export class Effects {
   drawLow(c: Ctx): void {
     c.fillStyle = "rgba(0,0,0,0.2)";
     for (const p of this.pool) {
-      if (!p.alive || (p.kind !== PK.Shard && p.kind !== PK.Gear && p.kind !== PK.Confetti)) continue;
+      if (!p.alive || (p.kind !== PK.Shard && p.kind !== PK.Gear && p.kind !== PK.Confetti && p.kind !== PK.Segment)) continue;
       ellipse(c, p.x, p.y + 2, p.size * 0.9, p.size * 0.35);
       c.fill();
     }
@@ -541,6 +559,17 @@ export class Effects {
           c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
           rrect(c, -s * 1.3, -s * 0.75, s * 2.6, s * 1.5, s * 0.5); c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
           c.fillStyle = "#2FBF71"; c.fillRect(-s * 0.18, -s * 0.55, s * 0.36, s * 1.1); c.fillRect(-s * 0.55, -s * 0.18, s * 1.1, s * 0.36);
+          c.restore();
+          break;
+        }
+        case PK.Segment: {
+          // gewölbtes Rumpfstück: Außenhaut, Rippe, dunkle Innenkante
+          const w = p.size, h = p.value;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+          c.beginPath(); c.moveTo(-w, -h * 0.35); c.quadraticCurveTo(0, -h * 0.95, w, -h * 0.35); c.lineTo(w * 0.85, h * 0.45); c.quadraticCurveTo(0, h * 0.05, -w * 0.85, h * 0.45); c.closePath();
+          c.fillStyle = p.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+          c.beginPath(); c.moveTo(0, -h * 0.65); c.lineTo(0, h * 0.25); c.strokeStyle = shade(p.color, -0.45); c.lineWidth = 1.6; c.stroke();
+          c.beginPath(); c.moveTo(-w * 0.85, h * 0.45); c.quadraticCurveTo(0, h * 0.05, w * 0.85, h * 0.45); c.strokeStyle = "#5C6378"; c.lineWidth = 3; c.stroke();
           c.restore();
           break;
         }

@@ -84,6 +84,15 @@ async function main() {
         await page.screenshot({ path: join(OUT, "00-katalog.jpg"), type: "jpeg", quality: 85, fullPage: true }); done.push("00-katalog"); console.log("  ✓ 00-katalog");
         await page.getByRole("button", { name: "Graustufen" }).click(); await page.waitForTimeout(300);
         await page.screenshot({ path: join(OUT, "00-katalog-grau.jpg"), type: "jpeg", quality: 85, fullPage: true }); done.push("00-katalog-grau"); console.log("  ✓ 00-katalog-grau");
+        // Wächter-Zeppeline in drei Schadensstufen, Luftschiffe in allen vier Phasen (Abnahme Phase 5)
+        await page.getByRole("button", { name: "Graustufen" }).click(); await page.waitForTimeout(300);
+        const gw = page.locator('.grid:has(.kcard[data-unit="W1"])');
+        if (await gw.count()) { await gw.scrollIntoViewIfNeeded(); await gw.screenshot({ path: join(OUT, "00-zeppeline.jpg"), type: "jpeg", quality: 88 }); done.push("00-zeppeline"); console.log("  ✓ 00-zeppeline"); }
+        for (const b of ["B1", "B2", "B3", "B4"]) {
+          const el = page.locator(`.grid.boss[data-boss="${b}"]`);
+          if (!(await el.count())) continue;
+          await el.scrollIntoViewIfNeeded(); await el.screenshot({ path: join(OUT, `00-luftschiff-${b}-phasen.jpg`), type: "jpeg", quality: 88 }); done.push(`00-luftschiff-${b}-phasen`); console.log(`  ✓ 00-luftschiff-${b}-phasen`);
+        }
         const check = await page.evaluate(() => window.__katalogCheck);
         if (!check?.ok) log.errors.push("Graustufentest: " + JSON.stringify(check?.pairs?.filter((p) => !p.ok)));
       }
@@ -97,6 +106,17 @@ async function main() {
       if (await page.waitForFunction(() => window.__katalogSzene === true, null, { timeout: 15000 }).catch(() => null)) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: join(OUT, "00-szene-auren-status.jpg"), type: "jpeg", quality: 88 }); done.push("00-szene-auren-status"); console.log("  ✓ 00-szene-auren-status");
+      }
+      await ctx.close();
+    }
+    // Szene mit Zeppelinen und Luftschiffen: Phasen, Warnmarker, Platzen mit herausfliegenden Kindern (5.7)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+      const page = await ctx.newPage(); watch(page, "luftschiffe", log);
+      await page.goto(base + "?ballon-katalog=luftschiffe");
+      if (await page.waitForFunction(() => window.__katalogSzene === true, null, { timeout: 15000 }).catch(() => null)) {
+        await page.waitForTimeout(2900);
+        await page.screenshot({ path: join(OUT, "00-szene-zeppeline.jpg"), type: "jpeg", quality: 88 }); done.push("00-szene-zeppeline"); console.log("  ✓ 00-szene-zeppeline");
       }
       await ctx.close();
     }
