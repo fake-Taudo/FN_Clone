@@ -37,6 +37,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   { id: "zugang", title: "Barrierefreiheit", icon: "info", rows: [
     { path: "zugang.farbenblind", label: "Farbenblind-Modus", hint: "Zeichen an Reichweitenkreisen und Pfaden A, B, C." },
     { path: "zugang.kontrast", label: "Hoher Kontrast", hint: "Kräftige Reichweitenkreise, deutliche Ränder." },
+    { path: "zugang.schichtenPunkte", label: TEXTS.ui.einstellungen.schichtenPunkte, hint: TEXTS.ui.einstellungen.schichtenPunkteHinweis },
     { path: "zugang.schrift", label: "Schriftgröße", opts: [["klein", "Klein"], ["normal", "Normal"], ["gross", "Groß"]] },
   ] },
   { id: "spiel", title: "Spiel", icon: "runde", rows: [

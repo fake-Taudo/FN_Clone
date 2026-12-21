@@ -1092,7 +1092,9 @@
    "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe"
   },
   "einstellungen": {
-   "effekteHinweis": "Türme, Ballons, Umwelt."
+   "effekteHinweis": "Türme, Ballons, Umwelt.",
+   "schichtenPunkte": "Schichten-Punkte",
+   "schichtenPunkteHinweis": "Punkte über jedem Ballon zeigen, wie viele Schichten er noch hat (ab 7: „6+“)."
   },
   "hud": {
    "vorschauDiese": "Diese Runde {runde}: {n} Ballons",
@@ -1128,7 +1130,35 @@
    "platztIn": "Platzt in",
    "nichtsMehr": "nichts mehr",
    "zeppelin": "Zeppelin",
-   "luftschiff": "Luftschiff"
+   "luftschiff": "Luftschiff",
+   "schichtenleiter": "Schichten von außen nach innen",
+   "leiterSchritt": "{name}: Schicht-HP {hp}"
+  },
+  "katalog": {
+   "titel": "Ballon-Katalog",
+   "unterzeile": "Alle Ballons, Zeppeline und Luftschiffe von Grauwerk zum Prüfen der Darstellung. Nicht im Menü verlinkt.",
+   "basis": "Basiskette",
+   "spezial": "Spezial-Ballons",
+   "modifikatoren": "Modifikatoren",
+   "zeppeline": "Wächter-Zeppeline",
+   "luftschiffe": "Luftschiffe (Bosse) in allen Phasen",
+   "schaden": "Schadensstufen",
+   "stufe0": "Heil",
+   "stufe1": "Risse",
+   "stufe2": "Starke Risse",
+   "phase": "Phase {n}",
+   "massstab": "Maßstab",
+   "grau": "Graustufen",
+   "muster": "Farbenblind-Muster",
+   "grauTest": "Graustufentest benachbarter Basistypen",
+   "grauPaar": "{a} → {b}: Helligkeit {la} / {lb}, Abstand {d}",
+   "grauOk": "Bestanden",
+   "grauFehler": "Zu ähnlich",
+   "last": "Lasttest",
+   "lastStart": "{n} Ballons starten",
+   "lastErgebnis": "{n} Ballons: {fps} Bilder/s, Frame Ø {avg} ms, P95 {spitze} ms",
+   "schichten": "{n} Schichten · Schicht-HP {hp}",
+   "fliegt": "Flieger"
   }
  }
 }

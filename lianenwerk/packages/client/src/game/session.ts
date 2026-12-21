@@ -13,7 +13,7 @@ import { CoopBar, lookOf } from "../ui/coopBar";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
-import { FLY_HEIGHT } from "../render/enemyArt";
+import { balloonChipUrl } from "../ui/sprites";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
@@ -218,7 +218,8 @@ export class GameSession implements SceneState {
     this.obstacleTip.addEventListener("pointerdown", (e) => e.stopPropagation());
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
-    this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id));
+    this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id), (id) => balloonChipUrl(c, id, 48, settings.value.zugang.farbenblind),
+      (u, elite) => hullHpOf(u, c.mapDifficulty.get(this.map.def.schwierigkeit)!, elite));
     this.ranka = new RankaCoach(c, this.map.def, {
       say: (t) => this.bubble.show(t),
       hint: (k) => this.hintCard.show(TEXTS.hinweise[k], () => this.ranka.hintClosed()),
@@ -350,11 +351,15 @@ export class GameSession implements SceneState {
         const u = this.c.units.get(ev.unit);
         const col = u && u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : "#8D99AE";
         if (ev.next) this.seen.add(ev.next);
-        fx.shard(ev.x * CELL, ev.y * CELL - 8, col);
+        if (u) {
+          // Platzen: Fetzen in Schichtfarbe aus der Körpermitte, Kind ploppt auf (5.2 Punkt 2)
+          fx.fetzen(ev.x * CELL, ev.y * CELL - R.liftOf(u.index), col, u.kind === "rostling" ? 1 : 1.6);
+          R.onPop(ev.id, now);
+        }
         if (ev.owner === this.me && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
         break;
       }
-      case "kill": fx.sparks(ev.x * CELL, ev.y * CELL - 10, 5, "#FFC93C"); fx.bits(ev.x * CELL, ev.y * CELL - 8); break;
+      case "kill": { const u = this.c.units.get(ev.unit); fx.puff(ev.x * CELL, ev.y * CELL - (u ? R.liftOf(u.index) : 10), "#FFFFFF"); break; }
       case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, meldung("immun"), "#DDE3EE"); break;
       case "leak":
         if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); this.buzz(30); }
@@ -788,6 +793,9 @@ export class GameSession implements SceneState {
     this.renderer.fx.reduceMotion = calm;
     this.ov.reduceMotion = calm;
     this.renderer.setAccess(st.zugang.kontrast, st.zugang.farbenblind);
+    this.renderer.layerDots = st.zugang.schichtenPunkte;
+    this.hud.colorblind = st.zugang.farbenblind;
+    this.renderer.dustOn = g.qualitaet !== "niedrig" && !calm;
     this.baseDensity = ({ viel: 1.4, normal: 1, wenig: 0.5 } as const)[g.partikel] * (g.qualitaet === "niedrig" ? 0.7 : 1);
     this.autoQuality = g.qualitaet === "auto";
     this.qualityName = g.qualitaet;
@@ -1038,8 +1046,7 @@ export class GameSession implements SceneState {
       const u = this.c.unitList[s.en[o + 1]];
       if (!u) continue;
       const size = u.radius * CELL * ENEMY_VIS;
-      const fly = (s.en[o + 5] & EF.flying) !== 0 ? FLY_HEIGHT : 0;
-      const ex = s.en[o + 2], ey = s.en[o + 3] - (size * 0.45 + fly) / CELL;
+      const ex = s.en[o + 2], ey = s.en[o + 3] - this.renderer.liftOf(u.index) / CELL;
       const d = Math.hypot(x - ex, y - ey);
       if (d < Math.max(0.5, (size * 1.05) / CELL) && d < bd) { bd = d; best = s.en[o]; }
     }
@@ -1061,8 +1068,7 @@ export class GameSession implements SceneState {
       if (s.en[o] !== this.tipId) continue;
       const u = this.c.unitList[s.en[o + 1]];
       const size = u.radius * CELL * ENEMY_VIS;
-      const fly = (s.en[o + 5] & EF.flying) !== 0 ? FLY_HEIGHT : 0;
-      const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (size * 1.1 + fly) / CELL);
+      const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (this.renderer.liftOf(u.index) + size * 0.95) / CELL);
       const hpMax = hullHpOf(u, this.c.mapDifficulty.get(this.map.def.schwierigkeit)!, (s.en[o + 5] & EF.elite) !== 0);
       this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5] }, cx, cy);
       return;
@@ -1320,6 +1326,21 @@ export class GameSession implements SceneState {
   }
 
   /** Entwicklermenü (11.6): Befehl an die Simulation, Antwort als kurzer Text. */
+  /** Nur Entwicklermenü/Tests: Bildschirmpunkt des Ballons mit den meisten Schichten (für die Info-Blase). */
+  debugEnemyPoint(): [number, number] | null {
+    const s = this.snap;
+    if (!s || !s.enN) return null;
+    let best = -1, bd = -1;
+    for (let i = 0; i < s.enN; i++) {
+      const o = i * EN_STRIDE, x = s.en[o + 2];
+      const u = this.c.unitList[s.en[o + 1]];
+      const d = u.kinder.length * 100 + u.huelleHp * 10 + (x > 2 && x < 30 ? 5 : 0);
+      if (d > bd) { bd = d; best = i; }
+    }
+    const o = best * EN_STRIDE;
+    return this.renderer.toClient(s.en[o + 2], s.en[o + 3] - this.renderer.liftOf(s.en[o + 1]) / CELL);
+  }
+
   async debug(op: "kerne" | "runde" | "boss", n?: number): Promise<string> {
     if (this.coop) return "Im Koop nicht verfügbar.";
     const r = await this.link.send({ c: "debug", p: ME, op, n });

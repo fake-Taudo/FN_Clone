@@ -241,6 +241,13 @@ async function boot(): Promise<void> {
   await new Promise((r) => setTimeout(r, 30));
   content = loadContent();
   setBoot(0.55);
+  // Katalogseite für die Ballon-Darstellung (Teil 2, 5.3) – nicht im Menü verlinkt
+  if (query.has("ballon-katalog")) {
+    const { showBallonKatalog } = await import("./screens/ballonKatalog");
+    document.getElementById("boot")?.remove();
+    showBallonKatalog(app, content, query.get("ballon-katalog"), Number(query.get("n") || 400));
+    return;
+  }
   try {
     await Promise.race([
       Promise.all(["400 16px Fredoka", "600 16px Fredoka", "700 16px Fredoka"].map((f) => document.fonts.load(f))),

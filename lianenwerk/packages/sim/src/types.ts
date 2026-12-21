@@ -31,7 +31,8 @@ export interface EnemyDef {
   basisgewicht: number;
   aura?: AuraDef;
   faehigkeiten?: { typ: string; [k: string]: unknown }[];
-  optik: { form: string; farbe: string; symbol?: string };
+  /** Darstellung (Teil 2, Tabelle 4.1): Muster der Basiskette, Material der Spezial-Ballons, Größenfaktor. */
+  optik: { form: string; farbe: string; symbol?: string; muster?: string; material?: string; groesse?: number };
   text: string;
 }
 
@@ -57,7 +58,7 @@ export interface GuardianDef {
   kinder: ChildRef[];
   fliegend: boolean;
   faehigkeiten: { typ: string; [k: string]: unknown }[];
-  optik: { form: string; farbe: string };
+  optik: { form: string; farbe: string; laenge?: number };
   text: string;
 }
 
@@ -79,7 +80,7 @@ export interface BossDef {
   kinder: ChildRef[];
   warnung: string;
   phasen: BossPhaseDef[];
-  optik: { form: string; farbe: string };
+  optik: { form: string; farbe: string; laenge?: number };
 }
 
 export interface EnemiesFile {

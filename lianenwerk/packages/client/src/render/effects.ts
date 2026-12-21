@@ -7,7 +7,7 @@ function rgbaHex(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig }
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen }
 
 class Particle {
   alive = false;
@@ -57,6 +57,8 @@ export class Effects {
   /** Treffer-Drossel: letzter Effekt je Rostling und Anzahl in diesem Frame. */
   private hitSeen = new Map<number, number>();
   private hitsThisFrame = 0;
+  /** Platzer in diesem Frame: unter Last nur noch 2 Fetzen je Platzer (5.8). */
+  private popsThisFrame = 0;
 
   constructor() {
     for (let i = 0; i < POOL; i++) { this.pool.push(new Particle()); this.free.push(POOL - 1 - i); }
@@ -152,6 +154,28 @@ export class Effects {
       p.z = 10; p.rot = Math.random() * 6; p.vr = (Math.random() - 0.5) * 18;
       p.size = 5 + Math.random() * 3; p.life = 0.45 + Math.random() * 0.15; p.color = color;
     }
+  }
+
+  /**
+   * Ballon platzt: 5–8 Gummifetzen in Schichtfarbe fliegen aus der Körpermitte und welken in 0,5 s (5.2 Punkt 2).
+   * Unter Last (viele Platzer im Frame oder voller Pool) nur 2. `big` vergrößert die Fetzen (Zeppeline).
+   */
+  fetzen(x: number, y: number, color: string, big = 1): void {
+    this.popsThisFrame++;
+    const busy = this.popsThisFrame > 10 || this.free.length < POOL * 0.25;
+    const k = busy ? 2 : Math.max(2, Math.min(8, this.n(5 + Math.floor(Math.random() * 4))));
+    const a0 = Math.random() * 6.28;
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Fetzen, x, y);
+      if (!p) return;
+      const a = a0 + (i / k) * 6.28 + (Math.random() - 0.5) * 0.7;
+      const sp = (70 + Math.random() * 80) * big;
+      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp * 0.7 - 20;
+      p.rot = a; p.vr = (Math.random() - 0.5) * 14;
+      p.size = (3.2 + Math.random() * 2.6) * big; p.life = 0.42 + Math.random() * 0.1; p.color = color;
+      p.value = Math.random() < 0.5 ? 1 : -1; // Krümmung
+    }
+    if (!busy && !this.reduceMotion) { const r = this.spawn(PK.Ring, x, y); if (r) { r.size = 26 * big; r.life = 0.14; r.value = 2.5; r.color = "#FFFFFF"; } }
   }
 
   sparks(x: number, y: number, n = 4, color = "#FFE066", dx = 0, dy = 0, speed = 140): void {
@@ -418,6 +442,7 @@ export class Effects {
   update(dt: number, now: number): void {
     this.now = now;
     this.hitsThisFrame = 0;
+    this.popsThisFrame = 0;
     if (this.hitSeen.size > 300) for (const [id, t] of this.hitSeen) if (now - t > 1) this.hitSeen.delete(id);
     for (const b of this.bolts) if (b.alive && (b.t += dt) >= b.life) b.alive = false;
     for (let i = 0; i < POOL; i++) {
@@ -431,6 +456,7 @@ export class Effects {
       p.rot += p.vr * dt;
       switch (p.kind) {
         case PK.Spark: p.vx *= 0.9; p.vy *= 0.9; break;
+        case PK.Fetzen: p.vx *= 0.9; p.vy = p.vy * 0.9 + 160 * dt; p.vr *= 0.97; break;
         case PK.Dust: case PK.Smoke: p.vx *= 0.92; p.vy *= 0.92; break;
         case PK.Leaf: p.vx = Math.sin(p.t * 4 + i) * 30; break;
         case PK.Text: case PK.Coin: p.vy *= 0.94; break;
@@ -493,6 +519,15 @@ export class Effects {
           c.beginPath(); c.moveTo(-p.size, -p.size * 0.6); c.lineTo(p.size, -p.size * 0.8); c.lineTo(p.size * 0.7, p.size * 0.6); c.lineTo(-p.size * 0.8, p.size * 0.5); c.closePath();
           c.fillStyle = p.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
           c.fillStyle = "rgba(255,255,255,0.5)"; c.fillRect(-p.size * 0.6, -p.size * 0.5, p.size * 0.9, p.size * 0.25);
+          c.restore();
+          break;
+        }
+        case PK.Fetzen: {
+          // Gekräuselter Gummistreifen, schrumpft und welkt
+          const s = p.size * (1 - k * 0.45), bend = p.value * s * 0.8;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.55 ? (1 - k) / 0.45 : 1;
+          c.beginPath(); c.moveTo(-s, 0); c.quadraticCurveTo(0, -bend, s, 0); c.lineTo(s * 0.75, s * 0.42); c.quadraticCurveTo(0, -bend * 0.4, -s * 0.8, s * 0.38); c.closePath();
+          c.fillStyle = p.color; c.fill(); c.lineWidth = 1.2; c.strokeStyle = shade(p.color, -0.45); c.stroke();
           c.restore();
           break;
         }

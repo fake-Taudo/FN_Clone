@@ -1,5 +1,6 @@
-// Renderer: statische Hintergrund-Ebene + dynamische Ebene (Türme, Rostlinge, Geschosse, Effekte).
-// Sprites der Rostlinge werden einmal pro Maßstab vorgerendert (4 Frames + Treffer-Blitz).
+// Renderer: statische Hintergrund-Ebene + dynamische Ebene (Türme, Ballons, Geschosse, Effekte).
+// Ballon-Sprites werden einmal je Maßstab, Typ, Blickrichtung, Schadensstufe und Modifikatoren vorgerendert (Teil 2, 5.8);
+// Schweben, Pendeln und das „Plopp“ beim Platzen laufen über Transformationen.
 import type { Content } from "@sim/content";
 import type { MapRuntime } from "@sim/map";
 import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
@@ -7,7 +8,8 @@ import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
 import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
-import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
+import { drawEnemy, FLY_HEIGHT, lookFor, type EnemyLook } from "./enemyArt";
+import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
 import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
 import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
@@ -24,6 +26,15 @@ const ZONE_COLOR: Record<number, string> = {
   [ZK.pfuetze]: "#8BD450", [ZK.wolke]: "#B5E48C", [ZK.feuer]: "#FF7A3D", [ZK.harz]: "#F2C14E", [ZK.moos]: "#2FBF71",
   [ZK.absperr]: "#FFC93C", [ZK.leucht]: "#FFE066", [ZK.mine]: "#6C757D", [ZK.glut]: "#FF9F1C", [ZK.eis]: "#BDE8FF",
 };
+
+/** Feste Zufallsphase je Gegner-Id (Schweben, Blinzeln, Pendeln). */
+const seedOf = (id: number): number => (((id * 2654435761) >>> 0) / 4294967296) * Math.PI * 2;
+
+/** Pendeln in vorgerenderten Stufen (−2…2 × 0,025 rad): die Ballons bleiben achsparallel und schnell zu zeichnen. */
+const TILT_STEP = 0.025, TILT_MID = 2, TILT_N = 5;
+
+/** Höchstzahl vorgerenderter Gegner-Sprites (LRU). */
+const SPRITE_CAP = 900;
 
 /** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
 export const ENEMY_VIS = 1.45;
@@ -80,7 +91,20 @@ export class Renderer {
   rect = { left: 0, top: 0, width: 1600, height: 900 };
   private looks: EnemyLook[] = [];
   private hpOf: number[] = [];
+  /** Schichten bis zum letzten Kind (für die Schichten-Punkte, 5.2 Punkt 6). */
+  private layersOf: number[] = [];
   private sprites = new Map<number, Sprite>();
+  /** Zeitpunkt des letzten Platzens je Ballon-Id (Kind „ploppt“ 0,12 s auf). */
+  private popAt = new Map<number, number>();
+  /** Einstellung „Schichten-Punkte“. */
+  layerDots = false;
+  /** Ids des letzten und des laufenden Frames (neue Ballons ploppen auf). */
+  private seenPrev = new Set<number>();
+  private seenNow = new Set<number>();
+  /** Staub vom Ballast nur in den Qualitätsstufen Hoch/Mittel. */
+  dustOn = true;
+  /** Pendeln der Ballons (gedrehte Sprites); in Qualität Niedrig aus. */
+  swing = true;
   private treeSprites: { x: number; y: number; sp: Sprite }[] = [];
   private mapFx: MapFxView;
   /** Nacht- oder Höhlenkarte: Reichweitenkreise kräftiger (M14). */
@@ -112,20 +136,15 @@ export class Renderer {
     this.mapFx = new MapFxView(map.def, map);
     this.dark = lookOf(map.def).night > 0;
     for (const u of c.unitList) {
-      let look: EnemyLook;
-      if (u.kind === "rostling") {
-        const e = c.enemy.get(u.id)!;
-        look = { id: u.id, form: e.optik.form, color: e.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
-      } else if (u.kind === "waechter") {
-        const g = c.guardians.find((x) => x.id === u.id)!;
-        look = { id: u.id, form: g.optik.form, color: g.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
-      } else {
-        const b = c.bosses.find((x) => x.id === u.id)!;
-        look = { id: u.id, form: b.optik.form, color: b.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: u.kind };
-      }
-      this.looks[u.index] = look;
+      this.looks[u.index] = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
       this.hpOf[u.index] = u.huelleHp;
     }
+    const depth = (id: string, seen: number): number => {
+      const u = c.units.get(id);
+      if (!u || seen > 12) return 0;
+      return 1 + Math.max(0, ...u.kinder.map((k) => depth(k.id, seen + 1)));
+    };
+    for (const u of c.unitList) this.layersOf[u.index] = depth(u.id, 0);
   }
 
   /** Spielfeld in ein Rechteck (CSS-Pixel) einpassen. */
@@ -186,15 +205,28 @@ export class Renderer {
     return { cv, w, h, ox, oy };
   }
 
-  private enemySprite(unit: number, frame: number, flash: boolean): Sprite {
-    const key = unit * 8 + frame * 2 + (flash ? 1 : 0);
+  /**
+   * Sprite eines Gegners. Schlüssel: Typ, Frame, Treffer-Blitz, Blickrichtung, Schadensstufe, Modifikatoren, Blinzeln, Phase.
+   * Höchstens SPRITE_CAP Einträge; der am längsten unbenutzte fällt heraus.
+   */
+  private enemySprite(unit: number, frame: number, flash: boolean, face = 1, dmg = 0, mods = 0, blink = false, phase = 0, tilt = 0): Sprite {
+    const key = (((((((unit * 4 + frame) * 2 + (flash ? 1 : 0)) * 2 + (face < 0 ? 1 : 0)) * 3 + dmg) * 16 + mods) * 2 + (blink ? 1 : 0)) * 4 + phase) * TILT_N + tilt + TILT_MID;
     let sp = this.sprites.get(key);
-    if (sp) return sp;
+    if (sp) { this.sprites.delete(key); this.sprites.set(key, sp); return sp; }
     const L = this.looks[unit];
-    const f = L.kind === "rostling" ? 4.8 : 6;
-    const w = L.size * f, h = L.size * f;
-    sp = this.makeSprite(w, h, w / 2, h * 0.64, (cc) => {
-      drawEnemy(cc, L, frame);
+    let w: number, h: number, ox: number, oy: number;
+    let pivot = 0;
+    if (L.kind === "rostling") {
+      ({ w, h, ox, oy } = balloonBox(L));
+      // Platz für die vorgerenderte Neigung (Pendeln um den Knoten bzw. die Körpermitte)
+      if (tilt) { const m = Math.ceil(h * Math.abs(tilt) * TILT_STEP * 1.1); w += 2 * m; ox += m; }
+      pivot = L.flying ? -bodyLift(L) : -bodyLift(L) * 0.35;
+    } else { w = h = L.size * 6; ox = w / 2; oy = h * 0.64; }
+    // Körbchen und Feinheiten nur, wenn der Ballon auf dem Bildschirm groß genug ist (5.1)
+    const detail = L.size * this.k >= 26;
+    sp = this.makeSprite(w, h, ox, oy, (cc) => {
+      if (tilt) { cc.translate(0, pivot); cc.rotate(tilt * TILT_STEP); cc.translate(0, -pivot); }
+      drawEnemy(cc, L, frame, { face, dmg, mods, blink, detail, cb: this.colorblind, phase });
       if (flash) {
         cc.setTransform(1, 0, 0, 1, 0, 0);
         cc.globalCompositeOperation = "source-atop";
@@ -204,6 +236,7 @@ export class Renderer {
       }
     });
     this.sprites.set(key, sp);
+    if (this.sprites.size > SPRITE_CAP) this.sprites.delete(this.sprites.keys().next().value!);
     return sp;
   }
 
@@ -323,8 +356,10 @@ export class Renderer {
         const [x, y] = this.extrap(snap.en, o, ext);
         const fly = (f & EF.flying) !== 0 || (f & EF.airborne) !== 0;
         const zk = 1 - snap.en[o + 8] * 0.35;
-        c.fillStyle = fly ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.25)";
-        ellipse(c, x, y + 2, L.size * (fly ? 0.7 : 0.95) * zk, L.size * (fly ? 0.26 : 0.36) * zk);
+        // Ballons schweben: weicher Schatten unter dem Körper, Flieger kleiner und blasser (5.1)
+        const ball = L.kind === "rostling";
+        c.fillStyle = fly ? "rgba(0,0,0,0.15)" : ball ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.25)";
+        ellipse(c, x, y + 2, L.size * (fly ? 0.62 : ball ? 0.8 : 0.95) * zk, L.size * (fly ? 0.24 : ball ? 0.3 : 0.36) * zk);
         c.fill();
       }
       this.drawZones(c, snap, now);
@@ -346,6 +381,7 @@ export class Renderer {
     order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
     order.sort((a, b) => a.y - b.y);
 
+    { const t = this.seenPrev; this.seenPrev = this.seenNow; this.seenNow = t; t.clear(); }
     for (const it of order) {
       if (it.kind === 0) this.drawTowerAt(c, S.towers[it.i], snap, now, ext, S.speed, S.owners);
       else if (it.kind === 1 && snap) this.drawEnemyAt(c, snap, it.i, now, ext);
@@ -533,47 +569,109 @@ export class Renderer {
     return [(en[o + 2] + Math.cos(d) * sp * ext) * CELL, (en[o + 3] + Math.sin(d) * sp * ext) * CELL];
   }
 
+  /** Körpermitte über dem Bodenpunkt (Pixel) – für Info-Blase, Treffer und Fetzen. */
+  liftOf(unit: number): number { const L = this.looks[unit]; return L ? bodyLift(L) : 0; }
+
   private drawEnemyAt(c: Ctx, snap: Snapshot, i: number, now: number, ext: number): void {
     const o = i * EN_STRIDE;
     const ex = snap.en[o + 9];
     if (ex & EX.portal) return; // gerade im Portal unterwegs
     const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7];
     const L = this.looks[u];
+    const ball = L.kind === "rostling";
     const [x, y0] = this.extrap(snap.en, o, ext);
     const cable = (ex & EX.cable) !== 0 && !L.flying;
     const fly = (f & EF.flying) !== 0 && !cable;
     const frozen = (f & EF.frozen) !== 0;
+    const seed = seedOf(id);
+    this.seenNow.add(id);
+    if (!this.seenPrev.has(id) && !this.popAt.has(id)) this.popAt.set(id, now);
     const phase = now * (4 + spd * 5) + id * 1.7;
-    const bob = frozen || cable ? 0 : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
-    let y = y0 - (fly ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
+    // Schweben mit zufälliger Phase (5.1): Flieger weiter und langsamer, Boden-Ballons knapp über dem Ballast
+    const bob = frozen || cable ? 0 : ball ? Math.sin(now * (fly ? 1.7 : 2.4) + seed) * (fly ? 2.6 : 1.3) : fly ? Math.sin(now * 3 + id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
+    let y = y0 - (fly && !ball ? FLY_HEIGHT : 0) + bob - snap.en[o + 8] * JUMP_PX;
     let yCable = 0;
     if (cable) {
-      // Rostling sitzt in einer Gondel unter dem Seil; leichtes Pendeln
+      // Ballon hängt in einer Gondel unter dem Seil; leichtes Pendeln
       yCable = y0 - this.mapFx.cableHeight(x, y0);
       y = yCable + 18 + L.size * 0.9 + Math.sin(now * 2.2 + id) * 1.5;
       gondolaBasket(c, x, yCable, y, L.size, this.map.def, true);
     }
-    const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
     const flash = (f & EF.flash) !== 0;
-    const flip = Math.cos(dir) < -0.1;
     const hidden = (f & EF.hidden) !== 0;
-    const sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
-    if (f & EF.elite) {
-      c.strokeStyle = rgba("#FFC93C", 0.85); c.lineWidth = 3;
-      ellipse(c, x, y0 + 2, L.size * 1.05, L.size * 0.42); c.stroke();
-    }
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
-    this.blit(c, this.enemySprite(u, frame, flash || inv), x, y, flip, sq, sy, hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1);
-    if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
-    if (f & ANY_STATUS) drawStatus(c, f, ex, x, y, L.size, now, id, dir);
     const maxHp = this.hpOf[u];
-    if ((maxHp >= 3 || L.kind !== "rostling") && hp < 0.999) {
-      const w = Math.max(28, L.size * 1.8), hh = L.kind === "rostling" ? 5 : 8;
-      const by = y - L.size * (L.kind === "rostling" ? 1.9 : 2.2);
+    const lift = bodyLift(L);
+    let sp: Sprite, flip = false;
+    if (ball) {
+      const dmg = maxHp >= 2 ? (hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2) : 0;
+      const mods = (f & EF.elite ? MOD.elite : 0) | (f & EF.regen ? MOD.regen : 0) | (f & EF.damped ? MOD.damped : 0) | (f & EF.camo ? MOD.camo : 0);
+      const face = Math.cos(dir) < -0.1 ? -1 : 1;
+      const blink = !frozen && (now * 0.31 + seed * 0.7) % 1 < 0.035;
+      const frame = f & EF.regen ? Math.floor(now * 3) & 1 : 0;
+      // Pendeln um den Knoten (Ballast hält ihn am Boden), eingefroren steht er still
+      let tilt = 0;
+      if (this.swing && !frozen && !cable) {
+        const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025;
+        tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
+      }
+      sp = this.enemySprite(u, frame, flash || inv, face, dmg, mods, blink, 0, tilt);
+    } else {
+      const frame = frozen ? 0 : Math.floor(phase / 1.6) & 3;
+      sp = this.enemySprite(u, frame, flash || inv);
+      flip = Math.cos(dir) < -0.1;
+    }
+    let sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
+    // „Plopp“: neuer Ballon (Kind nach dem Platzen) wächst in 0,12 s von 80 auf 100 % mit Überschwingen
+    const pt = this.popAt.get(id);
+    if (pt !== undefined) {
+      const k = (now - pt) / 0.12;
+      if (k >= 1 || k < 0) this.popAt.delete(id);
+      else { const q = k - 1, e = 1 + 2.7 * q * q * q + 1.7 * q * q; sq *= 0.8 + 0.2 * e; sy *= 0.8 + 0.2 * e; }
+    }
+    const alpha = hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1;
+    if (ball) {
+      if (sq !== 1 || sy !== 1) {
+        // Plopp und Treffer: um die Körpermitte skalieren
+        c.save();
+        c.translate(x, y - lift);
+        c.scale(sq, sy);
+        if (alpha !== 1) c.globalAlpha = alpha;
+        c.drawImage(sp.cv, -sp.ox, -sp.oy + lift, sp.w, sp.h);
+        c.restore();
+      } else this.blit(c, sp, x, y, false, 1, 1, alpha);
+      // Ballast schleift über den Boden und wirbelt ab und zu Staub auf
+      if (!fly && !cable && !frozen && spd > 0.2 && this.dustOn && Math.random() < 0.006) this.fx.dust(x - Math.cos(dir) * 4, y0 + 1, 1, "#E9DCC0", 8);
+    } else this.blit(c, sp, x, y, flip, sq, sy, alpha);
+    if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
+    // Statusbilder sitzen am Körper (Feinschliff je Status in Phase 4)
+    if (f & ANY_STATUS) drawStatus(c, f, ex, x, ball ? y - lift + L.size * 0.45 : y, L.size, now, id, dir);
+    const top = ball ? y - lift - balloonGeom(L).ry : y - L.size * 2.2;
+    // Lebensleiste: Wächter und Bosse immer, dicke Ballons nur angeschlagen
+    let barTop = top;
+    if (L.kind !== "rostling" || (maxHp >= 3 && hp < 0.999)) {
+      const w = Math.max(28, L.size * 1.8), hh = ball ? 5 : 8;
+      const by = top - hh - (ball ? 4 : 0);
+      barTop = by;
       rrect(c, x - w / 2, by, w, hh, hh / 2); c.fillStyle = INK; c.fill();
       rrect(c, x - w / 2 + 1.5, by + 1.5, Math.max(0, (w - 3) * hp), hh - 3, (hh - 3) / 2);
       c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
     }
+    if (this.layerDots && ball) this.drawLayerDots(c, x, barTop - 5, this.layersOf[u]);
+  }
+
+  /** Schichten-Punkte über dem Ballon: einer je verbleibender Schicht, ab 7 „6+“ (5.2 Punkt 6). */
+  private drawLayerDots(c: Ctx, x: number, y: number, n: number): void {
+    c.lineWidth = 1.4; c.strokeStyle = INK;
+    if (n > 6) {
+      rrect(c, x - 11, y - 6, 22, 11, 5.5); c.fillStyle = "#FFFFFF"; c.fill(); c.stroke();
+      c.fillStyle = INK; c.font = "bold 9px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("6+", x, y);
+      return;
+    }
+    const gap = 6.4, x0 = x - ((n - 1) * gap) / 2;
+    c.fillStyle = "#FFFFFF";
+    for (let k = 0; k < n; k++) { c.beginPath(); c.arc(x0 + k * gap, y, 2.4, 0, Math.PI * 2); c.fill(); c.stroke(); }
   }
 
   private drawTowerAt(c: Ctx, t: TowerView, snap: Snapshot | null, now: number, ext: number, speed: number, owners?: Map<string, OwnerLook> | null): void {
@@ -707,7 +805,16 @@ export class Renderer {
     c.restore();
   }
 
-  setAccess(contrast: boolean, colorblind: boolean): void { this.hiContrast = contrast; this.colorblind = colorblind; }
+  setAccess(contrast: boolean, colorblind: boolean): void {
+    if (colorblind !== this.colorblind) this.sprites.clear(); // Muster werden kräftiger gezeichnet
+    this.hiContrast = contrast; this.colorblind = colorblind;
+  }
+
+  /** Eine Schicht ist geplatzt: das Kind „ploppt“ an derselben Stelle auf (5.2 Punkt 2). */
+  onPop(id: number, now: number): void {
+    this.popAt.set(id, now);
+    if (this.popAt.size > 600) for (const [k, t] of this.popAt) if (now - t > 1) this.popAt.delete(k);
+  }
 
   private drawRange(c: Ctx, x: number, y: number, r: number, minR: number, color: string, fillA: number): void {
     const px = x * CELL, py = y * CELL, pr = r * CELL;

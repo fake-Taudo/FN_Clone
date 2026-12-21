@@ -181,7 +181,7 @@
    "basisgewicht": 7,
    "optik": {
     "form": "zwilling",
-    "farbe": "#D6249F",
+    "farbe": "#E03AAE",
     "muster": "sterne",
     "groesse": 1
    },
@@ -209,7 +209,7 @@
    "basisgewicht": 5,
    "optik": {
     "form": "flosse",
-    "farbe": "#D91E36",
+    "farbe": "#C41A30",
     "muster": "blitze",
     "groesse": 1.04
    },

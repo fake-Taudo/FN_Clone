@@ -4,7 +4,7 @@ import { fill, tooltip, TEXTS } from "@sim/texts";
 import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
-import { enemyIconUrl } from "./sprites";
+import { balloonChipUrl, enemyIconUrl } from "./sprites";
 import { Counter, button, h } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME, MOD_NAME } from "./names";
@@ -19,6 +19,8 @@ export interface HudActions {
 
 
 export class HudView {
+  /** Farbenblind-Modus: Muster der Ballon-Chips kräftiger. */
+  colorblind = false;
   readonly el: HTMLElement;
   private livesEl: HTMLElement;
   private livesBox: HTMLElement;
@@ -194,7 +196,8 @@ export class HudView {
     this.chips.hidden = false;
     const add = (html: string, title: string, cls = "") => this.chips.append(h("span", { class: "chip " + cls, html, title }));
     const top = pv.typen.slice().sort((a, b) => b.anzahl - a.anzahl).slice(0, 3);
-    for (const t of top) add(`<img alt="" src="${this.enemyIcon(t.id)}"><b>${t.anzahl}</b>`, this.c.units.get(t.id)?.name || t.id);
+    // Außenfarbe der Ballons dieser Runde (Teil 2, 5.2 Punkt 5)
+    for (const t of top) add(`<img alt="" src="${balloonChipUrl(this.c, t.id, 48, this.colorblind)}"><b>${t.anzahl}</b>`, this.c.units.get(t.id)?.name || t.id);
     if (pv.boss) add(icon("boss"), "Boss!", "warn");
     else if (pv.waechter) add(icon("waechter"), "Wächter", "warn");
     if (pv.flieger) add(icon("flieger"), "Flieger");
@@ -204,7 +207,7 @@ export class HudView {
     // Aufgeklappte Liste
     this.chipList.append(h("div", { class: "cl-head", text: fill(running ? TEXTS.ui.hud.vorschauDiese : TEXTS.ui.hud.vorschauNaechste, { runde: round, n: pv.count }) }));
     for (const t of pv.typen) {
-      this.chipList.append(h("div", { class: "cl-row" }, h("img", { attrs: { src: this.enemyIcon(t.id), alt: "" } }), h("span", { text: this.c.units.get(t.id)?.name || t.id }), h("b", { text: "×" + t.anzahl })));
+      this.chipList.append(h("div", { class: "cl-row" }, h("img", { attrs: { src: balloonChipUrl(this.c, t.id, 48, this.colorblind), alt: "" } }), h("span", { text: this.c.units.get(t.id)?.name || t.id }), h("b", { text: "×" + t.anzahl })));
     }
     const notes: string[] = [];
     if (pv.boss) notes.push("Boss: " + (this.c.units.get(pv.boss)?.name || pv.boss));

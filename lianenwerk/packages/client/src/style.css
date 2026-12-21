@@ -540,6 +540,15 @@ kbd { font-family: inherit; }
 .et-row > span:nth-child(2) { color: #5c5f78; font-weight: 600; }
 .et-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .et-kids b { font-size: .82rem; font-weight: 600; }
+/* Schichtenleiter (Teil 2, 5.2): Ballons von außen nach innen */
+.et-ladder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .1rem .15rem; justify-content: flex-end; max-width: 13.5rem; }
+.et-step { position: relative; display: grid; justify-items: center; line-height: 1; padding: 0 .05rem; }
+.et-step img { width: 1.55rem; height: 1.55rem; }
+.et-step.now img { width: 1.9rem; height: 1.9rem; }
+.et-step small { font-size: .68rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.et-step + .et-step::before { content: "›"; position: absolute; left: -.32rem; top: .35rem; font-weight: 700; color: #5c5f78; }
+.et-n { position: absolute; top: -.2rem; left: -.15rem; font-style: normal; font-size: .62rem; font-weight: 700; background: var(--gold); border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 .18rem; }
+.et-marks { display: flex; gap: 1px; } .et-marks .ic { width: .8rem; height: .8rem; }
 .et-icons { display: flex; flex-wrap: wrap; gap: .25rem; }
 .et-icons .ic { width: 1.5rem; height: 1.5rem; }
 .et-trait, .et-immun, .et-resist { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; border: 2px solid var(--ink); background: #fff; }

@@ -74,6 +74,21 @@ async function main() {
   const browser = await launch();
   const prof = profileFor();
   try {
+    // Katalogseite in Farbe und Graustufen (5.3), nur wenn es sie schon gibt
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage(); watch(page, "katalog", log);
+      await page.goto(base + "?ballon-katalog");
+      if (await page.waitForSelector(".katalog .kcard", { timeout: 8000 }).catch(() => null)) {
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: join(OUT, "00-katalog.jpg"), type: "jpeg", quality: 85, fullPage: true }); done.push("00-katalog"); console.log("  ✓ 00-katalog");
+        await page.getByRole("button", { name: "Graustufen" }).click(); await page.waitForTimeout(300);
+        await page.screenshot({ path: join(OUT, "00-katalog-grau.jpg"), type: "jpeg", quality: 85, fullPage: true }); done.push("00-katalog-grau"); console.log("  ✓ 00-katalog-grau");
+        const check = await page.evaluate(() => window.__katalogCheck);
+        if (!check?.ok) log.errors.push("Graustufentest: " + JSON.stringify(check?.pairs?.filter((p) => !p.ok)));
+      }
+      await ctx.close();
+    }
     // Hauptmenü
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -100,6 +115,14 @@ async function main() {
       await dbg(page, "Runde überspringen", 7); // → Runde 9 (Hochballons ab R17)
       await startRound(page, 7000);
       await shot(page, "05-runde-flieger");
+      // Info-Blase mit Schichtenleiter über dem dicksten Ballon (am PC beim Darüberfahren)
+      for (let i = 0; i < 3; i++) {
+        const pt = await page.evaluate(() => window.__lwEnemyPoint?.());
+        if (!pt) break;
+        await page.mouse.move(pt[0] - 2, pt[1]); await page.mouse.move(pt[0], pt[1], { steps: 3 }); await page.waitForTimeout(120);
+        if (await page.locator(".en-tip:not([hidden])").count()) { await page.screenshot({ path: join(OUT, "05b-info-blase.jpg"), type: "jpeg", quality: 82 }); done.push("05b-info-blase"); console.log("  ✓ 05b-info-blase"); break; }
+      }
+      await page.mouse.move(640, 880);
       await dbg(page, "Runde überspringen", 1); await page.waitForTimeout(1500);
       await startRound(page, 9000); // Runde 10: Wächter
       await shot(page, "06-waechter-runde");

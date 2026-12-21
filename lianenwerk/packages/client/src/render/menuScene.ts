@@ -4,10 +4,11 @@ import type { Content } from "@sim/content";
 import { FIELD_W, FIELD_H, MapRuntime, type Blocker } from "@sim/map";
 import { PK } from "@sim/entities";
 import type { PathId, TowerDef } from "@sim/types";
-import { CELL, INK, WORLD_H, WORLD_W, ellipse, gearPath } from "./art";
+import { CELL, INK, WORLD_H, WORLD_W, ellipse, shade } from "./art";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
 import { drawShot, drawTower } from "./towerArt";
-import { drawEnemy, FLY_HEIGHT, type EnemyLook } from "./enemyArt";
+import { drawEnemy, lookFor, type EnemyLook } from "./enemyArt";
+import { balloonBox, bodyLift } from "./balloonArt";
 import { ART_COLOR } from "./effects";
 import { ENEMY_VIS, TOWER_VIS } from "./renderer";
 
@@ -19,7 +20,7 @@ const PATHS: PathId[] = ["A", "B", "C"];
 interface STower { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; aim: number; shotAt: number; cd: number; bornAt: number; upAt: number; goneAt: number; slot: number; seed: number }
 interface SEnemy { id: number; look: EnemyLook; path: number; dist: number; speed: number; hp: number; flashAt: number; x: number; y: number; dir: number; dead: boolean }
 interface SShot { def: TowerDef; kind: number; x: number; y: number; sx: number; sy: number; target: SEnemy; tx: number; ty: number; speed: number; color: string; k: number; dur: number; z: number; ang: number }
-/** shape: 0 Funke, 1 Zahnrad-Splitter, 2 Kern (Beute) */
+/** shape: 0 Funke, 1 Gummifetzen, 2 Kern (Beute) */
 interface Bit { x: number; y: number; vx: number; vy: number; rot: number; vr: number; t: number; life: number; color: string; shape: 0 | 1 | 2 }
 interface Leaf { x: number; y: number; vx: number; vy: number; rot: number; vr: number; s: number; ph: number; color: string }
 
@@ -239,7 +240,7 @@ export class MenuScene {
     const id = ids[Math.floor(this.rand() * ids.length)];
     const u = this.content.units.get(id)!;
     const e = this.content.enemy.get(id)!;
-    const look: EnemyLook = { id, form: e.optik.form, color: e.optik.farbe, size: u.radius * CELL * ENEMY_VIS, flying: u.fliegend, kind: "rostling" };
+    const look: EnemyLook = lookFor(this.content, u, u.radius * CELL * ENEMY_VIS);
     const path = Math.floor(this.rand() * this.rt.paths.length);
     this.enemies.push({ id: this.uid++, look, path, dist: 0, speed: 0.9 + Math.min(3, u.tempo) * 0.55, hp: 2 + Math.floor(this.rand() * 4), flashAt: -9, x: 0, y: 0, dir: 0, dead: false });
   }
@@ -311,12 +312,12 @@ export class MenuScene {
   private hit(e: SEnemy, sh: SShot): void {
     e.hp--;
     e.flashAt = this.t;
-    const x = e.x * CELL, y = e.y * CELL - 14;
+    const x = e.x * CELL, y = e.y * CELL - bodyLift(e.look);
     this.burst(x, y, 3, [sh.color, "#FFFFFF"], 0, 160);
     if (e.hp > 0) return;
     e.dead = true;
-    // Zerfällt in Schrauben, Zahnräder und einen Kern
-    this.burst(x, y, 8, [e.look.color, "#B8C0CC", "#8D99AE"], 1, 300);
+    // Platzt in Gummifetzen der Schichtfarbe und lässt einen Kern fallen
+    this.burst(x, y, 7, [e.look.color], 1, 220);
     this.bits.push({ x, y: y - 6, vx: (this.rand() - 0.5) * 60, vy: -380, rot: 0, vr: 0, t: 0, life: 0.75, color: "#FFC93C", shape: 2 });
   }
 
@@ -349,18 +350,18 @@ export class MenuScene {
     return cv;
   }
 
-  private enemySprite(L: EnemyLook, frame: number) {
-    const key = L.id + ":" + frame;
+  private enemySprite(L: EnemyLook, face: number, blink: boolean) {
+    const key = L.id + ":" + face + ":" + (blink ? 1 : 0);
     let sp = this.sprites.get(key);
     if (sp) return sp;
     const k = this.s * this.dpr;
-    const w = L.size * 4.8, h = L.size * 4.8, ox = w / 2, oy = h * 0.64;
+    const { w, h, ox, oy } = balloonBox(L);
     const cv = document.createElement("canvas");
     cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
     const cc = cv.getContext("2d")!;
     cc.setTransform(k, 0, 0, k, ox * k, oy * k);
     cc.lineJoin = "round"; cc.lineCap = "round";
-    drawEnemy(cc, L, frame);
+    drawEnemy(cc, L, 0, { face, blink, detail: L.size * this.s >= 26 });
     sp = { cv, w, h, ox, oy };
     this.sprites.set(key, sp);
     return sp;
@@ -401,8 +402,8 @@ export class MenuScene {
       c.globalAlpha = Math.max(0, Math.min(1, a * 1.6));
       c.save(); c.translate(b.x, b.y); c.rotate(b.rot);
       if (b.shape === 1) {
-        gearPath(c, 0, 0, 5, 3.6, 6, 0);
-        c.fillStyle = b.color; c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke();
+        c.beginPath(); c.moveTo(-5, 0); c.quadraticCurveTo(0, -4, 5, 0); c.lineTo(3.8, 2.1); c.quadraticCurveTo(0, -1.6, -4, 1.9); c.closePath();
+        c.fillStyle = b.color; c.fill(); c.lineWidth = 1.2; c.strokeStyle = shade(b.color, -0.45); c.stroke();
       } else if (b.shape === 2) {
         c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fillStyle = b.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
         c.fillStyle = "#8BD450"; ellipse(c, 0, 0, 2, 4); c.fill();
@@ -455,18 +456,20 @@ export class MenuScene {
     const t = this.t;
     const L = e.look;
     const x = e.x * CELL, y0 = e.y * CELL;
-    const phase = t * (4 + e.speed * 3) + e.id * 1.7;
-    const bob = L.flying ? Math.sin(t * 3 + e.id) * 3 : Math.abs(Math.sin(phase)) * -2.2;
-    const y = y0 - (L.flying ? FLY_HEIGHT : 0) + bob;
-    c.fillStyle = "rgba(0,0,0,0.2)";
-    ellipse(c, x, y0 + 3, L.size * 0.9, L.size * 0.35); c.fill();
-    const sp = this.enemySprite(L, Math.floor(phase / 1.6) & 3);
+    const seed = e.id * 2.39;
+    const bob = Math.sin(t * (L.flying ? 1.7 : 2.4) + seed) * (L.flying ? 2.6 : 1.3);
+    const y = y0 + bob;
+    c.fillStyle = L.flying ? "rgba(0,0,0,0.14)" : "rgba(0,0,0,0.2)";
+    ellipse(c, x, y0 + 3, L.size * (L.flying ? 0.62 : 0.8), L.size * (L.flying ? 0.24 : 0.3)); c.fill();
+    const face = Math.cos(e.dir) < -0.1 ? -1 : 1;
+    const sp = this.enemySprite(L, face, (t * 0.31 + seed * 0.11) % 1 < 0.035);
     const fl = t - e.flashAt < 0.09;
-    const flip = Math.cos(e.dir) < -0.1;
+    const lift = bodyLift(L), pivot = L.flying ? -lift : -lift * 0.35;
     c.save();
-    c.translate(x, y);
-    c.scale((flip ? -1 : 1) * (fl ? 1.12 : 1), fl ? 0.88 : 1);
-    c.drawImage(sp.cv, -sp.ox, -sp.oy, sp.w, sp.h);
+    c.translate(x, y + pivot);
+    c.rotate(Math.sin(t * 1.3 + seed) * 0.05 - Math.cos(e.dir) * 0.03);
+    if (fl) c.scale(1.1, 0.9);
+    c.drawImage(sp.cv, -sp.ox, -sp.oy - pivot, sp.w, sp.h);
     c.restore();
   }
 }

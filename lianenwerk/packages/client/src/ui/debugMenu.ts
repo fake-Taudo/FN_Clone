@@ -15,6 +15,8 @@ export class DebugMenu {
     const toggle = button("dbg-toggle", icon("zahnrad") + "<span>Debug</span>", () => this.toggle(), "Entwicklermenü");
     this.el = h("div", { class: "dbg" }, toggle, this.panel);
     document.body.append(this.el);
+    // Für die Screenshot-Tour: wo steht gerade ein Ballon? (nur mit ?debug=1)
+    (window as unknown as { __lwEnemyPoint: () => [number, number] | null }).__lwEnemyPoint = () => this.session()?.debugEnemyPoint() ?? null;
   }
 
   private toggle(): void {

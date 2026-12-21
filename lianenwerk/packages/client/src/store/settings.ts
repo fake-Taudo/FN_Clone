@@ -15,7 +15,7 @@ export interface Settings {
   ton: { gesamt: number; musik: number; effekte: number; oberflaeche: number; hintergrundStumm: boolean };
   grafik: { qualitaet: Quality; partikel: Particles; wackeln: boolean; bewegungReduzieren: boolean; schadenszahlen: boolean };
   steuerung: { platzieren: PlaceMode; upgradeBestaetigung: UpgradeConfirm; haptik: boolean; kuerzelZeigen: boolean };
-  zugang: { farbenblind: boolean; kontrast: boolean; schrift: FontSize };
+  zugang: { farbenblind: boolean; kontrast: boolean; schrift: FontSize; schichtenPunkte: boolean };
   spiel: { autoStart: boolean; vorlaufZuruecksetzen: boolean; vorlauf: 1 | 2 | 3; rankaTipps: boolean };
 }
 
@@ -25,7 +25,7 @@ export function defaultSettings(env: { reducedMotion?: boolean; touch?: boolean 
     ton: { gesamt: 80, musik: 70, effekte: 80, oberflaeche: 70, hintergrundStumm: true },
     grafik: { qualitaet: "auto", partikel: "normal", wackeln: !env.reducedMotion, bewegungReduzieren: !!env.reducedMotion, schadenszahlen: false },
     steuerung: { platzieren: "ziehen", upgradeBestaetigung: "ab4", haptik: true, kuerzelZeigen: !env.touch },
-    zugang: { farbenblind: false, kontrast: false, schrift: "normal" },
+    zugang: { farbenblind: false, kontrast: false, schrift: "normal", schichtenPunkte: false },
     spiel: { autoStart: false, vorlaufZuruecksetzen: true, vorlauf: 1, rankaTipps: true },
   };
 }
