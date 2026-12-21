@@ -16,7 +16,7 @@ export function gpOfType(c: Content, id: string): number {
   const hit = cache.get(id);
   if (hit !== undefined) return hit;
   const e = c.enemy.get(id);
-  if (!e) throw new Error("Unbekannter Rostling " + id);
+  if (!e) throw new Error("Unbekannter Ballon " + id);
   const g = c.balance.gp;
   let v = e.huelleHp * (1 + g.tempoGewicht * (e.tempo - 1));
   for (const k of e.kinder) v += k.anzahl * gpOfType(c, k.id);

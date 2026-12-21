@@ -1,116 +1,484 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "enemies.schema.json",
-  "title": "Lianenwerk – Rostlinge, Modifikatoren, Wächter, Bosse",
+  "title": "Lianenwerk – Ballons, Modifikatoren, Wächter-Zeppeline, Luftschiffe (Datenfeld „rostlinge“ heißt intern weiter so)",
   "type": "object",
-  "required": ["rostlinge", "modifikatoren", "waechter", "bosse"],
+  "required": [
+    "rostlinge",
+    "modifikatoren",
+    "waechter",
+    "bosse"
+  ],
   "additionalProperties": false,
   "properties": {
-    "rostlinge": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/rostling" } },
-    "modifikatoren": { "type": "array", "items": { "$ref": "#/definitions/modifikator" } },
-    "waechter": { "type": "array", "items": { "$ref": "#/definitions/waechter" } },
-    "bosse": { "type": "array", "items": { "$ref": "#/definitions/boss" } }
+    "rostlinge": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/rostling"
+      }
+    },
+    "modifikatoren": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/modifikator"
+      }
+    },
+    "waechter": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/waechter"
+      }
+    },
+    "bosse": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/boss"
+      }
+    }
   },
   "definitions": {
-    "schadensart": { "enum": ["stich", "wucht", "energie", "hitze", "frost", "saeure", "explosion", "natur"] },
-    "schadensarten": { "type": "array", "items": { "$ref": "#/definitions/schadensart" }, "uniqueItems": true },
-    "farbe": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "schadensart": {
+      "enum": [
+        "stich",
+        "wucht",
+        "energie",
+        "hitze",
+        "frost",
+        "saeure",
+        "explosion",
+        "natur"
+      ]
+    },
+    "schadensarten": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/schadensart"
+      },
+      "uniqueItems": true
+    },
+    "farbe": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
     "kinder": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["id", "anzahl"], "additionalProperties": false,
-        "properties": { "id": { "type": "string", "pattern": "^R\\d\\d$" }, "anzahl": { "type": "integer", "minimum": 1, "maximum": 20 } }
+        "type": "object",
+        "required": [
+          "id",
+          "anzahl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R\\d\\d$"
+          },
+          "anzahl": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
       }
     },
-    "faehigkeit": { "type": "object", "required": ["typ"], "properties": { "typ": { "type": "string", "minLength": 2 } } },
+    "faehigkeit": {
+      "type": "object",
+      "required": [
+        "typ"
+      ],
+      "properties": {
+        "typ": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
     "optik": {
-      "type": "object", "required": ["form", "farbe"], "additionalProperties": false,
-      "properties": { "form": { "type": "string", "minLength": 2 }, "farbe": { "$ref": "#/definitions/farbe" }, "symbol": { "type": "string" } }
+      "type": "object",
+      "required": [
+        "form",
+        "farbe"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 2
+        },
+        "farbe": {
+          "$ref": "#/definitions/farbe"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "muster": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Zweiter Hinweis neben der Farbe (Teil 2, 4.1): ohne, band, punkte, streifen, zickzack, wellen, sterne, blitze"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Material der Immunität (Teil 2, 4.2), z. B. gummi, kachel, kaefig"
+        },
+        "groesse": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2.5,
+          "description": "Faktor für die gezeichnete Größe; der Kollisionsradius bleibt."
+        },
+        "laenge": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Gezeichnete Rumpflänge in Zellen (Zeppeline 1,6–2,2, Luftschiffe 3–4); der Kollisionsradius bleibt."
+        }
+      }
     },
     "rostling": {
       "type": "object",
-      "required": ["id", "name", "huelleHp", "tempo", "kinder", "immun", "resistent", "fliegend", "abRunde", "basisgewicht", "optik", "text"],
+      "required": [
+        "id",
+        "name",
+        "huelleHp",
+        "tempo",
+        "kinder",
+        "immun",
+        "resistent",
+        "fliegend",
+        "abRunde",
+        "basisgewicht",
+        "optik",
+        "text"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^R\\d\\d$" },
-        "name": { "type": "string", "minLength": 3 },
-        "huelleHp": { "type": "integer", "minimum": 1 },
-        "tempo": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
-        "kinder": { "$ref": "#/definitions/kinder" },
-        "immun": { "$ref": "#/definitions/schadensarten" },
-        "resistent": { "$ref": "#/definitions/schadensarten" },
-        "fliegend": { "type": "boolean" },
-        "abRunde": { "type": "integer", "minimum": 1 },
-        "basisgewicht": { "type": "number", "exclusiveMinimum": 0 },
-        "aura": {
-          "type": "object", "required": ["typ", "radius"],
-          "properties": { "typ": { "enum": ["reparatur", "schild", "tarnung", "magnet"] }, "radius": { "type": "number", "exclusiveMinimum": 0 } }
+        "id": {
+          "type": "string",
+          "pattern": "^R\\d\\d$"
         },
-        "faehigkeiten": { "type": "array", "items": { "$ref": "#/definitions/faehigkeit" } },
-        "optik": { "$ref": "#/definitions/optik" },
-        "text": { "type": "string", "minLength": 8 }
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "huelleHp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tempo": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "kinder": {
+          "$ref": "#/definitions/kinder"
+        },
+        "immun": {
+          "$ref": "#/definitions/schadensarten"
+        },
+        "resistent": {
+          "$ref": "#/definitions/schadensarten"
+        },
+        "fliegend": {
+          "type": "boolean"
+        },
+        "abRunde": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "basisgewicht": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aura": {
+          "type": "object",
+          "required": [
+            "typ",
+            "radius"
+          ],
+          "properties": {
+            "typ": {
+              "enum": [
+                "reparatur",
+                "schild",
+                "tarnung",
+                "magnet"
+              ]
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "faehigkeiten": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/faehigkeit"
+          }
+        },
+        "optik": {
+          "$ref": "#/definitions/optik"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 8
+        },
+        "klang": {
+          "$ref": "#/definitions/klang"
+        },
+        "konter": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 110
+        }
       }
     },
     "modifikator": {
       "type": "object",
-      "required": ["id", "name", "abRunde", "proRunde", "max", "gpAufschlag", "text"],
+      "required": [
+        "id",
+        "name",
+        "abRunde",
+        "proRunde",
+        "max",
+        "gpAufschlag",
+        "text"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "enum": ["getarnt", "regenerierend", "gedaempft", "elite"] },
-        "name": { "type": "string", "minLength": 3 },
-        "abRunde": { "type": "integer", "minimum": 1 },
-        "proRunde": { "type": "number", "minimum": 0 },
-        "max": { "type": "number", "minimum": 0, "maximum": 1 },
-        "gpAufschlag": { "type": "number", "minimum": 0 },
-        "intervall": { "type": "number", "exclusiveMinimum": 0 },
-        "hpBonus": { "type": "number", "minimum": 0 },
-        "tempoFaktor": { "type": "number", "exclusiveMinimum": 0 },
-        "text": { "type": "string", "minLength": 8 }
+        "id": {
+          "enum": [
+            "getarnt",
+            "regenerierend",
+            "gedaempft",
+            "elite"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "abRunde": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "proRunde": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gpAufschlag": {
+          "type": "number",
+          "minimum": 0
+        },
+        "intervall": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hpBonus": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tempoFaktor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 8
+        },
+        "klang": {
+          "$ref": "#/definitions/klang"
+        }
       }
     },
     "waechter": {
       "type": "object",
-      "required": ["id", "nummer", "name", "huelleHp", "tempo", "kinder", "fliegend", "faehigkeiten", "optik", "text"],
+      "required": [
+        "id",
+        "nummer",
+        "name",
+        "huelleHp",
+        "tempo",
+        "kinder",
+        "fliegend",
+        "faehigkeiten",
+        "optik",
+        "text"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^W\\d$" },
-        "nummer": { "type": "integer", "minimum": 1 },
-        "name": { "type": "string", "minLength": 3 },
-        "huelleHp": { "type": "integer", "minimum": 1 },
-        "tempo": { "type": "number", "exclusiveMinimum": 0 },
-        "kinder": { "$ref": "#/definitions/kinder" },
-        "fliegend": { "type": "boolean" },
-        "faehigkeiten": { "type": "array", "items": { "$ref": "#/definitions/faehigkeit" } },
-        "optik": { "$ref": "#/definitions/optik" },
-        "text": { "type": "string", "minLength": 8 }
+        "id": {
+          "type": "string",
+          "pattern": "^W\\d$"
+        },
+        "nummer": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "huelleHp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tempo": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kinder": {
+          "$ref": "#/definitions/kinder"
+        },
+        "fliegend": {
+          "type": "boolean"
+        },
+        "faehigkeiten": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/faehigkeit"
+          }
+        },
+        "optik": {
+          "$ref": "#/definitions/optik"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 8
+        },
+        "klang": {
+          "$ref": "#/definitions/klang"
+        },
+        "konter": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 110
+        }
       }
     },
     "boss": {
       "type": "object",
-      "required": ["id", "nummer", "name", "huelleHp", "tempo", "fliegend", "kinder", "warnung", "phasen", "optik"],
+      "required": [
+        "id",
+        "nummer",
+        "name",
+        "huelleHp",
+        "tempo",
+        "fliegend",
+        "kinder",
+        "warnung",
+        "phasen",
+        "optik"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^B\\d$" },
-        "nummer": { "type": "integer", "minimum": 1 },
-        "name": { "type": "string", "minLength": 3 },
-        "huelleHp": { "type": "integer", "minimum": 1 },
-        "tempo": { "type": "number", "exclusiveMinimum": 0 },
-        "fliegend": { "type": "boolean" },
-        "kinder": { "$ref": "#/definitions/kinder" },
-        "warnung": { "type": "string", "minLength": 8, "maxLength": 140 },
-        "optik": { "$ref": "#/definitions/optik" },
+        "id": {
+          "type": "string",
+          "pattern": "^B\\d$"
+        },
+        "nummer": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "huelleHp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tempo": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fliegend": {
+          "type": "boolean"
+        },
+        "kinder": {
+          "$ref": "#/definitions/kinder"
+        },
+        "warnung": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 140
+        },
+        "optik": {
+          "$ref": "#/definitions/optik"
+        },
         "phasen": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["ab", "name", "immun", "resistent", "effekte"], "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "ab",
+              "name",
+              "immun",
+              "resistent",
+              "effekte"
+            ],
+            "additionalProperties": false,
             "properties": {
-              "ab": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-              "name": { "type": "string", "minLength": 2 },
-              "immun": { "$ref": "#/definitions/schadensarten" },
-              "resistent": { "$ref": "#/definitions/schadensarten" },
-              "effekte": { "type": "array", "items": { "$ref": "#/definitions/faehigkeit" } }
+              "ab": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 2
+              },
+              "immun": {
+                "$ref": "#/definitions/schadensarten"
+              },
+              "resistent": {
+                "$ref": "#/definitions/schadensarten"
+              },
+              "effekte": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/faehigkeit"
+                }
+              }
             }
           }
+        },
+        "klang": {
+          "$ref": "#/definitions/klang"
+        },
+        "konter": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 110
+        },
+        "text": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    },
+    "klang": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "klasse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Tonstufe des Platzers (Pentatonik)"
+        },
+        "material": {
+          "type": "string",
+          "description": "Abprall-Klang bei Immunität"
         }
       }
     }

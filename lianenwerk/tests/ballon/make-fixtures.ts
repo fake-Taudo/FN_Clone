@@ -19,7 +19,7 @@ const c = loadContent();
 export function playRound(g: Game): void {
   if (g.phase !== "bau") return;
   g.command({ c: "start", p: "p1" });
-  for (let i = 0; i < 60 * 60 * 5 && g.phase === "kampf"; i++) { g.tick(); g.events.length = 0; }
+  for (let i = 0; i < 60 * 60 * 5 && (g.phase as string) === "kampf"; i++) { g.tick(); g.events.length = 0; }
 }
 
 export function outcome(g: Game) {

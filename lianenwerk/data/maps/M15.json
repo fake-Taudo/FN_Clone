@@ -6,8 +6,8 @@
   "schwierigkeit": "fortgeschritten",
   "level": 33,
   "beschreibung": "Ein Delta mit drei Wasserarmen und einem Mangrovenwald auf Stelzen. Drei Wege kommen über Stege aus dem Wald.",
-  "rankaSatz": "Bei Flut waten die Rostlinge über die Stege. Genau dann zuschlagen!",
-  "besonderheit": "Gezeiten: Alle 60 s steigt das Wasser (12 s Wechsel). Bei Flut stehen die Stege 20 s unter Wasser und Rostlinge darauf sind 20 % langsamer. Flieger stört das nicht.",
+  "rankaSatz": "Bei Flut waten die Ballons über die Stege. Genau dann zuschlagen!",
+  "besonderheit": "Gezeiten: Alle 60 s steigt das Wasser (12 s Wechsel). Bei Flut stehen die Stege 20 s unter Wasser und Ballons darauf sind 20 % langsamer. Flieger stört das nicht.",
   "palette": {
     "boden": "#5FA866",
     "bodenDunkel": "#1B7F4C",

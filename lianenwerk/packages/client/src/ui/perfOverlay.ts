@@ -1,5 +1,6 @@
 // Performance-Overlay (18): mit ?perf=1 in der Adresse. FPS, Frame-Zeit (Mittel und 95. Perzentil),
 // Entitäten, Partikel, Sim-Tick-Zeit, Auflösungsstufe und (wo der Browser es verrät) Speicher.
+import { TEXTS, fill } from "@sim/texts";
 
 export interface PerfInfo {
   enemies: number;
@@ -60,7 +61,7 @@ export class PerfOverlay {
     const lines = [
       `FPS ${fps.toFixed(0)} · Frame Ø ${st.avg.toFixed(1)} ms · P95 ${st.p95.toFixed(1)} ms`,
       info.tickMs < 0 ? "Tick: Server" : `Tick Ø ${info.tickMs.toFixed(2)} ms · Spitze ${info.tickPeakMs.toFixed(2)} ms · ×${info.speed}`,
-      `Rostlinge ${info.enemies} · Geschosse ${info.projectiles} · Türme ${info.towers} · Zonen ${info.zones}`,
+      fill(TEXTS.ui.perf.zeile, { ballons: info.enemies, geschosse: info.projectiles, tuerme: info.towers, zonen: info.zones }),
       `Entitäten ${info.enemies + info.projectiles + info.towers + info.zones} · Partikel ${info.particles}`,
       `Auflösung ≤ ${info.dprCap}× · Qualität ${info.quality}${mem ? ` · Speicher ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ""}`,
     ];

@@ -131,8 +131,8 @@ export class SnapDecoder {
       const id = r.uv(), mask = r.uv();
       let e = m.en.get(id);
       if (mask & B_NEW) { e = { id, unit: r.uv(), x: 0, y: 0, dir: 0, spd: 0, t0: T, flags: 0, hp: 1, z: 0, ex: 0 }; m.en.set(id, e); }
-      if (!e) throw new RangeError("Rostling fehlt im Spiegel: " + id);
-      // Platzt eine Hülle, lebt das Kind unter derselben Id weiter
+      if (!e) throw new RangeError("Ballon fehlt im Spiegel: " + id);
+      // Platzt eine Schicht, lebt das Kind unter derselben Id weiter
       if (mask & B_UNIT) e.unit = r.uv();
       if (mask & B_MOT) { e.x = r.iv() / 100; e.y = r.iv() / 100; e.dir = dAng(r.uv(), DIR_Q); e.spd = r.iv() / 100; e.t0 = T - r.uv(); }
       if (mask & B_FLG) e.flags = r.uv();

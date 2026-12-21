@@ -24,6 +24,12 @@ export const BALLON_TERMS: [string, RegExp][] = [
   ["Durchbruch", /Durchbr[uü]ch/i],
   ["Walze", /Walze/i],
   ["Rostopedia", /Rostopedia/i],
+  ["Altname", new RegExp(B + "(" + [
+    "Schraubling", "Kupferspule", "Zahnling", "Rollbot", "Pendler", "Doppelzahn", "Blitzläufer", "Isolator", "Hitzeschild", "Frostmantel",
+    "Stahlkäfer", "Polsterbot", "Schlackeblock", "Säureglasur", "Rankenpanzer", "Quadro-Drohne", "Rotor-Wächter", "Reparatur-Drohne",
+    "Aegis-Bot", "Chamäleon-Emitter", "Ablenker", "Hüpfbot", "Schwarmmutter", "Walzenpanzer", "Titan-Walze", "Schaltmeister", "Rostabwurf",
+  ].join("|") + ")")],
+  ["Altmodifikator", /Regenerier|Gedämpft|Dämpfung/],
 ];
 /** Altbegriffe aus Teil 3 (Währung). */
 export const BANANEN_TERMS: [string, RegExp][] = [
@@ -58,7 +64,8 @@ function literals(line: string): string[] {
   const out: string[] = [];
   const re = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(code))) out.push(m[1] ?? m[2] ?? m[3] ?? "");
+  // In Vorlagen zählt nur der Text, nicht der Code in ${…} (z. B. wb.rostlinge.length)
+  while ((m = re.exec(code))) out.push(m[1] ?? m[2] ?? (m[3] ?? "").replace(/\$\{[^}]*\}/g, "…"));
   return out;
 }
 
@@ -66,6 +73,7 @@ export function scan(terms: [string, RegExp][]): Hit[] {
   const ex = existsSync(join(HERE, "terms-ausnahmen.json")) ? (JSON.parse(readFileSync(join(HERE, "terms-ausnahmen.json"), "utf8")) as { datei: string; enthaelt: string }[]) : [];
   const hits: Hit[] = [];
   const check = (file: string, line: number, text: string) => {
+    if (/^[a-z0-9_.:\-/]+$/.test(text)) return; // interne ID oder Schlüssel (z. B. „rostlinge“, „durchbruch“)
     for (const [term, re] of terms) {
       if (!re.test(text)) continue;
       if (ex.some((e) => file === e.datei && text.includes(e.enthaelt))) continue;

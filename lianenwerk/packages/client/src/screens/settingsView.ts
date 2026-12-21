@@ -17,7 +17,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   { id: "ton", title: "Ton", icon: "ton", rows: [
     { path: "ton.gesamt", label: "Gesamt", regler: true, probe: "ui_lautstaerke" },
     { path: "ton.musik", label: "Musik", regler: true },
-    { path: "ton.effekte", label: "Effekte", hint: "Türme, Rostlinge, Umwelt.", regler: true, probe: "zerstoeren" },
+    { path: "ton.effekte", label: "Effekte", hint: TEXTS.ui.einstellungen.effekteHinweis, regler: true, probe: "zerstoeren" },
     { path: "ton.oberflaeche", label: "Oberfläche", hint: "Knöpfe, Menüs, Kauf und Verkauf.", regler: true, probe: "ui_bestaetigen" },
     { path: "ton.hintergrundStumm", label: "Ton bei App im Hintergrund stumm" },
   ] },

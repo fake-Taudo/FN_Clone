@@ -8,14 +8,11 @@ import { mapPreview } from "../render/preview";
 import { previewWidth } from "./mapSelect";
 import { profile, store } from "../store/app";
 import { readSave, type SaveFile } from "../store/saves";
+import { TEXTS } from "@sim/texts";
 
 const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
-const FLAVOR: Record<ModeDef["id"], string> = {
-  leicht: "Viel Startkapital, ein dickes Herzbaum-Polster und günstigere Türme. Ideal zum Kennenlernen.",
-  mittel: "Die ausgewogene Werkstatt-Probe: normale Preise, mehr Runden, drei Bosse.",
-  schwer: "Teurere Türme, flinkere Rostlinge, nur 100 Leben und vier Bosse bis Runde 80.",
-};
+const FLAVOR: Record<ModeDef["id"], string> = TEXTS.ui.modi;
 
 export class ModeSelect {
   readonly el: HTMLElement;

@@ -5,9 +5,9 @@
   "stil": "wueste",
   "schwierigkeit": "fortgeschritten",
   "level": 24,
-  "beschreibung": "Alte Grauwerk-Anlagen versinken im Sand, dazwischen liegen Oasen. Zwei Wege führen durch Dünen und Treibsand.",
-  "rankaSatz": "Im Treibsand stecken die Rostlinge fest. Und bei Hitze machen meine Affen Pause!",
-  "besonderheit": "Treibsand: Auf 3 Abschnitten sind Rostlinge 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Oasen für Wasser-Türme.",
+  "beschreibung": "Alte Ankermasten von Grauwerk versinken im Sand, dazwischen liegen Oasen. Zwei Wege führen durch Dünen und Treibsand.",
+  "rankaSatz": "Im Treibsand stecken die Ballons fest. Und bei Hitze machen meine Affen Pause!",
+  "besonderheit": "Treibsand: Auf 3 Abschnitten sind Ballons 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Oasen für Wasser-Türme.",
   "palette": {
     "boden": "#E8C98F",
     "bodenDunkel": "#D2A86A",

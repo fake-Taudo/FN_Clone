@@ -117,7 +117,7 @@ export class MainMenu {
       badge,
       h("div", { class: "mm-inner" },
         h("h1", { class: "mm-logo" }, this.logoCv, h("span", { class: "sr-only", text: "Lianenwerk" })),
-        h("p", { class: "mm-tag", text: "Affen-Techniker verteidigen den Herzbaum gegen die Rostlinge" }),
+        h("p", { class: "mm-tag", text: TEXTS.ui.hauptmenue.slogan }),
         nav,
       ),
       this.ranka.el,

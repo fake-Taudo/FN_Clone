@@ -6,8 +6,8 @@
   "schwierigkeit": "fortgeschritten",
   "level": 36,
   "beschreibung": "Ein nächtlicher Basar mit Laternen, Marktständen und Seidenbändern. Der Weg windet sich durch schmale Gassen.",
-  "rankaSatz": "Im Laternenlicht kann sich kein Rostling verstecken. Bau neben die Laternen!",
-  "besonderheit": "6 Laternen (Radius 2,5): Türme im Lichtkreis erkennen Tarnung, Rostlinge im Lichtkreis sind nie getarnt. Zwei Weichen kürzen durch Seitengassen ab.",
+  "rankaSatz": "Im Laternenlicht kann sich kein Ballon verstecken. Bau neben die Laternen!",
+  "besonderheit": "6 Laternen (Radius 2,5): Türme im Lichtkreis erkennen Tarnung, Ballons im Lichtkreis sind nie getarnt. Zwei Weichen kürzen durch Seitengassen ab.",
   "palette": {
     "boden": "#2A3760",
     "bodenDunkel": "#1E2A4A",

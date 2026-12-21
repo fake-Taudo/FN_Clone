@@ -5,9 +5,9 @@
   "stil": "schrott",
   "schwierigkeit": "experte",
   "level": 39,
-  "beschreibung": "Ein Berg aus ausrangierten Rostlingen und Maschinenteilen. Viel Metall, wenig Platz, und mittendrin ein alter Magnetkran.",
+  "beschreibung": "Hier landen abgestürzte Ballons: Fetzen, Gondeln und verbogene Ankermasten. Viel Gerümpel, wenig Platz, und mittendrin ein alter Magnetkran.",
   "rankaSatz": "Die besten Plätze liegen unter teurem Schrott. Zieht der Kran, staut sich alles!",
-  "besonderheit": "Magnetkran: Alle 70 s zieht der Kran 8 s lang alle Rostlinge in Radius 2 um 1,5 Zellen zurück (Warnung 3 s vorher, Bosse nur halb so weit). 4 teure Schrottberge blockieren die besten Bauplätze.",
+  "besonderheit": "Magnetkran: Alle 70 s zieht der Kran 8 s lang alle Ballons in Radius 2 um 1,5 Zellen zurück (Warnung 3 s vorher, Bosse nur halb so weit). 4 teure Schrottberge blockieren die besten Bauplätze.",
   "palette": {
     "boden": "#5A4E4A",
     "bodenDunkel": "#2B2D42",

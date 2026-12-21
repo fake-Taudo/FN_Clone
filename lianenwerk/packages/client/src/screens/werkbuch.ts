@@ -1,10 +1,11 @@
-// Werkbuch (11.4): Türme, Rostlinge, Wächter und Bosse, Statuseffekte, Schadensarten.
+// Werkbuch (11.4): Türme, Ballons, Wächter-Zeppeline und Luftschiffe, Statuseffekte, Schadensarten.
 // Einträge öffnen sich erst nach Freischaltung bzw. Begegnung; Unbekanntes zeigt Silhouette und „???“.
 // Im Hauptmenü als eigener Bildschirm, in der Partie als Fenster über der Pause.
 import type { Content, UnitDef } from "@sim/content";
 import { hullHpOf, towerPrice, upgradePrice } from "@sim/balance";
 import { computeStats, type Levels } from "@sim/towerStats";
 import { PATHS, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
+import { TEXTS, fill } from "@sim/texts";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
@@ -18,8 +19,10 @@ type Tab = "tuerme" | "rostlinge" | "gegner" | "status" | "arten";
 
 interface Entry { id: string; name: string; known: boolean; img?: string; glyph?: string; color?: string; fresh?: boolean; badge?: string }
 
+const W = TEXTS.ui.werkbuch, BG = TEXTS.begriffe;
+
 const TABS: [Tab, string, string][] = [
-  ["tuerme", "Türme", "zahnrad"], ["rostlinge", "Rostlinge", "kern"], ["gegner", "Wächter & Bosse", "boss"],
+  ["tuerme", "Türme", "zahnrad"], ["rostlinge", W.reiterBallons, "kern"], ["gegner", W.reiterZeppeline, "boss"],
   ["status", "Status", "spezial"], ["arten", "Schadensarten", "explosion"],
 ];
 
@@ -223,9 +226,9 @@ export class Werkbuch {
     ];
   }
 
-  // ---------- Rostlinge, Wächter, Bosse ----------
+  // ---------- Ballons, Wächter-Zeppeline, Luftschiffe ----------
 
-  /** Hülle; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
+  /** Schicht-HP; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
   private hullText(u: UnitDef): string {
     if (u.kind === "rostling") return fmtInt(u.huelleHp);
     const extra = [...this.c.mapDifficulty.values()].filter((d) => d.bossHpFaktor !== 1).map((d) => `${d.name} ${fmtInt(hullHpOf(u, d))}`);
@@ -233,11 +236,11 @@ export class Werkbuch {
   }
 
   private unitDetail(u: UnitDef, known: boolean): HTMLElement[] {
-    const kindName = u.kind === "rostling" ? "Rostling" : u.kind === "waechter" ? `Wächter ${u.nummer}` : `Boss ${u.nummer}`;
+    const kindName = u.kind === "rostling" ? W.artBallon : fill(u.kind === "waechter" ? W.artWaechter : W.artBoss, { n: u.nummer });
     if (!known) {
       return [
         head(h("img", { class: "wb-pic silhouette", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: "" } }), "???", kindName),
-        h("p", { class: "wb-locked", html: icon("schloss") + `<span>${u.kind === "boss" ? "Besiege diesen Boss, um seinen Eintrag zu öffnen." : "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht."}</span>` }),
+        h("p", { class: "wb-locked", html: icon("schloss") + `<span>${u.kind === "boss" ? W.bossGesperrt : W.ungesehen}</span>` }),
       ];
     }
     const text = u.kind === "rostling" ? this.c.enemy.get(u.id)!.text : u.kind === "waechter" ? this.c.guardians.find((g) => g.id === u.id)!.text : this.c.bosses.find((b) => b.id === u.id)!.warnung;
@@ -246,7 +249,7 @@ export class Werkbuch {
       h("p", { text }),
     ];
     const rows: [string, string, string][] = [
-      ["herz", "Hülle", this.hullText(u)],
+      ["herz", BG.schichtHp, this.hullText(u)],
       ["vorlauf", "Tempo", num(u.tempo) + " Zellen/s"],
       ["flieger", "Fliegt", u.fliegend ? "ja" : "nein"],
     ];
@@ -280,7 +283,7 @@ export class Werkbuch {
         const imm = p.immun.length ? `Immun: ${joinDe(p.immun.map((a) => DMG_NAME[a]))}.` : "Keine feste Immunität.";
         const res = p.resistent.length ? ` Halber Schaden durch ${joinDe(p.resistent.map((a) => DMG_NAME[a]))}.` : "";
         out.push(h("section", { class: "wb-phase" },
-          h("h5", {}, h("span", { class: "wb-phase-n", text: String(i + 1) }), p.name, h("small", { text: i === 0 ? "volle Hülle" : `unter ${Math.round(p.ab * 100)} %` })),
+          h("h5", {}, h("span", { class: "wb-phase-n", text: String(i + 1) }), p.name, h("small", { text: i === 0 ? W.volleSchicht : `unter ${Math.round(p.ab * 100)} %` })),
           h("p", { text: imm + res }),
           fx.length ? h("ul", { class: "wb-tips" }, ...fx.map((t) => h("li", { text: t }))) : null,
         ));
@@ -331,7 +334,7 @@ export class Werkbuch {
       head(glyph, DMG_NAME[a], "Schadensart"),
       h("p", { text: DMG_INFO[a] }),
       h("h4", { class: "wb-sub", html: icon("immun") + "<span>Prallt ab an</span>" }),
-      h("p", { text: immune.length ? names(immune) : "Kein gewöhnlicher Rostling ist immun." }),
+      h("p", { text: immune.length ? names(immune) : W.keinImmun }),
     ];
     if (resist.length) out.push(h("h4", { class: "wb-sub", text: "Halber Schaden bei" }), h("p", { text: names(resist) }));
     out.push(h("h4", { class: "wb-sub", text: "Deine Türme mit dieser Art" }), h("p", { text: towers.length ? joinDe(towers.map((t) => t.name)) : "Noch keiner freigeschaltet." }));

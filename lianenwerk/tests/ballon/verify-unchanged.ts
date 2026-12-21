@@ -22,6 +22,8 @@ function arg(name: string, def: string): string {
 export const BASE_REF = arg("base", process.env.BASE_REF || "origin/claude/keen-davinci-svrfqe");
 
 /** Felder der Gegnerdaten, die Teil 2 ändern darf (reine Darstellung). */
+/** Kennung: ein Wort ohne Leerzeichen, beginnt klein. Sichtbare Einzelwörter beginnen groß oder sind Wörter wie „ja“. */
+const IDENT = /^[a-z][A-Za-z0-9_.:\/-]*$/;
 const FREE_ENEMY = new Set(["name", "text", "warnung", "optik", "klang", "konter"]);
 /** Gegner-Datei: nur Teil-2-Felder frei, alles andere streng. Teil 3 ändert keine Gegnerdaten. */
 const STRICT = new Set(["data/enemies.json"]);
@@ -32,6 +34,14 @@ function baseFile(path: string): unknown | null {
   } catch {
     return null;
   }
+}
+
+/** Enthält der Teilbaum nur Texte (keine Zahlen, Schalter oder Kennungen)? */
+function textOnly(v: unknown): boolean {
+  if (typeof v === "string") return !IDENT.test(v);
+  if (Array.isArray(v)) return v.every(textOnly);
+  if (v && typeof v === "object") return Object.values(v).every(textOnly);
+  return false;
 }
 
 function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolean): void {
@@ -51,13 +61,15 @@ function cmp(a: unknown, b: unknown, path: string, out: string[], strict: boolea
     for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
       if (k.startsWith("_")) continue;
       if (strict && FREE_ENEMY.has(k)) continue;
-      if (!(k in A)) { out.push(`${path}.${k}: neu`); continue; }
+      // Neue reine Textabschnitte (z. B. Glossar in texts.de.json) sind erlaubt, neue Zahlen oder Schalter nicht
+      if (!(k in A)) { if (strict || !textOnly(B[k])) out.push(`${path}.${k}: neu`); continue; }
       if (!(k in B)) { out.push(`${path}.${k}: entfernt`); continue; }
       cmp(A[k], B[k], `${path}.${k}`, out, strict);
     }
     return;
   }
-  if (typeof a === "string" && !strict) return; // Texte in anderen Dateien sind frei
+  // Texte in anderen Dateien sind frei, Kennungen nicht (ein Wort, klein beginnend, z. B. „ignoriertAblenker“, „rostlingkopf“)
+  if (typeof a === "string" && !strict && !(IDENT.test(a) || IDENT.test(String(b)))) return;
   if (a !== b) out.push(`${path}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`);
 }
 

@@ -46,6 +46,7 @@ export const ART_CHART: Record<DamageType, string> = {
 };
 
 const SVGNS = "http://www.w3.org/2000/svg";
+const BG = TEXTS.begriffe, RS = TEXTS.ui.ergebnis;
 function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, ...kids: (SVGElement | string)[]): SVGElementTagNameMap[K] {
   const el = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
@@ -173,7 +174,7 @@ export class ResultsView {
         tile("runde", "Erreichte Runde", `${reached} / ${r.runden}`),
         tile("uhr", "Dauer", fmtDuration(this.o.playTime)),
         tile("herz", "Leben übrig", `${fmtInt(r.leben)} / ${fmtInt(r.startLeben)}`),
-        tile("kern", "Hüllen zerstört", fmtInt(r.stats.huellen)),
+        tile("kern", BG.schichtenGeplatzt, fmtInt(r.stats.huellen)),
       ),
     );
   }
@@ -304,7 +305,7 @@ export class ResultsView {
     const max = { schaden: 1, huellen: 1, geholfen: 1, gesendet: 1 };
     for (const x of rows) for (const k of Object.keys(max) as (keyof typeof max)[]) max[k] = Math.max(max[k], x[k]);
     const cols: { k: keyof typeof max; label: string; ic: string }[] = [
-      { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: "Hüllen", ic: "kern" },
+      { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: BG.schichten, ic: "kern" },
       { k: "geholfen", label: "Geholfene Upgrades", ic: "stern" }, { k: "gesendet", label: "Kerne verteilt", ic: "senden" },
     ];
     const table = h("div", { class: "tm-grid", attrs: { role: "table", "aria-label": "Beiträge je Spieler" } },
@@ -335,7 +336,7 @@ export class ResultsView {
         h("div", {},
           h("p", { class: "rs-bubble", text: quote }),
           h("p", { class: "rs-mvp-name" }, h("b", { text: def.name }), ` · Stufen ${lv.A}-${lv.B}-${lv.C}${m.verkauft ? " · verkauft" : ""}`),
-          h("p", { class: "rs-mvp-nums", text: `${fmtInt(m.schaden)} Schaden · ${fmtInt(m.huellen)} Hüllen` }),
+          h("p", { class: "rs-mvp-nums", text: fill(RS.mvpZeile, { schaden: fmtInt(m.schaden), schichten: fmtInt(m.huellen) }) }),
         ),
       ),
     );
@@ -414,8 +415,8 @@ export class ResultsView {
     if (!top.length) return null;
     const max = top[0].n;
     return h("section", { class: "rs-kills" },
-      h("h3", { html: icon("kern") + `<span>Zerstörte Hüllen <b>${fmtInt(this.o.report.stats.huellen)}</b></span>` }),
-      hbars(top.map((k) => ({ img: this.o.enemyIcon(k.unit), name: this.c.units.get(k.unit)?.name || k.unit, value: k.n, text: fmtInt(k.n), k: k.n / max })), "Hüllen"),
+      h("h3", { html: icon("kern") + `<span>${BG.geplatzteSchichten} <b>${fmtInt(this.o.report.stats.huellen)}</b></span>` }),
+      hbars(top.map((k) => ({ img: this.o.enemyIcon(k.unit), name: this.c.units.get(k.unit)?.name || k.unit, value: k.n, text: fmtInt(k.n), k: k.n / max })), BG.schichten),
     );
   }
 
@@ -438,8 +439,8 @@ export class ResultsView {
   private leakCard(): HTMLElement {
     const r = this.o.report;
     const causes = leakCauses(this.c, r);
-    const head = h("h3", { html: icon("herz") + `<span>Durchbrüche <b>${fmtInt(r.stats.durchbrueche)} Leben</b></span>` });
-    if (!causes.length) return h("section", { class: "rs-leaks clean" }, head, h("p", { class: "rs-none", text: "Kein einziger Durchbruch. Der Herzbaum ist stolz auf dich." }));
+    const head = h("h3", { html: icon("herz") + `<span>${fill(RS.landungenKopf, { n: fmtInt(r.stats.durchbrueche) })}</span>` });
+    if (!causes.length) return h("section", { class: "rs-leaks clean" }, head, h("p", { class: "rs-none", text: RS.keineLandung }));
     const n = Math.max(r.ergebnis === "sieg" ? r.runden : r.runde, ...causes.map((x) => x.runde));
     const per = leaksPerRound(r.stats, n);
     const chart = columnChart(per, (i) => {
@@ -564,7 +565,7 @@ export class ResultsView {
       ["Runde", `${r.ergebnis === "sieg" ? r.runden : r.runde} / ${r.runden}`],
       ["Dauer", fmtDuration(this.o.playTime)],
       ["Leben", `${r.leben} / ${r.startLeben}`],
-      ["Hüllen", fmtInt(r.stats.huellen)],
+      [BG.schichten, fmtInt(r.stats.huellen)],
     ];
     tiles.forEach(([l, v], i) => {
       const x = 80 + (i % 2) * 470, y = 340 + Math.floor(i / 2) * 170;
@@ -581,7 +582,7 @@ export class ResultsView {
       g.textAlign = "left";
       g.fillStyle = sub; g.font = F(500, 32); g.fillText("Wertvollster Turm", 310, y + 60);
       g.fillStyle = ink; g.font = F(700, 52); g.fillText(def.name, 310, y + 120);
-      g.fillStyle = sub; g.font = F(500, 34); g.fillText(`${fmtInt(mvp.schaden)} Schaden · ${fmtInt(mvp.huellen)} Hüllen`, 310, y + 170);
+      g.fillStyle = sub; g.font = F(500, 34); g.fillText(fill(RS.mvpZeile, { schaden: fmtInt(mvp.schaden), schichten: fmtInt(mvp.huellen) }), 310, y + 170);
     }
     const top = rankTowers(r, 5);
     const max = top[0]?.schaden || 1;

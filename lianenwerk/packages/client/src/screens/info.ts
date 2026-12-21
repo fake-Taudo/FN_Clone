@@ -4,6 +4,7 @@ import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { APP_VERSION, OPEN_FIELD, OPERATOR } from "../appInfo";
 import { PREFIX } from "../store/storage";
+import { TEXTS } from "@sim/texts";
 
 type Tab = "info" | "datenschutz" | "impressum";
 
@@ -69,7 +70,7 @@ function field(v: string): HTMLElement {
 function about(): HTMLElement[] {
   return [
     sec("Lianenwerk",
-      p("Im Dschungel von Lianenwerk haben Affen-Techniker eine Werkstatt aus Lianen, Zahnrädern und Bambus gebaut. Die Rostlinge aus Grauwerk wollen den Herzbaum erreichen. Baue Türme, rüste sie auf und halte sie auf."),
+      p(TEXTS.ui.info.geschichte1 + " " + TEXTS.ui.info.geschichte2),
       h("p", { class: "info-meta" }, h("b", { text: "Version " }), APP_VERSION),
     ),
     sec("Credits",

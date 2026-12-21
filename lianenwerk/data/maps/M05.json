@@ -6,8 +6,8 @@
   "schwierigkeit": "mittel",
   "level": 6,
   "beschreibung": "Drei Terrassenebenen im Nebelwald. Zwei Wege kommen von oben und kreuzen sich einmal auf einer Überführung.",
-  "rankaSatz": "Wenn es regnet, rutschen die Rostlinge. Und Feuer geht aus, denk dran!",
-  "besonderheit": "Regen: Alle 90 s regnet es 12 s lang. Rostlinge sind dann 5 % langsamer, Brennen erlischt sofort.",
+  "rankaSatz": "Wenn es regnet, rutschen die Ballons. Und Feuer geht aus, denk dran!",
+  "besonderheit": "Regen: Alle 90 s regnet es 12 s lang. Ballons sind dann 5 % langsamer, Brennen erlischt sofort.",
   "palette": {
     "boden": "#1B7F4C",
     "bodenDunkel": "#0F5C37",

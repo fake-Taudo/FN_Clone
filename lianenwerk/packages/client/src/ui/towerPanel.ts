@@ -215,7 +215,7 @@ export class TowerPanel {
     }
     if (foot.childElementCount) b.append(foot);
     b.append(h("div", { class: "tp-stats" },
-      h("span", { html: `Hüllen <b>${fmtInt(v.counters.huellen)}</b>` }),
+      h("span", { html: `${TEXTS.begriffe.schichten} <b>${fmtInt(v.counters.huellen)}</b>` }),
       h("span", { html: `Schaden <b>${fmtInt(v.counters.schaden)}</b>` }),
       h("span", { html: `${icon("kern")}<b>${fmtInt(v.counters.kerne)}</b>` }),
     ));

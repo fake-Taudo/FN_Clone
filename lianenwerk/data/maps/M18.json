@@ -6,8 +6,8 @@
   "schwierigkeit": "experte",
   "level": 42,
   "beschreibung": "Baumhäuser, Hängebrücken und Seilbahnen in der Krone des Herzwalds. Zwischen den Baumkronen klaffen tiefe Lücken.",
-  "rankaSatz": "In der Seilbahn hängen Rostlinge in der Luft. Da helfen nur Türme mit Blick nach oben!",
-  "besonderheit": "2 Seilbahn-Abschnitte: Rostlinge in der Gondel zählen als fliegend, Boden-Effekte wirken dort nicht. In den Lücken zwischen den Kronen kann man nicht bauen.",
+  "rankaSatz": "In der Seilbahn hängen Ballons in der Luft. Da helfen nur Türme mit Blick nach oben!",
+  "besonderheit": "2 Seilbahn-Abschnitte: Ballons in der Gondel zählen als fliegend, Boden-Effekte wirken dort nicht. In den Lücken zwischen den Kronen kann man nicht bauen.",
   "palette": {
     "boden": "#3E9A55",
     "bodenDunkel": "#1B7F4C",

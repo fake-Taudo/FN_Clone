@@ -5,9 +5,9 @@
   "stil": "hauptwerk",
   "schwierigkeit": "experte",
   "level": 48,
-  "beschreibung": "Die Zentrale von Grauwerk: Förderbänder, Dampf, Portale und rote Warnlichter. Drei Wege führen ins Herz der Fabrik.",
+  "beschreibung": "Die Ballonwerft von Grauwerk: Füllhallen, Gasleitungen, Ankermasten und rote Warnlichter. Hier startet die größte Flotte.",
   "rankaSatz": "Das Hauptwerk! Wird ein Boss wütend, heulen die Sirenen. Gemeinsam schaffen wir das!",
-  "besonderheit": "Förderbänder: markierte Abschnitte machen Rostlinge 30 % schneller oder langsamer. Ein Portalpaar wirft Rostlinge quer durch die Halle. Alarm: Bei jedem Boss-Phasenwechsel sind alle Rostlinge 6 s lang 10 % schneller.",
+  "besonderheit": "Förderbänder: markierte Abschnitte machen Ballons 30 % schneller oder langsamer. Ein Portalpaar wirft Ballons quer durch die Halle. Alarm: Bei jedem Boss-Phasenwechsel sind alle Ballons 6 s lang 10 % schneller.",
   "palette": {
     "boden": "#5E6678",
     "bodenDunkel": "#3B4152",
@@ -178,7 +178,7 @@
     {
       "id": "h3",
       "typ": "maschinenblock",
-      "name": "Maschinenblock",
+      "name": "Gasbehälter",
       "position": [26.5, 13],
       "radius": 0.85,
       "preis": 1400
@@ -186,7 +186,7 @@
     {
       "id": "h4",
       "typ": "maschinenblock",
-      "name": "Maschinenblock",
+      "name": "Gasbehälter",
       "position": [18.1, 4.9],
       "radius": 0.85,
       "preis": 1250
@@ -194,7 +194,7 @@
     {
       "id": "h5",
       "typ": "maschinenblock",
-      "name": "Maschinenblock",
+      "name": "Gasbehälter",
       "position": [6.5, 6.9],
       "radius": 0.85,
       "preis": 1050
@@ -202,7 +202,7 @@
     {
       "id": "h6",
       "typ": "maschinenblock",
-      "name": "Maschinenblock",
+      "name": "Gasbehälter",
       "position": [3, 14.6],
       "radius": 0.85,
       "preis": 900

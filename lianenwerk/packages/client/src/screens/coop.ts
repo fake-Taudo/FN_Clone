@@ -14,6 +14,7 @@ import { lookOf, shapeSvg } from "../ui/coopBar";
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { rankaSvg } from "../ui/ranka";
+import { TEXTS, fill } from "@sim/texts";
 
 export interface CoopHubDeps {
   app: HTMLElement;
@@ -28,7 +29,7 @@ export interface CoopHubDeps {
 }
 
 const BEUTE_TEXT: Record<Beute, { name: string; text: string }> = {
-  verursacher: { name: "Verursacher", text: "Kerne gehen an den Besitzer des Turms, der die Hülle zerstört." },
+  verursacher: { name: "Verursacher", text: TEXTS.ui.koop.verursacher },
   geteilt: { name: "Gleichmäßig geteilt", text: "Kerne werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher." },
 };
 
@@ -326,7 +327,7 @@ class LobbyScreen {
           h("li", { text: "Jeder hat eigene Kerne. Mit „Kerne senden“ hilfst du Mitspielern aus." }),
           h("li", { text: "Türme gehören dem, der sie baut (Ring in deiner Farbe). Mit „Mitspieler dürfen helfen“ dürfen andere dort aufrüsten." }),
           h("li", { text: "Nur der Host startet Runden und bestimmt Vorlauf, Pause und Auto-Start. Alle anderen zeigen mit „Bereit“, dass sie so weit sind." }),
-          h("li", { text: "Mehr Spieler, mehr Rostlinge. Der Herzbaum gehört allen: Fällt er, verlieren alle." }),
+          h("li", { text: TEXTS.ui.koop.mehrSpieler }),
           h("li", { text: "Verbindung weg? Deine Türme sind 2 Minuten geschützt, dann werden sie herrenlos und der Host kann sie übernehmen." }),
         )),
       this.toastEl,
@@ -453,7 +454,7 @@ class LobbyScreen {
       h("label", { class: "lb-field" }, h("span", { text: "Karte" }), mapSel),
       h("div", { class: "lb-field" }, h("span", { text: "Modus" }), modeRow),
       h("div", { class: "lb-field" }, h("span", { text: "Beute" }), beuteRow, h("small", { text: BEUTE_TEXT[room.settings.beute].text })),
-      h("p", { class: "lb-note", text: mode ? `${mode.runden} Runden · ${mode.leben} Leben · ${mode.startKerne} Start-Kerne je Spieler. Mehr Spieler bringen mehr Rostlinge.` : "" }));
+      h("p", { class: "lb-note", text: mode ? fill(TEXTS.ui.koop.lobbyNotiz, { runden: mode.runden, leben: mode.leben, start: mode.startKerne }) : "" }));
   }
 
   private renderActions(room: RoomView): void {

@@ -1,6 +1,6 @@
 // HUD in der Partie (13.2): Leben, Kerne, Runde; Pause, Vorlauf, Auto-Start, Info; Los!-Knopf mit Vorschau.
 import type { Content } from "@sim/content";
-import { fill, tooltip } from "@sim/texts";
+import { fill, tooltip, TEXTS } from "@sim/texts";
 import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
@@ -202,7 +202,7 @@ export class HudView {
     if (pv.immun.length) add(icon("immun"), "Immunitäten: " + pv.immun.map((x) => DMG_NAME[x]).join(", "), "warn");
     if (pv.spezial) add(icon("spezial"), "Spezialrunde: " + FAMILY_NAME[pv.spezial]);
     // Aufgeklappte Liste
-    this.chipList.append(h("div", { class: "cl-head", text: `${running ? "Diese" : "Nächste"} Runde ${round}: ${pv.count} Rostlinge` }));
+    this.chipList.append(h("div", { class: "cl-head", text: fill(running ? TEXTS.ui.hud.vorschauDiese : TEXTS.ui.hud.vorschauNaechste, { runde: round, n: pv.count }) }));
     for (const t of pv.typen) {
       this.chipList.append(h("div", { class: "cl-row" }, h("img", { attrs: { src: this.enemyIcon(t.id), alt: "" } }), h("span", { text: this.c.units.get(t.id)?.name || t.id }), h("b", { text: "×" + t.anzahl })));
     }

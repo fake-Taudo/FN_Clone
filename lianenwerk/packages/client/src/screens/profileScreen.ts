@@ -6,6 +6,7 @@ import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { towerIconUrl } from "../ui/sprites";
+import { TEXTS, fill } from "@sim/texts";
 
 const MODES = [["leicht", "Leicht"], ["mittel", "Mittel"], ["schwer", "Schwer"]] as const;
 
@@ -101,7 +102,7 @@ export class ProfileScreen {
       ["spielen", "Partien", fmtInt(st.partien)],
       ["pokal", "Siege", fmtInt(st.siege)],
       ["flagge", "Niederlagen", fmtInt(st.niederlagen) + (st.aufgegeben ? ` (+${fmtInt(st.aufgegeben)} aufgegeben)` : "")],
-      ["kern", "Zerstörte Hüllen", fmtInt(st.huellen)],
+      ["kern", TEXTS.begriffe.geplatzteSchichten, fmtInt(st.huellen)],
       ["zahnrad", "Meistgenutzter Turm", towerName],
       ["karte", "Lieblingskarte", fav ? this.c.map.get(fav)?.name || fav : "noch keine"],
       ["runde", "Beste Runde", st.besteRunde ? fmtInt(st.besteRunde) : "–"],
@@ -127,7 +128,7 @@ export class ProfileScreen {
 
     // Werkbuch
     const wb = p.werkbuch;
-    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>Werkbuch: ${wb.rostlinge.length}/${this.c.enemies.length} Rostlinge, ${wb.waechter.length}/${this.c.guardians.length} Wächter, ${wb.bosse.length}/${this.c.bosses.length} Bosse</span>` }));
+    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(TEXTS.ui.profil.werkbuch, { ballons: wb.rostlinge.length, ballonsMax: this.c.enemies.length, waechter: wb.waechter.length, waechterMax: this.c.guardians.length, bosse: wb.bosse.length, bosseMax: this.c.bosses.length })}</span>` }));
   }
 
   private nameEditor(current: string): HTMLElement {

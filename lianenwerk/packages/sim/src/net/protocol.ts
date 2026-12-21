@@ -61,7 +61,7 @@ export const QUICK_CHAT: string[] = [
   "Ich rüste auf.",
   "Wer hat Kerne übrig?",
   "Bereit!",
-  "Achtung, Durchbruch!",
+  "Achtung, Landung!",
   "Schick mir Hilfe hierher!",
   "Ich räume das Hindernis weg.",
   "Super Team!",

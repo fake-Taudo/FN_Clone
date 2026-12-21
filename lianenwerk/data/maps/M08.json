@@ -5,9 +5,9 @@
   "stil": "vulkan",
   "schwierigkeit": "fortgeschritten",
   "level": 13,
-  "beschreibung": "Ein Grauwerk-Werk im Krater eines Vulkans: Lava, Stahlstege und Rauch. Zwei Wege treffen sich vor dem Lavakanal.",
+  "beschreibung": "Eine Grauwerk-Füllstation im Krater eines Vulkans: Lava, Stahlstege und heiße Gasleitungen. Zwei Wege treffen sich vor dem Lavakanal.",
   "rankaSatz": "Wenn die Warnlampe blinkt, fließt gleich Lava über den Steg. Heiß, heiß, heiß!",
-  "besonderheit": "Lavafluss: Alle 60 s fließt 8 s lang Lava über den markierten Wegabschnitt (Warnung 3 s vorher). Rostlinge darauf erleiden alle 0,5 s 1 Hitzeschaden, Hitze-Immune nicht. Lavabecken sind unbebaubar.",
+  "besonderheit": "Lavafluss: Alle 60 s fließt 8 s lang Lava über den markierten Wegabschnitt (Warnung 3 s vorher). Ballons darauf erleiden alle 0,5 s 1 Hitzeschaden, Hitze-Immune nicht. Lavabecken sind unbebaubar.",
   "palette": {
     "boden": "#3B3D52",
     "bodenDunkel": "#2B2D42",

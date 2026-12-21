@@ -37,7 +37,7 @@
           "id": { "enum": ["anfaenger", "mittel", "fortgeschritten", "experte"] },
           "name": { "type": "string", "minLength": 3 },
           "budgetFaktor": { "type": "number", "exclusiveMinimum": 0 },
-          "bossHpFaktor": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Faktor auf die Hülle von Wächtern und Bossen." }
+          "bossHpFaktor": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Faktor auf die Schicht-HP von Wächter-Zeppelinen und Luftschiffen." }
         }
       }
     }

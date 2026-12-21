@@ -6,8 +6,8 @@
   "schwierigkeit": "anfaenger",
   "level": 4,
   "beschreibung": "Das Dorf der Kolonie mit Werkstätten, Seilbahn-Masten und Lagerhallen aus Bambus und Kupfer. Hinter dem Tor teilt sich der Weg um die große Werkhalle.",
-  "rankaSatz": "Willkommen zu Hause! Pass auf die Weiche auf, die Rostlinge nehmen beide Wege.",
-  "besonderheit": "Eine Weiche: Die Rostlinge nehmen abwechselnd den oberen und den unteren Weg. Die Seilbahn im Hintergrund fährt nur zur Zierde.",
+  "rankaSatz": "Willkommen zu Hause! Pass auf die Weiche auf, die Ballons nehmen beide Wege.",
+  "besonderheit": "Eine Weiche: Die Ballons nehmen abwechselnd den oberen und den unteren Weg. Die Seilbahn im Hintergrund fährt nur zur Zierde.",
   "palette": {
     "boden": "#7FCB5B",
     "bodenDunkel": "#1B7F4C",

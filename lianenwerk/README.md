@@ -1,18 +1,18 @@
 # Lianenwerk
 
-2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Rostlinge des Konzerns Grauwerk. Solo und im Koop für bis zu vier Spieler, auf Deutsch, ohne Konto, ohne Werbung. Grafik, Klänge und Musik entstehen vollständig im Browser.
+2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Ballonflotten des Konzerns Grauwerk. Solo und im Koop für bis zu vier Spieler, auf Deutsch, ohne Konto, ohne Werbung. Grafik, Klänge und Musik entstehen vollständig im Browser.
 
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Rostling-Typen, 4 Wächter, 4 Bosse mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
 ## Steuerung
 
 | Maus und Tastatur | Touch |
 |---|---|
 | Turm aus der Bauleiste ziehen oder anklicken und aufs Feld klicken; `Q`–`I` wählen die sichtbaren Türme | Turm aus der Bauleiste ziehen oder antippen und den Bauplatz antippen |
-| Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Rostling zeigt seine Werte |
+| Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Ballon zeigt seine Schichten |
 | `Leertaste` Runde starten bzw. Vorlauf, `F` Vorlauf ×1/×2/×3, `A` Auto-Start | Knöpfe oben rechts und „Los!“ unten links |
 | `Z` `X` `C` Upgrade Pfad A/B/C, `Tab` Zielmodus, `V` Fähigkeit, `Entf` verkaufen | Im Turm-Panel |
 | `1`–`9` Fähigkeiten-Gruppen, `[` `]` Kategorie der Bauleiste, `H` Werkbuch | |
@@ -77,7 +77,7 @@ BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs
 - `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und auf dem Koop-Server)
 - `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, binäre Delta-Snapshots
 - `packages/client` – Rendering (Canvas), Oberfläche, Eingabe, Audio
-- `data` – Türme, Rostlinge, Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
+- `data` – Türme, Ballons (`enemies.json`), Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
 - `tools` – Validatoren, Kartengenerator, Balance-Simulator (`balance`), Leistungsmessung (`perf`), Browser-Tests (`ui`), Fortschrittsseite
 - `tests` – Vitest-Tests; `tests/screenshots` Referenzbilder der UI-Tests
 - `DECISIONS.md` – Entscheidungen mit Begründung und Originalitäts-Prüfprotokoll
