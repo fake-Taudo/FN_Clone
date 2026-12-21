@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T12:59:39.426Z",
+  "aktualisiert": "2026-12-21T12:59:59.447Z",
   "phasen": [
     {
       "id": 1,
@@ -540,6 +540,11 @@
     {
       "zeit": "2026-12-18T12:54:15.263Z",
       "text": "Phase 9 fertig: zentrale Texte (70 Ladetipps, 87 Ranka-Sprüche, 39 Hinweise), Ranka in Partie und Menü, Tutorial in 9 Schritten, VFX-Katalog mit Boss-Warnmarkern und Zeitlupe, Boss-Auftritt, Münzbogen, weiche Übergänge. 348 Tests grün."
+    },
+    {
+      "zeit": "2026-12-21T12:59:59.447Z",
+      "text": "Phase 10 fertig: Balance-Bericht (10 von 12 Zellen im Ziel), Abnahme-Checkliste, 397/397 Tests, UI-Test, 30-min-Soak ohne Fehler. Offen: Bildrate auf echtem Handy, Koop-Server online.",
+      "commit": "f6fc26d"
     }
   ]
 }
