@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T18:36:11.921Z",
+  "aktualisiert": "2026-12-21T19:07:36.216Z",
   "phasen": [
     {
       "id": 1,
@@ -386,7 +386,7 @@
         },
         {
           "text": "Spezial-Ballons, Auren, Status",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Wächter-Zeppeline und Luftschiffe",
@@ -584,7 +584,7 @@
   "tests": {
     "gruen": 399,
     "gesamt": 399,
-    "stand": "2026-12-21T18:36:11.896Z"
+    "stand": "2026-12-21T19:07:36.193Z"
   },
   "ziellinie": [
     {
@@ -716,6 +716,11 @@
       "zeit": "2026-12-21T18:36:11.921Z",
       "text": "Ballon-Umbau Phase 3: neue Ballon-Grafik der Basiskette (Birnenform, Sensorauge, Etikett, Körbchen, Ballast), Platzen mit Gummifetzen und Plopp, Schichtenleiter in der Info-Blase, Rundenvorschau in Außenfarbe, Katalogseite mit Graustufen- und Lasttest (400 Ballons 56 Bilder/s).",
       "commit": "270b8a4"
+    },
+    {
+      "zeit": "2026-12-21T19:07:36.216Z",
+      "text": "Ballon-Umbau Phase 4: Spezial-Ballons mit eigenen Materialien und Immunitäts-Abzeichen, Anbauten für Flieger, Unterstützer und Schwergewichte, neue Auren (Schirmkuppel, Nebelring, Pflaster, Magnet), Status-Optik am Ballon, Flieger in eigener Ebene; 400 Ballons 60 Bilder/s",
+      "commit": "eff438b"
     }
   ]
 }
