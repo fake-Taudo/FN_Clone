@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T12:59:59.447Z",
+  "aktualisiert": "2026-12-21T16:36:10.944Z",
   "phasen": [
     {
       "id": 1,
@@ -361,6 +361,162 @@
           "erledigt": true
         }
       ]
+    },
+    {
+      "id": 11,
+      "name": "Ballon-Umbau (Teil 2)",
+      "ergebnis": "Aus Rostlingen werden Ballons, Wächter-Zeppeline und Luftschiffe – gleiche Zahlen, neuer Look, Klang und Texte. Branch ballon-umbau.",
+      "status": "aktiv",
+      "aufgaben": [
+        {
+          "text": "Bestandsaufnahme, Prüfskripte, Vorher-Screenshots",
+          "erledigt": true
+        },
+        {
+          "text": "Begriffe und Texte zentralisieren",
+          "erledigt": false
+        },
+        {
+          "text": "Namen und Daten der Ballons",
+          "erledigt": false
+        },
+        {
+          "text": "Basiskette, Schichten, Platzen, Katalogseite",
+          "erledigt": false
+        },
+        {
+          "text": "Spezial-Ballons, Auren, Status",
+          "erledigt": false
+        },
+        {
+          "text": "Wächter-Zeppeline und Luftschiffe",
+          "erledigt": false
+        },
+        {
+          "text": "Klang: Platzer, Abprallen, Zeppeline",
+          "erledigt": false
+        },
+        {
+          "text": "Ballonkunde, Tutorial, Karten, Ranka",
+          "erledigt": false
+        },
+        {
+          "text": "QA, run-all und Abschlussbericht",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Bananen und Plantage (Teil 3)",
+      "ergebnis": "Kerne heißen Bananen; neuer Turm T28 Bananenplantage mit Bank, Ernte und Markt. Branch bananen-system.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Bestandsaufnahme und Regressionstest",
+          "erledigt": false
+        },
+        {
+          "text": "Währung umbenennen",
+          "erledigt": false
+        },
+        {
+          "text": "Daten und Simulation der Plantage",
+          "erledigt": false
+        },
+        {
+          "text": "Netzwerk und Speichern",
+          "erledigt": false
+        },
+        {
+          "text": "Bedienung: Einsammeln, Panel, Bauleiste",
+          "erledigt": false
+        },
+        {
+          "text": "Look und Klang",
+          "erledigt": false
+        },
+        {
+          "text": "Balancing und Bot „Farmer“",
+          "erledigt": false
+        },
+        {
+          "text": "Texte, Werkbuch, Hinweise, Statistik",
+          "erledigt": false
+        },
+        {
+          "text": "QA, run-all und Abschlussbericht",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "UI-Überarbeitung (Teil 4)",
+      "ergebnis": "Hub-Menü, Turmleiste mit allen Türmen, Moos-Panels, Hochformat-Dock fürs iPad. Branch ui-overhaul.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Bestandsaufnahme und Vorher-Screenshots",
+          "erledigt": false
+        },
+        {
+          "text": "Fundament: Tokens, Komponenten, Icons, Katalog",
+          "erledigt": false
+        },
+        {
+          "text": "HUD und Bauleiste (Quer- und Hochformat)",
+          "erledigt": false
+        },
+        {
+          "text": "Turm-Panel (Seitenpanel und Sheet)",
+          "erledigt": false
+        },
+        {
+          "text": "Hauptmenü, Kartenwahl, Web-App",
+          "erledigt": false
+        },
+        {
+          "text": "Endbildschirme und Profil",
+          "erledigt": false
+        },
+        {
+          "text": "Werkbuch, Pause, Einstellungen, Koop",
+          "erledigt": false
+        },
+        {
+          "text": "Feinschliff, Barrierefreiheit, Leistung",
+          "erledigt": false
+        },
+        {
+          "text": "QA und Abschlussbericht",
+          "erledigt": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Gesamtabnahme",
+      "ergebnis": "Alle Tests gemeinsam, Playwright-Spieltest, Gesamtbericht; Merge nach Freigabe durch Paul.",
+      "status": "offen",
+      "aufgaben": [
+        {
+          "text": "Gemeinsamer Testlauf",
+          "erledigt": false
+        },
+        {
+          "text": "Spieltest in Playwright",
+          "erledigt": false
+        },
+        {
+          "text": "docs/gesamt-abschlussbericht.md",
+          "erledigt": false
+        },
+        {
+          "text": "Freigabe und Merge durch Paul",
+          "erledigt": false
+        }
+      ]
     }
   ],
   "inhalte": [
@@ -545,6 +701,11 @@
       "zeit": "2026-12-21T12:59:59.447Z",
       "text": "Phase 10 fertig: Balance-Bericht (10 von 12 Zellen im Ziel), Abnahme-Checkliste, 397/397 Tests, UI-Test, 30-min-Soak ohne Fehler. Offen: Bildrate auf echtem Handy, Koop-Server online.",
       "commit": "f6fc26d"
+    },
+    {
+      "zeit": "2026-12-21T16:36:10.944Z",
+      "text": "Gesamtprompt gelesen (Teil 2–4). Ballon-Umbau Phase 0: Bestandsaufnahme, Prüfskripte (verify-unchanged, Sim-Fingerabdruck, Altstand) und Vorher-Screenshots auf Branch ballon-umbau.",
+      "commit": "b8ff0f4"
     }
   ]
 }
