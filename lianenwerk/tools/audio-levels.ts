@@ -113,7 +113,7 @@ async function measureInPage(): Promise<Result> {
     t.variant = { boss: true, shift: 0 };
     t.setLevels(layerLevels(1, "kampf"), 0, 0.05);
     t.schedule(0, 4.5);
-    const ids = ["turm_T05", "turm_T12", "turm_T22", "huelle_1", "huelle_2", "zerstoeren", "explosion", "grosse_explosion", "einschlag", "blitzbogen", "durchbruch", "boss_intro", "faehigkeit_T13"];
+    const ids = ["turm_T05", "turm_T12", "turm_T22", "platzen_1", "platzen_2", "knattern", "letzte_schicht", "abprallen", "explosion", "grosse_explosion", "einschlag", "blitzbogen", "durchbruch", "luftschiff_intro", "faehigkeit_T13"];
     let played = 0;
     for (let i = 0; i < 120; i++) if (e.play(ids[i % ids.length], { x: (i * 7) % 32, width: 32, delay: (i / 120) * 3 })) played++;
     out.stress = { played, ...measure(await ctx.startRendering(), 0.2) };

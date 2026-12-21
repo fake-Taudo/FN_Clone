@@ -18,6 +18,9 @@ export interface AuraDef {
   anteil?: number;
 }
 
+/** Klang (Teil 2, Kapitel 6): Güteklasse 1–8 bestimmt die Platz-Tonhöhe, das Material den Abprall-Klang. */
+export interface UnitKlang { klasse: number; material?: string }
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -33,6 +36,7 @@ export interface EnemyDef {
   faehigkeiten?: { typ: string; [k: string]: unknown }[];
   /** Darstellung (Teil 2, Tabelle 4.1): Muster der Basiskette, Material der Spezial-Ballons, Größenfaktor. */
   optik: { form: string; farbe: string; symbol?: string; muster?: string; material?: string; groesse?: number };
+  klang?: UnitKlang;
   text: string;
 }
 
@@ -59,6 +63,7 @@ export interface GuardianDef {
   fliegend: boolean;
   faehigkeiten: { typ: string; [k: string]: unknown }[];
   optik: { form: string; farbe: string; laenge?: number };
+  klang?: UnitKlang;
   text: string;
 }
 
@@ -81,6 +86,7 @@ export interface BossDef {
   warnung: string;
   phasen: BossPhaseDef[];
   optik: { form: string; farbe: string; laenge?: number };
+  klang?: UnitKlang;
 }
 
 export interface EnemiesFile {
