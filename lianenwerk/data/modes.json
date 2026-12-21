@@ -9,7 +9,7 @@
    "kostenFaktor": 0.85,
    "verkauf": 0.8,
    "tempoFaktor": 0.95,
-   "budgetFaktor": 0.8,
+   "budgetFaktor": 1.0,
    "kerneFaktor": 1.1,
    "waechter": [
     10,
@@ -50,11 +50,11 @@
    "runden": 80,
    "leben": 100,
    "startKerne": 550,
-   "kostenFaktor": 1.1,
+   "kostenFaktor": 1.05,
    "verkauf": 0.6,
    "tempoFaktor": 1.05,
    "budgetFaktor": 1.15,
-   "kerneFaktor": 0.9,
+   "kerneFaktor": 0.95,
    "waechter": [
     10,
     30,
@@ -74,22 +74,26 @@
   {
    "id": "anfaenger",
    "name": "Anfänger",
-   "budgetFaktor": 0.9
+   "budgetFaktor": 0.8,
+   "bossHpFaktor": 1.0
   },
   {
    "id": "mittel",
    "name": "Mittel",
-   "budgetFaktor": 1.0
+   "budgetFaktor": 0.8,
+   "bossHpFaktor": 0.9
   },
   {
    "id": "fortgeschritten",
    "name": "Fortgeschritten",
-   "budgetFaktor": 1.1
+   "budgetFaktor": 2.2,
+   "bossHpFaktor": 3.6
   },
   {
    "id": "experte",
    "name": "Experte",
-   "budgetFaktor": 1.25
+   "budgetFaktor": 2.6,
+   "bossHpFaktor": 4.75
   }
  ]
 }

@@ -60,6 +60,8 @@ export class Enemy {
   weakT = 0; weakPct = 0.15;
   haltT = 0; haltCd = 0;
   revT = 0;
+  /** Sperren gegen Dauer-Zurückwerfen (Rückstoß bzw. erneuter Rückwärtslauf erst danach). */
+  pushCd = 0; revCd = 0;
   revealT = 0;
   camoAuraT = 0;
   auraOffT = 0;
@@ -134,7 +136,7 @@ export class Enemy {
     this.markT = this.stickyT = this.stickySlow = this.stickyPct = this.weakT = 0;
     this.stickyUndamp = this.stickySeal = false;
     this.markBonus = 1; this.weakPct = 0.15;
-    this.haltT = this.haltCd = this.revT = 0;
+    this.haltT = this.haltCd = this.revT = this.pushCd = this.revCd = 0;
     this.revealT = this.camoAuraT = this.auraOffT = this.jumpBlockT = this.shieldHits = this.shieldRenew = 0;
     this.inShieldAura = false;
     this.fieldSlow = this.fieldMarkT = this.inZoneSlow = 0; this.auraRadF = 1; this.fieldTime = 0; this.jumpSpeed = 0; this.healAcc = 0; this.passed = []; this.inField = false;

@@ -15,14 +15,14 @@ export function endurance(speed = 3): EnduranceResult {
   const host = new SimHost(c, { mapId: "M10", modeId: "schwer", runSeed: 8080, players: [{ id: "p", name: "Dauer", farbe: "#fff" }] });
   const g = host.game;
   g.players[0].kerne = 1e9;
-  // Gemischte Abwehr mit Erkennung, stark genug für 80 Runden mit echten Leben
+  // Gemischte Abwehr mit Erkennung, voll ausgebaut (5/2), stark genug für 80 Runden mit echten Leben
   const kinds = ["T09", "T13", "T17", "T21", "T23", "T06", "T16", "T19", "T11", "T07", "T27", "T12", "T14", "T03"];
   let k = 0;
   for (const s of pickSpots(g, c.tower.get("T03")!, 36, 4)) {
     const id = kinds[k++ % kinds.length];
     const r = g.command({ c: "place", p: "p", tower: id, x: s.x, y: s.y });
     if (!r.ok) continue;
-    for (const p of ["A", "A", "A", "B", "B"] as const) g.command({ c: "upgrade", p: "p", id: r.id!, path: p });
+    for (const p of ["A", "A", "A", "A", "A", "B", "B"] as const) g.command({ c: "upgrade", p: "p", id: r.id!, path: p });
   }
   g.command({ c: "auto", p: "p", on: true });
   host.speed = speed;

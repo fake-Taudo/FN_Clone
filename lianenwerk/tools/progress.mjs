@@ -6,7 +6,7 @@
 //   node tools/progress.mjs task <phase> <nr|Text> [ja|nein]   Aufgabe abhaken (Nummer ab 1)
 //   node tools/progress.mjs zahl <id> <ist>            Inhaltszähler setzen (z. B. tuerme 3)
 //   node tools/progress.mjs tests <gruen> <gesamt>     Testergebnis setzen
-//   node tools/progress.mjs ziel <nr> [ja|nein]        Punkt der Ziellinie abhaken
+//   node tools/progress.mjs ziel <nr> [ja|nein] ["Hinweis"]   Punkt der Ziellinie abhaken, optional mit Hinweis ("" entfernt ihn)
 //   node tools/progress.mjs zeigen                     Kurzübersicht ausgeben
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -55,6 +55,7 @@ switch (cmd) {
   case "ziel": {
     const d = p.ziellinie[Number(args[0]) - 1] || fail("Punkt " + args[0] + " gibt es nicht.");
     d.erledigt = yes(args[1]);
+    if (args[2] !== undefined) { if (args[2]) d.hinweis = args[2]; else delete d.hinweis; }
     break;
   }
   case "zeigen":

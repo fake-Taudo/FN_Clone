@@ -104,6 +104,9 @@ ul.tasks li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:sta
 .box{width:24px;height:24px;border:3px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;margin-top:1px}
 li.ok .box{background:var(--jungle)}
 li.ok .t{color:var(--ink-soft);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(43,45,66,.35)}
+/* Hinweis zu einem Punkt: inline-block, damit die Durchstreichung nicht übergreift */
+.t .hint{display:inline-block;width:100%;margin-top:2px;font-size:14px;color:var(--ink)}
+.t .hint::before{content:"Hinweis: ";font-weight:700}
 
 /* Phasen */
 ol.phases{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -251,7 +254,7 @@ footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   function share(p){ var a = p.aufgaben || []; if (!a.length) return p.status === "fertig" ? 1 : 0; var n = 0; a.forEach(function(t){ if (t.erledigt) n++; }); return p.status === "fertig" ? 1 : n / a.length; }
   function taskList(list){
     return list.map(function(t){
-      return '<li class="' + (t.erledigt ? "ok" : "") + '"><span class="box">' + (t.erledigt ? CHECK : "") + '</span><span class="t">' + esc(t.text) + (t.erledigt ? '<span class="sr"> (erledigt)</span>' : "") + "</span></li>";
+      return '<li class="' + (t.erledigt ? "ok" : "") + '"><span class="box">' + (t.erledigt ? CHECK : "") + '</span><span class="t">' + esc(t.text) + (t.erledigt ? '<span class="sr"> (erledigt)</span>' : "") + (t.hinweis ? '<span class="hint">' + esc(t.hinweis) + "</span>" : "") + "</span></li>";
     }).join("");
   }
   function logItem(l){

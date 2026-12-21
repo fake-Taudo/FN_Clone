@@ -374,7 +374,7 @@ function netFlash(g: Game, t: Tower, ids: number[], dauer: number, iv: number, d
 
 export function capFor(g: Game, e: Enemy): number {
   const frac = e.def.kind === "boss" ? 0.15 : 0.25;
-  return Math.max(1, Math.floor(e.def.huelleHp * frac));
+  return Math.max(1, Math.floor((e.def.kind === "rostling" ? e.def.huelleHp : e.hpMax) * frac));
 }
 
 /** Markier-Netz (T01 C4): Markierung springt auf bis zu n Rostlinge in der Nähe. */

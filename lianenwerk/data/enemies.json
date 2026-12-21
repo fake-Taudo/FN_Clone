@@ -715,7 +715,7 @@
    "id": "W1",
    "nummer": 1,
    "name": "Torwächter",
-   "huelleHp": 120,
+   "huelleHp": 38,
    "tempo": 0.9,
    "kinder": [
     {
@@ -741,7 +741,7 @@
    "id": "W2",
    "nummer": 2,
    "name": "Seilwächter",
-   "huelleHp": 700,
+   "huelleHp": 170,
    "tempo": 1.0,
    "kinder": [
     {
@@ -770,7 +770,7 @@
    "id": "W3",
    "nummer": 3,
    "name": "Bauwächter",
-   "huelleHp": 3200,
+   "huelleHp": 1700,
    "tempo": 0.95,
    "kinder": [
     {
@@ -801,7 +801,7 @@
    "id": "W4",
    "nummer": 4,
    "name": "Schaltwächter",
-   "huelleHp": 11000,
+   "huelleHp": 4500,
    "tempo": 1.05,
    "kinder": [
     {
@@ -848,7 +848,7 @@
    "id": "B1",
    "nummer": 1,
    "name": "Der Walzenkönig",
-   "huelleHp": 900,
+   "huelleHp": 100,
    "tempo": 0.55,
    "fliegend": false,
    "kinder": [
@@ -860,7 +860,7 @@
    "warnung": "Der Walzenkönig rollt an! Panzer gegen Stich und Wucht. Zeit für Funken und Feuer.",
    "phasen": [
     {
-     "ab": 1.0,
+     "ab": 1,
      "name": "Panzerung",
      "immun": [
       "stich",
@@ -870,7 +870,7 @@
      "effekte": []
     },
     {
-     "ab": 0.7,
+     "ab": 0.85,
      "name": "Rostabwurf",
      "immun": [],
      "resistent": [
@@ -929,7 +929,7 @@
    "id": "B2",
    "nummer": 2,
    "name": "Der Netzweber",
-   "huelleHp": 3000,
+   "huelleHp": 600,
    "tempo": 0.7,
    "fliegend": true,
    "kinder": [
@@ -1012,7 +1012,7 @@
    "id": "B3",
    "nummer": 3,
    "name": "Der Schmelzer",
-   "huelleHp": 9000,
+   "huelleHp": 3400,
    "tempo": 0.6,
    "fliegend": false,
    "kinder": [
@@ -1108,7 +1108,7 @@
    "id": "B4",
    "nummer": 4,
    "name": "Der Aufseher",
-   "huelleHp": 25000,
+   "huelleHp": 9000,
    "tempo": 0.65,
    "fliegend": false,
    "kinder": [

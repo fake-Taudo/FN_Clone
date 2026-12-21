@@ -2,6 +2,8 @@
 // im OfflineAudioContext von Chromium, misst Spitzenpegel bzw. Kurzzeit-Effektivwert und vergleicht mit den
 // Zielpegeln aus packages/client/src/audio/mix.ts. Danach ein Stresstest über die ganze Kette (Busse, Hall,
 // Kompressor, Limiter): Kampfmusik im Boss-Modus plus 120 Effekte in 3 s dürfen nie übersteuern.
+// Zuletzt die Unterscheidbarkeit der 27 Turmklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
+// jeder Klang muss trotz Zufallsvariation näher an sich selbst liegen als an jedem anderen Turm.
 //
 // Aufruf: npm run audio:pegel             prüfen (Fehler, wenn eine Korrektur um mehr als 1 dB abweicht)
 //         npm run audio:pegel -- --write  Korrekturen neu messen und nach audio/levels.ts schreiben
@@ -119,6 +121,113 @@ async function measureInPage(): Promise<Result> {
   return out;
 }
 
+interface Voice { id: string; v: number[] }
+
+/**
+ * Läuft im Browser: rendert jeden Turmklang (`turm_T01` … `turm_T27`) fünfmal mit der Zufallsvariation des
+ * Spiels (Tonhöhe ±4 %, Zufallsquelle) und beschreibt jede Aufnahme durch einen Merkmalsvektor:
+ * Spektralprofil in 24 Bändern (80 Hz – 16 kHz), Lautstärkeverlauf der ersten 0,6 s in 20 Stücken und
+ * Verlauf des Klangschwerpunkts in 8 Stücken. Alle Werte liegen etwa zwischen 0 und 1.
+ */
+async function towerVoicesInPage(): Promise<Voice[]> {
+  const imp = (p: string) => import(/* @vite-ignore */ p);
+  const { Synth } = await imp("/src/audio/synth.ts");
+  const { SFX } = await imp("/src/audio/sfx.ts");
+  const { pitchJitter } = await imp("/src/audio/mix.ts");
+  const SR = 44100, N = 1024, HOP = 256, BANDS = 24, ENV = 20, CEN = 8;
+  let seed = 23;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const hann = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  const edges = Array.from({ length: BANDS + 1 }, (_, i) => 80 * Math.pow(16000 / 80, i / BANDS));
+  const binOf = (f: number) => Math.min(N / 2, Math.round((f * N) / SR));
+  const fft = (re: Float64Array, im: Float64Array) => {
+    for (let i = 1, j = 0; i < N; i++) {
+      let b = N >> 1;
+      for (; j & b; b >>= 1) j ^= b;
+      j ^= b;
+      if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const a = (-2 * Math.PI) / len;
+      for (let i = 0; i < N; i += len) {
+        for (let k = 0; k < len / 2; k++) {
+          const wr = Math.cos(a * k), wi = Math.sin(a * k);
+          const xr = re[i + k + len / 2] * wr - im[i + k + len / 2] * wi;
+          const xi = re[i + k + len / 2] * wi + im[i + k + len / 2] * wr;
+          re[i + k + len / 2] = re[i + k] - xr; im[i + k + len / 2] = im[i + k] - xi;
+          re[i + k] += xr; im[i + k] += xi;
+        }
+      }
+    }
+  };
+  const ids = Object.keys(SFX).filter((id) => /^turm_T\d\d$/.test(id)).sort();
+  const out: Voice[] = [];
+  for (const id of ids) {
+    const def = SFX[id];
+    for (let k = 0; k < 5; k++) {
+      const len = Math.round(SR * (Math.max(def.dur, 0.6) + 0.3));
+      const ctx = new OfflineAudioContext(1, len, SR);
+      const g = ctx.createGain();
+      g.connect(ctx.destination);
+      def.fn(new Synth(ctx), g, 0.01, { pitch: pitchJitter(k / 4), param: 0, r: rnd });
+      const d = (await ctx.startRendering()).getChannelData(0);
+      const frames: { band: number[]; rms: number; cen: number }[] = [];
+      for (let s = 0; s + N <= d.length; s += HOP) {
+        const re = new Float64Array(N), im = new Float64Array(N);
+        let e = 0;
+        for (let i = 0; i < N; i++) { re[i] = d[s + i] * hann[i]; e += d[s + i] * d[s + i]; }
+        fft(re, im);
+        const band: number[] = [];
+        let num = 0, den = 0;
+        for (let b = 0; b < BANDS; b++) {
+          let p = 0;
+          for (let i = binOf(edges[b]); i < Math.max(binOf(edges[b]) + 1, binOf(edges[b + 1])); i++) p += re[i] * re[i] + im[i] * im[i];
+          band.push(p);
+          num += p * b; den += p;
+        }
+        frames.push({ band, rms: Math.sqrt(e / N), cen: den > 0 ? num / den / (BANDS - 1) : 0 });
+      }
+      const db = (x: number, ref: number) => Math.max(-60, 10 * Math.log10(Math.max(x, 1e-30) / ref)) / 60 + 1;
+      const tot = new Array(BANDS).fill(0);
+      for (const f of frames) for (let b = 0; b < BANDS; b++) tot[b] += f.band[b];
+      const maxBand = Math.max(...tot);
+      const maxRms = Math.max(...frames.map((f) => f.rms));
+      const per = Math.max(1, Math.floor((0.6 * SR) / HOP / ENV));
+      const env = Array.from({ length: ENV }, (_, i) => {
+        const part = frames.slice(i * per, (i + 1) * per);
+        return db(part.reduce((a, f) => a + f.rms * f.rms, 0) / Math.max(1, part.length), maxRms * maxRms);
+      });
+      // Schwerpunkt nur über den hörbaren Teil (bis 40 dB unter der lautesten Stelle)
+      const loud = frames.filter((f) => f.rms > maxRms * 0.01);
+      const cen = Array.from({ length: CEN }, (_, i) => {
+        const part = loud.slice(Math.floor((i * loud.length) / CEN), Math.max(Math.floor((i * loud.length) / CEN) + 1, Math.floor(((i + 1) * loud.length) / CEN)));
+        const w = part.reduce((a, f) => a + f.rms, 0);
+        return w > 0 ? part.reduce((a, f) => a + f.cen * f.rms, 0) / w : 0;
+      });
+      out.push({ id, v: [...tot.map((x) => db(x, maxBand)), ...env, ...cen] });
+    }
+  }
+  return out;
+}
+
+/**
+ * Unterscheidbarkeit (Abnahme 19.2 „27 Turmklänge unterscheidbar“): Jede Aufnahme muss der eigenen
+ * Zufallsvariation näher liegen als jeder Aufnahme eines anderen Turms. Gibt die knappsten Fälle zurück.
+ */
+function checkTowerVoices(voices: Voice[]): { towers: number; worst: { id: string; other: string; ratio: number }[] } {
+  const dist = (a: number[], b: number[]) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));
+  const ids = [...new Set(voices.map((x) => x.id))];
+  const res = ids.map((id) => {
+    const own = voices.filter((x) => x.id === id);
+    let ownMax = 0;
+    for (const a of own) for (const b of own) ownMax = Math.max(ownMax, dist(a.v, b.v));
+    let best = { other: "", d: Infinity };
+    for (const a of own) for (const b of voices) if (b.id !== id) { const d = dist(a.v, b.v); if (d < best.d) best = { other: b.id, d }; }
+    return { id, other: best.other, ratio: best.d / Math.max(ownMax, 1e-9) };
+  });
+  return { towers: ids.length, worst: res.sort((a, b) => a.ratio - b.ratio).slice(0, 5) };
+}
+
 function tableSrc(name: string, t: Record<string, number>): string {
   const keys = Object.keys(t).sort();
   const rows = keys.map((k) => `  ${/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : JSON.stringify(k)}: ${t[k]},`);
@@ -176,6 +285,12 @@ async function main(): Promise<void> {
     console.log(`roh – Effekt-Spitzen ${Math.min(...res.sfx.map((m) => m.peak)).toFixed(1)} … ${Math.max(...res.sfx.map((m) => m.peak)).toFixed(1)} dB, Musik-Streuung ${spread(res.songs.filter((m) => !m.id.startsWith("STINGER")).map((m) => m.rms - (SONG_TRIM_DB[m.id] ?? 0))).toFixed(1)} dB`);
     console.log(`Stresstest (ganze Kette, alle Regler 100 %): ${res.stress.played} Klänge, Spitze ${res.stress.peak.toFixed(2)} dBFS, Effektivwert ${res.stress.rms.toFixed(1)} dB`);
     if (res.stress.nan) problems.push("Stresstest: ungültige Werte");
+
+    const tv = checkTowerVoices(await page.evaluate(towerVoicesInPage));
+    console.log(`Turmklänge: ${tv.towers} geprüft, je 5 Varianten. Knappste Fälle (Abstand zum nächsten fremden Klang / Streuung der eigenen Varianten):`);
+    for (const w of tv.worst) console.log(`  ${w.id} ↔ ${w.other}: ${w.ratio.toFixed(2)}`);
+    if (tv.towers !== 27) problems.push(`Turmklänge: ${tv.towers} statt 27`);
+    for (const w of tv.worst) if (w.ratio <= 1) problems.push(`${w.id} ist von ${w.other} nicht sicher zu unterscheiden (${w.ratio.toFixed(2)})`);
 
     if (write) {
       const src = readHeader() + tableSrc("SFX_TRIM_DB", sfxTrim) + tableSrc("LOOP_TRIM_DB", loopTrim) + tableSrc("SONG_TRIM_DB", songTrim);

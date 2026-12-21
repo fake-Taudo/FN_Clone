@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MemoryKV, PREFIX, Store, exportAll, importAll } from "../packages/client/src/store/storage";
 import { SETTINGS_KEY, SETTINGS_VERSION, SettingsStore, defaultSettings, migrateSettings } from "../packages/client/src/store/settings";
 import { knownVersion } from "../packages/client/src/store/known";
+import { autoQualityStep, type AutoQuality } from "../packages/client/src/game/quality";
 
 const base = defaultSettings();
 
@@ -102,5 +103,52 @@ describe("Lokale Daten", () => {
     expect(st.write("einstellungen", { schemaVersion: 1, viel: "x".repeat(100) })).toEqual({ ok: false, grund: "voll" });
     expect(new Store(null).write("a", 1)).toEqual({ ok: false, grund: "gesperrt" });
     expect(seen).toEqual(["voll"]);
+  });
+});
+
+describe("Qualitätsautomatik (18)", () => {
+  const fresh = (): AutoQuality => ({ slowT: 0, dprCap: 3, density: 1 });
+  const run = (q: AutoQuality, fps: number, n: number, enabled = true, dpr = 3) => {
+    let lowered = 0;
+    for (let i = 0; i < n; i++) if (autoQualityStep(q, fps, enabled, dpr)) lowered++;
+    return lowered;
+  };
+
+  it("3 s unter 40 FPS senken Auflösung und Partikel um eine Stufe", () => {
+    const q = fresh();
+    expect(run(q, 30, 5)).toBe(0); // 2,5 s reichen nicht
+    expect(run(q, 30, 1)).toBe(1);
+    expect(q).toEqual({ slowT: 0, dprCap: 2, density: 0.7 });
+    expect(run(q, 30, 6)).toBe(1);
+    expect(q.dprCap).toBe(1.5);
+    expect(run(q, 30, 6)).toBe(1);
+    expect(q).toEqual({ slowT: 0, dprCap: 1, density: 0.4 });
+    expect(run(q, 10, 30)).toBe(0); // Untergrenze erreicht
+  });
+
+  it("ein flüssiges Fenster setzt die Zählung zurück", () => {
+    const q = fresh();
+    run(q, 35, 5);
+    autoQualityStep(q, 58, true, 3);
+    expect(q.slowT).toBe(0);
+    expect(run(q, 35, 5)).toBe(0);
+    expect(q.dprCap).toBe(3);
+  });
+
+  it("feste Qualität in den Einstellungen schaltet die Automatik ab", () => {
+    const q = fresh();
+    expect(run(q, 12, 40, false)).toBe(0);
+    expect(q.dprCap).toBe(3);
+    expect(q.density).toBe(1);
+  });
+
+  it("die erste Stufe wirkt auch auf Geräten mit kleiner Pixeldichte", () => {
+    const q = fresh();
+    run(q, 30, 6, true, 2);
+    expect(q.dprCap).toBe(1.5);
+    // Pixeldichte 1: nur noch die Partikel lassen sich senken
+    const one = fresh();
+    expect(run(one, 30, 30, true, 1)).toBe(2);
+    expect(one.density).toBe(0.4);
   });
 });

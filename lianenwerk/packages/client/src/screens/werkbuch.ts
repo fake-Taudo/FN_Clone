@@ -2,7 +2,7 @@
 // Einträge öffnen sich erst nach Freischaltung bzw. Begegnung; Unbekanntes zeigt Silhouette und „???“.
 // Im Hauptmenü als eigener Bildschirm, in der Partie als Fenster über der Pause.
 import type { Content, UnitDef } from "@sim/content";
-import { towerPrice, upgradePrice } from "@sim/balance";
+import { hullHpOf, towerPrice, upgradePrice } from "@sim/balance";
 import { computeStats, type Levels } from "@sim/towerStats";
 import { PATHS, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
 import { profile } from "../store/app";
@@ -225,6 +225,13 @@ export class Werkbuch {
 
   // ---------- Rostlinge, Wächter, Bosse ----------
 
+  /** Hülle; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
+  private hullText(u: UnitDef): string {
+    if (u.kind === "rostling") return fmtInt(u.huelleHp);
+    const extra = [...this.c.mapDifficulty.values()].filter((d) => d.bossHpFaktor !== 1).map((d) => `${d.name} ${fmtInt(hullHpOf(u, d))}`);
+    return fmtInt(u.huelleHp) + (extra.length ? ` (${extra.join(", ")})` : "");
+  }
+
   private unitDetail(u: UnitDef, known: boolean): HTMLElement[] {
     const kindName = u.kind === "rostling" ? "Rostling" : u.kind === "waechter" ? `Wächter ${u.nummer}` : `Boss ${u.nummer}`;
     if (!known) {
@@ -239,7 +246,7 @@ export class Werkbuch {
       h("p", { text }),
     ];
     const rows: [string, string, string][] = [
-      ["herz", "Hülle", fmtInt(u.huelleHp)],
+      ["herz", "Hülle", this.hullText(u)],
       ["vorlauf", "Tempo", num(u.tempo) + " Zellen/s"],
       ["flieger", "Fliegt", u.fliegend ? "ja" : "nein"],
     ];

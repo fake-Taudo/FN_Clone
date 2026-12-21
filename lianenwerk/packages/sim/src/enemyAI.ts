@@ -115,6 +115,8 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.haltT > 0) e.haltT -= dt;
   if (e.haltCd > 0) e.haltCd -= dt;
   if (e.revT > 0) e.revT -= dt;
+  if (e.pushCd > 0) e.pushCd -= dt;
+  if (e.revCd > 0) e.revCd -= dt;
   if (e.auraOffT > 0) e.auraOffT -= dt;
   if (e.jumpBlockT > 0) e.jumpBlockT -= dt;
   if (e.shieldRenew > 0) e.shieldRenew -= dt;

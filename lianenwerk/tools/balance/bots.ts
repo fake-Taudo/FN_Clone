@@ -9,6 +9,7 @@ import type { Tower } from "../../packages/sim/src/entities";
 import { canUpgradePath, towerPrice, upgradePrice } from "../../packages/sim/src/balance";
 import { computeStats, type TowerStats } from "../../packages/sim/src/towerStats";
 import { Rng } from "../../packages/sim/src/rng";
+import { FOOTPRINT } from "../../packages/sim/src/map";
 import type { DamageType, PathId, TowerDef } from "../../packages/sim/src/types";
 import type { RoundPreview } from "../../packages/sim/src/waves";
 import { buffShare, powerAt, powerTable } from "./power";
@@ -34,12 +35,20 @@ interface Totals { power: number; detect: number; air: number; s: number; z: num
 interface BossEntry { art: DamageType; z: number; len: number; detect: boolean; tid?: number }
 /** Bereitschaft, ab der ein Boss als sicher gilt. */
 const BOSS_SAFE = 1.3;
+/** Eröffnung: Der erste Turm kostet höchstens diesen Anteil der Kerne. */
+const OPENING_SHARE = 0.5;
 
 export abstract class Bot {
   readonly samples: Sample[] = [];
   protected spotCache = new Map<string, { x: number; y: number; w: number }[]>();
   protected previews = new Map<number, RoundPreview | null>();
   protected lenCache = new Map<string, number>();
+  /** Freie Plätze je Platzliste und Abdeckung je Wegpunkt; gültig, solange sich die Türme nicht ändern (towerVersion). */
+  private freeCache = new Map<string, { x: number; y: number; w: number }[]>();
+  private covCache: Uint16Array | null = null;
+  /** Türme nach 1×1-Zellen, für die Belegt-Prüfung der Bauplätze. */
+  private towerGrid: Map<number, Tower[]> | null = null;
+  private cacheVersion = -1;
   protected rng: Rng;
   /** Kerne, die dieser Bot je Turmtyp ausgegeben hat (für den Bericht: Turm-Nutzung). */
   readonly spent = new Map<string, number>();
@@ -79,6 +88,65 @@ export abstract class Bot {
       this.lenCache.set(key, v);
     }
     return v;
+  }
+
+  private syncCaches(): void {
+    if (this.cacheVersion === this.g.towerVersion) return;
+    this.cacheVersion = this.g.towerVersion;
+    this.freeCache.clear();
+    this.covCache = null;
+    this.towerGrid = null;
+  }
+
+  /** Steht an (x, y) schon ein Turm im Weg (gleiche Regel wie Map.checkPlacement)? */
+  protected occupied(x: number, y: number, r: number): boolean {
+    if (!this.towerGrid) {
+      this.towerGrid = new Map();
+      for (const t of this.g.towers) {
+        const k = Math.floor(t.x) + Math.floor(t.y) * 64;
+        const b = this.towerGrid.get(k);
+        if (b) b.push(t); else this.towerGrid.set(k, [t]);
+      }
+    }
+    const cx = Math.floor(x), cy = Math.floor(y);
+    for (let gy = cy - 2; gy <= cy + 2; gy++) {
+      for (let gx = cx - 2; gx <= cx + 2; gx++) {
+        const b = this.towerGrid.get(gx + gy * 64);
+        if (b) for (const t of b) if (Math.hypot(x - t.x, y - t.y) < t.r + r - 1e-6) return true;
+      }
+    }
+    return false;
+  }
+
+  /** Wie viele (nicht unterstützende) Türme jeden Wegpunkt erreichen. */
+  protected coverage(): Uint16Array {
+    this.syncCaches();
+    if (!this.covCache) {
+      const cov = new Uint16Array(this.samples.length);
+      for (const t of this.g.towers) {
+        if (this.isSupport(t.def)) continue;
+        const r2 = t.stats.reichweite ** 2;
+        for (let i = 0; i < this.samples.length; i++) {
+          const s = this.samples[i];
+          if ((s.x - t.x) ** 2 + (s.y - t.y) ** 2 <= r2) cov[i]++;
+        }
+      }
+      this.covCache = cov;
+    }
+    return this.covCache;
+  }
+
+  /** Plätze aus spotsFor, die gerade kein Turm belegt (Weg, Gelände, Hindernisse sind dort schon geprüft). */
+  protected freeSpots(def: TowerDef, range: number): { x: number; y: number; w: number }[] {
+    this.syncCaches();
+    const key = `${def.platzierung}:${def.fussabdruck}:${Math.min(range, 12).toFixed(1)}`;
+    let list = this.freeCache.get(key);
+    if (!list) {
+      const r = FOOTPRINT[def.fussabdruck];
+      list = this.spotsFor(def, range).filter((c) => !this.occupied(c.x, c.y, r));
+      this.freeCache.set(key, list);
+    }
+    return list;
   }
 
   /** Statisch gültige Plätze für eine Turmart, nach gewichteter Abdeckung sortiert (bestes zuerst). */
@@ -241,7 +309,7 @@ export abstract class Bot {
       for (const e of entries) if ((!camo || e.detect) && !ph.immun.includes(e.art)) d += e.z * (e.len / speed);
       // Abgleich mit Partien: Ziele wechseln, Kinder und Nachbarn lenken ab, im Mittel kommen ~75 % an
       d *= 0.75;
-      used += (u.huelleHp * ph.share) / Math.max(1e-3, d);
+      used += (this.g.hullHp(u) * ph.share) / Math.max(1e-3, d);
     }
     return 1 / used;
   }
@@ -295,21 +363,20 @@ export abstract class Bot {
   protected bestSpot(def: TowerDef): { x: number; y: number; quality: number } | null {
     const base = computeStats(def, { A: 0, B: 0, C: 0 });
     const range = this.isSupport(def) ? Math.max(3, base.auraRadius) : base.reichweite;
-    const list = this.spotsFor(def, this.isSupport(def) ? 3 : range);
+    const list = this.freeSpots(def, this.isSupport(def) ? 3 : range);
     const r2 = Math.min(range, 12) ** 2;
+    const cov = this.isSupport(def) ? null : this.coverage();
     let best: { x: number; y: number; score: number; quality: number } | null = null;
     let checked = 0;
     for (const c of list) {
-      if (this.g.map.checkPlacement(def, c.x, c.y, this.g.towers, this.g.removed) !== null) continue;
       let score = 0;
-      if (this.isSupport(def)) {
+      if (!cov) {
         for (const t of this.g.towers) if (t.owner === this.pid && !this.isSupport(t.def) && (t.x - c.x) ** 2 + (t.y - c.y) ** 2 <= base.auraRadius ** 2) score += this.effPower(t) + 0.1;
       } else {
-        for (const s of this.samples) {
+        for (let i = 0; i < this.samples.length; i++) {
+          const s = this.samples[i];
           if ((s.x - c.x) ** 2 + (s.y - c.y) ** 2 > r2) continue;
-          let cov = 0;
-          for (const t of this.g.towers) if (!this.isSupport(t.def) && (s.x - t.x) ** 2 + (s.y - t.y) ** 2 <= t.stats.reichweite ** 2) cov++;
-          score += s.w / (1 + 0.6 * cov);
+          score += s.w / (1 + 0.6 * cov[i]);
         }
       }
       if (!best || score > best.score) best = { x: c.x, y: c.y, score, quality: this.isSupport(def) ? 1 : Math.min(1, score / Math.max(1e-6, c.w)) };
@@ -416,6 +483,13 @@ class PlannerBot extends Bot {
       }
       if (v <= 0) continue;
       out.push({ kind: "place", def, x: spot.x, y: spot.y, price, value: v, ratio: v / price });
+    }
+    // Eröffnung: Ein einzelner Turm, der fast alle Startkerne bindet, hält Runde 1 auf mehreren Wegen nicht.
+    // Der erste Turm kostet deshalb höchstens die Hälfte der Kerne, sofern es einen solchen gibt.
+    if (!counts.size) {
+      const cap = OPENING_SHARE * this.me.kerne;
+      const over = (a: Action) => this.price(a.def, a.x, a.y) > cap;
+      if (out.some((a) => !over(a))) for (let i = out.length - 1; i >= 0; i--) if (over(out[i])) out.splice(i, 1);
     }
     // Upgrades entlang des Plans, mit Vorausschau: zählt erst Stufe 4 oder 5, lohnt auch Stufe 3
     for (const t of this.g.towers) {

@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-18T12:54:15.263Z",
+  "aktualisiert": "2026-12-21T12:59:39.426Z",
   "phasen": [
     {
       "id": 1,
@@ -330,35 +330,35 @@
       "id": 10,
       "name": "Balance & Abnahme",
       "ergebnis": "Auslieferbar.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Simulator-Läufe und Balance-Bericht",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Daten-Feinschliff",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Performance",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Soak-Test",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Abnahme-Checkliste",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "README und Deploy-Anleitung",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Originalitätsprüfung",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     }
@@ -426,54 +426,57 @@
     }
   ],
   "tests": {
-    "gruen": 348,
-    "gesamt": 348,
-    "stand": "2026-12-18T12:54:10.174Z"
+    "gruen": 397,
+    "gesamt": 397,
+    "stand": "2026-12-21T12:59:32.604Z"
   },
   "ziellinie": [
     {
       "text": "27 Türme mit je 15 Upgrades und Aktiv-Fähigkeit",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "20 Karten spielbar, validiert, mit Kartenregeln und Musik",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Alle Rostlinge, Modifikatoren, 4 Wächter, 4 Bosse",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Leicht, Mittel, Schwer mit 40, 60, 80 Runden und Rundenvorschau",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Solo: Autospeichern, Fortsetzen, Statistik, Level, Werkbuch",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Koop für bis zu 4 Spieler per Einladungscode",
-      "erledigt": false
+      "erledigt": true,
+      "hinweis": "Lokal getestet: vier Spieler im Mehrclient-Test, zwei Browser im UI-Test. Online fehlt noch der Koop-Server, weil das Render-Konto keinen freien Dienstplatz hat (Anleitung im README)."
     },
     {
       "text": "Touch und Maus/Tastatur, Querformat, Barrierefreiheit",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Flüssig auf Mittelklasse-Handys, Qualitätsautomatik",
-      "erledigt": false
+      "erledigt": false,
+      "hinweis": "Qualitätsautomatik fertig und getestet. Die Bildrate auf einem echten Mittelklasse-Handy ist noch nicht gemessen; die Emulation ohne GPU ist dafür nicht aussagekräftig."
     },
     {
       "text": "Alle Tests grün, Balance-Bericht, Checkliste abgehakt",
-      "erledigt": false
+      "erledigt": false,
+      "hinweis": "397/397 Tests grün, Balance-Bericht fertig. In der Checkliste ist ein Punkt offen: die Bildrate auf einem echten Handy."
     },
     {
       "text": "README, DECISIONS.md, PROGRESS.md, BALANCE_REPORT.md",
-      "erledigt": false
+      "erledigt": true
     },
     {
       "text": "Originalität belegt",
-      "erledigt": false
+      "erledigt": true
     }
   ],
   "protokoll": [

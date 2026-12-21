@@ -32,11 +32,12 @@
     "kartenSchwierigkeit": {
       "type": "array", "minItems": 4, "maxItems": 4,
       "items": {
-        "type": "object", "required": ["id", "name", "budgetFaktor"], "additionalProperties": false,
+        "type": "object", "required": ["id", "name", "budgetFaktor", "bossHpFaktor"], "additionalProperties": false,
         "properties": {
           "id": { "enum": ["anfaenger", "mittel", "fortgeschritten", "experte"] },
           "name": { "type": "string", "minLength": 3 },
-          "budgetFaktor": { "type": "number", "exclusiveMinimum": 0 }
+          "budgetFaktor": { "type": "number", "exclusiveMinimum": 0 },
+          "bossHpFaktor": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Faktor auf die Hülle von Wächtern und Bossen." }
         }
       }
     }

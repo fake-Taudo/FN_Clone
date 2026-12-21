@@ -1,89 +1,139 @@
 # Lianenwerk
 
-2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Rostlinge des Konzerns Grauwerk. Solo und Koop für bis zu vier Spieler.
+2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Rostlinge des Konzerns Grauwerk. Solo und im Koop für bis zu vier Spieler, auf Deutsch, ohne Konto, ohne Werbung. Grafik, Klänge und Musik entstehen vollständig im Browser.
 
-Das Projekt ist im Aufbau.
+- **Spielen:** https://lianenwerk.onrender.com/
+- **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-- Spiel (aktueller Stand): https://lianenwerk.onrender.com/
-- Fortschrittsseite: https://lianenwerk.onrender.com/fortschritt/
+Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Rostling-Typen, 4 Wächter, 4 Bosse mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
-## Entwickeln
+## Steuerung
 
-Voraussetzung: Node.js 20 oder neuer.
+| Maus und Tastatur | Touch |
+|---|---|
+| Turm aus der Bauleiste ziehen oder anklicken und aufs Feld klicken; `Q`–`I` wählen die sichtbaren Türme | Turm aus der Bauleiste ziehen oder antippen und den Bauplatz antippen |
+| Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Rostling zeigt seine Werte |
+| `Leertaste` Runde starten bzw. Vorlauf, `F` Vorlauf ×1/×2/×3, `A` Auto-Start | Knöpfe oben rechts und „Los!“ unten links |
+| `Z` `X` `C` Upgrade Pfad A/B/C, `Tab` Zielmodus, `V` Fähigkeit, `Entf` verkaufen | Im Turm-Panel |
+| `1`–`9` Fähigkeiten-Gruppen, `[` `]` Kategorie der Bauleiste, `H` Werkbuch | |
+| `Esc` oder `P` Pause, `F11` Vollbild | Pause-Knopf |
+
+Im Koop zusätzlich: Kerne senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
+
+Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Kerne, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
+
+## Lokal starten
+
+Voraussetzung: Node.js 20 oder neuer (getestet mit 22).
 
 ```bash
 npm ci
-npm run dev            # Spiel lokal mit Vite (http://localhost:5173)
-npm run check          # Typprüfung, Datenvalidierung, Kartenvalidierung, Tests
-npm run build:client   # Spiel nach packages/client/dist bauen
-npm run dev:server     # Koop-Server lokal (ws://localhost:8787/ws), Spiel findet ihn auf localhost von selbst
+npm run dev            # Spiel mit Vite: http://localhost:5173
+npm run dev:server     # Koop-Server: ws://localhost:8787/ws (das Spiel findet ihn auf localhost von selbst)
 ```
 
-Einzelne Prüfungen:
+Zu zweit lokal: beide Befehle starten, im Spiel „Zusammen spielen“ → „Raum erstellen“, den Einladungslink in einem privaten Fenster öffnen (eigenes Profil).
+
+Produktions-Build: `npm run build:client` (nach `packages/client/dist`), ansehen mit `npm run preview`.
+
+## Tests
+
+| Befehl | Was er prüft | Dauer |
+|---|---|---|
+| `npm run check` | Typprüfung, Datenvalidierung (JSON-Schemas, Querverweise), Kartenvalidierung, alle Vitest-Tests | ~1 min |
+| `npm test` | Vitest: Sim-Regeln, Wellen, Daten, Turmwerte gegen den Katalog, Karten, Koop (Mehrclient, Chaos, Last), Speichern, Texte, Audio, Balance-Prüfungen, Originalität, Leistung | ~45 s |
+| `npm run test:perf` | 1500 Entitäten unter 8 ms pro Tick; 80 Runden bei ×3 ohne Speicherwachstum über 20 % | ~15 s |
+| `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Kerne senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
+| `npm run test:soak` | 30 Minuten Zufallsbedienung im Browser (wiederholbar über `--seed`), keine Konsolenfehler erlaubt | 30 min |
+| `npm run test:fps` | Bildrate im Browser als Ersatz für ein echtes Mittelklasse-Handy: Pixel 7 quer, CPU 4× gedrosselt, M10 Schwer mit vollem Ausbau und späten Runden; liest das Perf-Overlay. Headless ohne GPU, also nur ein Anhaltspunkt (Ergebnis und Grund in `DECISIONS.md`) | ~2 min |
+| `npm run balance` | Balance-Simulator mit drei Bots, schreibt `BALANCE_REPORT.md` und die Kurven in `docs/balance` | ~40 min auf 4 Kernen |
+
+`test:ui` und `test:soak` bauen den Client bei Bedarf, starten `vite preview` und den Koop-Server selbst und räumen danach auf. Optionen: `-- --build` (neu bauen), `-- --url http://…` (gegen eine laufende Seite), `test:ui -- --nur desktop|touch|fehler|koop`, `test:soak -- --minuten 5 --seed 7`, `test:fps -- --drossel 6`. Playwright steht in den devDependencies; einmalig `npx playwright install chromium`, falls noch kein Chromium da ist (oder `LW_CHROMIUM=/pfad/zu/chrome` setzen).
+
+Weitere Werkzeuge:
 
 ```bash
-npm run typecheck
-npm run validate        # JSON-Schemas und Querverweise in data/
-npm run validate:maps   # Kartenregeln (Weglänge, Bauplätze, …); mit -- --progress auch in PROGRESS.md
-npm test
+npm run validate                 # nur Datenvalidierung
+npm run validate:maps            # Kartenregeln (Weglänge, Bauplätze, Abdeckung)
+npm run audio:pegel              # Pegelausgleich aller Klänge und Unterscheidbarkeit der 27 Turmklänge prüfen (rendert offline im Browser)
+npm run audio:pegel -- --write   # Pegel neu messen und packages/client/src/audio/levels.ts schreiben
+npm run upgrade-texte            # Upgrade-Beschreibungen aus den Werten neu erzeugen
 ```
 
-Ton und Musik (`packages/client/src/audio`): Alles wird im Browser erzeugt, es gibt keine Samples. Nach Änderungen an Klangrezepten oder an `data/music.json` die Pegel neu messen; das braucht Chromium über Playwright:
+## Balance-Simulator
+
+`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Kern und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Kerne je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
 
 ```bash
-npm run audio:pegel             # prüft den Pegelausgleich (rendert alle Klänge offline im Browser)
-npm run audio:pegel -- --write  # misst neu und schreibt packages/client/src/audio/levels.ts
+npm run balance                              # alle drei Bots, Läufe wie im Bericht
+npm run balance -- --runs 12 --bots A        # schneller Probelauf
+BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs 12 --bots A --classes experte
 ```
+
+`BAL_OVERRIDE` ändert Daten nur für den Lauf (Felder `hp`, `balance`, `modes`, `diff`, `phases`); der Bericht vermerkt das. Die Messtabelle der Türme liegt in `tools/balance/.cache` und wird neu gemessen, sobald sich Turm- oder Balancedaten ändern.
 
 ## Aufbau
 
-- `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und später auf dem Koop-Server)
-- `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, Delta-Snapshots
-- `packages/client` – Rendering (Canvas), Oberfläche, Eingabe
-- `data` – Türme, Rostlinge, Modi, Balance, Karten, Texte als JSON; Schemas in `data/schemas`
-- `tools` – Validatoren, Platzwahl für Tests, Fortschrittsseite
-- `tests` – Vitest-Tests
-- `DECISIONS.md` – Entscheidungen mit Begründung, `PROGRESS.md` – Fortschrittsprotokoll
+- `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und auf dem Koop-Server)
+- `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, binäre Delta-Snapshots
+- `packages/client` – Rendering (Canvas), Oberfläche, Eingabe, Audio
+- `data` – Türme, Rostlinge, Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
+- `tools` – Validatoren, Kartengenerator, Balance-Simulator (`balance`), Leistungsmessung (`perf`), Browser-Tests (`ui`), Fortschrittsseite
+- `tests` – Vitest-Tests; `tests/screenshots` Referenzbilder der UI-Tests
+- `DECISIONS.md` – Entscheidungen mit Begründung und Originalitäts-Prüfprotokoll
+- `PROGRESS.md` – Fortschrittsprotokoll und Abnahme-Checkliste
+- `BALANCE_REPORT.md` – Ergebnis des Balance-Simulators
 
-## Fortschrittsseite und Deploy
+## Deploy auf Render
 
-- Quelle: `progress.json` (Phasen, Aufgaben, Inhaltszähler, Tests, Protokoll), dargestellt von `site/index.html`.
-- Render (Static Site, Root Directory `lianenwerk`, Publish Directory `public`) führt bei jedem Push `node tools/build-site.mjs` aus. Das Skript baut das Spiel nach `public/` und die Fortschrittsseite nach `public/fortschritt/`.
-- Pflegen:
+Das Spiel ist eine statische Seite; der Koop-Server ist ein eigener Node-Dienst. Beide kommen direkt aus diesem Repository (Unterordner `lianenwerk`).
 
-```bash
-node tools/progress.mjs log "Was gerade passiert ist"
-node tools/progress.mjs task 1 3          # Aufgabe 3 in Phase 1 abhaken
-node tools/progress.mjs phase 1 fertig
-node tools/progress.mjs zahl tuerme 5
-node tools/progress.mjs tests 120 120
-node tools/progress.mjs zeigen
-```
+### 1. Spiel (Static Site)
 
-Lokal ansehen: `node tools/build-site.mjs && python3 -m http.server -d public 8080`, dann `http://localhost:8080/` (Spiel) und `http://localhost:8080/fortschritt/` öffnen.
-
-## Koop-Server
-
-Der Koop-Server ist ein eigener Node-Dienst. Er führt die Partie aus (server-autoritativ), die Browser schicken nur Befehle und bekommen 20-mal pro Sekunde einen binären Delta-Snapshot (etwa 1–3 KB/s pro Spieler).
-
-```bash
-npm run build:server   # bündelt packages/server nach dist-server/server.cjs (esbuild)
-npm run server         # startet das Bündel; PORT (Standard 8787), ALLOWED_ORIGINS, MAX_ROOMS
-curl localhost:8787/health
-```
-
-Auf Render als Web Service (Free reicht), siehe `render.yaml`:
+Render → **New → Static Site** → Repository verbinden, dann:
 
 | Einstellung | Wert |
 |---|---|
+| Branch | der Branch, der ausgeliefert werden soll |
+| Root Directory | `lianenwerk` |
+| Build Command | `node tools/build-site.mjs` |
+| Publish Directory | `public` |
+| Umgebung | `NODE_VERSION=22` |
+
+`tools/build-site.mjs` installiert die Abhängigkeiten (`npm ci`), baut das Spiel nach `public/` und die Fortschrittsseite nach `public/fortschritt/`. Mit Auto-Deploy baut Render bei jedem Push neu. Unter „Redirects/Rewrites“ ist nichts nötig: Das Spiel hat nur eine Seite, Einladungslinks nutzen `?raum=CODE`.
+
+### 2. Koop-Server (Web Service)
+
+Am einfachsten als Blueprint: Render → **New → Blueprint** → dieses Repository, Blueprint-Pfad `lianenwerk/render.yaml`. Von Hand:
+
+| Einstellung | Wert |
+|---|---|
+| Runtime | Node, Plan Free reicht |
 | Root Directory | `lianenwerk` |
 | Build Command | `npm ci --include=dev && npm run build:server` |
 | Start Command | `node dist-server/server.cjs` |
 | Health Check Path | `/health` |
-| Umgebung | `NODE_VERSION=22`, `ALLOWED_ORIGINS=https://lianenwerk.onrender.com` |
+| Umgebung | `NODE_VERSION=22`, `ALLOWED_ORIGINS=https://<deine-static-site>.onrender.com`, optional `MAX_ROOMS=200` |
 
-Lokal zu zweit ausprobieren: `npm run dev:server` und `npm run dev` starten, im Spiel „Zusammen spielen“ → „Raum erstellen“, den Einladungslink in einem zweiten Browserfenster (privates Fenster, damit es ein eigenes Profil hat) öffnen.
+Danach in `config.json` die Adresse eintragen (`KOOP_SERVER`: `wss://<dein-dienst>.onrender.com/ws`) und pushen. Ein schlafender Free-Dienst braucht beim ersten Aufruf bis zu einer Minute; das Spiel zeigt dann „Server wird geweckt …“ und verbindet sich selbst. Prüfen: `curl https://<dein-dienst>.onrender.com/health`.
 
-Koop-Tests: `npx vitest run tests/server.test.ts tests/coopnet.test.ts` (Räume und Rechte, 4 Bots über 20 Runden, Chaos mit Trennungen und doppelten Befehlen, Last mit 50 Räumen).
+Lokal wie auf Render: `npm run build:server && PORT=8787 npm run server`.
 
-Das Spiel verbindet sich auf `localhost` mit `ws://localhost:8787/ws`, sonst mit der Adresse aus `config.json` (`KOOP_SERVER`). Zum Ausprobieren eines anderen Servers: `?server=wss://…/ws` an die Spiel-Adresse hängen. Ein schlafender Free-Dienst braucht beim ersten Aufruf bis zu einer Minute; das Spiel zeigt dann „Server wird geweckt …“.
+### 3. Betreiberangaben
+
+`config.json` im Ordner `lianenwerk` enthält `BETREIBER_NAME`, `BETREIBER_ANSCHRIFT` (Zeilenumbrüche als `\n`) und `BETREIBER_KONTAKT`. Diese Angaben erscheinen im Info-Bildschirm unter Impressum. Leere Felder zeigen sichtbar „Vom Betreiber auszufüllen“. Lianenwerk speichert nur im Browser (localStorage) und setzt keine Cookies; der Koop-Server speichert nichts dauerhaft.
+
+## Fortschrittsseite
+
+Quelle ist `progress.json` (Phasen, Aufgaben, Inhaltszähler, Tests, Protokoll), dargestellt von `site/index.html`.
+
+```bash
+node tools/progress.mjs log "Was gerade passiert ist"
+node tools/progress.mjs task 10 3 ja     # Aufgabe 3 in Phase 10 abhaken
+node tools/progress.mjs phase 10 fertig
+node tools/progress.mjs tests 600 600
+node tools/progress.mjs ziel 6 ja "Hinweis, der unter dem Punkt erscheint"
+node tools/progress.mjs zeigen
+```
+
+Lokal ansehen: `node tools/build-site.mjs && python3 -m http.server -d public 8080`, dann `http://localhost:8080/` (Spiel) und `http://localhost:8080/fortschritt/`.

@@ -8052,7 +8052,7 @@
    "name": "Herzbaum-Pfleger",
    "kategorie": "Unterstützung",
    "rolle": "Unterstützer: heilt den Herzbaum und verstärkt Türme.",
-   "beschreibung": "Kein eigener Angriff: pflegt den Herzbaum, der jede Runde Leben zurückbekommt.",
+   "beschreibung": "Kein eigener Angriff: pflegt den Herzbaum, der jede Runde Leben zurückbekommt. Mehrere Pfleger zählen nicht doppelt, es wirkt der stärkste.",
    "kosten": 750,
    "reichweite": 5.0,
    "fussabdruck": "mittel",

@@ -23,13 +23,19 @@
     "build:server": "node tools/build-server.mjs",
     "server": "node dist-server/server.cjs",
     "dev:server": "tsx packages/server/src/index.ts",
-    "upgrade-texte": "tsx tools/upgrade-texts.ts"
+    "upgrade-texte": "tsx tools/upgrade-texts.ts",
+    "test:ui": "node tools/ui/uitest.mjs",
+    "test:soak": "node tools/ui/soak.mjs",
+    "test:perf": "vitest run tests/perf.test.ts",
+    "balance": "tsx tools/balance/run.ts",
+    "test:fps": "node tools/ui/fps.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/ws": "^8.18.2",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
+    "playwright": "1.63.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",

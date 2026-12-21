@@ -78,13 +78,24 @@ export const FIX: TowerDef[] = [
 
 let cache: Content | null = null;
 
+/**
+ * Mechanik-Tests rechnen mit den Wächter- und Boss-Hüllen aus dem Prompt (7.8, 7.9), damit sie vom
+ * Balance-Feinschliff der Daten (Phase 10) unabhängig bleiben. Phasen und alle übrigen Werte kommen aus den Daten.
+ */
+export const PROMPT_HULL: Record<string, number> = { W1: 120, W2: 700, W3: 3200, W4: 11000, B1: 900, B2: 3000, B3: 9000, B4: 25000 };
+function mechanicsEnemies(): EnemiesFile {
+  const en = structuredClone(enemies) as unknown as EnemiesFile;
+  for (const u of [...en.waechter, ...en.bosse]) u.huelleHp = PROMPT_HULL[u.id] ?? u.huelleHp;
+  return en;
+}
+
 export function fixtureContent(): Content {
   if (cache) return cache;
   const tw = JSON.parse(JSON.stringify(towers)) as TowersFile;
   tw.tuerme.push(...FIX);
   cache = buildContent({
     balance: balance as unknown as BalanceFile,
-    enemies: enemies as unknown as EnemiesFile,
+    enemies: mechanicsEnemies(),
     modes: modes as unknown as ModesFile,
     towers: tw,
     maps: [...ALL_MAPS, LINE, FORK],
@@ -96,7 +107,7 @@ export function fixtureContent(): Content {
 export function contentWith(maps: MapDef[]): Content {
   const base = fixtureContent();
   return buildContent({
-    balance: base.balance, enemies: enemies as unknown as EnemiesFile, modes: modes as unknown as ModesFile,
+    balance: base.balance, enemies: mechanicsEnemies(), modes: modes as unknown as ModesFile,
     towers: { tuerme: base.towers }, maps: [...base.maps, ...maps],
   });
 }

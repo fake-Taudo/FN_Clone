@@ -64,6 +64,12 @@ export function kerneForHull(c: Content, id: string, mods: readonly ModId[], mod
   return Math.max(1, Math.round(gpOwnHull(c, id) * modGpFactor(c, mods) * c.balance.kerneProGp * mode.kerneFaktor));
 }
 
+/** Hülle eines Typs auf einer Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
+export function hullHpOf(def: { kind: string; huelleHp: number }, mapDiff: MapDifficultyDef, elite = false): number {
+  if (def.kind === "rostling") return def.huelleHp + (elite ? 1 : 0);
+  return Math.max(1, Math.round(def.huelleHp * mapDiff.bossHpFaktor));
+}
+
 /** Summe aller Hüllen-HP eines Typs inklusive Kinder (für Durchbruch und Zielmodus „Stärkster“). */
 export function totalHpOfType(c: Content, id: string, elite = false): number {
   const e = c.enemy.get(id);
@@ -84,7 +90,10 @@ export function roundBudget(c: Content, r: number, mode: ModeDef, mapDiff: MapDi
   const b = c.balance.budget;
   const base = b.basis + b.linear * r + b.faktor * Math.pow(r, b.exponent);
   const coop = 1 + c.balance.koopFaktorProSpieler * (players - 1);
-  return base * mapDiff.budgetFaktor * mode.budgetFaktor * coop;
+  // Kartenschwierigkeit wächst über die ersten Runden auf ihren vollen Wert: harte Karten werden mit der Zeit
+  // härter, der Einstieg bleibt mit den Start-Kernen spielbar.
+  const ramp = b.schwierigkeitAnlauf > 0 ? Math.min(1, r / b.schwierigkeitAnlauf) : 1;
+  return base * (1 + (mapDiff.budgetFaktor - 1) * ramp) * mode.budgetFaktor * coop;
 }
 
 /** Grundpreis eines Turms im Modus. */

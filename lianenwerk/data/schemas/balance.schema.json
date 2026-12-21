@@ -3,14 +3,14 @@
   "$id": "balance.schema.json",
   "title": "Lianenwerk – Balance-Konstanten (Kapitel 5 und 8)",
   "type": "object",
-  "required": ["tierFaktor", "kerneProGp", "budget", "koopFaktorProSpieler", "gp", "gruppen", "gruppenarten", "spawnDauer", "gruppenPause", "einblendRunden", "altTypNachRunden", "altTypFaktor", "spezialrunde", "bossRunde", "waechterPraemie", "bossPraemie", "durchbruchMax", "statusFaktor", "autoStartCountdown"],
+  "required": ["tierFaktor", "kerneProGp", "budget", "koopFaktorProSpieler", "gp", "gruppen", "gruppenarten", "spawnDauer", "gruppenPause", "einblendRunden", "altTypNachRunden", "altTypFaktor", "spezialrunde", "bossRunde", "waechterPraemie", "bossPraemie", "durchbruchMax", "statusFaktor", "bewegungsSperre", "autoStartCountdown"],
   "additionalProperties": false,
   "properties": {
     "tierFaktor": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "exclusiveMinimum": 0 } },
     "kerneProGp": { "type": "number", "exclusiveMinimum": 0 },
     "budget": {
-      "type": "object", "required": ["basis", "linear", "faktor", "exponent"], "additionalProperties": false,
-      "properties": { "basis": { "type": "number" }, "linear": { "type": "number" }, "faktor": { "type": "number" }, "exponent": { "type": "number" } }
+      "type": "object", "required": ["basis", "linear", "faktor", "exponent", "schwierigkeitAnlauf"], "additionalProperties": false,
+      "properties": { "basis": { "type": "number" }, "linear": { "type": "number" }, "faktor": { "type": "number" }, "exponent": { "type": "number" }, "schwierigkeitAnlauf": { "type": "number", "minimum": 0 } }
     },
     "koopFaktorProSpieler": { "type": "number", "minimum": 0 },
     "gp": {
@@ -65,6 +65,11 @@
     "statusFaktor": {
       "type": "object", "required": ["boss", "waechter"], "additionalProperties": false,
       "properties": { "boss": { "type": "number", "minimum": 0 }, "waechter": { "type": "number", "minimum": 0 } }
+    },
+    "bewegungsSperre": {
+      "description": "Sekunden, die ein Rostling nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs nicht erneut zurückgeworfen werden kann (Boss-Werte gelten für Bosse und Wächter).",
+      "type": "object", "required": ["rueckstoss", "rueckstossBoss", "rueckwaerts", "rueckwaertsBoss"], "additionalProperties": false,
+      "properties": { "rueckstoss": { "type": "number", "minimum": 0 }, "rueckstossBoss": { "type": "number", "minimum": 0 }, "rueckwaerts": { "type": "number", "minimum": 0 }, "rueckwaertsBoss": { "type": "number", "minimum": 0 } }
     },
     "autoStartCountdown": { "type": "number", "minimum": 0 }
   }

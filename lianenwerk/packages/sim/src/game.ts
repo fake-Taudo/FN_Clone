@@ -2,7 +2,7 @@
 // Die Regeln stecken in Modulen: combat (Schaden/Status), enemyAI (Rostlinge, Wächter, Bosse), towerAI (Türme),
 // projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
 import { activate, abilityCooldown } from "./abilities";
-import { canUpgradePath, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
+import { canUpgradePath, hullHpOf, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
 import { applyStatus, deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
@@ -533,8 +533,9 @@ export class Game {
     this.phase = "kampf";
     this.autoStartT = 0;
     this.rng = new Rng(hashSeed(this.map.def.id, this.mode.id, this.runSeed, "kampf", this.round));
+    // Pflege (T24) stapelt wie alle Buffs gleichen Turmtyps nicht: Es zählt der stärkste Pfleger.
     let shield = 0;
-    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.schild) shield += Number(p.schild); }
+    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.schild) shield = Math.max(shield, Number(p.schild)); }
     this.heartShield = shield;
     this.events.push({ k: "roundStart", round: this.round });
   }
@@ -620,7 +621,7 @@ export class Game {
     e.regen = mods.includes("regenerierend");
     e.damped = mods.includes("gedaempft");
     e.elite = mods.includes("elite");
-    e.hpMax = def.huelleHp + (e.elite && def.kind === "rostling" ? 1 : 0);
+    e.hpMax = this.hullHp(def, e.elite);
     e.hp = e.hpMax;
     e.totalHp = this.totalHp(def, e.elite);
     e.immun = def.immun.slice();
@@ -646,12 +647,15 @@ export class Game {
     this.enemyPool.push(e);
   }
 
+  /** Hülle eines Typs auf dieser Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
+  hullHp(def: UnitDef, elite = false): number { return hullHpOf(def, this.mapDiff, elite); }
+
   private totalCache = new Map<string, number>();
   private totalHp(def: UnitDef, elite: boolean): number {
     const key = def.id + (elite ? "+" : "");
     let v = this.totalCache.get(key);
     if (v === undefined) {
-      v = def.huelleHp + (elite && def.kind === "rostling" ? 1 : 0);
+      v = this.hullHp(def, elite);
       for (const k of def.kinder) v += k.anzahl * this.totalHp(this.c.units.get(k.id)!, elite);
       this.totalCache.set(key, v);
     }
@@ -743,9 +747,9 @@ export class Game {
     if (this.phase !== "kampf") return;
     if (this.spawnIdx < this.plan!.spawns.length) return;
     if (this.enemies.length > 0) return;
-    // Pflege (T24): Leben am Rundenende
+    // Pflege (T24): Leben am Rundenende, vom stärksten Pfleger (Buffs gleichen Turmtyps stapeln nicht)
     let care = 0;
-    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.leben) care += Number(p.leben); }
+    for (const t of this.towers) { const p = t.stats.spezial.get("pflege"); if (p && p.leben) care = Math.max(care, Number(p.leben)); }
     const healed = care > 0 ? this.heal(care) : 0;
     // liegende Flächen (außer Minen) verschwinden
     for (const z of this.zones) if (!z.mine) z.alive = false;

@@ -1,7 +1,7 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
 import { FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
-import { towerPrice } from "@sim/balance";
+import { hullHpOf, towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
 import type { Command, CommandResult, GameEvent } from "@sim/game";
 import { EF, EN_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
@@ -19,6 +19,7 @@ import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
 import { HudView } from "../ui/hud";
 import { PerfOverlay, perfRequested } from "../ui/perfOverlay";
+import { autoQualityStep } from "./quality";
 import { BuildBar } from "../ui/buildBar";
 import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
@@ -581,18 +582,19 @@ export class GameSession implements SceneState {
     return -1;
   }
 
-  /** Automatische Qualitätsstufe: 3 s unter 40 FPS → Auflösung senken. */
+  /** Automatische Qualitätsstufe (quality.ts): 3 s unter 40 FPS → Auflösung und Partikel senken. */
   private watchFps(dt: number): void {
     this.fpsAcc.t += dt; this.fpsAcc.n++;
     if (this.fpsAcc.t < 0.5) return;
     const fps = this.fpsAcc.n / this.fpsAcc.t;
     this.fpsAcc = { t: 0, n: 0 };
     if (document.hidden) return;
-    this.slowT = fps < 40 ? this.slowT + 0.5 : 0;
-    if (this.autoQuality && this.slowT >= 3 && this.dprCap > 1) {
-      this.slowT = 0;
-      this.dprCap = this.dprCap > 2 ? 2 : this.dprCap > 1.5 ? 1.5 : 1;
-      this.autoDensity = Math.max(0.4, this.autoDensity - 0.3);
+    const q = { slowT: this.slowT, dprCap: this.dprCap, density: this.autoDensity };
+    const lowered = autoQualityStep(q, fps, this.autoQuality, window.devicePixelRatio || 1);
+    this.slowT = q.slowT;
+    if (lowered) {
+      this.dprCap = q.dprCap;
+      this.autoDensity = q.density;
       this.renderer.fx.density = this.baseDensity * this.autoDensity;
       this.layout();
     }
@@ -1061,7 +1063,8 @@ export class GameSession implements SceneState {
       const size = u.radius * CELL * ENEMY_VIS;
       const fly = (s.en[o + 5] & EF.flying) !== 0 ? FLY_HEIGHT : 0;
       const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (size * 1.1 + fly) / CELL);
-      this.enemyTip.show({ unit: u, hp: s.en[o + 6], flags: s.en[o + 5] }, cx, cy);
+      const hpMax = hullHpOf(u, this.c.mapDifficulty.get(this.map.def.schwierigkeit)!, (s.en[o + 5] & EF.elite) !== 0);
+      this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5] }, cx, cy);
       return;
     }
     this.tipId = null;

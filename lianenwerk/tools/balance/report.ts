@@ -22,13 +22,77 @@ export const TARGETS: Record<string, Record<string, number>> = {
 export const TOLERANCE = 15;
 
 /** Datenanpassungen aus Phase 10 (für den Bericht; Begründungen in DECISIONS.md). */
-export const DATA_CHANGES: string[] = [];
+export const DATA_CHANGES: string[] = [
+  "**Wächter- und Boss-Hüllen** (`enemies.json`): W1 120 → 38, W2 700 → 170, W3 3.200 → 1.700, W4 11.000 → 4.500, B1 900 → 100, B2 3.000 → 600, B3 9.000 → 3.400, B4 25.000 → 9.000. Das sind die Werte auf Anfänger- und Mittelkarten; mit den Prompt-Werten verlor Bot A dort fast jede Partie am ersten Boss.",
+  "**Boss-Faktor je Kartenschwierigkeit** (neu, `modes.json` → `bossHpFaktor`): Anfänger ×1, Mittel ×0,9, Fortgeschritten ×3,6, Experte ×4,75. Auf den schweren Karten liegen Wächter und Bosse damit wieder in der Größenordnung des Prompts (B3 auf Fortgeschritten 12.240, auf Experte 16.150; B4 32.400 bzw. 42.750).",
+  "**Pflege des Herzbaum-Pflegers stapelt nicht mehr** (Regelkorrektur): Leben und Schild am Rundenende kommen vom stärksten T24, wie es für alle Buffs gleichen Turmtyps schon galt. Vorher heilten mehrere voll ausgebaute Pfleger jeden Boss-Durchbruch sofort weg, und Bot A gewann zwei der vier Expertenkarten mit jedem Boss-Faktor (auch ×16).",
+  "**B1 „Der Walzenkönig“:** die zweite Phase beginnt bei 85 % statt 70 % der Hülle. Die erste Phase ist gegen Stich und Wucht immun, und genau das sind die Schadensarten der ersten Türme.",
+  "**Budgetfaktor der Kartenschwierigkeit:** Anfänger 0,90 → 0,80, Mittel 1,00 → 0,80, Fortgeschritten 1,10 → 2,20, Experte 1,25 → 2,60.",
+  "**Anlauf der Kartenschwierigkeit** (neu, `balance.json` → `budget.schwierigkeitAnlauf` = 20): der Kartenfaktor steigt von ×1 in Runde 0 linear bis Runde 20 auf seinen vollen Wert. Sonst stirbt ein Expertenspieler mit 550 Startkernen in Runde 2.",
+  "**Modi:** Leicht Budget ×0,80 → ×1,00 (bleibt durch 200 Leben, ×0,85 Turmkosten und ×1,1 Kerne klar leichter); Schwer Turmkosten ×1,10 → ×1,05 und Kerne ×0,90 → ×0,95 (Budget ×1,15 bleibt).",
+  "**Bewegungssperre** (neu, `balance.json` → `bewegungsSperre`): nach einem Rückstoß ist ein Rostling 0,25 s gesperrt (Wächter/Bosse 1 s), ein neuer Rückwärtslauf frühestens 2 s (3 s) nach dem letzten. Vorher hielt ein schneller Kettenpeitscher mit Schwungrad (T03 A4) jeden Boss dauerhaft fest.",
+  "Unverändert: Kerne je GP (0,55), TierFaktoren und Preise, alle Turmwerte.",
+];
 
 const fmt = (n: number) => Math.round(n).toLocaleString("de-DE");
 
 function cellOf(c: Content, r: MatchResult): string { return c.map.get(r.mapId)!.schwierigkeit; }
 
 export function winRate(rs: MatchResult[]): number { return rs.length ? (100 * rs.filter((r) => r.win).length) / rs.length : NaN; }
+
+/** Bewertung der Abweichungen, aus Daten und Ergebnissen gerechnet (damit der Text nie veraltet). */
+export function assessment(c: Content, results: MatchResult[]): string[] {
+  const out: string[] = [];
+  const A = results.filter((r) => r.bot === "A");
+  const pct = (rs: MatchResult[]) => Math.round(winRate(rs));
+  // Abweichungen über der Toleranz
+  const off: string[] = [];
+  for (const mode of MODES) for (const cls of CLASSES) {
+    const rs = A.filter((r) => r.modeId === mode && cellOf(c, r) === cls);
+    if (rs.length && Math.abs(winRate(rs) - TARGETS[mode][cls]) > TOLERANCE) off.push(`${MODE_NAME[mode]} auf ${CLASS_NAME[cls]}-Karten ${pct(rs)} % statt ${TARGETS[mode][cls]} %`);
+  }
+  const cells = MODES.length * CLASSES.length;
+  out.push(`**${cells - off.length} von ${cells} Zellen** liegen innerhalb von ${TOLERANCE} Prozentpunkten am Ziel.${off.length ? ` Darüber: ${off.join(", ")}.` : ""}`);
+  // Leicht
+  const m = c.mode.get("leicht")!, cap = c.balance.durchbruchMax;
+  const most = m.waechter.length * cap.waechter + m.bosse.length * cap.boss;
+  const lostA = A.filter((r) => r.modeId === "leicht" && !r.win).length;
+  const lostOther = (["B", "C"] as const).filter((b) => results.some((r) => r.bot === b && r.modeId === "leicht" && !r.win));
+  out.push(`**Leicht ist für einen Spieler, der die normalen Runden hält, kaum zu verlieren:** ${m.leben} Leben, und Wächter und Bosse kosten beim Durchbruch höchstens ${cap.waechter} bzw. ${cap.boss} Leben. ` +
+    `Bei ${m.waechter.length} Wächtern und ${m.bosse.length} Bossen sind das zusammen höchstens ${most} Leben${most < m.leben ? ", also weniger als der Vorrat" : ""}. ` +
+    `Verlieren kann man Leicht nur, wenn auch gewöhnliche Rostlinge durchkommen. ${lostOther.length ? `Bot ${lostOther.join(" und ")} ${lostOther.length > 1 ? "verlieren" : "verliert"} deshalb Leicht-Partien, ` : ""}Bot A ${lostA ? `nur ${lostA} von ${A.filter((r) => r.modeId === "leicht").length}` : "keine einzige"}. ` +
+    `Die Zielwerte für Fortgeschritten und Experte auf Leicht ließen sich nur mit deutlich mehr Budget erreichen. Das machte Leicht zu einem zweiten Mittel, und über ×2,5 hinaus verlängert mehr Budget ohnehin nur die Runden (siehe Budgetfaktoren). Leicht bleibt deshalb bewusst leicht; 8.6 sagt selbst, dass Menschen besser spielen als Bot A.`);
+  // Streuung je Karte
+  const spread: string[] = [];
+  for (const mode of ["mittel", "schwer"]) for (const cls of CLASSES) {
+    const maps = c.maps.filter((x) => x.schwierigkeit === cls).map((x) => ({ id: x.id, rs: A.filter((r) => r.mapId === x.id && r.modeId === mode) })).filter((x) => x.rs.length);
+    if (maps.length < 2) continue;
+    maps.sort((a, b) => winRate(a.rs) - winRate(b.rs));
+    const lo = maps[0], hi = maps[maps.length - 1];
+    if (winRate(hi.rs) - winRate(lo.rs) >= 50) spread.push(`${MODE_NAME[mode]} auf ${CLASS_NAME[cls]}-Karten ${lo.id} ${pct(lo.rs)} % bis ${hi.id} ${pct(hi.rs)} %`);
+  }
+  const neverMittel = c.maps.filter((x) => { const rs = A.filter((r) => r.mapId === x.id && r.modeId === "mittel"); return rs.length && winRate(rs) < 5; })
+    .map((x) => `${x.id} (${x.wege.length} Wege)`);
+  if (spread.length) out.push(`**Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: ${spread.join("; ")}.` +
+    (neverMittel.length ? ` Auf Mittel gewinnt er so gut wie nie auf ${neverMittel.join(", ")}.` : "") +
+    ` Die Klassenmittel treffen das Ziel. Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.`);
+  // Reihenfolge der Bots
+  const bots = (["A", "B", "C"] as const).filter((b) => results.some((r) => r.bot === b));
+  if (bots.length === 3) {
+    let order = 0, n = 0;
+    for (const mode of MODES) for (const cls of CLASSES) {
+      const w = bots.map((b) => results.filter((r) => r.bot === b && r.modeId === mode && cellOf(c, r) === cls));
+      if (w.some((x) => !x.length)) continue;
+      n++;
+      const [a, b, cc] = w.map(winRate);
+      if (a >= b && b >= cc) order++;
+    }
+    const maxC = Math.max(...MODES.flatMap((mode) => CLASSES.map((cls) => winRate(results.filter((r) => r.bot === "C" && r.modeId === mode && cellOf(c, r) === cls)) || 0)));
+    out.push(`**Die Bots stehen in ${order} von ${n} Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens ${Math.round(maxC)} % (Bot C, auf Leicht).`);
+  }
+  out.push("**Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startkernen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Kerne, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).");
+  return out;
+}
 
 // ---------------- SVG-Linien ----------------
 
@@ -140,7 +204,7 @@ export function writeReport(c: Content, results: MatchResult[]): void {
   md.push("## Methode", "");
   md.push("Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten Spiel-Simulation (60 Ticks/s, gleiche Wellen, gleiche Regeln).");
   md.push("");
-  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Kern. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden. Vor Wächtern und Bossen schätzt er seine Bereitschaft Phase für Phase und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Bossen ein.");
+  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Kern. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden. Sein erster Turm kostet höchstens die Hälfte der Kerne. Vor Wächtern und Bossen schätzt er seine Bereitschaft Phase für Phase und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Bossen ein.");
   md.push("- **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen (mindestens einer gegen Flieger) und holt sich Radar oder ein Erkennungs-Upgrade erst, wenn Tarnung droht.");
   md.push("- **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Kerne zurück.");
   md.push("- **Werkbank-Level der Bots:** Level der Karte (mindestens das Modus-Level) plus 4. Ein Bot hat also die Türme, die ein Spieler auf dieser Karte freigeschaltet hätte.");
@@ -171,6 +235,23 @@ export function writeReport(c: Content, results: MatchResult[]): void {
       return rs.length ? `${MODE_NAME[m]} R${(rs.reduce((a, r) => a + r.round, 0) / rs.length).toFixed(0)}` : null;
     }).filter(Boolean).join(", ");
     md.push(`Ø erreichte Runde: ${avgRound}.`, "");
+  }
+
+  // Je Karte: zeigt, wie die Quote einer Klasse aus gewonnenen und verlorenen Karten entsteht
+  const mapsWithA = c.maps.filter((m) => results.some((r) => r.bot === "A" && r.mapId === m.id));
+  if (mapsWithA.length) {
+    md.push("## Siegquote je Karte (Bot A)", "");
+    md.push("Bot A entscheidet nach seiner Messtabelle und spielt eine Karte deshalb sehr gleichförmig: Viele Karten gewinnt er fast immer oder fast nie. Die Quote einer Kartenklasse ist das Mittel ihrer Karten. In Klammern: Läufe und Ø erreichte Runde.", "");
+    md.push("| Karte | Klasse | Wege | " + MODES.map((m) => MODE_NAME[m]).join(" | ") + " |");
+    md.push("|---|---|---:|" + MODES.map(() => "---:").join("|") + "|");
+    for (const m of mapsWithA) {
+      const cells = MODES.map((mode) => {
+        const rs = results.filter((r) => r.bot === "A" && r.mapId === m.id && r.modeId === mode);
+        return rs.length ? `${Math.round(winRate(rs))} % (${rs.length}, R${Math.round(rs.reduce((a, r) => a + r.round, 0) / rs.length)})` : "–";
+      });
+      md.push(`| ${m.id} ${m.name} | ${CLASS_NAME[m.schwierigkeit]} | ${m.wege.length} | ${cells.join(" | ")} |`);
+    }
+    md.push("");
   }
 
   // Verlauf
@@ -254,6 +335,11 @@ export function writeReport(c: Content, results: MatchResult[]): void {
   md.push("|---|---:|" + bots.map(() => "---:").join("|") + "|");
   const lvl = (id: string) => { for (let l = 1; l <= 60; l++) if (towersForLevel(l).includes(id)) return l; return 0; };
   for (const id of allTowers) md.push(`| ${id} ${c.tower.get(id)!.name} | ${lvl(id)} | ` + bots.map((b) => `${(usage.get(id)![b] || 0).toFixed(1)} %`).join(" | ") + " |");
+  md.push("");
+
+  // Bewertung
+  md.push("## Bewertung der Abweichungen", "");
+  for (const n of assessment(c, results)) md.push(`- ${n}`);
   md.push("");
 
   // Datenanpassungen

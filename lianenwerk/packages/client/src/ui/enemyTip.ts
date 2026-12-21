@@ -6,7 +6,8 @@ import { h } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME } from "./names";
 
-export interface EnemyTipData { unit: UnitDef; hp: number; flags: number }
+/** hp: Anteil der äußeren Hülle (0–1, wie im Snapshot); hpMax: volle Hülle auf dieser Karte. */
+export interface EnemyTipData { unit: UnitDef; hp: number; hpMax: number; flags: number }
 
 const TRAITS: [flag: number, ic: string, label: string][] = [
   [EF.flying, "flieger", "Fliegt: nur Türme mit Luftangriff treffen"],
@@ -70,7 +71,7 @@ export class EnemyTip {
           u.kind !== "rostling" ? h("span", { class: "et-kind " + u.kind, text: u.kind === "boss" ? "Boss" : "Wächter" }) : null,
         ),
       ),
-      h("div", { class: "et-row" }, h("span", { html: icon("staerkster") }), h("span", { text: "Hüllen" }), h("b", { text: `${Math.max(0, Math.ceil(d.hp))} / ${u.huelleHp}` })),
+      h("div", { class: "et-row" }, h("span", { html: icon("staerkster") }), h("span", { text: "Hüllen" }), h("b", { text: `${Math.max(0, Math.ceil(d.hp * d.hpMax - 1e-6))} / ${d.hpMax}` })),
       h("div", { class: "et-row et-kids" }, h("span", { html: icon("naechster") }), h("span", { text: "Zerfällt in" }), h("b", { text: kids })),
     );
     if (traits.length) {

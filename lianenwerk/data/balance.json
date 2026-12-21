@@ -11,7 +11,8 @@
   "basis": 30,
   "linear": 12,
   "faktor": 0.85,
-  "exponent": 1.95
+  "exponent": 1.95,
+  "schwierigkeitAnlauf": 20
  },
  "koopFaktorProSpieler": 0.55,
  "gp": {
@@ -101,6 +102,12 @@
  "statusFaktor": {
   "boss": 0.5,
   "waechter": 0.75
+ },
+ "bewegungsSperre": {
+  "rueckstoss": 0.25,
+  "rueckstossBoss": 1.0,
+  "rueckwaerts": 2.0,
+  "rueckwaertsBoss": 3.0
  },
  "autoStartCountdown": 4.0
 }

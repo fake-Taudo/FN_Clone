@@ -105,7 +105,13 @@ export interface ModeDef {
   letzterBoss: number;
 }
 
-export interface MapDifficultyDef { id: "anfaenger" | "mittel" | "fortgeschritten" | "experte"; name: string; budgetFaktor: number }
+export interface MapDifficultyDef {
+  id: "anfaenger" | "mittel" | "fortgeschritten" | "experte";
+  name: string;
+  budgetFaktor: number;
+  /** Faktor auf die Hülle von Wächtern und Bossen. */
+  bossHpFaktor: number;
+}
 
 export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficultyDef[] }
 
@@ -126,7 +132,8 @@ export interface GroupKindDef { id: "strom" | "mix" | "truppe" | "stoss"; gewich
 export interface BalanceFile {
   tierFaktor: number[];
   kerneProGp: number;
-  budget: { basis: number; linear: number; faktor: number; exponent: number };
+  /** schwierigkeitAnlauf: Runden, bis die Kartenschwierigkeit voll aufs Budget wirkt (davor linear von ×1 aus). */
+  budget: { basis: number; linear: number; faktor: number; exponent: number; schwierigkeitAnlauf: number };
   koopFaktorProSpieler: number;
   gp: { tempoGewicht: number; immunitaet: number; resistenz: number; fliegend: number; aura: number };
   gruppen: { min: number; max: number; rundenProGruppe: number; anteilMin: number; anteilMax: number; maxTypAnteil: number };
@@ -142,6 +149,8 @@ export interface BalanceFile {
   bossPraemie: number;
   durchbruchMax: { boss: number; waechter: number };
   statusFaktor: { boss: number; waechter: number };
+  /** Sperrzeiten gegen Dauer-Zurückwerfen: nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs (Bosse/Wächter eigene Werte). */
+  bewegungsSperre: { rueckstoss: number; rueckstossBoss: number; rueckwaerts: number; rueckwaertsBoss: number };
   autoStartCountdown: number;
 }
 

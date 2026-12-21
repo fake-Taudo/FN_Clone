@@ -340,3 +340,106 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
   - 10 zu Ranka (Hinweise, Abstände, Boss-Vorwarnung, Spruch-Stapel);
   - 6 zum Tutorial (Schritte, Belohnung, Hinweise im Profil, Geschenk und Speichern);
   - 7 zu VFX-Regeln (Boss-Vorwarnung, Säure-Bits, Zeitlupe, Status-Auswahl, Explosionsgrößen, Vorrang und Drossel).
+
+## Phase 10 · Balance & Abnahme (fertig)
+
+- 2026-12-21: Balance-Simulator (Phase 10a):
+  - `npm run balance` spielt Solo-Partien headless mit der echten Simulation, verteilt auf alle Prozessorkerne. Bots A (gut), B (durchschnittlich) und C (schwach) nach 8.6.
+  - Bot A misst jeden Turm in jedem Ausbaustand (1.728 Stände) und kauft gezielt Einzelschaden, wenn ein Wächter oder Boss naht.
+  - Bericht `BALANCE_REPORT.md` mit Siegquoten je Bot, Kurven Leben und Kerne pro Runde (`docs/balance/*.svg`), Verlustursachen, Sanity-Prüfungen, Ausgabenanteilen und allen Datenanpassungen.
+- 2026-12-21: Simulator-Läufe und Daten-Feinschliff (Phase 10b):
+  - Acht Abstimmungsserien mit kleinen Laufzahlen, danach Endläufe mit 100 Läufen je Zelle für Bot A und je 20 für B und C. Zwischen den Endläufen kamen zwei Korrekturen: der Pflege-Fehler (mit neuem Raster für den Boss-Faktor: Fortgeschritten ×3,5 / ×3,6 / ×3,75, Experte ×4 / ×4,75 / ×5 / ×6, Mittel ×0,9) und die Eröffnungsregel des Bots (erster Turm höchstens die Hälfte der Kerne; vorher auf M17 Schwer jede Partie in Runde 3 verloren). Der Bericht beruht auf 1.680 Partien mit dem Endstand von Daten und Bots.
+  - Abgestimmt wurde über Daten: Wächter- und Boss-Hüllen, Boss-Faktor und Budget je Kartenklasse, Anlauf der Kartenschwierigkeit, Modusfaktoren, B1-Phasengrenze, Bewegungssperre. Neue Datenfelder haben Schema, Typ und Test. Im Code wurden nur Fehler behoben, die die Läufe aufgedeckt haben (siehe unten). Einzelheiten und Gründe in `DECISIONS.md`.
+  - Endstand Bot A (Siegquote in %, Ziel in Klammern): Anfänger / Mittel / Fortgeschritten / Experte: Leicht 100 (90) · 100 (85) · 100 (75) · 100 (55); Mittel 82 (75) · 53 (65) · 50 (50) · 40 (30); Schwer 46 (45) · 25 (35) · 22 (25) · 17 (10). 10 von 12 Zellen liegen innerhalb von 15 Punkten. Abweichend sind nur Leicht auf Fortgeschrittenen- und Expertenkarten: 200 Leben gegen höchstens 180 aus Wächter- und Boss-Durchbrüchen, Bot A lässt sonst nichts durch (Bewertung in `BALANCE_REPORT.md`). Die Bots liegen in allen 12 Zellen in der Reihenfolge A ≥ B ≥ C.
+  - Sanity-Prüfungen aus 8.6 bestehen und laufen mit `npm test`: Einstieg auf Anfängerkarten; Wirtschaft R60 Mittel 40–60k Kerne (Bot A im Median 49.940); Vollausbau 8.800 (T01) bis 43.410 (T13) Kerne; Matrix mit mindestens 3 brauchbaren Turmtypen je Gegnerart.
+- 2026-12-21: Performance (Phase 10c):
+  - Leistungsanzeige mit `?perf=1`: FPS, Frame-Zeit (Mittel, P95), Sim-Tick, Entitäten, Partikel, Auflösungsstufe, Qualität.
+  - `npm run test:perf` (auch Teil von `npm test`): 1.559 Entitäten, Sim-Tick im Mittel 1,0 ms, P95 1,9 ms (Grenze 8 ms). Dauerlauf 80 Runden Schwer bei ×3 mit Snapshots bis zum Sieg: Heap +11,8 % (Grenze 20 %), kein Leck.
+  - `npm run test:fps` (Pixel-7-Emulation ohne GPU, M10 Schwer): ohne Drossel 60 FPS in der Bauphase und 39–44 FPS in späten Runden, mit CPU-Drossel ×4 nur 8–11 FPS. Die Qualitätsautomatik senkt dabei die Auflösung bis 1×. Laut Zeitleiste geht die Zeit vor allem ins Software-Compositing (3,8 von 5 s „Commit“). Simulation, Style und Layout sind klein, das Zeichnen kostet etwa 4–5 ms pro Bild. Auf einem echten Handy ist noch nicht gemessen.
+- 2026-12-21: Browser-Tests (Phase 10d):
+  - `npm run test:ui`: alle Bildschirme aus 13.1 auf Desktop, iPhone 13, iPad, Pixel 7 und iPhone SE; Maus, Tippen und Ziehen-und-Ablegen; Upgrade-Kauf; Zurück-Taste; Fortsetzen nach Browser-Neustart; Drehen; Fehlerbildschirme; Koop mit zwei Browsern und Kerne senden. Bestanden: 20 Schritte, 56 Prüfungen, 39 Screenshots, 174 s.
+  - `npm run test:soak`: Bestanden auf dem Endbuild: 6.729 Zufallsaktionen in 30 Minuten (Seed 1) auf 12 Bildschirmen, darunter Partie, Dialoge, Koop und Lobby, Werkbuch und Einstellungen. Kein Konsolenfehler, größter Heap 38 MB.
+- 2026-12-21: Gefunden und behoben:
+  - Dauer-Rückstoß: Der Kettenpeitscher mit Schwungrad hielt jeden Boss beliebig lange fest. Neu: Bewegungssperre aus `balance.json`.
+  - Absturz in langen Partien: Die Abprall-Aura griff auf einen schon wiederverwendeten Rostling zu.
+  - Die Pflege mehrerer Herzbaum-Pfleger stapelte unbegrenzt, entgegen der Regel „Buffs gleichen Turmtyps stapeln nicht“. Mit drei Pflegern war jeder Boss-Durchbruch sofort weggeheilt. Jetzt zählt der stärkste.
+  - Rostling-Tooltip zeigte „1 / 9“ statt der echten Hülle.
+  - Die Zurück-Taste unter Android schloss das Spiel. Jetzt wirkt sie wie Esc; nur im Hauptmenü verlässt ein zweites „Zurück“ die Seite.
+  - Tippflächen unter 48 px auf kleinen Handys (13.3): Reiter im Werkbuch, „Schließen“ in den Einstellungen, „Namen ändern“, „Verstanden“ in Hinweisen, „Werkbuch“ im Turm-Panel, Knöpfe der Statistik, der Lobby, beim Kerne-Senden, im Chat und im Tutorial. Der UI-Test prüft das jetzt auf jedem Bildschirm.
+  - Der Dauerlauf-Test (80 Runden ×3) verlor mit den stärkeren Bossen in Runde 70. Seine Abwehr ist jetzt voll ausgebaut, er misst Speicher, nicht Balance.
+  - Der Betrag-Schieberegler beim Kerne-Senden war auf Touch-Geräten nur 38 px hoch. Jetzt 48 px; der UI-Test prüft das Sende-Fenster auf dem Handy.
+  - Das FPS-Messskript öffnete mit zufälligen Klicks Werkbuch und Pause und gab einmal sogar die Partie auf. Es schließt solche Fenster jetzt sofort und beendet bei Fehlern den Vorschau-Server.
+  - Qualitätsautomatik: Die erste Stufe senkte nur die Obergrenze von 3 auf 2 und änderte auf Geräten mit Pixeldichte 2 oder weniger nichts an der Auflösung. Sie geht jetzt von der tatsächlich genutzten Auflösung aus (`game/quality.ts`, mit Tests).
+- 2026-12-21: Fortschrittsseite: Punkte der Ziellinie können einen Hinweis tragen (`progress.mjs ziel <nr> ja|nein "Hinweis"`). So stehen offene Punkte und Einschränkungen sichtbar daneben statt still abgehakt.
+- 2026-12-21: README mit Spielanleitung, Steuerung, Entwicklung, allen Tests, Balance-Werkzeugen, Deploy auf Render (statische Seite und Koop-Server) und Betreiberangaben.
+- 2026-12-21: Originalitätsprüfung mit Protokoll in `DECISIONS.md` und automatischem Test `tests/originality.test.ts`.
+- Tests: 397/397 grün in 30 Testdateien, 49 mehr als nach Phase 9. Darunter:
+  - 29 Katalogtests (Turmwerte gegen Kapitel 9);
+  - 4 Sanity-Prüfungen aus 8.6 und 3 Originalitätstests;
+  - 2 Leistungstests (1.500 Entitäten, Dauerlauf);
+  - 4 zur Qualitätsautomatik;
+  - je einer zur Pflege mehrerer Herzbaum-Pfleger und zum Boss-Faktor;
+  - 3 zur Bewegungssperre.
+
+### Abnahme-Checkliste (19.2)
+
+Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui` (Screenshots in `tests/screenshots`), „Soak“ = `npm run test:soak`, „Sim“ = Balance-Simulator, „Hand“ = von Hand im Browser geprüft (Phase in Klammern).
+
+**Menüs & Navigation**
+- [x] Alle 14 Bildschirme aus 13.1 vorhanden und ohne Fehler erreichbar. UI: Laden, Hauptmenü, Kartenwahl, Modus, Partie, Pause, Statistik nach Aufgeben und nach Sieg, Level-Up, Werkbuch, Profil, Einstellungen, Koop-Lobby und Beitreten, Info, Dreh-Hinweis, Fehler (Verbindung, Speicher voll, Browser).
+- [x] Zurück-Navigation überall sinnvoll; die Android-Zurück-Taste beendet nie versehentlich das Spiel. UI prüft Esc auf jedem Bildschirm und die Zurück-Taste im Menü.
+- [x] Rotieren, Größenänderung, Notch und Homebar: UI (Dreh-Hinweis, zurück ins Querformat), Soak (5 Fenstergrößen im Wechsel), Safe-Area-Ränder im CSS; Screenshots iPhone 13 quer mit Notch.
+
+**Solo-Kern**
+- [x] Platzieren per Ziehen, Tippen und Maus, gültig und ungültig mit Grund: UI (alle drei Wege), Test (Weg, Rand, Hindernis, Überlappung, Abstand zum Weg), Gründe als Texte in `texts.de.json`.
+- [x] Zielmodi wirken richtig: Test (Erster, Letzter, Stärkster, Nächster); Umschalter im Turm-Panel (Screenshots).
+- [x] Upgrade-Regel 5/2/0 überall erzwungen, Schloss-Hinweis: Test (Sim; der Koop-Server nutzt dieselbe Sim), Schloss im Turm-Panel (Phase 5).
+- [x] Verkaufserlös je Modus: Test.
+- [x] Hindernisse entfernbar, Kosten korrekt: Test, Hand (Phase 4).
+- [x] Vorlauf ×1/×2/×3, Pause, Auto-Start, auch zusammen: UI (Runde bei ×3), Soak (Zufallskombinationen über 30 Minuten), Test.
+- [x] Leben, Durchbruch, Boss-Obergrenze, Sieg und Niederlage: Test, Sim (1.680 Partien).
+- [x] Autospeichern und Fortsetzen mit identischem Rundenstart-Zustand: Test (Zustand vor und nach dem Laden gleich), UI (Fortsetzen nach Browser-Neustart).
+
+**Türme (alle 27)**
+- [x] Werte stimmen mit dem Katalog: Test `tests/catalog.test.ts` vergleicht Kosten, Reichweite, Pfadfaktoren und Grundangriff aller 27 Türme mit Kapitel 9. Einzige Abweichung: T01 Rate 1,6 statt 1,4, begründet in `DECISIONS.md`.
+- [x] 15 Upgrades je Turm kaufbar, mit Text, Icon, Klang und sichtbarer Veränderung: Datenvalidierung (kein Upgrade ohne Text, Icon, Klang), Sim (Bot A kauft alle Ausbaustände), Hand (Phase 3).
+- [x] Aktive Fähigkeiten (Effekt, Abklingzeit, Anzeige): Test, Hand (Phase 3 und 5).
+- [x] Platzierungsregeln Land/Wasser und Fußabdruck: Test.
+- [x] Erkennung, Tarnung, Flieger und Boden wie dokumentiert: Test.
+- [x] Optik und Animation (Ruhe, Schuss, Upgrade, Verkauf): Hand (Phase 3 und 9).
+
+**Gegner**
+- [x] Alle 27 Rostlinge, Modifikatoren, 4 Wächter und 4 Bosse spawnen mit Optik und Mechanik: Test (Wellen, Mechanik je Typ), Sim.
+- [x] Immunitäten zeigen „IMMUN“ als Text, Wölkchen und Klang: Code-Pfad `immun`-Ereignis, Hand (Phase 2 und 8).
+- [x] Auren (Heilung, Schild, Tarnung, Magnet) wirken und sind als Ringe sichtbar: Test, Hand (Phase 9).
+- [x] Alle Boss-Phasen lösen aus, Ranka warnt eine Runde vorher: Test.
+
+**Karten (alle 20)**
+- [x] Weg, Weichen, Wasser, Hindernisse, Bauplatz-Abdeckung: `npm run validate:maps` (Tabelle unter Phase 4).
+- [x] Kartenregel wirkt, wird erklärt, hat Optik und Ton: Test (Regeln), Regel-Box, Umweltklänge (Phase 8).
+- [x] Musik vorhanden und eigenständig: 20 Stücke in `music.json` mit eigener Tonart, eigenem Tempo und Motiv, Test der Generator-Regeln.
+- [x] Ein vollständiger Bot-Lauf je Karte bis zum Ende ohne Fehler: Sim (Bot A spielt jede der 20 Karten auf Leicht 11- bis 34-mal bis Runde 40 und gewinnt jede Partie; auf Mittel und Schwer laufen alle Karten ohne Fehler bis Sieg oder Niederlage).
+
+**Koop**
+- [x] Code erzeugen, teilen, beitreten (Code und Link): Test, UI.
+- [x] 4 Spieler gleichzeitig, eigene Kerne, Senden, Beute-Regel, Zusammenarbeit am Turm: Test (Mehrclient mit 4 Spielern), UI (2 Browser).
+- [x] Wiederverbinden, Host-Wechsel, Hinweis „Server wird geweckt“: Test (Chaos), UI.
+- [x] Schnell-Chat, Emotes, Ping: Test, Hand (Phase 7).
+- Einschränkung: Online auf Render läuft der Koop-Server noch nicht, weil das Konto keinen freien Dienstplatz hat (siehe README, Deploy). Geprüft wurde mit dem lokalen Server.
+
+**Audio**
+- [x] Entsperren per Geste, Lautstärke-Regler, keine Übersteuerung: UI (Phase 8), `npm run audio:pegel` (Stresstest: Spitze −0,43 dBFS).
+- [x] 27 Turmklänge unterscheidbar: `npm run audio:pegel` misst Spektrum und Hüllkurve, jeder Klang liegt trotz ±4 % Tonhöhe und Zufall näher an sich selbst als an jedem anderen Turm (knappste Paare: Radar ↔ Herzbaum 1,12, Tesla ↔ Rakete 1,17). Boss-Musik und hörbarer Ebenen-Aufbau: Test, Hand (Phase 8). Eine Hörprobe durch Menschen ersetzt die Messung nicht.
+
+**UI und Barrierefreiheit**
+- [x] Mindest-Tippgrößen und Lesbarkeit auf kleinem Handy: UI misst auf iPhone SE (568 × 320) jeden Bildschirm, dazu Partie und Turm-Panel auf iPhone 13, iPad und Pixel 7 und die Koop-Bildschirme: alle Bedienelemente mindestens 48 px. Grundschrift nie unter 14 px.
+- [x] Farbenblind-Modus, Kontrast, Schriftgröße, Bewegung reduzieren: Test (Einstellungen), Hand (Phase 5).
+
+**Performance**
+- [ ] 60 FPS (×1) auf einem Mittelklasse-Handy, mindestens 45 FPS (×3), keine Ruckler beim Boss. Nur emuliert (ohne GPU): 39–44 FPS in späten Runden ohne Drossel, 8–11 FPS mit Drossel ×4, die Zeit geht ins Software-Compositing. Auf einem echten Mittelklasse-Handy noch nicht gemessen, deshalb offen.
+- [x] Qualitätsautomatik greift (3 s unter 40 FPS senken Auflösung und Partikel) und lässt sich in den Einstellungen abschalten: Test (Stufen, Zurücksetzen, Abschalten, Geräte mit kleiner Pixeldichte).
+
+**Originalität und Rechtliches**
+- [x] Keine Namen, Figuren, Grafiken, Töne, Layouts oder Texte aus bestehenden Spielen: Protokoll in `DECISIONS.md`, Test `tests/originality.test.ts`.
+- [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`.
+- [x] Platz für Impressum und Datenschutz, Betreiber-Variablen wirken: Test (Betreiberfelder), UI (Info-Bildschirm).

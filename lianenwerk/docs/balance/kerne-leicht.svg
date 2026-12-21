@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Kerne im Besitz je Runde – Leicht">
+<rect width="720" height="320" fill="#ffffff"/>
+<text x="64" y="22" font-size="15" font-weight="600" fill="#191919">Kerne im Besitz je Runde – Leicht</text>
+<text x="64" y="40" font-size="12" fill="#666666">Bot A, unverbrauchte Kerne am Rundenende</text>
+<circle cx="69" cy="54" r="4" fill="#257de0"/><text x="77" y="58" font-size="12" fill="#191919">Anfänger</text>
+<circle cx="147" cy="54" r="4" fill="#f47230"/><text x="155" y="58" font-size="12" fill="#191919">Mittel</text>
+<circle cx="211" cy="54" r="4" fill="#00b894"/><text x="219" y="58" font-size="12" fill="#191919">Fortgeschritten</text>
+<circle cx="338" cy="54" r="4" fill="#f2a600"/><text x="346" y="58" font-size="12" fill="#191919">Experte</text>
+<line x1="64" x2="570" y1="276.0" y2="276.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="280.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="64" x2="570" y1="205.3" y2="205.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="209.3" font-size="11" fill="#666666" text-anchor="end">500</text>
+<line x1="64" x2="570" y1="134.7" y2="134.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="138.7" font-size="11" fill="#666666" text-anchor="end">1.000</text>
+<line x1="64" x2="570" y1="64.0" y2="64.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="68.0" font-size="11" fill="#666666" text-anchor="end">1.500</text>
+<text x="115.9" y="294" font-size="11" fill="#666666" text-anchor="middle">5</text>
+<text x="180.8" y="294" font-size="11" fill="#666666" text-anchor="middle">10</text>
+<text x="245.6" y="294" font-size="11" fill="#666666" text-anchor="middle">15</text>
+<text x="310.5" y="294" font-size="11" fill="#666666" text-anchor="middle">20</text>
+<text x="375.4" y="294" font-size="11" fill="#666666" text-anchor="middle">25</text>
+<text x="440.3" y="294" font-size="11" fill="#666666" text-anchor="middle">30</text>
+<text x="505.1" y="294" font-size="11" fill="#666666" text-anchor="middle">35</text>
+<text x="570.0" y="294" font-size="11" fill="#666666" text-anchor="middle">40</text>
+<text x="317" y="314" font-size="11" fill="#666666" text-anchor="middle">Runde</text>
+<path d="M64.0,258.6L77.0,257.3L89.9,273.7L102.9,261.6L115.9,266.7L128.9,260.3L141.8,259.2L154.8,254.3L167.8,266.7L180.8,261.7L193.7,265.4L206.7,263.0L219.7,260.8L232.7,260.6L245.6,262.3L258.6,260.1L271.6,262.2L284.6,259.3L297.5,258.6L310.5,253.9L323.5,251.1L336.5,250.4L349.4,252.6L362.4,252.5L375.4,251.9L388.4,250.5L401.3,261.1L414.3,233.3L427.3,257.3L440.3,254.0L453.2,251.6L466.2,252.0L479.2,247.5L492.2,245.8L505.1,250.2L518.1,242.7L531.1,250.6L544.1,241.8L557.0,238.9L570.0,210.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="210.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,256.5L77.0,257.3L89.9,273.6L102.9,261.6L115.9,254.6L128.9,263.7L141.8,253.2L154.8,261.4L167.8,262.9L180.8,258.5L193.7,262.5L206.7,265.7L219.7,258.4L232.7,259.7L245.6,258.3L258.6,260.0L271.6,257.4L284.6,257.2L297.5,257.5L310.5,257.0L323.5,255.5L336.5,253.4L349.4,250.5L362.4,254.3L375.4,253.8L388.4,248.4L401.3,248.8L414.3,240.6L427.3,252.2L440.3,248.3L453.2,246.9L466.2,254.3L479.2,250.3L492.2,251.7L505.1,252.4L518.1,244.8L531.1,245.1L544.1,242.6L557.0,244.3L570.0,175.7" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="175.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,254.6L77.0,260.3L89.9,257.0L102.9,264.8L115.9,253.6L128.9,255.4L141.8,261.9L154.8,264.5L167.8,265.2L180.8,267.4L193.7,261.1L206.7,254.1L219.7,258.0L232.7,256.1L245.6,257.7L258.6,251.9L271.6,254.6L284.6,251.5L297.5,251.9L310.5,242.2L323.5,250.8L336.5,241.8L349.4,234.8L362.4,230.3L375.4,239.5L388.4,240.0L401.3,239.8L414.3,236.9L427.3,252.0L440.3,208.2L453.2,76.4L466.2,138.3L479.2,170.2L492.2,177.1L505.1,181.6L518.1,183.8L531.1,188.0L544.1,193.6L557.0,200.1L570.0,130.2" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="130.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,251.9L77.0,268.8L89.9,256.3L102.9,267.7L115.9,261.2L128.9,253.7L141.8,254.4L154.8,269.2L167.8,263.0L180.8,268.1L193.7,254.3L206.7,261.4L219.7,254.7L232.7,254.8L245.6,254.1L258.6,252.0L271.6,244.7L284.6,249.7L297.5,249.4L310.5,211.1L323.5,246.6L336.5,246.0L349.4,243.9L362.4,243.1L375.4,241.7L388.4,237.4L401.3,249.2L414.3,237.4L427.3,229.1L440.3,227.5L453.2,231.3L466.2,236.8L479.2,228.2L492.2,219.8L505.1,200.2L518.1,188.1L531.1,196.6L544.1,209.5L557.0,198.5L570.0,108.4" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="108.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="582" y="112.4" font-size="12" fill="#191919">Experte · 1.186</text>
+<text x="582" y="134.2" font-size="12" fill="#191919">Fortgeschritten · 1.032</text>
+<text x="582" y="179.7" font-size="12" fill="#191919">Mittel · 710</text>
+<text x="582" y="214.7" font-size="12" fill="#191919">Anfänger · 462</text>
+</svg>

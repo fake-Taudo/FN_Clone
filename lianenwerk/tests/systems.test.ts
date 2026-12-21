@@ -4,7 +4,7 @@ import { kerneForHull } from "@sim/balance";
 import { applyStatus, NO_SRC } from "@sim/combat";
 import { speedOf } from "@sim/enemyAI";
 import { deflect, pickTarget } from "@sim/towerAI";
-import { arena, fight, pin, place, run, spawn, upgrade } from "./fixtures";
+import { arena, fight, fixtureContent, pin, place, run, spawn, upgrade } from "./fixtures";
 
 const src = NO_SRC;
 
@@ -138,6 +138,66 @@ describe("Statuseffekte (6.6)", () => {
     expect(e.freezeT).toBe(0);
     expect(e.slowT).toBe(0);
     expect(t.counters.schaden).toBe(0);
+  });
+});
+
+describe("Bewegungssperre gegen Dauer-Zurückwerfen", () => {
+  it("Rückstoß: danach kurz gesperrt; Bosse höchstens 0,3 Zellen und länger gesperrt", () => {
+    const g = fight(arena());
+    const sp = g.c.balance.bewegungsSperre;
+    const e = spawn(g, "R01", 8);
+    pin(e);
+    const d0 = e.dist;
+    expect(applyStatus(g, e, "rueckstoss", { weite: 0.5 }, src)).toBe(true);
+    expect(applyStatus(g, e, "rueckstoss", { weite: 0.5 }, src)).toBe(false);
+    expect(e.dist).toBeCloseTo(d0 - 0.5, 5);
+    run(g, sp.rueckstoss + 0.05);
+    expect(applyStatus(g, e, "zurueck", { weite: 0.5 }, src)).toBe(true);
+    const b = spawn(g, "B3", 10);
+    pin(b);
+    const b0 = b.dist;
+    applyStatus(g, b, "rueckstoss", { weite: 1 }, src);
+    expect(b.dist).toBeCloseTo(b0 - 0.3, 5);
+    run(g, sp.rueckstoss + 0.05);
+    expect(applyStatus(g, b, "rueckstoss", { weite: 1 }, src)).toBe(false);
+    run(g, sp.rueckstossBoss);
+    expect(applyStatus(g, b, "rueckstoss", { weite: 1 }, src)).toBe(true);
+  });
+
+  it("Rückwärtslauf lässt sich nicht endlos verlängern", () => {
+    const g = fight(arena());
+    const sp = g.c.balance.bewegungsSperre;
+    const e = spawn(g, "R01", 8);
+    expect(applyStatus(g, e, "rueckwaerts", { dauer: 1 }, src)).toBe(true);
+    run(g, 0.5);
+    expect(applyStatus(g, e, "rueckwaerts", { dauer: 1 }, src)).toBe(false);
+    run(g, 0.5 + sp.rueckwaerts - 0.1);
+    expect(applyStatus(g, e, "rueckwaerts", { dauer: 1 }, src)).toBe(false);
+    run(g, 0.2);
+    expect(applyStatus(g, e, "rueckwaerts", { dauer: 1 }, src)).toBe(true);
+  });
+
+  it("Ein schneller Kettenpeitscher mit Schwungrad hält einen Boss nicht mehr fest", () => {
+    const sp = fixtureContent().balance.bewegungsSperre;
+    const advance = (sperre: number): number => {
+      const old = sp.rueckstossBoss;
+      sp.rueckstossBoss = sperre;
+      try {
+        const g = fight(arena());
+        const t = place(g, "T03", 15, 10.4);
+        upgrade(g, t, "A", 4);
+        upgrade(g, t, "B", 2);
+        const b = spawn(g, "B3", 11);
+        b.hp = b.hpMax = b.totalHp = 1e7;
+        const d0 = b.dist;
+        run(g, 40);
+        return b.dist - d0;
+      } finally {
+        sp.rueckstossBoss = old;
+      }
+    };
+    expect(advance(0)).toBeLessThan(4); // ohne Sperre steht der Boss vor dem Turm
+    expect(advance(sp.rueckstossBoss)).toBeGreaterThan(9); // mit Sperre läuft er durch den Radius
   });
 });
 
@@ -501,8 +561,33 @@ describe("Wächter (7.8)", () => {
   });
 });
 
+describe("Boss-Faktor der Kartenschwierigkeit", () => {
+  it("vergrößert die Hülle von Wächtern und Bossen, nicht die von Rostlingen; Phasen bleiben bei ihren Anteilen", () => {
+    const d = fixtureContent().mapDifficulty.get("mittel")!;
+    const old = d.bossHpFaktor;
+    d.bossHpFaktor = 3;
+    try {
+      const g = fight(arena());
+      const b = spawn(g, "B1", 5);
+      const w = spawn(g, "W1", 5);
+      const r = spawn(g, "R20", 5);
+      expect(b.hpMax).toBe(Math.round(g.c.units.get("B1")!.huelleHp * 3));
+      expect(w.hpMax).toBe(Math.round(g.c.units.get("W1")!.huelleHp * 3));
+      expect(r.hpMax).toBe(g.c.units.get("R20")!.huelleHp);
+      expect(g.hullHp(g.c.units.get("B1")!)).toBe(b.hpMax);
+      pin(b);
+      const ab = g.c.units.get("B1")!.phasen[1].ab;
+      b.hp = Math.ceil(b.hpMax * ab) + 1;
+      g.hit(b, 2, "energie");
+      expect(b.phase).toBe(1);
+    } finally {
+      d.bossHpFaktor = old;
+    }
+  });
+});
+
 describe("Bosse (7.9)", () => {
-  it("B1: Phasen bei 70/40/15 %, 0,8 s unverwundbar, Immunitäten wechseln", () => {
+  it("B1: Phasen nach Daten (ab 85/40/15 %), 0,8 s unverwundbar, Immunitäten wechseln", () => {
     const g = fight(arena());
     const b = spawn(g, "B1", 3);
     pin(b);
@@ -674,6 +759,20 @@ describe("Wirtschaft (5.4)", () => {
     const da = g.player("p1")!.kerne - a0, db = g.player("p2")!.kerne - b0;
     expect(Math.abs(da - db)).toBeLessThanOrEqual(2);
     expect(da + db).toBeGreaterThan(10);
+  });
+
+  it("Pflege mehrerer Herzbaum-Pfleger stapelt nicht: Leben und Schild vom stärksten", () => {
+    const g = arena();
+    const a = place(g, "T24", 10, 4);
+    const b = place(g, "T24", 18, 4);
+    upgrade(g, a, "A", 4); // 8 Leben, Schild 20
+    upgrade(g, b, "A", 2); // 4 Leben
+    fight(g);
+    expect(g.heartShield).toBe(20);
+    g.lives = 100;
+    g.tick();
+    expect(g.phase).toBe("bau");
+    expect(g.lives).toBe(108);
   });
 
   it("Herzbaum: Heilung nie über das Maximum", () => {

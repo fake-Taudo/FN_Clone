@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { canUpgradePath, gpOfType, gpOwnHull, kerneForHull, roundBudget, upgradePrice, towerPrice } from "@sim/balance";
 import { content } from "./helpers";
+import { earnableKerne, entryTest, fullBuildCosts, matrixTest } from "../tools/balance/checks";
 
-const mittel = content.mode.get("mittel")!;
-const mapMittel = content.mapDifficulty.get("mittel")!;
+// Formelprüfung mit neutralen Faktoren: die abgestimmten Budgetfaktoren der Daten (Phase 10) ändern die Beispielwerte nicht.
+const mittel = { ...content.mode.get("mittel")!, budgetFaktor: 1 };
+const mapMittel = { ...content.mapDifficulty.get("mittel")!, budgetFaktor: 1 };
 
 describe("Budget (8.1)", () => {
   it("rechnet die Beispielwerte nach", () => {
@@ -15,6 +17,16 @@ describe("Budget (8.1)", () => {
     expect(Math.abs(sum(40) - 26900) / 26900).toBeLessThan(0.02);
     expect(Math.abs(sum(60) - 75700) / 75700).toBeLessThan(0.02);
     expect(Math.abs(sum(80) - 162000) / 162000).toBeLessThan(0.02);
+  });
+  it("Kartenschwierigkeit wächst über den Anlauf auf ihren vollen Wert", () => {
+    const an = content.balance.budget.schwierigkeitAnlauf;
+    expect(an).toBeGreaterThan(0);
+    const hart = { ...mapMittel, budgetFaktor: 2 };
+    const ratio = (r: number) => roundBudget(content, r, mittel, hart) / roundBudget(content, r, mittel, mapMittel);
+    expect(ratio(0)).toBeCloseTo(1, 5);
+    expect(ratio(an / 2)).toBeCloseTo(1.5, 5);
+    expect(ratio(an)).toBeCloseTo(2, 5);
+    expect(ratio(an + 30)).toBeCloseTo(2, 5);
   });
   it("Koop-Faktor", () => {
     const solo = roundBudget(content, 10, mittel, mapMittel, 1);
@@ -65,5 +77,36 @@ describe("Preise und 5/2/0-Regel (5.6)", () => {
     const t = content.tower.get("T01")!;
     expect(upgradePrice(content, t, "A", 1, mittel)).toBe(Math.round((220 * 0.55) / 5) * 5);
     expect(upgradePrice(content, t, "C", 5, mittel)).toBe(Math.round((220 * 28 * 1.1) / 5) * 5);
+  });
+});
+
+describe("Sanity-Prüfungen (8.6)", () => {
+  it("Einstieg: 650 Kerne, 2× T01 plus Upgrade halten R1–5 ohne Lebensverlust (Anfänger-Karten)", () => {
+    for (const m of content.maps.filter((x) => x.schwierigkeit === "anfaenger")) {
+      for (const seed of [1, 2, 3]) {
+        const r = entryTest(content, m.id, seed);
+        expect(r.startKerne).toBe(650);
+        expect(r.spent).toBeLessThanOrEqual(650);
+        expect(r, `${m.id} Seed ${seed}`).toMatchObject({ ok: true, livesLost: 0 });
+      }
+    }
+  });
+  it("Wirtschaft: bis R60 (Mittel) sind auf Anfänger- und Mittelkarten 40–60k Kerne verdienbar", () => {
+    for (const m of content.maps.filter((x) => x.schwierigkeit === "anfaenger" || x.schwierigkeit === "mittel")) {
+      const k = earnableKerne(content, m.id, "mittel", 60);
+      expect(k, m.id).toBeGreaterThan(40_000);
+      expect(k, m.id).toBeLessThan(60_000);
+    }
+  });
+  it("Vollausbau 5/2 kostet zwischen etwa 8.800 und 43.410 Kerne", () => {
+    const f = fullBuildCosts(content);
+    expect(f.min.cost).toBeGreaterThanOrEqual(8_000);
+    expect(f.max.cost).toBeLessThanOrEqual(45_000);
+    expect(f.max.cost).toBeGreaterThan(f.min.cost * 4);
+  });
+  it("Matrix: jede Immunität, Tarnung und Flieger ist durch mindestens 3 Turmtypen beantwortbar", () => {
+    const rows = matrixTest(content);
+    expect(rows.length).toBeGreaterThan(5);
+    for (const r of rows) expect(r.tuerme.length, r.gegen).toBeGreaterThanOrEqual(3);
   });
 });

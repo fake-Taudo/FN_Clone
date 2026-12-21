@@ -86,6 +86,32 @@ function guardGestures(): void {
   document.addEventListener("dblclick", stop, { passive: false });
   document.addEventListener("contextmenu", stop);
   document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  guardBack();
+}
+
+/**
+ * Hardware-Zurück (Android) und Zurück-Wischen verlassen das Spiel nicht versehentlich (19.2). Ein eigener
+ * Verlaufseintrag fängt „Zurück“ ab; „Zurück“ wirkt dann wie Esc: Dialog schließen, eine Ebene zurück, in der
+ * Partie die Pause öffnen. Im Hauptmenü bleibt der Eintrag weg, ein zweites „Zurück“ verlässt die Seite also
+ * wie gewohnt. Die nächste Bedienung setzt den Eintrag wieder.
+ */
+function guardBack(): void {
+  let armed = !!(history.state && history.state.lianenwerk);
+  const arm = () => {
+    if (armed) return;
+    history.pushState({ lianenwerk: true }, "");
+    armed = true;
+  };
+  arm();
+  window.addEventListener("pointerdown", arm, true);
+  window.addEventListener("keydown", arm, true);
+  window.addEventListener("popstate", () => {
+    armed = false;
+    if (document.querySelector(".main-menu")) return;
+    arm();
+    const target = (document.activeElement as HTMLElement | null) || document.body;
+    target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+  });
 }
 
 /** Karte aus der Adresse (?karte=M07, optional &modus=leicht) startet sofort. */

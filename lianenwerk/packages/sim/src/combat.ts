@@ -229,6 +229,18 @@ export function applyStatuses(g: Game, e: Enemy, map: Map<StatusId, StatusParams
 }
 
 /** Wendet einen Status an (Regeln aus 6.6). Gibt true zurück, wenn er gewirkt hat. */
+/**
+ * Rückwärtslauf für d Sekunden. Danach (bzw. ab dem Auslösen für Dauer + Sperre) wirkt kein neuer
+ * Rückwärtslauf, damit sich ein Rostling nicht dauerhaft festhalten lässt.
+ */
+function reverse(g: Game, e: Enemy, d: number): boolean {
+  if (d <= 0 || e.revCd > 0) return false;
+  const sp = g.c.balance.bewegungsSperre;
+  e.revT = Math.max(e.revT, d);
+  e.revCd = e.revT + (e.isBossLike ? sp.rueckwaertsBoss : sp.rueckwaerts);
+  return true;
+}
+
 export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, src: HitSrc, _art?: DamageType): boolean {
   if (p.chance !== undefined && g.rng.next() >= p.chance) return false;
   if (p.nurFlieger && !e.flying) return false;
@@ -305,7 +317,7 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
         e.hackDrainIv = e.isBossLike ? Number(p.zerfallBoss ?? Number(p.zerfall) * 2) : Number(p.zerfall);
         if (e.hackDrainT <= 0) e.hackDrainT = e.hackDrainIv;
       }
-      if (p.rueckwaerts) e.revT = Math.max(e.revT, e.isBossLike ? Number(p.rueckwaertsBoss ?? Number(p.rueckwaerts) / 2) : Number(p.rueckwaerts));
+      if (p.rueckwaerts) reverse(g, e, e.isBossLike ? Number(p.rueckwaertsBoss ?? Number(p.rueckwaerts) / 2) : Number(p.rueckwaerts));
       if (p.fernsteuerung) { e.hackRemote = Number(p.fernsteuerung); e.hackRemoteR = Number(p.fernRadius ?? 1); }
       return true;
     }
@@ -331,14 +343,17 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
     }
     case "rueckstoss":
     case "zurueck": {
+      if (e.pushCd > 0) return false;
       let w = p.weite ?? 0.5;
       if (e.isBossLike) w = Math.min(w, p.bossMax ?? 0.3);
       if (w <= 0) return false;
       e.dist = Math.max(0, e.dist - w);
+      const sp = g.c.balance.bewegungsSperre;
+      e.pushCd = e.isBossLike ? sp.rueckstossBoss : sp.rueckstoss;
       g.events.push({ k: "push", id: e.id, x: e.x, y: e.y, weite: w });
       return true;
     }
-    case "rueckwaerts": e.revT = Math.max(e.revT, e.isBossLike ? Number(p.bossDauer ?? (p.dauer ?? 1) / 2) : p.dauer ?? 1); return true;
+    case "rueckwaerts": return reverse(g, e, e.isBossLike ? Number(p.bossDauer ?? (p.dauer ?? 1) / 2) : p.dauer ?? 1);
     case "enthuellen": e.revealT = Math.max(e.revealT, p.dauer ?? 1); return true;
     case "aurasperre":
       if (p.nurGefroren && e.freezeT <= 0) return false;
