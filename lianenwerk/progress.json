@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T19:07:36.216Z",
+  "aktualisiert": "2026-12-21T19:30:51.689Z",
   "phasen": [
     {
       "id": 1,
@@ -390,7 +390,7 @@
         },
         {
           "text": "Wächter-Zeppeline und Luftschiffe",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Klang: Platzer, Abprallen, Zeppeline",
@@ -584,7 +584,7 @@
   "tests": {
     "gruen": 399,
     "gesamt": 399,
-    "stand": "2026-12-21T19:07:36.193Z"
+    "stand": "2026-12-21T19:30:51.661Z"
   },
   "ziellinie": [
     {
@@ -721,6 +721,11 @@
       "zeit": "2026-12-21T19:07:36.216Z",
       "text": "Ballon-Umbau Phase 4: Spezial-Ballons mit eigenen Materialien und Immunitäts-Abzeichen, Anbauten für Flieger, Unterstützer und Schwergewichte, neue Auren (Schirmkuppel, Nebelring, Pflaster, Magnet), Status-Optik am Ballon, Flieger in eigener Ebene; 400 Ballons 60 Bilder/s",
       "commit": "eff438b"
+    },
+    {
+      "zeit": "2026-12-21T19:30:51.689Z",
+      "text": "Ballon-Umbau Phase 5: Wächter-Zeppeline und Luftschiffe mit eigener Silhouette, vier sichtbaren Boss-Phasen, drehenden Propellern, Schadensstufen, herausfliegenden Kindern und Warnkegeln",
+      "commit": "324171c"
     }
   ]
 }
