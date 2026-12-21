@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T19:30:51.689Z",
+  "aktualisiert": "2026-12-21T19:49:20.899Z",
   "phasen": [
     {
       "id": 1,
@@ -394,7 +394,7 @@
         },
         {
           "text": "Klang: Platzer, Abprallen, Zeppeline",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Ballonkunde, Tutorial, Karten, Ranka",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 399,
-    "gesamt": 399,
-    "stand": "2026-12-21T19:30:51.661Z"
+    "gruen": 404,
+    "gesamt": 404,
+    "stand": "2026-12-21T19:49:20.873Z"
   },
   "ziellinie": [
     {
@@ -726,6 +726,11 @@
       "zeit": "2026-12-21T19:30:51.689Z",
       "text": "Ballon-Umbau Phase 5: Wächter-Zeppeline und Luftschiffe mit eigener Silhouette, vier sichtbaren Boss-Phasen, drehenden Propellern, Schadensstufen, herausfliegenden Kindern und Warnkegeln",
       "commit": "324171c"
+    },
+    {
+      "zeit": "2026-12-21T19:49:20.899Z",
+      "text": "Ballon-Umbau Phase 6: Klang – tonale Platzer auf der D-Moll-Pentatonik, Knattern ab 6 Stimmen je 40 ms, Abprallen nach Material, Zeppelin-Brummen und Luftschiff-Horn; Klang-Test grün",
+      "commit": "56f23ee"
     }
   ]
 }
