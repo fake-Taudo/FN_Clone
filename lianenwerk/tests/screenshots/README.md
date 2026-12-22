@@ -40,6 +40,6 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [koop-01-start.jpg](koop-01-start.jpg) | Zusammen spielen: Raum erstellen oder beitreten |
 | [koop-02-beitreten.jpg](koop-02-beitreten.jpg) | Beitreten-Dialog mit Code (Android) |
 | [koop-03-lobby.jpg](koop-03-lobby.jpg) | Koop-Lobby (Host) |
-| [koop-04b-senden-touch.jpg](koop-04b-senden-touch.jpg) | Kerne senden auf dem Handy |
-| [koop-04-senden.jpg](koop-04-senden.jpg) | Kerne senden: Empfänger und Betrag |
+| [koop-04b-senden-touch.jpg](koop-04b-senden-touch.jpg) | Bananen senden auf dem Handy |
+| [koop-04-senden.jpg](koop-04-senden.jpg) | Bananen senden: Empfänger und Betrag |
 | [koop-05-gast.jpg](koop-05-gast.jpg) | Gast (Android) nach dem Empfang |

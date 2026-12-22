@@ -9,7 +9,7 @@
 // Bricht mit Code 1 ab, wenn ein Schritt scheitert oder die Seite einen Fehler in die Konsole schreibt.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, cellToClient, kerne, launch, reiter, ROOT, startGame, startKoop, stopAll, watch } from "./lib.mjs";
+import { args, cellToClient, kerne, launch, plantageWerte, reiter, ROOT, startGame, startKoop, stopAll, watch } from "./lib.mjs";
 
 const opt = args();
 const OUT = join(ROOT, String(opt.out ?? "docs/spieltest"));
@@ -175,7 +175,7 @@ try {
         await page.waitForTimeout(350);
         if (!(await page.evaluate((id) => window.__lwErnte().bananen.some((q) => q.id === id), b.id))) { geholt++; plus += Math.max(0, (await kerne(page)) - k0); }
       }
-      check(geholt >= 3 && plus >= 3 * 20, `${geholt} Bananen angetippt, Kasse +${plus}`);
+      check(geholt >= 3 && plus >= 3 * plantageWerte("leicht").banane, `${geholt} Bananen angetippt, Kasse +${plus}`);
     } else await page.waitForTimeout(2500);
     await shot(page, "03-ballonrunde");
     const ok = await page.waitForSelector(".go-btn:not(.fight)", { timeout: 120000 }).then(() => true, () => false);

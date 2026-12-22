@@ -4,7 +4,7 @@
 // Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
-import { args, cellToClient, kerne, launch, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { args, cellToClient, kerne, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { readFileSync } from "node:fs";
 
 const opt = args();
@@ -13,6 +13,7 @@ const failed = [];
 let gut = 0;
 const check = (ok, msg) => { console.log(`  ${ok ? "✓" : "✗"} ${msg}`); if (ok) gut++; else failed.push(msg); return ok; };
 
+const W = plantageWerte("leicht");
 const HINWEISE = Object.keys(JSON.parse(readFileSync(new URL("../../data/texts.de.json", import.meta.url), "utf8")).hinweise);
 const PROFIL = { schemaVersion: 1, name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
 export const PLATZ = [[11.6, 7.0], [17.6, 6.0], [18.9, 11.2], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [6, 7], [25, 6], [24, 13]];
@@ -104,7 +105,7 @@ try {
     await f.tipp(b1.x + dx, b1.y + dy);
     const sofort = !(await ernte(page)).bananen.some((b) => b.id === b1.id);
     check(sofort, "Banane verschwindet sofort");
-    check((await stand(page)) === k0 + 22, `Tipp 22 px neben der Mitte zählt (+22, Leicht), Zelle ${px.toFixed(1)} px`);
+    check((await stand(page)) === k0 + W.banane, `Tipp 22 px neben der Mitte zählt (+${W.banane}, Leicht), Zelle ${px.toFixed(1)} px`);
     check(!(await page.isVisible(".tpanel")), "kein Turm-Panel aufgegangen");
   }
   // 2. Vorrang vor der Turmauswahl: Tipp in Richtung Turm, innerhalb von Turm- und Bananenfläche
@@ -114,7 +115,7 @@ try {
     const x = b2.x + ((tx - b2.x) / d) * n, y = b2.y + ((ty - b2.y) / d) * n;
     const k0 = await kerne(page);
     await f.tipp(x, y);
-    check((await stand(page)) >= k0 + 22 && !(await page.isVisible(".tpanel")), `Banane hat Vorrang vor dem Turm (Tipp ${(Math.hypot(x - tx, y - ty) / px).toFixed(2)} Zellen neben der Plantage)`);
+    check((await stand(page)) >= k0 + W.banane && !(await page.isVisible(".tpanel")), `Banane hat Vorrang vor dem Turm (Tipp ${(Math.hypot(x - tx, y - ty) / px).toFixed(2)} Zellen neben der Plantage)`);
   }
   // 3. Im Platzieren-Modus wird nichts eingesammelt
   const b3 = await warte(page, (e) => e.bananen.find((b) => b.reife === 0), 9000, "dritte Banane");
@@ -137,7 +138,7 @@ try {
     await page.waitForTimeout(300);
     const rest = (await ernte(page)).bananen.filter((b) => zwei.some((z) => z.id === b.id));
     check(rest.length === 0, `ein Wisch holt ${zwei.length} Bananen`);
-    check((await stand(page)) >= k0 + 22 * zwei.length, `+${22 * zwei.length} gutgeschrieben`);
+    check((await stand(page)) >= k0 + W.banane * zwei.length, `+${W.banane * zwei.length} gutgeschrieben`);
   }
 
   console.log("• Turm-Panel und Bank");
@@ -148,8 +149,8 @@ try {
     check(!(await page.isVisible(".tpanel .tp-targets")), "kein Zielmodus");
     check(/^Nächste Banane in \d+ s$/.test(await page.textContent(".tf-next")), `Zeile „${await page.textContent(".tf-next")}“`);
     check(/^ca\. [\d.]+ pro Runde$/.test((await page.textContent(".tf-ertrag b")).trim()), `Ertrag „${(await page.textContent(".tf-ertrag b")).trim()}“`);
-    const h = await page.$eval('.tp-path[data-p="A"] .tp-up', (e) => e.getBoundingClientRect().height);
-    check(h >= 44, `Upgrade-Knopf ${h.toFixed(0)} px hoch`);
+    const h = await page.$eval('.tp-path[data-p="A"] .tp-up', (e) => e.offsetHeight); // Layout-Höhe: Beim Öffnen ist das Panel kurz verkleinert
+    check(h >= 48, `Upgrade-Knopf ${h} px hoch`);
     await page.locator('.tp-path[data-p="A"] .tp-up').tap();
     await page.waitForTimeout(300);
     await page.locator(".tp-close").last().tap();
@@ -157,12 +158,12 @@ try {
   await page.tap(".round-btn.speed"); await page.tap(".round-btn.speed");
   const sack = await warte(page, (e) => e.saecke[0], 120000, "Geldsack am Rundenende");
   if (sack) {
-    check(sack.n === 28, `Geldsack mit ${sack.n} Bananen (25 × 1,1)`);
+    check(sack.n === W.sack, `Geldsack mit ${sack.n} Bananen`);
     const toast = await page.waitForSelector(".toast", { timeout: 2000 }).then((t) => t.textContent(), () => "");
-    check(/^Bank: \+28 Bananen bereit$/.test((toast || "").trim()), `Meldung „${(toast || "").trim()}“`);
+    check((toast || "").trim() === `Bank: +${W.sack} Bananen bereit`, `Meldung „${(toast || "").trim()}“`);
     const k0 = await stand(page);
     await f.tipp(sack.x + 22, sack.y - 22);
-    check((await stand(page)) === k0 + 28 && (await ernte(page)).saecke.length === 0, "Sack antippen (22 px neben der Mitte) schreibt gut");
+    check((await stand(page)) === k0 + W.sack && (await ernte(page)).saecke.length === 0, "Sack antippen (22 px neben der Mitte) schreibt gut");
   }
 
   console.log("• Höchstzahl");

@@ -3,7 +3,7 @@
 // Playwright kommt aus den devDependencies (feste Version, lädt keine Browser nach). Wer einen eigenen
 // Chromium nutzen will, setzt LW_CHROMIUM auf dessen Pfad.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -125,4 +125,12 @@ export async function reiter(page, name) {
   const cat = page.locator(".bb-cat");
   if (await cat.isVisible()) { await cat.click(); await page.getByRole("menuitemradio", { name }).click(); }
   else await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
+}
+
+/** Was Banane und Geldsack im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */
+export function plantageWerte(modus = "leicht") {
+  const lies = (f) => JSON.parse(readFileSync(join(ROOT, "data", f), "utf8"));
+  const t = lies("towers.json").tuerme.find((x) => x.id === "T28"), m = lies("modes.json").modi.find((x) => x.id === modus);
+  const bank = t.pfade.A[0].effekte.find((e) => e.spezial === "bank").param.auszahlung;
+  return { banane: Math.round(t.angriff.spezial.plantage.wert * m.kerneFaktor), sack: Math.round(bank * m.kerneFaktor) };
 }
