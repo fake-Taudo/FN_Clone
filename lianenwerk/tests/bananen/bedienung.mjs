@@ -4,7 +4,7 @@
 // Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
-import { GESEHEN, args, cellToClient, kerne, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, cellToClient, kerne, kerneRuhig, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { readFileSync } from "node:fs";
 
 const opt = args();
@@ -54,8 +54,7 @@ async function start(browser, base) {
   await page.tap(".dbg-toggle");
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: /\+1000/ }).tap();
   await page.tap(".dbg-toggle");
-  // Die Bananen-Zahl rollt hoch. Erst wenn sie steht, taugt sie als Vergleichswert.
-  for (let alt = -1, neu = await kerne(page); alt !== neu; neu = await kerne(page)) { alt = neu; await page.waitForTimeout(400); }
+  await kerneRuhig(page); // erst wenn die Zahl steht, taugt sie als Vergleichswert
   return page;
 }
 

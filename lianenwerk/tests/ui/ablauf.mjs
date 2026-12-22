@@ -3,7 +3,7 @@
 // Koop, Tutorial, Offline-Fälle und Export/Import prüft `npm run test:ui`; Ziehen und Drehen stehen in zugang.mjs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cellToClient, kerne, ROOT } from "../../tools/ui/lib.mjs";
+import { cellToClient, kerneRuhig as kerne, ROOT } from "../../tools/ui/lib.mjs";
 import { dbg, druck, kaufe, M01_SPOTS, neueSeite, partie, schliesse, setze, testprofil, waehle } from "./gemeinsam.mjs";
 
 const TON_AUS = { ton: { gesamt: 0, musik: 0, effekte: 0, oberflaeche: 0, hintergrundStumm: true } };

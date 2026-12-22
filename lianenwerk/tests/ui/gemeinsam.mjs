@@ -2,7 +2,7 @@
 // Panel und Bildschirme öffnen. Läuft vor und nach dem Umbau (Auswahl über mehrere mögliche Selektoren).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cellToClient, kerne, ROOT, watch } from "../../tools/ui/lib.mjs";
+import { cellToClient, kerneRuhig as kerne, ROOT, watch } from "../../tools/ui/lib.mjs";
 
 export const VIEWPORTS = {
   "ipad-hoch-safari": { width: 810, height: 1010, touch: true, klasse: "P" },

@@ -1,7 +1,7 @@
 // Barrierefreiheit und Eingabe (Teil 4, Kapitel 9 und 10) im echten Browser: Namen der Tasten, Fenster-Rollen, Fokusfalle,
 // Pfeiltasten, „Bewegungen reduzieren“, hoher Kontrast, UI-Größe „Sehr groß“, Drehen mitten in der Partie, Ziehen aus der Leiste.
 // Läuft als Teil von check-ui.mjs. Jede Prüfung meldet über `pruefe(ok, text)`.
-import { cellToClient, kerne } from "../../tools/ui/lib.mjs";
+import { cellToClient, kerneRuhig as kerne } from "../../tools/ui/lib.mjs";
 import { dbg, druck, kaufe, M01_SPOTS, neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
 import { messen } from "./regeln.mjs";
 

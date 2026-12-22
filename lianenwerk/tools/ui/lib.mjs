@@ -109,6 +109,13 @@ export async function kerne(page) {
   return page.$eval(".pill-kerne .num", (e) => parseInt(e.textContent.replace(/\D/g, ""), 10));
 }
 
+/** Wie `kerne`, wartet aber, bis die Zahl steht: Sie rollt nach jedem Kauf und Verdienst. Höchstens 3 s, denn in einer Runde kommt laufend etwas dazu. */
+export async function kerneRuhig(page) {
+  let neu = await kerne(page);
+  for (let alt = -1, gleich = 0, t = 0; gleich < 2 && t < 3000; t += 90) { await page.waitForTimeout(90); alt = neu; neu = await kerne(page); gleich = alt === neu ? gleich + 1 : 0; }
+  return neu;
+}
+
 export function ensureShots() { mkdirSync(SHOTS, { recursive: true }); }
 
 /** Kleiner, deterministischer Zufall (mulberry32). */
