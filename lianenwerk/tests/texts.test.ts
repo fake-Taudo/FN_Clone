@@ -42,7 +42,7 @@ describe("Texte", () => {
     expect(errs).toMatch(/Boss-Vorwarnung für B3/);
     expect(errs).toMatch(/unbekanntes Icon „gibtsnicht“/);
     expect(allSprueche(t).length).toBeLessThan(MIN_SPRUECHE);
-    expect(errs).toMatch(/Ranka-Sprüche, mindestens 80/);
+    expect(errs).toContain(`Ranka-Sprüche, mindestens ${MIN_SPRUECHE}`);
   });
 
   it("Upgrade-Texte enden mit der berechneten Zahlenänderung", () => {

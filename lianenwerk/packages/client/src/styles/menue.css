@@ -171,4 +171,3 @@
 .st-app li { counter-increment: s; position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; padding: 10px 12px; border: var(--linie-s); border-radius: var(--r-s); background: #fff; font-size: var(--t-m); line-height: 1.25; }
 .st-app .ic { width: 34px; height: 34px; display: block; } .st-app li > span:last-child::before { content: counter(s) ". "; font-weight: 700; }
 .st-app-da { margin: 0; font-weight: 600; color: var(--c-leaf-text); }
-.pf-med { display: inline-flex; gap: 2px; margin-left: auto; } .pf-med .medaille { width: 26px; height: 26px; }

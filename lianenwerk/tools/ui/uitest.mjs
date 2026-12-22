@@ -295,13 +295,25 @@ async function desktop(browser, base) {
     await page.waitForSelector(".results", { timeout: 10000 });
     await page.waitForTimeout(1200);
     await shot(page, "desktop-15-statistik", "Niederlage-Bildschirm mit Statistik und XP");
-    const skip = await page.$(".rs-skip");
+    check((await page.textContent(".rs-title")).includes("Runde"), "Niederlage nennt die erreichte Runde");
+    const tipp = ((await page.textContent(".es-tipp p").catch(() => "")) || "").trim();
+    check(tipp.length > 20 && !tipp.includes("{"), `„So klappt es besser“: ${tipp}`);
+    check((await page.$$(".es-chip")).length === 6, "Sechs Kennzahlen");
+    const skip = await page.$(".rs-skip:not([hidden])");
     if (skip) await skip.click();
-    const lvl = await page.waitForSelector(".lvl-kicker", { timeout: 8000 }).catch(() => null);
-    if (check(lvl !== null, "Level-Up erscheint nach der Statistik")) {
-      await shot(page, "desktop-16-levelup", "Level-Up mit Freischaltungen");
-      await page.click('.lvl-card .big-btn.primary');
+    const lvl = await page.waitForSelector(".lu-buehne", { timeout: 8000 }).catch(() => null);
+    if (check(lvl !== null, "Level-Up-Bühne erscheint")) {
+      await page.waitForTimeout(500);
+      await shot(page, "desktop-16-levelup", "Level-Up-Bühne");
+      for (let i = 0; i < 6 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter"); await page.waitForTimeout(250); }
+      check(!(await page.$(".lu-buehne")), "Bühne lässt sich mit „Weiter“ schließen");
     }
+    await page.click(".es-stat");
+    await page.waitForSelector(".rs-stat", { timeout: 4000 });
+    await page.waitForTimeout(1600);
+    check((await page.$$(".rs-stat .rs-card.in")).length >= 5, "Ausführliche Statistik öffnet sich");
+    await page.keyboard.press("Escape");
+    check(!(await page.$(".rs-stat")), "Escape schließt nur die Statistik");
     await page.click('.results button:has-text("Hauptmenü")');
     await page.waitForSelector(".main-menu", { timeout: 8000 });
     await page.waitForTimeout(800);

@@ -44,6 +44,8 @@ import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
+import type { Unlock } from "@sim/progression";
+import { levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME } from "../ui/names";
@@ -202,7 +204,7 @@ export class GameSession implements SceneState {
   /** Tutorial (17.1), nur in der Tutorial-Partie. */
   private tut: TutorialView | null = null;
 
-  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
+  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit, ziel?: Unlock) => void) {
     this.map = new MapRuntime(c.map.get(opts.mapId)!);
     this.mode = c.mode.get(opts.modeId)!;
     const co = opts.coop || null;
@@ -1695,7 +1697,7 @@ export class GameSession implements SceneState {
     const view = new ResultsView(this.c, {
       report: rep, end, reward, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
-      restart: () => this.exit("restart"), maps: () => this.exit("maps"), home: () => this.exit("home"),
+      restart: () => this.exit("restart"), maps: (ziel) => this.exit("maps", ziel), home: () => this.exit("home"),
       coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,
     });
     this.root.append(view.el);
@@ -1770,6 +1772,8 @@ export class GameSession implements SceneState {
         const gain = r.schritte.length ? `Level ${r.nachher.level}` : "";
         const names = r.schritte.flatMap((s) => s.unlocks).map((u) => (u.kind === "turm" ? this.c.tower.get(u.id)?.name : u.kind === "karte" ? this.c.map.get(u.id)?.name : this.c.mode.get(u.id as ModeDef["id"])?.name) || u.id);
         this.bar.refreshBadges();
+        const auf = r.schritte[r.schritte.length - 1];
+        if (auf) levelUpKlein(this.c, this.stage, { titel: fill(TEXTS.ui.ergebnis.level, { n: auf.level }), level: auf.level, meister: 0, unlocks: r.schritte.flatMap((s) => s.unlocks) });
         return [gain, names.length ? "Neu: " + names.join(", ") : ""].filter(Boolean).join(" · ");
       },
       skip: () => profile.setTutorialDone(),
@@ -1796,7 +1800,7 @@ export class GameSession implements SceneState {
   private endScreen(win: boolean, gaveUp = false): void {
     const hud = this.snap?.hud;
     const r = hud ? (win ? hud.rounds : hud.round) : 0;
-    const title = win ? "Geschafft!" : gaveUp ? "Aufgegeben" : "Das war knapp!";
+    const title = TEXTS.ui.ergebnis.titel[win ? "sieg" : gaveUp ? "aufgegeben" : "niederlage"];
     const text = win
       ? "Der Herzbaum rauscht vor Freude."
       : gaveUp

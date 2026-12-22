@@ -59,7 +59,7 @@ export async function messen(page) {
     }
     for (const el of document.querySelectorAll("button, .pill, .toast, h1, h2")) {
       const r = el.getBoundingClientRect();
-      if (el.closest(".dbg, .sr-only, [data-scroll], .bb-list, .ms-grid, .mode-grid, .wb-list, .wb-detail, .st-tabs, .rs-body, .pf-body, .wb-tabs, .ms-filter, .bb-tabs, .bb-chips, .wb-karussell") || !sichtbar(el, r)) continue;
+      if (el.closest(".dbg, .sr-only, .es-strahlen, [data-scroll], .bb-list, .ms-grid, .mode-grid, .wb-list, .wb-detail, .st-tabs, .rs-body, .pf-body, .wb-tabs, .ms-filter, .bb-tabs, .bb-chips, .wb-karussell") || !sichtbar(el, r)) continue;
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen

@@ -11,8 +11,8 @@ import type { RawData } from "./dataFiles";
 
 /** Abschnittsarten mit eigener Wirkung auf die Bewegung (bekommen eine Hinweis-Karte). */
 export const HINT_SECTIONS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn"];
-/** Mindestzahl der Ranka-Sprüche (17.3). */
-export const MIN_SPRUECHE = 80;
+/** Mindestzahl der Ranka-Sprüche (17.3 verlangt 80; seit den eigenen Sieg-Sprüchen je Modus, Teil 4, 7.9, sind es mehr). */
+export const MIN_SPRUECHE = 110;
 
 /** Alle Ranka-Sprüche (situativ, Spezialrunden, Boss-/Wächter-Ansagen). */
 export function allSprueche(t: TextsFile): string[] {

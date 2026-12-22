@@ -9,7 +9,7 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 | 2 · HUD und Bauleiste | fertig | Rundenband mit Fortschritt und Krone, beschriftete Vorschau, eine Menü- und eine Info-Taste, Leiste/Dock mit „Alle“, Level-Vorschau und „+N weitere“, Start-Gruppe mit Vorlauf und Auto, Fähigkeiten mit Turmbild, Meldungen gestapelt, Ranka unter der Vorschau, Hochformat spielbar (B4), Schraffur und roter Geist beim Platzieren |
 | 3 · Turm-Panel | fertig | Moos-Panel, Seitenpanel oder Sheet mit Kamera-Hub, Pfadzeilen mit Abzeichen, Punkten und Status, hellgrüne Upgrade-Tasten in allen Zuständen, Beschreibung als Blase daneben, Verkaufen mit „Sicher?“, Auswahlmarker, größerer Effekt bei Stufe 5 |
 | 4 · Hauptmenü und Karten | fertig | Level-Blüte, Fußleiste an der Liane mit grüner Knospe „Spielen“ in der Mitte, Fortsetzen mit Kartenbild, Abzeichen „Neu“, einmaliges Fenster „Neu in dieser Version“, Kartenwahl mit Filtern und Medaillen, Moduswahl, Web-App (Manifest, Icons, Anleitung). 13 Tests in `tests/ui/menue.test.ts` |
-| 5 · Endbildschirme und Profil | offen | |
+| 5 · Endbildschirme und Profil | fertig | Sieg, Niederlage und Aufgeben mit Blattband, Ranka in drei Stimmungen, Medaille, sechs Kennzahlen, „So klappt es besser“, XP-Balken Level für Level, Level-Up-Bühne mit Warteschlange, tippbare Freischaltungen, Ergebnisreihe im Koop, Statistik hinter eigener Taste; Profil mit großen Kacheln und Siegel-Raster aus Kartenbildern. 7 Tests in `tests/ui/ende.test.ts` |
 | 6 · Werkbuch, Pause, Einstellungen, Koop | offen | |
 | 7 · Feinschliff | offen | |
 | 8 · Tagesbelohnung (optional) | offen | |
@@ -35,3 +35,13 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 - Gefunden und behoben: Auf dem iPhone SE lag die Tutorial-Karte unter Pillen und Vorschau, „Weiter“ war nicht antippbar. Die Karte liegt jetzt über dem HUD, hat auf schmalen Geräten die Knöpfe unter dem Text, macht beim Setzen Platz und rückt auf Tablets aus dem Feld. Der Leuchtring liegt über der Bauleiste statt darunter.
 - Neue Spieler lösen beim ersten Start kein Speichern mehr aus. Sonst käme bei vollem Speicher die Fehlermeldung, bevor sie etwas getan haben.
 - Gefunden und behoben (aus Teil 1): `packages/client/public/` mit den Schriftdateien stand unter der Ignorier-Regel `public/` und war nie im Repo. Live lieferte der Server die Schrift nur noch als Rest des ersten Deploys aus. Der Ordner ist jetzt eingecheckt, ein Test prüft es.
+
+**Phase 5**
+
+- Die ausführliche Statistik ist vollständig erhalten, liegt jetzt aber hinter „Statistik“ (`screens/statistik.ts`). Dort stehen auch die Rechnung zu den XP und „Teilen“.
+- „So klappt es besser“ rechnet nur mit dem Partiebericht (`besserTipp` in `game/matchFacts.ts`): zuerst die Eigenschaft, die am meisten Leben gekostet hat (Tarnung, Flieger, Immunität, Zeppelin), sonst Zahl der Türme, Upgrades oder liegen gebliebene Bananen. Vorgeschlagen werden nur freigeschaltete Türme, Pfad und Stufe kommen aus den Turmdaten.
+- Ist die Statistik offen, wartet die Level-Up-Bühne, bis sie wieder zu ist.
+- Freischaltungen vor dem Endbildschirm (Tutorial) zeigen die kleine Fassung am unteren Rand des Felds, ohne Dimmen und tippdurchlässig.
+- Gefunden und behoben: Turmbilder in Werkbuch, Profil und Endbildschirm waren oben abgeschnitten (Hüte, Antennen). `towerIconUrl` misst jetzt den Umriss und passt die ganze Figur ein.
+- Dev-Ansichten ohne lange Partie: `?ui-katalog=sieg`, `sieg-schwer`, `sieg-klein`, `niederlage`, `aufgegeben`, `koop`, `statistik`.
+- Messung (7 Bildschirmgrößen, 49 Bilder): Schrift, Tippflächen, Kontrast und Überlauf ohne Befund. Die gedrehten Lichtstrahlen hinter „Geschafft!“ zählen als Zierrat.

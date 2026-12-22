@@ -170,12 +170,50 @@
     "Gewonnen! So ein Werk hätte ich mir nicht schöner ausdenken können.",
     "Der letzte Ballon ist geplatzt. Das war ein Knaller! Ich bin richtig stolz."
    ],
+   "siegLeicht": [
+    "Der Herzbaum rauscht vor Freude. Und ich gleich mit!",
+    "Sauber gebaut! So fängt jede große Tüftelei an.",
+    "Kein Ballon mehr am Himmel. Zeit für eine Bananenpause!",
+    "Das lief wie geschmiert. Und ich weiß, wie gut wir schmieren.",
+    "Der Dschungel gehört wieder uns. Das hast du prima gemacht!",
+    "Grauwerk packt ein. Magst du als Nächstes Mittel probieren?",
+    "Deine Türme stehen goldrichtig. Du hast ein gutes Auge.",
+    "Schleudern hoch! Der Herzbaum trägt heute ein Extra-Blatt für dich.",
+    "Gewonnen! Heute Abend gibt es Bananenkuchen für alle."
+   ],
+   "siegMittel": [
+    "Das war echte Arbeit. Und du hast sie mit links erledigt!",
+    "Grauwerk hat sich Mühe gegeben. Du dir mehr.",
+    "So ein Werk hätte ich mir nicht schöner ausdenken können.",
+    "Silber fürs Siegelbrett! Ich poliere es heute noch.",
+    "Sechzig Runden, und der Herzbaum steht. Ich bin beeindruckt.",
+    "Deine Türme arbeiten zusammen wie eine gute Werkstatt.",
+    "Der letzte Ballon ist geplatzt. Hörst du die Kolonie jubeln?",
+    "Das nenn ich Planung! Schwer wartet schon auf dich.",
+    "Ich hab mitgezählt: ganz schön viele Ballons. Jetzt sind es null."
+   ],
+   "siegSchwer": [
+    "Auf Schwer gewonnen! Ich muss mich kurz an der Liane festhalten.",
+    "Gold! Davon erzählt die Kolonie noch in hundert Jahren.",
+    "Grauwerk schreibt gerade einen sehr traurigen Bericht. Herrlich!",
+    "Das schaffen nur ganz wenige. Du gehörst jetzt dazu.",
+    "Achtzig Runden Sturm, und kein Ast fehlt. Unglaublich!",
+    "Ich hatte dreimal die Augen zu. Du zum Glück nicht.",
+    "Meisterlich! Nach diesem Plan will ich auch bauen lernen.",
+    "Der Herzbaum verneigt sich. Das macht er sonst nie.",
+    "Mehr kann Grauwerk nicht aufbieten. Du schon."
+   ],
    "niederlage": [
     "Das war knapp! Der Herzbaum hat durchgehalten, so lange er konnte. Nächster Versuch?",
     "Diesmal hat es nicht gereicht. Aber du hast viel gelernt.",
     "Grauwerk hatte heute Glück. Beim nächsten Mal sind wir schlauer.",
-    "Kopf hoch! Jeder große Ingenieur hat mal was gesprengt, das halten sollte.",
-    "Ich flick den Herzbaum. Und du planst schon die nächste Runde, oder?"
+    "Kopf hoch! Jede Tüftlerin hat mal was gesprengt, das halten sollte.",
+    "Ich flick den Herzbaum. Und du planst schon die nächste Runde, oder?",
+    "Komm her, erst mal eine Banane. Dann schauen wir uns den Plan an.",
+    "Der Herzbaum hat tiefe Wurzeln. Der steht wieder auf.",
+    "Nicht schlimm. Mein erster Turm ist umgefallen, bevor er fertig war.",
+    "Jetzt wissen wir, was sie vorhaben. Das ist mehr wert als Glück.",
+    "Atme durch. Die Werkbank ist noch warm, und ich hab Zeit."
    ],
    "levelUp": [
     "Neues Level! Deine Werkbank wächst mit dir.",
@@ -1194,7 +1232,35 @@
    "modusAria": "{modus}: {runden} Runden, {n} Bananen je Spieler"
   },
   "profil": {
-   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe"
+   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe",
+   "titel": "Profil",
+   "xpText": "{xp} / {ziel} XP · noch {rest} bis {was}",
+   "bisLevel": "Level {n}",
+   "bisMeister": "zur nächsten Meisterstufe",
+   "meister": "Meisterstufe {n}: {titel}",
+   "naechste": "Nächste Freischaltung",
+   "aufLevel": "Auf Level {n}",
+   "alles": "Alles freigeschaltet. Jetzt zählen nur noch Siegel und Meisterstufen.",
+   "statistik": "Statistik",
+   "siegel": "Siegel {n} / {max}",
+   "abLevel": "Ab Level {n}",
+   "werkbuchTitel": "Im Werkbuch entdeckt",
+   "nameAendern": "Namen ändern",
+   "zahlen": {
+    "partien": "Partien",
+    "siege": "Siege",
+    "niederlagen": "Niederlagen",
+    "aufgegeben": "dazu {n} aufgegeben",
+    "turm": "Lieblingsturm",
+    "keinTurm": "noch keiner",
+    "karte": "Lieblingskarte",
+    "keineKarte": "noch keine",
+    "runde": "Beste Runde",
+    "bosse": "Bosse besiegt",
+    "zeit": "Spielzeit",
+    "erstes": "Erstes Spiel",
+    "keinSpiel": "noch nicht"
+   }
   },
   "einstellungen": {
    "effekteHinweis": "Türme, Ballons, Umwelt.",
@@ -1230,7 +1296,80 @@
   "ergebnis": {
    "mvpZeile": "{schaden} Schaden · {schichten} Schichten",
    "landungenKopf": "Landungen <b>{n} Leben</b>",
-   "keineLandung": "Kein einziger Ballon ist gelandet. Der Herzbaum ist stolz auf dich."
+   "keineLandung": "Kein einziger Ballon ist gelandet. Der Herzbaum ist stolz auf dich.",
+   "aria": "Ergebnis der Partie",
+   "titel": {
+    "sieg": "Geschafft!",
+    "niederlage": "Der Herzbaum ist gefallen",
+    "aufgegeben": "Aufgegeben"
+   },
+   "ort": "{karte} · {modus}",
+   "erreicht": "Erreichte Runde {n} / {max}",
+   "erreichtAria": "Erreicht: Runde {n} von {max}.",
+   "xpAria": "Plus {xp} XP.",
+   "siegel": "Siegel {modus}",
+   "siegelNeu": "Neues Siegel!",
+   "chips": {
+    "runde": "Erreichte Runde",
+    "leben": "Leben übrig",
+    "schichten": "Schichten geplatzt",
+    "bananen": "Bananen verdient",
+    "turm": "Lieblingsturm",
+    "keinTurm": "keiner",
+    "dauer": "Spieldauer"
+   },
+   "belohnungen": "Belohnungen",
+   "xp": "+{xp} XP",
+   "xpStand": "{xp} / {ziel} XP",
+   "neuArt": {
+    "turm": "Neuer Turm",
+    "karte": "Neue Karte",
+    "modus": "Neuer Modus"
+   },
+   "neuTitel": {
+    "turm": "Neuer Turm!",
+    "karte": "Neue Karte!",
+    "modus": "Neuer Modus!",
+    "mehrere": "Neu freigeschaltet!"
+   },
+   "neu": "Neu",
+   "oeffnetWerkbuch": "Öffnet nach „Weiter“ das Werkbuch",
+   "oeffnetKarten": "Öffnet nach „Weiter“ die Kartenwahl",
+   "merken": "Nach „Weiter“ ansehen",
+   "gemerkt": "Öffnet nach „Weiter“",
+   "naechste": "Auf Level {n}: {was}",
+   "alles": "Alles freigeschaltet.",
+   "schreibgeschuetzt": "Das Profil ist schreibgeschützt: Diese XP werden nicht gespeichert.",
+   "team": "Eure Ergebnisse",
+   "du": "{name} (du)",
+   "statistik": "Statistik",
+   "weiter": "Weiter",
+   "nochmal": "Nochmal",
+   "karteWechseln": "Karte wechseln",
+   "hauptmenue": "Hauptmenü",
+   "lobby": "Lobby",
+   "teilen": "Teilen",
+   "zurueck": "Zurück",
+   "ueberspringen": "Überspringen",
+   "nochmalKoop": "Gleiche Karte, gleiche Gruppe",
+   "wartenHost": "Der Host entscheidet, ob es mit derselben Gruppe weitergeht.",
+   "wartenLobby": "Der Host wartet in der Lobby. Komm nach, wenn du fertig bist.",
+   "level": "Level {n}!",
+   "meister": "Meisterstufe {n}!",
+   "tippKopf": "So klappt es besser",
+   "tipps": {
+    "tarnung": "Getarnte Ballons sind durchgekommen. Erkennung liegt in Pfad {pfad}, Stufe {stufe}: {turm}.",
+    "tarnungBasis": "Getarnte Ballons sind durchgekommen. Diesen Turm stört Tarnung nicht: {turm}.",
+    "tarnungMehr": "Getarnte Ballons sind durchgekommen. Ein Turm mit Erkennung reicht nicht: Stell einen zweiten weiter vorn auf.",
+    "flieger": "Hochballons sind durchgekommen. Minen und Pfützen treffen sie nicht. Das hier trifft Boden und Luft: {turm}.",
+    "fliegerMehr": "Hochballons sind durchgekommen. Bau die Türme aus, die auch Luft treffen, zum Beispiel: {turm}.",
+    "immun": "{ballon} ist immun gegen {art}. Dagegen hilft eine zweite Schadensart, zum Beispiel {zweite}: {turm}.",
+    "boss": "{ballon} war zu stark. Stell deine besten Türme an eine Kurve, dort bleibt er länger in Reichweite.",
+    "upgrades": "Du hast {tuerme} Türme gebaut, aber nur {upgrades} Upgrades gekauft. Ein Turm auf Stufe 3 schafft mehr als drei neue.",
+    "sparen": "Am Ende lagen noch {n} Bananen bereit. Gib sie früher aus: Gebaute Türme sammeln neue Bananen.",
+    "wenig": "Bau schon in den ersten Runden zwei oder drei Türme. Jede geplatzte Schicht bringt Bananen für mehr.",
+    "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm in der Nähe des Herzbaums aus."
+   }
   },
   "werkbuch": {
    "reiterBallons": "Ballons",

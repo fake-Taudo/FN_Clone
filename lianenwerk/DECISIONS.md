@@ -697,3 +697,10 @@ Außerdem:
 - **„Als App installieren“ nur auf Touch-Geräten.** Browser auf dem iPad bieten keine Installation per Knopf an, deshalb eine Anleitung in drei Schritten. Am Rechner steht dort der Vollbild-Schalter.
 - **App-Symbole als PNG.** iOS nimmt für den Home-Bildschirm kein SVG. Die Bilder kommen aus dem eigenen Logo und bleiben die einzige Ausnahme von „keine Bilddateien“.
 
+## 2026-12-22 · UI Phase 5: Endbildschirme und Profil
+
+- **Hauptmenü bleibt auch nach einem Sieg erreichbar.** Der Auftrag nennt dort nur Weiter, Nochmal und Statistik. Bisher gab es einen Weg ins Hauptmenü, er bleibt als kleine runde Haus-Taste links.
+- **Eine Kachel merkt sich, wohin es geht.** Tippen markiert sie, „Weiter“ öffnet dann das Werkbuch beim neuen Turm oder die Kartenwahl bei der neuen Karte. Im Koop sind die Kacheln nur Anzeige, weil danach Nochmal oder Lobby kommt.
+- **„Überspringen“ fasst Aufstiege zusammen.** Wer nicht warten will, sieht eine Bühne mit dem letzten Level und allen Freischaltungen statt mehrerer hintereinander.
+- **„Lieblingsturm“ statt „Meistgenutzter Turm“.** Passt auch auf dem Handy in eine Zeile und steht neben „Lieblingskarte“ im Profil.
+- **Aufgeben zählt wie eine Niederlage,** heißt aber „Aufgegeben“ und nennt die erreichte Runde.

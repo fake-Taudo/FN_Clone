@@ -449,8 +449,8 @@ export class WerkbuchScreen {
   private book: Werkbuch;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); this.back(); } };
 
-  constructor(parent: HTMLElement, c: Content, private back: () => void) {
-    this.book = new Werkbuch(c, back);
+  constructor(parent: HTMLElement, c: Content, private back: () => void, focus?: BookFocus) {
+    this.book = new Werkbuch(c, back, { focus });
     this.el = h("div", { class: "screen wb-screen" }, this.book.el);
     parent.append(this.el);
     window.addEventListener("keydown", this.onKey);

@@ -115,9 +115,11 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".go-btn"); await page.waitForTimeout(1200);
     await dbg(page, "Runde überspringen", 1);
     await page.waitForSelector(".results", { timeout: 20000 }); await page.waitForTimeout(700); await shot(page, "13-sieg");
-    await page.waitForTimeout(3500); await shot(page, "13b-sieg-fertig");
     await page.evaluate(() => document.querySelector(".rs-skip")?.click());
-    await page.waitForSelector(".lvl-kicker, .lu-buehne", { timeout: 8000 }).then(() => page.waitForTimeout(700)).then(() => shot(page, "15-levelup"), () => fehlt.push(`${vp}/ende: kein Level-Up`));
+    await page.waitForSelector(".lu-buehne", { timeout: 8000 }).then(() => page.waitForTimeout(700)).then(() => shot(page, "15-levelup"), () => fehlt.push(`${vp}/ende: kein Level-Up`));
+    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(120); }
+    await page.waitForTimeout(900); await shot(page, "13b-sieg-fertig");
+    await page.evaluate(() => document.querySelector(".es-stat")?.click()); await page.waitForTimeout(1700); await shot(page, "13c-statistik");
     await ctx.close();
     const b = await neueSeite(browser, vp, "niederlage", log, testprofil(), SCALE);
     await partie(b.page, base, { modus: "schwer" });

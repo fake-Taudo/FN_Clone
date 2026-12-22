@@ -51,14 +51,29 @@ export function balloonChipUrl(c: Content, id: string, px = 48, cb = false): str
 }
 
 /** Turm mit Stufen (Standard: Grundform), quadratisch. */
+/** Ganze Figur ohne abgeschnittene Hüte: auf größerer Fläche zeichnen, Umriss messen, eingepasst übertragen. */
+function ganzeFigur(def: TowerDef, px: number, levels: Record<PathId, number>): HTMLCanvasElement {
+  const gross = document.createElement("canvas"), n = 192, rand = 96, w = gross.width = gross.height = n + 2 * rand;
+  const g = gross.getContext("2d", { willReadFrequently: true })!;
+  g.translate(rand, rand);
+  drawTowerIcon(g, def, n, levels);
+  const d = g.getImageData(0, 0, w, w).data;
+  let x0 = w, y0 = w, x1 = 0, y1 = 0;
+  for (let y = 0; y < w; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = px;
+  const bw = x1 - x0 + 4, bh = y1 - y0 + 4, k = Math.min((px * 0.96) / bw, (px * 0.96) / bh);
+  const c = cv.getContext("2d")!;
+  c.imageSmoothingQuality = "high";
+  c.drawImage(gross, x0 - 2, y0 - 2, bw, bh, (px - bw * k) / 2, px - bh * k - px * 0.02, bw * k, bh * k);
+  return cv;
+}
+
 export function towerIconUrl(def: TowerDef, px = 128, levels: Record<PathId, number> = { A: 0, B: 0, C: 0 }): string {
   const key = `${def.id}:${px}:${levels.A}${levels.B}${levels.C}`;
   let url = towerCache.get(key);
   if (url) return url;
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = px;
-  drawTowerIcon(cv.getContext("2d")!, def, px, levels);
-  url = cv.toDataURL();
+  url = ganzeFigur(def, px, levels).toDataURL();
   towerCache.set(key, url);
   return url;
 }

@@ -6,10 +6,12 @@ import "./styles/komponenten.css";
 import "./style.css";
 import "./styles/partie.css";
 import "./styles/menue.css";
+import "./styles/ende.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
 import { TEXTS } from "@sim/texts";
+import type { Unlock } from "@sim/progression";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
@@ -216,11 +218,13 @@ function playTutorial(): void {
   });
 }
 
-function onExit(action: SessionExit): void {
+function onExit(action: SessionExit, ziel?: Unlock): void {
   // Neustart aus dem Tutorial: wieder das Tutorial (ein echter Spielstand auf M01 Leicht bleibt unberührt)
   if (action === "restart" && lastTutorial) playTutorial();
   else if (action === "restart" && lastMap) play(lastMap, lastMode);
-  else if (action === "maps") showMapSelect();
+  // Vom Endbildschirm aus: erst die gemerkte Freischaltung ansehen, danach zur Kartenwahl
+  else if (action === "maps" && ziel?.kind === "turm") show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
+  else if (action === "maps") { if (ziel?.kind === "karte") lastMap = ziel.id; showMapSelect(); }
   else showMenu();
 }
 
@@ -253,7 +257,9 @@ async function boot(): Promise<void> {
     const { showUiKatalog } = await import("./screens/uiKatalog");
     applyFontScale();
     document.getElementById("boot")?.remove();
-    showUiKatalog(app, content);
+    const art = query.get("ui-katalog");
+    if (art) (await import("./screens/endKatalog")).showEndKatalog(app, content, art);
+    else showUiKatalog(app, content);
     return;
   }
   if (query.has("ballon-katalog")) {

@@ -80,7 +80,7 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
   await page.waitForTimeout(600);
   await page.locator(".rs-skip").click().catch(() => {});
   await page.waitForTimeout(800);
-  await page.evaluate(() => document.querySelector(".lv-up button, .levelup button")?.click());
+  await zurStatistik(page);
   await page.locator(".rs-farm").evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(400);
   await shot(page, "06-sieg");
@@ -88,6 +88,12 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
 }
 
 /** Werkbuch-Seite T28: oben Werte und Fähigkeit, unten Verderben und Rechenhilfe. */
+/** Level-Up-Bühne wegtippen und die ausführliche Statistik öffnen (Teil 4, 7.9). */
+async function zurStatistik(page) {
+  for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter").catch(() => {}); await page.waitForTimeout(250); }
+  await page.click(".es-stat"); await page.waitForSelector(".rs-stat .rs-farm"); await page.waitForTimeout(1500);
+}
+
 /** Koop mit zwei Spielern: Der Gast hilft mit Bananen aus und erntet mit, gutgeschrieben wird dem Besitzer; danach die Tabelle je Spieler. */
 export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   await startKoop();
@@ -125,7 +131,7 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   await A.keyboard.press("Escape"); await A.click('.pause-card button:has-text("Aufgeben")'); await A.click('button:has-text("Ja, aufgeben")');
   await A.waitForSelector(".results", { timeout: 15000 });
   await A.locator(".rs-skip, .results button:has-text('Überspringen')").first().click({ timeout: 2000 }).catch(() => {});
-  await A.waitForTimeout(1500);
+  await A.waitForTimeout(800); await zurStatistik(A);
   await A.locator(".rs-farm").scrollIntoViewIfNeeded(); await A.waitForTimeout(400);
   await shot(A, "07-koop-statistik");
   await A.context().close(); await B.context().close();
