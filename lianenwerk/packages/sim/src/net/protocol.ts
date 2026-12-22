@@ -4,7 +4,8 @@
 import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
 
-export const PROTOCOL_VERSION = 2;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. */
+export const PROTOCOL_VERSION = 3;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;

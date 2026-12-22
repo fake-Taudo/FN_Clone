@@ -30,8 +30,8 @@ function rng(seed: number): () => number {
 
 const pick = <T>(r: () => number, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)];
 const PATHS: PathId[] = ["A", "B", "C"];
-/** Günstige bis mittlere Türme aus allen Rollen. */
-const POOL = ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12"];
+/** Günstige bis mittlere Türme aus allen Rollen, dazu die Bananenplantage. */
+const POOL = ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T28"];
 /** Kurze Pause für den Nachrichtenfluss zwischen Server und Bots (ein Durchlauf der Ereignisschleife). */
 const tickle = () => new Promise<void>((r) => setImmediate(r));
 
@@ -69,11 +69,15 @@ function mirrorsEqual(t: TS, code: string, all: Bot[]): boolean {
 }
 
 /** Zufälliger Befehl: meist sinnvoll, manchmal Unsinn (fremde Türme, falsche Werte), wie bei echten Spielern. */
-function randomCommand(r: () => number, b: Bot, all: Bot[], spots: { x: number; y: number }[]): Record<string, unknown> & { c: "place" | "upgrade" | "sell" | "target" | "ability" | "clear" | "share" | "transfer" } {
+function randomCommand(r: () => number, b: Bot, all: Bot[], spots: { x: number; y: number }[]): Record<string, unknown> & { c: "place" | "upgrade" | "sell" | "target" | "ability" | "clear" | "share" | "transfer" | "collectPickups" | "collectBankSack" } {
   const towers = [...b.dec.m.towers.values()];
   const mine = towers.filter((t) => t.owner === b.id);
   const any = towers.length ? pick(r, towers) : null;
   const own = mine.length ? pick(r, mine) : any;
+  // Bananen und Geldsäcke liegen da: oft einsammeln, auch fremde, doppelte und längst verschwundene
+  const bananen = [...b.dec.m.pickups.keys()];
+  if (bananen.length && r() < 0.25) return { c: "collectPickups", ids: [pick(r, bananen), pick(r, bananen), 1 + Math.floor(r() * 50)] };
+  if (b.dec.m.saecke.size && r() < 0.5) return { c: "collectBankSack", id: pick(r, [...b.dec.m.saecke.keys()]) };
   const x = r();
   if (x < 0.3 || !any) {
     const s = pick(r, spots);

@@ -38,14 +38,14 @@ export function writeSave(store: Store, state: SaveState, dauer: number, now = n
   return store.write(saveKey(f.karte, f.modus), f);
 }
 
-/** Liest einen Spielstand; unbrauchbare oder neuere Stände gelten als nicht vorhanden. */
+/** Liest einen Spielstand; unbrauchbare oder neuere Stände gelten als nicht vorhanden. Ältere hebt restoreGame an. */
 export function readSave(store: Store, map: string, mode: string): SaveFile | null {
   const f = store.read<SaveFile>(saveKey(map, mode));
   return valid(f, map, mode) ? f : null;
 }
 
 function valid(f: SaveFile | null, map: string, mode: string): f is SaveFile {
-  return !!f && typeof f === "object" && f.schemaVersion === SAVE_VERSION && f.karte === map && f.modus === mode
+  return !!f && typeof f === "object" && f.schemaVersion >= 1 && f.schemaVersion <= SAVE_VERSION && f.karte === map && f.modus === mode
     && typeof f.runde === "number" && typeof f.datum === "string" && !!f.state && typeof f.state === "object";
 }
 

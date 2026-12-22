@@ -1,0 +1,314 @@
+{
+ "_hinweis": "Spielstand Version 1, erzeugt mit dem Live-Stand vor Teil 3 (a6ce55c). „danach“: Ergebnis dort nach 4 weiteren Runden.",
+ "state": {
+  "schemaVersion": 1,
+  "opts": {
+   "mapId": "M01",
+   "modeId": "mittel",
+   "runSeed": 4242,
+   "beute": "verursacher"
+  },
+  "players": [
+   {
+    "id": "p1",
+    "name": "Affe",
+    "farbe": "#2FBF71",
+    "kerne": 3186,
+    "verdient": 611,
+    "ausgegeben": 2425
+   }
+  ],
+  "round": 8,
+  "lives": 150,
+  "tick": 15256,
+  "autoStart": false,
+  "removed": [],
+  "towers": [
+   {
+    "id": 1,
+    "typ": "T01",
+    "x": 10.5,
+    "y": 12,
+    "owner": "p1",
+    "levels": [
+     3,
+     0,
+     0
+    ],
+    "invested": 1275,
+    "target": "erster",
+    "aimX": 10.5,
+    "aimY": 12,
+    "abilityCd": 0,
+    "schaden": 0,
+    "huellen": 0,
+    "kerne": 0,
+    "shots": 0
+   },
+   {
+    "id": 2,
+    "typ": "T01",
+    "x": 22,
+    "y": 10,
+    "owner": "p1",
+    "levels": [
+     0,
+     0,
+     0
+    ],
+    "invested": 220,
+    "target": "erster",
+    "aimX": 22,
+    "aimY": 10,
+    "abilityCd": 0,
+    "schaden": 107,
+    "huellen": 107,
+    "kerne": 107,
+    "shots": 56
+   },
+   {
+    "id": 3,
+    "typ": "T01",
+    "x": 16,
+    "y": 11.5,
+    "owner": "p1",
+    "levels": [
+     0,
+     0,
+     0
+    ],
+    "invested": 220,
+    "target": "erster",
+    "aimX": 16,
+    "aimY": 11.5,
+    "abilityCd": 0,
+    "schaden": 15,
+    "huellen": 15,
+    "kerne": 15,
+    "shots": 10
+   },
+   {
+    "id": 4,
+    "typ": "T05",
+    "x": 17,
+    "y": 6,
+    "owner": "p1",
+    "levels": [
+     0,
+     0,
+     0
+    ],
+    "invested": 350,
+    "target": "erster",
+    "aimX": 17,
+    "aimY": 6,
+    "abilityCd": 0,
+    "schaden": 489,
+    "huellen": 489,
+    "kerne": 489,
+    "shots": 178
+   },
+   {
+    "id": 5,
+    "typ": "T12",
+    "x": 10,
+    "y": 6,
+    "owner": "p1",
+    "levels": [
+     0,
+     0,
+     0
+    ],
+    "invested": 360,
+    "target": "vorn",
+    "aimX": 10,
+    "aimY": 6,
+    "abilityCd": 0,
+    "schaden": 0,
+    "huellen": 0,
+    "kerne": 0,
+    "shots": 8
+   }
+  ],
+  "mines": [
+   {
+    "tower": 5,
+    "x": 7.913142681121826,
+    "y": 9.321455001831055,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 40.25,
+    "drift": 0,
+    "t": 745.000000000231
+   },
+   {
+    "tower": 5,
+    "x": 8.58488941192627,
+    "y": 8.992119789123535,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 39.5,
+    "drift": 0,
+    "t": 747.200000000229
+   },
+   {
+    "tower": 5,
+    "x": 9.302903175354004,
+    "y": 8.777083396911621,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 38.75,
+    "drift": 0,
+    "t": 749.400000000227
+   },
+   {
+    "tower": 5,
+    "x": 10.037667274475098,
+    "y": 8.62741756439209,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 38,
+    "drift": 0,
+    "t": 751.600000000225
+   },
+   {
+    "tower": 5,
+    "x": 10.78223705291748,
+    "y": 8.542939186096191,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 37.25,
+    "drift": 0,
+    "t": 753.800000000223
+   },
+   {
+    "tower": 5,
+    "x": 11.531973838806152,
+    "y": 8.546759605407715,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 36.5,
+    "drift": 0,
+    "t": 756.000000000221
+   },
+   {
+    "tower": 5,
+    "x": 12.2811279296875,
+    "y": 8.58230972290039,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 35.75,
+    "drift": 0,
+    "t": 758.200000000219
+   },
+   {
+    "tower": 5,
+    "x": 13.030853271484375,
+    "y": 8.600341796875,
+    "r": 0.9,
+    "damage": 3,
+    "art": "explosion",
+    "armed": -0.016666666666666618,
+    "path": "w1",
+    "dist": 35,
+    "drift": 0,
+    "t": 760.400000000217
+   }
+  ],
+  "fxT": 254.26666666676115,
+  "branch": [],
+  "nextTowerId": 6,
+  "stats": {
+   "huellen": 611,
+   "durchbrueche": 0,
+   "schaden": {
+    "energie": 489,
+    "stich": 122
+   },
+   "getoetet": {
+    "R02": 147,
+    "R01": 377,
+    "R03": 55,
+    "R04": 32
+   },
+   "lebenProRunde": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "kerneProRunde": [
+    2617,
+    2672,
+    2742,
+    2828,
+    2932,
+    3049,
+    3186
+   ],
+   "geheilt": 0,
+   "begegnet": {
+    "R02": 147,
+    "R01": 377,
+    "R03": 55,
+    "R04": 32
+   },
+   "leaks": [],
+   "bossZeiten": [],
+   "faehigkeiten": 0,
+   "verkauft": 0,
+   "upgrades": 3,
+   "gebaut": {
+    "T01": 3,
+    "T05": 1,
+    "T12": 1
+   },
+   "hindernisse": 0,
+   "archiv": [],
+   "beitrag": {}
+  }
+ },
+ "danach": {
+  "round": 12,
+  "phase": "bau",
+  "lives": 150,
+  "kerne": 4051,
+  "huellen": 1304,
+  "getoetet": {
+   "R02": 283,
+   "R01": 685,
+   "R03": 176,
+   "R04": 134,
+   "R05": 16,
+   "W1": 1,
+   "R06": 6,
+   "R17": 2,
+   "R09": 1
+  },
+  "leaks": []
+ }
+}
