@@ -1,6 +1,6 @@
 // Profil (11.5, 16.1): Name, Werkbank-Level, XP, Freischaltungen, Siegel, Gesamtstatistik, Werkbuch-Fortschritt.
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
-import { addXp, matchXp, xpForLevel, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
+import { addXp, matchXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, ProgressionFile } from "@sim/types";
 import type { Store } from "./storage";
 
@@ -47,6 +47,8 @@ export interface Profile {
   stats: ProfileStats;
   /** Werkbuch: Rostlinge und Wächter nach erster Begegnung, Bosse nach dem Besiegen. */
   werkbuch: { rostlinge: string[]; waechter: string[]; bosse: string[] };
+  /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
+  gesehen: { buch: number; frei: string[]; neuigkeiten: string };
 }
 
 const MODES: ModeDef["id"][] = ["leicht", "mittel", "schwer"];
@@ -65,6 +67,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     siegel: {},
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
+    gesehen: { buch: 0, frei: [], neuigkeiten: "" },
   };
 }
 
@@ -89,6 +92,9 @@ const countMap = (v: unknown, ok: (s: string) => boolean): Record<string, number
   if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) { const i = int(n); if (ok(k) && i !== null && i > 0) out[k] = i; }
   return out;
 };
+
+/** Offene Einträge der Ballonkunde (Ballons, Wächter, Bosse). */
+export function buchEintraege(p: Pick<Profile, "werkbuch">): number { return p.werkbuch.rostlinge.length + p.werkbuch.waechter.length + p.werkbuch.bosse.length; }
 
 /** Übernimmt jeden gültigen Wert; Unbrauchbares bleibt beim Standard. */
 function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): Profile {
@@ -116,6 +122,11 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.werkbuch.rostlinge = strList(wb.rostlinge, (s) => /^R\d\d$/.test(s));
   out.werkbuch.waechter = strList(wb.waechter, (s) => /^W\d$/.test(s));
   out.werkbuch.bosse = strList(wb.bosse, (s) => /^B\d$/.test(s));
+  // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
+  const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
+  out.gesehen.buch = ge ? int(ge.buch) ?? 0 : buchEintraege(out);
+  out.gesehen.frei = strList(ge?.frei, (s) => /^(turm|karte|modus):[A-Za-z0-9]+$/.test(s)).filter((k) => out.neu.includes(k));
+  out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;
 }
 
@@ -198,6 +209,31 @@ export class ProfileStore {
 
   isNew(kind: UnlockKind, id: string): boolean { return this.p.neu.includes(unlockKey(kind, id)); }
 
+  /** XP im aktuellen Level (oder in der Meisterstufe): Stand, Ziel und Anteil für den Balken. */
+  get xpStand(): { xp: number; ziel: number; k: number; meister: boolean } {
+    const meister = this.p.level >= this.pr.maxLevel, ziel = meister ? xpPerMaster(this.pr) : xpForLevel(this.pr, this.p.level);
+    return { xp: this.p.xp, ziel, k: Math.max(0, Math.min(1, this.p.xp / ziel)), meister };
+  }
+
+  /** Neue Einträge in der Ballonkunde seit dem letzten Besuch? */
+  get buchNeu(): boolean { return buchEintraege(this.p) > this.p.gesehen.buch; }
+
+  /** Neuer Turm, neue Karte oder neuer Modus, den der Spieler noch nicht in Leiste oder Kartenwahl gesehen hat? */
+  get freiNeu(): boolean { return this.p.neu.some((k) => !this.p.gesehen.frei.includes(k)); }
+
+  private merkeGesehen(teil: Partial<Profile["gesehen"]>): void {
+    this.p = { ...this.p, gesehen: { ...this.p.gesehen, ...teil } };
+    this.save();
+  }
+  markBuch(): void { const n = buchEintraege(this.p); if (this.p.gesehen.buch !== n) this.merkeGesehen({ buch: n }); }
+  /** Neue Freischaltungen dieser Art waren zu sehen (Kartenwahl: Karten; Partie: Türme). „NEU“ bleibt bis zum ersten Gebrauch. */
+  markGezeigt(kind: UnlockKind): void {
+    const offen = this.p.neu.filter((k) => k.startsWith(kind + ":") && !this.p.gesehen.frei.includes(k));
+    if (offen.length) this.merkeGesehen({ frei: [...this.p.gesehen.frei.filter((k) => this.p.neu.includes(k)), ...offen] });
+  }
+  /** „Neu in dieser Version“ ist gezeigt (oder für neue Spieler überflüssig). */
+  markNeuigkeiten(stand: string): void { if (this.p.gesehen.neuigkeiten !== stand) this.merkeGesehen({ neuigkeiten: stand }); }
+
   /** Erster Gebrauch: „NEU“ verschwindet. */
   markUsed(kind: UnlockKind, id: string): void {
     const k = unlockKey(kind, id);
@@ -213,6 +249,9 @@ export class ProfileStore {
     this.save();
     return n;
   }
+
+  /** Schon einmal begegnet (Eintrag im Werkbuch offen)? */
+  hasSeen(id: string): boolean { return this.p.werkbuch.rostlinge.includes(id) || this.p.werkbuch.waechter.includes(id); }
 
   /** Begegnungen der laufenden Partie ins Werkbuch übernehmen (Rostlinge, Wächter). */
   see(unitIds: Iterable<string>): boolean {

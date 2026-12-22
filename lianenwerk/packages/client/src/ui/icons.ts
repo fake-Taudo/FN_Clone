@@ -96,6 +96,18 @@ const P: Record<string, string> = {
   hilfe: `<circle cx="16" cy="16" r="12.5" fill="#FF4D4F" ${S}/><path d="M16 8.5v10" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><circle cx="16" cy="23.5" r="2.2" fill="#fff"/>`,
   bauen: `<path d="M18.5 12.5L5.5 25.5l3 3 13-13" fill="#A9714B" ${S}/><path d="M13.5 8l5.5-4.5 9.5 9.5-4.5 5.5-3-3-3 1-3.5-3.5 1-3z" fill="#8D99AE" ${S}/>`,
   tuer: `<path d="M6 4h13v24H6z" fill="#A9714B" ${S}/><circle cx="15.5" cy="16.5" r="1.6" fill="#FFC93C"/><path d="M19 16h10M25 11.5l4.5 4.5-4.5 4.5" fill="none" ${S} stroke-width="3"/>`,
+  // Teil 4: Leiste, Panel, Endbildschirme
+  alle: `<rect x="4" y="4" width="10.5" height="10.5" rx="3" fill="#6EDC84" ${S}/><rect x="17.5" y="4" width="10.5" height="10.5" rx="3" fill="#FFD60A" ${S}/><rect x="4" y="17.5" width="10.5" height="10.5" rx="3" fill="#FF8FB0" ${S}/><rect x="17.5" y="17.5" width="10.5" height="10.5" rx="3" fill="#8ECAE6" ${S}/>`,
+  pfeillinks: `<path d="M21 5L9 16l12 11z" fill="#FFF3D9" ${S} stroke-width="3"/>`,
+  pfeilrechts: `<path d="M11 5l12 11-12 11z" fill="#FFF3D9" ${S} stroke-width="3"/>`,
+  schichten: `<path d="M16 28.5c-6-1.2-10-6-10-12.5C6 9 10.4 4 16 4s10 5 10 12c0 6.500-4 11.300-10 12.500z" fill="#FF6B5E" ${S}/><path d="M16 24.500c-3.800-.9-6.500-4.200-6.500-8.500C9.500 11 12.300 7.800 16 7.800s6.500 3.200 6.500 8.200c0 4.300-2.700 7.600-6.500 8.500z" fill="#FFD60A" stroke="${K}" stroke-width="1.800"/><path d="M16 20.500c-1.900-.6-3.200-2.300-3.200-4.700 0-2.600 1.400-4.200 3.200-4.200s3.200 1.600 3.200 4.200c0 2.400-1.300 4.100-3.200 4.700z" fill="#6EDC84" stroke="${K}" stroke-width="1.600"/>`,
+  schaden: `<path d="M16 2.500l3.300 6.700 6.700-3-2.600 7L30 16l-6.600 2.800 2.600 7-6.700-3L16 29.500l-3.300-6.700-6.700 3 2.600-7L2 16l6.600-2.800-2.600-7 6.700 3z" fill="#FF9A3D" ${S}/><circle cx="16" cy="16" r="4" fill="#FFF3D9" stroke="${K}" stroke-width="2"/>`,
+  funke: `<path d="M13.500 2.800h5l.7 3.200 2.700 1.100 2.800-1.800 3.500 3.500-1.800 2.800 1.100 2.700 3 .7v5l-3 .7-1.100 2.700 1.800 2.800-3.500 3.500-2.800-1.800-2.700 1.100-.7 3h-5l-.7-3-2.700-1.100-2.800 1.800-3.500-3.500 1.800-2.800L4.500 20.700l-3-.7v-5l3-.7 1.100-2.700-1.800-2.800 3.500-3.500 2.800 1.800L12.800 6z" fill="#FFC93C" ${S} stroke-width="2.200"/><path d="M18 7.500l-6.500 9.700h4.200L14.200 25l7-10h-4.600z" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`,
+  medaille: `<path d="M10 3l4 9M22 3l-4 9" stroke="#FF3B6B" stroke-width="5"/><path d="M10 3l4 9M22 3l-4 9" fill="none" stroke="${K}" stroke-width="1.400" transform="translate(-2.600 1)"/><circle cx="16" cy="20" r="9" fill="#FFC93C" ${S}/><path d="M12 23c.5-5 3-7.500 8-8-.5 5-3 7.500-8 8z" fill="#2FBF4A" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/>`,
+  truhe: `<path d="M4 14c0-5 3.500-8 12-8s12 3 12 8v2H4z" fill="#A9714B" ${S}/><path d="M4 16h24v11H4z" fill="#8A5A36" ${S}/><path d="M4 16h24" ${S}/><rect x="13" y="13.500" width="6" height="7" rx="1.500" fill="#FFC93C" ${S} stroke-width="2.200"/>`,
+  bluete: `${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="16" cy="8" rx="5" ry="6.200" fill="#FFB800" ${S} stroke-width="2.200" transform="rotate(${w} 16 16)"/>`).join("")}<circle cx="16" cy="16" r="5" fill="#2FBF4A" ${S} stroke-width="2.200"/>`,
+  teilenios: `<path d="M10 13H6v15h20V13h-4" fill="#FFF3D9" ${S}/><path d="M16 20V4M10.500 9L16 3.500 21.500 9" fill="none" ${S} stroke-width="3"/>`,
+  zumhome: `<rect x="4" y="4" width="24" height="24" rx="6" fill="#FFF3D9" ${S}/><path d="M16 10v12M10 16h12" ${S} stroke-width="3.400"/>`,
   // Emotes: acht Affen-Gesichter (12.3)
   emo_lachen: `${FACE}<path d="M10.5 15.5q2-2.5 4 0M17.5 15.5q2-2.5 4 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M11 19.5q5 6.5 10 0z" fill="#C03A3C" ${S} stroke-width="2"/>`,
   emo_staunen: `${FACE}<circle cx="12.5" cy="15" r="2.1" fill="#fff" ${S} stroke-width="1.6"/><circle cx="19.5" cy="15" r="2.1" fill="#fff" ${S} stroke-width="1.6"/><circle cx="12.5" cy="15" r=".9" fill="${K}"/><circle cx="19.5" cy="15" r=".9" fill="${K}"/><ellipse cx="16" cy="22" rx="2.3" ry="2.8" fill="#C03A3C" ${S} stroke-width="2"/>`,
@@ -113,6 +125,8 @@ const P: Record<string, string> = {
 };
 
 export type IconName = keyof typeof P | string;
+/** Alle eigenen Icons (für ?ui-katalog). */
+export const ICON_NAMES: string[] = [...Object.keys(P), ...Object.keys(PROP_SVG)];
 
 /** Gibt es ein Icon mit diesem Namen (eigenes oder Requisit)? */
 export function hasIcon(name: string): boolean {
