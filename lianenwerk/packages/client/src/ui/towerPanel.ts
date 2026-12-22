@@ -3,7 +3,8 @@
 import type { UpgradeConfirm } from "../store/settings";
 import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
-import type { PathId, TowerDef } from "@sim/types";
+import type { ModeDef, PathId, TowerDef } from "@sim/types";
+import { ertragProRunde, farmWerte } from "@sim/plantage";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
@@ -27,6 +28,8 @@ export interface PanelActions {
   share?(id: number, on: boolean): void;
   /** Koop: herrenlosen Turm übernehmen (nur Host, 3.2). */
   adopt?(id: number): void;
+  /** Plantage: offenen Geldsack abholen (Teil 3, 4.4). */
+  sack?(id: number): void;
 }
 
 /** Koop-Sicht für das Panel: wer bin ich, bin ich Host, wie sehen die Spieler aus. */
@@ -58,7 +61,10 @@ export class TowerPanel {
   /** Koop-Rechte (12.2); im Solo null. */
   coop: PanelCoop | null = null;
 
-  constructor(private c: Content, private act: PanelActions) {
+  /** Plantage: Teile der Ernte-Zeile, die ohne Neuaufbau nachgeführt werden. */
+  private farmEl: { ring: HTMLElement; text: HTMLElement; chips: Record<"geerntet" | "verdorben" | "bank", HTMLElement>; summe: HTMLElement; wartet: boolean | null; sek: number } | null = null;
+
+  constructor(private c: Content, private act: PanelActions, private mode: ModeDef) {
     this.body = h("div", { class: "tp-body" });
     this.preview = h("div", { class: "tp-preview" });
     this.el = h("section", { class: "tpanel", attrs: { "aria-label": "Turm" } }, this.body);
@@ -107,14 +113,61 @@ export class TowerPanel {
     if (lab) lab.textContent = cd > 0 ? Math.ceil(cd) + " s" : active > 0 ? "aktiv" : "bereit";
   }
 
+  /** Plantage: „Nächste Banane in 6 s“ mit Fortschrittsring (jedes Frame). `uhr` = Karten-Uhr, null außerhalb der Runde. */
+  tickFarm(uhr: number | null): void {
+    const F = this.farmEl, f = this.view?.farm;
+    if (!F || !f) return;
+    const T = TEXTS.ui.plantage;
+    const rest = uhr === null ? f.intervall : Math.max(0, f.naechste - uhr);
+    F.ring.style.setProperty("--k", uhr === null ? "0" : String(1 - Math.min(1, rest / f.intervall)));
+    const sek = Math.max(1, Math.ceil(rest)), wartet = uhr === null;
+    if (F.wartet === wartet && F.sek === sek) return;
+    F.wartet = wartet; F.sek = sek;
+    F.text.textContent = wartet ? T.wartet : fill(T.naechste, { n: sek });
+    F.ring.classList.toggle("wartet", wartet);
+  }
+
+  /** Zahlen der Plantage ohne Neuaufbau nachführen, damit ein Tippen auf einen Knopf nie ins Leere geht. */
+  private farmNumbers(v: TowerView): void {
+    const F = this.farmEl, f = v.farm;
+    if (!F || !f) return;
+    for (const k of ["geerntet", "verdorben", "bank"] as const) { const t = fmtInt(f[k]); if (F.chips[k].textContent !== t) F.chips[k].textContent = t; }
+    const sum = fmtInt(v.counters.kerne);
+    if (F.summe.textContent !== sum) F.summe.textContent = sum;
+  }
+
+  /** Zeile statt der Zielmodi: Fortschrittsring, Ertrag, Zähler und ein offener Geldsack. */
+  private farmBlock(v: TowerView, def: TowerDef): { el: HTMLElement; summe: HTMLElement } {
+    const T = TEXTS.ui.plantage, B = this.c.bananen, f = v.farm!;
+    const w = farmWerte(computeStats(def, v.levels));
+    const ertrag = Math.max(10, Math.round(ertragProRunde(w, this.mode, B.rundenSekunden) / 10) * 10);
+    const ring = h("span", { class: "tf-ring", html: icon("banane") });
+    const text = h("b", { class: "tf-next" });
+    const chip = (k: "geerntet" | "verdorben" | "bank", ic: string) => {
+      const n = h("b");
+      chips[k] = n;
+      return h("span", { class: "tf-chip tf-" + k }, h("span", { html: icon(ic) }), h("span", { text: T[k] }), n);
+    };
+    const chips = {} as Record<"geerntet" | "verdorben" | "bank", HTMLElement>;
+    const box = h("div", { class: "tp-farm" },
+      h("div", { class: "tf-row" }, ring, text, h("span", { class: "tf-ertrag", html: icon("banane") + `<b>${fill(T.ertrag, { n: fmtInt(ertrag) })}</b>`, title: fill(T.ertragTitel, { sek: B.rundenSekunden }) })),
+      h("div", { class: "tf-chips" }, chip("geerntet", "korb"), chip("verdorben", "faulbanane"), chip("bank", "sparschwein")),
+    );
+    if (f.sack > 0 && this.act.sack) box.append(button("tf-sack", icon("sparschwein") + `<span>${T.sack}</span><b>+${fmtInt(f.sack)}</b>`, () => this.act.sack!(v.id), T.sackTitel));
+    const summe = h("b");
+    this.farmEl = { ring, text, chips, summe, wartet: null, sek: -1 };
+    return { el: box, summe };
+  }
+
   private render(): void {
     const v = this.view!, def = this.def;
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
     const co = this.coop;
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen, v.owner, v.shared, co ? [co.me, co.host] : 0]);
-    if (key === this.key) return;
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen, v.owner, v.shared, co ? [co.me, co.host] : 0]);
+    if (key === this.key) { this.farmNumbers(v); return; }
     this.key = key;
+    this.farmEl = null;
     const b = this.body;
     b.innerHTML = "";
 
@@ -146,6 +199,9 @@ export class TowerPanel {
       }
       b.append(row);
     }
+
+    const ernte = v.farm ? this.farmBlock(v, def) : null;
+    if (ernte) b.append(ernte.el);
 
     // Pfade
     const paths = h("div", { class: "tp-paths" });
@@ -214,6 +270,11 @@ export class TowerPanel {
       else foot.append(h("p", { class: "tp-note", text: "Der Host kann diesen Turm übernehmen." }));
     }
     if (foot.childElementCount) b.append(foot);
+    if (ernte) {
+      b.append(h("div", { class: "tp-stats" }, h("span", { html: icon("banane") }), h("span", { text: TEXTS.ui.plantage.summe }), ernte.summe));
+      this.farmNumbers(v);
+      return;
+    }
     b.append(h("div", { class: "tp-stats" },
       h("span", { html: `${TEXTS.begriffe.schichten} <b>${fmtInt(v.counters.huellen)}</b>` }),
       h("span", { html: `Schaden <b>${fmtInt(v.counters.schaden)}</b>` }),
@@ -304,6 +365,7 @@ const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
 function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
   const s = computeStats(def, v.levels);
   const rows: [string, string, string][] = [];
+  if (v.farm) return h("div", { class: "tp-info" }, infoGrid(farmRows(def, v)), h("p", { text: def.beschreibung }));
   if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
   if (v.support) rows.push(["reichweite", "Aura", num(v.aura)]);
   else rows.push(["reichweite", "Reichweite", num(v.range)]);
@@ -314,8 +376,23 @@ function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
   if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
   rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
   rows.push(["getarnt", "Getarnte", v.detects ? "sieht" : "sieht nicht"]);
-  return h("div", { class: "tp-info" },
-    h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val })))),
-    h("p", { text: def.beschreibung }),
-  );
+  return h("div", { class: "tp-info" }, infoGrid(rows), h("p", { text: def.beschreibung }));
+}
+
+function infoGrid(rows: [string, string, string][]): HTMLElement {
+  return h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val }))));
+}
+
+/** Aktuelle Werte der Plantage statt Schaden und Reichweite. */
+function farmRows(def: TowerDef, v: TowerView): [string, string, string][] {
+  const T = TEXTS.ui.plantage, w = farmWerte(computeStats(def, v.levels));
+  const rows: [string, string, string][] = [
+    ["banane", T.infoIntervall, `${num(w.intervall)} s`], ["goldbanane", T.infoWert, num(w.wert)],
+    ["kuehlkiste", T.infoHaltbar, w.markt ? "∞" : `${num(w.haltbar)} s`], ["reichweite", T.infoKreis, num(v.range)],
+    ["korb", T.infoLiegend, num(w.maxLiegend)],
+  ];
+  if (w.goldJede > 0) rows.push(["stern", T.infoGold, fill(T.infoGoldWert, { n: w.goldJede })]);
+  if (w.auszahlung > 0) rows.push(["sparschwein", T.infoBank, num(w.auszahlung)]);
+  if (w.markt) rows.push(["marktstand", T.infoMarkt, `×${num(w.markt.faktor)}`]);
+  return rows;
 }

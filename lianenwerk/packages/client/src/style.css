@@ -1349,3 +1349,40 @@ kbd { font-family: inherit; }
   padding: 6px 9px; border-radius: 6px; background: rgba(12, 20, 16, 0.82); color: #e8f5e9;
   font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; pointer-events: none;
 }
+
+/* ---------- Bananenplantage (Teil 3) ---------- */
+.game.greift .stage { cursor: grab; }
+/* Bananen-Pille: goldenes Aufblitzen beim Verdienen, rotes Blinken, wenn es nicht reicht */
+.pill-kerne { position: relative; }
+.pill-kerne::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; opacity: 0; pointer-events: none; box-shadow: 0 0 0 4px #FFE066, 0 0 16px 6px rgba(255,214,10,.75); }
+.pill-kerne.gain::after { animation: pillGain .45s ease-out; }
+.pill-kerne.arm { animation: pillArm .6s; }
+@keyframes pillGain { 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pillArm { 0%, 40%, 80% { background: #ffb3b4; box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--red); } 20%, 60%, 100% { background: var(--cream); box-shadow: 0 3px 0 var(--ink); } }
+.sell-coin.gold { filter: drop-shadow(0 0 6px #FFE066); }
+/* Kachel mit Höchstzahl: „2 / 3“, bei 3 / 3 gesperrt */
+.bb-max { position: absolute; top: .15rem; left: .2rem; display: flex; align-items: center; gap: .15rem; background: var(--ink); color: #fff; border-radius: .5rem; padding: .05rem .35rem; font-size: .8rem; line-height: 1.25; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bb-max .ic { width: .95rem; height: .95rem; }
+.bb-item.full { cursor: not-allowed; }
+.bb-item.full canvas, .bb-item.full .bb-price { filter: grayscale(1); opacity: .5; }
+.bb-item.full .bb-max { background: var(--red); }
+/* Turm-Panel: Ernte-Zeile statt Zielmodi */
+.tp-farm { display: grid; gap: .4rem; background: #f3f9de; border: 3px solid var(--ink); border-radius: 1rem; padding: .4rem .5rem; }
+.tf-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.tf-ring { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; flex: none; --k: 0; border: 2px solid var(--ink);
+  background: radial-gradient(circle at center, #fffdf6 57%, transparent 59%), conic-gradient(#8ac926 calc(var(--k) * 360deg), #dfe6c4 0); }
+.tf-ring .ic { width: 1.35rem; height: 1.35rem; }
+.tf-ring.wartet { filter: grayscale(.8); }
+.tf-next { font-size: .95rem; line-height: 1.15; flex: 1 1 8rem; font-variant-numeric: tabular-nums; }
+.tf-ertrag { display: flex; align-items: center; gap: .2rem; background: var(--gold); border: 2px solid var(--ink); border-radius: 999px; padding: .1rem .55rem .1rem .3rem; font-size: .88rem; white-space: nowrap; }
+.tf-ertrag .ic { width: 1.2rem; height: 1.2rem; }
+.tf-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+.tf-chip { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .25rem; background: #fffdf6; border: 2px solid var(--ink); border-radius: .7rem; padding: .15rem .35rem; font-size: .76rem; color: #5c5f78; line-height: 1.1; }
+.tf-chip > span:first-child { grid-row: span 2; display: grid; }
+.tf-chip .ic { width: 1.4rem; height: 1.4rem; }
+.tf-chip b { font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tf-sack { width: 100%; min-height: var(--tap); border-radius: .9rem; padding: .2rem .6rem; font-weight: 600; justify-content: flex-start; gap: .4rem; background: linear-gradient(#ffe7a3, var(--gold)); }
+.tf-sack .ic { width: 1.7rem; height: 1.7rem; }
+.tf-sack b { margin-left: auto; }
+.kontrast .tf-chip { color: #2a2a2a; }
+.ruhig .pill-kerne.gain::after, .ruhig .pill-kerne.arm { animation-duration: .9s; animation-timing-function: steps(2); }

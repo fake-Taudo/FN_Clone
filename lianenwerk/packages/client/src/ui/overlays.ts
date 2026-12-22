@@ -62,18 +62,22 @@ export class Overlays {
   /** Läuft gerade ein Boss-Auftritt? */
   get introOpen(): boolean { return !!this.intro; }
 
+  /** Bananen, die gerade zum HUD fliegen (Obergrenze, damit „Großes Ernten“ die Seite nicht mit Elementen flutet). */
+  private flying = 0;
+
   /**
-   * Verkauf (4.5): Bananen fliegen im Bogen vom Turm ins HUD. x/y in Client-Pixeln.
+   * Verkauf (4.5) und Ernte (Teil 3): Bananen fliegen im Bogen vom Feld ins HUD. x/y in Client-Pixeln.
    * Bei „Bewegung reduzieren“ entfällt der Flug (die schwebende Zahl bleibt).
    */
-  coinArc(x: number, y: number, target: HTMLElement | null, n = 3): void {
-    if (this.reduceMotion || !target || typeof Element.prototype.animate !== "function") return;
+  coinArc(x: number, y: number, target: HTMLElement | null, n = 3, golden = false): void {
+    if (this.reduceMotion || !target || typeof Element.prototype.animate !== "function" || this.flying > 16) return;
     const r = target.getBoundingClientRect();
     const tx = r.left + r.height * 0.5, ty = r.top + r.height * 0.5;
     for (let i = 0; i < n; i++) {
-      const coin = h("i", { class: "sell-coin", html: icon("banane") });
+      const coin = h("i", { class: "sell-coin" + (golden ? " gold" : ""), html: icon(golden ? "goldbanane" : "banane") });
       document.body.append(coin);
-      const mx = (x + tx) / 2 + (i - 1) * 24, my = Math.min(y, ty) - 70 - i * 12;
+      this.flying++;
+      const mx = (x + tx) / 2 + (n > 1 ? i - 1 : 0) * 24, my = Math.min(y, ty) - 70 - i * 12;
       const a = coin.animate([
         { transform: `translate(${x}px, ${y}px) scale(.6)`, opacity: 0 },
         { transform: `translate(${x + (mx - x) * 0.25}px, ${y + (my - y) * 0.5}px) scale(1.1)`, opacity: 1, offset: 0.2 },
@@ -82,9 +86,10 @@ export class Overlays {
       ], { duration: 520 + i * 60, delay: i * 60, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
       a.onfinish = () => {
         coin.remove();
+        this.flying--;
         if (i === n - 1) { target.classList.remove("hop"); void target.offsetWidth; target.classList.add("hop"); }
       };
-      a.oncancel = () => coin.remove();
+      a.oncancel = () => { coin.remove(); this.flying--; };
     }
   }
 

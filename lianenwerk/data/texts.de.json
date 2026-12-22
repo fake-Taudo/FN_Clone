@@ -666,7 +666,8 @@
   "warnungNetz": "Netz!",
   "warnungZuendung": "Zündung!",
   "warnungSperre": "Sperre!",
-  "kernschmelzeDroht": "Kernschmelze droht"
+  "kernschmelzeDroht": "Kernschmelze droht",
+  "bankBereit": "Bank: +{n} Bananen bereit"
  },
  "tooltips": {
   "leben": "Leben des Herzbaums",
@@ -1144,7 +1145,9 @@
   "einstellungen": {
    "effekteHinweis": "Türme, Ballons, Umwelt.",
    "schichtenPunkte": "Schichten-Punkte",
-   "schichtenPunkteHinweis": "Punkte über jedem Ballon zeigen, wie viele Schichten er noch hat (ab 7: „6+“)."
+   "schichtenPunkteHinweis": "Punkte über jedem Ballon zeigen, wie viele Schichten er noch hat (ab 7: „6+“).",
+   "sammelHilfe": "Sammel-Hilfe",
+   "sammelHilfeHinweis": "Bananen der Plantage lassen sich leichter treffen: Tippfläche und Wischweg sind 30 % größer."
   },
   "hud": {
    "vorschauDiese": "Diese Runde {runde}: {n} Ballons",
@@ -1250,6 +1253,33 @@
    "verteilt": "Bananen verteilt",
    "imBesitz": "Bananen im Besitz nach jeder Runde",
    "debugPlus": "+1000 Bananen"
+  },
+  "plantage": {
+   "_hinweis": "Teil 3: Bananenplantage (T28) in Bauleiste und Turm-Panel.",
+   "naechste": "Nächste Banane in {n} s",
+   "wartet": "Nächste Banane in der nächsten Runde",
+   "ertrag": "ca. {n} pro Runde",
+   "ertragTitel": "Geschätzt für eine Runde von etwa {sek} Sekunden, wenn keine Banane verdirbt.",
+   "geerntet": "Geerntet",
+   "verdorben": "Verdorben",
+   "bank": "Bank",
+   "gold": "Golden",
+   "summe": "Eingebracht",
+   "sack": "Geldsack abholen",
+   "sackTitel": "Die Bank hat ausgezahlt. Ohne Tippen kommt das Geld zum Rundenstart von selbst.",
+   "zaehler": "{n} / {max}",
+   "zaehlerAria": "{n} von {max} gebaut",
+   "infoIntervall": "Neue Banane alle",
+   "infoWert": "Wert",
+   "infoHaltbar": "Haltbar",
+   "infoKreis": "Erntekreis",
+   "infoLiegend": "Höchstens am Boden",
+   "infoBank": "Bank pro Runde",
+   "infoMarkt": "Marktpreis",
+   "infoGold": "Golden",
+   "infoGoldWert": "jede {n}. Banane",
+   "infoMaxWert": "{n} pro Spieler",
+   "infoMax": "Höchstens"
   }
  }
 }

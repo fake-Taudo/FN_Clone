@@ -32,6 +32,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
     { path: "steuerung.platzieren", label: "Türme platzieren", hint: "Ziehen: aus der Leiste aufs Feld ziehen oder antippen. Tippen: erst Turm, dann Platz antippen.", opts: [["ziehen", "Ziehen"], ["tippen", "Tippen"]] },
     { path: "steuerung.upgradeBestaetigung", label: "Upgrade-Bestätigung", hint: "Bestätigen heißt: ein zweites Mal drücken (oder doppelt klicken).", opts: [["aus", "Aus"], ["ab4", "Ab Stufe 4"], ["immer", "Immer"]] },
     { path: "steuerung.haptik", label: "Vibration", hint: "Kurz beim Bauen, Upgraden und bei Treffern am Herzbaum." },
+    { path: "steuerung.sammelHilfe", label: TEXTS.ui.einstellungen.sammelHilfe, hint: TEXTS.ui.einstellungen.sammelHilfeHinweis },
     { path: "steuerung.kuerzelZeigen", label: "Tastenkürzel anzeigen" },
   ] },
   { id: "zugang", title: "Barrierefreiheit", icon: "info", rows: [

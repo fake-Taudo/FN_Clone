@@ -12,6 +12,7 @@ import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
 import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
 import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
+import { ErnteView } from "./ernteArt";
 import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
 import { MapFxView, gondolaBasket } from "./map/mapFx";
@@ -74,6 +75,9 @@ export interface SceneState {
   owners?: Map<string, OwnerLook> | null;
   marks?: MapMark[];
   wishes?: Wish[];
+  /** Bananen und Geldsäcke, die der Spieler gerade geholt hat (bis zur Bestätigung ausgeblendet). */
+  geholt?: ReadonlyMap<number, number>;
+  saeckeGeholt?: ReadonlyMap<number, number>;
 }
 
 /**
@@ -87,6 +91,8 @@ interface Sprite {
 interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
 
+const LEER_TUERME: ReadonlyMap<number, TowerView> = new Map();
+
 export class Renderer {
   readonly stage: HTMLElement;
   readonly bg: HTMLCanvasElement;
@@ -96,6 +102,8 @@ export class Renderer {
   readonly fx = new Effects();
   /** Auren, Boss-Warnmarker, Kernschmelze-Ring (15.3). */
   readonly bossFx: BossFx;
+  /** Bananen am Boden, Geldsäcke, Träger-Affen (Teil 3). */
+  readonly ernte = new ErnteView();
   /** Zeitlupe der Darstellung (Boss-Tod): Faktor und Restzeit in Echtzeit-Sekunden. */
   private slowF = 1;
   private slowT = 0;
@@ -208,6 +216,7 @@ export class Renderer {
     }
     this.clearSprites();
     this.bossFx.setScale(this.k);
+    this.ernte.setScale(this.k);
     this.treeSprites = [];
     this.removedKey = "\u0000";
   }
@@ -503,6 +512,13 @@ export class Renderer {
         drawHeartTree(c, hx * CELL, hy * CELL, now, hit, hud ? hud.lives / Math.max(1, hud.maxLives) : 1);
       }
     }
+    // Bananen liegen über den Figuren am Boden, damit keine hinter Stauden oder Türmen verschwindet
+    const farmen = snap && (snap.pickups.length || snap.saecke.length) ? new Map(S.towers.map((t) => [t.id, t])) : LEER_TUERME;
+    if (snap) {
+      this.ernte.ruhig = this.fx.reduceMotion;
+      const laeuft = snap.hud.phase === "kampf";
+      this.ernte.draw(c, snap.pickups, farmen, S.geholt, snap.mapT + (laeuft ? ext : 0), now, this.c.bananen.ueberreifAb, S.paused ? 0 : dt * S.speed);
+    }
     if (snap && flyers.length) {
       flyers.sort((a, b) => a.y - b.y);
       for (const it of flyers) this.drawEnemyAt(c, snap, it.i, now, ext);
@@ -550,6 +566,7 @@ export class Renderer {
       }
     }
 
+    if (snap && snap.saecke.length) this.ernte.drawSaecke(c, snap.saecke, farmen, S.saeckeGeholt, now, Math.max(1, 0.62 / this.ppu));
     this.fx.draw(c, this.ppu);
     if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now, (id) => this.enemyWorld(id));
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);

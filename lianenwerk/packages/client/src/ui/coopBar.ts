@@ -59,6 +59,9 @@ export class CoopBar {
     document.addEventListener("pointerdown", this.onDoc, true);
   }
 
+  /** Eintrag eines Spielers (Ziel für Bananen, die ihm ein Mitspieler einsammelt). */
+  itemEl(id: string): HTMLElement | null { return this.items.get(id)?.el ?? null; }
+
   get myKerne(): number { return this.kerneOf.get(this.me) ?? 0; }
 
   /** Pro Bild: Raumansicht (Lobby-Daten) und HUD (Kerne). Baut nur bei Änderungen neu. */

@@ -17,6 +17,8 @@ const CAT_ICON: Record<TowerDef["kategorie"], string> = {
 export interface BuildActions {
   /** Pointer auf einem Turm gedrückt: Platzieren beginnt (Ziehen oder Tippen). */
   pick(def: TowerDef, ev: PointerEvent): void;
+  /** Gesperrte Kachel gedrückt (Höchstzahl erreicht): Grund anzeigen. */
+  blocked?(def: TowerDef): void;
 }
 
 /** Freischaltungen aus dem Profil. Ohne Angabe ist alles frei (Tests, Menü-Szene). */
@@ -47,6 +49,8 @@ export class BuildBar {
     if (!this.catMenu.contains(t) && !this.catBtn.contains(t)) this.closeCatMenu();
   };
   active: string | null = null;
+  /** Eigene Türme je Art, nur für Türme mit Höchstzahl (Plantage: „2 / 3“). */
+  private counts = new Map<string, number>();
 
   constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN) {
     this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t) && access.unlocked(t.id)));
@@ -121,12 +125,14 @@ export class BuildBar {
         cv,
         h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
         i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,
+        def.maxProSpieler ? h("span", { class: "bb-max" }) : null,
         this.access.isNew(def.id) ? h("span", { class: "new-badge", text: "NEU" }) : null,
       );
       el.addEventListener("pointerdown", (ev) => {
         if (ev.button !== 0) return;
         ev.preventDefault();
         this.hideTip();
+        if (this.isFull(def)) { this.act.blocked?.(def); return; }
         this.act.pick(def, ev);
       });
       el.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -136,6 +142,7 @@ export class BuildBar {
       this.list.append(el);
       this.items.push({ def, el, price });
     });
+    this.refreshMax();
     // „Gesperrt“-Platz: nennt den nächsten Turm und sein Level (11.3)
     const nx = this.access.next();
     if (nx) {
@@ -161,6 +168,34 @@ export class BuildBar {
     this.list.scrollTop = scroll;
   }
 
+  /** Höchstzahl erreicht (Plantage: 3 pro Spieler)? */
+  isFull(def: TowerDef): boolean { return !!def.maxProSpieler && (this.counts.get(def.id) ?? 0) >= def.maxProSpieler; }
+
+  /** Eigene Türme zählen (nur Arten mit Höchstzahl) und die Kacheln nachführen. */
+  setCounts(own: Iterable<{ typ: string }>): void {
+    const n = new Map<string, number>();
+    for (const t of own) if (this.c.tower.get(t.typ)?.maxProSpieler) n.set(t.typ, (n.get(t.typ) ?? 0) + 1);
+    let same = n.size === this.counts.size;
+    if (same) for (const [k, v] of n) if (this.counts.get(k) !== v) { same = false; break; }
+    if (same) return;
+    this.counts = n;
+    this.refreshMax();
+  }
+
+  private refreshMax(): void {
+    for (const it of this.items) {
+      const max = it.def.maxProSpieler;
+      if (!max) continue;
+      const n = this.counts.get(it.def.id) ?? 0, full = n >= max;
+      const T = TEXTS.ui.plantage;
+      it.el.querySelector(".bb-max")!.innerHTML = (full ? icon("schloss") : "") + `<b>${fill(T.zaehler, { n, max })}</b>`;
+      it.el.classList.toggle("full", full);
+      it.el.setAttribute("aria-disabled", String(full));
+      it.el.setAttribute("aria-label", `${fill(TEXTS.ui.waehrung.preisAria, { name: it.def.name, n: it.price })}, ${fill(T.zaehlerAria, { n, max })}${full ? ". " + TEXTS.platzieren.lang.max : ""}`);
+      if (full) it.el.title = TEXTS.platzieren.lang.max; else it.el.removeAttribute("title");
+    }
+  }
+
   update(kerne: number): void {
     if (kerne === this.lastKerne) return;
     this.lastKerne = kerne;
@@ -174,11 +209,18 @@ export class BuildBar {
 
   showTip(def: TowerDef, anchor: HTMLElement): void {
     const a = def.angriff;
+    const farm = a.spezial?.plantage as { intervall: number; wert: number; haltbar: number } | undefined;
+    const de = (n: number) => String(n).replace(".", ",");
     this.tip.innerHTML = "";
     this.tip.append(
       h("div", { class: "tt-name", text: def.name }),
       h("div", { class: "tt-role", text: def.rolle }),
-      h("div", { class: "tt-stats" },
+      farm ? h("div", { class: "tt-stats" },
+        h("span", { html: icon("banane") + ` ${TEXTS.ui.plantage.infoIntervall} <b>${de(farm.intervall)} s</b>` }),
+        h("span", { html: icon("goldbanane") + ` ${TEXTS.ui.plantage.infoWert} <b>${farm.wert}</b>` }),
+        h("span", { html: icon("kuehlkiste") + ` ${TEXTS.ui.plantage.infoHaltbar} <b>${de(farm.haltbar)} s</b>` }),
+        h("span", { html: icon("land") + ` ${TEXTS.ui.plantage.infoMax} <b>${fill(TEXTS.ui.plantage.infoMaxWert, { n: def.maxProSpieler ?? 1 })}</b>` }),
+      ) : h("div", { class: "tt-stats" },
         h("span", { html: icon("reichweite") + ` Reichweite <b>${String(def.reichweite).replace(".", ",")}</b>` }),
         h("span", { html: icon(a.art) + ` ${DMG_NAME[a.art]} <b>${a.schaden}</b> × ${String(a.rate).replace(".", ",")}/s` }),
         h("span", { html: icon(def.platzierung === "wasser" ? "wasser" : "land") + (def.platzierung === "wasser" ? " Nur auf Wasser" : " Nur an Land") }),

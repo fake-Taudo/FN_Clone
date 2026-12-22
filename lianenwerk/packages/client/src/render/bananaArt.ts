@@ -1,5 +1,5 @@
-// Bananen (Teil 3): Währungssymbol auf der Zeichenfläche (schwebende „+N“, Menü-Szene) und später die Bananen der
-// Plantage am Boden. Dieselbe Form wie das Icon `banane` (32er-Raster), damit HUD und Spielfeld zusammenpassen.
+// Bananen (Teil 3): Währungssymbol auf der Zeichenfläche (schwebende „+N“, Menü-Szene) und die Bananen der
+// Plantage am Boden (ernteArt.ts). Dieselbe Form wie das Icon `banane` (32er-Raster), damit HUD und Spielfeld zusammenpassen.
 import { INK, type Ctx } from "./art";
 
 const D_BODY = "M24.5 6C28 15 23.5 26 11 28.6C8 29.2 5.4 28.6 4.4 27.2C12.5 24.6 17.8 17.5 18.4 7.6z";
@@ -22,6 +22,9 @@ export interface BananaLook {
   spots?: number;
   /** Konturbreite im 32er-Raster. */
   line?: number;
+  /** Farbe von Kontur und Stiel (nur für den hellen Saum der Bananen am Boden). */
+  ink?: string;
+  stem?: string;
 }
 
 export const BANANA_YELLOW = "#FFD60A";
@@ -37,7 +40,7 @@ export function drawBanana(c: Ctx, x: number, y: number, size: number, rot = 0, 
   c.translate(-16, -16);
   c.lineJoin = "round"; c.lineCap = "round";
   c.lineWidth = look.line ?? 2.6;
-  c.strokeStyle = INK;
+  c.strokeStyle = look.ink ?? INK;
   c.fillStyle = look.fill ?? BANANA_YELLOW;
   c.fill(p.body);
   const spots = look.spots ?? 0;
@@ -53,10 +56,10 @@ export function drawBanana(c: Ctx, x: number, y: number, size: number, rot = 0, 
   const shine = look.shine === undefined ? "#FFF3A3" : look.shine;
   if (shine) { c.save(); c.lineWidth = 2.2; c.strokeStyle = shine; c.stroke(p.shine); c.restore(); }
   c.stroke(p.body);
-  c.fillStyle = "#8A5A2B";
+  c.fillStyle = look.stem ?? "#8A5A2B";
   c.fill(p.stem);
-  c.lineWidth = 2.2; c.stroke(p.stem);
-  c.fillStyle = "#6B4320";
+  c.lineWidth = look.ink ? c.lineWidth : 2.2; c.stroke(p.stem);
+  c.fillStyle = look.stem ?? "#6B4320";
   c.beginPath(); c.arc(5, 27.6, 1.5, 0, Math.PI * 2); c.fill();
   c.restore();
 }

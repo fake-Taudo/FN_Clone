@@ -25,6 +25,10 @@ export class HudView {
   private livesEl: HTMLElement;
   private livesBox: HTMLElement;
   private kerneEl: HTMLElement;
+  private kernePill: HTMLElement;
+  /** Letzter Bananen-Stand und Zeit des letzten Aufblitzens (Teil 3). */
+  private kerneLast = -1;
+  private gainAt = -1;
   private roundEl: HTMLElement;
   private speedBtn: HTMLButtonElement;
   private pauseBtn: HTMLButtonElement;
@@ -55,11 +59,12 @@ export class HudView {
     this.shieldEl = h("small", { class: "lives-shield", attrs: { hidden: "" } });
     this.livesBox = h("div", { class: "pill pill-lives", title: tooltip("leben") }, h("span", { html: icon("herz") }), this.livesEl, this.shieldEl);
     this.kerneEl = h("b", { class: "num" });
+    this.kernePill = h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("banane") }), this.kerneEl);
     this.roundEl = h("b", { class: "num" });
     this.kerne = new Counter(this.kerneEl);
     const tl = h("div", { class: "hud-tl" },
       this.livesBox,
-      h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("banane") }), this.kerneEl),
+      this.kernePill,
       h("div", { class: "pill pill-round", title: tooltip("runde") }, h("span", { html: icon("runde") }), this.roundEl),
     );
     this.pauseBtn = button("round-btn", icon("pause"), () => act.pause(), tooltip("pause"));
@@ -144,6 +149,8 @@ export class HudView {
     }
     this.updateBoss(d.boss);
     if (L.round !== d.round || L.rounds !== d.rounds) { this.roundEl.textContent = `${d.round}/${d.rounds}`; L.round = d.round; L.rounds = d.rounds; }
+    if (this.kerneLast >= 0 && kerne > this.kerneLast && now - this.gainAt > 0.35) { this.gainAt = now; this.blink("gain"); }
+    this.kerneLast = kerne;
     this.kerne.set(kerne, now);
     this.kerne.update(now);
     if (L.speed !== speed) { this.speedBtn.querySelector(".spd")!.textContent = "×" + speed; L.speed = speed; this.speedBtn.classList.toggle("on", speed > 1); }
@@ -184,7 +191,18 @@ export class HudView {
     if (L.previewKey !== key) { L.previewKey = key; this.renderPreview(pv, d.round, d.phase === "kampf"); }
   }
 
-  jumpKerne(v: number): void { this.kerne.jump(v); }
+  jumpKerne(v: number): void { this.kerne.jump(v); this.kerneLast = v; }
+
+  /** Bananen-Pille: „gain“ blitzt beim Verdienen golden auf, „arm“ blinkt rot, wenn sie nicht reichen. */
+  private blink(cls: "gain" | "arm"): void {
+    const c = this.kernePill.classList;
+    if (cls === "gain" && c.contains("arm")) return;
+    c.remove("gain", "arm"); void this.kernePill.offsetWidth; c.add(cls);
+  }
+  denied(): void {
+    this.blink("arm");
+    setTimeout(() => this.kernePill.classList.remove("arm"), 700);
+  }
 
   /** Kleines Bild eines Rostlings (Daten-URL, zwischengespeichert). */
   enemyIcon(id: string): string { return enemyIconUrl(this.c, id); }

@@ -34,6 +34,7 @@ const P: Record<string, string> = {
   herz: `<path d="M16 27C9 22 4 17.5 4 12a6 6 0 0 1 12-1.5A6 6 0 0 1 28 12c0 5.5-5 10-12 15z" fill="#FF5C8A" ${S}/><path d="M8.5 10.5a3 3 0 0 1 3-2.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>`,
   /** Währung (Teil 3): Banane mit braunem Schaft, ersetzt die frühere Münze überall. */
   banane: BANANE,
+  faulbanane: bananeSvg("#8A7A3C", "#A8965A", 2.6) + `<circle cx="20.5" cy="14" r="1.6" fill="#4A3A1C"/><circle cx="16" cy="21" r="1.4" fill="#4A3A1C"/><circle cx="8.5" cy="8" r="1.7" fill="${K}"/><path d="M6 6.4l2 .8M11 6.4l-2 .8" stroke="${K}" stroke-width="1.4" stroke-linecap="round"/>`,
   ballon: `<path d="M16 3.5c-5.6 0-9.5 4.4-9.5 10 0 6 4.6 10.6 9.5 11.6 4.9-1 9.5-5.6 9.5-11.6 0-5.6-3.9-10-9.5-10z" fill="#19D3C5" ${S}/><path d="M14 25.2l2-1.4 2 1.4-1 1.8h-2z" fill="#19D3C5" ${S} stroke-width="2"/><path d="M16 27c-1.2 1.4 1 2.2-.4 3.6" fill="none" ${S} stroke-width="2"/><path d="M11 9.5c1-2.2 2.8-3.4 4.6-3.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`,
   platzer: `<path d="M17.5 3.3L20.0 8.9L25.1 8.8L24.3 13.7L28.7 17.5L23.1 20.0L23.2 25.1L18.3 24.3L14.5 28.7L12.0 23.1L6.9 23.2L7.7 18.3L3.3 14.5L8.9 12.0L8.8 6.9L13.7 7.7z" fill="#FF8FAD" ${S}/><circle cx="16" cy="16" r="3.4" fill="#FFF6E5" ${S} stroke-width="2"/>`,
   runde: `<path d="M8 28V5" fill="none" ${S}/><path d="M8 6h15l-3.5 5L23 16H8z" fill="#19D3C5" ${S}/><circle cx="8" cy="28" r="2" fill="${K}"/>`,

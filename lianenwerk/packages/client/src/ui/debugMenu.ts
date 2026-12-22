@@ -18,6 +18,8 @@ export class DebugMenu {
     document.body.append(this.el);
     // Für die Screenshot-Tour: wo steht gerade ein Ballon? (nur mit ?debug=1)
     (window as unknown as { __lwEnemyPoint: () => [number, number] | null }).__lwEnemyPoint = () => this.session()?.debugEnemyPoint() ?? null;
+    // Für die Prüfungen der Bananenplantage: Bildschirmpunkte der Bananen und Geldsäcke
+    (window as unknown as { __lwErnte: () => unknown }).__lwErnte = () => this.session()?.debugErnte() ?? null;
   }
 
   private toggle(): void {

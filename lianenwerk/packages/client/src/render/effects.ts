@@ -308,6 +308,16 @@ export class Effects {
     p.text = text; p.color = color; p.size = size ?? (big ? 1.5 : 1); p.life = big ? 1.4 : size !== undefined && size < 1 ? 0.6 : 0.9; p.vy = -38;
   }
 
+  /** Faule Banane zerfällt: braun-grüne Blasen steigen auf („Blubb“). */
+  blubb(x: number, y: number): void {
+    this.puff(x, y - 2, "#8A7A3C");
+    for (let i = 0; i < 4; i++) {
+      const p = this.spawn(PK.Bubble, x + (Math.random() - 0.5) * 18, y - 2);
+      if (!p) return;
+      p.vy = -34 - Math.random() * 26; p.vx = (Math.random() - 0.5) * 24; p.size = 3 + Math.random() * 3; p.life = 0.45 + Math.random() * 0.25; p.color = i % 2 ? "#7F8F3A" : "#8A6A34";
+    }
+  }
+
   coins(x: number, y: number, n: number): void {
     // Zusammenfassen: nahe, frische Bananen-Zahlen übernehmen den Betrag
     const now = this.now;
