@@ -26,7 +26,7 @@ Stand 22.12.2026 · Branch `bananen-system` (von `ballon-umbau`) · Vergleichsba
 
 ## 2. Ergebnis von `run-all`
 
-`node tests/bananen/run-all.mjs` · Zahlen auch in `docs/bananen-screens/run-all.json`.
+`node tests/bananen/run-all.mjs`. Die Datei `docs/bananen-screens/run-all.json` enthält inzwischen den letzten Lauf aus der Gesamtabnahme, mit der neuen Oberfläche und mehr Tests.
 
 | Punkt | Ergebnis |
 |---|---|
@@ -40,7 +40,7 @@ Stand 22.12.2026 · Branch `bananen-system` (von `ballon-umbau`) · Vergleichsba
 | 8 Tippflächen und Bedienung mit Touch | 25/25 |
 | 9 Zähler | 28 Türme, 420 Upgrades |
 | 10 Balance-Zielwerte | 4 von 5 erfüllt, 1 begründete Abweichung |
-| 11 Spieltest, Konsole, Leistung | 17/17, keine Konsolenfehler, 3 volle Plantagen kosten 0,67 ms je Bild |
+| 11 Spieltest, Konsole, Leistung | 16/16, keine Konsolenfehler, 3 volle Plantagen kosten 0,67 ms je Bild |
 | Alle Unit-Tests | 455/455 |
 
 Dazu der große Browser-Test `npm run test:ui`: bestanden (Desktop, iPhone, iPad, Android, Koop; 39 Screenshots).

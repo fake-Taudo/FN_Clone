@@ -87,6 +87,7 @@ BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs
 - `DECISIONS.md` – Entscheidungen mit Begründung und Originalitäts-Prüfprotokoll
 - `PROGRESS.md` – Fortschrittsprotokoll und Abnahme-Checkliste
 - `BALANCE_REPORT.md` – Ergebnis des Balance-Simulators
+- `docs/gesamt-abschlussbericht.md` – Abschlussbericht aller vier Teile mit offenen Punkten und Checklisten
 
 ## Deploy auf Render
 

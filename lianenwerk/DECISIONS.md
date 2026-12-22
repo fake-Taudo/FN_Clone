@@ -722,3 +722,10 @@ Außerdem:
 - **„Bewegungen reduzieren“ gilt per Grundregel.** Übergänge dürfen dann nur Deckkraft und Farben ändern. Einzelregeln je Bildschirm wurden bei neuen Elementen leicht vergessen.
 - **Pfeiltasten ergänzen Tab, sie ersetzen es nicht.** Regler und Auswahllisten behalten ihre eigenen Pfeile; die Tastenkürzel der Partie sind unverändert.
 - **Der freie Platz neben „Spielen“ bleibt,** wenn es keinen Spielstand gibt. Der Auftrag (7.1) verlangt den unsichtbaren Platzhalter, damit „Spielen“ in der Mitte sitzt.
+
+## 2026-12-22 · UI Phase 8 und 9: Tagesbelohnung, Abnahme
+
+- **Tagesbelohnung nicht gebaut.** Der Auftrag (7.2) verlangt vorher die Abnahme von Phase 1 bis 7, und die liegt bei Paul. Die Truhe zeigt solange einen Tipp (Rückfall aus 7.1).
+- **Vergleichsstand für „keine Änderung an der Simulation“ ist der Beginn von Teil 4** (letzter gemeinsamer Commit mit `bananen-system`), nicht der Live-Branch. Gegen ihn enthält der Unterschied auch die gewollten Änderungen aus Teil 2 und 3.
+- **`data/schemas/texts.schema.json` zählt zu den Texten.** Teil 4 hat dort drei Spruchlisten eingetragen (Sieg je Medaille). Spieldaten sind unverändert.
+- **Eine Abnahme, ein Befehl.** `npm run test:abnahme` bündelt alle Prüfungen aus Kapitel 12 und 9. Die Leistung läuft zuletzt und allein, damit andere Prüfungen sie nicht verfälschen.

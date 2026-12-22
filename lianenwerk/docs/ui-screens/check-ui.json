@@ -1,8 +1,8 @@
 {
- "stand": "fb773b3",
- "sekunden": 562,
- "gruen": 149,
- "rot": 3,
+ "stand": "c5b49b1",
+ "sekunden": 618,
+ "gruen": 152,
+ "rot": 0,
  "ergebnis": {
   "git": [
    {
@@ -20,8 +20,8 @@
   ],
   "messung": [
    {
-    "ok": false,
-    "text": "1 · kein Überlauf, nichts abgeschnitten (291 Bildschirme) – 2 Funde: ipad-hoch-app/21-koop-partie: span.pl-main „Kiwi650288 ms“ 111 > 97 · ipad-hoch-app/21b-koop-schicken: span.pl-main „Kiwi650288 ms“ 111 > 97"
+    "ok": true,
+    "text": "1 · kein Überlauf, nichts abgeschnitten (291 Bildschirme)"
    },
    {
     "ok": true,
@@ -109,19 +109,19 @@
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: gesperrtes Upgrade kostet nichts"
-   },
-   {
-    "ok": true,
     "text": "ipad-quer: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
    },
    {
     "ok": true,
-    "text": "ipad-quer: gesperrtes Upgrade kostet nichts"
+    "text": "ipad-hoch-app: gesperrtes Upgrade kostet nichts"
    },
    {
     "ok": true,
     "text": "ipad-hoch-app: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: gesperrtes Upgrade kostet nichts"
    },
    {
     "ok": true,
@@ -153,11 +153,11 @@
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: Auto-Start umgeschaltet"
+    "text": "ipad-quer: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
    },
    {
     "ok": true,
-    "text": "ipad-quer: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+    "text": "ipad-hoch-app: Auto-Start umgeschaltet"
    },
    {
     "ok": true,
@@ -173,15 +173,11 @@
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: „Weiter“ schließt die Pause"
-   },
-   {
-    "ok": true,
     "text": "ipad-quer: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: App-Wechsel pausiert die Partie"
+    "text": "ipad-hoch-app: „Weiter“ schließt die Pause"
    },
    {
     "ok": true,
@@ -189,27 +185,27 @@
    },
    {
     "ok": true,
+    "text": "ipad-hoch-app: App-Wechsel pausiert die Partie"
+   },
+   {
+    "ok": true,
     "text": "ipad-quer: App-Wechsel pausiert die Partie"
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: Verkaufen fragt „Sicher?“ und zahlt aus (27502 → 29892 Bananen)"
+    "text": "ipad-hoch-app: Verkaufen fragt „Sicher?“ und zahlt aus (27492 → 29882 Bananen)"
    },
    {
     "ok": true,
-    "text": "ipad-quer: Verkaufen fragt „Sicher?“ und zahlt aus (27496 → 29887 Bananen)"
+    "text": "ipad-quer: Verkaufen fragt „Sicher?“ und zahlt aus (27497 → 29889 Bananen)"
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: Fortsetzen lädt den Stand (Runde 3, 29892 Bananen)"
+    "text": "ipad-hoch-app: Fortsetzen lädt den Stand (Runde 3, 29882 Bananen)"
    },
    {
     "ok": true,
-    "text": "ipad-quer: Fortsetzen lädt den Stand (Runde 3, 29887 Bananen)"
-   },
-   {
-    "ok": true,
-    "text": "ipad-hoch-app: „Kartenwahl“ aus der Pause"
+    "text": "ipad-quer: Fortsetzen lädt den Stand (Runde 3, 29889 Bananen)"
    },
    {
     "ok": true,
@@ -217,7 +213,7 @@
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: andere Karte gestartet"
+    "text": "ipad-hoch-app: „Kartenwahl“ aus der Pause"
    },
    {
     "ok": true,
@@ -225,7 +221,7 @@
    },
    {
     "ok": true,
-    "text": "ipad-hoch-app: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+    "text": "ipad-hoch-app: andere Karte gestartet"
    },
    {
     "ok": true,
@@ -233,7 +229,7 @@
    },
    {
     "ok": true,
-    "text": "ipad-quer: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+    "text": "ipad-hoch-app: Aufgeben führt zum Endbildschirm „Aufgegeben“"
    },
    {
     "ok": true,
@@ -241,7 +237,7 @@
    },
    {
     "ok": true,
-    "text": "ipad-quer: Sieg: „Geschafft!“"
+    "text": "ipad-quer: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
    },
    {
     "ok": true,
@@ -253,15 +249,11 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Turm durch Tippen gesetzt (800 → 615 Bananen)"
-   },
-   {
-    "ok": true,
     "text": "desktop-1440: auf dem Weg lässt sich nichts bauen"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: auf dem Weg lässt sich nichts bauen"
+    "text": "ipad-quer: Sieg: „Geschafft!“"
    },
    {
     "ok": true,
@@ -269,23 +261,11 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Hindernis gegen Bananen wegräumen"
+    "text": "handy-quer-844: Turm durch Tippen gesetzt (800 → 615 Bananen)"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Upgrade gekauft (30275 → 30170 Bananen)"
-   },
-   {
-    "ok": true,
-    "text": "handy-quer-844: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
-   },
-   {
-    "ok": true,
-    "text": "handy-quer-844: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
-   },
-   {
-    "ok": true,
-    "text": "handy-quer-844: gesperrtes Upgrade kostet nichts"
+    "text": "handy-quer-844: auf dem Weg lässt sich nichts bauen"
    },
    {
     "ok": true,
@@ -293,15 +273,11 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Zielmodus gewechselt (Erster → Letzter)"
-   },
-   {
-    "ok": true,
-    "text": "handy-quer-844: Stufe 4 schaltet die Fähigkeit frei"
-   },
-   {
-    "ok": true,
     "text": "desktop-1440: Upgrade gekauft (30020 → 29915 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Hindernis gegen Bananen wegräumen"
    },
    {
     "ok": true,
@@ -309,7 +285,7 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
+    "text": "handy-quer-844: Upgrade gekauft (30275 → 30170 Bananen)"
    },
    {
     "ok": true,
@@ -325,11 +301,7 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
-   },
-   {
-    "ok": true,
-    "text": "handy-quer-844: Fähigkeit ausgelöst, sie lädt wieder auf"
+    "text": "handy-quer-844: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
    },
    {
     "ok": true,
@@ -337,7 +309,7 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Auto-Start umgeschaltet"
+    "text": "handy-quer-844: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
    },
    {
     "ok": true,
@@ -345,11 +317,15 @@
    },
    {
     "ok": true,
-    "text": "desktop-1440: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+    "text": "handy-quer-844: gesperrtes Upgrade kostet nichts"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+    "text": "handy-quer-844: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
    },
    {
     "ok": true,
@@ -357,7 +333,7 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: „Weiter“ schließt die Pause"
+    "text": "handy-quer-844: Stufe 4 schaltet die Fähigkeit frei"
    },
    {
     "ok": true,
@@ -365,15 +341,23 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: App-Wechsel pausiert die Partie"
+    "text": "handy-quer-844: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Verkaufen fragt „Sicher?“ und zahlt aus (27494 → 29884 Bananen)"
+    "text": "handy-quer-844: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
    },
    {
     "ok": true,
     "text": "desktop-1440: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Fähigkeit ausgelöst, sie lädt wieder auf"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Auto-Start umgeschaltet"
    },
    {
     "ok": true,
@@ -385,23 +369,31 @@
    },
    {
     "ok": true,
-    "text": "desktop-1440: Verkaufen fragt „Sicher?“ und zahlt aus (27235 → 29629 Bananen)"
+    "text": "handy-quer-844: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Fortsetzen lädt den Stand (Runde 3, 29884 Bananen)"
+    "text": "handy-quer-844: „Weiter“ schließt die Pause"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: „Kartenwahl“ aus der Pause"
+    "text": "desktop-1440: Verkaufen fragt „Sicher?“ und zahlt aus (27252 → 29640 Bananen)"
    },
    {
     "ok": true,
-    "text": "desktop-1440: Fortsetzen lädt den Stand (Runde 3, 29629 Bananen)"
+    "text": "handy-quer-844: App-Wechsel pausiert die Partie"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: andere Karte gestartet"
+    "text": "handy-quer-844: Verkaufen fragt „Sicher?“ und zahlt aus (27497 → 29887 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Fortsetzen lädt den Stand (Runde 3, 29640 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Fortsetzen lädt den Stand (Runde 3, 29887 Bananen)"
    },
    {
     "ok": true,
@@ -409,7 +401,7 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+    "text": "handy-quer-844: „Kartenwahl“ aus der Pause"
    },
    {
     "ok": true,
@@ -417,11 +409,15 @@
    },
    {
     "ok": true,
+    "text": "handy-quer-844: andere Karte gestartet"
+   },
+   {
+    "ok": true,
     "text": "desktop-1440: Aufgeben führt zum Endbildschirm „Aufgegeben“"
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+    "text": "handy-quer-844: Aufgeben führt zum Endbildschirm „Aufgegeben“"
    },
    {
     "ok": true,
@@ -429,11 +425,15 @@
    },
    {
     "ok": true,
-    "text": "handy-quer-844: Sieg: „Geschafft!“"
+    "text": "handy-quer-844: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
    },
    {
     "ok": true,
     "text": "desktop-1440: Sieg: „Geschafft!“"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Sieg: „Geschafft!“"
    }
   ],
   "zugang": [
@@ -606,20 +606,20 @@
   ],
   "leistung": [
    {
-    "ok": false,
-    "text": "Leistung: Turm-Panel offen und mindestens 198 Ballons auf dem Feld"
+    "ok": true,
+    "text": "Leistung: Turm-Panel offen, im Mittel 213 Ballons auf dem Feld (209 bis 221), Partie läuft"
    },
    {
     "ok": true,
-    "text": "Leistung (ipad-quer, 198 Ballons, Panel offen, CPU ÷4): Rechenzeit 15.7 ms je Bild ≤ 33.3 ms (Skript 12.55, Stile 2.23, Layout 0.9; 17.4 Bilder/s in Software gezeichnet)"
-   },
-   {
-    "ok": false,
-    "text": "Leistung: Turm-Panel offen und mindestens 195 Ballons auf dem Feld"
+    "text": "Leistung (ipad-quer, 213 Ballons, Panel offen, CPU ÷4): Rechenzeit 10 ms je Bild ≤ 33.3 ms (Skript 8.47, Stile 1.09, Layout 0.42; 24.3 Bilder/s in Software gezeichnet)"
    },
    {
     "ok": true,
-    "text": "Leistung (desktop-1440, 195 Ballons, Panel offen, CPU ÷1): Rechenzeit 2.8 ms je Bild ≤ 16.7 ms (Skript 2.26, Stile 0.37, Layout 0.14; 50.9 Bilder/s in Software gezeichnet)"
+    "text": "Leistung: Turm-Panel offen, im Mittel 211 Ballons auf dem Feld (209 bis 219), Partie läuft"
+   },
+   {
+    "ok": true,
+    "text": "Leistung (desktop-1440, 211 Ballons, Panel offen, CPU ÷1): Rechenzeit 2.5 ms je Bild ≤ 16.7 ms (Skript 2.16, Stile 0.22, Layout 0.09; 54.5 Bilder/s in Software gezeichnet)"
    }
   ],
   "konsole": [

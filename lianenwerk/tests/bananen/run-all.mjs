@@ -90,7 +90,8 @@ punkt(4, "Netzwerk und Koop", [v.faelle(/Koop/, /plantage-netz/), v.faelle(/./, 
 punkt(5, "Speichern, alter Spielstand lädt", [v.faelle(/Speichern/, /plantage-netz/), v.faelle(/./, /save\.test|compat\.test/)], v.r);
 punkt(6, "Höchstens 3 Plantagen je Spieler", [v.faelle(/4\. Plantage/)], v.r);
 melde(7, "Währungs-Scan", scan.code === 0, letzte(scan.out) || letzte(scan.out, /./), scan);
-const bz = (out) => `${zeilen(out, /^✓/).length} Prüfungen grün, ${zeilen(out, /^✗/).length} rot`;
+// Die Schlusszeile („✓ Spieltest: …“) ist eine Zusammenfassung und keine eigene Prüfung
+const bz = (out) => `${zeilen(out, /^✓(?! (Spieltest|Bedienung):)/).length} Prüfungen grün, ${zeilen(out, /^✗/).length} rot`;
 melde(8, "Tippflächen ≥ 48 × 48 px, Bedienung mit Touch", bedienung.code === 0, `${bz(bedienung.out)} · ${letzte(bedienung.out, /48/)}`, bedienung);
 const t = JSON.parse(readFileSync(join(ROOT, "data", "towers.json"), "utf8")).tuerme, up = t.reduce((a, x) => a + ["A", "B", "C"].reduce((s, p) => s + x.pfade[p].length, 0), 0);
 const zaehler = v.faelle(/28 |420/);

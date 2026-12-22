@@ -12,8 +12,8 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 | 5 · Endbildschirme und Profil | fertig | Sieg, Niederlage und Aufgeben mit Blattband, Ranka in drei Stimmungen, Medaille, sechs Kennzahlen, „So klappt es besser“, XP-Balken Level für Level, Level-Up-Bühne mit Warteschlange, tippbare Freischaltungen, Ergebnisreihe im Koop, Statistik hinter eigener Taste; Profil mit großen Kacheln und Siegel-Raster aus Kartenbildern. 7 Tests in `tests/ui/ende.test.ts` |
 | 6 · Werkbuch, Pause, Einstellungen, Koop | fertig | Turmseite mit Pfeilen, großem Bild, Werte-Chips und Upgrade-Baum 3 × 5 samt Blase und 5/2/0-Diagramm (B13), Karussell im Hochformat, Pause nach 7.8, Einstellungen mit UI-Größe, Layout, „Nach Platzieren Panel öffnen“ und „Bewegtes Hauptmenü“, „Alles löschen“ in einem eigenen Fenster mit 2 s Halten (B15), Koop-Einstieg mit zwei Karten und sechs Code-Feldern, Lobby mit Blattband, Spielerplätzen und fester Taste „Los geht’s“. 9 Tests in `tests/ui/buch.test.ts`, zwei neue Schritte im Browsertest |
 | 7 · Feinschliff | fertig | Haptik und Töne nach Kapitel 8 (`ui/haptik.ts`, „Tock“ und Glockenton neu), Pfeiltasten in allen Menüs (`ui/pfeiltasten.ts`), Fokusfalle, „Bewegungen reduzieren“ für alle Übergänge, „Sehr groß“ mit hohem Kontrast ohne Überlauf, Canvas höchstens 2×, keine erzwungenen Layouts mehr, ganze Turmbilder in Leiste und Panel. Prüfungen: `tests/ui/zugang.mjs`, `leistung.mjs`, `feinschliff.test.ts` |
-| 8 · Tagesbelohnung (optional) | offen | |
-| 9 · QA und Bericht | offen | |
+| 8 · Tagesbelohnung (optional) | nicht gebaut | Der Auftrag erlaubt sie erst, wenn Phase 1 bis 7 abgenommen sind. Die Abnahme liegt bei Paul. Bis dahin zeigt die Truhe im Hauptmenü einen Tipp, wie es 7.1 für diesen Fall vorsieht |
+| 9 · QA und Bericht | fertig | `tests/ui/check-ui.mjs` (`npm run test:abnahme`), Funktionsdurchlauf `tests/ui/ablauf.mjs` auf vier Größen, Bericht `docs/ui-abschlussbericht.md` |
 
 ## Notizen je Phase
 
@@ -77,3 +77,8 @@ Leistung mit offenem Panel und rund 200 Ballons (M01 Leicht, Runde 30, `?startwe
 | Desktop 1440 | ohne Drossel | 2,9 ms | 16,7 ms (60 Bilder/s) | 49 |
 
 Rechenzeit heißt Skript, Stile und Layout. Der Container zeichnet ohne Grafikkarte, deshalb liegt seine Bildrate unter dem Ziel. **Die 60 und 30 Bilder/s sind damit nicht auf echten Geräten belegt**; das bleibt ein offener Punkt für das iPad.
+
+**Phase 9**
+
+- Gefunden und behoben: Auf dem iPad im Hochformat schnitt die Spieler-Pille im Koop die Latenz ab, sobald sie dreistellig war. Die Pille ist jetzt breiter, Rankas Sprechblase rückt daneben. Geprüft mit fünfstelligen Bananen und 288 ms auf iPad hoch und quer.
+- Der Leistungstest zählt die Ballons jetzt jede Sekunde und nennt Mittel, kleinsten und größten Wert. Vorher zählte er nur am Anfang und am Ende und schlug fehl, wenn gerade ein paar Ballons geplatzt waren.
