@@ -4,7 +4,8 @@
 import type { PathId } from "@sim/types";
 import { INK, alpha, ellipse, gloss, inkFill, rrect, shade, type Ctx } from "./art";
 import { drawBanana } from "./bananaArt";
-import { PATH_COLOR, drawPips, type TowerPose } from "./towerArt";
+import { PATH_COLOR } from "../tokens";
+import { drawPips, type TowerPose } from "./towerArt";
 
 type Stufen = Record<PathId, number>;
 interface Farben { leit: string; zweit: string; fell: string }

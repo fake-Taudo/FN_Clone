@@ -294,7 +294,6 @@ class LobbyScreen {
   private off: (() => void)[] = [];
   private key = "";
   private toastEl: HTMLElement;
-  private toastTimer = 0;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("select")) { e.preventDefault(); this.askLeave(); } };
   private modal: HTMLElement | null = null;
 
@@ -305,7 +304,7 @@ class LobbyScreen {
     this.settingsEl = h("div", { class: "lb-settings" });
     this.actions = h("div", { class: "lb-actions" });
     this.statusEl = h("div", { class: "lb-status", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
-    this.toastEl = h("div", { class: "toast", attrs: { role: "status", "aria-live": "polite" } });
+    this.toastEl = h("div", { class: "meldungen lb-meldung", attrs: { role: "status", "aria-live": "polite" } });
     const share = button("lb-btn", icon("teilen") + "<span>Link teilen</span>", () => void this.share(), "Einladungslink teilen");
     this.el = h("div", { class: "screen lobby-screen" },
       h("div", { class: "co-top" },
@@ -529,15 +528,15 @@ class LobbyScreen {
   private closeModal(): void { this.modal?.remove(); this.modal = null; }
 
   private toast(text: string): void {
-    this.toastEl.textContent = text;
-    this.toastEl.classList.remove("show"); void this.toastEl.offsetWidth; this.toastEl.classList.add("show");
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove("show"), 2600);
+    const el = h("div", { class: "toast", text });
+    el.addEventListener("click", () => el.remove());
+    this.toastEl.replaceChildren(el);
+    setTimeout(() => el.classList.add("weg"), 2500);
+    setTimeout(() => el.remove(), 2700);
   }
 
   dispose(): void {
     for (const f of this.off) f();
-    clearTimeout(this.toastTimer);
     window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }

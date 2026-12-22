@@ -1,12 +1,15 @@
 // Banner, Hinweise, Menüs über dem Spielfeld.
 import { button, h } from "./dom";
 import { icon } from "./icons";
+import { blattband } from "./komponenten";
 import { rankaSvg } from "./ranka";
 
 export class Overlays {
   readonly el: HTMLElement;
-  private toastEl: HTMLElement;
-  private toastTimer = 0;
+  /** Meldungen (Teil 4): oben mittig gestapelt, höchstens drei. Ohne offenes Fenster hängen sie unter der Rundenvorschau (`mitte`). */
+  readonly meldungen: HTMLElement;
+  mitte: HTMLElement | null = null;
+  private zuletzt = new Map<string, { el: HTMLElement; t: number }>();
   private bannerEl: HTMLElement;
   private vignette: HTMLElement;
   private modal: HTMLElement | null = null;
@@ -15,20 +18,35 @@ export class Overlays {
   reduceMotion = false;
 
   constructor() {
-    this.toastEl = h("div", { class: "toast", attrs: { role: "status", "aria-live": "polite" } });
+    this.meldungen = h("div", { class: "meldungen", attrs: { role: "status", "aria-live": "polite" } });
     this.bannerEl = h("div", { class: "banner-wrap", attrs: { "aria-live": "polite" } });
     this.vignette = h("div", { class: "vignette" });
-    this.el = h("div", { class: "overlays" }, this.vignette, this.bannerEl, this.toastEl);
+    this.el = h("div", { class: "overlays" }, this.vignette, this.bannerEl, this.meldungen);
   }
 
-  toast(text: string, ms = 2600): void {
-    this.toastEl.textContent = text;
-    this.toastEl.classList.remove("show");
-    void this.toastEl.offsetWidth;
-    this.toastEl.classList.add("show");
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove("show"), ms);
+  /** Meldung für 2,5 s; mit `on` antippbar (löst aus und schließt). Dieselbe Meldung erscheint höchstens einmal je Sekunde. */
+  toast(text: string, ms = 2500, opts: { icon?: string; bild?: string; info?: boolean; on?: () => void } = {}): void {
+    const now = performance.now(), alt = this.zuletzt.get(text);
+    if (alt && now - alt.t < 1000 && alt.el.isConnected) return;
+    alt?.el.remove();
+    const ziel = this.mitte && !this.modal && !this.ueberAllem ? this.mitte : this.el;
+    if (this.meldungen.parentElement !== ziel) ziel.append(this.meldungen);
+    const el = h("div", { class: "toast" + (opts.info ? " info" : "") }, opts.bild ? h("img", { attrs: { src: opts.bild, alt: "" } }) : opts.icon ? h("span", { html: icon(opts.icon) }) : null, h("span", { text }));
+    const weg = () => { if (el.classList.contains("weg")) return; el.classList.add("weg"); setTimeout(() => el.remove(), 170); };
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());
+    // Nur Meldungen mit Aktion fangen Tipps ab; die übrigen liegen über dem Feld und dürfen dort nichts blockieren.
+    if (opts.on) { el.classList.add("tippbar"); el.addEventListener("click", () => { weg(); opts.on!(); }); }
+    this.meldungen.append(el);
+    this.zuletzt.set(text, { el, t: now });
+    if (this.zuletzt.size > 24) for (const [k, z] of this.zuletzt) if (!z.el.isConnected) this.zuletzt.delete(k);
+    while (this.meldungen.childElementCount > 3) this.meldungen.firstElementChild!.remove();
+    setTimeout(weg, ms);
   }
+  /** Nimmt eine Meldung vorzeitig weg (z. B. „Tipp aufs Feld …“, sobald der Turm steht). */
+  toastWeg(text: string): void { this.zuletzt.get(text)?.el.remove(); }
+
+  /** Ein Bildschirm liegt über der Partie (Ergebnis): Meldungen dann ganz oben zeigen. */
+  ueberAllem = false;
 
   /** Großes Banner (Rundenstart, Boss …), rutscht ein und aus. */
   banner(title: string, sub = "", kind = ""): void {
@@ -131,8 +149,8 @@ export class Overlays {
   menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = "", onEsc: (() => void) | null = null): HTMLElement {
     this.closeModal();
     this.onEsc = onEsc;
-    const card = h("div", { class: "card pop " + cls, attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
-      h("h2", { text: title }),
+    const card = h("div", { class: "card mit-band pop " + cls, attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
+      blattband(title),
       typeof text === "string" ? (text ? h("p", { text }) : null) : text,
     );
     const row = h("div", { class: "card-btns" });

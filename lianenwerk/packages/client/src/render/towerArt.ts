@@ -6,7 +6,7 @@ import { drawPlantage } from "./plantageArt";
 import { propImage } from "./props";
 import type { TowerDef, PathId } from "@sim/types";
 
-export const PATH_COLOR: Record<PathId, string> = { A: "#19D3C5", B: "#E0863C", C: "#9B5DE5" };
+import { PATH_COLOR } from "../tokens";
 
 export interface TowerPose {
   t: number;            // Zeit in s (Animation)

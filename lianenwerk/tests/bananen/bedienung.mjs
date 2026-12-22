@@ -92,6 +92,10 @@ try {
   const eins = await baue(page, f, frei);
   if (!check(eins !== null, "Plantage per Touch gesetzt")) throw new Error("ohne Plantage kein Test");
   orte.push(eins);
+  // Seit Teil 4 öffnet sich auf Touch nach dem Bauen das Turm-Panel (Einstellung „Nach Platzieren Panel öffnen“)
+  check(await page.waitForSelector(".tpanel .tp-farm", { timeout: 2000 }).then(() => true, () => false), "Panel öffnet sich nach dem Bauen");
+  await page.locator(".tp-close").last().tap();
+  await page.waitForTimeout(250);
   check((await zaehler()) === "1 / 3", "Kachel zeigt „1 / 3“");
 
   console.log("• Antippen");
@@ -155,12 +159,12 @@ try {
     await page.waitForTimeout(300);
     await page.locator(".tp-close").last().tap();
   }
-  await page.tap(".round-btn.speed"); await page.tap(".round-btn.speed");
+  await page.tap(".go-btn.fight"); await page.tap(".go-btn.fight");
   const sack = await warte(page, (e) => e.saecke[0], 120000, "Geldsack am Rundenende");
   if (sack) {
     check(sack.n === W.sack, `Geldsack mit ${sack.n} Bananen`);
-    const toast = await page.waitForSelector(".toast", { timeout: 2000 }).then((t) => t.textContent(), () => "");
-    check((toast || "").trim() === `Bank: +${W.sack} Bananen bereit`, `Meldung „${(toast || "").trim()}“`);
+    const soll = `Bank: +${W.sack} Bananen bereit`;
+    check(await page.waitForSelector(`.toast:has-text("${soll}")`, { timeout: 2000 }).then(() => true, () => false), `Meldung „${soll}“`);
     const k0 = await stand(page);
     await f.tipp(sack.x + 22, sack.y - 22);
     check((await stand(page)) === k0 + W.sack && (await ernte(page)).saecke.length === 0, "Sack antippen (22 px neben der Mitte) schreibt gut");

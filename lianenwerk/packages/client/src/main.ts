@@ -1,6 +1,9 @@
 // Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
 // Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
+import "./styles/tokens.css";
 import "./style.css";
+import "./styles/komponenten.css";
+import "./styles/partie.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
@@ -242,6 +245,13 @@ async function boot(): Promise<void> {
   content = loadContent();
   setBoot(0.55);
   // Katalogseite für die Ballon-Darstellung (Teil 2, 5.3) – nicht im Menü verlinkt
+  if (query.has("ui-katalog")) {
+    const { showUiKatalog } = await import("./screens/uiKatalog");
+    applyFontScale();
+    document.getElementById("boot")?.remove();
+    showUiKatalog(app, content);
+    return;
+  }
   if (query.has("ballon-katalog")) {
     const { showBallonKatalog } = await import("./screens/ballonKatalog");
     document.getElementById("boot")?.remove();

@@ -1,171 +1,187 @@
-// Bauleiste (13.2): rechts, vertikal, Kategorie-Tabs, Turm-Icons mit Preis, ausgegraut bei zu wenig Kernen.
-// In der Partie nur freigeschaltete Türme (11.3), am Ende ein „Gesperrt“-Platz mit dem nächsten Level; Neues trägt „NEU“.
+// Bauleiste bzw. Dock (Teil 4, 7.4): Namensschild, Filter-Chips mit „Alle“, Turm-Kacheln, unten die Start-Gruppe.
+// Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Werkbuch).
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
 import { drawTowerIcon } from "../render/towerArt";
-import { fmtInt, h } from "./dom";
+import { button, fmtInt, h } from "./dom";
 import { icon } from "./icons";
+import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { TEXTS, fill } from "@sim/texts";
 
-export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser", "Wirtschaft"];
-const CAT_ICON: Record<TowerDef["kategorie"], string> = {
+const T = TEXTS.ui.partie;
+
+export type Kategorie = TowerDef["kategorie"];
+export const CATEGORIES: Kategorie[] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser", "Wirtschaft"];
+export const CAT_ICON: Record<Kategorie, string> = {
   Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser", Wirtschaft: "banane",
 };
+/** So viele gesperrte Türme zeigt die Leiste als Vorfreude. */
+export const VORFREUDE = 4;
+const TASTEN = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
 
 export interface BuildActions {
   /** Pointer auf einem Turm gedrückt: Platzieren beginnt (Ziehen oder Tippen). */
   pick(def: TowerDef, ev: PointerEvent): void;
   /** Gesperrte Kachel gedrückt (Höchstzahl erreicht): Grund anzeigen. */
   blocked?(def: TowerDef): void;
+  /** Turm ist noch nicht freigeschaltet: Grund anzeigen. */
+  locked?(def: TowerDef, level: number): void;
+  /** „+N weitere“: Werkbuch bei den Türmen öffnen. */
+  mehr?(): void;
+  /** Kachel wurde angesehen: „Neu“ darf verschwinden. */
+  gesehen?(id: string): void;
 }
 
 /** Freischaltungen aus dem Profil. Ohne Angabe ist alles frei (Tests, Menü-Szene). */
 export interface BuildAccess {
   unlocked(id: string): boolean;
   isNew(id: string): boolean;
-  /** Nächster gesperrter Turm mit Level, oder null, wenn alles frei ist. */
-  next(): { name: string; level: number } | null;
+  /** Level, ab dem ein gesperrter Turm frei wird (null: unbekannt). */
+  level(id: string): number | null;
 }
 
-const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, next: () => null };
+const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, level: () => null };
+
+/** Reihenfolge der Leiste: freie Türme der Kategorie, dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
+export function leistenAnsicht(towers: readonly TowerDef[], kat: Kategorie | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: { def: TowerDef; level: number }[]; rest: number } {
+  const hier = towers.filter((t) => allowed(t) && (kat === null || t.kategorie === kat));
+  const frei = hier.filter((t) => access.unlocked(t.id));
+  const zu = hier.filter((t) => !access.unlocked(t.id)).map((def) => ({ def, level: access.level(def.id) ?? 0 })).sort((a, b) => a.level - b.level);
+  return { frei, bald: zu.slice(0, VORFREUDE), rest: Math.max(0, zu.length - VORFREUDE) };
+}
 
 export class BuildBar {
   readonly el: HTMLElement;
+  /** Fuß der Leiste: Start-Gruppe, im Dock davor die Fähigkeiten. */
+  readonly fuss: HTMLElement;
+  private schild: HTMLElement;
   private tabs: HTMLElement;
   private list: HTMLElement;
+  private abbruch: HTMLElement;
   private items: { def: TowerDef; el: HTMLElement; price: number }[] = [];
-  private cat: TowerDef["kategorie"];
-  private tip: HTMLElement;
+  private cat: Kategorie | null = null;
+  private blase = new Blase("bb-tip");
   private lastKerne = -1;
-  private cats: TowerDef["kategorie"][];
-  /** Kompakte Kategorie-Wahl (Touch und kleine Bildschirme): ein großer Knopf plus Auswahl, statt kleiner Reiter. */
-  private catBtn: HTMLButtonElement;
-  private catMenu: HTMLElement;
-  private onDocDown = (e: PointerEvent) => {
-    if (this.catMenu.hidden) return;
-    const t = e.target as Node;
-    if (!this.catMenu.contains(t) && !this.catBtn.contains(t)) this.closeCatMenu();
-  };
+  private cats: Kategorie[];
+  /** Dock (Hochformat): Kacheln in zwei Reihen, seitlich scrollend; die Kurzinfo steht dann über der Kachel. */
+  dock = false;
   active: string | null = null;
   /** Eigene Türme je Art, nur für Türme mit Höchstzahl (Plantage: „2 / 3“). */
   private counts = new Map<string, number>();
 
   constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN) {
-    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t) && access.unlocked(t.id)));
-    this.cat = this.cats[0] ?? "Fernkampf";
-    this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist" } });
-    this.list = h("div", { class: "bb-list" });
-    this.tip = h("div", { class: "bb-tip", attrs: { role: "tooltip" } });
-    this.catBtn = h("button", { class: "bb-cat", attrs: { type: "button", "aria-haspopup": "true", "aria-expanded": "false" } });
-    this.catBtn.addEventListener("click", () => (this.catMenu.hidden ? this.openCatMenu() : this.closeCatMenu()));
-    this.catMenu = h("div", { class: "bb-cat-menu", attrs: { role: "menu", hidden: "" } });
-    this.catMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); this.closeCatMenu(); this.catBtn.focus(); } });
-    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": "Bauleiste" } }, this.tabs, this.catBtn, this.list, this.catMenu);
-    document.body.append(this.tip);
-    document.addEventListener("pointerdown", this.onDocDown, true);
+    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
+    this.schild = h("div", { class: "bb-schild", text: T.leisteLeer, attrs: { "aria-live": "polite" } });
+    this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist", "aria-label": T.leiste, "data-scroll": "" } });
+    this.list = h("div", { class: "bb-list", attrs: { "data-scroll": "" } });
+    this.fuss = h("div", { class: "bb-fuss" });
+    this.abbruch = h("div", { class: "bb-abbruch", attrs: { hidden: "" } }, h("span", { html: icon("schliessen") }), h("b", { text: T.abbrechen }));
+    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": T.leiste } }, h("div", { class: "bb-kopf" }, this.schild, this.tabs), this.list, this.fuss, this.abbruch);
+    // Mausrad scrollt das Dock seitlich
+    this.list.addEventListener("wheel", (e) => { if (this.dock && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    this.tabs.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     this.renderTabs();
     this.renderList();
   }
 
-  get categories(): TowerDef["kategorie"][] { return this.cats; }
+  get categories(): Kategorie[] { return this.cats; }
+  /** Baubare Türme der aktuellen Ansicht (Tasten Q bis I wählen die ersten acht). */
   get visible(): TowerDef[] { return this.items.map((i) => i.def); }
 
-  setCategory(k: TowerDef["kategorie"]): void { if (this.cats.includes(k)) { this.cat = k; this.renderTabs(); this.renderList(); this.list.scrollTop = 0; } }
-
-  private openCatMenu(): void {
-    this.catMenu.hidden = false;
-    this.catBtn.setAttribute("aria-expanded", "true");
-    (this.catMenu.querySelector(".on") as HTMLElement | null)?.focus();
+  setCategory(k: Kategorie | null): void {
+    if (k !== null && !this.cats.includes(k)) return;
+    this.cat = k;
+    this.renderTabs();
+    this.renderList();
+    this.list.scrollTop = 0; this.list.scrollLeft = 0;
+    // Gewählten Filter ganz ins Bild holen
+    const on = this.tabs.querySelector<HTMLElement>(".on"), r = on?.getBoundingClientRect(), t = this.tabs.getBoundingClientRect();
+    if (r && (r.left < t.left || r.right > t.right)) this.tabs.scrollLeft += r.left + r.width / 2 - t.left - t.width / 2;
   }
 
-  private closeCatMenu(): void {
-    this.catMenu.hidden = true;
-    this.catBtn.setAttribute("aria-expanded", "false");
-  }
   cycleCategory(d: number): void {
-    const i = this.cats.indexOf(this.cat);
-    this.setCategory(this.cats[(i + d + this.cats.length) % this.cats.length]);
+    const alle: (Kategorie | null)[] = [null, ...this.cats];
+    this.setCategory(alle[(alle.indexOf(this.cat) + d + alle.length) % alle.length]);
   }
 
   private renderTabs(): void {
+    const scroll = this.tabs.scrollLeft;
     this.tabs.innerHTML = "";
-    this.tabs.hidden = this.cats.length < 2;
-    for (const k of this.cats) {
-      const fresh = this.hasNew(k);
-      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : "") + (fresh ? " fresh" : ""), html: icon(CAT_ICON[k]), title: k, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": k + (fresh ? ", mit neuem Turm" : "") } });
+    for (const k of [null, ...this.cats]) {
+      const fresh = k !== null && this.hasNew(k), name = k ?? T.alle;
+      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : "") + (fresh ? " fresh" : ""), html: icon(k ? CAT_ICON[k] : "alle") + `<span>${name}</span>`, title: k ?? T.alleAria, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": (k ?? T.alleAria) + (fresh ? ", " + T.neu : "") } });
       b.addEventListener("click", () => this.setCategory(k));
       this.tabs.append(b);
     }
-    this.catBtn.hidden = this.cats.length < 2;
-    const anyNew = this.cats.some((k) => k !== this.cat && this.hasNew(k));
-    this.catBtn.classList.toggle("fresh", anyNew);
-    this.catBtn.innerHTML = icon(CAT_ICON[this.cat]) + `<span>${this.cat}</span>` + '<i class="bb-cat-arrow" aria-hidden="true"></i>';
-    this.catBtn.setAttribute("aria-label", `Kategorie: ${this.cat}. Antippen zum Wechseln`);
-    this.catMenu.innerHTML = "";
-    for (const k of this.cats) {
-      const b = h("button", { class: "bb-cat-opt" + (k === this.cat ? " on" : "") + (this.hasNew(k) ? " fresh" : ""), html: icon(CAT_ICON[k]) + `<span>${k}</span>`, attrs: { type: "button", role: "menuitemradio", "aria-checked": String(k === this.cat) } });
-      b.addEventListener("click", () => { this.closeCatMenu(); this.setCategory(k); });
-      this.catMenu.append(b);
-    }
+    this.tabs.scrollLeft = scroll;
+  }
+
+  private bild(def: TowerDef): HTMLCanvasElement {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 160;
+    drawTowerIcon(cv.getContext("2d")!, def, 160);
+    return cv;
   }
 
   private renderList(): void {
     this.list.innerHTML = "";
     this.items = [];
-    const keys = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
-    this.c.towers.filter((t) => t.kategorie === this.cat && this.allowed(t) && this.access.unlocked(t.id)).forEach((def, i) => {
-      const cv = document.createElement("canvas");
-      cv.width = cv.height = 128;
-      const cc = cv.getContext("2d")!;
-      drawTowerIcon(cc, def, 128);
-      const price = towerPrice(def, this.mode);
-      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
-        cv,
+    const a = leistenAnsicht(this.c.towers, this.cat, this.access, this.allowed);
+    a.frei.forEach((def, i) => {
+      const price = towerPrice(def, this.mode), neu = this.access.isNew(def.id);
+      const el = h("button", { class: "bb-item" + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
+        this.bild(def),
         h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
-        i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,
+        i < TASTEN.length ? h("kbd", { class: "bb-key", text: TASTEN[i] }) : null,
         def.maxProSpieler ? h("span", { class: "bb-max" }) : null,
-        this.access.isNew(def.id) ? h("span", { class: "new-badge", text: "NEU" }) : null,
+        neu ? h("span", { class: "new-badge", text: T.neu }) : null,
       );
       el.addEventListener("pointerdown", (ev) => {
         if (ev.button !== 0) return;
-        ev.preventDefault();
+        if (ev.pointerType === "mouse") ev.preventDefault();
         this.hideTip();
+        this.schild.textContent = def.name;
         if (this.isFull(def)) { this.act.blocked?.(def); return; }
         this.act.pick(def, ev);
       });
+      // Tastatur (Enter/Leertaste): wie ein kurzer Druck
+      el.addEventListener("click", (ev) => { if (ev.detail === 0) this.act.pick(def, new PointerEvent("pointerdown", { pointerId: -1, pointerType: "mouse" })); });
       el.addEventListener("contextmenu", (e) => e.preventDefault());
-      // Kurzinfo: Hover (Maus) oder langes Drücken (Touch, über pick → Sitzung)
-      el.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") this.showTip(def, el); });
-      el.addEventListener("pointerleave", () => this.hideTip());
+      // Kurzinfo: Hover (Maus) oder Gedrückthalten (Touch, über pick → Sitzung)
+      el.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") { this.schild.textContent = def.name; this.showTip(def, el); } });
+      el.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") { this.hideTip(); this.schildZurueck(); } });
       this.list.append(el);
       this.items.push({ def, el, price });
     });
-    this.refreshMax();
-    // „Gesperrt“-Platz: nennt den nächsten Turm und sein Level (11.3)
-    const nx = this.access.next();
-    if (nx) {
-      const lock = h("div", { class: "bb-locked", attrs: { role: "note", "aria-label": `Nächster Turm: ${nx.name} ab Level ${nx.level}` }, title: `${nx.name} ab Level ${nx.level}` },
-        h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: `Level ${nx.level}` }), h("small", { text: nx.name }));
-      this.list.append(lock);
+    for (const { def, level } of a.bald) {
+      const text = fill(T.abLevelText, { n: level });
+      const el = h("button", { class: "bb-locked", title: `${def.name}. ${text}`, attrs: { type: "button", "aria-label": `${def.name}. ${text}` } },
+        this.bild(def), h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: fill(T.abLevel, { n: level }) }));
+      el.addEventListener("click", () => { this.schild.textContent = def.name; this.act.locked?.(def, level); });
+      this.list.append(el);
     }
+    if (a.rest) this.list.append(button("bb-mehr", icon("buch") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
+    this.refreshMax();
     this.lastKerne = -1;
   }
 
-  private hasNew(k: TowerDef["kategorie"]): boolean {
+  private schildZurueck(): void { this.schild.textContent = (this.active && this.c.tower.get(this.active)?.name) || this.schild.textContent; }
+
+  private hasNew(k: Kategorie): boolean {
     return this.c.towers.some((t) => t.kategorie === k && this.allowed(t) && this.access.unlocked(t.id) && this.access.isNew(t.id));
   }
 
-  /** „NEU“ nach dem ersten Bau entfernen. */
+  /** „Neu“ nach dem ersten Ansehen oder Bauen entfernen; frisch freigeschaltete Türme (Tutorial) ergänzen. */
   refreshBadges(): void {
+    const frei = leistenAnsicht(this.c.towers, this.cat, this.access, this.allowed).frei.length;
+    if (frei !== this.items.length) { const t = this.list.scrollTop, l = this.list.scrollLeft; this.renderList(); this.list.scrollTop = t; this.list.scrollLeft = l; }
     for (const it of this.items) {
       const b = it.el.querySelector(".new-badge");
       if (b && !this.access.isNew(it.def.id)) b.remove();
     }
-    const scroll = this.list.scrollTop;
     this.renderTabs();
-    this.list.scrollTop = scroll;
   }
 
   /** Höchstzahl erreicht (Plantage: 3 pro Spieler)? */
@@ -187,11 +203,11 @@ export class BuildBar {
       const max = it.def.maxProSpieler;
       if (!max) continue;
       const n = this.counts.get(it.def.id) ?? 0, full = n >= max;
-      const T = TEXTS.ui.plantage;
-      it.el.querySelector(".bb-max")!.innerHTML = (full ? icon("schloss") : "") + `<b>${fill(T.zaehler, { n, max })}</b>`;
+      const P = TEXTS.ui.plantage;
+      it.el.querySelector(".bb-max")!.innerHTML = (full ? icon("schloss") : "") + `<b>${fill(P.zaehler, { n, max })}</b>`;
       it.el.classList.toggle("full", full);
       it.el.setAttribute("aria-disabled", String(full));
-      it.el.setAttribute("aria-label", `${fill(TEXTS.ui.waehrung.preisAria, { name: it.def.name, n: it.price })}, ${fill(T.zaehlerAria, { n, max })}${full ? ". " + TEXTS.platzieren.lang.max : ""}`);
+      it.el.setAttribute("aria-label", `${fill(TEXTS.ui.waehrung.preisAria, { name: it.def.name, n: it.price })}, ${fill(P.zaehlerAria, { n, max })}${full ? ". " + TEXTS.platzieren.lang.max : ""}`);
       if (full) it.el.title = TEXTS.platzieren.lang.max; else it.el.removeAttribute("title");
     }
   }
@@ -205,37 +221,50 @@ export class BuildBar {
   setActive(id: string | null): void {
     this.active = id;
     for (const it of this.items) it.el.classList.toggle("active", it.def.id === id);
+    if (id) this.schildZurueck();
+  }
+
+  /** Beim Ziehen über der Leiste: „Abbrechen“ einblenden. */
+  setAbbruch(on: boolean): void { if (this.abbruch.hidden === on) { this.abbruch.hidden = !on; this.el.classList.toggle("abbrechen", on); } }
+
+  /** Kachel schüttelt (zu teuer oder gesperrt). */
+  schuetteln(id: string): void {
+    const it = this.items.find((x) => x.def.id === id);
+    if (!it) return;
+    it.el.classList.remove("schuettel"); void it.el.offsetWidth; it.el.classList.add("schuettel");
   }
 
   showTip(def: TowerDef, anchor: HTMLElement): void {
-    const a = def.angriff;
-    const farm = a.spezial?.plantage as { intervall: number; wert: number; haltbar: number } | undefined;
-    const de = (n: number) => String(n).replace(".", ",");
-    this.tip.innerHTML = "";
-    this.tip.append(
-      h("div", { class: "tt-name", text: def.name }),
-      h("div", { class: "tt-role", text: def.rolle }),
-      farm ? h("div", { class: "tt-stats" },
-        h("span", { html: icon("banane") + ` ${TEXTS.ui.plantage.infoIntervall} <b>${de(farm.intervall)} s</b>` }),
-        h("span", { html: icon("goldbanane") + ` ${TEXTS.ui.plantage.infoWert} <b>${farm.wert}</b>` }),
-        h("span", { html: icon("kuehlkiste") + ` ${TEXTS.ui.plantage.infoHaltbar} <b>${de(farm.haltbar)} s</b>` }),
-        h("span", { html: icon("land") + ` ${TEXTS.ui.plantage.infoMax} <b>${fill(TEXTS.ui.plantage.infoMaxWert, { n: def.maxProSpieler ?? 1 })}</b>` }),
-      ) : h("div", { class: "tt-stats" },
-        h("span", { html: icon("reichweite") + ` Reichweite <b>${String(def.reichweite).replace(".", ",")}</b>` }),
-        h("span", { html: icon(a.art) + ` ${DMG_NAME[a.art]} <b>${a.schaden}</b> × ${String(a.rate).replace(".", ",")}/s` }),
-        h("span", { html: icon(def.platzierung === "wasser" ? "wasser" : "land") + (def.platzierung === "wasser" ? " Nur auf Wasser" : " Nur an Land") }),
-        h("span", { html: icon("flieger") + (a.trifft.includes("luft") ? " Trifft Flieger" : " Trifft keine Flieger") }),
-        h("span", { html: icon("getarnt") + (a.erkennung ? " Sieht Getarnte" : " Sieht keine Getarnten") }),
-      ),
-      h("p", { class: "tt-desc", text: def.beschreibung }),
-    );
-    const r = anchor.getBoundingClientRect();
-    this.tip.classList.add("show");
-    const tr = this.tip.getBoundingClientRect();
-    this.tip.style.left = Math.max(8, r.left - tr.width - 12) + "px";
-    this.tip.style.top = Math.max(8, Math.min(innerHeight - tr.height - 8, r.top + r.height / 2 - tr.height / 2)) + "px";
+    const seite: BlasenSeite = this.dock ? "oben" : "links";
+    this.blase.zeige(anchor.getBoundingClientRect(), seite, turmKurzinfo(def, towerPrice(def, this.mode)));
+    if (this.access.isNew(def.id)) this.act.gesehen?.(def.id);
   }
-  hideTip(): void { this.tip.classList.remove("show"); }
+  hideTip(): void { this.blase.zu(); }
 
-  dispose(): void { this.tip.remove(); document.removeEventListener("pointerdown", this.onDocDown, true); }
+  dispose(): void { this.blase.dispose(); }
+}
+
+/** Kurzinfo eines Turms (Werte ausschließlich aus den Turmdaten). */
+export function turmKurzinfo(def: TowerDef, preis: number): HTMLElement[] {
+  const a = def.angriff;
+  const farm = a.spezial?.plantage as { intervall: number; wert: number; haltbar: number } | undefined;
+  const de = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+  // Pulse und Minen treffen alles in Reichweite, Tarnung schützt nur vor gezielten Angriffen; reine Helfer greifen nicht an.
+  const flaeche = a.typ === "puls" || a.typ === "minen", greift = a.schaden > 0;
+  const zeile = (ic: string, text: string, wert = "", cls = "") => h("span", { class: cls, html: icon(ic) + `<span>${text}</span>` + (wert ? `<b>${wert}</b>` : "") });
+  const P = TEXTS.ui.plantage;
+  const werte = farm
+    ? [zeile("banane", P.infoIntervall, de(farm.intervall) + " s"), zeile("goldbanane", P.infoWert, String(farm.wert)), zeile("kuehlkiste", P.infoHaltbar, de(farm.haltbar) + " s"), zeile("land", P.infoMax, fill(P.infoMaxWert, { n: def.maxProSpieler ?? 1 }))]
+    : [
+      zeile("reichweite", T.reichweite, de(def.reichweite)),
+      a.schaden > 0 ? zeile(a.art, DMG_NAME[a.art] || a.art, `${de(a.schaden)} × ${fill(T.proSekunde, { n: de(a.rate) })}`) : null,
+      zeile(def.platzierung === "wasser" ? "wasser" : "land", def.platzierung === "wasser" ? T.nurWasser : T.nurLand),
+      greift ? zeile("flieger", a.trifft.includes("luft") ? T.trifftFlieger : T.trifftKeineFlieger, "", a.trifft.includes("luft") ? "ja" : "nein") : null,
+      greift ? zeile("getarnt", flaeche ? T.trifftGetarnte : a.erkennung ? T.siehtGetarnte : T.siehtKeineGetarnten, "", flaeche || a.erkennung ? "ja" : "nein") : null,
+    ];
+  return [
+    h("div", { class: "bs-name" }, h("b", { text: def.name }), h("span", { class: "tt-preis", html: icon("banane") + fmtInt(preis) })),
+    h("p", { class: "bs-text", text: def.rolle }),
+    h("div", { class: "tt-stats" }, ...werte.filter((x): x is HTMLSpanElement => !!x)),
+  ];
 }

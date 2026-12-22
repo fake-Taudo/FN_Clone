@@ -19,7 +19,7 @@ export class InfoScreen {
     this.tabs = h("div", { class: "st-tabs info-tabs", attrs: { role: "tablist" } });
     this.body = h("div", { class: "info-body", attrs: { role: "tabpanel", tabindex: "0" } });
     this.el = h("div", { class: "screen info-screen" },
-      h("div", { class: "card info-card" },
+      h("div", { class: "card info-card settings-card" },
         h("div", { class: "st-head" }, button("round-btn mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"), h("h2", { text: "Info" })),
         this.tabs,
         this.body,

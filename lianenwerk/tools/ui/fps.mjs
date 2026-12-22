@@ -73,7 +73,7 @@ await dbg("+1000", 12);
 const stage = await page.$eval(".stage", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
 const keys = ["q", "w", "e", "r", "t"];
 /** Offenes Fenster in der Partie (alles in .overlays außer Vignette, Bannern, Meldungen und Boss-Einblendung). */
-const windowOpen = ".overlays > :not(.vignette):not(.banner-wrap):not(.toast):not(.boss-intro)";
+const windowOpen = ".overlays > :not(.vignette):not(.banner-wrap):not(.toast):not(.meldungen):not(.boss-intro)";
 for (let i = 0; i < 60; i++) {
   await page.keyboard.press(keys[i % keys.length]);
   const x = stage.l + ((3 + (i * 7) % 26) / 32) * stage.w, y = stage.t + ((2 + (i * 5) % 14) / 18) * stage.h;
@@ -86,7 +86,7 @@ for (let i = 0; i < 60; i++) {
 await page.tap(".go-btn");
 await page.waitForTimeout(4000);
 out.push(await measure("späte Runde ×1"));
-await page.tap(".round-btn.speed"); await page.tap(".round-btn.speed");
+await page.tap(".go-btn.fight"); await page.tap(".go-btn.fight");
 out.push(await measure("späte Runde ×3"));
 await dbg("Boss sofort");
 await page.waitForTimeout(1500);

@@ -3,7 +3,7 @@ import { button, h } from "./dom";
 import { icon } from "./icons";
 import { rankaSvg } from "./ranka";
 
-/** Sprechblase links über dem Spielfeld; verschwindet von selbst oder beim Antippen. */
+/** Sprechblase unter der Rundenvorschau (Teil 4, 7.4): höchstens zwei Zeilen, verschwindet nach 6 s oder beim Antippen. */
 export class RankaBubble {
   readonly el: HTMLElement;
   private text: HTMLElement;
@@ -18,7 +18,6 @@ export class RankaBubble {
 
   get visible(): boolean { return !this.el.hidden; }
 
-  /** Lesezeit: 2,6 s plus etwa 55 ms je Zeichen, höchstens 8 s. */
   show(text: string): void {
     this.text.textContent = text;
     this.el.hidden = false;
@@ -26,7 +25,7 @@ export class RankaBubble {
     void this.el.offsetWidth;
     this.el.classList.add("in");
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.hide(), Math.min(8000, 2600 + text.length * 55));
+    this.timer = window.setTimeout(() => this.hide(), 6000);
   }
 
   hide(): void {

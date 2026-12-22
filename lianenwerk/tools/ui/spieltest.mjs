@@ -159,7 +159,7 @@ try {
   await step("Eine Ballonrunde überstehen", async () => {
     const r0 = await round(page), l0 = await lives(page);
     await page.click(".go-btn");
-    await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+    await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
     // Der Los-Knopf trägt im Kampf die Klasse „fight“; ist sie wieder weg, ist die Bauphase zurück
     const started = await page.waitForSelector(".go-btn.fight", { timeout: 5000 }).then(() => true, () => false);
     check(started, "Runde läuft (×3)");

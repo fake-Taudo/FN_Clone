@@ -12,7 +12,9 @@ import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
 import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
 import { PlantagenBilder } from "./plantageArt";
-import { drawTower, drawShot, PATH_COLOR, type TowerPose } from "./towerArt";
+import { drawRand } from "./map/rand";
+import { PATH_COLOR } from "../tokens";
+import { drawTower, drawShot, type TowerPose } from "./towerArt";
 import { ErnteView } from "./ernteArt";
 import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
@@ -98,6 +100,8 @@ export class Renderer {
   readonly stage: HTMLElement;
   readonly bg: HTMLCanvasElement;
   readonly main: HTMLCanvasElement;
+  /** Landschaft rund um das Feld (Teil 4): liegt über den anderen Ebenen, das Feld selbst ist durchsichtig. */
+  readonly rim: HTMLCanvasElement;
   private bgc: CanvasRenderingContext2D;
   private mc: CanvasRenderingContext2D;
   readonly fx = new Effects();
@@ -181,7 +185,9 @@ export class Renderer {
     this.main = document.createElement("canvas");
     this.bg.className = "layer layer-bg";
     this.main.className = "layer layer-main";
-    stage.append(this.bg, this.main);
+    this.rim = document.createElement("canvas");
+    this.rim.className = "layer layer-rim";
+    stage.append(this.bg, this.main, this.rim);
     this.bgc = this.bg.getContext("2d", { alpha: false })!;
     this.mc = this.main.getContext("2d")!;
     this.mapFx = new MapFxView(map.def, map);
@@ -204,18 +210,27 @@ export class Renderer {
     for (const u of c.unitList) this.layersOf[u.index] = depth(u.id, 0);
   }
 
-  /** Spielfeld in ein Rechteck (CSS-Pixel) einpassen. */
-  layout(rect: { left: number; top: number; width: number; height: number }, dpr: number): void {
-    this.rect = rect;
+  /**
+   * Spielfeld in ein Rechteck (CSS-Pixel) einpassen. `flaeche` ist die ganze verfügbare Fläche; was das Feld davon frei
+   * lässt, füllt die weitergezeichnete Landschaft (ohne Angabe: nur das Feld).
+   */
+  layout(rect: { left: number; top: number; width: number; height: number }, dpr: number, flaeche = rect): void {
+    this.rect = { ...rect };
+    this.feldTop = rect.top;
     this.dpr = dpr;
     this.ppu = rect.width / WORLD_W;
     this.k = this.ppu * dpr;
     const s = this.stage.style;
-    s.left = rect.left + "px"; s.top = rect.top + "px"; s.width = rect.width + "px"; s.height = rect.height + "px";
+    s.left = flaeche.left + "px"; s.top = flaeche.top + "px"; s.width = flaeche.width + "px"; s.height = flaeche.height + "px";
+    const ox = rect.left - flaeche.left, oy = rect.top - flaeche.top;
     for (const cv of [this.bg, this.main]) {
       cv.width = Math.round(rect.width * dpr);
       cv.height = Math.round(rect.height * dpr);
+      const cs = cv.style;
+      cs.left = ox + "px"; cs.top = oy + "px"; cs.width = rect.width + "px"; cs.height = rect.height + "px";
     }
+    this.drawRim(rect, flaeche, dpr);
+    this.hub(this.hubY, true);
     this.clearSprites();
     this.bossFx.setScale(this.k);
     this.ernte.setScale(this.k);
@@ -223,6 +238,34 @@ export class Renderer {
     this.treeSprites = [];
     this.removedKey = "\u0000";
   }
+
+  /** Rahmen neu zeichnen. Hebt die Kamera das Feld an, liegt der frei werdende Streifen unten unter dem Sheet. */
+  private drawRim(rect: { left: number; top: number; width: number; height: number }, fl: { left: number; top: number; width: number; height: number }, dpr: number): void {
+    const cv = this.rim, ox = rect.left - fl.left, oy = rect.top - fl.top;
+    const voll = ox < 1 && oy < 1 && fl.width - rect.width < 1 && fl.height - rect.height < 1;
+    cv.hidden = voll;
+    if (voll) { cv.width = cv.height = 1; return; }
+    const d = Math.min(dpr, 1.5), w = fl.width, hh = fl.height;
+    cv.width = Math.round(w * d); cv.height = Math.round(hh * d);
+    cv.style.left = "0"; cv.style.top = "0"; cv.style.width = w + "px"; cv.style.height = hh + "px";
+    const c = cv.getContext("2d")!, k = this.ppu * d;
+    c.setTransform(k, 0, 0, k, ox * d, oy * d);
+    drawRand(c, this.map.def, { x0: -ox / this.ppu, y0: -oy / this.ppu, x1: (w - ox) / this.ppu, y1: (hh - oy) / this.ppu });
+  }
+
+  /** Kamera (Teil 4, 6.3): hebt das Feld um `px` an, damit das Sheet den gewählten Turm nicht verdeckt. */
+  private hubY = 0;
+  private feldTop = 0;
+  hub(px: number, sofort = false): void {
+    this.hubY = px;
+    this.rect.top = this.feldTop - px;
+    for (const cv of [this.bg, this.main, this.rim]) {
+      cv.style.transition = sofort || this.fx.reduceMotion ? "none" : "transform .2s ease-out";
+      cv.style.transform = px ? `translateY(${-px}px)` : "";
+    }
+  }
+  /** Oberkante des Feldes ohne Kamera-Hub. */
+  get ruheTop(): number { return this.feldTop; }
 
   /** Weltkoordinaten (Zellen) aus Client-Pixeln. */
   toCells(clientX: number, clientY: number): [number, number] {
@@ -373,12 +416,21 @@ export class Renderer {
     setTimeout(() => this.fx.dust(x * CELL, y * CELL + 4, 7), 170);
     if (big) this.shake(3, 0.2);
   }
-  onUpgrade(id: number, path: PathId, x: number, y: number, now: number): void {
+  onUpgrade(id: number, path: PathId, x: number, y: number, now: number, stufe = 1): void {
     const a = this.anims.get(id) || { placedAt: -10, upAt: -10, upPath: null, seed: 0 };
     a.upAt = now; a.upPath = path;
     this.anims.set(id, a);
     this.fx.ring(x * CELL, y * CELL - 6, "#FFC93C", 70, 0.5, 6);
     this.fx.confetti(x * CELL, y * CELL - 30, PATH_COLOR[path]);
+    // Stufe 5: größerer Kranz in Gold und Pfadfarbe, kurzes Wackeln (Teil 4, 7.6)
+    if (stufe >= 5) {
+      this.fx.important(() => {
+        this.fx.ring(x * CELL, y * CELL - 14, PATH_COLOR[path], 150, 0.7, 9);
+        this.fx.ring(x * CELL, y * CELL - 14, "#FFE28A", 100, 0.5, 6);
+        this.fx.confetti(x * CELL, y * CELL - 40, "#FFC93C", 26);
+      });
+      this.shake(4, 0.3);
+    }
   }
   /** Plantage: Der Farmer winkt beim Ernten, die Stauden wackeln beim Abwurf. */
   onFarm(id: number, was: "winkAt" | "wurfAt", now: number): void {
@@ -464,7 +516,10 @@ export class Renderer {
       const o = this.map.def.hindernisse.find((x) => x.id === S.selectedObstacle);
       if (o) { c.strokeStyle = "#FFC93C"; c.lineWidth = 4; c.setLineDash([8, 6]); ellipse(c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL + 6, (o.radius * CELL + 6) * 0.8); c.stroke(); c.setLineDash([]); }
     }
-    if (S.placing) this.drawFootprints(c, S.towers);
+    if (S.placing) {
+      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : []);
+      this.drawFootprints(c, S.towers);
+    }
 
     // Schatten
     if (snap) {
@@ -534,6 +589,7 @@ export class Renderer {
     }
 
     if (snap) { this.drawBeams(c, snap, now); this.drawDrones(c, snap, now); }
+    if (sel) this.drawMarker(c, sel, now);
     if (sel && sel.aimAt) this.drawCrosshair(c, sel.aimAt[0] * CELL, sel.aimAt[1] * CELL, now);
 
     // Verkaufte Türme schrumpfen in einer Rauchwolke
@@ -1097,6 +1153,36 @@ export class Renderer {
     c.restore();
   }
 
+  /** Auswahlmarker: cremefarbener Pfeil, der über dem gewählten Turm wippt. */
+  private drawMarker(c: Ctx, t: TowerView, now: number): void {
+    const hub = this.fx.reduceMotion ? 0 : Math.sin(now * 5) * 4;
+    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * 2.5 - 10 + hub), s = 15;
+    c.beginPath(); c.moveTo(x - s, y - s); c.quadraticCurveTo(x, y - s * 0.55, x + s, y - s); c.quadraticCurveTo(x + s * 0.45, y - s * 0.1, x, y + s * 0.75); c.quadraticCurveTo(x - s * 0.45, y - s * 0.1, x - s, y - s); c.closePath();
+    c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = "#FFF6E5"; c.fill();
+  }
+
+  private sperre: { key: string; bild: HTMLCanvasElement } | null = null;
+  /** Beim Platzieren: Flächen, auf die dieser Turm nicht darf, dezent rot schraffiert (Teil 4, 7.5). Neu berechnet nur bei Änderungen. */
+  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[]): void {
+    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${removed.join(",")}`;
+    if (this.sperre?.key !== key) {
+      const R = 0.5, w = 32 / R, hh = 18 / R, weg = new Set(removed), block = towers.map((t) => ({ x: t.x, y: t.y, r: t.r }));
+      const maske = document.createElement("canvas"); maske.width = w; maske.height = hh;
+      const m = maske.getContext("2d")!; m.fillStyle = "#000";
+      for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) if (this.map.checkPlacement(def, (i + 0.5) * R, (j + 0.5) * R, block, weg)) m.fillRect(i, j, 1, 1);
+      const bild = this.sperre?.bild ?? document.createElement("canvas"); bild.width = WORLD_W / 2; bild.height = WORLD_H / 2;
+      const b = bild.getContext("2d")!; b.imageSmoothingEnabled = true; b.drawImage(maske, 0, 0, bild.width, bild.height);
+      b.globalCompositeOperation = "source-in"; b.fillStyle = "rgba(200,30,30,0.3)"; b.fillRect(0, 0, bild.width, bild.height);
+      b.globalCompositeOperation = "source-atop"; b.strokeStyle = "rgba(255,60,50,0.9)"; b.lineWidth = 2.6; b.beginPath();
+      for (let x = -bild.height; x < bild.width; x += 13) { b.moveTo(x, bild.height); b.lineTo(x + bild.height, 0); }
+      b.stroke(); b.globalCompositeOperation = "source-over";
+      this.sperre = { key, bild };
+    }
+    c.save(); c.globalAlpha = 0.55; c.imageSmoothingEnabled = true; c.drawImage(this.sperre.bild, 0, 0, WORLD_W, WORLD_H); c.restore();
+  }
+
+  private tint: HTMLCanvasElement | null = null;
   private drawFootprints(c: Ctx, towers: TowerView[]): void {
     c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 2; c.setLineDash([5, 5]);
     for (const t of towers) { ellipse(c, t.x * CELL, t.y * CELL, t.r * CELL, t.r * CELL * 0.75); c.stroke(); }
@@ -1124,8 +1210,20 @@ export class Renderer {
     c.strokeStyle = col; c.lineWidth = 3; c.stroke();
     c.save();
     c.translate(g.x * CELL, g.y * CELL);
-    c.globalAlpha = g.ok ? 0.85 : 0.55;
-    drawTower(c, g.def, r * TOWER_VIS, { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true });
+    const wie = { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true };
+    if (g.ok) { c.globalAlpha = 0.9; drawTower(c, g.def, r * TOWER_VIS, wie); }
+    else {
+      // Ungültig: Turm auf eigener Fläche zeichnen und rot tönen
+      const px = Math.ceil(r * TOWER_VIS * 7 * this.k), t = (this.tint ??= document.createElement("canvas"));
+      if (t.width !== px) t.width = t.height = px;
+      const x = t.getContext("2d")!;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, px, px);
+      x.setTransform(this.k, 0, 0, this.k, px / 2, px * 0.7);
+      drawTower(x, g.def, r * TOWER_VIS, wie);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(255,40,40,0.5)"; x.fillRect(0, 0, px, px);
+      const e = px / this.k;
+      c.globalAlpha = 0.8; c.drawImage(t, -e / 2, -e * 0.7, e, e);
+    }
     c.restore();
     if (!g.ok && g.reason) {
       const fs = Math.max(16, 14 / this.ppu);

@@ -1,5 +1,5 @@
-// Koop-Spielerleiste oben in der Mitte (13.2, 12.2, 12.3): Spieler mit Farbe und Form, Kerne, Ping, Host, Bereit;
-// „Bananen senden“ mit Schnellwahl und Regler, Schnell-Chat und Emotes als Sprechblasen, Bananenflug und Sende-Protokoll.
+// Koop-Spielerleiste unter den Pillen oben links (Teil 4, 7.11): Spieler mit Farbe und Form, Bananen, Ping, Host, Bereit.
+// Ein Tipp auf einen Mitspieler öffnet „Bananen schicken“ mit Schnellwahl und Regler. Dazu Schnell-Chat und Emotes als Sprechblasen, Bananenflug und Sende-Protokoll.
 import type { Hud } from "@sim/snapshot";
 import { EMOTES, PING_WARN_MS, PLAYER_LOOKS, QUICK_CHAT, type LobbyPlayer, type PlayerShape, type RoomView } from "@sim/net/protocol";
 import { button, fmtInt, h } from "./dom";
@@ -27,13 +27,12 @@ export interface CoopBarActions {
 
 interface Item { el: HTMLElement; kerne: HTMLElement; ping: HTMLElement; state: HTMLElement; bubble: HTMLElement; key: string; bubbleTimer: number }
 
-const QUICK_AMOUNTS = [50, 100, 250, 500];
+const QUICK_AMOUNTS = [50, 100, 250];
 
 export class CoopBar {
   readonly el: HTMLElement;
   private list: HTMLElement;
   private logEl: HTMLElement;
-  private sendBtn: HTMLButtonElement;
   private chatBtn: HTMLButtonElement;
   private items = new Map<string, Item>();
   private pop: HTMLElement | null = null;
@@ -47,14 +46,13 @@ export class CoopBar {
   private sendN = 0;
   private sendUi: { range: HTMLInputElement; num: HTMLElement; ok: HTMLButtonElement; who: HTMLElement } | null = null;
   reduceMotion = false;
-  private onDoc = (e: PointerEvent) => { if (this.pop && !this.pop.contains(e.target as Node) && !(e.target as HTMLElement).closest(".cb-btn")) this.closePop(); };
+  private onDoc = (e: PointerEvent) => { if (this.pop && !this.pop.contains(e.target as Node) && !(e.target as HTMLElement).closest(".cb-btn, .pl-item")) this.closePop(); };
 
   constructor(private me: string, private act: CoopBarActions) {
-    this.list = h("div", { class: "cb-list", attrs: { role: "list", "aria-label": "Mitspieler" } });
-    this.sendBtn = button("cb-btn", icon("senden") + `<span>${TEXTS.ui.koop.senden}</span>`, () => this.toggle("send"), TEXTS.ui.koop.sendenAria);
+    this.list = h("div", { class: "cb-list", attrs: { role: "group", "aria-label": "Mitspieler" } });
     this.chatBtn = button("cb-btn", icon("chat") + "<span>Chat</span>", () => this.toggle("chat"), "Schnell-Chat und Emotes");
     this.logEl = h("div", { class: "cb-log", attrs: { "aria-live": "polite" } });
-    this.el = h("div", { class: "coop-bar" }, h("div", { class: "cb-row" }, this.list, h("div", { class: "cb-btns" }, this.sendBtn, this.chatBtn)), this.logEl);
+    this.el = h("div", { class: "coop-bar" }, this.list, this.chatBtn, this.logEl);
     this.el.addEventListener("pointerdown", (e) => e.stopPropagation());
     document.addEventListener("pointerdown", this.onDoc, true);
   }
@@ -81,8 +79,6 @@ export class CoopBar {
     // Reihenfolge nach Platz
     const order = room.players.slice().sort((a, b) => a.slot - b.slot);
     order.forEach((p, i) => { const el = this.items.get(p.id)!.el; if (this.list.children[i] !== el) this.list.insertBefore(el, this.list.children[i] || null); });
-    const others = room.players.filter((p) => p.id !== this.me && p.status !== "weg").length;
-    this.sendBtn.disabled = others === 0;
     if (this.popKind === "send") this.refreshSend();
   }
 
@@ -92,10 +88,13 @@ export class CoopBar {
     const ping = h("span", { class: "pl-ping" });
     const state = h("span", { class: "pl-state" });
     const bubble = h("div", { class: "pl-bubble", attrs: { hidden: "" } });
-    const el = h("div", { class: "pl-item" + (p.id === this.me ? " me" : ""), title: p.name, attrs: { role: "listitem" }, style: { "--pc": look.farbe } as Record<string, string> },
+    const ich = p.id === this.me;
+    const el = h(ich ? "div" : "button", { class: "pl-item" + (ich ? " me" : ""), title: ich ? p.name : `${p.name}: ${TEXTS.ui.koop.senden}`, attrs: ich ? { role: "group" } : { type: "button" }, style: { "--pc": look.farbe } as Record<string, string> },
       h("span", { class: "pl-av", html: shapeSvg(look.form, look.farbe) }),
       h("span", { class: "pl-main" }, h("span", { class: "pl-name", text: p.name }, p.id === this.me ? h("span", { class: "sr-only", text: " (du)" }) : null), h("span", { class: "pl-sub" }, h("span", { class: "pl-k", html: icon("banane") }), kerne, ping)),
+      ich ? null : h("span", { class: "pl-geben", html: icon("senden"), attrs: { "aria-hidden": "true" } }),
       state, bubble);
+    if (!ich) el.addEventListener("click", () => this.schicken(p.id));
     return { el, kerne, ping, state, bubble, key: "", bubbleTimer: 0 };
   }
 
@@ -139,7 +138,8 @@ export class CoopBar {
   /** „Anna → Ben: 250“ für alle, Bananen fliegen zum Empfänger (12.2). */
   transfer(from: string, to: string, n: number): void {
     const name = (id: string) => this.room?.players.find((p) => p.id === id)?.name || "?";
-    const line = h("div", { class: "cb-line", html: `<span><b></b> → <b></b>:</span>${icon("banane")}<span>${fmtInt(n)}</span>` });
+    const form = (id: string) => { const p = this.room?.players.find((q) => q.id === id); return p ? shapeSvg(lookOf(p.slot).form, lookOf(p.slot).farbe) : ""; };
+    const line = h("div", { class: "cb-line", html: `${form(from)}<b></b><span>→</span>${form(to)}<b></b>${icon("banane")}<span>${fmtInt(n)}</span>` });
     const bs = line.querySelectorAll("b");
     bs[0].textContent = name(from);
     bs[1].textContent = name(to);
@@ -171,6 +171,16 @@ export class CoopBar {
   }
 
   // ---------------- Fenster ----------------
+
+  /** Tipp auf einen Mitspieler: Fenster mit ihm als Empfänger; derselbe Tipp noch einmal schließt es wieder. */
+  private schicken(id: string): void {
+    if (this.room?.players.find((p) => p.id === id)?.status === "weg") return;
+    const zu = this.popKind === "send" && this.sendTo === id;
+    this.closePop();
+    if (zu) return;
+    this.sendTo = id;
+    this.openSend();
+  }
 
   private toggle(kind: "send" | "chat"): void {
     if (this.popKind === kind) { this.closePop(); return; }

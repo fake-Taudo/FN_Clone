@@ -120,11 +120,9 @@ export function rng(seed) {
   };
 }
 
-/** Bauleisten-Reiter öffnen, als Reiterleiste oder (schmal) über das Kategorie-Menü. */
+/** Filter der Bauleiste öffnen (seitlich scrollende Chips, in jeder Bildschirmklasse gleich). */
 export async function reiter(page, name) {
-  const cat = page.locator(".bb-cat");
-  if (await cat.isVisible()) { await cat.click(); await page.getByRole("menuitemradio", { name }).click(); }
-  else await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
+  await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
 }
 
 /** Was Banane und Geldsack im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */

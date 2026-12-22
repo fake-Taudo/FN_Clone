@@ -69,7 +69,7 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
   await page.keyboard.press("Escape");
   await page.click(".go-btn");
   await karte("24-hinweis-wischen", async () => { const b = (await ernte(page)).bananen[0]; if (b) await page.mouse.click(b.x, b.y); }, 40000);
-  await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+  await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
   await karte("25-hinweis-bank", async () => {}, 90000);
   await dbg(page, "Runde überspringen", 38);
   await closeDbg(page);
@@ -108,7 +108,7 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   await A.waitForTimeout(2600);
   for (const p of [A, B]) { const k = p.locator(".rules-card button.primary"); if (await k.count()) await k.click(); }
   // Der Gast schickt alles, der Host baut davon eine Plantage
-  await B.click('.cb-btn:has-text("Bananen senden")'); await B.waitForSelector(".send-pop");
+  await B.click("button.pl-item"); await B.waitForSelector(".send-pop");
   await B.locator(".sd-q").last().click(); await B.click(".sd-ok"); await A.waitForTimeout(1200);
   await A.click('.bb-tab[aria-label^="Wirtschaft"]'); // legt die Leiste auf T28
   if (!(await setze(A, FREI))) throw new Error("Koop: Plantage nicht gebaut");
@@ -175,7 +175,7 @@ export async function plantageScreens(o) {
   await shot(page, "14-turm-panel-plantage");
   await page.keyboard.press("Escape");
   // Runde vorbei, dann ausbauen: 2 Stufen in zwei Pfaden, danach A5
-  await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+  await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
   await page.waitForSelector(".go-btn:not(.fight)", { timeout: 90000 });
   await kaufe(page, eins, [["A", 2], ["B", 2]]);
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);

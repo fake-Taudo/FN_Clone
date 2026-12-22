@@ -38,17 +38,23 @@ export async function messen(page) {
       }
       return null; // liegt frei über dem Spielfeld
     };
+    const absolut = (k, bis) => { for (; k && k !== bis; k = k.parentElement) if (getComputedStyle(k).position === "absolute") return true; return false; };
     const aus = { ueberlauf: [], tippflaeche: [], schrift: [], kontrast: [] };
     // 1. Überlauf
     if (document.documentElement.scrollWidth > W + 1) aus.ueberlauf.push(`Seite ${document.documentElement.scrollWidth} > ${W}`);
     for (const el of document.querySelectorAll("#app *, .modal *, .tpanel *, .app-modal *")) {
       if (el.closest(".dbg, svg, canvas, .sr-only") || !(el instanceof HTMLElement)) continue;
       const cs = getComputedStyle(el);
-      if (el.scrollWidth <= el.clientWidth + 1 || !el.clientWidth || cs.display === "inline") continue;
+      if (el.scrollWidth <= el.clientWidth + 1 || el.clientWidth <= 1 || cs.display === "inline") continue;
       if (/auto|scroll/.test(cs.overflowX)) continue; // seitlich scrollen ist erlaubt
       if (cs.overflowX === "visible" && !/BUTTON|A/.test(el.tagName)) continue;
       const r = el.getBoundingClientRect();
       if (!sichtbar(el, r)) continue;
+      // Zierrat (Abzeichen, Schein, Ranken) darf absichtlich über den Rand stehen; Text und Bilder im Fluss nicht.
+      if (cs.overflowX === "visible") {
+        const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !absolut(k, el) && k.getClientRects().length);
+        if (!innen.some((k) => k.getBoundingClientRect().right > r.right - el.clientLeft + 1)) continue;
+      }
       aus.ueberlauf.push(`${kurz(el)} ${el.scrollWidth} > ${el.clientWidth}`);
     }
     for (const el of document.querySelectorAll("button, .pill, .toast, h1, h2")) {

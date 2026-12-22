@@ -27,9 +27,13 @@ import { BuildBar } from "../ui/buildBar";
 import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h } from "../ui/dom";
+import { LayoutWaechter, kameraHub, teileAuf, type Aufteilung } from "../ui/layout";
+import { Blase, blasenText } from "../ui/komponenten";
+import { drawTowerIcon } from "../render/towerArt";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
-import { TEXTS, fehler, meldung } from "@sim/texts";
+import { TEXTS, fehler, fill, meldung } from "@sim/texts";
+import { guardianForRound } from "@sim/waves";
 import { applyFontScale, profile, settings, store } from "../store/app";
 import { deleteSave, writeSave, type SaveFile } from "../store/saves";
 import type { MatchSummary } from "../store/profile";
@@ -49,6 +53,9 @@ export const ME = "p1";
 
 /** Kurzgründe für den Geist-Turm (5.5). */
 const GHOST_TEXT: Record<PlaceReason, string> = TEXTS.platzieren.kurz;
+const TP = TEXTS.ui.partie;
+/** Bedienelemente über dem Feld: Berührungen dort gehören nicht dem Spielfeld. */
+const UEBER_DEM_FELD = ".btn, .buildbar, .chips, .chip-list, .abil-bar, .tpanel, .obst-tip, .coop-bar, .ping-menu, .toast.tippbar, .ranka-say, .hint-card";
 
 export interface SessionOptions {
   mapId: string;
@@ -77,6 +84,10 @@ interface Placing {
   touch: boolean;
   sx: number; sy: number;
   multi: boolean;
+  /** Gedrückt gehalten: zeigt nur die Kurzinfo, Loslassen wählt den Turm nicht. */
+  gehalten?: boolean;
+  /** Der Zeiger war schon außerhalb der Leiste: Zurück über die Leiste heißt „Abbrechen“. */
+  raus?: boolean;
 }
 
 export class GameSession implements SceneState {
@@ -121,6 +132,9 @@ export class GameSession implements SceneState {
   private sammelHilfe = false;
   /** Neue Geldsäcke dieses Zustandsbilds (eine Meldung für alle Plantagen). */
   private sackSumme = 0;
+  /** Gerade selbst gebauter Turm: Panel beim nächsten Zustandsbild öffnen. */
+  private neuGebaut: number | null = null;
+  private gespeichertGemeldet = false;
   private raf = 0;
   private last = 0;
   private disposed = false;
@@ -128,7 +142,7 @@ export class GameSession implements SceneState {
   private userPaused = false;
   private autoPaused = false;
   private ended = false;
-  private dprCap = 3;
+  private dprCap = 2;
   private slowT = 0;
   private fpsAcc = { t: 0, n: 0 };
   private abilKey = "";
@@ -156,7 +170,10 @@ export class GameSession implements SceneState {
   private pressUsed = -1;
   private mouse = { x: -1, y: -1, inside: false };
   private onKey = (e: KeyboardEvent) => this.key(e);
-  private onResize = () => this.layout();
+  /** Bildschirmklasse und Aufteilung (Teil 4, Kapitel 6), per ResizeObserver nachgeführt. */
+  private waechter!: LayoutWaechter;
+  private auf!: Aufteilung;
+  private infoBlase = new Blase("info-blase");
   /** Tab im Hintergrund: Solo pausiert; im Koop läuft das Spiel für die anderen weiter. */
   private onVis = () => { if (document.hidden && !this.ended && !this.coop) this.openPause(); };
   /** Echte Spielzeit ohne Pausen (für Statistik und Spielstand). */
@@ -179,6 +196,7 @@ export class GameSession implements SceneState {
   private lastSnapAt = 0;
   /** Ranka (17.2): Sprüche, Ansagen und einmalige Kontext-Hinweise. */
   private ranka: RankaCoach;
+  /** Rankas Spruch räumt das Feld, sobald man baut oder einen Turm wählt (auf dem Handy läge er sonst über neuen Türmen). */
   private bubble = new RankaBubble();
   private hintCard = new HintCard();
   /** Tutorial (17.1), nur in der Tutorial-Partie. */
@@ -193,21 +211,22 @@ export class GameSession implements SceneState {
     this.renderer = new Renderer(this.stage, c, this.map);
     this.hud = new HudView(c, {
       pause: () => this.pauseButton(),
-      speed: () => this.cycleSpeed(),
       auto: () => this.toggleAuto(),
-      info: () => this.showInfo(),
+      info: (anker) => this.showInfo(anker),
       start: () => this.startOrSpeed(),
     });
     // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
     const hasWater = this.map.def.wasser.length > 0;
-    const nextTower = () => {
-      const u = profile.unlockAll ? null : profile.table.find((x) => x.kind === "turm" && x.level > profile.value.level);
-      return u ? { name: c.tower.get(u.id)?.name || u.id, level: u.level } : null;
-    };
-    this.bar = new BuildBar(c, this.mode, { pick: (def, ev) => this.beginPlace(def, ev), blocked: () => this.towerLimit() }, (def) => hasWater || def.platzierung !== "wasser", {
+    this.bar = new BuildBar(c, this.mode, {
+      pick: (def, ev) => this.beginPlace(def, ev),
+      blocked: (def) => { this.bar.schuetteln(def.id); this.towerLimit(); },
+      locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_fehler"); },
+      mehr: () => this.openBookDirect(),
+      gesehen: (id) => { profile.markUsed("turm", id); this.bar.refreshBadges(); },
+    }, (def) => hasWater || def.platzierung !== "wasser", {
       unlocked: (id) => profile.isUnlocked("turm", id),
       isNew: (id) => profile.isNew("turm", id),
-      next: nextTower,
+      level: (id) => profile.unlockLevel("turm", id),
     });
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
@@ -254,7 +273,11 @@ export class GameSession implements SceneState {
       this.connEl = h("div", { class: "conn-lost", attrs: { hidden: "", role: "alert" } });
       this.pausedEl = h("div", { class: "coop-paused", attrs: { hidden: "", role: "status" } }, h("span", { html: icon("pause") }), h("b", { text: "Pausiert vom Host" }));
     }
-    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.coopBar?.el ?? null, this.abilBar, this.obstacleTip, this.aimHint, this.enemyTip.el, this.bubble.el, this.hintCard.el, this.bar.el, this.panel.el, this.tut?.el ?? null, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
+    if (this.coopBar) this.hud.links.append(this.coopBar.el);
+    this.hud.mitte.append(this.bubble.el, this.hintCard.el, this.aimHint);
+    this.ov.mitte = this.hud.mitte;
+    this.bar.fuss.append(this.hud.startGruppe);
+    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.enemyTip.el, this.bar.el, this.panel.el, this.tut?.el ?? null, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -266,8 +289,7 @@ export class GameSession implements SceneState {
     // Mittelklick setzt im Koop einen Marker; der Browser soll dabei nicht automatisch scrollen
     this.root.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
     window.addEventListener("keydown", this.onKey);
-    window.addEventListener("resize", this.onResize);
-    window.addEventListener("orientationchange", this.onResize);
+    this.waechter = new LayoutWaechter(this.root, () => this.layout(true));
     document.addEventListener("visibilitychange", this.onVis);
 
     this.link = co ? new NetLink(co.client) : new WorkerLink();
@@ -355,6 +377,12 @@ export class GameSession implements SceneState {
         const v = this.towerById.get(this.selected);
         if (!v) this.deselect(); else this.panel.refresh(v, this.kerne);
       }
+      // Nach dem Platzieren das Panel öffnen (Einstellung), außer man baut gerade weiter oder folgt dem Tutorial
+      if (this.neuGebaut !== null) {
+        const id = this.neuGebaut;
+        this.neuGebaut = null;
+        if (!this.place && !this.aiming && !this.tut?.active && !this.ov.modalOpen) this.select(id);
+      }
     }
     this.sound.frame(s, this.towerById, this.lastSnapAt ? Math.min(0.5, now - this.lastSnapAt) : 0);
     this.lastSnapAt = now;
@@ -429,7 +457,7 @@ export class GameSession implements SceneState {
         this.buzz(40);
         break;
       }
-      case "spawn": this.seen.add(ev.unit); break;
+      case "spawn": if (!this.seen.has(ev.unit)) { this.neuerBallon(ev.unit); this.seen.add(ev.unit); } break;
       case "bossIn": {
         const u = this.c.units.get(ev.unit);
         if (u?.kind === "boss") this.ov.bossIntro(u.name, "Boss!");
@@ -499,11 +527,11 @@ export class GameSession implements SceneState {
       }
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
-        if (ev.owner === this.me) { this.buzz(10); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; this.buzz(10); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
         break;
       case "upgrade": {
         const t = old.get(ev.tower);
-        if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now);
+        if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now, t.levels[ev.path] + 1);
         if (t?.owner === this.me) this.tut?.signal("upgrade");
         this.buzz(15);
         break;
@@ -544,7 +572,7 @@ export class GameSession implements SceneState {
       case "karte": this.mapEvent(ev.typ, ev.state); break;
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
-        if (!this.ended) this.ov.banner(meldung("rundeGeschafft"), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good");
+        if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good"); this.ansagen(ev.round); }
         break;
       case "banane": R.onFarm(ev.tower, "wurfAt", now); break;
       case "ernte": {
@@ -579,6 +607,20 @@ export class GameSession implements SceneState {
       case "niederlage": this.ended = true; setTimeout(() => this.finish("niederlage"), 900); break;
       default: break;
     }
+  }
+
+  /** Erste Begegnung mit einem Ballon überhaupt: Meldung mit Bild, Tippen öffnet seine Werkbuch-Karte. */
+  private neuerBallon(id: string): void {
+    const u = this.c.units.get(id);
+    if (!u || u.kind !== "rostling" || this.tut?.active || profile.hasSeen(id)) return;
+    const arten = u.immun.map((a) => DMG_NAME[a] || a).join(", ");
+    this.ov.toast(fill(arten ? TP.neuerBallonImmun : TP.neuerBallon, { name: u.name, arten }), 3500, { bild: this.hud.enemyIcon(id), info: true, on: () => this.openBookDirect({ kind: "rostling", id }) });
+  }
+
+  /** Nach der Runde: Wächter ankündigen, beim ersten Mal auf das Autospeichern hinweisen. */
+  private ansagen(runde: number): void {
+    for (const k of [1, 2]) if (guardianForRound(this.mode, runde + k)) { this.ov.toast(k === 1 ? TP.waechterNaechste : fill(TP.waechterIn, { n: k }), 3000, { icon: "waechter" }); return; }
+    if (!this.coop && !this.opts.tutorial && !this.gespeichertGemeldet) { this.gespeichertGemeldet = true; this.ov.toast(TP.gespeichert, 2000, { icon: "haken" }); }
   }
 
   /** Kartenereignisse ankündigen (Warnung vorher, Beginn, bei Gezeiten auch die Ebbe). */
@@ -630,8 +672,12 @@ export class GameSession implements SceneState {
       order.forEach((g, i) => {
         const def = this.c.tower.get(g.typ)!;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
-        const b = button("abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 128;
+        drawTowerIcon(cv.getContext("2d")!, def, 128);
+        const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(def.aktiv.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
         b.dataset.typ = g.typ;
+        b.prepend(cv);
         this.abilBar.append(b);
       });
     }
@@ -644,6 +690,8 @@ export class GameSession implements SceneState {
       const n = b.querySelector(".ab-n") as HTMLElement;
       const txt = g.ids.length > 1 ? `${g.ready.length}/${g.ids.length}` : "";
       if (n.textContent !== txt) n.textContent = txt;
+      const rest = b.querySelector(".ab-rest") as HTMLElement, sek = g.ready.length ? "" : String(Math.ceil(g.cd));
+      if (rest.textContent !== sek) rest.textContent = sek;
     }
     if (this.panel.open && this.selected !== null) {
       const o = this.twOffset(this.selected);
@@ -677,35 +725,63 @@ export class GameSession implements SceneState {
     }
   }
 
-  layout(): void {
+  /** Fenster aufteilen: Feld immer 16:9 und nie beschnitten, Leiste rechts oder Dock unten. `weich`: Wechsel beim Drehen einblenden. */
+  layout(weich = false): void {
     const W = window.innerWidth, H = window.innerHeight;
     applyFontScale();
-    const sl = this.safeLeft();
-    const barW = this.bar.el.getBoundingClientRect().width || 0;
-    const availL = sl, availR = W - barW;
-    const s = Math.min((availR - availL) / 1600, H / 900);
-    const w = 1600 * s, hh = 900 * s;
-    const rect = { left: availL + (availR - availL - w) / 2, top: (H - hh) / 2, width: w, height: hh };
-    const dpr = Math.min(window.devicePixelRatio || 1, this.dprCap);
-    this.renderer.layout(rect, dpr);
-    this.root.style.setProperty("--field-l", rect.left + "px");
-    this.root.style.setProperty("--field-r", (W - rect.left - rect.width) + "px");
-    this.root.style.setProperty("--field-t", rect.top + "px");
-    this.root.style.setProperty("--field-b", (H - rect.top - rect.height) + "px");
-    const portrait = H > W;
-    this.root.classList.toggle("portrait", portrait);
-    if (portrait && !this.paused) { this.autoPaused = true; this.setPaused(true); }
-    else if (!portrait && this.autoPaused && !this.userPaused) { this.autoPaused = false; this.setPaused(false); }
+    const alt = this.auf?.klasse;
+    const a = this.auf = teileAuf(W, H, this.waechter.hover, settings.value.steuerung.layout, this.safeRand());
+    this.renderer.layout(a.feld, Math.min(window.devicePixelRatio || 1, this.dprCap), a.flaeche);
+    const st = this.root.style, px = (k: string, v: number) => st.setProperty(k, v.toFixed(1) + "px");
+    px("--field-l", a.feld.left); px("--field-t", a.feld.top);
+    px("--field-r", W - a.feld.left - a.feld.width); px("--field-b", H - a.feld.top - a.feld.height);
+    px("--leiste", a.leiste); px("--flaeche-b", a.dock ? a.leiste : 0); px("--flaeche-r", a.dock ? 0 : a.leiste);
+    px("--panel-w", a.panel); px("--sheet-h", a.sheet);
+    if (alt !== a.klasse) {
+      for (const k of ["L", "D", "K", "P", "hoch"]) this.root.classList.toggle("lay-" + k, k === a.klasse);
+      this.root.classList.toggle("dock", a.dock);
+      this.bar.dock = a.dock;
+      // Fähigkeiten: im Querformat unten auf dem Feld, im Dock neben der Start-Gruppe
+      if (a.dock) this.bar.fuss.prepend(this.abilBar); else this.hud.el.after(this.abilBar);
+      if (weich && alt && !this.ov.reduceMotion) { this.root.classList.remove("wechsel"); void this.root.offsetWidth; this.root.classList.add("wechsel"); }
+    }
+    this.panel.breite = a.dock ? 380 : a.panel;
+    const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
+    if (sel && this.panel.open) this.panel.setSide(this.panelSeite(sel));
+    this.kamera(true);
+    // Handy hochkant: nur der Hinweis „Bitte Gerät drehen“, die Partie ruht so lange
+    const hoch = a.klasse === "hoch";
+    this.root.classList.toggle("portrait", hoch);
+    if (hoch && !this.paused) { this.autoPaused = true; this.setPaused(true); }
+    else if (!hoch && this.autoPaused && !this.userPaused) { this.autoPaused = false; this.setPaused(false); }
     if (this.selectedObstacle) this.renderObstacleTip();
   }
 
   private probe: HTMLElement | null = null;
-  private safeLeft(): number {
+  /** Sicherheitsränder des Geräts (Notch, Home-Balken). */
+  private safeRand(): { t: number; r: number; b: number; l: number } {
     if (!this.probe) {
-      this.probe = h("div", { style: { position: "absolute", visibility: "hidden", paddingLeft: "env(safe-area-inset-left, 0px)" } });
+      this.probe = h("div", { style: { position: "absolute", visibility: "hidden", padding: "var(--sat) var(--sar) var(--sab) var(--sal)" } });
       this.root.append(this.probe);
     }
-    return parseFloat(getComputedStyle(this.probe).paddingLeft) || 0;
+    const cs = getComputedStyle(this.probe), n = (v: string) => parseFloat(v) || 0;
+    return { t: n(cs.paddingTop), r: n(cs.paddingRight), b: n(cs.paddingBottom), l: n(cs.paddingLeft) };
+  }
+
+  private panelSeite(v: TowerView): "left" | "right" | "sheet" { return this.auf.dock ? "sheet" : v.x < 16 ? "right" : "left"; }
+
+  /** Hochformat: Würde das Sheet den gewählten Turm verdecken, rückt das Feld sanft nach oben; beim Schließen zurück. */
+  private kamera(sofort = false): void {
+    const v = this.selected !== null ? this.towerById.get(this.selected) : undefined;
+    let hub = 0;
+    if (this.auf.dock && v && this.panel.open) {
+      const fuss = this.renderer.ruheTop + (v.y + v.r) * CELL * this.renderer.ppu;
+      // Lage ohne laufende Einblendung: Unterkante des Sheets minus seine Höhe
+      const oben = window.innerHeight - this.bar.fuss.offsetHeight - this.panel.el.offsetHeight;
+      hub = kameraHub(fuss, oben, 18, this.auf.feld.top + this.auf.feld.height);
+    }
+    this.renderer.hub(hub, sofort);
+    this.root.style.setProperty("--hub", hub.toFixed(1) + "px");
   }
 
   // ---------------- Koop ----------------
@@ -894,6 +970,14 @@ export class GameSession implements SceneState {
     }
   }
 
+  /** Zu wenig Bananen: Kachel schüttelt, Pille blinkt rot, Meldung und tiefer Ton. */
+  private zuTeuer(def: TowerDef): void {
+    this.bar.schuetteln(def.id);
+    this.hud.denied();
+    this.ov.toast(fill(TP.fehlen, { n: fmtInt(towerPrice(def, this.mode) - this.kerne) }), 2500, { icon: "banane" });
+    audio.play("ui_fehler");
+  }
+
   /** Höchstzahl erreicht (3 Plantagen): Grund nennen statt platzieren. */
   private towerLimit(): void { this.ov.toast(TEXTS.platzieren.lang.max); audio.play("ui_fehler"); }
 
@@ -1056,13 +1140,21 @@ export class GameSession implements SceneState {
     const v = this.towerById.get(id);
     if (!v) return;
     this.closeObstacle();
+    this.bubble.hide();
     this.selected = id;
-    this.panel.show(v, v.x < 16 ? "right" : "left", this.kerne);
+    this.infoBlase.zu();
+    this.panel.show(v, this.panelSeite(v), this.kerne);
+    this.root.classList.toggle("panel-links", this.panelSeite(v) === "left");
+    this.root.classList.toggle("panel-rechts", this.panelSeite(v) === "right");
+    this.root.classList.add("panel-offen");
+    this.kamera();
   }
   deselect(): void {
     if (this.aiming && this.aiming.kind === "manuell") this.stopAim();
     this.selected = null;
     this.panel.hide();
+    this.root.classList.remove("panel-links", "panel-rechts", "panel-offen");
+    if (this.auf) this.kamera();
   }
 
   private openObstacle(id: string): void {
@@ -1106,20 +1198,27 @@ export class GameSession implements SceneState {
     if (this.place && this.place.def.id === def.id && this.place.state === "tap") { this.cancelPlace(); return; }
     this.place = { def, pointerId: ev.pointerId, state: "pending", touch: ev.pointerType !== "mouse", sx: ev.clientX, sy: ev.clientY, multi: false };
     this.placing = true;
+    this.root.classList.add("setzt"); this.bubble.hide();
     this.bar.setActive(def.id);
     this.panel.lastPointer = ev.pointerType;
-    // Langes Drücken auf Touch zeigt die Kurzinfo
-    if (ev.pointerType !== "mouse") {
-      const target = ev.currentTarget as HTMLElement;
+    // Gedrückthalten auf Touch zeigt die Kurzinfo
+    if (ev.pointerType !== "mouse" && ev.currentTarget) {
+      const target = ev.currentTarget as HTMLElement | null;
       const id = ev.pointerId;
-      setTimeout(() => { if (this.place && this.place.pointerId === id && this.place.state === "pending") this.bar.showTip(def, target); }, 450);
+      setTimeout(() => { if (this.place && this.place.pointerId === id && this.place.state === "pending") { this.place.gehalten = true; if (target) this.bar.showTip(def, target); } }, 350);
     }
   }
 
+  /** Laufende Meldung „Tipp aufs Feld …“; verschwindet, sobald das Setzen vorbei ist. */
+  private setzHinweis = "";
+
   private cancelPlace(): void {
     this.place = null;
+    if (this.setzHinweis) { this.ov.toastWeg(this.setzHinweis); this.setzHinweis = ""; }
     this.placing = false;
+    this.root.classList.remove("setzt");
     this.ghost = null;
+    this.bar.setAbbruch(false);
     this.bar.setActive(null);
     this.bar.hideTip();
   }
@@ -1145,8 +1244,9 @@ export class GameSession implements SceneState {
     this.panel.lastPointer = e.pointerType;
     if (this.ov.modalOpen) return;
     const t = e.target as HTMLElement;
-    if (t.closest(".buildbar, .hud .btn, .hud .chips, .chip-list, .abil-bar, .tpanel, .obst-tip, .coop-bar, .ping-menu")) return;
+    if (t.closest(UEBER_DEM_FELD)) return;
     this.hud.closePreview();
+    this.infoBlase.zu();
     // Koop: Alt+Klick oder Mittelklick setzt einen Marker (12.3)
     if (this.coop && !this.place && !this.aiming && (e.button === 1 || (e.button === 0 && e.altKey))) { e.preventDefault(); this.openPing(e.clientX, e.clientY); return; }
     if (this.aiming) { if (e.button === 2) this.stopAim(); else this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
@@ -1240,7 +1340,7 @@ export class GameSession implements SceneState {
   private hover(e: PointerEvent): void {
     if (e.pointerType !== "mouse" || this.ov.modalOpen) return;
     const t = e.target as HTMLElement | null;
-    const onField = !!t && !!t.closest(".stage, .hud, .overlays") && !t.closest(".btn, .chips, .chip-list, .abil-bar, .tpanel, .obst-tip, .buildbar");
+    const onField = !!t && !!t.closest(".stage, .hud, .overlays") && !t.closest(UEBER_DEM_FELD);
     const hit = onField ? this.enemyAt(e.clientX, e.clientY) : null;
     this.root.classList.toggle("greift", onField && this.overHarvest(e.clientX, e.clientY));
     if (hit !== null) { this.tipId = hit; this.tipHover = true; this.tipUntil = Infinity; }
@@ -1270,7 +1370,9 @@ export class GameSession implements SceneState {
     if (p.state === "drag" && e.pointerId !== p.pointerId) return;
     if (p.state === "tap" && p.touch && e.pointerId !== p.pointerId) return;
     if (p.state === "tap" && e.pointerType === "touch" && e.buttons === 0) return;
-    if (this.overBar(e.clientX, e.clientY)) { this.ghost = null; return; }
+    const ueber = this.overBar(e.clientX, e.clientY);
+    if (p.state === "drag") { if (!ueber) p.raus = true; this.bar.setAbbruch(ueber && !!p.raus); }
+    if (ueber) { this.ghost = null; return; }
     const [gx, gy] = this.ghostAt(e.clientX, e.clientY, p.state === "drag" ? p.touch : e.pointerType !== "mouse");
     this.updateGhost(gx, gy);
   };
@@ -1279,11 +1381,14 @@ export class GameSession implements SceneState {
     const p = this.place;
     if (p && e.pointerId === p.pointerId) {
       if (p.state === "pending") {
+        // Gedrückt gehalten: Es ging nur um die Kurzinfo. Zu teuer: Kachel schüttelt, nichts wird gewählt (5.5).
+        if (p.gehalten) { this.cancelPlace(); return; }
+        if (this.kerne < towerPrice(p.def, this.mode)) { this.zuTeuer(p.def); this.cancelPlace(); return; }
         // Kurz getippt: Tippen-Modus (Maus: Geist folgt, Klick setzt)
         p.state = "tap";
         this.bar.hideTip();
-        if (!p.touch) this.ov.toast(`${p.def.name}: Klick aufs Feld setzt den Turm. Rechtsklick oder Esc bricht ab.`, 2200);
-        else this.ov.toast(`${p.def.name}: Tipp aufs Feld, um den Turm zu setzen.`, 2200);
+        this.setzHinweis = p.def.name + (p.touch ? ": Tipp aufs Feld, um den Turm zu setzen." : ": Klick aufs Feld setzt den Turm. Rechtsklick oder Esc bricht ab.");
+        this.ov.toast(this.setzHinweis, 2200);
         return;
       }
       if (this.overBar(e.clientX, e.clientY)) { this.cancelPlace(); return; }
@@ -1377,7 +1482,8 @@ export class GameSession implements SceneState {
       case " ": e.preventDefault(); this.startOrSpeed(); return;
       case "Escape":
         e.preventDefault();
-        if (this.aiming) this.stopAim();
+        if (this.infoBlase.offen) this.infoBlase.zu();
+        else if (this.aiming) this.stopAim();
         else if (this.place) this.cancelPlace();
         else if (this.selected !== null || this.selectedObstacle) { this.deselect(); this.closeObstacle(); }
         else this.openPause();
@@ -1407,11 +1513,13 @@ export class GameSession implements SceneState {
     const ti = ["q", "w", "e", "r", "t", "y", "u", "i"].indexOf(lower);
     if (ti >= 0) {
       const def = this.bar.visible[ti];
-      if (def && this.bar.isFull(def)) { this.towerLimit(); return; }
+      if (def && this.bar.isFull(def)) { this.bar.schuetteln(def.id); this.towerLimit(); return; }
+      if (def && this.kerne < towerPrice(def, this.mode)) { this.zuTeuer(def); return; }
       if (def) {
         this.deselect();
         this.place = { def, pointerId: -1, state: "tap", touch: false, sx: 0, sy: 0, multi: false };
         this.placing = true;
+        this.root.classList.add("setzt"); this.bubble.hide();
         this.bar.setActive(def.id);
         if (this.mouse.x >= 0 && !this.overBar(this.mouse.x, this.mouse.y)) { const [gx, gy] = this.ghostAt(this.mouse.x, this.mouse.y, false); this.updateGhost(gx, gy); }
       }
@@ -1591,6 +1699,7 @@ export class GameSession implements SceneState {
     });
     this.root.append(view.el);
     this.results = view;
+    this.ov.ueberAllem = true;
   }
 
   resume(): void {
@@ -1600,12 +1709,11 @@ export class GameSession implements SceneState {
     if (!this.root.classList.contains("portrait")) this.setPaused(false, true);
   }
 
-  /** Info-Knopf im HUD: zeigt die Kartenregeln erneut, das Spiel ruht so lange. */
-  private showInfo(): void {
-    if (this.ended || this.ov.modalOpen) return;
-    this.userPaused = !this.coop;
-    this.setPaused(true);
-    this.showRules(false);
+  /** Info-Taste neben dem Rundenband: Karteneffekt als Blase, das Spiel läuft weiter. */
+  private showInfo(anker: HTMLElement): void {
+    if (this.infoBlase.offen) { this.infoBlase.zu(); return; }
+    const m = this.map.def;
+    this.infoBlase.zeige(anker.getBoundingClientRect(), "unten", [...blasenText(m.name, m.besonderheit, [], icon("info")), h("p", { class: "bs-text leise", text: m.beschreibung })], 9000);
   }
 
   /** Box mit Kartenname, Beschreibung und Besonderheit (Regeln). */
@@ -1634,7 +1742,7 @@ export class GameSession implements SceneState {
         case "paths": return el(".tpanel .tp-paths");
         case "targets": return el(".tpanel .tp-targets");
         case "speed": {
-          const a = el(".round-btn.speed"), b = el(".round-btn.auto");
+          const a = el(".go-btn"), b = el(".auto-btn");
           if (!a || !b) return a ?? b;
           const l = Math.min(a.left, b.left), tp = Math.min(a.top, b.top);
           return new DOMRect(l, tp, Math.max(a.right, b.right) - l, Math.max(a.bottom, b.bottom) - tp);
@@ -1726,8 +1834,9 @@ export class GameSession implements SceneState {
     window.removeEventListener("pointerup", this.pu);
     window.removeEventListener("pointercancel", this.pc);
     window.removeEventListener("keydown", this.onKey);
-    window.removeEventListener("resize", this.onResize);
-    window.removeEventListener("orientationchange", this.onResize);
+    this.waechter.dispose();
+    this.panel.dispose();
+    this.infoBlase.dispose();
     document.removeEventListener("visibilitychange", this.onVis);
     this.root.remove();
   }

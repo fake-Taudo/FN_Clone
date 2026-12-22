@@ -181,8 +181,11 @@ async function placeByTap(page, spots) {
 
 /** Turm anwählen (Klick/Tipp auf seine Zelle), dann Stufe 1 von Pfad A kaufen. */
 async function upgradeAt(page, cell, tapping) {
-  const [x, y] = await cellToClient(page, cell[0], cell[1]);
-  if (tapping) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+  // Nach dem Bauen ist das Panel schon offen (Einstellung „Nach Platzieren Panel öffnen“); ein weiterer Tipp würde abwählen
+  if (!(await page.isVisible(".tpanel .tp-path"))) {
+    const [x, y] = await cellToClient(page, cell[0], cell[1]);
+    if (tapping) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+  }
   await page.waitForSelector(".tpanel .tp-path", { timeout: 4000 });
   const k0 = await kerne(page);
   const btn = '.tp-path[data-p="A"] .tp-up';
@@ -252,7 +255,7 @@ async function desktop(browser, base) {
       if (s === "modus") await shot(page, "desktop-10-modus", "Modus-Wahl");
       if (s === "regeln") await shot(page, "desktop-11-regeln", "Regel-Box der Karte");
     });
-    check(await page.isVisible(".hud .go-btn"), "HUD mit Los-Knopf");
+    check(await page.isVisible(".go-btn"), "HUD mit Los-Knopf");
     await shot(page, "desktop-12-partie", "Partie: HUD, Bauleiste, Spielfeld");
   });
   await step("Zurück-Taste (Android) verlässt das Spiel nicht", async () => {
@@ -273,9 +276,9 @@ async function desktop(browser, base) {
   });
   await step("Runde mit Vorlauf ×3", async () => {
     await page.click(".go-btn");
-    await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+    await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
     // Das HUD schreibt den Text im nächsten Bild: darauf warten statt sofort zu lesen
-    const x3 = await page.waitForFunction(() => document.querySelector(".round-btn.speed")?.textContent?.includes("3"), null, { timeout: 3000 }).then(() => true, () => false);
+    const x3 = await page.waitForFunction(() => document.querySelector(".go-btn.fight")?.textContent?.includes("3"), null, { timeout: 3000 }).then(() => true, () => false);
     check(x3, "Vorlauf zeigt ×3");
     await page.waitForTimeout(5000);
     await shot(page, "desktop-14-kampf", "Laufende Runde bei ×3");
@@ -327,7 +330,7 @@ async function desktop(browser, base) {
     await page.click(".dbg-toggle");
     for (let i = 0; i < 39; i++) { await page.click('.dbg-btn:has-text("Runde überspringen")'); await page.waitForTimeout(60); }
     await page.click(".dbg-toggle");
-    await page.click(".hud .go-btn");
+    await page.click(".go-btn");
     await page.waitForTimeout(800);
     await page.click(".dbg-toggle");
     await page.click('.dbg-btn:has-text("Runde überspringen")');
@@ -382,7 +385,7 @@ async function touch(browser, base) {
     await shot(rot, "iphone-04-drehen", "Hochformat: Hinweis „Bitte Gerät drehen“");
     await rot.setViewportSize(land);
     await rot.waitForTimeout(500);
-    check(!(await rot.isVisible(".rotate-hint")) && await rot.isVisible(".hud .go-btn"), "zurück im Querformat: Hinweis weg, HUD da");
+    check(!(await rot.isVisible(".rotate-hint")) && await rot.isVisible(".go-btn"), "zurück im Querformat: Hinweis weg, HUD da");
   });
   await rot.context().close();
 
@@ -503,14 +506,14 @@ async function koop(browser, base) {
   });
   await step("Koop: Bananen senden", async () => {
     // Tippflächen auf dem Touch-Gerät prüfen (der Host ist ein Desktop mit Maus): Fenster öffnen, messen, mit Esc schließen
-    await B.tap('.cb-btn:has-text("Bananen senden")');
+    await B.tap("button.pl-item");
     await B.waitForSelector(".send-pop");
     await checkTargets(B, "Android: Bananen senden");
     await shot(B, "koop-04b-senden-touch", "Bananen senden auf dem Handy");
     await B.keyboard.press("Escape");
     check(await B.waitForSelector(".send-pop", { state: "detached", timeout: 3000 }).then(() => true, () => false), "Esc schließt das Sende-Fenster");
     const kb0 = await kerne(B);
-    await A.click('.cb-btn:has-text("Bananen senden")');
+    await A.click("button.pl-item");
     await A.waitForSelector(".send-pop");
     await A.click(".sd-q:nth-child(2)");
     await shot(A, "koop-04-senden", "Bananen senden: Empfänger und Betrag");
