@@ -1,25 +1,31 @@
-// Werkbuch (11.4): Türme, Rostlinge, Wächter und Bosse, Statuseffekte, Schadensarten.
+// Werkbuch (11.4): Türme, Ballons, Wächter-Zeppeline und Luftschiffe, Statuseffekte, Schadensarten.
 // Einträge öffnen sich erst nach Freischaltung bzw. Begegnung; Unbekanntes zeigt Silhouette und „???“.
 // Im Hauptmenü als eigener Bildschirm, in der Partie als Fenster über der Pause.
 import type { Content, UnitDef } from "@sim/content";
-import { hullHpOf, towerPrice, upgradePrice } from "@sim/balance";
+import { hullHpOf } from "@sim/balance";
 import { computeStats, type Levels } from "@sim/towerStats";
-import { PATHS, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
+import { type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
+import { TEXTS, fill } from "@sim/texts";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { farmRechenText, farmRechnung, farmVerderbenText } from "../ui/farmInfo";
+import { Blase, blattband } from "../ui/komponenten";
 import { DMG_NAME } from "../ui/names";
 import { enemyIconUrl, towerIconUrl } from "../ui/sprites";
-import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, joinDe, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
+import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, joinDe, layerChain, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
 import { ART_COLOR } from "../render/effects";
+import { chip, turmKopf, turmSeite } from "./turmseite";
 
 export type BookFocus = { kind: "turm" | "rostling"; id: string };
 type Tab = "tuerme" | "rostlinge" | "gegner" | "status" | "arten";
 
 interface Entry { id: string; name: string; known: boolean; img?: string; glyph?: string; color?: string; fresh?: boolean; badge?: string }
 
+const W = TEXTS.ui.werkbuch, BG = TEXTS.begriffe;
+
 const TABS: [Tab, string, string][] = [
-  ["tuerme", "Türme", "zahnrad"], ["rostlinge", "Rostlinge", "kern"], ["gegner", "Wächter & Bosse", "boss"],
+  ["tuerme", "Türme", "zahnrad"], ["rostlinge", W.reiterBallons, "ballon"], ["gegner", W.reiterZeppeline, "boss"],
   ["status", "Status", "spezial"], ["arten", "Schadensarten", "explosion"],
 ];
 
@@ -36,6 +42,8 @@ export class Werkbuch {
   private countEl: HTMLElement;
   private sources: ReturnType<typeof statusSources>;
   private mittel: ModeDef;
+  /** Beschreibung zu einem Upgrade; hängt im Fenster selbst, damit sie über dem Pause-Fenster liegt. */
+  private blase: Blase;
 
   constructor(private c: Content, private onClose: () => void, private opts: { inGame?: boolean; focus?: BookFocus; backLabel?: string } = {}) {
     this.mittel = c.mode.get("mittel")!;
@@ -44,18 +52,18 @@ export class Werkbuch {
     this.listEl = h("div", { class: "wb-list", attrs: { role: "listbox", "aria-label": "Einträge" } });
     this.detailEl = h("div", { class: "wb-detail", attrs: { tabindex: "0", "aria-live": "polite" } });
     this.countEl = h("span", { class: "wb-count" });
-    const card = h("div", { class: "card wb-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Werkbuch" } },
-      h("div", { class: "st-head" },
-        button("round-btn mode-back", icon("zurueck"), () => this.onClose(), opts.backLabel || (opts.inGame ? "Zurück zur Pause" : "Zurück zum Hauptmenü")),
-        h("h2", { html: icon("buch") + "<span>Werkbuch</span>" }),
-        this.countEl,
-      ),
+    const card = h("div", { class: "card mit-band wb-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": W.titel } },
+      blattband(W.titel),
+      button("round-btn fenster-x mode-back", icon("zurueck"), () => this.onClose(), opts.backLabel || (opts.inGame ? "Zurück zur Pause" : "Zurück zum Hauptmenü")),
+      this.countEl,
       this.tabsEl,
       h("div", { class: "wb-main" }, this.listEl, this.detailEl),
     );
     card.addEventListener("keydown", (e) => this.onKey(e));
     this.el = opts.inGame ? h("div", { class: "modal wb-modal" }, card) : card;
     this.el.addEventListener("pointerdown", (e) => e.stopPropagation());
+    this.blase = new Blase("wb-blase", this.el);
+    this.detailEl.addEventListener("scroll", () => this.blase.zu(), { passive: true });
     if (opts.focus) {
       this.tab = opts.focus.kind === "turm" ? "tuerme" : this.c.units.get(opts.focus.id)?.kind === "rostling" ? "rostlinge" : "gegner";
       this.sel[this.tab] = opts.focus.id;
@@ -110,8 +118,8 @@ export class Werkbuch {
 
   private render(): void {
     const p = this.progress();
-    this.countEl.textContent = `${p.known} / ${p.total} entdeckt`;
-    this.countEl.setAttribute("aria-label", `${p.known} von ${p.total} Einträgen entdeckt`);
+    this.countEl.textContent = fill(W.entdeckt, { n: p.known, max: p.total });
+    this.countEl.setAttribute("aria-label", fill(W.entdecktAria, { n: p.known, max: p.total }));
     this.tabsEl.innerHTML = "";
     for (const [id, label, ic] of TABS) {
       const on = id === this.tab;
@@ -137,7 +145,7 @@ export class Werkbuch {
     else if (e.glyph) b.append(h("span", { class: "wb-glyph", html: icon(e.glyph), style: { "--gc": e.color || "#ddd" } }));
     b.append(h("span", { class: "wb-name", text: this.tab === "tuerme" && !e.known ? e.name : label }));
     if (e.badge) b.append(h("span", { class: "wb-lock", html: icon("schloss") + `<span>${e.badge}</span>` }));
-    if (e.fresh) b.append(h("span", { class: "new-badge", text: "NEU" }));
+    if (e.fresh) b.append(h("span", { class: "new-badge", text: W.neu }));
     b.addEventListener("click", () => { this.sel[this.tab] = e.id; this.preview = { A: 0, B: 0, C: 0 }; this.render(); (this.listEl.querySelector(".wb-tile.on") as HTMLElement | null)?.focus({ preventScroll: true }); this.detailEl.scrollTop = 0; });
     return b;
   }
@@ -146,6 +154,7 @@ export class Werkbuch {
     const id = this.sel[this.tab]!;
     const d = this.detailEl;
     d.innerHTML = "";
+    d.classList.toggle("wt", this.tab === "tuerme");
     const known = this.entries(this.tab).find((e) => e.id === id)?.known;
     if (this.tab === "tuerme") d.append(...this.towerDetail(this.c.tower.get(id)!, !!known));
     else if (this.tab === "rostlinge" || this.tab === "gegner") d.append(...this.unitDetail(this.c.units.get(id)!, !!known));
@@ -159,105 +168,143 @@ export class Werkbuch {
     const lv = profile.unlockLevel("turm", def.id);
     if (!known) {
       return [
-        head(h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def, 128), alt: "" } }), def.name, def.kategorie),
+        turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie)]),
+        h("div", { class: "wt-bild gesperrt" }, h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def, 192), alt: "" } })),
         h("p", { class: "wb-locked", html: icon("schloss") + `<span>Wird auf <b>Level ${lv}</b> freigeschaltet.</span>` }),
         h("p", { class: "wb-hint", text: "Werte, Upgrades und Tipps siehst du, sobald er in deiner Werkstatt steht." }),
       ];
     }
-    const pv = this.preview;
-    const pvKey = PATHS.find((p) => pv[p] > 0);
-    const s = computeStats(def, pv);
-    const pic = h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, 128, pv), alt: def.name } });
-    const support = s.typ === "aura" || s.typ === "keiner";
-    const rows: [string, string, string][] = [];
-    rows.push(["kern", "Preis (Mittel)", fmtInt(towerPrice(def, this.mittel))]);
-    if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
-    rows.push(["reichweite", support ? "Aura" : "Reichweite", num(support && s.auraRadius ? s.auraRadius : s.reichweite)]);
-    if (s.durchschlag > 1) rows.push(["stich", "Durchschlag", num(s.durchschlag)]);
-    if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
-    if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
-    if (s.sprunge > 0) rows.push(["energie", "Sprünge", num(s.sprunge)]);
-    if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
-    if (!support) {
-      rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
-      rows.push(["getarnt", "Getarnte", s.erkennung ? "sieht" : "sieht nicht"]);
-    }
-    rows.push([def.platzierung, "Platz", (def.platzierung === "wasser" ? "Wasser" : "Land") + " · " + ({ klein: "klein", mittel: "mittel", gross: "groß" } as const)[def.fussabdruck]]);
-    const grid = h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v]) => h("span", { class: "wb-stat" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v }))));
-    const paths = h("div", { class: "wb-paths" });
-    for (const p of PATHS) {
-      const col = h("section", { class: "wb-path wb-path-" + p }, h("h4", { text: `${p} · ${def.pfadNamen[p]}` }));
-      def.pfade[p].forEach((u, i) => {
-        const stufe = i + 1;
-        const on = pv[p] === stufe;
-        const row = h("button", { class: "wb-up" + (on ? " on" : ""), attrs: { type: "button", "aria-pressed": String(on), "aria-label": `${def.pfadNamen[p]} Stufe ${stufe}: ${u.name}. ${u.text} Preis ${fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel))} Kerne. Antippen zeigt das Aussehen.` } },
-          h("span", { class: "wb-up-in" },
-            h("span", { class: "wb-up-n", text: String(stufe) }),
-            h("span", { class: "wb-up-t" }, h("b", { text: u.name }), h("span", { text: u.text })),
-            h("span", { class: "wb-up-p", html: icon("kern") + fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) })),
-        );
-        row.addEventListener("click", () => {
-          this.preview = on ? { A: 0, B: 0, C: 0 } : { A: 0, B: 0, C: 0, [p]: stufe };
-          const top = this.detailEl.scrollTop;
-          this.renderDetail();
-          this.detailEl.scrollTop = top;
-          (this.detailEl.querySelector(`.wb-path-${p} .wb-up:nth-of-type(${stufe})`) as HTMLElement | null)?.focus({ preventScroll: true });
-        });
-        col.append(row);
-      });
-      paths.append(col);
-    }
-    const ab = def.aktiv;
+    const farm = computeStats(def, this.preview).spezial.has("plantage");
+    const neu = profile.isNew("turm", def.id);
     return [
-      head(pic, def.name, `${def.kategorie} · ${def.rolle}`, profile.isNew("turm", def.id) ? "NEU" : lv > 1 ? `ab Level ${lv}` : "von Anfang an"),
-      h("p", { text: def.beschreibung }),
-      h("h4", { class: "wb-sub", text: pvKey ? `Werte mit „${def.pfade[pvKey][pv[pvKey] - 1].name}“` : "Werte (Grundform)" }),
-      grid,
-      h("h4", { class: "wb-sub", html: icon("faehigkeit") + `<span>Fähigkeit: ${ab.name}</span>` }),
-      h("p", { text: `${ab.text} Abklingzeit ${num(ab.abklingzeit)} s${ab.dauer > 0 ? `, wirkt ${num(ab.dauer)} s` : ""}. Kommt mit Stufe 4 in einem beliebigen Pfad.` }),
-      h("h4", { class: "wb-sub", text: "Upgrades (Preise im Modus Mittel)" }),
-      h("p", { class: "wb-hint", text: "Ein Pfad bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Antippen zeigt Aussehen und Werte." }),
-      paths,
+      turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie), neu ? chip(W.neu, "neu") : chip(lv > 1 ? fill(W.abLevel, { n: lv }) : W.vonAnfang, "level")]),
+      ...turmSeite({ c: this.c, def, mittel: this.mittel, vorschau: this.preview, level: lv, neu }, {
+        blase: this.blase,
+        vorschau: (p, stufe) => {
+          this.preview = { A: 0, B: 0, C: 0, [p]: stufe };
+          const oben = this.detailEl.scrollTop;
+          this.renderDetail();
+          this.detailEl.scrollTop = oben;
+        },
+      }),
+      ...(farm ? this.farmDetail(def) : []),
       h("h4", { class: "wb-sub", html: icon("info") + "<span>Tipps</span>" }),
       h("ul", { class: "wb-tips" }, ...towerTips(this.c, def).map((t) => h("li", { text: t }))),
     ];
   }
 
-  // ---------- Rostlinge, Wächter, Bosse ----------
+  /** ◀ ▶ im Kopf und Wischen: nächster Eintrag der Liste, am Ende geht es vorn weiter. */
+  private blaettern(d: 1 | -1): void {
+    const es = this.entries(this.tab), i = es.findIndex((e) => e.id === this.sel[this.tab]);
+    this.sel[this.tab] = es[(i + d + es.length) % es.length].id;
+    this.preview = { A: 0, B: 0, C: 0 };
+    this.blase.zu();
+    this.render();
+    this.detailEl.scrollTop = 0;
+    (this.listEl.querySelector(".wb-tile.on") as HTMLElement | null)?.scrollIntoView({ block: "nearest", inline: "center" });
+    (this.detailEl.querySelector(`.wt-kopf .pw-pfeil:${d < 0 ? "first" : "last"}-child`) as HTMLElement | null)?.focus({ preventScroll: true });
+  }
 
-  /** Hülle; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
+  /** Bananenplantage: wie Bananen verderben und die Rechenhilfe mit den Startwerten (Teil 3, Kapitel 6). */
+  private farmDetail(def: TowerDef): HTMLElement[] {
+    const T = TEXTS.ui.plantage;
+    const stufen = h("div", { class: "wb-reife", attrs: { "aria-hidden": "true" } },
+      h("span", { html: icon("banane") }), h("i"), h("span", { class: "reif", html: icon("reifbanane") }), h("i"), h("span", { html: icon("faulbanane") }));
+    return [
+      h("h4", { class: "wb-sub", html: icon("uhr") + `<span>${T.wbVerderbenKopf}</span>` }), stufen,
+      h("ul", { class: "wb-tips" }, ...farmVerderbenText(this.c, def).map((t) => h("li", { text: t }))),
+      h("h4", { class: "wb-sub", html: icon("banane") + `<span>${T.wbRechnenKopf}</span>` }),
+      h("ul", { class: "wb-tips wb-rechnung" }, ...farmRechenText(farmRechnung(this.c, def, this.mittel)).map((t) => h("li", { text: t }))),
+    ];
+  }
+
+  // ---------- Ballons, Wächter-Zeppeline, Luftschiffe ----------
+
+  /** Schicht-HP; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
   private hullText(u: UnitDef): string {
     if (u.kind === "rostling") return fmtInt(u.huelleHp);
     const extra = [...this.c.mapDifficulty.values()].filter((d) => d.bossHpFaktor !== 1).map((d) => `${d.name} ${fmtInt(hullHpOf(u, d))}`);
     return fmtInt(u.huelleHp) + (extra.length ? ` (${extra.join(", ")})` : "");
   }
 
+  /** Rohdaten eines Gegners (Beschreibung, Konter-Tipp, Farbe, Güteklasse). */
+  private unitData(u: UnitDef): { text: string; konter: string; farbe: string; klasse: number; warnung?: string } {
+    const d = u.kind === "rostling" ? this.c.enemy.get(u.id)! : u.kind === "waechter" ? this.c.guardians.find((g) => g.id === u.id)! : this.c.bosses.find((b) => b.id === u.id)!;
+    return { text: d.text, konter: d.konter, farbe: d.optik.farbe, klasse: d.klang?.klasse ?? 1, warnung: "warnung" in d ? d.warnung : undefined };
+  }
+
+  /** Erste Runde: bei Ballons aus den Daten, bei Zeppelinen und Luftschiffen je Modus aus der Wellen-Regel. */
+  private firstRound(u: UnitDef): string {
+    if (u.kind === "rostling") return String(this.c.enemy.get(u.id)!.abRunde);
+    const parts = firstRounds(this.c, u).map(({ runde, modi }) => fill(W.rundeModi, { r: runde, modi: modi.length === this.c.modes.length ? W.alleModi : joinDe(modi) }));
+    return parts.join(" · ") || "–";
+  }
+
+  /** Schichtenfolge als Kette von außen nach innen (erstes Kind je Stufe, Anzahl je Stufe). */
+  private layerChain(u: UnitDef): HTMLElement {
+    const row = h("ol", { class: "wb-chain", attrs: { "aria-label": W.schichtenfolge } });
+    layerChain(this.c, u).forEach(({ unit: cur, anzahl }, n) => {
+      const seen = cur === u || cur.kind !== "rostling" || profile.value.werkbuch.rostlinge.includes(cur.id);
+      const name = seen ? cur.name : "???";
+      if (n > 0) row.append(h("li", { class: "wb-arrow", attrs: { "aria-hidden": "true" }, text: "→" }));
+      const step = h("li", { class: "wb-link" + (n === 0 ? " now" : "") + (seen ? "" : " unknown"), title: fill(W.folgeSchritt, { anzahl, name, hp: fmtInt(cur.huelleHp) }) },
+        anzahl > 1 ? h("i", { class: "wb-n", text: anzahl + "×" }) : null,
+        h("img", { attrs: { src: enemyIconUrl(this.c, cur.id, 48), alt: "" } }),
+        h("span", { text: name }),
+        h("small", { text: fmtInt(cur.huelleHp) }),
+      );
+      if (n > 0 && seen) {
+        step.classList.add("go");
+        step.addEventListener("click", () => { this.tab = "rostlinge"; this.sel.rostlinge = cur.id; this.render(); });
+      }
+      row.append(step);
+    });
+    return row;
+  }
+
+  /**
+   * Ballonkunde-Karte (Teil 2 Kapitel 9): Name, Güteklassenfarbe, Schichtenfolge, Schicht-HP, Tempo, Boden oder Luft
+   * (Ballast), Immunitäten mit Konter-Tipp, erste Runde, Beschreibung, Eigenschaften; bei Luftschiffen alle vier Phasen.
+   */
   private unitDetail(u: UnitDef, known: boolean): HTMLElement[] {
-    const kindName = u.kind === "rostling" ? "Rostling" : u.kind === "waechter" ? `Wächter ${u.nummer}` : `Boss ${u.nummer}`;
+    const kindName = u.kind === "rostling" ? W.artBallon : fill(u.kind === "waechter" ? W.artWaechter : W.artBoss, { n: u.nummer });
     if (!known) {
       return [
         head(h("img", { class: "wb-pic silhouette", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: "" } }), "???", kindName),
-        h("p", { class: "wb-locked", html: icon("schloss") + `<span>${u.kind === "boss" ? "Besiege diesen Boss, um seinen Eintrag zu öffnen." : "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht."}</span>` }),
+        h("p", { class: "wb-locked", html: icon("schloss") + `<span>${u.kind === "boss" ? W.bossGesperrt : W.ungesehen}</span>` }),
       ];
     }
-    const text = u.kind === "rostling" ? this.c.enemy.get(u.id)!.text : u.kind === "waechter" ? this.c.guardians.find((g) => g.id === u.id)!.text : this.c.bosses.find((b) => b.id === u.id)!.warnung;
+    const d = this.unitData(u);
+    const chip = h("span", { class: "wb-klasse", style: { "--kc": d.farbe } },
+      h("i", { attrs: { "aria-hidden": "true" } }),
+      u.kind === "rostling" ? fill(W.gueteklasse, { n: d.klasse }) : kindName);
     const out: HTMLElement[] = [
-      head(h("img", { class: "wb-pic", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: u.name } }), u.name, kindName),
-      h("p", { text }),
+      head(h("img", { class: "wb-pic", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: u.name } }), u.name, u.kind === "rostling" ? kindName : ""),
+      chip,
+      h("p", { text: d.text }),
     ];
-    const rows: [string, string, string][] = [
-      ["herz", "Hülle", this.hullText(u)],
-      ["vorlauf", "Tempo", num(u.tempo) + " Zellen/s"],
-      ["flieger", "Fliegt", u.fliegend ? "ja" : "nein"],
+    if (d.warnung) out.push(h("p", { class: "wb-warn", html: icon("achtung") + `<span><b>${W.warnung}:</b> ${d.warnung}</span>` }));
+
+    out.push(h("h4", { class: "wb-sub", html: icon("naechster") + `<span>${W.schichtenfolge}</span>` }));
+    out.push(this.layerChain(u));
+    out.push(h("p", { class: "wb-note", text: u.kinder.length ? W.schichtenfolgeHinweis : W.innenLeer }));
+
+    const rows: [string, string, string, boolean?][] = [
+      ["herz", BG.schichtHp, this.hullText(u)],
+      ["vorlauf", W.tempo, fill(W.tempoWert, { v: num(u.tempo) })],
+      [u.fliegend ? "flieger" : "land", W.bewegung, u.fliegend ? W.luft : W.boden],
     ];
     if (u.kind === "rostling") {
-      rows.push(["immun", "Immun", u.immun.length ? joinDe(u.immun.map((a) => DMG_NAME[a])) : "gegen nichts"]);
-      if (u.resistent.length) rows.push(["gedaempft", "Halber Schaden", joinDe(u.resistent.map((a) => DMG_NAME[a]))]);
-      rows.push(["runde", "Ab Runde", String(this.c.enemy.get(u.id)!.abRunde)]);
+      rows.push(["immun", W.immun, u.immun.length ? joinDe(u.immun.map((a) => DMG_NAME[a])) : W.immunNichts, u.immun.length > 0]);
+      if (u.resistent.length) rows.push(["gedaempft", W.halberSchaden, joinDe(u.resistent.map((a) => DMG_NAME[a]))]);
     }
-    out.push(h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v]) => h("span", { class: "wb-stat" + (l === "Immun" && u.immun.length ? " bad" : "") }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v })))));
+    rows.push(["runde", W.ersteRunde, this.firstRound(u)]);
+    out.push(h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v, bad]) => h("span", { class: "wb-stat" + (bad ? " bad" : "") + (v.length > 18 ? " wide" : "") }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v })))));
+    out.push(h("p", { class: "wb-ballast " + (u.fliegend ? "luft" : "boden"), html: icon(u.fliegend ? "flieger" : "land") + `<span>${u.fliegend ? W.luftText : W.bodenText}</span>` }));
+    out.push(h("p", { class: "wb-konter", html: icon("haken") + `<span><b>${W.konterTipp}:</b> ${d.konter}</span>` }));
+
     if (u.kinder.length) {
-      out.push(h("h4", { class: "wb-sub", text: "Platzt in" }));
+      out.push(h("h4", { class: "wb-sub", text: W.platztIn }));
       out.push(h("div", { class: "wb-kids" }, ...u.kinder.map((k) => {
         const kid = this.c.units.get(k.id);
         const seen = profile.value.werkbuch.rostlinge.includes(k.id);
@@ -270,17 +317,17 @@ export class Werkbuch {
     }
     const abil = unitAbilities(this.c, u);
     if (abil.length) {
-      out.push(h("h4", { class: "wb-sub", html: icon("spezial") + `<span>${u.aura ? "Aura" : "Fähigkeiten"}</span>` }));
+      out.push(h("h4", { class: "wb-sub", html: icon(u.aura ? "aura" : "spezial") + `<span>${u.aura ? W.aura : W.eigenschaften}</span>` }));
       out.push(h("ul", { class: "wb-tips" }, ...abil.map((t) => h("li", { text: t }))));
     }
     if (u.kind === "boss") {
-      out.push(h("h4", { class: "wb-sub", html: icon("boss") + "<span>Phasen</span>" }));
+      out.push(h("h4", { class: "wb-sub", html: icon("boss") + `<span>${W.phasen}</span>` }));
       u.phasen.forEach((p, i) => {
         const fx = p.effekte.map((x) => abilityText(this.c, x)).filter(Boolean);
-        const imm = p.immun.length ? `Immun: ${joinDe(p.immun.map((a) => DMG_NAME[a]))}.` : "Keine feste Immunität.";
-        const res = p.resistent.length ? ` Halber Schaden durch ${joinDe(p.resistent.map((a) => DMG_NAME[a]))}.` : "";
+        const imm = p.immun.length ? fill(W.phaseImmun, { arten: joinDe(p.immun.map((a) => DMG_NAME[a])) }) : W.phaseOhneImmun;
+        const res = p.resistent.length ? " " + fill(W.phaseHalb, { arten: joinDe(p.resistent.map((a) => DMG_NAME[a])) }) : "";
         out.push(h("section", { class: "wb-phase" },
-          h("h5", {}, h("span", { class: "wb-phase-n", text: String(i + 1) }), p.name, h("small", { text: i === 0 ? "volle Hülle" : `unter ${Math.round(p.ab * 100)} %` })),
+          h("h5", {}, h("span", { class: "wb-phase-n", text: String(i + 1) }), p.name, h("small", { text: i === 0 ? W.phaseVoll : fill(W.phaseUnter, { p: Math.round(p.ab * 100) }) })),
           h("p", { text: imm + res }),
           fx.length ? h("ul", { class: "wb-tips" }, ...fx.map((t) => h("li", { text: t }))) : null,
         ));
@@ -331,7 +378,7 @@ export class Werkbuch {
       head(glyph, DMG_NAME[a], "Schadensart"),
       h("p", { text: DMG_INFO[a] }),
       h("h4", { class: "wb-sub", html: icon("immun") + "<span>Prallt ab an</span>" }),
-      h("p", { text: immune.length ? names(immune) : "Kein gewöhnlicher Rostling ist immun." }),
+      h("p", { text: immune.length ? names(immune) : W.keinImmun }),
     ];
     if (resist.length) out.push(h("h4", { class: "wb-sub", text: "Halber Schaden bei" }), h("p", { text: names(resist) }));
     out.push(h("h4", { class: "wb-sub", text: "Deine Türme mit dieser Art" }), h("p", { text: towers.length ? joinDe(towers.map((t) => t.name)) : "Noch keiner freigeschaltet." }));
@@ -356,8 +403,11 @@ export class Werkbuch {
     }
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: inTabs ? 0 : cols, ArrowUp: inTabs ? 0 : -cols, Home: -999, End: 999 };
     if (!(e.key in step) || step[e.key] === 0) return;
-    e.preventDefault();
+    // Am Rand der Liste verlässt der Fokus sie (weiter in `ui/pfeiltasten.ts`)
+    const quer = inList && ((e.key === "ArrowLeft" && i % cols === 0) || (e.key === "ArrowRight" && i % cols === cols - 1));
     const j = Math.max(0, Math.min(items.length - 1, i + step[e.key]));
+    if (e.key.startsWith("Arrow") && (quer || i + step[e.key] < 0 || i + step[e.key] >= items.length)) return;
+    e.preventDefault();
     items[j].click();
   }
 }
@@ -376,8 +426,8 @@ export class WerkbuchScreen {
   private book: Werkbuch;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); this.back(); } };
 
-  constructor(parent: HTMLElement, c: Content, private back: () => void) {
-    this.book = new Werkbuch(c, back);
+  constructor(parent: HTMLElement, c: Content, private back: () => void, focus?: BookFocus) {
+    this.book = new Werkbuch(c, back, { focus });
     this.el = h("div", { class: "screen wb-screen" }, this.book.el);
     parent.append(this.el);
     window.addEventListener("keydown", this.onKey);

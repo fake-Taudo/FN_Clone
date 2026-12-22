@@ -12,8 +12,25 @@ import {
 } from "@sim/net/protocol";
 import { validCommand } from "./validate";
 
+/**
+ * WebSocket-Rahmen (RFC 6455) für eine unmaskierte Binärnachricht vom Server: Kopf und Daten in einem Stück.
+ * Alle im Raum bekommen dieselben Bytes. So wird der Rahmen einmal gebaut und je Spieler mit einem einzigen Schreibaufruf verschickt.
+ */
+export function binaerRahmen(d: Uint8Array): Uint8Array {
+  const n = d.length, kopf = n < 126 ? 2 : n < 65536 ? 4 : 10;
+  const r = new Uint8Array(kopf + n);
+  r[0] = 0x82;
+  if (kopf === 2) r[1] = n;
+  else if (kopf === 4) { r[1] = 126; r[2] = n >> 8; r[3] = n & 255; }
+  else { r[1] = 127; new DataView(r.buffer).setBigUint64(2, BigInt(n)); }
+  r.set(d, kopf);
+  return r;
+}
+
 export interface Conn {
   send(data: string | Uint8Array): void;
+  /** Fertig gerahmte Binärnachricht direkt schreiben (ein Rahmen für alle im Raum); fehlt sie, geht es über `send`. */
+  sendRahmen?(rahmen: Uint8Array): void;
   close(code: number, reason: string): void;
   /** Noch nicht gesendete Bytes (Gegendruck). */
   readonly buffered: number;
@@ -277,6 +294,7 @@ export class Room {
     if (!players.length) return;
     const info: StartInfo = { mapId: this.settings.map, modeId: this.settings.mode, runSeed: this.seed(), beute: this.settings.beute, players: players.map(({ id, name, farbe }) => ({ id, name, farbe })) };
     this.sim = new SimHost(this.c, { mapId: info.mapId, modeId: info.modeId, runSeed: info.runSeed, beute: info.beute, players });
+    this.sim.puffer = {}; // jedes Bild wird sofort kodiert
     for (const m of this.members) if (m.status !== "da") this.sim.game.setActive(m.id, false);
     this.enc = new SnapEncoder(this.c);
     this.enc.encode(this.sim.snapshot());
@@ -303,10 +321,12 @@ export class Room {
       if (g.phase === "kampf" && this.lastPhase !== "kampf") { for (const m of this.members) m.ready = false; this.broadcastRoom(); }
       this.lastPhase = g.phase;
       const bytes = this.enc.encode(this.sim.snapshot());
+      let rahmen: Uint8Array | null = null;
       for (const m of this.members) {
         if (!m.conn || !m.synced) continue;
         if (m.conn.buffered > MAX_BUFFERED) { const c = m.conn; this.disconnected(m, c, now); c.close(1013, "Zu langsam"); continue; }
-        m.conn.send(bytes);
+        if (m.conn.sendRahmen) m.conn.sendRahmen((rahmen ??= binaerRahmen(bytes)));
+        else m.conn.send(bytes);
         this.bytesOut += bytes.length;
       }
       if (g.phase === "sieg" || g.phase === "niederlage") {

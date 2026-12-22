@@ -1,6 +1,6 @@
 // Ping-Radialmenü (12.3): langes Drücken auf freie Fläche, Alt+Klick oder Mittelklick öffnet drei Marker im Kreis.
 import { MARK_KINDS, MARK_TEXT, type MarkKind } from "@sim/net/protocol";
-import { button, h } from "./dom";
+import { button, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 
 const MARK_ICON: Record<MarkKind, string> = { achtung: "achtung", bauen: "bauen", hilfe: "hilfe" };
@@ -33,7 +33,7 @@ export class PingMenu {
     this.el.style.left = Math.max(pad, Math.min(window.innerWidth - pad, clientX)) + "px";
     this.el.style.top = Math.max(pad, Math.min(window.innerHeight - pad, clientY)) + "px";
     this.el.hidden = false;
-    this.el.classList.remove("show"); void this.el.offsetWidth; this.el.classList.add("show");
+    neuStarten(this.el, "show");
     (this.el.querySelector("button") as HTMLButtonElement | null)?.focus({ preventScroll: true });
   }
 

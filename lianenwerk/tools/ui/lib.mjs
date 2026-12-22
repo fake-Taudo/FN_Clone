@@ -3,12 +3,15 @@
 // Playwright kommt aus den devDependencies (feste Version, lädt keine Browser nach). Wer einen eigenen
 // Chromium nutzen will, setzt LW_CHROMIUM auf dessen Pfad.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+/** Profilfeld „gesehen“ für Testprofile: keine Abzeichen und kein Fenster „Neu in dieser Version“. */
+export const GESEHEN = { buch: 99, frei: [], neuigkeiten: JSON.parse(readFileSync(join(ROOT, "data/texts.de.json"), "utf8")).ui.neuigkeiten.stand };
 export const SHOTS = join(ROOT, "tests", "screenshots");
 const require = createRequire(join(ROOT, "package.json"));
 
@@ -47,6 +50,8 @@ async function waitHttp(url, ms) {
 }
 
 const procs = [];
+// Bricht ein Skript mit einem Fehler ab, bleibt sonst der Vorschau-Server auf seinem Port zurück
+process.on("exit", () => { for (const p of procs) { p.stopping = true; p.kill(); } });
 function run(cmd, argv, env = {}) {
   const p = spawn(cmd, argv, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -94,14 +99,21 @@ export function watch(page, tag, log, allow = null) {
   page.on("crash", () => log.errors.push(`${tag}: Seite abgestürzt`));
 }
 
-/** Bildschirmpunkt einer Rasterposition (Spielfeld 32 × 18 Zellen über `.stage`). */
+/** Bildschirmpunkt einer Rasterposition. Das Feld (32 × 18 Zellen) ist die erste Ebene in `.stage`; daneben liegt nur gezeichnete Landschaft. */
 export async function cellToClient(page, x, y) {
-  const r = await page.$eval(".stage", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
+  const r = await page.$eval(".stage canvas", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
   return [r.l + (x / 32) * r.w, r.t + (y / 18) * r.h];
 }
 
 export async function kerne(page) {
   return page.$eval(".pill-kerne .num", (e) => parseInt(e.textContent.replace(/\D/g, ""), 10));
+}
+
+/** Wie `kerne`, wartet aber, bis die Zahl steht: Sie rollt nach jedem Kauf und Verdienst. Höchstens 3 s, denn in einer Runde kommt laufend etwas dazu. */
+export async function kerneRuhig(page) {
+  let neu = await kerne(page);
+  for (let alt = -1, gleich = 0, t = 0; gleich < 2 && t < 3000; t += 90) { await page.waitForTimeout(90); alt = neu; neu = await kerne(page); gleich = alt === neu ? gleich + 1 : 0; }
+  return neu;
 }
 
 export function ensureShots() { mkdirSync(SHOTS, { recursive: true }); }
@@ -116,4 +128,17 @@ export function rng(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** Filter der Bauleiste öffnen (seitlich scrollende Chips, in jeder Bildschirmklasse gleich). */
+export async function reiter(page, name) {
+  await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
+}
+
+/** Was Banane und Geldsack im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */
+export function plantageWerte(modus = "leicht") {
+  const lies = (f) => JSON.parse(readFileSync(join(ROOT, "data", f), "utf8"));
+  const t = lies("towers.json").tuerme.find((x) => x.id === "T28"), m = lies("modes.json").modi.find((x) => x.id === modus);
+  const bank = t.pfade.A[0].effekte.find((e) => e.spezial === "bank").param.auszahlung;
+  return { banane: Math.round(t.angriff.spezial.plantage.wert * m.kerneFaktor), sack: Math.round(bank * m.kerneFaktor) };
 }

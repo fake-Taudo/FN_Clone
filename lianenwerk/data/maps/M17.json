@@ -5,9 +5,9 @@
   "stil": "schrott",
   "schwierigkeit": "experte",
   "level": 39,
-  "beschreibung": "Ein Berg aus ausrangierten Rostlingen und Maschinenteilen. Viel Metall, wenig Platz, und mittendrin ein alter Magnetkran.",
+  "beschreibung": "Hier landen abgestürzte Ballons: Fetzen, Gondeln und verbogene Ankermasten. Viel Gerümpel, wenig Platz, und mittendrin ein alter Magnetkran.",
   "rankaSatz": "Die besten Plätze liegen unter teurem Schrott. Zieht der Kran, staut sich alles!",
-  "besonderheit": "Magnetkran: Alle 70 s zieht der Kran 8 s lang alle Rostlinge in Radius 2 um 1,5 Zellen zurück (Warnung 3 s vorher, Bosse nur halb so weit). 4 teure Schrottberge blockieren die besten Bauplätze.",
+  "besonderheit": "Magnetkran: Alle 70 s zieht der Kran 8 s lang alle Ballons in Radius 2 um 1,5 Zellen zurück (Warnung 3 s vorher, Bosse nur halb so weit). 4 teure Fetzenhaufen blockieren die besten Bauplätze.",
   "palette": {
     "boden": "#5A4E4A",
     "bodenDunkel": "#2B2D42",
@@ -89,7 +89,7 @@
     {
       "id": "h1",
       "typ": "schrottberg",
-      "name": "Schrottberg",
+      "name": "Fetzenhaufen",
       "position": [5.5, 11.5],
       "radius": 0.9,
       "preis": 2500
@@ -97,7 +97,7 @@
     {
       "id": "h2",
       "typ": "schrottberg",
-      "name": "Schrottberg",
+      "name": "Fetzenhaufen",
       "position": [25.5, 7.5],
       "radius": 0.9,
       "preis": 2050
@@ -105,7 +105,7 @@
     {
       "id": "h3",
       "typ": "schrottberg",
-      "name": "Schrottberg",
+      "name": "Fetzenhaufen",
       "position": [6.5, 7.5],
       "radius": 0.9,
       "preis": 1650
@@ -113,7 +113,7 @@
     {
       "id": "h4",
       "typ": "schrottberg",
-      "name": "Schrottberg",
+      "name": "Fetzenhaufen",
       "position": [11.5, 7],
       "radius": 0.9,
       "preis": 1200
@@ -121,7 +121,7 @@
     {
       "id": "h5",
       "typ": "motorblock",
-      "name": "Motorblock",
+      "name": "Propellermotor",
       "position": [29.8, 2.9],
       "radius": 0.7,
       "preis": 800
@@ -129,7 +129,7 @@
     {
       "id": "h6",
       "typ": "motorblock",
-      "name": "Motorblock",
+      "name": "Propellermotor",
       "position": [17.9, 6.9],
       "radius": 0.7,
       "preis": 700
@@ -137,7 +137,7 @@
     {
       "id": "h7",
       "typ": "motorblock",
-      "name": "Motorblock",
+      "name": "Propellermotor",
       "position": [8.9, 16.1],
       "radius": 0.7,
       "preis": 600
@@ -145,7 +145,7 @@
     {
       "id": "h8",
       "typ": "motorblock",
-      "name": "Motorblock",
+      "name": "Propellermotor",
       "position": [11.9, 1.9],
       "radius": 0.7,
       "preis": 500
@@ -153,7 +153,7 @@
     {
       "id": "h9",
       "typ": "reifen",
-      "name": "Reifenstapel",
+      "name": "Ballastsäcke",
       "position": [1.6, 4.6],
       "radius": 0.6,
       "preis": 400
@@ -161,7 +161,7 @@
     {
       "id": "h10",
       "typ": "reifen",
-      "name": "Reifenstapel",
+      "name": "Ballastsäcke",
       "position": [25.2, 9.6],
       "radius": 0.6,
       "preis": 350
@@ -169,7 +169,7 @@
     {
       "id": "h11",
       "typ": "reifen",
-      "name": "Reifenstapel",
+      "name": "Ballastsäcke",
       "position": [15, 2.6],
       "radius": 0.6,
       "preis": 250
@@ -177,7 +177,7 @@
     {
       "id": "h12",
       "typ": "oelfass",
-      "name": "Ölfass",
+      "name": "Gasfass",
       "position": [19.3, 11.4],
       "radius": 0.55,
       "preis": 200
@@ -185,7 +185,7 @@
     {
       "id": "h13",
       "typ": "oelfass",
-      "name": "Ölfass",
+      "name": "Gasfass",
       "position": [1.8, 14.6],
       "radius": 0.55,
       "preis": 200
@@ -193,7 +193,7 @@
     {
       "id": "h14",
       "typ": "oelfass",
-      "name": "Ölfass",
+      "name": "Gasfass",
       "position": [20.1, 8.3],
       "radius": 0.55,
       "preis": 150

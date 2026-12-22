@@ -1,6 +1,8 @@
 // Effektkatalog (14.3): Oberfläche, Türme, Gegner, Umwelt, Meta. Jeder Klang ist eine kleine Rechenvorschrift.
 import { PRIO } from "./mix";
 import type { Synth } from "./synth";
+import { BALLON_SFX, zeppelinLoop } from "./ballonSfx";
+import { BANANEN_SFX, PENTA, marimba } from "./bananenSfx";
 
 export interface SfxParams {
   /** Tonhöhen-Faktor (Zufall ±4 %, bei Hüllen nach Farbe). */
@@ -18,6 +20,10 @@ export interface SfxDef {
   gain?: number;
   /** Gemeinsame Ratengrenze für ähnliche Klänge. */
   group?: string;
+  /** Eigene Ratengrenze statt 6 je Sekunde (Platzer: 6 je 40 ms). */
+  rate?: { max: number; window: number };
+  /** Was über der Grenze liegt, wird gesammelt und als dieser Klang nachgereicht (param = Anzahl). */
+  overflow?: string;
   /** Ohne Zufallstonhöhe (Melodien, Fanfaren). */
   exact?: boolean;
   /** Ohne Panorama (Oberfläche, Meta). */
@@ -30,9 +36,6 @@ export interface SfxDef {
 type Fn = SfxDef["fn"];
 const ui = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "ui", prio: PRIO.ui, dur, center: true, fn, ...more });
 const fx = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "effekte", prio: PRIO.normal, dur, fn, ...more });
-
-/** Pentatonische Reihe für Glitzer, Münzen und Fanfaren (Frequenzverhältnisse, nichts Vorgegebenes). */
-const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3, 10 / 3, 4];
 
 // ---------------------------------------------------------------- Oberfläche
 
@@ -56,18 +59,32 @@ const UI: Record<string, SfxDef> = {
     s.tone(lp, t, { wave: "triangle", f: 230 * p.pitch, f2: 170 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.4 });
     return s.tone(lp, t, { wave: "sine", f: 115 * p.pitch, f2: 88 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.25 });
   }, { group: "ui_fehler" }),
-  // Münzklimpern
-  ui_kauf: ui(0.3, (s, o, t, p) => {
+  // Gesperrt: dumpfes, trockenes „Tock“ wie auf Holz
+  ui_gesperrt: ui(0.14, (s, o, t, p) => {
+    const lp = s.filter("lowpass", 1100, 0.8, o);
+    s.hiss(lp, t, { type: "bandpass", f: 480, q: 2, dur: 0.03, a: 0.001, d: 0.028, peak: 0.22 });
+    return s.tone(lp, t, { wave: "triangle", f: 190 * p.pitch, f2: 140 * p.pitch, glide: 0.05, dur: 0.12, a: 0.001, d: 0.11, peak: 0.42 });
+  }, { group: "ui_fehler" }),
+  // Fähigkeit wieder bereit: zarte Glocke, zwei Teiltöne, lang ausklingend
+  ui_bereit: ui(0.8, (s, o, t, p) => {
+    s.tone(o, t, { f: 1174.66 * p.pitch, dur: 0.7, a: 0.002, d: 0.68, peak: 0.11 });
+    s.tone(o, t, { f: 1174.66 * 2.76 * p.pitch, dur: 0.25, a: 0.001, d: 0.24, peak: 0.03 });
+    return s.tone(o, t + 0.09, { f: 1760 * p.pitch, dur: 0.65, a: 0.002, d: 0.63, peak: 0.07 });
+  }, { prio: PRIO.leise, group: "ui_bereit" }),
+  // Kaufen: Marimba-Glissando aufwärts (vier schnelle Schläge in der Pentatonik)
+  ui_kauf: ui(0.45, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 3; i++) end = s.fm(o, t + i * 0.045 + p.r() * 0.01, { f: (2100 + p.r() * 900) * p.pitch, ratio: 2.4, index: 1.5, index2: 0.05, dur: 0.16, a: 0.001, d: 0.15, peak: 0.12 });
+    for (let i = 0; i < 4; i++) end = marimba(s, o, t + i * 0.042, 523.25 * PENTA[i + 2] * p.pitch, 0.2 + i * 0.02, i === 3 ? 0.34 : 0.2);
     return end;
   }, { group: "ui_kauf" }),
-  // Münzfluss rückwärts: anschwellend, fallend
-  ui_verkauf: ui(0.4, (s, o, t, p) => {
+  // Verkaufen: dasselbe Glissando abwärts, etwas tiefer
+  ui_verkauf: ui(0.5, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 5; i++) end = s.tone(o, t + i * 0.05, { f: (3000 - i * 330) * p.pitch, dur: 0.09, a: 0.06, d: 0.02, peak: 0.08 });
+    for (let i = 0; i < 5; i++) end = marimba(s, o, t + i * 0.045, 392 * PENTA[6 - i] * p.pitch, 0.2 - i * 0.012, i === 4 ? 0.38 : 0.2);
     return end;
   }, { group: "ui_kauf" }),
+  // Verdienen: kleiner Marimba-Ton. param = Stufe in der Serie (0–4), jede Stufe einen Pentatonik-Schritt höher.
+  ui_bananen: ui(0.3, (s, o, t, p) => marimba(s, o, t, 659.25 * PENTA[Math.max(0, Math.min(6, Math.round(p.param)))] * p.pitch, 0.22, 0.26), { group: "ui_bananen" }),
   ui_auf: ui(0.2, (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 400, f2: 1600, q: 1.2, dur: 0.16, a: 0.04, d: 0.12, peak: 0.1 });
     return s.tone(o, t, { f: 480 * p.pitch, f2: 760 * p.pitch, glide: 0.12, dur: 0.15, a: 0.01, d: 0.13, peak: 0.12 });
@@ -244,6 +261,12 @@ const TOWER_SHOT: Record<string, Fn> = {
     for (let i = 0; i < 3; i++) end = s.tone(o, t + 0.05 + i * 0.05, { f: (240 + i * 60) * p.pitch, f2: (500 + i * 80) * p.pitch, glide: 0.04, dur: 0.05, a: 0.003, d: 0.045, peak: 0.08 });
     return end;
   },
+  // Bananenplantage (schießt nicht): Blätterrascheln, dann „Plopp“ auf Holz
+  T28: (s, o, t, p) => {
+    s.hiss(o, t, { type: "bandpass", f: 2400, f2: 1300, q: 1.2, dur: 0.16, a: 0.03, d: 0.12, peak: 0.1 });
+    s.tone(o, t + 0.1, { f: 620 * p.pitch, f2: 390 * p.pitch, glide: 0.03, dur: 0.12, a: 0.001, d: 0.11, peak: 0.34 });
+    return s.tone(o, t + 0.1, { wave: "triangle", f: 1480 * p.pitch, dur: 0.05, a: 0.001, d: 0.045, peak: 0.1 });
+  },
 };
 
 export const TOWER_IDS = Object.keys(TOWER_SHOT);
@@ -306,38 +329,17 @@ Object.assign(TOWERS, {
     s.tone(o, t, { f: 660 * p.pitch, dur: 0.2, a: 0.002, d: 0.19, peak: 0.14 });
     return s.tone(o, t + 0.1, { f: 880 * p.pitch, dur: 0.3, a: 0.002, d: 0.28, peak: 0.14 });
   }),
-  kerne_senden: fx(0.5, (s, o, t, p) => {
+  // Bananen senden: Marimba-Dreiklang aufwärts, der letzte Ton klingt aus
+  kerne_senden: fx(0.6, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 4; i++) end = s.fm(o, t + i * 0.06, { f: 1600 * PENTA[i] * p.pitch, ratio: 2.4, index: 1.2, dur: 0.15, a: 0.001, d: 0.14, peak: 0.08 });
+    for (let i = 0; i < 4; i++) end = marimba(s, o, t + i * 0.06, 587.33 * PENTA[i * 2 % 7] * p.pitch, 0.18, i === 3 ? 0.45 : 0.22);
     return end;
   }, { center: true }),
 });
 
 // ---------------------------------------------------------------- Gegner
 
-const HULL: Fn[] = [
-  (s, o, t, p) => {
-    s.tone(o, t, { f: 950 * p.pitch, f2: 320 * p.pitch, glide: 0.05, dur: 0.06, a: 0.001, d: 0.055, peak: 0.16 });
-    return s.hiss(o, t, { type: "bandpass", f: 2500 * p.pitch, q: 1.5, dur: 0.025, a: 0.001, d: 0.02, peak: 0.1 });
-  },
-  (s, o, t, p) => s.fm(o, t, { f: 1300 * p.pitch, ratio: 1.73, index: 1.6, dur: 0.07, a: 0.001, d: 0.065, peak: 0.1 }),
-  (s, o, t, p) => {
-    s.hiss(o, t, { type: "bandpass", f: 1800 * p.pitch, q: 3, dur: 0.04, a: 0.001, d: 0.035, peak: 0.16 });
-    return s.tone(o, t, { wave: "triangle", f: 620 * p.pitch, dur: 0.05, a: 0.001, d: 0.045, peak: 0.08 });
-  },
-];
-
 const ENEMY: Record<string, SfxDef> = {
-  huelle_1: fx(0.08, HULL[0], { prio: PRIO.leise, group: "huelle", gain: 0.7 }),
-  huelle_2: fx(0.08, HULL[1], { prio: PRIO.leise, group: "huelle", gain: 0.7 }),
-  huelle_3: fx(0.08, HULL[2], { prio: PRIO.leise, group: "huelle", gain: 0.7 }),
-  // Zerstören: Pop + klappernde Zahnräder
-  zerstoeren: fx(0.3, (s, o, t, p) => {
-    s.tone(o, t, { f: 700 * p.pitch, f2: 180 * p.pitch, glide: 0.07, dur: 0.08, a: 0.001, d: 0.075, peak: 0.25 });
-    let end = t;
-    for (let i = 0; i < 4; i++) end = s.tone(o, t + 0.04 + i * 0.03, { wave: "square", f: (2100 - i * 260) * p.pitch, dur: 0.012, a: 0.0005, d: 0.01, peak: 0.06 });
-    return end;
-  }, { group: "zerstoeren" }),
   // Durchbruch: der Herzbaum ächzt
   durchbruch: fx(0.7, (s, o, t, p) => {
     const lp = s.filter("lowpass", 700, 1.5, o);
@@ -354,34 +356,6 @@ const ENEMY: Record<string, SfxDef> = {
     lfo.start(t); lfo.stop(t + 0.5);
     return s.tone(g, t, { f: 2900 * p.pitch, dur: 0.45, a: 0.08, d: 0.37, peak: 0.05 });
   }, { prio: PRIO.leise, group: "tarn" }),
-  schild: fx(0.5, (s, o, t, p) => s.fm(o, t, { f: 330 * p.pitch, ratio: 2, index: 0.6, dur: 0.45, a: 0.08, d: 0.37, peak: 0.12 }), { group: "schild" }),
-  heilung: fx(0.3, (s, o, t, p) => {
-    s.tone(o, t, { f: 1320 * p.pitch, dur: 0.25, a: 0.002, d: 0.24, peak: 0.08 });
-    return s.tone(o, t + 0.05, { f: 1980 * p.pitch, dur: 0.22, a: 0.002, d: 0.2, peak: 0.05 });
-  }, { prio: PRIO.leise, group: "heilung" }),
-  sprung: fx(0.3, (s, o, t, p) => s.tone(o, t, { wave: "triangle", f: 190 * p.pitch, f2: 520 * p.pitch, glide: 0.12, dur: 0.22, a: 0.004, d: 0.21, peak: 0.16 }), { group: "sprung" }),
-  boss_intro: fx(2.6, (s, o, t, p) => {
-    const lp = s.filter("lowpass", 500, 1, o);
-    lp.frequency.setValueAtTime(250, t);
-    lp.frequency.exponentialRampToValueAtTime(1400, t + 1.8);
-    for (const det of [-9, 0, 9]) s.tone(lp, t, { wave: "sawtooth", f: 55 * p.pitch, detune: det, dur: 2.2, a: 0.5, d: 0.3, s: 0.8, r: 0.5, peak: 0.16 });
-    for (let i = 0; i < 3; i++) s.tone(o, t + 0.2 + i * 0.45, { f: 85, f2: 50, glide: 0.25, dur: 0.5, a: 0.003, d: 0.48, peak: 0.6 });
-    return s.hiss(o, t, { type: "bandpass", f: 300, f2: 3000, q: 1, dur: 2.2, a: 1.6, d: 0.5, peak: 0.1 });
-  }, { prio: PRIO.top, duck: true, center: true, exact: true }),
-  phasenwechsel: fx(1.4, (s, o, t, p) => {
-    s.fm(o, t, { f: 98 * p.pitch, ratio: 1.4, index: 3, index2: 0.2, dur: 1.3, a: 0.003, d: 1.28, peak: 0.25 });
-    return s.tone(s.filter("lowpass", 2000, 2, o), t, { wave: "sawtooth", f: 400, f2: 1400, glide: 0.5, dur: 0.6, a: 0.05, d: 0.55, peak: 0.08 });
-  }, { prio: PRIO.top, center: true }),
-  boss_tod: fx(2.4, (s, o, t, p) => {
-    s.tone(o, t, { f: 120 * p.pitch, f2: 28, glide: 1.2, dur: 1.4, a: 0.003, d: 1.38, peak: 0.8 });
-    s.hiss(o, t, { type: "lowpass", f: 2400, f2: 150, q: 0.7, dur: 1.8, a: 0.003, d: 1.78, peak: 0.45 });
-    let end = t;
-    for (let i = 0; i < 10; i++) end = s.tone(o, t + 0.3 + i * 0.09 + p.r() * 0.04, { wave: "square", f: (2400 - i * 160) * p.pitch, dur: 0.015, a: 0.0005, d: 0.013, peak: 0.07 });
-    s.fm(o, t + 0.1, { f: 196, ratio: 1.4, index: 2, index2: 0.1, dur: 2, a: 0.003, d: 1.98, peak: 0.15 });
-    return Math.max(end, t + 2.1);
-  }, { prio: PRIO.top, center: true, exact: true }),
-  // Immun-Ping: dumpfer „Tink“
-  immun: fx(0.15, (s, o, t, p) => s.fm(s.filter("lowpass", 1400, 0.7, o), t, { f: 520 * p.pitch, ratio: 2.7, index: 1, dur: 0.12, a: 0.001, d: 0.115, peak: 0.16 }), { prio: PRIO.leise, group: "immun" }),
   frost: fx(0.4, (s, o, t, p) => {
     let end = t;
     for (let i = 0; i < 5; i++) end = s.hiss(o, t + i * 0.04 + p.r() * 0.02, { type: "highpass", f: 5000, q: 1, dur: 0.02, a: 0.001, d: 0.018, peak: 0.08 });
@@ -396,7 +370,6 @@ const ENEMY: Record<string, SfxDef> = {
   }, { group: "frost" }),
   rost: fx(0.5, (s, o, t, p) => s.hiss(o, t, { type: "bandpass", f: 3000 * p.pitch, q: 2, dur: 0.45, a: 0.02, d: 0.42, peak: 0.12, rate: 0.6 }), { group: "rost" }),
   stoss: fx(0.3, (s, o, t, p) => s.hiss(o, t, { type: "lowpass", f: 700 * p.pitch, f2: 250, q: 1, dur: 0.22, a: 0.03, d: 0.18, peak: 0.18 }), { group: "stoss" }),
-  abgelenkt: fx(0.3, (s, o, t, p) => s.fm(o, t, { f: 2600 * p.pitch, ratio: 1.33, index: 1.2, dur: 0.25, a: 0.001, d: 0.24, peak: 0.08 }), { group: "abgelenkt" }),
   panzerwechsel: fx(0.6, (s, o, t, p) => {
     s.tone(o, t, { wave: "triangle", f: 330 * p.pitch, f2: 440 * p.pitch, glide: 0.3, dur: 0.5, a: 0.02, d: 0.48, peak: 0.12 });
     return s.tone(o, t, { wave: "triangle", f: 466 * p.pitch, f2: 622 * p.pitch, glide: 0.3, dur: 0.5, a: 0.02, d: 0.48, peak: 0.1 });
@@ -490,15 +463,6 @@ const WORLD: Record<string, SfxDef> = {
     [1, 5 / 4, 3 / 2, 2].forEach((k, i) => { end = s.tone(o, t + i * 0.09, { wave: "triangle", f: 784 * k, dur: 0.25, a: 0.002, d: 0.24, peak: 0.12 }); });
     return end;
   }, { prio: PRIO.wichtig, center: true, exact: true }),
-  boss_warnung: fx(1.6, (s, o, t) => {
-    let end = t;
-    for (let i = 0; i < 3; i++) {
-      const bp = s.filter("bandpass", 900, 2, o);
-      s.tone(bp, t + i * 0.5, { wave: "square", f: 466, dur: 0.22, a: 0.01, d: 0.05, s: 0.8, r: 0.05, peak: 0.2 });
-      end = s.tone(bp, t + i * 0.5 + 0.24, { wave: "square", f: 349, dur: 0.22, a: 0.01, d: 0.05, s: 0.8, r: 0.05, peak: 0.2 });
-    }
-    return end;
-  }, { prio: PRIO.top, center: true, exact: true }),
   countdown: fx(0.1, (s, o, t, p) => s.tone(o, t, { f: p.param > 0 ? 1320 : 880, dur: 0.07, a: 0.001, d: 0.065, peak: 0.2 }), { prio: PRIO.wichtig, center: true, exact: true, group: "countdown" }),
   karte_warnung: fx(0.7, (s, o, t) => {
     s.tone(o, t, { wave: "triangle", f: 622, dur: 0.18, a: 0.01, d: 0.17, peak: 0.16 });
@@ -506,7 +470,7 @@ const WORLD: Record<string, SfxDef> = {
   }, { prio: PRIO.wichtig, center: true, exact: true }),
 };
 
-export const SFX: Record<string, SfxDef> = { ...UI, ...TOWERS, ...ENEMY, ...WORLD };
+export const SFX: Record<string, SfxDef> = { ...UI, ...TOWERS, ...ENEMY, ...BALLON_SFX, ...BANANEN_SFX, ...WORLD };
 
 /**
  * Laufende Umweltklänge (Schleifen). Pegel steuert das Spiel (Kartenregel aktiv, Thema der Karte).
@@ -582,6 +546,8 @@ export const LOOPS: Record<string, LoopDef> = {
       return () => { const t = s.ctx.currentTime + 0.3; o.stop(t); o2.stop(t); l.stop(t); };
     },
   },
+  // Wächter-Zeppeline und Luftschiffe: Brummen mit Propellerschlag, solange einer fliegt
+  zeppelin: { gain: 0.09, make: zeppelinLoop },
   // Drohnen-Schwarm: Rotorsummen
   drohnen: {
     gain: 0.035,

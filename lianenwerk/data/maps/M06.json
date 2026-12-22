@@ -6,8 +6,8 @@
   "schwierigkeit": "mittel",
   "level": 8,
   "beschreibung": "Eine türkise Lagune mit Inselchen und Stegen. Der Weg läuft über Holzstege durch das Wasser und teilt sich an einer Insel.",
-  "rankaSatz": "Die Strömung schiebt die Rostlinge über die Stege. Bau auf den Inseln!",
-  "besonderheit": "Strömung: Auf den Stegen sind Rostlinge 10 % schneller. Bunte Pfeile zeigen die Strömung. Eine Weiche teilt den Weg.",
+  "rankaSatz": "Die Strömung schiebt die Ballons über die Stege. Bau auf den Inseln!",
+  "besonderheit": "Strömung: Auf den Stegen sind Ballons 10 % schneller. Bunte Pfeile zeigen die Strömung. Eine Weiche teilt den Weg.",
   "palette": {
     "boden": "#E8D9A8",
     "bodenDunkel": "#CDB97E",

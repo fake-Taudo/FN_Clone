@@ -42,7 +42,7 @@ describe("Texte", () => {
     expect(errs).toMatch(/Boss-Vorwarnung für B3/);
     expect(errs).toMatch(/unbekanntes Icon „gibtsnicht“/);
     expect(allSprueche(t).length).toBeLessThan(MIN_SPRUECHE);
-    expect(errs).toMatch(/Ranka-Sprüche, mindestens 80/);
+    expect(errs).toContain(`Ranka-Sprüche, mindestens ${MIN_SPRUECHE}`);
   });
 
   it("Upgrade-Texte enden mit der berechneten Zahlenänderung", () => {
@@ -51,9 +51,9 @@ describe("Texte", () => {
     const t01 = d.towers.tuerme[0] as TowerDef;
     expect(upgradeNote(t01, "A", 1)).toBe("(Durchschlag 2 → 4)");
     expect(t01.pfade.A[0].text.endsWith("(Durchschlag 2 → 4)")).toBe(true);
-    expect(upgradeBaseText(t01.pfade.A[0].text)).toBe("Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2.");
+    expect(upgradeBaseText(t01.pfade.A[0].text)).toBe("Geschliffene Kiesel durchschlagen 4 Ballons statt 2.");
     const d2 = clone(d);
-    d2.towers.tuerme[0].pfade.A[0].text = "Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2. (Durchschlag 2 → 5)";
+    d2.towers.tuerme[0].pfade.A[0].text = "Geschliffene Kiesel durchschlagen 4 Ballons statt 2. (Durchschlag 2 → 5)";
     expect(validateData(d2).errors.join("\n")).toMatch(/T01A1: Upgrade-Text ohne passende Zahlenänderung/);
   });
 
@@ -62,7 +62,7 @@ describe("Texte", () => {
     const by = (id: string) => tw.find((t) => t.id === id)!;
     const z = { A: 0, B: 0, C: 0 };
     expect(statDiff(by("T02"), z, { ...z, B: 1 }).map((r) => r.label)).toContain("Bremsen");
-    expect(statDiff(by("T01"), { ...z, A: 4 }, { ...z, A: 5 }).map((r) => r.label)).toEqual(expect.arrayContaining(["Ignoriert Dämpfung", "Volltreffer"]));
+    expect(statDiff(by("T01"), { ...z, A: 4 }, { ...z, A: 5 }).map((r) => r.label)).toEqual(expect.arrayContaining(["Ignoriert Polsterung", "Volltreffer"]));
     expect(statDiff(by("T10"), z, { ...z, B: 1 }).some((r) => r.key.startsWith("buff."))).toBe(true);
     expect(statDiff(by("T13"), { ...z, A: 4 }, { ...z, A: 5 }).some((r) => r.key === "bonus.boss" && r.nachher === "×1,5")).toBe(true);
   });

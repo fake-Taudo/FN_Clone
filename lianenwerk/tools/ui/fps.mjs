@@ -16,7 +16,7 @@ const mode = String(opt.modus ?? "schwer");
 const seconds = Number(opt.sekunden ?? 15);
 const log = { errors: [], warnings: [] };
 
-const base = await startGame({ url: opt.url, build: !!opt.build });
+const base = await startGame({ url: opt.url, build: !!opt.build, port: opt.port ? Number(opt.port) : undefined });
 // Bei einem Fehler den Vorschau-Server nicht liegen lassen
 process.on("uncaughtException", (e) => { console.error(e); stopAll(); process.exit(1); });
 process.on("unhandledRejection", (e) => { console.error(e); stopAll(); process.exit(1); });
@@ -38,7 +38,7 @@ async function overlay() {
     p95: num(/P95 ([\d.]+)/),
     tick: num(/Tick Ø ([\d.]+)/),
     ent: num(/Entitäten (\d+)/),
-    rost: num(/Rostlinge (\d+)/),
+    rost: num(/(?:Rostlinge|Ballons) (\d+)/), // alte und neue Anzeige (Teil 2)
     dpr: num(/Auflösung ≤ ([\d.]+)/),
   };
 }
@@ -49,7 +49,7 @@ async function measure(label) {
   const v = rows.filter((r) => Number.isFinite(r.fps));
   const mean = (k) => v.reduce((s, r) => s + r[k], 0) / Math.max(1, v.length);
   const res = { label, fps: mean("fps"), fpsMin: Math.min(...v.map((r) => r.fps)), avg: mean("avg"), p95: Math.max(...v.map((r) => r.p95)), tick: mean("tick"), ent: Math.max(...v.map((r) => r.ent)), rost: Math.max(...v.map((r) => r.rost)), dpr: v.length ? v[v.length - 1].dpr : NaN };
-  console.log(`  ${label.padEnd(22)} FPS Ø ${res.fps.toFixed(1)} (min ${res.fpsMin}) · Frame Ø ${res.avg.toFixed(1)} ms · P95 max ${res.p95.toFixed(1)} ms · Tick Ø ${res.tick.toFixed(2)} ms · bis ${res.ent} Entitäten (${res.rost} Rostlinge) · Auflösung zuletzt ≤ ${res.dpr}×`);
+  console.log(`  ${label.padEnd(22)} FPS Ø ${res.fps.toFixed(1)} (min ${res.fpsMin}) · Frame Ø ${res.avg.toFixed(1)} ms · P95 max ${res.p95.toFixed(1)} ms · Tick Ø ${res.tick.toFixed(2)} ms · bis ${res.ent} Entitäten (${res.rost} Ballons) · Auflösung zuletzt ≤ ${res.dpr}×`);
   return res;
 }
 
@@ -67,13 +67,13 @@ await page.waitForSelector(".perf-overlay");
 console.log(`Bildrate auf ${map} ${mode}, Pixel 7 quer, CPU-Drossel ×${throttle}:`);
 const out = [];
 out.push(await measure("Bauphase"));
-// Späte Runde: 44 Runden überspringen, Türme mit geschenkten Kernen auf freie Plätze, Runde starten
+// Späte Runde: 44 Runden überspringen, Türme mit geschenkten Bananen auf freie Plätze, Runde starten
 await dbg("Runde überspringen", 44);
-await dbg("+1000 Kerne", 12);
+await dbg("+1000", 12);
 const stage = await page.$eval(".stage", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
 const keys = ["q", "w", "e", "r", "t"];
 /** Offenes Fenster in der Partie (alles in .overlays außer Vignette, Bannern, Meldungen und Boss-Einblendung). */
-const windowOpen = ".overlays > :not(.vignette):not(.banner-wrap):not(.toast):not(.boss-intro)";
+const windowOpen = ".overlays > :not(.vignette):not(.banner-wrap):not(.toast):not(.meldungen):not(.boss-intro)";
 for (let i = 0; i < 60; i++) {
   await page.keyboard.press(keys[i % keys.length]);
   const x = stage.l + ((3 + (i * 7) % 26) / 32) * stage.w, y = stage.t + ((2 + (i * 5) % 14) / 18) * stage.h;
@@ -86,7 +86,7 @@ for (let i = 0; i < 60; i++) {
 await page.tap(".go-btn");
 await page.waitForTimeout(4000);
 out.push(await measure("späte Runde ×1"));
-await page.tap(".round-btn.speed"); await page.tap(".round-btn.speed");
+await page.tap(".go-btn.fight"); await page.tap(".go-btn.fight");
 out.push(await measure("späte Runde ×3"));
 await dbg("Boss sofort");
 await page.waitForTimeout(1500);

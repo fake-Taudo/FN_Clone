@@ -13,6 +13,8 @@ export interface LobbyConfig {
   /** 12.4: höchstens so viele Räume gleichzeitig. */
   maxRooms: number;
   clock: () => number;
+  /** Startwert einer neuen Partie (Zufall; der Last-Test gibt feste Werte vor). */
+  seed: () => number;
 }
 
 /** Eine Verbindung vor und nach dem Beitritt. */
@@ -28,7 +30,7 @@ export class Lobby {
   tickMs: number[] = [];
 
   constructor(readonly c: Content, cfg: Partial<LobbyConfig> = {}) {
-    this.cfg = { maxRooms: 200, clock: Date.now, ...cfg };
+    this.cfg = { maxRooms: 200, clock: Date.now, seed: () => randomInt(1, 2 ** 31 - 1), ...cfg };
   }
 
   private newCode(): string {
@@ -54,7 +56,7 @@ export class Lobby {
         const s = msg.settings;
         if (!this.c.map.has(s.map) || !this.c.mode.has(s.mode)) { fail("format"); return; }
         const code = this.newCode();
-        const r = new Room(code, this.c, { map: s.map, mode: s.mode, beute: s.beute }, now, () => randomInt(1, 2 ** 31 - 1));
+        const r = new Room(code, this.c, { map: s.map, mode: s.mode, beute: s.beute }, now, this.cfg.seed);
         this.rooms.set(code, r);
         const m = r.add(conn, cleanName(msg.name), msg.towers, now);
         if (typeof m === "string") { fail(m); return; }

@@ -3,35 +3,35 @@
  "ranka": {
   "ladetipps": [
    "Ranka schraubt noch an den Lianen …",
-   "Rostlinge sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
-   "Jede Hülle zahlt Kerne. Zerstören lohnt sich, Sparen nicht.",
-   "Ein Turm nah an einer Kurve sieht die Rostlinge doppelt so lange.",
+   "Ballons sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
+   "Jede geplatzte Schicht zahlt Bananen. Platzen lassen lohnt sich, Sparen nicht.",
+   "Ein Turm nah an einer Kurve sieht die Ballons doppelt so lange.",
    "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
-   "Getarnte Rostlinge sieht nur, wer Erkennung hat. Augen auf!",
+   "Getarnte Ballons sieht nur, wer Erkennung hat. Augen auf!",
    "Flieger lachen über Bodentürme. Nicht jeder Turm trifft in die Luft.",
    "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
-   "Ein Baumstumpf im Weg? Wegräumen kostet Kerne, schafft aber Platz.",
+   "Ein Baumstumpf im Weg? Wegräumen kostet Bananen, schafft aber Platz.",
    "Leertaste startet die Runde. F macht alles schneller.",
-   "Der Herzbaum spürt jeden Rostling, der durchkommt. Pass gut auf ihn auf.",
+   "Der Herzbaum spürt jeden Ballon, der landet. Pass gut auf ihn auf.",
    "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
    "Lieber drei gute Türme als zehn halbe.",
    "Grauwerk schickt die dicken Brocken später. Plan voraus!",
-   "Ein markierter Rostling bekommt mehr Schaden. Präzision zahlt sich aus.",
+   "Ein markierter Ballon bekommt mehr Schaden. Präzision zahlt sich aus.",
    "Verkaufen bringt nur einen Teil zurück. Überleg dir den Platz gut.",
-   "Wächter und Bosse zahlen eine fette Prämie. Halt durch!",
+   "Wächter-Zeppeline und Luftschiffe zahlen eine fette Prämie. Halt durch!",
    "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
-   "Ich hab mal einen Rostling repariert. Er hat sich bedankt und ist weitergerollt.",
-   "Kerne sind Palmkerne. Sie schmecken nach Metall und Abenteuer.",
+   "Ich hab mal einen Ballon geflickt. Er hat sich bedankt und ist weitergeschwebt.",
+   "Bananen sind mehr als Futter: Die Affen tauschen und bauen damit.",
    "Schleuder-Späher treffen Boden und Luft. Ein guter erster Turm auf jeder Karte.",
    "Wasserplätze gehören dem Kanu-Harpunier und dem Torpedo-Taucher. Sonst niemandem.",
-   "Tipp einen Rostling an, dann siehst du seine Stärken und Schwächen.",
+   "Tipp einen Ballon an, dann siehst du seine Stärken und Schwächen.",
    "Die Vorschau oben verrät, wer als Nächstes kommt. Ein Blick lohnt sich.",
    "Jede fünfte Runde ist eine Spezialrunde: Dann kommt eine Familie besonders oft.",
-   "Wächter kommen in Runde 10, 30 und 50. Bosse in Runde 20, 40 und 60.",
+   "Wächter-Zeppeline kommen in Runde 10, 30 und 50, Luftschiffe in 20, 40 und 60.",
    "Der Radar-Schimpanse schießt nicht, aber mit ihm sehen alle Türme in seiner Nähe mehr.",
    "Explosionen treffen viele auf einmal. Gut gegen dichte Gruppen.",
-   "Stahlkäfer lachen über Stich. Gegen sie helfen Energie und Explosionen.",
-   "Isolatoren schlucken Energie. Da müssen Schleudern, Dornen und Feuer ran.",
+   "Käfigballons lachen über Stich. Gegen sie helfen Energie und Explosionen.",
+   "Gummiballons schlucken Energie. Da müssen Schleudern, Dornen und Feuer ran.",
    "Der Herzbaum-Pfleger gibt dem Herzbaum nach jeder Runde Leben zurück.",
    "Das Signalfeuer lässt Türme in seiner Aura schneller feuern. Bau eng drumherum!",
    "Gleiche Unterstützer wirken nicht doppelt, es zählt der stärkste. Misch verschiedene!",
@@ -40,39 +40,46 @@
    "Der Mörser schießt weit, aber nie ganz in die Nähe. Stell ihn nicht direkt an den Weg.",
    "Minen liegen auf dem Weg und warten. Am besten vor einer Kurve.",
    "Der Hacker-Makake schaltet Tarnung und Immunitäten kurz ab. Sehr praktisch!",
-   "Laserstrahlen bleiben dran, bis der Rostling nachgibt. Gut gegen dicke Brocken.",
-   "Harz verklebt Rostlinge und macht sie mürbe. Danach tut jeder Treffer mehr weh.",
-   "Lianen halten Rostlinge fest. Dann haben die anderen Türme Zeit zum Zielen.",
-   "Zielmodus „Stärkster“ ist gut gegen Bosse, „Erster“ gegen schnelle Rostlinge.",
+   "Laserstrahlen bleiben dran, bis der Ballon nachgibt. Gut gegen dicke Brocken.",
+   "Harz verklebt Ballons und macht sie mürbe. Danach tut jeder Treffer mehr weh.",
+   "Lianen halten Ballons fest. Dann haben die anderen Türme Zeit zum Zielen.",
+   "Zielmodus „Stärkster“ ist gut gegen Bosse, „Erster“ gegen schnelle Ballons.",
    "Mit Tab wechselst du den Zielmodus. Mit Z, X und C kaufst du Upgrades.",
-   "Taste H öffnet das Werkbuch. Da steht alles über Türme und Rostlinge.",
+   "Taste H öffnet das Werkbuch. Da steht alles über Türme und Ballons.",
    "A schaltet den Auto-Start um. Dann geht die nächste Runde von allein los.",
    "Mit Shift und Klick baust du mehrere Türme gleicher Art nacheinander.",
    "Ein Turm auf Stufe 5 bekommt ein neues Aussehen. Sieh genau hin!",
    "Pfad A, B oder C: Jeder Pfad macht aus einem Turm etwas ganz anderes.",
-   "Weichen schicken Rostlinge abwechselnd links und rechts. Deck beide Seiten ab.",
-   "Portale werfen Rostlinge woanders hin. Bau auch hinter dem Ausgang.",
-   "Auf Förderbändern rollen Rostlinge schneller. Bau lieber an langsame Stellen.",
+   "Weichen schicken Ballons abwechselnd links und rechts. Deck beide Seiten ab.",
+   "Portale werfen Ballons woanders hin. Bau auch hinter dem Ausgang.",
+   "Auf Förderbändern treiben Ballons schneller. Bau lieber an langsame Stellen.",
    "Leuchtplatten und Kristallplatten geben Türmen einen Bonus. Gute Plätze!",
    "Bei Nebel und Schneesturm sehen Türme weniger weit. Nah am Weg bauen hilft.",
    "Regen löscht Feuer. Auf nassen Karten lohnen sich andere Schadensarten.",
    "In der Hitzewelle feuern alle Türme langsamer. Halte etwas Reserve bereit.",
-   "Reparatur-Drohnen flicken andere Rostlinge. Hol sie zuerst runter!",
-   "Aegis-Bots spannen Schilde auf. Ein schneller Turm knackt sie am besten.",
-   "Ablenker ziehen Geschosse auf sich. Flächenschaden hilft dagegen.",
-   "Hüpfbots springen über Minen und Pfützen. Gut gezielte Türme erwischen sie.",
-   "Eine Schwarmmutter steckt voller Kupferspulen. Wenn sie platzt, wird es voll.",
-   "Elite-Rostlinge tragen einen goldenen Ring: dickere Hüllen, etwas schneller.",
+   "Flickballons kleben Pflaster auf andere Ballons. Hol sie zuerst runter!",
+   "Schirmballons spannen Schirmkuppeln auf. Ein schneller Turm knackt sie am besten.",
+   "Köderballons locken Geschosse mit ihrem Blinklicht an. Flächenschaden hilft dagegen.",
+   "Sprungballons hüpfen per Düse über Minen und Pfützen. Gut gezielte Türme erwischen sie.",
+   "Ein Traubenballon steckt voller Türkis-Ballons. Wenn er platzt, wird der Himmel bunt.",
+   "Elite-Ballons tragen einen goldenen Ring: dickere Schichten, etwas schneller.",
    "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
    "In der Pause kannst du in Ruhe bauen und verbessern. Niemand hetzt dich.",
-   "Im Koop kannst du Mitspielern Kerne schicken. Teilen macht stark!",
+   "Im Koop kannst du Mitspielern Bananen schicken. Teilen macht stark!",
    "Ein Turm mit Hand-Zeichen darf von Mitspielern verbessert werden.",
    "Tippe die Rundenvorschau an. Dann siehst du alle Gruppen der nächsten Runde.",
    "Wer klug verkauft und neu baut, ist kein Verlierer, sondern ein Planer.",
    "Bei Bewegungsempfindlichkeit hilft „Bewegungen reduzieren“ in den Einstellungen.",
    "Ich trage meine Schweißerbrille immer auf der Stirn. Die Augen brauch ich zum Staunen.",
    "Meine Kabelzöpfe? Selbst geflochten. Sie leiten sogar ein bisschen Strom.",
-   "Grauwerk schickt Rostlinge sogar in die Wüste und ins All. Hier halten wir sie auf."
+   "Grauwerk schickt Ballons sogar in die Wüste und ins All. Hier halten wir sie auf.",
+   "Mehrere Schichten? Starke Treffer platzen gleich mehrere auf einmal.",
+   "Luft raus! Wer zuerst die Außenschicht knackt, spart sich viel Arbeit.",
+   "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
+   "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
+   "Hochballons haben keinen Ballast. Minen und Pfützen erwischen nur Boden-Ballons.",
+   "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen.",
+   "Bei Vorlauf ×3 faulen Bananen dreimal so schnell. Der Markt-Pfad sammelt für dich."
   ],
   "sprueche": {
    "partieStart": [
@@ -80,56 +87,56 @@
     "Neue Karte, neues Glück. Schau dir die Wege gut an, bevor du baust.",
     "Ich hab Tee aufgesetzt. Bis er fertig ist, stehen deine ersten Türme.",
     "Der Herzbaum zählt auf dich. Und ich auch, ein kleines bisschen.",
-    "Kurven sind deine Freunde. Rostlinge fahren dort länger an deinen Türmen vorbei.",
+    "Kurven sind deine Freunde. Ballons schweben dort länger an deinen Türmen vorbei.",
     "Los geht's! Erst bauen, dann auf „Los!“ drücken."
    ],
    "rundeStart": [
     "Da kommen sie. Ruhig bleiben, die Türme machen das schon.",
     "Ohren auf, Lianen gespannt!",
-    "Rostlinge im Anmarsch. Ich hör schon die Zahnräder knirschen.",
+    "Ballons im Anflug. Ich hör schon das Gummi quietschen.",
     "Nächste Welle! Hast du an Flieger gedacht?",
-    "Und wieder rollen sie. Grauwerk gibt wirklich nie auf.",
-    "Achtung, Achtung: Blech auf dem Weg!"
+    "Und wieder schweben sie heran. Grauwerk gibt wirklich nie auf.",
+    "Achtung, Achtung: Gummi auf dem Weg!"
    ],
    "rundeOhneVerlust": [
-    "Kein Rostling durchgekommen. Saubere Arbeit!",
+    "Kein Ballon gelandet. Saubere Arbeit!",
     "Perfekte Runde! Der Herzbaum hat nicht mal gezuckt.",
     "So muss das. Keine Delle im Herzbaum.",
-    "Da ist kein Schräubchen durchgerutscht. Respekt!",
+    "Pieks, pieks, pieks! Kein einziger ist durchgeschwebt. Respekt!",
     "Alles abgefangen. Ich bin ein bisschen stolz auf dich."
    ],
    "durchbruch": [
-    "Autsch! Einer ist durchgekommen.",
-    "Da ist was durchgerutscht. Schau mal, wo die Lücke ist.",
+    "Ein Ballon ist gelandet und erntet Leben. Der Herzbaum hält das aus.",
+    "Da ist einer durchgeschwebt. Schau mal, wo die Lücke ist.",
     "Der Herzbaum hat einen Kratzer abbekommen. Mehr Türme an dieser Stelle?",
-    "Ein Rostling am Herzbaum! Prüf in der Vorschau, was ihn so stark macht.",
+    "Ein Ballon am Herzbaum! Prüf in der Vorschau, was ihn so stark macht.",
     "Huch, der war flink. Vielleicht hilft ein Turm, der bremst?"
    ],
    "knapp": [
-    "Das wird eng! Jeder Kern zählt jetzt.",
-    "Der Herzbaum wackelt. Bau, was das Zeug hält!",
+    "Das wird eng! Jede Banane zählt jetzt.",
+    "Der Herzbaum wackelt. Lass sie platzen, bevor sie landen!",
     "Nicht aufgeben! Eine gute Fähigkeit kann jetzt alles retten.",
     "Ruhig atmen. Pause drücken, umbauen, weitermachen.",
     "Wir brauchen jetzt jeden Ast und jedes Zahnrad!"
    ],
    "waechter": [
-    "Ein Wächter! Der hält mehr aus als alles bisher.",
-    "Wächter im Anmarsch. Er zahlt eine fette Prämie, wenn du ihn erwischst.",
-    "Der Wächter hat Tricks. Tipp ihn an und schau, welche.",
+    "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran!",
+    "Ein Wächter-Zeppelin schwebt heran. Wer ihn platzen lässt, kriegt eine fette Prämie.",
+    "Der Zeppelin hat Tricks. Tipp ihn an und schau, welche.",
     "Grauwerk schickt einen Aufpasser. Zeigen wir ihm den Dschungel!"
    ],
    "bossBesiegt": [
-    "Der Boss ist Schrott! Der ganze Dschungel jubelt.",
+    "Dem Luftschiff ist die Luft ausgegangen! Der ganze Dschungel jubelt.",
     "Geschafft! Daraus bau ich mir einen neuen Werkzeugkasten.",
-    "Boss erledigt! Das war Ingenieurskunst vom Feinsten.",
-    "Bumm! Und weg. Grauwerk muss jetzt neu planen.",
+    "Luftschiff geplatzt! Das war Ingenieurskunst vom Feinsten.",
+    "Pfffft! Und weg. Grauwerk muss jetzt neu planen.",
     "Ich hab's gewusst. Du hast das Zeug zur Meister-Tüftlerin oder zum Meister-Tüftler."
    ],
    "waechterBesiegt": [
-    "Der Wächter ist hinüber. Gute Prämie, gute Arbeit!",
-    "Wächter geknackt! Die Kerne kannst du gut gebrauchen.",
+    "Der Wächter-Zeppelin ist geplatzt. Gute Prämie, gute Arbeit!",
+    "Wächter geknackt! Die Bananen kannst du gut gebrauchen.",
     "Der hat lange gehalten. Aber nicht lange genug.",
-    "Ein Wächter weniger. Weiter so!"
+    "Ein Zeppelin weniger am Himmel. Weiter so!"
    ],
    "phasenwechsel": [
     "Er ändert seine Taktik! Pass deine Türme an.",
@@ -141,7 +148,7 @@
     "Stufe 5! Der Turm sieht ja aus wie neu gebaut.",
     "Voll ausgebaut. Dieser Turm ist jetzt eine Legende.",
     "Das ist ein Meisterstück. Den hätte ich auch gern gebaut.",
-    "Stufe 5 erreicht. Rostlinge, nehmt euch in Acht!",
+    "Stufe 5 erreicht. Ballons, nehmt euch in Acht!",
     "Mehr geht nicht. Jetzt glänzt er richtig."
    ],
    "faehigkeit": [
@@ -161,14 +168,52 @@
     "Sieg! Heute Abend gibt es Bananen-Kuchen für alle.",
     "Grauwerk zieht ab. Der Dschungel gehört wieder uns!",
     "Gewonnen! So ein Werk hätte ich mir nicht schöner ausdenken können.",
-    "Der letzte Rostling ist Schrott. Ich bin richtig stolz."
+    "Der letzte Ballon ist geplatzt. Das war ein Knaller! Ich bin richtig stolz."
+   ],
+   "siegLeicht": [
+    "Der Herzbaum rauscht vor Freude. Und ich gleich mit!",
+    "Sauber gebaut! So fängt jede große Tüftelei an.",
+    "Kein Ballon mehr am Himmel. Zeit für eine Bananenpause!",
+    "Das lief wie geschmiert. Und ich weiß, wie gut wir schmieren.",
+    "Der Dschungel gehört wieder uns. Das hast du prima gemacht!",
+    "Grauwerk packt ein. Magst du als Nächstes Mittel probieren?",
+    "Deine Türme stehen goldrichtig. Du hast ein gutes Auge.",
+    "Schleudern hoch! Der Herzbaum trägt heute ein Extra-Blatt für dich.",
+    "Gewonnen! Heute Abend gibt es Bananenkuchen für alle."
+   ],
+   "siegMittel": [
+    "Das war echte Arbeit. Und du hast sie mit links erledigt!",
+    "Grauwerk hat sich Mühe gegeben. Du dir mehr.",
+    "So ein Werk hätte ich mir nicht schöner ausdenken können.",
+    "Silber fürs Siegelbrett! Ich poliere es heute noch.",
+    "Sechzig Runden, und der Herzbaum steht. Ich bin beeindruckt.",
+    "Deine Türme arbeiten zusammen wie eine gute Werkstatt.",
+    "Der letzte Ballon ist geplatzt. Hörst du die Kolonie jubeln?",
+    "Das nenn ich Planung! Schwer wartet schon auf dich.",
+    "Ich hab mitgezählt: ganz schön viele Ballons. Jetzt sind es null."
+   ],
+   "siegSchwer": [
+    "Auf Schwer gewonnen! Ich muss mich kurz an der Liane festhalten.",
+    "Gold! Davon erzählt die Kolonie noch in hundert Jahren.",
+    "Grauwerk schreibt gerade einen sehr traurigen Bericht. Herrlich!",
+    "Das schaffen nur ganz wenige. Du gehörst jetzt dazu.",
+    "Achtzig Runden Sturm, und kein Ast fehlt. Unglaublich!",
+    "Ich hatte dreimal die Augen zu. Du zum Glück nicht.",
+    "Meisterlich! Nach diesem Plan will ich auch bauen lernen.",
+    "Der Herzbaum verneigt sich. Das macht er sonst nie.",
+    "Mehr kann Grauwerk nicht aufbieten. Du schon."
    ],
    "niederlage": [
     "Das war knapp! Der Herzbaum hat durchgehalten, so lange er konnte. Nächster Versuch?",
     "Diesmal hat es nicht gereicht. Aber du hast viel gelernt.",
     "Grauwerk hatte heute Glück. Beim nächsten Mal sind wir schlauer.",
-    "Kopf hoch! Jeder große Ingenieur hat mal was gesprengt, das halten sollte.",
-    "Ich flick den Herzbaum. Und du planst schon die nächste Runde, oder?"
+    "Kopf hoch! Jede Tüftlerin hat mal was gesprengt, das halten sollte.",
+    "Ich flick den Herzbaum. Und du planst schon die nächste Runde, oder?",
+    "Komm her, erst mal eine Banane. Dann schauen wir uns den Plan an.",
+    "Der Herzbaum hat tiefe Wurzeln. Der steht wieder auf.",
+    "Nicht schlimm. Mein erster Turm ist umgefallen, bevor er fertig war.",
+    "Jetzt wissen wir, was sie vorhaben. Das ist mehr wert als Glück.",
+    "Atme durch. Die Werkbank ist noch warm, und ich hab Zeit."
    ],
    "levelUp": [
     "Neues Level! Deine Werkbank wächst mit dir.",
@@ -183,46 +228,48 @@
     "Etwas Neues ist freigeschaltet. Das NEU-Zeichen zeigt dir, wo."
    ],
    "menue": [
-    "Na, wieder da? Die Rostlinge haben dich vermisst. Ich auch.",
+    "Na, wieder da? Die Ballons haben dich vermisst. Ich auch.",
     "Ich schraube gerade an einer Liane mit Turbo. Frag nicht.",
-    "Wusstest du? Kerne schmecken nach Metall und Abenteuer.",
+    "Wusstest du? Grauwerk hat den Affen ihre Bananen abgenommen. Hol sie zurück!",
     "Der Herzbaum ist über tausend Jahre alt. Und kein bisschen müde.",
     "Meine Brille? Die ist für Notfälle. Und für Stil.",
     "Grauwerk schreibt uns Briefe. Wir bauen Schleudern daraus.",
     "Heute schon einen Turm umarmt? Sie mögen das.",
-    "Tippe mich ruhig öfter an. Ich hab noch mehr Geschichten."
+    "Tippe mich ruhig öfter an. Ich hab noch mehr Geschichten.",
+    "Tipp auf den Herzbaum. Er tut so, als mag er das nicht.",
+    "In der Truhe? Gute Ratschläge. Die gehen nie aus."
    ],
    "koop": [
     "Zusammen spielen? Wunderbar! Vier Köpfe denken mehr als einer.",
-    "Teilt die Kerne klug. Wer gerade baut, braucht sie am meisten.",
+    "Teilt die Bananen klug. Wer gerade baut, braucht sie am meisten.",
     "Absprechen hilft: Einer baut vorn, einer hinten, einer kümmert sich um Flieger.",
     "Mit dem Ping-Marker zeigt ihr euch, wo es brennt."
    ]
   },
   "spezialrunde": {
    "flieger": "Spezialrunde: Heute fliegen viele! Bodentürme reichen nicht.",
-   "getarnt": "Spezialrunde: Getarnte Rostlinge! Radar und Erkennung helfen.",
+   "getarnt": "Spezialrunde: Getarnte Ballons! Radar und Erkennung helfen.",
    "immun": "Spezialrunde: Viele sind gegen {art} immun. Misch deine Schadensarten!",
    "unterstuetzer": "Spezialrunde: Unterstützer heilen und schützen. Schalt sie zuerst aus!",
-   "schwer": "Spezialrunde: Schwergewichte rollen an. Jetzt zählt roher Schaden."
+   "schwer": "Spezialrunde: Schwergewichte schweben heran. Jetzt zählt roher Schaden."
   },
   "bossVorwarnung": {
-   "B1": "Nächste Runde rollt der Walzenkönig an. Panzer gegen Stich und Wucht: Setz auf Energie!",
+   "B1": "Nächste Runde kommt der Eisenwal. Gepanzert gegen Stich und Wucht: Setz auf Energie!",
    "B2": "Der Netzweber kommt bald. Er fesselt Türme mit Netzen. Verteil deine Türme gut.",
    "B3": "Der Schmelzer naht. Hitze macht ihm nichts, aber Frost tut ihm richtig weh.",
    "B4": "Der Aufseher kommt. Er wechselt seine Immunität. Bau Türme mit vielen Schadensarten."
   },
   "bossAuftritt": {
-   "B1": "Der Walzenkönig rollt an! Panzer gegen Stich und Wucht. Zeit für Funken und Feuer.",
+   "B1": "Der Eisenwal ist da! Gepanzert gegen Stich und Wucht. Zeit für Funken und Feuer.",
    "B2": "Der Netzweber ist da! Pass auf deine stärksten Türme auf, die nimmt er zuerst.",
    "B3": "Der Schmelzer kommt! Frost ist seine Schwäche. Und Abstand, wenn er platzt.",
    "B4": "Der Aufseher ist da! Er sperrt Türme und ruft Verstärkung. Bleib flexibel!"
   },
   "waechterAuftritt": {
-   "W1": "Der Torwächter! Sein Schildring schluckt Treffer. Schnelle Türme knacken ihn.",
-   "W2": "Der Seilwächter ist getarnt und springt. Ohne Erkennung siehst du ihn nicht.",
-   "W3": "Der Bauwächter repariert andere. Hol ihn runter, bevor er alles flickt.",
-   "W4": "Der Schaltwächter kann alles ein bisschen. Viele Schadensarten helfen."
+   "W1": "Der Torwächter-Zeppelin! Sein Schildring schluckt Treffer. Schnelle Türme knacken ihn.",
+   "W2": "Der Seilwächter-Zeppelin ist getarnt und springt. Ohne Erkennung siehst du ihn nicht.",
+   "W3": "Der Bauwächter-Zeppelin flickt andere. Hol ihn vom Himmel, bevor er alles heil macht.",
+   "W4": "Der Schaltwächter-Zeppelin kann alles ein bisschen. Viele Schadensarten helfen."
   },
   "aufstieg": {
    "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
@@ -243,23 +290,23 @@
    {
     "id": "begruessung",
     "titel": "Willkommen in Lianenwerk!",
-    "text": "Ich bin Ranka. Grauwerks Rostlinge wollen den Herzbaum ernten. Bau Türme am Weg, damit keiner durchkommt!"
+    "text": "Ich bin Ranka. Grauwerks Ballons wollen den Herzbaum ernten. Bau Türme am Weg, damit keiner landet!"
    },
    {
     "id": "platzieren",
     "titel": "Deinen ersten Turm bauen",
-    "text": "Wähl unten den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
-    "textTouch": "Tipp unten auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
+    "text": "Wähl in der Bauleiste den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
+    "textTouch": "Tipp in der Bauleiste auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
    },
    {
     "id": "los",
     "titel": "Los!",
-    "text": "Drück auf „Los!“. Dann kommen die ersten Rostlinge."
+    "text": "Drück auf „Los!“. Dann schweben die ersten Ballons heran. Ballons stecken ineinander: Platzt außen einer, schwebt der nächste weiter."
    },
    {
     "id": "kerne",
-    "titel": "Kerne verdienen",
-    "text": "Jede zerstörte Hülle bringt Kerne. Oben siehst du, wie viele du hast. Damit baust und verbesserst du."
+    "titel": "Schichten platzen lassen",
+    "text": "Jeder Treffer nimmt einer Schicht Luft. Ist sie leer, platzt sie, und der Ballon darin schwebt weiter. Jede geplatzte Schicht bringt Bananen. Damit baust und verbesserst du."
    },
    {
     "id": "upgrade",
@@ -278,8 +325,8 @@
    },
    {
     "id": "rostling",
-    "titel": "Rostlinge verstehen",
-    "text": "Tipp einen Rostling an. Manche sind gegen eine Schadensart immun, manche getarnt. Dann brauchst du passende Türme."
+    "titel": "Ballons verstehen",
+    "text": "Tipp einen Ballon an. Die Info-Blase zeigt seine Schichten von außen nach innen. Darunter steht, ob er immun ist, getarnt oder ohne Ballast fliegt. Dann brauchst du passende Türme."
    },
    {
     "id": "faehigkeit",
@@ -299,44 +346,49 @@
  },
  "hinweise": {
   "tarnung": {
-   "titel": "Getarnte Rostlinge",
+   "titel": "Getarnte Ballons",
    "icon": "getarnt",
-   "text": "Getarnte Gegner! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
+   "text": "Getarnte Ballons! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
   },
   "flieger": {
-   "titel": "Flieger",
+   "titel": "Hochballons",
    "icon": "flieger",
-   "text": "Flieger schweben über dem Weg. Nicht jeder Turm trifft in die Luft, der Schleuder-Späher schon."
+   "text": "Hochballons! Ohne Ballast. Minen und Pfützen erwischen sie nicht. Der Schleuder-Späher trifft sie."
+  },
+  "ballast": {
+   "titel": "Boden-Ballons",
+   "icon": "land",
+   "text": "Der Ballast schleift am Boden. Minen und Pfützen wirken darauf. Hochballons ohne Ballast fliegen drüber."
   },
   "aura_reparatur": {
-   "titel": "Reparatur-Aura",
+   "titel": "Flick-Aura",
    "icon": "aura",
-   "text": "Dieser Rostling flickt alle in seiner Nähe. Schalt ihn zuerst aus!"
+   "text": "Der Flickballon klebt Pflaster auf alle in seiner Nähe. Hol ihn zuerst runter!"
   },
   "aura_schild": {
-   "titel": "Schild-Aura",
+   "titel": "Schirm-Aura",
    "icon": "aura",
-   "text": "Dieser Rostling spannt Schilde um seine Nachbarn. Schnelle Treffer knacken sie."
+   "text": "Der Schirmballon spannt Schirmkuppeln über seine Nachbarn. Schnelle Treffer knacken sie."
   },
   "aura_tarnung": {
-   "titel": "Tarn-Aura",
+   "titel": "Nebel-Aura",
    "icon": "aura",
-   "text": "Dieser Rostling tarnt alle um sich herum. Mit Erkennung siehst du sie trotzdem."
+   "text": "Der Nebelballon tarnt alle um sich herum mit Nebel. Mit Erkennung siehst du sie trotzdem."
   },
   "aura_magnet": {
-   "titel": "Magnet",
+   "titel": "Köder-Blinklicht",
    "icon": "aura",
-   "text": "Der Ablenker zieht Geschosse auf sich. Flächenschaden und Strahlen helfen dagegen."
+   "text": "Der Köderballon lockt Geschosse mit seinem Blinklicht an. Flächenschaden und Strahlen helfen."
   },
   "waechter": {
-   "titel": "Ein Wächter!",
+   "titel": "Ein Wächter-Zeppelin!",
    "icon": "waechter",
-   "text": "Wächter halten viel aus und haben Tricks. Tipp ihn an, dann siehst du welche. Er zahlt eine Prämie."
+   "text": "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran! Tipp ihn an, dann siehst du seine Tricks."
   },
   "boss": {
-   "titel": "Ein Boss!",
+   "titel": "Ein Luftschiff!",
    "icon": "boss",
-   "text": "Bosse haben mehrere Phasen und wechseln ihre Taktik. Heb dir Fähigkeiten für sie auf!"
+   "text": "Luftschiffe haben vier Phasen und wechseln dabei ihre Taktik. Heb dir Fähigkeiten für sie auf!"
   },
   "wasserplatz": {
    "titel": "Wasserplätze",
@@ -346,22 +398,22 @@
   "hindernis": {
    "titel": "Hindernisse",
    "icon": "hindernis",
-   "text": "Tipp ein Hindernis an. Für ein paar Kerne räumst du es weg und bekommst einen guten Bauplatz."
+   "text": "Tipp ein Hindernis an. Für ein paar Bananen räumst du es weg und bekommst einen guten Bauplatz."
   },
   "spezialrunde": {
    "titel": "Spezialrunde",
    "icon": "stern",
-   "text": "Jede fünfte Runde kommt eine Familie Rostlinge besonders zahlreich. Die Vorschau zeigt welche."
+   "text": "Jede fünfte Runde kommt eine Familie Ballons besonders zahlreich. Die Vorschau zeigt welche."
   },
   "koopStart": {
    "titel": "Zusammen spielen",
    "icon": "zusammen",
-   "text": "Jeder hat eigene Kerne. Mit dem Knopf an einem Mitspieler schickst du ihm welche. Pings zeigen Gefahr."
+   "text": "Jeder hat eigene Bananen. Mit dem Knopf an einem Mitspieler schickst du ihm welche. Pings zeigen Gefahr."
   },
   "karte_regen": {
    "titel": "Regen",
    "icon": "tropfen",
-   "text": "Bei Regen rutschen Rostlinge langsamer, aber Feuer geht aus."
+   "text": "Bei Regen rutschen Ballons langsamer, aber Feuer geht aus."
   },
   "karte_nebel": {
    "titel": "Nebel",
@@ -371,7 +423,7 @@
   "karte_schneesturm": {
    "titel": "Schneesturm",
    "icon": "flocke",
-   "text": "Im Schneesturm sind Rostlinge langsamer, aber Türme sehen weniger weit."
+   "text": "Im Schneesturm sind Ballons langsamer, aber Türme sehen weniger weit."
   },
   "karte_hitzewelle": {
    "titel": "Hitzewelle",
@@ -386,62 +438,62 @@
   "karte_lavafluss": {
    "titel": "Lavafluss",
    "icon": "glut",
-   "text": "Wenn Lava über die Rinne fließt, nehmen Rostlinge dort Hitzeschaden. Gut für dich!"
+   "text": "Wenn Lava über die Rinne fließt, nehmen Ballons dort Hitzeschaden. Gut für dich!"
   },
   "karte_gezeiten": {
    "titel": "Gezeiten",
    "icon": "welle",
-   "text": "Bei Flut laufen die Stege voll und Rostlinge darauf werden langsamer."
+   "text": "Bei Flut laufen die Stege voll und Ballons darauf werden langsamer."
   },
   "karte_magnetkran": {
    "titel": "Magnetkran",
    "icon": "magnet",
-   "text": "Der Kran zieht Rostlinge unter sich ein Stück zurück. Bau in seiner Nähe!"
+   "text": "Der Kran zieht Ballons unter sich ein Stück zurück. Bau in seiner Nähe!"
   },
   "karte_leuchtturm": {
    "titel": "Leuchtturm",
    "icon": "lampe",
-   "text": "Wenn der Leuchtturm strahlt, werden getarnte Rostlinge sichtbar."
+   "text": "Wenn der Leuchtturm strahlt, werden getarnte Ballons sichtbar."
   },
   "karte_laternen": {
    "titel": "Laternen",
    "icon": "lampe",
-   "text": "Türme im Licht der Laternen erkennen getarnte Rostlinge. Bau in ihre Nähe."
+   "text": "Türme im Licht der Laternen erkennen getarnte Ballons. Bau in ihre Nähe."
   },
   "karte_alarm": {
    "titel": "Alarm",
    "icon": "achtung",
-   "text": "Beim Alarm sind alle Rostlinge kurz schneller. Halte die Lücken dicht."
+   "text": "Beim Alarm sind alle Ballons kurz schneller. Halte die Lücken dicht."
   },
   "karte_portal": {
    "titel": "Portale",
    "icon": "portal",
-   "text": "Portale schicken Rostlinge an eine andere Stelle. Bau auch hinter dem Ausgang."
+   "text": "Portale schicken Ballons an eine andere Stelle. Bau auch hinter dem Ausgang."
   },
   "karte_laufband": {
    "titel": "Förderbänder",
    "icon": "pfeile",
-   "text": "Auf Förderbändern rollen Rostlinge schneller. Ihre Pfeile zeigen die Richtung."
+   "text": "Auf Förderbändern treiben Ballons schneller. Ihre Pfeile zeigen die Richtung."
   },
   "karte_eis": {
    "titel": "Eis",
    "icon": "flocke",
-   "text": "Auf Eis schlittern Rostlinge schneller. Bremsende Türme helfen hier besonders."
+   "text": "Auf Eis schlittern Ballons schneller. Bremsende Türme helfen hier besonders."
   },
   "karte_treibsand": {
    "titel": "Treibsand",
    "icon": "sand",
-   "text": "Im Treibsand kommen Rostlinge nur langsam voran. Ein guter Platz für Flächenschaden."
+   "text": "Im Treibsand kommen Ballons nur langsam voran. Ein guter Platz für Flächenschaden."
   },
   "karte_seilbahn": {
    "titel": "Seilbahn",
    "icon": "seil",
-   "text": "Auf der Seilbahn schweben Rostlinge in Gondeln. Nur Türme, die in die Luft treffen, erreichen sie."
+   "text": "Auf der Seilbahn schweben Ballons in Gondeln. Nur Türme, die in die Luft treffen, erreichen sie."
   },
   "karte_weiche": {
    "titel": "Weichen",
    "icon": "weiche",
-   "text": "An Weichen teilen sich die Rostlinge abwechselnd auf. Deck beide Wege ab."
+   "text": "An Weichen teilen sich die Ballons abwechselnd auf. Deck beide Wege ab."
   },
   "karte_leuchtplatte": {
    "titel": "Leuchtplatten",
@@ -456,50 +508,81 @@
   "immun_stich": {
    "titel": "Immun gegen Stich",
    "icon": "immun",
-   "text": "Immun gegen Stich. Probier Energie oder Explosionen!",
+   "text": "Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.",
    "art": "stich"
   },
   "immun_wucht": {
    "titel": "Immun gegen Wucht",
    "icon": "immun",
-   "text": "Immun gegen Wucht. Fast alle anderen Türme kommen durch.",
+   "text": "Polsterballon: Wucht federt im Polster ab. Stich, Energie und Hitze kommen durch.",
    "art": "wucht"
   },
   "immun_energie": {
    "titel": "Immun gegen Energie",
    "icon": "immun",
-   "text": "Immun gegen Energie. Schleudern, Dornen und Raketen helfen.",
+   "text": "Gummiballon: immun gegen Energie. Probier Stich oder Hitze!",
    "art": "energie"
   },
   "immun_hitze": {
    "titel": "Immun gegen Hitze",
    "icon": "immun",
-   "text": "Immun gegen Hitze. Feuer prallt ab, Frost und Stich nicht.",
+   "text": "Kachelballon: Hitze prallt an den Kacheln ab. Frost, Stich und Wucht kommen durch.",
    "art": "hitze"
   },
   "immun_frost": {
    "titel": "Immun gegen Frost",
    "icon": "immun",
-   "text": "Immun gegen Frost. Kälte bremst ihn nicht, Feuer und Blitze schon.",
+   "text": "Glühballon: Sein Glühdraht taut jeden Frost weg. Stich und Blitze wirken.",
    "art": "frost"
   },
   "immun_saeure": {
    "titel": "Immun gegen Säure",
    "icon": "immun",
-   "text": "Immun gegen Säure. Die Pfützen stören ihn nicht, Bolzen schon.",
+   "text": "Glasurballon: Säure perlt an der Glasur ab. Bolzen und Wucht helfen.",
    "art": "saeure"
   },
   "immun_explosion": {
    "titel": "Immun gegen Explosion",
    "icon": "immun",
-   "text": "Immun gegen Explosionen. Laser, Flammen und Säure kommen durch.",
+   "text": "Schlackeballon: Explosionen verpuffen an der Schlacke. Laser, Flammen und Säure kommen durch.",
    "art": "explosion"
   },
   "immun_natur": {
    "titel": "Immun gegen Natur",
    "icon": "immun",
-   "text": "Immun gegen Natur. Lianen und Sporen helfen hier nicht.",
+   "text": "Flechtballon: Lianen und Sporen rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
    "art": "natur"
+  },
+  "plantage": {
+   "titel": "Deine erste Plantage",
+   "icon": "banane",
+   "text": "Tipp die Bananen an, bevor sie faul werden!"
+  },
+  "plantage_wischen": {
+   "titel": "Wischen sammelt mehr",
+   "icon": "korb",
+   "text": "Zieh mit dem Finger oder mit gedrückter Maustaste über die Bananen. Du bekommst alle auf dem Weg.",
+   "geste": "wischen"
+  },
+  "plantage_ueberreif": {
+   "titel": "Überreife Banane",
+   "icon": "uhr",
+   "text": "Braune Flecken und ein Ring heißen: Die wird gleich faul. Schnell antippen!"
+  },
+  "plantage_faul": {
+   "titel": "Faule Banane",
+   "icon": "faulbanane",
+   "text": "Schade, die ist hin. Der Markt-Pfad sammelt für dich."
+  },
+  "plantage_bank": {
+   "titel": "Zahltag",
+   "icon": "sparschwein",
+   "text": "Die Bank hat ausgezahlt. Tipp den Sack an! Sonst bekommst du das Geld beim nächsten Rundenstart."
+  },
+  "plantage_tempo": {
+   "titel": "Bananen bei Vorlauf ×3",
+   "icon": "vorlauf",
+   "text": "Bei ×3 fallen und faulen Bananen dreimal so schnell. Zu hektisch? Der Markt-Pfad sammelt von selbst."
   }
  },
  "karteneffekte": {
@@ -507,7 +590,7 @@
    "warn": "Regen zieht auf",
    "warnSub": "Gleich wird es nass.",
    "on": "Regen!",
-   "onSub": "Rostlinge rutschen, Feuer geht aus.",
+   "onSub": "Ballons rutschen, Feuer geht aus.",
    "end": "Der Regen hört auf."
   },
   "nebel": {
@@ -521,7 +604,7 @@
    "warn": "Schneesturm naht",
    "warnSub": "Gleich wird es ungemütlich.",
    "on": "Schneesturm!",
-   "onSub": "Rostlinge sind langsamer, Türme sehen weniger weit.",
+   "onSub": "Ballons sind langsamer, Türme sehen weniger weit.",
    "end": "Der Schneesturm legt sich."
   },
   "hitzewelle": {
@@ -542,7 +625,7 @@
    "warn": "Lava brodelt!",
    "warnSub": "Gleich fließt Lava über den Weg.",
    "on": "Lavafluss!",
-   "onSub": "Rostlinge auf der Rinne nehmen Hitzeschaden.",
+   "onSub": "Ballons auf der Rinne nehmen Hitzeschaden.",
    "bad": false,
    "end": "Die Lava kühlt ab."
   },
@@ -550,7 +633,7 @@
    "warn": "Die Flut steigt",
    "warnSub": "Die Stege laufen voll.",
    "on": "Flut!",
-   "onSub": "Rostlinge auf den Stegen sind langsamer.",
+   "onSub": "Ballons auf den Stegen sind langsamer.",
    "bad": false,
    "end": "Ebbe: Die Stege werden wieder trocken."
   },
@@ -558,34 +641,35 @@
    "warn": "Der Kran schwenkt ein",
    "warnSub": "Gleich senkt sich der Magnet.",
    "on": "Magnetkran!",
-   "onSub": "Er zieht Rostlinge unter sich zurück.",
+   "onSub": "Er zieht Ballons unter sich zurück.",
    "bad": false
   },
   "leuchtturm": {
    "on": "Leuchtfeuer!",
-   "onSub": "Getarnte Rostlinge werden sichtbar.",
+   "onSub": "Getarnte Ballons werden sichtbar.",
    "bad": false
   },
   "alarm": {
    "on": "Alarm!",
-   "onSub": "Alle Rostlinge sind kurz schneller."
+   "onSub": "Alle Ballons sind kurz schneller."
   }
  },
  "platzieren": {
   "kurz": {
-   "weg": "Weg im Weg",
-   "turm": "Zu nah an anderem Turm",
+   "weg": "Auf dem Weg",
+   "turm": "Zu nah an einem Turm",
    "hindernis": "Hindernis im Weg",
    "deko": "Hier wächst schon etwas",
    "rand": "Zu nah am Rand",
    "wasser": "Nur auf Wasser",
    "land": "Nur an Land",
    "herzbaum": "Platz des Herzbaums",
-   "kerne": "Nicht genug Kerne",
-   "gelaende": "Kein Baugrund"
+   "kerne": "Zu wenig Bananen",
+   "gelaende": "Kein Baugrund",
+   "max": "Höchstzahl erreicht"
   },
   "lang": {
-   "weg": "Hier ist der Weg im Weg. Stell den Turm etwas daneben.",
+   "weg": "Auf dem Weg geht es nicht. Stell den Turm etwas daneben.",
    "turm": "Zu nah an einem anderen Turm.",
    "hindernis": "Da steht noch etwas. Räum es erst weg.",
    "deko": "Hier wächst schon etwas. Such dir einen freien Platz.",
@@ -593,8 +677,9 @@
    "wasser": "Nur auf Wasser.",
    "land": "Nur an Land.",
    "herzbaum": "Der Herzbaum braucht seinen Platz.",
-   "kerne": "Nicht genug Kerne.",
-   "gelaende": "Hier gibt es keinen Baugrund."
+   "kerne": "Nicht genug Bananen.",
+   "gelaende": "Hier gibt es keinen Baugrund.",
+   "max": "Du hast schon 3 Plantagen. Verkaufe eine, um neu zu bauen."
   }
  },
  "fehler": {
@@ -604,8 +689,8 @@
   "turmWeg": "Diesen Turm gibt es nicht mehr.",
   "turmGesperrt": "Diesen Turm hast du noch nicht freigeschaltet.",
   "ort": "Ungültiger Ort.",
-  "kerneFehlen": "Noch ein paar Kerne fehlen: {n} mehr, dann kann's losgehen.",
-  "kerneZuWenig": "So viele Kerne hast du nicht.",
+  "kerneFehlen": "Noch {n} Bananen fehlen.",
+  "kerneZuWenig": "So viele Bananen hast du nicht.",
   "nichtDeinTurm": "Das ist nicht dein Turm.",
   "nichtDeinTurmHilfe": "Das ist nicht dein Turm. Der Besitzer kann Hilfe erlauben.",
   "herrenlos": "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.",
@@ -624,7 +709,8 @@
   "hatBesitzer": "Dieser Turm hat schon einen Besitzer.",
   "nichtErlaubt": "Nicht erlaubt.",
   "bossUnbekannt": "Diesen Boss gibt es nicht.",
-  "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht."
+  "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.",
+  "nurInRunde": "Das geht nur in einer laufenden Runde."
  },
  "meldungen": {
   "vorlaufHost": "Den Vorlauf bestimmt der Host.",
@@ -645,18 +731,19 @@
   "abgelenkt": "Abgelenkt",
   "panzerWechsel": "Panzer wechselt!",
   "kokon": "Kokon!",
-  "rostfrass": "Rostfraß!",
+  "rostfrass": "Lochfraß!",
   "betaeubt": "Betäubt!",
   "geschuetzt": "Geschützt",
   "schild": "Schild −{n}",
   "warnungNetz": "Netz!",
   "warnungZuendung": "Zündung!",
   "warnungSperre": "Sperre!",
-  "kernschmelzeDroht": "Kernschmelze droht"
+  "kernschmelzeDroht": "Kernschmelze droht",
+  "bankBereit": "Bank: +{n} Bananen bereit"
  },
  "tooltips": {
   "leben": "Leben des Herzbaums",
-  "kerne": "Kerne",
+  "kerne": "Bananen",
   "runde": "Runde",
   "vorschau": "Rundenvorschau",
   "los": "Runde starten (Leertaste)",
@@ -664,10 +751,10 @@
   "autoStart": "Auto-Start (A)",
   "pause": "Pause (P)",
   "verkaufen": "Verkaufen (Entf)",
-  "ziel_erster": "Greift den Rostling an, der am weitesten vorn ist.",
-  "ziel_letzter": "Greift den Rostling an, der am weitesten hinten ist.",
-  "ziel_staerkster": "Greift den Rostling mit den meisten Hüllen an.",
-  "ziel_naechster": "Greift den Rostling an, der dem Turm am nächsten ist.",
+  "ziel_erster": "Greift den Ballon an, der am weitesten vorn ist.",
+  "ziel_letzter": "Greift den Ballon an, der am weitesten hinten ist.",
+  "ziel_staerkster": "Greift den Ballon mit den meisten Schichten an.",
+  "ziel_naechster": "Greift den Ballon an, der dem Turm am nächsten ist.",
   "ziel_manuell": "Greift dort an, wo du hintippst.",
   "ziel_vorn": "Zielt auf den Weg weit vorn, kurz vor dem Herzbaum.",
   "ziel_nah": "Zielt auf den Weg dicht am Turm.",
@@ -693,6 +780,7 @@
   "prozent": "{n} %",
   "mal": "×{n}",
   "nter": "jeder {n}. Schuss",
+  "nteBanane": "jede {n}. Banane",
   "stat": {
    "reichweite": "Reichweite",
    "minReichweite": "Mindestreichweite",
@@ -727,7 +815,7 @@
    "splitter": "Splitter",
    "splitterSchaden": "Splitterschaden",
    "auraRadius": "Aura",
-   "kerneBonus": "Kerne-Bonus",
+   "kerneBonus": "Bananen-Bonus",
    "art": "Schadensart",
    "zweitArt": "Zusatzart",
    "zoneArt": "Zonenart",
@@ -810,13 +898,33 @@
    "schild": "Schild",
    "sekunden": "Flugdauer",
    "tempo": "Tempo",
-   "verzoegerung": "Verzögerung"
+   "verzoegerung": "Verzögerung",
+   "wert": "Wert",
+   "haltbar": "Haltbar",
+   "maxLiegend": "höchstens am Boden",
+   "goldJede": "Golden",
+   "goldFaktor": "Gold zählt",
+   "auszahlung": "Auszahlung",
+   "doppeltBoss": "Boss-Bonus",
+   "abholung": "Abholung nach",
+   "doppeltJede": "Doppelt",
+   "plantage_intervall": "Neue Banane alle",
+   "plantage_wert": "Wert",
+   "plantage_haltbar": "Haltbar",
+   "plantage_maxLiegend": "höchstens am Boden",
+   "plantage_goldJede": "Golden",
+   "plantage_goldFaktor": "Gold zählt",
+   "bank_auszahlung": "Auszahlung pro Runde",
+   "bank_doppeltBoss": "Boss-Bonus",
+   "markt_faktor": "Marktpreis",
+   "markt_abholung": "Abholung nach",
+   "markt_doppeltJede": "Doppelt"
   },
   "spezial": {
    "volltreffer": "Volltreffer",
    "markierNetz": "Markiernetz",
    "jederN": "Starker Schuss",
-   "durchbruch": "Durchbruch",
+   "durchbruch": "Immunbrecher",
    "zielStaerkster": "Zielt auf Stärkste",
    "bevorzugt": "Vorrangziel",
    "rundumSalve": "Rundumsalve",
@@ -831,7 +939,7 @@
    "globalPuls": "Weitpuls",
    "loesen": "Lösen",
    "netzBlitz": "Netzblitz",
-   "reaktiv": "Reaktivpanzer",
+   "reaktiv": "Sprungblitz",
    "randSprung": "Randsprung",
    "teslaNetz": "Spulennetz",
    "raketeJedeN": "Rakete",
@@ -856,7 +964,10 @@
    "treiben": "Treiben",
    "lenkung": "Lenkung",
    "zoneOptik": "Zonenbild",
-   "zusatzPuls": "Zusatzpuls"
+   "zusatzPuls": "Zusatzpuls",
+   "plantage": "Plantage",
+   "bank": "Bank",
+   "markt": "Markt"
   },
   "buff": {
    "rate": "Feuerrate für Nachbarn",
@@ -866,14 +977,14 @@
    "schaden": "Schaden für Nachbarn",
    "schadenPct": "Schaden für Nachbarn",
    "erkennung": "Erkennung für Nachbarn",
-   "ignoriertAblenker": "Ablenker-Schutz für Nachbarn",
+   "ignoriertAblenker": "Köder-Schutz für Nachbarn",
    "siehtMarkierte": "Sieht Markierte",
    "markBonus": "Bonus auf Markierte",
    "jederN": "Starker Schuss für Nachbarn",
-   "huelle3Bonus": "Bonus auf dicke Hüllen",
+   "huelle3Bonus": "Bonus auf dicke Schichten",
    "betaeubung": "Betäubungsdauer",
    "betaeubungImmun": "Schutz vor Betäubung",
-   "kerne": "Kerne-Bonus",
+   "kerne": "Bananen-Bonus",
    "verkauf": "Verkaufserlös",
    "preis": "Turmpreise",
    "filter": "Wirkt auf",
@@ -900,25 +1011,719 @@
   "bonus": {
    "flieger": "gegen Flieger",
    "boss": "gegen Bosse",
-   "huelle3": "gegen dicke Hüllen",
-   "gedaempft": "gegen Gedämpfte",
+   "huelle3": "gegen dicke Schichten",
+   "gedaempft": "gegen Gepolsterte",
    "gefroren": "gegen Eingefrorene",
    "verwurzelt": "gegen Verwurzelte",
    "markiert": "gegen Markierte",
-   "aura": "gegen Aura-Rostlinge",
+   "aura": "gegen Aura-Ballons",
    "klebrig": "gegen Klebrige"
   },
   "flag": {
    "erkennung": "Erkennung",
    "trifftLuft": "Trifft Flieger",
    "nurBoden": "Nur Boden",
-   "ignoriertDaempfung": "Ignoriert Dämpfung",
-   "ignoriertAblenker": "Ignoriert Ablenker",
+   "ignoriertDaempfung": "Ignoriert Polsterung",
+   "ignoriertAblenker": "Ignoriert Köder",
    "ignoriertSchild": "Ignoriert Schilde",
    "ignoriertResistenz": "Ignoriert Resistenz",
    "manuell": "Manuelles Zielen",
    "rueckkehr": "Rückkehr",
    "zoneLuft": "Zone trifft Flieger"
+  }
+ },
+ "begriffe": {
+  "_hinweis": "Glossar (Teil 2 Kapitel 3, Teil 3): Wörter für Gegner und Währung. Code baut Sätze mit diesen Wörtern, nie mit eigenen.",
+  "ballon": "Ballon",
+  "ballons": "Ballons",
+  "schicht": "Schicht",
+  "schichten": "Schichten",
+  "schichtHp": "Schicht-HP",
+  "schichtenGeplatzt": "Schichten geplatzt",
+  "geplatzteSchichten": "Geplatzte Schichten",
+  "landung": "Landung",
+  "landungen": "Landungen",
+  "waechter": "Wächter",
+  "waechterZeppelin": "Wächter-Zeppelin",
+  "waechterZeppeline": "Wächter-Zeppeline",
+  "zeppeline": "Zeppeline",
+  "boss": "Boss",
+  "luftschiff": "Luftschiff",
+  "luftschiffe": "Luftschiffe",
+  "ballonkunde": "Ballonkunde",
+  "waehrung": "Bananen",
+  "startWaehrung": "Start-Bananen",
+  "banane": "Banane",
+  "bananenProSchicht": "Bananen pro Schicht",
+  "bananenVerdient": "Bananen verdient"
+ },
+ "lexikon": {
+  "status": {
+   "langsam": {
+    "name": "Verlangsamt",
+    "text": "Das Tempo sinkt. Es gilt der stärkste Wert, höchstens −80 %. Luftschiffe spüren nur die halbe Wirkung."
+   },
+   "frost": {
+    "name": "Eingefroren",
+    "text": "Bewegungslos, nimmt aber Schaden. Wucht und Explosion zerbrechen das Eis (+1 Schaden). Danach 2 s nicht wieder einfrierbar."
+   },
+   "brand": {
+    "name": "Brennend",
+    "text": "1 Hitzeschaden alle 0,5 s, höchstens 3 s je Treffer."
+   },
+   "saeure": {
+    "name": "Verätzt",
+    "text": "Je Stapel +10 % Schaden, bis zu 3 Stapel. Bei 3 Stapeln kommt Lochfraß: Immunitäten gegen Stich, Wucht, Explosion und Energie fallen 4 s weg."
+   },
+   "wurzel": {
+    "name": "Verwurzelt",
+    "text": "Lianen packen die Ballastleine und halten den Ballon fest. Danach 2 s nicht wieder verwurzelbar."
+   },
+   "hack": {
+    "name": "Gehackt",
+    "text": "Das Sensorauge ist gehackt: Tarnung und alle Immunitäten sind aufgehoben, solange der Hack wirkt."
+   },
+   "mark": {
+    "name": "Markiert",
+    "text": "Jeder Treffer macht +1 Schaden."
+   },
+   "klebrig": {
+    "name": "Klebrig",
+    "text": "Harz bremst, und Wucht- und Stich-Treffer machen +1 Schaden."
+   },
+   "schwach": {
+    "name": "Geschwächt",
+    "text": "Nimmt 15 % mehr Schaden, höchstens +1 je Treffer."
+   },
+   "halt": {
+    "name": "Angehalten",
+    "text": "Bleibt kurz in der Luft stehen, als hätte jemand die Leine festgehalten."
+   },
+   "rueckstoss": {
+    "name": "Rückstoß",
+    "text": "Wird ein Stück nach hinten gepustet."
+   },
+   "zurueck": {
+    "name": "Zurückgezogen",
+    "text": "Wird entlang des Wegs ein Stück zurückgesetzt."
+   },
+   "rueckwaerts": {
+    "name": "Verwirrt",
+    "text": "Treibt kurz den Weg zurück."
+   },
+   "enthuellen": {
+    "name": "Enthüllt",
+    "text": "Die Tarnung ist für kurze Zeit weg."
+   },
+   "aurasperre": {
+    "name": "Aura gestört",
+    "text": "Die Aura des Ballons wirkt kurz nicht."
+   },
+   "sprungsperre": {
+    "name": "Sprung gesperrt",
+    "text": "Die Sprung-Düse zündet eine Weile nicht."
+   },
+   "spore": {
+    "name": "In Sporen",
+    "text": "Wer lange in der Sporenwolke steckt, verliert Immunitäten und wird angefressen."
+   }
+  },
+  "schaden": {
+   "stich": "Spitze Geschosse: Kiesel, Dornen, Bolzen, Sägeblätter, Harpunen.",
+   "wucht": "Schläge und Wellen: Ketten, Trommeln, Brecher. Zerbricht Eis.",
+   "energie": "Funken, Laser, Blitze und Drohnenstrahlen.",
+   "hitze": "Flammen und Feuerwerk. Setzt Ballons in Brand.",
+   "frost": "Kälte bremst und friert ein. Frost-Immune bleiben unbeeindruckt.",
+   "saeure": "Ätzt Schichten an und stapelt sich bis zum Lochfraß.",
+   "explosion": "Raketen, Minen, Mörser, Torpedos. Trifft eine ganze Fläche und zerbricht Eis.",
+   "natur": "Lianen, Sporen und die Kraft des Herzbaums."
+  },
+  "faehigkeit": {
+   "abwurf": "Wirft alle {intervall} s {anzahl} × {name} ab.",
+   "hitzeAura": "Hitze-Aura ({radius} Zellen): Türme in der Nähe feuern nur mit {feuerrate} Rate.",
+   "tempo": "Wird {faktor}-mal so schnell.",
+   "netz": "Fängt alle {intervall} s die {anzahl} am weitesten ausgebauten Türme im Umkreis von {radius} Zellen für {dauer} s im Netz.",
+   "kokon": "Spinnt sich alle {intervall} s für {dauer} s in einen Kokon. Dann wirken nur {arten}.",
+   "tarnAura": "Tarnt Ballons im Umkreis von {radius} Zellen.",
+   "schwaeche": "{art}-Schaden wirkt {faktor}-fach.",
+   "schmelzspur": "Zieht eine Glutspur und schmilzt Pfützen, Harz und Minen auf seinem Weg weg.",
+   "zuendung": "Betäubt alle {intervall} s den nächsten Turm im Umkreis von {radius} Zellen für {dauer} s.",
+   "kernschmelze": "Kernschmelze beim Platzen: Türme im Umkreis von {radius} Zellen sind {dauer} s betäubt.",
+   "rotation": "Wechselt alle {intervall} s seine Immunität ({arten}).",
+   "ruf": "Ruft alle {intervall} s {anzahl} Helfer: {namen}.",
+   "sperre": "Sperrt alle {intervall} s {anzahl} zufällige Türme für {dauer} s.",
+   "schildring": "Schildring: schluckt alle {intervall} s {treffer}.",
+   "schildringEiner": "den ersten Treffer",
+   "schildringMehr": "die nächsten {n} Treffer",
+   "getarnt": "Getarnt: nur Türme mit Erkennung können ihn anvisieren.",
+   "sprung": "Zündet alle {intervall} s die Sprung-Düse und hüpft {weite} Zellen weit, über Minen und Pfützen hinweg.",
+   "reparaturAura": "Flickt Ballons im Umkreis von {radius} Zellen ({menge} {schichten} pro Sekunde).",
+   "schildAura": "Spannt eine Schirmkuppel auf ({radius} Zellen), die alle {erneuerung} s einen Treffer abfängt.",
+   "wechselImmunitaet": "Wechselt alle {intervall} s eine Immunität ({arten}).",
+   "reparatur": "Klebt alle {intervall} s Pflaster auf Ballons im Umkreis von {radius} Zellen: {menge} {schichten} zurück.",
+   "schild": "Schirmkuppel ({radius} Zellen): Der erste Treffer prallt ab, alle {erneuerung} s neu.",
+   "tarnung": "Tarnt Nachbarn im Umkreis von {radius} Zellen mit Nebel (wirkt {nachwirkung} s nach).",
+   "magnet": "Köder-Blinklicht ({radius} Zellen): lockt {anteil} der Geschosse auf sich.",
+   "faecher": "Seine Kinder schweben im Fächer auseinander.",
+   "kinderElite": "Seine Kinder sind Elite-Ballons."
+  },
+  "tipps": {
+   "luftBasis": "Trifft Flieger von Anfang an.",
+   "luftAb": "Trifft Flieger ab „{upgrade}“ ({pfad} {stufe}).",
+   "luftNie": "Trifft keine Flieger: Stell ihm einen Turm mit Luftangriff zur Seite.",
+   "tarnBasis": "Sieht Getarnte von Anfang an.",
+   "tarnAb": "Sieht Getarnte ab „{upgrade}“ ({pfad} {stufe}).",
+   "tarnFlaeche": "Flächen ohne Zielwahl treffen auch Getarnte.",
+   "tarnNie": "Sieht keine Getarnten: Ein Radar-Schimpanse in der Nähe hilft.",
+   "immunAn": "{art} prallt ab an: {namen}.",
+   "immunKein": "Gegen {art} ist kein gewöhnlicher Ballon immun.",
+   "aura": "Unterstützt Türme in seinem Kreis. Stell ihn mitten in deine Verteidigung."
+  }
+ },
+ "ui": {
+  "_hinweis": "Bildschirmtexte, in denen Gegner- oder Währungswörter vorkommen (Teil 4 Regel 9: nichts davon im Code).",
+  "hauptmenue": {
+   "slogan": "Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk",
+   "spielen": "Spielen",
+   "fortsetzen": "Fortsetzen",
+   "zusammen": "Zusammen spielen",
+   "buch": "Werkbuch",
+   "profil": "Profil",
+   "einstellungen": "Einstellungen",
+   "info": "Info",
+   "runde": "Runde {n}/{von}",
+   "fuss": "Version {version} · ohne Konto · speichert nur auf diesem Gerät",
+   "xp": "{xp} / {ziel} XP",
+   "truhe": "Truhe öffnen",
+   "baum": "Herzbaum antippen",
+   "ranka": "Ranka antippen",
+   "neuImBuch": "neue Einträge",
+   "neuFrei": "neue Freischaltung",
+   "zusammenAria": "Zusammen spielen: Koop für bis zu 4 Spieler",
+   "profilAria": "Profil: {name}, Level {level}, {xp}",
+   "altTitel": "Lange her!",
+   "altText": "Dieser Spielstand ist {tage} Tage alt: {stand}.",
+   "altWeiter": "Weiterspielen",
+   "altZurueck": "Zurück"
+  },
+  "seite": {
+   "beschreibung": "Lianenwerk: Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk. Tower-Defense im Browser, allein oder zu viert."
+  },
+  "info": {
+   "geschichte1": "Im Dschungel von Lianenwerk haben Affen-Techniker eine Werkstatt aus Lianen, Zahnrädern und Bambus gebaut.",
+   "geschichte2": "Grauwerk schickt ganze Ballonflotten, die am Herzbaum landen und seine Kraft ernten wollen. Baue Türme, rüste sie auf und lass die Ballons platzen."
+  },
+  "modi": {
+   "leicht": "Viel Startkapital, ein dickes Herzbaum-Polster und günstigere Türme. Ideal zum Kennenlernen.",
+   "mittel": "Die ausgewogene Werkstatt-Probe: normale Preise, mehr Runden, drei Luftschiffe.",
+   "schwer": "Teurere Türme, flinkere Ballons, nur 100 Leben und vier Luftschiffe bis Runde 80."
+  },
+  "koop": {
+   "verursacher": "Bananen gehen an den Besitzer des Turms, der die Schicht platzen lässt.",
+   "mehrSpieler": "Mehr Spieler, mehr Ballons. Der Herzbaum gehört allen: Fällt er, verlieren alle.",
+   "lobbyNotiz": "{runden} Runden · {leben} Leben · {start} Start-Bananen je Spieler. Mehr Spieler bringen mehr Ballons.",
+   "geteilt": "Bananen werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher.",
+   "untertitel": "Bis zu vier Affen-Techniker an einer Karte, ein gemeinsamer Herzbaum. Jeder hat eigene Bananen und kann sie verschenken.",
+   "eigene": "Jeder hat eigene Bananen. Tippe einen Mitspieler an, um ihm welche zu schicken.",
+   "modusZeile": "{modus} · {runden} Runden · {n} Bananen je Spieler",
+   "senden": "Bananen schicken",
+   "sendenNotiz": "Kein Rückgängig: Die Bananen gehören danach dem Empfänger.",
+   "spielerAria": "{name}{host}, {n} Bananen{status}",
+   "modusAria": "{modus}: {runden} Runden, {n} Bananen je Spieler",
+   "titel": "Zusammen spielen",
+   "schicken": "Schicken",
+   "alle": "Alle",
+   "erstellen": "Raum erstellen",
+   "erstellenText": "Du wählst Karte, Modus und Beute und startest die Runden. Deine Freunde kommen mit dem Code dazu.",
+   "beitreten": "Raum beitreten",
+   "beitretenText": "Gib den Code mit 6 Zeichen ein oder füge den Einladungslink ein.",
+   "beitretenTaste": "Beitreten",
+   "einfuegen": "Einfügen",
+   "spielstAls": "Du spielst als",
+   "nameHinweis": "Den Namen änderst du im Profil.",
+   "code": "Einladungscode",
+   "codeKopieren": "Kopieren",
+   "linkTeilen": "Link teilen",
+   "losgehts": "Los geht’s",
+   "spieler": "Spieler",
+   "partie": "Partie",
+   "frei": "Freier Platz",
+   "gastHinweis": "Karte, Modus und Beute wählt der Host."
+  },
+  "profil": {
+   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe",
+   "titel": "Profil",
+   "xpText": "{xp} / {ziel} XP · noch {rest} bis {was}",
+   "bisLevel": "Level {n}",
+   "bisMeister": "zur nächsten Meisterstufe",
+   "meister": "Meisterstufe {n}: {titel}",
+   "naechste": "Nächste Freischaltung",
+   "aufLevel": "Auf Level {n}",
+   "alles": "Alles freigeschaltet. Jetzt zählen nur noch Siegel und Meisterstufen.",
+   "statistik": "Statistik",
+   "siegel": "Siegel {n} / {max}",
+   "abLevel": "Ab Level {n}",
+   "werkbuchTitel": "Im Werkbuch entdeckt",
+   "nameAendern": "Namen ändern",
+   "zahlen": {
+    "partien": "Partien",
+    "siege": "Siege",
+    "niederlagen": "Niederlagen",
+    "aufgegeben": "dazu {n} aufgegeben",
+    "turm": "Lieblingsturm",
+    "keinTurm": "noch keiner",
+    "karte": "Lieblingskarte",
+    "keineKarte": "noch keine",
+    "runde": "Beste Runde",
+    "bosse": "Bosse besiegt",
+    "zeit": "Spielzeit",
+    "erstes": "Erstes Spiel",
+    "keinSpiel": "noch nicht"
+   }
+  },
+  "einstellungen": {
+   "effekteHinweis": "Türme, Ballons, Umwelt.",
+   "schichtenPunkte": "Schichten-Punkte",
+   "schichtenPunkteHinweis": "Punkte über jedem Ballon zeigen, wie viele Schichten er noch hat (ab 7: „6+“).",
+   "sammelHilfe": "Sammel-Hilfe",
+   "sammelHilfeHinweis": "Bananen der Plantage lassen sich leichter treffen: Tippfläche und Wischweg sind 30 % größer.",
+   "layout": "Layout",
+   "layoutHinweis": "Automatisch: Leiste rechts im Querformat, Dock unten im Hochformat.",
+   "panelNachBau": "Nach Platzieren Panel öffnen",
+   "panelNachBauHinweis": "Das Turm-Panel öffnet sich gleich nach dem Bauen.",
+   "uiGroesse": "UI-Größe",
+   "uiGroesseHinweis": "Skaliert Schriften und alle Tippflächen.",
+   "parallaxe": "Bewegtes Hauptmenü",
+   "parallaxeHinweis": "Die Lichtung folgt leicht dem Zeiger oder der Geräte-Neigung.",
+   "app": "Als App installieren",
+   "appHinweis": "Startet ohne Browserleiste, mit mehr Platz fürs Spielfeld.",
+   "appSchritt1": "Tippe im Browser auf „Teilen“.",
+   "appSchritt2": "Wähle „Zum Home-Bildschirm“.",
+   "appSchritt3": "Öffne Lianenwerk über das neue Symbol.",
+   "appLaeuft": "Lianenwerk läuft schon als App.",
+   "vollbild": "Vollbild",
+   "vollbildTaste": "Auch mit F11.",
+   "vollbildNein": "Dieser Browser kann kein Vollbild.",
+   "titel": "Einstellungen",
+   "loeschen": "Alles löschen",
+   "loeschenTitel": "Wirklich alles löschen?",
+   "loeschenText": "Einstellungen, Level, Siegel und Spielstände auf diesem Gerät sind dann weg. Das lässt sich nicht rückgängig machen.",
+   "loeschenHalten": "Gedrückt halten zum Löschen",
+   "loeschenAbbrechen": "Abbrechen",
+   "loeschenFertig": "Alle Lianenwerk-Daten auf diesem Gerät sind gelöscht.",
+   "loeschenHinweis": "Entfernt Einstellungen und Fortschritt auf diesem Gerät.",
+   "sichern": "Daten sichern",
+   "sichernHinweis": "Lianenwerk speichert nur auf diesem Gerät. Mit dem Export nimmst du deinen Stand auf ein anderes mit.",
+   "exportieren": "Exportieren",
+   "importieren": "Importieren",
+   "uiGroessen": {
+    "klein": "Klein",
+    "normal": "Normal",
+    "gross": "Groß",
+    "sehrgross": "Sehr groß"
+   },
+   "layouts": {
+    "auto": "Automatisch",
+    "leiste": "Seitenleiste",
+    "dock": "Dock"
+   }
+  },
+  "hud": {
+   "vorschauDiese": "Diese Runde {runde}: {n} Ballons",
+   "vorschauNaechste": "Runde {runde}: {n} Ballons"
+  },
+  "perf": {
+   "zeile": "Ballons {ballons} · Geschosse {geschosse} · Türme {tuerme} · Zonen {zonen}"
+  },
+  "ergebnis": {
+   "mvpZeile": "{schaden} Schaden · {schichten} Schichten",
+   "landungenKopf": "Landungen <b>{n} Leben</b>",
+   "keineLandung": "Kein einziger Ballon ist gelandet. Der Herzbaum ist stolz auf dich.",
+   "aria": "Ergebnis der Partie",
+   "titel": {
+    "sieg": "Geschafft!",
+    "niederlage": "Der Herzbaum ist gefallen",
+    "aufgegeben": "Aufgegeben"
+   },
+   "ort": "{karte} · {modus}",
+   "erreicht": "Erreichte Runde {n} / {max}",
+   "erreichtAria": "Erreicht: Runde {n} von {max}.",
+   "xpAria": "Plus {xp} XP.",
+   "siegel": "Siegel {modus}",
+   "siegelNeu": "Neues Siegel!",
+   "chips": {
+    "runde": "Erreichte Runde",
+    "leben": "Leben übrig",
+    "schichten": "Schichten geplatzt",
+    "bananen": "Bananen verdient",
+    "turm": "Lieblingsturm",
+    "keinTurm": "keiner",
+    "dauer": "Spieldauer"
+   },
+   "belohnungen": "Belohnungen",
+   "xp": "+{xp} XP",
+   "xpStand": "{xp} / {ziel} XP",
+   "neuArt": {
+    "turm": "Neuer Turm",
+    "karte": "Neue Karte",
+    "modus": "Neuer Modus"
+   },
+   "neuTitel": {
+    "turm": "Neuer Turm!",
+    "karte": "Neue Karte!",
+    "modus": "Neuer Modus!",
+    "mehrere": "Neu freigeschaltet!"
+   },
+   "neu": "Neu",
+   "oeffnetWerkbuch": "Öffnet nach „Weiter“ das Werkbuch",
+   "oeffnetKarten": "Öffnet nach „Weiter“ die Kartenwahl",
+   "merken": "Nach „Weiter“ ansehen",
+   "gemerkt": "Öffnet nach „Weiter“",
+   "naechste": "Auf Level {n}: {was}",
+   "alles": "Alles freigeschaltet.",
+   "schreibgeschuetzt": "Das Profil ist schreibgeschützt: Diese XP werden nicht gespeichert.",
+   "team": "Eure Ergebnisse",
+   "du": "{name} (du)",
+   "statistik": "Statistik",
+   "weiter": "Weiter",
+   "nochmal": "Nochmal",
+   "karteWechseln": "Karte wechseln",
+   "hauptmenue": "Hauptmenü",
+   "lobby": "Lobby",
+   "teilen": "Teilen",
+   "zurueck": "Zurück",
+   "ueberspringen": "Überspringen",
+   "nochmalKoop": "Gleiche Karte, gleiche Gruppe",
+   "wartenHost": "Der Host entscheidet, ob es mit derselben Gruppe weitergeht.",
+   "wartenLobby": "Der Host wartet in der Lobby. Komm nach, wenn du fertig bist.",
+   "level": "Level {n}!",
+   "meister": "Meisterstufe {n}!",
+   "tippKopf": "So klappt es besser",
+   "tipps": {
+    "tarnung": "Getarnte Ballons sind durchgekommen. Erkennung liegt in Pfad {pfad}, Stufe {stufe}: {turm}.",
+    "tarnungBasis": "Getarnte Ballons sind durchgekommen. Diesen Turm stört Tarnung nicht: {turm}.",
+    "tarnungMehr": "Getarnte Ballons sind durchgekommen. Ein Turm mit Erkennung reicht nicht: Stell einen zweiten weiter vorn auf.",
+    "flieger": "Hochballons sind durchgekommen. Minen und Pfützen treffen sie nicht. Das hier trifft Boden und Luft: {turm}.",
+    "fliegerMehr": "Hochballons sind durchgekommen. Bau die Türme aus, die auch Luft treffen, zum Beispiel: {turm}.",
+    "immun": "{ballon} ist immun gegen {art}. Dagegen hilft eine zweite Schadensart, zum Beispiel {zweite}: {turm}.",
+    "boss": "{ballon} war zu stark. Stell deine besten Türme an eine Kurve, dort bleibt er länger in Reichweite.",
+    "upgrades": "Du hast {tuerme} Türme gebaut, aber nur {upgrades} Upgrades gekauft. Ein Turm auf Stufe 3 schafft mehr als drei neue.",
+    "sparen": "Am Ende lagen noch {n} Bananen bereit. Gib sie früher aus: Gebaute Türme sammeln neue Bananen.",
+    "wenig": "Bau schon in den ersten Runden zwei oder drei Türme. Jede geplatzte Schicht bringt Bananen für mehr.",
+    "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm in der Nähe des Herzbaums aus."
+   }
+  },
+  "werkbuch": {
+   "reiterBallons": "Ballons",
+   "reiterZeppeline": "Zeppeline & Luftschiffe",
+   "artBallon": "Ballon",
+   "artWaechter": "Wächter-Zeppelin {n}",
+   "artBoss": "Luftschiff {n}",
+   "bossGesperrt": "Hol dieses Luftschiff vom Himmel, um seinen Eintrag zu öffnen.",
+   "ungesehen": "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht.",
+   "keinImmun": "Kein gewöhnlicher Ballon ist immun.",
+   "gueteklasse": "Güteklasse {n}",
+   "farbe": "Farbe {farbe}",
+   "schichtenfolge": "Schichtenfolge",
+   "schichtenfolgeHinweis": "Von außen nach innen. Platzt außen einer, schwebt der nächste weiter.",
+   "folgeSchritt": "{anzahl} × {name}, Schicht-HP {hp}",
+   "innenLeer": "Innen ist nichts mehr.",
+   "tempo": "Tempo",
+   "tempoWert": "{v} Zellen/s",
+   "bewegung": "Bewegung",
+   "boden": "Boden-Ballon",
+   "luft": "Hochballon",
+   "bodenText": "Mit Ballast: Der Ballast schleift am Boden. Minen und Pfützen wirken darauf.",
+   "luftText": "Ohne Ballast: Er schwebt hoch über dem Weg. Minen und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
+   "immun": "Immun",
+   "immunNichts": "gegen nichts",
+   "halberSchaden": "Halber Schaden",
+   "ersteRunde": "Erste Runde",
+   "rundeModi": "Runde {r} ({modi})",
+   "alleModi": "alle Modi",
+   "konterTipp": "Konter-Tipp",
+   "platztIn": "Platzt in",
+   "eigenschaften": "Eigenschaften",
+   "aura": "Aura",
+   "phasen": "Vier Phasen",
+   "phaseVoll": "volle Schicht",
+   "phaseUnter": "unter {p} %",
+   "phaseImmun": "Immun: {arten}.",
+   "phaseOhneImmun": "Keine feste Immunität.",
+   "phaseHalb": "Halber Schaden durch {arten}.",
+   "warnung": "Ranka warnt",
+   "titel": "Werkbuch",
+   "entdeckt": "{n} / {max} entdeckt",
+   "entdecktAria": "{n} von {max} Einträgen entdeckt",
+   "vorigerTurm": "Voriger Turm",
+   "naechsterTurm": "Nächster Turm",
+   "preisMittel": "Preis",
+   "reichweite": "Reichweite",
+   "durchschlag": "Durchschlag",
+   "geschosse": "Geschosse",
+   "flaeche": "Fläche",
+   "spruenge": "Sprünge",
+   "drohnen": "Drohnen",
+   "flieger": "Flieger",
+   "trifft": "trifft",
+   "trifftNicht": "trifft nicht",
+   "getarnte": "Getarnte",
+   "sieht": "sieht",
+   "siehtNicht": "sieht nicht",
+   "platz": "Platz",
+   "land": "Land",
+   "wasser": "Wasser",
+   "klein": "klein",
+   "mittel": "mittel",
+   "gross": "groß",
+   "werteGrund": "Grundwerte (Modus Mittel)",
+   "werteMit": "Werte mit „{name}“",
+   "wirkt": "Wirkt {s} s",
+   "abklingzeit": "Abklingzeit {s} s",
+   "faehigkeitAb": "Kommt mit Stufe 4 in einem beliebigen Pfad.",
+   "traegtFaehigkeit": "Schaltet die Fähigkeit „{name}“ frei",
+   "imModusMittel": "im Modus Mittel",
+   "upgrades": "Upgrades",
+   "upgradesHinweis": "Tippe ein Upgrade an: Bild und Werte zeigen es dir.",
+   "regelTitel": "Die Regel für Pfade",
+   "regelText": "Ein Pfad bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu.",
+   "regelZu": "bleibt zu",
+   "vonAnfang": "von Anfang an",
+   "abLevel": "ab Level {n}",
+   "neu": "NEU"
+  },
+  "gegnerTipp": {
+   "fliegt": "Fliegt ohne Ballast: nur Türme mit Luftangriff treffen",
+   "getarnt": "Getarnt: nur mit Erkennung anvisierbar",
+   "selbstflickend": "Selbstflickend: klebt alle 4 s ein Pflaster auf die Schicht",
+   "gepolstert": "Gepolstert: jeder Treffer macht 1 Schaden weniger",
+   "elite": "Elite: dickere Schichten, etwas schneller",
+   "schildring": "Schildring: schluckt den nächsten Treffer",
+   "aura": "Aura: hilft Ballons in der Nähe",
+   "platztIn": "Platzt in",
+   "nichtsMehr": "nichts mehr",
+   "zeppelin": "Zeppelin",
+   "luftschiff": "Luftschiff",
+   "schichtenleiter": "Schichten von außen nach innen",
+   "leiterSchritt": "{name}: Schicht-HP {hp}"
+  },
+  "katalog": {
+   "titel": "Ballon-Katalog",
+   "unterzeile": "Alle Ballons, Zeppeline und Luftschiffe von Grauwerk zum Prüfen der Darstellung. Nicht im Menü verlinkt.",
+   "basis": "Basiskette",
+   "spezial": "Spezial-Ballons",
+   "modifikatoren": "Modifikatoren",
+   "zeppeline": "Wächter-Zeppeline",
+   "luftschiffe": "Luftschiffe (Bosse) in allen Phasen",
+   "schaden": "Schadensstufen",
+   "stufe0": "Heil",
+   "stufe1": "Risse",
+   "stufe2": "Starke Risse",
+   "phase": "Phase {n}",
+   "massstab": "Maßstab",
+   "grau": "Graustufen",
+   "muster": "Farbenblind-Muster",
+   "grauTest": "Graustufentest benachbarter Basistypen",
+   "grauPaar": "{a} → {b}: Helligkeit {la} / {lb}, Abstand {d}",
+   "grauOk": "Bestanden",
+   "grauFehler": "Zu ähnlich",
+   "last": "Lasttest",
+   "lastStart": "{n} Ballons starten",
+   "lastErgebnis": "{n} Ballons: {fps} Bilder/s, Frame Ø {avg} ms, P95 {spitze} ms",
+   "schichten": "{n} Schichten · Schicht-HP {hp}",
+   "fliegt": "Flieger",
+   "szene": "Szene: Auren und Status",
+   "szeneLuft": "Szene: Zeppeline und Luftschiffe"
+  },
+  "waehrung": {
+   "_hinweis": "Teil 3: Sätze mit der Währung (Bananen). Interne Schlüssel heißen weiter „kerne“.",
+   "preisAria": "{name}, {n} Bananen",
+   "upgradeAria": "{pfad} Stufe {stufe}: {name}. {text} Preis {n} Bananen. Antippen zeigt das Aussehen.",
+   "modusAria": "{modus}: {runden} Runden, {leben} Leben, {n} Bananen zu Beginn, Bosse in {bosse}",
+   "kopfErgebnis": "Bananen und Werkstatt",
+   "verteilt": "Bananen verteilt",
+   "imBesitz": "Bananen im Besitz nach jeder Runde",
+   "debugPlus": "+1000 Bananen"
+  },
+  "plantage": {
+   "_hinweis": "Teil 3: Bananenplantage (T28) in Bauleiste und Turm-Panel.",
+   "naechste": "Nächste Banane in {n} s",
+   "wartet": "Nächste Banane in der nächsten Runde",
+   "ertrag": "ca. {n} pro Runde",
+   "ertragTitel": "Geschätzt für eine Runde von etwa {sek} Sekunden, wenn keine Banane verdirbt.",
+   "geerntet": "Geerntet",
+   "verdorben": "Verdorben",
+   "bank": "Bank",
+   "gold": "Golden",
+   "summe": "Eingebracht",
+   "sack": "Geldsack abholen",
+   "sackTitel": "Die Bank hat ausgezahlt. Ohne Tippen kommt das Geld zum Rundenstart von selbst.",
+   "zaehler": "{n} / {max}",
+   "zaehlerAria": "{n} von {max} gebaut",
+   "infoIntervall": "Neue Banane alle",
+   "infoWert": "Wert",
+   "infoHaltbar": "Haltbar",
+   "infoKreis": "Erntekreis",
+   "infoLiegend": "Höchstens am Boden",
+   "infoBank": "Bank pro Runde",
+   "infoMarkt": "Marktpreis",
+   "infoGold": "Golden",
+   "infoGoldWert": "jede {n}. Banane",
+   "infoMaxWert": "{n} pro Spieler",
+   "infoMax": "Höchstens",
+   "wbVerderbenKopf": "Frisch, überreif, faul",
+   "wbVerderben": {
+    "s1": "Frisch: Die ersten {frisch} s ist eine Banane gelb und wippt.",
+    "s2": "Überreif: Danach bekommt sie Flecken, und ein Ring schrumpft. Sie zählt noch voll.",
+    "s3": "Faul: Nach {haltbar} s ist sie hin und verschwindet. Einsammeln geht nicht mehr.",
+    "s4": "Ab „{markt}“ (Pfad C) holt ein Träger-Affe jede Banane rechtzeitig ab.",
+    "s5": "Die Zeiten laufen nur in der Runde. Bei Vorlauf ×3 vergehen sie dreimal so schnell."
+   },
+   "wbRechnenKopf": "Wann lohnt sich die Plantage?",
+   "wbRechnen": {
+    "s1": "Grundform: Eine Runde dauert etwa {sek} s. Das sind rund {stueck} Bananen zu je {wert}, zusammen etwa {ertrag}.",
+    "s2": "Der Kaufpreis von {preis} ist damit nach etwa {runden} Runden wieder drin.",
+    "s3": "Vollausbau: Er kostet zusammen etwa {kosten} und bringt je nach Pfad {von} bis {bis} pro Runde, also braucht er weitere {rundenVoll} Runden.",
+    "s4": "Früh gebaut verdient sie lange. In den letzten {runden} Runden einer Partie holt sie ihren Preis nicht mehr herein.",
+    "s5": "Türme zuerst: Wer Leben verliert, hat von der Plantage nichts."
+   },
+   "wbTipp": "Erträge zählen für dich allein. Auren und Boni anderer Türme wirken nicht auf sie.",
+   "wbMax": "Höchstens {n} Plantagen pro Spieler.",
+   "statKopf": "Bananenplantage",
+   "statGeerntet": "Geerntet",
+   "statVerdorben": "Verdorben",
+   "statBank": "Bank-Auszahlungen",
+   "statGold": "Goldbananen",
+   "statSumme": "Damit verdient",
+   "statAnteil": "{n} % deiner Bananen kamen aus Plantagen.",
+   "statAria": "Bananenplantagen je Spieler",
+   "statSpieler": "Spieler",
+   "wbErtrag": "Ertrag pro Runde, ca."
+  },
+  "partie": {
+   "runde": "Runde",
+   "rundeAria": "Runde {n} von {max}",
+   "naechste": "Nächste Runde: {n} Ballons",
+   "noch": "Noch {n}",
+   "nochAria": "Noch {n} Ballons in dieser Runde",
+   "waechter": "Wächter-Runde",
+   "boss": "Boss-Runde",
+   "flieger": "Flieger dabei",
+   "getarnt": "Getarnte dabei: Erkennung nötig",
+   "immun": "Immun gegen {arten}",
+   "bossZeile": "Boss: {name}",
+   "waechterZeile": "Wächter: {name}",
+   "modifikatoren": "Mit dabei: {arten}",
+   "spezial": "Spezialrunde: {art}",
+   "los": "Los!",
+   "bereit": "Bereit?",
+   "bereitJa": "Bereit",
+   "auto": "Auto",
+   "alle": "Alle",
+   "alleAria": "Alle Türme",
+   "leiste": "Bauleiste",
+   "leisteLeer": "Türme",
+   "weitere": "+{n} weitere",
+   "weitereAria": "{n} weitere Türme im Werkbuch ansehen",
+   "abLevel": "Level {n}",
+   "abLevelText": "Frei ab Level {n}.",
+   "neu": "Neu",
+   "abbrechen": "Abbrechen",
+   "zuWenig": "Zu wenig Bananen",
+   "fehlen": "Noch {n} Bananen fehlen.",
+   "neuerBallon": "Neuer Ballon: {name}",
+   "neuerBallonImmun": "Neuer Ballon: {name} (immun gegen {arten})",
+   "waechterIn": "Wächter in {n} Runden",
+   "waechterNaechste": "Wächter in der nächsten Runde",
+   "gespeichert": "Spielstand gespeichert",
+   "rundeGeschafft": "Runde {n} geschafft",
+   "reichweite": "Reichweite",
+   "trifftFlieger": "Trifft Flieger",
+   "trifftKeineFlieger": "Trifft keine Flieger",
+   "siehtGetarnte": "Sieht Getarnte",
+   "siehtKeineGetarnten": "Sieht keine Getarnten",
+   "nurLand": "Nur an Land",
+   "nurWasser": "Nur auf Wasser",
+   "proSekunde": "{n}/s",
+   "trifftGetarnte": "Trifft auch Getarnte"
+  },
+  "panel": {
+   "titel": "Turm",
+   "schichten": "Schichten",
+   "schichtenTitel": "Geplatzte Schichten",
+   "schaden": "Schaden",
+   "schadenTitel": "Schaden insgesamt",
+   "bananen": "Bananen",
+   "bananenTitel": "Verdiente Bananen",
+   "info": "Im Werkbuch nachschlagen (H)",
+   "schliessen": "Schließen (Esc)",
+   "ziel": "Zielmodus",
+   "leer": "Nicht aufgerüstet",
+   "sperrePfad": "Nur ein Pfad über Stufe 2",
+   "sperreZwei": "Nur zwei Pfade aufrüstbar",
+   "max": "Max",
+   "schaltetFrei": "Schaltet die Fähigkeit frei",
+   "faehigkeit": "Fähigkeit",
+   "bereit": "bereit",
+   "aktiv": "aktiv",
+   "sekunden": "{n} s",
+   "verkaufen": "Verkaufen",
+   "sicher": "Sicher?",
+   "kaufen": "Nochmal: Kaufen",
+   "stufe": "Pfad {pfad} · Stufe {n}",
+   "pfeilZiel": "Zielmodus wechseln",
+   "werte": "Aktuelle Werte",
+   "sperreText": "Ein Pfad geht bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Willst du umplanen, verkaufe den Turm und baue neu."
+  },
+  "neuigkeiten": {
+   "stand": "2026-12-oberflaeche",
+   "titel": "Neu in dieser Version",
+   "p1": "Alles aufgeräumt: größere Tasten, klare Farben und ein Spielfeld ohne Gedränge.",
+   "p2": "Das Tablet spielt jetzt auch im Hochformat, mit der Bauleiste unten.",
+   "p3": "Neu im Bautrupp: die Bananenplantage. Sie lässt Bananen wachsen, du sammelst sie ein.",
+   "los": "Los geht’s"
+  },
+  "karten": {
+   "titel": "Wähle eine Karte",
+   "alle": "Alle",
+   "filter": "Karten nach Schwierigkeit",
+   "zurueck": "Zurück zum Hauptmenü",
+   "sperre": "Ab Level {n}",
+   "nochLevel": "Noch {n} Level",
+   "leer": "noch offen",
+   "gewonnen": "gewonnen",
+   "sperreHinweis": "{karte} gibt es ab Level {level}. Du bist Level {du}: Jede Partie bringt XP, auch eine verlorene.",
+   "modusTitel": "Wie schwer soll es werden?",
+   "modusZurueck": "Zurück zur Kartenwahl",
+   "runden": "Runden",
+   "leben": "Leben",
+   "bosse": "Bosse",
+   "bossRunden": "Boss in Runde {liste}",
+   "keineBosse": "kein Boss",
+   "duBist": "Du bist Level {n}.",
+   "standZeile": "Spielstand: Runde {n} · {datum}",
+   "weiterTitel": "Weiterspielen?",
+   "weiterText": "{modus} auf {karte}: Runde {n}, {leben} Leben, gespeichert am {datum}.",
+   "weiter": "Fortsetzen (Runde {n})",
+   "neuBeginnen": "Neu beginnen",
+   "ueberschreibt": "überschreibt den Spielstand"
+  },
+  "pause": {
+   "titel": "Pause",
+   "menue": "Menü",
+   "zeile": "Runde {n} von {max} · {modus}",
+   "ruht": "Das Spiel ruht für alle.",
+   "laeuft": "Das Spiel läuft weiter.",
+   "weiter": "Weiter",
+   "einstellungen": "Einstellungen",
+   "werkbuch": "Werkbuch",
+   "neustart": "Neu starten",
+   "karten": "Kartenwahl",
+   "hauptmenue": "Hauptmenü",
+   "aufgeben": "Aufgeben",
+   "verlassen": "Raum verlassen",
+   "gespeichert": "Spielstand wird gespeichert",
+   "ohneStand": "Das Tutorial speichert nicht"
   }
  }
 }

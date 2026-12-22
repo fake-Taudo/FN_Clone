@@ -5,9 +5,9 @@
   "stil": "orbit",
   "schwierigkeit": "fortgeschritten",
   "level": 27,
-  "beschreibung": "Eine Raumstation mit Docking-Armen, Schwerelosigkeit und Portalen. Wer durch ein Portal geht, taucht am anderen Ende der Station wieder auf.",
+  "beschreibung": "Eine Raumstation, an der Grauwerk seine Höhenballons andockt: Docking-Arme, Schwerelosigkeit und Portale. Wer durch ein Portal schwebt, taucht am anderen Ende wieder auf.",
   "rankaSatz": "Die Portale springen quer über die Station. Stell Flächentürme an die Ausgänge!",
-  "besonderheit": "Portale: Rostlinge betreten ein Eingangsportal und erscheinen 0,4 s später am Ausgangsportal, über 20 Zellen weiter. Dazwischen sind sie unsichtbar. Im All kann man nicht bauen.",
+  "besonderheit": "Portale: Ballons betreten ein Eingangsportal und erscheinen 0,4 s später am Ausgangsportal, über 20 Zellen weiter. Dazwischen sind sie unsichtbar. Im All kann man nicht bauen.",
   "palette": {
     "boden": "#3A2F6B",
     "bodenDunkel": "#241B4B",

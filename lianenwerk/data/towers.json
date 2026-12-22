@@ -42,7 +42,7 @@
      {
       "id": "T01A1",
       "name": "Spitze Kiesel",
-      "text": "Geschliffene Kiesel durchschlagen 4 Rostlinge statt 2. (Durchschlag 2 → 4)",
+      "text": "Geschliffene Kiesel durchschlagen 4 Ballons statt 2. (Durchschlag 2 → 4)",
       "icon": "kiesel",
       "sound": "up_t01a1",
       "effekte": [
@@ -112,7 +112,7 @@
      {
       "id": "T01A5",
       "name": "Meisterschütze",
-      "text": "4 Schaden, Durchschlag 6, ignoriert Dämpfung. Manchmal ein Volltreffer! (Schaden 2 → 4; Ignoriert Dämpfung nein → ja; Volltreffer aus → Faktor ×3, Chance 10 %)",
+      "text": "4 Schaden, Durchschlag 6, ignoriert Polsterung. Manchmal ein Volltreffer! (Schaden 2 → 4; Ignoriert Polsterung nein → ja; Volltreffer aus → Faktor ×3, Chance 10 %)",
       "icon": "krone",
       "sound": "up_t01a5",
       "effekte": [
@@ -205,8 +205,8 @@
      },
      {
       "id": "T01B5",
-      "name": "Maschinen-Schleuder",
-      "text": "Eine Kurbelmaschine: 10 Schuss pro Sekunde, Durchschlag 3. (Feuerrate 3,99 → 10; Durchschlag 2 → 3; Salve 3 → 1)",
+      "name": "Kurbel-Schleuder",
+      "text": "Eine Kurbel-Schleuder: 10 Schuss pro Sekunde, Durchschlag 3. (Feuerrate 3,99 → 10; Durchschlag 2 → 3; Salve 3 → 1)",
       "icon": "zahnrad",
       "sound": "up_t01b5",
       "effekte": [
@@ -289,7 +289,7 @@
      {
       "id": "T01C4",
       "name": "Netzwerkziel",
-      "text": "Die Markierung springt auf bis zu 3 Rostlinge in der Nähe, 5 s lang. (Markiernetz aus → Anzahl 3, Radius 1,5)",
+      "text": "Die Markierung springt auf bis zu 3 Ballons in der Nähe, 5 s lang. (Markiernetz aus → Anzahl 3, Radius 1,5)",
       "icon": "netz",
       "sound": "up_t01c4",
       "effekte": [
@@ -356,7 +356,7 @@
    "platzierSprueche": [
     "Kiesel geladen, Augen auf!",
     "Ich halte die Kurve im Blick.",
-    "Gummi gespannt, Rostlinge können kommen."
+    "Gummi gespannt, Ballons können kommen."
    ],
    "verkaufSpruch": "Ich pack meine Kiesel ein. Bis bald!"
   },
@@ -437,7 +437,7 @@
      {
       "id": "T02A3",
       "name": "Rankdornen",
-      "text": "Dornen mit Rankenschaft durchbohren 3 Rostlinge. (Durchschlag 1 → 3)",
+      "text": "Dornen mit Rankenschaft durchbohren 3 Ballons. (Durchschlag 1 → 3)",
       "icon": "wurzel",
       "sound": "up_t02a3",
       "effekte": [
@@ -514,7 +514,7 @@
      },
      {
       "id": "T02B2",
-      "name": "Rostfraß-Dornen",
+      "name": "Lochfraß-Dornen",
       "text": "Jeder Treffer verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "kanister",
       "sound": "up_t02b2",
@@ -633,7 +633,7 @@
      {
       "id": "T02C4",
       "name": "Durchschlagsdornen",
-      "text": "Durchschlag 6, ignoriert Dämpfung. (Durchschlag 1 → 6; Ignoriert Dämpfung nein → ja)",
+      "text": "Durchschlag 6, ignoriert Polsterung. (Durchschlag 1 → 6; Ignoriert Polsterung nein → ja)",
       "icon": "bolzen",
       "sound": "up_t02c4",
       "effekte": [
@@ -788,7 +788,7 @@
      {
       "id": "T03A4",
       "name": "Schwungrad",
-      "text": "Radius 3,0, die Kugel stößt Rostlinge 0,3 Zellen zurück. (Reichweite 2,3 → 3; Rückstoß aus → Weite 0,3)",
+      "text": "Radius 3,0, die Kugel stößt Ballons 0,3 Zellen zurück. (Reichweite 2,3 → 3; Rückstoß aus → Weite 0,3)",
       "icon": "zahnrad",
       "sound": "up_t03a4",
       "effekte": [
@@ -1146,7 +1146,7 @@
      {
       "id": "T04A5",
       "name": "Erdbeben",
-      "text": "Alle 4 s erhalten alle Bodenrostlinge der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
+      "text": "Alle 4 s erhalten alle Boden-Ballons der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
       "icon": "stern",
       "sound": "up_t04a5",
       "effekte": [
@@ -1263,7 +1263,7 @@
      {
       "id": "T04C2",
       "name": "Schallwand",
-      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Rostling. (Anhalten aus → Dauer 0,6 s, Sperre 4 s)",
+      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Ballon. (Anhalten aus → Dauer 0,6 s, Sperre 4 s)",
       "icon": "schild",
       "sound": "up_t04c2",
       "effekte": [
@@ -1297,7 +1297,7 @@
      },
      {
       "id": "T04C4",
-      "name": "Zerbrechende Hüllen",
+      "name": "Zerbrechende Schichten",
       "text": "Löst Einfrieren und Verwurzeln, +2 Schaden gegen so Gelöste. (Lösen aus → an; Schaden gegen Eingefrorene +0 → +2; Schaden gegen Verwurzelte +0 → +2)",
       "icon": "hammer",
       "sound": "up_t04c4",
@@ -1327,7 +1327,7 @@
      {
       "id": "T04C5",
       "name": "Resonanzbruch",
-      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Hülle-HP. (Ignoriert Resistenz nein → ja; Durchbruch aus → Faktor ×1, Art Wucht; Schaden gegen dicke Hüllen +0 → +1)",
+      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Schicht-HP. (Ignoriert Resistenz nein → ja; Immunbrecher aus → Faktor ×1, Art Wucht; Schaden gegen dicke Schichten +0 → +1)",
       "icon": "kristall",
       "sound": "up_t04c5",
       "effekte": [
@@ -1385,7 +1385,7 @@
    "platzierSprueche": [
     "Bumm! Der Takt ist gesetzt.",
     "Meine Trommel versteht keinen Spaß.",
-    "Bodenrostlinge, hört gut zu!"
+    "Boden-Ballons, hört gut zu!"
    ],
    "verkaufSpruch": "Ich trommel woanders weiter. Bis dann!"
   },
@@ -1394,7 +1394,7 @@
    "name": "Funken-Ingenieur",
    "kategorie": "Technik",
    "rolle": "Kettenblitz gegen Gruppen, zuverlässiger Energieschaden.",
-   "beschreibung": "Schickt Blitze, die von Rostling zu Rostling springen.",
+   "beschreibung": "Schickt Blitze, die von Ballon zu Ballon springen.",
    "kosten": 350,
    "reichweite": 4.0,
    "fussabdruck": "klein",
@@ -1626,7 +1626,7 @@
      {
       "id": "T05C3",
       "name": "Durchschlagskraft",
-      "text": "Ignoriert Dämpfung, Blitze springen auch unter Schilde. (Ignoriert Dämpfung nein → ja; Ignoriert Schilde nein → ja)",
+      "text": "Ignoriert Polsterung, Blitze springen auch unter Schilde. (Ignoriert Polsterung nein → ja; Ignoriert Schilde nein → ja)",
       "icon": "kristall",
       "sound": "up_t05c3",
       "effekte": [
@@ -1662,7 +1662,7 @@
      {
       "id": "T05C5",
       "name": "Überspannung",
-      "text": "Dreifacher Schaden gegen Auren-Rostlinge, ihre Aura setzt 4 s aus. (Aurensperre aus → Dauer 4 s; Schaden gegen Aura-Rostlinge ×1 → ×3)",
+      "text": "Dreifacher Schaden gegen Auren-Ballons, ihre Aura setzt 4 s aus. (Aurensperre aus → Dauer 4 s; Schaden gegen Aura-Ballons ×1 → ×3)",
       "icon": "spule",
       "sound": "up_t05c5",
       "effekte": [
@@ -1714,7 +1714,7 @@
    "platzierSprueche": [
     "Spulen geladen, Funken bereit!",
     "Achtung, hier wird's knisterig.",
-    "Ein Blitz, drei Rostlinge. Effizient!"
+    "Ein Blitz, drei Ballons. Effizient!"
    ],
    "verkaufSpruch": "Strom aus, ich pack zusammen. Tschüss!"
   },
@@ -1722,8 +1722,8 @@
    "id": "T06",
    "name": "Laser-Gibbon",
    "kategorie": "Technik",
-   "rolle": "Präziser Dauerstrahl, später eine Mehrfachziel-Maschine.",
-   "beschreibung": "Hält einen Laserstrahl auf Rostlinge, bis sie nachgeben.",
+   "rolle": "Präziser Dauerstrahl, später eine Mehrfachziel-Anlage.",
+   "beschreibung": "Hält einen Laserstrahl auf Ballons, bis sie nachgeben.",
    "kosten": 700,
    "reichweite": 5.0,
    "fussabdruck": "mittel",
@@ -1786,7 +1786,7 @@
      {
       "id": "T06A3",
       "name": "Durchdringender Strahl",
-      "text": "Der Strahl trifft bis zu 3 Rostlinge in einer Linie. (Linie 1 → 3)",
+      "text": "Der Strahl trifft bis zu 3 Ballons in einer Linie. (Linie 1 → 3)",
       "icon": "pfeile",
       "sound": "up_t06a3",
       "effekte": [
@@ -1801,7 +1801,7 @@
      {
       "id": "T06A4",
       "name": "Kernstrahl",
-      "text": "3 Schaden pro Tick, bis zu 5 Rostlinge in Linie. (Schaden 2 → 3; Linie 3 → 5)",
+      "text": "3 Schaden pro Tick, bis zu 5 Ballons in Linie. (Schaden 2 → 3; Linie 3 → 5)",
       "icon": "sonne",
       "sound": "up_t06a4",
       "effekte": [
@@ -1846,7 +1846,7 @@
      {
       "id": "T06B1",
       "name": "Rotlicht",
-      "text": "Der Strahl setzt Rostlinge 3 s in Brand. (Brand aus → Schaden 1, Dauer 3 s)",
+      "text": "Der Strahl setzt Ballons 3 s in Brand. (Brand aus → Schaden 1, Dauer 3 s)",
       "icon": "flamme",
       "sound": "up_t06b1",
       "effekte": [
@@ -1979,7 +1979,7 @@
      {
       "id": "T06C4",
       "name": "Reaktivstrahl",
-      "text": "Stirbt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten. (Reaktivpanzer aus → Schaden 3, Radius 2,5)",
+      "text": "Platzt ein Ziel, springt ein Blitz mit 3 Schaden zum nächsten. (Sprungblitz aus → Schaden 3, Radius 2,5)",
       "icon": "blitz",
       "sound": "up_t06c4",
       "effekte": [
@@ -1997,7 +1997,7 @@
      {
       "id": "T06C5",
       "name": "Perfekter Fokus",
-      "text": "Ignoriert Ablenker und Schilde, doppelter Schaden gegen Bosse. (Ignoriert Ablenker nein → ja; Ignoriert Schilde nein → ja; Schaden gegen Bosse ×1 → ×2)",
+      "text": "Ignoriert Köder und Schilde, doppelter Schaden gegen Bosse. (Ignoriert Köder nein → ja; Ignoriert Schilde nein → ja; Schaden gegen Bosse ×1 → ×2)",
       "icon": "auge",
       "sound": "up_t06c5",
       "effekte": [
@@ -2190,7 +2190,7 @@
      {
       "id": "T07B1",
       "name": "Leitungsbau",
-      "text": "Pulse springen auf bis zu 2 Rostlinge knapp außerhalb des Felds. (Randsprung aus → Anzahl 2, Radius 1,5)",
+      "text": "Pulse springen auf bis zu 2 Ballons knapp außerhalb des Felds. (Randsprung aus → Anzahl 2, Radius 1,5)",
       "icon": "seil",
       "sound": "up_t07b1",
       "effekte": [
@@ -2563,7 +2563,7 @@
      {
       "id": "T08B3",
       "name": "Durchschlagmunition",
-      "text": "Drohnenschüsse durchschlagen 3 Rostlinge. (Durchschlag 1 → 3)",
+      "text": "Drohnenschüsse durchschlagen 3 Ballons. (Durchschlag 1 → 3)",
       "icon": "bolzen",
       "sound": "up_t08b3",
       "effekte": [
@@ -2578,7 +2578,7 @@
      {
       "id": "T08B4",
       "name": "Panzerbrecher",
-      "text": "2 Schaden, ignoriert Dämpfung. (Schaden 1 → 2; Ignoriert Dämpfung nein → ja)",
+      "text": "2 Schaden, ignoriert Polsterung. (Schaden 1 → 2; Ignoriert Polsterung nein → ja)",
       "icon": "hammer",
       "sound": "up_t08b4",
       "effekte": [
@@ -2741,7 +2741,7 @@
    "id": "T09",
    "name": "Hacker-Makake",
    "kategorie": "Technik",
-   "rolle": "Schwächer-Turm: hackt Rostlinge, hebt Tarnung und Immunitäten auf.",
+   "rolle": "Schwächer-Turm: hackt Ballons, hebt Tarnung und Immunitäten auf.",
    "beschreibung": "Schickt Hack-Pakete, die Tarnung und Immunitäten kurz abschalten.",
    "kosten": 480,
    "reichweite": 4.5,
@@ -2826,7 +2826,7 @@
      {
       "id": "T09A4",
       "name": "Virus",
-      "text": "Der Hack springt auf Rostlinge im Radius 1,2 über. (Überspringen aus → Radius 1,2, Status Hacken)",
+      "text": "Der Hack springt auf Ballons im Radius 1,2 über. (Überspringen aus → Radius 1,2, Status Hacken)",
       "icon": "virus",
       "sound": "up_t09a4",
       "effekte": [
@@ -2846,8 +2846,8 @@
      {
       "id": "T09A5",
       "name": "Ransomware",
-      "text": "Gehackte verlieren alle 2 s 1 Hülle-HP (Bosse alle 4 s). (Hacken: Zerfall – → 2 s; Hacken: Zerfall bei Bossen – → 4 s)",
-      "icon": "muenze",
+      "text": "Gehackte verlieren alle 2 s 1 Schicht-HP (Bosse alle 4 s). (Hacken: Zerfall – → 2 s; Hacken: Zerfall bei Bossen – → 4 s)",
+      "icon": "banane",
       "sound": "up_t09a5",
       "effekte": [
        {
@@ -2859,7 +2859,7 @@
         }
        }
       ],
-      "optik": "muenze"
+      "optik": "banane"
      }
     ],
     "B": [
@@ -2900,7 +2900,7 @@
      {
       "id": "T09B3",
       "name": "Fernsteuerung",
-      "text": "Gehackte machen 1 Schaden pro Sekunde an Rostlingen im Radius 1. (Hacken: Fernsteuerung – → 1; Hacken: Fernradius – → 1)",
+      "text": "Gehackte machen 1 Schaden pro Sekunde an Ballons im Radius 1. (Hacken: Fernsteuerung – → 1; Hacken: Fernradius – → 1)",
       "icon": "antenne",
       "sound": "up_t09b3",
       "effekte": [
@@ -2918,7 +2918,7 @@
      {
       "id": "T09B4",
       "name": "Systemabsturz",
-      "text": "15 % Chance pro Paket: Der Rostling steht 1,5 s still. (Anhalten aus → Chance 15 %, Dauer 1,5 s)",
+      "text": "15 % Chance pro Paket: Der Ballon steht 1,5 s still. (Anhalten aus → Chance 15 %, Dauer 1,5 s)",
       "icon": "blitz",
       "sound": "up_t09b4",
       "effekte": [
@@ -3047,7 +3047,7 @@
    },
    "aktiv": {
     "name": "Massen-Hack",
-    "text": "Alle Rostlinge in Reichweite sind 5 s gehackt.",
+    "text": "Alle Ballons in Reichweite sind 5 s gehackt.",
     "beschreibungsPfad": "A",
     "dauer": 0,
     "abklingzeit": 45,
@@ -3082,7 +3082,7 @@
    "name": "Radar-Schimpanse",
    "kategorie": "Unterstützung",
    "rolle": "Unterstützer: Erkennung und Reichweite für Türme in der Aura.",
-   "beschreibung": "Kein eigener Angriff: Türme in seiner Aura erkennen getarnte Rostlinge.",
+   "beschreibung": "Kein eigener Angriff: Türme in seiner Aura erkennen getarnte Ballons.",
    "kosten": 400,
    "reichweite": 5.5,
    "fussabdruck": "mittel",
@@ -3243,7 +3243,7 @@
      {
       "id": "T10B3",
       "name": "Taktische Sicht",
-      "text": "Noch +1 Durchschlag, Türme ignorieren Ablenker. (Durchschlag für Nachbarn +1 → +2; Ablenker-Schutz für Nachbarn – → ja)",
+      "text": "Noch +1 Durchschlag, Türme ignorieren Köder. (Durchschlag für Nachbarn +1 → +2; Köder-Schutz für Nachbarn – → ja)",
       "icon": "auge",
       "sound": "up_t10b3",
       "effekte": [
@@ -3276,7 +3276,7 @@
      {
       "id": "T10B5",
       "name": "Gefechtsvernetzung",
-      "text": "+25 % Feuerrate, +1 Schaden gegen Hüllen ab 3 HP. (Feuerrate für Nachbarn +15 % → +25 %; Bonus auf dicke Hüllen – → +1)",
+      "text": "+25 % Feuerrate, +1 Schaden gegen Schichten ab 3 HP. (Feuerrate für Nachbarn +15 % → +25 %; Bonus auf dicke Schichten – → +1)",
       "icon": "netz",
       "sound": "up_t10b5",
       "effekte": [
@@ -3295,7 +3295,7 @@
      {
       "id": "T10C1",
       "name": "Funkstörung",
-      "text": "Auren der Rostlinge in der Aura haben 25 % weniger Radius. (Auren-Reichweite – → ×0,75)",
+      "text": "Auren der Ballons in der Aura haben 25 % weniger Radius. (Auren-Reichweite – → ×0,75)",
       "icon": "welle",
       "sound": "up_t10c1",
       "effekte": [
@@ -3311,7 +3311,7 @@
      {
       "id": "T10C2",
       "name": "Aura-Sperre",
-      "text": "Rostlinge in der Aura können ihre Auren nicht nutzen. (Aurensperre – → ja)",
+      "text": "Ballons in der Aura können ihre Auren nicht nutzen. (Aurensperre – → ja)",
       "icon": "schild",
       "sound": "up_t10c2",
       "effekte": [
@@ -3327,7 +3327,7 @@
      {
       "id": "T10C3",
       "name": "Peilung",
-      "text": "Rostlinge in der Aura sind markiert. (Markierfeld – → ja)",
+      "text": "Ballons in der Aura sind markiert. (Markierfeld – → ja)",
       "icon": "ziel",
       "sound": "up_t10c3",
       "effekte": [
@@ -3343,7 +3343,7 @@
      {
       "id": "T10C4",
       "name": "Lähmender Funk",
-      "text": "Rostlinge in der Aura sind 15 % langsamer. (Bremsfeld – → −15 %)",
+      "text": "Ballons in der Aura sind 15 % langsamer. (Bremsfeld – → −15 %)",
       "icon": "spule",
       "sound": "up_t10c4",
       "effekte": [
@@ -3379,7 +3379,7 @@
    },
    "aktiv": {
     "name": "Scan",
-    "text": "6 s lang sind alle Rostlinge sichtbar, Türme in der Aura +25 % Schaden.",
+    "text": "6 s lang sind alle Ballons sichtbar, Türme in der Aura +25 % Schaden.",
     "beschreibungsPfad": "A",
     "dauer": 6,
     "abklingzeit": 45,
@@ -3711,7 +3711,7 @@
      {
       "id": "T11C5",
       "name": "Präzisionsschlag",
-      "text": "Ignoriert Ablenker, doppelter Schaden gegen Flieger. (Ignoriert Ablenker nein → ja; Schaden gegen Flieger ×1 → ×2)",
+      "text": "Ignoriert Köder, doppelter Schaden gegen Flieger. (Ignoriert Köder nein → ja; Schaden gegen Flieger ×1 → ×2)",
       "icon": "krone",
       "sound": "up_t11c5",
       "effekte": [
@@ -4059,7 +4059,7 @@
      {
       "id": "T12C4",
       "name": "Magnetmine",
-      "text": "Zieht Rostlinge im Radius 1,5 an: +1 Schaden je Angezogenem. (Magnet aus → Radius 1,5)",
+      "text": "Zieht Ballons im Radius 1,5 an: +1 Schaden je Angezogenem. (Magnet aus → Radius 1,5)",
       "icon": "magnet",
       "sound": "up_t12c4",
       "effekte": [
@@ -4452,7 +4452,7 @@
      {
       "id": "T13C5",
       "name": "Flächenverbot",
-      "text": "6 s Absperrfeld: Rostlinge −40 % Tempo, +20 % Eingangsschaden. (Zonendauer 5 s → 6 s; Bremsen aus → Stärke 40 %, Dauer 0,7 s; Schwächen aus → Stärke 20 %, Dauer 0,7 s)",
+      "text": "6 s Absperrfeld: Ballons −40 % Tempo, +20 % Eingangsschaden. (Zonendauer 5 s → 6 s; Bremsen aus → Stärke 40 %, Dauer 0,7 s; Schwächen aus → Stärke 20 %, Dauer 0,7 s)",
       "icon": "fahne",
       "sound": "up_t13c5",
       "effekte": [
@@ -4528,7 +4528,7 @@
    "name": "Feuerwerks-Kapuziner",
    "kategorie": "Explosiv",
    "rolle": "Streufeuer mit Hitze und Flächenbrand, spektakulär.",
-   "beschreibung": "Schießt bunte Funkensalven, die Rostlinge in Brand setzen.",
+   "beschreibung": "Schießt bunte Funkensalven, die Ballons in Brand setzen.",
    "kosten": 560,
    "reichweite": 4.8,
    "fussabdruck": "klein",
@@ -4687,7 +4687,7 @@
      {
       "id": "T14B3",
       "name": "Phosphor",
-      "text": "Brennen springt auf Rostlinge im Radius 0,8 über. (Überspringen aus → Radius 0,8, Status Brand)",
+      "text": "Brennen springt auf Ballons im Radius 0,8 über. (Überspringen aus → Radius 0,8, Status Brand)",
       "icon": "flamme",
       "sound": "up_t14b3",
       "effekte": [
@@ -4742,7 +4742,7 @@
      {
       "id": "T14B5",
       "name": "Feuersturm",
-      "text": "Feuerzonen 6 s, Radius 1,6, doppelter Schaden gegen Gedämpfte. (Zonenradius 0,6 → 1,6; Zonendauer 3 s → 6 s; Schaden gegen Gedämpfte ×1 → ×2)",
+      "text": "Feuerzonen 6 s, Radius 1,6, doppelter Schaden gegen Gepolsterte. (Zonenradius 0,6 → 1,6; Zonendauer 3 s → 6 s; Schaden gegen Gepolsterte ×1 → ×2)",
       "icon": "sonne",
       "sound": "up_t14b5",
       "effekte": [
@@ -5202,7 +5202,7 @@
      {
       "id": "T15C5",
       "name": "Frostkern",
-      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden. (Durchbruch aus → Faktor ×0,5, Art Frost)",
+      "text": "Frost wirkt auch auf Frost-Immune, mit halbem Schaden. (Immunbrecher aus → Faktor ×0,5, Art Frost)",
       "icon": "kessel",
       "sound": "up_t15c5",
       "effekte": [
@@ -5221,7 +5221,7 @@
    },
    "aktiv": {
     "name": "Eiszeit",
-    "text": "Alle Rostlinge im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
+    "text": "Alle Ballons im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
     "beschreibungsPfad": "A",
     "dauer": 0,
     "abklingzeit": 45,
@@ -5341,7 +5341,7 @@
      {
       "id": "T16A4",
       "name": "Schmelzfeuer",
-      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden). (Schaden 2 → 3; Durchbruch aus → Faktor ×0,5, Art Hitze)",
+      "text": "3 Schaden, wirkt auch auf Hitze-Immune (halber Schaden). (Schaden 2 → 3; Immunbrecher aus → Faktor ×0,5, Art Hitze)",
       "icon": "kessel",
       "sound": "up_t16a4",
       "effekte": [
@@ -5405,7 +5405,7 @@
      {
       "id": "T16B2",
       "name": "Haftfeuer",
-      "text": "Brennen springt auf Rostlinge im Radius 0,6 über. (Überspringen aus → Radius 0,6, Status Brand)",
+      "text": "Brennen springt auf Ballons im Radius 0,6 über. (Überspringen aus → Radius 0,6, Status Brand)",
       "icon": "flamme",
       "sound": "up_t16b2",
       "effekte": [
@@ -5562,7 +5562,7 @@
      {
       "id": "T16C5",
       "name": "Hochofen",
-      "text": "Ignoriert Dämpfung, doppelter Schaden gegen Hüllen ab 3 HP. (Ignoriert Dämpfung nein → ja; Schaden gegen dicke Hüllen ×1 → ×2)",
+      "text": "Ignoriert Polsterung, doppelter Schaden gegen Schichten ab 3 HP. (Ignoriert Polsterung nein → ja; Schaden gegen dicke Schichten ×1 → ×2)",
       "icon": "kessel",
       "sound": "up_t16c5",
       "effekte": [
@@ -5621,7 +5621,7 @@
    },
    "platzierSprueche": [
     "Esse heiß, Maske auf!",
-    "Ich schmiede heute Rostling-Pfannkuchen.",
+    "Ich schmiede heute Ballon-Pfannkuchen.",
     "Wer zu nah kommt, wird angewärmt."
    ],
    "verkaufSpruch": "Feuer aus, Schürze ab. Bis bald!"
@@ -5663,7 +5663,7 @@
    },
    "pfadNamen": {
     "A": "Konzentration",
-    "B": "Rostfraß",
+    "B": "Lochfraß",
     "C": "Verteilung"
    },
    "pfade": {
@@ -5766,7 +5766,7 @@
     "B": [
      {
       "id": "T17B1",
-      "name": "Rostfraß",
+      "name": "Lochfraß",
       "text": "Die Pfütze verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "tropfen",
       "sound": "up_t17b1",
@@ -5823,7 +5823,7 @@
      {
       "id": "T17B4",
       "name": "Zersetzung",
-      "text": "Verätzte verlieren alle 2 s 1 Hülle-HP. (Säure: Zerfall – → 2 s)",
+      "text": "Verätzte verlieren alle 2 s 1 Schicht-HP. (Säure: Zerfall – → 2 s)",
       "icon": "virus",
       "sound": "up_t17b4",
       "effekte": [
@@ -5974,7 +5974,7 @@
    "platzierSprueche": [
     "Kolben geschüttelt, nicht gerührt!",
     "Vorsicht, frisch gewischt. Mit Säure.",
-    "Rost trifft Säure. Rost verliert."
+    "Gummi trifft Säure. Gummi verliert."
    ],
    "verkaufSpruch": "Labor wird geräumt. Tschüssi!"
   },
@@ -5983,7 +5983,7 @@
    "name": "Harz-Sammler",
    "kategorie": "Elemente",
    "rolle": "Verlangsamer mit Panzerbruch-Effekt (Klebrig).",
-   "beschreibung": "Spritzt Harzklumpen, die Rostlinge verkleben und mürbe machen.",
+   "beschreibung": "Spritzt Harzklumpen, die Ballons verkleben und mürbe machen.",
    "kosten": 280,
    "reichweite": 4.0,
    "fussabdruck": "klein",
@@ -6056,7 +6056,7 @@
      {
       "id": "T18A3",
       "name": "Zähes Harz",
-      "text": "Klebrig wirkt auch auf Rostlinge im Radius 0,8 ums Ziel. (Überspringen aus → Radius 0,8, Status Kleben)",
+      "text": "Klebrig wirkt auch auf Ballons im Radius 0,8 ums Ziel. (Überspringen aus → Radius 0,8, Status Kleben)",
       "icon": "tropfen",
       "sound": "up_t18a3",
       "effekte": [
@@ -6160,7 +6160,7 @@
      {
       "id": "T18B3",
       "name": "Panzerlöser",
-      "text": "Klebrige verlieren ihre Dämpfung. (Kleben: Panzerlöser – → ja)",
+      "text": "Klebrige verlieren ihre Polsterung. (Kleben: Panzerlöser – → ja)",
       "icon": "kanister",
       "sound": "up_t18b3",
       "effekte": [
@@ -6176,7 +6176,7 @@
      },
      {
       "id": "T18B4",
-      "name": "Rostharz",
+      "name": "Ätzharz",
       "text": "Jeder Treffer verätzt: 1 Stapel Verätzt. (Säure aus → Dauer 5 s, Stapel 1)",
       "icon": "tropfen",
       "sound": "up_t18b4",
@@ -6347,7 +6347,7 @@
    "name": "Scharfschützen-Uakari",
    "kategorie": "Fernkampf",
    "rolle": "Globale Reichweite, hoher Einzelschaden, Wirtschaftshelfer.",
-   "beschreibung": "Trifft jeden Rostling auf der Karte, langsam, aber mit Wucht.",
+   "beschreibung": "Trifft jeden Ballon auf der Karte, langsam, aber mit Wucht.",
    "kosten": 650,
    "reichweite": 40,
    "fussabdruck": "klein",
@@ -6394,7 +6394,7 @@
      {
       "id": "T19A2",
       "name": "Panzerbrechend",
-      "text": "Der Schuss durchschlägt 3 Rostlinge. (Durchschlag 1 → 3)",
+      "text": "Der Schuss durchschlägt 3 Ballons. (Durchschlag 1 → 3)",
       "icon": "bolzen",
       "sound": "up_t19a2",
       "effekte": [
@@ -6424,7 +6424,7 @@
      {
       "id": "T19A4",
       "name": "Großkaliber",
-      "text": "18 Schaden, ignoriert Dämpfung. Schaltet den Todesschuss frei. (Schaden 9 → 18; Ignoriert Dämpfung nein → ja)",
+      "text": "18 Schaden, ignoriert Polsterung. Schaltet den Todesschuss frei. (Schaden 9 → 18; Ignoriert Polsterung nein → ja)",
       "icon": "hammer",
       "sound": "up_t19a4",
       "effekte": [
@@ -6443,7 +6443,7 @@
      {
       "id": "T19A5",
       "name": "Meisterschuss",
-      "text": "40 Schaden, durchschlägt 5 Rostlinge. (Schaden 18 → 40; Durchschlag 3 → 5)",
+      "text": "40 Schaden, durchschlägt 5 Ballons. (Schaden 18 → 40; Durchschlag 3 → 5)",
       "icon": "krone",
       "sound": "up_t19a5",
       "effekte": [
@@ -6595,8 +6595,8 @@
      {
       "id": "T19C4",
       "name": "Anführer-Treffer",
-      "text": "Im Modus „Erster“ zahlen zerstörte Hüllen +50 % Kerne. (Anführer aus → Bonus 50 %)",
-      "icon": "muenze",
+      "text": "Im Modus „Erster“ zahlen geplatzte Schichten +50 % Bananen. (Anführer aus → Bonus 50 %)",
+      "icon": "banane",
       "sound": "up_t19c4",
       "effekte": [
        {
@@ -6607,13 +6607,13 @@
         }
        }
       ],
-      "optik": "muenze"
+      "optik": "banane"
      },
      {
       "id": "T19C5",
       "name": "Kopfgeld",
-      "text": "Zerstörte Hüllen zahlen +25 % Kerne, +50 % Schaden gegen Bosse. (Kerne-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
-      "icon": "muenze",
+      "text": "Geplatzte Schichten zahlen +25 % Bananen, +50 % Schaden gegen Bosse. (Bananen-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
+      "icon": "banane",
       "sound": "up_t19c5",
       "effekte": [
        {
@@ -6666,7 +6666,7 @@
    "name": "Armbrust-Veteran",
    "kategorie": "Fernkampf",
    "rolle": "Durchschlag in der Linie, solider Dauerbrenner.",
-   "beschreibung": "Schießt schwere Bolzen, die ganze Reihen von Rostlingen durchbohren.",
+   "beschreibung": "Schießt schwere Bolzen, die ganze Reihen von Ballons durchbohren.",
    "kosten": 430,
    "reichweite": 5.4,
    "fussabdruck": "mittel",
@@ -6714,7 +6714,7 @@
      {
       "id": "T20A2",
       "name": "Langer Bolzen",
-      "text": "Durchschlägt 14 Rostlinge. (Durchschlag 8 → 14)",
+      "text": "Durchschlägt 14 Ballons. (Durchschlag 8 → 14)",
       "icon": "pfeile",
       "sound": "up_t20a2",
       "effekte": [
@@ -6959,7 +6959,7 @@
      {
       "id": "T20C5",
       "name": "Kettenbolzen",
-      "text": "Verbindet bis zu 5 Rostlinge: Schaden wirkt zu 50 % auf die anderen. (Kette aus → Anzahl 5, Anteil 50 %)",
+      "text": "Verbindet bis zu 5 Ballons: Schaden wirkt zu 50 % auf die anderen. (Kette aus → Anzahl 5, Anteil 50 %)",
       "icon": "kette",
       "sound": "up_t20c5",
       "effekte": [
@@ -7000,7 +7000,7 @@
    },
    "platzierSprueche": [
     "Sehne gespannt, Narbe glänzt.",
-    "Ich hab schon größere Rostlinge gesehen.",
+    "Ich hab schon größere Ballons gesehen.",
     "Ein Bolzen, eine ganze Reihe."
    ],
    "verkaufSpruch": "Der Veteran geht in Rente. Macht's gut!"
@@ -7010,7 +7010,7 @@
    "name": "Sägeblatt-Werfer",
    "kategorie": "Fernkampf",
    "rolle": "Prallende Sägeblätter, großartig in engen Wegkurven.",
-   "beschreibung": "Wirft Sägeblätter, die von Rostling zu Rostling springen.",
+   "beschreibung": "Wirft Sägeblätter, die von Ballon zu Ballon springen.",
    "kosten": 420,
    "reichweite": 4.6,
    "fussabdruck": "klein",
@@ -7129,7 +7129,7 @@
      {
       "id": "T21B1",
       "name": "Gehärtetes Blatt",
-      "text": "Ignoriert Dämpfung. (Ignoriert Dämpfung nein → ja)",
+      "text": "Ignoriert Polsterung. (Ignoriert Polsterung nein → ja)",
       "icon": "schild",
       "sound": "up_t21b1",
       "effekte": [
@@ -7158,7 +7158,7 @@
      {
       "id": "T21B3",
       "name": "Diamantblatt",
-      "text": "Schneidet auch Stich-Immune, mit halbem Schaden. (Durchbruch aus → Faktor ×0,5, Art Stich)",
+      "text": "Schneidet auch Stich-Immune, mit halbem Schaden. (Immunbrecher aus → Faktor ×0,5, Art Stich)",
       "icon": "kristall",
       "sound": "up_t21b3",
       "effekte": [
@@ -7340,8 +7340,8 @@
    "id": "T22",
    "name": "Lianen-Druide",
    "kategorie": "Natur",
-   "rolle": "Kontrolle: hält Bodenrostlinge mit Wurzeln fest.",
-   "beschreibung": "Lässt Wurzeln aus dem Boden schießen, die Rostlinge festhalten.",
+   "rolle": "Kontrolle: hält Boden-Ballons mit Wurzeln fest.",
+   "beschreibung": "Lässt Wurzeln aus dem Boden schießen, die Ballons festhalten.",
    "kosten": 500,
    "reichweite": 4.0,
    "fussabdruck": "mittel",
@@ -7443,7 +7443,7 @@
      {
       "id": "T22A5",
       "name": "Urwaldgriff",
-      "text": "Wurzeln greifen im Radius 1,2 nach mehreren Rostlingen. (Fläche 0 → 1,2)",
+      "text": "Wurzeln greifen im Radius 1,2 nach mehreren Ballons. (Fläche 0 → 1,2)",
       "icon": "krone",
       "sound": "up_t22a5",
       "effekte": [
@@ -7536,7 +7536,7 @@
      {
       "id": "T22B4",
       "name": "Rankenwand",
-      "text": "Rostlinge im Moos stoppen 1 s, höchstens alle 4 s je Rostling. (Anhalten aus → Dauer 1 s, Sperre 4 s)",
+      "text": "Ballons im Moos stoppen 1 s, höchstens alle 4 s je Ballon. (Anhalten aus → Dauer 1 s, Sperre 4 s)",
       "icon": "schild",
       "sound": "up_t22b4",
       "effekte": [
@@ -7665,7 +7665,7 @@
    },
    "aktiv": {
     "name": "Dschungelaufstand",
-    "text": "Alle Bodenrostlinge in Reichweite sind 3 s verwurzelt.",
+    "text": "Alle Boden-Ballons in Reichweite sind 3 s verwurzelt.",
     "beschreibungsPfad": "A",
     "dauer": 0,
     "abklingzeit": 40,
@@ -7831,7 +7831,7 @@
      {
       "id": "T23B1",
       "name": "Schlafspore",
-      "text": "Rostlinge in der Wolke sind 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 0,8 s)",
+      "text": "Ballons in der Wolke sind 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 0,8 s)",
       "icon": "blume",
       "sound": "up_t23b1",
       "effekte": [
@@ -7850,7 +7850,7 @@
      {
       "id": "T23B2",
       "name": "Verwirrung",
-      "text": "Rostlinge in der Wolke laufen ein Viertel der Zeit rückwärts. (Rückwärtsgang aus → Chance 25 %, Dauer 0,6 s)",
+      "text": "Ballons in der Wolke laufen ein Viertel der Zeit rückwärts. (Rückwärtsgang aus → Chance 25 %, Dauer 0,6 s)",
       "icon": "ring",
       "sound": "up_t23b2",
       "effekte": [
@@ -7869,7 +7869,7 @@
      },
      {
       "id": "T23B3",
-      "name": "Rostlähmer",
+      "name": "Porenbrecher",
       "text": "Nach 4 s in der Wolke bricht Stich- und Wucht-Immunität. (Sporen aus → Takt 0,6 s, Bruch nach 4 s)",
       "icon": "virus",
       "sound": "up_t23b3",
@@ -7889,7 +7889,7 @@
      {
       "id": "T23B4",
       "name": "Sporenfraß",
-      "text": "In der Wolke: alle 3 s zusätzlich 1 Hülle-HP weg. (Sporen: Fressen – → 3)",
+      "text": "In der Wolke: alle 3 s zusätzlich 1 Schicht-HP weg. (Sporen: Fressen – → 3)",
       "icon": "pilz",
       "sound": "up_t23b4",
       "effekte": [
@@ -8271,7 +8271,7 @@
       "id": "T24C1",
       "name": "Wurzelnetz",
       "text": "Türme in der Aura verkaufen sich 10 % teurer. (Verkaufserlös – → +10 %)",
-      "icon": "muenze",
+      "icon": "banane",
       "sound": "up_t24c1",
       "effekte": [
        {
@@ -8281,13 +8281,13 @@
         }
        }
       ],
-      "optik": "muenze"
+      "optik": "banane"
      },
      {
       "id": "T24C2",
       "name": "Gärtnerglück",
-      "text": "Hüllen, die Türme in der Aura zerstören, zahlen +10 % Kerne. (Kerne-Bonus – → +10 %)",
-      "icon": "muenze",
+      "text": "Schichten, die in der Aura platzen, zahlen +10 % Bananen. (Bananen-Bonus – → +10 %)",
+      "icon": "banane",
       "sound": "up_t24c2",
       "effekte": [
        {
@@ -8335,7 +8335,7 @@
      {
       "id": "T24C5",
       "name": "Dschungelrat",
-      "text": "Hüllen von Türmen in der Aura zahlen +25 % Kerne. (Kerne-Bonus +10 % → +25 %)",
+      "text": "Schichten von Türmen in der Aura zahlen +25 % Bananen. (Bananen-Bonus +10 % → +25 %)",
       "icon": "krone",
       "sound": "up_t24c5",
       "effekte": [
@@ -8382,7 +8382,7 @@
    "id": "T25",
    "name": "Signalfeuer-Häuptling",
    "kategorie": "Unterstützung",
-   "rolle": "Unterstützer: Feuerraten-Bonus und bremst Rostlinge.",
+   "rolle": "Unterstützer: Feuerraten-Bonus und bremst Ballons.",
    "beschreibung": "Kein eigener Angriff: sein Signalfeuer lässt Türme in der Aura schneller feuern.",
    "kosten": 520,
    "reichweite": 4.5,
@@ -8622,7 +8622,7 @@
      {
       "id": "T25C3",
       "name": "Kampflied",
-      "text": "Rostlinge in der Aura sind 10 % langsamer. (Bremsfeld – → −10 %)",
+      "text": "Ballons in der Aura sind 10 % langsamer. (Bremsfeld – → −10 %)",
       "icon": "trommel",
       "sound": "up_t25c3",
       "effekte": [
@@ -8638,7 +8638,7 @@
      {
       "id": "T25C4",
       "name": "Kriegsgesang",
-      "text": "−15 % Tempo, Rostlinge werden nach 2 s markiert. (Bremsfeld −10 % → −15 %; Markieren nach – → 2 s)",
+      "text": "−15 % Tempo, Ballons werden nach 2 s markiert. (Bremsfeld −10 % → −15 %; Markieren nach – → 2 s)",
       "icon": "ziel",
       "sound": "up_t25c4",
       "effekte": [
@@ -8655,7 +8655,7 @@
      {
       "id": "T25C5",
       "name": "Kriegsgeist",
-      "text": "Auren der Rostlinge sind gesperrt, −20 % Tempo. (Bremsfeld −15 % → −20 %; Aurensperre – → ja)",
+      "text": "Auren der Ballons sind gesperrt, −20 % Tempo. (Bremsfeld −15 % → −20 %; Aurensperre – → ja)",
       "icon": "fackel",
       "sound": "up_t25c5",
       "effekte": [
@@ -8705,8 +8705,8 @@
    "id": "T26",
    "name": "Kanu-Harpunier",
    "kategorie": "Wasser",
-   "rolle": "Wasserturm: zieht Rostlinge zurück. Nur auf Wasser.",
-   "beschreibung": "Paddelt im Kanu und zieht Rostlinge mit der Harpune zurück.",
+   "rolle": "Wasserturm: zieht Ballons zurück. Nur auf Wasser.",
+   "beschreibung": "Paddelt im Kanu und zieht Ballons mit der Harpune zurück.",
    "kosten": 380,
    "reichweite": 4.6,
    "fussabdruck": "mittel",
@@ -8745,7 +8745,7 @@
      {
       "id": "T26A1",
       "name": "Widerhaken",
-      "text": "Zieht Rostlinge 1,4 Zellen zurück. (Zurückwerfen: Weite 0,8 → 1,4)",
+      "text": "Zieht Ballons 1,4 Zellen zurück. (Zurückwerfen: Weite 0,8 → 1,4)",
       "icon": "harpune",
       "sound": "up_t26a1",
       "effekte": [
@@ -8954,7 +8954,7 @@
      {
       "id": "T26C3",
       "name": "Wellenreiter",
-      "text": "Harpunen ignorieren Ablenker. (Ignoriert Ablenker nein → ja)",
+      "text": "Harpunen ignorieren Köder. (Ignoriert Köder nein → ja)",
       "icon": "welle",
       "sound": "up_t26c3",
       "effekte": [
@@ -8968,8 +8968,8 @@
      {
       "id": "T26C4",
       "name": "Fang des Tages",
-      "text": "Zerstörte Hüllen zahlen +20 % Kerne. (Kerne-Bonus 0 % → +20 %)",
-      "icon": "muenze",
+      "text": "Geplatzte Schichten zahlen +20 % Bananen. (Bananen-Bonus 0 % → +20 %)",
+      "icon": "banane",
       "sound": "up_t26c4",
       "effekte": [
        {
@@ -8978,7 +8978,7 @@
         "wert": 0.2
        }
       ],
-      "optik": "muenze"
+      "optik": "banane"
      },
      {
       "id": "T26C5",
@@ -9002,7 +9002,7 @@
    },
    "aktiv": {
     "name": "Netzfischzug",
-    "text": "Ein Netz (Radius 2,5) zieht Rostlinge 3 Zellen zurück und hält sie 2 s.",
+    "text": "Ein Netz (Radius 2,5) zieht Ballons 3 Zellen zurück und hält sie 2 s.",
     "beschreibungsPfad": "A",
     "dauer": 0,
     "abklingzeit": 40,
@@ -9033,7 +9033,7 @@
    },
    "platzierSprueche": [
     "Kanu dicht, Harpune scharf!",
-    "Petri Heil, Rostlinge!",
+    "Petri Heil, Ballons!",
     "Ich zieh euch zurück, wo ihr hergekommen seid."
    ],
    "verkaufSpruch": "Ich paddel weiter. Ahoi!"
@@ -9042,8 +9042,8 @@
    "id": "T27",
    "name": "Torpedo-Taucher",
    "kategorie": "Wasser",
-   "rolle": "Wasserturm: schwere Explosionen gegen Bodenrostlinge. Nur auf Wasser.",
-   "beschreibung": "Taucht im Wasser und schießt Torpedos auf Bodenrostlinge.",
+   "rolle": "Wasserturm: schwere Explosionen gegen Boden-Ballons. Nur auf Wasser.",
+   "beschreibung": "Taucht im Wasser und schießt Torpedos auf Boden-Ballons.",
    "kosten": 600,
    "reichweite": 5.5,
    "fussabdruck": "mittel",
@@ -9381,6 +9381,345 @@
     "Unter Wasser hört mich keiner kommen."
    ],
    "verkaufSpruch": "Ich tauch ab. Blubb und tschüss!"
+  },
+  {
+   "id": "T28",
+   "name": "Bananenplantage",
+   "kategorie": "Wirtschaft",
+   "rolle": "Verdient Bananen, greift nicht an.",
+   "beschreibung": "Wirft Bananen ab. Sammle sie ein, bevor sie faulen. Bank, bessere Ernte oder Markt machen daraus ein gutes Einkommen.",
+   "kosten": 1000,
+   "upgradeKostenBasis": 70,
+   "maxProSpieler": 3,
+   "reichweite": 1.6,
+   "fussabdruck": "gross",
+   "platzierung": "land",
+   "angriff": {
+    "art": "natur",
+    "schaden": 0,
+    "rate": 0,
+    "durchschlag": 0,
+    "typ": "keiner",
+    "trifft": [],
+    "erkennung": false,
+    "spezial": {
+     "plantage": {
+      "intervall": 5,
+      "wert": 8,
+      "haltbar": 16,
+      "maxLiegend": 6
+     }
+    }
+   },
+   "pfadFaktor": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 1.1
+   },
+   "pfadNamen": {
+    "A": "Bank",
+    "B": "Ernte",
+    "C": "Markt"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T28A1",
+      "name": "Sparschwein",
+      "text": "Die Bank zahlt jede Runde Bananen aus. (Bank aus → Auszahlung 15)",
+      "icon": "sparschwein",
+      "sound": "up_t28a1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 15
+        }
+       }
+      ],
+      "optik": "sparschwein"
+     },
+     {
+      "id": "T28A2",
+      "name": "Kassenbuch",
+      "text": "Genau gerechnet: Die Bank zahlt mehr aus. (Auszahlung pro Runde 15 → 30)",
+      "icon": "kassenbuch",
+      "sound": "up_t28a2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 30
+        }
+       }
+      ],
+      "optik": "kassenbuch"
+     },
+     {
+      "id": "T28A3",
+      "name": "Tresorraum",
+      "text": "Dicke Türen, dicke Zinsen: noch mehr pro Runde. (Auszahlung pro Runde 30 → 55)",
+      "icon": "tresor",
+      "sound": "up_t28a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 55
+        }
+       }
+      ],
+      "optik": "tresor"
+     },
+     {
+      "id": "T28A4",
+      "name": "Bankhaus",
+      "text": "Ein echtes Haus aus Stein mit großen Auszahlungen. (Auszahlung pro Runde 55 → 100)",
+      "icon": "bankhaus",
+      "sound": "up_t28a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 100
+        }
+       }
+      ],
+      "optik": "bankhaus"
+     },
+     {
+      "id": "T28A5",
+      "name": "Dschungel-Bank",
+      "text": "Größte Bank im Tal. In Boss- und Wächterrunden zahlt sie doppelt. (Auszahlung pro Runde 100 → 175; Boss-Bonus – → ja)",
+      "icon": "dschungelbank",
+      "sound": "up_t28a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 175,
+         "doppeltBoss": true
+        }
+       }
+      ],
+      "optik": "dschungelbank"
+     }
+    ],
+    "B": [
+     {
+      "id": "T28B1",
+      "name": "Dünger",
+      "text": "Gesunde Stauden: Die Plantage wirft schneller ab. (Neue Banane alle 5 s → 4 s)",
+      "icon": "duenger",
+      "sound": "up_t28b1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 4
+        }
+       }
+      ],
+      "optik": "duenger"
+     },
+     {
+      "id": "T28B2",
+      "name": "Kühlkiste",
+      "text": "Größere Bananen, die länger frisch bleiben. (Wert 8 → 10; Haltbar 16 s → 22 s)",
+      "icon": "kuehlkiste",
+      "sound": "up_t28b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "wert": 10,
+         "haltbar": 22
+        }
+       }
+      ],
+      "optik": "kuehlkiste"
+     },
+     {
+      "id": "T28B3",
+      "name": "Zweiter Hain",
+      "text": "Eine zweite Staudenreihe wirft noch schneller ab. (Neue Banane alle 4 s → 3,5 s)",
+      "icon": "staude",
+      "sound": "up_t28b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 3.5
+        }
+       }
+      ],
+      "optik": "staude"
+     },
+     {
+      "id": "T28B4",
+      "name": "Goldbananen",
+      "text": "Jede 5. Banane glänzt golden und zählt dreifach. (Neue Banane alle 3,5 s → 3 s; Golden – → jede 5. Banane; Gold zählt – → ×3)",
+      "icon": "goldbanane",
+      "sound": "up_t28b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 3,
+         "goldJede": 5,
+         "goldFaktor": 3
+        }
+       }
+      ],
+      "optik": "goldbanane"
+     },
+     {
+      "id": "T28B5",
+      "name": "Super-Plantage",
+      "text": "Riesenstauden: mehr Bananen, mehr Wert, öfter Gold. (Neue Banane alle 3 s → 2,75 s; Wert 10 → 12; Haltbar 22 s → 28 s)",
+      "icon": "superstaude",
+      "sound": "up_t28b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 2.75,
+         "wert": 12,
+         "goldJede": 4,
+         "haltbar": 28
+        }
+       }
+      ],
+      "optik": "superstaude"
+     }
+    ],
+    "C": [
+     {
+      "id": "T28C1",
+      "name": "Marktstand",
+      "text": "Ein Träger-Affe sammelt ein. Nichts verdirbt mehr. (Markt aus → Faktor ×0,8, Abholung nach 1,5 s)",
+      "icon": "marktstand",
+      "sound": "up_t28c1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markt",
+        "param": {
+         "faktor": 0.8,
+         "abholung": 1.5
+        }
+       }
+      ],
+      "optik": "marktstand"
+     },
+     {
+      "id": "T28C2",
+      "name": "Preisschild",
+      "text": "Gute Preise: Jede Banane bringt den vollen Wert. (Marktpreis ×0,8 → ×1)",
+      "icon": "preisschild",
+      "sound": "up_t28c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markt",
+        "param": {
+         "faktor": 1
+        }
+       }
+      ],
+      "optik": "preisschild"
+     },
+     {
+      "id": "T28C3",
+      "name": "Stammkunden",
+      "text": "Treue Kundschaft zahlt gern etwas mehr. (Marktpreis ×1 → ×1,3)",
+      "icon": "kundschaft",
+      "sound": "up_t28c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markt",
+        "param": {
+         "faktor": 1.3
+        }
+       }
+      ],
+      "optik": "kundschaft"
+     },
+     {
+      "id": "T28C4",
+      "name": "Großhandel",
+      "text": "Ganze Karren voll gehen zum besten Preis weg. (Marktpreis ×1,3 → ×1,7)",
+      "icon": "handelskarren",
+      "sound": "up_t28c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markt",
+        "param": {
+         "faktor": 1.7
+        }
+       }
+      ],
+      "optik": "handelskarren"
+     },
+     {
+      "id": "T28C5",
+      "name": "Bananenbörse",
+      "text": "Börsenglück: Jede 10. Banane zahlt doppelt. (Marktpreis ×1,7 → ×2,3; Doppelt – → jede 10. Banane)",
+      "icon": "boerse",
+      "sound": "up_t28c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "markt",
+        "param": {
+         "faktor": 2.3,
+         "doppeltJede": 10
+        }
+       }
+      ],
+      "optik": "boerse"
+     }
+    ]
+   },
+   "aktiv": {
+    "name": "Großes Ernten",
+    "text": "Sammelt alle eigenen Bananen ein. Dazu wirft jede eigene Plantage sofort eine ab, die gleich mitzählt.",
+    "beschreibungsPfad": "B",
+    "dauer": 0,
+    "abklingzeit": 45,
+    "wirkung": {
+     "typ": "grossesErnten",
+     "nurInRunde": true
+    },
+    "id": "T28_grosses_ernten",
+    "icon": "korb",
+    "sound": "faehigkeit_grosses_ernten"
+   },
+   "look": {
+    "leitfarbe": "#9BC53D",
+    "zweitfarbe": "#FFD60A",
+    "fell": "#B5763F",
+    "accessoire": "strohhut",
+    "silhouette": "gross"
+   },
+   "platzierSprueche": [
+    "Ärmel hoch, hier wächst bald was Gelbes!",
+    "Gute Erde, gute Sonne, gute Bananen.",
+    "Wer sät, der erntet. Und zwar alle paar Sekunden."
+   ],
+   "verkaufSpruch": "Tschüss, Bananen!"
   }
  ]
 }

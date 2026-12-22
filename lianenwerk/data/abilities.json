@@ -100,7 +100,7 @@
    "id": "T09_massen_hack",
    "turm": "T09",
    "name": "Massen-Hack",
-   "wirkung": "Alle Rostlinge in Reichweite sind 5 s gehackt.",
+   "wirkung": "Alle Ballons in Reichweite sind 5 s gehackt.",
    "typ": "flaeche",
    "dauer": 0,
    "abklingzeit": 45,
@@ -112,7 +112,7 @@
    "id": "T10_scan",
    "turm": "T10",
    "name": "Scan",
-   "wirkung": "6 s lang sind alle Rostlinge sichtbar, Türme in der Aura +25 % Schaden.",
+   "wirkung": "6 s lang sind alle Ballons sichtbar, Türme in der Aura +25 % Schaden.",
    "typ": "auraWaehrend",
    "dauer": 6,
    "abklingzeit": 45,
@@ -172,7 +172,7 @@
    "id": "T15_eiszeit",
    "turm": "T15",
    "name": "Eiszeit",
-   "wirkung": "Alle Rostlinge im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
+   "wirkung": "Alle Ballons im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
    "typ": "flaeche",
    "dauer": 0,
    "abklingzeit": 45,
@@ -256,7 +256,7 @@
    "id": "T22_dschungelaufstand",
    "turm": "T22",
    "name": "Dschungelaufstand",
-   "wirkung": "Alle Bodenrostlinge in Reichweite sind 3 s verwurzelt.",
+   "wirkung": "Alle Boden-Ballons in Reichweite sind 3 s verwurzelt.",
    "typ": "flaeche",
    "dauer": 0,
    "abklingzeit": 40,
@@ -304,7 +304,7 @@
    "id": "T26_netzfischzug",
    "turm": "T26",
    "name": "Netzfischzug",
-   "wirkung": "Ein Netz (Radius 2,5) zieht Rostlinge 3 Zellen zurück und hält sie 2 s.",
+   "wirkung": "Ein Netz (Radius 2,5) zieht Ballons 3 Zellen zurück und hält sie 2 s.",
    "typ": "flaeche",
    "dauer": 0,
    "abklingzeit": 40,
@@ -323,6 +323,18 @@
    "zielart": "sofort",
    "icon": "torpedo",
    "soundId": "faehigkeit_tiefenbombenteppich"
+  },
+  {
+   "id": "T28_grosses_ernten",
+   "turm": "T28",
+   "name": "Großes Ernten",
+   "wirkung": "Sammelt alle eigenen Bananen ein. Dazu wirft jede eigene Plantage sofort eine ab, die gleich mitzählt.",
+   "typ": "grossesErnten",
+   "dauer": 0,
+   "abklingzeit": 45,
+   "zielart": "sofort",
+   "icon": "korb",
+   "soundId": "faehigkeit_grosses_ernten"
   }
  ]
 }

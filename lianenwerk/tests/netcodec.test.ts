@@ -115,6 +115,12 @@ describe("Koop-Netz: Delta-Snapshots", () => {
     const { enc, host } = play(8, (s, bytes, h, encoder) => {
       n++;
       client.apply(bytes);
+      // Die Vergleichstabelle des Servers hält Zeile für Zeile dasselbe wie sein Spiegel
+      expect(encoder.tafel.n).toBe(encoder.mirror.en.size);
+      if (n % 5 === 0) for (const [id, x, y, , , spd, t0, , , flags, hp, z, ex, unit] of encoder.tafel.zeilen()) {
+        const e = encoder.mirror.en.get(id)!;
+        expect([e.x, e.y, e.spd + 0, e.t0, e.flags, Math.round(e.hp * 255), Math.round(e.z * 100) + 0, e.ex, e.unit]).toEqual([x, y, spd + 0, t0, flags, hp, z + 0, ex, unit]);
+      }
       evIn += s.ev.length;
       if (lateJoined) late.apply(bytes);
       if (!lateJoined && h.game.round === 4 && h.game.phase === "kampf") {

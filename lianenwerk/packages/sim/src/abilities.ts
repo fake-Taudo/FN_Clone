@@ -2,6 +2,7 @@
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
+import { grossesErnten } from "./plantage";
 import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
@@ -128,6 +129,9 @@ export function activate(g: Game, t: Tower, x?: number, y?: number): void {
       }
       break;
     }
+    case "grossesErnten":
+      grossesErnten(g, t.owner);
+      break;
   }
   g.towerVersion++;
 }

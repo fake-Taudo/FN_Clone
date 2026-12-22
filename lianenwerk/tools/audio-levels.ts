@@ -2,11 +2,13 @@
 // im OfflineAudioContext von Chromium, misst Spitzenpegel bzw. Kurzzeit-Effektivwert und vergleicht mit den
 // Zielpegeln aus packages/client/src/audio/mix.ts. Danach ein Stresstest über die ganze Kette (Busse, Hall,
 // Kompressor, Limiter): Kampfmusik im Boss-Modus plus 120 Effekte in 3 s dürfen nie übersteuern.
-// Zuletzt die Unterscheidbarkeit der 27 Turmklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
+// Zuletzt die Unterscheidbarkeit der 28 Turmklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
 // jeder Klang muss trotz Zufallsvariation näher an sich selbst liegen als an jedem anderen Turm.
 //
 // Aufruf: npm run audio:pegel             prüfen (Fehler, wenn eine Korrektur um mehr als 1 dB abweicht)
 //         npm run audio:pegel -- --write  Korrekturen neu messen und nach audio/levels.ts schreiben
+//                                         (Werte innerhalb der Toleranz von 1 dB bleiben stehen)
+//         … -- --write --nur banane,T28   nur Effekte messen, deren Name eines der Wörter enthält (Sekunden statt einer Minute)
 // Braucht Chromium über Playwright (in der Entwicklungsumgebung vorinstalliert, kein Teil des Builds).
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -20,6 +22,9 @@ import { LOOP_TRIM_DB, SFX_TRIM_DB, SONG_TRIM_DB } from "../packages/client/src/
 const root = fileURLToPath(new URL("..", import.meta.url));
 const levelsFile = fileURLToPath(new URL("../packages/client/src/audio/levels.ts", import.meta.url));
 const write = process.argv.includes("--write");
+const nurAt = process.argv.indexOf("--nur");
+/** Nur diese Effekte messen (leer = alles). */
+const nur = nurAt > 0 ? (process.argv[nurAt + 1] ?? "").split(",").filter(Boolean) : [];
 
 interface Measured { id: string; prio?: number; peak: number; rms: number; nan: number }
 interface Result { sfx: Measured[]; loops: Measured[]; songs: Measured[]; stress: { played: number; peak: number; rms: number; nan: number } }
@@ -58,7 +63,9 @@ async function measureInPage(): Promise<Result> {
     return { peak: db(peak), rms: db(best), nan };
   };
   const out: Result = { sfx: [], loops: [], songs: [], stress: { played: 0, peak: 0, rms: 0, nan: 0 } };
+  const nur = (window as unknown as { __nur?: string[] }).__nur ?? [];
   for (const id of Object.keys(SFX)) {
+    if (nur.length && !nur.some((n) => id.includes(n))) continue;
     const def = SFX[id];
     let best = { peak: -200, rms: -200, nan: 0 };
     for (const param of [0, 1, 3, 5]) {
@@ -74,6 +81,7 @@ async function measureInPage(): Promise<Result> {
     }
     out.sfx.push({ id, prio: def.prio, ...best });
   }
+  if (nur.length) return out;
   for (const id of Object.keys(LOOPS)) {
     const ctx = new OfflineAudioContext(2, SR * 4, SR);
     const s = new Synth(ctx);
@@ -113,7 +121,7 @@ async function measureInPage(): Promise<Result> {
     t.variant = { boss: true, shift: 0 };
     t.setLevels(layerLevels(1, "kampf"), 0, 0.05);
     t.schedule(0, 4.5);
-    const ids = ["turm_T05", "turm_T12", "turm_T22", "huelle_1", "huelle_2", "zerstoeren", "explosion", "grosse_explosion", "einschlag", "blitzbogen", "durchbruch", "boss_intro", "faehigkeit_T13"];
+    const ids = ["turm_T05", "turm_T12", "turm_T22", "platzen_1", "platzen_2", "knattern", "letzte_schicht", "abprallen", "explosion", "grosse_explosion", "einschlag", "blitzbogen", "durchbruch", "luftschiff_intro", "faehigkeit_T13"];
     let played = 0;
     for (let i = 0; i < 120; i++) if (e.play(ids[i % ids.length], { x: (i * 7) % 32, width: 32, delay: (i / 120) * 3 })) played++;
     out.stress = { played, ...measure(await ctx.startRendering(), 0.2) };
@@ -124,7 +132,7 @@ async function measureInPage(): Promise<Result> {
 interface Voice { id: string; v: number[] }
 
 /**
- * Läuft im Browser: rendert jeden Turmklang (`turm_T01` … `turm_T27`) fünfmal mit der Zufallsvariation des
+ * Läuft im Browser: rendert jeden Turmklang (`turm_T01` … `turm_T28`) fünfmal mit der Zufallsvariation des
  * Spiels (Tonhöhe ±4 %, Zufallsquelle) und beschreibt jede Aufnahme durch einen Merkmalsvektor:
  * Spektralprofil in 24 Bändern (80 Hz – 16 kHz), Lautstärkeverlauf der ersten 0,6 s in 20 Stücken und
  * Verlauf des Klangschwerpunkts in 8 Stücken. Alle Werte liegen etwa zwischen 0 und 1.
@@ -211,7 +219,7 @@ async function towerVoicesInPage(): Promise<Voice[]> {
 }
 
 /**
- * Unterscheidbarkeit (Abnahme 19.2 „27 Turmklänge unterscheidbar“): Jede Aufnahme muss der eigenen
+ * Unterscheidbarkeit (Abnahme 19.2 „28 Turmklänge unterscheidbar“): Jede Aufnahme muss der eigenen
  * Zufallsvariation näher liegen als jeder Aufnahme eines anderen Turms. Gibt die knappsten Fälle zurück.
  */
 function checkTowerVoices(voices: Voice[]): { towers: number; worst: { id: string; other: string; ratio: number }[] } {
@@ -255,7 +263,7 @@ async function main(): Promise<void> {
     const errs: string[] = [];
     page.on("pageerror", (e) => errs.push(e.message));
     // tsx/esbuild kann Hilfsaufrufe (__name) in die übergebene Funktion einfügen
-    await page.addInitScript({ content: "window.__name = (f) => f;" });
+    await page.addInitScript({ content: `window.__name = (f) => f; window.__nur = ${JSON.stringify(nur)};` });
     await page.goto(url);
     await page.waitForSelector(".main-menu", { timeout: 30000 });
     const res = await page.evaluate(measureInPage);
@@ -280,6 +288,12 @@ async function main(): Promise<void> {
       const raw = m.rms - (SONG_TRIM_DB[m.id] ?? 0);
       songTrim[m.id] = trimFor(SONG_RMS_OVERRIDE_DB[m.id] ?? SONG_RMS_TARGET_DB, m.id.startsWith("STINGER_") ? m.rms : raw);
     }
+    if (nur.length) {
+      for (const m of res.sfx) console.log(`  ${m.id}: Spitze ${m.peak.toFixed(1)} dB, Korrektur ${SFX_TRIM_DB[m.id] ?? "–"} → ${sfxTrim[m.id]} dB`);
+      if (write) { writeTables(sfxTrim, {}, {}, false); console.log("geschrieben:", levelsFile.replace(root, "")); }
+      if (problems.length) { failed = true; console.error(problems.join("\n")); }
+      return;
+    }
     const spread = (a: number[]) => (a.length ? Math.max(...a) - Math.min(...a) : 0);
     console.log(`Effekte: ${res.sfx.length}, Schleifen: ${res.loops.length}, Stücke/Stinger: ${res.songs.length}`);
     console.log(`roh – Effekt-Spitzen ${Math.min(...res.sfx.map((m) => m.peak)).toFixed(1)} … ${Math.max(...res.sfx.map((m) => m.peak)).toFixed(1)} dB, Musik-Streuung ${spread(res.songs.filter((m) => !m.id.startsWith("STINGER")).map((m) => m.rms - (SONG_TRIM_DB[m.id] ?? 0))).toFixed(1)} dB`);
@@ -289,12 +303,11 @@ async function main(): Promise<void> {
     const tv = checkTowerVoices(await page.evaluate(towerVoicesInPage));
     console.log(`Turmklänge: ${tv.towers} geprüft, je 5 Varianten. Knappste Fälle (Abstand zum nächsten fremden Klang / Streuung der eigenen Varianten):`);
     for (const w of tv.worst) console.log(`  ${w.id} ↔ ${w.other}: ${w.ratio.toFixed(2)}`);
-    if (tv.towers !== 27) problems.push(`Turmklänge: ${tv.towers} statt 27`);
+    if (tv.towers !== 28) problems.push(`Turmklänge: ${tv.towers} statt 28`);
     for (const w of tv.worst) if (w.ratio <= 1) problems.push(`${w.id} ist von ${w.other} nicht sicher zu unterscheiden (${w.ratio.toFixed(2)})`);
 
     if (write) {
-      const src = readHeader() + tableSrc("SFX_TRIM_DB", sfxTrim) + tableSrc("LOOP_TRIM_DB", loopTrim) + tableSrc("SONG_TRIM_DB", songTrim);
-      writeFileSync(levelsFile, src);
+      writeTables(sfxTrim, loopTrim, songTrim, true);
       console.log("geschrieben:", levelsFile.replace(root, ""));
     } else {
       const off = (have: Record<string, number>, want: Record<string, number>, what: string) => {
@@ -314,7 +327,17 @@ async function main(): Promise<void> {
     await browser.close();
     await server.close();
   }
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
+}
+
+/** Schreibt levels.ts. Alte Werte bleiben, solange sie höchstens 1 dB daneben liegen (Messrauschen); `alles` entfernt unbekannte Klänge. */
+function writeTables(sfx: Record<string, number>, loops: Record<string, number>, songs: Record<string, number>, alles: boolean): void {
+  const mix = (alt: Record<string, number>, neu: Record<string, number>) => {
+    const out: Record<string, number> = alles ? {} : { ...alt };
+    for (const [k, v] of Object.entries(neu)) out[k] = k in alt && Math.abs(alt[k] - v) <= 1 ? alt[k] : v;
+    return out;
+  };
+  writeFileSync(levelsFile, readHeader() + tableSrc("SFX_TRIM_DB", mix(SFX_TRIM_DB, sfx)) + tableSrc("LOOP_TRIM_DB", mix(LOOP_TRIM_DB, loops)) + tableSrc("SONG_TRIM_DB", mix(SONG_TRIM_DB, songs)));
 }
 
 function readHeader(): string {
@@ -327,4 +350,4 @@ function readHeader(): string {
   ].join("\n");
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().then(() => process.exit(), (e) => { console.error(e); process.exit(1); });

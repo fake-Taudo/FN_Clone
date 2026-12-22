@@ -29,6 +29,8 @@ export function validCommand(raw: unknown): Command | null {
     case "share": return int(c.id) && typeof c.on === "boolean" ? { c: "share", p: "", id: c.id, on: c.on } : null;
     case "transfer": return str(c.to, 4) && num(c.n) ? { c: "transfer", p: "", to: c.to, n: c.n } : null;
     case "adopt": return int(c.id) ? { c: "adopt", p: "", id: c.id } : null;
+    case "collectPickups": return Array.isArray(c.ids) && c.ids.length <= 64 && c.ids.every(int) ? { c: "collectPickups", p: "", ids: c.ids as number[] } : null;
+    case "collectBankSack": return int(c.id) ? { c: "collectBankSack", p: "", id: c.id } : null;
     default: return null;
   }
 }

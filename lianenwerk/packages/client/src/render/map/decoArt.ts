@@ -685,12 +685,29 @@ export function drawDeco(c: Ctx, def: MapDef, typ: string, x: number, y: number,
       break;
     }
     case "rostlingkopf": {
-      shadowAt(c, x + 2, y + 2, s * 0.45, s * 0.12);
-      rrect(c, x - s * 0.38, y - s * 0.6, s * 0.76, s * 0.58, s * 0.16); inkFill(c, pal(def, "rost", "#C8553D"), 2.6);
-      for (const sd of [-1, 1]) { ellipse(c, x + sd * s * 0.15, y - s * 0.34, s * 0.11, s * 0.11); inkFill(c, "#1d1f30", 2); }
-      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x + s * 0.06, y - s * 0.6); c.lineTo(x + s * 0.12, y - s * 0.78); c.stroke();
-      ellipse(c, x + s * 0.13, y - s * 0.8, 3, 3); c.fillStyle = "#6C757D"; c.fill();
-      c.strokeStyle = alpha("#5A2A1A", 0.6); c.lineWidth = 1.4; c.beginPath(); c.moveTo(x - s * 0.3, y - s * 0.12); c.lineTo(x - s * 0.1, y - s * 0.2); c.stroke();
+      // Ballonrest (Teil 2 Kapitel 8): ein geplatzter, schlaffer Ballon mit halb geschlossenem Sensorauge und Knoten.
+      // Der Schlüssel heißt intern weiter „rostlingkopf“, damit die Kartendaten unverändert bleiben.
+      shadowAt(c, x + 3, y + 2, s * 0.55, s * 0.12);
+      const farben = ["#C41A30", "#5B4BDB", "#FFD60A", "#1FD1C4", "#FF7A00"];
+      const col = farben[Math.floor(rnd * farben.length) % farben.length];
+      c.beginPath();
+      c.moveTo(x - s * 0.55, y);
+      c.bezierCurveTo(x - s * 0.6, y - s * 0.25, x - s * 0.3, y - s * 0.42, x - s * 0.02, y - s * 0.3);
+      c.bezierCurveTo(x + s * 0.1, y - s * 0.44, x + s * 0.42, y - s * 0.36, x + s * 0.5, y - s * 0.12);
+      c.quadraticCurveTo(x + s * 0.58, y + s * 0.02, x + s * 0.3, y + s * 0.04);
+      c.lineTo(x - s * 0.5, y + s * 0.04); c.closePath();
+      inkFill(c, col, 2.6);
+      // Falten im Stoff
+      c.strokeStyle = alpha(shade(col, -0.45), 0.7); c.lineWidth = 1.6; c.lineCap = "round";
+      for (const [x0, x1] of [[-0.35, -0.2], [0.05, 0.2], [0.28, 0.38]]) { c.beginPath(); c.moveTo(x + x0 * s, y - s * 0.02); c.quadraticCurveTo(x + (x0 + x1) * 0.5 * s, y - s * 0.2, x + x1 * s, y - s * 0.26); c.stroke(); }
+      // Sensorauge, halb geschlossen (schläft)
+      const ex = x - s * 0.18, ey = y - s * 0.2;
+      ellipse(c, ex, ey, s * 0.1, s * 0.1); inkFill(c, "#F4EBD0", 2);
+      c.beginPath(); c.arc(ex, ey, s * 0.1, Math.PI, 0); c.closePath(); c.fillStyle = shade(col, -0.25); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+      ellipse(c, ex, ey + s * 0.03, s * 0.035, s * 0.03); c.fillStyle = "#1d1f30"; c.fill();
+      // Knoten mit Schnurrest
+      c.beginPath(); c.moveTo(x + s * 0.5, y - s * 0.06); c.lineTo(x + s * 0.62, y - s * 0.12); c.lineTo(x + s * 0.6, y); c.closePath(); inkFill(c, shade(col, -0.15), 2);
+      c.strokeStyle = "#6C5A44"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + s * 0.62, y - s * 0.06); c.quadraticCurveTo(x + s * 0.75, y - s * 0.2, x + s * 0.82, y - s * 0.02); c.stroke();
       break;
     }
     case "schrott": {

@@ -2,8 +2,10 @@
 // solange sie leer sind, steht dort sichtbar „Vom Betreiber auszufüllen“.
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { blattband } from "../ui/komponenten";
 import { APP_VERSION, OPEN_FIELD, OPERATOR } from "../appInfo";
 import { PREFIX } from "../store/storage";
+import { TEXTS } from "@sim/texts";
 
 type Tab = "info" | "datenschutz" | "impressum";
 
@@ -18,8 +20,8 @@ export class InfoScreen {
     this.tabs = h("div", { class: "st-tabs info-tabs", attrs: { role: "tablist" } });
     this.body = h("div", { class: "info-body", attrs: { role: "tabpanel", tabindex: "0" } });
     this.el = h("div", { class: "screen info-screen" },
-      h("div", { class: "card info-card" },
-        h("div", { class: "st-head" }, button("round-btn mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"), h("h2", { text: "Info" })),
+      h("div", { class: "card mit-band info-card settings-card" },
+        blattband("Info"), button("round-btn fenster-x mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"),
         this.tabs,
         this.body,
       ),
@@ -69,7 +71,7 @@ function field(v: string): HTMLElement {
 function about(): HTMLElement[] {
   return [
     sec("Lianenwerk",
-      p("Im Dschungel von Lianenwerk haben Affen-Techniker eine Werkstatt aus Lianen, Zahnrädern und Bambus gebaut. Die Rostlinge aus Grauwerk wollen den Herzbaum erreichen. Baue Türme, rüste sie auf und halte sie auf."),
+      p(TEXTS.ui.info.geschichte1 + " " + TEXTS.ui.info.geschichte2),
       h("p", { class: "info-meta" }, h("b", { text: "Version " }), APP_VERSION),
     ),
     sec("Credits",
@@ -95,7 +97,7 @@ function privacy(): HTMLElement[] {
       p("Wenn du Lianenwerk öffnest, ruft dein Browser die Spieldateien vom Server des Betreibers ab. Dabei verarbeitet der Hosting-Anbieter technisch nötige Angaben wie deine IP-Adresse, um die Dateien auszuliefern. Lianenwerk selbst wertet diese Angaben nicht aus."),
     ),
     sec("Zusammen spielen",
-      p("Nur wenn du „Zusammen spielen“ wählst, verbindet sich das Spiel mit dem Koop-Server. Der Server bekommt dabei deinen Spielernamen, welche Türme du freigeschaltet hast, und deine Befehle im Raum (Türme bauen, Kerne senden, Schnell-Chat, Marker). Freien Text gibt es nicht."),
+      p(`Nur wenn du „Zusammen spielen“ wählst, verbindet sich das Spiel mit dem Koop-Server. Der Server bekommt dabei deinen Spielernamen, welche Türme du freigeschaltet hast, und deine Befehle im Raum (Türme bauen, ${TEXTS.ui.koop.senden}, Schnell-Chat, Marker). Freien Text gibt es nicht.`),
       p("Räume liegen nur im Arbeitsspeicher des Servers und verschwinden, sobald alle gegangen sind (spätestens nach 30 Minuten ohne Spieler). Nichts davon wird auf Dauer gespeichert oder ausgewertet. Wie beim Laden der Seite sieht der Hosting-Anbieter technisch nötige Verbindungsdaten wie deine IP-Adresse."),
     ),
     sec("Verantwortlich",

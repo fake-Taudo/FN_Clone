@@ -18,6 +18,9 @@ export interface AuraDef {
   anteil?: number;
 }
 
+/** Klang (Teil 2, Kapitel 6): Güteklasse 1–8 bestimmt die Platz-Tonhöhe, das Material den Abprall-Klang. */
+export interface UnitKlang { klasse: number; material?: string }
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -31,8 +34,12 @@ export interface EnemyDef {
   basisgewicht: number;
   aura?: AuraDef;
   faehigkeiten?: { typ: string; [k: string]: unknown }[];
-  optik: { form: string; farbe: string; symbol?: string };
+  /** Darstellung (Teil 2, Tabelle 4.1): Muster der Basiskette, Material der Spezial-Ballons, Größenfaktor. */
+  optik: { form: string; farbe: string; symbol?: string; muster?: string; material?: string; groesse?: number };
+  klang?: UnitKlang;
   text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
 }
 
 export interface ModifierDef {
@@ -57,8 +64,11 @@ export interface GuardianDef {
   kinder: ChildRef[];
   fliegend: boolean;
   faehigkeiten: { typ: string; [k: string]: unknown }[];
-  optik: { form: string; farbe: string };
+  optik: { form: string; farbe: string; laenge?: number };
+  klang?: UnitKlang;
   text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
 }
 
 export interface BossPhaseDef {
@@ -78,8 +88,13 @@ export interface BossDef {
   fliegend: boolean;
   kinder: ChildRef[];
   warnung: string;
+  /** Beschreibung für die Ballonkunde (nur Anzeige). */
+  text: string;
+  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  konter: string;
   phasen: BossPhaseDef[];
-  optik: { form: string; farbe: string };
+  optik: { form: string; farbe: string; laenge?: number };
+  klang?: UnitKlang;
 }
 
 export interface EnemiesFile {
@@ -152,6 +167,15 @@ export interface BalanceFile {
   /** Sperrzeiten gegen Dauer-Zurückwerfen: nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs (Bosse/Wächter eigene Werte). */
   bewegungsSperre: { rueckstoss: number; rueckstossBoss: number; rueckwaerts: number; rueckwaertsBoss: number };
   autoStartCountdown: number;
+}
+
+/** Regeln für Bananen am Boden, die für alle Plantagen gelten (Teil 3, data/bananen.json). */
+export interface BananenFile {
+  ringInnen: number; ringAussen: number; abstand: number; versuche: number; ersatzAbstand: number;
+  startAnteil: number; ueberreifAb: number; faulDauer: number;
+  wischRadius: number; hilfeFaktor: number; tippFlaechePx: number;
+  /** Typische Rundendauer in Sekunden für die Ertragsangabe im Panel. */
+  rundenSekunden: number;
 }
 
 // ---------- Türme ----------
@@ -266,7 +290,7 @@ export interface AbilityDef {
 export interface TowerDef {
   id: string;
   name: string;
-  kategorie: "Fernkampf" | "Technik" | "Explosiv" | "Elemente" | "Natur" | "Unterstützung" | "Wasser";
+  kategorie: "Fernkampf" | "Technik" | "Explosiv" | "Elemente" | "Natur" | "Unterstützung" | "Wasser" | "Wirtschaft";
   rolle: string;
   beschreibung: string;
   kosten: number;
@@ -274,6 +298,10 @@ export interface TowerDef {
   fussabdruck: "klein" | "mittel" | "gross";
   platzierung: "land" | "wasser";
   angriff: AttackDef;
+  /** Höchstzahl je Spieler (fehlt: unbegrenzt). */
+  maxProSpieler?: number;
+  /** Ersetzt `kosten` in der Preisformel der Upgrades (5.6), z. B. bei der Plantage. */
+  upgradeKostenBasis?: number;
   pfadFaktor: Record<PathId, number>;
   pfadNamen: Record<PathId, string>;
   pfade: Record<PathId, UpgradeDef[]>;

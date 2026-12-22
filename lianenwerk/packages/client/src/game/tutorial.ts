@@ -118,6 +118,7 @@ export class TutorialView {
   private confirm = false;
   private granted = false;
   private reward = "";
+  private gemessen = -1;
 
   constructor(private host: TutorialHost) {
     this.ring = h("div", { class: "tut-ring", attrs: { hidden: "" } });
@@ -141,8 +142,11 @@ export class TutorialView {
     const ctx = this.host.ctx();
     if (f.id === "faehigkeit" && !this.granted) { this.granted = true; this.host.grantAbility(); }
     if (f.id === "abschluss" && !this.reward) this.reward = this.host.finish();
-    if (this.shown !== f.step) { this.shown = f.step; this.confirm = false; this.render(); }
+    if (this.shown !== f.step) { this.shown = f.step; this.confirm = false; this.gemessen = -1; this.render(); }
     if (this.weiterBtn) this.weiterBtn.hidden = !f.canWeiter();
+    // Messen und Rücken höchstens zehnmal je Sekunde (Kapitel 9: keine Layout-Messungen in jedem Bild)
+    if (now - this.gemessen < 0.1 && now >= this.gemessen) return;
+    this.gemessen = now;
     const t = f.target(ctx);
     const r = t ? this.host.rectOf(t) : null;
     const box = this.el.getBoundingClientRect();
@@ -162,11 +166,9 @@ export class TutorialView {
     if (av && av.left - box.left > 240) {
       const w = Math.min(512, av.left - box.left - 24);
       Object.assign(this.card.style, { left: `${(av.left - box.left) / 2}px`, width: `${w}px`, marginLeft: "0px" });
-      this.card.classList.add("narrow");
-    } else if (this.card.style.width) {
-      Object.assign(this.card.style, { left: "", width: "", marginLeft: "" });
-      this.card.classList.remove("narrow");
-    }
+    } else if (this.card.style.width) Object.assign(this.card.style, { left: "", width: "", marginLeft: "" });
+    // Schmale Karte (Panel offen oder kleines Handy): Knöpfe unter den Text, sonst bleibt ihm nur eine Wortspalte
+    this.card.classList.toggle("narrow", this.card.offsetWidth < 480);
   }
 
   private render(): void {

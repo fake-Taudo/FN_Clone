@@ -1,5 +1,6 @@
 // Partikel und schwebende Texte (4.5). Fester Pool, keine Allokationen pro Frame.
-import { INK, ellipse, gearPath, shade, type Ctx } from "./art";
+import { INK, ellipse, gearPath, rrect, shade, type Ctx } from "./art";
+import { drawBanana } from "./bananaArt";
 
 /** #RRGGBB mit Deckkraft als rgba(). */
 function rgbaHex(hex: string, a: number): string {
@@ -7,7 +8,7 @@ function rgbaHex(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig }
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Pflaster, Segment }
 
 class Particle {
   alive = false;
@@ -57,6 +58,8 @@ export class Effects {
   /** Treffer-Drossel: letzter Effekt je Rostling und Anzahl in diesem Frame. */
   private hitSeen = new Map<number, number>();
   private hitsThisFrame = 0;
+  /** Platzer in diesem Frame: unter Last nur noch 2 Fetzen je Platzer (5.8). */
+  private popsThisFrame = 0;
 
   constructor() {
     for (let i = 0; i < POOL; i++) { this.pool.push(new Particle()); this.free.push(POOL - 1 - i); }
@@ -154,6 +157,59 @@ export class Effects {
     }
   }
 
+  /**
+   * Ballon platzt: 5–8 Gummifetzen in Schichtfarbe fliegen aus der Körpermitte und welken in 0,5 s (5.2 Punkt 2).
+   * Unter Last (viele Platzer im Frame oder voller Pool) nur 2. `big` vergrößert die Fetzen (Zeppeline).
+   */
+  fetzen(x: number, y: number, color: string, big = 1): void {
+    this.popsThisFrame++;
+    const busy = this.popsThisFrame > 10 || this.free.length < POOL * 0.25;
+    const k = busy ? 2 : Math.max(2, Math.min(8, this.n(5 + Math.floor(Math.random() * 4))));
+    const a0 = Math.random() * 6.28;
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Fetzen, x, y);
+      if (!p) return;
+      const a = a0 + (i / k) * 6.28 + (Math.random() - 0.5) * 0.7;
+      const sp = (70 + Math.random() * 80) * big;
+      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp * 0.7 - 20;
+      p.rot = a; p.vr = (Math.random() - 0.5) * 14;
+      p.size = (3.2 + Math.random() * 2.6) * big; p.life = 0.42 + Math.random() * 0.1; p.color = color;
+      p.value = Math.random() < 0.5 ? 1 : -1; // Krümmung
+    }
+    if (!busy && !this.reduceMotion) { const r = this.spawn(PK.Ring, x, y); if (r) { r.size = 26 * big; r.life = 0.14; r.value = 2.5; r.color = "#FFFFFF"; } }
+  }
+
+  /**
+   * Zeppelin- oder Luftschiff-Rumpf zerfällt (5.7): n gewölbte Rumpfsegmente mit Rippe fliegen aus der Mitte
+   * im Bogen davon, drehen sich, schlagen auf und verblassen. (x, y) = Bodenpunkt, lift = Höhe der Rumpfmitte.
+   */
+  segmente(x: number, y: number, lift: number, len: number, hh: number, color: string, n = 5): void {
+    const k = Math.max(3, this.n(n));
+    for (let i = 0; i < k; i++) {
+      const p = this.spawn(PK.Segment, x + (i / (k - 1) - 0.5) * len * 0.8, y);
+      if (!p) return;
+      const side = i / (k - 1) - 0.5;
+      p.z = lift; p.vz = 90 + Math.random() * 120; p.g = 380;
+      p.vx = side * 260 + (Math.random() - 0.5) * 60; p.vy = (Math.random() - 0.5) * 50;
+      p.rot = (Math.random() - 0.5) * 0.6; p.vr = (Math.random() - 0.5) * 7;
+      p.size = Math.max(8, (len / k) * 0.55); p.value = hh * (0.55 + Math.random() * 0.35);
+      p.life = 1.0 + Math.random() * 0.3; p.color = color;
+    }
+  }
+
+  /**
+   * Flickballon heilt (5.5): ein grünes Pflaster mit Pluszeichen fliegt im Bogen vom Heiler zum geheilten Ballon.
+   * Ohne Heiler (Selbstflicken) springt es kurz über dem Ballon auf.
+   */
+  pflaster(x0: number, y0: number, x1: number, y1: number): void {
+    const p = this.spawn(PK.Pflaster, x0, y0);
+    if (!p) return;
+    const life = x0 === x1 && y0 === y1 ? 0.45 : 0.55;
+    p.life = life; p.vx = (x1 - x0) / life; p.vy = (y1 - y0) / life;
+    p.g = 420; p.vz = (p.g * life) / 2;
+    p.vr = (Math.random() - 0.5) * 4; p.rot = (Math.random() - 0.5) * 0.6; p.size = 6;
+  }
+
   sparks(x: number, y: number, n = 4, color = "#FFE066", dx = 0, dy = 0, speed = 140): void {
     const k = this.n(n);
     for (let i = 0; i < k; i++) {
@@ -245,15 +301,25 @@ export class Effects {
     p.rot = angle; p.size = size; p.life = 0.07;
   }
 
-  /** Schwebender Text. coin = Münzoptik für Kerne. Ab 20 Zahlen/s wird zusammengefasst. */
+  /** Schwebender Text. Bananen-Beträge (PK.Coin) tragen eine kleine Banane vor der Zahl. Ab 20 Zahlen/s wird zusammengefasst. */
   text(x: number, y: number, text: string, color = "#fff", big = false, size?: number): void {
     const p = this.spawn(PK.Text, x, y);
     if (!p) return;
     p.text = text; p.color = color; p.size = size ?? (big ? 1.5 : 1); p.life = big ? 1.4 : size !== undefined && size < 1 ? 0.6 : 0.9; p.vy = -38;
   }
 
+  /** Faule Banane zerfällt: braun-grüne Blasen steigen auf („Blubb“). */
+  blubb(x: number, y: number): void {
+    this.puff(x, y - 2, "#8A7A3C");
+    for (let i = 0; i < 4; i++) {
+      const p = this.spawn(PK.Bubble, x + (Math.random() - 0.5) * 18, y - 2);
+      if (!p) return;
+      p.vy = -34 - Math.random() * 26; p.vx = (Math.random() - 0.5) * 24; p.size = 3 + Math.random() * 3; p.life = 0.45 + Math.random() * 0.25; p.color = i % 2 ? "#7F8F3A" : "#8A6A34";
+    }
+  }
+
   coins(x: number, y: number, n: number): void {
-    // Zusammenfassen: nahe, frische Münz-Texte übernehmen den Betrag
+    // Zusammenfassen: nahe, frische Bananen-Zahlen übernehmen den Betrag
     const now = this.now;
     while (this.textTimes.length && now - this.textTimes[0] > 1) this.textTimes.shift();
     const busy = this.textTimes.length >= 20;
@@ -418,6 +484,7 @@ export class Effects {
   update(dt: number, now: number): void {
     this.now = now;
     this.hitsThisFrame = 0;
+    this.popsThisFrame = 0;
     if (this.hitSeen.size > 300) for (const [id, t] of this.hitSeen) if (now - t > 1) this.hitSeen.delete(id);
     for (const b of this.bolts) if (b.alive && (b.t += dt) >= b.life) b.alive = false;
     for (let i = 0; i < POOL; i++) {
@@ -431,6 +498,7 @@ export class Effects {
       p.rot += p.vr * dt;
       switch (p.kind) {
         case PK.Spark: p.vx *= 0.9; p.vy *= 0.9; break;
+        case PK.Fetzen: p.vx *= 0.9; p.vy = p.vy * 0.9 + 160 * dt; p.vr *= 0.97; break;
         case PK.Dust: case PK.Smoke: p.vx *= 0.92; p.vy *= 0.92; break;
         case PK.Leaf: p.vx = Math.sin(p.t * 4 + i) * 30; break;
         case PK.Text: case PK.Coin: p.vy *= 0.94; break;
@@ -444,7 +512,7 @@ export class Effects {
   drawLow(c: Ctx): void {
     c.fillStyle = "rgba(0,0,0,0.2)";
     for (const p of this.pool) {
-      if (!p.alive || (p.kind !== PK.Shard && p.kind !== PK.Gear && p.kind !== PK.Confetti)) continue;
+      if (!p.alive || (p.kind !== PK.Shard && p.kind !== PK.Gear && p.kind !== PK.Confetti && p.kind !== PK.Segment)) continue;
       ellipse(c, p.x, p.y + 2, p.size * 0.9, p.size * 0.35);
       c.fill();
     }
@@ -493,6 +561,35 @@ export class Effects {
           c.beginPath(); c.moveTo(-p.size, -p.size * 0.6); c.lineTo(p.size, -p.size * 0.8); c.lineTo(p.size * 0.7, p.size * 0.6); c.lineTo(-p.size * 0.8, p.size * 0.5); c.closePath();
           c.fillStyle = p.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
           c.fillStyle = "rgba(255,255,255,0.5)"; c.fillRect(-p.size * 0.6, -p.size * 0.5, p.size * 0.9, p.size * 0.25);
+          c.restore();
+          break;
+        }
+        case PK.Pflaster: {
+          // weißes Pflaster mit grünem Plus; erscheint, fliegt, verblasst kurz vor dem Ziel
+          const s = p.size;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
+          rrect(c, -s * 1.3, -s * 0.75, s * 2.6, s * 1.5, s * 0.5); c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
+          c.fillStyle = "#2FBF71"; c.fillRect(-s * 0.18, -s * 0.55, s * 0.36, s * 1.1); c.fillRect(-s * 0.55, -s * 0.18, s * 1.1, s * 0.36);
+          c.restore();
+          break;
+        }
+        case PK.Segment: {
+          // gewölbtes Rumpfstück: Außenhaut, Rippe, dunkle Innenkante
+          const w = p.size, h = p.value;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+          c.beginPath(); c.moveTo(-w, -h * 0.35); c.quadraticCurveTo(0, -h * 0.95, w, -h * 0.35); c.lineTo(w * 0.85, h * 0.45); c.quadraticCurveTo(0, h * 0.05, -w * 0.85, h * 0.45); c.closePath();
+          c.fillStyle = p.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+          c.beginPath(); c.moveTo(0, -h * 0.65); c.lineTo(0, h * 0.25); c.strokeStyle = shade(p.color, -0.45); c.lineWidth = 1.6; c.stroke();
+          c.beginPath(); c.moveTo(-w * 0.85, h * 0.45); c.quadraticCurveTo(0, h * 0.05, w * 0.85, h * 0.45); c.strokeStyle = "#5C6378"; c.lineWidth = 3; c.stroke();
+          c.restore();
+          break;
+        }
+        case PK.Fetzen: {
+          // Gekräuselter Gummistreifen, schrumpft und welkt
+          const s = p.size * (1 - k * 0.45), bend = p.value * s * 0.8;
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.55 ? (1 - k) / 0.45 : 1;
+          c.beginPath(); c.moveTo(-s, 0); c.quadraticCurveTo(0, -bend, s, 0); c.lineTo(s * 0.75, s * 0.42); c.quadraticCurveTo(0, -bend * 0.4, -s * 0.8, s * 0.38); c.closePath();
+          c.fillStyle = p.color; c.fill(); c.lineWidth = 1.2; c.strokeStyle = shade(p.color, -0.45); c.stroke();
           c.restore();
           break;
         }
@@ -623,8 +720,7 @@ export class Effects {
             const cr = fs * 0.42;
             const cx = p.x - w / 2 - cr * 0.6;
             tx = p.x + cr * 0.6;
-            ellipse(c, cx, y, cr, cr); c.fillStyle = "#FFC93C"; c.fill(); c.lineWidth = Math.max(2, fs * 0.1); c.strokeStyle = INK; c.stroke();
-            ellipse(c, cx - cr * 0.3, y - cr * 0.3, cr * 0.3, cr * 0.18); c.fillStyle = "rgba(255,255,255,0.8)"; c.fill();
+            drawBanana(c, cx, y, cr * 2.5, 0, { line: 3 });
           }
           c.lineJoin = "round";
           c.lineWidth = Math.max(3, fs * 0.2); c.strokeStyle = INK; c.strokeText(p.text, tx, y);

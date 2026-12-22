@@ -67,7 +67,7 @@
       "properties": { "boss": { "type": "number", "minimum": 0 }, "waechter": { "type": "number", "minimum": 0 } }
     },
     "bewegungsSperre": {
-      "description": "Sekunden, die ein Rostling nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs nicht erneut zurückgeworfen werden kann (Boss-Werte gelten für Bosse und Wächter).",
+      "description": "Sekunden, die ein Ballon nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs nicht erneut zurückgeworfen werden kann (Boss-Werte gelten für Bosse und Wächter).",
       "type": "object", "required": ["rueckstoss", "rueckstossBoss", "rueckwaerts", "rueckwaertsBoss"], "additionalProperties": false,
       "properties": { "rueckstoss": { "type": "number", "minimum": 0 }, "rueckstossBoss": { "type": "number", "minimum": 0 }, "rueckwaerts": { "type": "number", "minimum": 0 }, "rueckwaertsBoss": { "type": "number", "minimum": 0 } }
     },

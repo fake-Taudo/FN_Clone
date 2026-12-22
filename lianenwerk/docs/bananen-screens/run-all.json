@@ -1,0 +1,97 @@
+{
+ "datum": "2026-12-22T09:47:21.378Z",
+ "sekunden": 418,
+ "ergebnisse": [
+  {
+   "nr": 0,
+   "name": "Alle Unit-Tests",
+   "ok": true,
+   "detail": "517/517 grün, dazu 3/3 mit Zeitmessung",
+   "sekunden": 45
+  },
+  {
+   "nr": 1,
+   "name": "Regression ohne T28 bit-identisch",
+   "ok": true,
+   "detail": "✓ Regression ohne T28 bit-identisch: 8 Partien, Spuren 17689 #5a01ddfc, 30199 #74f4efd6, Koop 27683 #317cd907 (52.9 s)",
+   "sekunden": 53
+  },
+  {
+   "nr": 2,
+   "name": "Einheitentests der Plantage",
+   "ok": true,
+   "detail": "28/28 Tests grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 3,
+   "name": "Tempo ×1 und ×3 gleich",
+   "ok": true,
+   "detail": "1/1 Tests grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 4,
+   "name": "Netzwerk und Koop",
+   "ok": true,
+   "detail": "21/21 Tests grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 5,
+   "name": "Speichern, alter Spielstand lädt",
+   "ok": true,
+   "detail": "12/12 Tests grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 6,
+   "name": "Höchstens 3 Plantagen je Spieler",
+   "ok": true,
+   "detail": "1/1 Tests grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 7,
+   "name": "Währungs-Scan",
+   "ok": true,
+   "detail": "✓ Begriffe-Scan (alle): kein Altbegriff in sichtbarem Text",
+   "sekunden": 0
+  },
+  {
+   "nr": 8,
+   "name": "Tippflächen ≥ 48 × 48 px, Bedienung mit Touch",
+   "ok": true,
+   "detail": "25 Prüfungen grün, 0 rot · ",
+   "sekunden": 64
+  },
+  {
+   "nr": 9,
+   "name": "Zähler 28 Türme / 420 Upgrades",
+   "ok": true,
+   "detail": "28 Türme, 420 Upgrades; 5/5 Tests dazu grün; Typen, Daten, Upgrade-Texte grün",
+   "sekunden": 45
+  },
+  {
+   "nr": 10,
+   "name": "Balance-Zielwerte",
+   "ok": true,
+   "detail": "✓ Bericht gehört zu den aktuellen Plantagen-Daten\n✓ 1. Ertrag 5/2/0 (Runde 20 bis 60, Mittel, Mittel-Karten): A 315, B 359, C 317 pro Runde, umgerechnetes Ziel 287 bis 369 (±5 %). Größter Abstand zur Mitte 9 % (erlaubt 15 %). B bringt am meisten, beste Einzelrunde A 667, B 870, C 859.\n✓ 2. Amortisation: Kauf vor Runde 4 mit sofortigem Vollausbau ist in Runde 18 bis 20 bezahlt (Ziel: frühestens 14 bis 18), aus eigenem Ertrag ausgebaut in Runde 25 bis 32. Kauf vor Runde 36: erst in Runde 47 bis 50 von 60, bis zum Ende bleiben im Mittel 4.707 Bananen.\n! 3. Siegquote Bot A mit gegen ohne Plantage (Ziel +3 bis +10): Zielzelle +6 Punkte (59 statt 53 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Mittel/Anfänger +6, Mittel/Fortgeschritten +12, Mittel/Experte +26, Schwer/Anfänger +15. Bot D „Farmer“ gewinnt 65 %, Bot A in denselben 280 Partien 63 % (nur D gewinnt 32-mal, nur A 27-mal, das liegt im Zufallsbereich). → begründet in BALANCE_REPORT.md\n✓ 4. Einkommen bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +17 %. Mit wirklich 3 Plantagen: Leicht +61 % (18 Partien, bis Runde 40), Mittel +41 % (4 Partien), Schwer +40 % (4 Partien).\n✓ 5. Einstieg: Die Plantage kostet 1.000, zum Start gibt es auf Mittel 650 Bananen. Der Einstiegstest gilt unverändert.",
+   "sekunden": 66
+  },
+  {
+   "nr": 11,
+   "name": "Keine Konsolenfehler, Leistung mit 3 Plantagen",
+   "ok": true,
+   "detail": "Spieltest: 16 Prüfungen grün, 0 rot\n✓ Leistung: +0.88 ms Zeichenzeit je Bild (erlaubt 2), Bilddauer +0 % (erlaubt 10 %)\nRechenzeit-Tests: 3/3 grün · \u001b[22m\u001b[39mLast-Test: 50 Räume, 200 Spieler, Server-Tick Mittel 9.93 ms, davon Rechnen 7.48 ms und Versand 2.45 ms (1 Durchlauf/Durchläufe)",
+   "sekunden": 34
+  },
+  {
+   "nr": 12,
+   "name": "Screenshots",
+   "ok": true,
+   "detail": "27 Screenshots in /tmp/claude-0/s/013545991795/scratchpad/wt/lianenwerk/docs/bananen-screens/nachher",
+   "sekunden": 202
+  }
+ ]
+}

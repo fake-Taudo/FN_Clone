@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent, type Content } from "../../packages/sim/src/content";
-import type { BalanceFile, EnemiesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
+import type { BalanceFile, BananenFile, EnemiesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
 
 export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
 
@@ -20,6 +20,8 @@ export interface RawData {
   enemies: EnemiesFile;
   modes: ModesFile;
   balance: BalanceFile;
+  /** Regeln für Bananen am Boden (Teil 3). */
+  bananen: BananenFile;
   texts: unknown;
   progression: ProgressionFile;
   /** Namensfilter für Koop (12.3). */
@@ -37,6 +39,7 @@ export function readAll(): RawData {
     enemies: readJson("enemies.json"),
     modes: readJson("modes.json"),
     balance: readJson("balance.json"),
+    bananen: readJson("bananen.json"),
     texts: readJson("texts.de.json"),
     progression: readJson("progression.json"),
     blocklist: readJson("blocklist.json"),
@@ -48,5 +51,5 @@ export function readAll(): RawData {
 
 export function contentFromDisk(): Content {
   const d = readAll();
-  return buildContent({ balance: d.balance, enemies: d.enemies, modes: d.modes, towers: d.towers, maps: d.maps });
+  return buildContent({ balance: d.balance, bananen: d.bananen, enemies: d.enemies, modes: d.modes, towers: d.towers, maps: d.maps });
 }

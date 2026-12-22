@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "texts.schema.json",
   "title": "Lianenwerk – Texte (texts.de.json, 17.3)",
-  "description": "Alle Texte, die nicht zu einem Datensatz gehören: Ranka, Tutorial, Hinweise, Ansagen, Meldungen, Fehler, Tooltips. Türme, Upgrades, Rostlinge, Karten und Hindernisse tragen ihre Texte selbst (stabile ID = Schlüssel). Platzhalter in geschweiften Klammern, z. B. {n}.",
+  "description": "Alle Texte, die nicht zu einem Datensatz gehören: Ranka, Tutorial, Hinweise, Ansagen, Meldungen, Fehler, Tooltips. Türme, Upgrades, Ballons, Karten und Hindernisse tragen ihre Texte selbst (stabile ID = Schlüssel). Platzhalter in geschweiften Klammern, z. B. {n}.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -14,7 +14,10 @@
     "fehler",
     "meldungen",
     "tooltips",
-    "werte"
+    "werte",
+    "begriffe",
+    "lexikon",
+    "ui"
   ],
   "additionalProperties": false,
   "properties": {
@@ -59,6 +62,9 @@
             "faehigkeit",
             "hindernisWeg",
             "sieg",
+            "siegLeicht",
+            "siegMittel",
+            "siegSchwer",
             "niederlage",
             "levelUp",
             "freischaltung",
@@ -284,6 +290,11 @@
                 "explosion",
                 "natur"
               ]
+            },
+            "geste": {
+              "enum": [
+                "wischen"
+              ]
             }
           }
         }
@@ -356,6 +367,7 @@
         "prozent",
         "mal",
         "nter",
+        "nteBanane",
         "stat",
         "status",
         "param",
@@ -425,6 +437,116 @@
         "nter": {
           "type": "string",
           "pattern": "\\{n\\}"
+        },
+        "nteBanane": {
+          "type": "string",
+          "pattern": "\\{n\\}"
+        }
+      }
+    },
+    "begriffe": {
+      "description": "Glossar (Teil 2 Kapitel 3, Teil 3): alle Wörter für Gegner und Währung. Der Code setzt Sätze nur mit diesen Wörtern zusammen.",
+      "type": "object",
+      "required": [
+        "ballon",
+        "ballons",
+        "schicht",
+        "schichten",
+        "schichtHp",
+        "landung",
+        "landungen",
+        "waechter",
+        "waechterZeppelin",
+        "boss",
+        "luftschiff",
+        "ballonkunde",
+        "waehrung"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "_hinweis": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "$ref": "#/definitions/kurz"
+        }
+      }
+    },
+    "lexikon": {
+      "description": "Werkbuch-Wissen: Statuseffekte, Schadensarten, Fähigkeiten der Ballons (Vorlagen mit {platzhaltern}) und Turm-Tipps.",
+      "type": "object",
+      "required": [
+        "status",
+        "schaden",
+        "faehigkeit",
+        "tipps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "object",
+          "minProperties": 17,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][A-Za-z0-9_]*$": {
+              "type": "object",
+              "required": [
+                "name",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "$ref": "#/definitions/kurz"
+                },
+                "text": {
+                  "$ref": "#/definitions/satz"
+                }
+              }
+            }
+          }
+        },
+        "schaden": {
+          "type": "object",
+          "required": [
+            "stich",
+            "wucht",
+            "energie",
+            "hitze",
+            "frost",
+            "saeure",
+            "explosion",
+            "natur"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][A-Za-z0-9_]*$": {
+              "$ref": "#/definitions/satz"
+            }
+          }
+        },
+        "faehigkeit": {
+          "$ref": "#/definitions/tabelle"
+        },
+        "tipps": {
+          "$ref": "#/definitions/tabelle"
+        }
+      }
+    },
+    "ui": {
+      "description": "Bildschirmtexte mit Gegner- oder Währungswörtern, je Bildschirm gruppiert (Teil 4 Regel 9).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_hinweis": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "$ref": "#/definitions/gruppe"
         }
       }
     }
@@ -472,6 +594,35 @@
       "patternProperties": {
         "^[a-z][A-Za-z0-9_]*$": {
           "$ref": "#/definitions/kurz"
+        }
+      }
+    },
+    "gruppe": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "_hinweis": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^[a-z][A-Za-z0-9_]*$": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/satz"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z][A-Za-z0-9_]*$": {
+                  "$ref": "#/definitions/satz"
+                }
+              }
+            }
+          ]
         }
       }
     }

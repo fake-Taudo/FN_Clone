@@ -3,38 +3,15 @@
 import type { Content, UnitDef } from "@sim/content";
 import { computeStats } from "@sim/towerStats";
 import type { DamageType, PathId, StatusId, TowerDef } from "@sim/types";
+import { TEXTS, fill } from "@sim/texts";
+import { bossForRound, guardianForRound } from "@sim/waves";
 import { DMG_NAME } from "./names";
 
-export const STATUS_INFO: Record<StatusId, { name: string; text: string }> = {
-  langsam: { name: "Verlangsamt", text: "Das Tempo sinkt. Es gilt der stärkste Wert, höchstens −80 %. Bosse spüren nur die halbe Wirkung." },
-  frost: { name: "Eingefroren", text: "Bewegungslos, nimmt aber Schaden. Wucht und Explosion zerbrechen das Eis (+1 Schaden). Danach 2 s nicht wieder einfrierbar." },
-  brand: { name: "Brennend", text: "1 Hitzeschaden alle 0,5 s, höchstens 3 s je Treffer." },
-  saeure: { name: "Verätzt", text: "Je Stapel +10 % Schaden, bis zu 3 Stapel. Bei 3 Stapeln kommt Rostfraß: Immunitäten gegen Stich, Wucht, Explosion und Energie fallen 4 s weg." },
-  wurzel: { name: "Verwurzelt", text: "Lianen halten den Rostling fest. Danach 2 s nicht wieder verwurzelbar." },
-  hack: { name: "Gehackt", text: "Tarnung und alle Immunitäten sind aufgehoben, solange der Hack wirkt." },
-  mark: { name: "Markiert", text: "Jeder Treffer macht +1 Schaden." },
-  klebrig: { name: "Klebrig", text: "Harz bremst, und Wucht- und Stich-Treffer machen +1 Schaden." },
-  schwach: { name: "Geschwächt", text: "Nimmt 15 % mehr Schaden, höchstens +1 je Treffer." },
-  halt: { name: "Angehalten", text: "Bleibt kurz stehen, als hätte jemand die Bremse gezogen." },
-  rueckstoss: { name: "Rückstoß", text: "Wird ein Stück nach hinten gestoßen." },
-  zurueck: { name: "Zurückgezogen", text: "Wird entlang des Wegs ein Stück zurückgesetzt." },
-  rueckwaerts: { name: "Verwirrt", text: "Rollt kurz den Weg zurück." },
-  enthuellen: { name: "Enthüllt", text: "Die Tarnung ist für kurze Zeit weg." },
-  aurasperre: { name: "Aura gestört", text: "Die Aura des Rostlings wirkt kurz nicht." },
-  sprungsperre: { name: "Sprung gesperrt", text: "Kann eine Weile nicht springen." },
-  spore: { name: "In Sporen", text: "Wer lange in der Sporenwolke steckt, verliert Immunitäten und wird angefressen." },
-};
+const L = TEXTS.lexikon, B = TEXTS.begriffe;
 
-export const DMG_INFO: Record<DamageType, string> = {
-  stich: "Spitze Geschosse: Kiesel, Dornen, Bolzen, Sägeblätter, Harpunen.",
-  wucht: "Schläge und Wellen: Ketten, Trommeln, Brecher. Zerbricht Eis.",
-  energie: "Funken, Laser, Blitze und Drohnenstrahlen.",
-  hitze: "Flammen und Feuerwerk. Setzt Rostlinge in Brand.",
-  frost: "Kälte bremst und friert ein. Frost-Immune bleiben unbeeindruckt.",
-  saeure: "Ätzt Hüllen an und stapelt sich bis zum Rostfraß.",
-  explosion: "Raketen, Minen, Mörser, Torpedos. Trifft eine ganze Fläche und zerbricht Eis.",
-  natur: "Lianen, Sporen und die Kraft des Herzbaums.",
-};
+/** Statuseffekte und Schadensarten stehen in der Textdatei (lexikon.status, lexikon.schaden). */
+export const STATUS_INFO = L.status as Record<StatusId, { name: string; text: string }>;
+export const DMG_INFO = L.schaden as Record<DamageType, string>;
 
 export const DMG_TYPES: DamageType[] = ["stich", "wucht", "energie", "hitze", "frost", "saeure", "explosion", "natur"];
 
@@ -46,41 +23,71 @@ export function joinDe(xs: string[], last = "und"): string {
   return xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + ` ${last} ` + xs[xs.length - 1];
 }
 
-/** Beschreibung einer Fähigkeit oder eines Phaseneffekts (Rostlinge, Wächter, Bosse). */
+/** Beschreibung einer Fähigkeit oder eines Phaseneffekts (Ballons, Wächter-Zeppeline, Luftschiffe). Vorlagen: lexikon.faehigkeit. */
 export function abilityText(c: Content, x: { typ: string; [k: string]: unknown }): string {
   const name = (id: unknown) => c.units.get(String(id))?.name || String(id);
   const v = (k: string) => Number(x[k]);
+  const n = (k: string) => num(v(k));
+  const F = L.faehigkeit as Record<string, string>;
+  const t = (vars: Record<string, string | number>) => fill(F[x.typ] ?? "", vars);
+  const schichten = (k: string) => (v(k) === 1 ? B.schicht : B.schichten);
   switch (x.typ) {
-    case "abwurf": return `Wirft alle ${num(v("intervall"))} s ${v("anzahl")} × ${name(x.id)} ab.`;
-    case "hitzeAura": return `Hitze-Aura (${num(v("radius"))} Zellen): Türme in der Nähe feuern nur mit ${pct(v("feuerrate"))} Rate.`;
-    case "tempo": return `Wird ${num(v("faktor"))}-mal so schnell.`;
-    case "netz": return `Fängt alle ${num(v("intervall"))} s die ${v("anzahl")} am weitesten ausgebauten Türme im Umkreis von ${num(v("radius"))} Zellen für ${num(v("dauer"))} s im Netz.`;
-    case "kokon": return `Spinnt sich alle ${num(v("intervall"))} s für ${num(v("dauer"))} s in einen Kokon. Dann wirken nur ${arts(x.ausser)}.`;
-    case "tarnAura": return `Tarnt Rostlinge im Umkreis von ${num(v("radius"))} Zellen.`;
-    case "schwaeche": return `${DMG_NAME[String(x.art)] || x.art}-Schaden wirkt ${num(v("faktor"))}-fach.`;
-    case "schmelzspur": return `Zieht eine Glutspur und schmilzt Pfützen, Harz und Minen auf seinem Weg weg.`;
-    case "zuendung": return `Betäubt alle ${num(v("intervall"))} s den nächsten Turm im Umkreis von ${num(v("radius"))} Zellen für ${num(v("dauer"))} s.`;
-    case "kernschmelze": return `Kernschmelze beim Zerplatzen: Türme im Umkreis von ${num(v("radius"))} Zellen sind ${num(v("dauer"))} s betäubt.`;
-    case "rotation": return `Wechselt alle ${num(v("intervall"))} s seine Immunität (${arts(x.arten)}).`;
-    case "ruf": return `Ruft alle ${num(v("intervall"))} s ${v("anzahl")} Helfer: ${joinDe((Array.isArray(x.ids) ? x.ids : []).map(name), "oder")}.`;
-    case "sperre": return `Sperrt alle ${num(v("intervall"))} s ${v("anzahl")} zufällige Türme für ${num(v("dauer"))} s.`;
-    case "schildring": return `Schildring: schluckt ${x.intervall ? `alle ${num(v("intervall"))} s` : `alle ${num(v("fenster"))} s`} ${v("treffer") > 1 ? `die nächsten ${v("treffer")} Treffer` : "den ersten Treffer"}.`;
-    case "getarnt": return "Getarnt: nur Türme mit Erkennung können ihn anvisieren.";
-    case "sprung": return `Springt alle ${num(v("intervall"))} s ${num(v("weite"))} Zellen weit, über Minen und Pfützen hinweg.`;
-    case "reparaturAura": return `Repariert Rostlinge im Umkreis von ${num(v("radius"))} Zellen (${num(v("proSekunde"))} ${v("proSekunde") === 1 ? "Hülle" : "Hüllen"} pro Sekunde).`;
-    case "schildAura": return `Hält eine Schildblase (${num(v("radius"))} Zellen), die alle ${num(v("erneuerung"))} s einen Treffer abfängt.`;
-    case "wechselImmunitaet": return `Wechselt alle ${num(v("intervall"))} s eine Immunität (${arts(x.arten)}).`;
-    case "reparatur": return `Flickt alle ${num(v("intervall"))} s Rostlinge im Umkreis von ${num(v("radius"))} Zellen um ${v("menge")} ${v("menge") === 1 ? "Hülle" : "Hüllen"}.`;
-    case "schild": return `Schildblase (${num(v("radius"))} Zellen): Der erste Treffer prallt ab, alle ${num(v("erneuerung"))} s neu.`;
-    case "tarnung": return `Tarnt Nachbarn im Umkreis von ${num(v("radius"))} Zellen (wirkt ${num(v("nachwirkung"))} s nach).`;
-    case "magnet": return `Magnet (${num(v("radius"))} Zellen): lenkt ${pct(v("anteil"))} der Geschosse auf sich.`;
-    case "faecher": return "Seine Kinder schwärmen im Fächer aus.";
-    case "kinderElite": return "Seine Kinder sind Elite-Rostlinge.";
+    case "abwurf": return t({ intervall: n("intervall"), anzahl: v("anzahl"), name: name(x.id) });
+    case "hitzeAura": return t({ radius: n("radius"), feuerrate: pct(v("feuerrate")) });
+    case "tempo": return t({ faktor: n("faktor") });
+    case "netz": return t({ intervall: n("intervall"), anzahl: v("anzahl"), radius: n("radius"), dauer: n("dauer") });
+    case "kokon": return t({ intervall: n("intervall"), dauer: n("dauer"), arten: arts(x.ausser) });
+    case "tarnAura": return t({ radius: n("radius") });
+    case "schwaeche": return t({ art: DMG_NAME[String(x.art)] || String(x.art), faktor: n("faktor") });
+    case "schmelzspur": case "getarnt": case "faecher": case "kinderElite": return t({});
+    case "zuendung": return t({ intervall: n("intervall"), radius: n("radius"), dauer: n("dauer") });
+    case "kernschmelze": return t({ radius: n("radius"), dauer: n("dauer") });
+    case "rotation": case "wechselImmunitaet": return t({ intervall: n("intervall"), arten: arts(x.arten) });
+    case "ruf": return t({ intervall: n("intervall"), anzahl: v("anzahl"), namen: joinDe((Array.isArray(x.ids) ? x.ids : []).map(name), "oder") });
+    case "sperre": return t({ intervall: n("intervall"), anzahl: v("anzahl"), dauer: n("dauer") });
+    case "schildring": return t({ intervall: x.intervall ? n("intervall") : n("fenster"), treffer: v("treffer") > 1 ? fill(L.faehigkeit.schildringMehr, { n: v("treffer") }) : L.faehigkeit.schildringEiner });
+    case "sprung": return t({ intervall: n("intervall"), weite: n("weite") });
+    case "reparaturAura": return t({ radius: n("radius"), menge: n("proSekunde"), schichten: schichten("proSekunde") });
+    case "schildAura": case "schild": return t({ radius: n("radius"), erneuerung: n("erneuerung") });
+    case "reparatur": return t({ intervall: n("intervall"), radius: n("radius"), menge: v("menge"), schichten: schichten("menge") });
+    case "tarnung": return t({ radius: n("radius"), nachwirkung: n("nachwirkung") });
+    case "magnet": return t({ radius: n("radius"), anteil: pct(v("anteil")) });
     default: return "";
   }
 }
 
-/** Alle Fähigkeiten eines Rostlings, Wächters oder Bosses (ohne Phasen) als Text. */
+/** Alle Fähigkeiten eines Ballons, Zeppelins oder Luftschiffs (ohne Phasen) als Text. */
+/** Schichtenfolge (Ballonkunde): diese Schicht und alle darunter, je Stufe das erste Kind mit seiner Anzahl. */
+export function layerChain(c: Content, u: UnitDef): { unit: UnitDef; anzahl: number }[] {
+  const out: { unit: UnitDef; anzahl: number }[] = [];
+  let cur: UnitDef | undefined = u, anzahl = 1;
+  while (cur && out.length < 10) {
+    out.push({ unit: cur, anzahl });
+    const next: { id: string; anzahl: number } | undefined = cur.kinder[0];
+    if (!next) break;
+    anzahl = next.anzahl;
+    cur = c.units.get(next.id);
+  }
+  return out;
+}
+
+/**
+ * Erste Runde (Ballonkunde): Ballons aus den Daten (`abRunde`), Wächter-Zeppeline und Luftschiffe je Modus aus der
+ * Wellen-Regel. Gleiche Runden werden zusammengefasst; `modi` sind die Anzeigenamen der Modi.
+ */
+export function firstRounds(c: Content, u: UnitDef): { runde: number; modi: string[] }[] {
+  if (u.kind === "rostling") return [{ runde: c.enemy.get(u.id)!.abRunde, modi: c.modes.map((m) => m.name) }];
+  const by = new Map<number, string[]>();
+  for (const m of c.modes) {
+    for (let r = 1; r <= m.runden; r++) {
+      if ((u.kind === "waechter" ? guardianForRound(m, r) : bossForRound(m, r)) !== u.nummer) continue;
+      by.set(r, [...(by.get(r) || []), m.name]);
+      break;
+    }
+  }
+  return [...by].sort((a, b) => a[0] - b[0]).map(([runde, modi]) => ({ runde, modi }));
+}
+
 export function unitAbilities(c: Content, u: UnitDef): string[] {
   const out: string[] = [];
   if (u.aura) out.push(abilityText(c, u.aura as unknown as { typ: string }));
@@ -119,26 +126,29 @@ function firstWith(def: TowerDef, test: (s: ReturnType<typeof computeStats>) => 
   return null;
 }
 
-/** Tipps je Turm: Flieger, Tarnung, wer gegen die Schadensart immun ist. Aus den Daten berechnet. */
+/** Tipps je Turm: Flieger, Tarnung, wer gegen die Schadensart immun ist. Aus den Daten berechnet, Sätze aus lexikon.tipps. */
 export function towerTips(c: Content, def: TowerDef): string[] {
   const tips: string[] = [];
+  if (def.angriff.spezial?.plantage) return [TEXTS.ui.plantage.wbTipp, fill(TEXTS.ui.plantage.wbMax, { n: def.maxProSpieler ?? 1 })];
   const isAura = def.angriff.typ === "aura" || def.angriff.typ === "keiner";
   if (!isAura) {
     const air = firstWith(def, (s) => s.trifftLuft);
-    if (air === "basis") tips.push("Trifft Flieger von Anfang an.");
-    else if (air) tips.push(`Trifft Flieger ab „${def.pfade[air.path][air.stufe - 1].name}“ (${def.pfadNamen[air.path]} ${air.stufe}).`);
-    else tips.push("Trifft keine Flieger: Stell ihm einen Turm mit Luftangriff zur Seite.");
+    const P = L.tipps;
+    const ab = (x: { path: PathId; stufe: number }) => ({ upgrade: def.pfade[x.path][x.stufe - 1].name, pfad: def.pfadNamen[x.path], stufe: x.stufe });
+    if (air === "basis") tips.push(P.luftBasis);
+    else if (air) tips.push(fill(P.luftAb, ab(air)));
+    else tips.push(P.luftNie);
     const det = firstWith(def, (s) => s.erkennung);
-    if (det === "basis") tips.push("Sieht Getarnte von Anfang an.");
-    else if (det) tips.push(`Sieht Getarnte ab „${def.pfade[det.path][det.stufe - 1].name}“ (${def.pfadNamen[det.path]} ${det.stufe}).`);
-    else if (def.angriff.typ === "puls" || def.angriff.typ === "minen") tips.push("Flächen ohne Zielwahl treffen auch Getarnte.");
-    else tips.push("Sieht keine Getarnten: Ein Radar-Schimpanse in der Nähe hilft.");
+    if (det === "basis") tips.push(P.tarnBasis);
+    else if (det) tips.push(fill(P.tarnAb, ab(det)));
+    else if (def.angriff.typ === "puls" || def.angriff.typ === "minen") tips.push(P.tarnFlaeche);
+    else tips.push(P.tarnNie);
     const art = def.angriff.art;
     const immune = c.enemies.filter((e) => e.immun.includes(art)).map((e) => e.name);
-    if (immune.length) tips.push(`${DMG_NAME[art]} prallt ab an: ${joinDe(immune)}.`);
-    else tips.push(`Gegen ${DMG_NAME[art]} ist kein gewöhnlicher Rostling immun.`);
+    if (immune.length) tips.push(fill(P.immunAn, { art: DMG_NAME[art], namen: joinDe(immune) }));
+    else tips.push(fill(P.immunKein, { art: DMG_NAME[art] }));
   } else {
-    tips.push("Unterstützt Türme in seinem Kreis. Stell ihn mitten in deine Verteidigung.");
+    tips.push(L.tipps.aura);
   }
   return tips;
 }

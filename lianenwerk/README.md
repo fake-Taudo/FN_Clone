@@ -1,26 +1,26 @@
 # Lianenwerk
 
-2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Rostlinge des Konzerns Grauwerk. Solo und im Koop für bis zu vier Spieler, auf Deutsch, ohne Konto, ohne Werbung. Grafik, Klänge und Musik entstehen vollständig im Browser.
+2D-Tower-Defense im Browser: Die Affen-Techniker der Lianenwerk-Kolonie verteidigen den Herzbaum gegen die Ballonflotten des Konzerns Grauwerk. Solo und im Koop für bis zu vier Spieler, auf Deutsch, ohne Konto, ohne Werbung. Grafik, Klänge und Musik entstehen vollständig im Browser.
 
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Rostling-Typen, 4 Wächter, 4 Bosse mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 28 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
 ## Steuerung
 
 | Maus und Tastatur | Touch |
 |---|---|
 | Turm aus der Bauleiste ziehen oder anklicken und aufs Feld klicken; `Q`–`I` wählen die sichtbaren Türme | Turm aus der Bauleiste ziehen oder antippen und den Bauplatz antippen |
-| Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Rostling zeigt seine Werte |
-| `Leertaste` Runde starten bzw. Vorlauf, `F` Vorlauf ×1/×2/×3, `A` Auto-Start | Knöpfe oben rechts und „Los!“ unten links |
+| Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Ballon zeigt seine Schichten |
+| `Leertaste` Runde starten bzw. Vorlauf, `F` Vorlauf ×1/×2/×3, `A` Auto-Start | Start-Taste, Vorlauf und Auto in der Start-Gruppe unten rechts |
 | `Z` `X` `C` Upgrade Pfad A/B/C, `Tab` Zielmodus, `V` Fähigkeit, `Entf` verkaufen | Im Turm-Panel |
 | `1`–`9` Fähigkeiten-Gruppen, `[` `]` Kategorie der Bauleiste, `H` Werkbuch | |
 | `Esc` oder `P` Pause, `F11` Vollbild | Pause-Knopf |
 
-Im Koop zusätzlich: Kerne senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
+Im Koop zusätzlich: Bananen senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
 
-Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Kerne, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
+Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?startwert=7` fester Zufallswert der Partie (nur mit `?debug=1`), `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
 
 ## Lokal starten
 
@@ -43,10 +43,12 @@ Produktions-Build: `npm run build:client` (nach `packages/client/dist`), ansehen
 | `npm run check` | Typprüfung, Datenvalidierung (JSON-Schemas, Querverweise), Kartenvalidierung, alle Vitest-Tests | ~1 min |
 | `npm test` | Vitest: Sim-Regeln, Wellen, Daten, Turmwerte gegen den Katalog, Karten, Koop (Mehrclient, Chaos, Last), Speichern, Texte, Audio, Balance-Prüfungen, Originalität, Leistung | ~45 s |
 | `npm run test:perf` | 1500 Entitäten unter 8 ms pro Tick; 80 Runden bei ×3 ohne Speicherwachstum über 20 % | ~15 s |
-| `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Kerne senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
+| `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Bananen senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
 | `npm run test:soak` | 30 Minuten Zufallsbedienung im Browser (wiederholbar über `--seed`), keine Konsolenfehler erlaubt | 30 min |
+| `npm run test:abnahme` | Abnahme der Oberfläche ohne Mensch (rund 10 min): Messung aller Bildschirme auf 8 Größen, Pfadfarben, unberührte Simulation, Unit-Tests, Funktionsdurchlauf auf 4 Größen, Tastatur, Drehen, Anzeigehilfen, Rechenzeit je Bild; Ergebnis in `docs/ui-screens/check-ui.json` |
 | `npm run test:fps` | Bildrate im Browser als Ersatz für ein echtes Mittelklasse-Handy: Pixel 7 quer, CPU 4× gedrosselt, M10 Schwer mit vollem Ausbau und späten Runden; liest das Perf-Overlay. Headless ohne GPU, also nur ein Anhaltspunkt (Ergebnis und Grund in `DECISIONS.md`) | ~2 min |
-| `npm run balance` | Balance-Simulator mit drei Bots, schreibt `BALANCE_REPORT.md` und die Kurven in `docs/balance` | ~40 min auf 4 Kernen |
+| `node tests/bananen/run-all.mjs` | Alle Prüfpunkte zu Bananen und Plantage: Regression ohne Plantage, Regeln, Netz, Speichern, Begriffe, Bedienung im Browser, Balance-Zielwerte, Leistung | ~4 min |
+| `npm run balance` | Balance-Simulator mit vier Bots, schreibt `BALANCE_REPORT.md` und die Kurven in `docs/balance` | ~40 min auf 4 Prozessorkernen |
 
 `test:ui` und `test:soak` bauen den Client bei Bedarf, starten `vite preview` und den Koop-Server selbst und räumen danach auf. Optionen: `-- --build` (neu bauen), `-- --url http://…` (gegen eine laufende Seite), `test:ui -- --nur desktop|touch|fehler|koop`, `test:soak -- --minuten 5 --seed 7`, `test:fps -- --drossel 6`. Playwright steht in den devDependencies; einmalig `npx playwright install chromium`, falls noch kein Chromium da ist (oder `LW_CHROMIUM=/pfad/zu/chrome` setzen).
 
@@ -55,17 +57,19 @@ Weitere Werkzeuge:
 ```bash
 npm run validate                 # nur Datenvalidierung
 npm run validate:maps            # Kartenregeln (Weglänge, Bauplätze, Abdeckung)
-npm run audio:pegel              # Pegelausgleich aller Klänge und Unterscheidbarkeit der 27 Turmklänge prüfen (rendert offline im Browser)
+npm run audio:pegel              # Pegelausgleich aller Klänge und Unterscheidbarkeit der 28 Turmklänge prüfen (rendert offline im Browser)
 npm run audio:pegel -- --write   # Pegel neu messen und packages/client/src/audio/levels.ts schreiben
 npm run upgrade-texte            # Upgrade-Beschreibungen aus den Werten neu erzeugen
 ```
 
 ## Balance-Simulator
 
-`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Kern und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Kerne je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
+`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Banane und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Bot D („Farmer“) baut zuerst Bananenplantagen. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Bananen je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
 
 ```bash
-npm run balance                              # alle drei Bots, Läufe wie im Bericht
+npm run balance                              # Bots A, B, C, Läufe wie im Bericht
+npm run balance -- --plantage --bots A,D     # dieselben Partien mit Bananenplantage
+npx tsx tools/balance/farm.ts --kurz         # Ertrag und Rückzahlung je Pfad messen (ohne --kurz: alle Modi)
 npm run balance -- --runs 12 --bots A        # schneller Probelauf
 BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs 12 --bots A --classes experte
 ```
@@ -77,12 +81,13 @@ BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs
 - `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und auf dem Koop-Server)
 - `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, binäre Delta-Snapshots
 - `packages/client` – Rendering (Canvas), Oberfläche, Eingabe, Audio
-- `data` – Türme, Rostlinge, Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
+- `data` – Türme, Ballons (`enemies.json`), Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
 - `tools` – Validatoren, Kartengenerator, Balance-Simulator (`balance`), Leistungsmessung (`perf`), Browser-Tests (`ui`), Fortschrittsseite
 - `tests` – Vitest-Tests; `tests/screenshots` Referenzbilder der UI-Tests
 - `DECISIONS.md` – Entscheidungen mit Begründung und Originalitäts-Prüfprotokoll
 - `PROGRESS.md` – Fortschrittsprotokoll und Abnahme-Checkliste
 - `BALANCE_REPORT.md` – Ergebnis des Balance-Simulators
+- `docs/gesamt-abschlussbericht.md` – Abschlussbericht aller vier Teile mit offenen Punkten und Checklisten
 
 ## Deploy auf Render
 

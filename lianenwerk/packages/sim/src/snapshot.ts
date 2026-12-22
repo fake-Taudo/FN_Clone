@@ -7,6 +7,7 @@ import type { RoundPreview } from "./waves";
 import { targetModesFor } from "./towerAI";
 import { abilityCooldown, abilityDuration, needsPoint } from "./abilities";
 import { speedOf } from "./enemyAI";
+import { farmWerte } from "./plantage";
 
 export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1), kartenBits (EX)
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
@@ -70,8 +71,26 @@ export interface TowerView {
   /** Manueller Zielpunkt (nur im Modus „manuell“). */
   aimAt: [number, number] | null;
   counters: { schaden: number; huellen: number; kerne: number };
+  /** Bananenplantage (fehlt bei allen anderen Türmen). */
+  farm?: FarmView;
   next: Record<PathId, { price: number; ok: boolean; grund?: string } | null>;
 }
+
+/** Plantage fürs Panel: `naechste` und `intervall` in Sekunden der Karten-Uhr (läuft nur in der Runde). */
+export interface FarmView {
+  naechste: number; intervall: number; sack: number; markt: boolean;
+  geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number;
+}
+
+/** Banane am Boden fürs Rendering. Das Alter ergibt sich aus der Karten-Uhr: mapT − geboren. */
+export interface PickupView {
+  id: number; tower: number; x: number; y: number; wert: number; golden: boolean;
+  geboren: number; haltbar: number;
+  /** Markt: Karten-Uhr, zu der der Träger-Affe sie abholt (fehlt: liegt, bis jemand sie holt). */
+  holen?: number;
+}
+/** Offener Geldsack: Plantage und Betrag. */
+export interface SackView { tower: number; n: number }
 
 export interface Hud {
   lives: number;
@@ -113,6 +132,32 @@ export interface Snapshot {
   /** Karten-Uhr (läuft nur im Kampf) und Restzeit der Alarmphase: daraus zeichnet der Client das Wetter. */
   mapT: number;
   alarmT: number;
+  /** Bananen am Boden und offene Geldsäcke (Teil 3). */
+  pickups: PickupView[];
+  saecke: SackView[];
+}
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+const LEER: never[] = [];
+
+export function pickupViews(g: Game): PickupView[] {
+  if (!g.pickups.length) return LEER;
+  return g.pickups.map((p) => {
+    const v: PickupView = { id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, golden: p.golden, geboren: r3(p.bornT), haltbar: p.haltbar / 60 };
+    if (p.abholT >= 0) v.holen = r3(p.bornT + (p.alter + p.abholT) / 60);
+    return v;
+  });
+}
+
+export function sackViews(g: Game): SackView[] {
+  let out: SackView[] | null = null;
+  for (const t of g.towers) if (t.farm && t.farm.sack > 0) (out ??= []).push({ tower: t.id, n: t.farm.sack });
+  return out ?? LEER;
+}
+
+function farmView(g: Game, t: Tower): FarmView {
+  const f = t.farm!, w = farmWerte(t.stats);
+  return { naechste: r3(g.fx.t + f.restT / 60), intervall: w.intervall, sack: f.sack, markt: !!w.markt, geerntet: f.geerntet, ertrag: f.ertrag, verdorben: f.verdorben, bank: f.bank, gold: f.gold };
 }
 
 export function towerViews(g: Game): TowerView[] {
@@ -126,12 +171,12 @@ export function towerViews(g: Game): TowerView[] {
     }
     return {
       id: t.id, typ: t.def.id, x: t.x, y: t.y, r: t.r, owner: t.owner, shared: t.shared, levels: { ...t.levels }, target: t.target,
-      invested: t.invested, sell: g.sellFor(t), range: t.range, minRange: t.stats.minReichweite,
+      invested: t.invested, sell: g.sellFor(t), range: t.farm ? t.stats.reichweite : t.range, minRange: t.stats.minReichweite,
       support: t.isSupport, aura: auraOf(t),
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
-      counters: { ...t.counters }, next,
+      counters: { ...t.counters }, ...(t.farm ? { farm: farmView(g, t) } : {}), next,
     };
   });
 }
@@ -190,8 +235,17 @@ function bossHud(g: Game): BossHud | null {
   };
 }
 
-export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
-  const en = new Float32Array(Math.max(1, g.enemies.length) * EN_STRIDE);
+/** Wiederverwendbare Felder für Zustandsbilder, die sofort verbraucht werden (Koop-Server: 20 je Sekunde und Raum). */
+export type SnapPuffer = Partial<Record<"en" | "pr" | "tw" | "zn" | "dr" | "bm", Float32Array>>;
+function feld(puffer: SnapPuffer | undefined, k: keyof SnapPuffer, n: number): Float32Array {
+  if (!puffer) return new Float32Array(n);
+  const a = puffer[k];
+  return a && a.length >= n ? a : (puffer[k] = new Float32Array(Math.ceil(n * 1.5)));
+}
+
+/** Mit `puffer` gilt das Bild nur bis zum nächsten Aufruf, und die Felder können länger sein als enN, prN … angeben. */
+export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuffer): Snapshot {
+  const en = feld(puffer, "en", Math.max(1, g.enemies.length) * EN_STRIDE);
   let n = 0;
   for (const e of g.enemies) {
     if (!e.alive) continue;
@@ -233,7 +287,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
     n++;
   }
-  const pr = new Float32Array(Math.max(1, g.projectiles.length) * PR_STRIDE);
+  const pr = feld(puffer, "pr", Math.max(1, g.projectiles.length) * PR_STRIDE);
   let m = 0;
   for (const p of g.projectiles) {
     if (!p.alive) continue;
@@ -242,13 +296,13 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     pr[o + 6] = p.z; pr[o + 7] = p.look;
     m++;
   }
-  const tw = new Float32Array(Math.max(1, g.towers.length) * TW_STRIDE);
+  const tw = feld(puffer, "tw", Math.max(1, g.towers.length) * TW_STRIDE);
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
     tw[o + 5] = t.stunT; tw[o + 6] = t.focusT;
   });
-  const zn = new Float32Array(Math.max(1, g.zones.length) * ZN_STRIDE);
+  const zn = feld(puffer, "zn", Math.max(1, g.zones.length) * ZN_STRIDE);
   let zN = 0;
   for (const z of g.zones) {
     if (!z.alive) continue;
@@ -260,8 +314,8 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
   }
   let dCount = 0, bCount = 0;
   for (const t of g.towers) { dCount += t.drones.length + (t.mother ? 1 : 0); bCount += t.beam.length * (g.phase === "kampf" ? 1 : 0); }
-  const dr = new Float32Array(Math.max(1, dCount) * DR_STRIDE);
-  const bm = new Float32Array(Math.max(1, bCount) * BM_STRIDE);
+  const dr = feld(puffer, "dr", Math.max(1, dCount) * DR_STRIDE);
+  const bm = feld(puffer, "bm", Math.max(1, bCount) * BM_STRIDE);
   let dN = 0, bN = 0;
   for (const t of g.towers) {
     for (const d of t.mother ? [...t.drones, t.mother] : t.drones) {
@@ -293,5 +347,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number): Snapshot {
     towerVersion: g.towerVersion,
     mapT: g.fx.t,
     alarmT: g.fx.alarmT,
+    pickups: pickupViews(g),
+    saecke: sackViews(g),
   };
 }

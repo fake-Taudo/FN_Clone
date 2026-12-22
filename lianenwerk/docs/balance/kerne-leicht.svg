@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Kerne im Besitz je Runde – Leicht">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Bananen im Besitz je Runde – Leicht">
 <rect width="720" height="320" fill="#ffffff"/>
-<text x="64" y="22" font-size="15" font-weight="600" fill="#191919">Kerne im Besitz je Runde – Leicht</text>
-<text x="64" y="40" font-size="12" fill="#666666">Bot A, unverbrauchte Kerne am Rundenende</text>
+<text x="64" y="22" font-size="15" font-weight="600" fill="#191919">Bananen im Besitz je Runde – Leicht</text>
+<text x="64" y="40" font-size="12" fill="#666666">Bot A, unverbrauchte Bananen am Rundenende</text>
 <circle cx="69" cy="54" r="4" fill="#257de0"/><text x="77" y="58" font-size="12" fill="#191919">Anfänger</text>
 <circle cx="147" cy="54" r="4" fill="#f47230"/><text x="155" y="58" font-size="12" fill="#191919">Mittel</text>
 <circle cx="211" cy="54" r="4" fill="#00b894"/><text x="219" y="58" font-size="12" fill="#191919">Fortgeschritten</text>

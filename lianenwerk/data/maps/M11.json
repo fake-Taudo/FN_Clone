@@ -6,8 +6,8 @@
   "schwierigkeit": "fortgeschritten",
   "level": 21,
   "beschreibung": "Ein Observatorium auf einem verschneiten Gipfel mit Kuppeln, Teleskopen und Eisplatten. Der Weg schlängelt sich den Hang hinauf.",
-  "rankaSatz": "Auf dem Eis rutschen die Rostlinge schneller. Im Schneesturm sieht keiner weit!",
-  "besonderheit": "Eis: Auf glatten Abschnitten sind Rostlinge 15 % schneller. Schneesturm: Alle 70 s für 8 s sind Rostlinge 10 % langsamer, Türme haben 10 % weniger Reichweite.",
+  "rankaSatz": "Auf dem Eis rutschen die Ballons schneller. Im Schneesturm sieht keiner weit!",
+  "besonderheit": "Eis: Auf glatten Abschnitten sind Ballons 15 % schneller. Schneesturm: Alle 70 s für 8 s sind Ballons 10 % langsamer, Türme haben 10 % weniger Reichweite.",
   "palette": {
     "boden": "#EAF4FF",
     "bodenDunkel": "#B8D4F0",

@@ -492,7 +492,8 @@
       "Elemente",
       "Natur",
       "Unterstützung",
-      "Wasser"
+      "Wasser",
+      "Wirtschaft"
      ]
     },
     "rolle": {
@@ -505,6 +506,16 @@
      "type": "integer",
      "minimum": 50,
      "maximum": 5000
+    },
+    "maxProSpieler": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Höchstzahl je Spieler (fehlt: unbegrenzt)"
+    },
+    "upgradeKostenBasis": {
+     "type": "integer",
+     "minimum": 10,
+     "description": "Ersetzt kosten in der Preisformel der Upgrades"
     },
     "reichweite": {
      "type": "number",

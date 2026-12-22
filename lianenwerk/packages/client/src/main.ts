@@ -1,10 +1,20 @@
 // Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
 // Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
+import "./styles/tokens.css";
+// Reihenfolge zählt: erst die Bausteine, dann die Regeln der einzelnen Bildschirme (sie dürfen die Bausteine anpassen)
+import "./styles/komponenten.css";
 import "./style.css";
+import "./styles/partie.css";
+import "./styles/menue.css";
+import "./styles/ende.css";
+import "./styles/fenster.css";
+import "./styles/buch.css";
+import "./styles/koop.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
 import { TEXTS } from "@sim/texts";
+import type { Unlock } from "@sim/progression";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
@@ -22,6 +32,7 @@ import { applyFontScale, profile, store } from "./store/app";
 import { deleteSave, type SaveFile } from "./store/saves";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
+import { installPfeiltasten } from "./ui/pfeiltasten";
 import { music } from "./audio";
 import { MENU_SONG } from "./audio/music";
 
@@ -149,8 +160,8 @@ function showMenu(): void {
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
-    book: () => show(() => new WerkbuchScreen(app, content, showMenu)),
-    profile: () => show(() => new ProfileScreen(app, content, showMenu)),
+    book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },
+    profile: showProfile,
     info: showInfo,
     tutorial: playTutorial,
   }));
@@ -170,18 +181,26 @@ function openCoop(code?: string): void {
   h.open(code);
 }
 
+function showProfile(): void { show(() => new ProfileScreen(app, content, showMenu)); }
+
 function showInfo(): void {
   show(() => new InfoScreen(app, showMenu));
 }
 
 function showMapSelect(): void {
   music.play(MENU_SONG);
-  show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap));
+  show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap, showProfile));
 }
 
 function showModeSelect(mapId: string): void {
   lastMap = mapId;
   show(() => new ModeSelect(app, content, mapId, (mode, save) => play(mapId, mode, save), showMapSelect));
+}
+
+/** Zufälliger Startwert einer Partie; im Entwicklermodus über `?startwert=7` festlegbar (wiederholbare Messungen). */
+function startwert(): number {
+  const n = Number(query.get("startwert") ?? NaN);
+  return DEBUG && Number.isInteger(n) ? n : (Math.random() * 2 ** 31) | 0;
 }
 
 function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null): void {
@@ -191,7 +210,7 @@ function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null
   // Neubeginn überschreibt den alten Stand dieser Karte und dieses Modus (16.1: höchstens einer je Karte und Modus)
   if (!save) deleteSave(store, mapId, modeId);
   show(() => {
-    const s = new GameSession(app, content, { mapId, modeId, seed: (Math.random() * 2 ** 31) | 0, playerName: profile.value.name, save, debug: DEBUG }, onExit);
+    const s = new GameSession(app, content, { mapId, modeId, seed: startwert(), playerName: profile.value.name, save, debug: DEBUG }, onExit);
     session = s;
     return s;
   });
@@ -209,11 +228,13 @@ function playTutorial(): void {
   });
 }
 
-function onExit(action: SessionExit): void {
+function onExit(action: SessionExit, ziel?: Unlock): void {
   // Neustart aus dem Tutorial: wieder das Tutorial (ein echter Spielstand auf M01 Leicht bleibt unberührt)
   if (action === "restart" && lastTutorial) playTutorial();
   else if (action === "restart" && lastMap) play(lastMap, lastMode);
-  else if (action === "maps") showMapSelect();
+  // Vom Endbildschirm aus: erst die gemerkte Freischaltung ansehen, danach zur Kartenwahl
+  else if (action === "maps" && ziel?.kind === "turm") show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
+  else if (action === "maps") { if (ziel?.kind === "karte") lastMap = ziel.id; showMapSelect(); }
   else showMenu();
 }
 
@@ -230,6 +251,7 @@ async function boot(): Promise<void> {
   setBoot(0.15);
   guardGestures();
   installAudio();
+  installPfeiltasten();
   window.addEventListener("error", (e) => showCrash(String(e.error?.stack || e.message)));
   window.addEventListener("unhandledrejection", (e) => showCrash(String(e.reason?.stack || e.reason)));
   const why = unsupportedReason();
@@ -241,6 +263,22 @@ async function boot(): Promise<void> {
   await new Promise((r) => setTimeout(r, 30));
   content = loadContent();
   setBoot(0.55);
+  // Katalogseite für die Ballon-Darstellung (Teil 2, 5.3) – nicht im Menü verlinkt
+  if (query.has("ui-katalog")) {
+    const { showUiKatalog } = await import("./screens/uiKatalog");
+    applyFontScale();
+    document.getElementById("boot")?.remove();
+    const art = query.get("ui-katalog");
+    if (art) (await import("./screens/endKatalog")).showEndKatalog(app, content, art);
+    else showUiKatalog(app, content);
+    return;
+  }
+  if (query.has("ballon-katalog")) {
+    const { showBallonKatalog } = await import("./screens/ballonKatalog");
+    document.getElementById("boot")?.remove();
+    showBallonKatalog(app, content, query.get("ballon-katalog"), Number(query.get("n") || 400));
+    return;
+  }
   try {
     await Promise.race([
       Promise.all(["400 16px Fredoka", "600 16px Fredoka", "700 16px Fredoka"].map((f) => document.fonts.load(f))),

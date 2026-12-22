@@ -33,13 +33,12 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [android-02-turmpanel.jpg](android-02-turmpanel.jpg) | Pixel 7 landscape: Turm-Panel gegenüber dem Turm |
 | [android-03-partie.jpg](android-03-partie.jpg) | Pixel 7 landscape: laufende Runde |
 | [iphone-04-drehen.jpg](iphone-04-drehen.jpg) | Hochformat: Hinweis „Bitte Gerät drehen“ |
-| [fehler-01-speicher-voll.jpg](fehler-01-speicher-voll.jpg) | Fehlerbildschirm: Speicher voll |
 | [fehler-02-browser.jpg](fehler-02-browser.jpg) | Fehlerbildschirm: Browser nicht unterstützt |
 | [fehler-03-server-wecken.jpg](fehler-03-server-wecken.jpg) | Koop: Server wird geweckt |
 | [fehler-04-verbindung.jpg](fehler-04-verbindung.jpg) | Koop: Server nicht erreichbar |
 | [koop-01-start.jpg](koop-01-start.jpg) | Zusammen spielen: Raum erstellen oder beitreten |
 | [koop-02-beitreten.jpg](koop-02-beitreten.jpg) | Beitreten-Dialog mit Code (Android) |
 | [koop-03-lobby.jpg](koop-03-lobby.jpg) | Koop-Lobby (Host) |
-| [koop-04b-senden-touch.jpg](koop-04b-senden-touch.jpg) | Kerne senden auf dem Handy |
-| [koop-04-senden.jpg](koop-04-senden.jpg) | Kerne senden: Empfänger und Betrag |
+| [koop-04b-senden-touch.jpg](koop-04b-senden-touch.jpg) | Bananen senden auf dem Handy |
+| [koop-04-senden.jpg](koop-04-senden.jpg) | Bananen senden: Empfänger und Betrag |
 | [koop-05-gast.jpg](koop-05-gast.jpg) | Gast (Android) nach dem Empfang |

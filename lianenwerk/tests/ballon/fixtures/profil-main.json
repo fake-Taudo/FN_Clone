@@ -1,0 +1,68 @@
+{
+ "_hinweis": "Profil vom Ausgangsstand (vor Teil 2).",
+ "profil": {
+  "schemaVersion": 1,
+  "name": "Altaffe4",
+  "level": 14,
+  "xp": 120,
+  "meister": 0,
+  "erstesSpiel": null,
+  "tutorialErledigt": true,
+  "hinweise": [
+   "tarnung",
+   "flieger",
+   "waechter"
+  ],
+  "neu": [],
+  "siegel": {
+   "M01": [
+    "leicht",
+    "mittel"
+   ],
+   "M06": [
+    "leicht"
+   ]
+  },
+  "stats": {
+   "partien": 0,
+   "siege": 0,
+   "niederlagen": 0,
+   "aufgegeben": 0,
+   "huellen": 0,
+   "spielzeit": 0,
+   "bosseBesiegt": 0,
+   "besteRunde": 0,
+   "turmNutzung": {},
+   "kartenNutzung": {}
+  },
+  "werkbuch": {
+   "rostlinge": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ],
+   "waechter": [
+    "W1",
+    "W2"
+   ],
+   "bosse": [
+    "B1"
+   ]
+  }
+ }
+}

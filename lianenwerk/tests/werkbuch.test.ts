@@ -4,7 +4,8 @@ import { matchReport, type MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
 import { loadUnlocks, PROGRESSION } from "@sim/data";
 import { DAMAGE_TYPES, type StatusId } from "@sim/types";
-import { DMG_INFO, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, statusSources, towerTips, unitAbilities } from "../packages/client/src/ui/lexicon";
+import { DMG_INFO, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, layerChain, statusSources, towerTips, unitAbilities } from "../packages/client/src/ui/lexicon";
+import { TEXTS } from "@sim/texts";
 import { hasIcon } from "../packages/client/src/ui/icons";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../packages/client/src/game/matchFacts";
 import { content, goodSpots, newGame, runRound } from "./helpers";
@@ -41,6 +42,35 @@ describe("Werkbuch-Texte", () => {
     expect(src.get("mark")!.some((x) => x.tower === "T01" && x.level === 1)).toBe(true);
     // sortiert nach Freischalt-Level
     for (const list of src.values()) for (let i = 1; i < list.length; i++) expect(list[i].level).toBeGreaterThanOrEqual(list[i - 1].level);
+  });
+
+  it("Ballonkunde (Teil 2 Kapitel 9): jede Karte hat Beschreibung, Konter-Tipp, Farbe, Schichtenfolge und erste Runde", () => {
+    const units = [...c.enemies, ...c.guardians, ...c.bosses];
+    expect(units.length).toBe(35);
+    const words = /Rostling|Roboter|Maschine|Hülle|abschäl|Durchbruch/;
+    for (const d of units) {
+      const u = c.units.get(d.id)!;
+      expect(d.text.length, d.id).toBeGreaterThan(20);
+      expect(d.konter.length, d.id).toBeGreaterThan(10);
+      expect(words.test(d.text + d.konter), d.id).toBe(false);
+      expect(d.optik.farbe, d.id).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      const chain = layerChain(c, u);
+      expect(chain[0].unit, d.id).toBe(u);
+      expect(chain.at(-1)!.unit.kinder.length, d.id).toBe(0); // die Kette endet innen
+      const fr = firstRounds(c, u);
+      expect(fr.length, d.id).toBeGreaterThan(0);
+    }
+    for (const e of c.enemies) expect(e.klang?.klasse, e.id).toBeGreaterThanOrEqual(1);
+    // Basiskette: Güteklasse = Platzer-Tonhöhe, Schichtenfolge von Karmesin nach innen über alle acht Klassen
+    expect(c.enemies.slice(0, 8).map((e) => e.klang?.klasse)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(layerChain(c, c.units.get("R08")!).map((s) => s.unit.id)).toEqual(["R08", "R06", "R05", "R04", "R03", "R02", "R01"]);
+    expect(layerChain(c, c.units.get("R07")!).map((s) => `${s.anzahl}×${s.unit.id}`)).toEqual(["1×R07", "2×R05", "1×R04", "1×R03", "1×R02", "1×R01"]);
+    // Zeppeline und Luftschiffe: Runde je Modus aus der Wellen-Regel
+    expect(firstRounds(c, c.units.get("W1")!)).toEqual([{ runde: 10, modi: c.modes.map((m) => m.name) }]);
+    expect(firstRounds(c, c.units.get("W4")!).map((r) => r.runde)).toEqual([70]);
+    expect(firstRounds(c, c.units.get("B4")!).map((r) => r.runde)).toEqual([80]);
+    for (const b of c.bosses) expect(b.phasen.length, b.id).toBe(4);
+    expect(TEXTS.ui.werkbuch.konterTipp).toBe("Konter-Tipp");
   });
 
   it("alle Schadensarten sind beschrieben", () => {

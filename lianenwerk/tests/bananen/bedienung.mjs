@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+// Bedienung der Bananenplantage im echten Browser mit Touch (Teil 3, Kapitel 4.3 und 8 Punkt 8).
+// Handy im Querformat: Plantage bauen, Bananen am Rand der 48 × 48-Fläche antippen, wischen, Vorrang vor der
+// Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
+//
+//   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
+import { GESEHEN, args, cellToClient, kerne, kerneRuhig, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { readFileSync } from "node:fs";
+
+const opt = args();
+const log = { errors: [], warnings: [] };
+const failed = [];
+let gut = 0;
+const check = (ok, msg) => { console.log(`  ${ok ? "✓" : "✗"} ${msg}`); if (ok) gut++; else failed.push(msg); return ok; };
+
+const W = plantageWerte("leicht");
+const HINWEISE = Object.keys(JSON.parse(readFileSync(new URL("../../data/texts.de.json", import.meta.url), "utf8")).hinweise);
+const PROFIL = { schemaVersion: 1, name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
+export const PLATZ = [[11.6, 7.0], [17.6, 6.0], [18.9, 11.2], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [6, 7], [25, 6], [24, 13]];
+
+const ernte = (page) => page.evaluate(() => window.__lwErnte());
+const stand = async (page) => { await page.waitForTimeout(700); return kerne(page); };
+
+/** Echte Touch-Ereignisse über das Entwicklerprotokoll (Playwright kann von sich aus nur tippen, nicht wischen). */
+async function finger(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const ev = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  return {
+    async tipp(x, y) { await ev("touchStart", x, y); await page.waitForTimeout(40); await ev("touchEnd"); },
+    async wisch(pts) { await ev("touchStart", ...pts[0]); for (const p of pts.slice(1)) { await ev("touchMove", ...p); await page.waitForTimeout(16); } await ev("touchEnd"); },
+  };
+}
+
+async function warte(page, fn, ms, was) {
+  const t0 = Date.now();
+  for (;;) {
+    const e = await ernte(page), r = e && fn(e);
+    if (r) return r;
+    if (Date.now() - t0 > ms) { check(false, `Zeit abgelaufen: ${was}`); return null; }
+    await page.waitForTimeout(60);
+  }
+}
+
+async function start(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await ctx.addInitScript((p) => { try { if (!localStorage.getItem("lianenwerk.profil")) localStorage.setItem("lianenwerk.profil", JSON.stringify(p)); } catch { /* */ } }, PROFIL);
+  const page = await ctx.newPage();
+  watch(page, "bedienung", log);
+  await page.goto(`${base}?debug=1&unlockall=1&karte=M01&modus=leicht`);
+  await page.waitForSelector(".rules-card .btn.primary, .rules-card button.primary", { timeout: 20000 });
+  await page.waitForTimeout(400);
+  await page.tap(".rules-card button.primary");
+  await page.waitForTimeout(300);
+  await page.tap(".dbg-toggle");
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: /\+1000/ }).tap();
+  await page.tap(".dbg-toggle");
+  await kerneRuhig(page); // erst wenn die Zahl steht, taugt sie als Vergleichswert
+  return page;
+}
+
+async function plantageTab(page) {
+  await reiter(page, "Wirtschaft");
+  await page.waitForSelector('.bb-item[data-turm="T28"]');
+}
+
+/** Plantage per Tippen-Modus setzen; probiert die Plätze der Reihe nach. */
+async function baue(page, f, frei) {
+  for (let i = 0; i < frei.length; i++) {
+    const k0 = await kerne(page);
+    await page.tap('.bb-item[data-turm="T28"]');
+    await page.waitForTimeout(80);
+    const [x, y] = await cellToClient(page, frei[i][0], frei[i][1]);
+    const px = (await ernte(page)).pxZelle;
+    await f.tipp(x, y + px * 1.2); // der Geist-Turm steht auf Touch 1,2 Zellen über dem Finger
+    await page.waitForTimeout(500);
+    if ((await kerne(page)) < k0) return frei.splice(i, 1)[0];
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    await page.waitForTimeout(80);
+  }
+  return null;
+}
+
+const base = await startGame({ url: opt.url, build: !!opt.build, port: Number(opt.port ?? 4189) });
+const browser = await launch();
+const t0 = Date.now();
+try {
+  const page = await start(browser, base), f = await finger(page), frei = PLATZ.slice();
+  await plantageTab(page);
+  const zaehler = () => page.textContent('.bb-item[data-turm="T28"] .bb-max').then((s) => s.trim());
+  console.log("• Kachel und Höchstzahl");
+  check((await zaehler()) === "0 / 3", "Kachel zeigt „0 / 3“");
+  const orte = [];
+  const eins = await baue(page, f, frei);
+  if (!check(eins !== null, "Plantage per Touch gesetzt")) throw new Error("ohne Plantage kein Test");
+  orte.push(eins);
+  // Seit Teil 4 öffnet sich auf Touch nach dem Bauen das Turm-Panel (Einstellung „Nach Platzieren Panel öffnen“)
+  check(await page.waitForSelector(".tpanel .tp-farm", { timeout: 2000 }).then(() => true, () => false), "Panel öffnet sich nach dem Bauen");
+  await page.locator(".tp-close").last().tap();
+  await page.waitForTimeout(250);
+  check((await zaehler()) === "1 / 3", "Kachel zeigt „1 / 3“");
+
+  console.log("• Antippen");
+  await page.tap(".go-btn");
+  const [tx, ty] = await cellToClient(page, eins[0], eins[1]);
+  const px = (await ernte(page)).pxZelle;
+  // 1. Rand der 48er-Fläche: 22 px vom Mittelpunkt weg, von der Plantage nach außen
+  const b1 = await warte(page, (e) => e.bananen.find((b) => b.reife === 0), 9000, "erste Banane");
+  if (b1) {
+    const k0 = await kerne(page), dx = b1.x >= tx ? 22 : -22, dy = b1.y >= ty ? 22 : -22;
+    await f.tipp(b1.x + dx, b1.y + dy);
+    const sofort = !(await ernte(page)).bananen.some((b) => b.id === b1.id);
+    check(sofort, "Banane verschwindet sofort");
+    check((await stand(page)) === k0 + W.banane, `Tipp 22 px neben der Mitte zählt (+${W.banane}, Leicht), Zelle ${px.toFixed(1)} px`);
+    check(!(await page.isVisible(".tpanel")), "kein Turm-Panel aufgegangen");
+  }
+  // 2. Vorrang vor der Turmauswahl: Tipp in Richtung Turm, innerhalb von Turm- und Bananenfläche
+  const b2 = await warte(page, (e) => e.bananen.find((b) => b.reife === 0), 9000, "zweite Banane");
+  if (b2) {
+    const d = Math.hypot(tx - b2.x, ty - b2.y), n = Math.min(22, Math.max(0, d - 1));
+    const x = b2.x + ((tx - b2.x) / d) * n, y = b2.y + ((ty - b2.y) / d) * n;
+    const k0 = await kerne(page);
+    await f.tipp(x, y);
+    check((await stand(page)) >= k0 + W.banane && !(await page.isVisible(".tpanel")), `Banane hat Vorrang vor dem Turm (Tipp ${(Math.hypot(x - tx, y - ty) / px).toFixed(2)} Zellen neben der Plantage)`);
+  }
+  // 3. Im Platzieren-Modus wird nichts eingesammelt
+  const b3 = await warte(page, (e) => e.bananen.find((b) => b.reife === 0), 9000, "dritte Banane");
+  if (b3) {
+    await page.tap('.bb-item[data-turm="T28"]');
+    await page.waitForTimeout(60);
+    await f.wisch([[b3.x - 40, b3.y], [b3.x, b3.y], [4, 200]]);
+    await page.waitForTimeout(200);
+    check((await ernte(page)).bananen.some((b) => b.id === b3.id), "im Platzieren-Modus bleibt die Banane liegen");
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    await page.waitForTimeout(200);
+  }
+
+  console.log("• Wischen");
+  const zwei = await warte(page, (e) => (e.bananen.filter((b) => b.reife < 2).length >= 3 ? e.bananen.filter((b) => b.reife < 2) : null), 16000, "drei Bananen zugleich");
+  if (zwei) {
+    const k0 = await kerne(page);
+    const pts = [[zwei[0].x - 60, zwei[0].y - 4], ...zwei.map((b) => [b.x + 6, b.y - 6])];
+    await f.wisch(pts);
+    await page.waitForTimeout(300);
+    const rest = (await ernte(page)).bananen.filter((b) => zwei.some((z) => z.id === b.id));
+    check(rest.length === 0, `ein Wisch holt ${zwei.length} Bananen`);
+    check((await stand(page)) >= k0 + W.banane * zwei.length, `+${W.banane * zwei.length} gutgeschrieben`);
+  }
+
+  console.log("• Turm-Panel und Bank");
+  await f.tipp(tx, ty);
+  const auf = await page.waitForSelector(".tpanel .tp-farm", { timeout: 4000 }).then(() => true, () => false);
+  check(auf, "Tipp auf die Plantage öffnet das Panel mit Ernte-Zeile");
+  if (auf) {
+    check(!(await page.isVisible(".tpanel .tp-targets")), "kein Zielmodus");
+    check(/^Nächste Banane in \d+ s$/.test(await page.textContent(".tf-next")), `Zeile „${await page.textContent(".tf-next")}“`);
+    check(/^ca\. [\d.]+ pro Runde$/.test((await page.textContent(".tf-ertrag b")).trim()), `Ertrag „${(await page.textContent(".tf-ertrag b")).trim()}“`);
+    const h = await page.$eval('.tp-path[data-p="A"] .tp-up', (e) => e.offsetHeight); // Layout-Höhe: Beim Öffnen ist das Panel kurz verkleinert
+    check(h >= 48, `Upgrade-Knopf ${h} px hoch`);
+    await page.locator('.tp-path[data-p="A"] .tp-up').tap();
+    await page.waitForTimeout(300);
+    await page.locator(".tp-close").last().tap();
+  }
+  await page.tap(".go-btn.fight"); await page.tap(".go-btn.fight");
+  const sack = await warte(page, (e) => e.saecke[0], 120000, "Geldsack am Rundenende");
+  if (sack) {
+    check(sack.n === W.sack, `Geldsack mit ${sack.n} Bananen`);
+    const soll = `Bank: +${W.sack} Bananen bereit`;
+    check(await page.waitForSelector(`.toast:has-text("${soll}")`, { timeout: 2000 }).then(() => true, () => false), `Meldung „${soll}“`);
+    const k0 = await stand(page);
+    await f.tipp(sack.x + 22, sack.y - 22);
+    check((await stand(page)) === k0 + W.sack && (await ernte(page)).saecke.length === 0, "Sack antippen (22 px neben der Mitte) schreibt gut");
+  }
+
+  console.log("• Höchstzahl");
+  for (let i = 0; i < 2; i++) { const o = await baue(page, f, frei); if (o) orte.push(o); }
+  check((await zaehler()) === "3 / 3", `Kachel zeigt „${await zaehler()}“`);
+  const voll = page.locator('.bb-item[data-turm="T28"]');
+  check((await voll.getAttribute("aria-disabled")) === "true", "Kachel gesperrt");
+  const kVoll = await kerne(page);
+  const vb = await voll.boundingBox(); // tap() wartet auf „aktiv“; ein Finger tut das nicht
+  await f.tipp(vb.x + vb.width / 2, vb.y + vb.height / 2);
+  await page.waitForTimeout(250);
+  const grund = await page.locator(".toast").last().textContent().catch(() => "");
+  check(/Du hast schon 3 Plantagen\./.test(grund), `Sperrgrund „${grund}“`);
+  check((await kerne(page)) === kVoll, "keine vierte Plantage");
+
+  console.log("• Einstellung Sammel-Hilfe");
+  const an = await page.evaluate(() => JSON.parse(localStorage.getItem("lianenwerk.einstellungen") || "{}").steuerung?.sammelHilfe ?? "standard");
+  check(an === true || an === "standard", `auf Touch von selbst an (${an})`);
+  await page.context().close();
+} catch (e) { failed.push(e.message); console.error("  ✗ " + (e.stack || e.message)); }
+finally { await browser.close(); stopAll(); }
+check(log.errors.length === 0, "keine Konsolenfehler" + (log.errors.length ? ":\n    " + log.errors.join("\n    ") : ""));
+console.log(`${failed.length ? "✗" : "✓"} Bedienung: ${gut} grün, ${failed.length} rot (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+process.exit(failed.length ? 1 : 0);

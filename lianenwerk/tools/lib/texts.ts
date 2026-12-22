@@ -11,8 +11,8 @@ import type { RawData } from "./dataFiles";
 
 /** Abschnittsarten mit eigener Wirkung auf die Bewegung (bekommen eine Hinweis-Karte). */
 export const HINT_SECTIONS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn"];
-/** Mindestzahl der Ranka-Sprüche (17.3). */
-export const MIN_SPRUECHE = 80;
+/** Mindestzahl der Ranka-Sprüche (17.3 verlangt 80; seit den eigenen Sieg-Sprüchen je Modus, Teil 4, 7.9, sind es mehr). */
+export const MIN_SPRUECHE = 110;
 
 /** Alle Ranka-Sprüche (situativ, Spezialrunden, Boss-/Wächter-Ansagen). */
 export function allSprueche(t: TextsFile): string[] {
@@ -39,6 +39,7 @@ export function checkTexts(d: RawData): string[] {
 
   for (const a of DAMAGE_TYPES) need(`immun_${a}` in hints, `Hinweis immun_${a} fehlt`);
   for (const e of KNOWN_MAP_EFFECTS) need(`karte_${e}` in hints, `Hinweis karte_${e} fehlt`);
+  for (const p of ["", "_wischen", "_ueberreif", "_faul", "_bank", "_tempo"]) need(`plantage${p}` in hints, `Hinweis plantage${p} fehlt`);
   const maps = d.maps as MapDef[];
   const sections = new Set(maps.flatMap((m) => m.wege.flatMap((w) => (w.abschnitte || []).map((s) => s.art))));
   for (const s of HINT_SECTIONS) if (sections.has(s as never)) need(`karte_${s}` in hints, `Hinweis karte_${s} fehlt (Abschnitt kommt vor)`);

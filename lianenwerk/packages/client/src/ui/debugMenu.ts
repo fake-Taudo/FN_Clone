@@ -5,6 +5,7 @@ import type { GameSession } from "../game/session";
 import { profile } from "../store/app";
 import { button, h } from "./dom";
 import { icon } from "./icons";
+import { TEXTS } from "@sim/texts";
 
 export class DebugMenu {
   readonly el: HTMLElement;
@@ -15,6 +16,11 @@ export class DebugMenu {
     const toggle = button("dbg-toggle", icon("zahnrad") + "<span>Debug</span>", () => this.toggle(), "Entwicklermenü");
     this.el = h("div", { class: "dbg" }, toggle, this.panel);
     document.body.append(this.el);
+    // Für die Screenshot-Tour: wo steht gerade ein Ballon? (nur mit ?debug=1)
+    (window as unknown as { __lwEnemyPoint: () => [number, number] | null }).__lwEnemyPoint = () => this.session()?.debugEnemyPoint() ?? null;
+    // Für die Prüfungen der Bananenplantage: Bildschirmpunkte der Bananen und Geldsäcke
+    (window as unknown as { __lwErnte: () => unknown }).__lwErnte = () => this.session()?.debugErnte() ?? null;
+    (window as unknown as { __lwFrames: () => number[] }).__lwFrames = () => this.session()?.debugFrames() ?? [];
   }
 
   private toggle(): void {
@@ -34,7 +40,7 @@ export class DebugMenu {
       h("div", { class: "dbg-row" }, lvl, button("dbg-btn", "Level setzen", () => { profile.setLevel(Number(lvl.value)); say(`Level ${profile.value.level}`); if (!s) this.refresh(); })),
       h("div", { class: "dbg-row" }, button("dbg-btn", profile.unlockAll ? "Freischaltung normal" : "Alles freischalten", () => { profile.unlockAll = !profile.unlockAll; this.render(); if (!s) this.refresh(); })),
       s ? h("div", { class: "dbg-row" },
-        button("dbg-btn", "+1000 Kerne", () => void s.debug("kerne", 1000).then(say)),
+        button("dbg-btn", TEXTS.ui.waehrung.debugPlus, () => void s.debug("kerne", 1000).then(say)),
         button("dbg-btn", "Runde überspringen", () => void s.debug("runde").then(say))) : null,
       s ? h("div", { class: "dbg-row" }, boss, button("dbg-btn", "Boss sofort", () => void s.debug("boss", Number(boss.value)).then(say))) : null,
       note,

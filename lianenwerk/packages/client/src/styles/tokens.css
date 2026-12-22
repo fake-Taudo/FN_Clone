@@ -1,0 +1,93 @@
+/* Design-Tokens (Teil 4, 5.2). Die einzige Stelle für Farben, Radien, Schatten, Schriftgrößen und Ebenen der Oberfläche.
+   Pfadfarben stehen zusätzlich in tokens.ts (für das Canvas); ein Test prüft, dass beide gleich sind. */
+:root {
+  /* Grundfarben */
+  --c-outline: #2B2D42;
+  --c-panel: #FFF3D9;
+  --c-panel-2: #F4DFB4;
+  --c-weiss: #FFFFFF;
+  --c-text-leise: #55586F;
+  --c-bark: #6B4226;
+  --c-bark-2: #4E2F1A;
+  --c-bark-hell: #8A5A36;
+  /* Grün: Hauptaktion */
+  --c-leaf: #2FBF4A;
+  --c-leaf-hell: #6FDD7F;
+  --c-leaf-dark: #1E8E37;
+  --c-leaf-text: #14692A;
+  /* Moos: Spiel-Panels über dem Feld */
+  --c-moss: #1F4A2C;
+  --c-moss-2: #173A22;
+  --c-moss-edge: #4C8A58;
+  --c-text-on-moss: #FFF3D9;
+  --c-moss-leise: #B9D6BC;
+  --c-plus: #8CF0A0;
+  /* Kaufen */
+  --c-buy: #6EDC84;
+  --c-buy-dark: #3FB05A;
+  --c-text-on-buy: #10301A;
+  --c-teuer: #C4161C;
+  --c-teuer-flaeche: #4B6B52;
+  /* Bedeutung */
+  --c-core: #FFB800;
+  --c-core-hell: #FFE28A;
+  --c-life: #FF3B6B;
+  --c-danger: #FF3B30;
+  --c-danger-dark: #B4231B;
+  --c-info: #1E90FF;
+  --c-locked: #8A8F98;
+  --c-locked-hell: #C9CBD1;
+  --c-text-on-dark: #FFFFFF;
+  --c-kupfer: #F08A24;
+  --c-kupfer-dark: #B75E0B;
+  --c-funke: #3C6E9E;
+  /* Pfade: nur für Upgrade-Pfade */
+  --c-path-a: #00C7BE;
+  --c-path-b: #FF9500;
+  --c-path-c: #AF52DE;
+  /* Koop-Spieler 1 bis 4 */
+  --c-koop-1: #3D7BFF;
+  --c-koop-2: #A8E05F;
+  --c-koop-3: #FFFFFF;
+  --c-koop-4: #FF6FB5;
+  /* Formen */
+  --r-s: 10px;
+  --r-m: 18px;
+  --r-l: 28px;
+  --r-voll: 999px;
+  --linie: 3px solid var(--c-outline);
+  --linie-s: 2px solid var(--c-outline);
+  --schatten: 0 4px 0 var(--c-outline);
+  --glanz: inset 0 2px 0 rgba(255, 255, 255, .55);
+  /* Dunkle Kontur um helle Schrift */
+  --kontur: 1.5px 0 0 var(--c-outline), -1.5px 0 0 var(--c-outline), 0 1.5px 0 var(--c-outline), 0 -1.5px 0 var(--c-outline),
+    1.1px 1.1px 0 var(--c-outline), -1.1px 1.1px 0 var(--c-outline), 1.1px -1.1px 0 var(--c-outline), -1.1px -1.1px 0 var(--c-outline), 0 3px 0 var(--c-outline);
+  /* Schrift: nie unter 14 px, Fließtext ab 16 px, Zahlen im Spiel ab 24 px */
+  --t-s: max(14px, .875rem);
+  --t-m: max(16px, 1rem);
+  --t-l: max(18px, 1.15rem);
+  --t-xl: max(20px, 1.35rem);
+  --t-zahl: max(24px, 1.5rem);
+  --t-titel: clamp(28px, 2.1rem, 44px);
+  /* Tippflächen */
+  --tap: max(48px, 3rem);
+  --tap-m: max(56px, 3.5rem);
+  --tap-l: max(64px, 4rem);
+  /* Bewegung */
+  --kurve-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --kurve-gleiten: cubic-bezier(.2, .9, .3, 1.2);
+  /* Ebenen */
+  --z-hud: 10;
+  --z-leiste: 20;
+  --z-panel: 30;
+  --z-blase: 40;
+  --z-toast: 50;
+  --z-modal: 60;
+  --z-buehne: 70;
+  /* Sicherheitsränder */
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+.kontrast { --c-outline: #000; --c-text-leise: #2A2A2A; --c-moss: #10301A; --c-moss-2: #0A2212; --c-moss-leise: #E4F2E5; --linie: 4px solid #000; }

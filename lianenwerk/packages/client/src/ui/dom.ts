@@ -46,6 +46,16 @@ export function fmtInt(n: number): string {
   return Math.round(n).toLocaleString("de-DE");
 }
 
+/**
+ * Startet die CSS-Bewegung einer Klasse neu, auch wenn sie noch läuft. `getAnimations` bringt nur die Stile auf Stand
+ * und misst kein Layout (Kapitel 9: keine Layout-Messungen im Spiel-Loop).
+ */
+export function neuStarten(el: HTMLElement, cls: string, ...weg: string[]): void {
+  el.classList.remove(cls, ...weg);
+  if (typeof el.getAnimations === "function") el.getAnimations(); else void el.offsetWidth;
+  el.classList.add(cls);
+}
+
 /** Zahl rollt weich zum Zielwert (Count-Tween, 0,3 s) und hüpft kurz. */
 export class Counter {
   private shown = 0;
@@ -58,9 +68,7 @@ export class Counter {
     this.from = this.shown;
     this.to = v;
     this.t0 = now;
-    this.el.classList.remove("hop");
-    void this.el.offsetWidth;
-    this.el.classList.add("hop");
+    neuStarten(this.el, "hop");
   }
   jump(v: number): void { this.shown = this.from = this.to = v; this.el.textContent = fmtInt(v); }
   update(now: number): void {

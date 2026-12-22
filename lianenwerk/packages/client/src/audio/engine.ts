@@ -2,7 +2,7 @@
 // Entsperren bei der ersten Geste, Anhalten im Hintergrund, Stimmen- und Ratengrenze, Panorama, Ducking.
 import { Synth } from "./synth";
 import {
-  DUCK_DB, DUCK_SEC, FOREIGN_DB, MUSIC_DB, MUSIC_LOWPASS, PRIO, RateLimiter, VoicePool, dbToGain, panFor, pitchJitter, volumeGain,
+  DUCK_DB, DUCK_SEC, FOREIGN_DB, MUSIC_DB, MUSIC_LOWPASS, POP_WINDOW, PRIO, RateLimiter, VoicePool, dbToGain, panFor, pitchJitter, volumeGain,
 } from "./mix";
 import { LOOPS, SFX } from "./sfx";
 import { LOOP_TRIM_DB, SFX_TRIM_DB } from "./levels";
@@ -38,13 +38,18 @@ export class AudioEngine {
   private buses: Record<"musik" | "effekte" | "ui", GainNode> | null = null;
   private pool = new VoicePool();
   private rate = new RateLimiter();
+  /** Eigene Grenzen je Gruppe (Platzer: 6 je 40 ms). */
+  private gates = new Map<string, RateLimiter>();
+  /** Gesammelte Überläufe (Ziel-Klang → Anzahl und mittlere Position), nachgereicht nach einem Fenster. */
+  private spill = new Map<string, { n: number; xs: number; nx: number; width: number; retry: boolean }>();
+  private spillTimer: ReturnType<typeof setTimeout> | null = null;
   private rnd = Math.random;
   private ton: TonSettings = { gesamt: 80, musik: 70, effekte: 80, oberflaeche: 70, hintergrundStumm: true };
   private readyFns: (() => void)[] = [];
   private suspendTimer: ReturnType<typeof setTimeout> | null = null;
   private loops = new Set<{ stop: () => void }>();
   /** Zähler für Tests und die Fortschrittsseite. */
-  stats = { played: 0, limited: 0, dropped: 0, lastGain: 0 };
+  stats = { played: 0, limited: 0, dropped: 0, lastGain: 0, merged: 0 };
 
   get ready(): boolean { return !!this.ctx && !!this.synth; }
   get now(): number { return this.ctx?.currentTime ?? 0; }
@@ -117,13 +122,17 @@ export class AudioEngine {
     if (this.ctx.state === "suspended" && !(this.ctx instanceof OfflineCtxMarker)) return false;
     const now = this.ctx.currentTime;
     const key = def.group ?? id;
-    const r = this.rate.take(key, now);
-    if (!r.ok) { this.stats.limited++; return false; }
+    const r = (def.rate ? this.gate(key, def.rate) : this.rate).take(key, now);
+    if (!r.ok) {
+      this.stats.limited++;
+      if (def.overflow) this.spillInto(def.overflow, o);
+      return false;
+    }
     const adm = this.pool.admit(key, def.prio, now, def.dur);
     if (!adm.voice) { this.stats.dropped++; return false; }
     const ctx = this.ctx;
     const vg = ctx.createGain();
-    vg.gain.value = (def.gain ?? 1) * dbToGain(SFX_TRIM_DB[id] ?? 0) * (o.gain ?? 1) * RateLimiter.boost(r.merged) * (o.foreign ? dbToGain(FOREIGN_DB) : 1);
+    vg.gain.value = (def.gain ?? 1) * dbToGain(SFX_TRIM_DB[id] ?? 0) * (o.gain ?? 1) * (def.overflow ? 1 : RateLimiter.boost(r.merged)) * (o.foreign ? dbToGain(FOREIGN_DB) : 1);
     this.stats.lastGain = vg.gain.value;
     let tail: AudioNode = vg;
     if (!def.center && o.x !== undefined && typeof ctx.createStereoPanner === "function") {
@@ -149,6 +158,33 @@ export class AudioEngine {
     if (def.duck) this.duck();
     this.stats.played++;
     return true;
+  }
+
+  private gate(key: string, rate: { max: number; window: number }): RateLimiter {
+    let g = this.gates.get(key);
+    if (!g) { g = new RateLimiter(rate.max, rate.window); this.gates.set(key, g); }
+    return g;
+  }
+
+  /** Ein Klang über der Grenze: zählen und nach einem Fenster als Sammelklang nachreichen (Knattern). */
+  private spillInto(target: string, o: PlayOpts, n = 1, retry = false): void {
+    let sp = this.spill.get(target);
+    if (!sp) { sp = { n: 0, xs: 0, nx: 0, width: o.width ?? 1, retry }; this.spill.set(target, sp); }
+    sp.n += n;
+    if (o.x !== undefined) { sp.xs += o.x * n; sp.nx += n; sp.width = o.width ?? sp.width; }
+    if (!this.spillTimer) this.spillTimer = setTimeout(() => this.flushSpill(), POP_WINDOW * 1000);
+  }
+
+  private flushSpill(): void {
+    this.spillTimer = null;
+    const all = [...this.spill];
+    this.spill.clear();
+    for (const [id, sp] of all) {
+      const o: PlayOpts = { x: sp.nx ? sp.xs / sp.nx : undefined, width: sp.width, param: sp.n };
+      if (this.play(id, o)) this.stats.merged += sp.n;
+      // einmal nachholen, falls der Sammelklang selbst gerade an seiner Grenze lag
+      else if (!sp.retry) this.spillInto(id, o, sp.n, true);
+    }
   }
 
   /** Musik für 1,5 s um 6 dB absenken (Boss-Intro, Level-Up). */
@@ -221,7 +257,16 @@ export class AudioEngine {
   }
 
   /** Für Tests: Grenzen zurücksetzen. */
-  resetLimits(): void { this.pool = new VoicePool(); this.rate = new RateLimiter(); }
+  resetLimits(): void {
+    this.pool = new VoicePool();
+    this.rate = new RateLimiter();
+    this.gates.clear();
+    this.spill.clear();
+    if (this.spillTimer) clearTimeout(this.spillTimer);
+    this.spillTimer = null;
+  }
+  /** Laufende Stimmen einer Gruppe (Tests, Leistungsanzeige). */
+  voicesOf(group: string): number { return this.pool.active(this.now).filter((v) => v.key === group).length; }
   get voices(): number { return this.pool.active(this.now).length; }
 }
 

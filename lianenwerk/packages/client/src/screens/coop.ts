@@ -13,7 +13,9 @@ import { profile } from "../store/app";
 import { lookOf, shapeSvg } from "../ui/coopBar";
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { blattband, fenster } from "../ui/komponenten";
 import { rankaSvg } from "../ui/ranka";
+import { TEXTS, fill } from "@sim/texts";
 
 export interface CoopHubDeps {
   app: HTMLElement;
@@ -27,9 +29,11 @@ export interface CoopHubDeps {
   lastMap(): string | null;
 }
 
+const T = TEXTS.ui.koop;
+
 const BEUTE_TEXT: Record<Beute, { name: string; text: string }> = {
-  verursacher: { name: "Verursacher", text: "Kerne gehen an den Besitzer des Turms, der die Hülle zerstört." },
-  geteilt: { name: "Gleichmäßig geteilt", text: "Kerne werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher." },
+  verursacher: { name: "Verursacher", text: TEXTS.ui.koop.verursacher },
+  geteilt: { name: "Gleichmäßig geteilt", text: TEXTS.ui.koop.geteilt },
 };
 
 /** Türme, die dieser Spieler selbst freigeschaltet hat (12.2: jeder baut nur seine eigenen). */
@@ -155,6 +159,8 @@ class CoopStart {
   private joinBtn: HTMLButtonElement;
   private createBtn: HTMLButtonElement;
   private statusEl: HTMLElement;
+  /** Sechs Kästchen hinter dem Eingabefeld: Sie zeigen die Zeichen, das Feld selbst bleibt ein normales Textfeld. */
+  private felder: HTMLElement[] = Array.from({ length: 6 }, () => h("span"));
   private off: (() => void)[] = [];
   private busy = false;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("input")) { e.preventDefault(); this.hub.leave(); } };
@@ -163,37 +169,38 @@ class CoopStart {
     const ws = hasWebSocket();
     this.input = h("input", {
       class: "co-code",
-      attrs: { type: "text", inputmode: "text", autocapitalize: "characters", autocomplete: "off", spellcheck: "false", maxlength: "64", placeholder: "K7M2QD", "aria-label": "Einladungscode (6 Zeichen)" },
+      attrs: { type: "text", inputmode: "text", autocapitalize: "characters", autocomplete: "off", spellcheck: "false", maxlength: "64", "aria-label": "Einladungscode (6 Zeichen)" },
     }) as HTMLInputElement;
     this.input.addEventListener("input", () => this.cleanInput());
     this.input.addEventListener("keydown", (e) => { if (e.key === "Enter") this.doJoin(); });
-    const paste = button("co-paste", icon("einfuegen") + "<span>Einfügen</span>", () => void this.paste(), "Code aus der Zwischenablage einfügen");
+    const paste = button("co-paste", icon("einfuegen") + `<span>${T.einfuegen}</span>`, () => void this.paste(), "Code aus der Zwischenablage einfügen");
     if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") paste.hidden = true;
-    this.joinBtn = button("big-btn primary", icon("weiter") + "<span>Beitreten</span>", () => this.doJoin());
-    this.createBtn = button("big-btn primary", icon("krone") + "<span>Raum erstellen</span>", () => this.doCreate());
+    this.joinBtn = button("big-btn primary", icon("weiter") + `<span>${T.beitretenTaste}</span>`, () => this.doJoin());
+    this.createBtn = button("big-btn primary", icon("krone") + `<span>${T.erstellen}</span>`, () => this.doCreate());
     this.statusEl = h("div", { class: "co-status", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
     const name = profile.value.name;
     this.el = h("div", { class: "screen coop-screen" },
       h("div", { class: "co-top" },
         button("round-btn", icon("zurueck"), () => this.hub.leave(), "Zurück zum Hauptmenü"),
-        h("div", {}, h("h1", { text: "Zusammen spielen" }), h("p", { class: "co-sub", text: "Bis zu vier Affen-Techniker an einer Karte, ein gemeinsamer Herzbaum. Jeder hat eigene Kerne und kann sie verschenken." })),
-      ),
-      h("p", { class: "co-name", html: `${icon("profil")}<span>Du spielst als <b></b>. Den Namen änderst du im Profil.</span>` }),
+        blattband(T.titel, "tuerkis", "h1"),
+        h("p", { class: "co-name" }, h("span", { html: icon("profil") }), h("span", {}, `${T.spielstAls} `, h("b", { text: name })))),
+      h("p", { class: "co-sub", text: T.untertitel }),
       ws ? h("div", { class: "co-cards" },
         h("section", { class: "co-card" },
-          h("h2", { html: icon("krone") + "<span>Raum erstellen</span>" }),
-          h("p", { text: "Du bist Host: Du wählst Karte, Modus und Beute-Regel und startest die Runden. Deine Freunde treten mit dem Code bei." }),
+          h("div", { class: "co-bild", html: icon("krone") }),
+          h("h2", { text: T.erstellen }),
+          h("p", { text: T.erstellenText }),
           this.createBtn),
         h("section", { class: "co-card" },
-          h("h2", { html: icon("zusammen") + "<span>Raum beitreten</span>" }),
-          h("p", { text: "Gib den Code aus 6 Zeichen ein oder füge den Einladungslink ein." }),
-          h("div", { class: "co-code-row" }, this.input, paste),
+          h("div", { class: "co-bild zwei", html: icon("zusammen") }),
+          h("h2", { text: T.beitreten }),
+          h("p", { text: T.beitretenText }),
+          h("div", { class: "co-code-row" }, h("div", { class: "co-feld" }, h("div", { class: "co-kaestchen", attrs: { "aria-hidden": "true" } }, ...this.felder), this.input), paste),
           this.joinBtn),
       ) : h("div", { class: "co-card co-nows" }, h("h2", { text: "Koop geht in diesem Browser nicht" }), h("p", { text: "Dein Browser kann keine WebSocket-Verbindung aufbauen. Solo kannst du ganz normal spielen." })),
       this.statusEl,
       h("p", { class: "co-privacy", text: "Ohne Konto: Der Server kennt nur deinen Spielernamen und deine Befehle im Raum und speichert nichts." }),
     );
-    (this.el.querySelector(".co-name b") as HTMLElement).textContent = name;
     parent.append(this.el);
     window.addEventListener("keydown", this.onKey);
     this.cleanInput();
@@ -206,6 +213,7 @@ class CoopStart {
     if (v !== this.input.value) this.input.value = v;
     this.joinBtn.disabled = !isRoomCode(v) || this.busy;
     this.input.classList.toggle("ok", isRoomCode(v));
+    this.felder.forEach((f, i) => { f.textContent = v[i] ?? ""; f.classList.toggle("voll", i < v.length); f.classList.toggle("dran", i === Math.min(v.length, 5) && v.length < 6); });
   }
 
   private async paste(): Promise<void> {
@@ -293,9 +301,9 @@ class LobbyScreen {
   private off: (() => void)[] = [];
   private key = "";
   private toastEl: HTMLElement;
-  private toastTimer = 0;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("select")) { e.preventDefault(); this.askLeave(); } };
-  private modal: HTMLElement | null = null;
+  /** Schließt das offene Bestätigungs-Fenster. */
+  private modal: (() => void) | null = null;
 
   constructor(parent: HTMLElement, private c: Content, private hub: CoopHub) {
     const cc = hub.client!;
@@ -304,29 +312,28 @@ class LobbyScreen {
     this.settingsEl = h("div", { class: "lb-settings" });
     this.actions = h("div", { class: "lb-actions" });
     this.statusEl = h("div", { class: "lb-status", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
-    this.toastEl = h("div", { class: "toast", attrs: { role: "status", "aria-live": "polite" } });
-    const share = button("lb-btn", icon("teilen") + "<span>Link teilen</span>", () => void this.share(), "Einladungslink teilen");
+    this.toastEl = h("div", { class: "meldungen lb-meldung", attrs: { role: "status", "aria-live": "polite" } });
+    const share = button("lb-btn", icon("teilen") + `<span>${T.linkTeilen}</span>`, () => void this.share(), "Einladungslink teilen");
     this.el = h("div", { class: "screen lobby-screen" },
       h("div", { class: "co-top" },
         button("round-btn", icon("zurueck"), () => this.askLeave(), "Raum verlassen"),
-        h("div", { class: "lb-head" },
-          h("h1", { text: "Lobby" }),
-          h("div", { class: "lb-code" }, h("small", { text: "Einladungscode" }), this.codeEl,
-            button("lb-btn", icon("kopieren") + "<span>Code kopieren</span>", () => void this.copyCode(), "Code in die Zwischenablage kopieren"), share)),
+        blattband(T.titel, "tuerkis", "h1"),
+        h("div", { class: "lb-code" }, h("small", { text: T.code }), this.codeEl,
+          h("div", { class: "lb-code-tasten" }, button("lb-btn", icon("kopieren") + `<span>${T.codeKopieren}</span>`, () => void this.copyCode(), "Code in die Zwischenablage kopieren"), share)),
       ),
       h("div", { class: "lb-body" },
-        h("section", { class: "lb-col" }, h("h2", { text: "Spieler" }), this.players),
-        h("section", { class: "lb-col" }, h("h2", { text: "Partie" }), this.settingsEl),
+        h("section", { class: "lb-col" }, h("h2", { text: T.spieler }), this.players),
+        h("section", { class: "lb-col" }, h("h2", { text: T.partie }), this.settingsEl),
       ),
       this.statusEl,
       this.actions,
       h("details", { class: "lb-rules" },
         h("summary", { text: "So funktioniert Koop" }),
         h("ul", {},
-          h("li", { text: "Jeder hat eigene Kerne. Mit „Kerne senden“ hilfst du Mitspielern aus." }),
+          h("li", { text: TEXTS.ui.koop.eigene }),
           h("li", { text: "Türme gehören dem, der sie baut (Ring in deiner Farbe). Mit „Mitspieler dürfen helfen“ dürfen andere dort aufrüsten." }),
           h("li", { text: "Nur der Host startet Runden und bestimmt Vorlauf, Pause und Auto-Start. Alle anderen zeigen mit „Bereit“, dass sie so weit sind." }),
-          h("li", { text: "Mehr Spieler, mehr Rostlinge. Der Herzbaum gehört allen: Fällt er, verlieren alle." }),
+          h("li", { text: TEXTS.ui.koop.mehrSpieler }),
           h("li", { text: "Verbindung weg? Deine Türme sind 2 Minuten geschützt, dann werden sie herrenlos und der Host kann sie übernehmen." }),
         )),
       this.toastEl,
@@ -383,7 +390,7 @@ class LobbyScreen {
       const p = bySlot.get(slot);
       const look = lookOf(slot);
       if (!p) {
-        list.append(h("div", { class: "lb-p empty", attrs: { role: "listitem" } }, h("span", { class: "lb-av", html: shapeSvg(look.form, "#DDE3EE") }), h("span", { class: "lb-pname", text: "Freier Platz" })));
+        list.append(h("div", { class: "lb-p empty", attrs: { role: "listitem" } }, h("span", { class: "lb-av", html: shapeSvg(look.form, "#DDE3EE") }), h("span", { class: "lb-pname", text: T.frei })));
         continue;
       }
       list.append(this.playerRow(p, room));
@@ -419,9 +426,9 @@ class LobbyScreen {
       el.append(img,
         h("dl", { class: "lb-dl" },
           h("dt", { text: "Karte" }), h("dd", { text: map?.name || room.settings.map }),
-          h("dt", { text: "Modus" }), h("dd", { text: mode ? `${mode.name} · ${mode.runden} Runden · ${mode.startKerne} Kerne je Spieler` : room.settings.mode }),
+          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(TEXTS.ui.koop.modusZeile, { modus: mode.name, runden: mode.runden, n: mode.startKerne }) : room.settings.mode }),
           h("dt", { text: "Beute" }), h("dd", { text: BEUTE_TEXT[room.settings.beute].name + ": " + BEUTE_TEXT[room.settings.beute].text })),
-        h("p", { class: "lb-note", text: "Karte, Modus und Beute wählt der Host." }));
+        h("p", { class: "lb-note", text: T.gastHinweis }));
       return;
     }
     const send = (patch: Partial<RoomView["settings"]>) => this.hub.client?.msg({ t: "settings", settings: patch });
@@ -436,7 +443,7 @@ class LobbyScreen {
     const modeRow = h("div", { class: "lb-seg", attrs: { role: "radiogroup", "aria-label": "Modus" } });
     for (const m of this.c.modes) {
       const open = profile.isUnlocked("modus", m.id);
-      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), (open ? "" : icon("schloss")) + `<span>${m.name}</span>`, () => { if (open) send({ mode: m.id }); }, open ? `${m.name}: ${m.runden} Runden, ${m.startKerne} Kerne je Spieler` : `${m.name}: ab Level ${profile.unlockLevel("modus", m.id)}`);
+      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), (open ? "" : icon("schloss")) + `<span>${m.name}</span>`, () => { if (open) send({ mode: m.id }); }, open ? fill(TEXTS.ui.koop.modusAria, { modus: m.name, runden: m.runden, n: m.startKerne }) : `${m.name}: ab Level ${profile.unlockLevel("modus", m.id)}`);
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(m.id === room.settings.mode));
       if (!open) b.setAttribute("aria-disabled", "true");
@@ -453,7 +460,7 @@ class LobbyScreen {
       h("label", { class: "lb-field" }, h("span", { text: "Karte" }), mapSel),
       h("div", { class: "lb-field" }, h("span", { text: "Modus" }), modeRow),
       h("div", { class: "lb-field" }, h("span", { text: "Beute" }), beuteRow, h("small", { text: BEUTE_TEXT[room.settings.beute].text })),
-      h("p", { class: "lb-note", text: mode ? `${mode.runden} Runden · ${mode.leben} Leben · ${mode.startKerne} Start-Kerne je Spieler. Mehr Spieler bringen mehr Rostlinge.` : "" }));
+      h("p", { class: "lb-note", text: mode ? fill(TEXTS.ui.koop.lobbyNotiz, { runden: mode.runden, leben: mode.leben, start: mode.startKerne }) : "" }));
   }
 
   private renderActions(room: RoomView): void {
@@ -472,7 +479,7 @@ class LobbyScreen {
     }
     if (room.phase === "spiel") { el.append(h("p", { class: "lb-wait", text: "Die Partie läuft gerade …" })); return; }
     if (this.host) {
-      const start = button("big-btn primary lb-start", icon("spielen") + "<span>Starten</span>", () => this.hub.client?.msg({ t: "begin" }), "Partie für alle starten");
+      const start = button("big-btn primary lb-start", icon("spielen") + `<span>${T.losgehts}</span>`, () => this.hub.client?.msg({ t: "begin" }), "Partie für alle starten");
       el.append(start, h("p", { class: "lb-wait", text: others.length ? `${ready} von ${others.length} Mitspielern bereit. Du kannst jederzeit starten.` : "Du kannst auch allein starten – oder teile den Code und warte auf Freunde." }));
       setTimeout(() => start.focus({ preventScroll: true }), 0);
     } else {
@@ -514,29 +521,23 @@ class LobbyScreen {
 
   private confirm(title: string, text: string, yes: string, act: () => void): void {
     this.closeModal();
-    const card = h("div", { class: "card modal-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
-      h("h2", { text: title }), h("p", { text }),
-      h("div", { class: "modal-btns" },
-        button("big-btn danger", icon("tuer") + `<span>${yes}</span>`, () => { this.closeModal(); act(); }),
-        button("big-btn", icon("zurueck") + "<span>Zurück</span>", () => this.closeModal())));
-    this.modal = h("div", { class: "modal" }, card);
-    this.modal.addEventListener("click", (e) => { if (e.target === this.modal) this.closeModal(); });
-    this.el.append(this.modal);
-    (card.querySelector("button") as HTMLElement).focus();
+    const f = fenster({ titel: title, farbe: "grau", inhalt: [text], tasten: [{ text: "Zurück", icon: "zurueck", on: () => { this.modal = null; } }, { text: yes, icon: "tuer", art: "danger", on: () => { this.modal = null; act(); } }], zu: () => { this.modal = null; } });
+    this.modal = f.schliessen;
+    this.el.append(f.el);
   }
 
-  private closeModal(): void { this.modal?.remove(); this.modal = null; }
+  private closeModal(): void { this.modal?.(); this.modal = null; }
 
   private toast(text: string): void {
-    this.toastEl.textContent = text;
-    this.toastEl.classList.remove("show"); void this.toastEl.offsetWidth; this.toastEl.classList.add("show");
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove("show"), 2600);
+    const el = h("div", { class: "toast", text });
+    el.addEventListener("click", () => el.remove());
+    this.toastEl.replaceChildren(el);
+    setTimeout(() => el.classList.add("weg"), 2500);
+    setTimeout(() => el.remove(), 2700);
   }
 
   dispose(): void {
     for (const f of this.off) f();
-    clearTimeout(this.toastTimer);
     window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }

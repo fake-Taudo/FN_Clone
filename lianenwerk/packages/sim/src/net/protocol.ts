@@ -4,7 +4,8 @@
 import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
 
-export const PROTOCOL_VERSION = 2;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. */
+export const PROTOCOL_VERSION = 3;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
@@ -50,7 +51,7 @@ export const PLAYER_LOOKS: { farbe: string; form: PlayerShape; name: string }[] 
 /** 12.3: Schnell-Chat statt freiem Text (Schutz für Kinder, keine Moderation nötig). */
 export const QUICK_CHAT: string[] = [
   "Wir brauchen mehr Erkennung!",
-  "Ich brauche Kerne!",
+  "Ich brauche Bananen!",
   "Danke!",
   "Boss kommt!",
   "Gut gemacht!",
@@ -59,9 +60,9 @@ export const QUICK_CHAT: string[] = [
   "Flieger im Anmarsch!",
   "Getarnte kommen!",
   "Ich rüste auf.",
-  "Wer hat Kerne übrig?",
+  "Wer hat Bananen übrig?",
   "Bereit!",
-  "Achtung, Durchbruch!",
+  "Achtung, Landung!",
   "Schick mir Hilfe hierher!",
   "Ich räume das Hindernis weg.",
   "Super Team!",

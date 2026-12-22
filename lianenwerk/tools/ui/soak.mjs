@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Soak-Test (19.1 Nr. 9): Zufallsbedienung im echten Browser über lange Zeit, ohne Fehler in der Konsole.
 // Der Affe am Gerät tippt Knöpfe, drückt Tasten, zieht Türme aufs Feld, klickt ins Spielfeld, dreht das Gerät,
-// nutzt das Entwicklermenü (Kerne, Runden, Bosse) und spielt nebenbei Koop. Jeder Lauf ist über den Seed wiederholbar.
+// nutzt das Entwicklermenü (Bananen, Runden, Bosse) und spielt nebenbei Koop. Jeder Lauf ist über den Seed wiederholbar.
 //
 //   npm run test:soak                       30 Minuten, Seed 1
 //   npm run test:soak -- --minuten 5 --seed 7
@@ -139,7 +139,7 @@ async function inGame(page) {
   } else if (roll < 0.82) {
     await clickSomething(page, ".game");
   } else if (roll < 0.88) {
-    // Entwicklermenü: Kerne, Runde überspringen, Boss sofort (nur Solo)
+    // Entwicklermenü: Bananen, Runde überspringen, Boss sofort (nur Solo)
     await page.click(".dbg-toggle").catch(() => undefined);
     const btns = await page.$$(".dbg-panel:not([hidden]) .dbg-btn, .dbg-panel:not([hidden]) select");
     if (btns.length) {

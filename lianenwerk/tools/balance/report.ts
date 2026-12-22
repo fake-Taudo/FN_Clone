@@ -6,11 +6,12 @@ import { entryTest, earnableKerne, fullBuildCosts, matrixTest } from "./checks";
 import { towersForLevel, type MatchResult } from "./match";
 import { ROOT } from "./powerTable";
 import { currentOverride } from "./content";
+import { plantageKapitel } from "./plantageReport";
 
 export const CLASSES = ["anfaenger", "mittel", "fortgeschritten", "experte"] as const;
 export const MODES = ["leicht", "mittel", "schwer"] as const;
-const CLASS_NAME: Record<string, string> = { anfaenger: "Anfänger", mittel: "Mittel", fortgeschritten: "Fortgeschritten", experte: "Experte" };
-const MODE_NAME: Record<string, string> = { leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" };
+export const CLASS_NAME: Record<string, string> = { anfaenger: "Anfänger", mittel: "Mittel", fortgeschritten: "Fortgeschritten", experte: "Experte" };
+export const MODE_NAME: Record<string, string> = { leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" };
 
 /** Zielwerte Bot A aus 8.6 (Siegquote in Prozent). */
 export const TARGETS: Record<string, Record<string, number>> = {
@@ -90,7 +91,7 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
     const maxC = Math.max(...MODES.flatMap((mode) => CLASSES.map((cls) => winRate(results.filter((r) => r.bot === "C" && r.modeId === mode && cellOf(c, r) === cls)) || 0)));
     out.push(`**Die Bots stehen in ${order} von ${n} Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens ${Math.round(maxC)} % (Bot C, auf Leicht).`);
   }
-  out.push("**Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startkernen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Kerne, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).");
+  out.push("**Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startbananen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Bananen, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).");
   return out;
 }
 
@@ -174,7 +175,7 @@ function livesCurve(rs: MatchResult[], rounds: number): (number | null)[] {
   return out;
 }
 
-/** Unverbrauchte Kerne am Ende jeder Runde, gemittelt über die Partien, die diese Runde erreicht haben (mind. 3). */
+/** Unverbrauchte Bananen am Ende jeder Runde, gemittelt über die Partien, die diese Runde erreicht haben (mind. 3). */
 function kerneCurve(rs: MatchResult[], rounds: number): (number | null)[] {
   const out: (number | null)[] = [];
   for (let i = 0; i < rounds; i++) {
@@ -189,7 +190,9 @@ function quantile(xs: number[], q: number): number { const s = [...xs].sort((a, 
 
 // ---------------- Bericht ----------------
 
-export function writeReport(c: Content, results: MatchResult[]): void {
+export function writeReport(c: Content, alle: MatchResult[]): void {
+  // Die Kapitel bis zur Plantage beschreiben das Spiel ohne T28, wie es vor Teil 3 gemessen wurde
+  const results = alle.filter((r) => !r.plantage);
   const docs = ROOT + "/docs/balance";
   mkdirSync(docs, { recursive: true });
   const md: string[] = [];
@@ -204,9 +207,9 @@ export function writeReport(c: Content, results: MatchResult[]): void {
   md.push("## Methode", "");
   md.push("Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten Spiel-Simulation (60 Ticks/s, gleiche Wellen, gleiche Regeln).");
   md.push("");
-  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Kern. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden. Sein erster Turm kostet höchstens die Hälfte der Kerne. Vor Wächtern und Bossen schätzt er seine Bereitschaft Phase für Phase und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Bossen ein.");
+  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Banane. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden. Sein erster Turm kostet höchstens die Hälfte der Bananen. Vor Wächtern und Bossen schätzt er seine Bereitschaft Phase für Phase und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Bossen ein.");
   md.push("- **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen (mindestens einer gegen Flieger) und holt sich Radar oder ein Erkennungs-Upgrade erst, wenn Tarnung droht.");
-  md.push("- **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Kerne zurück.");
+  md.push("- **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Bananen zurück.");
   md.push("- **Werkbank-Level der Bots:** Level der Karte (mindestens das Modus-Level) plus 4. Ein Bot hat also die Türme, die ein Spieler auf dieser Karte freigeschaltet hätte.");
   md.push(`- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: ${fmt(median(MODES.flatMap((m) => CLASSES.map((k) => by("A", m, k).length)).filter((n) => n > 0)))} Läufe je Zelle.`);
   md.push("");
@@ -256,7 +259,7 @@ export function writeReport(c: Content, results: MatchResult[]): void {
 
   // Verlauf
   md.push("## Verlauf (Bot A)", "");
-  md.push("Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage mit 0. Kerne: unverbrauchte Kerne am Rundenende, gemittelt über die Partien, die die Runde noch spielen.", "");
+  md.push("Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage mit 0. Bananen: unverbrauchte Bananen am Rundenende, gemittelt über die Partien, die die Runde noch spielen.", "");
   for (const mode of MODES) {
     const md0 = c.mode.get(mode)!;
     const rsAll = results.filter((r) => r.bot === "A" && r.modeId === mode);
@@ -264,15 +267,15 @@ export function writeReport(c: Content, results: MatchResult[]): void {
     const lives: Series[] = CLASSES.map((cls, i) => ({ name: CLASS_NAME[cls], color: SERIES[i], values: livesCurve(by("A", mode, cls), md0.runden) })).filter((s) => s.values.length);
     const kerne: Series[] = CLASSES.map((cls, i) => ({ name: CLASS_NAME[cls], color: SERIES[i], values: kerneCurve(by("A", mode, cls), md0.runden) })).filter((s) => s.values.some((v) => v !== null));
     writeFileSync(`${docs}/leben-${mode}.svg`, lineChart(`Verbleibende Leben je Runde – ${MODE_NAME[mode]}`, `Bot A, Mittel aus ${rsAll.length} Partien, Start ${md0.leben} Leben`, "Runde", lives, md0.runden, md0.leben));
-    writeFileSync(`${docs}/kerne-${mode}.svg`, lineChart(`Kerne im Besitz je Runde – ${MODE_NAME[mode]}`, "Bot A, unverbrauchte Kerne am Rundenende", "Runde", kerne, md0.runden));
+    writeFileSync(`${docs}/kerne-${mode}.svg`, lineChart(`Bananen im Besitz je Runde – ${MODE_NAME[mode]}`, "Bot A, unverbrauchte Bananen am Rundenende", "Runde", kerne, md0.runden));
     md.push(`### ${MODE_NAME[mode]}`, "");
     md.push(`![Verbleibende Leben je Runde, ${MODE_NAME[mode]}](docs/balance/leben-${mode}.svg)`, "");
-    md.push(`![Kerne im Besitz je Runde, ${MODE_NAME[mode]}](docs/balance/kerne-${mode}.svg)`, "");
+    md.push(`![Bananen im Besitz je Runde, ${MODE_NAME[mode]}](docs/balance/kerne-${mode}.svg)`, "");
     // Tabellenansicht
     const step = 10;
     const cols: number[] = [];
     for (let r = step; r <= md0.runden; r += step) cols.push(r);
-    md.push("| Kartenklasse | " + cols.map((r) => `R${r} Leben / Kerne`).join(" | ") + " |");
+    md.push("| Kartenklasse | " + cols.map((r) => `R${r} Leben / Bananen`).join(" | ") + " |");
     md.push("|---|" + cols.map(() => "---:").join("|") + "|");
     CLASSES.forEach((cls, i) => {
       if (!lives[i]) return;
@@ -305,16 +308,16 @@ export function writeReport(c: Content, results: MatchResult[]): void {
   md.push("## Sanity-Tests", "");
   const entry = ["M01", "M02", "M03", "M04"].flatMap((m) => [1, 2, 3, 4, 5].map((s) => entryTest(c, m, s)));
   const entryOk = entry.filter((e) => e.ok).length;
-  md.push(`- **Einstiegstest** (650 Kerne, Mittel, zwei Schleuder-Späher für je ${fmt(c.tower.get("T01")!.kosten)} plus erstes Upgrade, danach kein Kauf): ${entryOk}/${entry.length} Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (${fmt(entry[0].spent)} von ${fmt(entry[0].startKerne)} Kernen ausgegeben). ${entryOk === entry.length ? "✓" : "✗"}`);
+  md.push(`- **Einstiegstest** (650 Bananen, Mittel, zwei Schleuder-Späher für je ${fmt(c.tower.get("T01")!.kosten)} plus erstes Upgrade, danach kein Kauf): ${entryOk}/${entry.length} Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (${fmt(entry[0].spent)} von ${fmt(entry[0].startKerne)} Bananen ausgegeben). ${entryOk === entry.length ? "✓" : "✗"}`);
   const cleanA = results.filter((r) => r.bot === "A" && r.modeId === "mittel");
   if (cleanA.length) md.push(`  Bot A übersteht Runde 1–5 auf Mittel in ${Math.round((100 * cleanA.filter((r) => r.cleanStart).length) / cleanA.length)} % der Partien ohne Lebensverlust.`);
   const e60 = results.filter((r) => r.bot === "A" && r.modeId === "mittel" && r.earned.length >= 60).map((r) => r.earned[59]);
   const earn = CLASSES.map((cls) => { const m = c.maps.find((x) => x.schwierigkeit === cls)!; return `${CLASS_NAME[cls]} (${m.id}) ${fmt(earnableKerne(c, m.id, "mittel", 60))}`; });
   const medE = median(e60);
-  md.push(`- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Kerne): Bot A verdient bis Runde 60 im Median ${e60.length ? fmt(medE) : "–"} Kerne (10–90 %: ${e60.length ? `${fmt(quantile(e60, 0.1))}–${fmt(quantile(e60, 0.9))}` : "–"}, ${e60.length} Partien, Startkerne eingerechnet). ${e60.length && medE >= 40000 && medE <= 60000 ? "✓" : e60.length ? "✗" : ""}`);
-  md.push(`  Theoretisch verdienbar (jede Hülle jeder Runde zerstört, Startkerne eingerechnet): ${earn.join(", ")}.`);
+  md.push(`- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Bananen): Bot A verdient bis Runde 60 im Median ${e60.length ? fmt(medE) : "–"} Bananen (10–90 %: ${e60.length ? `${fmt(quantile(e60, 0.1))}–${fmt(quantile(e60, 0.9))}` : "–"}, ${e60.length} Partien, Startbananen eingerechnet). ${e60.length && medE >= 40000 && medE <= 60000 ? "✓" : e60.length ? "✗" : ""}`);
+  md.push(`  Theoretisch verdienbar (jede Hülle jeder Runde zerstört, Startbananen eingerechnet): ${earn.join(", ")}.`);
   const fb = fullBuildCosts(c);
-  md.push(`- **Vollausbau 5/2** (Mittel): günstigster ${fb.min.tower} ${fb.min.combo} für ${fmt(fb.min.cost)} Kerne, teuerster ${fb.max.tower} ${fb.max.combo} für ${fmt(fb.max.cost)} Kerne (Vorgabe etwa 9.665–43.410).`);
+  md.push(`- **Vollausbau 5/2** (Mittel): günstigster ${fb.min.tower} ${fb.min.combo} für ${fmt(fb.min.cost)} Bananen, teuerster ${fb.max.tower} ${fb.max.combo} für ${fmt(fb.max.cost)} Bananen (Vorgabe etwa 9.665–43.410).`);
   // Turm-Nutzung
   const allTowers = c.towers.map((t) => t.id);
   const usage = new Map<string, Record<string, number>>();
@@ -341,6 +344,8 @@ export function writeReport(c: Content, results: MatchResult[]): void {
   md.push("## Bewertung der Abweichungen", "");
   for (const n of assessment(c, results)) md.push(`- ${n}`);
   md.push("");
+
+  md.push(...plantageKapitel(c, alle, docs));
 
   // Datenanpassungen
   md.push("## Datenanpassungen in Phase 10", "");

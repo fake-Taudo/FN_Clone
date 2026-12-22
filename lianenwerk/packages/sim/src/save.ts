@@ -1,18 +1,25 @@
 // Solo-Spielstand (16.2): nur in der Bauphase. Gespeichert wird, was die nächste Runde bestimmt:
 // Seed, Karte, Modus, Runde, Kerne, Leben, Türme, Minen, entfernte Hindernisse, Karten-Uhr, Weichenzähler, Statistik.
 // Die Runde selbst ist deterministisch (Seed je Runde), deshalb braucht es keine Rostlinge oder Geschosse.
+// Version 2 (Teil 3) enthält zusätzlich liegende Bananen und je Plantage Timer, Zufallsstand, Geldsack und Zähler.
 import { canUpgradePath } from "./balance";
 import type { Content } from "./content";
 import { Tower, type TargetMode } from "./entities";
 import { Game, type GameOptions } from "./game";
 import { FOOTPRINT } from "./map";
+import { initFarm } from "./plantage";
 import { applyMapBonus } from "./mapFx";
 import { newStats, type MatchStats } from "./stats";
 import { targetModesFor } from "./towerAI";
 import { computeStats } from "./towerStats";
 import type { DamageType } from "./types";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+
+/** Plantage: Timer (Ticks), Zufallsstand, Zähler und offener Sack. */
+export interface SaveFarm { restT: number; rng: number; abwuerfe: number; verkaeufe: number; sack: number; geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number }
+
+export interface SavePickup { id: number; tower: number; x: number; y: number; wert: number; golden: boolean; alter: number; haltbar: number; abholT: number }
 
 export interface SaveTower {
   id: number; typ: string; x: number; y: number; owner: string;
@@ -20,6 +27,8 @@ export interface SaveTower {
   abilityCd: number; schaden: number; huellen: number; kerne: number; shots: number;
   /** Tutorial: Fähigkeit vorab geschenkt (fehlt sonst). */
   gift?: true;
+  /** Nur Bananenplantage. */
+  farm?: SaveFarm;
 }
 
 export interface SaveMine {
@@ -41,6 +50,15 @@ export interface SaveState {
   branch: [string, number][];
   nextTowerId: number;
   stats: MatchStats;
+  /** Liegende Bananen (ab Version 2). */
+  pickups: SavePickup[];
+  nextPickupId: number;
+}
+
+/** Hebt ältere Spielstände auf die aktuelle Version. Version 1 kannte keine Bananen: Es liegen einfach keine da. */
+export function migrateSave(s: SaveState): SaveState {
+  if (s.schemaVersion === 1) return { ...s, schemaVersion: SAVE_VERSION, pickups: [], nextPickupId: 1 };
+  return s;
 }
 
 /** Stand am Ende der Bauphase. In einer laufenden Runde gibt es keinen Spielstand (null). */
@@ -62,12 +80,15 @@ export function captureState(g: Game): SaveState | null {
       target: t.target, aimX: t.aimX, aimY: t.aimY, abilityCd: Math.round(t.abilityCd * 100) / 100,
       schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, shots: t.shots,
       ...(t.abilityGift ? { gift: true as const } : {}),
+      ...(t.farm ? { farm: { ...t.farm, rng: t.farm.rng.state } } : {}),
     })),
     mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t })),
     fxT: g.fx.t,
     branch: [...g.branchCounter.entries()],
     nextTowerId: g.nextTowerId,
     stats: structuredClone(g.stats),
+    pickups: g.pickups.map((p) => ({ id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, golden: p.golden, alter: p.alter, haltbar: p.haltbar, abholT: p.abholT })),
+    nextPickupId: g.nextPickupId,
   };
 }
 
@@ -78,6 +99,7 @@ const num = (v: unknown): v is number => typeof v === "number" && Number.isFinit
 /** Baut eine Partie aus einem Spielstand. Unstimmige Daten werfen SaveError (der Client bietet dann einen Neustart an). */
 export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions> = {}): Game {
   if (!s || typeof s !== "object") throw new SaveError("Kein Spielstand.");
+  s = migrateSave(s);
   if (s.schemaVersion !== SAVE_VERSION) throw new SaveError("Spielstand aus einer anderen Version.");
   const o = s.opts;
   if (!o || !c.map.has(o.mapId) || !c.mode.has(o.modeId) || !num(o.runSeed)) throw new SaveError("Karte oder Modus unbekannt.");
@@ -134,6 +156,14 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.placedTick = g.tickCount;
     t.cooldown = 0.25;
     applyMapBonus(g, t);
+    initFarm(g, t);
+    if (t.farm && st.farm) {
+      const sf = st.farm, f = t.farm;
+      const n = (v: unknown, d: number) => (num(v) ? Math.max(0, Math.floor(v)) : d);
+      f.restT = n(sf.restT, f.restT);
+      if (num(sf.rng)) f.rng.state = sf.rng;
+      for (const k of ["abwuerfe", "verkaeufe", "sack", "geerntet", "ertrag", "verdorben", "bank", "gold"] as const) f[k] = n(sf[k], 0);
+    }
     g.towers.push(t);
   }
   g.nextTowerId = Math.max(num(s.nextTowerId) ? s.nextTowerId : 1, ...[...ids].map((i) => i + 1), 1);
@@ -150,6 +180,17 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.mines++;
   }
   g.fx.t = num(s.fxT) ? Math.max(0, s.fxT) : 0;
+  const bananen = new Set<number>();
+  for (const p of s.pickups || []) {
+    if (!num(p.id) || bananen.has(p.id) || !num(p.x) || !num(p.y) || !num(p.alter) || !num(p.haltbar) || !num(p.wert) || !g.towerById(p.tower)?.farm) continue;
+    bananen.add(p.id);
+    const alter = Math.max(0, Math.floor(p.alter));
+    g.pickups.push({
+      id: p.id, tower: p.tower, x: p.x, y: p.y, wert: Math.max(1, Math.floor(p.wert)), golden: !!p.golden, alter, haltbar: p.haltbar,
+      reif: alter >= p.haltbar * c.bananen.ueberreifAb, faul: alter >= p.haltbar, abholT: num(p.abholT) ? p.abholT : -1, bornT: g.fx.t - alter / 60,
+    });
+  }
+  g.nextPickupId = Math.max(num(s.nextPickupId) ? s.nextPickupId : 1, ...[...bananen].map((i) => i + 1), 1);
   for (const [k, v] of s.branch || []) if (typeof k === "string" && num(v)) g.branchCounter.set(k, v);
   Object.assign(g.stats, newStats(), s.stats && typeof s.stats === "object" ? structuredClone(s.stats) : {});
   g.markTowersChanged();

@@ -1,3 +1,6 @@
 dist/
 dist-server/
 tools/balance/.cache/
+docs/ballon-screens/run-all-klang/
+# Die Regel public/ im Wurzelordner meint die Build-Ausgabe, nicht Schrift, Manifest und App-Symbole des Spiels
+!packages/client/public/

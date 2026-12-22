@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Screenshots aller Bildschirme in allen Test-Viewports (Teil 4, Kapitel 12).
+//
+//   node tests/ui/screens.mjs --out vorher|nachher [--build] [--messen] [--vp ipad-hoch-safari,desktop-1440] [--nur menue,partie,…] [--scale 2] [--ohne-bilder]
+//
+// Blöcke: menue, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
+// Bricht mit Code 1 ab, wenn die Konsole Fehler zeigt oder ein Bild nicht zustande kommt.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { args, cellToClient, launch, ROOT, startGame, startKoop, stopAll } from "../../tools/ui/lib.mjs";
+import { dbg, druck, kaufe, neueSeite, partie, setze, testprofil, VIEWPORTS, waehle } from "./gemeinsam.mjs";
+import { messen } from "./regeln.mjs";
+
+const opt = args();
+const ORDNER = typeof opt.out === "string" ? opt.out : "nachher";
+const OUT = join(ROOT, "docs", "ui-screens", ORDNER);
+/** Bilder, die es vor dem Umbau nicht geben konnte (neue Fenster und Blasen). */
+const OUT_NEU = ORDNER !== "vorher";
+const log = { errors: [], warnings: [] };
+const fehlt = [];
+let anzahl = 0;
+/** --messen: je Bild die Verstöße gegen Kapitel 12 Punkt 1 bis 4 (Datei messung.json). */
+const messung = {};
+const VPS = typeof opt.vp === "string" ? opt.vp.split(",") : Object.keys(VIEWPORTS);
+const want = (b) => typeof opt.nur !== "string" || opt.nur.split(",").includes(b);
+/** Geräte-Pixelverhältnis der Bilder: Handys 1,5, sonst 1 (hält das Repo klein); mit --scale 2 wie auf dem Gerät. */
+const scaleFor = (vp) => Number(opt.scale ?? (vp.startsWith("handy") ? 1.5 : 1));
+
+/** Hochformat vor dem Umbau: Die Partie steht und zeigt nur „Bitte Gerät drehen“. */
+const gesperrt = (page) => page.locator(".rotate-hint").isVisible();
+
+async function viewport(browser, base, vp) {
+  const dir = join(OUT, vp);
+  mkdirSync(dir, { recursive: true });
+  const { klasse } = VIEWPORTS[vp], SCALE = scaleFor(vp);
+  const shot = async (page, name) => {
+    await page.waitForTimeout(250);
+    if (!opt["ohne-bilder"]) await page.screenshot({ path: join(dir, name + ".jpg"), type: "jpeg", quality: 76 });
+    anzahl++;
+    if (opt.messen) messung[`${vp}/${name}`] = await messen(page);
+  };
+  const block = async (name, fn) => {
+    if (!want(name)) return;
+    try { await fn(); } catch (e) { fehlt.push(`${vp}/${name}: ${e.message.split("\n")[0]}`); console.log(`  ✗ ${vp}/${name}: ${e.message.split("\n")[0]}`); }
+  };
+  if (klasse === "hoch") {
+    await block("menue", async () => {
+      const { ctx, page } = await neueSeite(browser, vp, "drehen", log, testprofil(), SCALE);
+      await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(700); await shot(page, "01-hauptmenue");
+      await partie(page, base, { intro: false }); await shot(page, "05-bitte-drehen");
+      await ctx.close();
+    });
+    return;
+  }
+  await block("menue", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "menue", log, testprofil(), SCALE);
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(900);
+    await shot(page, "01-hauptmenue");
+    await page.locator('.main-menu button:has-text("Einstellungen"), .main-menu button[aria-label^="Einstellungen"]').first().click(); await page.waitForTimeout(500);
+    const tabs = await page.locator('.settings [role="tab"], [role="tab"]').count();
+    for (let i = 0; i < tabs; i++) { await page.locator('.settings [role="tab"], [role="tab"]').nth(i).click(); await shot(page, `12-einstellungen-${i + 1}`); }
+    if (OUT_NEU) { await page.locator(".st-del").click(); await page.waitForSelector(".st-hold"); await page.waitForTimeout(400); await shot(page, "12b-alles-loeschen"); await page.locator(".loesch-fenster .card-btns button").click(); }
+    void v;
+    await ctx.close();
+  });
+  await block("karten", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "karten", log, testprofil(), SCALE);
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(500);
+    await druck(page, v, ".mm-play"); await page.waitForSelector(".map-select"); await page.waitForTimeout(1500);
+    await shot(page, "02-kartenwahl");
+    await druck(page, v, ".ms-card >> nth=0"); await page.waitForSelector(".mode-screen"); await page.waitForTimeout(500);
+    await shot(page, "03-schwierigkeit");
+    await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rules-card", { timeout: 20000 }); await page.waitForTimeout(1900);
+    await shot(page, "04-karten-intro");
+    await ctx.close();
+  });
+  await block("partie", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "partie", log, testprofil(), SCALE);
+    await partie(page, base);
+    await shot(page, "05-partie-vor-start");
+    if (await gesperrt(page)) { await ctx.close(); return; }
+    if (!v.touch) { await page.locator(".bb-item").nth(1).hover(); await page.waitForTimeout(500); await shot(page, "05b-kurzinfo"); }
+    // Platzieren: gültig und ungültig
+    const [gx, gy] = await cellToClient(page, 14, 11), [ux, uy] = await cellToClient(page, 12, 4.2);
+    await page.keyboard.press("q"); await page.mouse.move(gx, gy); await page.mouse.move(gx + 2, gy); await shot(page, "07-platzieren-gueltig");
+    await page.mouse.move(ux, uy); await page.mouse.move(ux + 2, uy); await shot(page, "07b-platzieren-ungueltig");
+    await page.keyboard.press("Escape");
+    await setze(page, "q"); await setze(page, "w");
+    await druck(page, v, ".go-btn"); await page.waitForTimeout(3800); await shot(page, "08-runde-laeuft");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300); await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    if (!(await page.locator(".pause-card, .pause").first().isVisible().catch(() => false))) { await page.keyboard.press("p"); await page.waitForTimeout(500); }
+    await shot(page, "11-pause");
+    await ctx.close();
+  });
+  await block("panel", async () => {
+    const { ctx, page } = await neueSeite(browser, vp, "panel", log, testprofil(), SCALE);
+    await partie(page, base);
+    if (await gesperrt(page)) { await ctx.close(); return; }
+    const z1 = await setze(page, "q");
+    await waehle(page, z1); await shot(page, "06-panel-stufe-0");
+    await page.keyboard.press("Escape");
+    await dbg(page, "+1000", 40);
+    await waehle(page, z1);
+    await kaufe(page, "AABB"); await shot(page, "06b-panel-zwei-pfade");
+    await kaufe(page, "A"); await shot(page, "06c-panel-regel");
+    await kaufe(page, "AA"); await page.waitForTimeout(900); await shot(page, "06d-panel-stufe-5");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400); await shot(page, "09-faehigkeit-bereit");
+    const z2 = await setze(page, "q"); if (z2) { await waehle(page, z2); await shot(page, "06e-panel-zu-teuer-oder-frei"); }
+    await ctx.close();
+  });
+  await block("ende", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "sieg", log, testprofil({ level: 3, xp: 100 }), SCALE);
+    await page.goto(`${base}?debug=1`); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
+    await partie(page, base);
+    if (await gesperrt(page)) { await ctx.close(); return; }
+    await setze(page, "q");
+    await dbg(page, "Runde überspringen", 39);
+    await druck(page, v, ".go-btn"); await page.waitForTimeout(1200);
+    await dbg(page, "Runde überspringen", 1);
+    await page.waitForSelector(".results", { timeout: 20000 }); await page.waitForTimeout(700); await shot(page, "13-sieg");
+    await page.evaluate(() => document.querySelector(".rs-skip")?.click());
+    await page.waitForSelector(".lu-buehne", { timeout: 8000 }).then(() => page.waitForTimeout(700)).then(() => shot(page, "15-levelup"), () => fehlt.push(`${vp}/ende: kein Level-Up`));
+    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(120); }
+    await page.waitForTimeout(900); await shot(page, "13b-sieg-fertig");
+    await page.evaluate(() => document.querySelector(".es-stat")?.click()); await page.waitForTimeout(1700); await shot(page, "13c-statistik");
+    await ctx.close();
+    const b = await neueSeite(browser, vp, "niederlage", log, testprofil(), SCALE);
+    await partie(b.page, base, { modus: "schwer" });
+    await dbg(b.page, "Runde überspringen", 16);
+    await b.page.keyboard.press("p"); await b.page.waitForTimeout(400);
+    await b.page.locator('button:has-text("Aufgeben")').first().click(); await b.page.waitForTimeout(300);
+    await b.page.locator('button:has-text("Ja, aufgeben"), .danger:has-text("Aufgeben")').first().click();
+    await b.page.waitForSelector(".results", { timeout: 20000 }); await b.page.waitForTimeout(3800); await shot(b.page, "14-niederlage");
+    await b.ctx.close();
+  });
+  await block("buch", async () => {
+    const { ctx, page } = await neueSeite(browser, vp, "buch", log, testprofil(), SCALE);
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
+    await page.locator('.main-menu button:has-text("Werkbuch")').first().click(); await page.waitForTimeout(900);
+    await shot(page, "16-werkbuch-tuerme");
+    const tabs = await page.locator(".wb-tabs .st-tab").count();
+    for (let i = 1; i < tabs; i++) { await page.locator(".wb-tabs .st-tab").nth(i).click(); await page.waitForTimeout(500); await shot(page, `16-werkbuch-reiter-${i + 1}`); }
+    await page.locator(".wb-tabs .st-tab").first().click(); await page.waitForTimeout(400);
+    await page.locator(".wb-tile").nth(1).click(); await page.waitForTimeout(500); await shot(page, "17-werkbuch-turmseite");
+    if (OUT_NEU && await page.locator(".wt-up").count()) {
+      const up = page.locator('.wb-path-A .wt-up[data-stufe="4"]');
+      await up.evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300); await up.click(); await page.waitForTimeout(500); await shot(page, "17b-werkbuch-upgrade");
+      await page.locator(".wt-regel").evaluate((e) => e.scrollIntoView({ block: "end" })); await page.waitForTimeout(400); await shot(page, "17c-werkbuch-regel");
+    }
+    await ctx.close();
+  });
+  await block("profil", async () => {
+    const { ctx, page } = await neueSeite(browser, vp, "profil", log, testprofil(), SCALE);
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
+    await page.locator('.main-menu button:has-text("Profil")').last().click(); await page.waitForTimeout(900);
+    await shot(page, "18-profil");
+    await page.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.scrollHeight > x.clientHeight + 40 && getComputedStyle(x).overflowY !== "visible" && getComputedStyle(x).overflowY !== "hidden"); if (e) e.scrollTop = e.scrollHeight; });
+    await shot(page, "18b-profil-siegel");
+    await ctx.close();
+  });
+  await block("koop", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "koop", log, testprofil(), SCALE);
+    const g = await neueSeite(browser, "desktop-1440", "koop-gast-" + vp, log, testprofil({ name: "Kiwi" }), 1);
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
+    await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(400); await shot(page, "19-koop-start");
+    await druck(page, v, ".co-card .big-btn.primary"); await page.waitForSelector(".lobby-screen", { timeout: 20000 });
+    const code = (await page.textContent(".lb-code-txt")).trim().replace(/\s/g, "");
+    await g.page.goto(base); await g.page.waitForSelector(".main-menu"); await g.page.click(".mm-coop"); await g.page.waitForSelector(".co-code");
+    await g.page.fill(".co-code", code); await g.page.press(".co-code", "Enter"); await g.page.waitForSelector(".lobby-screen", { timeout: 20000 });
+    await g.page.click(".lb-ready"); await page.waitForTimeout(700); await shot(page, "20-koop-lobby");
+    await druck(page, v, ".lb-start"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);
+    await page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await page.waitForTimeout(700);
+    await shot(page, "21-koop-partie");
+    if (OUT_NEU && !(await gesperrt(page))) { await druck(page, v, "button.pl-item"); await page.waitForSelector(".send-pop", { timeout: 4000 }).then(() => page.waitForTimeout(400)).then(() => shot(page, "21b-koop-schicken"), () => fehlt.push(`${vp}/koop: kein Bananen-Fenster`)); }
+    await ctx.close(); await g.ctx.close();
+  });
+  console.log(`  ✓ ${vp}`);
+}
+
+const t0 = Date.now();
+const base = await startGame({ url: opt.url, build: !!opt.build, port: Number(opt.port ?? 4191) });
+if (want("koop")) await startKoop();
+const browser = await launch();
+try {
+  const queue = [...VPS];
+  await Promise.all(Array.from({ length: Number(opt.parallel ?? 3) }, async () => { for (let vp; (vp = queue.shift());) await viewport(browser, base, vp); }));
+} finally { await browser.close(); stopAll(); }
+if (opt.messen) {
+  writeFileSync(join(OUT, "messung.json"), JSON.stringify(messung, null, 1));
+  const summe = {};
+  for (const m of Object.values(messung)) for (const [k, l] of Object.entries(m)) { (summe[k] ??= new Set()); for (const x of l) summe[k].add(x); }
+  for (const [k, l] of Object.entries(summe)) console.log(`  ${k}: ${l.size} verschiedene Stellen`);
+}
+console.log(`${anzahl} ${opt["ohne-bilder"] ? "Bildschirme gemessen, messung.json" : "Bilder"} in docs/ui-screens/${ORDNER} (${Math.round((Date.now() - t0) / 1000)} s)`);
+if (log.errors.length) console.log("Konsolenfehler:\n  " + log.errors.slice(0, 20).join("\n  "));
+if (fehlt.length) console.log("Fehlt:\n  " + fehlt.join("\n  "));
+process.exit(log.errors.length || fehlt.length ? 1 : 0);

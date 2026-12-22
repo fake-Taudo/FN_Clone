@@ -2,12 +2,13 @@
 // ohne die Dateien anzufassen, z. B. BAL_OVERRIDE='{"hp":{"B1":450},"balance":{"kerneProGp":0.6}}'.
 // Gefundene Werte werden danach in data/*.json übernommen (8.6: Daten anpassen, nicht Code).
 import balance from "../../data/balance.json";
+import bananen from "../../data/bananen.json";
 import enemies from "../../data/enemies.json";
 import modes from "../../data/modes.json";
 import towers from "../../data/towers.json";
 import { buildContent, type Content } from "../../packages/sim/src/content";
 import { ALL_MAPS } from "../../packages/sim/src/maps";
-import type { BalanceFile, EnemiesFile, ModesFile, TowersFile } from "../../packages/sim/src/types";
+import type { BalanceFile, BananenFile, EnemiesFile, ModesFile, TowersFile } from "../../packages/sim/src/types";
 
 export interface Override {
   /** Hüllen-HP je Wächter-, Boss- oder Rostling-ID. */
@@ -43,5 +44,5 @@ export function loadBalanceContent(o: Override | null = currentOverride()): Cont
   if (o?.phases) for (const b of e.bosse) if (o.phases[b.id]) b.phasen.forEach((ph, i) => { if (o.phases![b.id][i] !== undefined) ph.ab = o.phases![b.id][i]; });
   if (o?.modes) for (const md of m.modi) if (o.modes[md.id]) Object.assign(md, o.modes[md.id]);
   if (o?.diff) for (const d of m.kartenSchwierigkeit) if (o.diff[d.id]) Object.assign(d, o.diff[d.id]);
-  return buildContent({ balance: b as unknown as BalanceFile, enemies: e, modes: m, towers: towers as unknown as TowersFile, maps: ALL_MAPS });
+  return buildContent({ balance: b as unknown as BalanceFile, bananen: bananen as unknown as BananenFile, enemies: e, modes: m, towers: towers as unknown as TowersFile, maps: ALL_MAPS });
 }

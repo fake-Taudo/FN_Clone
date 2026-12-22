@@ -13,13 +13,14 @@ export const store = new Store(browserKV());
 export const settings = new SettingsStore(store, deviceDefaults());
 export const profile = new ProfileStore(store, () => defaultProfile(), PROGRESSION, loadUnlocks());
 
-const FONT = { klein: 0.9, normal: 1, gross: 1.15 } as const;
+const FONT = { klein: 0.9, normal: 1, gross: 1.15, sehrgross: 1.3 } as const;
 
-/** Grundschrift: skaliert mit dem Fenster (13.2) und der gewählten Schriftgröße (4.7). Nie unter 14 px logisch. */
+/** Grundgröße der Oberfläche: skaliert mit dem Fenster (13.2) und der UI-Größe (Teil 4, 7.8). Schriften und Tippflächen hängen
+ *  an rem und haben eigene Untergrenzen (tokens.css), darum wird auch „Klein“ nie unlesbar. */
 export function applyFontScale(): void {
   const W = window.innerWidth, H = window.innerHeight;
   const ui = Math.max(0.72, Math.min(1.25, Math.min(H / 720, W / 1280)));
-  const px = Math.max(14, 16 * ui * FONT[settings.value.zugang.schrift]);
+  const px = Math.max(H < 480 ? 14.5 : 16, 16 * ui) * FONT[settings.value.zugang.schrift];
   document.documentElement.style.fontSize = px.toFixed(2) + "px";
 }
 

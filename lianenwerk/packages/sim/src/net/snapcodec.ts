@@ -8,7 +8,7 @@
 // (WebSocket garantiert das). Neue oder zurückkehrende Spieler bekommen zuerst ein Schlüsselbild des Spiegels.
 import type { Content } from "../content";
 import type { GameEvent } from "../game";
-import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Hud, type Snapshot, type TowerView } from "../snapshot";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Hud, type PickupView, type SackView, type Snapshot, type TowerView } from "../snapshot";
 import { ByteReader, ByteWriter } from "./bytes";
 import { EventCodec } from "./events";
 
@@ -32,7 +32,7 @@ const B_NEW = 1, B_MOT = 2, B_FLG = 4, B_HP = 8, B_Z = 16, B_EX = 32, B_UNIT = 6
 const T_NEW = 1, T_AIM = 2, T_SHOT = 4, T_TIM = 8;
 const Z_NEW = 1, Z_GEO = 2, Z_REST = 4;
 // Abschnitte im Kopf
-const S_HUD = 1, S_TOW = 2, S_MAP = 4, S_ALARM = 8;
+const S_HUD = 1, S_TOW = 2, S_MAP = 4, S_ALARM = 8, S_PICK = 16;
 
 export interface EnemyM { id: number; unit: number; x: number; y: number; dir: number; spd: number; t0: number; flags: number; hp: number; z: number; ex: number }
 export interface ProjM { id: number; kind: number; look: number; x: number; y: number; dir: number; spd: number; t0: number; z: number }
@@ -59,6 +59,9 @@ export class Mirror {
   hud: Hud | null = null;
   towers = new Map<number, TowerView>();
   towerJson = new Map<number, string>();
+  /** Bananen am Boden und Geldsäcke (Teil 3). */
+  pickups = new Map<number, PickupView>();
+  saecke = new Map<number, number>();
   hudJson: Record<string, string> = {};
   mapT = 0;
   alarmT = 0;
@@ -68,7 +71,7 @@ export class Mirror {
 
   reset(): void {
     this.tick = 0; this.en.clear(); this.pr.clear(); this.tw.clear(); this.zn.clear(); this.dr = []; this.bm = [];
-    this.hud = null; this.towers.clear(); this.towerJson.clear(); this.hudJson = {}; this.mapT = 0; this.alarmT = 0; this.mapTick = 0;
+    this.hud = null; this.towers.clear(); this.towerJson.clear(); this.pickups.clear(); this.saecke.clear(); this.hudJson = {}; this.mapT = 0; this.alarmT = 0; this.mapTick = 0;
   }
 
   mapTAt(t: number): number { return this.hud && this.hud.phase === "kampf" ? this.mapT + (t - this.mapTick) / 60 : this.mapT; }
@@ -125,14 +128,20 @@ export class SnapDecoder {
     if (sec & S_ALARM) { m.alarmT = r.f32(); m.mapTick = T; }
     // Schlüsselbild: Stand der Uhr unverändert plus sein Alter in Ticks, damit der Spiegel Byte für Byte gleich bleibt
     if (key && sec & (S_MAP | S_ALARM)) m.mapTick = T - r.uv();
+    if (sec & S_PICK) {
+      const p = JSON.parse(r.str()) as { u: PickupView[]; r: number[]; s: SackView[] };
+      for (const id of p.r) m.pickups.delete(id);
+      for (const v of p.u) m.pickups.set(v.id, v);
+      m.saecke = new Map(p.s.map((v) => [v.tower, v.n]));
+    }
     // Rostlinge
     this.removals(r, m.en);
     for (let n = r.uv(); n > 0; n--) {
       const id = r.uv(), mask = r.uv();
       let e = m.en.get(id);
       if (mask & B_NEW) { e = { id, unit: r.uv(), x: 0, y: 0, dir: 0, spd: 0, t0: T, flags: 0, hp: 1, z: 0, ex: 0 }; m.en.set(id, e); }
-      if (!e) throw new RangeError("Rostling fehlt im Spiegel: " + id);
-      // Platzt eine Hülle, lebt das Kind unter derselben Id weiter
+      if (!e) throw new RangeError("Ballon fehlt im Spiegel: " + id);
+      // Platzt eine Schicht, lebt das Kind unter derselben Id weiter
       if (mask & B_UNIT) e.unit = r.uv();
       if (mask & B_MOT) { e.x = r.iv() / 100; e.y = r.iv() / 100; e.dir = dAng(r.uv(), DIR_Q); e.spd = r.iv() / 100; e.t0 = T - r.uv(); }
       if (mask & B_FLG) e.flags = r.uv();
@@ -233,7 +242,77 @@ export class SnapDecoder {
       bm: Float32Array.from(m.bm.length ? m.bm : [0]), bmN: m.bm.length / BM_STRIDE,
       ev, hud: m.hud, towers, towerVersion: m.towerVersion,
       mapT: m.mapTAt(t), alarmT: m.alarmAt(t),
+      pickups: [...m.pickups.values()], saecke: [...m.saecke].map(([tower, n]) => ({ tower, n })),
     };
+  }
+}
+
+// Spalten der Vergleichstabelle
+const S_ID = 0, S_X = 1, S_Y = 2, S_COS = 3, S_SIN = 4, S_SPD = 5, S_T0 = 6, S_DIR = 7, S_MS = 8, S_FLG = 9, S_HP = 10, S_Z = 11, S_EX = 12, S_UNIT = 13, TAFEL_N = 14;
+
+/**
+ * Was die Clients über die Ballons wissen, als dichte Tabelle: eine Zeile je Ballon, Richtung schon als Kosinus und Sinus.
+ * Der Vergleich läuft 20-mal je Sekunde über alle Ballons aller Räume. Über den Spiegel (Map aus Objekten) müsste er dafür je
+ * Ballon ein Dutzend verstreute Werte einsammeln, hier liegen sie nebeneinander.
+ * Die Zeilen folgen der Reihenfolge des letzten Zustandsbilds. Das Spiel streicht Ballons aus der Liste und hängt neue hinten an,
+ * daher genügt meist ein gemeinsamer Durchgang; nur Kinder, die die Id des Elternteils erben, wandern ans Ende.
+ */
+export class Tafel {
+  private alt = new Float64Array(64 * TAFEL_N);
+  private neu = new Float64Array(64 * TAFEL_N);
+  n = 0;
+
+  /** Zeilen des letzten Bilds (für den Abgleich mit dem Spiegel in Tests). */
+  zeilen(): number[][] {
+    const r: number[][] = [];
+    for (let i = 0; i < this.n; i++) r.push([...this.alt.subarray(i * TAFEL_N, (i + 1) * TAFEL_N)]);
+    return r;
+  }
+
+  /** Schreibt die verschwundenen Ballons und sammelt je geändertem Ballon [Index, Maske] in `recs`. */
+  vergleiche(s: Snapshot, recs: number[], w: ByteWriter): void {
+    const T = s.tick, en = s.en, N = s.enN, n = this.n;
+    if (this.neu.length < N * TAFEL_N) this.neu = new Float64Array(Math.ceil(N * 1.5) * TAFEL_N);
+    const a = this.alt, b = this.neu;
+    /** Übersprungene alte Zeilen: verschwunden oder ans Ende gewandert. */
+    const offen: number[] = [];
+    let j = 0;
+    for (let i = 0; i < N; i++) {
+      const o = i * EN_STRIDE, q = i * TAFEL_N, id = en[o];
+      let p = -1;
+      if (j < n && a[j * TAFEL_N] === id) p = j++ * TAFEL_N;
+      else {
+        let k = j;
+        while (k < n && a[k * TAFEL_N] !== id) k++;
+        if (k < n) { while (j < k) offen.push(j++); p = j++ * TAFEL_N; }
+        else for (let u = 0; u < offen.length; u++) if (a[offen[u] * TAFEL_N] === id) { p = offen[u] * TAFEL_N; offen.splice(u, 1); break; }
+      }
+      const x = en[o + 2], y = en[o + 3], dir = qAng(en[o + 4], DIR_Q), flags = en[o + 5], hp = Math.round(clamp01(en[o + 6]) * 255);
+      const ms = Math.round(en[o + 7] * 100), z = Math.round(en[o + 8] * 100), ex = en[o + 9], unit = en[o + 1];
+      let mask = 0;
+      if (p < 0) mask = B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX;
+      else {
+        const alt = a[p + S_MS], k = a[p + S_FLG] & EF.frozen ? 0 : (a[p + S_SPD] * (T - a[p + S_T0])) / 60;
+        const dx = a[p + S_X] + a[p + S_COS] * k - x, dy = a[p + S_Y] + a[p + S_SIN] * k - y;
+        if (dx * dx + dy * dy > TOL_EN * TOL_EN || angDiff(dir, a[p + S_DIR], DIR_Q) > 12 || Math.abs(ms - alt) > Math.max(2, Math.abs(alt) * 0.04)) mask |= B_MOT;
+        if (flags !== a[p + S_FLG]) mask |= B_FLG;
+        if (hp !== a[p + S_HP]) mask |= B_HP;
+        if (z !== a[p + S_Z]) mask |= B_Z;
+        if (ex !== a[p + S_EX]) mask |= B_EX;
+        if (unit !== a[p + S_UNIT]) mask |= B_UNIT;
+      }
+      if (mask & B_MOT) {
+        const r = dAng(dir, DIR_Q);
+        b[q + S_X] = qPos(x) / 100; b[q + S_Y] = qPos(y) / 100; b[q + S_COS] = Math.cos(r); b[q + S_SIN] = Math.sin(r);
+        b[q + S_SPD] = ms / 100; b[q + S_T0] = T; b[q + S_DIR] = dir; b[q + S_MS] = ms;
+      } else for (let c = S_X; c <= S_MS; c++) b[q + c] = a[p + c];
+      b[q + S_ID] = id; b[q + S_FLG] = flags; b[q + S_HP] = hp; b[q + S_Z] = z; b[q + S_EX] = ex; b[q + S_UNIT] = unit;
+      if (mask) recs.push(i, mask);
+    }
+    while (j < n) offen.push(j++);
+    w.uv(offen.length);
+    for (const k of offen) w.uv(a[k * TAFEL_N]);
+    this.alt = b; this.neu = a; this.n = N;
   }
 }
 
@@ -245,6 +324,8 @@ export class SnapEncoder {
   private w = new ByteWriter(16384);
   /** Zuletzt verglichene HUD-Objekte: Die Rundenvorschau ist zwischengespeichert, dieselbe Referenz muss nicht erneut als JSON verglichen werden. */
   private hudRef: Record<string, unknown> = {};
+  /** Vergleichstabelle der Ballons: dieselben Werte wie im Spiegel, siehe Tafel. */
+  readonly tafel = new Tafel();
   lastTowerVersion = -1;
 
   constructor(c: Content) {
@@ -268,7 +349,7 @@ export class SnapEncoder {
     let hudN = 0;
     for (const k of Object.keys(hud)) {
       const v = hud[k];
-      if (v !== null && typeof v === "object" && this.hudRef[k] === v && k in m.hudJson) continue;
+      if (this.hudRef[k] === v && k in m.hudJson) continue;
       this.hudRef[k] = v;
       const j = JSON.stringify(v);
       if (m.hudJson[k] !== j) { patch[k] = v; hudN++; }
@@ -288,37 +369,18 @@ export class SnapEncoder {
     const kampf = s.hud.phase === "kampf";
     const sendMap = Math.abs(mapPred - s.mapT) > 0.05 || (m.hud?.phase === "kampf") !== kampf;
     const sendAlarm = Math.abs(alarmPred - s.alarmT) > 0.05 || sendMap;
-    w.u8((hudN ? S_HUD : 0) | (tow ? S_TOW : 0) | (sendMap || sendAlarm ? S_MAP | S_ALARM : 0));
+    // Bananen und Säcke: nur Neues, Geändertes (Markt übernimmt) und Verschwundenes
+    const pick = this.pickupDelta(s);
+    w.u8((hudN ? S_HUD : 0) | (tow ? S_TOW : 0) | (sendMap || sendAlarm ? S_MAP | S_ALARM : 0) | (pick ? S_PICK : 0));
     if (hudN) w.str(JSON.stringify(patch));
     if (tow) w.str(JSON.stringify(tow));
     if (sendMap || sendAlarm) { w.f32(s.mapT); w.f32(s.alarmT); }
+    if (pick) w.str(JSON.stringify(pick));
 
     // Rostlinge
     const alive = new Set<number>();
     const enRecs: number[] = [];
-    for (let i = 0; i < s.enN; i++) alive.add(s.en[i * EN_STRIDE]);
-    this.writeRemovals(m.en, alive);
-    for (let i = 0; i < s.enN; i++) {
-      const o = i * EN_STRIDE;
-      const id = s.en[o];
-      const e = m.en.get(id);
-      const x = s.en[o + 2], y = s.en[o + 3], dir = s.en[o + 4], flags = s.en[o + 5], hp = Math.round(clamp01(s.en[o + 6]) * 255), spd = s.en[o + 7];
-      const z = Math.round(s.en[o + 8] * 100), ex = s.en[o + 9];
-      let mask = 0;
-      if (!e) mask = B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX;
-      else {
-        const [px, py] = predict(e, T, (e.flags & EF.frozen) !== 0);
-        const qs = Math.round(spd * 100), ms = Math.round(e.spd * 100);
-        if (Math.hypot(px - x, py - y) > TOL_EN || angDiff(qAng(dir, DIR_Q), qAng(e.dir, DIR_Q), DIR_Q) > 12 || Math.abs(qs - ms) > Math.max(2, Math.abs(ms) * 0.04)) mask |= B_MOT;
-        if (flags !== e.flags) mask |= B_FLG;
-        if (hp !== Math.round(e.hp * 255)) mask |= B_HP;
-        if (z !== Math.round(e.z * 100)) mask |= B_Z;
-        if (ex !== e.ex) mask |= B_EX;
-        if (s.en[o + 1] !== e.unit) mask |= B_UNIT;
-      }
-      if (!mask) continue;
-      enRecs.push(i, mask);
-    }
+    this.tafel.vergleiche(s, enRecs, w);
     w.uv(enRecs.length / 2);
     for (let k = 0; k < enRecs.length; k += 2) {
       const o = enRecs[k] * EN_STRIDE, mask = enRecs[k + 1];
@@ -433,6 +495,16 @@ export class SnapEncoder {
     return out;
   }
 
+  private pickupDelta(s: Snapshot): { u: PickupView[]; r: number[]; s: SackView[] } | null {
+    const m = this.dec.m;
+    if (!s.pickups.length && !m.pickups.size && !s.saecke.length && !m.saecke.size) return null;
+    const u = s.pickups.filter((p) => { const o = m.pickups.get(p.id); return !o || o.holen !== p.holen; });
+    const da = new Set(s.pickups.map((p) => p.id));
+    const r = [...m.pickups.keys()].filter((id) => !da.has(id));
+    const sack = s.saecke.length !== m.saecke.size || s.saecke.some((v) => m.saecke.get(v.tower) !== v.n);
+    return u.length || r.length || sack ? { u, r, s: s.saecke } : null;
+  }
+
   private writeRemovals(map: Map<number, unknown>, alive: Set<number>): void {
     const gone: number[] = [];
     for (const id of map.keys()) if (!alive.has(id)) gone.push(id);
@@ -451,11 +523,13 @@ export function writeKeyframe(m: Mirror): Uint8Array {
   w.u8(MSG_KEY);
   w.uv(T);
   const hud = m.hud;
-  w.u8((hud ? S_HUD : 0) | S_TOW | S_MAP | S_ALARM);
+  const pick = m.pickups.size > 0 || m.saecke.size > 0;
+  w.u8((hud ? S_HUD : 0) | S_TOW | S_MAP | S_ALARM | (pick ? S_PICK : 0));
   if (hud) w.str(JSON.stringify(hud));
   w.str(JSON.stringify({ u: [...m.towers.values()], r: [] }));
   // Uhr wie gespeichert, dazu ihr Alter (ein Umrechnen auf T würde durch Rundung vom Server-Spiegel abweichen)
   w.f32(m.mapT); w.f32(m.alarmT); w.uv(Math.max(0, T - m.mapTick));
+  if (pick) w.str(JSON.stringify({ u: [...m.pickups.values()], r: [], s: [...m.saecke].map(([tower, n]) => ({ tower, n })) }));
   w.uv(0); w.uv(m.en.size);
   for (const e of m.en.values()) {
     w.uv(e.id); w.uv(B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX);

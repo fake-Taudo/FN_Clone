@@ -27,7 +27,7 @@ describe("Datenvalidierung", () => {
     }
   });
 
-  it("abilities.json enthält alle 27 Fähigkeiten und muss zu towers.json passen", () => {
+  it("abilities.json enthält alle 28 Fähigkeiten und muss zu towers.json passen", () => {
     const d = clone(readAll());
     const a = d.abilities as { faehigkeiten: { turm: string; zielart: string; icon: string }[] };
     expect(a.faehigkeiten.map((x) => x.turm)).toEqual(d.towers.tuerme.map((t) => t.id));

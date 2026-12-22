@@ -1,0 +1,238 @@
+{
+ "daten": "fe2aeb7fb8e3",
+ "werte": {
+  "sek": 47.110903790087235,
+  "spanne": [
+   286.76202307009623,
+   368.6940296615523
+  ],
+  "pfade": {
+   "A": {
+    "ertrag": 314.7967479674797,
+    "spitze": 666.6666666666666,
+    "frueh": 17.666666666666668,
+    "spaet": 48.333333333333336,
+    "spaetNetto": 3991.6666666666665,
+    "selbst": 26
+   },
+   "B": {
+    "ertrag": 359.4146341463415,
+    "spitze": 870,
+    "frueh": 17.666666666666668,
+    "spaet": 47.333333333333336,
+    "spaetNetto": 5671,
+    "selbst": 25.333333333333332
+   },
+   "C": {
+    "ertrag": 316.6407766990291,
+    "spitze": 858.6666666666666,
+    "frueh": 20,
+    "spaet": 49.666666666666664,
+    "spaetNetto": 4458,
+    "selbst": 32
+   }
+  },
+  "abstand": 8.819857013873712,
+  "zellen": [
+   {
+    "mode": "leicht",
+    "cls": "anfaenger",
+    "basis": 100,
+    "ohne": 100,
+    "a": 100,
+    "d": 100,
+    "aD": 100,
+    "n": 10,
+    "nD": 10
+   },
+   {
+    "mode": "leicht",
+    "cls": "mittel",
+    "basis": 100,
+    "ohne": 100,
+    "a": 100,
+    "d": 100,
+    "aD": 100,
+    "n": 10,
+    "nD": 10
+   },
+   {
+    "mode": "leicht",
+    "cls": "fortgeschritten",
+    "basis": 100,
+    "ohne": 100,
+    "a": 100,
+    "d": 100,
+    "aD": 100,
+    "n": 10,
+    "nD": 10
+   },
+   {
+    "mode": "leicht",
+    "cls": "experte",
+    "basis": 100,
+    "ohne": 100,
+    "a": 100,
+    "d": 100,
+    "aD": 100,
+    "n": 10,
+    "nD": 10
+   },
+   {
+    "mode": "mittel",
+    "cls": "anfaenger",
+    "basis": 82,
+    "ohne": 82,
+    "a": 88,
+    "d": 90,
+    "aD": 85,
+    "n": 100,
+    "nD": 40
+   },
+   {
+    "mode": "mittel",
+    "cls": "mittel",
+    "basis": 53,
+    "ohne": 53,
+    "a": 59,
+    "d": 55,
+    "aD": 60,
+    "n": 100,
+    "nD": 40
+   },
+   {
+    "mode": "mittel",
+    "cls": "fortgeschritten",
+    "basis": 50,
+    "ohne": 50,
+    "a": 62,
+    "d": 72.5,
+    "aD": 57.5,
+    "n": 100,
+    "nD": 40
+   },
+   {
+    "mode": "mittel",
+    "cls": "experte",
+    "basis": 40,
+    "ohne": 40,
+    "a": 66,
+    "d": 65,
+    "aD": 65,
+    "n": 100,
+    "nD": 40
+   },
+   {
+    "mode": "schwer",
+    "cls": "anfaenger",
+    "basis": 46,
+    "ohne": 45,
+    "a": 60,
+    "d": 65,
+    "aD": 60,
+    "n": 20,
+    "nD": 20
+   },
+   {
+    "mode": "schwer",
+    "cls": "mittel",
+    "basis": 25,
+    "ohne": 35,
+    "a": 25,
+    "d": 5,
+    "aD": 25,
+    "n": 20,
+    "nD": 20
+   },
+   {
+    "mode": "schwer",
+    "cls": "fortgeschritten",
+    "basis": 22,
+    "ohne": 20,
+    "a": 35,
+    "d": 50,
+    "aD": 35,
+    "n": 20,
+    "nD": 20
+   },
+   {
+    "mode": "schwer",
+    "cls": "experte",
+    "basis": 17,
+    "ohne": 25,
+    "a": 30,
+    "d": 25,
+    "aD": 30,
+    "n": 20,
+    "nD": 20
+   }
+  ],
+  "plusA": 9.385496186326026,
+  "plusD": 17.4707637557292,
+  "drei": [
+   {
+    "mode": "leicht",
+    "n": 18,
+    "plus": 61.21927538453677
+   },
+   {
+    "mode": "mittel",
+    "n": 4,
+    "plus": 41.02511033668772
+   },
+   {
+    "mode": "schwer",
+    "n": 4,
+    "plus": 40.44831420843309
+   }
+  ],
+  "dritteAb": 15,
+  "dGegenA": {
+   "n": 280,
+   "nurD": 32,
+   "nurA": 27
+  },
+  "dreiAnteil": 83.14739008253491
+ },
+ "ziele": [
+  {
+   "nr": 1,
+   "stand": "erfüllt",
+   "text": "**Ertrag 5/2/0** (Runde 20 bis 60, Mittel, Mittel-Karten): A 315, B 359, C 317 pro Runde, umgerechnetes Ziel 287 bis 369 (±5 %). Größter Abstand zur Mitte 9 % (erlaubt 15 %). B bringt am meisten, beste Einzelrunde A 667, B 870, C 859."
+  },
+  {
+   "nr": 2,
+   "stand": "erfüllt",
+   "text": "**Amortisation:** Kauf vor Runde 4 mit sofortigem Vollausbau ist in Runde 18 bis 20 bezahlt (Ziel: frühestens 14 bis 18), aus eigenem Ertrag ausgebaut in Runde 25 bis 32. Kauf vor Runde 36: erst in Runde 47 bis 50 von 60, bis zum Ende bleiben im Mittel 4.707 Bananen."
+  },
+  {
+   "nr": 3,
+   "stand": "begründet",
+   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel +3 bis +10): Zielzelle +6 Punkte (59 statt 53 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Mittel/Anfänger +6, Mittel/Fortgeschritten +12, Mittel/Experte +26, Schwer/Anfänger +15. Bot D „Farmer“ gewinnt 65 %, Bot A in denselben 280 Partien 63 % (nur D gewinnt 32-mal, nur A 27-mal, das liegt im Zufallsbereich)."
+  },
+  {
+   "nr": 4,
+   "stand": "erfüllt",
+   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +17 %. Mit wirklich 3 Plantagen: Leicht +61 % (18 Partien, bis Runde 40), Mittel +41 % (4 Partien), Schwer +40 % (4 Partien)."
+  },
+  {
+   "nr": 5,
+   "stand": "erfüllt",
+   "text": "**Einstieg:** Die Plantage kostet 1.000, zum Start gibt es auf Mittel 650 Bananen. Der Einstiegstest gilt unverändert."
+  }
+ ],
+ "partien": [
+  {
+   "mapId": "M06",
+   "seed": 4268759
+  },
+  {
+   "mapId": "M07",
+   "seed": 4300435
+  },
+  {
+   "mapId": "M06",
+   "seed": 4292516
+  }
+ ]
+}

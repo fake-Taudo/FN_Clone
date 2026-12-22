@@ -1,0 +1,18 @@
+{
+  "name": "Lianenwerk",
+  "short_name": "Lianenwerk",
+  "description": "Affen-Techniker verteidigen den Herzbaum. Tower-Defense, allein oder zu viert.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14563A",
+  "theme_color": "#14563A",
+  "icons": [
+    { "src": "icons/app-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

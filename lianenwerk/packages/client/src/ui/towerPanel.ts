@@ -1,16 +1,21 @@
-// Turm-Panel (13.2): erscheint auf der gegenüberliegenden Bildschirmseite. Zielmodi, drei Pfade mit 5 Stufen,
-// Vorschau der Änderung, Fähigkeit, Verkaufen, Turm-Statistik.
+// Turm-Panel (Teil 4, 7.6): Seitenpanel gegenüber dem Turm (Querformat) oder Sheet über dem Dock (Hochformat).
+// Kopf, Zielmodus, drei Pfadzeilen mit Upgrade-Taste, Fähigkeit, Stat-Chips und Verkaufen; Beschreibung als Blase daneben.
 import type { UpgradeConfirm } from "../store/settings";
 import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
-import type { PathId, TowerDef } from "@sim/types";
+import type { ModeDef, PathId, TowerDef } from "@sim/types";
+import { ertragProRunde, farmWerte } from "@sim/plantage";
+import { farmRows, rundErtrag } from "./farmInfo";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
 import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
+import { Blase, blasenText, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips, wischen } from "./komponenten";
 import { DMG_NAME } from "./names";
-import { drawTowerIcon, PATH_COLOR } from "../render/towerArt";
-import { button, fmtInt, h } from "./dom";
+import { PATH_VAR } from "../tokens";
+import { turmBild } from "./sprites";
+import { audio } from "../audio";
+import { button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { shapeSvg } from "./coopBar";
 
@@ -27,6 +32,8 @@ export interface PanelActions {
   share?(id: number, on: boolean): void;
   /** Koop: herrenlosen Turm übernehmen (nur Host, 3.2). */
   adopt?(id: number): void;
+  /** Plantage: offenen Geldsack abholen (Teil 3, 4.4). */
+  sack?(id: number): void;
 }
 
 /** Koop-Sicht für das Panel: wer bin ich, bin ich Host, wie sehen die Spieler aus. */
@@ -36,32 +43,45 @@ export interface PanelCoop {
   look(id: string): { name: string; farbe: string; form: PlayerShape } | undefined;
 }
 
-const LOCK_TEXT = "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.";
+const T = TEXTS.ui.panel;
 const PATHS: PathId[] = ["A", "B", "C"];
+/** Unter dieser Breite wird aus den Zielmodus-Segmenten der Pfeilwähler (7.6 Punkt 2). */
+const SCHMAL = 340;
+
+/** Grund der 5/2/0-Regel für einen gesperrten Pfad: schon zwei andere Pfade begonnen, oder ein anderer über Stufe 2. */
+export function sperrGrund(levels: Record<PathId, number>, p: PathId): string {
+  const andere = PATHS.filter((q) => q !== p);
+  return levels[p] === 0 && andere.every((q) => levels[q] > 0) ? T.sperreZwei : T.sperrePfad;
+}
 
 export class TowerPanel {
   readonly el: HTMLElement;
   private body: HTMLElement;
   private view: TowerView | null = null;
   private def: TowerDef | null = null;
-  private side: "left" | "right" = "right";
+  private side: "left" | "right" | "sheet" = "right";
   private key = "";
   private armed: { what: string; until: number } | null = null;
-  private preview: HTMLElement;
+  private blase = new Blase("tp-blase");
+  private blasePfad: PathId | null = null;
+  /** Breite des Panels in Pixeln (Layout); entscheidet über Segmente oder Pfeilwähler. */
+  breite = 380;
+  /** Zuletzt gekaufter Pfad: Der neue Punkt springt auf. */
+  private gekauft: PathId | null = null;
   private abilBtn: HTMLButtonElement | null = null;
   private kerne = 0;
-  /** „i“-Knopf: aktuelle Werte und Beschreibung aufgeklappt. Bleibt für weitere Türme offen. */
-  private infoOpen = false;
   /** Upgrade-Bestätigung (13.5): aus, ab Stufe 4 oder immer. Zweiter Druck (oder Doppelklick) kauft. */
   confirmMode: UpgradeConfirm = "ab4";
   lastPointer: string = "mouse";
   /** Koop-Rechte (12.2); im Solo null. */
   coop: PanelCoop | null = null;
 
-  constructor(private c: Content, private act: PanelActions) {
+  /** Plantage: Teile der Ernte-Zeile, die ohne Neuaufbau nachgeführt werden. */
+  private farmEl: { ring: HTMLElement; text: HTMLElement; chips: Record<"geerntet" | "verdorben" | "bank", HTMLElement>; summe: HTMLElement; wartet: boolean | null; sek: number } | null = null;
+
+  constructor(private c: Content, private act: PanelActions, private mode: ModeDef) {
     this.body = h("div", { class: "tp-body" });
-    this.preview = h("div", { class: "tp-preview" });
-    this.el = h("section", { class: "tpanel", attrs: { "aria-label": "Turm" } }, this.body);
+    this.el = h("section", { class: "tpanel", attrs: { "aria-label": T.titel, "data-scroll": "" } }, this.body);
     this.el.addEventListener("pointerdown", (e) => { this.lastPointer = e.pointerType; e.stopPropagation(); });
     this.el.hidden = true;
   }
@@ -69,22 +89,32 @@ export class TowerPanel {
   get open(): boolean { return !this.el.hidden; }
   get towerId(): number | null { return this.view ? this.view.id : null; }
 
-  show(v: TowerView, side: "left" | "right", kerne: number): void {
+  /** Rechteck des Panels (für Kamera und Meldungen). */
+  rect(): DOMRect { return this.el.getBoundingClientRect(); }
+
+  show(v: TowerView, side: "left" | "right" | "sheet", kerne: number): void {
     const changedTower = !this.view || this.view.id !== v.id;
     this.view = v;
     this.def = this.c.tower.get(v.typ) || null;
     this.kerne = kerne;
-    if (changedTower) this.armed = null;
-    if (this.side !== side || this.el.hidden) {
-      this.side = side;
-      this.el.classList.toggle("left", side === "left");
-      this.el.classList.toggle("right", side === "right");
-    }
-    if (this.el.hidden) { this.el.hidden = false; this.el.classList.remove("pop"); void this.el.offsetWidth; this.el.classList.add("pop"); }
+    if (changedTower) { this.armed = null; this.gekauft = null; this.blaseZu(); this.body.scrollTop = 0; }
+    this.setSide(side);
+    if (this.el.hidden) { this.el.hidden = false; neuStarten(this.el, "rein"); }
     this.render();
   }
 
-  hide(): void { this.el.hidden = true; this.view = null; this.key = ""; this.armed = null; }
+  /** Seite wechseln (auch beim Drehen des Geräts mit offenem Panel). */
+  setSide(side: "left" | "right" | "sheet"): void {
+    this.side = side;
+    for (const k of ["left", "right", "sheet"]) this.el.classList.toggle(k, k === side);
+    this.blaseZu();
+    this.key = "";
+    if (this.view && !this.el.hidden) this.render();
+  }
+
+  hide(): void { this.el.hidden = true; this.view = null; this.key = ""; this.armed = null; this.blaseZu(); }
+
+  dispose(): void { this.blase.dispose(); }
 
   /** Kerne oder Turmwerte haben sich geändert → nur bei Bedarf neu aufbauen. */
   refresh(v: TowerView | undefined, kerne: number): void {
@@ -104,7 +134,59 @@ export class TowerPanel {
     this.abilBtn.classList.toggle("ready", cd <= 0);
     this.abilBtn.classList.toggle("running", active > 0);
     const lab = this.abilBtn.querySelector(".ab-cd");
-    if (lab) lab.textContent = cd > 0 ? Math.ceil(cd) + " s" : active > 0 ? "aktiv" : "bereit";
+    if (lab) { const t = cd > 0 ? fill(T.sekunden, { n: Math.ceil(cd) }) : active > 0 ? T.aktiv : T.bereit; if (lab.textContent !== t) lab.textContent = t; }
+  }
+
+  /** Plantage: „Nächste Banane in 6 s“ mit Fortschrittsring (jedes Frame). `uhr` = Karten-Uhr, null außerhalb der Runde. */
+  tickFarm(uhr: number | null): void {
+    const F = this.farmEl, f = this.view?.farm;
+    if (!F || !f) return;
+    const T = TEXTS.ui.plantage;
+    const rest = uhr === null ? f.intervall : Math.max(0, f.naechste - uhr);
+    F.ring.style.setProperty("--k", uhr === null ? "0" : String(1 - Math.min(1, rest / f.intervall)));
+    const sek = Math.max(1, Math.ceil(rest)), wartet = uhr === null;
+    if (F.wartet === wartet && F.sek === sek) return;
+    F.wartet = wartet; F.sek = sek;
+    F.text.textContent = wartet ? T.wartet : fill(T.naechste, { n: sek });
+    F.ring.classList.toggle("wartet", wartet);
+  }
+
+  /** Laufende Zähler ohne Neuaufbau, damit Zeigen, Halten und Tippen auf Tasten nie abreißen. */
+  private statEl: { k: "huellen" | "schaden" | "kerne"; el: HTMLElement; wert: string }[] = [];
+  private zahlen(v: TowerView): void {
+    for (const z of this.statEl) { const t = fmtInt(v.counters[z.k]); if (t !== z.wert) { z.wert = t; z.el.textContent = t; } }
+  }
+
+  /** Zahlen der Plantage ohne Neuaufbau nachführen, damit ein Tippen auf einen Knopf nie ins Leere geht. */
+  private farmNumbers(v: TowerView): void {
+    const F = this.farmEl, f = v.farm;
+    if (!F || !f) return;
+    for (const k of ["geerntet", "verdorben", "bank"] as const) { const t = fmtInt(f[k]); if (F.chips[k].textContent !== t) F.chips[k].textContent = t; }
+    const sum = fmtInt(v.counters.kerne);
+    if (F.summe.textContent !== sum) F.summe.textContent = sum;
+  }
+
+  /** Zeile statt der Zielmodi: Fortschrittsring, Ertrag, Zähler und ein offener Geldsack. */
+  private farmBlock(v: TowerView, def: TowerDef): { el: HTMLElement; summe: HTMLElement } {
+    const T = TEXTS.ui.plantage, B = this.c.bananen, f = v.farm!;
+    const w = farmWerte(computeStats(def, v.levels));
+    const ertrag = rundErtrag(ertragProRunde(w, this.mode, B.rundenSekunden));
+    const ring = h("span", { class: "tf-ring", html: icon("banane") });
+    const text = h("b", { class: "tf-next" });
+    const chip = (k: "geerntet" | "verdorben" | "bank", ic: string) => {
+      const n = h("b");
+      chips[k] = n;
+      return h("span", { class: "tf-chip tf-" + k }, h("span", { html: icon(ic) }), h("span", { text: T[k] }), n);
+    };
+    const chips = {} as Record<"geerntet" | "verdorben" | "bank", HTMLElement>;
+    const box = h("div", { class: "tp-farm" },
+      h("div", { class: "tf-row" }, ring, text, h("span", { class: "tf-ertrag", html: icon("banane") + `<b>${fill(T.ertrag, { n: fmtInt(ertrag) })}</b>`, title: fill(T.ertragTitel, { sek: B.rundenSekunden }) })),
+      h("div", { class: "tf-chips" }, chip("geerntet", "korb"), chip("verdorben", "faulbanane"), chip("bank", "sparschwein")),
+    );
+    if (f.sack > 0 && this.act.sack) box.append(button("tf-sack", icon("sparschwein") + `<span>${T.sack}</span><b>+${fmtInt(f.sack)}</b>`, () => this.act.sack!(v.id), T.sackTitel));
+    const summe = h("b");
+    this.farmEl = { ring, text, chips, summe, wartet: null, sek: -1 };
+    return { el: box, summe };
   }
 
   private render(): void {
@@ -112,97 +194,60 @@ export class TowerPanel {
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
     const co = this.coop;
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.counters, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.infoOpen, v.owner, v.shared, co ? [co.me, co.host] : 0]);
-    if (key === this.key) return;
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0]);
+    if (key === this.key) { this.farmNumbers(v); this.zahlen(v); return; }
     this.key = key;
-    const b = this.body;
+    this.farmEl = null;
+    this.statEl = [];
+    const b = this.body, scroll = b.scrollTop;
     b.innerHTML = "";
 
-    // Kopf
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = 112;
-    drawTowerIcon(cv.getContext("2d")!, def, 112, v.levels);
-    const close = button("tp-close", icon("schliessen"), () => this.act.close(), "Schließen (Esc)");
-    const info = button("tp-close tp-info-btn" + (this.infoOpen ? " on" : ""), icon("info"), () => { this.infoOpen = !this.infoOpen; this.key = ""; this.render(); }, this.infoOpen ? "Werte ausblenden" : "Werte und Beschreibung");
-    info.setAttribute("aria-expanded", String(this.infoOpen));
-    b.append(h("header", { class: "tp-head" }, cv, h("div", { class: "tp-title" }, h("h2", { text: def.name }), h("p", { text: def.rolle })), info, close));
+    // Kopf: Bild (Tippen zeigt die aktuellen Werte), Name, Rolle, Schichten-Zähler, Werkbuch, Schließen
+    const cv = turmBild(def, 192, v.levels);
+    const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), TEXTS.ui.panel.werte);
+    bild.append(cv, h("span", { class: "tp-bild-i", html: icon("info") }));
+    const close = button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen);
+    const info = this.act.book ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null;
+    const zahl = (k: "huellen" | "schaden" | "kerne") => { const wert = fmtInt(v.counters[k]), el = h("b", { text: wert }); this.statEl.push({ k, el, wert }); return el; };
+    const zaehler = v.farm ? null : h("span", { class: "tp-zaehler", title: T.schichtenTitel, html: icon("schichten") + `<span>${T.schichten}</span>` }, zahl("huellen"));
+    b.append(h("header", { class: "tp-head" }, bild, h("div", { class: "tp-title" }, h("h2", { text: def.name })), info, close, h("div", { class: "tp-sub" }, h("p", { text: def.rolle }), zaehler)));
+    this.el.classList.toggle("schmal", this.breite < SCHMAL);
     const mine = this.mine(v), tune = this.canTune(v);
     if (co) b.append(this.ownerLine(v, co));
-    if (this.infoOpen) {
-      const info = infoBlock(def, v);
-      if (this.act.book) info.append(button("tp-book", icon("buch") + "<span>Im Werkbuch</span>", () => this.act.book!(def.id), "Im Werkbuch nachschlagen (H)"));
-      b.append(info);
-    }
 
-    // Zielmodi
-    if (v.targetModes.length) {
-      const row = h("div", { class: "tp-targets", attrs: { role: "radiogroup", "aria-label": "Zielmodus" } });
-      if (v.targetModes.length > 4) row.classList.add("many");
-      for (const m of v.targetModes) {
-        const btn = button("tp-tgt" + (v.target === m ? " on" : "") + (tune ? "" : " ro"), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); }, fill(tooltip("zielModus"), { name: TARGET_NAME[m], text: TEXTS.tooltips[("ziel_" + m) as "ziel_erster"] ?? "" }));
-        btn.setAttribute("role", "radio");
-        btn.setAttribute("aria-checked", String(v.target === m));
-        row.append(btn);
-      }
-      b.append(row);
-    }
+    // Zielmodus: Segmente, bei schmalem Panel Pfeilwähler; Wischen schaltet in beiden Fällen weiter
+    if (v.targetModes.length) b.append(this.zielWahl(v, tune));
 
-    // Pfade
+    const ernte = v.farm ? this.farmBlock(v, def) : null;
+    if (ernte) b.append(ernte.el);
+
+    // Drei Pfadzeilen: links Abzeichen, Name, Punkte, Status; rechts die Upgrade-Taste
     const paths = h("div", { class: "tp-paths" });
-    for (const p of PATHS) {
-      const lv = v.levels[p];
-      const next = v.next[p];
-      const ups = def.pfade[p];
-      const chain = h("div", { class: "tp-chain" });
-      for (let i = 1; i <= 5; i++) {
-        const st = i <= lv ? "got" : next && i === lv + 1 ? (next.ok ? "next" : "lock") : "later";
-        chain.append(h("i", { class: "pip " + st, title: ups[i - 1]?.name || "" }));
-      }
-      let actionEl: HTMLElement;
-      if (!next) {
-        actionEl = h("div", { class: "tp-up max", html: icon("stern") + "<span>Voll ausgebaut</span>" });
-      } else if (!next.ok) {
-        actionEl = button("tp-up locked", icon("schloss") + "<span>Gesperrt</span>", () => this.act.toast(LOCK_TEXT), LOCK_TEXT);
-      } else if (!tune) {
-        const up = ups[lv];
-        actionEl = button("tp-up foreign", `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${esc(up.name)}</span><span class="tp-up-price">${icon("schloss")}<b>${fmtInt(next.price)}</b></span>`, () => this.act.toast(this.notYours(v)), this.notYours(v));
-      } else {
-        const up = ups[lv];
-        const poor = this.kerne < next.price;
-        const armedHere = armedKey === "up" + p;
-        const unlocks = lv + 1 === 4 && !v.abilityUnlocked;
-        actionEl = button("tp-up" + (poor ? " poor" : "") + (armedHere ? " armed" : ""),
-          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? (this.lastPointer === "mouse" ? "Nochmal klicken zum Kaufen" : "Nochmal tippen zum Kaufen") : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
-          () => this.tryUpgrade(p, lv + 1),
-          `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})`);
-        actionEl.addEventListener("pointerenter", () => this.showPreview(p));
-        actionEl.addEventListener("focus", () => this.showPreview(p));
-        if (unlocks) actionEl.append(h("span", { class: "tp-unlock", html: icon("faehigkeit") + "Schaltet Fähigkeit frei" }));
-      }
-      paths.append(h("div", { class: "tp-path", attrs: { "data-p": p }, style: { "--pc": PATH_COLOR[p] } as Record<string, string> },
-        h("div", { class: "tp-path-head" }, h("b", { class: "tp-path-id", text: p }), h("span", { text: def.pfadNamen[p] }), chain),
-        actionEl));
-    }
+    for (const p of PATHS) paths.append(this.pfadZeile(v, def, p, tune, armedKey === "up" + p));
     b.append(paths);
-    this.preview.innerHTML = "";
-    b.append(this.preview);
-    const first = PATHS.find((p) => v.next[p]?.ok);
-    if (first) this.showPreview(first);
+    this.gekauft = null;
 
-    // Fähigkeit + Verkaufen
-    const foot = h("div", { class: "tp-foot" });
+    // Fähigkeit
     this.abilBtn = null;
     if (v.abilityUnlocked && mine) {
-      this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}<span><b>${esc(def.aktiv.name)}</b><small class="ab-cd">bereit</small></span>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
-      foot.append(this.abilBtn);
+      this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}<span><small>${T.faehigkeit}</small><b>${esc(def.aktiv.name)}</b></span><em class="ab-cd">${T.bereit}</em>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
+      b.append(this.abilBtn);
     }
-    const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C);
-    const sellArmed = armedKey === "sell";
-    const sell = button("tp-sell" + (sellArmed ? " armed" : ""), icon("verkaufen") + `<span>${sellArmed ? "Wirklich?" : "Verkaufen"}</span><b>+${fmtInt(v.sell)}</b>`, () => {
-      if (maxTier >= 4 && !sellArmed) { this.arm("sell"); return; }
-      this.act.sell(v.id);
-    }, tooltip("verkaufen"));
-    if (mine) foot.append(sell);
+
+    // Fuß: Stat-Chips, Verkaufen, Koop-Tasten
+    const foot = h("div", { class: "tp-foot" });
+    const chip = (ic: string, k: "huellen" | "schaden" | "kerne", titel: string) => h("span", { class: "stat-chip", title: titel, html: icon(ic) + `<span class="sr-only">${titel}</span>` }, zahl(k));
+    const stats = h("div", { class: "tp-stats" });
+    if (ernte) stats.append(h("span", { class: "stat-chip", title: TEXTS.ui.plantage.summe, html: icon("banane") }, ernte.summe));
+    else stats.append(chip("schichten", "huellen", T.schichtenTitel), chip("schaden", "schaden", T.schadenTitel), chip("banane", "kerne", T.bananenTitel));
+    foot.append(stats);
+    if (mine) {
+      const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C), sellArmed = armedKey === "sell";
+      foot.append(button("tp-sell" + (sellArmed ? " armed" : ""), `<span>${sellArmed ? T.sicher : T.verkaufen}</span><b>+${fmtInt(v.sell)}</b>${icon("banane")}`, () => {
+        if (maxTier >= 4 && !(this.armed?.what === "sell" && this.armed.until > performance.now())) { this.arm("sell"); return; }
+        this.act.sell(v.id);
+      }, tooltip("verkaufen")));
+    }
     if (co && mine && this.act.share) {
       const sh = button("tp-share" + (v.shared ? " on" : ""), `<i class="sw"></i><span>Mitspieler dürfen helfen</span>`, () => this.act.share!(v.id, !v.shared), "Mitspieler dürfen hier Upgrades mit eigenem Geld kaufen und den Zielmodus ändern");
       sh.setAttribute("role", "switch");
@@ -213,12 +258,104 @@ export class TowerPanel {
       if (co.host && this.act.adopt) foot.append(button("tp-adopt", icon("krone") + "<span>Übernehmen</span>", () => this.act.adopt!(v.id), "Herrenlosen Turm übernehmen"));
       else foot.append(h("p", { class: "tp-note", text: "Der Host kann diesen Turm übernehmen." }));
     }
-    if (foot.childElementCount) b.append(foot);
-    b.append(h("div", { class: "tp-stats" },
-      h("span", { html: `Hüllen <b>${fmtInt(v.counters.huellen)}</b>` }),
-      h("span", { html: `Schaden <b>${fmtInt(v.counters.schaden)}</b>` }),
-      h("span", { html: `${icon("kern")}<b>${fmtInt(v.counters.kerne)}</b>` }),
-    ));
+    b.append(foot);
+    b.scrollTop = scroll;
+    if (ernte) this.farmNumbers(v);
+    if (armedKey.startsWith("up")) this.zeigePfad(armedKey.slice(2) as PathId);
+  }
+
+  private zielWahl(v: TowerView, tune: boolean): HTMLElement {
+    const setze = (m: TargetMode) => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); };
+    const weiter = (d: 1 | -1) => { const l = v.targetModes, i = Math.max(0, l.indexOf(v.target)); setze(l[(i + d + l.length) % l.length]); };
+    if (this.breite < SCHMAL) {
+      const el = pfeilwaehler(icon(v.target) + `<b>${TARGET_NAME[v.target]}</b>`, weiter, T.ziel);
+      el.classList.add("tp-targets", "eng");
+      return el;
+    }
+    const row = h("div", { class: "tp-targets" + (v.targetModes.length > 4 ? " many" : ""), attrs: { role: "radiogroup", "aria-label": T.ziel } });
+    for (const m of v.targetModes) {
+      const btn = button("tp-tgt" + (v.target === m ? " on" : "") + (tune ? "" : " ro"), icon(m) + `<span>${TARGET_NAME[m]}</span>`, () => { if (!row.dataset.gewischt) setze(m); }, fill(tooltip("zielModus"), { name: TARGET_NAME[m], text: tooltip(`ziel_${m}` as keyof typeof TEXTS["tooltips"]) }));
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(v.target === m));
+      row.append(btn);
+    }
+    wischen(row, weiter);
+    return row;
+  }
+
+  private pfadZeile(v: TowerView, def: TowerDef, p: PathId, tune: boolean, armed: boolean): HTMLElement {
+    const lv = v.levels[p], next = v.next[p], ups = def.pfade[p], up = ups[lv];
+    const punkte = pips(p, lv, !next ? "keine" : next.ok ? "offen" : "gesperrt", (i) => ups[i - 1]?.name || "");
+    if (this.gekauft === p && lv > 0) punkte.children[lv - 1]?.classList.add("neu");
+    const preis = next ? `<span class="tp-up-price">${icon("banane")}<b>${fmtInt(next.price)}</b></span>` : "";
+    let taste: HTMLElement;
+    if (!next) {
+      taste = h("div", { class: "tp-up max", html: icon("haken", "tp-up-ic") + `<span class="tp-up-name">${T.max}</span>` });
+    } else if (!next.ok) {
+      const grund = sperrGrund(v.levels, p);
+      taste = button("tp-up locked", icon("schloss", "tp-up-ic") + `<span class="tp-up-name">${grund}</span>`, () => { this.wackeln(p); this.zeigeSperre(p, grund); }, grund);
+    } else if (!tune) {
+      taste = button("tp-up foreign", `${icon("schloss", "tp-up-ic")}<span class="tp-up-name">${esc(up.name)}</span>${preis}`, () => this.act.toast(this.notYours(v)), up.name);
+    } else {
+      const poor = this.kerne < next.price, funke = lv + 1 === 4 && !v.abilityUnlocked;
+      taste = button("tp-up" + (poor ? " poor" : "") + (armed ? " armed" : "") + (lv + 1 === 5 ? " fuenf" : ""),
+        `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armed ? T.kaufen : esc(up.name)}</span>${preis}${funke ? `<span class="tp-funke" title="${T.schaltetFrei}">${icon("funke")}</span>` : ""}`,
+        () => this.tryUpgrade(p, lv + 1));
+      taste.setAttribute("aria-label", `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})${funke ? ". " + T.schaltetFrei : ""}`);
+      taste.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.zeigePfad(p); });
+      taste.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !this.armed) this.blaseZu(); });
+      taste.addEventListener("focus", () => { if (taste.matches(":focus-visible")) this.zeigePfad(p); });
+      taste.addEventListener("blur", () => { if (!this.armed) this.blaseZu(); });
+      gedrueckthalten(taste, () => this.zeigePfad(p), () => this.blaseZu());
+    }
+    const status = lv === 0 ? T.leer : ups[lv - 1].name;
+    return h("div", { class: "tp-path" + (next && !next.ok ? " zu" : ""), attrs: { "data-p": p }, style: { "--pc": PATH_VAR[p] } as Record<string, string> },
+      h("div", { class: "tp-path-head" }, pfadAbzeichen(p), h("div", { class: "tp-path-text" }, h("b", { text: def.pfadNamen[p] }), punkte, h("small", { text: status }))),
+      taste);
+  }
+
+  private tasteVon(p: PathId): HTMLElement | null { return this.body.querySelector(`.tp-path[data-p="${p}"] .tp-up`); }
+
+  private wackeln(p: PathId): void {
+    const el = this.tasteVon(p);
+    if (el) { neuStarten(el, "schuettel"); }
+  }
+
+  /** Blase neben dem Panel (Querformat) bzw. über dem Sheet (Hochformat). */
+  private zeigeBlase(anker: HTMLElement, inhalt: HTMLElement[]): void {
+    const a = anker.getBoundingClientRect(), p = this.el.getBoundingClientRect();
+    const r = this.side === "sheet" ? new DOMRect(a.left, p.top, a.width, p.height) : new DOMRect(p.left, a.top, p.width, a.height);
+    this.blase.zeige(r, this.side === "sheet" ? "oben" : this.side === "left" ? "rechts" : "links", inhalt);
+  }
+  private blaseZu(): void { this.blase.zu(); this.blasePfad = null; }
+
+  private zeigePfad(p: PathId): void {
+    const v = this.view, def = this.def, taste = this.tasteVon(p);
+    if (!v || !def || !taste) return;
+    const lv = v.levels[p], up = def.pfade[p][lv];
+    if (!up) return;
+    const rows = statDiff(def, v.levels, { ...v.levels, [p]: lv + 1 });
+    // Mit Werteliste ohne die Klammer im Text: Die Liste zeigt die Änderung für genau diesen Turm (alle Pfade eingerechnet).
+    const inhalt = blasenText(up.name, rows.length ? upgradeBaseText(up.text) : up.text, rows, icon(up.icon));
+    inhalt.unshift(h("small", { class: "bs-stufe", text: fill(T.stufe, { pfad: p, n: lv + 1 }) }));
+    if (lv + 1 === 4 && !v.abilityUnlocked) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") + `<span>${T.schaltetFrei}: <b>${esc(def.aktiv.name)}</b></span>` }));
+    this.zeigeBlase(taste, inhalt);
+    this.blasePfad = p;
+  }
+
+  private zeigeSperre(p: PathId, grund: string): void {
+    audio.play("ui_gesperrt");
+    const el = this.tasteVon(p);
+    if (!el) return;
+    this.zeigeBlase(el, blasenText(grund, T.sperreText, [], icon("schloss")));
+    this.blasePfad = p;
+    setTimeout(() => { if (this.blasePfad === p && !this.armed) this.blaseZu(); }, 2600);
+  }
+
+  private zeigeWerte(anker: HTMLElement): void {
+    if (!this.view || !this.def) return;
+    this.zeigeBlase(anker, infoBlock(this.def, this.view));
+    this.blasePfad = null;
   }
 
   /** Eigener Turm (im Solo immer). */
@@ -240,10 +377,11 @@ export class TowerPanel {
   }
 
   private arm(what: string): void {
-    this.armed = { what, until: performance.now() + 3000 };
+    const ms = what === "sell" ? 2000 : 3000;
+    this.armed = { what, until: performance.now() + ms };
     this.key = "";
     this.render();
-    setTimeout(() => { if (this.armed && this.armed.what === what && this.armed.until <= performance.now() + 5) { this.armed = null; this.key = ""; if (this.view) this.render(); } }, 3050);
+    setTimeout(() => { if (this.armed && this.armed.what === what && this.armed.until <= performance.now() + 5) { this.armed = null; this.key = ""; this.blaseZu(); if (this.view) this.render(); } }, ms + 50);
   }
 
   tryUpgrade(p: PathId, stufe: number): void {
@@ -252,11 +390,13 @@ export class TowerPanel {
     if (!this.canTune(v)) { this.act.toast(this.notYours(v)); return; }
     const next = v.next[p];
     if (!next) return;
-    if (!next.ok) { this.act.toast(LOCK_TEXT); return; }
+    if (!next.ok) { this.wackeln(p); this.zeigeSperre(p, sperrGrund(v.levels, p)); return; }
     const needConfirm = this.confirmMode === "immer" || (this.confirmMode === "ab4" && stufe >= 4);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "up" + p;
     if (needConfirm && !armedHere) { this.arm("up" + p); return; }
     this.armed = null;
+    if (this.kerne < next.price) this.wackeln(p);
+    else { this.gekauft = p; this.blaseZu(); }
     this.act.upgrade(v.id, p);
   }
 
@@ -270,28 +410,6 @@ export class TowerPanel {
     if (maxTier >= 4 && !armedHere) { this.arm("sell"); this.act.toast(meldung("verkaufBestaetigen")); return; }
     this.act.sell(v.id);
   }
-
-  private showPreview(p: PathId): void {
-    const v = this.view, def = this.def;
-    if (!v || !def) return;
-    const lv = v.levels[p];
-    const up = def.pfade[p][lv];
-    if (!up) return;
-    const after = { ...v.levels, [p]: lv + 1 };
-    const rows = statDiff(def, v.levels, after);
-    this.preview.innerHTML = "";
-    this.preview.style.setProperty("--pc", PATH_COLOR[p]);
-    this.preview.append(
-      h("div", { class: "pv-name", html: `${icon(up.icon, "pv-ic")}<b>${p}${lv + 1}</b> ${esc(up.name)}` }),
-      // Mit Vorschau-Liste ohne die Klammer: die Liste zeigt die Änderung für genau diesen Turm (alle Pfade eingerechnet).
-      h("p", { class: "pv-text", text: rows.length ? upgradeBaseText(up.text) : up.text }),
-    );
-    if (rows.length) {
-      const ul = h("ul", { class: "pv-diff" });
-      for (const r of rows) ul.append(h("li", { html: `${esc(r.label)} <span>${esc(r.vorher)}</span> → <b>${esc(r.nachher)}</b>` }));
-      this.preview.append(ul);
-    }
-  }
 }
 
 function esc(s: string): string {
@@ -301,9 +419,11 @@ function esc(s: string): string {
 const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
 
 /** Aktuelle Werte mit allen gekauften Upgrades, dazu die Beschreibung. */
-function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
+function infoBlock(def: TowerDef, v: TowerView): HTMLElement[] {
   const s = computeStats(def, v.levels);
   const rows: [string, string, string][] = [];
+  const kopf = (grid: HTMLElement) => [h("div", { class: "bs-name" }, h("b", { text: T.werte })), grid, h("p", { class: "bs-text", text: def.beschreibung })];
+  if (v.farm) return kopf(infoGrid(farmRows(farmWerte(computeStats(def, v.levels)), v.range)));
   if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
   if (v.support) rows.push(["reichweite", "Aura", num(v.aura)]);
   else rows.push(["reichweite", "Reichweite", num(v.range)]);
@@ -314,8 +434,9 @@ function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
   if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
   rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
   rows.push(["getarnt", "Getarnte", v.detects ? "sieht" : "sieht nicht"]);
-  return h("div", { class: "tp-info" },
-    h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val })))),
-    h("p", { text: def.beschreibung }),
-  );
+  return kopf(infoGrid(rows));
+}
+
+function infoGrid(rows: [string, string, string][]): HTMLElement {
+  return h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val }))));
 }

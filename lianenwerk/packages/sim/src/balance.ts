@@ -16,7 +16,7 @@ export function gpOfType(c: Content, id: string): number {
   const hit = cache.get(id);
   if (hit !== undefined) return hit;
   const e = c.enemy.get(id);
-  if (!e) throw new Error("Unbekannter Rostling " + id);
+  if (!e) throw new Error("Unbekannter Ballon " + id);
   const g = c.balance.gp;
   let v = e.huelleHp * (1 + g.tempoGewicht * (e.tempo - 1));
   for (const k of e.kinder) v += k.anzahl * gpOfType(c, k.id);
@@ -103,7 +103,7 @@ export function towerPrice(t: TowerDef, mode: ModeDef): number {
 
 /** Preis eines Upgrades (5.6). stufe = 1..5 */
 export function upgradePrice(c: Content, t: TowerDef, path: PathId, stufe: number, mode: ModeDef): number {
-  return round5(t.kosten * c.balance.tierFaktor[stufe - 1] * t.pfadFaktor[path] * mode.kostenFaktor);
+  return round5((t.upgradeKostenBasis ?? t.kosten) * c.balance.tierFaktor[stufe - 1] * t.pfadFaktor[path] * mode.kostenFaktor);
 }
 
 /** Verkaufserlös aus investierten Kernen. */

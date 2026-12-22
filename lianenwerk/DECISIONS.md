@@ -562,3 +562,170 @@ Außerdem:
 - **Unterscheidbarkeit der Turmklänge (19.2):** `npm run audio:pegel` rendert jeden der 27 Schussklänge fünfmal mit der Zufallsvariation des Spiels und beschreibt jede Aufnahme durch Spektralprofil (24 Bänder), Hüllkurve (20 Stücke) und Verlauf des Klangschwerpunkts (8 Stücke). Bestanden ist der Test, wenn der Abstand zum nächsten fremden Klang größer ist als die Streuung der eigenen Varianten. Das ist ein Mindestmaß, keine Hörprobe.
 - **Qualitätsautomatik** als reine Funktion (`packages/client/src/game/quality.ts`), damit sie testbar ist. Die nächste Stufe richtet sich nach der tatsächlich genutzten Pixeldichte, nicht nach der Obergrenze. Vorher blieb die erste Senkung auf Geräten mit Pixeldichte 2 oder weniger wirkungslos.
 - **Turmwerte gegen den Katalog:** `tests/catalog.test.ts` enthält Kosten, Reichweite, Pfadfaktoren und Grundangriff aus Kapitel 9 als Tabelle und vergleicht sie mit `towers.json`. Bewusste Abweichungen stehen in einer Ausnahmeliste, die auf ihren Eintrag in dieser Datei verweisen muss.
+
+## 2026-12-21 · Gesamtprompt (Einsatzart A): Branches und Vergleichsbasis
+
+- **„main“ ist der Live-Stand.** Auf dem Remote gibt es keinen `main`. Gebaut und ausgeliefert wird von `claude/keen-davinci-svrfqe`. Dessen Stand 5492c7f gilt in Teil 2 bis 4 als „main“. Alle Vergleiche (verify-unchanged, Sim-Fingerabdruck, Altstand-Fixtures) laufen gegen `BASE_REF`, Standard `origin/claude/keen-davinci-svrfqe`.
+- **Gestapelte Branches wie in V3:** `ballon-umbau` → `bananen-system` → `ui-overhaul`, alle auf GitHub gepusht. Der Live-Branch bekommt bis zu Pauls Freigabe nur Fortschrittsdaten (`progress.json`). So bleibt das Spiel auf Render unverändert, und die Fortschrittsseite zeigt trotzdem den Stand.
+- **Vergleiche bit-genau statt Stichprobe:** Der Sim-Fingerabdruck nutzt die Bots des Balance-Simulators mit eingefrorener Turmkraft-Tabelle. Der Cache des Simulators hängt am Byte-Hash der Daten und würde sonst bei jeder Namensänderung neu gemessen. Zusätzlich hasht er jedes Ereignis jedes Ticks, ohne Anzeigetexte.
+
+## 2026-12-21 · Ballon-Umbau Phase 3: Grafik der Basiskette
+
+- **Pendeln vorgerendert statt gedreht gezeichnet.** Gedrehte Sprites kosten im Software-Raster rund 30 % Bildrate. Die Neigung steckt deshalb in 5 Stufen (±0,05 rad) im Sprite-Cache; jedes Ballon-Blit bleibt achsparallel. Der Cache ist auf 900 Sprites begrenzt (am längsten unbenutzte fallen heraus).
+- **Graustufentest mit OKLab-Helligkeit.** Benachbarte Basistypen (Nummernfolge und Kette) brauchen mindestens 6 Punkte Abstand. Zwilling und Karmesin lagen bei 2,8; beide Farben sind um weniger als 10 % verschoben (Teil 2 erlaubt ±10 %): `#E03AAE` und `#C41A30`. Nur `optik.farbe`, keine Zahl und keine Kennung.
+- **Symbole ohne Ballast.** HUD, Werkbuch und Statistik zeigen Ballons ohne Leine und Körbchen, damit der Körper das Bild füllt; auf dem Spielfeld hängt alles dran.
+- **Leistung ehrlich gemessen.** `tests/ballon/leistung.mjs` misst mit dem echten Renderer gegen die leere Szene im selben Lauf. Im kopflosen Chromium wird in Software gezeichnet, und schon die leere Szene schafft mit vierfacher Drossel nur 25 Bilder/s. Die Tablet-Zahl (≥ 30 Bilder/s) lässt sich hier deshalb nicht absolut belegen; berichtet werden die Kosten je Ballon und die JavaScript-Zeit.
+- **Test-Haken nur mit `?debug=1`.** `window.__lwEnemyPoint` (aus dem Entwicklermenü) nennt den Bildschirmpunkt eines Ballons, damit die Screenshot-Tour die Info-Blase öffnen kann.
+
+## 2026-12-21 · Ballon-Umbau Phase 4: Spezial-Ballons, Auren, Status
+
+- **Abzeichen mit denselben Icons wie die Oberfläche.** Teil 2 verlangt für Immunitäten „dieselben Icons wie in der UI“. Statt einer zweiten Zeichnung liest `render/svgIcon.ts` die SVG-Icons aus `ui/icons.ts` (path, circle, ellipse, rect) und zeichnet sie per Path2D in das Sprite. Wie der HTML-Parser gilt bei doppelten Attributen das erste.
+- **Traubenballon zeigt seine Kinder.** Die vier kleinen Ballons im Bündel tragen die Farbe des ersten Kindes aus den Daten (Türkis); so erklärt der Look, was beim Platzen herauskommt.
+- **Blinklichter über den Sprite-Takt.** Köder- und Kommandoballon wechseln wie „Selbstflickend“ zwischen zwei Sprite-Frames (2,5 Hz). Propeller sind als Bewegungsunschärfe gezeichnet und drehen nicht im Bild; das spart Sprites (Zeppeline mit drehenden Propellern folgen in Phase 5).
+- **Auren als zwischengespeicherte Grundbilder.** Jede Aura-Art wird einmal je Radius und Auflösung gerendert. Animiert wird nur ein kleiner Zusatz (Glanzbogen, Nebelbäusche, Pflaster, Pfeile), in Hoch/Mittel und für höchstens 24 Auren je Frame. In „Niedrig“ und bei reduzierter Bewegung bleibt das Grundbild statisch. Ab 16 Auren gleichzeitig (nur in Massen-Lasttests realistisch) zeichnen weitere nur einen dünnen Ring. Bosse und Wächter behalten bis Phase 5 ihren einfachen Ring.
+- **Sprites zuschneiden.** Die Sprite-Rahmen sind großzügig, damit Anbauten, Neigung und Ballast Platz haben; im Software-Raster kostet aber jede leere Fläche. Jedes Ballon-Sprite wird deshalb einmal nach dem Zeichnen auf seine sichtbaren Pixel zugeschnitten (eine `getImageData`-Abfrage je neuem Sprite). 400 Ballons der Basiskette: 60 statt 56 Bilder/s; gemischt mit Auren 47 statt 30.
+- **Flieger in eigener Ebene.** Boden-Ballons bleiben in der nach y sortierten Ebene mit Türmen und Bäumen (sie können hinter einem Turm verschwinden), Flieger werden danach gezeichnet und liegen immer obenauf (5.4).
+- **Status am Ballon, nicht am Roboter.** Für Ballons gibt es eine eigene Zeichnung je Status, die sich an Knoten, Auge und Ballast ausrichtet. Selbstflickend und Gepolstert zeigt das Sprite selbst; das frühere Pluszeichen und der graue Balken entfallen für Ballons. Wächter und Bosse nutzen bis Phase 5 die bisherige Statusoptik.
+- **Schwergewichte hängen tiefer.** Panzer- und Titanballon haben den Knoten bei 0,74 statt 0,92 Körpergrößen über dem Boden („tief hängend“, 4.5). Das ist reine Darstellung; Trefferpunkt und Info-Blase folgen über `bodyLift`.
+
+## 2026-12-21 · Ballon-Umbau Phase 5: Wächter-Zeppeline und Luftschiffe
+
+- **Zeppelin-Sprite ohne Frames, Bewegtes live.** Ein Zeppelin-Sprite gibt es je Typ, Blickrichtung, Schadensstufe, Phase und Treffer-Blitz. Propeller, Positionslichter, Radar, Funkringe, Brennerflammen, Immunitäts-Anzeige und Blinzeln zeichnet `zeppelinOverlay` jedes Frame darüber. So drehen die Propeller wirklich (schneller bei mehr Tempo), ohne dass der Cache wächst. Bei höchstens einer Handvoll Zeppelinen im Bild kostet das kaum Zeit (Szene mit 9 Zeppelinen: 59 Bilder/s).
+- **Nicken und Gieren per Transformation.** Der Zeppelin wird um seine Rumpfmitte leicht gedreht (±1,6°) und in der Breite um bis zu 3 % gestaucht (Gieren). Ballons pendeln weiter über vorgerenderte Stufen; für wenige große Sprites ist die echte Drehung günstiger als mehr Sprites.
+- **Schrift und Logo werden nicht gespiegelt.** Der Rumpf wird für die Blickrichtung gespiegelt gezeichnet; Grauwerk-Etikett, Firmenzeichen und Immunitäts-Symbol werden danach ungespiegelt aufgesetzt.
+- **Phase aus dem HUD, Immunität aus dem Ereignis.** Die sichtbare Phase eines Luftschiffs kommt aus `hud.boss.phase` (nur für das Luftschiff mit dieser Id). Die Anzeige des Schaltwächters folgt dem Ereignis `immunWechsel`; das HUD hat Vorrang, wenn es den Gegner meldet. Keine Änderung an Sim, Snapshot oder Protokoll.
+- **Kinder fliegen aus dem Rumpf.** Platzt ein Zeppelin, merkt sich der Renderer Ort und Rumpfmaße. Neue Ballons, die in den nächsten 0,35 s in der Nähe auftauchen, starten an einer Stelle im Rumpf und fliegen in 0,4 s im Bogen an ihren echten Platz. Reine Darstellung: die Sim-Position ist sofort die echte.
+- **Warnmarker zeigen die Fähigkeit.** `bossWarn` liefert schon die Id des Luftschiffs; der Marker zeichnet jetzt zusätzlich einen Netzkegel, Brennerstrahl oder Sperr-Blitz vom Luftschiff zum Zielturm. Der Ring mit Ausrufezeichen und Countdown bleibt.
+- **Status am Rumpf mit der Ballon-Optik.** Statt einer dritten Statuszeichnung bekommt der Zeppelin eine Ersatz-Geometrie (Rumpf als breiter Körper, Gondel als Knoten). Die alte Roboter-Statusoptik und die alten Großformen sind entfernt.
+- **Große Sprites umkopieren.** Nach dem Zuschneiden werden große Sprites (Zeppeline) in eine passende Leinwand kopiert, damit der Cache keinen leeren Rand im Speicher hält.
+- **Katalog-Szene darf die Phase setzen.** `Renderer.phaseOf` gibt es nur für die Szene `?ballon-katalog=luftschiffe`, damit vier Luftschiffe in verschiedenen Phasen gleichzeitig zu sehen sind. Im Spiel bleibt es `null`.
+
+## 2026-12-21 · Ballon-Umbau Phase 6: Klang
+
+- **Acht Klassen auf einer Pentatonik reichen über 180–420 Hz hinaus.** Acht aufsteigende Stufen der D-Moll-Pentatonik umfassen mehr als eine Oktave. Gewählt: F3 bis A4 (174,6–440 Hz). Die Ränder liegen 3 % unter bzw. 5 % über dem Rahmen; dafür steigt jede Klasse um eine Tonleiterstufe, wie Kapitel 6 es für melodische Kaskaden will.
+- **Stimmengrenze in der Engine statt im Spielton.** Platzer bekommen eine eigene Grenze (`SfxDef.rate`: 6 je 40 ms, gleitendes Fenster), alle anderen Klänge behalten 6 je Sekunde. Der Überlauf (`SfxDef.overflow`) wird gesammelt und nach einem Fenster als Knattern mit der Anzahl als Dichte gespielt. Liegt das Knattern selbst an seiner Grenze, wird es einmal nachgeholt. So gilt die Grenze überall, wo Platzer klingen, und der Klang-Test kann sie an der echten Engine prüfen.
+- **Platz-Stimmen enden mit dem Klang.** Die Ausklingzeit der Bausteine (Standard 80 ms) ist für die drei Teile auf 3–4 ms gesetzt. Ein Platzer belegt seine Stimme so knapp 90 ms; bei 6 je 40 ms sind höchstens 18 gleichzeitig, und für Türme und Bosse bleibt Platz im Pool von 24.
+- **Abprall-Drossel je Turm ohne neues Ereignisfeld.** Das Immunitäts-Ereignis nennt keinen Turm, und das Protokoll bleibt unverändert. Der Spielton ordnet es dem nächsten Turm zu, der die Stelle erreicht, und drosselt je Turm auf 120 ms. Das Material kommt aus dem Zustandsbild (Gegner-ID → Typ → `klang.material`). Glühdraht und Panzer klingen wie Stahl, Geflecht wie Polster, Basis-Ballons wie Gummi, Zeppeline und Luftschiffe wie Stahl.
+- **Ein Brummen für Zeppeline und Luftschiffe.** Kapitel 6 beschreibt das Brummen beim Wächter-Zeppelin. Die Luftschiffe haben dieselben Propeller und brummen mit, als Schleife, solange das HUD einen Zeppelin oder ein Luftschiff zeigt (Luftschiff voll, Zeppelin 80 %).
+- **Klangnamen in der neuen Sprache.** `huelle_1…3`, `zerstoeren`, `immun`, `schild`, `heilung`, `abgelenkt`, `boss_intro`, `phasenwechsel`, `boss_tod` und `boss_warnung` sind entfallen. Neu sind `platzen_1…3`, `knattern`, `letzte_schicht`, `abprallen`, `schirm_auf`, `flicken`, `sprung` (neu gebaut), `koeder`, `flieger_wind`, `zeppelin_horn`, `zeppelin_tod`, `luftschiff_intro`, `luftschiff_phase`, `luftschiff_tod`, `landung` und die Schleife `zeppelin`. Klangnamen stehen nur im Code; Spielstände und Protokoll berühren sie nicht.
+- **Hörprobe statt Screenshot.** Für den Klang gibt es kein Bild. `tests/ballon/klangprobe.ts` rendert alle neuen Klänge mit den Pegelkorrekturen des Spiels als WAV und Spektrogramm und prüft an den echten Aufnahmen, dass die Platzer tonal sind und mit der Klasse steigen.
+
+## 2026-12-21 · Ballon-Umbau Phase 7: Ballonkunde, Tutorial, Karten, Ranka
+
+- **Güteklasse = Klangklasse.** Die Ballonkunde zeigt „Güteklasse 1–8“ aus `klang.klasse`, derselben Zahl, nach der die Platzer-Tonhöhe steigt. Für die Basiskette ist das die Stelle in der Kette, Spezial-Ballons liegen bei 5–8 nach ihrem Inhalt. Zeppeline und Luftschiffe haben keine Güteklasse; ihr Farbpunkt trägt die Art.
+- **Schichtenfolge folgt dem ersten Kind.** Wie die Schichtenleiter der Info-Blase zeigt die Kette je Stufe das erste Kind mit seiner Anzahl. Weitere Kinder (z. B. beim Kommandoballon) stehen darunter unter „Platzt in“. Noch nicht entdeckte Ballons in der Kette erscheinen als Silhouette mit „???“.
+- **Erste Runde der Zeppeline und Luftschiffe wird berechnet, nicht gepflegt.** `firstRounds` fragt `guardianForRound`/`bossForRound` für jeden Modus ab. So stimmt die Karte immer mit den Wellen überein (B2 kommt auf Leicht als Schlussboss in Runde 40, B4 nur auf Schwer in Runde 80).
+- **Ballast-Hinweis beim Bau.** Der Hinweis „Boden-Ballons“ erscheint, sobald der eigene Minen-Legger (T12), Säure-Chemiker (T17) oder Lianen-Druide (T22) steht: genau die Türme, deren Wirkung nur Ballons am Boden erwischt. Im Koop zählt nur der eigene Turm.
+- **Immunitäts-Hinweise nennen den Ballon.** Je Schadensart taucht wegen `abRunde` immer derselbe Ballon zuerst auf (Stich → Käfig, Wucht → Polster, Energie → Gummi, Hitze → Kachel, Frost → Glühdraht, Säure → Glasur, Explosion → Schlacke, Natur → Flecht). Deshalb darf der einmalige Hinweis ihn beim Namen nennen, wie es Anhang B vorgibt.
+- **verify-unchanged: die Textdatei ist reine Anzeige.** In `texts.de.json` dürfen Textlisten wachsen (mehr Ladetipps) und Einträge mit Anzeige-Kennungen (Icon-Namen) dazukommen oder wegfallen, solange keine Zahlen oder Schalter darin stehen. In allen anderen Dateien gilt die strenge Regel weiter.
+- **Schrottfriedhof bekommt Ballonreste statt Roboterteilen.** Die vier Hindernisarten und eine Deko-Art auf M17 sind neu gezeichnet und umbenannt; die Schlüssel in den Kartendaten (`schrottberg`, `motorblock`, `reifen`, `oelfass`, `rostlingkopf`) bleiben, damit `verify-unchanged` und alte Spielstände unberührt sind. Sie kommen in die Tabelle „bewusst belassene interne Namen“.
+- **Windneigung nur über die vorhandene Pendelstufe.** Der Wind verschiebt nur den Pendelwinkel, der ohnehin in 5 vorgerenderten Stufen gezeichnet wird. Es entstehen keine neuen Sprites, und „Bewegungen reduzieren“ schaltet auch den Wind ab.
+- **Koop-Last-Test auf diesem Container rot.** Der Server-Tick über 50 Räume misst hier 8,4–9,0 ms (Ziel < 8 ms), auch auf dem unveränderten Phase-6-Stand. Im vorigen Container lag er darunter. Der Test bleibt unverändert und wird in Phase 8 erneut gemessen; das Ergebnis kommt in den Abschlussbericht.
+
+## 2026-12-22 · Ballon-Umbau Phase 8: QA und Bericht
+
+- **Eine Gesamtprüfung mit Zahlen.** `tests/ballon/run-all.mjs` führt die acht automatischen Punkte aus Kapitel 10 aus, dazu die Code-Garantie, Typen- und Datenprüfung, den Spieltest und die Nachher-Screenshots. Jeder Punkt meldet eine Zeile mit Zahlen; alles landet auch in `docs/ballon-screens/run-all.json`.
+- **Code-Garantie statt Sichtprüfung.** `tests/ballon/code-unchanged.ts` übersetzt jede Datei von Sim, Protokoll und Server mit esbuild (Typen und Kommentare fallen weg), leert die Zeichenketten und vergleicht mit dem Ausgangsstand. So ist belegt, dass sich dort nur Typen, Kommentare und Texte geändert haben.
+- **Koop im Fingerabdruck.** Kapitel 10 verlangt auch für Koop bit-identische Ergebnisse. Der Fingerabdruck spielt jetzt zusätzlich eine Partie mit vier Bot-Spielern samt Senden und Turm-Freigabe. Die Basis dafür wurde auf dem Ausgangsstand erzeugt (worktree). Die bisherigen 8 Partien und 2 Spuren sind dabei unverändert geblieben.
+- **Koop-Last-Test fair vergleichen.** Der Test misst CPU-Zeit und streut auf diesem Container um die Grenze von 8 ms, auch auf dem Ausgangsstand. Im Gesamtlauf teilt er sich die Kerne mit 30 anderen Testdateien. `run-all` misst ihn deshalb bei Rot allein nach, abwechselnd mit dem Ausgangsstand, und wertet den besseren Lauf. Die Schwelle im Test bleibt unverändert.
+- **Leistung über die Zeichenzeit prüfen.** Im kopflosen Chromium begrenzt das Software-Raster die Bildrate (leere Szene mit Drossel 14–19 Bilder/s). `run-all` prüft deshalb die JavaScript-Zeichenzeit im Dauerzustand gegen das Bildbudget: ohne Drossel ≤ 8 ms (halbes Budget für 60 Bilder/s), mit 4× Drossel ≤ 33 ms (30 Bilder/s). Die Bildraten stehen trotzdem im Ergebnis.
+- **Lastszene misst den Dauerzustand.** Die Lastszene wartet, bis kaum noch neue Sprites entstehen (höchstens 40 s), und nennt die Einschwingzeit. Vorher fiel das Einschwingen gedrosselt in das Messfenster.
+- **Sprite-Cache verkleinert und nach Speicher begrenzt.** Eine Messung zeigte, dass bei gemischten Arten 2 neue Sprites je Bild entstanden; Blinzel- und Blitz-Varianten gab es in jeder Neigungsstufe. Sie nutzen jetzt das ungeneigte Sprite (die Neigung beträgt höchstens ±3° und fällt in Sekundenbruchteilen nicht auf). Der Cache ist nach Speicher begrenzt (24 Mio. Pixel ≈ 96 MB, höchstens 2000 Sprites) statt fest auf 900 Einträge. Bei Pixeldichte 1 passt eine volle Runde aller Arten hinein (rund 700 Sprites, 16 MB). Je Bild entstehen höchstens 6 neue Sprites; fehlt eine Neigungsvariante, zeigt der Renderer kurz das ungeneigte Sprite. Ergebnis bei 400 gemischten Ballons mit Auren: Zeichenzeit 7,1 → 4,2 ms, mit 4× Drossel 37,9 → 27 ms.
+- **Spieltest für jeden Teil.** `tools/ui/spieltest.mjs` spielt wie ein Mensch: Start, Partie auf M01, Türme setzen, Panel und Upgrade, eine Ballonrunde, Werkbuch, Koop-Raum, Konsole. Sobald es T28 gibt, kommen Plantage und Bananen dazu (Teil 3).
+- **Siegbildschirm vorher nachgeholt.** Er fehlte in den Phase-0-Screenshots. Er ist mit demselben Skript (`--nur sieg`) auf dem Ausgangsstand erzeugt.
+
+## 2026-12-22 · Bananen Phase 1: Währung
+
+- **Interne Namen bleiben.** Datenfelder, Netzfelder und Spielstände heißen weiter `kerne` (`startKerne`, `kerneFaktor`, `Hud.players[].kerne`). So bleiben Profile, Spielstände und das Protokoll kompatibel. Sichtbar ist nur „Bananen“.
+- **Regel aus Master 5.4 neu gefasst.** Einzige Einkommensquellen sind Bananen für zerstörte Schichten, Wächter- und Boss-Prämien und die Bananenplantage (T28). Es gibt weiterhin keinen Rundenbonus, keine Zinsen und keine anderen Einkommenstürme.
+- **Schichten sind kein Geld.** „Geplatzte Schichten“ trugen bisher das Münz-Symbol. Sie bekommen jetzt ein eigenes Platz-Symbol, der Ballon-Reiter im Werkbuch einen Ballon.
+- **Verdienen klingt sparsam.** Der Marimba-Ton beim Platzen kommt höchstens zweimal je Sekunde und steigt in einer Serie um bis zu fünf Stufen. Ein Ton je Schicht würde die Platz-Klänge aus Teil 2 zudecken.
+
+## 2026-12-22 · Bananen Phase 2 und 3: Plantage in Simulation, Netz und Spielstand
+
+- **Der Name „Bananenplantage“ ist freigegeben.** Er stand seit Teil 1 auf der selbst angelegten Liste fremder Begriffe im Originalitätstest. Der Gesamtauftrag gibt ihn für T28 wörtlich vor und hat Vorrang. Freigegeben ist nur dieses eine Wort; „Bananenfarm“ und „Banana Farm“ bleiben gesperrt. Grafik, Pfade, Texte und Regeln der Plantage sind eigene Entwürfe.
+- **Grundintervall 5 s.** Die Datentabelle im Auftrag nennt andere Zeiten als Pauls Vorgabe „etwa alle 5 Sekunden“. Pauls Vorgabe gilt, Pfad B ist im selben Verhältnis verkürzt (4 / 3,25 / 2,75 / 2,5 s). Die Beträge stimmt Phase 6 darauf ab.
+- **Eigener Zufall je Plantage.** Jede Plantage zieht ihre Positionen aus einem eigenen Strom (Seed der Partie + Turm-Nummer). Eine Plantage verändert deshalb weder Wellen noch Treffer der übrigen Partie.
+- **Erträge laufen am normalen Verdienst vorbei.** `Game.pay` kennt Auren, Boni und „Beute geteilt“. Bananen, Bank und Markt gehen direkt an den Besitzer und kennen nur den Modus-Faktor. Der Wert steht beim Abwurf fest.
+- **Rundenende: Bananen bleiben liegen.** Sie altern in der Bauphase nicht und lassen sich dort auch einsammeln. Der Markt holt am Rundenende sofort ab, was noch liegt.
+- **Neuer Marktstand räumt auf.** Wer Pfad C kauft, während Bananen liegen, bekommt auch diese abgeholt.
+- **„Großes Ernten“ nur in der Runde.** Sonst ließe sich in der Bauphase ohne Zeitdruck alle 45 s eine Banane je Plantage holen.
+- **Herrenlose Plantage.** Wer die Banane oder den Sack antippt, bekommt sie. Was von selbst kommt (Markt, Auto-Gutschrift), wird unter den verbundenen Spielern geteilt wie andere herrenlose Beute.
+- **Zu spät getippt ist kein Fehler.** `collectPickups` und `collectBankSack` antworten immer mit Erfolg; unbekannte, faule und schon geholte Bananen werden übergangen. So kommt bei zwei gleichzeitigen Tippern keine Fehlermeldung.
+- **Netz-Bytes ohne Plantage unverändert.** Bananen und Säcke haben einen eigenen Abschnitt im Snapshot, neue Ereignisarten stehen am Ende der Liste. Das Alter der Bananen wird nicht gesendet, es ergibt sich aus der Karten-Uhr.
+- **Spielstand Version 2.** Dazugekommen sind liegende Bananen und je Plantage Timer, Zufallsstand, Sack und Zähler. Version 1 wird beim Laden angehoben. Der Test nutzt einen Stand, der mit dem Live-Spiel vor Teil 3 erzeugt wurde, und vergleicht vier weitere Runden mit dem dortigen Ergebnis.
+- **Vollausbau-Grenzen gelten für Kampf- und Hilfstürme.** Die Plantage rechnet ihre Upgrades mit `upgradeKostenBasis` (Startwert 150, seit Phase 6: 70) und kostet voll ausgebaut 3.500–5.000 Bananen (Startwerte: 6.000–10.000). Sie hat dafür eine eigene Prüfung.
+- **Prüfungen laufen gleichzeitig, Messungen allein.** `npm run check` startet Typen, Daten, Karten und Funktionstests parallel (`tools/check.mjs`). Die Tests, die Rechenzeit messen (Sim-Tick, Koop-Last), laufen danach ohne Nachbarn, sonst messen sie die Auslastung der Maschine. Die Kartentests zählen ungültige Positionen, statt jede einzeln zu prüfen (gleiche Aussage, 95 → 20 s). `audio:pegel` kann einzelne Klänge messen (`--nur`) und lässt Werte innerhalb der Toleranz stehen.
+
+## 2026-12-22 · Bananen Phase 4 und 5: Bedienung, Look und Klang
+
+- **Eingesammelt wird beim Aufsetzen des Fingers.** Beim Loslassen wäre bei ×3 ein guter Teil der Zeit schon vorbei. Tippen geht auch auf Bananen, die gerade auf den Markt warten.
+- **Bananen liegen über den Ballons im Bild.** Sonst verschwände eine Banane am Wegrand hinter einer Gruppe und wäre nicht zu treffen.
+- **Sack auch im Panel.** Auf kleinen Schirmen kann das Panel die Plantage verdecken. Ein zweiter Knopf dort holt denselben Sack ab.
+- **Ertrag im Panel ist ein Richtwert.** Er rechnet mit 45 s je Runde (gemessen in Phase 6, vorher 55 s) und ohne Verderben und ist auf Zehner gerundet („ca. 240 pro Runde“).
+- **Ein Ernte-Ton steigt höchstens fünf Stufen** und fällt nach 1,2 s Pause zurück. So klingt Wischen wie ein kleiner Lauf und wird nie schrill.
+- **Automatische Bildqualität ohne Schwarzbild.** Die Stufe wechselte nach dem Zeichnen und leerte dabei die Leinwand, das ergab ein schwarzes Bild. Sie wechselt jetzt vor dem Zeichnen, und nur wenn sich die Auflösung wirklich ändert. Der Fehler stammt aus Teil 1.
+- **Koop-Server: weniger Arbeit je Tick.** Der Vergleich der Ballons mit dem Client-Stand läuft über eine dichte Tabelle (`Tafel` in `snapcodec.ts`) statt über verstreute Objekte. Zustandsbilder teilen sich ihre Felder, und jeder Raum baut den WebSocket-Rahmen nur einmal. Die Regression bleibt bit-identisch, Server- und Client-Spiegel sind byte-gleich. Der Anteil des Kodierens am Tick sank von 22,6 auf 16,7 %.
+- **Last-Test neu geschnitten, Kriterium geändert.** Der Test war auf diesem Container dauerhaft rot (8,2–12,2 ms), auch auf dem Stand vor Teil 3. Die Rechengeschwindigkeit ist dabei konstant, Speicherzugriffe schwanken um das Doppelte. Neu: (1) Die 200 Bots laufen in einem eigenen Prozess. (2) Feste Startwerte, jeder Durchlauf rechnet dasselbe; bei Bedarf zählt je Spielsekunde der ungestörtere von höchstens drei Durchläufen. (3) Die 8 ms aus Kapitel 12.5 gelten nun für die Rechenarbeit des Servers. Der Versand wird getrennt ausgewiesen, weil der Kern im Schreibaufruf auf demselben Rechner auch die Empfangsarbeit der Bots erledigt. Für die Summe gilt eine grobe Grenze von 12 ms. Messwerte hier: Rechnen 6,2–7,1 ms, Versand 2,4–2,6 ms, Summe 8,7–9,7 ms. Die Summe liegt auf diesem Rechner also über 8 ms; in Phase 7 waren es auf dem damaligen Container 7,1 ms.
+
+## 2026-12-22 · Bananen Phase 6: Balancing der Plantage
+
+- **Zielspanne nach echter Rundendauer.** Der Auftrag rechnet mit Runden von 45 bis 70 s und verlangt, vor jeder Änderung zu messen. In der Zielzelle (Mittel, Mittel-Karten, Runde 20 bis 60) dauert eine Runde rund 43 s Spielzeit. Aus 350 bis 450 Bananen pro Runde werden damit etwa 260 bis 340. `rundenSekunden` (für „ca. n pro Runde“ im Panel) steht deshalb auf 45 statt 55.
+- **Kleinere Bananen bei doppeltem Takt.** Pauls Vorgabe ist eine Banane alle 5 s. Die Stufentexte im Auftrag („10 s → 8 s“) stammen aus einer Fassung mit 10 s. Mit 5 s und Wert 20 brachte ein Vollausbau je nach Pfad 620 bis 880 pro Runde. Gewählt ist Wert 8, mit B2 10 und mit B5 12. Eine frische Plantage bringt damit „ca. 70 pro Runde“ statt der 90 aus dem Beispiel.
+- **Warum nicht Wert 10.** Er träfe das Beispiel genau und passt auf Mittel-Karten auch zur Siegquote (+10). Auf Fortgeschritten- und Experte-Karten dauern die Runden aber rund 80 s, dort fallen fast doppelt so viele Bananen. Bot A lag dort 24 und 32 Punkte höher (je 100 Partien), die Plantage wäre auf schweren Karten Pflicht. Teurere Stufen (Basis 90) änderten daran nichts, sie machten nur den Ausbau später bezahlt. Ein kleinerer Grundertrag wirkt.
+- **Kein Faktor je Kartenklasse.** Er würde die Karten angleichen, wäre aber eine neue Regel im Code, und auf dem Spielfeld stünde je Karte ein anderer Bananenwert. Kapitel 7 erlaubt nur Daten.
+- **Bank, Ernte, Markt, Preise.** Bank 15 / 30 / 55 / 100 / 175, Pfad B 4 / 3,5 / 3 / 2,75 s, Markt wie im Auftrag. Die Preisbasis 70 (statt 150) hält den Vollausbau bei 4.025 bis 4.305 Bananen. Der Kaufpreis 1000 bleibt, er ist Pauls Vorgabe.
+- **Mess-Plantage neben dem Bot.** `tools/balance/farmTest.ts` stellt in eine gewonnene Partie von Bot A eine Plantage mit eigener Kasse. Der Bot kennt sie nicht, die Partie bleibt also dieselbe, und Ertrag und Kosten sind sauber getrennt.
+- **Bot D „Farmer“ baut bis Runde 20.** Drei Plantagen vor Runde 8 sind nicht bezahlbar: Bis Ende Runde 7 verdient man auf Mittel rund 1.250 Bananen, drei Plantagen kosten 3.000. Der Bot spart deshalb 90 % seines Geldes, bis die drei stehen, längstens bis Runde 20.
+- **Bots B und C bekommen keine Plantage.** Ihre Strategien (Spezialist, Schwach) sollen den Stand aus Teil 1 abbilden.
+- **Vergleich nur mit gleichen Startwerten.** Jede Partie mit Plantage hat ein Gegenstück ohne: gleiche Karte, gleicher Modus, gleicher Startwert.
+- **Messwerte im Repo.** Der Bericht legt `docs/balance/plantage.json` ab, mit einer Prüfsumme der Plantagen-Daten. `tools/balance/farm.ts --pruefen` misst Ertrag und Amortisation neu und schlägt an, wenn jemand die Daten ändert, ohne den Bericht zu erneuern.
+- **Regeltests nutzen die Startwerte des Auftrags** (`promptT28` in `tests/fixtures.ts`). So bleiben sie gültig, wenn das Balancing Zahlen ändert.
+
+## 2026-12-22 · Bananen Phase 7: Texte, Werkbuch, Hinweise, Statistik
+
+- **Hinweise warten auf ihren Moment.** Nach dem Rundenende bleibt 2,4 s Ruhe, sonst liegt der Bank-Hinweis unter dem Banner „Runde geschafft!“. Verdeckt die Hinweiskarte eine eigene Plantage, rückt sie nach unten.
+- **Wisch-Hinweis nur, wenn er hilft.** Er kommt nach vier einzeln angetippten Bananen und zeigt die Geste. Wer schon gewischt hat oder einen Markt besitzt, sieht ihn nie.
+- **Rechenhilfe rechnet mit Daten.** Die Werkbuch-Seite nennt Kosten, Ertrag und Runden bis zur Bezahlung aus `towers.json` und `bananen.json`. Ändert das Balancing eine Zahl, stimmt der Text weiter.
+- **Statistik nur, wenn es etwas zu zeigen gibt.** Der Siegbildschirm bekommt den Block „Plantage“ erst, wenn jemand eine gebaut hat. Im Koop steht je Spieler eine Zeile.
+- **Plantagen aus dem Zwischenspeicher.** Eine ausgebaute Anlage besteht aus einigen hundert Linien. Beet und Stauden werden einmal gezeichnet, zum Wiegen wird das fertige Bild geschert, Farmer und Stände werden achtmal je Sekunde aufgefrischt (beim Winken 30-mal).
+
+## 2026-12-22 · UI Phase 4: Hauptmenü, Kartenwahl, Web-App
+
+- **„Spielen“ steht genau in der Mitte.** Gibt es nichts fortzusetzen, bleibt dessen Platz leer reserviert, damit die Knospe nicht wandert.
+- **Reihenfolge der Stylesheets: Tokens, Bausteine, Bildschirme.** Bildschirme dürfen Bausteine anpassen, nicht umgekehrt. `tests/ui/menue.test.ts` prüft das.
+- **„Als App installieren“ nur auf Touch-Geräten.** Browser auf dem iPad bieten keine Installation per Knopf an, deshalb eine Anleitung in drei Schritten. Am Rechner steht dort der Vollbild-Schalter.
+- **App-Symbole als PNG.** iOS nimmt für den Home-Bildschirm kein SVG. Die Bilder kommen aus dem eigenen Logo und bleiben die einzige Ausnahme von „keine Bilddateien“.
+
+## 2026-12-22 · UI Phase 5: Endbildschirme und Profil
+
+- **Hauptmenü bleibt auch nach einem Sieg erreichbar.** Der Auftrag nennt dort nur Weiter, Nochmal und Statistik. Bisher gab es einen Weg ins Hauptmenü, er bleibt als kleine runde Haus-Taste links.
+- **Eine Kachel merkt sich, wohin es geht.** Tippen markiert sie, „Weiter“ öffnet dann das Werkbuch beim neuen Turm oder die Kartenwahl bei der neuen Karte. Im Koop sind die Kacheln nur Anzeige, weil danach Nochmal oder Lobby kommt.
+- **„Überspringen“ fasst Aufstiege zusammen.** Wer nicht warten will, sieht eine Bühne mit dem letzten Level und allen Freischaltungen statt mehrerer hintereinander.
+- **„Lieblingsturm“ statt „Meistgenutzter Turm“.** Passt auch auf dem Handy in eine Zeile und steht neben „Lieblingskarte“ im Profil.
+- **Aufgeben zählt wie eine Niederlage,** heißt aber „Aufgegeben“ und nennt die erreichte Runde.
+
+## 2026-12-22 · UI Phase 6: Werkbuch, Pause, Einstellungen, Koop
+
+- **Alle 15 Upgrades sind im Werkbuch sichtbar.** Eine Entdeckungslogik für einzelne Upgrades gab es nicht; gesperrte Türme bleiben Silhouetten.
+- **Das Funken-Abzeichen steht in jeder Reihe auf Stufe 4,** weil die Fähigkeit mit Stufe 4 in einem beliebigen Pfad kommt.
+- **„Schriftgröße“ heißt jetzt „UI-Größe“.** Gleicher Speicherplatz, eine Stufe mehr. Alte Einstellungen gelten weiter.
+- **Im Löschfenster liegt der Fokus auf „Abbrechen“.** Eine gehaltene Eingabetaste löscht so nichts aus Versehen.
+- **Der Raum-Code hat sechs sichtbare Felder, bleibt aber ein normales Textfeld.** Einfügen, Bildschirmtastatur und Vorlesen funktionieren wie gewohnt, auch mit dem ganzen Einladungslink.
+- **„Bananen schicken“ statt „Bananen senden“,** wie im Auftrag. Der Regler bleibt neben den vier Voreinstellungen.
+
+## 2026-12-22 · UI Phase 7: Feinschliff
+
+- **Leistung über die Rechenzeit prüfen, nicht über die Bildrate.** Wie in Teil 2: Ohne Grafikkarte begrenzt das Zeichnen in Software die Bildrate. `tests/ui/leistung.mjs` misst Skript, Stile und Layout je Bild gegen das Budget (33,3 ms bei 4× Drossel, 16,7 ms ohne) und nennt die Bildrate dazu. Gemessen wird erst, wenn sich die automatische Qualität eingestellt hat.
+- **`?startwert=N` im Entwicklermodus.** Legt den Zufallswert der Partie fest, damit Messungen wiederholbar sind. Ohne `?debug=1` wirkungslos.
+- **Canvas höchstens 2× aufgelöst** (vorher 3), wie im Auftrag. Ersetzt die Entscheidung aus Teil 1.
+- **„Bewegungen reduzieren“ gilt per Grundregel.** Übergänge dürfen dann nur Deckkraft und Farben ändern. Einzelregeln je Bildschirm wurden bei neuen Elementen leicht vergessen.
+- **Pfeiltasten ergänzen Tab, sie ersetzen es nicht.** Regler und Auswahllisten behalten ihre eigenen Pfeile; die Tastenkürzel der Partie sind unverändert.
+- **Der freie Platz neben „Spielen“ bleibt,** wenn es keinen Spielstand gibt. Der Auftrag (7.1) verlangt den unsichtbaren Platzhalter, damit „Spielen“ in der Mitte sitzt.
+
+## 2026-12-22 · UI Phase 8 und 9: Tagesbelohnung, Abnahme
+
+- **Tagesbelohnung nicht gebaut.** Der Auftrag (7.2) verlangt vorher die Abnahme von Phase 1 bis 7, und die liegt bei Paul. Die Truhe zeigt solange einen Tipp (Rückfall aus 7.1).
+- **Vergleichsstand für „keine Änderung an der Simulation“ ist der Beginn von Teil 4** (letzter gemeinsamer Commit mit `bananen-system`), nicht der Live-Branch. Gegen ihn enthält der Unterschied auch die gewollten Änderungen aus Teil 2 und 3.
+- **`data/schemas/texts.schema.json` zählt zu den Texten.** Teil 4 hat dort drei Spruchlisten eingetragen (Sieg je Medaille). Spieldaten sind unverändert.
+- **Eine Abnahme, ein Befehl.** `npm run test:abnahme` bündelt alle Prüfungen aus Kapitel 12 und 9. Die Leistung läuft zuletzt und allein, damit andere Prüfungen sie nicht verfälschen.

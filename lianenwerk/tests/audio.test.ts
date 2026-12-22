@@ -24,6 +24,11 @@ import { AudioEngine } from "../packages/client/src/audio/engine";
 import { MusicPlayer, SONGS } from "../packages/client/src/audio/music";
 import { audio, music } from "../packages/client/src/audio";
 import { GameAudio } from "../packages/client/src/audio/gameAudio";
+import {
+  ABPRALL_ARTEN, ABPRALL_TURM_SEC, MATERIAL_KLANG, PLATZ_FALL, PLATZ_FALL_SEC, PLATZ_JITTER, PLATZ_TOENE, abprallParam, platzTon,
+} from "../packages/client/src/audio/ballonSfx";
+import { POP_VOICES, POP_WINDOW } from "../packages/client/src/audio/mix";
+import { EF, EN_STRIDE } from "@sim/snapshot";
 import { FakeContext, asCtx } from "./fakeAudio";
 
 const songs = (songsFile as unknown as { stuecke: SongDef[] }).stuecke;
@@ -287,25 +292,26 @@ describe("Klangbausteine", () => {
 });
 
 describe("Effektkatalog", () => {
-  it("vollständig: UI, 27 Türme (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
+  it("vollständig: UI, 28 Türme (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
     const need = [
       "ui_klick", "ui_hover", "ui_bestaetigen", "ui_abbrechen", "ui_fehler", "ui_kauf", "ui_verkauf", "ui_auf", "ui_zu", "ui_tab", "ui_levelup", "ui_freischaltung",
       "turm_setzen", "turm_upgrade", "turm_verkauf",
-      "huelle_1", "huelle_2", "huelle_3", "zerstoeren", "durchbruch", "tarn", "schild", "heilung", "sprung", "boss_intro", "phasenwechsel", "boss_tod", "immun",
+      "platzen_1", "platzen_2", "platzen_3", "knattern", "letzte_schicht", "abprallen", "landung", "durchbruch", "tarn", "schirm_auf", "flicken", "sprung", "koeder", "flieger_wind",
+      "zeppelin_horn", "zeppelin_tod", "luftschiff_intro", "luftschiff_phase", "luftschiff_tod",
       "portal", "leuchtturm", "kran", "lava_blubb", "dampf_zisch",
-      "runde_start", "runde_ende", "boss_warnung", "countdown",
+      "runde_start", "runde_ende", "countdown",
     ];
     for (const id of need) expect(SFX[id], id).toBeDefined();
-    for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran"]) expect(LOOPS[id], id).toBeDefined();
+    for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran", "zeppelin"]) expect(LOOPS[id], id).toBeDefined();
     expect(TOWER_IDS).toEqual(c.towers.map((t) => t.id));
     for (const t of c.towers) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
-    // 405 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
+    // 420 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
     let n = 0;
     for (const t of c.towers) for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => { const r = upgradeSound(u.sound); expect(r?.stage, u.id).toBe(i + 1); n++; });
-    expect(n).toBe(405);
+    expect(n).toBe(420);
     // wichtige Klänge haben Vorrang
-    for (const id of ["boss_intro", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
-    expect(SFX.boss_intro.duck && SFX.ui_levelup.duck).toBe(true);
+    for (const id of ["luftschiff_intro", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
+    expect(SFX.luftschiff_intro.duck && SFX.ui_levelup.duck).toBe(true);
   });
   it("jeder im Code genannte Klang existiert", () => {
     const SRC = join(__dirname, "../packages/client/src");
@@ -332,8 +338,9 @@ describe("Effektkatalog", () => {
     same(LOOP_TRIM_DB, Object.keys(LOOPS));
     same(SONG_TRIM_DB, [...SONGS.map((s) => s.id), "STINGER_sieg", "STINGER_niederlage"]);
     // Ziele: häufige Klänge leiser als seltene, wichtige
-    expect(sfxPeakTarget("huelle_1", SFX.huelle_1.prio)).toBeLessThan(sfxPeakTarget("turm_T01", SFX.turm_T01.prio));
-    expect(sfxPeakTarget("turm_T01", SFX.turm_T01.prio)).toBeLessThan(sfxPeakTarget("boss_intro", SFX.boss_intro.prio));
+    expect(sfxPeakTarget("platzen_1", SFX.platzen_1.prio)).toBeLessThan(sfxPeakTarget("turm_T01", SFX.turm_T01.prio));
+    expect(sfxPeakTarget("knattern", SFX.knattern.prio)).toBeLessThan(sfxPeakTarget("platzen_1", SFX.platzen_1.prio));
+    expect(sfxPeakTarget("turm_T01", SFX.turm_T01.prio)).toBeLessThan(sfxPeakTarget("luftschiff_intro", SFX.luftschiff_intro.prio));
     expect(trimFor(-10, -16.3)).toBe(6.5);
     expect(trimFor(-10, -200)).toBe(TRIM_LIMIT_DB.max);
     expect(trimFor(-10, Number.NaN)).toBe(0);
@@ -362,11 +369,11 @@ describe("Audio-Engine", () => {
   it("Ratengrenze und Stimmengrenze im laufenden Betrieb", () => {
     fresh();
     let ok = 0;
-    for (let i = 0; i < 30; i++) if (e.play("huelle_1", { x: 3, width: 32 })) ok++;
+    for (let i = 0; i < 30; i++) if (e.play("einschlag", { x: 3, width: 32 })) ok++;
     expect(ok).toBe(6);
     for (const id of Object.keys(SFX)) e.play(id, { x: 10, width: 32, param: 2 });
     expect(e.voices).toBeLessThanOrEqual(MAX_VOICES);
-    expect(e.play("boss_intro")).toBe(true);
+    expect(e.play("luftschiff_intro")).toBe(true);
     expect(e.play("ui_levelup")).toBe(true);
     expect(e.stats.dropped).toBeGreaterThan(0);
   });
@@ -492,6 +499,242 @@ describe("Ton einer Partie", () => {
       expect(audio.stats.played, ev.k).toBeGreaterThan(before);
       f.currentTime += 0.5;
     }
+    ga.dispose();
+  });
+});
+
+
+describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
+  beforeAll(() => { vi.useFakeTimers(); });
+  afterAll(() => { music.stop(); vi.useRealTimers(); });
+  const D_MOLL_PENTA = new Set([2, 5, 7, 9, 0]); // D F G A C
+  const pc = (hz: number) => ((Math.round(12 * Math.log2(hz / 440)) % 12) + 12 + 9) % 12;
+
+  it("Platz-Tonhöhe: Güteklasse 1–8 steigt auf der D-Moll-Pentatonik, ±2 % Zufall", () => {
+    expect(PLATZ_TOENE.length).toBe(8);
+    for (let i = 1; i < 8; i++) expect(PLATZ_TOENE[i]).toBeGreaterThan(PLATZ_TOENE[i - 1]);
+    for (const f of PLATZ_TOENE) {
+      expect(D_MOLL_PENTA.has(pc(f)), String(f)).toBe(true);
+      // 180–420 Hz; acht Pentatonik-Stufen reichen knapp darüber hinaus (höchstens 5 %)
+      expect(f).toBeGreaterThan(180 * 0.95);
+      expect(f).toBeLessThan(420 * 1.05);
+    }
+    expect(platzTon(0)).toBe(PLATZ_TOENE[0]);
+    expect(platzTon(99)).toBe(PLATZ_TOENE[7]);
+    expect(PLATZ_JITTER).toBe(0.02);
+    // jede Klasse der Daten hat einen Ton
+    for (const e of c.enemies) expect(e.klang?.klasse, e.id).toBeGreaterThanOrEqual(1);
+  });
+
+  it("ein Platzer hat drei Teile: Anschlag (Bandfilter 1,5–4 kHz, 3–8 ms), fallender Körper, Fetzen (20 ms)", () => {
+    for (const id of ["platzen_1", "platzen_2", "platzen_3"]) {
+      for (const k of [1, 4, 8]) {
+        const f = new FakeContext();
+        f.sampleRate = 44100;
+        const made: { kind: string; node: never }[] = [];
+        for (const m of ["createOscillator", "createBufferSource"] as const) {
+          const orig = f[m].bind(f);
+          (f as never as Record<string, () => unknown>)[m] = () => { const n = orig(); made.push({ kind: m, node: n as never }); return n; };
+        }
+        const out = f.createGain();
+        const end = SFX[id].fn(new Synth(asCtx(f)), out as never, 0.1, { pitch: 1, param: k, r: () => 0.5 });
+        expect(end - 0.1, id).toBeLessThan(0.09);
+        const noise = made.filter((m) => m.kind === "createBufferSource").map((m) => m.node as never as { outputs: { type: string; frequency: { value: number } }[] });
+        expect(noise.length, id).toBe(2);
+        const [hit, shred] = noise.map((n) => n.outputs[0]);
+        expect(hit.type).toBe("bandpass");
+        expect(hit.frequency.value).toBeGreaterThanOrEqual(1500);
+        expect(hit.frequency.value).toBeLessThanOrEqual(4000);
+        expect(shred.type).toBe("highpass");
+        const env = (n: unknown) => ((n as { outputs: { outputs: { gain: { events: [string, number, number][] } }[] }[] }).outputs[0].outputs[0].gain.events);
+        const len = (ev: [string, number, number][]) => ev.filter((x) => x[0] === "exp")[1][2] - ev[0][2];
+        expect(len(env(noise[0]))).toBeGreaterThanOrEqual(0.003);
+        expect(len(env(noise[0]))).toBeLessThanOrEqual(0.008);
+        expect(len(env(noise[1]))).toBeCloseTo(0.02, 3);
+        const body = made.find((m) => m.kind === "createOscillator")!.node as never as { frequency: { events: [string, number, number][] } };
+        const [set, ramp] = body.frequency.events;
+        expect(set[1]).toBeCloseTo(platzTon(k), 3);
+        expect(ramp[0]).toBe("exp");
+        expect(ramp[1] / set[1]).toBeCloseTo(1 - PLATZ_FALL, 3);
+        expect(ramp[2] - set[2]).toBeCloseTo(PLATZ_FALL_SEC, 3);
+      }
+    }
+  });
+
+  it("Klang-Test: 1000 Platzer in einer Sekunde erzeugen höchstens die erlaubte Zahl gleichzeitiger Stimmen", () => {
+    const f = new FakeContext();
+    const e = new AudioEngine();
+    e.attach(asCtx(f), () => 0.5);
+    const kn = vi.spyOn(SFX.knattern, "fn");
+    const starts: number[] = [];
+    let maxPop = 0, maxAll = 0;
+    for (let i = 0; i < 1100; i++) {
+      f.currentTime = 1 + i / 1000;
+      if (i < 1000 && e.play(`platzen_${(i % 3) + 1}`, { x: (i * 7) % 32, width: 32, param: (i % 8) + 1 })) starts.push(f.currentTime);
+      maxPop = Math.max(maxPop, e.voicesOf("platzen"));
+      maxAll = Math.max(maxAll, e.voices);
+      vi.advanceTimersByTime(1);
+    }
+    // höchstens 6 neue Platz-Stimmen in jedem 40-ms-Fenster
+    for (const t0 of starts) expect(starts.filter((t) => t >= t0 && t < t0 + POP_WINDOW - 1e-6).length).toBeLessThanOrEqual(POP_VOICES);
+    expect(starts.length).toBeLessThanOrEqual(Math.ceil(1 / POP_WINDOW) * POP_VOICES + POP_VOICES);
+    expect(starts.length).toBeGreaterThan(100);
+    // gleichzeitig: ein Platzer klingt < 90 ms, also höchstens drei Fenster voll; insgesamt nie mehr als 24
+    expect(maxPop).toBeLessThanOrEqual(POP_VOICES * Math.ceil(0.09 / POP_WINDOW));
+    expect(maxAll).toBeLessThanOrEqual(MAX_VOICES);
+    // nichts geht verloren: der Rest wird zum Knattern mit Dichte nach Anzahl
+    expect(kn).toHaveBeenCalled();
+    expect(starts.length + e.stats.merged).toBe(1000);
+    const dens = kn.mock.calls.map((a) => a[3].param);
+    expect(Math.max(...dens)).toBeGreaterThan(POP_VOICES);
+    kn.mockRestore();
+  });
+
+  it("Abprallen klingt nach Material, höchstens einmal je 120 ms und Turm", () => {
+    // jedes Material der Daten hat einen Abprall-Klang, die sechs Arten sind verschieden
+    for (const e of c.enemies) if (e.klang?.material) expect(MATERIAL_KLANG[e.klang.material], e.id).toBeDefined();
+    expect(new Set(ABPRALL_ARTEN).size).toBe(6);
+    expect(abprallParam(undefined)).toBe(ABPRALL_ARTEN.indexOf("gummi"));
+    expect(abprallParam(undefined, "boss")).toBe(ABPRALL_ARTEN.indexOf("stahl"));
+    expect(abprallParam("polster")).toBe(ABPRALL_ARTEN.indexOf("polster"));
+    const f = new FakeContext();
+    audio.attach(asCtx(f), () => 0.3);
+    audio.resetLimits();
+    f.currentTime = 1;
+    const map = c.maps.find((m) => m.id === "M19")!;
+    const ga = new GameAudio({ map, content: c, me: "p1", coop: false });
+    const tower = (id: number, x: number) => ({ id, typ: "T01", x, y: 5, owner: "p1", support: false, range: 3, aura: 0 }) as never;
+    const towers = new Map([[1, tower(1, 5)], [2, tower(2, 20)]]);
+    const spy = vi.spyOn(SFX.abprallen, "fn");
+    // das Zustandsbild verrät Typ und Material: R13 Polster
+    const snap = (rows: number[][], boss: unknown = null) => {
+      const en = new Float32Array(rows.length * EN_STRIDE);
+      rows.forEach((r, i) => r.forEach((v, j) => (en[i * EN_STRIDE + j] = v)));
+      return { tw: new Float32Array(0), twN: 0, en, enN: rows.length, bmN: 0, dr: new Float32Array(0), drN: 0,
+        hud: { phase: "kampf", boss, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: rows.length } } as never;
+    };
+    ga.frame(snap([[11, c.unitIndex.get("R13")!, 5.5, 5, 0, 0, 1]]), towers, 0.016);
+    const hit = (id: number, x: number) => ga.event({ k: "immun", id, x, y: 5, art: "stich" }, towers, towers);
+    hit(11, 5.5);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0][3].param).toBe(ABPRALL_ARTEN.indexOf("polster"));
+    f.currentTime += ABPRALL_TURM_SEC * 0.5;
+    hit(11, 5.5);
+    expect(spy).toHaveBeenCalledTimes(1); // derselbe Turm: gedrosselt
+    hit(12, 20.5);
+    expect(spy).toHaveBeenCalledTimes(2); // anderer Turm: klingt
+    expect(spy.mock.calls[1][3].param).toBe(ABPRALL_ARTEN.indexOf("gummi"));
+    f.currentTime += ABPRALL_TURM_SEC;
+    hit(11, 5.5);
+    expect(spy).toHaveBeenCalledTimes(3);
+    spy.mockRestore();
+    ga.dispose();
+  });
+
+  it("Plantage: Serie steigt bis fünf Stufen, Pause setzt zurück, Goldglocke, Markt-Kasse, Reife, Sack und Bank", () => {
+    const f = new FakeContext();
+    audio.attach(asCtx(f), () => 0.3);
+    f.currentTime = 1;
+    const map = c.maps.find((m) => m.id === "M01")!;
+    const ga = new GameAudio({ map, content: c, me: "p1", coop: true });
+    const none = new Map();
+    const leer = { tw: new Float32Array(0), twN: 0, en: new Float32Array(0), enN: 0, bmN: 0, dr: new Float32Array(0), drN: 0,
+      hud: { phase: "kampf", boss: null, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: 0 } } as never;
+    const mitgehoert = (ids: string[], tu: () => void) => {
+      audio.resetLimits();
+      const sp = ids.map((id) => vi.spyOn(SFX[id], "fn"));
+      tu();
+      const n = sp.map((x) => x.mock.calls.map((a) => a[3].param));
+      for (const x of sp) x.mockRestore();
+      f.currentTime += 0.5;
+      return n;
+    };
+    const ernte = (more: object = {}) => ga.event({ k: "ernte", id: 1, tower: 1, x: 5, y: 5, wert: 20, golden: 0, art: 0, owner: "p1", by: "p1", ...more }, none, none);
+    // acht Bananen in einer Serie, jede in einem eigenen Zustandsbild
+    const [serie] = mitgehoert(["banane_ernte"], () => { for (let i = 0; i < 8; i++) { ga.frame(leer, none, 0.2); ernte(); } });
+    expect(serie).toEqual([0, 1, 2, 3, 4, 5, 5, 5]);
+    // nach einer Pause wieder von vorn, die goldene mit Glocke
+    const [neu, gold] = mitgehoert(["banane_ernte", "banane_gold"], () => { ga.frame(leer, none, 2); ernte({ golden: 1 }); });
+    expect(neu).toEqual([0]);
+    expect(gold).toHaveLength(1);
+    // Markt und fremde Ernten unterbrechen oder treiben die eigene Serie nicht
+    const [hand, markt] = mitgehoert(["banane_ernte", "markt_kasse"], () => { ernte({ art: 1 }); ernte({ owner: "p2", by: "p3" }); ga.frame(leer, none, 0.2); ernte(); });
+    expect(markt).toHaveLength(1);
+    expect(hand).toEqual([0, 1]);
+    const ev = { tower: 1, x: 5, y: 5 };
+    const [plopp, tick, blubb, sack, bank] = mitgehoert(["banane_plopp", "banane_ueberreif", "banane_faul", "sack_bereit", "bank_auszahlung"], () => {
+      ga.event({ k: "banane", id: 2, wert: 20, golden: 1, ...ev }, none, none);
+      for (const stufe of [1, 2, 3]) ga.event({ k: "reife", id: 2, stufe, ...ev }, none, none);
+      ga.event({ k: "sack", n: 55, owner: "p1", ...ev }, none, none);
+      ga.event({ k: "sack", n: 55, owner: "p2", ...ev }, none, none);
+      ga.event({ k: "bank", n: 55, auto: 0, owner: "p1", by: "p1", ...ev }, none, none);
+    });
+    expect(plopp).toEqual([1]);
+    expect([tick.length, blubb.length, sack.length, bank.length]).toEqual([1, 1, 1, 1]);
+    ga.dispose();
+  });
+
+  it("Ereignisse: Platzer nach Güteklasse, letzte Schicht, Landung, Sonderklänge, Zeppelin-Brummen und Windpfeifen", () => {
+    const f = new FakeContext();
+    audio.attach(asCtx(f), () => 0.3);
+    f.currentTime = 1;
+    const map = c.maps.find((m) => m.id === "M19")!;
+    const ga = new GameAudio({ map, content: c, me: "p1", coop: false });
+    const none = new Map();
+    const heard = (ev: GameEvent, ...ids: string[]) => {
+      audio.resetLimits();
+      const spies = ids.map((id) => vi.spyOn(SFX[id], "fn"));
+      ga.event(ev, none, none);
+      for (const [i, sp] of spies.entries()) { expect(sp, `${ev.k} → ${ids[i]}`).toHaveBeenCalled(); sp.mockRestore(); }
+      f.currentTime += 0.5;
+    };
+    const pops = ["platzen_1", "platzen_2", "platzen_3"].map((id) => vi.spyOn(SFX[id], "fn"));
+    for (const e of c.enemies.slice(0, 8)) {
+      audio.resetLimits();
+      ga.event({ k: "pop", id: 40, unit: e.id, next: null, x: 3, y: 3, kerne: 1, owner: "p1" }, none, none);
+    }
+    const params = pops.flatMap((sp) => sp.mock.calls.map((a) => a[3].param)).sort((a, b) => a - b);
+    expect(params).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    // die Variante wechselt mit jeder Schicht einer Kaskade
+    expect(pops.filter((sp) => sp.mock.calls.length > 0).length).toBe(3);
+    for (const sp of pops) sp.mockRestore();
+    const unit = c.enemies[3].id, guard = c.guardians[0].id, boss = c.bosses[0].id;
+    heard({ k: "kill", id: 1, unit, x: 3, y: 3 }, "letzte_schicht");
+    heard({ k: "leak", id: 2, unit, leben: 1 }, "landung");
+    heard({ k: "shield", id: 3, x: 1, y: 1 }, "schirm_auf");
+    heard({ k: "heal", id: 3, x: 1, y: 1 }, "flicken");
+    heard({ k: "jump", id: 3, x: 1, y: 1 }, "sprung");
+    heard({ k: "deflect", id: 3, x: 1, y: 1 }, "koeder");
+    heard({ k: "bossIn", id: 8, unit: guard }, "zeppelin_horn");
+    heard({ k: "bossDown", id: 8, unit: guard, x: 1, y: 1 }, "zeppelin_tod");
+    heard({ k: "bossIn", id: 9, unit: boss }, "luftschiff_intro");
+    heard({ k: "phase", id: 9, unit: boss, phase: 1, name: "Zorn", x: 1, y: 1 }, "luftschiff_phase");
+    heard({ k: "bossDown", id: 9, unit: boss, x: 1, y: 1 }, "luftschiff_tod");
+    // Landung: „Flupp“ plus der vorhandene Herzbaum-Schmerz (leicht versetzt)
+    audio.resetLimits();
+    const pain = vi.spyOn(SFX.durchbruch, "fn");
+    ga.event({ k: "leak", id: 2, unit, leben: 1 }, none, none);
+    expect(pain).toHaveBeenCalled();
+    pain.mockRestore();
+    // Zustandsbilder: ein Flieger taucht auf (einmal Windpfeifen), ein Zeppelin brummt, solange er fliegt
+    const snap = (rows: number[][], boss: unknown = null) => {
+      const en = new Float32Array(rows.length * EN_STRIDE);
+      rows.forEach((r, i) => r.forEach((v, j) => (en[i * EN_STRIDE + j] = v)));
+      return { tw: new Float32Array(0), twN: 0, en, enN: rows.length, bmN: 0, dr: new Float32Array(0), drN: 0,
+        hud: { phase: "kampf", boss, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: rows.length } } as never;
+    };
+    const wind = vi.spyOn(SFX.flieger_wind, "fn");
+    const flyer = [21, c.unitIndex.get("R17")!, 4, 4, 0, EF.flying, 1];
+    ga.frame(snap([flyer]), none, 0.016);
+    ga.frame(snap([flyer]), none, 0.016);
+    expect(wind).toHaveBeenCalledTimes(1);
+    wind.mockRestore();
+    const priv = ga as never as { loops: Map<string, unknown>; levels: Map<string, number> };
+    ga.frame(snap([[22, c.unitIndex.get(guard)!, 4, 4, 0, EF.flying, 1]], { id: 22, unit: guard, kind: "waechter" }), none, 0.016);
+    expect(priv.loops.has("zeppelin")).toBe(true);
+    expect(priv.levels.get("zeppelin")).toBeGreaterThan(0);
+    ga.frame(snap([]), none, 0.016);
+    expect(priv.levels.get("zeppelin")).toBe(0);
     ga.dispose();
   });
 });

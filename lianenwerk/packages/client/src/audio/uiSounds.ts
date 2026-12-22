@@ -12,7 +12,9 @@ export function uiSoundFor(el: Element): string | null {
   const cls = el.classList;
   if (el.getAttribute("role") === "tab" || cls.contains("st-tab") || cls.contains("lb-segb")) return "ui_tab";
   // Kaufen, Verkaufen und Upgraden klingen über das Spielereignis (oder den Fehler)
-  if (cls.contains("tp-up") || cls.contains("bb-item")) return null;
+  if (cls.contains("tp-up") || cls.contains("bb-item") || cls.contains("bb-locked")) return null;
+  // Gesperrte Karte oder gesperrter Modus: dumpfes „Tock“
+  if (cls.contains("locked") && (cls.contains("ms-card") || cls.contains("mode-card"))) return "ui_gesperrt";
   if (cls.contains("primary") || cls.contains("go-btn") || cls.contains("pf-ok") || cls.contains("sd-ok")) return "ui_bestaetigen";
   const label = (el.getAttribute("aria-label") || "").toLowerCase();
   if (cls.contains("mode-back") || cls.contains("ms-back") || cls.contains("st-close") || cls.contains("tp-close") || cls.contains("pf-cancel")
@@ -72,7 +74,7 @@ export function installAudio(): void {
     if (el && !(el as HTMLButtonElement).disabled && uiSoundFor(el)) audio.play("ui_hover");
   }, { capture: true, passive: true });
   // Dialoge öffnen und schließen
-  const SEL = ".modal, .app-modal, .lvl-up, .cb-pop, [role=dialog]";
+  const SEL = ".modal, .app-modal, .lu-buehne, .cb-pop, [role=dialog]";
   const isDialog = (n: Node): boolean => n instanceof HTMLElement && !n.classList.contains("results") && !n.classList.contains("dbg-panel")
     && (n.matches(SEL) || !!n.firstElementChild?.matches(SEL));
   new MutationObserver((list) => {

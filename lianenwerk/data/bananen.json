@@ -1,0 +1,15 @@
+{
+ "_hinweis": "Regeln für Bananen am Boden, die für alle Plantagen gelten (Teil 3, Kapitel 4). Werte je Plantage (Intervall, Wert, Haltbarkeit) stehen bei T28 in towers.json. Abstände in Zellen, Zeiten in Sekunden Spielzeit.",
+ "ringInnen": 0.9,
+ "ringAussen": 1.6,
+ "abstand": 0.35,
+ "versuche": 8,
+ "ersatzAbstand": 1.0,
+ "startAnteil": 0.5,
+ "ueberreifAb": 0.625,
+ "faulDauer": 1,
+ "wischRadius": 0.45,
+ "hilfeFaktor": 1.3,
+ "tippFlaechePx": 48,
+ "rundenSekunden": 45
+}

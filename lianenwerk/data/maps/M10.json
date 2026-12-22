@@ -5,9 +5,9 @@
   "stil": "zahnrad",
   "schwierigkeit": "fortgeschritten",
   "level": 18,
-  "beschreibung": "Eine Stadt aus riesigen Zahnrädern, Förderbändern und Dampfrohren. Die Wege laufen als Förderbänder durch die Gassen.",
-  "rankaSatz": "Grüne Pfeile machen die Rostlinge schneller, rote bremsen sie. Bau an die roten!",
-  "besonderheit": "Förderbänder: Auf Abschnitten mit grünen Pfeilen sind Rostlinge 30 % schneller, auf roten 30 % langsamer. Zwei Eingänge, eine Weiche.",
+  "beschreibung": "Eine Stadt aus riesigen Zahnrädern, Förderbändern und Dampfrohren. Grauwerks Ballons treiben auf den Förderbändern durch die Gassen.",
+  "rankaSatz": "Grüne Pfeile machen die Ballons schneller, rote bremsen sie. Bau an die roten!",
+  "besonderheit": "Förderbänder: Auf Abschnitten mit grünen Pfeilen sind Ballons 30 % schneller, auf roten 30 % langsamer. Zwei Eingänge, eine Weiche.",
   "palette": {
     "boden": "#7C8AA6",
     "bodenDunkel": "#5C6B8A",
@@ -361,6 +361,6 @@
     "skala": "G-Mixolydisch",
     "akkorde": ["G", "F", "C", "G"],
     "instrumente": ["ticken", "marimba", "pizzikato", "zahnradklick"],
-    "stimmung": "maschinell, fröhlich"
+    "stimmung": "ratternd, fröhlich"
   }
 }

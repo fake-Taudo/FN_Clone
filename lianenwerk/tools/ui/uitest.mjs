@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // UI-Tests im echten Browser (19.1 Nr. 7): alle Bildschirme erreichbar, Desktop und Touch (iPhone, iPad, Android),
-// Ziehen-und-Ablegen, Tippen, Maus, Upgrade-Kauf, Kerne senden im Koop. Referenz-Screenshots nach tests/screenshots.
+// Ziehen-und-Ablegen, Tippen, Maus, Upgrade-Kauf, Bananen senden im Koop. Referenz-Screenshots nach tests/screenshots.
 //
 //   npm run test:ui                  baut bei Bedarf den Client, startet Vorschau + Koop-Server, prüft alles
 //   npm run test:ui -- --build       Client vorher neu bauen
@@ -181,8 +181,11 @@ async function placeByTap(page, spots) {
 
 /** Turm anwählen (Klick/Tipp auf seine Zelle), dann Stufe 1 von Pfad A kaufen. */
 async function upgradeAt(page, cell, tapping) {
-  const [x, y] = await cellToClient(page, cell[0], cell[1]);
-  if (tapping) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+  // Nach dem Bauen ist das Panel schon offen (Einstellung „Nach Platzieren Panel öffnen“); ein weiterer Tipp würde abwählen
+  if (!(await page.isVisible(".tpanel .tp-path"))) {
+    const [x, y] = await cellToClient(page, cell[0], cell[1]);
+    if (tapping) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+  }
   await page.waitForSelector(".tpanel .tp-path", { timeout: 4000 });
   const k0 = await kerne(page);
   const btn = '.tp-path[data-p="A"] .tp-up';
@@ -225,11 +228,57 @@ async function desktop(browser, base) {
     await page.waitForSelector(".wb-screen");
     await shot(page, "desktop-05-werkbuch", "Werkbuch (Lexikon)");
     await backToMenu(page);
-    await page.click('.mm-row button:has-text("Profil")');
+    await page.click(".mm-profil");
     await page.waitForSelector(".pf-screen");
     await shot(page, "desktop-06-profil", "Profil");
     await backToMenu(page);
     check(true, "vier Menübildschirme geöffnet und per Esc verlassen");
+  });
+  await step("Werkbuch: Turmseite mit Upgrade-Baum", async () => {
+    await page.click(".mm-buch");
+    await page.waitForSelector(".wt-baum");
+    check((await page.$$(".wt-baum .wb-path")).length === 3 && (await page.$$(".wt-baum .wt-up")).length === 15, "drei Reihen mit je fünf Upgrades");
+    check((await page.$$(".wt-baum .wt-funke")).length === 3, "das Upgrade mit der Fähigkeit trägt in jeder Reihe das Funken-Abzeichen");
+    const name = () => page.textContent(".wt-titel h3");
+    const erster = await name();
+    await page.click(".wt-kopf .pw-pfeil >> nth=1");
+    const zweiter = await name();
+    await page.click(".wt-kopf .pw-pfeil >> nth=0");
+    check(zweiter !== erster && (await name()) === erster, `Pfeile wechseln den Turm (${erster} → ${zweiter} → zurück)`);
+    await page.click('.wb-path-A .wt-up[data-stufe="4"]');
+    const blase = await page.waitForSelector(".wb-blase:not([hidden])", { timeout: 3000 }).catch(() => null);
+    const text = blase ? await blase.textContent() : "";
+    check(/Stufe 4/.test(text) && /Modus Mittel/.test(text) && /→/.test(text), "Antippen zeigt die Blase mit Text, Werteänderung und Preis");
+    check((await page.textContent(".wt-werte-kopf")).startsWith("Werte mit"), "Bild und Werte zeigen die Vorschau");
+    await shot(page, "desktop-05b-upgrade-baum", "Werkbuch: Upgrade-Baum mit Blase");
+    await backToMenu(page);
+  });
+  await step("Einstellungen: UI-Größe und „Alles löschen“ (B15)", async () => {
+    const schrift = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const auf = async (reiter) => { await page.click('.main-menu button:has-text("Einstellungen")'); await page.waitForSelector(".settings-card"); await page.click(`.settings-card .st-tab:has-text("${reiter}")`); };
+    const vorher = await schrift();
+    await auf("Barrierefreiheit");
+    await page.click('.st-opt:has-text("Sehr groß")'); await page.waitForTimeout(150);
+    const gross = await schrift();
+    check(gross > vorher * 1.15, `„Sehr groß“ vergrößert die Oberfläche (${vorher} → ${gross} px)`);
+    await page.click('.settings-card .st-tab:has-text("Daten")');
+    check((await page.$$(".settings-card .danger")).length === 1 && !(await page.$(".st-hold")), "genau eine rote Taste, kein zweiter Löschschritt sichtbar");
+    await page.click(".st-del");
+    await page.waitForSelector(".loesch-fenster");
+    await shot(page, "desktop-03b-alles-loeschen", "Alles löschen: eigenes Fenster, gedrückt halten");
+    await page.click(".st-hold"); await page.waitForTimeout(300);
+    check(await page.isVisible(".loesch-fenster") && (await schrift()) === gross, "ein kurzer Tipp löscht nichts");
+    await page.click('.loesch-fenster button:has-text("Abbrechen")');
+    check(!(await page.$(".loesch-fenster")) && await page.isVisible(".settings-card"), "Abbrechen führt zurück zu den Einstellungen");
+    await page.click(".st-del");
+    const r = await (await page.waitForSelector(".st-hold")).boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down();
+    await page.waitForTimeout(1200);
+    check(await page.isVisible(".loesch-fenster"), "nach gut einer Sekunde ist noch nichts gelöscht");
+    await page.waitForTimeout(1200); await page.mouse.up();
+    await page.waitForTimeout(200);
+    check(!(await page.$(".loesch-fenster")) && (await schrift()) === vorher, "zwei Sekunden halten löscht alles, die UI-Größe steht wieder auf Normal");
+    await backToMenu(page);
   });
   await step("Tutorial beim ersten Spielen", async () => {
     await page.click(".mm-play");
@@ -252,7 +301,7 @@ async function desktop(browser, base) {
       if (s === "modus") await shot(page, "desktop-10-modus", "Modus-Wahl");
       if (s === "regeln") await shot(page, "desktop-11-regeln", "Regel-Box der Karte");
     });
-    check(await page.isVisible(".hud .go-btn"), "HUD mit Los-Knopf");
+    check(await page.isVisible(".go-btn"), "HUD mit Los-Knopf");
     await shot(page, "desktop-12-partie", "Partie: HUD, Bauleiste, Spielfeld");
   });
   await step("Zurück-Taste (Android) verlässt das Spiel nicht", async () => {
@@ -267,15 +316,15 @@ async function desktop(browser, base) {
   await step("Maus: Turm setzen und Upgrade kaufen", async () => {
     tower = await placeByMouse(page, M01_SPOTS);
     if (!check(tower !== null, "Turm per Taste Q und Mausklick gesetzt")) return;
-    check(await upgradeAt(page, tower, false), "Upgrade A1 gekauft (Kerne gesunken)");
+    check(await upgradeAt(page, tower, false), "Upgrade A1 gekauft (Bananen gesunken)");
     await shot(page, "desktop-13-turmpanel", "Turm-Panel nach dem ersten Upgrade");
     await page.keyboard.press("Escape");
   });
   await step("Runde mit Vorlauf ×3", async () => {
     await page.click(".go-btn");
-    await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+    await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
     // Das HUD schreibt den Text im nächsten Bild: darauf warten statt sofort zu lesen
-    const x3 = await page.waitForFunction(() => document.querySelector(".round-btn.speed")?.textContent?.includes("3"), null, { timeout: 3000 }).then(() => true, () => false);
+    const x3 = await page.waitForFunction(() => document.querySelector(".go-btn.fight")?.textContent?.includes("3"), null, { timeout: 3000 }).then(() => true, () => false);
     check(x3, "Vorlauf zeigt ×3");
     await page.waitForTimeout(5000);
     await shot(page, "desktop-14-kampf", "Laufende Runde bei ×3");
@@ -292,13 +341,27 @@ async function desktop(browser, base) {
     await page.waitForSelector(".results", { timeout: 10000 });
     await page.waitForTimeout(1200);
     await shot(page, "desktop-15-statistik", "Niederlage-Bildschirm mit Statistik und XP");
-    const skip = await page.$(".rs-skip");
-    if (skip) await skip.click();
-    const lvl = await page.waitForSelector(".lvl-kicker", { timeout: 8000 }).catch(() => null);
-    if (check(lvl !== null, "Level-Up erscheint nach der Statistik")) {
-      await shot(page, "desktop-16-levelup", "Level-Up mit Freischaltungen");
-      await page.click('.lvl-card .big-btn.primary');
+    check((await page.textContent(".rs-title")).includes("Runde"), "Niederlage nennt die erreichte Runde");
+    const tipp = ((await page.textContent(".es-tipp p").catch(() => "")) || "").trim();
+    check(tipp.length > 20 && !tipp.includes("{"), `„So klappt es besser“: ${tipp}`);
+    check((await page.$$(".es-chip")).length === 6, "Sechs Kennzahlen");
+    const skip = await page.$(".rs-skip:not([hidden])");
+    // Geht die Bühne in diesem Moment von selbst auf, ist die Taste schon weg: dann ist nichts zu überspringen
+    if (skip) await skip.click({ timeout: 1500 }).catch(() => {});
+    const lvl = await page.waitForSelector(".lu-buehne", { timeout: 8000 }).catch(() => null);
+    if (check(lvl !== null, "Level-Up-Bühne erscheint")) {
+      await page.waitForTimeout(500);
+      await shot(page, "desktop-16-levelup", "Level-Up-Bühne");
+      // Die Bühne läuft auch von selbst weiter; ein Klick, der sie knapp verpasst, ist kein Fehler
+      for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter", { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); }
+      check(!(await page.$(".lu-buehne")), "Bühne lässt sich mit „Weiter“ schließen");
     }
+    await page.click(".es-stat");
+    await page.waitForSelector(".rs-stat", { timeout: 4000 });
+    await page.waitForTimeout(1600);
+    check((await page.$$(".rs-stat .rs-card.in")).length >= 5, "Ausführliche Statistik öffnet sich");
+    await page.keyboard.press("Escape");
+    check(!(await page.$(".rs-stat")), "Escape schließt nur die Statistik");
     await page.click('.results button:has-text("Hauptmenü")');
     await page.waitForSelector(".main-menu", { timeout: 8000 });
     await page.waitForTimeout(800);
@@ -321,13 +384,13 @@ async function desktop(browser, base) {
     const rules = await page.waitForSelector(".rules-card .btn.primary", { timeout: 4000 }).catch(() => null);
     if (rules) { await page.waitForTimeout(2600); await rules.click(); }
     await page.waitForTimeout(1200);
-    check((await kerne(page)) === k0, `Fortgesetzt mit denselben Kernen (${k0})`);
+    check((await kerne(page)) === k0, `Fortgesetzt mit denselben Bananen (${k0})`);
   });
   await step("Sieg-Bildschirm (Entwicklermenü: bis Runde 40, letzte Runde räumen)", async () => {
     await page.click(".dbg-toggle");
     for (let i = 0; i < 39; i++) { await page.click('.dbg-btn:has-text("Runde überspringen")'); await page.waitForTimeout(60); }
     await page.click(".dbg-toggle");
-    await page.click(".hud .go-btn");
+    await page.click(".go-btn");
     await page.waitForTimeout(800);
     await page.click(".dbg-toggle");
     await page.click('.dbg-btn:has-text("Runde überspringen")');
@@ -382,7 +445,7 @@ async function touch(browser, base) {
     await shot(rot, "iphone-04-drehen", "Hochformat: Hinweis „Bitte Gerät drehen“");
     await rot.setViewportSize(land);
     await rot.waitForTimeout(500);
-    check(!(await rot.isVisible(".rotate-hint")) && await rot.isVisible(".hud .go-btn"), "zurück im Querformat: Hinweis weg, HUD da");
+    check(!(await rot.isVisible(".rotate-hint")) && await rot.isVisible(".go-btn"), "zurück im Querformat: Hinweis weg, HUD da");
   });
   await rot.context().close();
 
@@ -394,8 +457,8 @@ async function touch(browser, base) {
     await se.waitForTimeout(800);
     await checkTargets(se, "Hauptmenü");
     await skipTutorial(se, true);
-    for (const [name, nth, sel] of [["Werkbuch", 1, ".wb-card"], ["Profil", 2, ".pf-body"], ["Einstellungen", 3, ".settings-card"], ["Info", 4, ".info-body"]]) {
-      await se.tap(`.mm-row .big-btn:nth-child(${nth})`);
+    for (const [name, taste, sel] of [["Werkbuch", ".mm-buch", ".wb-card"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Info", ".mm-seite button:nth-child(2)", ".info-body"]]) {
+      await se.tap(taste);
       await se.waitForSelector(sel, { timeout: 6000 }).catch(() => undefined);
       await se.waitForTimeout(600);
       await checkTargets(se, name);
@@ -431,7 +494,7 @@ async function errors(browser, base) {
     });
     await page.goto(base);
     await page.waitForSelector(".main-menu", { timeout: 15000 });
-    await page.click('.main-menu button:has-text("Einstellungen")');
+    await page.click(".mm-seite button:nth-child(1)");
     await page.locator(".st-switch").first().click();
     const h = await page.waitForSelector(".fatal h2", { timeout: 5000 });
     check(!!h, `„${await h.textContent()}“ erscheint`);
@@ -501,23 +564,23 @@ async function koop(browser, base) {
     check(await A.isVisible(".coop-bar"), "Spielerleiste im Koop sichtbar");
     await checkTargets(B, "Android: Koop-Partie");
   });
-  await step("Koop: Kerne senden", async () => {
+  await step("Koop: Bananen senden", async () => {
     // Tippflächen auf dem Touch-Gerät prüfen (der Host ist ein Desktop mit Maus): Fenster öffnen, messen, mit Esc schließen
-    await B.tap('.cb-btn:has-text("Kerne senden")');
+    await B.tap("button.pl-item");
     await B.waitForSelector(".send-pop");
-    await checkTargets(B, "Android: Kerne senden");
-    await shot(B, "koop-04b-senden-touch", "Kerne senden auf dem Handy");
+    await checkTargets(B, "Android: Bananen senden");
+    await shot(B, "koop-04b-senden-touch", "Bananen senden auf dem Handy");
     await B.keyboard.press("Escape");
     check(await B.waitForSelector(".send-pop", { state: "detached", timeout: 3000 }).then(() => true, () => false), "Esc schließt das Sende-Fenster");
     const kb0 = await kerne(B);
-    await A.click('.cb-btn:has-text("Kerne senden")');
+    await A.click("button.pl-item");
     await A.waitForSelector(".send-pop");
     await A.click(".sd-q:nth-child(2)");
-    await shot(A, "koop-04-senden", "Kerne senden: Empfänger und Betrag");
+    await shot(A, "koop-04-senden", "Bananen senden: Empfänger und Betrag");
     await A.click(".sd-ok");
     await B.waitForTimeout(1500);
     const kb1 = await kerne(B);
-    check(kb1 > kb0, `Gast erhält Kerne (${kb0} → ${kb1})`);
+    check(kb1 > kb0, `Gast erhält Bananen (${kb0} → ${kb1})`);
     await shot(B, "koop-05-gast", "Gast (Android) nach dem Empfang");
   });
   await A.context().close();

@@ -1,0 +1,92 @@
+// Werkbuch, Einstellungen, Pause und Koop (Teil 4, 7.7, 7.8, 7.11): Texte, Daten des Upgrade-Baums, Löschdialog.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { loadContent } from "@sim/data";
+import { TEXTS } from "@sim/texts";
+import { statDiff, type Levels } from "@sim/towerStats";
+import { PATHS } from "@sim/types";
+import { turmWerte } from "../../packages/client/src/screens/turmseite";
+import { icon } from "../../packages/client/src/ui/icons";
+
+const c = loadContent();
+const mittel = c.mode.get("mittel")!;
+const lies = (f: string) => readFileSync(new URL("../../packages/client/src/" + f, import.meta.url), "utf8");
+
+describe("Turmseite im Werkbuch", () => {
+  it("jeder Turm hat drei Pfade mit fünf Upgrades, jedes mit Name und eigenem Symbol", () => {
+    for (const t of c.towers) for (const p of PATHS) {
+      expect(t.pfade[p], `${t.id} ${p}`).toHaveLength(5);
+      for (const u of t.pfade[p]) {
+        expect(u.name.length, `${t.id} ${p}`).toBeGreaterThan(1);
+        expect(icon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon}`).toContain("<svg");
+        expect(icon(u.icon).length, `${t.id} ${u.name}: Symbol ${u.icon} ist leer`).toBeGreaterThan(120);
+      }
+    }
+  });
+  it("Grundwerte nennen Preis, Reichweite oder Aura, Platz und bei Angreifern Flieger und Getarnte", () => {
+    const W = TEXTS.ui.werkbuch;
+    for (const t of c.towers) {
+      const namen = turmWerte(c, t, mittel, { A: 0, B: 0, C: 0 }).map((r) => r[1]);
+      expect(namen[0]).toBe(W.preisMittel);
+      expect(namen).toContain(W.platz);
+      expect(namen.some((n) => n === W.flieger) === namen.some((n) => n === W.getarnte)).toBe(true);
+      expect(new Set(namen).size, `${t.id}: doppelte Zeile ${namen}`).toBe(namen.length);
+    }
+  });
+  it("die Vorschau rechnet mit der gewählten Stufe", () => {
+    const t = c.tower.get("T01")!;
+    const vor = turmWerte(c, t, mittel, { A: 0, B: 0, C: 0 }), nach = turmWerte(c, t, mittel, { A: 5, B: 0, C: 0 });
+    expect(JSON.stringify(nach)).not.toBe(JSON.stringify(vor));
+  });
+  it("die Blase hat für die meisten Upgrades eine Werteliste, sonst den Text", () => {
+    let mit = 0, alle = 0;
+    for (const t of c.towers) for (const p of PATHS) for (let n = 1; n <= 5; n++) {
+      const vor: Levels = { A: 0, B: 0, C: 0, [p]: n - 1 }, nach: Levels = { A: 0, B: 0, C: 0, [p]: n };
+      alle++;
+      if (statDiff(t, vor, nach).length) mit++; else expect(t.pfade[p][n - 1].text.length).toBeGreaterThan(5);
+    }
+    expect(mit / alle).toBeGreaterThan(0.6);
+  });
+  it("bietet kein Freischalten per XP an", () => {
+    expect(lies("screens/turmseite.ts")).not.toMatch(/freischalten.*XP|XP.*freischalten/i);
+  });
+});
+
+describe("Einstellungen", () => {
+  const src = lies("screens/settingsView.ts");
+  it("haben UI-Größe mit vier Stufen, Layout, Panel nach Bau und das bewegte Menü", () => {
+    for (const p of ["zugang.schrift", "steuerung.layout", "steuerung.panelNachBau", "grafik.parallaxe"]) expect(src, p).toContain(`"${p}"`);
+    expect(Object.keys(TEXTS.ui.einstellungen.uiGroessen)).toEqual(["klein", "normal", "gross", "sehrgross"]);
+  });
+  it("„Alles löschen“: eine rote Taste, der zweite Schritt steht nur im eigenen Fenster (B15)", () => {
+    const daten = src.slice(src.indexOf("function dataSection"), src.indexOf("export const HALTEN_MS"));
+    expect(daten.match(/danger/g)).toHaveLength(1);
+    expect(daten).not.toContain("st-hold");
+    expect(src).toMatch(/HALTEN_MS = 2000/);
+    expect(TEXTS.ui.einstellungen.loeschenTitel + " " + TEXTS.ui.einstellungen.loeschenText).toMatch(/Wirklich alles löschen\?.*nicht rückgängig/);
+  });
+});
+
+describe("Pause", () => {
+  it("nennt Runde und Modus, sagt beim Hauptmenü, dass gespeichert wird, und hat Aufgeben ganz unten", () => {
+    const P = TEXTS.ui.pause;
+    expect(P.zeile).toBe("Runde {n} von {max} · {modus}");
+    const src = lies("game/session.ts");
+    const solo = src.slice(src.indexOf("const stand = tut"), src.indexOf("private confirm(title"));
+    const reihe = [...solo.matchAll(/label: P\.(\w+)/g)].map((m) => m[1]);
+    expect(reihe).toEqual(["weiter", "einstellungen", "werkbuch", "neustart", "karten", "hauptmenue", "aufgeben"]);
+    expect(solo).toContain("hinweis: stand");
+    expect(solo).toMatch(/P\.aufgeben.*danger/);
+  });
+});
+
+describe("Koop", () => {
+  it("Lobby: „Los geht’s“ gibt es nur für den Host, Einstellungen sind für Gäste nur lesbar", () => {
+    const src = lies("screens/coop.ts");
+    const aktionen = src.slice(src.indexOf("private renderActions"), src.indexOf("private async copyCode"));
+    expect(aktionen.indexOf("if (this.host) {\n      const start")).toBeGreaterThan(0);
+    expect(aktionen.slice(aktionen.lastIndexOf("} else {"))).not.toContain("lb-start");
+    expect(TEXTS.ui.koop.losgehts).toBe("Los geht’s");
+    expect(TEXTS.ui.koop.senden).toBe("Bananen schicken");
+  });
+});
