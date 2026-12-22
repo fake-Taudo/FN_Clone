@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T01:14:47.473Z",
+  "aktualisiert": "2026-12-22T02:20:55.924Z",
   "phasen": [
     {
       "id": 1,
@@ -430,11 +430,11 @@
         },
         {
           "text": "Bedienung: Einsammeln, Panel, Bauleiste",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Look und Klang",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Balancing und Bot „Farmer“",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 438,
-    "gesamt": 438,
-    "stand": "2026-12-22T01:14:47.394Z"
+    "gruen": 448,
+    "gesamt": 448,
+    "stand": "2026-12-22T02:20:55.887Z"
   },
   "ziellinie": [
     {
@@ -761,6 +761,11 @@
       "zeit": "2026-12-22T01:14:47.473Z",
       "text": "Plantage im Koop und im Spielstand, alte Spielstände ziehen um",
       "commit": "6243122"
+    },
+    {
+      "zeit": "2026-12-22T02:20:55.924Z",
+      "text": "Teil 3, Phase 4 und 5 fertig: Bananen antippen und wischen, Plantage in allen Stufen, Klänge",
+      "commit": "5708fcc"
     }
   ]
 }
