@@ -18,7 +18,7 @@
     "progress": "node tools/progress.mjs",
     "validate:maps": "tsx tools/validate-maps.ts",
     "audio:pegel": "tsx tools/audio-levels.ts",
-    "check": "npm run typecheck && npm run validate && npm run validate:maps && npm test",
+    "check": "node tools/check.mjs",
     "maps:gen": "tsx tools/mapgen/gen.ts",
     "build:server": "node tools/build-server.mjs",
     "server": "node dist-server/server.cjs",

@@ -103,6 +103,10 @@ describe("Sanity-Prüfungen (8.6)", () => {
     expect(f.min.cost).toBeGreaterThanOrEqual(8_000);
     expect(f.max.cost).toBeLessThanOrEqual(45_000);
     expect(f.max.cost).toBeGreaterThan(f.min.cost * 4);
+    // Bananenplantage: Upgrades rechnen mit upgradeKostenBasis und bleiben deshalb günstiger (Teil 3)
+    const farm = f.perTower.find((t) => t.tower === "T28")!;
+    expect(farm.min).toBeGreaterThanOrEqual(6_000);
+    expect(farm.max).toBeLessThanOrEqual(10_000);
   });
   it("Matrix: jede Immunität, Tarnung und Flieger ist durch mindestens 3 Turmtypen beantwortbar", () => {
     const rows = matrixTest(content);

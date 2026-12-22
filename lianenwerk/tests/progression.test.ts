@@ -47,9 +47,10 @@ describe("XP und Level (11.2)", () => {
     const at = (lv: number) => table.filter((u) => u.level === lv).map((u) => u.id);
     expect(at(1)).toEqual(["T01", "T02", "T11", "T15", "M01", "M02", "leicht", "mittel"]);
     expect(at(48)).toEqual(["T24", "M20"]);
-    expect(table.filter((u) => u.kind === "turm")).toHaveLength(27);
+    expect(table.filter((u) => u.kind === "turm")).toHaveLength(28);
     expect(table.filter((u) => u.kind === "karte")).toHaveLength(20);
-    expect(nextUnlock(table, 5, "turm")?.id).toBe("T03");
+    expect(nextUnlock(table, 5, "turm")?.id).toBe("T28");
+    expect(nextUnlock(table, 6, "turm")?.id).toBe("T03");
     expect(nextUnlock(table, 48)).toBeNull();
   });
 });

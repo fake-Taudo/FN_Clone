@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "bananen.schema.json",
+  "title": "Lianenwerk – Regeln für Bananen am Boden",
+  "type": "object",
+  "required": ["ringInnen", "ringAussen", "abstand", "versuche", "ersatzAbstand", "startAnteil", "ueberreifAb", "faulDauer", "wischRadius", "hilfeFaktor", "tippFlaechePx", "rundenSekunden"],
+  "additionalProperties": false,
+  "properties": {
+    "_hinweis": { "type": "string" },
+    "ringInnen": { "type": "number", "minimum": 0.5, "description": "Innerer Radius des Erntekreises" },
+    "ringAussen": { "type": "number", "maximum": 4, "description": "Äußerer Radius des Erntekreises" },
+    "abstand": { "type": "number", "minimum": 0, "description": "Mindestabstand zwischen zwei Bananen" },
+    "versuche": { "type": "integer", "minimum": 1, "description": "Versuche, einen freien Platz zu finden" },
+    "ersatzAbstand": { "type": "number", "minimum": 0.5, "description": "Abstand, wenn kein freier Platz gefunden wurde" },
+    "startAnteil": { "type": "number", "minimum": 0, "maximum": 1, "description": "Restzeit einer neuen Plantage als Anteil des Intervalls" },
+    "ueberreifAb": { "type": "number", "minimum": 0, "maximum": 1, "description": "Anteil der Haltbarkeit, ab dem die Banane überreif ist" },
+    "faulDauer": { "type": "number", "minimum": 0, "description": "So lange liegt eine faule Banane noch da" },
+    "wischRadius": { "type": "number", "exclusiveMinimum": 0, "description": "Radius beim Wischen" },
+    "hilfeFaktor": { "type": "number", "minimum": 1, "description": "Vergrößerung durch die Einstellung Sammel-Hilfe" },
+    "tippFlaechePx": { "type": "number", "minimum": 48, "description": "Kleinste Tippfläche in CSS-Pixeln" },
+    "rundenSekunden": { "type": "number", "exclusiveMinimum": 0, "description": "Typische Rundendauer für die Ertragsangabe im Panel" }
+  }
+}

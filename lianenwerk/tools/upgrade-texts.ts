@@ -37,7 +37,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       for (const b of bad.slice(0, 10)) console.error(`  ✗ ${b.id}: ${b.ist}\n    → ${b.soll}`);
       process.exit(1);
     }
-    console.log("Upgrade-Texte: alle 405 mit passender Zahlenänderung");
+    console.log(`Upgrade-Texte: alle ${(JSON.parse(raw) as { tuerme: TowerDef[] }).tuerme.length * 15} mit passender Zahlenänderung`);
   } else {
     for (const b of bad) {
       // Gleiche Sätze kommen bei mehreren Türmen vor: ab der eindeutigen Upgrade-ID suchen.

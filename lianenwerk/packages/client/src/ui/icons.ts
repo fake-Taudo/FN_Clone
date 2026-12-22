@@ -1,5 +1,5 @@
 // Eigene Icon-Sprache (4.6): dicke Kontur, satte Füllung, 32×32-Raster. Keine fremden Icon-Sätze.
-import { PROP_SVG } from "../render/props";
+import { PROP_SVG, bananeSvg } from "../render/props";
 
 const K = "#2B2D42";
 const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
@@ -8,7 +8,7 @@ const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linec
 const FACE = `<circle cx="6" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="26" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="16" cy="16" r="12" fill="#A9714B" ${S}/><ellipse cx="16" cy="18.5" rx="8.5" ry="7.5" fill="#FFE8C2"/>`;
 
 /** Banane (Währung) im 32er-Raster, auch Baustein für „Verkaufen“ und „Senden“. */
-const BANANE = `<path d="M24.5 6C28 15 23.5 26 11 28.6C8 29.2 5.4 28.6 4.4 27.2C12.5 24.6 17.8 17.5 18.4 7.6z" fill="#FFD60A" ${S}/><path d="M21.2 10.5C20.6 16.6 17.2 21.4 11.5 24.6" fill="none" stroke="#FFF3A3" stroke-width="2.2" stroke-linecap="round"/><path d="M18.9 7.6L19.9 3.2L23.6 3.9L23.7 6.6" fill="#8A5A2B" ${S} stroke-width="2.2"/><circle cx="5" cy="27.6" r="1.5" fill="#6B4320"/>`;
+const BANANE = bananeSvg("#FFD60A", "#FFF3A3", 2.6);
 
 const P: Record<string, string> = {
   zurueck: `<path d="M22 6L12 16l10 10" fill="none" ${S} stroke-width="4"/>`,

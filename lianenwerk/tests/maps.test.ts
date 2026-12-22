@@ -69,7 +69,7 @@ describe("Karten M01–M20", () => {
       it("Rostlinge laufen jeden Weg (Spawns, Abzweigungen im Wechsel, Portal-Ausgänge)", () => {
         const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 5, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
         const used = new Set<string>();
-        let portals = 0, ticks = 0;
+        let portals = 0, ticks = 0, ungueltig = 0;
         while ((g.phase === "bau" || g.phase === "kampf") && g.round <= 4 && ticks < 60 * 60 * 6) {
           if (g.phase === "bau") g.command({ c: "start", p: "p1" });
           g.tick();
@@ -77,11 +77,13 @@ describe("Karten M01–M20", () => {
           for (const e of g.enemies) {
             if (!e.alive) continue;
             used.add(e.path);
-            expect(Number.isFinite(e.x) && Number.isFinite(e.y)).toBe(true);
+            // zählen statt je Ballon und Tick prüfen: gleiche Aussage, aber viel schneller
+            if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) ungueltig++;
           }
           for (const ev of g.events) if (ev.k === "portal") portals++;
           g.events.length = 0;
         }
+        expect(ungueltig, "Ballons mit ungültiger Position").toBe(0);
         for (const w of def.wege) expect(used.has(w.id), `Weg ${w.id} unbenutzt`).toBe(true);
         if (def.wege.some((w) => w.muendetIn?.portal)) expect(portals).toBeGreaterThan(0);
       });

@@ -593,7 +593,8 @@
    "land": "Nur an Land",
    "herzbaum": "Platz des Herzbaums",
    "kerne": "Nicht genug Bananen",
-   "gelaende": "Kein Baugrund"
+   "gelaende": "Kein Baugrund",
+   "max": "Höchstzahl erreicht"
   },
   "lang": {
    "weg": "Hier ist der Weg im Weg. Stell den Turm etwas daneben.",
@@ -605,7 +606,8 @@
    "land": "Nur an Land.",
    "herzbaum": "Der Herzbaum braucht seinen Platz.",
    "kerne": "Nicht genug Bananen.",
-   "gelaende": "Hier gibt es keinen Baugrund."
+   "gelaende": "Hier gibt es keinen Baugrund.",
+   "max": "Du hast schon 3 Plantagen. Verkaufe eine, um neu zu bauen."
   }
  },
  "fehler": {
@@ -635,7 +637,8 @@
   "hatBesitzer": "Dieser Turm hat schon einen Besitzer.",
   "nichtErlaubt": "Nicht erlaubt.",
   "bossUnbekannt": "Diesen Boss gibt es nicht.",
-  "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht."
+  "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.",
+  "nurInRunde": "Das geht nur in einer laufenden Runde."
  },
  "meldungen": {
   "vorlaufHost": "Den Vorlauf bestimmt der Host.",
@@ -704,6 +707,7 @@
   "prozent": "{n} %",
   "mal": "×{n}",
   "nter": "jeder {n}. Schuss",
+  "nteBanane": "jede {n}. Banane",
   "stat": {
    "reichweite": "Reichweite",
    "minReichweite": "Mindestreichweite",
@@ -821,7 +825,27 @@
    "schild": "Schild",
    "sekunden": "Flugdauer",
    "tempo": "Tempo",
-   "verzoegerung": "Verzögerung"
+   "verzoegerung": "Verzögerung",
+   "wert": "Wert",
+   "haltbar": "Haltbar",
+   "maxLiegend": "höchstens am Boden",
+   "goldJede": "Golden",
+   "goldFaktor": "Gold zählt",
+   "auszahlung": "Auszahlung",
+   "doppeltBoss": "Boss-Bonus",
+   "abholung": "Abholung nach",
+   "doppeltJede": "Doppelt",
+   "plantage_intervall": "Neue Banane alle",
+   "plantage_wert": "Wert",
+   "plantage_haltbar": "Haltbar",
+   "plantage_maxLiegend": "höchstens am Boden",
+   "plantage_goldJede": "Golden",
+   "plantage_goldFaktor": "Gold zählt",
+   "bank_auszahlung": "Auszahlung pro Runde",
+   "bank_doppeltBoss": "Boss-Bonus",
+   "markt_faktor": "Marktpreis",
+   "markt_abholung": "Abholung nach",
+   "markt_doppeltJede": "Doppelt"
   },
   "spezial": {
    "volltreffer": "Volltreffer",
@@ -867,7 +891,10 @@
    "treiben": "Treiben",
    "lenkung": "Lenkung",
    "zoneOptik": "Zonenbild",
-   "zusatzPuls": "Zusatzpuls"
+   "zusatzPuls": "Zusatzpuls",
+   "plantage": "Plantage",
+   "bank": "Bank",
+   "markt": "Markt"
   },
   "buff": {
    "rate": "Feuerrate für Nachbarn",

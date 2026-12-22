@@ -35,6 +35,8 @@ const KATALOG: Record<string, Entry> = {
   T25: { kosten: 520, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T26: { kosten: 380, reichweite: 4.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 2, art: "stich", rate: 0.8 } },
   T27: { kosten: 600, reichweite: 5.5, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 4, art: "explosion", rate: 0.6 } },
+  // Teil 3 (Gesamtprompt Kapitel 3): Bananenplantage
+  T28: { kosten: 1000, reichweite: 1.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 0, rate: 0 } },
 };
 
 /** Bewusste Abweichungen vom Katalog (Schlüssel „Turm.Feld“), jeweils mit Eintrag in DECISIONS.md. */
@@ -46,7 +48,7 @@ const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.me
 const decisions = readFileSync(new URL("../DECISIONS.md", import.meta.url), "utf8");
 
 describe("Turmwerte nach Katalog (19.2)", () => {
-  it("alle 27 Türme des Katalogs sind in den Daten", () => {
+  it("alle 28 Türme des Katalogs sind in den Daten", () => {
     expect(towers.map((t) => t.id).sort()).toEqual(Object.keys(KATALOG).sort());
   });
 

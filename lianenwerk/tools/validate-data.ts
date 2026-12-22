@@ -31,6 +31,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["enemies.json", d.enemies, "enemies.schema.json"],
     ["modes.json", d.modes, "modes.schema.json"],
     ["balance.json", d.balance, "balance.schema.json"],
+    ["bananen.json", d.bananen, "bananen.schema.json"],
     ["texts.de.json", d.texts, "texts.schema.json"],
     ["progression.json", d.progression, "progression.schema.json"],
     ["blocklist.json", d.blocklist, "blocklist.schema.json"],

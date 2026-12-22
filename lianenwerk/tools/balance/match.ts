@@ -11,7 +11,7 @@ export interface MatchSpec {
   seed: number;
   /** Werkbank-Level des Bots (bestimmt die verfügbaren Türme). */
   level: number;
-  /** Teil 3: false = Bot spielt ohne Bananenplantage (T28), wie vor Teil 3 (Regressionstest). */
+  /** Teil 3: true = Bot darf Bananenplantagen (T28) bauen. Fehlt sie, spielt er wie vor Teil 3 (Regressionstest). */
   plantage?: boolean;
 }
 
@@ -53,7 +53,7 @@ const MAX_ROUND_TICKS = 60 * 60 * 8;
 export function runMatch(c: Content, spec: MatchSpec): MatchResult {
   const t0 = performance.now();
   const g = new Game(c, { mapId: spec.mapId, modeId: spec.modeId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot " + spec.bot, farbe: "#2FBF71" }] });
-  const allowed = towersForLevel(spec.level).filter((id) => spec.plantage !== false || id !== "T28");
+  const allowed = towersForLevel(spec.level).filter((id) => spec.plantage === true || id !== "T28");
   const bot = makeBot(spec.bot, g, "bot", allowed, spec.seed ^ 0x5bd1e995);
   const lives: number[] = [], kerne: number[] = [], earned: number[] = [];
   let roundTicks = 0;

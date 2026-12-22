@@ -5,7 +5,7 @@
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 28 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
 ## Steuerung
 
@@ -55,7 +55,7 @@ Weitere Werkzeuge:
 ```bash
 npm run validate                 # nur Datenvalidierung
 npm run validate:maps            # Kartenregeln (Weglänge, Bauplätze, Abdeckung)
-npm run audio:pegel              # Pegelausgleich aller Klänge und Unterscheidbarkeit der 27 Turmklänge prüfen (rendert offline im Browser)
+npm run audio:pegel              # Pegelausgleich aller Klänge und Unterscheidbarkeit der 28 Turmklänge prüfen (rendert offline im Browser)
 npm run audio:pegel -- --write   # Pegel neu messen und packages/client/src/audio/levels.ts schreiben
 npm run upgrade-texte            # Upgrade-Beschreibungen aus den Werten neu erzeugen
 ```

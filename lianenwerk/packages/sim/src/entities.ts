@@ -1,4 +1,5 @@
 // Laufzeit-Objekte. Rostlinge, Geschosse und Zonen werden über Pools wiederverwendet.
+import type { Rng } from "./rng";
 import type { ModId } from "./balance";
 import type { UnitDef } from "./content";
 import type { TowerStats, Levels } from "./towerStats";
@@ -260,6 +261,38 @@ export class Drone {
 
 export interface TowerCounters { schaden: number; huellen: number; kerne: number }
 
+/** Zustand einer Bananenplantage (Teil 3). Zeiten in Ticks. */
+export interface Farm {
+  /** Restzeit bis zum nächsten Abwurf. */
+  restT: number;
+  /** Eigener Zufallsstrom (Positionen). */
+  rng: Rng;
+  /** Abgeworfene und verkaufte Bananen: bestimmen goldene und doppelt bezahlte. */
+  abwuerfe: number;
+  verkaeufe: number;
+  /** Offener Geldsack der Bank. */
+  sack: number;
+  /** Zähler fürs Panel: Stück, Bananen daraus, Stück, Bananen aus der Bank, Stück. */
+  geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number;
+}
+
+/** Eine Banane am Boden. Der Besitzer ist der Besitzer der Plantage `tower`. */
+export interface Pickup {
+  id: number; tower: number; x: number; y: number;
+  /** Gutschrift beim Einsammeln (steht beim Abwurf fest). */
+  wert: number;
+  golden: boolean;
+  /** Alter und Haltbarkeit in Ticks. */
+  alter: number; haltbar: number;
+  reif: boolean; faul: boolean;
+  /** Markt: Ticks bis zur Abholung (−1 = liegt, bis jemand sie holt). */
+  abholT: number;
+  /** Karten-Uhr beim Abwurf (für die Darstellung). */
+  bornT: number;
+  /** Eingesammelt oder verschwunden, wird im selben Tick entfernt. */
+  weg?: boolean;
+}
+
 export class Tower {
   id = 0;
   def!: TowerDef;
@@ -336,6 +369,8 @@ export class Tower {
   debuffRate = 1;
   /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
   counters: TowerCounters = { schaden: 0, huellen: 0, kerne: 0 };
+  /** Bananenplantage (sonst null). */
+  farm: Farm | null = null;
   /** Kartenregeln: Sonderplatten (fest je Ort), Laternen-Erkennung, Wetter (Reichweite/Rate, bei Wechsel gesetzt). */
   plateRate = 1;
   mapRangeAdd = 0;

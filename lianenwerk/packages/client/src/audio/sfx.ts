@@ -262,6 +262,12 @@ const TOWER_SHOT: Record<string, Fn> = {
     for (let i = 0; i < 3; i++) end = s.tone(o, t + 0.05 + i * 0.05, { f: (240 + i * 60) * p.pitch, f2: (500 + i * 80) * p.pitch, glide: 0.04, dur: 0.05, a: 0.003, d: 0.045, peak: 0.08 });
     return end;
   },
+  // Bananenplantage (schießt nicht): Blätterrascheln, dann „Plopp“ auf Holz
+  T28: (s, o, t, p) => {
+    s.hiss(o, t, { type: "bandpass", f: 2400, f2: 1300, q: 1.2, dur: 0.16, a: 0.03, d: 0.12, peak: 0.1 });
+    s.tone(o, t + 0.1, { f: 620 * p.pitch, f2: 390 * p.pitch, glide: 0.03, dur: 0.12, a: 0.001, d: 0.11, peak: 0.34 });
+    return s.tone(o, t + 0.1, { wave: "triangle", f: 1480 * p.pitch, dur: 0.05, a: 0.001, d: 0.045, peak: 0.1 });
+  },
 };
 
 export const TOWER_IDS = Object.keys(TOWER_SHOT);

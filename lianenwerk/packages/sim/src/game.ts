@@ -6,10 +6,11 @@ import { canUpgradePath, hullHpOf, round5, sellValue, towerPrice, upgradePrice, 
 import { applyStatus, deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
-import { Enemy, Projectile, Tower, Zone, PK, type TargetMode } from "./entities";
+import { Enemy, Projectile, Tower, Zone, PK, type Pickup, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
 import { TEXTS, fehler } from "./texts";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
+import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmsRoundStart, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
 import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
@@ -58,7 +59,11 @@ export type Command =
   | { c: "adopt"; p: string; id: number }
   | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number }
   /** Tutorial (17.1, Schritt 9): Fähigkeit dieses Turms vorab freischalten. */
-  | { c: "geschenk"; p: string; id: number };
+  | { c: "geschenk"; p: string; id: number }
+  /** Bananen einsammeln (Teil 3), auch mehrere beim Wischen. Ungültige Ids werden still übergangen. */
+  | { c: "collectPickups"; p: string; ids: number[] }
+  /** Geldsack der Bank antippen; id = Plantage. */
+  | { c: "collectBankSack"; p: string; id: number };
 
 export type CommandResult = { ok: true; id?: number } | { ok: false; grund: string; text: string };
 
@@ -111,7 +116,16 @@ export type GameEvent =
   | { k: "herrenlos"; owner: string; n: number }
   | { k: "adopt"; tower: number; owner: string }
   | { k: "sieg" }
-  | { k: "niederlage" };
+  | { k: "niederlage" }
+  /** Bananenplantage (Teil 3): Banane abgeworfen. */
+  | { k: "banane"; id: number; tower: number; x: number; y: number; wert: number; golden: number }
+  /** Eingesammelt. art: 0 getippt, 1 Markt, 2 Fähigkeit; owner bekommt die Bananen, by hat gesammelt. */
+  | { k: "ernte"; id: number; tower: number; x: number; y: number; wert: number; golden: number; art: number; owner: string; by: string }
+  /** Reife: 1 überreif, 2 faul, 3 verschwunden. */
+  | { k: "reife"; id: number; tower: number; x: number; y: number; stufe: number }
+  /** Bank: Geldsack bereit bzw. gutgeschrieben (auto = 1: von selbst beim Rundenstart). */
+  | { k: "sack"; tower: number; x: number; y: number; n: number; owner: string }
+  | { k: "bank"; tower: number; x: number; y: number; n: number; auto: number; owner: string; by: string };
 
 export interface GameOptions {
   mapId: string;
@@ -157,6 +171,10 @@ export class Game {
   enemies: Enemy[] = [];
   projectiles: Projectile[] = [];
   zones: Zone[] = [];
+  /** Bananen am Boden (Teil 3); `pickupVersion` steigt bei jeder Änderung an Bananen oder Geldsäcken. */
+  pickups: Pickup[] = [];
+  pickupVersion = 0;
+  nextPickupId = 1;
   towers: Tower[] = [];
   removed = new Set<string>();
   clearing: { id: string; t: number; owner: string }[] = [];
@@ -267,6 +285,7 @@ export class Game {
     const r = this.map.checkPlacement(def, x, y, this.towers, this.removed);
     if (r) return r;
     if (player) {
+      if (def.maxProSpieler && anzahlVon(this, def.id, player) >= def.maxProSpieler) return "max";
       const p = this.player(player);
       if (!p || p.kerne < this.priceAt(def, x, y)) return "kerne";
     }
@@ -278,12 +297,15 @@ export class Game {
   command(cmd: Command): CommandResult {
     const p = this.player(cmd.p);
     if (!p) return fail("spieler", fehler("spieler"));
+    // Einsammeln schlägt nie fehl: Zu spät oder doppelt getippt ist kein Fehler (Kapitel 5)
+    if ((cmd.c === "collectPickups" || cmd.c === "collectBankSack") && (this.phase === "sieg" || this.phase === "niederlage")) return { ok: true };
     if (this.phase === "sieg" || this.phase === "niederlage") return fail("ende", fehler("ende"));
     switch (cmd.c) {
       case "place": {
         const def = this.c.tower.get(cmd.tower);
         if (!def) return fail("turm", fehler("turmUnbekannt"));
         if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
+        if (def.maxProSpieler && anzahlVon(this, def.id, p.id) >= def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
         const x = snap(cmd.x), y = snap(cmd.y);
         const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
@@ -304,6 +326,7 @@ export class Game {
         t.placedTick = this.tickCount;
         t.cooldown = 0.25;
         applyMapBonus(this, t);
+        initFarm(this, t);
         this.towers.push(t);
         this.spend(p, price);
         this.stats.gebaut[def.id] = (this.stats.gebaut[def.id] || 0) + 1;
@@ -331,6 +354,7 @@ export class Game {
         }
         if (!targetModesFor(t).includes(t.target)) t.target = targetModesFor(t)[0] || "erster";
         if (!hadAbility && t.abilityUnlocked) t.abilityCd = 0;
+        farmUpgraded(this, t);
         this.spend(p, price);
         this.stats.upgrades++;
         if (helper) this.contrib(p.id).geholfen++;
@@ -344,6 +368,7 @@ export class Game {
         const t = this.towers[i];
         if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
         const value = this.sellFor(t);
+        farmSold(this, t);
         this.towers.splice(i, 1);
         // eigene Minen verschwinden mit dem Turm
         for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
@@ -370,6 +395,7 @@ export class Game {
         if (t.owner !== p.id) return fail("besitz", fehler("faehigkeitBesitzer"));
         if (!t.abilityUnlocked) return fail("gesperrt", fehler("faehigkeitGesperrt"));
         if (t.abilityCd > 0) return fail("abklingen", fehler("faehigkeitLaedt"));
+        if (t.def.aktiv.wirkung.nurInRunde && this.phase !== "kampf") return fail("phase", fehler("nurInRunde"));
         if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
         activate(this, t, cmd.x, cmd.y);
         this.stats.faehigkeiten++;
@@ -421,6 +447,7 @@ export class Game {
         const t = this.towerById(cmd.id);
         if (!t) return fail("turm", fehler("turmWeg"));
         if (t.owner) return fail("besitz", fehler("hatBesitzer"));
+        if (t.def.maxProSpieler && anzahlVon(this, t.def.id, p.id) >= t.def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
         t.owner = p.id;
         t.shared = false;
         this.towersChanged();
@@ -437,6 +464,15 @@ export class Game {
         if (!t || t.owner !== p.id) return fail("turm", fehler("turmWeg"));
         if (!t.abilityUnlocked) { t.abilityGift = true; t.abilityCd = 0; this.towerVersion++; }
         return { ok: true, id: t.id };
+      }
+      case "collectPickups": {
+        collectPickups(this, p.id, cmd.ids);
+        return { ok: true };
+      }
+      case "collectBankSack": {
+        const t = this.towerById(cmd.id);
+        if (t) leereSack(this, t, p.id);
+        return { ok: true };
       }
     }
   }
@@ -527,6 +563,7 @@ export class Game {
   }
 
   private startRound(): void {
+    farmsRoundStart(this);
     this.plan = generateRound(this.c, this.waveCtx(), this.round);
     this.spawnIdx = 0;
     this.roundTime = 0;
@@ -596,6 +633,7 @@ export class Game {
     stepZones(this, dt);
     stepTowers(this, dt);
     stepProjectiles(this, dt);
+    stepPlantagen(this);
     this.checkRoundEnd();
   }
 
@@ -754,6 +792,7 @@ export class Game {
     // liegende Flächen (außer Minen) verschwinden
     for (const z of this.zones) if (!z.mine) z.alive = false;
     this.scheduled.length = 0;
+    farmsRoundEnd(this, this.round >= this.mode.runden);
     this.stats.lebenProRunde.push(this.lives);
     this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
     this.events.push({ k: "roundEnd", round: this.round, heal: healed });

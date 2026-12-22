@@ -1,5 +1,5 @@
 // Bündelt alle Spieldaten mit Nachschlage-Tabellen. Daten kommen aus data/*.json.
-import type { AuraDef, BalanceFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
+import type { AuraDef, BalanceFile, BananenFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
 
 /** Gemeinsame Sicht auf Rostlinge, Wächter und Bosse. */
 export interface UnitDef {
@@ -25,6 +25,8 @@ export interface UnitDef {
 
 export interface Content {
   balance: BalanceFile;
+  /** Regeln für Bananen am Boden (Teil 3). */
+  bananen: BananenFile;
   enemies: EnemyDef[];
   enemy: Map<string, EnemyDef>;
   modifiers: ModifierDef[];
@@ -44,7 +46,7 @@ export interface Content {
   unitList: UnitDef[];
 }
 
-export function buildContent(src: { balance: BalanceFile; enemies: EnemiesFile; modes: ModesFile; towers: TowersFile; maps: MapDef[] }): Content {
+export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; enemies: EnemiesFile; modes: ModesFile; towers: TowersFile; maps: MapDef[] }): Content {
   const unitIds = [
     ...src.enemies.rostlinge.map((e) => e.id),
     ...src.enemies.waechter.map((e) => e.id),
@@ -60,6 +62,7 @@ export function buildContent(src: { balance: BalanceFile; enemies: EnemiesFile; 
     units: new Map(unitList.map((u) => [u.id, u])),
     unitList,
     balance: src.balance,
+    bananen: src.bananen,
     enemies: src.enemies.rostlinge,
     enemy: new Map(src.enemies.rostlinge.map((e) => [e.id, e])),
     modifiers: src.enemies.modifikatoren,

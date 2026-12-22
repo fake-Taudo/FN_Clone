@@ -1,5 +1,6 @@
 // Test-Aufbau für Phase 2: eigene Inhalte mit Test-Türmen (jede Angriffsart) und einfachen Test-Karten.
 import balance from "@data/balance.json";
+import bananen from "@data/bananen.json";
 import enemies from "@data/enemies.json";
 import modes from "@data/modes.json";
 import towers from "@data/towers.json";
@@ -7,7 +8,7 @@ import { buildContent, type Content } from "@sim/content";
 import { ALL_MAPS } from "@sim/maps";
 import { Game, type GameOptions } from "@sim/game";
 import type { Enemy, Tower } from "@sim/entities";
-import type { AttackDef, BalanceFile, EffectDef, EnemiesFile, MapDef, ModesFile, TowerDef, TowersFile } from "@sim/types";
+import type { AttackDef, BalanceFile, BananenFile, EffectDef, EnemiesFile, MapDef, ModesFile, TowerDef, TowersFile } from "@sim/types";
 import type { ModId } from "@sim/balance";
 
 const T01 = (towers as unknown as TowersFile).tuerme[0];
@@ -95,6 +96,7 @@ export function fixtureContent(): Content {
   tw.tuerme.push(...FIX);
   cache = buildContent({
     balance: balance as unknown as BalanceFile,
+    bananen: bananen as unknown as BananenFile,
     enemies: mechanicsEnemies(),
     modes: modes as unknown as ModesFile,
     towers: tw,
@@ -107,7 +109,7 @@ export function fixtureContent(): Content {
 export function contentWith(maps: MapDef[]): Content {
   const base = fixtureContent();
   return buildContent({
-    balance: base.balance, enemies: mechanicsEnemies(), modes: modes as unknown as ModesFile,
+    balance: base.balance, bananen: base.bananen, enemies: mechanicsEnemies(), modes: modes as unknown as ModesFile,
     towers: { tuerme: base.towers }, maps: [...base.maps, ...maps],
   });
 }

@@ -1,4 +1,4 @@
-// Phase 3: Jeder Turm T01–T27 in jeder erlaubten Pfad-Kombination (5/2/0) bauen, Fähigkeit auslösen und
+// Phase 3: Jeder Turm T01–T28 in jeder erlaubten Pfad-Kombination (5/2/0) bauen, Fähigkeit auslösen und
 // kämpfen lassen. Prüft: keine Abstürze, keine NaN-Werte, Angriffstürme machen Schaden, Upgrades verändern Werte.
 import { describe, expect, it } from "vitest";
 import type { Game } from "@sim/game";
@@ -77,8 +77,8 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
 }
 
 describe("Alle Türme", () => {
-  it("27 Türme mit je 15 Upgrades, eindeutigen IDs und Fähigkeit", () => {
-    expect(REAL.length).toBe(27);
+  it("28 Türme mit je 15 Upgrades, eindeutigen IDs und Fähigkeit", () => {
+    expect(REAL.length).toBe(28);
     const ids = new Set<string>();
     for (const t of REAL) {
       for (const p of ["A", "B", "C"] as const) {
@@ -94,7 +94,7 @@ describe("Alle Türme", () => {
       expect(t.aktiv.name.length).toBeGreaterThan(0);
       expect(t.platzierSprueche.length).toBe(3);
     }
-    expect(ids.size).toBe(405);
+    expect(ids.size).toBe(420);
   });
 
   it("jedes Upgrade verändert die Werte des Turms", () => {

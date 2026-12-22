@@ -292,7 +292,7 @@ describe("Klangbausteine", () => {
 });
 
 describe("Effektkatalog", () => {
-  it("vollständig: UI, 27 Türme (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
+  it("vollständig: UI, 28 Türme (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
     const need = [
       "ui_klick", "ui_hover", "ui_bestaetigen", "ui_abbrechen", "ui_fehler", "ui_kauf", "ui_verkauf", "ui_auf", "ui_zu", "ui_tab", "ui_levelup", "ui_freischaltung",
       "turm_setzen", "turm_upgrade", "turm_verkauf",
@@ -305,10 +305,10 @@ describe("Effektkatalog", () => {
     for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran", "zeppelin"]) expect(LOOPS[id], id).toBeDefined();
     expect(TOWER_IDS).toEqual(c.towers.map((t) => t.id));
     for (const t of c.towers) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
-    // 405 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
+    // 420 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
     let n = 0;
     for (const t of c.towers) for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => { const r = upgradeSound(u.sound); expect(r?.stage, u.id).toBe(i + 1); n++; });
-    expect(n).toBe(405);
+    expect(n).toBe(420);
     // wichtige Klänge haben Vorrang
     for (const id of ["luftschiff_intro", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
     expect(SFX.luftschiff_intro.duck && SFX.ui_levelup.duck).toBe(true);

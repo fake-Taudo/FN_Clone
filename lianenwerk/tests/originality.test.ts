@@ -20,7 +20,8 @@ const FREMD = [
   "bomb shooter", "ice monkey", "eisaffe", "glue gunner", "kleberschütze", "sniper monkey", "scharfschützenaffe",
   "monkey sub", "affen u-boot", "monkey buccaneer", "monkey ace", "affen ass", "heli pilot", "mortar monkey", "dartling",
   "wizard monkey", "zauberaffe", "super monkey", "superaffe", "ninja monkey", "ninja", "druid monkey", "druidenaffe",
-  "banana farm", "bananenfarm", "bananenplantage", "spike factory", "stachelfabrik", "monkey village", "affendorf",
+  // „Bananenplantage“ (T28) ist seit Teil 3 erlaubt: Der Auftrag gibt den Namen vor (DECISIONS.md)
+  "banana farm", "bananenfarm", "spike factory", "stachelfabrik", "monkey village", "affendorf",
   "engineer monkey", "ingenieuraffe", "beast handler", "monkey money", "affengeld", "monkey knowledge", "affenwissen",
   "monkey meadow", "affenwiese", "peashooter", "erbsenkanone", "erbsenschütze", "wall-nut", "walnuss wall",
   // Figuren anderer Spiele

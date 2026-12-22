@@ -8,7 +8,7 @@
 // (WebSocket garantiert das). Neue oder zurückkehrende Spieler bekommen zuerst ein Schlüsselbild des Spiegels.
 import type { Content } from "../content";
 import type { GameEvent } from "../game";
-import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Hud, type Snapshot, type TowerView } from "../snapshot";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Hud, type PickupView, type SackView, type Snapshot, type TowerView } from "../snapshot";
 import { ByteReader, ByteWriter } from "./bytes";
 import { EventCodec } from "./events";
 
@@ -32,7 +32,7 @@ const B_NEW = 1, B_MOT = 2, B_FLG = 4, B_HP = 8, B_Z = 16, B_EX = 32, B_UNIT = 6
 const T_NEW = 1, T_AIM = 2, T_SHOT = 4, T_TIM = 8;
 const Z_NEW = 1, Z_GEO = 2, Z_REST = 4;
 // Abschnitte im Kopf
-const S_HUD = 1, S_TOW = 2, S_MAP = 4, S_ALARM = 8;
+const S_HUD = 1, S_TOW = 2, S_MAP = 4, S_ALARM = 8, S_PICK = 16;
 
 export interface EnemyM { id: number; unit: number; x: number; y: number; dir: number; spd: number; t0: number; flags: number; hp: number; z: number; ex: number }
 export interface ProjM { id: number; kind: number; look: number; x: number; y: number; dir: number; spd: number; t0: number; z: number }
@@ -59,6 +59,9 @@ export class Mirror {
   hud: Hud | null = null;
   towers = new Map<number, TowerView>();
   towerJson = new Map<number, string>();
+  /** Bananen am Boden und Geldsäcke (Teil 3). */
+  pickups = new Map<number, PickupView>();
+  saecke = new Map<number, number>();
   hudJson: Record<string, string> = {};
   mapT = 0;
   alarmT = 0;
@@ -68,7 +71,7 @@ export class Mirror {
 
   reset(): void {
     this.tick = 0; this.en.clear(); this.pr.clear(); this.tw.clear(); this.zn.clear(); this.dr = []; this.bm = [];
-    this.hud = null; this.towers.clear(); this.towerJson.clear(); this.hudJson = {}; this.mapT = 0; this.alarmT = 0; this.mapTick = 0;
+    this.hud = null; this.towers.clear(); this.towerJson.clear(); this.pickups.clear(); this.saecke.clear(); this.hudJson = {}; this.mapT = 0; this.alarmT = 0; this.mapTick = 0;
   }
 
   mapTAt(t: number): number { return this.hud && this.hud.phase === "kampf" ? this.mapT + (t - this.mapTick) / 60 : this.mapT; }
@@ -125,6 +128,12 @@ export class SnapDecoder {
     if (sec & S_ALARM) { m.alarmT = r.f32(); m.mapTick = T; }
     // Schlüsselbild: Stand der Uhr unverändert plus sein Alter in Ticks, damit der Spiegel Byte für Byte gleich bleibt
     if (key && sec & (S_MAP | S_ALARM)) m.mapTick = T - r.uv();
+    if (sec & S_PICK) {
+      const p = JSON.parse(r.str()) as { u: PickupView[]; r: number[]; s: SackView[] };
+      for (const id of p.r) m.pickups.delete(id);
+      for (const v of p.u) m.pickups.set(v.id, v);
+      m.saecke = new Map(p.s.map((v) => [v.tower, v.n]));
+    }
     // Rostlinge
     this.removals(r, m.en);
     for (let n = r.uv(); n > 0; n--) {
@@ -233,6 +242,7 @@ export class SnapDecoder {
       bm: Float32Array.from(m.bm.length ? m.bm : [0]), bmN: m.bm.length / BM_STRIDE,
       ev, hud: m.hud, towers, towerVersion: m.towerVersion,
       mapT: m.mapTAt(t), alarmT: m.alarmAt(t),
+      pickups: [...m.pickups.values()], saecke: [...m.saecke].map(([tower, n]) => ({ tower, n })),
     };
   }
 }
@@ -288,10 +298,13 @@ export class SnapEncoder {
     const kampf = s.hud.phase === "kampf";
     const sendMap = Math.abs(mapPred - s.mapT) > 0.05 || (m.hud?.phase === "kampf") !== kampf;
     const sendAlarm = Math.abs(alarmPred - s.alarmT) > 0.05 || sendMap;
-    w.u8((hudN ? S_HUD : 0) | (tow ? S_TOW : 0) | (sendMap || sendAlarm ? S_MAP | S_ALARM : 0));
+    // Bananen und Säcke: nur Neues, Geändertes (Markt übernimmt) und Verschwundenes
+    const pick = this.pickupDelta(s);
+    w.u8((hudN ? S_HUD : 0) | (tow ? S_TOW : 0) | (sendMap || sendAlarm ? S_MAP | S_ALARM : 0) | (pick ? S_PICK : 0));
     if (hudN) w.str(JSON.stringify(patch));
     if (tow) w.str(JSON.stringify(tow));
     if (sendMap || sendAlarm) { w.f32(s.mapT); w.f32(s.alarmT); }
+    if (pick) w.str(JSON.stringify(pick));
 
     // Rostlinge
     const alive = new Set<number>();
@@ -433,6 +446,16 @@ export class SnapEncoder {
     return out;
   }
 
+  private pickupDelta(s: Snapshot): { u: PickupView[]; r: number[]; s: SackView[] } | null {
+    const m = this.dec.m;
+    if (!s.pickups.length && !m.pickups.size && !s.saecke.length && !m.saecke.size) return null;
+    const u = s.pickups.filter((p) => { const o = m.pickups.get(p.id); return !o || o.holen !== p.holen; });
+    const da = new Set(s.pickups.map((p) => p.id));
+    const r = [...m.pickups.keys()].filter((id) => !da.has(id));
+    const sack = s.saecke.length !== m.saecke.size || s.saecke.some((v) => m.saecke.get(v.tower) !== v.n);
+    return u.length || r.length || sack ? { u, r, s: s.saecke } : null;
+  }
+
   private writeRemovals(map: Map<number, unknown>, alive: Set<number>): void {
     const gone: number[] = [];
     for (const id of map.keys()) if (!alive.has(id)) gone.push(id);
@@ -451,11 +474,13 @@ export function writeKeyframe(m: Mirror): Uint8Array {
   w.u8(MSG_KEY);
   w.uv(T);
   const hud = m.hud;
-  w.u8((hud ? S_HUD : 0) | S_TOW | S_MAP | S_ALARM);
+  const pick = m.pickups.size > 0 || m.saecke.size > 0;
+  w.u8((hud ? S_HUD : 0) | S_TOW | S_MAP | S_ALARM | (pick ? S_PICK : 0));
   if (hud) w.str(JSON.stringify(hud));
   w.str(JSON.stringify({ u: [...m.towers.values()], r: [] }));
   // Uhr wie gespeichert, dazu ihr Alter (ein Umrechnen auf T würde durch Rundung vom Server-Spiegel abweichen)
   w.f32(m.mapT); w.f32(m.alarmT); w.uv(Math.max(0, T - m.mapTick));
+  if (pick) w.str(JSON.stringify({ u: [...m.pickups.values()], r: [], s: [...m.saecke].map(([tower, n]) => ({ tower, n })) }));
   w.uv(0); w.uv(m.en.size);
   for (const e of m.en.values()) {
     w.uv(e.id); w.uv(B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX);

@@ -74,13 +74,15 @@ export const KNOWN_SPEZIAL = [
   "statusSprung", "doppelZuendung", "magnet", "finale", "zeitzuender", "regenbogen", "gefrierbruch", "nadeln",
   "feuerlache", "gluehkugel", "wolke", "autoZone", "endExplosion", "kette", "flugdauer", "pilze", "treiben",
   "lenkung", "zusatzPuls", "zoneOptik",
+  // Teil 3: Bananenplantage
+  "plantage", "bank", "markt",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
   "manuell", "rueckkehr", "zoneLuft",
 ];
 export const KNOWN_ABILITY_EFFECTS = [
-  "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen",
+  "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen", "grossesErnten",
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
@@ -239,12 +241,12 @@ export interface DiffRow { key: string; label: string; vorher: string; nachher: 
 const W = TEXTS.werte;
 /** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
 const PCT_PARAM = new Set(["staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "bossDauer", "tempo", "rate"]);
-const SEC_PARAM = new Set(["dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach"]);
+const SEC_PARAM = new Set(["dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung"]);
 const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis"]);
 const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
 const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
 /** Reihenfolge, in der eine neue Wirkung zusammengefasst wird (die zwei wichtigsten Werte). */
-const MAIN_PARAM = ["staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
+const MAIN_PARAM = ["auszahlung", "staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
 
 const num = (x: number) => (x >= 99 ? W.unbegrenzt : (Math.round(x * 100) / 100).toLocaleString("de-DE"));
 const pctTxt = (x: number, sign = false) => {
@@ -264,8 +266,10 @@ function paramTxt(k: string, v: unknown): string {
   if (typeof v === "string") return k === "art" ? dmgName(v) : v;
   const n = Number(v);
   if (k === "art") return dmgName(DAMAGE_TYPES[n] ?? String(n));
-  if (k === "faktor") return fill(W.mal, { n: num(n) });
+  if (k === "faktor" || k === "goldFaktor") return fill(W.mal, { n: num(n) });
   if (k === "n") return fill(W.nter, { n: num(n) });
+  if (k === "goldJede" || k === "doppeltJede") return fill(W.nteBanane, { n: num(n) });
+  if (k === "auszahlung" || k === "wert") return n.toLocaleString("de-DE");
   if (PCT_PARAM.has(k)) return pctTxt(n);
   if (SEC_PARAM.has(k)) return secTxt(n);
   return num(n);
@@ -286,7 +290,9 @@ function paramRows(out: DiffRow[], key: string, name: string, a: Record<string, 
   if (!a) { out.push({ key, label: name, vorher: W.aus, nachher: summary(b) }); return; }
   for (const k of Object.keys(b)) {
     if (JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
-    out.push({ key: key + "." + k, label: name + ": " + label(W.param, k), vorher: paramTxt(k, a[k]), nachher: paramTxt(k, b[k]) });
+    // Eigene Beschriftung je Verhalten („plantage_intervall“), sonst „Name: Parameter“
+    const own = W.param[(key.slice(key.indexOf(".") + 1) + "_" + k) as keyof typeof W.param] as string | undefined;
+    out.push({ key: key + "." + k, label: own ?? name + ": " + label(W.param, k), vorher: paramTxt(k, a[k]), nachher: paramTxt(k, b[k]) });
   }
 }
 

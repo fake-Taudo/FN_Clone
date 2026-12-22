@@ -74,7 +74,7 @@ export function earnableKerne(c: Content, mapId: string, modeId: string, upTo: n
 
 export interface BuildCost { tower: string; combo: string; cost: number }
 
-/** Günstigster und teuerster Vollausbau 5/2 je Turm (Modus Mittel). */
+/** Günstigster und teuerster Vollausbau 5/2 je Turm (Modus Mittel). min/max gelten für Kampf- und Hilfstürme, die Plantage hat eigene Preisregeln (Teil 3). */
 export function fullBuildCosts(c: Content, modeId = "mittel"): { min: BuildCost; max: BuildCost; perTower: { tower: string; min: number; max: number }[] } {
   const mode = c.mode.get(modeId)!;
   const perTower: { tower: string; min: number; max: number }[] = [];
@@ -88,8 +88,9 @@ export function fullBuildCosts(c: Content, modeId = "mittel"): { min: BuildCost;
       let cost = towerPrice(def, mode);
       for (const p of PATHS) for (let k = 1; k <= lv[p]; k++) cost += upgradePrice(c, def, p, k, mode);
       const combo = `${lv.A}${lv.B}${lv.C}`;
-      if (!min || cost < min.cost) min = { tower: def.id, combo, cost };
-      if (!max || cost > max.cost) max = { tower: def.id, combo, cost };
+      const kampf = def.kategorie !== "Wirtschaft";
+      if (kampf && (!min || cost < min.cost)) min = { tower: def.id, combo, cost };
+      if (kampf && (!max || cost > max.cost)) max = { tower: def.id, combo, cost };
       lo = Math.min(lo, cost); hi = Math.max(hi, cost);
     }
     perTower.push({ tower: def.id, min: lo, max: hi });

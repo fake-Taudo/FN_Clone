@@ -9,9 +9,9 @@ import { icon } from "./icons";
 import { DMG_NAME } from "./names";
 import { TEXTS, fill } from "@sim/texts";
 
-export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser"];
+export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser", "Wirtschaft"];
 const CAT_ICON: Record<TowerDef["kategorie"], string> = {
-  Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser",
+  Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser", Wirtschaft: "banane",
 };
 
 export interface BuildActions {

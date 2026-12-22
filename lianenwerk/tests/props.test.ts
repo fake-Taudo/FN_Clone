@@ -4,8 +4,8 @@ import { PROP_NAMES, PROP_SVG } from "../packages/client/src/render/props";
 import { content } from "./helpers";
 
 describe("Requisiten", () => {
-  it("70 Requisiten, jede ohne doppelte Attribute (sonst lädt das Bild nicht)", () => {
-    expect(PROP_NAMES.length).toBe(70);
+  it("86 Requisiten, jede ohne doppelte Attribute (sonst lädt das Bild nicht)", () => {
+    expect(PROP_NAMES.length).toBe(86);
     for (const n of PROP_NAMES) {
       const body = PROP_SVG[n];
       for (const m of body.matchAll(/<\w+\s([^>]*?)\/?>/g)) {

@@ -169,6 +169,15 @@ export interface BalanceFile {
   autoStartCountdown: number;
 }
 
+/** Regeln für Bananen am Boden, die für alle Plantagen gelten (Teil 3, data/bananen.json). */
+export interface BananenFile {
+  ringInnen: number; ringAussen: number; abstand: number; versuche: number; ersatzAbstand: number;
+  startAnteil: number; ueberreifAb: number; faulDauer: number;
+  wischRadius: number; hilfeFaktor: number; tippFlaechePx: number;
+  /** Typische Rundendauer in Sekunden für die Ertragsangabe im Panel. */
+  rundenSekunden: number;
+}
+
 // ---------- Türme ----------
 
 export type StatKey =
@@ -281,7 +290,7 @@ export interface AbilityDef {
 export interface TowerDef {
   id: string;
   name: string;
-  kategorie: "Fernkampf" | "Technik" | "Explosiv" | "Elemente" | "Natur" | "Unterstützung" | "Wasser";
+  kategorie: "Fernkampf" | "Technik" | "Explosiv" | "Elemente" | "Natur" | "Unterstützung" | "Wasser" | "Wirtschaft";
   rolle: string;
   beschreibung: string;
   kosten: number;
@@ -289,6 +298,10 @@ export interface TowerDef {
   fussabdruck: "klein" | "mittel" | "gross";
   platzierung: "land" | "wasser";
   angriff: AttackDef;
+  /** Höchstzahl je Spieler (fehlt: unbegrenzt). */
+  maxProSpieler?: number;
+  /** Ersetzt `kosten` in der Preisformel der Upgrades (5.6), z. B. bei der Plantage. */
+  upgradeKostenBasis?: number;
   pfadFaktor: Record<PathId, number>;
   pfadNamen: Record<PathId, string>;
   pfade: Record<PathId, UpgradeDef[]>;

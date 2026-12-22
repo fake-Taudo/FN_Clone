@@ -640,3 +640,19 @@ Außerdem:
 - **Regel aus Master 5.4 neu gefasst.** Einzige Einkommensquellen sind Bananen für zerstörte Schichten, Wächter- und Boss-Prämien und die Bananenplantage (T28). Es gibt weiterhin keinen Rundenbonus, keine Zinsen und keine anderen Einkommenstürme.
 - **Schichten sind kein Geld.** „Geplatzte Schichten“ trugen bisher das Münz-Symbol. Sie bekommen jetzt ein eigenes Platz-Symbol, der Ballon-Reiter im Werkbuch einen Ballon.
 - **Verdienen klingt sparsam.** Der Marimba-Ton beim Platzen kommt höchstens zweimal je Sekunde und steigt in einer Serie um bis zu fünf Stufen. Ein Ton je Schicht würde die Platz-Klänge aus Teil 2 zudecken.
+
+## 2026-12-22 · Bananen Phase 2 und 3: Plantage in Simulation, Netz und Spielstand
+
+- **Der Name „Bananenplantage“ ist freigegeben.** Er stand seit Teil 1 auf der selbst angelegten Liste fremder Begriffe im Originalitätstest. Der Gesamtauftrag gibt ihn für T28 wörtlich vor und hat Vorrang. Freigegeben ist nur dieses eine Wort; „Bananenfarm“ und „Banana Farm“ bleiben gesperrt. Grafik, Pfade, Texte und Regeln der Plantage sind eigene Entwürfe.
+- **Grundintervall 5 s.** Die Datentabelle im Auftrag nennt andere Zeiten als Pauls Vorgabe „etwa alle 5 Sekunden“. Pauls Vorgabe gilt, Pfad B ist im selben Verhältnis verkürzt (4 / 3,25 / 2,75 / 2,5 s). Die Beträge stimmt Phase 6 darauf ab.
+- **Eigener Zufall je Plantage.** Jede Plantage zieht ihre Positionen aus einem eigenen Strom (Seed der Partie + Turm-Nummer). Eine Plantage verändert deshalb weder Wellen noch Treffer der übrigen Partie.
+- **Erträge laufen am normalen Verdienst vorbei.** `Game.pay` kennt Auren, Boni und „Beute geteilt“. Bananen, Bank und Markt gehen direkt an den Besitzer und kennen nur den Modus-Faktor. Der Wert steht beim Abwurf fest.
+- **Rundenende: Bananen bleiben liegen.** Sie altern in der Bauphase nicht und lassen sich dort auch einsammeln. Der Markt holt am Rundenende sofort ab, was noch liegt.
+- **Neuer Marktstand räumt auf.** Wer Pfad C kauft, während Bananen liegen, bekommt auch diese abgeholt.
+- **„Großes Ernten“ nur in der Runde.** Sonst ließe sich in der Bauphase ohne Zeitdruck alle 45 s eine Banane je Plantage holen.
+- **Herrenlose Plantage.** Wer die Banane oder den Sack antippt, bekommt sie. Was von selbst kommt (Markt, Auto-Gutschrift), wird unter den verbundenen Spielern geteilt wie andere herrenlose Beute.
+- **Zu spät getippt ist kein Fehler.** `collectPickups` und `collectBankSack` antworten immer mit Erfolg; unbekannte, faule und schon geholte Bananen werden übergangen. So kommt bei zwei gleichzeitigen Tippern keine Fehlermeldung.
+- **Netz-Bytes ohne Plantage unverändert.** Bananen und Säcke haben einen eigenen Abschnitt im Snapshot, neue Ereignisarten stehen am Ende der Liste. Das Alter der Bananen wird nicht gesendet, es ergibt sich aus der Karten-Uhr.
+- **Spielstand Version 2.** Dazugekommen sind liegende Bananen und je Plantage Timer, Zufallsstand, Sack und Zähler. Version 1 wird beim Laden angehoben. Der Test nutzt einen Stand, der mit dem Live-Spiel vor Teil 3 erzeugt wurde, und vergleicht vier weitere Runden mit dem dortigen Ergebnis.
+- **Vollausbau-Grenzen gelten für Kampf- und Hilfstürme.** Die Plantage rechnet ihre Upgrades mit `upgradeKostenBasis` 150 und kostet voll ausgebaut 6.000–10.000 Bananen. Sie hat dafür eine eigene Prüfung.
+- **Prüfungen laufen gleichzeitig, Messungen allein.** `npm run check` startet Typen, Daten, Karten und Funktionstests parallel (`tools/check.mjs`). Die Tests, die Rechenzeit messen (Sim-Tick, Koop-Last), laufen danach ohne Nachbarn, sonst messen sie die Auslastung der Maschine. Die Kartentests zählen ungültige Positionen, statt jede einzeln zu prüfen (gleiche Aussage, 95 → 20 s). `audio:pegel` kann einzelne Klänge messen (`--nur`) und lässt Werte innerhalb der Toleranz stehen.

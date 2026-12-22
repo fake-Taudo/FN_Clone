@@ -172,7 +172,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     const en = new Float32Array(count * EN_STRIDE);
     const items = Array.from({ length: count }, (_, i) => ({ u: types[i % types.length], path: map.paths[i % map.paths.length], dist: (i / count) * 60, speed: 0.6 + (i % 7) * 0.12 }));
     const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
-    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0 } as Snapshot;
+    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0, pickups: [], saecke: [] } as Snapshot;
     const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers: [], selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
     const out = [0, 0, 0];
     const times: number[] = [], work: number[] = [];
@@ -261,7 +261,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
       en[o + 5] = (u.fliegend ? EF.flying : 0) | (e.f ?? 0); en[o + 6] = e.hp ?? 1; en[o + 7] = 0; en[o + 8] = e.z ?? 0; en[o + 9] = e.ex ?? 0;
     });
     const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
-    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0 } as Snapshot;
+    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0, pickups: [], saecke: [] } as Snapshot;
     const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers: [], selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
     let last = performance.now(), frames = 0, healT = 0;
     const tick = (ts: number) => {
@@ -321,7 +321,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     const tower = (id: number, x: number, y: number) => ({ id, typ: "T01", x, y, r: 0.42, owner: "", shared: false, levels: { a: 0, b: 0, c: 0 }, target: "erster", invested: 0, sell: 0, range: 3, minRange: 0, support: false }) as unknown as TowerView;
     const towers = [tower(901, 13.2, 14.2), tower(902, 30.2, 14.6), tower(903, 12.6, 17.2)];
     const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
-    const snap = { tick: 0, en, enN: list.length, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0 } as Snapshot;
+    const snap = { tick: 0, en, enN: list.length, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0, pickups: [], saecke: [] } as Snapshot;
     const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers, selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
     let last = performance.now(), frames = 0, warnT = 99, burstT = 0, nextId = 100, w1Back = -1;
     const w1 = list[0], w1u = c.units.get("W1")!;
