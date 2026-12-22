@@ -17,7 +17,7 @@ export async function leistung(browser, base, log, pruefe, { vp = "ipad-quer", d
   await dbg(page, "Runde überspringen", 29);
   await dbg(page, "+1000", 2);
   const ballons = async () => Number((/Ballons (\d+)/.exec(await page.textContent(".perf-overlay"))?.[1]) ?? NaN);
-  const platz = await setze(page, "q");
+  const platz = await setze(page, "q"); // schießt mit: Treffer, Zahlen und Partikel gehören zur Last
   await page.locator(".go-btn").first().click();
   const [tx, ty] = await cellToClient(page, ...platz);
   if (!(await page.locator(PANEL).count())) { await page.mouse.click(tx, ty); await page.waitForTimeout(400); }
@@ -32,14 +32,15 @@ export async function leistung(browser, base, log, pruefe, { vp = "ipad-quer", d
   const stand = async () => ({ ...Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value])), bilder: await page.evaluate(() => window.__bilder) });
   if (process.env.LEI_PROFIL) await cdp.send("Profiler.start");
   const a = await stand(), b0 = await ballons();
-  await page.waitForTimeout(sekunden * 1000);
-  const b = await stand(), b1 = await ballons();
+  const proben = [b0];
+  for (let i = 0; i < sekunden; i++) { await page.waitForTimeout(1000); proben.push(await ballons()); }
+  const b = await stand();
   if (process.env.LEI_PROFIL) writeFileSync(process.env.LEI_PROFIL, JSON.stringify((await cdp.send("Profiler.stop")).profile));
   const n = Math.max(1, b.bilder - a.bilder), ms = (k) => ((b[k] - a[k]) * 1000) / n;
-  const e = { vp, drossel, ballons: Math.min(b0, b1), bilderJeSekunde: +(n / (b.Timestamp - a.Timestamp)).toFixed(1), skript: +ms("ScriptDuration").toFixed(2), stile: +ms("RecalcStyleDuration").toFixed(2), layout: +ms("LayoutDuration").toFixed(2), layoutsJeBild: +((b.LayoutCount - a.LayoutCount) / n).toFixed(2) };
+  const e = { vp, drossel, ballons: Math.round(proben.reduce((s, x) => s + x, 0) / proben.length), bilderJeSekunde: +(n / (b.Timestamp - a.Timestamp)).toFixed(1), skript: +ms("ScriptDuration").toFixed(2), stile: +ms("RecalcStyleDuration").toFixed(2), layout: +ms("LayoutDuration").toFixed(2), layoutsJeBild: +((b.LayoutCount - a.LayoutCount) / n).toFixed(2) };
   const summe = +(e.skript + e.stile + e.layout).toFixed(1);
   if (process.env.LEI) await page.screenshot({ path: process.env.LEI });
-  pruefe(offen && e.ballons >= 200 && !(await page.locator(".end-screen").count()), `Leistung: Turm-Panel offen und mindestens ${e.ballons} Ballons auf dem Feld`);
+  pruefe(offen && e.ballons >= 200 && !(await page.locator(".results").count()), `Leistung: Turm-Panel offen, im Mittel ${e.ballons} Ballons auf dem Feld (${Math.min(...proben)} bis ${Math.max(...proben)}), Partie läuft`);
   pruefe(summe <= budget, `Leistung (${vp}, ${e.ballons} Ballons, Panel offen, CPU ÷${drossel}): Rechenzeit ${summe} ms je Bild ≤ ${budget} ms (Skript ${e.skript}, Stile ${e.stile}, Layout ${e.layout}; ${e.bilderJeSekunde} Bilder/s in Software gezeichnet)`);
   await ctx.close();
   return { ...e, summe };

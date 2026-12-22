@@ -39,7 +39,7 @@ export async function messen(page) {
       return null; // liegt frei über dem Spielfeld
     };
     const absolut = (k, bis) => { for (; k && k !== bis; k = k.parentElement) if (getComputedStyle(k).position === "absolute") return true; return false; };
-    const aus = { ueberlauf: [], tippflaeche: [], schrift: [], kontrast: [] };
+    const aus = { ueberlauf: [], tippflaeche: [], schrift: [], kontrast: [], bilder: [] };
     // 1. Überlauf
     if (document.documentElement.scrollWidth > W + 1) aus.ueberlauf.push(`Seite ${document.documentElement.scrollWidth} > ${W}`);
     for (const el of document.querySelectorAll("#app *, .modal *, .tpanel *, .app-modal *")) {
@@ -96,6 +96,8 @@ export async function messen(page) {
       const gross = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 600);
       if (k < (gross ? 3 : 4.5) - 0.02) aus.kontrast.push(`${kurz(el)} ${k.toFixed(2)}:1 (${px.toFixed(0)} px)`);
     }
+    // 5. Fehlende Bilder: geladen, aber leer, oder ohne Adresse
+    for (const el of document.querySelectorAll("img")) if (el.getAttribute("src") && el.complete && !el.naturalWidth) aus.bilder.push(`${kurz(el)} ${el.getAttribute("src").slice(0, 60)}`);
     for (const k of Object.keys(aus)) aus[k] = [...new Set(aus[k])];
     return aus;
   });

@@ -25,6 +25,7 @@
     "dev:server": "tsx packages/server/src/index.ts",
     "upgrade-texte": "tsx tools/upgrade-texts.ts",
     "test:ui": "node tools/ui/uitest.mjs",
+    "test:abnahme": "node tests/ui/check-ui.mjs",
     "test:soak": "node tools/ui/soak.mjs",
     "test:perf": "vitest run tests/perf.test.ts",
     "balance": "tsx tools/balance/run.ts",

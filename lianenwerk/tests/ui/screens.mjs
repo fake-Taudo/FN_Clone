@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Screenshots aller Bildschirme in allen Test-Viewports (Teil 4, Kapitel 12).
 //
-//   node tests/ui/screens.mjs --out vorher|nachher [--build] [--messen] [--vp ipad-hoch-safari,desktop-1440] [--nur menue,partie,…] [--scale 2]
+//   node tests/ui/screens.mjs --out vorher|nachher [--build] [--messen] [--vp ipad-hoch-safari,desktop-1440] [--nur menue,partie,…] [--scale 2] [--ohne-bilder]
 //
 // Blöcke: menue, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
 // Bricht mit Code 1 ab, wenn die Konsole Fehler zeigt oder ein Bild nicht zustande kommt.
@@ -35,7 +35,7 @@ async function viewport(browser, base, vp) {
   const { klasse } = VIEWPORTS[vp], SCALE = scaleFor(vp);
   const shot = async (page, name) => {
     await page.waitForTimeout(250);
-    await page.screenshot({ path: join(dir, name + ".jpg"), type: "jpeg", quality: 76 });
+    if (!opt["ohne-bilder"]) await page.screenshot({ path: join(dir, name + ".jpg"), type: "jpeg", quality: 76 });
     anzahl++;
     if (opt.messen) messung[`${vp}/${name}`] = await messen(page);
   };
@@ -191,7 +191,7 @@ if (opt.messen) {
   for (const m of Object.values(messung)) for (const [k, l] of Object.entries(m)) { (summe[k] ??= new Set()); for (const x of l) summe[k].add(x); }
   for (const [k, l] of Object.entries(summe)) console.log(`  ${k}: ${l.size} verschiedene Stellen`);
 }
-console.log(`${anzahl} Bilder in docs/ui-screens/${ORDNER} (${Math.round((Date.now() - t0) / 1000)} s)`);
+console.log(`${anzahl} ${opt["ohne-bilder"] ? "Bildschirme gemessen, messung.json" : "Bilder"} in docs/ui-screens/${ORDNER} (${Math.round((Date.now() - t0) / 1000)} s)`);
 if (log.errors.length) console.log("Konsolenfehler:\n  " + log.errors.slice(0, 20).join("\n  "));
 if (fehlt.length) console.log("Fehlt:\n  " + fehlt.join("\n  "));
 process.exit(log.errors.length || fehlt.length ? 1 : 0);

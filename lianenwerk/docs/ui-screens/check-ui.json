@@ -1,0 +1,632 @@
+{
+ "stand": "fb773b3",
+ "sekunden": 562,
+ "gruen": 149,
+ "rot": 3,
+ "ergebnis": {
+  "git": [
+   {
+    "ok": true,
+    "text": "7 · Simulation und Protokoll (packages/sim): keine Änderung seit 181aef3"
+   },
+   {
+    "ok": true,
+    "text": "7 · Server (packages/server): keine Änderung seit 181aef3"
+   },
+   {
+    "ok": true,
+    "text": "7 · Daten (data/, außer der zentralen Textdatei und ihrem Schema): keine Änderung seit 181aef3"
+   }
+  ],
+  "messung": [
+   {
+    "ok": false,
+    "text": "1 · kein Überlauf, nichts abgeschnitten (291 Bildschirme) – 2 Funde: ipad-hoch-app/21-koop-partie: span.pl-main „Kiwi650288 ms“ 111 > 97 · ipad-hoch-app/21b-koop-schicken: span.pl-main „Kiwi650288 ms“ 111 > 97"
+   },
+   {
+    "ok": true,
+    "text": "2 · Tippflächen ≥ 48 × 48 px (291 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "3 · Schrift ≥ 14 px (291 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "4 · Kontrast ≥ 4,5:1 (291 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "5 · keine fehlenden Bilder (291 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "5 · keine Konsolenfehler, alle Bildschirme erreicht"
+   }
+  ],
+  "farben": [
+   {
+    "ok": true,
+    "text": "6 · Pfad A hat in Panel, Werkbuch, Katalog dieselbe Farbe aus der CSS-Variablen (rgb(0, 199, 190)) [1× rgb(0, 199, 190), 2× rgb(0, 199, 190), 1× rgb(0, 199, 190)]"
+   },
+   {
+    "ok": true,
+    "text": "6 · Pfad B hat in Panel, Werkbuch, Katalog dieselbe Farbe aus der CSS-Variablen (rgb(255, 149, 0)) [1× rgb(255, 149, 0), 2× rgb(255, 149, 0), 1× rgb(255, 149, 0)]"
+   },
+   {
+    "ok": true,
+    "text": "6 · Pfad C hat in Panel, Werkbuch, Katalog dieselbe Farbe aus der CSS-Variablen (rgb(175, 82, 222)) [1× rgb(175, 82, 222), 2× rgb(175, 82, 222), 1× rgb(175, 82, 222)]"
+   },
+   {
+    "ok": true,
+    "text": "6 · keine Pfadfarbe steht außerhalb der Token-Dateien"
+   }
+  ],
+  "ablauf": [
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Turm durch Tippen gesetzt (800 → 615 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Turm durch Tippen gesetzt (800 → 615 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: auf dem Weg lässt sich nichts bauen"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: auf dem Weg lässt sich nichts bauen"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Hindernis gegen Bananen wegräumen"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Hindernis gegen Bananen wegräumen"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Upgrade gekauft (30275 → 30170 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Upgrade gekauft (30275 → 30170 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: gesperrtes Upgrade kostet nichts"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: gesperrtes Upgrade kostet nichts"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Stufe 4 schaltet die Fähigkeit frei"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Stufe 4 schaltet die Fähigkeit frei"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Fähigkeit ausgelöst, sie lädt wieder auf"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Auto-Start umgeschaltet"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Fähigkeit ausgelöst, sie lädt wieder auf"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Auto-Start umgeschaltet"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: „Weiter“ schließt die Pause"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: App-Wechsel pausiert die Partie"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: „Weiter“ schließt die Pause"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: App-Wechsel pausiert die Partie"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Verkaufen fragt „Sicher?“ und zahlt aus (27502 → 29892 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Verkaufen fragt „Sicher?“ und zahlt aus (27496 → 29887 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Fortsetzen lädt den Stand (Runde 3, 29892 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Fortsetzen lädt den Stand (Runde 3, 29887 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: „Kartenwahl“ aus der Pause"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: „Kartenwahl“ aus der Pause"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: andere Karte gestartet"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: andere Karte gestartet"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Sieg: „Geschafft!“"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-app: Sieg: „Geschafft!“"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Turm durch Tippen gesetzt (800 → 615 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Turm durch Tippen gesetzt (800 → 615 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: auf dem Weg lässt sich nichts bauen"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: auf dem Weg lässt sich nichts bauen"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Turm durch Ziehen gesetzt"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Hindernis gegen Bananen wegräumen"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Upgrade gekauft (30275 → 30170 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: gesperrtes Upgrade kostet nichts"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Hindernis gegen Bananen wegräumen"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Stufe 4 schaltet die Fähigkeit frei"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Upgrade gekauft (30020 → 29915 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: gesperrtes Upgrade kostet nichts"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Zielmodus gewechselt (Erster → Letzter)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Fähigkeit ausgelöst, sie lädt wieder auf"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Stufe 4 schaltet die Fähigkeit frei"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Auto-Start umgeschaltet"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: „Los!“ startet die Runde, die Taste wird zum Vorlauf"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Vorlauf wechselt im Kreis (1 → 2 → 3 → 1)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Fähigkeit ausgelöst, sie lädt wieder auf"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: „Weiter“ schließt die Pause"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Auto-Start umgeschaltet"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: App-Wechsel pausiert die Partie"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Verkaufen fragt „Sicher?“ und zahlt aus (27494 → 29884 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Pause hält die Runde an (der Fortschritt lief vorher und steht jetzt)"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: „Weiter“ schließt die Pause"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: App-Wechsel pausiert die Partie"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Verkaufen fragt „Sicher?“ und zahlt aus (27235 → 29629 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Fortsetzen lädt den Stand (Runde 3, 29884 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: „Kartenwahl“ aus der Pause"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Fortsetzen lädt den Stand (Runde 3, 29629 Bananen)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: andere Karte gestartet"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: „Kartenwahl“ aus der Pause"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: andere Karte gestartet"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Aufgeben führt zum Endbildschirm „Aufgegeben“"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Niederlage nach echter Runde: „Der Herzbaum ist gefallen“ mit Tipp"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Sieg: „Geschafft!“"
+   },
+   {
+    "ok": true,
+    "text": "desktop-1440: Sieg: „Geschafft!“"
+   }
+  ],
+  "zugang": [
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 10 Tasten (.main-menu)"
+   },
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 12 Tasten (.settings-card)"
+   },
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 27 Tasten (.map-select)"
+   },
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 3 Tasten (.wb-screen)"
+   },
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 4 Tasten (.coop-screen)"
+   },
+   {
+    "ok": true,
+    "text": "Pfeiltasten erreichen alle 2 Tasten (.pf-screen)"
+   },
+   {
+    "ok": true,
+    "text": "Tab bleibt im offenen Fenster (Einstellungen, 35 Schritte)"
+   },
+   {
+    "ok": true,
+    "text": "Esc schließt und gibt den Fokus an „Einstellungen“ zurück"
+   },
+   {
+    "ok": true,
+    "text": "Eingabetaste öffnet „Spielen“"
+   },
+   {
+    "ok": true,
+    "text": "Drehen lädt die Seite nicht neu"
+   },
+   {
+    "ok": true,
+    "text": "das Panel bleibt offen: Seitenpanel → Sheet → Seitenpanel"
+   },
+   {
+    "ok": true,
+    "text": "Turm, Runde und Bananen bleiben gleich (Schleuder-Späher, Runde 1, 615)"
+   },
+   {
+    "ok": true,
+    "text": "das Feld bleibt 16:9 und unbeschnitten (1.778, 1.778, 1.778)"
+   },
+   {
+    "ok": true,
+    "text": "Handy hoch: „Bitte Gerät drehen“"
+   },
+   {
+    "ok": true,
+    "text": "seitlich wischen auf dem Dock rollt und setzt keinen Turm"
+   },
+   {
+    "ok": true,
+    "text": "nach oben ziehen setzt den Turm"
+   },
+   {
+    "ok": true,
+    "text": "Gedrückthalten zeigt die Kurzinfo und löst nichts aus"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: jede Taste hat einen Namen (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: jedes Fenster hat role=dialog und aria-modal (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: „Bewegungen reduzieren“: nur Einblenden (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: „Sehr groß“ und hoher Kontrast: nichts läuft über (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: hoher Kontrast: Text ≥ 4,5:1 (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Schrift ≥ 14 px (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-quer: Tippflächen ≥ 48 px (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: jede Taste hat einen Namen (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: jedes Fenster hat role=dialog und aria-modal (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: „Bewegungen reduzieren“: nur Einblenden (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: „Sehr groß“ und hoher Kontrast: nichts läuft über (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: hoher Kontrast: Text ≥ 4,5:1 (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: Schrift ≥ 14 px (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "ipad-hoch-safari: Tippflächen ≥ 48 px (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: jede Taste hat einen Namen (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: jedes Fenster hat role=dialog und aria-modal (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: „Bewegungen reduzieren“: nur Einblenden (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: „Sehr groß“ und hoher Kontrast: nichts läuft über (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: hoher Kontrast: Text ≥ 4,5:1 (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Schrift ≥ 14 px (23 Bildschirme)"
+   },
+   {
+    "ok": true,
+    "text": "handy-quer-844: Tippflächen ≥ 48 px (23 Bildschirme)"
+   }
+  ],
+  "tests": [
+   {
+    "ok": true,
+    "text": "8 · seit 181aef3 geänderte ältere Testdateien: tests/originality.test.ts, tests/texts.test.ts, tests/ui/buch.test.ts, tests/ui/ende.test.ts, tests/ui/feinschliff.test.ts, tests/ui/fundament.test.ts, tests/ui/menue.test.ts"
+   },
+   {
+    "ok": true,
+    "text": "8 · alle Unit-Tests grün: 520 passed (520)"
+   },
+   {
+    "ok": true,
+    "text": "8 · Simulation bit-identisch zum Stand vor den Umbauten (regression.ts)"
+   }
+  ],
+  "leistung": [
+   {
+    "ok": false,
+    "text": "Leistung: Turm-Panel offen und mindestens 198 Ballons auf dem Feld"
+   },
+   {
+    "ok": true,
+    "text": "Leistung (ipad-quer, 198 Ballons, Panel offen, CPU ÷4): Rechenzeit 15.7 ms je Bild ≤ 33.3 ms (Skript 12.55, Stile 2.23, Layout 0.9; 17.4 Bilder/s in Software gezeichnet)"
+   },
+   {
+    "ok": false,
+    "text": "Leistung: Turm-Panel offen und mindestens 195 Ballons auf dem Feld"
+   },
+   {
+    "ok": true,
+    "text": "Leistung (desktop-1440, 195 Ballons, Panel offen, CPU ÷1): Rechenzeit 2.8 ms je Bild ≤ 16.7 ms (Skript 2.26, Stile 0.37, Layout 0.14; 50.9 Bilder/s in Software gezeichnet)"
+   }
+  ],
+  "konsole": [
+   {
+    "ok": true,
+    "text": "5 · keine Konsolenfehler im Funktionsdurchlauf"
+   }
+  ]
+ }
+}
