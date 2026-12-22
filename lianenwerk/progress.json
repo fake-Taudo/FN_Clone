@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T09:49:03.357Z",
+  "aktualisiert": "2026-12-22T20:47:24.709Z",
   "phasen": [
     {
       "id": 1,
@@ -498,7 +498,7 @@
       "id": 14,
       "name": "Gesamtabnahme",
       "ergebnis": "Alle Tests gemeinsam, Playwright-Spieltest, Gesamtbericht; Merge nach Freigabe durch Paul.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Gemeinsamer Testlauf",
@@ -514,7 +514,7 @@
         },
         {
           "text": "Freigabe und Merge durch Paul",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     }
@@ -806,6 +806,11 @@
       "zeit": "2026-12-22T09:49:03.357Z",
       "text": "Teil 4 fertig, gemeinsamer Schlusslauf aller Teile grün. Teil 2 bis 4 warten auf Pauls Freigabe",
       "commit": "7ab8397"
+    },
+    {
+      "zeit": "2026-12-22T20:47:24.709Z",
+      "text": "Freigabe erteilt: Ballons, Bananen und neue Oberfläche sind live",
+      "commit": "855a6c0"
     }
   ]
 }
