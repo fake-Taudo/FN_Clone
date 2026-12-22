@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T00:54:02.536Z",
+  "aktualisiert": "2026-12-22T01:14:47.473Z",
   "phasen": [
     {
       "id": 1,
@@ -422,11 +422,11 @@
         },
         {
           "text": "Daten und Simulation der Plantage",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Netzwerk und Speichern",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Bedienung: Einsammeln, Panel, Bauleiste",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 407,
-    "gesamt": 407,
-    "stand": "2026-12-22T00:15:51.429Z"
+    "gruen": 438,
+    "gesamt": 438,
+    "stand": "2026-12-22T01:14:47.394Z"
   },
   "ziellinie": [
     {
@@ -751,6 +751,16 @@
       "zeit": "2026-12-22T00:54:02.536Z",
       "text": "Teil 3, Phase 1: Die Währung heißt jetzt Bananen, mit eigenem Symbol und Marimba-Klang",
       "commit": "59bd8ad"
+    },
+    {
+      "zeit": "2026-12-22T01:14:47.432Z",
+      "text": "Bananenplantage (T28) läuft in der Simulation: Abwurf, Verderben, Bank, Markt, Fähigkeit",
+      "commit": "c8428d7"
+    },
+    {
+      "zeit": "2026-12-22T01:14:47.473Z",
+      "text": "Plantage im Koop und im Spielstand, alte Spielstände ziehen um",
+      "commit": "6243122"
     }
   ]
 }
