@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T08:17:38.898Z",
+  "aktualisiert": "2026-12-22T09:49:03.357Z",
   "phasen": [
     {
       "id": 1,
@@ -454,7 +454,7 @@
       "id": 13,
       "name": "UI-Überarbeitung (Teil 4)",
       "ergebnis": "Hub-Menü, Turmleiste mit allen Türmen, Moos-Panels, Hochformat-Dock fürs iPad. Branch ui-overhaul.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Bestandsaufnahme und Vorher-Screenshots",
@@ -490,7 +490,7 @@
         },
         {
           "text": "QA und Abschlussbericht",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -498,19 +498,19 @@
       "id": 14,
       "name": "Gesamtabnahme",
       "ergebnis": "Alle Tests gemeinsam, Playwright-Spieltest, Gesamtbericht; Merge nach Freigabe durch Paul.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Gemeinsamer Testlauf",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Spieltest in Playwright",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "docs/gesamt-abschlussbericht.md",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Freigabe und Merge durch Paul",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 478,
-    "gesamt": 478,
-    "stand": "2026-12-22T05:57:24.749Z"
+    "gruen": 520,
+    "gesamt": 520,
+    "stand": "2026-12-22T09:49:03.284Z"
   },
   "ziellinie": [
     {
@@ -624,7 +624,7 @@
     {
       "text": "Alle Tests grün, Balance-Bericht, Checkliste abgehakt",
       "erledigt": false,
-      "hinweis": "397/397 Tests grün, Balance-Bericht fertig. In der Checkliste ist ein Punkt offen: die Bildrate auf einem echten Handy."
+      "hinweis": "520/520 Tests grün, Balance-Bericht fertig. Offen ist die Bildrate auf einem echten iPad oder Handy."
     },
     {
       "text": "README, DECISIONS.md, PROGRESS.md, BALANCE_REPORT.md",
@@ -801,6 +801,11 @@
       "zeit": "2026-12-22T08:17:38.898Z",
       "text": "Teil 4, Phase 7: Feinschliff, Barrierefreiheit und Leistung",
       "commit": "fb773b3"
+    },
+    {
+      "zeit": "2026-12-22T09:49:03.357Z",
+      "text": "Teil 4 fertig, gemeinsamer Schlusslauf aller Teile grün. Teil 2 bis 4 warten auf Pauls Freigabe",
+      "commit": "7ab8397"
     }
   ]
 }
