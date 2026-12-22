@@ -88,7 +88,7 @@ interface Sprite {
   cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number;
   sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number;
 }
-interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number }
+interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; winkAt?: number; wurfAt?: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
 
 const LEER_TUERME: ReadonlyMap<number, TowerView> = new Map();
@@ -376,6 +376,12 @@ export class Renderer {
     this.anims.set(id, a);
     this.fx.ring(x * CELL, y * CELL - 6, "#FFC93C", 70, 0.5, 6);
     this.fx.confetti(x * CELL, y * CELL - 30, PATH_COLOR[path]);
+  }
+  /** Plantage: Der Farmer winkt beim Ernten, die Stauden wackeln beim Abwurf. */
+  onFarm(id: number, was: "winkAt" | "wurfAt", now: number): void {
+    let a = this.anims.get(id);
+    if (!a) { a = { placedAt: -10, upAt: -10, upPath: null, seed: id % 7 }; this.anims.set(id, a); }
+    a[was] = now;
   }
   onSell(t: TowerView, now: number): void {
     const def = this.c.tower.get(t.typ);
@@ -936,7 +942,8 @@ export class Renderer {
     }
     c.save();
     c.translate(t.x * CELL, t.y * CELL + dy);
-    drawTower(c, def, R, { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id });
+    drawTower(c, def, R, { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id,
+      winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 });
     c.restore();
     if (stun > 0) {
       for (let i = 0; i < 3; i++) {

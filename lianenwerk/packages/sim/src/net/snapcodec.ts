@@ -247,6 +247,75 @@ export class SnapDecoder {
   }
 }
 
+// Spalten der Vergleichstabelle
+const S_ID = 0, S_X = 1, S_Y = 2, S_COS = 3, S_SIN = 4, S_SPD = 5, S_T0 = 6, S_DIR = 7, S_MS = 8, S_FLG = 9, S_HP = 10, S_Z = 11, S_EX = 12, S_UNIT = 13, TAFEL_N = 14;
+
+/**
+ * Was die Clients über die Ballons wissen, als dichte Tabelle: eine Zeile je Ballon, Richtung schon als Kosinus und Sinus.
+ * Der Vergleich läuft 20-mal je Sekunde über alle Ballons aller Räume. Über den Spiegel (Map aus Objekten) müsste er dafür je
+ * Ballon ein Dutzend verstreute Werte einsammeln, hier liegen sie nebeneinander.
+ * Die Zeilen folgen der Reihenfolge des letzten Zustandsbilds. Das Spiel streicht Ballons aus der Liste und hängt neue hinten an,
+ * daher genügt meist ein gemeinsamer Durchgang; nur Kinder, die die Id des Elternteils erben, wandern ans Ende.
+ */
+export class Tafel {
+  private alt = new Float64Array(64 * TAFEL_N);
+  private neu = new Float64Array(64 * TAFEL_N);
+  n = 0;
+
+  /** Zeilen des letzten Bilds (für den Abgleich mit dem Spiegel in Tests). */
+  zeilen(): number[][] {
+    const r: number[][] = [];
+    for (let i = 0; i < this.n; i++) r.push([...this.alt.subarray(i * TAFEL_N, (i + 1) * TAFEL_N)]);
+    return r;
+  }
+
+  /** Schreibt die verschwundenen Ballons und sammelt je geändertem Ballon [Index, Maske] in `recs`. */
+  vergleiche(s: Snapshot, recs: number[], w: ByteWriter): void {
+    const T = s.tick, en = s.en, N = s.enN, n = this.n;
+    if (this.neu.length < N * TAFEL_N) this.neu = new Float64Array(Math.ceil(N * 1.5) * TAFEL_N);
+    const a = this.alt, b = this.neu;
+    /** Übersprungene alte Zeilen: verschwunden oder ans Ende gewandert. */
+    const offen: number[] = [];
+    let j = 0;
+    for (let i = 0; i < N; i++) {
+      const o = i * EN_STRIDE, q = i * TAFEL_N, id = en[o];
+      let p = -1;
+      if (j < n && a[j * TAFEL_N] === id) p = j++ * TAFEL_N;
+      else {
+        let k = j;
+        while (k < n && a[k * TAFEL_N] !== id) k++;
+        if (k < n) { while (j < k) offen.push(j++); p = j++ * TAFEL_N; }
+        else for (let u = 0; u < offen.length; u++) if (a[offen[u] * TAFEL_N] === id) { p = offen[u] * TAFEL_N; offen.splice(u, 1); break; }
+      }
+      const x = en[o + 2], y = en[o + 3], dir = qAng(en[o + 4], DIR_Q), flags = en[o + 5], hp = Math.round(clamp01(en[o + 6]) * 255);
+      const ms = Math.round(en[o + 7] * 100), z = Math.round(en[o + 8] * 100), ex = en[o + 9], unit = en[o + 1];
+      let mask = 0;
+      if (p < 0) mask = B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX;
+      else {
+        const alt = a[p + S_MS], k = a[p + S_FLG] & EF.frozen ? 0 : (a[p + S_SPD] * (T - a[p + S_T0])) / 60;
+        const dx = a[p + S_X] + a[p + S_COS] * k - x, dy = a[p + S_Y] + a[p + S_SIN] * k - y;
+        if (dx * dx + dy * dy > TOL_EN * TOL_EN || angDiff(dir, a[p + S_DIR], DIR_Q) > 12 || Math.abs(ms - alt) > Math.max(2, Math.abs(alt) * 0.04)) mask |= B_MOT;
+        if (flags !== a[p + S_FLG]) mask |= B_FLG;
+        if (hp !== a[p + S_HP]) mask |= B_HP;
+        if (z !== a[p + S_Z]) mask |= B_Z;
+        if (ex !== a[p + S_EX]) mask |= B_EX;
+        if (unit !== a[p + S_UNIT]) mask |= B_UNIT;
+      }
+      if (mask & B_MOT) {
+        const r = dAng(dir, DIR_Q);
+        b[q + S_X] = qPos(x) / 100; b[q + S_Y] = qPos(y) / 100; b[q + S_COS] = Math.cos(r); b[q + S_SIN] = Math.sin(r);
+        b[q + S_SPD] = ms / 100; b[q + S_T0] = T; b[q + S_DIR] = dir; b[q + S_MS] = ms;
+      } else for (let c = S_X; c <= S_MS; c++) b[q + c] = a[p + c];
+      b[q + S_ID] = id; b[q + S_FLG] = flags; b[q + S_HP] = hp; b[q + S_Z] = z; b[q + S_EX] = ex; b[q + S_UNIT] = unit;
+      if (mask) recs.push(i, mask);
+    }
+    while (j < n) offen.push(j++);
+    w.uv(offen.length);
+    for (const k of offen) w.uv(a[k * TAFEL_N]);
+    this.alt = b; this.neu = a; this.n = N;
+  }
+}
+
 /** Server: vergleicht Snapshots mit dem Spiegel und schreibt Deltas (bzw. Schlüsselbilder für Neue). */
 export class SnapEncoder {
   /** Der Spiegel, wie ihn alle Clients haben (wird mit den eigenen Bytes fortgeschrieben). */
@@ -255,6 +324,8 @@ export class SnapEncoder {
   private w = new ByteWriter(16384);
   /** Zuletzt verglichene HUD-Objekte: Die Rundenvorschau ist zwischengespeichert, dieselbe Referenz muss nicht erneut als JSON verglichen werden. */
   private hudRef: Record<string, unknown> = {};
+  /** Vergleichstabelle der Ballons: dieselben Werte wie im Spiegel, siehe Tafel. */
+  readonly tafel = new Tafel();
   lastTowerVersion = -1;
 
   constructor(c: Content) {
@@ -278,7 +349,7 @@ export class SnapEncoder {
     let hudN = 0;
     for (const k of Object.keys(hud)) {
       const v = hud[k];
-      if (v !== null && typeof v === "object" && this.hudRef[k] === v && k in m.hudJson) continue;
+      if (this.hudRef[k] === v && k in m.hudJson) continue;
       this.hudRef[k] = v;
       const j = JSON.stringify(v);
       if (m.hudJson[k] !== j) { patch[k] = v; hudN++; }
@@ -309,29 +380,7 @@ export class SnapEncoder {
     // Rostlinge
     const alive = new Set<number>();
     const enRecs: number[] = [];
-    for (let i = 0; i < s.enN; i++) alive.add(s.en[i * EN_STRIDE]);
-    this.writeRemovals(m.en, alive);
-    for (let i = 0; i < s.enN; i++) {
-      const o = i * EN_STRIDE;
-      const id = s.en[o];
-      const e = m.en.get(id);
-      const x = s.en[o + 2], y = s.en[o + 3], dir = s.en[o + 4], flags = s.en[o + 5], hp = Math.round(clamp01(s.en[o + 6]) * 255), spd = s.en[o + 7];
-      const z = Math.round(s.en[o + 8] * 100), ex = s.en[o + 9];
-      let mask = 0;
-      if (!e) mask = B_NEW | B_MOT | B_FLG | B_HP | B_Z | B_EX;
-      else {
-        const [px, py] = predict(e, T, (e.flags & EF.frozen) !== 0);
-        const qs = Math.round(spd * 100), ms = Math.round(e.spd * 100);
-        if (Math.hypot(px - x, py - y) > TOL_EN || angDiff(qAng(dir, DIR_Q), qAng(e.dir, DIR_Q), DIR_Q) > 12 || Math.abs(qs - ms) > Math.max(2, Math.abs(ms) * 0.04)) mask |= B_MOT;
-        if (flags !== e.flags) mask |= B_FLG;
-        if (hp !== Math.round(e.hp * 255)) mask |= B_HP;
-        if (z !== Math.round(e.z * 100)) mask |= B_Z;
-        if (ex !== e.ex) mask |= B_EX;
-        if (s.en[o + 1] !== e.unit) mask |= B_UNIT;
-      }
-      if (!mask) continue;
-      enRecs.push(i, mask);
-    }
+    this.tafel.vergleiche(s, enRecs, w);
     w.uv(enRecs.length / 2);
     for (let k = 0; k < enRecs.length; k += 2) {
       const o = enRecs[k] * EN_STRIDE, mask = enRecs[k + 1];

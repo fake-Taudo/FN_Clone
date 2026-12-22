@@ -9,7 +9,7 @@
 // Bricht mit Code 1 ab, wenn ein Schritt scheitert oder die Seite einen Fehler in die Konsole schreibt.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, cellToClient, kerne, launch, ROOT, startGame, startKoop, stopAll, watch } from "./lib.mjs";
+import { args, cellToClient, kerne, launch, reiter, ROOT, startGame, startKoop, stopAll, watch } from "./lib.mjs";
 
 const opt = args();
 const OUT = join(ROOT, String(opt.out ?? "docs/spieltest"));
@@ -18,7 +18,7 @@ const log = { errors: [], warnings: [] };
 const failed = [];
 const done = [];
 const towers = JSON.parse(readFileSync(join(ROOT, "data", "towers.json"), "utf8"));
-const hasPlantage = (Array.isArray(towers) ? towers : towers.towers ?? Object.values(towers)).some((t) => t && t.id === "T28");
+const hasPlantage = (Array.isArray(towers) ? towers : towers.tuerme ?? Object.values(towers)).some((t) => t && t.id === "T28");
 
 /** Bewährte freie Bauplätze auf M01 (Raster 32 × 18), in Reihenfolge probiert. */
 const M01_SPOTS = [[11.6, 7.0], [17.6, 6.0], [18.9, 11.2], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [6, 7]];
@@ -66,7 +66,7 @@ try {
   watch(page, "spieltest", log);
 
   await step("Start: Hauptmenü", async () => {
-    await page.goto(base);
+    await page.goto(base + "?debug=1&unlockall=1");
     await page.waitForSelector(".main-menu", { timeout: 20000 });
     check(await page.isVisible(".mm-play"), "Hauptmenü geladen");
     // Frisches Profil: einmal anlegen lassen, dann das Tutorial als erledigt markieren und neu laden
@@ -118,11 +118,27 @@ try {
     check(placed.length >= 2, `${placed.length} Türme gesetzt`);
   });
 
+  let farm = null;
   if (hasPlantage) {
-    await step("Bananenplantage bauen und Bananen einsammeln (Teil 3)", async () => {
-      // Bauleisten-Karte der Plantage anwählen und setzen; danach eine Runde spielen und die Bananen antippen
-      const card = await page.$('.bb-item[data-turm="T28"], .bb-tab [data-turm="T28"]');
-      check(card !== null, "Plantage in der Bauleiste");
+    await step("Bananenplantage bauen (Teil 3)", async () => {
+      // Das Startgeld reicht auf Leicht nicht für Türme und Plantage: Bananen aus dem Entwicklermenü
+      await reiter(page, "Wirtschaft");
+      const kachel = '.bb-item[data-turm="T28"]';
+      check(await page.isVisible(kachel), "Plantage in der Bauleiste (Reiter Wirtschaft)");
+      const taste = await page.$eval(kachel + " .bb-max", (e) => e.textContent.trim());
+      check(taste === "0 / 3", `Kachel zeigt „${taste}“`);
+      if (!(await page.isVisible(".dbg-panel"))) await page.click(".dbg-toggle");
+      for (let i = 0; i < 2; i++) { await page.getByRole("button", { name: /\+1000/ }).click(); await page.waitForTimeout(60); }
+      await page.click(".dbg-toggle");
+      for (const s of M01_SPOTS) {
+        const k0 = await kerne(page), [x, y] = await cellToClient(page, s[0], s[1]);
+        await page.click(kachel);
+        await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await page.mouse.click(x, y);
+        await page.waitForTimeout(400);
+        if ((await kerne(page)) < k0) { farm = s; break; }
+        await page.mouse.click(x, y, { button: "right" });
+      }
+      check(farm !== null, "Plantage gesetzt");
     });
   }
 
@@ -147,7 +163,20 @@ try {
     // Der Los-Knopf trägt im Kampf die Klasse „fight“; ist sie wieder weg, ist die Bauphase zurück
     const started = await page.waitForSelector(".go-btn.fight", { timeout: 5000 }).then(() => true, () => false);
     check(started, "Runde läuft (×3)");
-    await page.waitForTimeout(2500);
+    if (farm) {
+      // Bananen antippen, sobald sie liegen (bei ×3 etwa alle 2 s eine)
+      let geholt = 0, plus = 0;
+      const t1 = Date.now();
+      while (geholt < 3 && Date.now() - t1 < 25000 && await page.isVisible(".go-btn.fight")) {
+        const b = await page.evaluate(() => window.__lwErnte().bananen.find((q) => q.reife < 2));
+        if (!b) { await page.waitForTimeout(60); continue; }
+        const k0 = await kerne(page);
+        await page.mouse.click(b.x, b.y);
+        await page.waitForTimeout(350);
+        if (!(await page.evaluate((id) => window.__lwErnte().bananen.some((q) => q.id === id), b.id))) { geholt++; plus += Math.max(0, (await kerne(page)) - k0); }
+      }
+      check(geholt >= 3 && plus >= 3 * 20, `${geholt} Bananen angetippt, Kasse +${plus}`);
+    } else await page.waitForTimeout(2500);
     await shot(page, "03-ballonrunde");
     const ok = await page.waitForSelector(".go-btn:not(.fight)", { timeout: 120000 }).then(() => true, () => false);
     const r1 = await round(page), l1 = await lives(page);

@@ -4,7 +4,7 @@
 // Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
-import { args, cellToClient, kerne, launch, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { args, cellToClient, kerne, launch, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { readFileSync } from "node:fs";
 
 const opt = args();
@@ -57,9 +57,7 @@ async function start(browser, base) {
 }
 
 async function plantageTab(page) {
-  const cat = page.locator(".bb-cat");
-  if (await cat.isVisible()) { await cat.tap(); await page.getByRole("menuitemradio", { name: "Wirtschaft" }).tap(); }
-  else await page.locator('.bb-tab[aria-label^="Wirtschaft"]').tap();
+  await reiter(page, "Wirtschaft");
   await page.waitForSelector('.bb-item[data-turm="T28"]');
 }
 

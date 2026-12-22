@@ -631,6 +631,49 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
     ga.dispose();
   });
 
+  it("Plantage: Serie steigt bis fünf Stufen, Pause setzt zurück, Goldglocke, Markt-Kasse, Reife, Sack und Bank", () => {
+    const f = new FakeContext();
+    audio.attach(asCtx(f), () => 0.3);
+    f.currentTime = 1;
+    const map = c.maps.find((m) => m.id === "M01")!;
+    const ga = new GameAudio({ map, content: c, me: "p1", coop: true });
+    const none = new Map();
+    const leer = { tw: new Float32Array(0), twN: 0, en: new Float32Array(0), enN: 0, bmN: 0, dr: new Float32Array(0), drN: 0,
+      hud: { phase: "kampf", boss: null, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: 0 } } as never;
+    const mitgehoert = (ids: string[], tu: () => void) => {
+      audio.resetLimits();
+      const sp = ids.map((id) => vi.spyOn(SFX[id], "fn"));
+      tu();
+      const n = sp.map((x) => x.mock.calls.map((a) => a[3].param));
+      for (const x of sp) x.mockRestore();
+      f.currentTime += 0.5;
+      return n;
+    };
+    const ernte = (more: object = {}) => ga.event({ k: "ernte", id: 1, tower: 1, x: 5, y: 5, wert: 20, golden: 0, art: 0, owner: "p1", by: "p1", ...more }, none, none);
+    // acht Bananen in einer Serie, jede in einem eigenen Zustandsbild
+    const [serie] = mitgehoert(["banane_ernte"], () => { for (let i = 0; i < 8; i++) { ga.frame(leer, none, 0.2); ernte(); } });
+    expect(serie).toEqual([0, 1, 2, 3, 4, 5, 5, 5]);
+    // nach einer Pause wieder von vorn, die goldene mit Glocke
+    const [neu, gold] = mitgehoert(["banane_ernte", "banane_gold"], () => { ga.frame(leer, none, 2); ernte({ golden: 1 }); });
+    expect(neu).toEqual([0]);
+    expect(gold).toHaveLength(1);
+    // Markt und fremde Ernten unterbrechen oder treiben die eigene Serie nicht
+    const [hand, markt] = mitgehoert(["banane_ernte", "markt_kasse"], () => { ernte({ art: 1 }); ernte({ owner: "p2", by: "p3" }); ga.frame(leer, none, 0.2); ernte(); });
+    expect(markt).toHaveLength(1);
+    expect(hand).toEqual([0, 1]);
+    const ev = { tower: 1, x: 5, y: 5 };
+    const [plopp, tick, blubb, sack, bank] = mitgehoert(["banane_plopp", "banane_ueberreif", "banane_faul", "sack_bereit", "bank_auszahlung"], () => {
+      ga.event({ k: "banane", id: 2, wert: 20, golden: 1, ...ev }, none, none);
+      for (const stufe of [1, 2, 3]) ga.event({ k: "reife", id: 2, stufe, ...ev }, none, none);
+      ga.event({ k: "sack", n: 55, owner: "p1", ...ev }, none, none);
+      ga.event({ k: "sack", n: 55, owner: "p2", ...ev }, none, none);
+      ga.event({ k: "bank", n: 55, auto: 0, owner: "p1", by: "p1", ...ev }, none, none);
+    });
+    expect(plopp).toEqual([1]);
+    expect([tick.length, blubb.length, sack.length, bank.length]).toEqual([1, 1, 1, 1]);
+    ga.dispose();
+  });
+
   it("Ereignisse: Platzer nach Güteklasse, letzte Schicht, Landung, Sonderklänge, Zeppelin-Brummen und Windpfeifen", () => {
     const f = new FakeContext();
     audio.attach(asCtx(f), () => 0.3);

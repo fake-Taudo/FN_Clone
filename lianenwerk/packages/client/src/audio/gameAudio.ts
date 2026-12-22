@@ -3,6 +3,7 @@
 import type { Content } from "@sim/content";
 import { FIELD_W } from "@sim/map";
 import type { GameEvent } from "@sim/game";
+import { ERNTE } from "@sim/plantage";
 import { DR_STRIDE, EF, EN_STRIDE, TW_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type MapDef } from "@sim/types";
 import { audio, music } from "./index";
@@ -10,6 +11,7 @@ import type { LoopHandle, PlayOpts } from "./engine";
 import { intensityTarget } from "./mix";
 import { upgradeSound } from "./sfx";
 import { ABPRALL_TURM_SEC, abprallParam } from "./ballonSfx";
+import { SERIE_MAX, SERIE_PAUSE } from "./bananenSfx";
 
 /** Grundpegel der Umwelt je Kartenstil (Schleife → Pegel 0–1). */
 const THEME_BEDS: Record<string, Record<string, number>> = {
@@ -58,6 +60,11 @@ export class GameAudio {
   /** Verdienen (Teil 3): Zeit seit dem letzten Marimba-Ton und Stufe in der laufenden Serie. */
   private earnT = 9;
   private earnStep = 0;
+  /** Ernte-Serie (Teil 3): Jede Banane kurz nach der vorigen klingt einen Schritt höher. */
+  private ernteT = 9;
+  private ernteStep = -1;
+  /** Ernten im laufenden Zustandsbild (für den Versatz). */
+  private ernteBild = 0;
 
   constructor(private o: GameAudioOptions) {
     const add = (id: string, kind: UnitSound["kind"], fliegend: boolean, k: { klasse?: number; material?: string } | undefined) =>
@@ -75,6 +82,20 @@ export class GameAudio {
     this.earnStep = this.earnT < 1.6 ? Math.min(4, this.earnStep + 1) : 0;
     this.earnT = 0;
     audio.play("ui_bananen", { param: this.earnStep, gain: 0.45 });
+  }
+
+  /** Bananen eingesammelt: von Hand (Marimba-Serie, Goldglocke) oder über den Markt (leise Kasse). */
+  private geerntet(ev: Extract<GameEvent, { k: "ernte" }>): void {
+    const fremd = this.o.coop && ev.owner !== this.o.me && ev.by !== this.o.me;
+    const o = this.at(ev.x, { foreign: fremd });
+    if (ev.art === ERNTE.markt) { audio.play("markt_kasse", o); return; }
+    if (fremd) { audio.play("banane_ernte", { ...o, param: 0, gain: 0.6 }); return; }
+    this.ernteStep = this.ernteT < SERIE_PAUSE ? Math.min(SERIE_MAX, this.ernteStep + 1) : 0;
+    this.ernteT = 0;
+    // Ein Wisch bringt mehrere Bananen in einem Zustandsbild: leicht versetzt, damit die Serie hörbar bleibt
+    const delay = Math.min(0.3, this.ernteBild++ * 0.05);
+    audio.play("banane_ernte", { ...o, param: this.ernteStep, delay });
+    if (ev.golden) audio.play("banane_gold", { ...o, delay });
   }
 
   private at(x: number, more: PlayOpts = {}): PlayOpts {
@@ -178,6 +199,14 @@ export class GameAudio {
       case "portal": audio.play("portal", this.at(ev.x)); break;
       case "kran": audio.play("kran", this.at(ev.x)); break;
       case "karte": this.mapEffect(ev.typ, ev.state); break;
+      case "banane": audio.play("banane_plopp", this.towerOpts(tw(ev.tower), { param: ev.golden })); break;
+      case "ernte": this.geerntet(ev); break;
+      case "reife":
+        if (ev.stufe === 1) audio.play("banane_ueberreif", this.towerOpts(tw(ev.tower)));
+        else if (ev.stufe === 3) audio.play("banane_faul", this.towerOpts(tw(ev.tower)));
+        break;
+      case "sack": if (ev.owner === this.o.me) audio.play("sack_bereit", this.at(ev.x)); break;
+      case "bank": if (ev.owner === this.o.me || ev.by === this.o.me) audio.play("bank_auszahlung", this.at(ev.x, { gain: ev.auto ? 0.6 : 1 })); break;
       case "transfer": if (ev.to === this.o.me || ev.from === this.o.me) audio.play("kerne_senden"); break;
       case "adopt": audio.play("turm_uebernehmen", this.towerOpts(tw(ev.tower))); break;
       default: break;
@@ -246,6 +275,8 @@ export class GameAudio {
   /** Jedes Zustandsbild: Fähigkeits-Ende, Tarnung, Strahlen, Drohnen, Auren, Countdown, Musik. */
   frame(s: Snapshot, towers: Map<number, TowerView>, dt: number): void {
     this.earnT += dt;
+    this.ernteT += dt;
+    this.ernteBild = 0;
     if (this.disposed) return;
     const hud = s.hud;
     // Fähigkeit endet: abilityT fällt auf 0

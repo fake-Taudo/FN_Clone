@@ -49,7 +49,7 @@ export function bananenAufWeg(list: readonly PickupView[], x0: number, y0: numbe
 }
 
 /** Der Geldsack schwebt über der Plantage; am oberen Kartenrand rutscht er so weit herunter, dass er ganz zu sehen ist. */
-export const SACK_HOEHE = 1.75;
+export const SACK_HOEHE = 2;
 export function sackOrt(t: { x: number; y: number }): [number, number] { return [t.x, Math.max(0.7, t.y - SACK_HOEHE)]; }
 
 /** Geldsack unter dem Punkt (Tippfläche wie bei Bananen). */

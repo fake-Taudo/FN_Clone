@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "plantage": true,
+ "done": [
+  "Hauptmenü geladen",
+  "HUD mit Kasse und Los-Knopf",
+  "3 Türme gesetzt",
+  "Plantage in der Bauleiste (Reiter Wirtschaft)",
+  "Kachel zeigt „0 / 3“",
+  "Plantage gesetzt",
+  "Turm vorhanden",
+  "Upgrade gekauft",
+  "Runde läuft (×3)",
+  "3 Bananen angetippt, Kasse +69",
+  "Runde 1 überstanden, Bauphase für Runde 2",
+  "Herzbaum lebt (200 → 200 Leben)",
+  "Werkbuch-Karte offen",
+  "zurück im Spiel",
+  "Raum mit Code F7WEFS",
+  "keine Konsolenfehler"
+ ],
+ "failed": [],
+ "sekunden": 36
+}

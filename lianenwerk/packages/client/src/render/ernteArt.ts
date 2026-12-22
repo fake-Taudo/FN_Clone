@@ -155,7 +155,7 @@ export class ErnteView {
       const txt = "+" + s.n, fs = 15 * Math.min(1.5, textScale);
       c.font = `700 ${fs}px Fredoka, system-ui, sans-serif`;
       c.textAlign = "center"; c.textBaseline = "middle";
-      const w = c.measureText(txt).width + fs * 0.9, bx = 15, by = -17;
+      const w = c.measureText(txt).width + fs * 0.9, bx = 14, by = 21; // unten, damit Knoten und Banane frei bleiben
       c.beginPath(); c.roundRect(bx - w / 2, by - fs * 0.68, w, fs * 1.36, fs * 0.68);
       inkFill(c, "#2FBF71", 2.4);
       c.fillStyle = "#fff"; c.fillText(txt, bx, by + 1);

@@ -142,7 +142,7 @@ async function main() {
     }
     if (want("plantage") && HAS_T28) {
       const { plantageScreens } = await import("./plantage-screens.mjs");
-      await plantageScreens({ browser, base, prof, game, dbg, closeDbg, dismiss, place, shot, page: null, log });
+      await plantageScreens({ browser, base, prof, game, dbg, closeDbg, dismiss, place, shot, out: OUT, done, log });
     }
   } finally {
     await browser.close();

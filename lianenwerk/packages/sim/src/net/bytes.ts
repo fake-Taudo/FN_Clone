@@ -29,7 +29,8 @@ export class ByteWriter {
   /** Vorzeichenlose ganze Zahl (7 Bit je Byte). */
   uv(v: number): void {
     let x = Math.max(0, Math.floor(v));
-    this.room(8);
+    if (this.n + 8 > this.buf.length) this.room(8);
+    if (x < 128) { this.buf[this.n++] = x; return; }
     while (x >= 128) { this.buf[this.n++] = (x % 128) + 128; x = Math.floor(x / 128); }
     this.buf[this.n++] = x;
   }

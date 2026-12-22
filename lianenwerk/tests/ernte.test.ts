@@ -59,11 +59,11 @@ describe("Reife und Geldsack", () => {
     expect(reife(b(1, 0, 0, { holen: 40 }), 30, B.ueberreifAb)).toBe(0);
   });
   it("Sack schwebt über der Plantage, bleibt am oberen Rand sichtbar und hat dieselbe Tippfläche", () => {
-    expect(sackOrt({ x: 5, y: 8 })).toEqual([5, 6.25]);
+    expect(sackOrt({ x: 5, y: 8 })).toEqual([5, 6]);
     expect(sackOrt({ x: 5, y: 1 })[1]).toBe(0.7);
     const m = sammelMass(B, 20, false), ort = () => ({ x: 5, y: 8 });
-    expect(sackBei([{ tower: 3, n: 55 }], ort, 5 + 23.9 / 20, 6.25, m, NIX)?.tower).toBe(3);
-    expect(sackBei([{ tower: 3, n: 55 }], ort, 5 + 24.5 / 20, 6.25, m, NIX)).toBeNull();
-    expect(sackBei([{ tower: 3, n: 55 }], ort, 5, 6.25, m, new Map([[3, 1]]))).toBeNull();
+    expect(sackBei([{ tower: 3, n: 55 }], ort, 5 + 23.9 / 20, 6, m, NIX)?.tower).toBe(3);
+    expect(sackBei([{ tower: 3, n: 55 }], ort, 5 + 24.5 / 20, 6, m, NIX)).toBeNull();
+    expect(sackBei([{ tower: 3, n: 55 }], ort, 5, 6, m, new Map([[3, 1]]))).toBeNull();
   });
 });

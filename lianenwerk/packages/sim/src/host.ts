@@ -2,7 +2,7 @@
 import type { Content } from "./content";
 import { DT, Game, type Command, type CommandResult, type GameOptions } from "./game";
 import { restoreGame, type SaveState } from "./save";
-import { makeSnapshot, type Snapshot } from "./snapshot";
+import { makeSnapshot, type SnapPuffer, type Snapshot } from "./snapshot";
 
 export const MAX_TICKS_PER_STEP = 6;
 
@@ -12,6 +12,8 @@ export class SimHost {
   paused = false;
   private acc = 0;
   private towerVersion = -1;
+  /** Gesetzt (Koop-Server): Zustandsbilder teilen sich ihre Felder und gelten nur bis zum nächsten. */
+  puffer: SnapPuffer | undefined;
   /** Zeitlupe (15.3: Boss-Tod 0,6 s auf ×0,4): Faktor und verbleibende Echtzeit. */
   private slowF = 1;
   private slowT = 0;
@@ -53,7 +55,7 @@ export class SimHost {
   get alpha(): number { return Math.min(1, this.acc / DT); }
 
   snapshot(): Snapshot {
-    const s = makeSnapshot(this.game, this.towerVersion);
+    const s = makeSnapshot(this.game, this.towerVersion, this.puffer);
     this.towerVersion = this.game.towerVersion;
     return s;
   }

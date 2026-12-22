@@ -1362,7 +1362,7 @@ kbd { font-family: inherit; }
 .sell-coin.gold { filter: drop-shadow(0 0 6px #FFE066); }
 /* Kachel mit Höchstzahl: „2 / 3“, bei 3 / 3 gesperrt */
 .bb-max { position: absolute; top: .15rem; left: .2rem; display: flex; align-items: center; gap: .15rem; background: var(--ink); color: #fff; border-radius: .5rem; padding: .05rem .35rem; font-size: .8rem; line-height: 1.25; pointer-events: none; font-variant-numeric: tabular-nums; }
-.bb-max .ic { width: .95rem; height: .95rem; }
+.bb-max .ic { position: absolute; top: 1.7rem; left: 50%; width: 1.7rem; height: 1.7rem; transform: translateX(-10%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
 .bb-item.full { cursor: not-allowed; }
 .bb-item.full canvas, .bb-item.full .bb-price { filter: grayscale(1); opacity: .5; }
 .bb-item.full .bb-max { background: var(--red); }

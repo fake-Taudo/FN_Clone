@@ -47,6 +47,8 @@ async function waitHttp(url, ms) {
 }
 
 const procs = [];
+// Bricht ein Skript mit einem Fehler ab, bleibt sonst der Vorschau-Server auf seinem Port zurück
+process.on("exit", () => { for (const p of procs) { p.stopping = true; p.kill(); } });
 function run(cmd, argv, env = {}) {
   const p = spawn(cmd, argv, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -116,4 +118,11 @@ export function rng(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** Bauleisten-Reiter öffnen, als Reiterleiste oder (schmal) über das Kategorie-Menü. */
+export async function reiter(page, name) {
+  const cat = page.locator(".bb-cat");
+  if (await cat.isVisible()) { await cat.click(); await page.getByRole("menuitemradio", { name }).click(); }
+  else await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
 }

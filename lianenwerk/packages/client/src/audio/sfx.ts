@@ -2,6 +2,7 @@
 import { PRIO } from "./mix";
 import type { Synth } from "./synth";
 import { BALLON_SFX, zeppelinLoop } from "./ballonSfx";
+import { BANANEN_SFX, PENTA, marimba } from "./bananenSfx";
 
 export interface SfxParams {
   /** Tonhöhen-Faktor (Zufall ±4 %, bei Hüllen nach Farbe). */
@@ -35,20 +36,6 @@ export interface SfxDef {
 type Fn = SfxDef["fn"];
 const ui = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "ui", prio: PRIO.ui, dur, center: true, fn, ...more });
 const fx = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "effekte", prio: PRIO.normal, dur, fn, ...more });
-
-/** Pentatonische Reihe für Glitzer, Bananen und Fanfaren (Frequenzverhältnisse, nichts Vorgegebenes). */
-const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3, 10 / 3, 4];
-
-/**
- * Marimba-Schlag (Teil 3, Währung Bananen): weicher Grundton, vierter Teilton (Holzstab-Obertöne liegen bei etwa ×4
- * und ×10) und ein kurzer Schlegel-Klick. Klingt hölzern statt metallisch.
- */
-function marimba(s: Synth, o: AudioNode, t: number, f: number, peak: number, len = 0.32): number {
-  s.hiss(o, t, { type: "bandpass", f: Math.min(9000, f * 6), q: 2, dur: 0.012, a: 0.001, d: 0.011, peak: peak * 0.35 });
-  s.tone(o, t, { wave: "sine", f: f * 3.93, dur: len * 0.25, a: 0.001, d: len * 0.24, peak: peak * 0.3 });
-  s.tone(o, t, { wave: "sine", f: f * 9.8, dur: len * 0.08, a: 0.001, d: len * 0.07, peak: peak * 0.1 });
-  return s.tone(o, t, { wave: "sine", f, dur: len, a: 0.002, d: len * 0.95, peak });
-}
 
 // ---------------------------------------------------------------- Oberfläche
 
@@ -471,7 +458,7 @@ const WORLD: Record<string, SfxDef> = {
   }, { prio: PRIO.wichtig, center: true, exact: true }),
 };
 
-export const SFX: Record<string, SfxDef> = { ...UI, ...TOWERS, ...ENEMY, ...BALLON_SFX, ...WORLD };
+export const SFX: Record<string, SfxDef> = { ...UI, ...TOWERS, ...ENEMY, ...BALLON_SFX, ...BANANEN_SFX, ...WORLD };
 
 /**
  * Laufende Umweltklänge (Schleifen). Pegel steuert das Spiel (Kartenregel aktiv, Thema der Karte).

@@ -307,6 +307,8 @@ export class GameSession implements SceneState {
     if (!this.paused && !this.ended && !document.hidden) this.playTime += dt;
     this.link.frame(dt);
     this.sound.setPaused(this.paused || this.ended);
+    // Vor dem Zeichnen: Eine neue Auflösung leert die Leinwand, das Bild muss danach noch entstehen
+    this.watchFps(dt);
     this.renderer.render(this, now, dt);
     this.frameUi(now);
     this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results || this.ov.introOpen);
@@ -314,7 +316,6 @@ export class GameSession implements SceneState {
       if (this.tipId !== null) this.tut.signal("enemyTip");
       this.tut.frame(now);
     }
-    this.watchFps(dt);
     if (this.perf) {
       const s = this.snap;
       this.perf.frame(now, dt, {
@@ -534,8 +535,10 @@ export class GameSession implements SceneState {
         if (this.seen.size) profile.see(this.seen);
         if (!this.ended) this.ov.banner(meldung("rundeGeschafft"), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good");
         break;
+      case "banane": R.onFarm(ev.tower, "wurfAt", now); break;
       case "ernte": {
         const mein = ev.owner === this.me;
+        R.onFarm(ev.tower, "winkAt", now);
         // Der Markt verkauft am Stand: Betrag über der Plantage statt über der Banane
         const t = ev.art === ERNTE.markt ? this.towerById.get(ev.tower) : undefined;
         if (t) R.ernte.onMarkt(ev.x, ev.y, t, !!ev.golden);
@@ -548,6 +551,7 @@ export class GameSession implements SceneState {
       case "reife": if (ev.stufe === 3) fx.blubb(ev.x * CELL, ev.y * CELL); break;
       case "sack": if (ev.owner === this.me) this.sackSumme += ev.n; break;
       case "bank": {
+        R.onFarm(ev.tower, "winkAt", now);
         if (ev.owner !== this.me) break;
         const [sx, sy] = sackOrt(ev);
         fx.coins(sx * CELL, sy * CELL, ev.n);
@@ -654,10 +658,11 @@ export class GameSession implements SceneState {
     const lowered = autoQualityStep(q, fps, this.autoQuality, window.devicePixelRatio || 1);
     this.slowT = q.slowT;
     if (lowered) {
+      const aufloesung = q.dprCap !== this.dprCap;
       this.dprCap = q.dprCap;
       this.autoDensity = q.density;
       this.renderer.fx.density = this.baseDensity * this.autoDensity;
-      this.layout();
+      if (aufloesung) this.layout();
     }
   }
 

@@ -1,5 +1,6 @@
 // Koop-Server: HTTP für den Wach-Check (/health) und WebSocket unter /ws (12.4).
 // Speichert nichts auf der Platte; alle Räume leben nur im Arbeitsspeicher.
+import type { Duplex } from "node:stream";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { loadContent } from "@sim/data";
@@ -65,12 +66,14 @@ export function startServer(o: ServerOptions): Promise<RunningServer> {
       socket.destroy();
       return;
     }
-    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+    wss.handleUpgrade(req, socket, head, (ws) => verbinden(ws, socket));
   });
 
-  wss.on("connection", (ws: WebSocket) => {
+  function verbinden(ws: WebSocket, socket: Duplex): void {
     const conn: Conn = {
       send: (d) => { if (ws.readyState === ws.OPEN) ws.send(d, { binary: typeof d !== "string" }); },
+      // Ohne Kompression schreibt ws sofort und der Reihe nach, eigene Rahmen dazwischen sind daher sicher
+      sendRahmen: (r) => { if (ws.readyState === ws.OPEN) socket.write(r); },
       close: (code, reason) => { try { ws.close(code, reason); } catch { ws.terminate(); } },
       get buffered() { return ws.bufferedAmount; },
     };
@@ -88,7 +91,7 @@ export function startServer(o: ServerOptions): Promise<RunningServer> {
     });
     ws.on("close", () => { clearInterval(beat); client.close(); });
     ws.on("error", () => { /* close folgt */ });
-  });
+  }
 
   let timer: ReturnType<typeof setInterval> | null = null;
   if (!o.manualTick) timer = setInterval(() => lobby.tick(), 1000 / SNAPSHOT_HZ);

@@ -2,6 +2,7 @@
 // Upgrades hängen sichtbare Requisiten an: Pfad A an die Waffe, Pfad B auf den Rücken, Pfad C an den Kopf.
 // Der Sockel wächst mit der Stufe (Holz → Kupfer → Messing); Wasser-Türme sitzen in Kanu oder Schwimmring.
 import { INK, ball, ellipse, gearPath, gloss, glint, inkFill, rrect, shade, alpha, type Ctx } from "./art";
+import { drawPlantage } from "./plantageArt";
 import { propImage } from "./props";
 import type { TowerDef, PathId } from "@sim/types";
 
@@ -17,6 +18,9 @@ export interface TowerPose {
   happy?: number;       // 0..1 Freude (z. B. nach Upgrade)
   ghost?: boolean;
   blinkSeed?: number;
+  /** Plantage: Der Farmer winkt (0..1 nach dem Ernten), die Stauden wackeln (0..1 beim Abwurf). */
+  winkt?: number;
+  schuettelt?: number;
 }
 
 const BRASS = "#F2C14E";
@@ -112,7 +116,7 @@ function zap(c: Ctx, x0: number, y0: number, x1: number, y1: number, seed: numbe
 // ---------- Sockel ----------
 
 /** Stufen-Pips am Sockelrand (Pfadfarben). */
-function drawPips(c: Ctx, rx: number, ry: number, h: number, levels: Record<PathId, number>): void {
+export function drawPips(c: Ctx, rx: number, ry: number, h: number, levels: Record<PathId, number>): void {
   let k = 0;
   for (const p of PATHS) {
     for (let i = 0; i < levels[p]; i++) {
@@ -209,6 +213,8 @@ function drawBoat(c: Ctx, def: TowerDef, r: number, levels: Record<PathId, numbe
 /** Ganzer Turm am Ursprung (Fußpunkt). */
 export function drawTower(c: Ctx, def: TowerDef, r: number, pose: TowerPose): void {
   const L = def.look;
+  // Die Bananenplantage ist kein Affe auf einem Sockel, sondern eine ganze Anlage
+  if (def.id === "T28") { drawPlantage(c, L, r, pose); return; }
   const accent = mainColor(pose.levels);
   const facingLeft = Math.cos(pose.aim) < -0.05;
   const h = def.platzierung === "wasser" ? drawBoat(c, def, r, pose.levels, pose.t) : drawPedestal(c, r, pose.levels, pose.t);
@@ -925,8 +931,10 @@ function drawWeapon(c: Ctx, def: TowerDef, S: number, pose: TowerPose, recoil: n
 /** Kleines Bild für Bauleiste und Panel (ohne Zeit-Animation). */
 export function drawTowerIcon(c: Ctx, def: TowerDef, size: number, levels: Record<PathId, number> = { A: 0, B: 0, C: 0 }): void {
   c.save();
-  c.translate(size / 2, size * 0.86);
-  const k = size / 64;
+  // Die Plantage ist breiter als ein einzelner Affe: etwas kleiner und höher, damit der Preis Platz hat
+  const anlage = def.id === "T28";
+  c.translate(size / 2, size * (anlage ? 0.79 : 0.86));
+  const k = (size / 64) * (anlage ? 0.86 : 1);
   c.scale(k * 1.1, k * 1.1);
   drawTower(c, def, 22.5, { t: 0.3, aim: -0.35, shotAge: 1, levels, blinkSeed: 0 });
   c.restore();

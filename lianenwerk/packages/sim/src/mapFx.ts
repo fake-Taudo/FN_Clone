@@ -86,6 +86,12 @@ export function stepMapFx(g: Game, dt: number): void {
     while (fx.lavaAcc >= lv.intervall) { fx.lavaAcc -= lv.intervall; lavaTicks++; }
   } else fx.lavaAcc = 0;
 
+  // Karte ohne Wegabschnitte und ohne aktive Sonderregel: nur das Grundtempo setzen
+  if (!map.sections.size && !lanterns && !crane && !lavaTicks && !fx.raining) {
+    const mt = Math.max(MIN_TEMPO, 1 + tempo);
+    for (const e of g.enemies) if (e.alive) { e.cable = false; e.mapTempo = mt; }
+    return;
+  }
   for (const e of g.enemies.slice()) {
     if (!e.alive) continue;
     const sec = map.sectionAt(e.path, e.dist);

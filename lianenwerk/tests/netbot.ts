@@ -5,14 +5,15 @@ import type { MatchReport } from "@sim/report";
 import { PROTOCOL_VERSION, type ClientMsg, type RoomSettings, type RoomView, type ServerMsg } from "@sim/net/protocol";
 import { MSG_KEY, SnapDecoder } from "@sim/net/snapcodec";
 import { startServer, type RunningServer } from "../packages/server/src/server";
+import type { LobbyConfig } from "../packages/server/src/lobby";
 import { content } from "./helpers";
 
 export const ALL_TOWERS = content.towers.map((t) => t.id);
 
 /** Server mit Test-Uhr: Schritte laufen nur, wenn der Test `step` aufruft. */
-export async function testServer(maxRooms = 200) {
+export async function testServer(maxRooms = 200, lobby: Partial<LobbyConfig> = {}) {
   const clock = { now: 1_000_000 };
-  const srv: RunningServer = await startServer({ port: 0, origins: [], manualTick: true, lobby: { maxRooms, clock: () => clock.now } });
+  const srv: RunningServer = await startServer({ port: 0, origins: [], manualTick: true, lobby: { maxRooms, clock: () => clock.now, ...lobby } });
   const flush = () => new Promise<void>((r) => setTimeout(r, 2));
   return {
     srv, clock, flush,
