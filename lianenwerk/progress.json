@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T05:57:24.779Z",
+  "aktualisiert": "2026-12-22T06:31:07.857Z",
   "phasen": [
     {
       "id": 1,
@@ -474,7 +474,7 @@
         },
         {
           "text": "Hauptmenü, Kartenwahl, Web-App",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Endbildschirme und Profil",
@@ -781,6 +781,11 @@
       "zeit": "2026-12-22T05:57:24.779Z",
       "text": "Teil 4: Fundament, Spielanzeige mit Bauleiste und Turm-Panel fertig. Alle Browsertests grün, als Nächstes das Hauptmenü.",
       "commit": "1dd50f9"
+    },
+    {
+      "zeit": "2026-12-22T06:31:07.857Z",
+      "text": "Teil 4, Phase 4: neues Hauptmenü, Kartenwahl, Web-App; volle Prüfung grün",
+      "commit": "ac142aa"
     }
   ]
 }
