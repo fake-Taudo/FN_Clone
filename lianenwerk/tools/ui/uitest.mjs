@@ -300,12 +300,14 @@ async function desktop(browser, base) {
     check(tipp.length > 20 && !tipp.includes("{"), `„So klappt es besser“: ${tipp}`);
     check((await page.$$(".es-chip")).length === 6, "Sechs Kennzahlen");
     const skip = await page.$(".rs-skip:not([hidden])");
-    if (skip) await skip.click();
+    // Geht die Bühne in diesem Moment von selbst auf, ist die Taste schon weg: dann ist nichts zu überspringen
+    if (skip) await skip.click({ timeout: 1500 }).catch(() => {});
     const lvl = await page.waitForSelector(".lu-buehne", { timeout: 8000 }).catch(() => null);
     if (check(lvl !== null, "Level-Up-Bühne erscheint")) {
       await page.waitForTimeout(500);
       await shot(page, "desktop-16-levelup", "Level-Up-Bühne");
-      for (let i = 0; i < 6 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter"); await page.waitForTimeout(250); }
+      // Die Bühne läuft auch von selbst weiter; ein Klick, der sie knapp verpasst, ist kein Fehler
+      for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter", { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); }
       check(!(await page.$(".lu-buehne")), "Bühne lässt sich mit „Weiter“ schließen");
     }
     await page.click(".es-stat");

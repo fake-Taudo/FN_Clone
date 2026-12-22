@@ -261,6 +261,8 @@ kbd { font-family: inherit; }
 .modal-btns { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
 
 /* Entwicklermenü (?debug=1) */
+/* Entwicklermenü (?debug=1). Während der Level-Up-Bühne ist es weg: Sein Knopf läge genau auf „Weiter“. */
+body:has(.lu-buehne) .dbg { visibility: hidden; }
 .dbg { position: fixed; z-index: 90; right: calc(var(--sar) + .4rem); bottom: calc(var(--sab) + .4rem); display: grid; justify-items: end; gap: .4rem; font-size: var(--t-s); }
 .dbg-toggle { min-height: 40px; padding: .1rem .6rem; background: #2B2D42; color: #fff; border-color: #000; font-size: var(--t-s); gap: .3rem; }
 .dbg-toggle .ic { width: 1.1rem; height: 1.1rem; filter: invert(1); }
