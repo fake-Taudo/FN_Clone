@@ -1,7 +1,7 @@
 # UI-Bestandsaufnahme (Teil 4, Phase 0)
 
 Stand: Branch `ui-overhaul`, abgezweigt von `bananen-system`. Bilder: `docs/ui-screens/vorher` (acht Bildschirmgrößen,
-235 Bilder), Messwerte je Bild: `docs/ui-screens/vorher/messung.json`.
+228 Bilder), Messwerte je Bild: `docs/ui-screens/vorher/messung.json`.
 Neu erzeugen: `node tests/ui/screens.mjs --out vorher --messen`.
 
 ## Wie die Oberfläche gebaut ist
