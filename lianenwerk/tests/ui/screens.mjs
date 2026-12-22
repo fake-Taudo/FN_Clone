@@ -42,7 +42,7 @@ async function viewport(browser, base, vp) {
     try { await fn(); } catch (e) { fehlt.push(`${vp}/${name}: ${e.message.split("\n")[0]}`); console.log(`  ✗ ${vp}/${name}: ${e.message.split("\n")[0]}`); }
   };
   if (klasse === "hoch") {
-    await block("partie", async () => {
+    await block("menue", async () => {
       const { ctx, page } = await neueSeite(browser, vp, "drehen", log, testprofil(), SCALE);
       await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(700); await shot(page, "01-hauptmenue");
       await partie(page, base, { intro: false }); await shot(page, "05-bitte-drehen");

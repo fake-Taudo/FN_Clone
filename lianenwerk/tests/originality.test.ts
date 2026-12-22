@@ -105,7 +105,10 @@ describe("Originalität (1.3)", () => {
     for (const d of ["packages", "data", "site", "tools"]) walk(join(ROOT, d), files);
     const media = /\.(png|jpe?g|gif|webp|bmp|ico|svg|mp3|ogg|oga|wav|m4a|flac|aac|opus|mp4|webm|ttf|otf|woff2?)$/i;
     const bad = files.map((f) => relative(ROOT, f)).filter((f) => media.test(f) && !/fonts\/fredoka-latin-\d{3}-normal\.woff2$/.test(f));
-    expect(bad).toEqual([]);
+    // Einzige Ausnahme (Teil 4, 6.4): die drei App-Symbole. Sie sind selbst gezeichnet und werden von diesem Skript erzeugt.
+    const eigene = [180, 192, 512].map((n) => `packages/client/public/icons/app-${n}.png`);
+    expect(existsSync(join(ROOT, "tools", "ui", "app-icons.mjs"))).toBe(true);
+    expect(bad.filter((f) => !eigene.includes(f))).toEqual([]);
     expect(existsSync(join(ROOT, "site", "fonts", "OFL.txt"))).toBe(true);
   });
 });

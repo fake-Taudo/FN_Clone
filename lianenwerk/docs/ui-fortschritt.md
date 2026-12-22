@@ -8,7 +8,7 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 | 1 · Fundament | fertig | Tokens (`styles/tokens.css`, `tokens.ts`), Bausteine (`ui/komponenten.ts`, `styles/komponenten.css`), 11 neue Icons, `?ui-katalog`, Bildschirmklassen L/D/K/P (`ui/layout.ts`), Pfadfarben überall gleich (B11), Mindestgrößen (B17). 26 Tests in `tests/ui/fundament.test.ts` |
 | 2 · HUD und Bauleiste | fertig | Rundenband mit Fortschritt und Krone, beschriftete Vorschau, eine Menü- und eine Info-Taste, Leiste/Dock mit „Alle“, Level-Vorschau und „+N weitere“, Start-Gruppe mit Vorlauf und Auto, Fähigkeiten mit Turmbild, Meldungen gestapelt, Ranka unter der Vorschau, Hochformat spielbar (B4), Schraffur und roter Geist beim Platzieren |
 | 3 · Turm-Panel | fertig | Moos-Panel, Seitenpanel oder Sheet mit Kamera-Hub, Pfadzeilen mit Abzeichen, Punkten und Status, hellgrüne Upgrade-Tasten in allen Zuständen, Beschreibung als Blase daneben, Verkaufen mit „Sicher?“, Auswahlmarker, größerer Effekt bei Stufe 5 |
-| 4 · Hauptmenü und Karten | offen | |
+| 4 · Hauptmenü und Karten | fertig | Level-Blüte, Fußleiste an der Liane mit grüner Knospe „Spielen“ in der Mitte, Fortsetzen mit Kartenbild, Abzeichen „Neu“, einmaliges Fenster „Neu in dieser Version“, Kartenwahl mit Filtern und Medaillen, Moduswahl, Web-App (Manifest, Icons, Anleitung). 13 Tests in `tests/ui/menue.test.ts` |
 | 5 · Endbildschirme und Profil | offen | |
 | 6 · Werkbuch, Pause, Einstellungen, Koop | offen | |
 | 7 · Feinschliff | offen | |
@@ -25,3 +25,13 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 - Gefunden und behoben: Eine Meldung über dem Feld fing den Tipp zum Setzen ab. Meldungen ohne Aktion sind jetzt tippdurchlässig.
 - Die Start-Taste „atmet“ über einen Lichtschein statt über ihre Größe, damit die Tippfläche ruhig bleibt.
 - Messregel „Überlauf“ zählt Zierrat (Abzeichen, Ranken, Schein), der absichtlich über den Rand steht, nicht mehr mit. Die Vorher-Zahlen in der Bestandsaufnahme sind mit der alten, strengeren Regel gemessen.
+
+**Phase 4**
+
+- Gefunden und behoben (aus Phase 1): Die Bausteine wurden nach `style.css` geladen und überschrieben dort Breite und Abstände von Einstellungen, Info, Profil und Werkbuch; die Grundregel der Reiter fehlte. Reihenfolge jetzt Tokens → Bausteine → Bildschirme, ein Test hält sie fest.
+- Gefunden und behoben (älter): Dialoge konnten auf Handys höher als der Bildschirm werden.
+- Fortsetzen fragt nur bei Spielständen nach, die älter als 7 Tage sind.
+- Die drei App-Symbole sind die einzigen Bilddateien im Projekt. `tools/ui/app-icons.mjs` zeichnet sie aus dem eigenen Logo, der Originalitätstest lässt genau diese drei zu.
+- Gefunden und behoben: Auf dem iPhone SE lag die Tutorial-Karte unter Pillen und Vorschau, „Weiter“ war nicht antippbar. Die Karte liegt jetzt über dem HUD, hat auf schmalen Geräten die Knöpfe unter dem Text, macht beim Setzen Platz und rückt auf Tablets aus dem Feld. Der Leuchtring liegt über der Bauleiste statt darunter.
+- Neue Spieler lösen beim ersten Start kein Speichern mehr aus. Sonst käme bei vollem Speicher die Fehlermeldung, bevor sie etwas getan haben.
+- Gefunden und behoben (aus Teil 1): `packages/client/public/` mit den Schriftdateien stand unter der Ignorier-Regel `public/` und war nie im Repo. Live lieferte der Server die Schrift nur noch als Rest des ersten Deploys aus. Der Ordner ist jetzt eingecheckt, ein Test prüft es.

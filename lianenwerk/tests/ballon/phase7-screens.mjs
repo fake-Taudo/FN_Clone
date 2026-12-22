@@ -7,7 +7,7 @@
 // Bricht mit Fehlercode ab, wenn die Seite Konsolenfehler wirft.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, cellToClient, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, cellToClient, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 
 const opt = args();
 const OUT = join(ROOT, "docs", "ballon-screens", typeof opt.out === "string" ? opt.out : "phase-7");
@@ -19,7 +19,7 @@ const ALL = Array.from({ length: 27 }, (_, i) => "R" + String(i + 1).padStart(2,
 
 function profile(o = {}) {
   return {
-    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
+    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
     hinweise: HINTS, neu: [], siegel: {}, stats: {},
     werkbuch: { rostlinge: ALL.filter((id) => !["R10", "R11", "R13"].includes(id)), waechter: ["W1", "W2", "W3", "W4"], bosse: ["B1", "B2", "B3", "B4"] },
     ...o,

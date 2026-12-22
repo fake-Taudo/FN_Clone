@@ -231,8 +231,12 @@ export class ProfileStore {
     const offen = this.p.neu.filter((k) => k.startsWith(kind + ":") && !this.p.gesehen.frei.includes(k));
     if (offen.length) this.merkeGesehen({ frei: [...this.p.gesehen.frei.filter((k) => this.p.neu.includes(k)), ...offen] });
   }
-  /** „Neu in dieser Version“ ist gezeigt (oder für neue Spieler überflüssig). */
-  markNeuigkeiten(stand: string): void { if (this.p.gesehen.neuigkeiten !== stand) this.merkeGesehen({ neuigkeiten: stand }); }
+  /** „Neu in dieser Version“ ist gezeigt. Für neue Spieler ist es überflüssig: `still` merkt es ohne eigenes Speichern beim Start. */
+  markNeuigkeiten(stand: string, still = false): void {
+    if (this.p.gesehen.neuigkeiten === stand) return;
+    if (still) this.p = { ...this.p, gesehen: { ...this.p.gesehen, neuigkeiten: stand } };
+    else this.merkeGesehen({ neuigkeiten: stand });
+  }
 
   /** Erster Gebrauch: „NEU“ verschwindet. */
   markUsed(kind: UnlockKind, id: string): void {

@@ -9,7 +9,7 @@
 // Szenen über das Entwicklermenü (?debug=1): Runden überspringen, Bosse sofort. Bricht bei Konsolenfehlern ab.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 
 const opt = args();
 const OUT = join(ROOT, "docs", "ballon-screens", typeof opt.out === "string" ? opt.out : "nachher");
@@ -65,7 +65,7 @@ async function startRound(page, wait) {
 /** Profil mit fertigem Tutorial, damit die Partie direkt startet; Werkbuch hat alles entdeckt. */
 function profileFor() {
   return {
-    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
+    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
     hinweise: Object.keys(JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8")).hinweise), neu: [], siegel: {}, stats: {},
     werkbuch: { rostlinge: Array.from({ length: 27 }, (_, i) => "R" + String(i + 1).padStart(2, "0")), waechter: ["W1", "W2", "W3", "W4"], bosse: ["B1", "B2", "B3", "B4"] },
   };

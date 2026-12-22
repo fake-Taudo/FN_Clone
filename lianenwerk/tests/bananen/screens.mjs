@@ -9,7 +9,7 @@
 // Szenen über das Entwicklermenü (?debug=1). Bricht bei Konsolenfehlern ab.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, cellToClient, kerne, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, cellToClient, kerne, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 
 const opt = args();
 const OUT = join(ROOT, "docs", "bananen-screens", typeof opt.out === "string" ? opt.out : "nachher");
@@ -48,7 +48,7 @@ async function dismiss(page) {
 
 function profileFor() {
   return {
-    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
+    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
     hinweise: Object.keys(JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8")).hinweise), neu: [], siegel: {}, stats: {},
     werkbuch: { rostlinge: Array.from({ length: 27 }, (_, i) => "R" + String(i + 1).padStart(2, "0")), waechter: ["W1", "W2", "W3", "W4"], bosse: ["B1", "B2", "B3", "B4"] },
   };

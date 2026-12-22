@@ -69,7 +69,7 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
     const sec = SECTIONS.find((x) => x.id === current);
     if (sec) {
       for (const r of sec.rows) body.append(rowEl(r, s));
-      if (sec.id === "grafik") body.append(fullscreenRow());
+      if (sec.id === "grafik") body.append(...appRows());
       if (sec.id === "spiel") body.append(hintsRow(say), tutorialRow(opts.tutorial ? () => { onClose(); opts.tutorial!(); } : null));
     } else body.append(dataSection(say, renderBody, !!opts.inGame));
   };
@@ -150,6 +150,22 @@ function tutorialRow(start: (() => void) | null): HTMLElement {
   return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: T.wiederholen }), h("span", { text: start ? T.wiederholenText : "Im Hauptmenü verfügbar." })), b);
 }
 
+/** Läuft das Spiel als installierte Web-App (ohne Browserleiste)? */
+function alsApp(): boolean {
+  return matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+/** Touch-Gerät: drei Schritte zur Installation als App. Mit Maus oder mit Vollbild-Unterstützung: der Vollbild-Schalter. */
+function appRows(): HTMLElement[] {
+  const E = TEXTS.ui.einstellungen, touch = matchMedia("(pointer: coarse)").matches;
+  const out = !touch || "requestFullscreen" in document.documentElement ? [fullscreenRow()] : [];
+  if (!touch) return out;
+  const schritte = alsApp() ? h("p", { class: "st-app-da", text: E.appLaeuft }) : h("ol", { class: "st-app" },
+    ...([["teilenios", E.appSchritt1], ["zumhome", E.appSchritt2], ["spielen", E.appSchritt3]] as const).map(([ic, t]) => h("li", {}, h("span", { html: icon(ic) }), h("span", { text: t }))));
+  out.push(h("div", { class: "st-row st-row-app" }, h("div", { class: "st-label" }, h("b", { text: E.app }), h("span", { text: E.appHinweis })), schritte));
+  return out;
+}
+
 function fullscreenRow(): HTMLElement {
   const supported = !!document.documentElement.requestFullscreen;
   const on = !!document.fullscreenElement;
@@ -161,7 +177,7 @@ function fullscreenRow(): HTMLElement {
     sw.classList.toggle("on", now);
     sw.setAttribute("aria-checked", String(now));
   });
-  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: "Vollbild", attrs: { id: "st-vollbild" } }), h("span", { text: supported ? "Auch mit F11." : "Dieser Browser kann kein Vollbild." })), sw);
+  return h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: TEXTS.ui.einstellungen.vollbild, attrs: { id: "st-vollbild" } }), h("span", { text: supported ? TEXTS.ui.einstellungen.vollbildTaste : TEXTS.ui.einstellungen.vollbildNein })), sw);
 }
 
 export async function toggleFullscreen(): Promise<void> {

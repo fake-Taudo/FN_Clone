@@ -33,7 +33,6 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [android-02-turmpanel.jpg](android-02-turmpanel.jpg) | Pixel 7 landscape: Turm-Panel gegenüber dem Turm |
 | [android-03-partie.jpg](android-03-partie.jpg) | Pixel 7 landscape: laufende Runde |
 | [iphone-04-drehen.jpg](iphone-04-drehen.jpg) | Hochformat: Hinweis „Bitte Gerät drehen“ |
-| [fehler-01-speicher-voll.jpg](fehler-01-speicher-voll.jpg) | Fehlerbildschirm: Speicher voll |
 | [fehler-02-browser.jpg](fehler-02-browser.jpg) | Fehlerbildschirm: Browser nicht unterstützt |
 | [fehler-03-server-wecken.jpg](fehler-03-server-wecken.jpg) | Koop: Server wird geweckt |
 | [fehler-04-verbindung.jpg](fehler-04-verbindung.jpg) | Koop: Server nicht erreichbar |

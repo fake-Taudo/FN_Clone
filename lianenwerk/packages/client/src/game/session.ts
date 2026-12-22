@@ -217,6 +217,7 @@ export class GameSession implements SceneState {
     });
     // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
     const hasWater = this.map.def.wasser.length > 0;
+    profile.markGezeigt("turm");
     this.bar = new BuildBar(c, this.mode, {
       pick: (def, ev) => this.beginPlace(def, ev),
       blocked: (def) => { this.bar.schuetteln(def.id); this.towerLimit(); },

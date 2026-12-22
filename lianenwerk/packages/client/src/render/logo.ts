@@ -6,7 +6,7 @@ const WORD = "Lianenwerk";
 const FONT = (px: number) => `700 ${px}px Fredoka, ui-rounded, "Segoe UI", system-ui, sans-serif`;
 
 interface Layout {
-  W: number; H: number; F: number; x0: number; base: number;
+  W: number; H: number; F: number; dpr: number; x0: number; base: number;
   /** linke Kante jedes Buchstabens und seine Breite */
   xs: number[]; ws: number[];
   capH: number;
@@ -38,14 +38,14 @@ export class Logo {
     m.font = FONT(F);
     const total = m.measureText(WORD).width;
     const x0 = (W - total) / 2;
-    const base = H * 0.7;
+    const base = H * 0.68;
     const xs: number[] = [], ws: number[] = [];
     for (let i = 0; i < WORD.length; i++) {
       xs.push(x0 + m.measureText(WORD.slice(0, i)).width);
       ws.push(m.measureText(WORD[i]).width);
     }
     const capH = m.measureText("L").actualBoundingBoxAscent || F * 0.7;
-    this.L = { W, H, F, x0, base, xs, ws, capH, dot: findDot(F, xs[1], base, ws[1]) };
+    this.L = { W, H, F, dpr, x0, base, xs, ws, capH, dot: findDot(F, xs[1], base, ws[1]) };
     this.back = this.paintBack();
     this.front = this.paintFront(m);
     const { xs: X, ws: Wd } = this.L;
@@ -79,6 +79,14 @@ export class Logo {
     c.textBaseline = "alphabetic";
     c.lineJoin = "round";
     // Schatten und Kontur
+    // Dunkler Schlagschatten, darüber heller Rand (6 px), dann die dunkle Kontur: auf Grün klar lesbar (Teil 4, B1)
+    const rand = L.F * 0.15 + 12 * L.dpr;
+    c.strokeStyle = "rgba(10,26,20,.9)";
+    c.lineWidth = rand;
+    c.strokeText(WORD, L.x0, L.base + L.F * 0.085 + 7 * L.dpr);
+    c.strokeStyle = "#FFF3D9";
+    c.strokeText(WORD, L.x0, L.base + L.F * 0.085);
+    c.strokeText(WORD, L.x0, L.base);
     c.fillStyle = INK;
     c.fillText(WORD, L.x0, L.base + L.F * 0.085);
     c.strokeStyle = INK;

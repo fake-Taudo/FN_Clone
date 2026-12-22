@@ -7,7 +7,7 @@
 //
 //   node tests/bananen/leistung.mjs [--build] [--port 4198] [--sekunden 8]
 import { readFileSync } from "node:fs";
-import { args, launch, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, launch, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { FREI, kaufe, setze } from "./plantage-screens.mjs";
 
 /** Erlaubt: höchstens so viel mehr Zeichenzeit je Bild (ms) und höchstens so viel längere Bilder (Anteil). */
@@ -15,7 +15,7 @@ const MEHR_MS = 2, MEHR_BILD = 0.1;
 const opt = args(), sekunden = Number(opt.sekunden ?? 8);
 const log = { errors: [], warnings: [] };
 const hinweise = Object.keys(JSON.parse(readFileSync(new URL("../../data/texts.de.json", import.meta.url), "utf8")).hinweise);
-const PROFIL = { schemaVersion: 1, name: "Last", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, hinweise, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
+const PROFIL = { schemaVersion: 1, name: "Last", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN, hinweise, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
 const base = await startGame({ url: opt.url, build: !!opt.build, port: Number(opt.port ?? 4198) });
 process.on("unhandledRejection", (e) => { console.error(e); stopAll(); process.exit(1); });
 const browser = await launch();

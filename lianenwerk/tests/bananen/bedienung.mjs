@@ -4,7 +4,7 @@
 // Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
-import { args, cellToClient, kerne, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
+import { GESEHEN, args, cellToClient, kerne, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { readFileSync } from "node:fs";
 
 const opt = args();
@@ -15,7 +15,7 @@ const check = (ok, msg) => { console.log(`  ${ok ? "✓" : "✗"} ${msg}`); if (
 
 const W = plantageWerte("leicht");
 const HINWEISE = Object.keys(JSON.parse(readFileSync(new URL("../../data/texts.de.json", import.meta.url), "utf8")).hinweise);
-const PROFIL = { schemaVersion: 1, name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
+const PROFIL = { schemaVersion: 1, name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
 export const PLATZ = [[11.6, 7.0], [17.6, 6.0], [18.9, 11.2], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [6, 7], [25, 6], [24, 13]];
 
 const ernte = (page) => page.evaluate(() => window.__lwErnte());

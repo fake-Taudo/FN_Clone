@@ -8,11 +8,11 @@
 //
 // Bricht mit Code 1 ab, wenn ein Schritt scheitert oder die Seite einen Fehler in die Konsole schreibt.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { args, cellToClient, kerne, launch, plantageWerte, reiter, ROOT, startGame, startKoop, stopAll, watch } from "./lib.mjs";
 
 const opt = args();
-const OUT = join(ROOT, String(opt.out ?? "docs/spieltest"));
+const OUT = resolve(ROOT, String(opt.out ?? "docs/spieltest"));
 mkdirSync(OUT, { recursive: true });
 const log = { errors: [], warnings: [] };
 const failed = [];

@@ -5,6 +5,8 @@ import { NAME_MAX, topOf } from "../store/profile";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { medaille } from "../ui/komponenten";
+import { MEDAILLE } from "./mapSelect";
 import { towerIconUrl } from "../ui/sprites";
 import { TEXTS, fill } from "@sim/texts";
 
@@ -122,7 +124,7 @@ export class ProfileScreen {
       const label = `${m.name}: ${open ? (won.length ? "gewonnen auf " + won.map((x) => MODES.find(([id]) => id === x)![1]).join(", ") : "noch kein Sieg") : "ab Level " + m.level}`;
       return h("div", { class: "pf-seal-row" + (open ? "" : " locked"), attrs: { role: "img", "aria-label": label }, title: label },
         h("span", { class: "pf-seal-map", text: open ? m.name : "Ab Level " + m.level }),
-        h("span", { class: "ms-seals", attrs: { "aria-hidden": "true" } }, ...MODES.map(([id]) => h("i", { class: "ms-seal " + id + (won.includes(id) ? " won" : ""), html: icon("siegel") }))),
+        h("span", { class: "pf-med", attrs: { "aria-hidden": "true" } }, ...MODES.map(([id]) => medaille(won.includes(id) ? MEDAILLE[id] : "leer"))),
       );
     })));
 

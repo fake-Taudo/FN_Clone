@@ -228,7 +228,7 @@ async function desktop(browser, base) {
     await page.waitForSelector(".wb-screen");
     await shot(page, "desktop-05-werkbuch", "Werkbuch (Lexikon)");
     await backToMenu(page);
-    await page.click('.mm-row button:has-text("Profil")');
+    await page.click(".mm-profil");
     await page.waitForSelector(".pf-screen");
     await shot(page, "desktop-06-profil", "Profil");
     await backToMenu(page);
@@ -397,8 +397,8 @@ async function touch(browser, base) {
     await se.waitForTimeout(800);
     await checkTargets(se, "Hauptmenü");
     await skipTutorial(se, true);
-    for (const [name, nth, sel] of [["Werkbuch", 1, ".wb-card"], ["Profil", 2, ".pf-body"], ["Einstellungen", 3, ".settings-card"], ["Info", 4, ".info-body"]]) {
-      await se.tap(`.mm-row .big-btn:nth-child(${nth})`);
+    for (const [name, taste, sel] of [["Werkbuch", ".mm-buch", ".wb-card"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Info", ".mm-seite button:nth-child(2)", ".info-body"]]) {
+      await se.tap(taste);
       await se.waitForSelector(sel, { timeout: 6000 }).catch(() => undefined);
       await se.waitForTimeout(600);
       await checkTargets(se, name);
@@ -434,7 +434,7 @@ async function errors(browser, base) {
     });
     await page.goto(base);
     await page.waitForSelector(".main-menu", { timeout: 15000 });
-    await page.click('.main-menu button:has-text("Einstellungen")');
+    await page.click(".mm-seite button:nth-child(1)");
     await page.locator(".st-switch").first().click();
     const h = await page.waitForSelector(".fatal h2", { timeout: 5000 });
     check(!!h, `„${await h.textContent()}“ erscheint`);

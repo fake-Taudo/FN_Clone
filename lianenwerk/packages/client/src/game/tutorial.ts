@@ -162,11 +162,9 @@ export class TutorialView {
     if (av && av.left - box.left > 240) {
       const w = Math.min(512, av.left - box.left - 24);
       Object.assign(this.card.style, { left: `${(av.left - box.left) / 2}px`, width: `${w}px`, marginLeft: "0px" });
-      this.card.classList.add("narrow");
-    } else if (this.card.style.width) {
-      Object.assign(this.card.style, { left: "", width: "", marginLeft: "" });
-      this.card.classList.remove("narrow");
-    }
+    } else if (this.card.style.width) Object.assign(this.card.style, { left: "", width: "", marginLeft: "" });
+    // Schmale Karte (Panel offen oder kleines Handy): Knöpfe unter den Text, sonst bleibt ihm nur eine Wortspalte
+    this.card.classList.toggle("narrow", this.card.offsetWidth < 480);
   }
 
   private render(): void {

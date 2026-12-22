@@ -1,9 +1,11 @@
 // Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
 // Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
 import "./styles/tokens.css";
-import "./style.css";
+// Reihenfolge zählt: erst die Bausteine, dann die Regeln der einzelnen Bildschirme (sie dürfen die Bausteine anpassen)
 import "./styles/komponenten.css";
+import "./style.css";
 import "./styles/partie.css";
+import "./styles/menue.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
@@ -152,8 +154,8 @@ function showMenu(): void {
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
-    book: () => show(() => new WerkbuchScreen(app, content, showMenu)),
-    profile: () => show(() => new ProfileScreen(app, content, showMenu)),
+    book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },
+    profile: showProfile,
     info: showInfo,
     tutorial: playTutorial,
   }));
@@ -173,13 +175,15 @@ function openCoop(code?: string): void {
   h.open(code);
 }
 
+function showProfile(): void { show(() => new ProfileScreen(app, content, showMenu)); }
+
 function showInfo(): void {
   show(() => new InfoScreen(app, showMenu));
 }
 
 function showMapSelect(): void {
   music.play(MENU_SONG);
-  show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap));
+  show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap, showProfile));
 }
 
 function showModeSelect(mapId: string): void {

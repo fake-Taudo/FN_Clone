@@ -257,8 +257,8 @@
    {
     "id": "platzieren",
     "titel": "Deinen ersten Turm bauen",
-    "text": "Wähl unten den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
-    "textTouch": "Tipp unten auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
+    "text": "Wähl in der Bauleiste den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
+    "textTouch": "Tipp in der Bauleiste auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
    },
    {
     "id": "los",
@@ -1209,7 +1209,16 @@
    "uiGroesse": "UI-Größe",
    "uiGroesseHinweis": "Skaliert Schriften und alle Tippflächen.",
    "parallaxe": "Bewegtes Hauptmenü",
-   "parallaxeHinweis": "Die Lichtung folgt leicht dem Zeiger oder der Geräte-Neigung."
+   "parallaxeHinweis": "Die Lichtung folgt leicht dem Zeiger oder der Geräte-Neigung.",
+   "app": "Als App installieren",
+   "appHinweis": "Startet ohne Browserleiste, mit mehr Platz fürs Spielfeld.",
+   "appSchritt1": "Tippe im Browser auf „Teilen“.",
+   "appSchritt2": "Wähle „Zum Home-Bildschirm“.",
+   "appSchritt3": "Öffne Lianenwerk über das neue Symbol.",
+   "appLaeuft": "Lianenwerk läuft schon als App.",
+   "vollbild": "Vollbild",
+   "vollbildTaste": "Auch mit F11.",
+   "vollbildNein": "Dieser Browser kann kein Vollbild."
   },
   "hud": {
    "vorschauDiese": "Diese Runde {runde}: {n} Ballons",

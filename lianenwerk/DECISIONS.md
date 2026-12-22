@@ -689,3 +689,11 @@ Außerdem:
 - **Rechenhilfe rechnet mit Daten.** Die Werkbuch-Seite nennt Kosten, Ertrag und Runden bis zur Bezahlung aus `towers.json` und `bananen.json`. Ändert das Balancing eine Zahl, stimmt der Text weiter.
 - **Statistik nur, wenn es etwas zu zeigen gibt.** Der Siegbildschirm bekommt den Block „Plantage“ erst, wenn jemand eine gebaut hat. Im Koop steht je Spieler eine Zeile.
 - **Plantagen aus dem Zwischenspeicher.** Eine ausgebaute Anlage besteht aus einigen hundert Linien. Beet und Stauden werden einmal gezeichnet, zum Wiegen wird das fertige Bild geschert, Farmer und Stände werden achtmal je Sekunde aufgefrischt (beim Winken 30-mal).
+
+## 2026-12-22 · UI Phase 4: Hauptmenü, Kartenwahl, Web-App
+
+- **„Spielen“ steht genau in der Mitte.** Gibt es nichts fortzusetzen, bleibt dessen Platz leer reserviert, damit die Knospe nicht wandert.
+- **Reihenfolge der Stylesheets: Tokens, Bausteine, Bildschirme.** Bildschirme dürfen Bausteine anpassen, nicht umgekehrt. `tests/ui/menue.test.ts` prüft das.
+- **„Als App installieren“ nur auf Touch-Geräten.** Browser auf dem iPad bieten keine Installation per Knopf an, deshalb eine Anleitung in drei Schritten. Am Rechner steht dort der Vollbild-Schalter.
+- **App-Symbole als PNG.** iOS nimmt für den Home-Bildschirm kein SVG. Die Bilder kommen aus dem eigenen Logo und bleiben die einzige Ausnahme von „keine Bilddateien“.
+
