@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T06:31:07.857Z",
+  "aktualisiert": "2026-12-22T07:03:38.369Z",
   "phasen": [
     {
       "id": 1,
@@ -478,7 +478,7 @@
         },
         {
           "text": "Endbildschirme und Profil",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Werkbuch, Pause, Einstellungen, Koop",
@@ -786,6 +786,11 @@
       "zeit": "2026-12-22T06:31:07.857Z",
       "text": "Teil 4, Phase 4: neues Hauptmenü, Kartenwahl, Web-App; volle Prüfung grün",
       "commit": "ac142aa"
+    },
+    {
+      "zeit": "2026-12-22T07:03:38.369Z",
+      "text": "Teil 4, Phase 5: Endbildschirme, Level-Up und Profil neu gebaut und geprüft",
+      "commit": "33425d2"
     }
   ]
 }
