@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T05:05:19.389Z",
+  "aktualisiert": "2026-12-22T05:57:24.779Z",
   "phasen": [
     {
       "id": 1,
@@ -462,15 +462,15 @@
         },
         {
           "text": "Fundament: Tokens, Komponenten, Icons, Katalog",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "HUD und Bauleiste (Quer- und Hochformat)",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Turm-Panel (Seitenpanel und Sheet)",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Hauptmenü, Kartenwahl, Web-App",
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 455,
-    "gesamt": 455,
-    "stand": "2026-12-22T04:52:26.145Z"
+    "gruen": 478,
+    "gesamt": 478,
+    "stand": "2026-12-22T05:57:24.749Z"
   },
   "ziellinie": [
     {
@@ -776,6 +776,11 @@
       "zeit": "2026-12-22T05:05:19.389Z",
       "text": "Teil 4, Phase 0: Bestandsaufnahme fertig, 228 Vorher-Bilder, 18 Befunde geprüft",
       "commit": "413e4e8"
+    },
+    {
+      "zeit": "2026-12-22T05:57:24.779Z",
+      "text": "Teil 4: Fundament, Spielanzeige mit Bauleiste und Turm-Panel fertig. Alle Browsertests grün, als Nächstes das Hauptmenü.",
+      "commit": "1dd50f9"
     }
   ]
 }
