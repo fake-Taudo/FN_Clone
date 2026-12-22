@@ -13,8 +13,9 @@ import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
 import { Blase, blasenText, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips, wischen } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { PATH_VAR } from "../tokens";
-import { drawTowerIcon } from "../render/towerArt";
-import { button, fmtInt, h } from "./dom";
+import { turmBild } from "./sprites";
+import { audio } from "../audio";
+import { button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { shapeSvg } from "./coopBar";
 
@@ -98,7 +99,7 @@ export class TowerPanel {
     this.kerne = kerne;
     if (changedTower) { this.armed = null; this.gekauft = null; this.blaseZu(); this.body.scrollTop = 0; }
     this.setSide(side);
-    if (this.el.hidden) { this.el.hidden = false; this.el.classList.remove("rein"); void this.el.offsetWidth; this.el.classList.add("rein"); }
+    if (this.el.hidden) { this.el.hidden = false; neuStarten(this.el, "rein"); }
     this.render();
   }
 
@@ -202,9 +203,7 @@ export class TowerPanel {
     b.innerHTML = "";
 
     // Kopf: Bild (Tippen zeigt die aktuellen Werte), Name, Rolle, Schichten-Zähler, Werkbuch, Schließen
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = 192;
-    drawTowerIcon(cv.getContext("2d")!, def, 192, v.levels);
+    const cv = turmBild(def, 192, v.levels);
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), TEXTS.ui.panel.werte);
     bild.append(cv, h("span", { class: "tp-bild-i", html: icon("info") }));
     const close = button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen);
@@ -319,7 +318,7 @@ export class TowerPanel {
 
   private wackeln(p: PathId): void {
     const el = this.tasteVon(p);
-    if (el) { el.classList.remove("schuettel"); void el.offsetWidth; el.classList.add("schuettel"); }
+    if (el) { neuStarten(el, "schuettel"); }
   }
 
   /** Blase neben dem Panel (Querformat) bzw. über dem Sheet (Hochformat). */
@@ -345,6 +344,7 @@ export class TowerPanel {
   }
 
   private zeigeSperre(p: PathId, grund: string): void {
+    audio.play("ui_gesperrt");
     const el = this.tasteVon(p);
     if (!el) return;
     this.zeigeBlase(el, blasenText(grund, T.sperreText, [], icon("schloss")));

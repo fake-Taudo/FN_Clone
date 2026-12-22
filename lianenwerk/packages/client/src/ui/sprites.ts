@@ -50,7 +50,23 @@ export function balloonChipUrl(c: Content, id: string, px = 48, cb = false): str
   return url;
 }
 
-/** Turm mit Stufen (Standard: Grundform), quadratisch. */
+const figurCache = new Map<string, HTMLCanvasElement>();
+
+/** Eigenes Canvas mit der ganzen Figur (Bauleiste, Panel, Fähigkeiten). Gemessen wird je Turm und Stufe nur einmal. */
+export function turmBild(def: TowerDef, px = 160, levels: Record<PathId, number> = { A: 0, B: 0, C: 0 }): HTMLCanvasElement {
+  const key = `${def.id}:${px}:${levels.A}${levels.B}${levels.C}`;
+  let vorlage = figurCache.get(key);
+  if (!vorlage) {
+    vorlage = ganzeFigur(def, px, levels);
+    if (figurCache.size >= 96) figurCache.delete(figurCache.keys().next().value!);
+    figurCache.set(key, vorlage);
+  }
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = px;
+  cv.getContext("2d")!.drawImage(vorlage, 0, 0);
+  return cv;
+}
+
 /** Ganze Figur ohne abgeschnittene Hüte: auf größerer Fläche zeichnen, Umriss messen, eingepasst übertragen. */
 function ganzeFigur(def: TowerDef, px: number, levels: Record<PathId, number>): HTMLCanvasElement {
   const gross = document.createElement("canvas"), n = 192, rand = 96, w = gross.width = gross.height = n + 2 * rand;
@@ -69,6 +85,7 @@ function ganzeFigur(def: TowerDef, px: number, levels: Record<PathId, number>): 
   return cv;
 }
 
+/** Turm mit Stufen (Standard: Grundform), quadratisch, als Bildadresse. */
 export function towerIconUrl(def: TowerDef, px = 128, levels: Record<PathId, number> = { A: 0, B: 0, C: 0 }): string {
   const key = `${def.id}:${px}:${levels.A}${levels.B}${levels.C}`;
   let url = towerCache.get(key);

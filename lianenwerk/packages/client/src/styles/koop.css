@@ -31,7 +31,7 @@
 .co-status p, .lb-status p { margin: 0; font-weight: 600; } .lb-status p { flex: 1; }
 .co-status.error, .lb-status.error { background: #FFE3E0; } .lb-status.error { flex-wrap: wrap; }
 .co-status .ic, .lb-status .ic { width: 1.8rem; height: 1.8rem; }
-.co-ranka { width: 4.2rem; height: 4.2rem; flex: none; animation: nudge 1.6s ease-in-out infinite; }
+.co-ranka { width: 4.2rem; height: 4.2rem; flex: none; animation: nudge 1.6s ease-in-out infinite; } .ruhig .co-ranka { animation: none; }
 .co-ranka svg { width: 100%; height: 100%; }
 .co-wake { display: grid; gap: .45rem; flex: 1; }
 .co-wake .boot-bar { width: 100%; }

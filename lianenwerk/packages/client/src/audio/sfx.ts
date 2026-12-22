@@ -59,6 +59,18 @@ const UI: Record<string, SfxDef> = {
     s.tone(lp, t, { wave: "triangle", f: 230 * p.pitch, f2: 170 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.4 });
     return s.tone(lp, t, { wave: "sine", f: 115 * p.pitch, f2: 88 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.25 });
   }, { group: "ui_fehler" }),
+  // Gesperrt: dumpfes, trockenes „Tock“ wie auf Holz
+  ui_gesperrt: ui(0.14, (s, o, t, p) => {
+    const lp = s.filter("lowpass", 1100, 0.8, o);
+    s.hiss(lp, t, { type: "bandpass", f: 480, q: 2, dur: 0.03, a: 0.001, d: 0.028, peak: 0.22 });
+    return s.tone(lp, t, { wave: "triangle", f: 190 * p.pitch, f2: 140 * p.pitch, glide: 0.05, dur: 0.12, a: 0.001, d: 0.11, peak: 0.42 });
+  }, { group: "ui_fehler" }),
+  // Fähigkeit wieder bereit: zarte Glocke, zwei Teiltöne, lang ausklingend
+  ui_bereit: ui(0.8, (s, o, t, p) => {
+    s.tone(o, t, { f: 1174.66 * p.pitch, dur: 0.7, a: 0.002, d: 0.68, peak: 0.11 });
+    s.tone(o, t, { f: 1174.66 * 2.76 * p.pitch, dur: 0.25, a: 0.001, d: 0.24, peak: 0.03 });
+    return s.tone(o, t + 0.09, { f: 1760 * p.pitch, dur: 0.65, a: 0.002, d: 0.63, peak: 0.07 });
+  }, { prio: PRIO.leise, group: "ui_bereit" }),
   // Kaufen: Marimba-Glissando aufwärts (vier schnelle Schläge in der Pentatonik)
   ui_kauf: ui(0.45, (s, o, t, p) => {
     let end = t;

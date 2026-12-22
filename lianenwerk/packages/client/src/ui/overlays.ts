@@ -1,5 +1,5 @@
 // Banner, Hinweise, Menüs über dem Spielfeld.
-import { button, h } from "./dom";
+import { button, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { blattband } from "./komponenten";
 import { rankaSvg } from "./ranka";
@@ -105,7 +105,7 @@ export class Overlays {
       a.onfinish = () => {
         coin.remove();
         this.flying--;
-        if (i === n - 1) { target.classList.remove("hop"); void target.offsetWidth; target.classList.add("hop"); }
+        if (i === n - 1) { neuStarten(target, "hop"); }
       };
       a.oncancel = () => { coin.remove(); this.flying--; };
     }
@@ -125,9 +125,7 @@ export class Overlays {
   }
 
   hurt(): void {
-    this.vignette.classList.remove("on");
-    void this.vignette.offsetWidth;
-    this.vignette.classList.add("on");
+    neuStarten(this.vignette, "on");
   }
 
   get modalOpen(): boolean { return !!this.modal; }

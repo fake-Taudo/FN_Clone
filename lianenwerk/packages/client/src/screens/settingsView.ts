@@ -27,7 +27,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   { id: "grafik", title: "Grafik", icon: "vollbild", rows: [
     { path: "grafik.qualitaet", label: "Qualität", hint: "Auto senkt die Auflösung, wenn es ruckelt.", opts: [["auto", "Auto"], ["hoch", "Hoch"], ["mittel", "Mittel"], ["niedrig", "Niedrig"]] },
     { path: "grafik.partikel", label: "Partikel", opts: [["viel", "Viel"], ["normal", "Normal"], ["wenig", "Wenig"]] },
-    { path: "grafik.wackeln", label: "Bildschirmwackeln" },
+    { path: "grafik.wackeln", label: "Bildschirmwackeln", hint: "Auch der rote Rand bei Treffern am Herzbaum." },
     { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Weniger Wackeln, Partikel und Banner-Bewegung." },
     { path: "grafik.schadenszahlen", label: "Schadenszahlen anzeigen" },
     { path: "grafik.parallaxe", label: E.parallaxe, hint: E.parallaxeHinweis },

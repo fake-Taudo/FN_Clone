@@ -11,7 +11,7 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 | 4 · Hauptmenü und Karten | fertig | Level-Blüte, Fußleiste an der Liane mit grüner Knospe „Spielen“ in der Mitte, Fortsetzen mit Kartenbild, Abzeichen „Neu“, einmaliges Fenster „Neu in dieser Version“, Kartenwahl mit Filtern und Medaillen, Moduswahl, Web-App (Manifest, Icons, Anleitung). 13 Tests in `tests/ui/menue.test.ts` |
 | 5 · Endbildschirme und Profil | fertig | Sieg, Niederlage und Aufgeben mit Blattband, Ranka in drei Stimmungen, Medaille, sechs Kennzahlen, „So klappt es besser“, XP-Balken Level für Level, Level-Up-Bühne mit Warteschlange, tippbare Freischaltungen, Ergebnisreihe im Koop, Statistik hinter eigener Taste; Profil mit großen Kacheln und Siegel-Raster aus Kartenbildern. 7 Tests in `tests/ui/ende.test.ts` |
 | 6 · Werkbuch, Pause, Einstellungen, Koop | fertig | Turmseite mit Pfeilen, großem Bild, Werte-Chips und Upgrade-Baum 3 × 5 samt Blase und 5/2/0-Diagramm (B13), Karussell im Hochformat, Pause nach 7.8, Einstellungen mit UI-Größe, Layout, „Nach Platzieren Panel öffnen“ und „Bewegtes Hauptmenü“, „Alles löschen“ in einem eigenen Fenster mit 2 s Halten (B15), Koop-Einstieg mit zwei Karten und sechs Code-Feldern, Lobby mit Blattband, Spielerplätzen und fester Taste „Los geht’s“. 9 Tests in `tests/ui/buch.test.ts`, zwei neue Schritte im Browsertest |
-| 7 · Feinschliff | offen | |
+| 7 · Feinschliff | fertig | Haptik und Töne nach Kapitel 8 (`ui/haptik.ts`, „Tock“ und Glockenton neu), Pfeiltasten in allen Menüs (`ui/pfeiltasten.ts`), Fokusfalle, „Bewegungen reduzieren“ für alle Übergänge, „Sehr groß“ mit hohem Kontrast ohne Überlauf, Canvas höchstens 2×, keine erzwungenen Layouts mehr, ganze Turmbilder in Leiste und Panel. Prüfungen: `tests/ui/zugang.mjs`, `leistung.mjs`, `feinschliff.test.ts` |
 | 8 · Tagesbelohnung (optional) | offen | |
 | 9 · QA und Bericht | offen | |
 
@@ -56,3 +56,23 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 - Gefunden und behoben (Phase 5): Der Knopf des Entwicklermenüs (`?debug=1`) lag auf der Level-Up-Bühne über „Weiter“.
 - „Los geht’s“ und „Bereit“ bleiben am unteren Rand stehen, auch wenn die Lobby höher ist als der Bildschirm.
 - Messung (8 Bildschirmgrößen, 193 Bilder): Schrift, Tippflächen und Kontrast ohne Befund. Überlauf: 2 px im Hauptmenü auf dem Handy hoch, kommt in Phase 7.
+
+**Phase 7**
+
+- Pfeiltasten springen räumlich zum nächsten Ziel in der gedrückten Richtung. In Textfeldern verlässt der Pfeil das Feld erst am Anfang oder Ende des Texts. Der Test läuft mit echten Tastendrücken durch sieben Bildschirme und verlangt, dass jede Taste erreichbar ist.
+- Der rote Bildrand bei Treffern hängt an „Bildschirmwackeln“. Dort steht jetzt ein Hinweis dazu.
+- Gefunden und behoben: Drei Bewegungen (Hinweiskarte, gesperrte Karte, Ranka in der Koop-Lobby) waren seit Phase 2 ohne Definition und liefen nicht. Ein Test vergleicht jetzt benutzte und definierte Bewegungen.
+- Gefunden und behoben: Turmbilder in Bauleiste, Panel und Fähigkeiten-Leiste waren an Hut und Werkzeug abgeschnitten (`turmBild` passt die ganze Figur ein). Das Runden-Banner lag bei offenem Panel halb auf dem Panel.
+- Gefunden und behoben: Unter „Bewegungen reduzieren“ hüpfte die Bananenzahl weiter, und Karten schoben sich beim Überfahren.
+- Der Überlauf von 2 px im Hauptmenü (Handy hoch, offen aus Phase 6) kam vom Lichtschein hinter dem Logo und ist weg.
+- Messung (8 Bildschirmgrößen, 291 Bilder): Überlauf, Tippflächen, Schrift und Kontrast ohne Befund. Neu in der Messregel: Ein leerer Hintergrund ohne Inhalt (Lichtstrahlen am Endbildschirm) darf beschnitten sein.
+- Hilfen (UI-Größe „Sehr groß“, hoher Kontrast, Farbenblind-Modus, reduzierte Bewegung zusammen): 23 Bildschirme auf 6 Größen ohne Befund.
+
+Leistung mit offenem Panel und rund 200 Ballons (M01 Leicht, Runde 30, `?startwert=7`):
+
+| Gerät | CPU | Rechenzeit je Bild | Budget | Bilder/s im Container |
+|---|---|---|---|---|
+| iPad quer | 4× gedrosselt | 18,9 ms | 33,3 ms (30 Bilder/s) | 15 |
+| Desktop 1440 | ohne Drossel | 2,9 ms | 16,7 ms (60 Bilder/s) | 49 |
+
+Rechenzeit heißt Skript, Stile und Layout. Der Container zeichnet ohne Grafikkarte, deshalb liegt seine Bildrate unter dem Ziel. **Die 60 und 30 Bilder/s sind damit nicht auf echten Geräten belegt**; das bleibt ein offener Punkt für das iPad.

@@ -2,7 +2,7 @@
 // Ein Tipp auf einen Mitspieler öffnet „Bananen schicken“ mit Schnellwahl und Regler. Dazu Schnell-Chat und Emotes als Sprechblasen, Bananenflug und Sende-Protokoll.
 import type { Hud } from "@sim/snapshot";
 import { EMOTES, PING_WARN_MS, PLAYER_LOOKS, QUICK_CHAT, type LobbyPlayer, type PlayerShape, type RoomView } from "@sim/net/protocol";
-import { button, fmtInt, h } from "./dom";
+import { button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { TEXTS, fill } from "@sim/texts";
 
@@ -130,7 +130,7 @@ export class CoopBar {
     if (kind === "chat") { b.className = "pl-bubble"; b.textContent = QUICK_CHAT[i] || ""; }
     else { b.className = "pl-bubble emo"; b.innerHTML = icon(`emo_${EMOTES[i]?.id || "lachen"}`); b.title = EMOTES[i]?.name || ""; }
     b.hidden = false;
-    b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+    neuStarten(b, "show");
     clearTimeout(it.bubbleTimer);
     it.bubbleTimer = window.setTimeout(() => { b.hidden = true; }, 3200);
   }
@@ -152,7 +152,7 @@ export class CoopBar {
 
   private flyCoins(from: string, to: string, n: number): void {
     const a = this.items.get(from)?.el, b = this.items.get(to)?.el;
-    if (!a || !b || this.reduceMotion) { b?.classList.remove("got"); void b?.offsetWidth; b?.classList.add("got"); return; }
+    if (!a || !b || this.reduceMotion) { if (b) neuStarten(b, "got"); return; }
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const count = Math.max(3, Math.min(9, Math.round(Math.log2(n + 1))));
     for (let i = 0; i < count; i++) {
@@ -166,7 +166,7 @@ export class CoopBar {
         { transform: `translate(calc(-50% + ${(x1 - x0) / 2}px), calc(-50% + ${(y1 - y0) / 2 + lift}px)) scale(1)`, opacity: 1, offset: 0.5 },
         { transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(.7)`, opacity: 0.9 },
       ], { duration: 650, delay: i * 70, easing: "cubic-bezier(.3,.7,.4,1)", fill: "backwards" });
-      anim.onfinish = () => { c.remove(); if (i === count - 1) { b.classList.remove("got"); void b.offsetWidth; b.classList.add("got"); } };
+      anim.onfinish = () => { c.remove(); if (i === count - 1) { neuStarten(b, "got"); } };
     }
   }
 

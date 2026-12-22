@@ -1,7 +1,7 @@
 // Hauptmenü (Teil 4, 7.1): lebendige Lichtung mit antippbarem Herzbaum, Truhe und Ranka; oben links Level-Blüte mit XP,
 // unten Samenkapseln an einer Ranke, genau in der Mitte die Knospe „Spielen“. „Fortsetzen“ nur mit Spielstand (16.2).
 import type { Content } from "@sim/content";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { badge, balken, fenster, levelBluete } from "../ui/komponenten";
 import { layoutKlasse } from "../ui/layout";
 import { icon } from "../ui/icons";
@@ -68,7 +68,7 @@ export class MenuRanka {
     clearTimeout(this.greetT);
     this.bubble.textContent = text;
     this.bubble.hidden = false;
-    for (const [el, cls] of [[this.bubble, "show"], [this.face, "hop"]] as const) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    for (const [el, cls] of [[this.bubble, "show"], [this.face, "hop"]] as const) neuStarten(el, cls);
     clearTimeout(this.hideT);
     this.hideT = window.setTimeout(() => { this.bubble.hidden = true; }, Math.min(9000, 2600 + text.length * 55));
   }
@@ -248,7 +248,12 @@ export class MainMenu {
   }
 
   private openSettings(): void {
-    const close = () => { this.overlay?.remove(); this.overlay = null; (this.el.querySelector(".mm-play") as HTMLElement | null)?.focus(); };
+    // Der Fokus geht zurück auf die Taste, die das Fenster geöffnet hat
+    const von = document.activeElement as HTMLElement | null;
+    const close = () => {
+      this.overlay?.remove(); this.overlay = null;
+      (von && von !== document.body && von.isConnected ? von : this.el.querySelector<HTMLElement>(".mm-play"))?.focus({ preventScroll: true });
+    };
     this.overlay = settingsView(close, { tutorial: this.act.tutorial });
     this.el.append(this.overlay);
   }

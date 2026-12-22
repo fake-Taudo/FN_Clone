@@ -99,9 +99,9 @@ export function watch(page, tag, log, allow = null) {
   page.on("crash", () => log.errors.push(`${tag}: Seite abgestürzt`));
 }
 
-/** Bildschirmpunkt einer Rasterposition (Spielfeld 32 × 18 Zellen über `.stage`). */
+/** Bildschirmpunkt einer Rasterposition. Das Feld (32 × 18 Zellen) ist die erste Ebene in `.stage`; daneben liegt nur gezeichnete Landschaft. */
 export async function cellToClient(page, x, y) {
-  const r = await page.$eval(".stage", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
+  const r = await page.$eval(".stage canvas", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
   return [r.l + (x / 32) * r.w, r.t + (y / 18) * r.h];
 }
 

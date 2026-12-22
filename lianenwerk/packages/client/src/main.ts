@@ -32,6 +32,7 @@ import { applyFontScale, profile, store } from "./store/app";
 import { deleteSave, type SaveFile } from "./store/saves";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
+import { installPfeiltasten } from "./ui/pfeiltasten";
 import { music } from "./audio";
 import { MENU_SONG } from "./audio/music";
 
@@ -196,6 +197,12 @@ function showModeSelect(mapId: string): void {
   show(() => new ModeSelect(app, content, mapId, (mode, save) => play(mapId, mode, save), showMapSelect));
 }
 
+/** Zufälliger Startwert einer Partie; im Entwicklermodus über `?startwert=7` festlegbar (wiederholbare Messungen). */
+function startwert(): number {
+  const n = Number(query.get("startwert") ?? NaN);
+  return DEBUG && Number.isInteger(n) ? n : (Math.random() * 2 ** 31) | 0;
+}
+
 function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null): void {
   lastMap = mapId;
   lastMode = modeId;
@@ -203,7 +210,7 @@ function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null
   // Neubeginn überschreibt den alten Stand dieser Karte und dieses Modus (16.1: höchstens einer je Karte und Modus)
   if (!save) deleteSave(store, mapId, modeId);
   show(() => {
-    const s = new GameSession(app, content, { mapId, modeId, seed: (Math.random() * 2 ** 31) | 0, playerName: profile.value.name, save, debug: DEBUG }, onExit);
+    const s = new GameSession(app, content, { mapId, modeId, seed: startwert(), playerName: profile.value.name, save, debug: DEBUG }, onExit);
     session = s;
     return s;
   });
@@ -244,6 +251,7 @@ async function boot(): Promise<void> {
   setBoot(0.15);
   guardGestures();
   installAudio();
+  installPfeiltasten();
   window.addEventListener("error", (e) => showCrash(String(e.error?.stack || e.message)));
   window.addEventListener("unhandledrejection", (e) => showCrash(String(e.reason?.stack || e.reason)));
   const why = unsupportedReason();

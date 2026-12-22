@@ -69,9 +69,9 @@ kbd { font-family: inherit; }
 @keyframes banner { 0% { transform: translateX(-60vw) scale(.8); opacity: 0; } 18% { transform: translateX(0) scale(1.08); opacity: 1; } 26% { transform: scale(1); } 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(60vw) scale(.9); opacity: 0; } }
 @keyframes fade { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
-.vignette { position: absolute; inset: 0; box-shadow: inset 0 0 0 0 rgba(255,77,79,0); }
+.vignette { position: absolute; inset: 0; box-shadow: inset 0 0 6rem 1.5rem rgba(255,77,79,.75); opacity: 0; }
 .vignette.on { animation: vig .5s ease-out; }
-@keyframes vig { 0% { box-shadow: inset 0 0 6rem 1.5rem rgba(255,77,79,.75); } 100% { box-shadow: inset 0 0 0 0 rgba(255,77,79,0); } }
+@keyframes vig { from { opacity: 1; } }
 .card.pop { animation: pop .25s cubic-bezier(.34,1.56,.64,1); }
 .card h2 { margin: 0 0 .4rem; font-size: 1.9rem; font-weight: 700; }
 .card p { margin: 0 0 1rem; font-size: var(--t-m); }
@@ -130,10 +130,6 @@ kbd { font-family: inherit; }
 .kontrast .tp-title p, .kontrast .tt-role, .kontrast .st-label span, .kontrast .tp-stats, .kontrast .obst-tip > span { color: #2a2a2a; }
 .kontrast .bb-item.poor { filter: grayscale(1) brightness(.7); }
 .kontrast .btn:focus-visible, .kontrast .st-tab:focus-visible, .kontrast .st-opt:focus-visible, .kontrast .st-switch:focus-visible, .kontrast .ms-card:focus-visible { outline: 4px solid #000; box-shadow: 0 0 0 7px #fff; }
-.farbenblind .tp-path-id { position: relative; }
-.farbenblind .tp-path-id::after { content: ""; position: absolute; right: -.45rem; bottom: -.4rem; width: .7rem; height: .7rem; background: #fff; border: 2px solid var(--c-outline); }
-.farbenblind .tp-path[data-p="A"] .tp-path-id::after { border-radius: 50%; }
-.farbenblind .tp-path[data-p="C"] .tp-path-id::after { border: 0; width: .9rem; height: .8rem; background: var(--c-outline); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .farbenblind .tp-path { border-left-style: double; }
 .ruhig .banner { animation: fade 1.8s forwards; }
 .ruhig .boss-bar, .ruhig .boss-bar.phase-hit, .ruhig .go-btn, .ruhig .abil.ready, .ruhig .tp-abil.ready, .ruhig .pip.next, .ruhig .pill-lives.low .ic, .ruhig .chip.warn .ic, .ruhig .rh-phone { animation: none !important; }

@@ -3,8 +3,8 @@
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
-import { drawTowerIcon } from "../render/towerArt";
-import { button, fmtInt, h } from "./dom";
+import { turmBild } from "./sprites";
+import { button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
@@ -119,10 +119,7 @@ export class BuildBar {
   }
 
   private bild(def: TowerDef): HTMLCanvasElement {
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = 160;
-    drawTowerIcon(cv.getContext("2d")!, def, 160);
-    return cv;
+    return turmBild(def, 160);
   }
 
   private renderList(): void {
@@ -231,7 +228,7 @@ export class BuildBar {
   schuetteln(id: string): void {
     const it = this.items.find((x) => x.def.id === id);
     if (!it) return;
-    it.el.classList.remove("schuettel"); void it.el.offsetWidth; it.el.classList.add("schuettel");
+    neuStarten(it.el, "schuettel");
   }
 
   showTip(def: TowerDef, anchor: HTMLElement): void {

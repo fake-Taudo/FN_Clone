@@ -6,6 +6,7 @@ import type { Unlock } from "@sim/progression";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { audio } from "../audio";
 import { button, h } from "./dom";
+import { haptik } from "./haptik";
 import { icon } from "./icons";
 import { blattband, levelBluete } from "./komponenten";
 import { rankaSvg } from "./ranka";
@@ -75,6 +76,7 @@ export class LevelUpBuehne {
     el.focus({ preventScroll: true });
     if (!this.ruhig()) konfetti(cv);
     audio.play("ui_levelup");
+    haptik("level");
     await this.warte(BUEHNE_MS);
     if (a.unlocks.length && this.el) {
       const titel = a.unlocks.length === 1 ? T.neuTitel[a.unlocks[0].kind] : T.neuTitel.mehrere;
@@ -114,6 +116,7 @@ export function levelUpKlein(c: Content, parent: HTMLElement, a: Aufstieg): HTML
     h("div", {}, h("b", { text: a.titel }), h("span", { text: namen.length ? `${a.unlocks.length === 1 ? T.neuArt[a.unlocks[0].kind] : T.neu}: ${namen.join(", ")}` : spruch("levelUp") })));
   parent.append(el);
   audio.play("ui_levelup");
+  haptik("level");
   window.setTimeout(() => { el.classList.add("weg"); window.setTimeout(() => el.remove(), 350); }, namen.length ? BUEHNE_MS + 1500 : BUEHNE_MS);
   return el;
 }

@@ -29,10 +29,12 @@ export function testprofil(over = {}) {
   };
 }
 
-export async function neueSeite(browser, vpName, tag, log, profil = testprofil(), scale = 2) {
+/** `einst`: Einstellungen vor dem ersten Start, z. B. { grafik: { bewegungReduzieren: true } }. */
+export async function neueSeite(browser, vpName, tag, log, profil = testprofil(), scale = 2, einst = null) {
   const v = VIEWPORTS[vpName];
   const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: scale, hasTouch: v.touch, isMobile: v.touch });
   if (profil) await ctx.addInitScript((p) => { try { if (!localStorage.getItem("lianenwerk.profil")) localStorage.setItem("lianenwerk.profil", JSON.stringify(p)); } catch { /* */ } }, profil);
+  if (einst) await ctx.addInitScript((s) => { try { if (!localStorage.getItem("lianenwerk.einstellungen")) localStorage.setItem("lianenwerk.einstellungen", JSON.stringify({ schemaVersion: 1, ...s })); } catch { /* */ } }, einst);
   const page = await ctx.newPage();
   watch(page, `${vpName}/${tag}`, log);
   return { ctx, page, v };
@@ -95,7 +97,11 @@ export async function waehle(page, zelle) {
   if (await auf()) { await page.keyboard.press("Escape"); await page.waitForTimeout(250); }
   const [x, y] = await cellToClient(page, zelle[0], zelle[1]);
   await page.mouse.click(x, y);
-  await page.waitForSelector(".tpanel .tp-path", { timeout: 5000 });
+  // Ein frisch gesetzter Turm öffnet sein Panel selbst. Kam das gerade erst, hat der Klick es wieder geschlossen: noch einmal.
+  if (!(await page.waitForSelector(".tpanel .tp-path", { timeout: 2500 }).catch(() => null))) {
+    await page.mouse.click(x, y);
+    await page.waitForSelector(".tpanel .tp-path", { timeout: 5000 });
+  }
   await page.waitForTimeout(350);
 }
 

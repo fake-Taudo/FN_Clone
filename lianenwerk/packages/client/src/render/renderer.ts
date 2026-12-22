@@ -91,7 +91,7 @@ interface Sprite {
   cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number;
   sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number;
 }
-interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; winkAt?: number; wurfAt?: number }
+interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; winkAt?: number; wurfAt?: number; blitzAt?: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
 
 const LEER_TUERME: ReadonlyMap<number, TowerView> = new Map();
@@ -431,6 +431,12 @@ export class Renderer {
       });
       this.shake(4, 0.3);
     }
+  }
+  /** Fähigkeit ausgelöst: Der Turm blitzt kurz auf (Teil 4, Kapitel 8). */
+  onAbility(id: number, now: number): void {
+    const a = this.anims.get(id) || { placedAt: -10, upAt: -10, upPath: null, seed: id % 7 };
+    a.blitzAt = now;
+    this.anims.set(id, a);
   }
   /** Plantage: Der Farmer winkt beim Ernten, die Stauden wackeln beim Abwurf. */
   onFarm(id: number, was: "winkAt" | "wurfAt", now: number): void {
@@ -998,6 +1004,13 @@ export class Renderer {
     if (act > 0) {
       c.strokeStyle = rgba("#9B5DE5", 0.55 + 0.25 * Math.sin(now * 10)); c.lineWidth = 4;
       ellipse(c, t.x * CELL, t.y * CELL + 4, R * 1.15, R * 0.5); c.stroke();
+    }
+    // Aufblitzen beim Auslösen der Fähigkeit: heller Schein hinter der Figur, klingt in 0,35 s aus
+    const bk = a?.blitzAt !== undefined ? (now - a.blitzAt) / 0.35 : 1;
+    if (bk >= 0 && bk < 1) {
+      const gx = t.x * CELL, gy = t.y * CELL - R * 0.7, gr = R * (1.5 + bk * 0.5), g = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - bk)})`); g.addColorStop(0.45, `rgba(214,190,255,${0.7 * (1 - bk)})`); g.addColorStop(1, "rgba(155,93,229,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
     }
     c.save();
     c.translate(t.x * CELL, t.y * CELL + dy);

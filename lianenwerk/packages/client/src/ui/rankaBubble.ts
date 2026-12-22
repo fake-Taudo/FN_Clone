@@ -1,5 +1,5 @@
 // Ranka-Sprechblase und Hinweis-Karte (17.2): kleiner Ranka-Kopf, 1–2 Sätze, Icon, „Verstanden“.
-import { button, h } from "./dom";
+import { button, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { rankaSvg } from "./ranka";
 
@@ -21,9 +21,7 @@ export class RankaBubble {
   show(text: string): void {
     this.text.textContent = text;
     this.el.hidden = false;
-    this.el.classList.remove("in");
-    void this.el.offsetWidth;
-    this.el.classList.add("in");
+    neuStarten(this.el, "in");
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => this.hide(), 6000);
   }
@@ -71,9 +69,7 @@ export class HintCard {
     );
     this.el.classList.remove("unten");
     this.el.hidden = false;
-    this.el.classList.remove("in");
-    void this.el.offsetWidth;
-    this.el.classList.add("in");
+    neuStarten(this.el, "in");
   }
 
   /** Karte nach unten setzen, wenn sie oben einen der Punkte (Fensterkoordinaten) mit Rand `r` verdeckt und unten weniger. */

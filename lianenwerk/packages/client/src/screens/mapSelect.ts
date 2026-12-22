@@ -4,7 +4,7 @@ import type { Content } from "@sim/content";
 import type { MapDef, ModeDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
 import { mapPreview } from "../render/preview";
-import { button, h } from "../ui/dom";
+import { button, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { balken, blattband, medaille, type MedailleArt } from "../ui/komponenten";
 import { profile, store } from "../store/app";
@@ -65,7 +65,7 @@ export class MapSelect {
       );
       card.addEventListener("click", () => {
         if (open) { card.classList.add("gewaehlt"); onPick(def.id); return; }
-        card.classList.remove("nope"); void card.offsetWidth; card.classList.add("nope");
+        neuStarten(card, "nope");
         this.say(fill(T.sperreHinweis, { karte: def.name, level: def.level, du: p.level }));
       });
       grid.append(card);

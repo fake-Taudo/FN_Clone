@@ -2,7 +2,7 @@
 // „Schwer“ erst ab Level 5 (11.3, sonst Schloss). Gibt es einen Spielstand, fragt die Karte: fortsetzen oder neu?
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { blattband, fenster, medaille } from "../ui/komponenten";
 import { mapPreview } from "../render/preview";
@@ -48,7 +48,7 @@ export class ModeSelect {
         open ? null : h("span", { class: "mode-lock" }, h("span", { html: icon("schloss") }), h("b", { text: fill(T.sperre, { n: need }) }), h("small", { text: fill(T.duBist, { n: profile.value.level }) })),
       );
       card.addEventListener("click", () => {
-        if (!open) { card.classList.remove("nope"); void card.offsetWidth; card.classList.add("nope"); return; }
+        if (!open) { neuStarten(card, "nope"); return; }
         if (save) this.askResume(m, save, map.name, card); else onPick(m.id, null);
       });
       grid.append(card);

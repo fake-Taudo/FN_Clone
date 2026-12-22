@@ -9,7 +9,7 @@ import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { profile } from "../store/app";
 import type { MatchReward } from "../store/profile";
 import { shapeSvg } from "../ui/coopBar";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { balken, blattband, levelBluete, medaille } from "../ui/komponenten";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
@@ -206,7 +206,7 @@ export class ResultsView {
       i += zusammen.length;
       st = { level: s.level, xp: 0, meister: s.meister }; von = 0;
       if (i >= schritte.length && this.eilig) this.male(nachher, nachher.xp); else this.male(st, 0);
-      this.bluete.classList.remove("hop"); void this.bluete.offsetWidth; this.bluete.classList.add("hop");
+      neuStarten(this.bluete, "hop");
       this.skipBtn.hidden = true;
       await this.statZu();
       if (this.disposed) return;

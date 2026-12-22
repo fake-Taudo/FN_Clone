@@ -6,7 +6,7 @@ import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
 import { balloonChipUrl, enemyIconUrl } from "./sprites";
-import { Counter, button, h } from "./dom";
+import { Counter, button, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME, MOD_NAME } from "./names";
 
@@ -136,7 +136,7 @@ export class HudView {
       this.bossImmun.innerHTML = b.immun.map((a) => `<span title="${fill(tooltip("immunGegen"), { art: DMG_NAME[a] || a })}">${icon(a)}</span>`).join("");
       this.bossMarks.innerHTML = b.marks.map((m) => `<i style="left:${(m * 100).toFixed(1)}%"></i>`).join("");
       if (fresh) this.bossLagK = 1;
-      else { this.bossEl.classList.remove("phase-hit"); void this.bossEl.offsetWidth; this.bossEl.classList.add("phase-hit"); }
+      else { neuStarten(this.bossEl, "phase-hit"); }
     }
     const k = Math.max(0, Math.min(1, b.hp / Math.max(1, b.hpMax)));
     this.bossLagK = Math.max(k, this.bossLagK - 0.006);
@@ -168,7 +168,7 @@ export class HudView {
     if (now - this.zahlenAt < 0.1 && now >= this.zahlenAt && L.phase !== "") return;
     this.zahlenAt = now;
     if (L.lives !== d.lives || L.maxLives !== d.maxLives) {
-      if (L.lives > d.lives) { this.livesBox.classList.remove("hurt"); void this.livesBox.offsetWidth; this.livesBox.classList.add("hurt"); }
+      if (L.lives > d.lives) { neuStarten(this.livesBox, "hurt"); }
       if (L.lives < 0) this.lives.jump(d.lives); else this.lives.set(d.lives, now);
       this.livesBox.classList.toggle("low", d.lives <= d.maxLives * 0.25);
       this.livesBox.title = fill(tooltip("lebenDetail"), { n: d.lives, max: d.maxLives });
@@ -221,7 +221,7 @@ export class HudView {
       const first = L.phase === "";
       L.phase = phaseKey;
       const fight = d.phase === "kampf", b = this.goBtn, k = b.classList;
-      if (!first && k.contains("fight") !== fight) { k.remove("morph"); void b.offsetWidth; k.add("morph"); }
+      if (!first && k.contains("fight") !== fight) neuStarten(b, "morph");
       k.toggle("fight", fight);
       k.toggle("done", d.phase === "sieg" || d.phase === "niederlage");
       k.toggle("guest", guest);
@@ -249,7 +249,7 @@ export class HudView {
   private blink(cls: "gain" | "arm"): void {
     const c = this.kernePill.classList;
     if (cls === "gain" && c.contains("arm")) return;
-    c.remove("gain", "arm"); void this.kernePill.offsetWidth; c.add(cls);
+    neuStarten(this.kernePill, cls, cls === "gain" ? "arm" : "gain");
   }
   denied(): void {
     this.blink("arm");

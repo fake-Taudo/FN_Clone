@@ -403,8 +403,11 @@ export class Werkbuch {
     }
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: inTabs ? 0 : cols, ArrowUp: inTabs ? 0 : -cols, Home: -999, End: 999 };
     if (!(e.key in step) || step[e.key] === 0) return;
-    e.preventDefault();
+    // Am Rand der Liste verlässt der Fokus sie (weiter in `ui/pfeiltasten.ts`)
+    const quer = inList && ((e.key === "ArrowLeft" && i % cols === 0) || (e.key === "ArrowRight" && i % cols === cols - 1));
     const j = Math.max(0, Math.min(items.length - 1, i + step[e.key]));
+    if (e.key.startsWith("Arrow") && (quer || i + step[e.key] < 0 || i + step[e.key] >= items.length)) return;
+    e.preventDefault();
     items[j].click();
   }
 }

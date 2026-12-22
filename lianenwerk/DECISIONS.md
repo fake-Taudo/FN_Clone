@@ -713,3 +713,12 @@ Außerdem:
 - **Im Löschfenster liegt der Fokus auf „Abbrechen“.** Eine gehaltene Eingabetaste löscht so nichts aus Versehen.
 - **Der Raum-Code hat sechs sichtbare Felder, bleibt aber ein normales Textfeld.** Einfügen, Bildschirmtastatur und Vorlesen funktionieren wie gewohnt, auch mit dem ganzen Einladungslink.
 - **„Bananen schicken“ statt „Bananen senden“,** wie im Auftrag. Der Regler bleibt neben den vier Voreinstellungen.
+
+## 2026-12-22 · UI Phase 7: Feinschliff
+
+- **Leistung über die Rechenzeit prüfen, nicht über die Bildrate.** Wie in Teil 2: Ohne Grafikkarte begrenzt das Zeichnen in Software die Bildrate. `tests/ui/leistung.mjs` misst Skript, Stile und Layout je Bild gegen das Budget (33,3 ms bei 4× Drossel, 16,7 ms ohne) und nennt die Bildrate dazu. Gemessen wird erst, wenn sich die automatische Qualität eingestellt hat.
+- **`?startwert=N` im Entwicklermodus.** Legt den Zufallswert der Partie fest, damit Messungen wiederholbar sind. Ohne `?debug=1` wirkungslos.
+- **Canvas höchstens 2× aufgelöst** (vorher 3), wie im Auftrag. Ersetzt die Entscheidung aus Teil 1.
+- **„Bewegungen reduzieren“ gilt per Grundregel.** Übergänge dürfen dann nur Deckkraft und Farben ändern. Einzelregeln je Bildschirm wurden bei neuen Elementen leicht vergessen.
+- **Pfeiltasten ergänzen Tab, sie ersetzen es nicht.** Regler und Auswahllisten behalten ihre eigenen Pfeile; die Tastenkürzel der Partie sind unverändert.
+- **Der freie Platz neben „Spielen“ bleibt,** wenn es keinen Spielstand gibt. Der Auftrag (7.1) verlangt den unsichtbaren Platzhalter, damit „Spielen“ in der Mitte sitzt.

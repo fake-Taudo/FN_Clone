@@ -15,7 +15,7 @@ import { CoopBar, lookOf } from "../ui/coopBar";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
-import { balloonChipUrl } from "../ui/sprites";
+import { balloonChipUrl, turmBild } from "../ui/sprites";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
@@ -26,10 +26,10 @@ import { bananeBei, bananenAufWeg, reife, sackBei, sackOrt, sammelMass, type Sam
 import { BuildBar } from "../ui/buildBar";
 import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, fmtInt, h, neuStarten } from "../ui/dom";
+import { haptik } from "../ui/haptik";
 import { LayoutWaechter, kameraHub, teileAuf, type Aufteilung } from "../ui/layout";
 import { Blase, blasenText } from "../ui/komponenten";
-import { drawTowerIcon } from "../render/towerArt";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 import { TEXTS, fehler, fill, meldung } from "@sim/texts";
@@ -148,12 +148,13 @@ export class GameSession implements SceneState {
   private slowT = 0;
   private fpsAcc = { t: 0, n: 0 };
   private abilKey = "";
+  /** Fähigkeiten (Turmart), die gerade abklingen. */
+  private readonly abilWartet = new Set<string>();
   private abilGroups: { typ: string; ids: number[]; ready: number[] }[] = [];
   private kerneSeen = 0;
   /** In dieser Runde schon angesagte Kartenereignisse (Typ + Zustand). */
   private announced = new Set<string>();
   // Einstellungen (13.5), live angewendet
-  private haptics = true;
   private dmgNumbers = false;
   private autoQuality = true;
   private qualityName = "auto";
@@ -223,7 +224,7 @@ export class GameSession implements SceneState {
     this.bar = new BuildBar(c, this.mode, {
       pick: (def, ev) => this.beginPlace(def, ev),
       blocked: (def) => { this.bar.schuetteln(def.id); this.towerLimit(); },
-      locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_fehler"); },
+      locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_gesperrt"); },
       mehr: () => this.openBookDirect(),
       gesehen: (id) => { profile.markUsed("turm", id); this.bar.refreshBadges(); },
     }, (def) => hasWater || def.platzierung !== "wasser", {
@@ -421,7 +422,7 @@ export class GameSession implements SceneState {
       case "kill": { const u = this.c.units.get(ev.unit); fx.puff(ev.x * CELL, ev.y * CELL - (u ? R.liftOf(u.index) : 10), "#FFFFFF"); break; }
       case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, meldung("immun"), "#DDE3EE"); break;
       case "leak":
-        if (ev.leben > 0) { R.onLeak(now, ev.leben); this.ov.hurt(); this.buzz(30); }
+        if (ev.leben > 0) { R.onLeak(now, ev.leben); if (settings.value.grafik.wackeln) this.ov.hurt(); haptik("treffer"); }
         if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, meldung("schild", { n: ev.schild }), "#8ECAE6"); }
         break;
       case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
@@ -457,7 +458,7 @@ export class GameSession implements SceneState {
           fx.sparks(ev.x * CELL, ev.y * CELL - 30, 10, "#FF4D4F", 0, 0, 260);
         });
         R.shake(5, 0.35);
-        this.buzz(40);
+        haptik("phase");
         break;
       }
       case "spawn": if (!this.seen.has(ev.unit)) { this.neuerBallon(ev.unit); this.seen.add(ev.unit); } break;
@@ -530,19 +531,19 @@ export class GameSession implements SceneState {
       }
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
-        if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; this.buzz(10); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; haptik("setzen"); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
         break;
       case "upgrade": {
         const t = old.get(ev.tower);
         if (t) R.onUpgrade(ev.tower, ev.path, t.x, t.y, now, t.levels[ev.path] + 1);
-        if (t?.owner === this.me) this.tut?.signal("upgrade");
-        this.buzz(15);
+        if (t?.owner === this.me) { this.tut?.signal("upgrade"); haptik(ev.stufe >= 5 ? "stufe5" : "upgrade"); }
         break;
       }
       case "sell": {
         const t = old.get(ev.tower);
         if (t) R.onSell(t, now);
         if (ev.owner === this.me) {
+          haptik("verkaufen");
           fx.coins(ev.x * CELL, ev.y * CELL - 30, ev.kerne);
           const [cx, cy] = R.toClient(ev.x, ev.y - 0.6);
           this.ov.coinArc(cx, cy, this.root.querySelector(".pill-kerne"), Math.min(5, 2 + Math.floor(ev.kerne / 150)));
@@ -554,7 +555,13 @@ export class GameSession implements SceneState {
         if (t && Math.hypot(ev.x - t.x, ev.y - t.y) > 0.3) { fx.ring(ev.x * CELL, ev.y * CELL, "#9B5DE5", 2.4 * CELL, 0.5, 6); fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", 1.5 * CELL, 0.4, 5); }
         else if (t) fx.ring(t.x * CELL, t.y * CELL, "#9B5DE5", Math.min(t.range, 8) * CELL, 0.6, 7);
         this.ov.banner(ev.name + "!", "", "small");
-        if (t?.owner === this.me) this.tut?.signal("ability");
+        if (t) R.onAbility(t.id, now);
+        if (t?.owner === this.me) {
+          this.tut?.signal("ability");
+          haptik("faehigkeit");
+          const taste = this.abilBar.querySelector<HTMLElement>(`.abil[data-typ="${t.typ}"]`);
+          if (taste) neuStarten(taste, "blitz");
+        }
         break;
       }
       case "cleared": {
@@ -675,9 +682,7 @@ export class GameSession implements SceneState {
       order.forEach((g, i) => {
         const def = this.c.tower.get(g.typ)!;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
-        const cv = document.createElement("canvas");
-        cv.width = cv.height = 128;
-        drawTowerIcon(cv.getContext("2d")!, def, 128);
+        const cv = turmBild(def, 128);
         const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(def.aktiv.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
         b.dataset.typ = g.typ;
         b.prepend(cv);
@@ -688,7 +693,11 @@ export class GameSession implements SceneState {
     for (let i = 0; i < order.length && i < btns.length; i++) {
       const b = btns[i] as HTMLElement, g = order[i];
       b.style.setProperty("--k", String(g.ready.length ? 0 : g.cd / g.max));
-      b.classList.toggle("ready", g.ready.length > 0);
+      // Glockenton, wenn eine Fähigkeit nach dem Abklingen wieder bereit ist (Kapitel 8)
+      const bereit = g.ready.length > 0;
+      if (bereit && this.abilWartet.delete(g.typ)) audio.play("ui_bereit");
+      else if (!bereit) this.abilWartet.add(g.typ);
+      b.classList.toggle("ready", bereit);
       b.classList.toggle("running", g.act);
       const n = b.querySelector(".ab-n") as HTMLElement;
       const txt = g.ids.length > 1 ? `${g.ready.length}/${g.ids.length}` : "";
@@ -746,7 +755,7 @@ export class GameSession implements SceneState {
       this.bar.dock = a.dock;
       // Fähigkeiten: im Querformat unten auf dem Feld, im Dock neben der Start-Gruppe
       if (a.dock) this.bar.fuss.prepend(this.abilBar); else this.hud.el.after(this.abilBar);
-      if (weich && alt && !this.ov.reduceMotion) { this.root.classList.remove("wechsel"); void this.root.offsetWidth; this.root.classList.add("wechsel"); }
+      if (weich && alt && !this.ov.reduceMotion) { neuStarten(this.root, "wechsel"); }
     }
     this.panel.breite = a.dock ? 380 : a.panel;
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
@@ -923,7 +932,7 @@ export class GameSession implements SceneState {
       fx.sparks(p.x * CELL, p.y * CELL - 6, p.golden ? 5 : 2, p.golden ? "#FFE066" : "#FFF3A3", 0, 0, 120);
       this.flug(p.x, p.y, this.towerById.get(p.tower)?.owner ?? "", p.golden);
     }
-    this.buzz(6);
+    haptik("banane");
     void this.link.send({ c: "collectPickups", p: this.me, ids: list.slice(0, 64).map((p) => p.id) });
   }
 
@@ -934,7 +943,7 @@ export class GameSession implements SceneState {
     const [sx, sy] = sackOrt(t);
     this.renderer.fx.ring(sx * CELL, sy * CELL, "#FFE066", 46, 0.35, 5);
     this.flug(sx, sy, t.owner, false, 3);
-    this.buzz(12);
+    haptik("sack");
     void this.link.send({ c: "collectBankSack", p: this.me, id: tower });
   }
 
@@ -1043,19 +1052,15 @@ export class GameSession implements SceneState {
     this.qualityName = g.qualitaet;
     if (!this.autoQuality) this.autoDensity = 1;
     this.renderer.fx.density = this.baseDensity * this.autoDensity;
-    const cap = ({ auto: 3, hoch: 3, mittel: 1.5, niedrig: 1 } as const)[g.qualitaet];
+    const cap = ({ auto: 2, hoch: 2, mittel: 1.5, niedrig: 1 } as const)[g.qualitaet];
     const changed = this.autoQuality ? this.dprCap > cap : this.dprCap !== cap;
     if (changed) this.dprCap = cap;
     this.dmgNumbers = g.schadenszahlen;
     if (!this.dmgNumbers) this.dmgAcc.clear();
-    this.haptics = st.steuerung.haptik;
     this.sammelHilfe = st.steuerung.sammelHilfe;
     this.panel.confirmMode = st.steuerung.upgradeBestaetigung;
     if (this.raf) this.layout();
   }
-
-  /** Haptik (13.3), abschaltbar. */
-  private buzz(ms: number): void { if (this.haptics) vibrate(ms); }
 
   /** Schadenszahlen: je Rostling 0,3 s zusammengefasst, damit es nicht flimmert. */
   private flushDamage(now: number): void {
@@ -1277,7 +1282,7 @@ export class GameSession implements SceneState {
           if (!d || d.id !== pid || d.moved || this.tipId !== null) return;
           if (this.towerAt(d.x, d.y) || this.obstacleAt(d.x, d.y)) return;
           this.pressUsed = pid;
-          this.buzz(12);
+          haptik(12);
           this.openPing(d.x, d.y);
         }, 600);
       }
@@ -1293,7 +1298,7 @@ export class GameSession implements SceneState {
         this.tipId = hit;
         this.tipHover = false;
         this.tipUntil = Infinity;
-        this.buzz(8);
+        haptik(8);
       }, 350);
     }
   }
@@ -1847,9 +1852,5 @@ export class GameSession implements SceneState {
     document.removeEventListener("visibilitychange", this.onVis);
     this.root.remove();
   }
-}
-
-function vibrate(ms: number): void {
-  try { if ("vibrate" in navigator) navigator.vibrate(ms); } catch { /* nicht unterstützt */ }
 }
 
