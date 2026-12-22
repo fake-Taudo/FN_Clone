@@ -59,11 +59,12 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 
 **Phase 7**
 
-- Pfeiltasten springen räumlich zum nächsten Ziel in der gedrückten Richtung. In Textfeldern verlässt der Pfeil das Feld erst am Anfang oder Ende des Texts. Der Test läuft mit echten Tastendrücken durch sieben Bildschirme und verlangt, dass jede Taste erreichbar ist.
+- Pfeiltasten springen räumlich zum nächsten Ziel in der gedrückten Richtung. In Textfeldern verlässt der Pfeil das Feld erst am Anfang oder Ende des Texts. Der Test läuft mit echten Tastendrücken durch sechs Bildschirme und verlangt, dass jede Taste erreichbar ist.
 - Der rote Bildrand bei Treffern hängt an „Bildschirmwackeln“. Dort steht jetzt ein Hinweis dazu.
 - Gefunden und behoben: Drei Bewegungen (Hinweiskarte, gesperrte Karte, Ranka in der Koop-Lobby) waren seit Phase 2 ohne Definition und liefen nicht. Ein Test vergleicht jetzt benutzte und definierte Bewegungen.
 - Gefunden und behoben: Turmbilder in Bauleiste, Panel und Fähigkeiten-Leiste waren an Hut und Werkzeug abgeschnitten (`turmBild` passt die ganze Figur ein). Das Runden-Banner lag bei offenem Panel halb auf dem Panel.
 - Gefunden und behoben: Unter „Bewegungen reduzieren“ hüpfte die Bananenzahl weiter, und Karten schoben sich beim Überfahren.
+- Gefunden und behoben (seit Phase 2): Auf dem Handy lagen Rundenvorschau, Sprechblase und Meldungen über Bananen und Geldsack und fingen den Tipp ab; eine Meldung öffnete dabei sogar das Werkbuch. Der Tipp sammelt jetzt zuerst (`sammelVorrang` in `session.ts`). `tests/bananen/bedienung.mjs` lief danach sechsmal hintereinander grün.
 - Der Überlauf von 2 px im Hauptmenü (Handy hoch, offen aus Phase 6) kam vom Lichtschein hinter dem Logo und ist weg.
 - Messung (8 Bildschirmgrößen, 291 Bilder): Überlauf, Tippflächen, Schrift und Kontrast ohne Befund. Neu in der Messregel: Ein leerer Hintergrund ohne Inhalt (Lichtstrahlen am Endbildschirm) darf beschnitten sein.
 - Hilfen (UI-Größe „Sehr groß“, hoher Kontrast, Farbenblind-Modus, reduzierte Bewegung zusammen): 23 Bildschirme auf 6 Größen ohne Befund.

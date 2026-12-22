@@ -54,6 +54,8 @@ async function start(browser, base) {
   await page.tap(".dbg-toggle");
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: /\+1000/ }).tap();
   await page.tap(".dbg-toggle");
+  // Die Bananen-Zahl rollt hoch. Erst wenn sie steht, taugt sie als Vergleichswert.
+  for (let alt = -1, neu = await kerne(page); alt !== neu; neu = await kerne(page)) { alt = neu; await page.waitForTimeout(400); }
   return page;
 }
 

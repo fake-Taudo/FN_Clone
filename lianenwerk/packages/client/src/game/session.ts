@@ -286,6 +286,8 @@ export class GameSession implements SceneState {
 
     // Eingabe auf dem Spielfeld
     this.root.addEventListener("pointerdown", (e) => this.pointerDown(e));
+    this.root.addEventListener("pointerdown", (e) => this.sammelVorrang(e), true);
+    this.root.addEventListener("click", (e) => { if (this.tippVerbraucht) { this.tippVerbraucht = false; e.stopPropagation(); e.preventDefault(); } }, true);
     window.addEventListener("pointermove", this.pm);
     window.addEventListener("pointerup", this.pu);
     window.addEventListener("pointercancel", this.pc);
@@ -945,6 +947,19 @@ export class GameSession implements SceneState {
     this.flug(sx, sy, t.owner, false, 3);
     haptik("sack");
     void this.link.send({ c: "collectBankSack", p: this.me, id: tower });
+  }
+
+  private tippVerbraucht = false;
+  /**
+   * Auf dem Handy schweben Vorschau, Pillen, Meldungen und Rankas Sprechblase über dem Feld. Liegt darunter eine Banane
+   * oder ein Geldsack, sammelt der Tipp, statt die Anzeige zu bedienen (gleicher Vorrang wie vor der Turmauswahl, 4.3).
+   */
+  private sammelVorrang(e: PointerEvent): void {
+    this.tippVerbraucht = false;
+    if (this.place || !(e.target as Element).closest?.(".chips, .ranka-say, .pill, .toast")) return;
+    if (!this.sammelTipp(e.clientX, e.clientY)) return;
+    this.tippVerbraucht = true;
+    e.stopPropagation();
   }
 
   /** Tippen auf Geldsack oder Banane. true: etwas geholt (dann wird kein Turm gewählt). */
