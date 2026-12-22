@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T00:15:51.468Z",
+  "aktualisiert": "2026-12-22T00:40:08.030Z",
   "phasen": [
     {
       "id": 1,
@@ -366,7 +366,7 @@
       "id": 11,
       "name": "Ballon-Umbau (Teil 2)",
       "ergebnis": "Aus Rostlingen werden Ballons, Wächter-Zeppeline und Luftschiffe – gleiche Zahlen, neuer Look, Klang und Texte. Branch ballon-umbau.",
-      "status": "aktiv",
+      "status": "fertig",
       "aufgaben": [
         {
           "text": "Bestandsaufnahme, Prüfskripte, Vorher-Screenshots",
@@ -410,11 +410,11 @@
       "id": 12,
       "name": "Bananen und Plantage (Teil 3)",
       "ergebnis": "Kerne heißen Bananen; neuer Turm T28 Bananenplantage mit Bank, Ernte und Markt. Branch bananen-system.",
-      "status": "offen",
+      "status": "aktiv",
       "aufgaben": [
         {
           "text": "Bestandsaufnahme und Regressionstest",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Währung umbenennen",
@@ -741,6 +741,11 @@
       "zeit": "2026-12-22T00:15:51.468Z",
       "text": "Ballon-Umbau abgeschlossen (Phase 8): Gesamtprüfung run-all 11/11 grün, Sim/Koop/Balance bit-identisch, Code-Garantie für Sim und Server, Spieltest, schnellerer Sprite-Cache, Abschlussbericht",
       "commit": "4ad209c"
+    },
+    {
+      "zeit": "2026-12-22T00:40:08.030Z",
+      "text": "Teil 3 begonnen: Bestandsaufnahme der Währung, Bauplan der Bananenplantage, Regressionstest (Sim ohne Plantage bit-identisch)",
+      "commit": "f2d9b59"
     }
   ]
 }
