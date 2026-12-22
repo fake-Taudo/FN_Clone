@@ -6,9 +6,9 @@ Stand 22.12.2026 · Schlusslauf auf Commit `c5b49b1` · Branch `ui-overhaul`, er
 
 - **Alle vier Teile sind gebaut:** Grundspiel, Ballons statt Roboter, Bananen als Währung samt Bananenplantage und die neue Oberfläche.
 - **Der gemeinsame Schlusslauf ist grün:** 520 von 520 Unit-Tests, 152 von 152 Prüfungen der Oberfläche, alle Prüfungen aus Teil 2 und 3, der Spieltest und zehn Minuten Zufallsbedienung ohne einen Konsolenfehler.
-- **Live ist noch der Stand von Teil 1.** Teil 2 bis 4 warten auf deine Freigabe.
+- **Alles ist live** auf https://lianenwerk.onrender.com/. Du hast die Freigabe am 22.12.2026 erteilt.
 - **Zwei Dinge kann ich hier nicht prüfen:** die Bildrate auf einem echten iPad oder Handy und Koop über das Internet. Für Koop fehlt auf Render noch ein Dienst (Abschnitt 5).
-- **Drei Entscheidungen liegen bei dir:** Merge, Tagesbelohnung, Wirkung der Plantage auf Experte-Karten.
+- **Zwei Entscheidungen liegen bei dir:** Tagesbelohnung und Wirkung der Plantage auf Experte-Karten.
 
 ## 1. Was gebaut wurde
 
@@ -64,13 +64,13 @@ Nur die wichtigsten. Vollständig stehen sie in den Einzelberichten und in `DECI
 
 **Du entscheidest**
 
-1. **Merge nach „main“.** Mein Vorschlag: erst die Checklisten unten auf iPad und PC durchgehen, dann alles auf einmal übernehmen. Alte Spielstände und Profile laden weiter.
+1. **Merge nach „main“: erledigt.** Auf der Live-Seite geprüft: Solo-Spiel mit 14 Prüfungen grün, iPad im Hochformat, Web-App-Angaben. Ein Spielstand aus Teil 1 (Runde 13, 5.927 Bananen) lädt dort weiter.
 2. **Plantage auf Experte-Karten.** Bot A gewinnt dort mit Plantage 26 Prozentpunkte öfter, auf Fortgeschritten 12. Gewollt waren 3 bis 10. Mein Vorschlag: die Bosse auf diesen Karten etwas stärker machen (Boss-Faktor je Kartenklasse). Das gehört in deine getrennte Balancing-Sitzung. Dort hinein gehört auch, dass Bot A auf Leicht jede Karte gewinnt. Gewollt waren auf Fortgeschritten 75 und auf Experte 55 %.
 3. **Tagesbelohnung** bauen oder weglassen. Bis dahin zeigt die Truhe im Hauptmenü einen Tipp.
 
 **Fehlt noch**
 
-4. **Koop online.** Im Spiel ist als Koop-Server `lianenwerk-koop.onrender.com` eingetragen, dort läuft noch nichts (Antwort 404). In Teil 1 ließ sich der Dienst nicht anlegen, weil dein Render-Konto keinen freien Platz dafür hatte. Lokal ist Koop mit 4 Spielern getestet. Anleitung im README unter „Koop-Server“. Lege ihn erst nach dem Merge an, damit Spiel und Server denselben Stand haben.
+4. **Koop online.** Im Spiel ist als Koop-Server `lianenwerk-koop.onrender.com` eingetragen, dort läuft noch nichts (Antwort 404). In Teil 1 ließ sich der Dienst nicht anlegen, weil dein Render-Konto keinen freien Platz dafür hatte. Lokal ist Koop mit 4 Spielern getestet. Anleitung im README unter „Koop-Server“. Seit dem Merge haben Spiel und Server denselben Stand, er kann also jetzt angelegt werden.
 5. **Bildrate auf echten Geräten.** Ziel sind 60 Bilder/s auf dem PC und mindestens 30 auf dem iPad. Dieser Rechner zeichnet ohne Grafikkarte, deshalb ist nur belegt, dass die Rechenzeit je Bild ins Budget passt. So misst du: Spiel mit `?perf=1` öffnen und eine Runde ab 30 spielen.
 6. **Impressum.** Name, Anschrift und Kontakt in `config.json` sind leer. Die Info-Seite zeigt solange „Vom Betreiber auszufüllen“.
 7. **Texte gegenlesen:** Ladetipps, Rankas Sprüche, Ballonkunde und die 15 Upgrades der Plantage.
@@ -79,12 +79,12 @@ Nur die wichtigsten. Vollständig stehen sie in den Einzelberichten und in `DECI
 
 | Branch | Inhalt | Stand |
 |---|---|---|
-| `claude/keen-davinci-svrfqe` | live, gilt als „main“: Teil 1 und die Fortschrittsseite | veröffentlicht |
+| `claude/keen-davinci-svrfqe` | live, gilt als „main“: alle vier Teile und die Fortschrittsseite | veröffentlicht |
 | `ballon-umbau` | Teil 2 | fertig, auf GitHub |
 | `bananen-system` | Teil 2 und 3 | fertig, auf GitHub |
-| `ui-overhaul` | Teil 2, 3 und 4 | fertig, auf GitHub, **wartet auf deine Freigabe** |
+| `ui-overhaul` | Teil 2, 3 und 4 | fertig, auf GitHub, **freigegeben und übernommen** |
 
-Für den Merge genügt `ui-overhaul`. Auf dem Live-Branch hat sich seit Teil 1 nur die Datei der Fortschrittsseite geändert. Ein Probe-Merge läuft ohne Konflikt durch.
+Der Merge lief ohne Konflikt. Bis auf die Datei der Fortschrittsseite war der Live-Branch danach gleich mit `ui-overhaul`.
 
 ## 7. Checklisten für dich
 

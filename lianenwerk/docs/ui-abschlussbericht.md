@@ -8,7 +8,7 @@ Stand 22.12.2026 · Branch `ui-overhaul` (von `bananen-system`) · Vergleichssta
 - **Das iPad im Hochformat ist spielbar.** Vorher hielt die Partie dort an und bat darum, das Gerät zu drehen.
 - **Messung auf 8 Bildschirmgrößen:** 291 Bildschirme ohne Überlauf, ohne zu kleine Tippflächen, ohne zu kleine Schrift und ohne schwachen Kontrast. Die ganze Abnahme: 152 Prüfungen grün, 0 rot.
 - **Simulation, Spieldaten und Server sind unverändert.** Eine Regression gegen den alten Stand ist bit-identisch.
-- **Offen für dich:** Bildrate auf deinem iPad messen, die Checkliste unten durchgehen, über Tagesbelohnung und Merge entscheiden.
+- **Offen für dich:** Bildrate auf deinem iPad messen, die Checkliste unten durchgehen, über die Tagesbelohnung entscheiden.
 
 ## 1. Was gebaut wurde
 
@@ -118,7 +118,7 @@ Ausführlich in `docs/ui-wuensche-an-sim.md`.
 
 ## 9. Branch-Status
 
-`ui-overhaul`, letzter Commit mit dem Titel „ui: phase 9 – QA und Bericht“. Der Branch enthält `ballon-umbau` und `bananen-system`. **Der Merge nach „main“ (Live-Branch `claude/keen-davinci-svrfqe`) wartet auf deine Freigabe.** Eine Vorschau-Adresse gibt es nicht, weil Render nur den Live-Branch veröffentlicht. Lokal: `npm install`, dann `npm run dev`.
+`ui-overhaul`, letzter Commit mit dem Titel „ui: phase 9 – QA und Bericht“. Der Branch enthält `ballon-umbau` und `bananen-system`. **Freigegeben und am 22.12.2026 nach „main“ (Live-Branch `claude/keen-davinci-svrfqe`) übernommen.** Live auf https://lianenwerk.onrender.com/.
 
 ### Checkliste für dich
 

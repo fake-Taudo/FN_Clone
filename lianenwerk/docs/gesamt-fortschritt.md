@@ -7,7 +7,7 @@
 | 3 · Bananen und T28 | `bananen-system` (von `ballon-umbau`) | **fertig** (Phasen 0–8). `run-all` 13/13 grün, 455/455 Tests, Spieltest grün. Bericht `docs/bananen-abschlussbericht.md` |
 | 4 · UI-Überarbeitung | `ui-overhaul` (von `bananen-system`) | **fertig** (Phasen 0–7 und 9; Phase 8 „Tagesbelohnung“ wartet auf Pauls Abnahme). `test:abnahme` 152/152 grün, 520/520 Tests, Spieltest grün. Bericht `docs/ui-abschlussbericht.md` |
 
-Merge nach „main“ (Live-Branch) erst nach Pauls Freigabe. Bis dahin ändert sich auf dem Live-Branch nur die Fortschrittsseite.
+Paul hat am 22.12.2026 die Freigabe erteilt. Teil 2 bis 4 sind auf dem Live-Branch und veröffentlicht.
 
 ## Übergaben zwischen den Teilen
 
