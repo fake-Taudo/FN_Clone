@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T07:03:38.369Z",
+  "aktualisiert": "2026-12-22T07:21:40.208Z",
   "phasen": [
     {
       "id": 1,
@@ -482,7 +482,7 @@
         },
         {
           "text": "Werkbuch, Pause, Einstellungen, Koop",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Feinschliff, Barrierefreiheit, Leistung",
@@ -791,6 +791,11 @@
       "zeit": "2026-12-22T07:03:38.369Z",
       "text": "Teil 4, Phase 5: Endbildschirme, Level-Up und Profil neu gebaut und geprüft",
       "commit": "33425d2"
+    },
+    {
+      "zeit": "2026-12-22T07:21:40.208Z",
+      "text": "Teil 4, Phase 6 fertig: Werkbuch mit Upgrade-Baum, Pause, Einstellungen mit eigenem Löschfenster, Koop-Einstieg und Lobby im neuen Stil",
+      "commit": "4dcfaf9"
     }
   ]
 }
