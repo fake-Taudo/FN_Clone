@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T04:52:38.716Z",
+  "aktualisiert": "2026-12-22T05:05:19.389Z",
   "phasen": [
     {
       "id": 1,
@@ -458,7 +458,7 @@
       "aufgaben": [
         {
           "text": "Bestandsaufnahme und Vorher-Screenshots",
-          "erledigt": false
+          "erledigt": true
         },
         {
           "text": "Fundament: Tokens, Komponenten, Icons, Katalog",
@@ -771,6 +771,11 @@
       "zeit": "2026-12-22T04:52:26.210Z",
       "text": "Teil 3 fertig: Bananen als Währung und die Bananenplantage T28, Balancing gemessen. Merge wartet auf Freigabe.",
       "commit": "181aef3"
+    },
+    {
+      "zeit": "2026-12-22T05:05:19.389Z",
+      "text": "Teil 4, Phase 0: Bestandsaufnahme fertig, 228 Vorher-Bilder, 18 Befunde geprüft",
+      "commit": "413e4e8"
     }
   ]
 }
