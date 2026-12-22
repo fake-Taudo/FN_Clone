@@ -2,19 +2,20 @@
 // Einträge öffnen sich erst nach Freischaltung bzw. Begegnung; Unbekanntes zeigt Silhouette und „???“.
 // Im Hauptmenü als eigener Bildschirm, in der Partie als Fenster über der Pause.
 import type { Content, UnitDef } from "@sim/content";
-import { hullHpOf, towerPrice, upgradePrice } from "@sim/balance";
+import { hullHpOf } from "@sim/balance";
 import { computeStats, type Levels } from "@sim/towerStats";
-import { PATHS, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
+import { type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
-import { ertragProRunde, farmWerte } from "@sim/plantage";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { farmRechenText, farmRechnung, farmRows, farmVerderbenText, rundErtrag } from "../ui/farmInfo";
+import { farmRechenText, farmRechnung, farmVerderbenText } from "../ui/farmInfo";
+import { Blase, blattband } from "../ui/komponenten";
 import { DMG_NAME } from "../ui/names";
 import { enemyIconUrl, towerIconUrl } from "../ui/sprites";
 import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, joinDe, layerChain, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
 import { ART_COLOR } from "../render/effects";
+import { chip, turmKopf, turmSeite } from "./turmseite";
 
 export type BookFocus = { kind: "turm" | "rostling"; id: string };
 type Tab = "tuerme" | "rostlinge" | "gegner" | "status" | "arten";
@@ -41,6 +42,8 @@ export class Werkbuch {
   private countEl: HTMLElement;
   private sources: ReturnType<typeof statusSources>;
   private mittel: ModeDef;
+  /** Beschreibung zu einem Upgrade; hängt im Fenster selbst, damit sie über dem Pause-Fenster liegt. */
+  private blase: Blase;
 
   constructor(private c: Content, private onClose: () => void, private opts: { inGame?: boolean; focus?: BookFocus; backLabel?: string } = {}) {
     this.mittel = c.mode.get("mittel")!;
@@ -49,18 +52,18 @@ export class Werkbuch {
     this.listEl = h("div", { class: "wb-list", attrs: { role: "listbox", "aria-label": "Einträge" } });
     this.detailEl = h("div", { class: "wb-detail", attrs: { tabindex: "0", "aria-live": "polite" } });
     this.countEl = h("span", { class: "wb-count" });
-    const card = h("div", { class: "card wb-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Werkbuch" } },
-      h("div", { class: "st-head" },
-        button("round-btn mode-back", icon("zurueck"), () => this.onClose(), opts.backLabel || (opts.inGame ? "Zurück zur Pause" : "Zurück zum Hauptmenü")),
-        h("h2", { html: icon("buch") + "<span>Werkbuch</span>" }),
-        this.countEl,
-      ),
+    const card = h("div", { class: "card mit-band wb-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": W.titel } },
+      blattband(W.titel),
+      button("round-btn fenster-x mode-back", icon("zurueck"), () => this.onClose(), opts.backLabel || (opts.inGame ? "Zurück zur Pause" : "Zurück zum Hauptmenü")),
+      this.countEl,
       this.tabsEl,
       h("div", { class: "wb-main" }, this.listEl, this.detailEl),
     );
     card.addEventListener("keydown", (e) => this.onKey(e));
     this.el = opts.inGame ? h("div", { class: "modal wb-modal" }, card) : card;
     this.el.addEventListener("pointerdown", (e) => e.stopPropagation());
+    this.blase = new Blase("wb-blase", this.el);
+    this.detailEl.addEventListener("scroll", () => this.blase.zu(), { passive: true });
     if (opts.focus) {
       this.tab = opts.focus.kind === "turm" ? "tuerme" : this.c.units.get(opts.focus.id)?.kind === "rostling" ? "rostlinge" : "gegner";
       this.sel[this.tab] = opts.focus.id;
@@ -115,8 +118,8 @@ export class Werkbuch {
 
   private render(): void {
     const p = this.progress();
-    this.countEl.textContent = `${p.known} / ${p.total} entdeckt`;
-    this.countEl.setAttribute("aria-label", `${p.known} von ${p.total} Einträgen entdeckt`);
+    this.countEl.textContent = fill(W.entdeckt, { n: p.known, max: p.total });
+    this.countEl.setAttribute("aria-label", fill(W.entdecktAria, { n: p.known, max: p.total }));
     this.tabsEl.innerHTML = "";
     for (const [id, label, ic] of TABS) {
       const on = id === this.tab;
@@ -142,7 +145,7 @@ export class Werkbuch {
     else if (e.glyph) b.append(h("span", { class: "wb-glyph", html: icon(e.glyph), style: { "--gc": e.color || "#ddd" } }));
     b.append(h("span", { class: "wb-name", text: this.tab === "tuerme" && !e.known ? e.name : label }));
     if (e.badge) b.append(h("span", { class: "wb-lock", html: icon("schloss") + `<span>${e.badge}</span>` }));
-    if (e.fresh) b.append(h("span", { class: "new-badge", text: "NEU" }));
+    if (e.fresh) b.append(h("span", { class: "new-badge", text: W.neu }));
     b.addEventListener("click", () => { this.sel[this.tab] = e.id; this.preview = { A: 0, B: 0, C: 0 }; this.render(); (this.listEl.querySelector(".wb-tile.on") as HTMLElement | null)?.focus({ preventScroll: true }); this.detailEl.scrollTop = 0; });
     return b;
   }
@@ -151,6 +154,7 @@ export class Werkbuch {
     const id = this.sel[this.tab]!;
     const d = this.detailEl;
     d.innerHTML = "";
+    d.classList.toggle("wt", this.tab === "tuerme");
     const known = this.entries(this.tab).find((e) => e.id === id)?.known;
     if (this.tab === "tuerme") d.append(...this.towerDetail(this.c.tower.get(id)!, !!known));
     else if (this.tab === "rostlinge" || this.tab === "gegner") d.append(...this.unitDetail(this.c.units.get(id)!, !!known));
@@ -164,71 +168,41 @@ export class Werkbuch {
     const lv = profile.unlockLevel("turm", def.id);
     if (!known) {
       return [
-        head(h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def, 128), alt: "" } }), def.name, def.kategorie),
+        turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie)]),
+        h("div", { class: "wt-bild gesperrt" }, h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def, 192), alt: "" } })),
         h("p", { class: "wb-locked", html: icon("schloss") + `<span>Wird auf <b>Level ${lv}</b> freigeschaltet.</span>` }),
         h("p", { class: "wb-hint", text: "Werte, Upgrades und Tipps siehst du, sobald er in deiner Werkstatt steht." }),
       ];
     }
-    const pv = this.preview;
-    const pvKey = PATHS.find((p) => pv[p] > 0);
-    const s = computeStats(def, pv);
-    const pic = h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, 128, pv), alt: def.name } });
-    const support = s.typ === "aura" || s.typ === "keiner";
-    const farm = s.spezial.has("plantage");
-    const rows: [string, string, string][] = [];
-    rows.push(["banane", "Preis (Mittel)", fmtInt(towerPrice(def, this.mittel))]);
-    if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
-    if (farm) rows.push(...farmRows(farmWerte(s), s.reichweite), ["banane", TEXTS.ui.plantage.wbErtrag, String(rundErtrag(ertragProRunde(farmWerte(s), this.mittel, this.c.bananen.rundenSekunden)))]);
-    else rows.push(["reichweite", support ? "Aura" : "Reichweite", num(support && s.auraRadius ? s.auraRadius : s.reichweite)]);
-    if (s.durchschlag > 1) rows.push(["stich", "Durchschlag", num(s.durchschlag)]);
-    if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
-    if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
-    if (s.sprunge > 0) rows.push(["energie", "Sprünge", num(s.sprunge)]);
-    if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
-    if (!support) {
-      rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
-      rows.push(["getarnt", "Getarnte", s.erkennung ? "sieht" : "sieht nicht"]);
-    }
-    rows.push([def.platzierung, "Platz", (def.platzierung === "wasser" ? "Wasser" : "Land") + " · " + ({ klein: "klein", mittel: "mittel", gross: "groß" } as const)[def.fussabdruck]]);
-    const grid = h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v]) => h("span", { class: "wb-stat" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v }))));
-    const paths = h("div", { class: "wb-paths" });
-    for (const p of PATHS) {
-      const col = h("section", { class: "wb-path wb-path-" + p }, h("h4", { text: `${p} · ${def.pfadNamen[p]}` }));
-      def.pfade[p].forEach((u, i) => {
-        const stufe = i + 1;
-        const on = pv[p] === stufe;
-        const row = h("button", { class: "wb-up" + (on ? " on" : ""), attrs: { type: "button", "aria-pressed": String(on), "aria-label": fill(TEXTS.ui.waehrung.upgradeAria, { pfad: def.pfadNamen[p], stufe, name: u.name, text: u.text, n: fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) }) } },
-          h("span", { class: "wb-up-in" },
-            h("span", { class: "wb-up-n", text: String(stufe) }),
-            h("span", { class: "wb-up-t" }, h("b", { text: u.name }), h("span", { text: u.text })),
-            h("span", { class: "wb-up-p", html: icon("banane") + fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) })),
-        );
-        row.addEventListener("click", () => {
-          this.preview = on ? { A: 0, B: 0, C: 0 } : { A: 0, B: 0, C: 0, [p]: stufe };
-          const top = this.detailEl.scrollTop;
-          this.renderDetail();
-          this.detailEl.scrollTop = top;
-          (this.detailEl.querySelector(`.wb-path-${p} .wb-up:nth-of-type(${stufe})`) as HTMLElement | null)?.focus({ preventScroll: true });
-        });
-        col.append(row);
-      });
-      paths.append(col);
-    }
-    const ab = def.aktiv;
+    const farm = computeStats(def, this.preview).spezial.has("plantage");
+    const neu = profile.isNew("turm", def.id);
     return [
-      head(pic, def.name, `${def.kategorie} · ${def.rolle}`, profile.isNew("turm", def.id) ? "NEU" : lv > 1 ? `ab Level ${lv}` : "von Anfang an"),
-      h("p", { text: def.beschreibung }),
-      h("h4", { class: "wb-sub", text: pvKey ? `Werte mit „${def.pfade[pvKey][pv[pvKey] - 1].name}“` : "Werte (Grundform)" }),
-      grid,
-      h("h4", { class: "wb-sub", html: icon("faehigkeit") + `<span>Fähigkeit: ${ab.name}</span>` }),
-      h("p", { text: `${ab.text} Abklingzeit ${num(ab.abklingzeit)} s${ab.dauer > 0 ? `, wirkt ${num(ab.dauer)} s` : ""}. Kommt mit Stufe 4 in einem beliebigen Pfad.` }),
-      h("h4", { class: "wb-sub", text: "Upgrades (Preise im Modus Mittel)" }),
-      h("p", { class: "wb-hint", text: "Ein Pfad bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Antippen zeigt Aussehen und Werte." }),
-      paths,
+      turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie), neu ? chip(W.neu, "neu") : chip(lv > 1 ? fill(W.abLevel, { n: lv }) : W.vonAnfang, "level")]),
+      ...turmSeite({ c: this.c, def, mittel: this.mittel, vorschau: this.preview, level: lv, neu }, {
+        blase: this.blase,
+        vorschau: (p, stufe) => {
+          this.preview = { A: 0, B: 0, C: 0, [p]: stufe };
+          const oben = this.detailEl.scrollTop;
+          this.renderDetail();
+          this.detailEl.scrollTop = oben;
+        },
+      }),
       ...(farm ? this.farmDetail(def) : []),
       h("h4", { class: "wb-sub", html: icon("info") + "<span>Tipps</span>" }),
       h("ul", { class: "wb-tips" }, ...towerTips(this.c, def).map((t) => h("li", { text: t }))),
     ];
+  }
+
+  /** ◀ ▶ im Kopf und Wischen: nächster Eintrag der Liste, am Ende geht es vorn weiter. */
+  private blaettern(d: 1 | -1): void {
+    const es = this.entries(this.tab), i = es.findIndex((e) => e.id === this.sel[this.tab]);
+    this.sel[this.tab] = es[(i + d + es.length) % es.length].id;
+    this.preview = { A: 0, B: 0, C: 0 };
+    this.blase.zu();
+    this.render();
+    this.detailEl.scrollTop = 0;
+    (this.listEl.querySelector(".wb-tile.on") as HTMLElement | null)?.scrollIntoView({ block: "nearest", inline: "center" });
+    (this.detailEl.querySelector(`.wt-kopf .pw-pfeil:${d < 0 ? "first" : "last"}-child`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   /** Bananenplantage: wie Bananen verderben und die Rechenhilfe mit den Startwerten (Teil 3, Kapitel 6). */

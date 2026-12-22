@@ -109,7 +109,7 @@ describe("Web-App (6.4)", () => {
 describe("Aufbau der Stile", () => {
   it("Bausteine laden vor den Bildschirmen, sonst überschreiben sie deren Maße", () => {
     const main = lies("src/main.ts");
-    const pos = ["styles/tokens.css", "styles/komponenten.css", '"./style.css', "styles/partie.css", "styles/menue.css", "styles/ende.css"].map((f) => main.indexOf(f));
+    const pos = ["styles/tokens.css", "styles/komponenten.css", '"./style.css', "styles/partie.css", "styles/menue.css", "styles/ende.css", "styles/fenster.css", "styles/buch.css", "styles/koop.css"].map((f) => main.indexOf(f));
     expect(pos.every((p) => p > 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });

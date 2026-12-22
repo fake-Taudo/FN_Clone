@@ -8,6 +8,9 @@ import type { Settings } from "../store/settings";
 import { knownVersion } from "../store/known";
 import { audio } from "../audio";
 import { TEXTS } from "@sim/texts";
+import { blattband, fenster } from "../ui/komponenten";
+
+const E = TEXTS.ui.einstellungen;
 
 type Opt = [value: string | number, label: string];
 
@@ -27,19 +30,22 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
     { path: "grafik.wackeln", label: "Bildschirmwackeln" },
     { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Weniger Wackeln, Partikel und Banner-Bewegung." },
     { path: "grafik.schadenszahlen", label: "Schadenszahlen anzeigen" },
+    { path: "grafik.parallaxe", label: E.parallaxe, hint: E.parallaxeHinweis },
   ] },
   { id: "steuerung", title: "Steuerung", icon: "manuell", rows: [
+    { path: "steuerung.layout", label: E.layout, hint: E.layoutHinweis, opts: [["auto", E.layouts.auto], ["leiste", E.layouts.leiste], ["dock", E.layouts.dock]] },
     { path: "steuerung.platzieren", label: "Türme platzieren", hint: "Ziehen: aus der Leiste aufs Feld ziehen oder antippen. Tippen: erst Turm, dann Platz antippen.", opts: [["ziehen", "Ziehen"], ["tippen", "Tippen"]] },
     { path: "steuerung.upgradeBestaetigung", label: "Upgrade-Bestätigung", hint: "Bestätigen heißt: ein zweites Mal drücken (oder doppelt klicken).", opts: [["aus", "Aus"], ["ab4", "Ab Stufe 4"], ["immer", "Immer"]] },
+    { path: "steuerung.panelNachBau", label: E.panelNachBau, hint: E.panelNachBauHinweis },
     { path: "steuerung.haptik", label: "Vibration", hint: "Kurz beim Bauen, Upgraden und bei Treffern am Herzbaum." },
     { path: "steuerung.sammelHilfe", label: TEXTS.ui.einstellungen.sammelHilfe, hint: TEXTS.ui.einstellungen.sammelHilfeHinweis },
     { path: "steuerung.kuerzelZeigen", label: "Tastenkürzel anzeigen" },
   ] },
-  { id: "zugang", title: "Barrierefreiheit", icon: "info", rows: [
+  { id: "zugang", title: "Barrierefreiheit", icon: "auge", rows: [
+    { path: "zugang.schrift", label: E.uiGroesse, hint: E.uiGroesseHinweis, opts: [["klein", E.uiGroessen.klein], ["normal", E.uiGroessen.normal], ["gross", E.uiGroessen.gross], ["sehrgross", E.uiGroessen.sehrgross]] },
     { path: "zugang.farbenblind", label: "Farbenblind-Modus", hint: "Zeichen an Reichweitenkreisen und Pfaden A, B, C." },
     { path: "zugang.kontrast", label: "Hoher Kontrast", hint: "Kräftige Reichweitenkreise, deutliche Ränder." },
     { path: "zugang.schichtenPunkte", label: TEXTS.ui.einstellungen.schichtenPunkte, hint: TEXTS.ui.einstellungen.schichtenPunkteHinweis },
-    { path: "zugang.schrift", label: "Schriftgröße", opts: [["klein", "Klein"], ["normal", "Normal"], ["gross", "Groß"]] },
   ] },
   { id: "spiel", title: "Spiel", icon: "runde", rows: [
     { path: "spiel.autoStart", label: "Auto-Start eingeschaltet", hint: "Neue Partien starten die nächste Runde nach kurzer Zeit von selbst." },
@@ -63,7 +69,10 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
   const all = [...SECTIONS.map((x) => ({ id: x.id, title: x.title, icon: x.icon })), { id: "daten", title: "Daten", icon: "download" }];
   let current = opts.tab && all.some((x) => x.id === opts.tab) ? opts.tab : all[0].id;
 
-  const renderBody = () => {
+  /** Baut den Reiter neu. Nach einer Änderung bleiben Fokus und Rollposition, sonst wären Tastatur und Esc danach tot. */
+  const renderBody = (neu = false) => {
+    const tasten = () => [...body.querySelectorAll<HTMLElement>("button, input")];
+    const i = neu ? -1 : tasten().indexOf(document.activeElement as HTMLElement), oben = neu ? 0 : body.scrollTop;
     body.innerHTML = "";
     const s = settings.value;
     const sec = SECTIONS.find((x) => x.id === current);
@@ -71,7 +80,9 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
       for (const r of sec.rows) body.append(rowEl(r, s));
       if (sec.id === "grafik") body.append(...appRows());
       if (sec.id === "spiel") body.append(hintsRow(say), tutorialRow(opts.tutorial ? () => { onClose(); opts.tutorial!(); } : null));
-    } else body.append(dataSection(say, renderBody, !!opts.inGame));
+    } else body.append(dataSection(say, () => renderBody(), !!opts.inGame));
+    body.scrollTop = oben;
+    if (i >= 0) tasten()[i]?.focus({ preventScroll: true });
   };
   const rowEl = (r: Row, s: Settings): HTMLElement => {
     const v = get(s, r.path);
@@ -112,21 +123,28 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
     tabs.innerHTML = "";
     for (const t of all) {
       const b = h("button", { class: "st-tab" + (t.id === current ? " on" : ""), html: icon(t.icon) + `<span>${t.title}</span>`, attrs: { type: "button", role: "tab", "aria-selected": String(t.id === current) } });
-      b.addEventListener("click", () => { current = t.id; say(""); renderTabs(); renderBody(); });
+      b.addEventListener("click", () => { current = t.id; say(""); renderTabs(); renderBody(true); (tabs.querySelector(".on") as HTMLElement | null)?.focus({ preventScroll: true }); });
       tabs.append(b);
     }
   };
   renderTabs();
-  renderBody();
-  const close = button("round-btn st-close", icon("schliessen"), onClose, "Schließen");
-  const card = h("div", { class: "card settings-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Einstellungen" } },
-    h("div", { class: "st-head" }, h("h2", { text: "Einstellungen" }), close),
-    tabs, body, status,
+  renderBody(true);
+  const close = button("round-btn fenster-x st-close", icon("schliessen"), onClose, "Schließen");
+  const card = h("div", { class: "card mit-band settings-card pop", attrs: { role: "dialog", "aria-modal": "true", "aria-label": E.titel } },
+    blattband(E.titel), close, tabs, body, status,
   );
   if (settings.hinweis) say(settings.hinweis);
   const wrap = h("div", { class: "modal settings-modal" }, card);
   wrap.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (e.target === wrap) onClose(); });
-  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); onClose(); } });
+  // Esc gilt am ganzen Fenster, auch wenn gerade nichts den Fokus hat. Liegt „Alles löschen“ darüber, schließt Esc nur das.
+  const esc = (e: KeyboardEvent) => {
+    if (!wrap.isConnected) { window.removeEventListener("keydown", esc, true); return; }
+    if (e.key !== "Escape" || document.querySelector(".loesch-fenster")) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    window.removeEventListener("keydown", esc, true);
+    onClose();
+  };
+  window.addEventListener("keydown", esc, true);
   setTimeout(() => (tabs.querySelector("button") as HTMLButtonElement | null)?.focus(), 0);
   return wrap;
 }
@@ -157,7 +175,7 @@ function alsApp(): boolean {
 
 /** Touch-Gerät: drei Schritte zur Installation als App. Mit Maus oder mit Vollbild-Unterstützung: der Vollbild-Schalter. */
 function appRows(): HTMLElement[] {
-  const E = TEXTS.ui.einstellungen, touch = matchMedia("(pointer: coarse)").matches;
+  const touch = matchMedia("(pointer: coarse)").matches;
   const out = !touch || "requestFullscreen" in document.documentElement ? [fullscreenRow()] : [];
   if (!touch) return out;
   const schritte = alsApp() ? h("p", { class: "st-app-da", text: E.appLaeuft }) : h("ol", { class: "st-app" },
@@ -189,7 +207,7 @@ export async function toggleFullscreen(): Promise<void> {
 
 function dataSection(say: (t: string) => void, rerender: () => void, inGame: boolean): HTMLElement {
   const box = h("div", { class: "st-data" });
-  const exp = button("big-btn", icon("download") + "<span>Exportieren</span>", () => {
+  const exp = button("big-btn", icon("download") + `<span>${E.exportieren}</span>`, () => {
     const file = exportAll(store);
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
     const a = h("a", { attrs: { href: URL.createObjectURL(blob), download: `lianenwerk-daten-${file.datum.slice(0, 10)}.json` } });
@@ -211,41 +229,53 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     rerender();
     say(`Import fertig: ${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} übernommen.`);
   });
-  const imp = button("big-btn", icon("upload") + "<span>Importieren</span>", () => input.click());
+  const imp = button("big-btn", icon("upload") + `<span>${E.importieren}</span>`, () => input.click());
   if (inGame) { imp.disabled = true; imp.title = "Importieren geht nur im Hauptmenü."; }
 
-  // Zweistufig (13.5): erst tippen, dann „Wirklich löschen“ gedrückt halten
-  const del = button("big-btn danger", icon("verkaufen") + "<span>Alles löschen</span>", () => { del.hidden = true; hold.hidden = false; hold.focus(); say("Halte „Wirklich löschen“ gedrückt, bis der Balken voll ist."); });
-  const fill = h("i");
-  const hold = h("button", { class: "btn big-btn danger st-hold", attrs: { type: "button", hidden: "" } }, fill, h("span", { text: "Wirklich löschen" }));
-  let t0 = 0, raf = 0;
-  const HOLD = 1.6;
-  const stop = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; };
-  const step = () => {
-    const k = (performance.now() - t0) / 1000 / HOLD;
-    fill.style.width = Math.min(100, k * 100) + "%";
-    if (k < 1) { raf = requestAnimationFrame(step); return; }
-    stop();
+  // B15: genau eine rote Taste, der zweite Schritt liegt in einem eigenen Fenster
+  const del = button("big-btn danger st-del", icon("muell") + `<span>${E.loeschen}</span>`, () => loeschDialog(del, () => {
     store.clearAll();
     settings.reload(deviceDefaults());
     profile.reload();
-    hold.hidden = true; del.hidden = false;
+    // Wer neu anfängt, braucht kein „Neu in dieser Version“
+    profile.markNeuigkeiten(TEXTS.ui.neuigkeiten.stand, true);
     rerender();
-    say("Alle Lianenwerk-Daten auf diesem Gerät sind gelöscht.");
-  };
-  const start = (e: Event) => { e.preventDefault(); if (t0) return; t0 = performance.now(); raf = requestAnimationFrame(step); };
-  hold.addEventListener("pointerdown", start);
-  hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") start(e); });
-  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) hold.addEventListener(ev, stop);
-  hold.addEventListener("keyup", stop);
-  hold.addEventListener("contextmenu", (e) => e.preventDefault());
+    say(E.loeschenFertig);
+  }));
 
   box.append(
-    h("p", { class: "st-note", text: "Lianenwerk speichert nur auf diesem Gerät. Mit dem Export kannst du deine Daten sichern oder auf ein anderes Gerät mitnehmen." }),
-    h("div", { class: "card-btns" }, exp, imp, input),
-    h("p", { class: "st-note", text: "Löschen entfernt Einstellungen und Fortschritt auf diesem Gerät. Das lässt sich nicht rückgängig machen." }),
-    h("div", { class: "card-btns" }, del, hold),
+    h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: E.sichern }), h("span", { text: E.sichernHinweis })), h("div", { class: "st-tasten" }, exp, imp, input)),
+    h("div", { class: "st-row" }, h("div", { class: "st-label" }, h("b", { text: E.loeschen }), h("span", { text: E.loeschenHinweis })), del),
   );
   if (!store.available) box.prepend(h("p", { class: "st-warn", text: "Dieser Browser erlaubt kein Speichern (privater Modus?). Änderungen gelten nur bis zum Schließen." }));
   return box;
+}
+
+/** Dauer, die „Gedrückt halten zum Löschen“ gehalten werden muss (ms). */
+export const HALTEN_MS = 2000;
+
+/** Eigenes Fenster mit „Gedrückt halten zum Löschen“ (2 s, Füllbalken) und „Abbrechen“ (Teil 4, 7.8). */
+function loeschDialog(von: HTMLElement, los: () => void): void {
+  const balken = h("i", { attrs: { "aria-hidden": "true" } });
+  const halten = h("button", { class: "btn big-btn danger st-hold", attrs: { type: "button" } }, balken, h("span", { html: icon("muell") }), h("span", { text: E.loeschenHalten }));
+  let t0 = 0, raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; balken.style.transform = "scaleX(0)"; halten.classList.remove("haelt"); };
+  const step = () => {
+    if (!halten.isConnected) return;
+    const k = (performance.now() - t0) / HALTEN_MS;
+    balken.style.transform = `scaleX(${Math.min(1, k)})`;
+    if (k < 1) { raf = requestAnimationFrame(step); return; }
+    stop();
+    f.schliessen();
+    los();
+  };
+  const start = (e: Event) => { e.preventDefault(); if (t0) return; t0 = performance.now(); halten.classList.add("haelt"); raf = requestAnimationFrame(step); };
+  halten.addEventListener("pointerdown", start);
+  halten.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") start(e); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel", "blur"]) halten.addEventListener(ev, stop);
+  halten.addEventListener("keyup", stop);
+  halten.addEventListener("contextmenu", (e) => e.preventDefault());
+  // Der Fokus liegt auf „Abbrechen“: Eine gehaltene Eingabetaste löscht nichts aus Versehen
+  const f = fenster({ titel: E.loeschenTitel, farbe: "grau", inhalt: [E.loeschenText, halten], tasten: [{ text: E.loeschenAbbrechen, icon: "zurueck" }], cls: "loesch-fenster", zu: () => {} });
+  (von.closest(".settings-modal")?.parentElement ?? document.body).append(f.el);
 }

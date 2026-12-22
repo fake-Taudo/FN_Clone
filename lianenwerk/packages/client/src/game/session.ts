@@ -1557,15 +1557,16 @@ export class GameSession implements SceneState {
   /** Pause-Menü (13.1 Nr. 6). */
   private pauseMenu(): void {
     const r = this.snap?.hud;
-    const text = r ? `Runde ${Math.max(1, r.round)} von ${r.rounds} · ${this.mode.name}` : this.mode.name;
+    const P = TEXTS.ui.pause;
+    const text = r ? fill(P.zeile, { n: Math.max(1, r.round), max: r.rounds, modus: this.mode.name }) : this.mode.name;
     if (this.coop) {
       const host = this.coop.isHost;
-      this.ov.menu(host ? "Pause" : "Menü", `${text}. ${host ? "Das Spiel ruht für alle." : "Das Spiel läuft weiter."}`, [
-        { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
-        { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
-        { label: "Werkbuch", icon: "buch", on: () => this.openBook() },
-        ...(host ? [{ label: "Aufgeben", icon: "flagge", on: () => this.confirm("Für alle aufgeben?", "Die Partie endet sofort für alle Mitspieler und zählt als verloren. Danach geht es zur Statistik.", "Ja, aufgeben", "flagge", () => { this.ov.closeModal(); this.coop?.msg({ t: "giveup" }); }) }] : []),
-        { label: "Raum verlassen", icon: "tuer", cls: "pause-quit", on: () => this.confirm("Raum verlassen?", "Deine Türme bleiben stehen und werden herrenlos; der Host kann sie übernehmen. Zurück geht es nur mit einem neuen Raum.", "Ja, verlassen", "tuer", () => this.exit("home")) },
+      this.ov.menu(host ? P.titel : P.menue, `${text}. ${host ? P.ruht : P.laeuft}`, [
+        { label: P.weiter, icon: "weiter", cls: "primary", on: () => this.resume() },
+        { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
+        { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
+        { label: P.verlassen, icon: "tuer", cls: host ? "" : "danger pause-quit", on: () => this.confirm("Raum verlassen?", "Deine Türme bleiben stehen und werden herrenlos; der Host kann sie übernehmen. Zurück geht es nur mit einem neuen Raum.", "Ja, verlassen", "tuer", () => this.exit("home")) },
+        ...(host ? [{ label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Für alle aufgeben?", "Die Partie endet sofort für alle Mitspieler und zählt als verloren. Danach geht es zur Statistik.", "Ja, aufgeben", "flagge", () => { this.ov.closeModal(); this.coop?.msg({ t: "giveup" }); }) }] : []),
       ], "pause-card");
       return;
     }
@@ -1578,14 +1579,15 @@ export class GameSession implements SceneState {
     // Tutorial: kein Spielstand, also auch keiner zum Löschen; „Neu starten“ beginnt das Tutorial von vorn (main.ts)
     const restart = tut ? TEXTS.tutorial.pauseNeustart : "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.";
     const quit = tut ? TEXTS.tutorial.pauseAufgeben : "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.";
-    this.ov.menu("Pause", text, [
-      { label: "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
-      { label: "Einstellungen", icon: "zahnrad", on: () => this.openSettings() },
-      { label: "Werkbuch", icon: "buch", on: () => this.openBook() },
-      { label: "Neu starten", icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => { if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
-      { label: "Kartenwahl", icon: "menue", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "menue", () => this.exit("maps")) },
-      { label: "Hauptmenü", icon: "haus", on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
-      { label: "Aufgeben", icon: "flagge", cls: "pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) },
+    const stand = tut ? P.ohneStand : P.gespeichert;
+    this.ov.menu(P.titel, text, [
+      { label: P.weiter, icon: "weiter", cls: "primary", on: () => this.resume() },
+      { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
+      { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
+      { label: P.neustart, icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => { if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
+      { label: P.karten, icon: "karte", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "karte", () => this.exit("maps")) },
+      { label: P.hauptmenue, icon: "haus", cls: "breit", hinweis: stand, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
+      { label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) },
     ], "pause-card");
   }
 

@@ -1,119 +1,251 @@
 {
- "ipad-quer/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1758 > 1180"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-safari/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1406 > 810"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-app/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1580 > 820"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-quer/15-levelup": {
+ "ipad-hoch-app/01-hauptmenue": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-hoch-safari/15-levelup": {
+ "ipad-hoch-safari/01-hauptmenue": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-hoch-app/15-levelup": {
+ "ipad-hoch-safari/12-einstellungen-1": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-quer/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1996 > 1180"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-safari/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1609 > 810"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-app/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1816 > 820"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-quer/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 2004 > 1180"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-safari/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1615 > 810"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-app/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1825 > 820"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-quer/14-niederlage": {
+ "ipad-hoch-app/12-einstellungen-1": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-hoch-app/14-niederlage": {
+ "ipad-hoch-safari/12-einstellungen-2": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-hoch-safari/14-niederlage": {
+ "ipad-hoch-app/12-einstellungen-2": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-quer/18-profil": {
+ "ipad-hoch-safari/12-einstellungen-3": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "ipad-hoch-app/18-profil": {
+ "ipad-hoch-app/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/17c-werkbuch-regel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/17c-werkbuch-regel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
@@ -125,13 +257,7 @@
   "schrift": [],
   "kontrast": []
  },
- "ipad-quer/18b-profil-siegel": {
-  "ueberlauf": [],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "ipad-hoch-app/18b-profil-siegel": {
+ "ipad-hoch-app/18-profil": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
@@ -143,109 +269,325 @@
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-844/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1257 > 844"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1440/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 2149 > 1440"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1920/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 2859 > 1920"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "handy-quer-844/15-levelup": {
+ "ipad-hoch-app/18b-profil-siegel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "desktop-1440/15-levelup": {
+ "ipad-hoch-safari/19-koop-start": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "desktop-1920/15-levelup": {
+ "ipad-hoch-app/19-koop-start": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-844/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1425 > 844"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1440/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 2434 > 1440"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1920/13b-sieg-fertig": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 3248 > 1920"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1440/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 2448 > 1440"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "handy-quer-844/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1434 > 844"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1920/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 3262 > 1920"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "desktop-1440/14-niederlage": {
+ "ipad-hoch-safari/20-koop-lobby": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-844/14-niederlage": {
+ "ipad-hoch-app/20-koop-lobby": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "desktop-1920/14-niederlage": {
+ "ipad-hoch-safari/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/05b-kurzinfo": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/17c-werkbuch-regel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/17c-werkbuch-regel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/18-profil": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/18b-profil-siegel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
@@ -263,7 +605,307 @@
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-844/18-profil": {
+ "ipad-quer/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/05b-kurzinfo": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/17c-werkbuch-regel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/17c-werkbuch-regel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
@@ -275,49 +917,207 @@
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-844/18b-profil-siegel": {
-  "ueberlauf": [],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
  "desktop-1920/18b-profil-siegel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-932/13-sieg": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1388 > 932"
-  ],
-  "tippflaeche": [],
-  "schrift": [],
-  "kontrast": []
- },
- "handy-quer-932/15-levelup": {
+ "handy-quer-844/18-profil": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-932/13b-sieg-fertig": {
+ "handy-quer-844/18b-profil-siegel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/21b-koop-schicken": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-hoch/01-hauptmenue": {
   "ueberlauf": [
-   "div.es-strahlen „“ 1572 > 932"
+   "div.main-menu.mm-hoch „LianenwerkAffen-Techniker “ 392 > 390"
   ],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-932/13c-statistik": {
-  "ueberlauf": [
-   "div.es-strahlen „“ 1585 > 932"
-  ],
+ "handy-quer-932/12-einstellungen-4": {
+  "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
   "kontrast": []
  },
- "handy-quer-932/14-niederlage": {
+ "handy-quer-932/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/12b-alles-loeschen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-hoch/05-bitte-drehen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/07-platzieren-gueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/07b-platzieren-ungueltig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/08-runde-laeuft": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/17b-werkbuch-upgrade": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/17c-werkbuch-regel": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],
@@ -330,6 +1130,30 @@
   "kontrast": []
  },
  "handy-quer-932/18b-profil-siegel": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/21b-koop-schicken": {
   "ueberlauf": [],
   "tippflaeche": [],
   "schrift": [],

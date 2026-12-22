@@ -70,7 +70,7 @@
 .pip.fuenf { box-shadow: 0 0 0 2.5px var(--c-core); }
 .pip.neu { animation: pip-pop .34s var(--kurve-pop); }
 @keyframes pip-pop { 0% { transform: scale(.2); } 60% { transform: scale(1.5); } }
-.pfad-ab { width: 30px; height: 30px; display: grid; place-items: center; background: var(--pc); border: 2.5px solid var(--c-outline); box-shadow: 0 0 0 2px var(--c-panel); border-radius: 50%; flex: none; color: var(--c-outline); text-shadow: none; font-size: 17px; font-weight: 700; line-height: 1; }
+.pfad-ab { width: 30px; height: 30px; display: grid; place-items: center; background: var(--pc); border: 2.5px solid var(--c-outline); box-shadow: 0 0 0 2px var(--c-panel); border-radius: 50%; flex: none; color: var(--c-outline); text-shadow: none; font-size: 19px; font-weight: 700; line-height: 1; }
 .pfad-ab.pfad-B { border-radius: 7px; }
 .pfad-ab.pfad-C { border-radius: 7px; transform: rotate(45deg) scale(.88); } .pfad-ab.pfad-C b { transform: rotate(-45deg); }
 

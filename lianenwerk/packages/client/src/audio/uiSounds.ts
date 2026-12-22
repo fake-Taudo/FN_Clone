@@ -72,7 +72,7 @@ export function installAudio(): void {
     if (el && !(el as HTMLButtonElement).disabled && uiSoundFor(el)) audio.play("ui_hover");
   }, { capture: true, passive: true });
   // Dialoge öffnen und schließen
-  const SEL = ".modal, .app-modal, .lvl-up, .cb-pop, [role=dialog]";
+  const SEL = ".modal, .app-modal, .lu-buehne, .cb-pop, [role=dialog]";
   const isDialog = (n: Node): boolean => n instanceof HTMLElement && !n.classList.contains("results") && !n.classList.contains("dbg-panel")
     && (n.matches(SEL) || !!n.firstElementChild?.matches(SEL));
   new MutationObserver((list) => {

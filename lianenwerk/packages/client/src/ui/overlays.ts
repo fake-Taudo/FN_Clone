@@ -146,7 +146,7 @@ export class Overlays {
   }
 
   /** Kleines Menü mit Titel, Text (oder eigenem Inhalt) und Knöpfen. `onEsc`: was ESC tut (sonst das Standardverhalten der Partie). */
-  menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; on: () => void }[], cls = "", onEsc: (() => void) | null = null): HTMLElement {
+  menu(title: string, text: string | HTMLElement, buttons: { label: string; icon?: string; cls?: string; hinweis?: string; on: () => void }[], cls = "", onEsc: (() => void) | null = null): HTMLElement {
     this.closeModal();
     this.onEsc = onEsc;
     const card = h("div", { class: "card mit-band pop " + cls, attrs: { role: "dialog", "aria-modal": "true", "aria-label": title } },
@@ -154,7 +154,7 @@ export class Overlays {
       typeof text === "string" ? (text ? h("p", { text }) : null) : text,
     );
     const row = h("div", { class: "card-btns" });
-    for (const b of buttons) row.append(button("big-btn " + (b.cls || ""), (b.icon ? icon(b.icon) : "") + `<span>${b.label}</span>`, b.on));
+    for (const b of buttons) row.append(button("big-btn " + (b.cls || ""), (b.icon ? icon(b.icon) : "") + `<span>${b.label}${b.hinweis ? `<small>${b.hinweis}</small>` : ""}</span>`, b.on));
     card.append(row);
     const m = h("div", { class: "modal" }, card);
     m.addEventListener("pointerdown", (e) => e.stopPropagation());

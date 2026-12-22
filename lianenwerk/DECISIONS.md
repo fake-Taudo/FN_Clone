@@ -704,3 +704,12 @@ Außerdem:
 - **„Überspringen“ fasst Aufstiege zusammen.** Wer nicht warten will, sieht eine Bühne mit dem letzten Level und allen Freischaltungen statt mehrerer hintereinander.
 - **„Lieblingsturm“ statt „Meistgenutzter Turm“.** Passt auch auf dem Handy in eine Zeile und steht neben „Lieblingskarte“ im Profil.
 - **Aufgeben zählt wie eine Niederlage,** heißt aber „Aufgegeben“ und nennt die erreichte Runde.
+
+## 2026-12-22 · UI Phase 6: Werkbuch, Pause, Einstellungen, Koop
+
+- **Alle 15 Upgrades sind im Werkbuch sichtbar.** Eine Entdeckungslogik für einzelne Upgrades gab es nicht; gesperrte Türme bleiben Silhouetten.
+- **Das Funken-Abzeichen steht in jeder Reihe auf Stufe 4,** weil die Fähigkeit mit Stufe 4 in einem beliebigen Pfad kommt.
+- **„Schriftgröße“ heißt jetzt „UI-Größe“.** Gleicher Speicherplatz, eine Stufe mehr. Alte Einstellungen gelten weiter.
+- **Im Löschfenster liegt der Fokus auf „Abbrechen“.** Eine gehaltene Eingabetaste löscht so nichts aus Versehen.
+- **Der Raum-Code hat sechs sichtbare Felder, bleibt aber ein normales Textfeld.** Einfügen, Bildschirmtastatur und Vorlesen funktionieren wie gewohnt, auch mit dem ganzen Einladungslink.
+- **„Bananen schicken“ statt „Bananen senden“,** wie im Auftrag. Der Regler bleibt neben den vier Voreinstellungen.

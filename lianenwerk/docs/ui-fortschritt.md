@@ -10,7 +10,7 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 | 3 · Turm-Panel | fertig | Moos-Panel, Seitenpanel oder Sheet mit Kamera-Hub, Pfadzeilen mit Abzeichen, Punkten und Status, hellgrüne Upgrade-Tasten in allen Zuständen, Beschreibung als Blase daneben, Verkaufen mit „Sicher?“, Auswahlmarker, größerer Effekt bei Stufe 5 |
 | 4 · Hauptmenü und Karten | fertig | Level-Blüte, Fußleiste an der Liane mit grüner Knospe „Spielen“ in der Mitte, Fortsetzen mit Kartenbild, Abzeichen „Neu“, einmaliges Fenster „Neu in dieser Version“, Kartenwahl mit Filtern und Medaillen, Moduswahl, Web-App (Manifest, Icons, Anleitung). 13 Tests in `tests/ui/menue.test.ts` |
 | 5 · Endbildschirme und Profil | fertig | Sieg, Niederlage und Aufgeben mit Blattband, Ranka in drei Stimmungen, Medaille, sechs Kennzahlen, „So klappt es besser“, XP-Balken Level für Level, Level-Up-Bühne mit Warteschlange, tippbare Freischaltungen, Ergebnisreihe im Koop, Statistik hinter eigener Taste; Profil mit großen Kacheln und Siegel-Raster aus Kartenbildern. 7 Tests in `tests/ui/ende.test.ts` |
-| 6 · Werkbuch, Pause, Einstellungen, Koop | offen | |
+| 6 · Werkbuch, Pause, Einstellungen, Koop | fertig | Turmseite mit Pfeilen, großem Bild, Werte-Chips und Upgrade-Baum 3 × 5 samt Blase und 5/2/0-Diagramm (B13), Karussell im Hochformat, Pause nach 7.8, Einstellungen mit UI-Größe, Layout, „Nach Platzieren Panel öffnen“ und „Bewegtes Hauptmenü“, „Alles löschen“ in einem eigenen Fenster mit 2 s Halten (B15), Koop-Einstieg mit zwei Karten und sechs Code-Feldern, Lobby mit Blattband, Spielerplätzen und fester Taste „Los geht’s“. 9 Tests in `tests/ui/buch.test.ts`, zwei neue Schritte im Browsertest |
 | 7 · Feinschliff | offen | |
 | 8 · Tagesbelohnung (optional) | offen | |
 | 9 · QA und Bericht | offen | |
@@ -45,3 +45,14 @@ Branch `ui-overhaul` (von `bananen-system`). Auftrag: Gesamtprompt, Teil 4.
 - Gefunden und behoben: Turmbilder in Werkbuch, Profil und Endbildschirm waren oben abgeschnitten (Hüte, Antennen). `towerIconUrl` misst jetzt den Umriss und passt die ganze Figur ein.
 - Dev-Ansichten ohne lange Partie: `?ui-katalog=sieg`, `sieg-schwer`, `sieg-klein`, `niederlage`, `aufgegeben`, `koop`, `statistik`.
 - Messung (7 Bildschirmgrößen, 49 Bilder): Schrift, Tippflächen, Kontrast und Überlauf ohne Befund. Die gedrehten Lichtstrahlen hinter „Geschafft!“ zählen als Zierrat.
+
+**Phase 6**
+
+- Die Turmseite steht in `screens/turmseite.ts`, die Regeln dazu in `styles/buch.css`. Einstellungen, Info und Pause teilen sich `styles/fenster.css`, Koop-Einstieg und Lobby `styles/koop.css`. `style.css` ist dadurch rund 250 Zeilen kürzer.
+- Antippen eines Upgrades zeigt die Blase und stellt Bild und Werte auf dieses Upgrade um (die Vorschau gab es schon). Gedrückthalten und Überfahren mit der Maus zeigen nur die Blase.
+- Auf dem Handy im Hochformat ist der Baum gestürzt: drei Spalten (A, B, C) mit fünf Zeilen. Fünf Spalten zu 88 px passen dort nicht.
+- Gefunden und behoben: Nach jeder Änderung in den Einstellungen war der Tastatur-Fokus weg, und Esc reagierte nicht mehr. Fokus und Rollposition bleiben jetzt, Esc gilt am ganzen Fenster.
+- Gefunden und behoben: Nach „Alles löschen“ erschien im Menü „Neu in dieser Version“.
+- Gefunden und behoben (Phase 5): Der Knopf des Entwicklermenüs (`?debug=1`) lag auf der Level-Up-Bühne über „Weiter“.
+- „Los geht’s“ und „Bereit“ bleiben am unteren Rand stehen, auch wenn die Lobby höher ist als der Bildschirm.
+- Messung (8 Bildschirmgrößen, 193 Bilder): Schrift, Tippflächen und Kontrast ohne Befund. Überlauf: 2 px im Hauptmenü auf dem Handy hoch, kommt in Phase 7.

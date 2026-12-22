@@ -14,6 +14,8 @@ import { messen } from "./regeln.mjs";
 const opt = args();
 const ORDNER = typeof opt.out === "string" ? opt.out : "nachher";
 const OUT = join(ROOT, "docs", "ui-screens", ORDNER);
+/** Bilder, die es vor dem Umbau nicht geben konnte (neue Fenster und Blasen). */
+const OUT_NEU = ORDNER !== "vorher";
 const log = { errors: [], warnings: [] };
 const fehlt = [];
 let anzahl = 0;
@@ -57,6 +59,7 @@ async function viewport(browser, base, vp) {
     await page.locator('.main-menu button:has-text("Einstellungen"), .main-menu button[aria-label^="Einstellungen"]').first().click(); await page.waitForTimeout(500);
     const tabs = await page.locator('.settings [role="tab"], [role="tab"]').count();
     for (let i = 0; i < tabs; i++) { await page.locator('.settings [role="tab"], [role="tab"]').nth(i).click(); await shot(page, `12-einstellungen-${i + 1}`); }
+    if (OUT_NEU) { await page.locator(".st-del").click(); await page.waitForSelector(".st-hold"); await page.waitForTimeout(400); await shot(page, "12b-alles-loeschen"); await page.locator(".loesch-fenster .card-btns button").click(); }
     void v;
     await ctx.close();
   });
@@ -139,6 +142,11 @@ async function viewport(browser, base, vp) {
     for (let i = 1; i < tabs; i++) { await page.locator(".wb-tabs .st-tab").nth(i).click(); await page.waitForTimeout(500); await shot(page, `16-werkbuch-reiter-${i + 1}`); }
     await page.locator(".wb-tabs .st-tab").first().click(); await page.waitForTimeout(400);
     await page.locator(".wb-tile").nth(1).click(); await page.waitForTimeout(500); await shot(page, "17-werkbuch-turmseite");
+    if (OUT_NEU && await page.locator(".wt-up").count()) {
+      const up = page.locator('.wb-path-A .wt-up[data-stufe="4"]');
+      await up.evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300); await up.click(); await page.waitForTimeout(500); await shot(page, "17b-werkbuch-upgrade");
+      await page.locator(".wt-regel").evaluate((e) => e.scrollIntoView({ block: "end" })); await page.waitForTimeout(400); await shot(page, "17c-werkbuch-regel");
+    }
     await ctx.close();
   });
   await block("profil", async () => {
@@ -163,6 +171,7 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".lb-start"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);
     await page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await page.waitForTimeout(700);
     await shot(page, "21-koop-partie");
+    if (OUT_NEU && !(await gesperrt(page))) { await druck(page, v, "button.pl-item"); await page.waitForSelector(".send-pop", { timeout: 4000 }).then(() => page.waitForTimeout(400)).then(() => shot(page, "21b-koop-schicken"), () => fehlt.push(`${vp}/koop: kein Bananen-Fenster`)); }
     await ctx.close(); await g.ctx.close();
   });
   console.log(`  ✓ ${vp}`);

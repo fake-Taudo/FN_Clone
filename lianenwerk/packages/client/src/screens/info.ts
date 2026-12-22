@@ -2,6 +2,7 @@
 // solange sie leer sind, steht dort sichtbar „Vom Betreiber auszufüllen“.
 import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { blattband } from "../ui/komponenten";
 import { APP_VERSION, OPEN_FIELD, OPERATOR } from "../appInfo";
 import { PREFIX } from "../store/storage";
 import { TEXTS } from "@sim/texts";
@@ -19,8 +20,8 @@ export class InfoScreen {
     this.tabs = h("div", { class: "st-tabs info-tabs", attrs: { role: "tablist" } });
     this.body = h("div", { class: "info-body", attrs: { role: "tabpanel", tabindex: "0" } });
     this.el = h("div", { class: "screen info-screen" },
-      h("div", { class: "card info-card settings-card" },
-        h("div", { class: "st-head" }, button("round-btn mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"), h("h2", { text: "Info" })),
+      h("div", { class: "card mit-band info-card settings-card" },
+        blattband("Info"), button("round-btn fenster-x mode-back", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"),
         this.tabs,
         this.body,
       ),

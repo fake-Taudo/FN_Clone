@@ -202,7 +202,7 @@ export class CoopBar {
     const who = h("div", { class: "sd-who", attrs: { role: "radiogroup", "aria-label": "Empfänger" } });
     const range = h("input", { class: "sd-range", attrs: { type: "range", min: "0", step: "5", "aria-label": "Betrag" } }) as HTMLInputElement;
     const num = h("b", { class: "sd-num" });
-    const ok = button("big-btn primary sd-ok", icon("senden") + "<span>Senden</span>", () => {
+    const ok = button("big-btn primary sd-ok", icon("senden") + `<span>${TEXTS.ui.koop.schicken}</span>`, () => {
       if (this.sendN <= 0 || this.sendN > this.myKerne) return;
       this.act.send(this.sendTo, this.sendN);
       this.closePop();
@@ -210,7 +210,7 @@ export class CoopBar {
     range.addEventListener("input", () => { this.sendN = Number(range.value); this.refreshSend(); });
     const quick = h("div", { class: "sd-quick" });
     for (const v of QUICK_AMOUNTS) quick.append(button("sd-q", `${icon("banane")}<span>${v}</span>`, () => { this.sendN = Math.min(v, this.myKerne); this.refreshSend(); }));
-    quick.append(button("sd-q all", "<span>Alles</span>", () => { this.sendN = this.myKerne; this.refreshSend(); }));
+    quick.append(button("sd-q all", `<span>${TEXTS.ui.koop.alle}</span>`, () => { this.sendN = this.myKerne; this.refreshSend(); }));
     this.pop = h("div", { class: "cb-pop send-pop", attrs: { role: "dialog", "aria-label": TEXTS.ui.koop.senden } },
       h("h3", { text: TEXTS.ui.koop.senden }), who, quick, h("div", { class: "sd-amount" }, range, h("span", { class: "sd-val", html: icon("banane") }, num)),
       h("p", { class: "sd-note", text: TEXTS.ui.koop.sendenNotiz }), ok);
