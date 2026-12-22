@@ -49,6 +49,12 @@ export const TRACES_KOOP: { mapId: string; modeId: string; bots: BotKind[]; seed
 
 const DROP = new Set(["name", "text", "grund"]);
 
+/**
+ * Teil 3 (Regel 0.3): Die Läufe spielen OHNE Bananenplantage. Die Bots bekommen T28 nicht in ihre Turmliste,
+ * damit die Zahlen mit dem Ausgangsstand vergleichbar bleiben (dort gab es T28 noch nicht).
+ */
+export const OHNE_PLANTAGE = (ids: string[]): string[] => ids.filter((id) => id !== "T28");
+
 function fnv(h: number, s: string): number {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return h;
@@ -58,7 +64,7 @@ function fnv(h: number, s: string): number {
 export function trace(spec: (typeof TRACES)[number]): { ticks: number; events: number; hash: string; round: number; lives: number; kerne: number } {
   const c = loadContent();
   const g = new Game(c, { mapId: spec.mapId, modeId: spec.modeId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot", farbe: "#2FBF71" }] });
-  const bot = makeBot(spec.bot, g, "bot", towersForLevel(botLevel(c, spec.mapId, spec.modeId)), spec.seed ^ 0x5bd1e995);
+  const bot = makeBot(spec.bot, g, "bot", OHNE_PLANTAGE(towersForLevel(botLevel(c, spec.mapId, spec.modeId))), spec.seed ^ 0x5bd1e995);
   let h = 2166136261, ticks = 0, events = 0, rt = 0;
   const rep = (k: string, v: unknown) => (DROP.has(k) && typeof v === "string" ? undefined : v);
   while ((g.phase === "bau" || g.phase === "kampf") && g.round <= spec.maxRounds) {
@@ -77,7 +83,7 @@ export function traceKoop(spec: (typeof TRACES_KOOP)[number]): { ticks: number; 
   const c = loadContent();
   const ids = spec.bots.map((_, i) => "p" + (i + 1));
   const g = new Game(c, { mapId: spec.mapId, modeId: spec.modeId, runSeed: spec.seed, players: ids.map((id, i) => ({ id, name: "Bot " + (i + 1), farbe: ["#2FBF71", "#1C7ED6", "#E8590C", "#9B5DE5"][i] })) });
-  const allowed = towersForLevel(botLevel(c, spec.mapId, spec.modeId));
+  const allowed = OHNE_PLANTAGE(towersForLevel(botLevel(c, spec.mapId, spec.modeId)));
   const bots = spec.bots.map((k, i) => makeBot(k, g, ids[i], allowed, (spec.seed + i * 7919) ^ 0x5bd1e995));
   let h = 2166136261, ticks = 0, events = 0, rt = 0;
   const rep = (k: string, v: unknown) => (DROP.has(k) && typeof v === "string" ? undefined : v);
@@ -108,8 +114,8 @@ export function traceKoop(spec: (typeof TRACES_KOOP)[number]): { ticks: number; 
 export function fingerprint(): { matches: unknown[]; traces: unknown[]; koop: unknown[] } {
   const c = loadContent();
   const matches = MATCHES.map((m) => {
-    const r = runMatch(c, { ...m, level: botLevel(c, m.mapId, m.modeId) });
-    const { ms: _ms, msBot: _mb, ...rest } = r;
+    const r = runMatch(c, { ...m, level: botLevel(c, m.mapId, m.modeId), plantage: false });
+    const { ms: _ms, msBot: _mb, plantage: _pl, ...rest } = r;
     return rest;
   });
   const traces = TRACES.map((t) => ({ ...t, ...trace(t) }));
