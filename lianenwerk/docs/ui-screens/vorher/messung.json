@@ -1,0 +1,4227 @@
+{
+ "ipad-quer/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 11.5 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 12.5 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (24 px)"
+  ]
+ },
+ "ipad-hoch-safari/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 10.9 px",
+   "p.mmr-bubble.show „Ich schraube gerade an ein“ 13.7 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (22 px)"
+  ]
+ },
+ "ipad-hoch-app/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 10.9 px",
+   "p.mmr-bubble.show „Der Herzbaum ist über taus“ 13.7 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (22 px)"
+  ]
+ },
+ "ipad-quer/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Türme, Ballons, Umwelt.“ 12.5 px",
+   "span. „Knöpfe, Menüs, Kauf und Ve“ 12.5 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Türme, Ballons, Umwelt.“ 11.9 px",
+   "span. „Knöpfe, Menüs, Kauf und Ve“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Türme, Ballons, Umwelt.“ 11.9 px",
+   "span. „Knöpfe, Menüs, Kauf und Ve“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Auto senkt die Auflösung, “ 12.5 px",
+   "span. „Weniger Wackeln, Partikel “ 12.5 px",
+   "span. „Auch mit F11.“ 12.5 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Auto senkt die Auflösung, “ 11.9 px",
+   "span. „Weniger Wackeln, Partikel “ 11.9 px",
+   "span. „Auch mit F11.“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Auto senkt die Auflösung, “ 11.9 px",
+   "span. „Weniger Wackeln, Partikel “ 11.9 px",
+   "span. „Auch mit F11.“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Ziehen: aus der Leiste auf“ 12.5 px",
+   "span. „Bestätigen heißt: ein zwei“ 12.5 px",
+   "span. „Kurz beim Bauen, Upgraden “ 12.5 px",
+   "span. „Bananen der Plantage lasse“ 12.5 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Ziehen: aus der Leiste auf“ 11.9 px",
+   "span. „Bestätigen heißt: ein zwei“ 11.9 px",
+   "span. „Kurz beim Bauen, Upgraden “ 11.9 px",
+   "span. „Bananen der Plantage lasse“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Ziehen: aus der Leiste auf“ 11.9 px",
+   "span. „Bestätigen heißt: ein zwei“ 11.9 px",
+   "span. „Kurz beim Bauen, Upgraden “ 11.9 px",
+   "span. „Bananen der Plantage lasse“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Zeichen an Reichweitenkrei“ 12.5 px",
+   "span. „Kräftige Reichweitenkreise“ 12.5 px",
+   "span. „Punkte über jedem Ballon z“ 12.5 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Zeichen an Reichweitenkrei“ 11.9 px",
+   "span. „Kräftige Reichweitenkreise“ 11.9 px",
+   "span. „Punkte über jedem Ballon z“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Zeichen an Reichweitenkrei“ 11.9 px",
+   "span. „Kräftige Reichweitenkreise“ 11.9 px",
+   "span. „Punkte über jedem Ballon z“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Neue Partien starten die n“ 12.5 px",
+   "span. „Aus: Jede Partie beginnt m“ 12.5 px",
+   "span. „Sprüche, Ansagen und einma“ 12.5 px",
+   "span. „46 Hinweise schon gesehen.“ 12.5 px",
+   "span. „Startet das Tutorial auf D“ 12.5 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Neue Partien starten die n“ 11.9 px",
+   "span. „Aus: Jede Partie beginnt m“ 11.9 px",
+   "span. „Sprüche, Ansagen und einma“ 11.9 px",
+   "span. „46 Hinweise schon gesehen.“ 11.9 px",
+   "span. „Startet das Tutorial auf D“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Neue Partien starten die n“ 11.9 px",
+   "span. „Aus: Jede Partie beginnt m“ 11.9 px",
+   "span. „Sprüche, Ansagen und einma“ 11.9 px",
+   "span. „46 Hinweise schon gesehen.“ 11.9 px",
+   "span. „Startet das Tutorial auf D“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (18 px)",
+   "span. „Wirklich löschen“ 2.27:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-safari/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (17 px)",
+   "span. „Wirklich löschen“ 2.27:1 (17 px)"
+  ]
+ },
+ "ipad-hoch-app/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (17 px)",
+   "span. „Wirklich löschen“ 2.27:1 (17 px)"
+  ]
+ },
+ "ipad-hoch-safari/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.ms-diff.d1 „Anfänger“ 12.9 px",
+   "span.ms-theme „Dschungel“ 12.9 px",
+   "span.ms-theme „Dschungel + Fluss“ 12.9 px",
+   "span.ms-theme „Dschungel-Dorf“ 12.9 px",
+   "span.ms-diff.d2 „Mittel“ 12.9 px",
+   "span.ms-theme „Lagune“ 12.9 px",
+   "span.ms-theme „Ruine + Technik“ 12.9 px",
+   "span.ms-diff.d3 „Fortgeschritten“ 12.9 px",
+   "span.ms-theme „Vulkan“ 12.9 px",
+   "span.ms-theme „Sumpf“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.ms-diff.d1 „Anfänger“ 13.6 px",
+   "span.ms-theme „Dschungel“ 13.6 px",
+   "span.ms-theme „Dschungel + Fluss“ 13.6 px",
+   "span.ms-theme „Dschungel-Dorf“ 13.6 px",
+   "span.ms-diff.d2 „Mittel“ 13.6 px",
+   "span.ms-theme „Lagune“ 13.6 px",
+   "span.ms-theme „Ruine + Technik“ 13.6 px",
+   "span.ms-diff.d3 „Fortgeschritten“ 13.6 px",
+   "span.ms-theme „Vulkan“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.ms-diff.d1 „Anfänger“ 12.9 px",
+   "span.ms-theme „Dschungel“ 12.9 px",
+   "span.ms-theme „Dschungel + Fluss“ 12.9 px",
+   "span.ms-theme „Dschungel-Dorf“ 12.9 px",
+   "span.ms-diff.d2 „Mittel“ 12.9 px",
+   "span.ms-theme „Lagune“ 12.9 px",
+   "span.ms-theme „Ruine + Technik“ 12.9 px",
+   "span.ms-diff.d3 „Fortgeschritten“ 12.9 px",
+   "span.ms-theme „Vulkan“ 12.9 px",
+   "span.ms-theme „Sumpf“ 12.9 px",
+   "span.ms-theme „Industrie“ 12.9 px",
+   "span.ms-theme „Gebirge“ 12.9 px",
+   "span.ms-theme „Wüste“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.mode-text „Viel Startkapital, ein dic“ 12.9 px",
+   "span.mode-text „Die ausgewogene Werkstatt-“ 12.9 px",
+   "span.mode-text „Teurere Türme, flinkere Ba“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.mode-text „Viel Startkapital, ein dic“ 13.6 px",
+   "span.mode-text „Die ausgewogene Werkstatt-“ 13.6 px",
+   "span.mode-text „Teurere Türme, flinkere Ba“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.mode-text „Viel Startkapital, ein dic“ 12.9 px",
+   "span.mode-text „Die ausgewogene Werkstatt-“ 12.9 px",
+   "span.mode-text „Teurere Türme, flinkere Ba“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Los geht's“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-app/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/05-partie-vor-start": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)"
+  ]
+ },
+ "ipad-hoch-app/05-partie-vor-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/07-platzieren-gueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)"
+  ]
+ },
+ "ipad-quer/07b-platzieren-ungueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)"
+  ]
+ },
+ "ipad-quer/08-runde-laeuft": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px"
+  ],
+  "kontrast": [
+   "span.go-label „×1“ 1.58:1 (19 px)"
+  ]
+ },
+ "ipad-quer/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Weiter“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-safari/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-name „Radar-Schimpanse“ 10.6 px",
+   "span. „Level 17“ 9.5 px",
+   "span.wb-name „Lianen-Druide“ 10.6 px",
+   "span. „Level 19“ 9.5 px",
+   "span.wb-name „Minen-Legger“ 10.6 px",
+   "span. „Level 21“ 9.5 px",
+   "span.wb-name „Sägeblatt-Werfer“ 10.6 px",
+   "span. „Level 23“ 9.5 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 10.6 px",
+   "span. „Level 25“ 9.5 px",
+   "span.wb-name „Tesla-Orang“ 10.6 px",
+   "span. „Level 27“ 9.5 px",
+   "span.wb-name „Säure-Chemiker“ 10.6 px",
+   "span.wb-name „Scharfschützen-Uakari“ 10.6 px",
+   "span.wb-name „Torpedo-Taucher“ 10.6 px",
+   "span.wb-tag „von Anfang an“ 10.9 px",
+   "h4. „A · Präzision“ 12.6 px",
+   "span.wb-up-n „1“ 11.2 px",
+   "b. „Spitze Kiesel“ 12.3 px",
+   "span. „Geschliffene Kiesel durchs“ 10.9 px",
+   "span.wb-up-p „120“ 11.2 px",
+   "span.wb-up-n „2“ 11.2 px",
+   "b. „Zielfernrohr“ 12.3 px",
+   "span. „Ein Fernrohr aus Flascheng“ 10.9 px",
+   "span.wb-up-p „275“ 11.2 px",
+   "span.wb-up-n „3“ 11.2 px",
+   "b. „Hartkern-Munition“ 12.3 px",
+   "span. „Kiesel mit Metallkern: 2 S“ 10.9 px",
+   "h4. „B · Tempo“ 12.6 px",
+   "b. „Gummiband-Spanner“ 12.3 px",
+   "span. „Straffere Gummis: +20 % Fe“ 10.9 px",
+   "span.wb-up-p „110“ 11.2 px",
+   "b. „Schnellladen“ 12.3 px",
+   "span. „Kiesel griffbereit am Gürt“ 10.9 px",
+   "span.wb-up-p „250“ 11.2 px",
+   "b. „Trommelmagazin“ 12.3 px",
+   "span. „Ein Magazin aus Bambus: Sa“ 10.9 px",
+   "h4. „C · Erkennung“ 12.6 px",
+   "b. „Bessere Brille“ 12.3 px",
+   "span. „+0,4 Reichweite, Kiesel fl“ 10.9 px",
+   "span.wb-up-p „135“ 11.2 px",
+   "b. „Infrarotlinse“ 12.3 px",
+   "span. „Sieht durch jede Tarnung. “ 10.9 px",
+   "span.wb-up-p „305“ 11.2 px",
+   "b. „Markierschuss“ 12.3 px",
+   "span. „Treffer markieren 3 s: jed“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-name „Radar-Schimpanse“ 10.6 px",
+   "span. „Level 17“ 9.5 px",
+   "span.wb-name „Lianen-Druide“ 10.6 px",
+   "span. „Level 19“ 9.5 px",
+   "span.wb-name „Minen-Legger“ 10.6 px",
+   "span. „Level 21“ 9.5 px",
+   "span.wb-name „Sägeblatt-Werfer“ 10.6 px",
+   "span. „Level 23“ 9.5 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 10.6 px",
+   "span. „Level 25“ 9.5 px",
+   "span.wb-name „Tesla-Orang“ 10.6 px",
+   "span. „Level 27“ 9.5 px",
+   "span.wb-name „Säure-Chemiker“ 10.6 px",
+   "span. „Level 29“ 9.5 px",
+   "span.wb-name „Scharfschützen-Uakari“ 10.6 px",
+   "span. „Level 31“ 9.5 px",
+   "span.wb-name „Torpedo-Taucher“ 10.6 px",
+   "span. „Level 33“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px",
+   "h4. „A · Präzision“ 12.6 px",
+   "span.wb-up-n „1“ 11.2 px",
+   "b. „Spitze Kiesel“ 12.3 px",
+   "span. „Geschliffene Kiesel durchs“ 10.9 px",
+   "span.wb-up-p „120“ 11.2 px",
+   "span.wb-up-n „2“ 11.2 px",
+   "b. „Zielfernrohr“ 12.3 px",
+   "span. „Ein Fernrohr aus Flascheng“ 10.9 px",
+   "span.wb-up-p „275“ 11.2 px",
+   "span.wb-up-n „3“ 11.2 px",
+   "b. „Hartkern-Munition“ 12.3 px",
+   "span. „Kiesel mit Metallkern: 2 S“ 10.9 px",
+   "span.wb-up-p „660“ 11.2 px",
+   "span.wb-up-n „4“ 11.2 px",
+   "b. „Doppelschleuder“ 12.3 px",
+   "h4. „B · Tempo“ 12.6 px",
+   "b. „Gummiband-Spanner“ 12.3 px",
+   "span. „Straffere Gummis: +20 % Fe“ 10.9 px",
+   "span.wb-up-p „110“ 11.2 px",
+   "b. „Schnellladen“ 12.3 px",
+   "span. „Kiesel griffbereit am Gürt“ 10.9 px",
+   "span.wb-up-p „250“ 11.2 px",
+   "b. „Trommelmagazin“ 12.3 px",
+   "span. „Ein Magazin aus Bambus: Sa“ 10.9 px",
+   "span.wb-up-p „595“ 11.2 px",
+   "b. „Dauerfeuer“ 12.3 px",
+   "span. „+60 % Feuerrate. Schaltet “ 10.9 px",
+   "h4. „C · Erkennung“ 12.6 px",
+   "b. „Bessere Brille“ 12.3 px",
+   "span. „+0,4 Reichweite, Kiesel fl“ 10.9 px",
+   "span.wb-up-p „135“ 11.2 px",
+   "b. „Infrarotlinse“ 12.3 px",
+   "span. „Sieht durch jede Tarnung. “ 10.9 px",
+   "span.wb-up-p „305“ 11.2 px",
+   "b. „Markierschuss“ 12.3 px",
+   "span. „Treffer markieren 3 s: jed“ 10.9 px",
+   "span.wb-up-p „725“ 11.2 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/06-panel-stufe-0": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 12.5 px",
+   "span. „Erster“ 10.6 px",
+   "span. „Letzter“ 10.6 px",
+   "span. „Stärkster“ 10.6 px",
+   "span. „Nächster“ 10.6 px",
+   "b.tp-path-id „A“ 12.5 px",
+   "span. „Präzision“ 13.3 px",
+   "b.tp-path-id „B“ 12.5 px",
+   "span. „Tempo“ 13.3 px",
+   "b.tp-path-id „C“ 12.5 px",
+   "span. „Erkennung“ 13.3 px",
+   "b. „A1“ 13.0 px",
+   "div.pv-name „A1 Spitze Kiesel“ 13.0 px",
+   "p.pv-text „Geschliffene Kiesel durchs“ 13.0 px",
+   "li. „Durchschlag 2 → 4“ 13.0 px",
+   "span. „2“ 13.0 px",
+   "b. „4“ 13.0 px",
+   "span. „Schichten 0“ 12.5 px",
+   "b. „0“ 12.5 px",
+   "span. „Schaden 0“ 12.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)",
+   "b.tp-path-id „A“ 1.88:1 (13 px)",
+   "b.tp-path-id „B“ 2.75:1 (13 px)",
+   "b.tp-path-id „C“ 4.13:1 (13 px)",
+   "b. „A1“ 1.88:1 (13 px)",
+   "span. „2“ 3.77:1 (13 px)"
+  ]
+ },
+ "ipad-quer/06b-panel-zwei-pfade": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 12.5 px",
+   "span. „Erster“ 10.6 px",
+   "span. „Letzter“ 10.6 px",
+   "span. „Stärkster“ 10.6 px",
+   "span. „Nächster“ 10.6 px",
+   "b.tp-path-id „A“ 12.5 px",
+   "span. „Präzision“ 13.3 px",
+   "b.tp-path-id „B“ 12.5 px",
+   "span. „Tempo“ 13.3 px",
+   "b.tp-path-id „C“ 12.5 px",
+   "span. „Erkennung“ 13.3 px",
+   "b. „A3“ 13.0 px",
+   "div.pv-name „A3 Hartkern-Munition“ 13.0 px",
+   "p.pv-text „Kiesel mit Metallkern: 2 S“ 13.0 px",
+   "li. „Schaden 1 → 2“ 13.0 px",
+   "span. „1“ 13.0 px",
+   "b. „2“ 13.0 px",
+   "span. „Schichten 0“ 12.5 px",
+   "b. „0“ 12.5 px",
+   "span. „Schaden 0“ 12.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)",
+   "b.tp-path-id „A“ 1.88:1 (13 px)",
+   "b.tp-path-id „B“ 2.75:1 (13 px)",
+   "b.tp-path-id „C“ 4.13:1 (13 px)",
+   "b. „A3“ 1.88:1 (13 px)",
+   "span. „1“ 3.77:1 (13 px)"
+  ]
+ },
+ "ipad-quer/06c-panel-regel": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 12.5 px",
+   "span. „Erster“ 10.6 px",
+   "span. „Letzter“ 10.6 px",
+   "span. „Stärkster“ 10.6 px",
+   "span. „Nächster“ 10.6 px",
+   "b.tp-path-id „A“ 12.5 px",
+   "span. „Präzision“ 13.3 px",
+   "span.tp-unlock „Schaltet Fähigkeit frei“ 11.1 px",
+   "b.tp-path-id „B“ 12.5 px",
+   "span. „Tempo“ 13.3 px",
+   "b.tp-path-id „C“ 12.5 px",
+   "span. „Erkennung“ 13.3 px",
+   "b. „A4“ 13.0 px",
+   "div.pv-name „A4 Doppelschleuder“ 13.0 px",
+   "p.pv-text „Zwei Schleudern, zwei Kies“ 13.0 px",
+   "li. „Durchschlag 4 → 6“ 13.0 px",
+   "span. „4“ 13.0 px",
+   "b. „6“ 13.0 px",
+   "li. „Geschosse 1 → 2“ 13.0 px",
+   "span. „1“ 13.0 px",
+   "b. „2“ 13.0 px",
+   "li. „Fächer 0 → 10“ 13.0 px",
+   "span. „0“ 13.0 px",
+   "b. „10“ 13.0 px",
+   "span. „Schichten 0“ 12.5 px",
+   "b. „0“ 12.5 px",
+   "span. „Schaden 0“ 12.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)",
+   "b.tp-path-id „A“ 1.88:1 (13 px)",
+   "b.tp-path-id „B“ 2.75:1 (13 px)",
+   "b.tp-path-id „C“ 4.13:1 (13 px)",
+   "b. „A4“ 1.88:1 (13 px)",
+   "span. „4“ 3.77:1 (13 px)",
+   "span. „1“ 3.77:1 (13 px)",
+   "span. „0“ 3.77:1 (13 px)"
+  ]
+ },
+ "ipad-quer/06d-panel-stufe-5": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 47 > 44"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 12.5 px",
+   "span. „Erster“ 10.6 px",
+   "span. „Letzter“ 10.6 px",
+   "span. „Stärkster“ 10.6 px",
+   "span. „Nächster“ 10.6 px",
+   "b.tp-path-id „A“ 12.5 px",
+   "span. „Präzision“ 13.3 px",
+   "b.tp-path-id „B“ 12.5 px",
+   "span. „Tempo“ 13.3 px",
+   "b.tp-path-id „C“ 12.5 px",
+   "span. „Erkennung“ 13.3 px",
+   "b. „A5“ 13.0 px",
+   "div.pv-name „A5 Meisterschütze“ 13.0 px",
+   "p.pv-text „4 Schaden, Durchschlag 6, “ 13.0 px",
+   "li. „Schaden 2 → 4“ 13.0 px",
+   "span. „2“ 13.0 px",
+   "b. „4“ 13.0 px",
+   "li. „Ignoriert Polsterung nein “ 13.0 px",
+   "span. „nein“ 13.0 px",
+   "b. „ja“ 13.0 px",
+   "li. „Volltreffer aus → Faktor ×“ 13.0 px",
+   "span. „aus“ 13.0 px",
+   "b. „Faktor ×3, Chance 10 %“ 13.0 px",
+   "small.ab-cd „bereit“ 11.1 px",
+   "span. „Schichten 0“ 12.5 px",
+   "b. „0“ 12.5 px",
+   "span. „Schaden 0“ 12.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)",
+   "b.tp-path-id „A“ 1.88:1 (13 px)",
+   "b.tp-path-id „B“ 2.75:1 (13 px)",
+   "b.tp-path-id „C“ 4.13:1 (13 px)",
+   "b. „A5“ 1.88:1 (13 px)",
+   "span. „2“ 3.77:1 (13 px)",
+   "span. „nein“ 3.77:1 (13 px)",
+   "span. „aus“ 3.77:1 (13 px)"
+  ]
+ },
+ "ipad-quer/09-faehigkeit-bereit": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 47 > 44"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)"
+  ]
+ },
+ "ipad-quer/06e-panel-zu-teuer-oder-frei": {
+  "ueberlauf": [
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 47 > 44"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 9.1 px",
+   "p. „Günstiger Allrounder für d“ 12.5 px",
+   "span. „Erster“ 10.6 px",
+   "span. „Letzter“ 10.6 px",
+   "span. „Stärkster“ 10.6 px",
+   "span. „Nächster“ 10.6 px",
+   "b.tp-path-id „A“ 12.5 px",
+   "span. „Präzision“ 13.3 px",
+   "b.tp-path-id „B“ 12.5 px",
+   "span. „Tempo“ 13.3 px",
+   "b.tp-path-id „C“ 12.5 px",
+   "span. „Erkennung“ 13.3 px",
+   "b. „A1“ 13.0 px",
+   "div.pv-name „A1 Spitze Kiesel“ 13.0 px",
+   "p.pv-text „Geschliffene Kiesel durchs“ 13.0 px",
+   "li. „Durchschlag 2 → 4“ 13.0 px",
+   "span. „2“ 13.0 px",
+   "b. „4“ 13.0 px",
+   "span. „Schichten 0“ 12.5 px",
+   "b. „0“ 12.5 px",
+   "span. „Schaden 0“ 12.5 px"
+  ],
+  "kontrast": [
+   "b.tp-path-id „A“ 1.88:1 (13 px)",
+   "b.tp-path-id „B“ 2.75:1 (13 px)",
+   "b.tp-path-id „C“ 4.13:1 (13 px)",
+   "b. „A1“ 1.88:1 (13 px)",
+   "span. „2“ 3.77:1 (13 px)"
+  ]
+ },
+ "ipad-quer/13-sieg": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.8 px",
+   "small. „Dauer“ 11.8 px",
+   "small. „Leben übrig“ 11.8 px",
+   "small. „Schichten geplatzt“ 11.8 px",
+   "small. „Verdient“ 11.8 px",
+   "small. „Ausgegeben“ 11.8 px",
+   "small. „Türme gebaut“ 11.8 px",
+   "small. „Upgrades gekauft“ 11.8 px",
+   "small. „Fähigkeiten genutzt“ 11.8 px",
+   "small. „Türme verkauft“ 11.8 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-quer/13b-sieg-fertig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.8 px",
+   "small. „Dauer“ 11.8 px",
+   "small. „Leben übrig“ 11.8 px",
+   "small. „Schichten geplatzt“ 11.8 px",
+   "small. „Verdient“ 11.8 px",
+   "small. „Ausgegeben“ 11.8 px",
+   "small. „Türme gebaut“ 11.8 px",
+   "small. „Upgrades gekauft“ 11.8 px",
+   "small. „Fähigkeiten genutzt“ 11.8 px",
+   "small. „Türme verkauft“ 11.8 px",
+   "span. „Tabelle“ 11.8 px",
+   "p.lvl-kicker „Aufgestiegen“ 13.3 px",
+   "b. „Karte Lianenwerk-Hof“ 12.1 px",
+   "small. „NEU“ 10.3 px",
+   "b. „Turm Armbrust-Veteran“ 12.1 px",
+   "b. „Modus Schwer“ 12.1 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (18 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-quer/15-levelup": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.8 px",
+   "small. „Dauer“ 11.8 px",
+   "small. „Leben übrig“ 11.8 px",
+   "small. „Schichten geplatzt“ 11.8 px",
+   "small. „Verdient“ 11.8 px",
+   "small. „Ausgegeben“ 11.8 px",
+   "small. „Türme gebaut“ 11.8 px",
+   "small. „Upgrades gekauft“ 11.8 px",
+   "small. „Fähigkeiten genutzt“ 11.8 px",
+   "small. „Türme verkauft“ 11.8 px",
+   "span. „Tabelle“ 11.8 px",
+   "p.lvl-kicker „Aufgestiegen“ 13.3 px",
+   "b. „Karte Lianenwerk-Hof“ 12.1 px",
+   "small. „NEU“ 10.3 px",
+   "b. „Turm Armbrust-Veteran“ 12.1 px",
+   "b. „Modus Schwer“ 12.1 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (18 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-safari/18-profil": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 122",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 122",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 122"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px",
+   "small. „Beste Runde“ 11.2 px",
+   "small. „Bosse besiegt“ 11.2 px",
+   "small. „Spielzeit“ 11.2 px",
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 122",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 122",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 122"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px",
+   "small. „Beste Runde“ 11.2 px",
+   "small. „Bosse besiegt“ 11.2 px",
+   "small. „Spielzeit“ 11.2 px",
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/18-profil": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 122",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 122",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 122"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px",
+   "small. „Beste Runde“ 11.2 px",
+   "small. „Bosse besiegt“ 11.2 px",
+   "small. „Spielzeit“ 11.2 px",
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 122",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 122",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 122"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px",
+   "small. „Beste Runde“ 11.2 px",
+   "small. „Bosse besiegt“ 11.2 px",
+   "small. „Spielzeit“ 11.2 px",
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "p.co-privacy „Ohne Konto: Der Server ken“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (17 px)"
+  ]
+ },
+ "ipad-hoch-app/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "p.co-privacy „Ohne Konto: Der Server ken“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (17 px)"
+  ]
+ },
+ "ipad-hoch-safari/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 36×36"
+  ],
+  "schrift": [
+   "small. „Einladungscode“ 11.2 px",
+   "span. „Code kopieren“ 12.6 px",
+   "span. „Link teilen“ 12.6 px",
+   "small. „(du)“ 12.8 px",
+   "span. „Host“ 11.2 px",
+   "span. „14 ms“ 11.2 px",
+   "span. „Bereit“ 11.2 px",
+   "span. „1 ms“ 11.2 px",
+   "span. „Karte“ 11.9 px",
+   "span. „Modus“ 11.9 px",
+   "span. „Beute“ 11.9 px",
+   "small. „Bananen gehen an den Besit“ 11.7 px",
+   "p.lb-note „60 Runden · 150 Leben · 65“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Starten“ 1.46:1 (20 px)"
+  ]
+ },
+ "ipad-hoch-app/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 36×36"
+  ],
+  "schrift": [
+   "small. „Einladungscode“ 11.2 px",
+   "span. „Code kopieren“ 12.6 px",
+   "span. „Link teilen“ 12.6 px",
+   "small. „(du)“ 12.8 px",
+   "span. „Host“ 11.2 px",
+   "span. „28 ms“ 11.2 px",
+   "span. „Bereit“ 11.2 px",
+   "span. „3 ms“ 11.2 px",
+   "span. „Karte“ 11.9 px",
+   "span. „Modus“ 11.9 px",
+   "span. „Beute“ 11.9 px",
+   "small. „Bananen gehen an den Besit“ 11.7 px",
+   "p.lb-note „60 Runden · 150 Leben · 65“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Starten“ 1.46:1 (20 px)"
+  ]
+ },
+ "ipad-quer/14-niederlage": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.8 px",
+   "small. „Dauer“ 11.8 px",
+   "small. „Leben übrig“ 11.8 px",
+   "small. „Schichten geplatzt“ 11.8 px",
+   "small. „Verdient“ 11.8 px",
+   "small. „Ausgegeben“ 11.8 px",
+   "small. „Türme gebaut“ 11.8 px",
+   "small. „Upgrades gekauft“ 11.8 px",
+   "small. „Fähigkeiten genutzt“ 11.8 px",
+   "small. „Türme verkauft“ 11.8 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-safari/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-hoch-app/21-koop-partie": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Schleuder-Späher“ 11.2 px",
+   "span.wb-name „Dornenwerfer“ 11.2 px",
+   "span.wb-name „Raketen-Pavian“ 11.2 px",
+   "span.wb-name „Frost-Kühler“ 11.2 px",
+   "span.wb-name „Funken-Ingenieur“ 11.2 px",
+   "span.wb-name „Armbrust-Veteran“ 11.2 px",
+   "span.wb-name „Bananenplantage“ 11.2 px",
+   "span.wb-name „Kettenpeitscher“ 11.2 px",
+   "span.wb-name „Harz-Sammler“ 11.2 px",
+   "span.wb-name „Kanu-Harpunier“ 11.2 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 11.2 px",
+   "span. „Level 13“ 10.0 px",
+   "span.wb-name „Flammen-Schmied“ 11.2 px",
+   "span. „Level 15“ 10.0 px",
+   "span.wb-name „Radar-Schimpanse“ 11.2 px",
+   "span. „Level 17“ 10.0 px",
+   "span.wb-name „Lianen-Druide“ 11.2 px",
+   "span. „Level 19“ 10.0 px",
+   "span.wb-name „Minen-Legger“ 11.2 px",
+   "span. „Level 21“ 10.0 px",
+   "span.wb-name „Sägeblatt-Werfer“ 11.2 px",
+   "span. „Level 23“ 10.0 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 11.2 px",
+   "span.wb-name „Tesla-Orang“ 11.2 px",
+   "span. „Level 27“ 10.0 px",
+   "span.wb-tag „von Anfang an“ 11.5 px",
+   "h4. „A · Präzision“ 13.3 px",
+   "span.wb-up-n „1“ 11.8 px",
+   "b. „Spitze Kiesel“ 13.0 px",
+   "span. „Geschliffene Kiesel durchs“ 11.5 px",
+   "span.wb-up-p „120“ 11.8 px",
+   "span.wb-up-n „2“ 11.8 px",
+   "b. „Zielfernrohr“ 13.0 px",
+   "span. „Ein Fernrohr aus Flascheng“ 11.5 px",
+   "h4. „B · Tempo“ 13.3 px",
+   "b. „Gummiband-Spanner“ 13.0 px",
+   "span. „Straffere Gummis: +20 % Fe“ 11.5 px",
+   "span.wb-up-p „110“ 11.8 px",
+   "b. „Schnellladen“ 13.0 px",
+   "h4. „C · Erkennung“ 13.3 px",
+   "b. „Bessere Brille“ 13.0 px",
+   "span. „+0,4 Reichweite, Kiesel fl“ 11.5 px",
+   "span.wb-up-p „135“ 11.8 px",
+   "b. „Infrarotlinse“ 13.0 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (29 px)"
+  ]
+ },
+ "desktop-1920/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (32 px)"
+  ]
+ },
+ "desktop-1440/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (22 px)",
+   "span. „Wirklich löschen“ 2.27:1 (22 px)"
+  ]
+ },
+ "desktop-1920/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (24 px)",
+   "span. „Wirklich löschen“ 2.27:1 (24 px)"
+  ]
+ },
+ "desktop-1440/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1920/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Los geht's“ 1.46:1 (22 px)"
+  ]
+ },
+ "desktop-1920/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Los geht's“ 1.46:1 (24 px)"
+  ]
+ },
+ "desktop-1440/05-partie-vor-start": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)"
+  ]
+ },
+ "desktop-1440/05b-kurzinfo": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)"
+  ]
+ },
+ "desktop-1920/05-partie-vor-start": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)"
+  ]
+ },
+ "desktop-1440/07-platzieren-gueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)"
+  ]
+ },
+ "desktop-1440/07b-platzieren-ungueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)"
+  ]
+ },
+ "desktop-1920/05b-kurzinfo": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)"
+  ]
+ },
+ "desktop-1920/07-platzieren-gueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)"
+  ]
+ },
+ "desktop-1920/07b-platzieren-ungueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)"
+  ]
+ },
+ "desktop-1440/08-runde-laeuft": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „×1“ 1.58:1 (23 px)"
+  ]
+ },
+ "desktop-1440/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Weiter“ 1.46:1 (22 px)"
+  ]
+ },
+ "desktop-1920/08-runde-laeuft": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „×1“ 1.58:1 (26 px)"
+  ]
+ },
+ "ipad-quer/18-profil": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 138 > 128",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 147 > 128",
+   "span.pf-seal-map „Regenwald-Terrassen“ 132 > 128"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.8 px",
+   "small. „Siege“ 11.8 px",
+   "small. „Niederlagen“ 11.8 px",
+   "small. „Geplatzte Schichten“ 11.8 px",
+   "small. „Meistgenutzter Turm“ 11.8 px",
+   "small. „Lieblingskarte“ 11.8 px",
+   "small. „Beste Runde“ 11.8 px",
+   "small. „Bosse besiegt“ 11.8 px",
+   "small. „Spielzeit“ 11.8 px",
+   "small. „Erstes Spiel“ 11.8 px",
+   "span.pf-seal-map „Wurzelpfad“ 13.6 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 13.6 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 13.6 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 13.6 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 13.6 px",
+   "span.pf-seal-map „Algen-Lagune“ 13.6 px",
+   "span.pf-seal-map „Tempel der Kabel“ 13.6 px",
+   "span.pf-seal-map „Ab Level 13“ 13.6 px",
+   "span.pf-seal-map „Ab Level 15“ 13.6 px",
+   "span.pf-seal-map „Ab Level 18“ 13.6 px",
+   "span.pf-seal-map „Ab Level 21“ 13.6 px",
+   "span.pf-seal-map „Ab Level 24“ 13.6 px",
+   "span.pf-seal-map „Ab Level 27“ 13.6 px",
+   "span.pf-seal-map „Ab Level 30“ 13.6 px",
+   "span.pf-seal-map „Ab Level 33“ 13.6 px",
+   "span.pf-seal-map „Ab Level 36“ 13.6 px",
+   "span.pf-seal-map „Ab Level 39“ 13.6 px",
+   "span.pf-seal-map „Ab Level 42“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Weiter“ 1.46:1 (24 px)"
+  ]
+ },
+ "ipad-quer/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 138 > 128",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 147 > 128",
+   "span.pf-seal-map „Regenwald-Terrassen“ 132 > 128"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.8 px",
+   "small. „Siege“ 11.8 px",
+   "small. „Niederlagen“ 11.8 px",
+   "small. „Geplatzte Schichten“ 11.8 px",
+   "small. „Meistgenutzter Turm“ 11.8 px",
+   "small. „Lieblingskarte“ 11.8 px",
+   "small. „Beste Runde“ 11.8 px",
+   "small. „Bosse besiegt“ 11.8 px",
+   "small. „Spielzeit“ 11.8 px",
+   "small. „Erstes Spiel“ 11.8 px",
+   "span.pf-seal-map „Wurzelpfad“ 13.6 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 13.6 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 13.6 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 13.6 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 13.6 px",
+   "span.pf-seal-map „Algen-Lagune“ 13.6 px",
+   "span.pf-seal-map „Tempel der Kabel“ 13.6 px",
+   "span.pf-seal-map „Ab Level 13“ 13.6 px",
+   "span.pf-seal-map „Ab Level 15“ 13.6 px",
+   "span.pf-seal-map „Ab Level 18“ 13.6 px",
+   "span.pf-seal-map „Ab Level 21“ 13.6 px",
+   "span.pf-seal-map „Ab Level 24“ 13.6 px",
+   "span.pf-seal-map „Ab Level 27“ 13.6 px",
+   "span.pf-seal-map „Ab Level 30“ 13.6 px",
+   "span.pf-seal-map „Ab Level 33“ 13.6 px",
+   "span.pf-seal-map „Ab Level 36“ 13.6 px",
+   "span.pf-seal-map „Ab Level 39“ 13.6 px",
+   "span.pf-seal-map „Ab Level 42“ 13.6 px",
+   "span.pf-seal-map „Ab Level 45“ 13.6 px",
+   "span.pf-seal-map „Ab Level 48“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/06-panel-stufe-0": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Erster“ 13.0 px",
+   "span. „Letzter“ 13.0 px",
+   "span. „Stärkster“ 13.0 px",
+   "span. „Nächster“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)",
+   "b.tp-path-id „A“ 1.88:1 (15 px)",
+   "b.tp-path-id „B“ 2.75:1 (15 px)",
+   "b.tp-path-id „C“ 4.13:1 (15 px)",
+   "b. „A1“ 1.88:1 (16 px)",
+   "span. „2“ 3.77:1 (16 px)"
+  ]
+ },
+ "ipad-quer/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "p.co-privacy „Ohne Konto: Der Server ken“ 13.3 px"
+  ],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (18 px)"
+  ]
+ },
+ "desktop-1920/06-panel-stufe-0": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)",
+   "b.tp-path-id „A“ 1.88:1 (17 px)",
+   "b.tp-path-id „B“ 2.75:1 (17 px)",
+   "b.tp-path-id „C“ 4.13:1 (17 px)",
+   "b. „A1“ 1.88:1 (18 px)",
+   "span. „2“ 3.77:1 (18 px)"
+  ]
+ },
+ "ipad-quer/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 38×38"
+  ],
+  "schrift": [
+   "small. „Einladungscode“ 11.8 px",
+   "span. „Code kopieren“ 13.3 px",
+   "span. „Link teilen“ 13.3 px",
+   "small. „(du)“ 13.5 px",
+   "span. „Host“ 11.8 px",
+   "span. „42 ms“ 11.8 px",
+   "span. „Bereit“ 11.8 px",
+   "span. „1 ms“ 11.8 px",
+   "span. „Karte“ 12.5 px",
+   "span. „Modus“ 12.5 px",
+   "span. „Beute“ 12.5 px",
+   "small. „Bananen gehen an den Besit“ 12.3 px",
+   "p.lb-note „60 Runden · 150 Leben · 65“ 12.5 px"
+  ],
+  "kontrast": [
+   "span. „Starten“ 1.46:1 (21 px)"
+  ]
+ },
+ "desktop-1440/06b-panel-zwei-pfade": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Erster“ 13.0 px",
+   "span. „Letzter“ 13.0 px",
+   "span. „Stärkster“ 13.0 px",
+   "span. „Nächster“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)",
+   "b.tp-path-id „A“ 1.88:1 (15 px)",
+   "b.tp-path-id „B“ 2.75:1 (15 px)",
+   "b.tp-path-id „C“ 4.13:1 (15 px)",
+   "b. „A3“ 1.88:1 (16 px)",
+   "span. „1“ 3.77:1 (16 px)"
+  ]
+ },
+ "desktop-1440/06c-panel-regel": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Erster“ 13.0 px",
+   "span. „Letzter“ 13.0 px",
+   "span. „Stärkster“ 13.0 px",
+   "span. „Nächster“ 13.0 px",
+   "span.tp-unlock „Schaltet Fähigkeit frei“ 13.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)",
+   "b.tp-path-id „A“ 1.88:1 (15 px)",
+   "b.tp-path-id „B“ 2.75:1 (15 px)",
+   "b.tp-path-id „C“ 4.13:1 (15 px)",
+   "b. „A4“ 1.88:1 (16 px)",
+   "span. „4“ 3.77:1 (16 px)",
+   "span. „1“ 3.77:1 (16 px)",
+   "span. „0“ 3.77:1 (16 px)"
+  ]
+ },
+ "desktop-1920/06b-panel-zwei-pfade": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)",
+   "b.tp-path-id „A“ 1.88:1 (17 px)",
+   "b.tp-path-id „B“ 2.75:1 (17 px)",
+   "b.tp-path-id „C“ 4.13:1 (17 px)",
+   "b. „A4“ 1.88:1 (18 px)",
+   "span. „4“ 3.77:1 (18 px)",
+   "span. „1“ 3.77:1 (18 px)",
+   "span. „0“ 3.77:1 (18 px)"
+  ]
+ },
+ "ipad-quer/21-koop-partie": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 81 > 74",
+   "span. „Bananen senden“ 59 > 1",
+   "span. „Chat“ 32 > 1"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span.pl-name „Mango (du)“ 12.5 px",
+   "b.pl-kerne „650“ 12.5 px",
+   "span.pl-ping „25 ms“ 10.3 px",
+   "span.pl-name „Kiwi“ 12.5 px",
+   "span.pl-ping „7 ms“ 10.3 px",
+   "span. „Fernkampf“ 9.1 px",
+   "b. „Level 13“ 12.1 px",
+   "small. „Drohnen-Schwarmmeister“ 9.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (19 px)",
+   "small. „Drohnen-Schwarmmeister“ 2.15:1 (10 px)"
+  ]
+ },
+ "desktop-1440/06d-panel-stufe-5": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 59 > 55"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "kbd. „1“ 12.6 px",
+   "span. „Erster“ 13.0 px",
+   "span. „Letzter“ 13.0 px",
+   "span. „Stärkster“ 13.0 px",
+   "span. „Nächster“ 13.0 px",
+   "small.ab-cd „bereit“ 13.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)",
+   "b.tp-path-id „A“ 1.88:1 (15 px)",
+   "b.tp-path-id „B“ 2.75:1 (15 px)",
+   "b.tp-path-id „C“ 4.13:1 (15 px)",
+   "b. „A5“ 1.88:1 (16 px)",
+   "span. „2“ 3.77:1 (16 px)",
+   "span. „nein“ 3.77:1 (16 px)",
+   "span. „aus“ 3.77:1 (16 px)"
+  ]
+ },
+ "desktop-1920/06c-panel-regel": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 66 > 62"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)",
+   "b.tp-path-id „A“ 1.88:1 (17 px)",
+   "b.tp-path-id „B“ 2.75:1 (17 px)",
+   "b.tp-path-id „C“ 4.13:1 (17 px)",
+   "b. „A5“ 1.88:1 (18 px)",
+   "span. „2“ 3.77:1 (18 px)",
+   "span. „nein“ 3.77:1 (18 px)",
+   "span. „aus“ 3.77:1 (18 px)"
+  ]
+ },
+ "desktop-1440/09-faehigkeit-bereit": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 59 > 55"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd. „1“ 12.6 px",
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)"
+  ]
+ },
+ "handy-quer-844/01-hauptmenue": {
+  "ueberlauf": [
+   "nav.mm-nav „Hauptmenü“ 293 > 266"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 10.9 px",
+   "p.mmr-bubble.show „Meine Brille? Die ist für “ 12.0 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (19 px)"
+  ]
+ },
+ "desktop-1920/06d-panel-stufe-5": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 66 > 62"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)",
+   "b.tp-path-id „A“ 1.88:1 (17 px)",
+   "b.tp-path-id „B“ 2.75:1 (17 px)",
+   "b.tp-path-id „C“ 4.13:1 (17 px)"
+  ]
+ },
+ "handy-quer-844/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Türme, Ballons, Umwelt.“ 11.9 px",
+   "span. „Knöpfe, Menüs, Kauf und Ve“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/06e-panel-zu-teuer-oder-frei": {
+  "ueberlauf": [
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 59 > 55"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Natur“ 43×43",
+   "button.bb-tab „Unterstützung“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "kbd. „1“ 12.6 px",
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "kbd.bb-key „T“ 11.7 px",
+   "kbd.bb-key „Y“ 11.7 px",
+   "kbd.bb-key „U“ 11.7 px",
+   "span. „Erster“ 13.0 px",
+   "span. „Letzter“ 13.0 px",
+   "span. „Stärkster“ 13.0 px",
+   "span. „Nächster“ 13.0 px"
+  ],
+  "kontrast": [
+   "b.tp-path-id „A“ 1.88:1 (15 px)",
+   "b.tp-path-id „B“ 2.75:1 (15 px)",
+   "b.tp-path-id „C“ 4.13:1 (15 px)",
+   "b. „A1“ 1.88:1 (16 px)",
+   "span. „2“ 3.77:1 (16 px)"
+  ]
+ },
+ "handy-quer-844/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Auto senkt die Auflösung, “ 11.9 px",
+   "span. „Weniger Wackeln, Partikel “ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/09-faehigkeit-bereit": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 66 > 62"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)"
+  ]
+ },
+ "handy-quer-844/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Ziehen: aus der Leiste auf“ 11.9 px",
+   "span. „Bestätigen heißt: ein zwei“ 11.9 px",
+   "span. „Kurz beim Bauen, Upgraden “ 11.9 px",
+   "span. „Bananen der Plantage lasse“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Zeichen an Reichweitenkrei“ 11.9 px",
+   "span. „Kräftige Reichweitenkreise“ 11.9 px",
+   "span. „Punkte über jedem Ballon z“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Neue Partien starten die n“ 11.9 px",
+   "span. „Aus: Jede Partie beginnt m“ 11.9 px",
+   "span. „Sprüche, Ansagen und einma“ 11.9 px",
+   "span. „46 Hinweise schon gesehen.“ 11.9 px",
+   "span. „Startet das Tutorial auf D“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/06e-panel-zu-teuer-oder-frei": {
+  "ueberlauf": [
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 66 > 62"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Natur“ 46×48",
+   "button.bb-tab „Unterstützung“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "kbd.bb-key „T“ 13.0 px",
+   "kbd.bb-key „Y“ 13.0 px",
+   "kbd.bb-key „U“ 13.0 px"
+  ],
+  "kontrast": [
+   "b.tp-path-id „A“ 1.88:1 (17 px)",
+   "b.tp-path-id „B“ 2.75:1 (17 px)",
+   "b.tp-path-id „C“ 4.13:1 (17 px)",
+   "b. „A1“ 1.88:1 (18 px)",
+   "span. „2“ 3.77:1 (18 px)"
+  ]
+ },
+ "handy-quer-844/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (17 px)",
+   "span. „Wirklich löschen“ 2.27:1 (17 px)"
+  ]
+ },
+ "handy-quer-844/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.ms-diff.d1 „Anfänger“ 12.9 px",
+   "span.ms-theme „Dschungel“ 12.9 px",
+   "span.ms-theme „Dschungel + Fluss“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Los geht's“ 1.46:1 (17 px)"
+  ]
+ },
+ "desktop-1440/13-sieg": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (22 px)"
+  ]
+ },
+ "handy-quer-844/05-partie-vor-start": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Neue Karte, neues Glück. S“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-844/07-platzieren-gueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Neue Karte, neues Glück. S“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "desktop-1440/13b-sieg-fertig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „NEU“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (22 px)",
+   "small. „NEU“ 2.94:1 (13 px)",
+   "span. „Weiter“ 1.46:1 (22 px)"
+  ]
+ },
+ "desktop-1920/13-sieg": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (24 px)"
+  ]
+ },
+ "handy-quer-844/07b-platzieren-ungueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Neue Karte, neues Glück. S“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "desktop-1440/15-levelup": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „NEU“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (22 px)",
+   "small. „NEU“ 2.94:1 (13 px)",
+   "span. „Weiter“ 1.46:1 (22 px)"
+  ]
+ },
+ "desktop-1920/13b-sieg-fertig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (24 px)",
+   "small. „NEU“ 2.94:1 (14 px)",
+   "span. „Weiter“ 1.46:1 (24 px)"
+  ]
+ },
+ "desktop-1920/15-levelup": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (24 px)",
+   "small. „NEU“ 2.94:1 (14 px)",
+   "span. „Weiter“ 1.46:1 (24 px)"
+  ]
+ },
+ "handy-quer-844/08-runde-laeuft": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „×1“ 1.58:1 (18 px)"
+  ]
+ },
+ "handy-quer-844/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "desktop-1440/14-niederlage": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (22 px)"
+  ]
+ },
+ "handy-quer-844/06-panel-stufe-0": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Ich hab Tee aufgesetzt. Bi“ 12.6 px",
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Spitze Kiesel“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Gummiband-Spanner“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "desktop-1440/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Schleuder-Späher“ 13.7 px",
+   "span.wb-name „Dornenwerfer“ 13.7 px",
+   "span.wb-name „Raketen-Pavian“ 13.7 px",
+   "span.wb-name „Frost-Kühler“ 13.7 px",
+   "span.wb-name „Funken-Ingenieur“ 13.7 px",
+   "span.wb-name „Armbrust-Veteran“ 13.7 px",
+   "span.wb-name „Bananenplantage“ 13.7 px",
+   "span.wb-name „Kettenpeitscher“ 13.7 px",
+   "span.wb-name „Harz-Sammler“ 13.7 px",
+   "span.wb-name „Kanu-Harpunier“ 13.7 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 13.7 px",
+   "span. „Level 13“ 12.2 px",
+   "span.wb-name „Flammen-Schmied“ 13.7 px",
+   "span. „Level 15“ 12.2 px",
+   "span.wb-name „Radar-Schimpanse“ 13.7 px",
+   "span. „Level 17“ 12.2 px",
+   "span.wb-name „Lianen-Druide“ 13.7 px",
+   "span. „Level 19“ 12.2 px",
+   "span.wb-name „Minen-Legger“ 13.7 px",
+   "span. „Level 21“ 12.2 px",
+   "span.wb-name „Sägeblatt-Werfer“ 13.7 px",
+   "span. „Level 23“ 12.2 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 13.7 px",
+   "span.wb-name „Tesla-Orang“ 13.7 px",
+   "span. „Level 27“ 12.2 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/14-niederlage": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (24 px)"
+  ]
+ },
+ "handy-quer-844/06b-panel-zwei-pfade": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Hartkern-Munition“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Trommelmagazin“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-844/06c-panel-regel": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Doppelschleuder“ 13.3 px",
+   "span.tp-unlock „Schaltet Fähigkeit frei“ 10.5 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "desktop-1920/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Level 13“ 13.6 px",
+   "span. „Level 15“ 13.6 px",
+   "span. „Level 17“ 13.6 px",
+   "span. „Level 19“ 13.6 px",
+   "span. „Level 21“ 13.6 px",
+   "span. „Level 23“ 13.6 px",
+   "span. „Level 25“ 13.6 px",
+   "span. „Level 27“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/06d-panel-stufe-5": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Nochmal klicken zum Kaufen“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-844/09-faehigkeit-bereit": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-844/06e-panel-zu-teuer-oder-frei": {
+  "ueberlauf": [
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px",
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Spitze Kiesel“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Gummiband-Spanner“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-844/13-sieg": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "span. „Überspringen“ 13.3 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)"
+  ]
+ },
+ "handy-quer-844/13b-sieg-fertig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "p.lvl-kicker „Aufgestiegen“ 12.6 px",
+   "b. „Karte Lianenwerk-Hof“ 11.5 px",
+   "small. „NEU“ 9.8 px",
+   "b. „Turm Armbrust-Veteran“ 11.5 px",
+   "b. „Modus Schwer“ 11.5 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-844/15-levelup": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "p.lvl-kicker „Aufgestiegen“ 12.6 px",
+   "b. „Karte Lianenwerk-Hof“ 11.5 px",
+   "small. „NEU“ 9.8 px",
+   "b. „Turm Armbrust-Veteran“ 11.5 px",
+   "b. „Modus Schwer“ 11.5 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "desktop-1440/18-profil": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 168 > 157",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 179 > 157",
+   "span.pf-seal-map „Regenwald-Terrassen“ 162 > 157"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 168 > 157",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 179 > 157",
+   "span.pf-seal-map „Regenwald-Terrassen“ 162 > 157"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/14-niederlage": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)"
+  ]
+ },
+ "desktop-1440/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (22 px)"
+  ]
+ },
+ "desktop-1920/18-profil": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 187 > 175",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 199 > 175",
+   "span.pf-seal-map „Regenwald-Terrassen“ 180 > 175"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 187 > 175",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 199 > 175",
+   "span.pf-seal-map „Regenwald-Terrassen“ 180 > 175"
+  ],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "desktop-1440/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 47×47"
+  ],
+  "schrift": [],
+  "kontrast": [
+   "span. „Starten“ 1.46:1 (25 px)"
+  ]
+ },
+ "desktop-1920/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (24 px)"
+  ]
+ },
+ "desktop-1440/21-koop-partie": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 98 > 91",
+   "span. „Bananen senden“ 72 > 1",
+   "span. „Chat“ 39 > 1"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 43×43",
+   "button.bb-tab „Technik“ 43×43",
+   "button.bb-tab „Explosiv“ 43×43",
+   "button.bb-tab „Elemente“ 43×43",
+   "button.bb-tab „Wirtschaft“ 43×43"
+  ],
+  "schrift": [
+   "span.pl-ping „19 ms“ 12.6 px",
+   "span.pl-ping „4 ms“ 12.6 px",
+   "kbd.bb-key „Q“ 11.7 px",
+   "kbd.bb-key „W“ 11.7 px",
+   "kbd.bb-key „E“ 11.7 px",
+   "kbd.bb-key „R“ 11.7 px",
+   "small. „Drohnen-Schwarmmeister“ 11.9 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (23 px)",
+   "small. „Drohnen-Schwarmmeister“ 2.15:1 (12 px)"
+  ]
+ },
+ "desktop-1920/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Starten“ 1.46:1 (28 px)"
+  ]
+ },
+ "handy-quer-932/01-hauptmenue": {
+  "ueberlauf": [
+   "nav.mm-nav „Hauptmenü“ 293 > 266"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 10.9 px",
+   "p.mmr-bubble.show „Meine Brille? Die ist für “ 12.0 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (19 px)"
+  ]
+ },
+ "handy-quer-932/12-einstellungen-1": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Türme, Ballons, Umwelt.“ 11.9 px",
+   "span. „Knöpfe, Menüs, Kauf und Ve“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Auto senkt die Auflösung, “ 11.9 px",
+   "span. „Weniger Wackeln, Partikel “ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Ziehen: aus der Leiste auf“ 11.9 px",
+   "span. „Bestätigen heißt: ein zwei“ 11.9 px",
+   "span. „Kurz beim Bauen, Upgraden “ 11.9 px",
+   "span. „Bananen der Plantage lasse“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/21-koop-partie": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 109 > 102",
+   "span. „Bananen senden“ 80 > 1",
+   "span. „Chat“ 43 > 1"
+  ],
+  "tippflaeche": [
+   "button.bb-tab.on „Fernkampf“ 46×48",
+   "button.bb-tab „Technik“ 46×48",
+   "button.bb-tab „Explosiv“ 46×48",
+   "button.bb-tab „Elemente“ 46×48",
+   "button.bb-tab „Wirtschaft“ 46×48"
+  ],
+  "schrift": [
+   "kbd.bb-key „Q“ 13.0 px",
+   "kbd.bb-key „W“ 13.0 px",
+   "kbd.bb-key „E“ 13.0 px",
+   "kbd.bb-key „R“ 13.0 px",
+   "small. „Drohnen-Schwarmmeister“ 13.2 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (26 px)",
+   "small. „Drohnen-Schwarmmeister“ 2.15:1 (13 px)"
+  ]
+ },
+ "handy-quer-932/12-einstellungen-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Zeichen an Reichweitenkrei“ 11.9 px",
+   "span. „Kräftige Reichweitenkreise“ 11.9 px",
+   "span. „Punkte über jedem Ballon z“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Neue Partien starten die n“ 11.9 px",
+   "span. „Aus: Jede Partie beginnt m“ 11.9 px",
+   "span. „Sprüche, Ansagen und einma“ 11.9 px",
+   "span. „46 Hinweise schon gesehen.“ 11.9 px",
+   "span. „Startet das Tutorial auf D“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/12-einstellungen-6": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Alles löschen“ 2.27:1 (17 px)",
+   "span. „Wirklich löschen“ 2.27:1 (17 px)"
+  ]
+ },
+ "handy-hoch/01-hauptmenue": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Level 12“ 10.9 px",
+   "p.mmr-bubble.show „Heute schon einen Turm uma“ 13.7 px",
+   "p.mm-foot „Version 0.1.0 · ohne Konto“ 11.9 px"
+  ],
+  "kontrast": [
+   "span. „Spielen“ 1.46:1 (22 px)"
+  ]
+ },
+ "handy-quer-932/02-kartenwahl": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.ms-diff.d1 „Anfänger“ 12.9 px",
+   "span.ms-theme „Dschungel“ 12.9 px",
+   "span.ms-theme „Dschungel + Fluss“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-hoch/05-bitte-drehen": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/03-schwierigkeit": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-932/04-karten-intro": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Los geht's“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-932/05-partie-vor-start": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Los geht's! Erst bauen, da“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-932/07-platzieren-gueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Los geht's! Erst bauen, da“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-932/07b-platzieren-ungueltig": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Los geht's! Erst bauen, da“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-932/08-runde-laeuft": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „×1“ 1.58:1 (18 px)"
+  ]
+ },
+ "handy-quer-844/18-profil": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 124",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 124",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 124"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/11-pause": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": [
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-844/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "p.co-privacy „Ohne Konto: Der Server ken“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-932/06-panel-stufe-0": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Der Herzbaum zählt auf dic“ 12.6 px",
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Spitze Kiesel“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Gummiband-Spanner“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px",
+   "span.tp-up-name „Bessere Brille“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-844/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 36×36"
+  ],
+  "schrift": [
+   "small. „Einladungscode“ 11.2 px",
+   "span. „Code kopieren“ 12.6 px",
+   "span. „Link teilen“ 12.6 px",
+   "small. „(du)“ 12.8 px",
+   "span. „Host“ 11.2 px",
+   "span. „9 ms“ 11.2 px",
+   "span. „Bereit“ 11.2 px",
+   "span. „2 ms“ 11.2 px",
+   "span. „Karte“ 11.9 px",
+   "span. „Modus“ 11.9 px",
+   "span. „Beute“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/21-koop-partie": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "span. „Bananen senden“ 56 > 1",
+   "span. „Chat“ 30 > 1"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "b.pl-kerne „650“ 11.9 px",
+   "p. „Mit dem Ping-Marker zeigt “ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „220“ 13.3 px",
+   "b. „300“ 13.3 px",
+   "b. „380“ 13.3 px",
+   "b. „430“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-932/06b-panel-zwei-pfade": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Hartkern-Munition“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Trommelmagazin“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-932/06c-panel-regel": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Doppelschleuder“ 13.3 px",
+   "span.tp-unlock „Schaltet Fähigkeit frei“ 10.5 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-932/06d-panel-stufe-5": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Nochmal klicken zum Kaufen“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)",
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-932/09-faehigkeit-bereit": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "handy-quer-932/06e-panel-zu-teuer-oder-frei": {
+  "ueberlauf": [
+   "button.btn.abil „Sperrfeuer – Schleuder-Spä“ 45 > 42"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Fernkampf“ 8.7 px",
+   "b. „185“ 13.3 px",
+   "b. „255“ 13.3 px",
+   "b. „325“ 13.3 px",
+   "b. „440“ 13.3 px",
+   "p. „Günstiger Allrounder für d“ 11.9 px",
+   "span. „Erster“ 10.1 px",
+   "span. „Letzter“ 10.1 px",
+   "span. „Stärkster“ 10.1 px",
+   "span. „Nächster“ 10.1 px",
+   "b.tp-path-id „A“ 11.9 px",
+   "span. „Präzision“ 12.6 px",
+   "span.tp-up-name „Spitze Kiesel“ 13.3 px",
+   "b.tp-path-id „B“ 11.9 px",
+   "span. „Tempo“ 12.6 px",
+   "span.tp-up-name „Gummiband-Spanner“ 13.3 px",
+   "b.tp-path-id „C“ 11.9 px",
+   "span. „Erkennung“ 12.6 px",
+   "span.tp-up-name „Bessere Brille“ 13.3 px"
+  ],
+  "kontrast": [
+   "b.tp-path-id „A“ 1.88:1 (12 px)",
+   "b.tp-path-id „B“ 2.75:1 (12 px)",
+   "b.tp-path-id „C“ 4.13:1 (12 px)"
+  ]
+ },
+ "handy-quer-932/13-sieg": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "span. „Überspringen“ 13.3 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)"
+  ]
+ },
+ "handy-quer-932/13b-sieg-fertig": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "p.lvl-kicker „Aufgestiegen“ 12.6 px",
+   "b. „Karte Lianenwerk-Hof“ 11.5 px",
+   "small. „NEU“ 9.8 px",
+   "b. „Turm Armbrust-Veteran“ 11.5 px",
+   "b. „Modus Schwer“ 11.5 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-932/15-levelup": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "p.lvl-kicker „Aufgestiegen“ 12.6 px",
+   "b. „Karte Lianenwerk-Hof“ 11.5 px",
+   "small. „NEU“ 9.8 px",
+   "b. „Turm Armbrust-Veteran“ 11.5 px",
+   "b. „Modus Schwer“ 11.5 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)",
+   "small. „NEU“ 2.94:1 (10 px)",
+   "span. „Weiter“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-932/14-niederlage": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Erreichte Runde“ 11.2 px",
+   "small. „Dauer“ 11.2 px",
+   "small. „Leben übrig“ 11.2 px",
+   "small. „Schichten geplatzt“ 11.2 px",
+   "small. „Verdient“ 11.2 px",
+   "small. „Ausgegeben“ 11.2 px"
+  ],
+  "kontrast": [
+   "span. „Nochmal“ 1.46:1 (14 px)"
+  ]
+ },
+ "handy-quer-932/16-werkbuch-tuerme": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/18-profil": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Partien“ 11.2 px",
+   "small. „Siege“ 11.2 px",
+   "small. „Niederlagen“ 11.2 px",
+   "small. „Geplatzte Schichten“ 11.2 px",
+   "small. „Meistgenutzter Turm“ 11.2 px",
+   "small. „Lieblingskarte“ 11.2 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/18b-profil-siegel": {
+  "ueberlauf": [
+   "span.pf-seal-map „Lichtung der Setzlinge“ 131 > 124",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 139 > 124",
+   "span.pf-seal-map „Regenwald-Terrassen“ 126 > 124"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „Beste Runde“ 11.2 px",
+   "small. „Bosse besiegt“ 11.2 px",
+   "small. „Spielzeit“ 11.2 px",
+   "small. „Erstes Spiel“ 11.2 px",
+   "span.pf-seal-map „Wurzelpfad“ 12.9 px",
+   "span.pf-seal-map „Lichtung der Setzlinge“ 12.9 px",
+   "span.pf-seal-map „Hängebrücken-Schlucht“ 12.9 px",
+   "span.pf-seal-map „Lianenwerk-Hof“ 12.9 px",
+   "span.pf-seal-map „Regenwald-Terrassen“ 12.9 px",
+   "span.pf-seal-map „Algen-Lagune“ 12.9 px",
+   "span.pf-seal-map „Tempel der Kabel“ 12.9 px",
+   "span.pf-seal-map „Ab Level 13“ 12.9 px",
+   "span.pf-seal-map „Ab Level 15“ 12.9 px",
+   "span.pf-seal-map „Ab Level 18“ 12.9 px",
+   "span.pf-seal-map „Ab Level 21“ 12.9 px",
+   "span.pf-seal-map „Ab Level 24“ 12.9 px",
+   "span.pf-seal-map „Ab Level 27“ 12.9 px",
+   "span.pf-seal-map „Ab Level 30“ 12.9 px",
+   "span.pf-seal-map „Ab Level 33“ 12.9 px",
+   "span.pf-seal-map „Ab Level 36“ 12.9 px",
+   "span.pf-seal-map „Ab Level 39“ 12.9 px",
+   "span.pf-seal-map „Ab Level 42“ 12.9 px",
+   "span.pf-seal-map „Ab Level 45“ 12.9 px",
+   "span.pf-seal-map „Ab Level 48“ 12.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/19-koop-start": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "p.co-privacy „Ohne Konto: Der Server ken“ 12.6 px"
+  ],
+  "kontrast": [
+   "span. „Raum erstellen“ 1.46:1 (17 px)"
+  ]
+ },
+ "handy-quer-932/20-koop-lobby": {
+  "ueberlauf": [],
+  "tippflaeche": [
+   "button.btn.lb-kick „Kiwi aus dem Raum entferne“ 36×36"
+  ],
+  "schrift": [
+   "small. „Einladungscode“ 11.2 px",
+   "span. „Code kopieren“ 12.6 px",
+   "span. „Link teilen“ 12.6 px",
+   "small. „(du)“ 12.8 px",
+   "span. „Host“ 11.2 px",
+   "span. „12 ms“ 11.2 px",
+   "span. „Bereit“ 11.2 px",
+   "span. „6 ms“ 11.2 px",
+   "span. „Karte“ 11.9 px",
+   "span. „Modus“ 11.9 px",
+   "span. „Beute“ 11.9 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/21-koop-partie": {
+  "ueberlauf": [
+   "button.btn.go-btn „Runde starten (Leertaste)“ 77 > 70",
+   "span. „Bananen senden“ 56 > 1",
+   "span. „Chat“ 30 > 1"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "b.pl-kerne „650“ 11.9 px",
+   "p. „Teilt die Bananen klug. We“ 12.6 px",
+   "span. „Fernkampf“ 8.7 px",
+   "b. „220“ 13.3 px",
+   "b. „300“ 13.3 px",
+   "b. „380“ 13.3 px",
+   "b. „430“ 13.3 px",
+   "b. „Level 13“ 11.5 px"
+  ],
+  "kontrast": [
+   "span.go-label „Los!“ 1.46:1 (18 px)"
+  ]
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Elfenbein“ 10.6 px",
+   "span.wb-name „Indigo“ 10.6 px",
+   "span.wb-name „Türkis“ 10.6 px",
+   "span.wb-name „Smaragd“ 10.6 px",
+   "span.wb-name „Sonnengelb“ 10.6 px",
+   "span.wb-name „Mandarine“ 10.6 px",
+   "span.wb-name „Zwilling“ 10.6 px",
+   "span.wb-name „Karmesin“ 10.6 px",
+   "span.wb-name „Gummiballon“ 10.6 px",
+   "span.wb-name „Kachelballon“ 10.6 px",
+   "span.wb-name „Glühballon“ 10.6 px",
+   "span.wb-name „Käfigballon“ 10.6 px",
+   "span.wb-name „Polsterballon“ 10.6 px",
+   "span.wb-name „Schlackeballon“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-klasse „Güteklasse 1“ 12.6 px",
+   "span. „Elfenbein“ 10.4 px",
+   "small. „1“ 8.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Elfenbein“ 10.6 px",
+   "span.wb-name „Indigo“ 10.6 px",
+   "span.wb-name „Türkis“ 10.6 px",
+   "span.wb-name „Smaragd“ 10.6 px",
+   "span.wb-name „Sonnengelb“ 10.6 px",
+   "span.wb-name „Mandarine“ 10.6 px",
+   "span.wb-name „Zwilling“ 10.6 px",
+   "span.wb-name „Karmesin“ 10.6 px",
+   "span.wb-name „Gummiballon“ 10.6 px",
+   "span.wb-name „Kachelballon“ 10.6 px",
+   "span.wb-name „Glühballon“ 10.6 px",
+   "span.wb-name „Käfigballon“ 10.6 px",
+   "span.wb-name „Polsterballon“ 10.6 px",
+   "span.wb-name „Schlackeballon“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-klasse „Güteklasse 1“ 12.6 px",
+   "span. „Elfenbein“ 10.4 px",
+   "small. „1“ 8.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Elfenbein“ 11.2 px",
+   "span.wb-name „Indigo“ 11.2 px",
+   "span.wb-name „Türkis“ 11.2 px",
+   "span.wb-name „Smaragd“ 11.2 px",
+   "span.wb-name „Sonnengelb“ 11.2 px",
+   "span.wb-name „Mandarine“ 11.2 px",
+   "span.wb-name „Zwilling“ 11.2 px",
+   "span.wb-name „Karmesin“ 11.2 px",
+   "span.wb-name „Gummiballon“ 11.2 px",
+   "span.wb-name „Kachelballon“ 11.2 px",
+   "span.wb-name „Glühballon“ 11.2 px",
+   "span.wb-name „Käfigballon“ 11.2 px",
+   "span.wb-name „Polsterballon“ 11.2 px",
+   "span.wb-name „Schlackeballon“ 11.2 px",
+   "span.wb-name „???“ 11.2 px",
+   "span.wb-klasse „Güteklasse 1“ 13.3 px",
+   "span. „Elfenbein“ 10.9 px",
+   "small. „1“ 9.1 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Torwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Der Eisenwal“ 10.6 px",
+   "span.wb-klasse „Wächter-Zeppelin 1“ 12.6 px",
+   "span. „Torwächter-Zeppelin“ 10.4 px",
+   "small. „38“ 8.6 px",
+   "i.wb-n „6×“ 9.8 px",
+   "span. „Mandarine“ 10.4 px",
+   "small. „1“ 8.6 px",
+   "span. „Sonnengelb“ 10.4 px",
+   "span. „Smaragd“ 10.4 px",
+   "span. „Türkis“ 10.4 px",
+   "span. „Indigo“ 10.4 px",
+   "span. „Elfenbein“ 10.4 px",
+   "span. „6 × Mandarine“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Torwächter-Zeppelin“ 11.2 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 11.2 px",
+   "span.wb-name „???“ 11.2 px",
+   "span.wb-name „Der Eisenwal“ 11.2 px",
+   "span.wb-klasse „Wächter-Zeppelin 1“ 13.3 px",
+   "span. „Torwächter-Zeppelin“ 10.9 px",
+   "small. „38“ 9.1 px",
+   "i.wb-n „6×“ 10.3 px",
+   "span. „Mandarine“ 10.9 px",
+   "small. „1“ 9.1 px",
+   "span. „Sonnengelb“ 10.9 px",
+   "span. „Smaragd“ 10.9 px",
+   "span. „Türkis“ 10.9 px",
+   "span. „Indigo“ 10.9 px",
+   "span. „Elfenbein“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Torwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Der Eisenwal“ 10.6 px",
+   "span.wb-klasse „Wächter-Zeppelin 1“ 12.6 px",
+   "span. „Torwächter-Zeppelin“ 10.4 px",
+   "small. „38“ 8.6 px",
+   "i.wb-n „6×“ 9.8 px",
+   "span. „Mandarine“ 10.4 px",
+   "small. „1“ 8.6 px",
+   "span. „Sonnengelb“ 10.4 px",
+   "span. „Smaragd“ 10.4 px",
+   "span. „Türkis“ 10.4 px",
+   "span. „Indigo“ 10.4 px",
+   "span. „Elfenbein“ 10.4 px",
+   "span. „6 × Mandarine“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Verlangsamt“ 10.6 px",
+   "span.wb-name „Eingefroren“ 10.6 px",
+   "span.wb-name „Brennend“ 10.6 px",
+   "span.wb-name „Verätzt“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Markiert“ 10.6 px",
+   "span.wb-name „Klebrig“ 10.6 px",
+   "span.wb-name „Angehalten“ 10.6 px",
+   "span.wb-name „Rückstoß“ 10.6 px",
+   "span.wb-name „Zurückgezogen“ 10.6 px",
+   "span.wb-name „Aura gestört“ 10.6 px",
+   "span. „Dornenwerfer · Gift 1“ 12.6 px",
+   "span. „Frost-Kühler · Grundangrif“ 12.6 px",
+   "span. „Funken-Ingenieur · Spezial“ 12.6 px",
+   "span. „Armbrust-Veteran · Spezial“ 12.6 px",
+   "span. „Kettenpeitscher · Reichwei“ 12.6 px",
+   "span. „??? · ab Level 19“ 12.6 px",
+   "span. „??? · ab Level 21“ 12.6 px",
+   "span. „??? · ab Level 25“ 12.6 px",
+   "span. „??? · ab Level 27“ 12.6 px",
+   "span. „??? · ab Level 35“ 12.6 px",
+   "span. „??? · ab Level 37“ 12.6 px",
+   "span. „??? · ab Level 43“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Verlangsamt“ 11.2 px",
+   "span.wb-name „Eingefroren“ 11.2 px",
+   "span.wb-name „Brennend“ 11.2 px",
+   "span.wb-name „Verätzt“ 11.2 px",
+   "span.wb-name „???“ 11.2 px",
+   "span.wb-name „Markiert“ 11.2 px",
+   "span.wb-name „Klebrig“ 11.2 px",
+   "span.wb-name „Angehalten“ 11.2 px",
+   "span.wb-name „Rückstoß“ 11.2 px",
+   "span.wb-name „Zurückgezogen“ 11.2 px",
+   "span.wb-name „Aura gestört“ 11.2 px",
+   "span. „Dornenwerfer · Gift 1“ 13.3 px",
+   "span. „Frost-Kühler · Grundangrif“ 13.3 px",
+   "span. „Funken-Ingenieur · Spezial“ 13.3 px",
+   "span. „Armbrust-Veteran · Spezial“ 13.3 px",
+   "span. „Kettenpeitscher · Reichwei“ 13.3 px",
+   "span. „??? · ab Level 19“ 13.3 px",
+   "span. „??? · ab Level 21“ 13.3 px",
+   "span. „??? · ab Level 25“ 13.3 px",
+   "span. „??? · ab Level 27“ 13.3 px",
+   "span. „??? · ab Level 35“ 13.3 px",
+   "span. „??? · ab Level 37“ 13.3 px",
+   "span. „??? · ab Level 43“ 13.3 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Verlangsamt“ 10.6 px",
+   "span.wb-name „Eingefroren“ 10.6 px",
+   "span.wb-name „Brennend“ 10.6 px",
+   "span.wb-name „Verätzt“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Markiert“ 10.6 px",
+   "span.wb-name „Klebrig“ 10.6 px",
+   "span.wb-name „Angehalten“ 10.6 px",
+   "span.wb-name „Rückstoß“ 10.6 px",
+   "span.wb-name „Zurückgezogen“ 10.6 px",
+   "span.wb-name „Aura gestört“ 10.6 px",
+   "span. „Dornenwerfer · Gift 1“ 12.6 px",
+   "span. „Frost-Kühler · Grundangrif“ 12.6 px",
+   "span. „Funken-Ingenieur · Spezial“ 12.6 px",
+   "span. „Armbrust-Veteran · Spezial“ 12.6 px",
+   "span. „Kettenpeitscher · Reichwei“ 12.6 px",
+   "span. „??? · ab Level 19“ 12.6 px",
+   "span. „??? · ab Level 21“ 12.6 px",
+   "span. „??? · ab Level 25“ 12.6 px",
+   "span. „??? · ab Level 27“ 12.6 px",
+   "span. „??? · ab Level 35“ 12.6 px",
+   "span. „??? · ab Level 37“ 12.6 px",
+   "span. „??? · ab Level 43“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Stich“ 10.6 px",
+   "span.wb-name „Wucht“ 10.6 px",
+   "span.wb-name „Energie“ 10.6 px",
+   "span.wb-name „Hitze“ 10.6 px",
+   "span.wb-name „Frost“ 10.6 px",
+   "span.wb-name „Säure“ 10.6 px",
+   "span.wb-name „Explosion“ 10.6 px",
+   "span.wb-name „Natur“ 10.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Stich“ 10.6 px",
+   "span.wb-name „Wucht“ 10.6 px",
+   "span.wb-name „Energie“ 10.6 px",
+   "span.wb-name „Hitze“ 10.6 px",
+   "span.wb-name „Frost“ 10.6 px",
+   "span.wb-name „Säure“ 10.6 px",
+   "span.wb-name „Explosion“ 10.6 px",
+   "span.wb-name „Natur“ 10.6 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Stich“ 11.2 px",
+   "span.wb-name „Wucht“ 11.2 px",
+   "span.wb-name „Energie“ 11.2 px",
+   "span.wb-name „Hitze“ 11.2 px",
+   "span.wb-name „Frost“ 11.2 px",
+   "span.wb-name „Säure“ 11.2 px",
+   "span.wb-name „Explosion“ 11.2 px",
+   "span.wb-name „Natur“ 11.2 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-app/17-werkbuch-turmseite": {
+  "ueberlauf": [
+   "button.wb-up „Kurzstreckenwucht Stufe 4:“ 146 > 137",
+   "span.wb-up-in „4DurchschlagsdornenDurchsc“ 141 > 126",
+   "span.wb-up-t „DurchschlagsdornenDurchsch“ 114 > 99"
+  ],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-name „Radar-Schimpanse“ 10.6 px",
+   "span. „Level 17“ 9.5 px",
+   "span.wb-name „Lianen-Druide“ 10.6 px",
+   "span. „Level 19“ 9.5 px",
+   "span.wb-name „Minen-Legger“ 10.6 px",
+   "span. „Level 21“ 9.5 px",
+   "span.wb-name „Sägeblatt-Werfer“ 10.6 px",
+   "span. „Level 23“ 9.5 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 10.6 px",
+   "span. „Level 25“ 9.5 px",
+   "span.wb-name „Tesla-Orang“ 10.6 px",
+   "span. „Level 27“ 9.5 px",
+   "span.wb-name „Säure-Chemiker“ 10.6 px",
+   "span. „Level 29“ 9.5 px",
+   "span.wb-name „Scharfschützen-Uakari“ 10.6 px",
+   "span. „Level 31“ 9.5 px",
+   "span.wb-name „Torpedo-Taucher“ 10.6 px",
+   "span. „Level 33“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px",
+   "h4. „A · Streuung“ 12.6 px",
+   "span.wb-up-n „1“ 11.2 px",
+   "b. „Breiter Fächer“ 12.3 px",
+   "span. „Sieben Dornen pro Salve, d“ 10.9 px",
+   "span.wb-up-p „165“ 11.2 px",
+   "span.wb-up-n „2“ 11.2 px",
+   "b. „Hohlspitzen“ 12.3 px",
+   "span. „Leichtere Dornen fliegen w“ 10.9 px",
+   "span.wb-up-p „375“ 11.2 px",
+   "span.wb-up-n „3“ 11.2 px",
+   "b. „Rankdornen“ 12.3 px",
+   "span. „Dornen mit Rankenschaft du“ 10.9 px",
+   "span.wb-up-p „900“ 11.2 px",
+   "b. „Dornenorkan“ 12.3 px",
+   "h4. „B · Gift“ 12.6 px",
+   "b. „Nervengift“ 12.3 px",
+   "span. „Getroffene sind 2 s lang u“ 10.9 px",
+   "b. „Lochfraß-Dornen“ 12.3 px",
+   "span. „Jeder Treffer verätzt: 1 S“ 10.9 px",
+   "b. „Tiefe Wunden“ 12.3 px",
+   "span. „Dornen bleiben stecken und“ 10.9 px",
+   "h4. „C · Kurzstreckenwucht“ 12.6 px",
+   "b. „Schnellspanner“ 12.3 px",
+   "span. „+25 % Feuerrate. (Feuerrat“ 10.9 px",
+   "span.wb-up-p „200“ 11.2 px",
+   "b. „Doppelsalve“ 12.3 px",
+   "span. „Zwei Salven kurz nacheinan“ 10.9 px",
+   "span.wb-up-p „450“ 11.2 px",
+   "b. „Stahldornen“ 12.3 px",
+   "span. „Dornen aus Stahlresten: 2 “ 10.9 px",
+   "span.wb-up-p „1.080“ 11.2 px",
+   "span.wb-up-n „4“ 11.2 px",
+   "b. „Durchschlagsdornen“ 12.3 px",
+   "span. „Durchschlag 6, ignoriert P“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-hoch-safari/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-name „Radar-Schimpanse“ 10.6 px",
+   "span. „Level 17“ 9.5 px",
+   "span.wb-name „Lianen-Druide“ 10.6 px",
+   "span. „Level 19“ 9.5 px",
+   "span.wb-name „Minen-Legger“ 10.6 px",
+   "span. „Level 21“ 9.5 px",
+   "span.wb-name „Sägeblatt-Werfer“ 10.6 px",
+   "span. „Level 23“ 9.5 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 10.6 px",
+   "span. „Level 25“ 9.5 px",
+   "span.wb-name „Tesla-Orang“ 10.6 px",
+   "span. „Level 27“ 9.5 px",
+   "span.wb-name „Säure-Chemiker“ 10.6 px",
+   "span.wb-name „Scharfschützen-Uakari“ 10.6 px",
+   "span.wb-name „Torpedo-Taucher“ 10.6 px",
+   "span.wb-tag „von Anfang an“ 10.9 px",
+   "h4. „A · Streuung“ 12.6 px",
+   "span.wb-up-n „1“ 11.2 px",
+   "b. „Breiter Fächer“ 12.3 px",
+   "span. „Sieben Dornen pro Salve, d“ 10.9 px",
+   "span.wb-up-p „165“ 11.2 px",
+   "span.wb-up-n „2“ 11.2 px",
+   "b. „Hohlspitzen“ 12.3 px",
+   "span. „Leichtere Dornen fliegen w“ 10.9 px",
+   "span.wb-up-p „375“ 11.2 px",
+   "span.wb-up-n „3“ 11.2 px",
+   "b. „Rankdornen“ 12.3 px",
+   "h4. „B · Gift“ 12.6 px",
+   "b. „Nervengift“ 12.3 px",
+   "span. „Getroffene sind 2 s lang u“ 10.9 px",
+   "b. „Lochfraß-Dornen“ 12.3 px",
+   "span. „Jeder Treffer verätzt: 1 S“ 10.9 px",
+   "h4. „C · Kurzstreckenwucht“ 12.6 px",
+   "b. „Schnellspanner“ 12.3 px",
+   "span. „+25 % Feuerrate. (Feuerrat“ 10.9 px",
+   "span.wb-up-p „200“ 11.2 px",
+   "b. „Doppelsalve“ 12.3 px",
+   "span. „Zwei Salven kurz nacheinan“ 10.9 px",
+   "span.wb-up-p „450“ 11.2 px",
+   "b. „Stahldornen“ 12.3 px",
+   "span. „Dornen aus Stahlresten: 2 “ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "ipad-quer/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „10/28“ 12.3 px",
+   "small. „14/27“ 12.3 px",
+   "small. „3/8“ 12.3 px",
+   "small. „10/17“ 12.3 px",
+   "span.wb-name „Schleuder-Späher“ 11.2 px",
+   "span.wb-name „Dornenwerfer“ 11.2 px",
+   "span.wb-name „Raketen-Pavian“ 11.2 px",
+   "span.wb-name „Frost-Kühler“ 11.2 px",
+   "span.wb-name „Funken-Ingenieur“ 11.2 px",
+   "span.wb-name „Armbrust-Veteran“ 11.2 px",
+   "span.wb-name „Bananenplantage“ 11.2 px",
+   "span.wb-name „Kettenpeitscher“ 11.2 px",
+   "span.wb-name „Harz-Sammler“ 11.2 px",
+   "span.wb-name „Kanu-Harpunier“ 11.2 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 11.2 px",
+   "span. „Level 13“ 10.0 px",
+   "span.wb-name „Flammen-Schmied“ 11.2 px",
+   "span. „Level 15“ 10.0 px",
+   "span.wb-name „Radar-Schimpanse“ 11.2 px",
+   "span. „Level 17“ 10.0 px",
+   "span.wb-name „Lianen-Druide“ 11.2 px",
+   "span. „Level 19“ 10.0 px",
+   "span.wb-name „Minen-Legger“ 11.2 px",
+   "span. „Level 21“ 10.0 px",
+   "span.wb-name „Sägeblatt-Werfer“ 11.2 px",
+   "span. „Level 23“ 10.0 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 11.2 px",
+   "span.wb-name „Tesla-Orang“ 11.2 px",
+   "span. „Level 27“ 10.0 px",
+   "span.wb-tag „von Anfang an“ 11.5 px",
+   "h4. „A · Streuung“ 13.3 px",
+   "span.wb-up-n „1“ 11.8 px",
+   "b. „Breiter Fächer“ 13.0 px",
+   "span. „Sieben Dornen pro Salve, d“ 11.5 px",
+   "span.wb-up-p „165“ 11.8 px",
+   "span.wb-up-n „2“ 11.8 px",
+   "b. „Hohlspitzen“ 13.0 px",
+   "h4. „B · Gift“ 13.3 px",
+   "b. „Nervengift“ 13.0 px",
+   "span. „Getroffene sind 2 s lang u“ 11.5 px",
+   "h4. „C · Kurzstreckenwucht“ 13.3 px",
+   "b. „Schnellspanner“ 13.0 px",
+   "span. „+25 % Feuerrate. (Feuerrat“ 11.5 px",
+   "span.wb-up-p „200“ 11.8 px",
+   "b. „Doppelsalve“ 13.0 px",
+   "span. „Zwei Salven kurz nacheinan“ 11.5 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Elfenbein“ 10.6 px",
+   "span.wb-name „Indigo“ 10.6 px",
+   "span.wb-name „Türkis“ 10.6 px",
+   "span.wb-name „Smaragd“ 10.6 px",
+   "span.wb-name „Sonnengelb“ 10.6 px",
+   "span.wb-name „Mandarine“ 10.6 px",
+   "span.wb-name „Zwilling“ 10.6 px",
+   "span.wb-name „Karmesin“ 10.6 px",
+   "span.wb-name „Gummiballon“ 10.6 px",
+   "span.wb-name „Kachelballon“ 10.6 px",
+   "span.wb-name „Glühballon“ 10.6 px",
+   "span.wb-name „Käfigballon“ 10.6 px",
+   "span.wb-klasse „Güteklasse 1“ 12.6 px",
+   "span. „Elfenbein“ 10.4 px",
+   "small. „1“ 8.6 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Elfenbein“ 13.7 px",
+   "span.wb-name „Indigo“ 13.7 px",
+   "span.wb-name „Türkis“ 13.7 px",
+   "span.wb-name „Smaragd“ 13.7 px",
+   "span.wb-name „Sonnengelb“ 13.7 px",
+   "span.wb-name „Mandarine“ 13.7 px",
+   "span.wb-name „Zwilling“ 13.7 px",
+   "span.wb-name „Karmesin“ 13.7 px",
+   "span.wb-name „Gummiballon“ 13.7 px",
+   "span.wb-name „Kachelballon“ 13.7 px",
+   "span.wb-name „Glühballon“ 13.7 px",
+   "span.wb-name „Käfigballon“ 13.7 px",
+   "span.wb-name „Polsterballon“ 13.7 px",
+   "span.wb-name „Schlackeballon“ 13.7 px",
+   "span.wb-name „???“ 13.7 px",
+   "span. „Elfenbein“ 13.3 px",
+   "small. „1“ 11.1 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „1“ 12.3 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Torwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Der Eisenwal“ 10.6 px",
+   "span.wb-klasse „Wächter-Zeppelin 1“ 12.6 px",
+   "span. „Torwächter-Zeppelin“ 10.4 px",
+   "small. „38“ 8.6 px",
+   "i.wb-n „6×“ 9.8 px",
+   "span. „Mandarine“ 10.4 px",
+   "small. „1“ 8.6 px",
+   "span. „Sonnengelb“ 10.4 px",
+   "span. „Smaragd“ 10.4 px",
+   "span. „Türkis“ 10.4 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Torwächter-Zeppelin“ 13.7 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 13.7 px",
+   "span.wb-name „???“ 13.7 px",
+   "span.wb-name „Der Eisenwal“ 13.7 px",
+   "span. „Torwächter-Zeppelin“ 13.3 px",
+   "small. „38“ 11.1 px",
+   "i.wb-n „6×“ 12.6 px",
+   "span. „Mandarine“ 13.3 px",
+   "small. „1“ 11.1 px",
+   "span. „Sonnengelb“ 13.3 px",
+   "span. „Smaragd“ 13.3 px",
+   "span. „Türkis“ 13.3 px",
+   "span. „Indigo“ 13.3 px",
+   "span. „Elfenbein“ 13.3 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "small. „38“ 12.3 px",
+   "small. „1“ 12.3 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Verlangsamt“ 10.6 px",
+   "span.wb-name „Eingefroren“ 10.6 px",
+   "span.wb-name „Brennend“ 10.6 px",
+   "span.wb-name „Verätzt“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Markiert“ 10.6 px",
+   "span.wb-name „Klebrig“ 10.6 px",
+   "span.wb-name „Angehalten“ 10.6 px",
+   "span.wb-name „Rückstoß“ 10.6 px",
+   "span.wb-name „Zurückgezogen“ 10.6 px",
+   "span. „Dornenwerfer · Gift 1“ 12.6 px",
+   "span. „Frost-Kühler · Grundangrif“ 12.6 px",
+   "span. „Funken-Ingenieur · Spezial“ 12.6 px",
+   "span. „Armbrust-Veteran · Spezial“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Verlangsamt“ 13.7 px",
+   "span.wb-name „Eingefroren“ 13.7 px",
+   "span.wb-name „Brennend“ 13.7 px",
+   "span.wb-name „Verätzt“ 13.7 px",
+   "span.wb-name „???“ 13.7 px",
+   "span.wb-name „Markiert“ 13.7 px",
+   "span.wb-name „Klebrig“ 13.7 px",
+   "span.wb-name „Angehalten“ 13.7 px",
+   "span.wb-name „Rückstoß“ 13.7 px",
+   "span.wb-name „Zurückgezogen“ 13.7 px",
+   "span.wb-name „Aura gestört“ 13.7 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Stich“ 10.6 px",
+   "span.wb-name „Wucht“ 10.6 px",
+   "span.wb-name „Energie“ 10.6 px",
+   "span.wb-name „Hitze“ 10.6 px",
+   "span.wb-name „Frost“ 10.6 px",
+   "span.wb-name „Säure“ 10.6 px",
+   "span.wb-name „Explosion“ 10.6 px",
+   "span.wb-name „Natur“ 10.6 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Stich“ 13.7 px",
+   "span.wb-name „Wucht“ 13.7 px",
+   "span.wb-name „Energie“ 13.7 px",
+   "span.wb-name „Hitze“ 13.7 px",
+   "span.wb-name „Frost“ 13.7 px",
+   "span.wb-name „Säure“ 13.7 px",
+   "span.wb-name „Explosion“ 13.7 px",
+   "span.wb-name „Natur“ 13.7 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [],
+  "kontrast": []
+ },
+ "handy-quer-844/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1440/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-name „Schleuder-Späher“ 13.7 px",
+   "span.wb-name „Dornenwerfer“ 13.7 px",
+   "span.wb-name „Raketen-Pavian“ 13.7 px",
+   "span.wb-name „Frost-Kühler“ 13.7 px",
+   "span.wb-name „Funken-Ingenieur“ 13.7 px",
+   "span.wb-name „Armbrust-Veteran“ 13.7 px",
+   "span.wb-name „Bananenplantage“ 13.7 px",
+   "span.wb-name „Kettenpeitscher“ 13.7 px",
+   "span.wb-name „Harz-Sammler“ 13.7 px",
+   "span.wb-name „Kanu-Harpunier“ 13.7 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 13.7 px",
+   "span. „Level 13“ 12.2 px",
+   "span.wb-name „Flammen-Schmied“ 13.7 px",
+   "span. „Level 15“ 12.2 px",
+   "span.wb-name „Radar-Schimpanse“ 13.7 px",
+   "span. „Level 17“ 12.2 px",
+   "span.wb-name „Lianen-Druide“ 13.7 px",
+   "span. „Level 19“ 12.2 px",
+   "span.wb-name „Minen-Legger“ 13.7 px",
+   "span. „Level 21“ 12.2 px",
+   "span.wb-name „Sägeblatt-Werfer“ 13.7 px",
+   "span. „Level 23“ 12.2 px",
+   "span.wb-name „Feuerwerks-Kapuziner“ 13.7 px",
+   "span.wb-name „Tesla-Orang“ 13.7 px",
+   "span. „Level 27“ 12.2 px"
+  ],
+  "kontrast": []
+ },
+ "desktop-1920/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span. „Level 13“ 13.6 px",
+   "span. „Level 15“ 13.6 px",
+   "span. „Level 17“ 13.6 px",
+   "span. „Level 19“ 13.6 px",
+   "span. „Level 21“ 13.6 px",
+   "span. „Level 23“ 13.6 px",
+   "span. „Level 25“ 13.6 px",
+   "span. „Level 27“ 13.6 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-2": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Elfenbein“ 10.6 px",
+   "span.wb-name „Indigo“ 10.6 px",
+   "span.wb-name „Türkis“ 10.6 px",
+   "span.wb-name „Smaragd“ 10.6 px",
+   "span.wb-name „Sonnengelb“ 10.6 px",
+   "span.wb-name „Mandarine“ 10.6 px",
+   "span.wb-name „Zwilling“ 10.6 px",
+   "span.wb-name „Karmesin“ 10.6 px",
+   "span.wb-name „Gummiballon“ 10.6 px",
+   "span.wb-name „Kachelballon“ 10.6 px",
+   "span.wb-name „Glühballon“ 10.6 px",
+   "span.wb-name „Käfigballon“ 10.6 px",
+   "span.wb-name „Polsterballon“ 10.6 px",
+   "span.wb-name „Schlackeballon“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-klasse „Güteklasse 1“ 12.6 px",
+   "span. „Elfenbein“ 10.4 px",
+   "small. „1“ 8.6 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-3": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Torwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „Seilwächter-Zeppelin“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Der Eisenwal“ 10.6 px",
+   "span.wb-klasse „Wächter-Zeppelin 1“ 12.6 px",
+   "span. „Torwächter-Zeppelin“ 10.4 px",
+   "small. „38“ 8.6 px",
+   "i.wb-n „6×“ 9.8 px",
+   "span. „Mandarine“ 10.4 px",
+   "small. „1“ 8.6 px",
+   "span. „Sonnengelb“ 10.4 px",
+   "span. „Smaragd“ 10.4 px",
+   "span. „Türkis“ 10.4 px",
+   "span. „Indigo“ 10.4 px",
+   "span. „Elfenbein“ 10.4 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-4": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Verlangsamt“ 10.6 px",
+   "span.wb-name „Eingefroren“ 10.6 px",
+   "span.wb-name „Brennend“ 10.6 px",
+   "span.wb-name „Verätzt“ 10.6 px",
+   "span.wb-name „???“ 10.6 px",
+   "span.wb-name „Markiert“ 10.6 px",
+   "span.wb-name „Klebrig“ 10.6 px",
+   "span.wb-name „Angehalten“ 10.6 px",
+   "span.wb-name „Rückstoß“ 10.6 px",
+   "span.wb-name „Zurückgezogen“ 10.6 px",
+   "span. „Dornenwerfer · Gift 1“ 12.6 px",
+   "span. „Frost-Kühler · Grundangrif“ 12.6 px",
+   "span. „Funken-Ingenieur · Spezial“ 12.6 px",
+   "span. „Armbrust-Veteran · Spezial“ 12.6 px",
+   "span. „Kettenpeitscher · Reichwei“ 12.6 px",
+   "span. „??? · ab Level 19“ 12.6 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/16-werkbuch-reiter-5": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Stich“ 10.6 px",
+   "span.wb-name „Wucht“ 10.6 px",
+   "span.wb-name „Energie“ 10.6 px",
+   "span.wb-name „Hitze“ 10.6 px",
+   "span.wb-name „Frost“ 10.6 px",
+   "span.wb-name „Säure“ 10.6 px",
+   "span.wb-name „Explosion“ 10.6 px",
+   "span.wb-name „Natur“ 10.6 px"
+  ],
+  "kontrast": []
+ },
+ "handy-quer-932/17-werkbuch-turmseite": {
+  "ueberlauf": [],
+  "tippflaeche": [],
+  "schrift": [
+   "span.wb-count „37 von 80 Einträgen entdec“ 13.3 px",
+   "small. „10/28“ 11.7 px",
+   "small. „14/27“ 11.7 px",
+   "small. „3/8“ 11.7 px",
+   "small. „10/17“ 11.7 px",
+   "span.wb-name „Schleuder-Späher“ 10.6 px",
+   "span.wb-name „Dornenwerfer“ 10.6 px",
+   "span.wb-name „Raketen-Pavian“ 10.6 px",
+   "span.wb-name „Frost-Kühler“ 10.6 px",
+   "span.wb-name „Funken-Ingenieur“ 10.6 px",
+   "span.wb-name „Armbrust-Veteran“ 10.6 px",
+   "span.wb-name „Bananenplantage“ 10.6 px",
+   "span.wb-name „Kettenpeitscher“ 10.6 px",
+   "span.wb-name „Harz-Sammler“ 10.6 px",
+   "span.wb-name „Kanu-Harpunier“ 10.6 px",
+   "span.wb-name „Drohnen-Schwarmmeister“ 10.6 px",
+   "span. „Level 13“ 9.5 px",
+   "span.wb-name „Flammen-Schmied“ 10.6 px",
+   "span. „Level 15“ 9.5 px",
+   "span.wb-tag „von Anfang an“ 10.9 px"
+  ],
+  "kontrast": []
+ }
+}
