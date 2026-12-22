@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "plantage": false,
+ "done": [
+  "Hauptmenü geladen",
+  "HUD mit Kasse und Los-Knopf",
+  "3 Türme gesetzt",
+  "Turm vorhanden",
+  "Upgrade gekauft",
+  "Runde läuft (×3)",
+  "Runde 1 überstanden, Bauphase für Runde 2",
+  "Herzbaum lebt (200 → 200 Leben)",
+  "Werkbuch-Karte offen",
+  "zurück im Spiel",
+  "Raum mit Code 9HWN8U",
+  "keine Konsolenfehler"
+ ],
+ "failed": [],
+ "sekunden": 29
+}

@@ -4,6 +4,7 @@
 //   node tests/ballon/screens.mjs --out vorher     (Ausgangsstand)
 //   node tests/ballon/screens.mjs --out nachher    (Branch ballon-umbau)
 //   node tests/ballon/screens.mjs --out nachher --build
+//   node tests/ballon/screens.mjs --out vorher --nur sieg   (nur einzelne Blöcke: katalog, menue, partie, bosse, werkbuch, sieg)
 //
 // Szenen über das Entwicklermenü (?debug=1): Runden überspringen, Bosse sofort. Bricht bei Konsolenfehlern ab.
 import { mkdirSync, readFileSync } from "node:fs";
@@ -15,6 +16,7 @@ const OUT = join(ROOT, "docs", "ballon-screens", typeof opt.out === "string" ? o
 mkdirSync(OUT, { recursive: true });
 const log = { errors: [], warnings: [] };
 const done = [];
+const want = (block) => typeof opt.nur !== "string" || opt.nur.split(",").includes(block);
 
 async function shot(page, name) {
   await page.mouse.move(640, 880);
@@ -75,7 +77,7 @@ async function main() {
   const prof = profileFor();
   try {
     // Katalogseite in Farbe und Graustufen (5.3), nur wenn es sie schon gibt
-    {
+    if (want("katalog")) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage(); watch(page, "katalog", log);
       await page.goto(base + "?ballon-katalog");
@@ -99,7 +101,7 @@ async function main() {
       await ctx.close();
     }
     // Szene mit dem echten Renderer: Auren, Status, Schwergewichte, Flieger (5.5, 5.6), nur wenn es sie schon gibt
-    {
+    if (want("katalog")) {
       const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
       const page = await ctx.newPage(); watch(page, "szene", log);
       await page.goto(base + "?ballon-katalog=szene");
@@ -110,7 +112,7 @@ async function main() {
       await ctx.close();
     }
     // Szene mit Zeppelinen und Luftschiffen: Phasen, Warnmarker, Platzen mit herausfliegenden Kindern (5.7)
-    {
+    if (want("katalog")) {
       const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
       const page = await ctx.newPage(); watch(page, "luftschiffe", log);
       await page.goto(base + "?ballon-katalog=luftschiffe");
@@ -121,7 +123,7 @@ async function main() {
       await ctx.close();
     }
     // Hauptmenü
-    {
+    if (want("menue")) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       await ctx.addInitScript((p) => localStorage.setItem("lianenwerk.profil", JSON.stringify(p)), prof);
       const page = await ctx.newPage(); watch(page, "menü", log);
@@ -130,7 +132,7 @@ async function main() {
       await ctx.close();
     }
     // Partie früh / mittel / spät, Rundenvorschau
-    {
+    if (want("partie")) {
       const { ctx, page } = await game(browser, base, "M01", "leicht", prof);
       await dbg(page, /\+1000/, 4);
       await closeDbg(page);
@@ -169,7 +171,7 @@ async function main() {
       await ctx.close();
     }
     // Bosse
-    for (let b = 1; b <= 4; b++) {
+    for (let b = 1; b <= 4 && want("bosse"); b++) {
       const { ctx, page } = await game(browser, base, b === 2 ? "M07" : "M03", "mittel", prof);
       if (!(await page.locator(".dbg-panel").isVisible())) await page.click(".dbg-toggle");
       await page.selectOption(".dbg-panel select", String(b));
@@ -183,7 +185,7 @@ async function main() {
       await ctx.close();
     }
     // Werkbuch: Gegner-Reiter
-    {
+    if (want("werkbuch")) {
       const { ctx, page } = await game(browser, base, "M01", "leicht", prof);
       await closeDbg(page);
       await page.keyboard.press("h");
@@ -196,6 +198,19 @@ async function main() {
         const card = page.locator(".wb-list button").nth(i === 1 ? 7 : 0);
         if (await card.count()) { await card.click().catch(() => {}); await page.waitForTimeout(500); await shot(page, `11-werkbuch-eintrag-${i + 1}`); }
       }
+      await ctx.close();
+    }
+    // Siegbildschirm (Kapitel 10): bis Runde 40 springen, letzte Runde starten und räumen
+    if (want("sieg")) {
+      const { ctx, page } = await game(browser, base, "M01", "leicht", prof);
+      await dbg(page, "Runde überspringen", 39);
+      await startRound(page, 1200);
+      await dbg(page, "Runde überspringen", 1);
+      await closeDbg(page);
+      const won = await page.waitForSelector(".results", { timeout: 20000 }).then(() => true, () => false);
+      await page.waitForTimeout(2200);
+      if (won) await shot(page, "12-sieg");
+      else console.log("  ✗ 12-sieg: kein Ergebnisbildschirm");
       await ctx.close();
     }
   } finally {

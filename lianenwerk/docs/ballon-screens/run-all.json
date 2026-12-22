@@ -1,0 +1,111 @@
+{
+ "datum": "2026-12-22T00:12:43.180Z",
+ "basis": "origin/claude/keen-davinci-svrfqe",
+ "schnell": false,
+ "sekunden": 495,
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "name": "Daten unverändert (Zahlen, Kennungen, Protokoll, Speicherformat)",
+   "state": "grün",
+   "secs": 0.3,
+   "detail": "✓ verify-unchanged gegen origin/claude/keen-davinci-svrfqe: 29 Datendateien, alle Zahlen, IDs und Verweise gleich"
+  },
+  {
+   "nr": 2,
+   "name": "Code-Garantie: Sim, Protokoll und Server",
+   "state": "grün",
+   "secs": 0.4,
+   "detail": "✓ Code-Garantie gegen origin/claude/keen-davinci-svrfqe: 36 Dateien in Sim, Protokoll und Server, Laufzeit-Code gleich (nur Typen, Kommentare oder Texte geändert: packages/sim/src/balance.ts, packages/sim/src/net/protocol.ts, packages/sim/src/net/snapcodec.ts, packages/sim/src/types.ts)"
+  },
+  {
+   "nr": 3,
+   "name": "Begriffe-Scan",
+   "state": "grün",
+   "secs": 0.3,
+   "detail": "✓ Begriffe-Scan (ballon): kein Altbegriff in sichtbarem Text"
+  },
+  {
+   "nr": 4,
+   "name": "Sim, Koop und Balance bit-identisch",
+   "state": "grün",
+   "secs": 41.1,
+   "detail": "✓ Sim bit-identisch: 8 Partien, Spuren 17689 Ereignisse #5a01ddfc, 30199 Ereignisse #74f4efd6; Koop (4 Spieler) 27683 Ereignisse bis Runde 25 #317cd907 (40.8 s)"
+  },
+  {
+   "nr": 5,
+   "name": "Typen, Daten, Karten, Upgrade-Texte, Pegel",
+   "state": "grün",
+   "secs": 72.9,
+   "detail": "alle fünf grün · Upgrade-Texte: alle 405 mit passender Zahlenänderung"
+  },
+  {
+   "nr": 6,
+   "name": "Unit-Tests",
+   "state": "grün",
+   "secs": 91.7,
+   "detail": "407/407 Tests grün · Altstand laden (Spielstand, Profil) 2/2 · Klang-Test 1000 Platzer 1/1 · Koop-Last 7.25 ms"
+  },
+  {
+   "nr": 7,
+   "name": "Katalogseite ohne Fehler",
+   "state": "grün",
+   "secs": 12.2,
+   "detail": "Katalog: 110 Bilder, 0 leer; Graustufentest 9 Paare, kleinster Abstand 9.0 (Ziel ≥ 6)\nSchalter: Maßstab 2×/1×, Graustufen, Farbenblind-Muster an und aus\nSzene „szene“: 112 Zeichenflächen\nSzene „luftschiffe“: 112 Zeichenflächen\n✓ Katalogseite ohne Fehler"
+  },
+  {
+   "nr": 8,
+   "name": "Klang im Browser (Hörprobe)",
+   "state": "grün",
+   "secs": 11.6,
+   "detail": "✓ Klasse 7: 392.0 Hz → 368.8 Hz (94 %)\n✓ Klasse 8: 440.0 Hz → 411.8 Hz (94 %)\nSturm 200 Platzer / 0,5 s: 77 eigene Stimmen, 12× Knattern mit zusammen 123 Platzern\n✓ Klangprobe in Ordnung"
+  },
+  {
+   "nr": 9,
+   "name": "Leistung (400 Ballons)",
+   "state": "grün",
+   "secs": 107.1,
+   "detail": "Basiskette, 400 Ballons: 52 Bilder/s (leere Szene 60), Frame Ø 19.1 ms, P95 33.4 ms, Zeichnen Ø 2.2 ms\nalle Arten mit Auren, 400 Ballons: 32 Bilder/s (leere Szene 60), Frame Ø 31.1 ms, P95 33.4 ms, Zeichnen Ø 4.2 ms\nTablet-Ersatz: alle Arten, CPU 4× gedrosselt: 7 Bilder/s (leere Szene 15), Frame Ø 139.3 ms, P95 150.1 ms, Zeichnen Ø 19.4 ms\nPrüfmaß Zeichenzeit im Budget (≤ 8 ms Desktop, ≤ 33 ms gedrosselt): ja",
+   "messung": [
+    {
+     "label": "Basiskette, 400 Ballons",
+     "fps": 52,
+     "frame": 19.1,
+     "p95": 33.4,
+     "zeichnen": 2.2,
+     "leer": 60
+    },
+    {
+     "label": "alle Arten mit Auren, 400 Ballons",
+     "fps": 32,
+     "frame": 31.1,
+     "p95": 33.4,
+     "zeichnen": 4.2,
+     "leer": 60
+    },
+    {
+     "label": "Tablet-Ersatz: alle Arten, CPU 4× gedrosselt",
+     "fps": 7,
+     "frame": 139.3,
+     "p95": 150.1,
+     "zeichnen": 19.4,
+     "leer": 15
+    }
+   ]
+  },
+  {
+   "nr": 10,
+   "name": "Spieltest im echten Spiel",
+   "state": "grün",
+   "secs": 29.8,
+   "detail": "✓ Hauptmenü geladen · ✓ HUD mit Kasse und Los-Knopf · ✓ 3 Türme gesetzt · ✓ Turm vorhanden · ✓ Upgrade gekauft · ✓ Runde läuft (×3) · ✓ Runde 1 überstanden, Bauphase für Runde 2 · ✓ Herzbaum lebt (200 → 200 Leben) · ✓ Werkbuch-Karte offen · ✓ zurück im Spiel · ✓ Raum mit Code 9HWN8U · ✓ keine Konsolenfehler · ✓ Spieltest: 12 Prüfungen grün (29 s)"
+  },
+  {
+   "nr": 11,
+   "name": "Screenshots „nachher“",
+   "state": "grün",
+   "secs": 124.4,
+   "detail": "27 Screenshots in /home/user/FN_Clone/lianenwerk/docs/ballon-screens/nachher"
+  }
+ ]
+}

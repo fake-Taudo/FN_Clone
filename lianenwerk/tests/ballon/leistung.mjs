@@ -29,7 +29,7 @@ async function run(count) {
   watch(page, "leistung", log);
   if (throttle > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle }); }
   await page.goto(`${base}?ballon-katalog=last&n=${count}` + (typen === "basis" ? "&typen=basis" : "") + (opt.query ? "&" + opt.query : ""));
-  await page.waitForFunction(() => window.__katalogLast, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__katalogLast, null, { timeout: 150000 });
   const r = await page.evaluate(() => window.__katalogLast);
   await ctx.close();
   return r;
@@ -39,7 +39,8 @@ let ok = true;
 try {
   const leer = await run(0);
   const voll = await run(n);
-  const line = (l, r) => `  ${l.padEnd(18)} ${String(r.fps).padStart(3)} Bilder/s · Frame Ø ${r.avg} ms · P95 ${r.p95} ms · Zeichnen Ø ${r.render} ms (P95 ${r.renderP95} ms)`;
+  const line = (l, r) => `  ${l.padEnd(18)} ${String(r.fps).padStart(3)} Bilder/s · Frame Ø ${r.avg} ms · P95 ${r.p95} ms · Zeichnen Ø ${r.render} ms (P95 ${r.renderP95} ms)` +
+    (r.sprites !== undefined ? ` · neue Sprites ${r.neuJeBild}/Bild, Cache ${r.sprites} (${r.spriteMB} MB), eingeschwungen nach ${r.einschwingen} s` : "");
   console.log(`Leistung (Drossel ${throttle}×, Typen ${typen}):`);
   console.log(line("leere Szene", leer));
   console.log(line(`${n} Ballons`, voll));

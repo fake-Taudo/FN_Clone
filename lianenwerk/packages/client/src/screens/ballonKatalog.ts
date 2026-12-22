@@ -177,7 +177,14 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     const out = [0, 0, 0];
     const times: number[] = [], work: number[] = [];
     let last = performance.now(), frames = 0, popT = 0;
-    const t0 = last;
+    // Einschwingen: Die ersten Frames bauen die Sprite-Caches (jede Art in allen Neigungen, Blickrichtungen und
+    // Schadensstufen; ein Pendelzyklus dauert knapp 5 s, je Bild entstehen höchstens 6 neue Sprites). Gemessen wird
+    // erst, wenn mindestens 30 Frames und 6 s vergangen sind und in den letzten 15 Frames höchstens 2 neue Sprites
+    // entstanden (spätestens nach 40 s), dann 5 s, aber mindestens 40 Frames. So zeigt die Messung den Dauerzustand
+    // einer vollen Runde; die Einschwingzeit steht im Ergebnis.
+    let t0 = -1, warm = 0, made0 = 0, warmS = 0;
+    const tStart = performance.now();
+    const madeHist: number[] = [];
     const tick = (ts: number) => {
       const now = ts / 1000, dt = Math.min(0.1, (ts - last) / 1000);
       times.push(ts - last); last = ts; frames++;
@@ -196,13 +203,20 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
       const w0 = performance.now();
       R.render(S, now, dt);
       work.push(performance.now() - w0);
-      if (ts - t0 < 6000) { requestAnimationFrame(tick); return; }
-      const sorted = times.slice(30).sort((a, b) => a - b);
+      if (t0 < 0) {
+        madeHist.push(R.spritesMade);
+        const settled = madeHist.length > 15 && R.spritesMade - madeHist[madeHist.length - 16] <= 2;
+        if ((++warm >= 30 && ts - tStart >= 6000 && settled) || ts - tStart >= 40000) { t0 = ts; times.length = 0; work.length = 0; made0 = R.spritesMade; warmS = (ts - tStart) / 1000; }
+        requestAnimationFrame(tick); return;
+      }
+      if (ts - t0 < 5000 || times.length < 40) { requestAnimationFrame(tick); return; }
+      const sorted = times.slice(1).sort((a, b) => a - b);
       const avg = sorted.reduce((a, b) => a + b, 0) / Math.max(1, sorted.length);
       const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? avg;
-      const ws = work.slice(30).sort((a, b) => a - b);
+      const ws = work.slice(1).sort((a, b) => a - b);
       const wavg = ws.reduce((a, b) => a + b, 0) / Math.max(1, ws.length);
-      const r = { n: count, frames, fps: Math.round(1000 / avg), avg: +avg.toFixed(1), p95: +p95.toFixed(1), render: +wavg.toFixed(1), renderP95: +(ws[Math.floor(ws.length * 0.95)] ?? wavg).toFixed(1) };
+      const r = { n: count, frames, fps: Math.round(1000 / avg), avg: +avg.toFixed(1), p95: +p95.toFixed(1), render: +wavg.toFixed(1), renderP95: +(ws[Math.floor(ws.length * 0.95)] ?? wavg).toFixed(1),
+        neuJeBild: +((R.spritesMade - made0) / Math.max(1, times.length)).toFixed(2), sprites: R.spriteCount, spriteMB: +(R.spritePixels * 4 / 1048576).toFixed(1), einschwingen: +warmS.toFixed(1) };
       (window as unknown as { __katalogLast: unknown }).__katalogLast = r;
       res.textContent = fill(K.lastErgebnis, { n: count, fps: r.fps, avg: r.avg, spitze: r.p95 });
     };

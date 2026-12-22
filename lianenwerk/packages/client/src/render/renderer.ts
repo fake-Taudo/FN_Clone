@@ -34,8 +34,15 @@ const seedOf = (id: number): number => (((id * 2654435761) >>> 0) / 4294967296) 
 /** Pendeln in vorgerenderten Stufen (−2…2 × 0,025 rad): die Ballons bleiben achsparallel und schnell zu zeichnen. */
 const TILT_STEP = 0.025, TILT_MID = 2, TILT_N = 5;
 
-/** Höchstzahl vorgerenderter Gegner-Sprites (LRU). */
-const SPRITE_CAP = 900;
+/**
+ * Grenzen für vorgerenderte Gegner-Sprites (LRU): Anzahl und belegte Pixel (24 Mio. Pixel ≈ 96 MB). Bei
+ * Pixeldichte 1 passen so alle Arten einer vollen Runde hinein (rund 700–900 Sprites, 16–20 MB), bei Pixeldichte 2
+ * (iPad) ist jedes Sprite viermal so groß, und der Speicher bleibt trotzdem begrenzt.
+ */
+const SPRITE_CAP = 2000;
+const SPRITE_PX_CAP = 24_000_000;
+/** Höchstens so viele neue Gegner-Sprites je Bild; darüber nimmt eine Neigungs- oder Blinzel-Variante kurz das ungeneigte Sprite. */
+const SPRITE_NEW_PER_FRAME = 6;
 
 /** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
 export const ENEMY_VIS = 1.45;
@@ -117,6 +124,13 @@ export class Renderer {
   /** Schichten bis zum letzten Kind (für die Schichten-Punkte, 5.2 Punkt 6). */
   private layersOf: number[] = [];
   private sprites = new Map<number, Sprite>();
+  /** Zähler für die Leistungsanzeige: neu gezeichnete Gegner-Sprites seit Start. */
+  spritesMade = 0;
+  private spritePx = 0;
+  private madeThisFrame = 0;
+  get spriteCount(): number { return this.sprites.size; }
+  /** Belegte Pixel aller Gegner-Sprites (Speicher ≈ 4 Byte je Pixel). */
+  get spritePixels(): number { return this.spritePx; }
   /** Zeitpunkt des letzten Platzens je Ballon-Id (Kind „ploppt“ 0,12 s auf). */
   private popAt = new Map<number, number>();
   /** Einstellung „Schichten-Punkte“. */
@@ -192,7 +206,7 @@ export class Renderer {
       cv.width = Math.round(rect.width * dpr);
       cv.height = Math.round(rect.height * dpr);
     }
-    this.sprites.clear();
+    this.clearSprites();
     this.bossFx.setScale(this.k);
     this.treeSprites = [];
     this.removedKey = "\u0000";
@@ -274,9 +288,17 @@ export class Renderer {
    * Höchstens SPRITE_CAP Einträge; der am längsten unbenutzte fällt heraus.
    */
   private enemySprite(unit: number, frame: number, flash: boolean, face = 1, dmg = 0, mods = 0, blink = false, phase = 0, tilt = 0): Sprite {
-    const key = (((((((unit * 4 + frame) * 2 + (flash ? 1 : 0)) * 2 + (face < 0 ? 1 : 0)) * 3 + dmg) * 16 + mods) * 2 + (blink ? 1 : 0)) * 4 + phase) * TILT_N + tilt + TILT_MID;
+    const keyOf = (bl: boolean, ti: number) => (((((((unit * 4 + frame) * 2 + (flash ? 1 : 0)) * 2 + (face < 0 ? 1 : 0)) * 3 + dmg) * 16 + mods) * 2 + (bl ? 1 : 0)) * 4 + phase) * TILT_N + ti + TILT_MID;
+    const key = keyOf(blink, tilt);
     let sp = this.sprites.get(key);
     if (sp) { this.sprites.delete(key); this.sprites.set(key, sp); return sp; }
+    // Kaltstart mit vielen neuen Arten: Zeichnen auf mehrere Bilder verteilen. Fehlt nur die Neigungs- oder
+    // Blinzel-Variante, reicht für dieses Bild das ungeneigte, offene Sprite.
+    if (this.madeThisFrame >= SPRITE_NEW_PER_FRAME && (tilt || blink)) {
+      const alt = this.sprites.get(keyOf(false, 0));
+      if (alt) return alt;
+    }
+    this.madeThisFrame++;
     const L = this.looks[unit];
     let w: number, h: number, ox: number, oy: number;
     let pivot = 0;
@@ -300,9 +322,21 @@ export class Renderer {
       }
     });
     this.trim(sp);
+    this.spritesMade++;
     this.sprites.set(key, sp);
-    if (this.sprites.size > SPRITE_CAP) this.sprites.delete(this.sprites.keys().next().value!);
+    this.spritePx += sp.cv.width * sp.cv.height;
+    while (this.sprites.size > SPRITE_CAP || (this.spritePx > SPRITE_PX_CAP && this.sprites.size > 1)) {
+      const old = this.sprites.keys().next().value!;
+      const o = this.sprites.get(old)!;
+      this.spritePx -= o.cv.width * o.cv.height;
+      this.sprites.delete(old);
+    }
     return sp;
+  }
+
+  private clearSprites(): void {
+    this.sprites.clear();
+    this.spritePx = 0;
   }
 
   private blit(c: Ctx, sp: Sprite, x: number, y: number, flip = false, sx = 1, sy = 1, a = 1): void {
@@ -359,6 +393,7 @@ export class Renderer {
   // ---------- Frame ----------
 
   render(S: SceneState, now: number, dt: number): void {
+    this.madeThisFrame = 0;
     const snap = S.snap;
     this.lastSnap = snap ?? null;
     const hud = snap?.hud;
@@ -710,7 +745,11 @@ export class Renderer {
         const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025 + this.wind * (fly ? 0.05 : 0.035);
         tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
       }
-      sp = this.enemySprite(u, frame, flash || inv, face, dmg, mods, blink, 0, tilt);
+      // Blinzeln und Treffer-Blitz dauern nur Sekundenbruchteile: dafür das ungeneigte Sprite (die Neigung ist
+      // höchstens ±3°, der Sprung fällt nicht auf). So braucht nicht jede Neigungsstufe eigene Blinzel- und
+      // Blitz-Varianten, und der Sprite-Cache muss sie nicht ständig neu zeichnen. Der Blitz überdeckt das Auge.
+      const hitFx = flash || inv;
+      sp = this.enemySprite(u, frame, hitFx, face, dmg, mods, blink && !hitFx, 0, hitFx || blink ? 0 : tilt);
     } else {
       // Zeppelin: Sprite je Blickrichtung, Schadensstufe und Phase; Propeller und Lichter kommen live dazu
       const dmg = hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2;
@@ -981,7 +1020,7 @@ export class Renderer {
   }
 
   setAccess(contrast: boolean, colorblind: boolean): void {
-    if (colorblind !== this.colorblind) this.sprites.clear(); // Muster werden kräftiger gezeichnet
+    if (colorblind !== this.colorblind) this.clearSprites(); // Muster werden kräftiger gezeichnet
     this.hiContrast = contrast; this.colorblind = colorblind;
   }
 

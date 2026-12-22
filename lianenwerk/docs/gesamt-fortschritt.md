@@ -3,8 +3,15 @@
 | Teil | Branch | Stand |
 |---|---|---|
 | 1 · Grundspiel | `claude/keen-davinci-svrfqe` (live, gilt als „main“) | fertig (Phasen 1–10, 397/397 Tests) |
-| 2 · Ballon-Umbau | `ballon-umbau` | in Arbeit: Phase 0 fertig |
-| 3 · Bananen und T28 | `bananen-system` (von `ballon-umbau`) | offen |
+| 2 · Ballon-Umbau | `ballon-umbau` | **fertig** (Phasen 0–8). `run-all` 11/11 grün, 407/407 Tests, Spieltest grün. Bericht `docs/ballon-abschlussbericht.md` |
+| 3 · Bananen und T28 | `bananen-system` (von `ballon-umbau`) | als Nächstes |
 | 4 · UI-Überarbeitung | `ui-overhaul` (von `bananen-system`) | offen |
 
 Merge nach „main“ (Live-Branch) erst nach Pauls Freigabe. Bis dahin ändert sich auf dem Live-Branch nur die Fortschrittsseite.
+
+## Übergaben zwischen den Teilen
+
+| Übergang | Volle Suite | Spieltest | Notiz |
+|---|---|---|---|
+| Teil 2 → Teil 3 | 407/407 grün, `run-all` 11/11 | 12/12 (`tools/ui/spieltest.mjs`) | Koop-Last-Test streut auf diesem Container um 8 ms, beim Ausgangsstand genauso; im Übergabelauf 7,25 ms |
+
