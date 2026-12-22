@@ -67,9 +67,9 @@ await page.waitForSelector(".perf-overlay");
 console.log(`Bildrate auf ${map} ${mode}, Pixel 7 quer, CPU-Drossel ×${throttle}:`);
 const out = [];
 out.push(await measure("Bauphase"));
-// Späte Runde: 44 Runden überspringen, Türme mit geschenkten Kernen auf freie Plätze, Runde starten
+// Späte Runde: 44 Runden überspringen, Türme mit geschenkten Bananen auf freie Plätze, Runde starten
 await dbg("Runde überspringen", 44);
-await dbg("+1000 Kerne", 12);
+await dbg("+1000", 12);
 const stage = await page.$eval(".stage", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
 const keys = ["q", "w", "e", "r", "t"];
 /** Offenes Fenster in der Partie (alles in .overlays außer Vignette, Bannern, Meldungen und Boss-Einblendung). */

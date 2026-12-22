@@ -11,7 +11,8 @@ import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } 
 import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
 import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
-import { drawTower, drawShot, PATH_COLOR } from "./towerArt";
+import { PlantagenBilder } from "./plantageArt";
+import { drawTower, drawShot, PATH_COLOR, type TowerPose } from "./towerArt";
 import { ErnteView } from "./ernteArt";
 import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
@@ -104,6 +105,7 @@ export class Renderer {
   readonly bossFx: BossFx;
   /** Bananen am Boden, Geldsäcke, Träger-Affen (Teil 3). */
   readonly ernte = new ErnteView();
+  private plantagen = new PlantagenBilder();
   /** Zeitlupe der Darstellung (Boss-Tod): Faktor und Restzeit in Echtzeit-Sekunden. */
   private slowF = 1;
   private slowT = 0;
@@ -217,6 +219,7 @@ export class Renderer {
     this.clearSprites();
     this.bossFx.setScale(this.k);
     this.ernte.setScale(this.k);
+    this.plantagen.setScale(this.k);
     this.treeSprites = [];
     this.removedKey = "\u0000";
   }
@@ -942,8 +945,10 @@ export class Renderer {
     }
     c.save();
     c.translate(t.x * CELL, t.y * CELL + dy);
-    drawTower(c, def, R, { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id,
-      winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 });
+    const pose: TowerPose = { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id,
+      winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 };
+    if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
+    else drawTower(c, def, R, pose);
     c.restore();
     if (stun > 0) {
       for (let i = 0; i < 3; i++) {

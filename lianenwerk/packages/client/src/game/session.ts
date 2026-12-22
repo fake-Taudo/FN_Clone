@@ -113,8 +113,8 @@ export class GameSession implements SceneState {
   private abilBar: HTMLElement;
   private obstacleTip: HTMLElement;
   private place: Placing | null = null;
-  /** Finger auf dem Feld. `lx`/`ly`: letzter Punkt (Wischweg), `ernte`: hat Bananen geholt und wählt darum keinen Turm. */
-  private fieldDown: { id: number; x: number; y: number; t: number; moved?: boolean; lx?: number; ly?: number; ernte?: boolean } | null = null;
+  /** Finger auf dem Feld. `lx`/`ly`: letzter Punkt (Wischweg), `ernte`: hat Bananen geholt und wählt darum keinen Turm; `n`: so viele. */
+  private fieldDown: { id: number; x: number; y: number; t: number; moved?: boolean; lx?: number; ly?: number; ernte?: boolean; n?: number } | null = null;
   // Bananenplantage (Teil 3): schon geholt, aber vom Zustandsbild noch nicht bestätigt (id → Zeit)
   geholt = new Map<number, number>();
   saeckeGeholt = new Map<number, number>();
@@ -233,12 +233,16 @@ export class GameSession implements SceneState {
       (u, elite) => hullHpOf(u, c.mapDifficulty.get(this.map.def.schwierigkeit)!, elite));
     this.ranka = new RankaCoach(c, this.map.def, {
       say: (t) => this.bubble.show(t),
-      hint: (k) => this.hintCard.show(TEXTS.hinweise[k], () => this.ranka.hintClosed()),
+      hint: (k) => {
+        this.hintCard.show(TEXTS.hinweise[k], () => this.ranka.hintClosed());
+        // Hinweise zur Plantage dürfen sie nicht verdecken: dann wandert die Karte nach unten
+        if (k.startsWith("plantage")) this.hintCard.ausweichen([...this.towerById.values()].filter((t) => t.typ === "T28" && t.owner === this.me).map((t) => this.renderer.toClient(t.x, t.y)), 2 * CELL * this.renderer.ppu);
+      },
       hintSeen: (k) => profile.hintSeen(k),
       markHint: (k) => profile.markHint(k),
       enabled: () => settings.value.spiel.rankaTipps && !this.tut?.active,
       rand: Math.random,
-    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner });
+    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner, hatMarkt: (id) => (this.towerById.get(id)?.levels.C ?? 0) > 0 });
     if (opts.tutorial && !co) this.tut = this.makeTutorial();
     if (co) {
       this.coopBar = new CoopBar(this.me, {
@@ -299,6 +303,10 @@ export class GameSession implements SceneState {
 
   // ---------------- Ablauf ----------------
 
+  /** Nur mit ?perf=1: Zeichenzeit und Bilddauer je Frame (abwechselnd), für die Leistungsprüfung; `debugFrames` leert die Liste. */
+  private zeichenMs: number[] = [];
+  debugFrames(): number[] { return this.zeichenMs.splice(0); }
+
   private loop = (ts: number) => {
     if (this.disposed) return;
     const now = ts / 1000;
@@ -309,7 +317,9 @@ export class GameSession implements SceneState {
     this.sound.setPaused(this.paused || this.ended);
     // Vor dem Zeichnen: Eine neue Auflösung leert die Leinwand, das Bild muss danach noch entstehen
     this.watchFps(dt);
+    const t0 = this.perf ? performance.now() : 0;
     this.renderer.render(this, now, dt);
+    if (this.perf) this.zeichenMs.push(performance.now() - t0, dt * 1000);
     this.frameUi(now);
     this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results || this.ov.introOpen);
     if (this.tut?.active) {
@@ -330,6 +340,7 @@ export class GameSession implements SceneState {
   private onSnap(s: Snapshot, alpha: number): void {
     const old = this.towerById;
     const now = performance.now() / 1000;
+    this.ranka.tempo = this.link.speed;
     for (const ev of s.ev) { this.onEvent(ev, old, now); this.sound.event(ev, old, this.towerById); this.ranka.event(ev, this.snap); }
     if (this.sackSumme > 0) { this.ov.toast(meldung("bankBereit", { n: fmtInt(this.sackSumme) }), 2600); this.sackSumme = 0; }
     this.snap = s;
@@ -868,7 +879,7 @@ export class GameSession implements SceneState {
     fd.lx = clientX; fd.ly = clientY;
     if (!s || this.ended || !s.pickups.length || this.pressUsed === fd.id) return;
     const l = bananenAufWeg(s.pickups, x0, y0, x1, y1, this.mass(), this.uhr(), this.geholt);
-    if (l.length) { fd.ernte = true; this.hole(l); }
+    if (l.length) { fd.ernte = true; fd.n = (fd.n ?? 0) + l.length; if (fd.n > 1) this.ranka.gewischt(); this.hole(l); }
   }
 
   /** Optimistisch Ausgeblendetes freigeben: bestätigt (weg) oder nach 1,5 s doch wieder zeigen. */

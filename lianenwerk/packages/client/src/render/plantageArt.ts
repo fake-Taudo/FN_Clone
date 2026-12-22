@@ -13,14 +13,25 @@ const HOLZ = "#B5793F", HOLZ_HELL = "#D49A5B", ERDE = "#7B4E2D", STEIN = "#C9C2B
 
 /** Ganze Anlage am Ursprung. `r` wie bei den anderen Türmen (Fußabdruck × TOWER_VIS). */
 export function drawPlantage(c: Ctx, L: { leitfarbe: string; zweitfarbe: string; fell: string }, r: number, pose: TowerPose): void {
-  const S = r / 22.5, lv = pose.levels, t = pose.t + (pose.blinkSeed ?? 0), F: Farben = { leit: L.leitfarbe, zweit: L.zweitfarbe, fell: L.fell };
-  const tier = Math.max(lv.A, lv.B, lv.C);
+  const S = r / 22.5, lv = pose.levels, t = pose.t + (pose.blinkSeed ?? 0), tier = Math.max(lv.A, lv.B, lv.C);
   c.save();
   c.scale(S * (pose.scaleX ?? 1), S * (pose.scaleY ?? 1));
   c.lineJoin = "round"; c.lineCap = "round";
-  beet(c, tier, t);
+  if (tier >= 5) schein(c, t);
+  beet(c);
   zaun(c, tier, false);
-  hain(c, lv.B, t, pose.schuettelt ?? 0);
+  for (const s of stauden(lv.B)) {
+    const w = wiegen(s, t, pose.schuettelt ?? 0);
+    c.save(); c.translate(s.x, s.y); staude(c, s, w); c.restore();
+    if (s.frucht === "gold") glitzern(c, s, w, t);
+  }
+  vordergrund(c, { leit: L.leitfarbe, zweit: L.zweitfarbe, fell: L.fell }, pose);
+  c.restore();
+}
+
+/** Alles vor den Stauden: Bank, Markt, Farmer, Ernte-Ecke, vorderer Zaun, Kundschaft, Stufenpunkte. */
+function vordergrund(c: Ctx, F: Farben, pose: TowerPose): void {
+  const lv = pose.levels, t = pose.t + (pose.blinkSeed ?? 0), tier = Math.max(lv.A, lv.B, lv.C);
   if (lv.A >= 4) bank(c, lv.A, t);
   if (lv.C >= 1) stand(c, lv.C, t, F);
   else schubkarre(c, -17, 0);
@@ -32,7 +43,83 @@ export function drawPlantage(c: Ctx, L: { leitfarbe: string; zweitfarbe: string;
   if (lv.C >= 3) for (const [x, y, fell, m] of [[-29.5, 6.5, "#8C5A3C", "#19D3C5"], [-23, 10.5, "#C98A4B", "#FF5C8A"]] as const) kunde(c, x, y, fell, m, t + x);
   if (lv.C >= 4) karren(c, 26, 11);
   drawPips(c, 25, 15.4, 0, lv);
-  c.restore();
+}
+
+/** Bilder je Sekunde für Farmer, Bank und Markt aus dem Zwischenspeicher: in Ruhe genügt wenig, beim Winken flüssig. */
+const RUHIG = 1 / 8, BEWEGT = 1 / 30;
+/** Ausschnitt der Figuren und Stände in S-Einheiten um den Fußpunkt. */
+const BILD = { x: 40, oben: 50, unten: 22 };
+interface Bild { cv: HTMLCanvasElement; stufen: string; seit: number; benutzt: number }
+
+/**
+ * Zwischenspeicher der Anlagen: Eine ausgebaute Plantage besteht aus einigen hundert Linien. Beet, Zaun und Stauden werden
+ * nur einmal gezeichnet; zum Wiegen wird das fertige Bild der Staude geschert. Farmer, Bank und Markt bekommen je Anlage
+ * ein Bild, das in Ruhe selten aufgefrischt wird (höchstens eine Anlage je Bild).
+ */
+export class PlantagenBilder {
+  private figuren = new Map<number, Bild>();
+  private fest = new Map<string, HTMLCanvasElement>();
+  private k = 1; private S = 0;
+  private dran = -1; // Zeitpunkt der letzten ruhigen Auffrischung
+  setScale(k: number): void { if (k !== this.k) { this.k = k; this.leeren(); } }
+  private leeren(): void { this.figuren.clear(); this.fest.clear(); }
+
+  /** Leinwand für einen Ausschnitt in S-Einheiten, Ursprung `x` von links und `oben` von oben. */
+  private flaeche(x: number, oben: number, unten: number, alt?: HTMLCanvasElement): [HTMLCanvasElement, Ctx] {
+    const q = this.S * this.k, cv = alt ?? document.createElement("canvas");
+    if (!alt) { cv.width = Math.max(1, Math.ceil(2 * x * q)); cv.height = Math.max(1, Math.ceil((oben + unten) * q)); }
+    const c = cv.getContext("2d")!;
+    c.setTransform(1, 0, 0, 1, 0, 0); if (alt) c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(q, 0, 0, q, x * q, oben * q); c.lineJoin = "round"; c.lineCap = "round";
+    return [cv, c];
+  }
+
+  private festes(key: string, x: number, oben: number, unten: number, malen: (c: Ctx) => void): HTMLCanvasElement {
+    let cv = this.fest.get(key);
+    if (!cv) { const f = this.flaeche(x, oben, unten); malen(f[1]); this.fest.set(key, (cv = f[0])); }
+    return cv;
+  }
+
+  private bild(c: Ctx, cv: HTMLCanvasElement, x: number, oben: number): void { const q = this.S * this.k; c.drawImage(cv, -x, -oben, cv.width / q, cv.height / q); }
+
+  /** Zeichnet die Anlage `id` am Ursprung, gleich wie `drawPlantage`. */
+  draw(c: Ctx, id: number, L: { leitfarbe: string; zweitfarbe: string; fell: string }, r: number, pose: TowerPose): void {
+    const S = r / 22.5, lv = pose.levels, tier = Math.max(lv.A, lv.B, lv.C), t = pose.t + (pose.blinkSeed ?? 0), stufen = `${lv.A}${lv.B}${lv.C}`;
+    if (S !== this.S) { this.S = S; this.leeren(); }
+    c.save();
+    c.scale(S * (pose.scaleX ?? 1), S * (pose.scaleY ?? 1));
+    if (tier >= 5) schein(c, t);
+    this.bild(c, this.festes(`beet${tier}`, 30, 22, 16, (x) => { beet(x); zaun(x, tier, false); }), 30, 22);
+    for (const s of stauden(lv.B)) {
+      const bx = 20 * s.k + 3, oben = s.h + 18 * s.k, cv = this.festes(`staude${s.h}|${s.k}|${s.frucht}|${s.satt}|${s.x > 5}`, bx, oben, 4, (x) => staude(x, s, 0));
+      const w = wiegen(s, t, pose.schuettelt ?? 0);
+      c.save();
+      c.translate(s.x, s.y); c.transform(1, 0, -w / s.h, 1, 0, 0);
+      this.bild(c, cv, bx, oben);
+      c.restore();
+      if (s.frucht === "gold") glitzern(c, s, w, t);
+    }
+    this.bild(c, this.figur(id, L, pose, stufen), BILD.x, BILD.oben);
+    c.restore();
+  }
+
+  private figur(id: number, L: { leitfarbe: string; zweitfarbe: string; fell: string }, pose: TowerPose, stufen: string): HTMLCanvasElement {
+    let b = this.figuren.get(id);
+    const bewegt = Math.max(pose.winkt ?? 0, pose.happy ?? 0) > 0.02, alter = b ? pose.t - b.seit : 0, neu = !b || b.stufen !== stufen || alter < 0;
+    if (neu || (bewegt ? alter >= BEWEGT : alter >= RUHIG && this.dran !== pose.t)) {
+      const [cv, x] = this.flaeche(BILD.x, BILD.oben, BILD.unten, b?.cv);
+      vordergrund(x, { leit: L.leitfarbe, zweit: L.zweitfarbe, fell: L.fell }, pose);
+      if (!b) {
+        // Verkaufte Anlagen vergessen
+        for (const [k, v] of this.figuren) if (pose.t - v.benutzt > 2) this.figuren.delete(k);
+        this.figuren.set(id, (b = { cv, stufen, seit: 0, benutzt: 0 }));
+      }
+      b.stufen = stufen; b.seit = pose.t;
+      if (!neu && !bewegt) this.dran = pose.t;
+    }
+    b!.benutzt = pose.t;
+    return b!.cv;
+  }
 }
 
 /** Linie mit Kontur. */
@@ -48,8 +135,10 @@ function strich(c: Ctx, pts: number[], w: number, col: string): void {
 
 // ---------- Beet und Zaun ----------
 
-function beet(c: Ctx, tier: number, t: number): void {
-  if (tier >= 5) { c.fillStyle = `rgba(255,214,102,${0.26 + 0.12 * Math.sin(t * 3)})`; ellipse(c, 0, 0, 33, 16.5); c.fill(); }
+/** Goldener Schein um die Anlage ab Stufe 5. */
+function schein(c: Ctx, t: number): void { c.fillStyle = `rgba(255,214,102,${0.26 + 0.12 * Math.sin(t * 3)})`; ellipse(c, 0, 0, 33, 16.5); c.fill(); }
+
+function beet(c: Ctx): void {
   ellipse(c, 0, 1.6, 26.5, 12.4); inkFill(c, shade(ERDE, -0.3), 1.8);
   ellipse(c, 0, 0, 26.5, 12); inkFill(c, ERDE, 1.6);
   c.save();
@@ -89,21 +178,28 @@ function zaun(c: Ctx, tier: number, vorn: boolean): void {
 
 // ---------- Hain (Pfad B) ----------
 
-function hain(c: Ctx, b: number, t: number, ruck: number): void {
-  const satt = b >= 1 ? 1.12 : 1, gold = b >= 4;
-  // Hintere Reihe zuerst
-  if (b >= 5) staude(c, 0, -7, 45, 1.5, t, ruck, "gold", true);
-  if (b >= 3) { if (b < 5) staude(c, -1, -8, 33, 1.1, t + 2, ruck, gold ? "gold" : "gelb", true); staude(c, 21, -4, 25, 0.95, t + 4, ruck, "gelb", true); staude(c, -22, -4, 26, 0.95, t + 1, ruck, gold ? "gold" : "gelb", true); }
-  staude(c, -13, -5, 27, satt, t, ruck, "gelb", b >= 1);
-  staude(c, 12, -5.5, 29, satt, t + 3, ruck, gold ? "gold" : "gelb", b >= 1);
+interface Staude { x: number; y: number; h: number; k: number; frucht: "gelb" | "gold"; satt: boolean; phase: number }
+
+/** Stauden je Stufe von Pfad B, hintere Reihe zuerst. `k` = Blattgröße, `satt` = gedüngtes Grün. */
+function stauden(b: number): Staude[] {
+  const satt = b >= 1 ? 1.12 : 1, gold = b >= 4 ? "gold" as const : "gelb" as const, l: Staude[] = [];
+  if (b >= 5) l.push({ x: 0, y: -7, h: 45, k: 1.5, frucht: "gold", satt: true, phase: 0 });
+  if (b >= 3) {
+    if (b < 5) l.push({ x: -1, y: -8, h: 33, k: 1.1, frucht: gold, satt: true, phase: 2 });
+    l.push({ x: 21, y: -4, h: 25, k: 0.95, frucht: "gelb", satt: true, phase: 4 }, { x: -22, y: -4, h: 26, k: 0.95, frucht: gold, satt: true, phase: 1 });
+  }
+  l.push({ x: -13, y: -5, h: 27, k: satt, frucht: "gelb", satt: b >= 1, phase: 0 }, { x: 12, y: -5.5, h: 29, k: satt, frucht: gold, satt: b >= 1, phase: 3 });
+  return l;
 }
 
-/** Bananenstaude: Scheinstamm, große Blätter, hängendes Büschel. `k` = Blattgröße, `satt` = gedüngtes Grün. */
-function staude(c: Ctx, x: number, y: number, h: number, k: number, t: number, ruck: number, frucht: "gelb" | "gold", satt: boolean): void {
-  const w = Math.sin(t * 1.3 + x) * 1.1 + Math.sin(t * 26) * 2.2 * ruck, top = -h;
-  const gruen = satt ? "#4C9A2A" : "#6FAF3A";
-  c.save();
-  c.translate(x, y);
+/** Auslenkung der Blattkrone; `ruck` 0..1 beim Abwurf. */
+const wiegen = (s: Staude, t: number, ruck: number) => Math.sin((t + s.phase) * 1.3 + s.x) * 1.1 + Math.sin((t + s.phase) * 26) * 2.2 * ruck;
+const buschX = (s: Staude) => (s.frucht === "gelb" ? 3.2 : s.x > 5 ? 4.4 : 0.6) * s.k;
+function glitzern(c: Ctx, s: Staude, w: number, t: number): void { const x = w + buschX(s); funkel(c, s.x + x + 2, s.y - s.h + 9.4, 2.4, t + s.phase + x); }
+
+/** Bananenstaude mit Fußpunkt am Ursprung: Scheinstamm, große Blätter, hängendes Büschel. `w` = Auslenkung der Krone. */
+function staude(c: Ctx, s: Staude, w: number): void {
+  const { h, k, frucht } = s, top = -h, gruen = s.satt ? "#4C9A2A" : "#6FAF3A";
   // Stamm aus Blattscheiden
   c.beginPath(); c.moveTo(-2.6 * k, 0); c.quadraticCurveTo(-1.6 * k + w * 0.3, top * 0.55, -1.3 * k + w, top + 4); c.lineTo(1.3 * k + w, top + 4); c.quadraticCurveTo(1.8 * k + w * 0.3, top * 0.55, 2.8 * k, 0); c.closePath();
   inkFill(c, "#9DB04B", 1.7);
@@ -123,18 +219,16 @@ function staude(c: Ctx, x: number, y: number, h: number, k: number, t: number, r
   const l = 15 * k;
   blatt(-2.55, l * 0.95, shade(gruen, -0.16)); blatt(-0.6, l * 0.95, shade(gruen, -0.16));
   blatt(-1.75, l * 0.85, shade(gruen, -0.06));
-  if (frucht === "gelb") bueschel(c, w + 3.2 * k, top + 7, k, frucht, t);
+  if (frucht === "gelb") bueschel(c, w + buschX(s), top + 7, k, frucht);
   blatt(-3.05, l, gruen); blatt(-0.1, l, gruen); blatt(-1.2, l * 0.8, shade(gruen, 0.12));
-  if (frucht === "gold") bueschel(c, w + (x > 5 ? 4.4 : 0.6) * k, top + 7.4, k * 1.25, frucht, t);
-  c.restore();
+  if (frucht === "gold") bueschel(c, w + buschX(s), top + 7.4, k * 1.25, frucht);
 }
 
-function bueschel(c: Ctx, x: number, y: number, k: number, art: "gelb" | "gold", t: number): void {
+function bueschel(c: Ctx, x: number, y: number, k: number, art: "gelb" | "gold"): void {
   if (art === "gold") { const g = c.createRadialGradient(x, y + 5, 1, x, y + 5, 10 * k); g.addColorStop(0, "rgba(255,230,120,0.95)"); g.addColorStop(1, "rgba(255,230,120,0)"); c.fillStyle = g; ellipse(c, x, y + 5, 10 * k, 10 * k); c.fill(); }
   strich(c, [x - 2, y - 3, x + 0.6, y - 2, x + 0.4, y + 1], 1, "#7A9A3A");
   const f = art === "gold" ? { fill: "#FFA91F", shine: "#FFF8D6", line: 3.4 } : { line: 3.4 };
   drawBanana(c, x - 2, y + 4, 8.6 * k, 0.5, f); drawBanana(c, x + 2.2, y + 4.2, 8.6 * k, -0.25, f); drawBanana(c, x, y + 7, 8.2 * k, 0.15, f);
-  if (art === "gold") funkel(c, x + 2, y + 2, 2.4, t + x);
 }
 
 function funkel(c: Ctx, x: number, y: number, r: number, t: number): void {

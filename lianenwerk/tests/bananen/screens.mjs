@@ -5,7 +5,7 @@
 //   node tests/bananen/screens.mjs --out nachher [--build]
 //   node tests/bananen/screens.mjs --out nachher --nur hud,plantage
 //
-// Blöcke: hud, bauleiste, panel, werkbuch, modus, sieg, plantage (nur wenn es T28 gibt).
+// Blöcke: hud, bauleiste, panel, werkbuch, modus, sieg, koop und plantage (die letzten beiden nur, wenn es T28 gibt).
 // Szenen über das Entwicklermenü (?debug=1). Bricht bei Konsolenfehlern ab.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -114,6 +114,7 @@ async function main() {
       const tile = page.locator(".wb-tile:not(.unknown)").first();
       await tile.click(); await page.waitForTimeout(500);
       await shot(page, "04-werkbuch-turm");
+      if (HAS_T28) await (await import("./plantage-screens.mjs")).werkbuchSeite({ page, shot });
       await ctx.close();
     }
     if (want("modus")) {
@@ -128,7 +129,9 @@ async function main() {
       await shot(page, "05-modus");
       await ctx.close();
     }
-    if (want("sieg")) {
+    if (want("koop") && HAS_T28) await (await import("./plantage-screens.mjs")).koopStatistik({ browser, base, prof, shot, watch, log });
+    if (want("sieg") && HAS_T28) await (await import("./plantage-screens.mjs")).hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg, shot });
+    else if (want("sieg")) {
       const { ctx, page } = await game(browser, base, "M01", "leicht", prof);
       await dbg(page, "Runde überspringen", 39);
       await closeDbg(page);

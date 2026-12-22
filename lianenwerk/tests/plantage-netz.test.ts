@@ -2,16 +2,20 @@
 // und Speichern samt Umzug alter Spielstände.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Game } from "@sim/game";
+import { Game, type GameOptions } from "@sim/game";
 import { SnapDecoder, SnapEncoder, writeKeyframe } from "@sim/net/snapcodec";
 import { SAVE_VERSION, captureState, restoreGame, type SaveState } from "@sim/save";
 import { makeSnapshot } from "@sim/snapshot";
 import type { PathId } from "@sim/types";
 import { validCommand } from "../packages/server/src/validate";
 import { arena, fixtureContent, run } from "./fixtures";
-import { content, newGame } from "./helpers";
+import { content as echt } from "./helpers";
 import { Bot, testServer } from "./netbot";
 import { baue, beenden, kampf } from "./plantageHelfer";
+
+// Regeln mit den Startwerten des Auftrags (wie die übrigen Mechanik-Tests), unabhängig vom Balancing
+const content = fixtureContent();
+const newGame = (o: Partial<GameOptions>) => new Game(content, { mapId: "M01", modeId: "mittel", runSeed: 12345, players: [{ id: "p1", name: "Testaffe", farbe: "#2FBF71" }], ...o });
 
 describe("Plantage: Koop (4.3, Kapitel 5)", () => {
   const zwei = [{ id: "p1", name: "Eins", farbe: "#2FBF71" }, { id: "p2", name: "Zwei", farbe: "#3D7BFF" }];
@@ -199,7 +203,7 @@ describe("Plantage: Speichern (Kapitel 5, 8.5)", () => {
   it("ein Spielstand der Version 1 aus dem Live-Stand lädt und spielt sich wie dort weiter", () => {
     const f = JSON.parse(readFileSync(new URL("./bananen/spielstand-v1.json", import.meta.url), "utf8")) as { state: SaveState; danach: Record<string, unknown> };
     expect(f.state.schemaVersion).toBe(1);
-    const g = restoreGame(content, f.state);
+    const g = restoreGame(echt, f.state); // echte Daten wie im Live-Stand
     expect(g.pickups).toHaveLength(0);
     for (let i = 0; i < 4; i++) runde(g);
     expect({ round: g.round, phase: g.phase, lives: g.lives, kerne: g.players[0].kerne, huellen: g.stats.huellen, getoetet: g.stats.getoetet, leaks: g.stats.leaks }).toEqual(f.danach);

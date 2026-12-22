@@ -129,6 +129,7 @@ function firstWith(def: TowerDef, test: (s: ReturnType<typeof computeStats>) => 
 /** Tipps je Turm: Flieger, Tarnung, wer gegen die Schadensart immun ist. Aus den Daten berechnet, Sätze aus lexikon.tipps. */
 export function towerTips(c: Content, def: TowerDef): string[] {
   const tips: string[] = [];
+  if (def.angriff.spezial?.plantage) return [TEXTS.ui.plantage.wbTipp, fill(TEXTS.ui.plantage.wbMax, { n: def.maxProSpieler ?? 1 })];
   const isAura = def.angriff.typ === "aura" || def.angriff.typ === "keiner";
   if (!isAura) {
     const air = firstWith(def, (s) => s.trifftLuft);

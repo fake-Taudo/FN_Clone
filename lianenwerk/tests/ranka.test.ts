@@ -5,7 +5,8 @@ import type { Snapshot } from "@sim/snapshot";
 import { EF, EN_STRIDE } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { TEXTS } from "@sim/texts";
-import { HINT_GAP, LINE_GAP, RankaCoach, type CoachIO } from "../packages/client/src/game/rankaCoach";
+import { ERNTE } from "@sim/plantage";
+import { HINT_GAP, LINE_GAP, RankaCoach, WISCH_NACH, type CoachIO } from "../packages/client/src/game/rankaCoach";
 import { LineDeck } from "../packages/client/src/game/lineDeck";
 import { fixtureContent } from "./fixtures";
 
@@ -113,6 +114,66 @@ describe("Ranka", () => {
     expect(TEXTS.hinweise.waechter.text).toMatch(/^Ein Wächter-Zeppelin! Der hält mehr aus\. Alle Türme ran!/);
     expect(TEXTS.hinweise.immun_energie.text).toBe("Gummiballon: immun gegen Energie. Probier Stich oder Hitze!");
     expect(TEXTS.hinweise.immun_stich.text).toBe("Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.");
+  });
+
+  it("Bananenplantage: erste Plantage, überreif, faul, Bank und Vorlauf ×3 je einmal, nur für eigene Plantagen", () => {
+    const c = fixtureContent(), hints: string[] = [], seen = new Set<string>();
+    const coach = new RankaCoach(c, c.map.get("M01")!, { say: () => {}, hint: (k) => hints.push(k), hintSeen: (k) => seen.has(k), markHint: (k) => seen.add(k), enabled: () => true, rand: () => 0.9 },
+      { coop: true, me: "p1", dmgName: {}, ownerOf: (id) => (id === 9 ? "p2" : "p1"), hatMarkt: (id) => id === 3 });
+    coach.start(0);
+    for (const k of coach.pending) seen.add(k);
+    const ev = (e: object) => coach.event(e as GameEvent, null);
+    // Fremde Plantage: kein Hinweis
+    ev({ k: "place", tower: 9, typ: "T28", x: 3, y: 3, owner: "p2" });
+    ev({ k: "reife", id: 1, tower: 9, x: 3, y: 3, stufe: 1 }); ev({ k: "reife", id: 1, tower: 9, x: 3, y: 3, stufe: 2 });
+    ev({ k: "sack", tower: 9, x: 3, y: 3, n: 25, owner: "p2" });
+    const plan = () => coach.pending.filter((k) => k.startsWith("plantage"));
+    expect(plan()).toEqual([]);
+    ev({ k: "place", tower: 1, typ: "T28", x: 5, y: 3, owner: "p1" });
+    expect(plan()).toEqual(["plantage"]);
+    coach.update(4, null, false);
+    expect(hints).toEqual(["plantage"]);
+    expect(TEXTS.hinweise.plantage.text).toBe("Tipp die Bananen an, bevor sie faul werden!");
+    ev({ k: "reife", id: 2, tower: 1, x: 5, y: 3, stufe: 1 });
+    ev({ k: "reife", id: 2, tower: 1, x: 5, y: 3, stufe: 2 });
+    ev({ k: "sack", tower: 1, x: 5, y: 3, n: 25, owner: "p1" });
+    expect(plan()).toEqual(["plantage_bank", "plantage_faul", "plantage_ueberreif"]);
+    // Vorlauf ×3: nur mit Plantage ohne Markt und nicht bei ×2
+    coach.tempo = 2; ev({ k: "banane", id: 3, tower: 1, x: 5, y: 3, wert: 8, golden: 0 });
+    coach.tempo = 3; ev({ k: "banane", id: 4, tower: 3, x: 5, y: 3, wert: 8, golden: 0 });
+    expect(plan()).not.toContain("plantage_tempo");
+    ev({ k: "banane", id: 5, tower: 1, x: 5, y: 3, wert: 8, golden: 0 });
+    expect(plan()).toContain("plantage_tempo");
+    let t = 4;
+    for (let i = 0; i < 6; i++) { coach.hintClosed(); coach.update((t += HINT_GAP), null, false); }
+    expect(hints).toEqual(["plantage", "plantage_bank", "plantage_faul", "plantage_ueberreif", "plantage_tempo"]);
+  });
+
+  it("wartet nach dem Rundenende, bis der Schriftzug „Runde geschafft!“ weg ist", () => {
+    const { coach, hints } = setup("M01");
+    coach.start(0);
+    coach.update(30, null, true);
+    coach.event({ k: "roundEnd", round: 1, heal: 0 } as GameEvent, null);
+    coach.event({ k: "sack", tower: 1, x: 1, y: 1, n: 15, owner: "p1" } as GameEvent, null);
+    coach.update(31, null, false);
+    expect(hints).toEqual([]);
+    coach.update(32.5, null, false);
+    expect(hints).toEqual(["plantage_bank"]);
+  });
+
+  it("Bananenplantage: zeigt das Wischen nach vier einzeln geholten Bananen; wer schon wischt, bekommt den Hinweis nicht", () => {
+    const ernte = (coach: RankaCoach, n: number, by = "p1", art: number = ERNTE.tippen) => { for (let i = 0; i < n; i++) coach.event({ k: "ernte", id: i, tower: 1, x: 1, y: 1, wert: 8, golden: 0, art, owner: "p1", by } as GameEvent, null); };
+    const a = setup("M01"); a.coach.start(0);
+    ernte(a.coach, 10, "", ERNTE.markt); ernte(a.coach, 10, "p2"); ernte(a.coach, WISCH_NACH - 1);
+    expect(a.coach.pending).not.toContain("plantage_wischen");
+    ernte(a.coach, 1);
+    expect(a.coach.pending).toContain("plantage_wischen");
+    expect((TEXTS.hinweise.plantage_wischen as { geste?: string }).geste).toBe("wischen");
+    const b = setup("M01"); b.coach.start(0);
+    b.coach.gewischt(); ernte(b.coach, 10);
+    expect(b.coach.pending).not.toContain("plantage_wischen");
+    a.coach.gewischt();
+    expect(a.coach.pending).not.toContain("plantage_wischen");
   });
 
   it("warnt eine Runde vor dem Boss und sagt Spezialrunden mit Schadensart an", () => {

@@ -3,7 +3,7 @@
 // „Teilen“ zeichnet eine Bildfassung (Canvas → PNG) und teilt oder speichert sie.
 import type { Content } from "@sim/content";
 import type { MatchReport } from "@sim/report";
-import { leaksPerRound } from "@sim/stats";
+import { leaksPerRound, newBananenStat } from "@sim/stats";
 import { masterTitle, xpForLevel, xpPerMaster, type LevelState, type Unlock } from "@sim/progression";
 import { DAMAGE_TYPES, type DamageType } from "@sim/types";
 import { profile } from "../store/app";
@@ -73,6 +73,8 @@ function compact(n: number): string {
   return fmtInt(n);
 }
 
+type TeamCol = { k: string; label: string; ic: Parameters<typeof icon>[0] };
+
 export class ResultsView {
   readonly el: HTMLElement;
   private wrap: HTMLElement;
@@ -125,7 +127,7 @@ export class ResultsView {
     });
 
     const sections = [
-      this.headCard(), this.xpCard(), this.coreCard(), this.teamCard(), this.mvpCard(), this.towerCard(), this.artCard(),
+      this.headCard(), this.xpCard(), this.coreCard(), this.farmCard(), this.teamCard(), this.mvpCard(), this.towerCard(), this.artCard(),
       this.historyCard(), this.leakCard(), this.killCard(), this.bossCard(),
     ].filter((x): x is HTMLElement => !!x);
     for (const sec of sections) { sec.classList.add("rs-card"); this.cards.push(sec); this.wrap.append(sec); }
@@ -302,21 +304,47 @@ export class ResultsView {
         gesendet: b?.gesendet || 0,
       };
     });
-    const max = { schaden: 1, huellen: 1, geholfen: 1, gesendet: 1 };
-    for (const x of rows) for (const k of Object.keys(max) as (keyof typeof max)[]) max[k] = Math.max(max[k], x[k]);
-    const cols: { k: keyof typeof max; label: string; ic: string }[] = [
+    const cols: TeamCol[] = [
       { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: BG.schichten, ic: "platzer" },
       { k: "geholfen", label: "Geholfene Upgrades", ic: "stern" }, { k: "gesendet", label: TEXTS.ui.waehrung.verteilt, ic: "senden" },
     ];
-    const table = h("div", { class: "tm-grid", attrs: { role: "table", "aria-label": "Beiträge je Spieler" } },
-      h("div", { class: "tm-row tm-head", attrs: { role: "row" } }, h("span", { attrs: { role: "columnheader" }, text: "Spieler" }), ...cols.map((c) => h("span", { attrs: { role: "columnheader" }, html: icon(c.ic) + `<small>${c.label}</small>` }))),
-      ...rows.map((x) => h("div", { class: "tm-row" + (x.p.id === co.me ? " me" : ""), attrs: { role: "row" }, style: { "--pc": x.look?.farbe || "#B8C0CC" } as Record<string, string> },
-        h("span", { class: "tm-who", attrs: { role: "rowheader" }, html: (x.look ? shapeSvg(x.look.form, x.look.farbe) : "") + "<b></b>" }),
-        ...cols.map((c) => h("span", { class: "tm-cell", attrs: { role: "cell", "aria-label": `${c.label}: ${fmtInt(x[c.k])}` } },
-          h("i", { class: "tm-bar", style: { "--k": (x[c.k] / max[c.k]).toFixed(4) } }), h("b", { text: compact(x[c.k]) }))))),
-    );
-    table.querySelectorAll(".tm-who b").forEach((el, i) => { el.textContent = rows[i].p.name + (rows[i].p.id === co.me ? " (du)" : ""); });
+    const table = this.teamTable("Beiträge je Spieler", cols, rows.map(({ p, look, ...n }) => ({ p, look, n })));
     return h("section", { class: "rs-team" }, h("h3", { html: icon("zusammen") + "<span>Beiträge im Team</span>" }), table);
+  }
+
+  /** Tabelle mit einer Zeile je Spieler; der Balken zeigt den Anteil am besten Wert der Spalte. */
+  private teamTable(aria: string, cols: TeamCol[], rows: { p: { id: string; name: string }; look: { farbe: string; form: Parameters<typeof shapeSvg>[0] } | undefined; n: Record<string, number> }[]): HTMLElement {
+    const me = this.o.coop?.me;
+    const table = h("div", { class: "tm-grid", attrs: { role: "table", "aria-label": aria } },
+      h("div", { class: "tm-row tm-head", attrs: { role: "row" } }, h("span", { attrs: { role: "columnheader" }, text: "Spieler" }), ...cols.map((c) => h("span", { attrs: { role: "columnheader" }, html: icon(c.ic) + `<small>${c.label}</small>` }))),
+      ...rows.map((x) => h("div", { class: "tm-row" + (x.p.id === me ? " me" : ""), attrs: { role: "row" }, style: { "--pc": x.look?.farbe || "#B8C0CC" } as Record<string, string> },
+        h("span", { class: "tm-who", attrs: { role: "rowheader" }, html: (x.look ? shapeSvg(x.look.form, x.look.farbe) : "") + "<b></b>" }),
+        ...cols.map((c) => h("span", { class: "tm-cell", attrs: { role: "cell", "aria-label": `${c.label}: ${fmtInt(x.n[c.k])}` } },
+          h("i", { class: "tm-bar" + (x.n[c.k] ? "" : " leer"), style: { "--k": (x.n[c.k] / Math.max(1, ...rows.map((r) => r.n[c.k]))).toFixed(4) } }), h("b", { text: compact(x.n[c.k]) }))))),
+    );
+    table.querySelectorAll(".tm-who b").forEach((el, i) => { el.textContent = rows[i].p.name + (rows[i].p.id === me ? " (du)" : ""); });
+    return table;
+  }
+
+  // ---------- Bananenplantage (Teil 3, Kapitel 6) ----------
+
+  /** Nur, wenn es in der Partie eine Plantage gab. Solo als Kacheln, im Koop eine Zeile je Spieler. */
+  private farmCard(): HTMLElement | null {
+    const T = TEXTS.ui.plantage, r = this.o.report, co = this.o.coop, all = r.stats.bananen;
+    if (!all || !Object.keys(all).length) return null;
+    const kopf = h("h3", { html: icon("banane") + `<span>${T.statKopf}</span>` });
+    const cols: TeamCol[] = [
+      { k: "geerntet", label: T.statGeerntet, ic: "korb" }, { k: "verdorben", label: T.statVerdorben, ic: "faulbanane" },
+      { k: "bank", label: T.statBank, ic: "sparschwein" }, { k: "gold", label: T.statGold, ic: "goldbanane" },
+    ];
+    if (co) {
+      const rows = r.spieler.map((p) => ({ p, look: co.look(p.id), n: { ...(all[p.id] ?? newBananenStat()) } as Record<string, number> }));
+      return h("section", { class: "rs-farm rs-team" }, kopf, this.teamTable(T.statAria, cols, rows));
+    }
+    const ich = r.spieler[0], n = (ich && all[ich.id]) ?? newBananenStat(), summe = n.ertrag + n.bank;
+    return h("section", { class: "rs-farm" }, kopf,
+      h("div", { class: "rs-tiles" }, ...cols.map((c) => tile(c.ic, c.label, fmtInt(n[c.k as keyof typeof n]))), tile("banane", T.statSumme, fmtInt(summe))),
+      ich?.verdient ? h("p", { class: "rs-note", text: fill(T.statAnteil, { n: Math.round((100 * summe) / ich.verdient) }) }) : null);
   }
 
   // ---------- MVP ----------

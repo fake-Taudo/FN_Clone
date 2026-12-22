@@ -1,6 +1,6 @@
 // Szenen der Bananenplantage im echten Spiel (Teil 3, Kapitel 8), aufgerufen von screens.mjs:
 // Bauleiste 1 / 3 und gesperrt, Ausbaustufen auf der Karte, Bananen frisch/überreif/faul, Geldsack, Turm-Panel, Markt.
-import { cellToClient } from "../../tools/ui/lib.mjs";
+import { cellToClient, kerne, startKoop } from "../../tools/ui/lib.mjs";
 
 const ernte = (page) => page.evaluate(() => window.__lwErnte());
 
@@ -20,7 +20,7 @@ async function nah(page, x, y, w, h) {
   return { x: Math.max(0, Math.min(v.width - w, x - w / 2)), y: Math.max(0, Math.min(v.height - h, y - h / 2)), width: w, height: h };
 }
 
-async function kaufe(page, ort, stufen) {
+export async function kaufe(page, ort, stufen) {
   const [x, y] = await cellToClient(page, ort[0], ort[1]);
   if (await page.isVisible(".tpanel")) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   await page.mouse.click(x, y);
@@ -32,22 +32,119 @@ async function kaufe(page, ort, stufen) {
   }
 }
 
+/** Plantage auf den ersten freien Platz der Liste. Gesetzt wird in der Bauphase, da liegt keine Banane im Weg. */
+export async function setze(page, spots) {
+  await page.click('.bb-tab[aria-label^="Wirtschaft"]').catch(() => {});
+  for (const s of spots) {
+    const k0 = Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, ""));
+    const [x, y] = await cellToClient(page, s[0], s[1]);
+    await page.click('.bb-item[data-turm="T28"]');
+    await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await page.mouse.click(x, y);
+    await page.waitForTimeout(450);
+    if (Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, "")) !== k0) return s;
+    await page.mouse.click(x, y, { button: "right" }); await page.waitForTimeout(100);
+  }
+  return null;
+}
+export const FREI = [[11.6, 7.0], [17.6, 6.0], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [18.9, 11.2]];
+
+/** Ranka-Hinweise zur Plantage (jeder einmal) und der Siegbildschirm mit den Zeilen der Plantage. */
+export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg, shot }) {
+  const offen = ["plantage", "plantage_wischen", "plantage_bank"];
+  const { ctx, page } = await game(browser, base, "M01", "leicht", { ...prof, hinweise: prof.hinweise.filter((k) => !offen.includes(k)) });
+  await dbg(page, /\+1000/, 12);
+  await closeDbg(page);
+  const ort = await setze(page, FREI);
+  if (!ort) throw new Error("keine Plantage gebaut");
+  const karte = async (name, tu, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms && !(await page.locator(".hint-card").isVisible())) { await tu(); await page.waitForTimeout(250); }
+    if (!(await page.locator(".hint-card").isVisible())) throw new Error("Hinweis fehlt: " + name);
+    await page.waitForTimeout(name.includes("wischen") ? 350 : 700);
+    await shot(page, name);
+    await page.click(".hint-card .hc-ok");
+  };
+  await karte("23-hinweis-erste-plantage", async () => {}, 8000);
+  await kaufe(page, ort, [["A", 1], ["B", 4]]);
+  await page.keyboard.press("Escape");
+  await page.click(".go-btn");
+  await karte("24-hinweis-wischen", async () => { const b = (await ernte(page)).bananen[0]; if (b) await page.mouse.click(b.x, b.y); }, 40000);
+  await page.click(".round-btn.speed"); await page.click(".round-btn.speed");
+  await karte("25-hinweis-bank", async () => {}, 90000);
+  await dbg(page, "Runde überspringen", 38);
+  await closeDbg(page);
+  await page.keyboard.press("Space"); await page.waitForTimeout(1200);
+  await dbg(page, "Runde überspringen", 1);
+  await closeDbg(page);
+  await page.waitForSelector(".results", { timeout: 20000 });
+  await page.waitForTimeout(600);
+  await page.locator(".rs-skip").click().catch(() => {});
+  await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector(".lv-up button, .levelup button")?.click());
+  await page.locator(".rs-farm").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(400);
+  await shot(page, "06-sieg");
+  await ctx.close();
+}
+
+/** Werkbuch-Seite T28: oben Werte und Fähigkeit, unten Verderben und Rechenhilfe. */
+/** Koop mit zwei Spielern: Der Gast hilft mit Bananen aus und erntet mit, gutgeschrieben wird dem Besitzer; danach die Tabelle je Spieler. */
+export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
+  await startKoop();
+  const seite = async (name) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript((p) => localStorage.setItem("lianenwerk.profil", JSON.stringify(p)), { ...prof, name });
+    const page = await ctx.newPage(); watch(page, name, log);
+    await page.goto(`${base}?debug=1`); await page.waitForSelector(".main-menu", { timeout: 20000 });
+    await page.click(".mm-coop"); await page.waitForSelector(".coop-screen");
+    return page;
+  };
+  const A = await seite("Mango"), B = await seite("Kiwi");
+  await A.click(".co-card .big-btn.primary"); await A.waitForSelector(".lobby-screen", { timeout: 25000 });
+  const code = (await A.textContent(".lb-code-txt")).trim();
+  await B.fill(".co-code", code); await B.press(".co-code", "Enter"); await B.waitForSelector(".lobby-screen", { timeout: 20000 });
+  await B.click(".lb-ready"); await A.waitForTimeout(600); await A.click(".lb-start");
+  for (const p of [A, B]) await p.waitForSelector(".game.coop", { timeout: 15000 });
+  await A.waitForTimeout(2600);
+  for (const p of [A, B]) { const k = p.locator(".rules-card button.primary"); if (await k.count()) await k.click(); }
+  // Der Gast schickt alles, der Host baut davon eine Plantage
+  await B.click('.cb-btn:has-text("Bananen senden")'); await B.waitForSelector(".send-pop");
+  await B.locator(".sd-q").last().click(); await B.click(".sd-ok"); await A.waitForTimeout(1200);
+  await A.click('.bb-tab[aria-label^="Wirtschaft"]'); // legt die Leiste auf T28
+  if (!(await setze(A, FREI))) throw new Error("Koop: Plantage nicht gebaut");
+  for (const p of [A, B]) await p.click(".go-btn").catch(() => {});
+  const vorher = await kerne(A);
+  const b = await warte(B, (e) => e?.bananen.find((x) => x.reife < 1), 20000);
+  if (!b) throw new Error("Koop: keine Banane beim Gast");
+  await B.mouse.click(b.x, b.y);
+  let gut = false;
+  for (let i = 0; i < 30 && !gut; i++) { await A.waitForTimeout(100); gut = (await kerne(A)) > vorher; }
+  if (!gut) throw new Error("Koop: Der Besitzer bekam die Banane des Gasts nicht");
+  console.log("  ✓ Gast tippt, Besitzer bekommt die Banane");
+  await A.waitForTimeout(6000);
+  await A.keyboard.press("Escape"); await A.click('.pause-card button:has-text("Aufgeben")'); await A.click('button:has-text("Ja, aufgeben")');
+  await A.waitForSelector(".results", { timeout: 15000 });
+  await A.locator(".rs-skip, .results button:has-text('Überspringen')").first().click({ timeout: 2000 }).catch(() => {});
+  await A.waitForTimeout(1500);
+  await A.locator(".rs-farm").scrollIntoViewIfNeeded(); await A.waitForTimeout(400);
+  await shot(A, "07-koop-statistik");
+  await A.context().close(); await B.context().close();
+}
+
+export async function werkbuchSeite({ page, shot }) {
+  await page.locator(".wb-tile", { hasText: "Bananenplantage" }).first().click();
+  await page.waitForTimeout(400);
+  await shot(page, "04b-werkbuch-plantage");
+  await page.locator(".wb-paths").evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(200);
+  await shot(page, "04c-werkbuch-plantage-upgrades");
+  await page.locator(".wb-rechnung").evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await page.waitForTimeout(200);
+  await shot(page, "04d-werkbuch-plantage-rechenhilfe");
+}
+
 export async function plantageScreens(o) {
   const { browser, base, prof, game, dbg, closeDbg, shot, out, done } = o;
-  const setze = async (page, spots) => {
-    // Mit Abstand zu Bananen: gesetzt wird in der Bauphase, da liegt nichts im Weg
-    await page.click('.bb-tab[aria-label^="Wirtschaft"]').catch(() => {});
-    for (const s of spots) {
-      const k0 = Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, ""));
-      const [x, y] = await cellToClient(page, s[0], s[1]);
-      await page.click('.bb-item[data-turm="T28"]');
-      await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await page.mouse.click(x, y);
-      await page.waitForTimeout(450);
-      if (Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, "")) !== k0) return s;
-      await page.mouse.click(x, y, { button: "right" }); await page.waitForTimeout(100);
-    }
-    return null;
-  };
   const klip = async (page, name, x, y, w, h) => {
     await page.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 88, clip: await nah(page, x, y, w, h) });
     done.push(name); console.log("  ✓ " + name);
@@ -56,7 +153,7 @@ export async function plantageScreens(o) {
   const { ctx, page } = await game(browser, base, "M01", "leicht", prof);
   await dbg(page, /\+1000/, 90); // Ausbau aller drei Pfade
   await closeDbg(page);
-  const frei = [[11.6, 7.0], [17.6, 6.0], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [18.9, 11.2]];
+  const frei = FREI;
   const eins = await setze(page, frei);
   if (!eins) throw new Error("keine Plantage gebaut");
   await page.waitForTimeout(500);

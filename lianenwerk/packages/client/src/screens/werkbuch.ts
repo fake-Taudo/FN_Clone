@@ -6,9 +6,11 @@ import { hullHpOf, towerPrice, upgradePrice } from "@sim/balance";
 import { computeStats, type Levels } from "@sim/towerStats";
 import { PATHS, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
+import { ertragProRunde, farmWerte } from "@sim/plantage";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { farmRechenText, farmRechnung, farmRows, farmVerderbenText, rundErtrag } from "../ui/farmInfo";
 import { DMG_NAME } from "../ui/names";
 import { enemyIconUrl, towerIconUrl } from "../ui/sprites";
 import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, joinDe, layerChain, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
@@ -172,10 +174,12 @@ export class Werkbuch {
     const s = computeStats(def, pv);
     const pic = h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, 128, pv), alt: def.name } });
     const support = s.typ === "aura" || s.typ === "keiner";
+    const farm = s.spezial.has("plantage");
     const rows: [string, string, string][] = [];
     rows.push(["banane", "Preis (Mittel)", fmtInt(towerPrice(def, this.mittel))]);
     if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
-    rows.push(["reichweite", support ? "Aura" : "Reichweite", num(support && s.auraRadius ? s.auraRadius : s.reichweite)]);
+    if (farm) rows.push(...farmRows(farmWerte(s), s.reichweite), ["banane", TEXTS.ui.plantage.wbErtrag, String(rundErtrag(ertragProRunde(farmWerte(s), this.mittel, this.c.bananen.rundenSekunden)))]);
+    else rows.push(["reichweite", support ? "Aura" : "Reichweite", num(support && s.auraRadius ? s.auraRadius : s.reichweite)]);
     if (s.durchschlag > 1) rows.push(["stich", "Durchschlag", num(s.durchschlag)]);
     if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
     if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
@@ -221,8 +225,22 @@ export class Werkbuch {
       h("h4", { class: "wb-sub", text: "Upgrades (Preise im Modus Mittel)" }),
       h("p", { class: "wb-hint", text: "Ein Pfad bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Antippen zeigt Aussehen und Werte." }),
       paths,
+      ...(farm ? this.farmDetail(def) : []),
       h("h4", { class: "wb-sub", html: icon("info") + "<span>Tipps</span>" }),
       h("ul", { class: "wb-tips" }, ...towerTips(this.c, def).map((t) => h("li", { text: t }))),
+    ];
+  }
+
+  /** Bananenplantage: wie Bananen verderben und die Rechenhilfe mit den Startwerten (Teil 3, Kapitel 6). */
+  private farmDetail(def: TowerDef): HTMLElement[] {
+    const T = TEXTS.ui.plantage;
+    const stufen = h("div", { class: "wb-reife", attrs: { "aria-hidden": "true" } },
+      h("span", { html: icon("banane") }), h("i"), h("span", { class: "reif", html: icon("reifbanane") }), h("i"), h("span", { html: icon("faulbanane") }));
+    return [
+      h("h4", { class: "wb-sub", html: icon("uhr") + `<span>${T.wbVerderbenKopf}</span>` }), stufen,
+      h("ul", { class: "wb-tips" }, ...farmVerderbenText(this.c, def).map((t) => h("li", { text: t }))),
+      h("h4", { class: "wb-sub", html: icon("banane") + `<span>${T.wbRechnenKopf}</span>` }),
+      h("ul", { class: "wb-tips wb-rechnung" }, ...farmRechenText(farmRechnung(this.c, def, this.mittel)).map((t) => h("li", { text: t }))),
     ];
   }
 

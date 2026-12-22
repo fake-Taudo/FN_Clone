@@ -20,6 +20,7 @@ export class DebugMenu {
     (window as unknown as { __lwEnemyPoint: () => [number, number] | null }).__lwEnemyPoint = () => this.session()?.debugEnemyPoint() ?? null;
     // Für die Prüfungen der Bananenplantage: Bildschirmpunkte der Bananen und Geldsäcke
     (window as unknown as { __lwErnte: () => unknown }).__lwErnte = () => this.session()?.debugErnte() ?? null;
+    (window as unknown as { __lwFrames: () => number[] }).__lwFrames = () => this.session()?.debugFrames() ?? [];
   }
 
   private toggle(): void {

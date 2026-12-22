@@ -37,7 +37,14 @@ export class RankaBubble {
   }
 }
 
-export interface HintData { titel: string; text: string; icon: string; art?: string }
+export interface HintData { titel: string; text: string; icon: string; art?: string; geste?: string }
+
+/** Geste „Wischen“: ein Finger zieht über drei Bananen, die nacheinander verschwinden (reduzierte Bewegung: Standbild mit Pfeil). */
+function wischGeste(): HTMLElement {
+  return h("div", { class: "hc-geste", attrs: { "aria-hidden": "true" } },
+    ...[0, 1, 2].map((i) => h("span", { class: "hg-b", style: { "--i": String(i) } as Record<string, string>, html: icon("banane") })),
+    h("span", { class: "hg-spur" }), h("span", { class: "hg-finger", html: icon("hand") }));
+}
 
 /** Hinweis-Karte oben in der Mitte. Blockiert das Spielfeld nicht. */
 export class HintCard {
@@ -60,12 +67,25 @@ export class HintCard {
       h("div", { class: "hc-face", html: rankaSvg() }),
       h("div", { class: "hc-body" },
         h("div", { class: "hc-title" }, h("span", { class: "hc-ic", html: icon(d.icon) }), d.art ? h("span", { class: "hc-ic", html: icon(d.art) }) : null, h("b", { text: d.titel })),
-        h("p", { text: d.text })),
+        h("p", { text: d.text }), d.geste === "wischen" ? wischGeste() : null),
       ok,
     );
+    this.el.classList.remove("unten");
     this.el.hidden = false;
     this.el.classList.remove("in");
     void this.el.offsetWidth;
+    this.el.classList.add("in");
+  }
+
+  /** Karte nach unten setzen, wenn sie oben einen der Punkte (Fensterkoordinaten) mit Rand `r` verdeckt und unten weniger. */
+  ausweichen(punkte: readonly (readonly [number, number])[], r: number): void {
+    const verdeckt = () => { const b = this.el.getBoundingClientRect(); return punkte.filter(([x, y]) => x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r).length; };
+    this.el.classList.remove("in"); // ohne Einblendung messen, sonst zählt die noch kleine Karte
+    const oben = verdeckt();
+    if (oben) {
+      this.el.classList.add("unten");
+      if (verdeckt() >= oben) this.el.classList.remove("unten");
+    }
     this.el.classList.add("in");
   }
 

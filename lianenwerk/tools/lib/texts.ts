@@ -39,6 +39,7 @@ export function checkTexts(d: RawData): string[] {
 
   for (const a of DAMAGE_TYPES) need(`immun_${a}` in hints, `Hinweis immun_${a} fehlt`);
   for (const e of KNOWN_MAP_EFFECTS) need(`karte_${e}` in hints, `Hinweis karte_${e} fehlt`);
+  for (const p of ["", "_wischen", "_ueberreif", "_faul", "_bank", "_tempo"]) need(`plantage${p}` in hints, `Hinweis plantage${p} fehlt`);
   const maps = d.maps as MapDef[];
   const sections = new Set(maps.flatMap((m) => m.wege.flatMap((w) => (w.abschnitte || []).map((s) => s.art))));
   for (const s of HINT_SECTIONS) if (sections.has(s as never)) need(`karte_${s}` in hints, `Hinweis karte_${s} fehlt (Abschnitt kommt vor)`);

@@ -5,6 +5,7 @@ import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { ModeDef, PathId, TowerDef } from "@sim/types";
 import { ertragProRunde, farmWerte } from "@sim/plantage";
+import { farmRows, rundErtrag } from "./farmInfo";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
@@ -140,7 +141,7 @@ export class TowerPanel {
   private farmBlock(v: TowerView, def: TowerDef): { el: HTMLElement; summe: HTMLElement } {
     const T = TEXTS.ui.plantage, B = this.c.bananen, f = v.farm!;
     const w = farmWerte(computeStats(def, v.levels));
-    const ertrag = Math.max(10, Math.round(ertragProRunde(w, this.mode, B.rundenSekunden) / 10) * 10);
+    const ertrag = rundErtrag(ertragProRunde(w, this.mode, B.rundenSekunden));
     const ring = h("span", { class: "tf-ring", html: icon("banane") });
     const text = h("b", { class: "tf-next" });
     const chip = (k: "geerntet" | "verdorben" | "bank", ic: string) => {
@@ -365,7 +366,7 @@ const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
 function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
   const s = computeStats(def, v.levels);
   const rows: [string, string, string][] = [];
-  if (v.farm) return h("div", { class: "tp-info" }, infoGrid(farmRows(def, v)), h("p", { text: def.beschreibung }));
+  if (v.farm) return h("div", { class: "tp-info" }, infoGrid(farmRows(farmWerte(computeStats(def, v.levels)), v.range)), h("p", { text: def.beschreibung }));
   if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
   if (v.support) rows.push(["reichweite", "Aura", num(v.aura)]);
   else rows.push(["reichweite", "Reichweite", num(v.range)]);
@@ -381,18 +382,4 @@ function infoBlock(def: TowerDef, v: TowerView): HTMLElement {
 
 function infoGrid(rows: [string, string, string][]): HTMLElement {
   return h("div", { class: "tp-info-grid" }, ...rows.map(([ic, l, val]) => h("span", { class: "tp-info-row" }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: val }))));
-}
-
-/** Aktuelle Werte der Plantage statt Schaden und Reichweite. */
-function farmRows(def: TowerDef, v: TowerView): [string, string, string][] {
-  const T = TEXTS.ui.plantage, w = farmWerte(computeStats(def, v.levels));
-  const rows: [string, string, string][] = [
-    ["banane", T.infoIntervall, `${num(w.intervall)} s`], ["goldbanane", T.infoWert, num(w.wert)],
-    ["kuehlkiste", T.infoHaltbar, w.markt ? "∞" : `${num(w.haltbar)} s`], ["reichweite", T.infoKreis, num(v.range)],
-    ["korb", T.infoLiegend, num(w.maxLiegend)],
-  ];
-  if (w.goldJede > 0) rows.push(["stern", T.infoGold, fill(T.infoGoldWert, { n: w.goldJede })]);
-  if (w.auszahlung > 0) rows.push(["sparschwein", T.infoBank, num(w.auszahlung)]);
-  if (w.markt) rows.push(["marktstand", T.infoMarkt, `×${num(w.markt.faktor)}`]);
-  return rows;
 }

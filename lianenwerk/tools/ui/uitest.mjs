@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // UI-Tests im echten Browser (19.1 Nr. 7): alle Bildschirme erreichbar, Desktop und Touch (iPhone, iPad, Android),
-// Ziehen-und-Ablegen, Tippen, Maus, Upgrade-Kauf, Kerne senden im Koop. Referenz-Screenshots nach tests/screenshots.
+// Ziehen-und-Ablegen, Tippen, Maus, Upgrade-Kauf, Bananen senden im Koop. Referenz-Screenshots nach tests/screenshots.
 //
 //   npm run test:ui                  baut bei Bedarf den Client, startet Vorschau + Koop-Server, prüft alles
 //   npm run test:ui -- --build       Client vorher neu bauen
@@ -267,7 +267,7 @@ async function desktop(browser, base) {
   await step("Maus: Turm setzen und Upgrade kaufen", async () => {
     tower = await placeByMouse(page, M01_SPOTS);
     if (!check(tower !== null, "Turm per Taste Q und Mausklick gesetzt")) return;
-    check(await upgradeAt(page, tower, false), "Upgrade A1 gekauft (Kerne gesunken)");
+    check(await upgradeAt(page, tower, false), "Upgrade A1 gekauft (Bananen gesunken)");
     await shot(page, "desktop-13-turmpanel", "Turm-Panel nach dem ersten Upgrade");
     await page.keyboard.press("Escape");
   });
@@ -321,7 +321,7 @@ async function desktop(browser, base) {
     const rules = await page.waitForSelector(".rules-card .btn.primary", { timeout: 4000 }).catch(() => null);
     if (rules) { await page.waitForTimeout(2600); await rules.click(); }
     await page.waitForTimeout(1200);
-    check((await kerne(page)) === k0, `Fortgesetzt mit denselben Kernen (${k0})`);
+    check((await kerne(page)) === k0, `Fortgesetzt mit denselben Bananen (${k0})`);
   });
   await step("Sieg-Bildschirm (Entwicklermenü: bis Runde 40, letzte Runde räumen)", async () => {
     await page.click(".dbg-toggle");
@@ -501,23 +501,23 @@ async function koop(browser, base) {
     check(await A.isVisible(".coop-bar"), "Spielerleiste im Koop sichtbar");
     await checkTargets(B, "Android: Koop-Partie");
   });
-  await step("Koop: Kerne senden", async () => {
+  await step("Koop: Bananen senden", async () => {
     // Tippflächen auf dem Touch-Gerät prüfen (der Host ist ein Desktop mit Maus): Fenster öffnen, messen, mit Esc schließen
-    await B.tap('.cb-btn:has-text("Kerne senden")');
+    await B.tap('.cb-btn:has-text("Bananen senden")');
     await B.waitForSelector(".send-pop");
-    await checkTargets(B, "Android: Kerne senden");
-    await shot(B, "koop-04b-senden-touch", "Kerne senden auf dem Handy");
+    await checkTargets(B, "Android: Bananen senden");
+    await shot(B, "koop-04b-senden-touch", "Bananen senden auf dem Handy");
     await B.keyboard.press("Escape");
     check(await B.waitForSelector(".send-pop", { state: "detached", timeout: 3000 }).then(() => true, () => false), "Esc schließt das Sende-Fenster");
     const kb0 = await kerne(B);
-    await A.click('.cb-btn:has-text("Kerne senden")');
+    await A.click('.cb-btn:has-text("Bananen senden")');
     await A.waitForSelector(".send-pop");
     await A.click(".sd-q:nth-child(2)");
-    await shot(A, "koop-04-senden", "Kerne senden: Empfänger und Betrag");
+    await shot(A, "koop-04-senden", "Bananen senden: Empfänger und Betrag");
     await A.click(".sd-ok");
     await B.waitForTimeout(1500);
     const kb1 = await kerne(B);
-    check(kb1 > kb0, `Gast erhält Kerne (${kb0} → ${kb1})`);
+    check(kb1 > kb0, `Gast erhält Bananen (${kb0} → ${kb1})`);
     await shot(B, "koop-05-gast", "Gast (Android) nach dem Empfang");
   });
   await A.context().close();

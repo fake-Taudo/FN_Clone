@@ -3,6 +3,7 @@
 import type { Content } from "@sim/content";
 import type { GameEvent } from "@sim/game";
 import { EF, EN_STRIDE, type Snapshot } from "@sim/snapshot";
+import { ERNTE } from "@sim/plantage";
 import type { MapDef } from "@sim/types";
 import { TEXTS, fill, type HinweisKey, type SpruchKey } from "@sim/texts";
 import { LineDeck } from "./lineDeck";
@@ -36,6 +37,11 @@ const has = (k: string): k is HintKey => k in HINTS;
  */
 export const BALLAST_TOWERS = new Set(["T12", "T17", "T22"]);
 
+/** Nach dem Rundenende wartet ein Hinweis, bis „Runde geschafft!“ wieder weg ist. */
+const RUHE_NACH_RUNDE = 2.4;
+/** Nach so vielen einzeln geholten Bananen kommt der Hinweis aufs Wischen. */
+export const WISCH_NACH = 4;
+
 /** Abschnittsarten mit eigener Hinweis-Karte (Bewegung der Ballons). */
 const SECTION_HINTS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn"];
 
@@ -45,15 +51,20 @@ export class RankaCoach {
   private lastLine = -Infinity;
   private open: HintKey | null = null;
   private started = -1;
+  private ruheBis = 0;
   private now = 0;
   private decks = new Map<string, LineDeck>();
   private leaked = false;
   private knapp = false;
   private abilitySaid = false;
+  /** Einzeln angetippte Bananen in dieser Partie: Nach ein paar davon zeigt Ranka das Wischen. */
+  private getippt = 0;
+  /** Vorlauf-Stufe, die gerade läuft. */
+  tempo = 1;
   private unitsSeen = new Set<string>();
   private dmgNames: Record<string, string>;
 
-  constructor(private c: Content, private map: MapDef, private io: CoachIO, private opts: { coop: boolean; me: string; dmgName: Record<string, string>; ownerOf: (tower: number) => string | undefined }) {
+  constructor(private c: Content, private map: MapDef, private io: CoachIO, private opts: { coop: boolean; me: string; dmgName: Record<string, string>; ownerOf: (tower: number) => string | undefined; hatMarkt?: (tower: number) => boolean }) {
     this.dmgNames = opts.dmgName;
   }
 
@@ -82,7 +93,7 @@ export class RankaCoach {
     if (this.started < 0) return;
     if (s) this.scan(s);
     if (blocked || this.open || !this.io.enabled()) return;
-    if (now - this.started < FIRST_HINT_DELAY || now - this.lastHint < HINT_GAP) return;
+    if (now - this.started < FIRST_HINT_DELAY || now - this.lastHint < HINT_GAP || now < this.ruheBis) return;
     while (this.queue.length && this.io.hintSeen(this.queue[0])) this.queue.shift();
     const k = this.queue.shift();
     if (!k) return;
@@ -133,6 +144,7 @@ export class RankaCoach {
         break;
       }
       case "roundEnd":
+        this.ruheBis = this.now + RUHE_NACH_RUNDE;
         if (!this.leaked && this.io.rand() < 0.4) this.line("rundeOhneVerlust");
         break;
       case "leak":
@@ -142,13 +154,31 @@ export class RankaCoach {
         if (ev.stufe === 5 && this.opts.ownerOf(ev.tower) === this.opts.me) this.line("stufe5");
         break;
       case "cleared": if (this.io.rand() < 0.6) this.line("hindernisWeg"); break;
-      case "place": if (ev.owner === this.opts.me && BALLAST_TOWERS.has(ev.typ)) this.want("ballast", true); break;
+      case "place":
+        if (ev.owner !== this.opts.me) break;
+        if (BALLAST_TOWERS.has(ev.typ)) this.want("ballast", true);
+        if (ev.typ === "T28") this.want("plantage", true);
+        break;
+      // Bananenplantage (Teil 3, Kapitel 6): eigene Bananen, jeder Hinweis einmal
+      case "banane": if (this.tempo >= 3 && this.mine(ev.tower) && !this.opts.hatMarkt?.(ev.tower)) this.want("plantage_tempo"); break;
+      case "reife": if (this.mine(ev.tower)) { if (ev.stufe === 1) this.want("plantage_ueberreif"); else if (ev.stufe === 2) this.want("plantage_faul", true); } break;
+      case "ernte": if (ev.by === this.opts.me && ev.art === ERNTE.tippen && ++this.getippt >= WISCH_NACH) this.want("plantage_wischen"); break;
+      case "sack": if (ev.owner === this.opts.me) this.want("plantage_bank", true); break;
       case "karte": if (ev.state > 0) this.want("karte_" + ev.typ, true); break;
       case "sieg": this.line("sieg", true); break;
       case "niederlage": this.line("niederlage", true); break;
       default: break;
     }
   }
+
+  /** Ein Wisch hat mehrere Bananen geholt: Die Geste ist bekannt, der Hinweis entfällt. */
+  gewischt(): void {
+    if (this.io.hintSeen("plantage_wischen")) return;
+    this.queue = this.queue.filter((k) => k !== "plantage_wischen");
+    this.io.markHint("plantage_wischen");
+  }
+
+  private mine(tower: number): boolean { return this.opts.ownerOf(tower) === this.opts.me; }
 
   /** Spruch aus einer Gruppe, gemischt und ohne direkte Wiederholung. */
   pick(group: SpruchKey): string {

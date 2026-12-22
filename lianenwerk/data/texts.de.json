@@ -78,7 +78,8 @@
    "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
    "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
    "Hochballons haben keinen Ballast. Minen und Pfützen erwischen nur Boden-Ballons.",
-   "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen."
+   "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen.",
+   "Bei Vorlauf ×3 faulen Bananen dreimal so schnell. Der Markt-Pfad sammelt für dich."
   ],
   "sprueche": {
    "partieStart": [
@@ -511,6 +512,37 @@
    "icon": "immun",
    "text": "Flechtballon: Lianen und Sporen rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
    "art": "natur"
+  },
+  "plantage": {
+   "titel": "Deine erste Plantage",
+   "icon": "banane",
+   "text": "Tipp die Bananen an, bevor sie faul werden!"
+  },
+  "plantage_wischen": {
+   "titel": "Wischen sammelt mehr",
+   "icon": "korb",
+   "text": "Zieh mit dem Finger oder mit gedrückter Maustaste über die Bananen. Du bekommst alle auf dem Weg.",
+   "geste": "wischen"
+  },
+  "plantage_ueberreif": {
+   "titel": "Überreife Banane",
+   "icon": "uhr",
+   "text": "Braune Flecken und ein Ring heißen: Die wird gleich faul. Schnell antippen!"
+  },
+  "plantage_faul": {
+   "titel": "Faule Banane",
+   "icon": "faulbanane",
+   "text": "Schade, die ist hin. Der Markt-Pfad sammelt für dich."
+  },
+  "plantage_bank": {
+   "titel": "Zahltag",
+   "icon": "sparschwein",
+   "text": "Die Bank hat ausgezahlt. Tipp den Sack an! Sonst bekommst du das Geld beim nächsten Rundenstart."
+  },
+  "plantage_tempo": {
+   "titel": "Bananen bei Vorlauf ×3",
+   "icon": "vorlauf",
+   "text": "Bei ×3 fallen und faulen Bananen dreimal so schnell. Zu hektisch? Der Markt-Pfad sammelt von selbst."
   }
  },
  "karteneffekte": {
@@ -1279,7 +1311,35 @@
    "infoGold": "Golden",
    "infoGoldWert": "jede {n}. Banane",
    "infoMaxWert": "{n} pro Spieler",
-   "infoMax": "Höchstens"
+   "infoMax": "Höchstens",
+   "wbVerderbenKopf": "Frisch, überreif, faul",
+   "wbVerderben": {
+    "s1": "Frisch: Die ersten {frisch} s ist eine Banane gelb und wippt.",
+    "s2": "Überreif: Danach bekommt sie Flecken, und ein Ring schrumpft. Sie zählt noch voll.",
+    "s3": "Faul: Nach {haltbar} s ist sie hin und verschwindet. Einsammeln geht nicht mehr.",
+    "s4": "Ab „{markt}“ (Pfad C) holt ein Träger-Affe jede Banane rechtzeitig ab.",
+    "s5": "Die Zeiten laufen nur in der Runde. Bei Vorlauf ×3 vergehen sie dreimal so schnell."
+   },
+   "wbRechnenKopf": "Wann lohnt sich die Plantage?",
+   "wbRechnen": {
+    "s1": "Grundform: Eine Runde dauert etwa {sek} s. Das sind rund {stueck} Bananen zu je {wert}, zusammen etwa {ertrag}.",
+    "s2": "Der Kaufpreis von {preis} ist damit nach etwa {runden} Runden wieder drin.",
+    "s3": "Vollausbau: Er kostet zusammen etwa {kosten} und bringt je nach Pfad {von} bis {bis} pro Runde, also braucht er weitere {rundenVoll} Runden.",
+    "s4": "Früh gebaut verdient sie lange. In den letzten {runden} Runden einer Partie holt sie ihren Preis nicht mehr herein.",
+    "s5": "Türme zuerst: Wer Leben verliert, hat von der Plantage nichts."
+   },
+   "wbTipp": "Erträge zählen für dich allein. Auren und Boni anderer Türme wirken nicht auf sie.",
+   "wbMax": "Höchstens {n} Plantagen pro Spieler.",
+   "statKopf": "Bananenplantage",
+   "statGeerntet": "Geerntet",
+   "statVerdorben": "Verdorben",
+   "statBank": "Bank-Auszahlungen",
+   "statGold": "Goldbananen",
+   "statSumme": "Damit verdient",
+   "statAnteil": "{n} % deiner Bananen kamen aus Plantagen.",
+   "statAria": "Bananenplantagen je Spieler",
+   "statSpieler": "Spieler",
+   "wbErtrag": "Ertrag pro Runde, ca."
   }
  }
 }
