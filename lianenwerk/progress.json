@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-21T23:19:08.153Z",
+  "aktualisiert": "2026-12-22T00:15:51.468Z",
   "phasen": [
     {
       "id": 1,
@@ -402,7 +402,7 @@
         },
         {
           "text": "QA, run-all und Abschlussbericht",
-          "erledigt": false
+          "erledigt": true
         }
       ]
     },
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 406,
+    "gruen": 407,
     "gesamt": 407,
-    "stand": "2026-12-21T23:19:08.115Z"
+    "stand": "2026-12-22T00:15:51.429Z"
   },
   "ziellinie": [
     {
@@ -736,6 +736,11 @@
       "zeit": "2026-12-21T23:19:08.153Z",
       "text": "Ballon-Umbau Phase 7: Ballonkunde-Karten (Güteklasse, Schichtenfolge, Ballast, Konter-Tipp, erste Runde, vier Phasen), Tutorial-Texte, Hinweis Boden-Ballons, 77 Ladetipps und 87 Sprüche, Schrottfriedhof mit Ballonresten, Windneigung",
       "commit": "cd61779"
+    },
+    {
+      "zeit": "2026-12-22T00:15:51.468Z",
+      "text": "Ballon-Umbau abgeschlossen (Phase 8): Gesamtprüfung run-all 11/11 grün, Sim/Koop/Balance bit-identisch, Code-Garantie für Sim und Server, Spieltest, schnellerer Sprite-Cache, Abschlussbericht",
+      "commit": "4ad209c"
     }
   ]
 }
