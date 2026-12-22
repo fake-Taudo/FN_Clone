@@ -126,7 +126,10 @@ export function pathLenInRange(g: Game, x: number, y: number, r: number): number
 /** Prüfsumme der Daten, von denen die Messung abhängt (Cache-Schlüssel). */
 export function benchHash(root: string): string {
   const h = createHash("sha1");
-  for (const f of ["tools/balance/towerBench.ts", "tools/balance/powerTable.ts", "data/towers.json", "data/balance.json", "data/enemies.json", "data/maps/M01.json", "data/maps/M06.json"]) h.update(readFileSync(root + "/" + f));
+  for (const f of ["tools/balance/towerBench.ts", "tools/balance/powerTable.ts", "data/balance.json", "data/enemies.json", "data/maps/M01.json", "data/maps/M06.json"]) h.update(readFileSync(root + "/" + f));
   for (const f of ["packages/sim/src/towerAI.ts", "packages/sim/src/combat.ts", "packages/sim/src/projectiles.ts", "packages/sim/src/towerStats.ts"]) h.update(readFileSync(root + "/" + f));
+  // Die Plantage kämpft nicht: Ihre Werte zu ändern, soll keine neue Messung aller Türme auslösen
+  const tuerme = JSON.parse(readFileSync(root + "/data/towers.json", "utf8")) as { tuerme: { kategorie: string }[] };
+  h.update(JSON.stringify(tuerme.tuerme.filter((t) => t.kategorie !== "Wirtschaft")));
   return h.digest("hex").slice(0, 12);
 }

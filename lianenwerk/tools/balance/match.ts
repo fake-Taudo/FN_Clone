@@ -25,6 +25,10 @@ export interface MatchResult extends MatchSpec {
   kerne: number[];
   /** Insgesamt verdiente Kerne am Ende jeder Runde. */
   earned: number[];
+  /** Kampfdauer je Runde in Sekunden Spielzeit. */
+  sek: number[];
+  /** Plantagen des Bots (nur mit `plantage`): Bau-Runden, Ausbau am Ende, geerntete, verdorbene und Bank-Bananen, Ertrag je Runde. */
+  farm?: { gebaut: number[]; ausbau: string[]; geerntet: number; verdorben: number; ertrag: number; bank: number; jeRunde: number[] };
   /** Runde 1–5 ohne Lebensverlust? */
   cleanStart: boolean;
   /** Ausgaben je Turmtyp. */
@@ -47,6 +51,8 @@ export function botLevel(c: Content, mapId: string, modeId: string, plus = 4): n
 
 /** Wie oft der Bot während einer Runde handelt (in Ticks). Zwischen den Runden handelt er immer. */
 const ACT_EVERY = 90;
+/** Wie oft ein Bot nach Bananen greift (in Ticks). */
+const SAMMELN_ALLE = 30;
 /** Sicherheitsgrenze: eine Runde dauert nie länger als 8 Minuten Spielzeit. */
 const MAX_ROUND_TICKS = 60 * 60 * 8;
 
@@ -55,7 +61,8 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
   const g = new Game(c, { mapId: spec.mapId, modeId: spec.modeId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot " + spec.bot, farbe: "#2FBF71" }] });
   const allowed = towersForLevel(spec.level).filter((id) => spec.plantage === true || id !== "T28");
   const bot = makeBot(spec.bot, g, "bot", allowed, spec.seed ^ 0x5bd1e995);
-  const lives: number[] = [], kerne: number[] = [], earned: number[] = [];
+  const lives: number[] = [], kerne: number[] = [], earned: number[] = [], sek: number[] = [];
+  const jeRunde: number[] = [], gebaut: number[] = [];
   let roundTicks = 0;
   let lastRound = g.round;
   const over = () => (g.phase as string) === "sieg" || (g.phase as string) === "niederlage";
@@ -63,9 +70,19 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
     lives.push(g.lives);
     kerne.push(g.players[0].kerne);
     earned.push(g.players[0].verdient);
+    sek.push(Math.round(roundTicks / 6) / 10);
+    const b = g.stats.bananen?.bot;
+    jeRunde.push((b ? b.ertrag + b.bank : 0) - jeRunde.reduce((x, y) => x + y, 0));
   };
   let msBot = 0;
-  const act = (inCombat: boolean) => { const t = performance.now(); bot.act(inCombat); msBot += performance.now() - t; };
+  const farmen = () => g.towers.filter((t) => t.farm);
+  const act = (inCombat: boolean) => {
+    const t = performance.now();
+    if (spec.plantage) bot.sammeln();
+    bot.act(inCombat);
+    if (spec.plantage) while (gebaut.length < farmen().length) gebaut.push(g.round);
+    msBot += performance.now() - t;
+  };
   while (g.phase === "bau" || g.phase === "kampf") {
     if (g.phase === "bau") {
       act(false);
@@ -75,6 +92,7 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
     g.tick();
     g.events.length = 0;
     roundTicks++;
+    if (spec.plantage && roundTicks % SAMMELN_ALLE === 0 && roundTicks % ACT_EVERY !== 0) bot.sammeln();
     if (g.phase === "kampf" && roundTicks % ACT_EVERY === 0) act(true);
     if (g.round !== lastRound || over()) {
       // Runde beendet (oder Partie vorbei)
@@ -91,7 +109,8 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
     win,
     round: win ? g.mode.runden : g.round,
     rounds: g.mode.runden,
-    lives, kerne, earned,
+    lives, kerne, earned, sek,
+    ...(spec.plantage ? { farm: { gebaut, ausbau: farmen().map((t) => `${t.levels.A}${t.levels.B}${t.levels.C}`), geerntet: g.stats.bananen?.bot?.geerntet ?? 0, verdorben: g.stats.bananen?.bot?.verdorben ?? 0, ertrag: g.stats.bananen?.bot?.ertrag ?? 0, bank: g.stats.bananen?.bot?.bank ?? 0, jeRunde } } : {}),
     cleanStart: lives.length >= 5 && lives[4] >= g.baseLives,
     spent,
     ms: Math.round(performance.now() - t0),

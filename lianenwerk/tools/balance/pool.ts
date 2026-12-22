@@ -7,7 +7,8 @@ const WORKER = fileURLToPath(new URL("./worker.ts", import.meta.url));
 
 export type Job =
   | { t: "bench"; tower: string; combo: [number, number, number] }
-  | { t: "match"; spec: import("./match").MatchSpec };
+  | { t: "match"; spec: import("./match").MatchSpec }
+  | { t: "farm"; spec: import("./farmTest").FarmSpec };
 
 export function defaultWorkers(): number { return Math.max(1, availableParallelism()); }
 

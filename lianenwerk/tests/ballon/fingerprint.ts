@@ -115,7 +115,7 @@ export function fingerprint(): { matches: unknown[]; traces: unknown[]; koop: un
   const c = loadContent();
   const matches = MATCHES.map((m) => {
     const r = runMatch(c, { ...m, level: botLevel(c, m.mapId, m.modeId), plantage: false });
-    const { ms: _ms, msBot: _mb, plantage: _pl, ...rest } = r;
+    const { ms: _ms, msBot: _mb, plantage: _pl, sek: _sek, ...rest } = r;
     return rest;
   });
   const traces = TRACES.map((t) => ({ ...t, ...trace(t) }));

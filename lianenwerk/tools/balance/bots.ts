@@ -4,18 +4,21 @@
 //  B „Spezialist“: wie A, aber pro Lauf nur 3–4 Turmtypen; Radar (oder Erkennung per Upgrade) bei Bedarf.
 //  C „Schwach“:    zufällige Türme an zufälligen Plätzen am Weg, Upgrades ohne Plan bis höchstens Stufe 3,
 //                  hält Kerne zurück, ignoriert die Vorschau, nutzt keine Fähigkeiten.
+//  D „Farmer“:     baut vor Runde 8 bis zu 3 Bananenplantagen und steckt danach fast alles in Türme (Teil 3).
+// Darf ein Bot Plantagen bauen (T28 in der Turmliste), legt A bis zu 2 an, wenn sie sich rechnen. Ohne T28 ändert sich nichts.
 import type { Game } from "../../packages/sim/src/game";
 import type { Tower } from "../../packages/sim/src/entities";
 import { canUpgradePath, towerPrice, upgradePrice } from "../../packages/sim/src/balance";
 import { computeStats, type TowerStats } from "../../packages/sim/src/towerStats";
-import { Rng } from "../../packages/sim/src/rng";
+import { Rng, hashSeed } from "../../packages/sim/src/rng";
 import { FOOTPRINT } from "../../packages/sim/src/map";
+import { ertragProRunde, farmWerte } from "../../packages/sim/src/plantage";
 import type { DamageType, PathId, TowerDef } from "../../packages/sim/src/types";
 import type { RoundPreview } from "../../packages/sim/src/waves";
 import { buffShare, powerAt, powerTable } from "./power";
 
-export type BotKind = "A" | "B" | "C";
-export const BOT_NAMES: Record<BotKind, string> = { A: "Allrounder", B: "Spezialist", C: "Schwach" };
+export type BotKind = "A" | "B" | "C" | "D";
+export const BOT_NAMES: Record<BotKind, string> = { A: "Allrounder", B: "Spezialist", C: "Schwach", D: "Farmer" };
 
 const PATHS: PathId[] = ["A", "B", "C"];
 const STEP = 0.5;
@@ -35,6 +38,10 @@ interface Totals { power: number; detect: number; air: number; s: number; z: num
 interface BossEntry { art: DamageType; z: number; len: number; detect: boolean; tid?: number }
 /** Bereitschaft, ab der ein Boss als sicher gilt. */
 const BOSS_SAFE = 1.3;
+/** Anteil der Bananen, die ein Bot von Hand rechtzeitig einsammelt (Teil 3, Kapitel 7). Geldsack und Markt: alles. */
+export const SAMMELQUOTE = 0.85;
+/** So lange liegt eine Banane mindestens, bevor ein Bot sie holt (Ticks). */
+const SAMMEL_VERZUG = 60;
 /** Eröffnung: Der erste Turm kostet höchstens diesen Anteil der Kerne. */
 const OPENING_SHARE = 0.5;
 
@@ -73,6 +80,29 @@ export abstract class Bot {
 
   abstract act(inCombat: boolean): void;
 
+  /** Bananen: Zufall und Entscheidungen getrennt vom übrigen Bot, damit Partien ohne Plantage gleich bleiben. */
+  private farmRng: Rng | null = null;
+  private entschieden = new Map<number, boolean>();
+  sammelquote = SAMMELQUOTE;
+
+  protected get zufallFarm(): Rng { return (this.farmRng ??= new Rng(hashSeed(this.g.runSeed, this.pid, "bananen"))); }
+
+  /** Holt die eigenen Bananen (jede mit der Sammelquote) und Geldsäcke. Der Markt holt seine selbst. */
+  sammeln(): void {
+    const g = this.g;
+    if (g.pickups.length) {
+      const ids: number[] = [];
+      for (const p of g.pickups) {
+        if (p.faul || p.abholT >= 0 || p.alter < SAMMEL_VERZUG || g.towerById(p.tower)?.owner !== this.pid) continue;
+        let holt = this.entschieden.get(p.id);
+        if (holt === undefined) { holt = this.zufallFarm.chance(this.sammelquote); this.entschieden.set(p.id, holt); }
+        if (holt) ids.push(p.id);
+      }
+      if (ids.length) g.command({ c: "collectPickups", p: this.pid, ids });
+    }
+    for (const t of g.towers) if (t.farm && t.farm.sack > 0 && t.owner === this.pid) g.command({ c: "collectBankSack", p: this.pid, id: t.id });
+  }
+
   get me() { return this.g.player(this.pid)!; }
 
   /** Wegstrecke (Zellen) in Reichweite r um (x, y). */
@@ -90,7 +120,7 @@ export abstract class Bot {
     return v;
   }
 
-  private syncCaches(): void {
+  protected syncCaches(): void {
     if (this.cacheVersion === this.g.towerVersion) return;
     this.cacheVersion = this.g.towerVersion;
     this.freeCache.clear();
@@ -424,7 +454,126 @@ class PlannerBot extends Bot {
   protected diversity = 0.9;
   protected plans = new Map<number, Plan>();
 
-  protected types(): string[] { return this.allowed; }
+  protected types(): string[] { return this.kampf; }
+  /** Türme außer der Plantage; für sie gilt die eigene Rechnung in wirtschaft(). */
+  private readonly kampf = this.allowed.filter((id) => this.g.c.tower.get(id)!.kategorie !== "Wirtschaft");
+
+  // ---------------- Plantagen (Teil 3) ----------------
+
+  /** Höchstens so viele Plantagen baut dieser Bot (0, wenn er T28 nicht hat). */
+  protected farmMax = 0;
+  /** Anteil des Startgelds, der vor Runde 1 zurückgelegt wird. */
+  protected farmStart = 0;
+  /** Zurückgelegtes Geld für die nächste Plantage oder deren Ausbau. */
+  protected topf = 0;
+  private verdientBisher = 0;
+  private lebenVorher = Infinity;
+  private rundeVorher = 0;
+  private sicherLetzte = true;
+  private farmPlaene = new Map<number, Plan>();
+  private farmPlatz: { x: number; y: number }[] | null = null;
+
+  /** Geld für Türme. */
+  protected geld(): number { return this.me.kerne - this.topf; }
+
+  /** Anteil des laufenden Einkommens, der in den Topf geht, und wie schnell sich ein Kauf bezahlt machen muss (Anteil der Restrunden). */
+  protected farmRegel(_anzahl: number): { anteil: number; frist: number } { return { anteil: 0.4, frist: 0.4 }; }
+
+  private meineFarmen(): Tower[] { return this.g.towers.filter((t) => t.farm && t.owner === this.pid); }
+
+  /** Sekunden je Runde, wie der Bot sie bisher erlebt hat (Spätrunden dauern länger als frühe). */
+  private rundenSek(): number { return this.g.round > 3 ? Math.max(25, this.g.fx.t / (this.g.round - 1)) : 40; }
+
+  private ertrag(lv: Record<PathId, number>): number {
+    const def = this.g.c.tower.get("T28")!;
+    return ertragProRunde(farmWerte(computeStats(def, lv)), this.g.mode, this.rundenSek(), this.sammelquote);
+  }
+
+  /** Ausbauplan einer Plantage: der Vollausbau mit dem besten Gewinn über die Restrunden; fast gleich gute zieht der Bot aus dem Hut. */
+  private farmPlan(t: Tower): Plan {
+    let p = this.farmPlaene.get(t.id);
+    if (p) return p;
+    const rest = this.g.mode.runden - this.g.round + 1;
+    const alle = PATHS.flatMap((main) => PATHS.filter((x) => x !== main).map((second) => {
+      const lv = { A: 0, B: 0, C: 0, [main]: 5, [second]: 2 } as Record<PathId, number>;
+      let kosten = 0;
+      for (const q of PATHS) for (let k = 1; k <= lv[q]; k++) kosten += upgradePrice(this.g.c, t.def, q, k, this.g.mode);
+      return { main, second, gewinn: this.ertrag(lv) * rest - kosten };
+    }));
+    const best = Math.max(...alle.map((a) => a.gewinn));
+    const gut = alle.filter((a) => a.gewinn >= best - 0.2 * Math.abs(best));
+    p = this.zufallFarm.pick(gut);
+    this.farmPlaene.set(t.id, p);
+    return p;
+  }
+
+  /** Bester nächster Kauf für die Wirtschaft: Plantage oder Ausbau mit der kürzesten Zeit, bis er bezahlt ist. */
+  private farmKauf(): { t: Tower | null; path: PathId | null; preis: number; runden: number } | null {
+    const farmen = this.meineFarmen();
+    let best: { t: Tower | null; path: PathId | null; preis: number; runden: number } | null = null;
+    const def = this.g.c.tower.get("T28")!;
+    if (farmen.length < this.farmMax && this.farmSpot()) {
+      const preis = towerPrice(def, this.g.mode);
+      best = { t: null, path: null, preis, runden: preis / this.ertrag({ A: 0, B: 0, C: 0 }) };
+    }
+    for (const t of farmen) {
+      const plan = this.farmPlan(t), jetzt = this.ertrag(t.levels);
+      for (const p of [plan.main, plan.second]) {
+        const lv = { ...t.levels };
+        let kosten = 0, erster = 0;
+        for (let k = t.levels[p] + 1; k <= (p === plan.main ? 5 : 2); k++) {
+          if (!canUpgradePath(lv, p).ok) break;
+          lv[p] = k;
+          const preis = this.g.upgradeCost(t, p, k);
+          kosten += preis;
+          if (!erster) erster = preis;
+          const mehr = this.ertrag(lv) - jetzt;
+          if (mehr > 0 && (!best || kosten / mehr < best.runden)) best = { t, path: p, preis: erster, runden: kosten / mehr };
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Platz für eine Plantage: möglichst weit weg vom Weg, damit sie den Türmen keine guten Plätze nimmt. */
+  private farmSpot(): { x: number; y: number } | null {
+    const def = this.g.c.tower.get("T28")!, r = FOOTPRINT[def.fussabdruck];
+    if (!this.farmPlatz) {
+      const l: { x: number; y: number; w: number }[] = [];
+      for (let x = 1; x < 31.6; x += 0.5) for (let y = 1; y < 17.6; y += 0.5) {
+        if (this.g.map.checkPlacement(def, x, y, [], this.g.removed) === null) l.push({ x, y, w: this.lenInRange(x, y, 4) });
+      }
+      this.farmPlatz = l.sort((a, b) => a.w - b.w);
+    }
+    this.syncCaches();
+    return this.farmPlatz.find((c) => !this.occupied(c.x, c.y, r)) ?? null;
+  }
+
+  /** Legt einen Teil des Einkommens zurück und kauft Plantagen und deren Ausbau, solange die Verteidigung hält. */
+  protected wirtschaft(needs: Needs): void {
+    const g = this.g, me = this.me;
+    if (g.round !== this.rundeVorher) {
+      this.sicherLetzte = g.lives >= this.lebenVorher || this.rundeVorher === 0;
+      this.lebenVorher = g.lives;
+      this.rundeVorher = g.round;
+    }
+    const neu = me.verdient - this.verdientBisher;
+    this.verdientBisher = me.verdient;
+    // Zuerst die Verteidigung: Leben verloren oder ein Boss steht an und das Team ist nicht bereit
+    const boss = !!this.bossBase && this.bossBase.ready < BOSS_SAFE && needs.bossAhead <= 2;
+    if (g.round < 2) { this.topf = this.farmStart * me.kerne; return; }
+    if (!this.sicherLetzte || g.lives < this.lebenVorher || boss) { this.topf = 0; return; }
+    for (let guard = 0; guard < 12; guard++) {
+      const kauf = this.farmKauf(), regel = this.farmRegel(this.meineFarmen().length);
+      const rest = g.mode.runden - g.round + 1;
+      if (!kauf || kauf.runden > regel.frist * rest) { this.topf = 0; return; }
+      this.topf = Math.min(me.kerne, kauf.preis, this.topf + (guard ? 0 : neu * regel.anteil));
+      if (this.topf < kauf.preis) return;
+      const ok = kauf.t ? this.upgrade(kauf.t, kauf.path!) : ((spot) => !!spot && this.place(g.c.tower.get("T28")!, spot.x, spot.y))(this.farmSpot());
+      this.topf = 0;
+      if (!ok) return;
+    }
+  }
 
   /** Pfad (und Stufe ≤ 2), auf dem ein Turm Erkennung bekommt, sonst null. */
   protected detectPath(def: TowerDef): { path: PathId; level: number } | null {
@@ -493,7 +642,7 @@ class PlannerBot extends Bot {
     }
     // Upgrades entlang des Plans, mit Vorausschau: zählt erst Stufe 4 oder 5, lohnt auch Stufe 3
     for (const t of this.g.towers) {
-      if (t.owner !== this.pid) continue;
+      if (t.owner !== this.pid || t.farm) continue;
       let plan = this.planOf(t);
       // Tarnung droht und der Nebenpfad ist noch frei: auf den Erkennungspfad umplanen
       if (wantDetect && !this.detects(t)) {
@@ -534,17 +683,18 @@ class PlannerBot extends Bot {
   act(inCombat: boolean): void {
     if (inCombat) {
       this.useAbilities();
-      if (this.me.kerne < this.waitUntil) return;
+      if (this.geld() < this.waitUntil && !this.farmMax) return;
     }
-    this.waitUntil = 0;
     const needs = this.needs(3);
     this.updateWeight(needs);
+    if (this.farmMax) { this.wirtschaft(needs); if (inCombat && this.geld() < this.waitUntil) return; }
+    this.waitUntil = 0;
     for (let guard = 0; guard < 40; guard++) {
       const totals = this.totals();
       const list = this.candidates(needs, totals);
       if (!list.length) { this.waitUntil = Infinity; return; }
       list.sort((a, b) => b.ratio - a.ratio);
-      const money = this.me.kerne;
+      const money = this.geld();
       const top = list[0];
       const income = 1.1 * this.me.verdient / Math.max(1, this.g.round - 1) + 40;
       // Gute Angebote (mindestens halb so effizient wie das beste): das erste bezahlbare kaufen.
@@ -578,6 +728,23 @@ class PlannerBot extends Bot {
 
 export class BotA extends PlannerBot {
   protected override diversity = 0.9;
+  protected override farmMax = this.allowed.includes("T28") ? 2 : 0;
+}
+
+/**
+ * „Nur Farmen“ als Strategie: so früh wie möglich drei Plantagen, danach fließt fast alles in Türme.
+ * Der Auftrag nennt „vor Runde 8“. Bis Ende Runde 7 kommen auf Mittel aber nur rund 1.250 Bananen zusammen, das reicht höchstens
+ * für eine. Deshalb legt er bis Runde 20 alles für die drei Plantagen zurück, solange er keine Leben verliert.
+ */
+export class BotD extends PlannerBot {
+  protected override diversity = 0.9;
+  protected override farmMax = this.allowed.includes("T28") ? 3 : 0;
+  protected override farmStart = 0.55;
+  protected override farmRegel(anzahl: number): { anteil: number; frist: number } {
+    if (anzahl < 3 && this.g.round < 20) return { anteil: 0.9, frist: 1 };
+    if (anzahl < this.farmMax) this.farmMax = anzahl; // zu spät für weitere
+    return { anteil: 0.15, frist: 0.3 };
+  }
 }
 
 export class BotB extends PlannerBot {
@@ -640,7 +807,10 @@ export class BotC extends Bot {
 }
 
 export function makeBot(kind: BotKind, g: Game, pid: string, allowed: string[], seed: number): Bot {
+  // B und C wählen ihre Türme zufällig und kennen keine Wirtschaft
+  if (kind === "B" || kind === "C") allowed = allowed.filter((id) => id !== "T28");
   if (kind === "A") return new BotA(g, pid, allowed, seed);
   if (kind === "B") return new BotB(g, pid, allowed, seed);
+  if (kind === "D") return new BotD(g, pid, allowed, seed);
   return new BotC(g, pid, allowed, seed);
 }

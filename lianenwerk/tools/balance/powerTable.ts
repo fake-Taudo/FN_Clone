@@ -28,7 +28,7 @@ export async function ensurePowerTable(workers?: number, log = (s: string) => co
   if (have) return have;
   const c = loadContent();
   const jobs: Job[] = [];
-  for (const t of c.towers) for (const combo of allLevelCombos()) jobs.push({ t: "bench", tower: t.id, combo });
+  for (const t of c.towers) if (t.kategorie !== "Wirtschaft") for (const combo of allLevelCombos()) jobs.push({ t: "bench", tower: t.id, combo });
   log(`Messe Turmkraft: ${jobs.length} Ausbaustände …`);
   const res = await runPool<BenchResult>(jobs, workers, (_, done, total) => { if (done % 300 === 0) log(`  ${done}/${total}`); });
   const table: PowerTable = {};

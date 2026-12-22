@@ -8,7 +8,7 @@ import { buildContent, type Content } from "@sim/content";
 import { ALL_MAPS } from "@sim/maps";
 import { Game, type GameOptions } from "@sim/game";
 import type { Enemy, Tower } from "@sim/entities";
-import type { AttackDef, BalanceFile, BananenFile, EffectDef, EnemiesFile, MapDef, ModesFile, TowerDef, TowersFile } from "@sim/types";
+import type { AttackDef, BalanceFile, BananenFile, EffectDef, EnemiesFile, MapDef, ModesFile, PathId, TowerDef, TowersFile } from "@sim/types";
 import type { ModId } from "@sim/balance";
 
 const T01 = (towers as unknown as TowersFile).tuerme[0];
@@ -90,10 +90,23 @@ function mechanicsEnemies(): EnemiesFile {
   return en;
 }
 
+/** Ebenso die Bananenplantage: Regeln mit den Startwerten aus Teil 3, Kapitel 3 (Takt auf 5 s umgerechnet), unabhängig vom Balancing der Phase 6. */
+export const PROMPT_T28 = { basis: 150, wert: 20, wertB2: 26, wertB5: 30, takt: { 0: 4, 2: 3.25, 3: 2.75, 4: 2.5 }, bank: [25, 55, 110, 190, 300], markt: [0.8, 1, 1.3, 1.7, 2.3] };
+export function promptT28(tw: TowersFile): void {
+  const t = tw.tuerme.find((x) => x.id === "T28")!, P = PROMPT_T28;
+  const param = (p: PathId, i: number) => (t.pfade[p][i].effekte[0] as { param: Record<string, number> }).param;
+  t.upgradeKostenBasis = P.basis;
+  (t.angriff.spezial!.plantage as { wert: number }).wert = P.wert;
+  param("B", 1).wert = P.wertB2; param("B", 4).wert = P.wertB5;
+  for (const [i, s] of Object.entries(P.takt)) param("B", Number(i)).intervall = s;
+  for (let i = 0; i < 5; i++) { param("A", i).auszahlung = P.bank[i]; param("C", i).faktor = P.markt[i]; }
+}
+
 export function fixtureContent(): Content {
   if (cache) return cache;
   const tw = JSON.parse(JSON.stringify(towers)) as TowersFile;
   tw.tuerme.push(...FIX);
+  promptT28(tw);
   cache = buildContent({
     balance: balance as unknown as BalanceFile,
     bananen: bananen as unknown as BananenFile,

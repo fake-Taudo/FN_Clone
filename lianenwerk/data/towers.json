@@ -9386,10 +9386,10 @@
    "id": "T28",
    "name": "Bananenplantage",
    "kategorie": "Wirtschaft",
-   "rolle": "Wirtschaft: verdient Bananen, greift nicht an.",
+   "rolle": "Verdient Bananen, greift nicht an.",
    "beschreibung": "Wirft Bananen ab. Sammle sie ein, bevor sie faulen. Bank, bessere Ernte oder Markt machen daraus ein gutes Einkommen.",
    "kosten": 1000,
-   "upgradeKostenBasis": 150,
+   "upgradeKostenBasis": 70,
    "maxProSpieler": 3,
    "reichweite": 1.6,
    "fussabdruck": "gross",
@@ -9405,7 +9405,7 @@
     "spezial": {
      "plantage": {
       "intervall": 5,
-      "wert": 20,
+      "wert": 8,
       "haltbar": 16,
       "maxLiegend": 6
      }
@@ -9426,7 +9426,7 @@
      {
       "id": "T28A1",
       "name": "Sparschwein",
-      "text": "Die Bank zahlt jede Runde Bananen aus. (Bank aus → Auszahlung 25)",
+      "text": "Die Bank zahlt jede Runde Bananen aus. (Bank aus → Auszahlung 15)",
       "icon": "sparschwein",
       "sound": "up_t28a1",
       "effekte": [
@@ -9434,7 +9434,7 @@
         "modus": "spezial",
         "spezial": "bank",
         "param": {
-         "auszahlung": 25
+         "auszahlung": 15
         }
        }
       ],
@@ -9443,9 +9443,26 @@
      {
       "id": "T28A2",
       "name": "Kassenbuch",
-      "text": "Genau gerechnet: Die Bank zahlt mehr aus. (Auszahlung pro Runde 25 → 55)",
+      "text": "Genau gerechnet: Die Bank zahlt mehr aus. (Auszahlung pro Runde 15 → 30)",
       "icon": "kassenbuch",
       "sound": "up_t28a2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "bank",
+        "param": {
+         "auszahlung": 30
+        }
+       }
+      ],
+      "optik": "kassenbuch"
+     },
+     {
+      "id": "T28A3",
+      "name": "Tresorraum",
+      "text": "Dicke Türen, dicke Zinsen: noch mehr pro Runde. (Auszahlung pro Runde 30 → 55)",
+      "icon": "tresor",
+      "sound": "up_t28a3",
       "effekte": [
        {
         "modus": "spezial",
@@ -9455,29 +9472,12 @@
         }
        }
       ],
-      "optik": "kassenbuch"
-     },
-     {
-      "id": "T28A3",
-      "name": "Tresorraum",
-      "text": "Dicke Türen, dicke Zinsen: noch mehr pro Runde. (Auszahlung pro Runde 55 → 110)",
-      "icon": "tresor",
-      "sound": "up_t28a3",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 110
-        }
-       }
-      ],
       "optik": "tresor"
      },
      {
       "id": "T28A4",
       "name": "Bankhaus",
-      "text": "Ein echtes Haus aus Stein mit großen Auszahlungen. (Auszahlung pro Runde 110 → 190)",
+      "text": "Ein echtes Haus aus Stein mit großen Auszahlungen. (Auszahlung pro Runde 55 → 100)",
       "icon": "bankhaus",
       "sound": "up_t28a4",
       "effekte": [
@@ -9485,7 +9485,7 @@
         "modus": "spezial",
         "spezial": "bank",
         "param": {
-         "auszahlung": 190
+         "auszahlung": 100
         }
        }
       ],
@@ -9494,7 +9494,7 @@
      {
       "id": "T28A5",
       "name": "Dschungel-Bank",
-      "text": "Größte Bank im Tal. In Boss- und Wächterrunden zahlt sie doppelt. (Auszahlung pro Runde 190 → 300; Boss-Bonus – → ja)",
+      "text": "Größte Bank im Tal. In Boss- und Wächterrunden zahlt sie doppelt. (Auszahlung pro Runde 100 → 175; Boss-Bonus – → ja)",
       "icon": "dschungelbank",
       "sound": "up_t28a5",
       "effekte": [
@@ -9502,7 +9502,7 @@
         "modus": "spezial",
         "spezial": "bank",
         "param": {
-         "auszahlung": 300,
+         "auszahlung": 175,
          "doppeltBoss": true
         }
        }
@@ -9531,7 +9531,7 @@
      {
       "id": "T28B2",
       "name": "Kühlkiste",
-      "text": "Größere Bananen, die länger frisch bleiben. (Wert 20 → 26; Haltbar 16 s → 22 s)",
+      "text": "Größere Bananen, die länger frisch bleiben. (Wert 8 → 10; Haltbar 16 s → 22 s)",
       "icon": "kuehlkiste",
       "sound": "up_t28b2",
       "effekte": [
@@ -9539,7 +9539,7 @@
         "modus": "spezial",
         "spezial": "plantage",
         "param": {
-         "wert": 26,
+         "wert": 10,
          "haltbar": 22
         }
        }
@@ -9549,7 +9549,7 @@
      {
       "id": "T28B3",
       "name": "Zweiter Hain",
-      "text": "Eine zweite Staudenreihe wirft noch schneller ab. (Neue Banane alle 4 s → 3,25 s)",
+      "text": "Eine zweite Staudenreihe wirft noch schneller ab. (Neue Banane alle 4 s → 3,5 s)",
       "icon": "staude",
       "sound": "up_t28b3",
       "effekte": [
@@ -9557,7 +9557,7 @@
         "modus": "spezial",
         "spezial": "plantage",
         "param": {
-         "intervall": 3.25
+         "intervall": 3.5
         }
        }
       ],
@@ -9566,7 +9566,7 @@
      {
       "id": "T28B4",
       "name": "Goldbananen",
-      "text": "Jede 5. Banane glänzt golden und zählt dreifach. (Neue Banane alle 3,25 s → 2,75 s; Golden – → jede 5. Banane; Gold zählt – → ×3)",
+      "text": "Jede 5. Banane glänzt golden und zählt dreifach. (Neue Banane alle 3,5 s → 3 s; Golden – → jede 5. Banane; Gold zählt – → ×3)",
       "icon": "goldbanane",
       "sound": "up_t28b4",
       "effekte": [
@@ -9574,7 +9574,7 @@
         "modus": "spezial",
         "spezial": "plantage",
         "param": {
-         "intervall": 2.75,
+         "intervall": 3,
          "goldJede": 5,
          "goldFaktor": 3
         }
@@ -9585,7 +9585,7 @@
      {
       "id": "T28B5",
       "name": "Super-Plantage",
-      "text": "Riesenstauden: mehr Bananen, mehr Wert, öfter Gold. (Neue Banane alle 2,75 s → 2,5 s; Wert 26 → 30; Haltbar 22 s → 28 s)",
+      "text": "Riesenstauden: mehr Bananen, mehr Wert, öfter Gold. (Neue Banane alle 3 s → 2,75 s; Wert 10 → 12; Haltbar 22 s → 28 s)",
       "icon": "superstaude",
       "sound": "up_t28b5",
       "effekte": [
@@ -9593,8 +9593,8 @@
         "modus": "spezial",
         "spezial": "plantage",
         "param": {
-         "intervall": 2.5,
-         "wert": 30,
+         "intervall": 2.75,
+         "wert": 12,
          "goldJede": 4,
          "haltbar": 28
         }
@@ -9633,7 +9633,7 @@
         "modus": "spezial",
         "spezial": "markt",
         "param": {
-         "faktor": 1.0
+         "faktor": 1
         }
        }
       ],
