@@ -950,7 +950,7 @@ export class GameSession implements SceneState {
       h("span", { text: busy ? "Wird weggeräumt …" : "Blockiert einen Bauplatz." }),
     );
     if (!busy) {
-      const b = button("obst-btn" + (this.kerne < price ? " poor" : ""), `<span>Wegräumen</span>${icon("kern")}<b>${fmtInt(price)}</b>`, () => { this.send({ c: "clear", p: this.me, obstacle: o.id }).then((r) => { if (r.ok) this.closeObstacle(); }); }, "Hindernis wegräumen");
+      const b = button("obst-btn" + (this.kerne < price ? " poor" : ""), `<span>Wegräumen</span>${icon("banane")}<b>${fmtInt(price)}</b>`, () => { this.send({ c: "clear", p: this.me, obstacle: o.id }).then((r) => { if (r.ok) this.closeObstacle(); }); }, "Hindernis wegräumen");
       this.obstacleTip.append(b);
     }
     this.obstacleTip.hidden = false;

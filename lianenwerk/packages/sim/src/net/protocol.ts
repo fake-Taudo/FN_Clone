@@ -50,7 +50,7 @@ export const PLAYER_LOOKS: { farbe: string; form: PlayerShape; name: string }[] 
 /** 12.3: Schnell-Chat statt freiem Text (Schutz für Kinder, keine Moderation nötig). */
 export const QUICK_CHAT: string[] = [
   "Wir brauchen mehr Erkennung!",
-  "Ich brauche Kerne!",
+  "Ich brauche Bananen!",
   "Danke!",
   "Boss kommt!",
   "Gut gemacht!",
@@ -59,7 +59,7 @@ export const QUICK_CHAT: string[] = [
   "Flieger im Anmarsch!",
   "Getarnte kommen!",
   "Ich rüste auf.",
-  "Wer hat Kerne übrig?",
+  "Wer hat Bananen übrig?",
   "Bereit!",
   "Achtung, Landung!",
   "Schick mir Hilfe hierher!",

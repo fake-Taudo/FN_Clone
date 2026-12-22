@@ -7,6 +7,7 @@ import { drawTowerIcon } from "../render/towerArt";
 import { fmtInt, h } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME } from "./names";
+import { TEXTS, fill } from "@sim/texts";
 
 export const CATEGORIES: TowerDef["kategorie"][] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser"];
 const CAT_ICON: Record<TowerDef["kategorie"], string> = {
@@ -116,9 +117,9 @@ export class BuildBar {
       const cc = cv.getContext("2d")!;
       drawTowerIcon(cc, def, 128);
       const price = towerPrice(def, this.mode);
-      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": `${def.name}, ${price} Kerne`, "data-turm": def.id } },
+      const el = h("button", { class: "bb-item", attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
         cv,
-        h("span", { class: "bb-price", html: icon("kern") + `<b>${fmtInt(price)}</b>` }),
+        h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
         i < keys.length ? h("kbd", { class: "bb-key", text: keys[i] }) : null,
         this.access.isNew(def.id) ? h("span", { class: "new-badge", text: "NEU" }) : null,
       );

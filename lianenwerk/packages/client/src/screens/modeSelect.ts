@@ -8,7 +8,7 @@ import { mapPreview } from "../render/preview";
 import { previewWidth } from "./mapSelect";
 import { profile, store } from "../store/app";
 import { readSave, type SaveFile } from "../store/saves";
-import { TEXTS } from "@sim/texts";
+import { TEXTS, fill } from "@sim/texts";
 
 const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -33,7 +33,7 @@ export class ModeSelect {
       const need = profile.unlockLevel("modus", m.id);
       const save = open ? readSave(store, mapId, m.id) : null;
       const label = open
-        ? `${m.name}: ${m.runden} Runden, ${m.leben} Leben, ${m.startKerne} Kerne zu Beginn, Bosse in ${bosses}${save ? `, Spielstand in Runde ${save.runde}` : ""}`
+        ? fill(TEXTS.ui.waehrung.modusAria, { modus: m.name, runden: m.runden, leben: m.leben, n: m.startKerne, bosse: bosses }) + (save ? `, Spielstand in Runde ${save.runde}` : "")
         : `${m.name}: gesperrt, ab Level ${need}`;
       const card = h("button", { class: "mode-card mode-" + m.id + (open ? "" : " locked"), attrs: { type: "button", role: "listitem", "aria-label": label, ...(open ? {} : { "aria-disabled": "true" }) } },
         h("span", { class: "mode-head" }, h("b", { text: m.name }), h("span", { class: "mode-stars", html: icon("stern").repeat(m.id === "leicht" ? 1 : m.id === "mittel" ? 2 : 3) }),
@@ -41,7 +41,7 @@ export class ModeSelect {
         h("span", { class: "mode-stats" },
           stat("runde", "Runden", String(m.runden)),
           stat("herz", "Leben", fmtInt(m.leben)),
-          stat("kern", "Start-Kerne", fmtInt(m.startKerne)),
+          stat("banane", TEXTS.begriffe.startWaehrung, fmtInt(m.startKerne)),
           stat("boss", "Bosse", bosses),
         ),
         h("span", { class: "mode-text", text: FLAVOR[m.id] }),

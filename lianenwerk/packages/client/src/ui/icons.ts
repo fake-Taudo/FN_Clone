@@ -7,6 +7,9 @@ const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linec
 /** Affenkopf als Grundlage der Emotes: Ohren, Kopf, helles Gesicht. */
 const FACE = `<circle cx="6" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="26" cy="15.5" r="4" fill="#C98A4B" ${S} stroke-width="2"/><circle cx="16" cy="16" r="12" fill="#A9714B" ${S}/><ellipse cx="16" cy="18.5" rx="8.5" ry="7.5" fill="#FFE8C2"/>`;
 
+/** Banane (Währung) im 32er-Raster, auch Baustein für „Verkaufen“ und „Senden“. */
+const BANANE = `<path d="M24.5 6C28 15 23.5 26 11 28.6C8 29.2 5.4 28.6 4.4 27.2C12.5 24.6 17.8 17.5 18.4 7.6z" fill="#FFD60A" ${S}/><path d="M21.2 10.5C20.6 16.6 17.2 21.4 11.5 24.6" fill="none" stroke="#FFF3A3" stroke-width="2.2" stroke-linecap="round"/><path d="M18.9 7.6L19.9 3.2L23.6 3.9L23.7 6.6" fill="#8A5A2B" ${S} stroke-width="2.2"/><circle cx="5" cy="27.6" r="1.5" fill="#6B4320"/>`;
+
 const P: Record<string, string> = {
   zurueck: `<path d="M22 6L12 16l10 10" fill="none" ${S} stroke-width="4"/>`,
   zahnrad: `<path d="M14 3h4l.8 3.6 2.6 1.1 3.1-2 2.8 2.8-2 3.1 1.1 2.6L30 14v4l-3.6.8-1.1 2.6 2 3.1-2.8 2.8-3.1-2-2.6 1.1L18 30h-4l-.8-3.6-2.6-1.1-3.1 2-2.8-2.8 2-3.1-1.1-2.6L2 18v-4l3.6-.8 1.1-2.6-2-3.1 2.8-2.8 3.1 2 2.6-1.1z" fill="#F2C14E" ${S}/><circle cx="16" cy="16" r="4.5" fill="#FFF6E5" ${S}/>`,
@@ -29,7 +32,10 @@ const P: Record<string, string> = {
   vollbild: `<path d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7" fill="none" ${S} stroke-width="3"/>`,
   ton: `<path d="M4 12h6l8-6v20l-8-6H4z" fill="#FFC93C" ${S}/><path d="M22 11.5c1.6 1.2 2.4 2.7 2.4 4.5s-.8 3.3-2.4 4.5M25 7.5c3 2.3 4.5 5.1 4.5 8.5s-1.5 6.2-4.5 8.5" fill="none" ${S} stroke-width="2.8"/>`,
   herz: `<path d="M16 27C9 22 4 17.5 4 12a6 6 0 0 1 12-1.5A6 6 0 0 1 28 12c0 5.5-5 10-12 15z" fill="#FF5C8A" ${S}/><path d="M8.5 10.5a3 3 0 0 1 3-2.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>`,
-  kern: `<circle cx="16" cy="16" r="12" fill="#FFC93C" ${S}/><circle cx="16" cy="16" r="8" fill="none" stroke="#E0A21C" stroke-width="2"/><path d="M16 9.5c3 2.5 3 10 0 13-3-3-3-10.5 0-13z" fill="#8BD450" ${S} stroke-width="2"/><path d="M9.5 11a7 7 0 0 1 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`,
+  /** Währung (Teil 3): Banane mit braunem Schaft, ersetzt die frühere Münze überall. */
+  banane: BANANE,
+  ballon: `<path d="M16 3.5c-5.6 0-9.5 4.4-9.5 10 0 6 4.6 10.6 9.5 11.6 4.9-1 9.5-5.6 9.5-11.6 0-5.6-3.9-10-9.5-10z" fill="#19D3C5" ${S}/><path d="M14 25.2l2-1.4 2 1.4-1 1.8h-2z" fill="#19D3C5" ${S} stroke-width="2"/><path d="M16 27c-1.2 1.4 1 2.2-.4 3.6" fill="none" ${S} stroke-width="2"/><path d="M11 9.5c1-2.2 2.8-3.4 4.6-3.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`,
+  platzer: `<path d="M17.5 3.3L20.0 8.9L25.1 8.8L24.3 13.7L28.7 17.5L23.1 20.0L23.2 25.1L18.3 24.3L14.5 28.7L12.0 23.1L6.9 23.2L7.7 18.3L3.3 14.5L8.9 12.0L8.8 6.9L13.7 7.7z" fill="#FF8FAD" ${S}/><circle cx="16" cy="16" r="3.4" fill="#FFF6E5" ${S} stroke-width="2"/>`,
   runde: `<path d="M8 28V5" fill="none" ${S}/><path d="M8 6h15l-3.5 5L23 16H8z" fill="#19D3C5" ${S}/><circle cx="8" cy="28" r="2" fill="${K}"/>`,
   pause: `<rect x="7" y="6" width="6.5" height="20" rx="2.5" fill="#fff" ${S}/><rect x="18.5" y="6" width="6.5" height="20" rx="2.5" fill="#fff" ${S}/>`,
   weiter: `<path d="M10 6l15 10-15 10z" fill="#fff" ${S}/>`,
@@ -37,7 +43,7 @@ const P: Record<string, string> = {
   auto: `<path d="M24.5 11.5A9.5 9.5 0 1 0 25.5 18" fill="none" ${S} stroke-width="3"/><path d="M26.5 5.5v7h-7" fill="none" ${S} stroke-width="3"/><path d="M12.5 20l3.5-9 3.5 9M13.7 17h4.6" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
   info: `<circle cx="16" cy="16" r="12" fill="#8ECAE6" ${S}/><path d="M16 14.5v8" ${S} stroke-width="3.4"/><circle cx="16" cy="9.6" r="2.1" fill="${K}"/>`,
   schloss: `<path d="M10.5 14v-3.5a5.5 5.5 0 0 1 11 0V14" fill="none" ${S} stroke-width="3"/><rect x="6.5" y="13.5" width="19" height="14" rx="3.5" fill="#F2C14E" ${S}/><circle cx="16" cy="19.5" r="2" fill="${K}"/><path d="M16 21v3" ${S}/>`,
-  verkaufen: `<circle cx="14" cy="17" r="9.5" fill="#FFC93C" ${S}/><path d="M14 12v10M11 14.5h4.5a2 2 0 0 1 0 4H12.5a2 2 0 0 0 0 4H17" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M22 4v7M19 7.5l3-3.5 3 3.5" fill="none" ${S}/>`,
+  verkaufen: `<g transform="translate(-3.5 3.6) scale(.9)">${BANANE}</g><path d="M26 15.5V4.5M21.8 8.6L26 4.2l4.2 4.4" fill="none" ${S} stroke-width="3"/>`,
   schliessen: `<path d="M9 9l14 14M23 9L9 23" ${S} stroke-width="3.6"/>`,
   stern: `<path d="M16 4l3.6 7.6 8.2 1-6 5.7 1.6 8.2L16 22.4 8.6 26.5l1.6-8.2-6-5.7 8.2-1z" fill="#F2C14E" ${S}/>`,
   // Zielmodi
@@ -76,7 +82,7 @@ const P: Record<string, string> = {
   neustart: `<path d="M24.5 11.5A9.5 9.5 0 1 0 25.5 18" fill="none" ${S} stroke-width="3"/><path d="M26.5 5.5v7h-7" fill="none" ${S} stroke-width="3"/>`,
   // Koop (12)
   zusammen: `<circle cx="21" cy="11.5" r="6" fill="#19D3C5" ${S}/><path d="M11.5 29c0-6 4-9.5 9.5-9.5s9.5 3.5 9.5 9.5z" fill="#19D3C5" ${S}/><circle cx="11" cy="14" r="6" fill="#FFC93C" ${S}/><path d="M1.5 30c0-6 4-9.5 9.5-9.5s9.5 3.5 9.5 9.5z" fill="#FFC93C" ${S}/>`,
-  senden: `<circle cx="11" cy="19" r="8" fill="#FFC93C" ${S}/><circle cx="11" cy="19" r="4.5" fill="none" stroke="#E0A21C" stroke-width="2"/><path d="M16 9h11M22.5 4.5L27 9l-4.5 4.5" fill="none" ${S} stroke-width="3"/>`,
+  senden: `<g transform="translate(-3.5 5) scale(.84)">${BANANE}</g><path d="M19.5 20.5h10M25.4 15.9l4.5 4.6-4.5 4.6" fill="none" ${S} stroke-width="3"/>`,
   chat: `<path d="M6 6h20a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H15l-6.5 5v-5H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#fff" ${S}/><circle cx="10.5" cy="14.5" r="2" fill="${K}"/><circle cx="16" cy="14.5" r="2" fill="${K}"/><circle cx="21.5" cy="14.5" r="2" fill="${K}"/>`,
   krone: `<path d="M4.5 24L3 10.5l7 5.5 6-9.5 6 9.5 7-5.5L27.5 24z" fill="#FFC93C" ${S}/><rect x="4.5" y="23" width="23" height="4.5" rx="2" fill="#E0863C" ${S}/>`,
   haken: `<path d="M6 16.5l6.5 6.5L26 9.5" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5l6.5 6.5L26 9.5" fill="none" stroke="#2FBF71" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,

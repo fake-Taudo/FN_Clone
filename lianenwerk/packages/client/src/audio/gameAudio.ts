@@ -55,6 +55,9 @@ export class GameAudio {
   private paused = false;
   private disposed = false;
   private bossId = 0;
+  /** Verdienen (Teil 3): Zeit seit dem letzten Marimba-Ton und Stufe in der laufenden Serie. */
+  private earnT = 9;
+  private earnStep = 0;
 
   constructor(private o: GameAudioOptions) {
     const add = (id: string, kind: UnitSound["kind"], fliegend: boolean, k: { klasse?: number; material?: string } | undefined) =>
@@ -64,6 +67,14 @@ export class GameAudio {
     for (const b of o.content.bosses) add(b.id, "boss", b.fliegend, b.klang);
     music.play(o.map.id);
     audio.onReady(() => { if (!this.disposed) this.updateBeds(); });
+  }
+
+  /** Eigene Bananen verdient: kleiner Marimba-Ton, höchstens zwei je Sekunde, in einer Serie Schritt für Schritt höher. */
+  private earned(): void {
+    if (this.earnT < 0.5) return;
+    this.earnStep = this.earnT < 1.6 ? Math.min(4, this.earnStep + 1) : 0;
+    this.earnT = 0;
+    audio.play("ui_bananen", { param: this.earnStep, gain: 0.45 });
   }
 
   private at(x: number, more: PlayOpts = {}): PlayOpts {
@@ -83,6 +94,7 @@ export class GameAudio {
         const k = this.sound.get(ev.unit)?.klasse ?? 1;
         audio.play(`platzen_${((ev.id + k) % 3) + 1}`, this.at(ev.x, { param: k }));
         if (ev.next) this.idUnit.set(ev.id, ev.next);
+        if (ev.owner === this.o.me && ev.kerne > 0) this.earned();
         break;
       }
       case "kill": audio.play("letzte_schicht", this.at(ev.x)); this.idUnit.delete(ev.id); break;
@@ -233,6 +245,7 @@ export class GameAudio {
 
   /** Jedes Zustandsbild: Fähigkeits-Ende, Tarnung, Strahlen, Drohnen, Auren, Countdown, Musik. */
   frame(s: Snapshot, towers: Map<number, TowerView>, dt: number): void {
+    this.earnT += dt;
     if (this.disposed) return;
     const hud = s.hud;
     // Fähigkeit endet: abilityT fällt auf 0

@@ -634,3 +634,9 @@ Außerdem:
 - **Spieltest für jeden Teil.** `tools/ui/spieltest.mjs` spielt wie ein Mensch: Start, Partie auf M01, Türme setzen, Panel und Upgrade, eine Ballonrunde, Werkbuch, Koop-Raum, Konsole. Sobald es T28 gibt, kommen Plantage und Bananen dazu (Teil 3).
 - **Siegbildschirm vorher nachgeholt.** Er fehlte in den Phase-0-Screenshots. Er ist mit demselben Skript (`--nur sieg`) auf dem Ausgangsstand erzeugt.
 
+## 2026-12-22 · Bananen Phase 1: Währung
+
+- **Interne Namen bleiben.** Datenfelder, Netzfelder und Spielstände heißen weiter `kerne` (`startKerne`, `kerneFaktor`, `Hud.players[].kerne`). So bleiben Profile, Spielstände und das Protokoll kompatibel. Sichtbar ist nur „Bananen“.
+- **Regel aus Master 5.4 neu gefasst.** Einzige Einkommensquellen sind Bananen für zerstörte Schichten, Wächter- und Boss-Prämien und die Bananenplantage (T28). Es gibt weiterhin keinen Rundenbonus, keine Zinsen und keine anderen Einkommenstürme.
+- **Schichten sind kein Geld.** „Geplatzte Schichten“ trugen bisher das Münz-Symbol. Sie bekommen jetzt ein eigenes Platz-Symbol, der Ballon-Reiter im Werkbuch einen Ballon.
+- **Verdienen klingt sparsam.** Der Marimba-Ton beim Platzen kommt höchstens zweimal je Sekunde und steigt in einer Serie um bis zu fünf Stufen. Ein Ton je Schicht würde die Platz-Klänge aus Teil 2 zudecken.

@@ -36,8 +36,19 @@ type Fn = SfxDef["fn"];
 const ui = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "ui", prio: PRIO.ui, dur, center: true, fn, ...more });
 const fx = (dur: number, fn: Fn, more: Partial<SfxDef> = {}): SfxDef => ({ bus: "effekte", prio: PRIO.normal, dur, fn, ...more });
 
-/** Pentatonische Reihe für Glitzer, Münzen und Fanfaren (Frequenzverhältnisse, nichts Vorgegebenes). */
+/** Pentatonische Reihe für Glitzer, Bananen und Fanfaren (Frequenzverhältnisse, nichts Vorgegebenes). */
 const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3, 10 / 3, 4];
+
+/**
+ * Marimba-Schlag (Teil 3, Währung Bananen): weicher Grundton, vierter Teilton (Holzstab-Obertöne liegen bei etwa ×4
+ * und ×10) und ein kurzer Schlegel-Klick. Klingt hölzern statt metallisch.
+ */
+function marimba(s: Synth, o: AudioNode, t: number, f: number, peak: number, len = 0.32): number {
+  s.hiss(o, t, { type: "bandpass", f: Math.min(9000, f * 6), q: 2, dur: 0.012, a: 0.001, d: 0.011, peak: peak * 0.35 });
+  s.tone(o, t, { wave: "sine", f: f * 3.93, dur: len * 0.25, a: 0.001, d: len * 0.24, peak: peak * 0.3 });
+  s.tone(o, t, { wave: "sine", f: f * 9.8, dur: len * 0.08, a: 0.001, d: len * 0.07, peak: peak * 0.1 });
+  return s.tone(o, t, { wave: "sine", f, dur: len, a: 0.002, d: len * 0.95, peak });
+}
 
 // ---------------------------------------------------------------- Oberfläche
 
@@ -61,18 +72,20 @@ const UI: Record<string, SfxDef> = {
     s.tone(lp, t, { wave: "triangle", f: 230 * p.pitch, f2: 170 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.4 });
     return s.tone(lp, t, { wave: "sine", f: 115 * p.pitch, f2: 88 * p.pitch, glide: 0.28, dur: 0.3, a: 0.03, d: 0.1, s: 0.6, r: 0.1, peak: 0.25 });
   }, { group: "ui_fehler" }),
-  // Münzklimpern
-  ui_kauf: ui(0.3, (s, o, t, p) => {
+  // Kaufen: Marimba-Glissando aufwärts (vier schnelle Schläge in der Pentatonik)
+  ui_kauf: ui(0.45, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 3; i++) end = s.fm(o, t + i * 0.045 + p.r() * 0.01, { f: (2100 + p.r() * 900) * p.pitch, ratio: 2.4, index: 1.5, index2: 0.05, dur: 0.16, a: 0.001, d: 0.15, peak: 0.12 });
+    for (let i = 0; i < 4; i++) end = marimba(s, o, t + i * 0.042, 523.25 * PENTA[i + 2] * p.pitch, 0.2 + i * 0.02, i === 3 ? 0.34 : 0.2);
     return end;
   }, { group: "ui_kauf" }),
-  // Münzfluss rückwärts: anschwellend, fallend
-  ui_verkauf: ui(0.4, (s, o, t, p) => {
+  // Verkaufen: dasselbe Glissando abwärts, etwas tiefer
+  ui_verkauf: ui(0.5, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 5; i++) end = s.tone(o, t + i * 0.05, { f: (3000 - i * 330) * p.pitch, dur: 0.09, a: 0.06, d: 0.02, peak: 0.08 });
+    for (let i = 0; i < 5; i++) end = marimba(s, o, t + i * 0.045, 392 * PENTA[6 - i] * p.pitch, 0.2 - i * 0.012, i === 4 ? 0.38 : 0.2);
     return end;
   }, { group: "ui_kauf" }),
+  // Verdienen: kleiner Marimba-Ton. param = Stufe in der Serie (0–4), jede Stufe einen Pentatonik-Schritt höher.
+  ui_bananen: ui(0.3, (s, o, t, p) => marimba(s, o, t, 659.25 * PENTA[Math.max(0, Math.min(6, Math.round(p.param)))] * p.pitch, 0.22, 0.26), { group: "ui_bananen" }),
   ui_auf: ui(0.2, (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 400, f2: 1600, q: 1.2, dur: 0.16, a: 0.04, d: 0.12, peak: 0.1 });
     return s.tone(o, t, { f: 480 * p.pitch, f2: 760 * p.pitch, glide: 0.12, dur: 0.15, a: 0.01, d: 0.13, peak: 0.12 });
@@ -311,9 +324,10 @@ Object.assign(TOWERS, {
     s.tone(o, t, { f: 660 * p.pitch, dur: 0.2, a: 0.002, d: 0.19, peak: 0.14 });
     return s.tone(o, t + 0.1, { f: 880 * p.pitch, dur: 0.3, a: 0.002, d: 0.28, peak: 0.14 });
   }),
-  kerne_senden: fx(0.5, (s, o, t, p) => {
+  // Bananen senden: Marimba-Dreiklang aufwärts, der letzte Ton klingt aus
+  kerne_senden: fx(0.6, (s, o, t, p) => {
     let end = t;
-    for (let i = 0; i < 4; i++) end = s.fm(o, t + i * 0.06, { f: 1600 * PENTA[i] * p.pitch, ratio: 2.4, index: 1.2, dur: 0.15, a: 0.001, d: 0.14, peak: 0.08 });
+    for (let i = 0; i < 4; i++) end = marimba(s, o, t + i * 0.06, 587.33 * PENTA[i * 2 % 7] * p.pitch, 0.18, i === 3 ? 0.45 : 0.22);
     return end;
   }, { center: true }),
 });

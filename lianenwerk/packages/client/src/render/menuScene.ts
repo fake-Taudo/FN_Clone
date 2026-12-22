@@ -9,6 +9,7 @@ import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./w
 import { drawShot, drawTower } from "./towerArt";
 import { drawEnemy, lookFor, type EnemyLook } from "./enemyArt";
 import { balloonBox, bodyLift } from "./balloonArt";
+import { drawBanana } from "./bananaArt";
 import { ART_COLOR } from "./effects";
 import { ENEMY_VIS, TOWER_VIS } from "./renderer";
 
@@ -20,7 +21,7 @@ const PATHS: PathId[] = ["A", "B", "C"];
 interface STower { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; aim: number; shotAt: number; cd: number; bornAt: number; upAt: number; goneAt: number; slot: number; seed: number }
 interface SEnemy { id: number; look: EnemyLook; path: number; dist: number; speed: number; hp: number; flashAt: number; x: number; y: number; dir: number; dead: boolean }
 interface SShot { def: TowerDef; kind: number; x: number; y: number; sx: number; sy: number; target: SEnemy; tx: number; ty: number; speed: number; color: string; k: number; dur: number; z: number; ang: number }
-/** shape: 0 Funke, 1 Gummifetzen, 2 Kern (Beute) */
+/** shape: 0 Funke, 1 Gummifetzen, 2 Banane (Beute) */
 interface Bit { x: number; y: number; vx: number; vy: number; rot: number; vr: number; t: number; life: number; color: string; shape: 0 | 1 | 2 }
 interface Leaf { x: number; y: number; vx: number; vy: number; rot: number; vr: number; s: number; ph: number; color: string }
 
@@ -316,7 +317,7 @@ export class MenuScene {
     this.burst(x, y, 3, [sh.color, "#FFFFFF"], 0, 160);
     if (e.hp > 0) return;
     e.dead = true;
-    // Platzt in Gummifetzen der Schichtfarbe und lässt einen Kern fallen
+    // Platzt in Gummifetzen der Schichtfarbe und lässt eine Banane fallen
     this.burst(x, y, 7, [e.look.color], 1, 220);
     this.bits.push({ x, y: y - 6, vx: (this.rand() - 0.5) * 60, vy: -380, rot: 0, vr: 0, t: 0, life: 0.75, color: "#FFC93C", shape: 2 });
   }
@@ -405,8 +406,7 @@ export class MenuScene {
         c.beginPath(); c.moveTo(-5, 0); c.quadraticCurveTo(0, -4, 5, 0); c.lineTo(3.8, 2.1); c.quadraticCurveTo(0, -1.6, -4, 1.9); c.closePath();
         c.fillStyle = b.color; c.fill(); c.lineWidth = 1.2; c.strokeStyle = shade(b.color, -0.45); c.stroke();
       } else if (b.shape === 2) {
-        c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fillStyle = b.color; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-        c.fillStyle = "#8BD450"; ellipse(c, 0, 0, 2, 4); c.fill();
+        drawBanana(c, 0, 0, 17, 0, { line: 3 });
       } else {
         c.fillStyle = b.color; c.fillRect(-2.5, -2.5, 5, 5);
       }

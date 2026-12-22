@@ -6595,7 +6595,7 @@
      {
       "id": "T19C4",
       "name": "Anführer-Treffer",
-      "text": "Im Modus „Erster“ zahlen geplatzte Schichten +50 % Kerne. (Anführer aus → Bonus 50 %)",
+      "text": "Im Modus „Erster“ zahlen geplatzte Schichten +50 % Bananen. (Anführer aus → Bonus 50 %)",
       "icon": "muenze",
       "sound": "up_t19c4",
       "effekte": [
@@ -6612,7 +6612,7 @@
      {
       "id": "T19C5",
       "name": "Kopfgeld",
-      "text": "Geplatzte Schichten zahlen +25 % Kerne, +50 % Schaden gegen Bosse. (Kerne-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
+      "text": "Geplatzte Schichten zahlen +25 % Bananen, +50 % Schaden gegen Bosse. (Bananen-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
       "icon": "muenze",
       "sound": "up_t19c5",
       "effekte": [
@@ -8286,7 +8286,7 @@
      {
       "id": "T24C2",
       "name": "Gärtnerglück",
-      "text": "Schichten, die in der Aura platzen, zahlen +10 % Kerne. (Kerne-Bonus – → +10 %)",
+      "text": "Schichten, die in der Aura platzen, zahlen +10 % Bananen. (Bananen-Bonus – → +10 %)",
       "icon": "muenze",
       "sound": "up_t24c2",
       "effekte": [
@@ -8335,7 +8335,7 @@
      {
       "id": "T24C5",
       "name": "Dschungelrat",
-      "text": "Schichten von Türmen in der Aura zahlen +25 % Kerne. (Kerne-Bonus +10 % → +25 %)",
+      "text": "Schichten von Türmen in der Aura zahlen +25 % Bananen. (Bananen-Bonus +10 % → +25 %)",
       "icon": "krone",
       "sound": "up_t24c5",
       "effekte": [
@@ -8968,7 +8968,7 @@
      {
       "id": "T26C4",
       "name": "Fang des Tages",
-      "text": "Geplatzte Schichten zahlen +20 % Kerne. (Kerne-Bonus 0 % → +20 %)",
+      "text": "Geplatzte Schichten zahlen +20 % Bananen. (Bananen-Bonus 0 % → +20 %)",
       "icon": "muenze",
       "sound": "up_t26c4",
       "effekte": [

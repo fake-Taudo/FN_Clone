@@ -4,13 +4,13 @@
   "ladetipps": [
    "Ranka schraubt noch an den Lianen …",
    "Ballons sind nicht böse. Sie haben nur einen sehr schlechten Auftrag.",
-   "Jede geplatzte Schicht zahlt Kerne. Platzen lassen lohnt sich, Sparen nicht.",
+   "Jede geplatzte Schicht zahlt Bananen. Platzen lassen lohnt sich, Sparen nicht.",
    "Ein Turm nah an einer Kurve sieht die Ballons doppelt so lange.",
    "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
    "Getarnte Ballons sieht nur, wer Erkennung hat. Augen auf!",
    "Flieger lachen über Bodentürme. Nicht jeder Turm trifft in die Luft.",
    "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
-   "Ein Baumstumpf im Weg? Wegräumen kostet Kerne, schafft aber Platz.",
+   "Ein Baumstumpf im Weg? Wegräumen kostet Bananen, schafft aber Platz.",
    "Leertaste startet die Runde. F macht alles schneller.",
    "Der Herzbaum spürt jeden Ballon, der landet. Pass gut auf ihn auf.",
    "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
@@ -21,7 +21,7 @@
    "Wächter-Zeppeline und Luftschiffe zahlen eine fette Prämie. Halt durch!",
    "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
    "Ich hab mal einen Ballon geflickt. Er hat sich bedankt und ist weitergeschwebt.",
-   "Kerne sind Palmkerne. Sie schmecken nach Metall und Abenteuer.",
+   "Bananen sind mehr als Futter: Die Affen tauschen und bauen damit.",
    "Schleuder-Späher treffen Boden und Luft. Ein guter erster Turm auf jeder Karte.",
    "Wasserplätze gehören dem Kanu-Harpunier und dem Torpedo-Taucher. Sonst niemandem.",
    "Tipp einen Ballon an, dann siehst du seine Stärken und Schwächen.",
@@ -65,7 +65,7 @@
    "Elite-Ballons tragen einen goldenen Ring: dickere Schichten, etwas schneller.",
    "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
    "In der Pause kannst du in Ruhe bauen und verbessern. Niemand hetzt dich.",
-   "Im Koop kannst du Mitspielern Kerne schicken. Teilen macht stark!",
+   "Im Koop kannst du Mitspielern Bananen schicken. Teilen macht stark!",
    "Ein Turm mit Hand-Zeichen darf von Mitspielern verbessert werden.",
    "Tippe die Rundenvorschau an. Dann siehst du alle Gruppen der nächsten Runde.",
    "Wer klug verkauft und neu baut, ist kein Verlierer, sondern ein Planer.",
@@ -112,7 +112,7 @@
     "Huch, der war flink. Vielleicht hilft ein Turm, der bremst?"
    ],
    "knapp": [
-    "Das wird eng! Jeder Kern zählt jetzt.",
+    "Das wird eng! Jede Banane zählt jetzt.",
     "Der Herzbaum wackelt. Lass sie platzen, bevor sie landen!",
     "Nicht aufgeben! Eine gute Fähigkeit kann jetzt alles retten.",
     "Ruhig atmen. Pause drücken, umbauen, weitermachen.",
@@ -133,7 +133,7 @@
    ],
    "waechterBesiegt": [
     "Der Wächter-Zeppelin ist geplatzt. Gute Prämie, gute Arbeit!",
-    "Wächter geknackt! Die Kerne kannst du gut gebrauchen.",
+    "Wächter geknackt! Die Bananen kannst du gut gebrauchen.",
     "Der hat lange gehalten. Aber nicht lange genug.",
     "Ein Zeppelin weniger am Himmel. Weiter so!"
    ],
@@ -191,7 +191,7 @@
    "menue": [
     "Na, wieder da? Die Ballons haben dich vermisst. Ich auch.",
     "Ich schraube gerade an einer Liane mit Turbo. Frag nicht.",
-    "Wusstest du? Kerne schmecken nach Metall und Abenteuer.",
+    "Wusstest du? Grauwerk hat den Affen ihre Bananen abgenommen. Hol sie zurück!",
     "Der Herzbaum ist über tausend Jahre alt. Und kein bisschen müde.",
     "Meine Brille? Die ist für Notfälle. Und für Stil.",
     "Grauwerk schreibt uns Briefe. Wir bauen Schleudern daraus.",
@@ -200,7 +200,7 @@
    ],
    "koop": [
     "Zusammen spielen? Wunderbar! Vier Köpfe denken mehr als einer.",
-    "Teilt die Kerne klug. Wer gerade baut, braucht sie am meisten.",
+    "Teilt die Bananen klug. Wer gerade baut, braucht sie am meisten.",
     "Absprechen hilft: Einer baut vorn, einer hinten, einer kümmert sich um Flieger.",
     "Mit dem Ping-Marker zeigt ihr euch, wo es brennt."
    ]
@@ -265,7 +265,7 @@
    {
     "id": "kerne",
     "titel": "Schichten platzen lassen",
-    "text": "Jeder Treffer nimmt einer Schicht Luft. Ist sie leer, platzt sie, und der Ballon darin schwebt weiter. Jede geplatzte Schicht bringt Kerne. Damit baust und verbesserst du."
+    "text": "Jeder Treffer nimmt einer Schicht Luft. Ist sie leer, platzt sie, und der Ballon darin schwebt weiter. Jede geplatzte Schicht bringt Bananen. Damit baust und verbesserst du."
    },
    {
     "id": "upgrade",
@@ -357,7 +357,7 @@
   "hindernis": {
    "titel": "Hindernisse",
    "icon": "hindernis",
-   "text": "Tipp ein Hindernis an. Für ein paar Kerne räumst du es weg und bekommst einen guten Bauplatz."
+   "text": "Tipp ein Hindernis an. Für ein paar Bananen räumst du es weg und bekommst einen guten Bauplatz."
   },
   "spezialrunde": {
    "titel": "Spezialrunde",
@@ -367,7 +367,7 @@
   "koopStart": {
    "titel": "Zusammen spielen",
    "icon": "zusammen",
-   "text": "Jeder hat eigene Kerne. Mit dem Knopf an einem Mitspieler schickst du ihm welche. Pings zeigen Gefahr."
+   "text": "Jeder hat eigene Bananen. Mit dem Knopf an einem Mitspieler schickst du ihm welche. Pings zeigen Gefahr."
   },
   "karte_regen": {
    "titel": "Regen",
@@ -592,7 +592,7 @@
    "wasser": "Nur auf Wasser",
    "land": "Nur an Land",
    "herzbaum": "Platz des Herzbaums",
-   "kerne": "Nicht genug Kerne",
+   "kerne": "Nicht genug Bananen",
    "gelaende": "Kein Baugrund"
   },
   "lang": {
@@ -604,7 +604,7 @@
    "wasser": "Nur auf Wasser.",
    "land": "Nur an Land.",
    "herzbaum": "Der Herzbaum braucht seinen Platz.",
-   "kerne": "Nicht genug Kerne.",
+   "kerne": "Nicht genug Bananen.",
    "gelaende": "Hier gibt es keinen Baugrund."
   }
  },
@@ -615,8 +615,8 @@
   "turmWeg": "Diesen Turm gibt es nicht mehr.",
   "turmGesperrt": "Diesen Turm hast du noch nicht freigeschaltet.",
   "ort": "Ungültiger Ort.",
-  "kerneFehlen": "Noch ein paar Kerne fehlen: {n} mehr, dann kann's losgehen.",
-  "kerneZuWenig": "So viele Kerne hast du nicht.",
+  "kerneFehlen": "Noch {n} Bananen fehlen.",
+  "kerneZuWenig": "So viele Bananen hast du nicht.",
   "nichtDeinTurm": "Das ist nicht dein Turm.",
   "nichtDeinTurmHilfe": "Das ist nicht dein Turm. Der Besitzer kann Hilfe erlauben.",
   "herrenlos": "Dieser Turm ist herrenlos. Der Host kann ihn übernehmen.",
@@ -667,7 +667,7 @@
  },
  "tooltips": {
   "leben": "Leben des Herzbaums",
-  "kerne": "Kerne",
+  "kerne": "Bananen",
   "runde": "Runde",
   "vorschau": "Rundenvorschau",
   "los": "Runde starten (Leertaste)",
@@ -738,7 +738,7 @@
    "splitter": "Splitter",
    "splitterSchaden": "Splitterschaden",
    "auraRadius": "Aura",
-   "kerneBonus": "Kerne-Bonus",
+   "kerneBonus": "Bananen-Bonus",
    "art": "Schadensart",
    "zweitArt": "Zusatzart",
    "zoneArt": "Zonenart",
@@ -884,7 +884,7 @@
    "huelle3Bonus": "Bonus auf dicke Schichten",
    "betaeubung": "Betäubungsdauer",
    "betaeubungImmun": "Schutz vor Betäubung",
-   "kerne": "Kerne-Bonus",
+   "kerne": "Bananen-Bonus",
    "verkauf": "Verkaufserlös",
    "preis": "Turmpreise",
    "filter": "Wirkt auf",
@@ -951,8 +951,11 @@
   "luftschiff": "Luftschiff",
   "luftschiffe": "Luftschiffe",
   "ballonkunde": "Ballonkunde",
-  "waehrung": "Kerne",
-  "startWaehrung": "Start-Kerne"
+  "waehrung": "Bananen",
+  "startWaehrung": "Start-Bananen",
+  "banane": "Banane",
+  "bananenProSchicht": "Bananen pro Schicht",
+  "bananenVerdient": "Bananen verdient"
  },
  "lexikon": {
   "status": {
@@ -1095,9 +1098,18 @@
    "schwer": "Teurere Türme, flinkere Ballons, nur 100 Leben und vier Luftschiffe bis Runde 80."
   },
   "koop": {
-   "verursacher": "Kerne gehen an den Besitzer des Turms, der die Schicht platzen lässt.",
+   "verursacher": "Bananen gehen an den Besitzer des Turms, der die Schicht platzen lässt.",
    "mehrSpieler": "Mehr Spieler, mehr Ballons. Der Herzbaum gehört allen: Fällt er, verlieren alle.",
-   "lobbyNotiz": "{runden} Runden · {leben} Leben · {start} Start-Kerne je Spieler. Mehr Spieler bringen mehr Ballons."
+   "lobbyNotiz": "{runden} Runden · {leben} Leben · {start} Start-Bananen je Spieler. Mehr Spieler bringen mehr Ballons.",
+   "geteilt": "Bananen werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher.",
+   "untertitel": "Bis zu vier Affen-Techniker an einer Karte, ein gemeinsamer Herzbaum. Jeder hat eigene Bananen und kann sie verschenken.",
+   "eigene": "Jeder hat eigene Bananen. Mit „Bananen senden“ hilfst du Mitspielern aus.",
+   "modusZeile": "{modus} · {runden} Runden · {n} Bananen je Spieler",
+   "senden": "Bananen senden",
+   "sendenAria": "Bananen an Mitspieler senden",
+   "sendenNotiz": "Kein Rückgängig: Die Bananen gehören danach dem Empfänger.",
+   "spielerAria": "{name}{host}, {n} Bananen{status}",
+   "modusAria": "{modus}: {runden} Runden, {n} Bananen je Spieler"
   },
   "profil": {
    "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe"
@@ -1201,6 +1213,16 @@
    "fliegt": "Flieger",
    "szene": "Szene: Auren und Status",
    "szeneLuft": "Szene: Zeppeline und Luftschiffe"
+  },
+  "waehrung": {
+   "_hinweis": "Teil 3: Sätze mit der Währung (Bananen). Interne Schlüssel heißen weiter „kerne“.",
+   "preisAria": "{name}, {n} Bananen",
+   "upgradeAria": "{pfad} Stufe {stufe}: {name}. {text} Preis {n} Bananen. Antippen zeigt das Aussehen.",
+   "modusAria": "{modus}: {runden} Runden, {leben} Leben, {n} Bananen zu Beginn, Bosse in {bosse}",
+   "kopfErgebnis": "Bananen und Werkstatt",
+   "verteilt": "Bananen verteilt",
+   "imBesitz": "Bananen im Besitz nach jeder Runde",
+   "debugPlus": "+1000 Bananen"
   }
  }
 }

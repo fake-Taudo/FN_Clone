@@ -102,7 +102,7 @@ export class ProfileScreen {
       ["spielen", "Partien", fmtInt(st.partien)],
       ["pokal", "Siege", fmtInt(st.siege)],
       ["flagge", "Niederlagen", fmtInt(st.niederlagen) + (st.aufgegeben ? ` (+${fmtInt(st.aufgegeben)} aufgegeben)` : "")],
-      ["kern", TEXTS.begriffe.geplatzteSchichten, fmtInt(st.huellen)],
+      ["platzer", TEXTS.begriffe.geplatzteSchichten, fmtInt(st.huellen)],
       ["zahnrad", "Meistgenutzter Turm", towerName],
       ["karte", "Lieblingskarte", fav ? this.c.map.get(fav)?.name || fav : "noch keine"],
       ["runde", "Beste Runde", st.besteRunde ? fmtInt(st.besteRunde) : "–"],

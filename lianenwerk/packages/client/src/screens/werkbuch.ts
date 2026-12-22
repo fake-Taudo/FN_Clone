@@ -22,7 +22,7 @@ interface Entry { id: string; name: string; known: boolean; img?: string; glyph?
 const W = TEXTS.ui.werkbuch, BG = TEXTS.begriffe;
 
 const TABS: [Tab, string, string][] = [
-  ["tuerme", "Türme", "zahnrad"], ["rostlinge", W.reiterBallons, "kern"], ["gegner", W.reiterZeppeline, "boss"],
+  ["tuerme", "Türme", "zahnrad"], ["rostlinge", W.reiterBallons, "ballon"], ["gegner", W.reiterZeppeline, "boss"],
   ["status", "Status", "spezial"], ["arten", "Schadensarten", "explosion"],
 ];
 
@@ -173,7 +173,7 @@ export class Werkbuch {
     const pic = h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, 128, pv), alt: def.name } });
     const support = s.typ === "aura" || s.typ === "keiner";
     const rows: [string, string, string][] = [];
-    rows.push(["kern", "Preis (Mittel)", fmtInt(towerPrice(def, this.mittel))]);
+    rows.push(["banane", "Preis (Mittel)", fmtInt(towerPrice(def, this.mittel))]);
     if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
     rows.push(["reichweite", support ? "Aura" : "Reichweite", num(support && s.auraRadius ? s.auraRadius : s.reichweite)]);
     if (s.durchschlag > 1) rows.push(["stich", "Durchschlag", num(s.durchschlag)]);
@@ -193,11 +193,11 @@ export class Werkbuch {
       def.pfade[p].forEach((u, i) => {
         const stufe = i + 1;
         const on = pv[p] === stufe;
-        const row = h("button", { class: "wb-up" + (on ? " on" : ""), attrs: { type: "button", "aria-pressed": String(on), "aria-label": `${def.pfadNamen[p]} Stufe ${stufe}: ${u.name}. ${u.text} Preis ${fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel))} Kerne. Antippen zeigt das Aussehen.` } },
+        const row = h("button", { class: "wb-up" + (on ? " on" : ""), attrs: { type: "button", "aria-pressed": String(on), "aria-label": fill(TEXTS.ui.waehrung.upgradeAria, { pfad: def.pfadNamen[p], stufe, name: u.name, text: u.text, n: fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) }) } },
           h("span", { class: "wb-up-in" },
             h("span", { class: "wb-up-n", text: String(stufe) }),
             h("span", { class: "wb-up-t" }, h("b", { text: u.name }), h("span", { text: u.text })),
-            h("span", { class: "wb-up-p", html: icon("kern") + fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) })),
+            h("span", { class: "wb-up-p", html: icon("banane") + fmtInt(upgradePrice(this.c, def, p, stufe, this.mittel)) })),
         );
         row.addEventListener("click", () => {
           this.preview = on ? { A: 0, B: 0, C: 0 } : { A: 0, B: 0, C: 0, [p]: stufe };

@@ -5,6 +5,7 @@ import type { GameSession } from "../game/session";
 import { profile } from "../store/app";
 import { button, h } from "./dom";
 import { icon } from "./icons";
+import { TEXTS } from "@sim/texts";
 
 export class DebugMenu {
   readonly el: HTMLElement;
@@ -36,7 +37,7 @@ export class DebugMenu {
       h("div", { class: "dbg-row" }, lvl, button("dbg-btn", "Level setzen", () => { profile.setLevel(Number(lvl.value)); say(`Level ${profile.value.level}`); if (!s) this.refresh(); })),
       h("div", { class: "dbg-row" }, button("dbg-btn", profile.unlockAll ? "Freischaltung normal" : "Alles freischalten", () => { profile.unlockAll = !profile.unlockAll; this.render(); if (!s) this.refresh(); })),
       s ? h("div", { class: "dbg-row" },
-        button("dbg-btn", "+1000 Kerne", () => void s.debug("kerne", 1000).then(say)),
+        button("dbg-btn", TEXTS.ui.waehrung.debugPlus, () => void s.debug("kerne", 1000).then(say)),
         button("dbg-btn", "Runde überspringen", () => void s.debug("runde").then(say))) : null,
       s ? h("div", { class: "dbg-row" }, boss, button("dbg-btn", "Boss sofort", () => void s.debug("boss", Number(boss.value)).then(say))) : null,
       note,

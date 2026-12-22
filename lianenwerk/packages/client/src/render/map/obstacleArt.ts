@@ -1,4 +1,4 @@
-// Hindernisse (räumbar gegen Kerne). (x, y) ist der Mittelpunkt, r der Radius in Welt-Einheiten.
+// Hindernisse (räumbar gegen Bananen). (x, y) ist der Mittelpunkt, r der Radius in Welt-Einheiten.
 import type { MapDef } from "@sim/types";
 import { INK, alpha, ball, block, ellipse, gearPath, gloss, glint, hash2, inkFill, mix, rrect, shade, warnLight, type Ctx } from "../art";
 import { barrel, crate, crystal, glow, leafBlobs, pole, puff, rockShape, shadowAt } from "./decoArt";

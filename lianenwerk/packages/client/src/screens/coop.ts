@@ -30,7 +30,7 @@ export interface CoopHubDeps {
 
 const BEUTE_TEXT: Record<Beute, { name: string; text: string }> = {
   verursacher: { name: "Verursacher", text: TEXTS.ui.koop.verursacher },
-  geteilt: { name: "Gleichmäßig geteilt", text: "Kerne werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher." },
+  geteilt: { name: "Gleichmäßig geteilt", text: TEXTS.ui.koop.geteilt },
 };
 
 /** Türme, die dieser Spieler selbst freigeschaltet hat (12.2: jeder baut nur seine eigenen). */
@@ -177,7 +177,7 @@ class CoopStart {
     this.el = h("div", { class: "screen coop-screen" },
       h("div", { class: "co-top" },
         button("round-btn", icon("zurueck"), () => this.hub.leave(), "Zurück zum Hauptmenü"),
-        h("div", {}, h("h1", { text: "Zusammen spielen" }), h("p", { class: "co-sub", text: "Bis zu vier Affen-Techniker an einer Karte, ein gemeinsamer Herzbaum. Jeder hat eigene Kerne und kann sie verschenken." })),
+        h("div", {}, h("h1", { text: "Zusammen spielen" }), h("p", { class: "co-sub", text: TEXTS.ui.koop.untertitel })),
       ),
       h("p", { class: "co-name", html: `${icon("profil")}<span>Du spielst als <b></b>. Den Namen änderst du im Profil.</span>` }),
       ws ? h("div", { class: "co-cards" },
@@ -324,7 +324,7 @@ class LobbyScreen {
       h("details", { class: "lb-rules" },
         h("summary", { text: "So funktioniert Koop" }),
         h("ul", {},
-          h("li", { text: "Jeder hat eigene Kerne. Mit „Kerne senden“ hilfst du Mitspielern aus." }),
+          h("li", { text: TEXTS.ui.koop.eigene }),
           h("li", { text: "Türme gehören dem, der sie baut (Ring in deiner Farbe). Mit „Mitspieler dürfen helfen“ dürfen andere dort aufrüsten." }),
           h("li", { text: "Nur der Host startet Runden und bestimmt Vorlauf, Pause und Auto-Start. Alle anderen zeigen mit „Bereit“, dass sie so weit sind." }),
           h("li", { text: TEXTS.ui.koop.mehrSpieler }),
@@ -420,7 +420,7 @@ class LobbyScreen {
       el.append(img,
         h("dl", { class: "lb-dl" },
           h("dt", { text: "Karte" }), h("dd", { text: map?.name || room.settings.map }),
-          h("dt", { text: "Modus" }), h("dd", { text: mode ? `${mode.name} · ${mode.runden} Runden · ${mode.startKerne} Kerne je Spieler` : room.settings.mode }),
+          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(TEXTS.ui.koop.modusZeile, { modus: mode.name, runden: mode.runden, n: mode.startKerne }) : room.settings.mode }),
           h("dt", { text: "Beute" }), h("dd", { text: BEUTE_TEXT[room.settings.beute].name + ": " + BEUTE_TEXT[room.settings.beute].text })),
         h("p", { class: "lb-note", text: "Karte, Modus und Beute wählt der Host." }));
       return;
@@ -437,7 +437,7 @@ class LobbyScreen {
     const modeRow = h("div", { class: "lb-seg", attrs: { role: "radiogroup", "aria-label": "Modus" } });
     for (const m of this.c.modes) {
       const open = profile.isUnlocked("modus", m.id);
-      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), (open ? "" : icon("schloss")) + `<span>${m.name}</span>`, () => { if (open) send({ mode: m.id }); }, open ? `${m.name}: ${m.runden} Runden, ${m.startKerne} Kerne je Spieler` : `${m.name}: ab Level ${profile.unlockLevel("modus", m.id)}`);
+      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), (open ? "" : icon("schloss")) + `<span>${m.name}</span>`, () => { if (open) send({ mode: m.id }); }, open ? fill(TEXTS.ui.koop.modusAria, { modus: m.name, runden: m.runden, n: m.startKerne }) : `${m.name}: ab Level ${profile.unlockLevel("modus", m.id)}`);
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(m.id === room.settings.mode));
       if (!open) b.setAttribute("aria-disabled", "true");

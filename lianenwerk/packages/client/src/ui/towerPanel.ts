@@ -172,7 +172,7 @@ export class TowerPanel {
         const armedHere = armedKey === "up" + p;
         const unlocks = lv + 1 === 4 && !v.abilityUnlocked;
         actionEl = button("tp-up" + (poor ? " poor" : "") + (armedHere ? " armed" : ""),
-          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? (this.lastPointer === "mouse" ? "Nochmal klicken zum Kaufen" : "Nochmal tippen zum Kaufen") : esc(up.name)}</span><span class="tp-up-price">${icon("kern")}<b>${fmtInt(next.price)}</b></span>`,
+          `${icon(up.icon, "tp-up-ic")}<span class="tp-up-name">${armedHere ? (this.lastPointer === "mouse" ? "Nochmal klicken zum Kaufen" : "Nochmal tippen zum Kaufen") : esc(up.name)}</span><span class="tp-up-price">${icon("banane")}<b>${fmtInt(next.price)}</b></span>`,
           () => this.tryUpgrade(p, lv + 1),
           `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})`);
         actionEl.addEventListener("pointerenter", () => this.showPreview(p));
@@ -217,7 +217,7 @@ export class TowerPanel {
     b.append(h("div", { class: "tp-stats" },
       h("span", { html: `${TEXTS.begriffe.schichten} <b>${fmtInt(v.counters.huellen)}</b>` }),
       h("span", { html: `Schaden <b>${fmtInt(v.counters.schaden)}</b>` }),
-      h("span", { html: `${icon("kern")}<b>${fmtInt(v.counters.kerne)}</b>` }),
+      h("span", { html: `${icon("banane")}<b>${fmtInt(v.counters.kerne)}</b>` }),
     ));
   }
 

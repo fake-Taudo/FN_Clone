@@ -63,7 +63,7 @@ export class Overlays {
   get introOpen(): boolean { return !!this.intro; }
 
   /**
-   * Verkauf (4.5): Kerne fliegen als Münzbogen vom Turm ins HUD. x/y in Client-Pixeln.
+   * Verkauf (4.5): Bananen fliegen im Bogen vom Turm ins HUD. x/y in Client-Pixeln.
    * Bei „Bewegung reduzieren“ entfällt der Flug (die schwebende Zahl bleibt).
    */
   coinArc(x: number, y: number, target: HTMLElement | null, n = 3): void {
@@ -71,7 +71,7 @@ export class Overlays {
     const r = target.getBoundingClientRect();
     const tx = r.left + r.height * 0.5, ty = r.top + r.height * 0.5;
     for (let i = 0; i < n; i++) {
-      const coin = h("i", { class: "sell-coin" });
+      const coin = h("i", { class: "sell-coin", html: icon("banane") });
       document.body.append(coin);
       const mx = (x + tx) / 2 + (i - 1) * 24, my = Math.min(y, ty) - 70 - i * 12;
       const a = coin.animate([

@@ -174,7 +174,7 @@ export class ResultsView {
         tile("runde", "Erreichte Runde", `${reached} / ${r.runden}`),
         tile("uhr", "Dauer", fmtDuration(this.o.playTime)),
         tile("herz", "Leben übrig", `${fmtInt(r.leben)} / ${fmtInt(r.startLeben)}`),
-        tile("kern", BG.schichtenGeplatzt, fmtInt(r.stats.huellen)),
+        tile("platzer", BG.schichtenGeplatzt, fmtInt(r.stats.huellen)),
       ),
     );
   }
@@ -271,9 +271,9 @@ export class ResultsView {
     const built = Object.values(st.gebaut).reduce((a, b) => a + b, 0);
     const mine = me ? st.beitrag?.[me.id] : undefined;
     return h("section", { class: "rs-core" },
-      h("h3", { html: icon("kern") + "<span>Kerne und Werkstatt</span>" }),
+      h("h3", { html: icon("banane") + `<span>${TEXTS.ui.waehrung.kopfErgebnis}</span>` }),
       h("div", { class: "rs-tiles" },
-        tile("kern", "Verdient", fmtInt(me?.verdient || 0)),
+        tile("banane", "Verdient", fmtInt(me?.verdient || 0)),
         tile("verkaufen", "Ausgegeben", fmtInt(me?.ausgegeben || 0)),
         this.o.coop ? tile("senden", "Verteilt / erhalten", `${fmtInt(mine?.gesendet || 0)} / ${fmtInt(mine?.erhalten || 0)}`) : null,
         tile("zahnrad", "Türme gebaut", fmtInt(built)),
@@ -305,8 +305,8 @@ export class ResultsView {
     const max = { schaden: 1, huellen: 1, geholfen: 1, gesendet: 1 };
     for (const x of rows) for (const k of Object.keys(max) as (keyof typeof max)[]) max[k] = Math.max(max[k], x[k]);
     const cols: { k: keyof typeof max; label: string; ic: string }[] = [
-      { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: BG.schichten, ic: "kern" },
-      { k: "geholfen", label: "Geholfene Upgrades", ic: "stern" }, { k: "gesendet", label: "Kerne verteilt", ic: "senden" },
+      { k: "schaden", label: "Schaden", ic: "explosion" }, { k: "huellen", label: BG.schichten, ic: "platzer" },
+      { k: "geholfen", label: "Geholfene Upgrades", ic: "stern" }, { k: "gesendet", label: TEXTS.ui.waehrung.verteilt, ic: "senden" },
     ];
     const table = h("div", { class: "tm-grid", attrs: { role: "table", "aria-label": "Beiträge je Spieler" } },
       h("div", { class: "tm-row tm-head", attrs: { role: "row" } }, h("span", { attrs: { role: "columnheader" }, text: "Spieler" }), ...cols.map((c) => h("span", { attrs: { role: "columnheader" }, html: icon(c.ic) + `<small>${c.label}</small>` }))),
@@ -415,7 +415,7 @@ export class ResultsView {
     if (!top.length) return null;
     const max = top[0].n;
     return h("section", { class: "rs-kills" },
-      h("h3", { html: icon("kern") + `<span>${BG.geplatzteSchichten} <b>${fmtInt(this.o.report.stats.huellen)}</b></span>` }),
+      h("h3", { html: icon("platzer") + `<span>${BG.geplatzteSchichten} <b>${fmtInt(this.o.report.stats.huellen)}</b></span>` }),
       hbars(top.map((k) => ({ img: this.o.enemyIcon(k.unit), name: this.c.units.get(k.unit)?.name || k.unit, value: k.n, text: fmtInt(k.n), k: k.n / max })), BG.schichten),
     );
   }
@@ -429,7 +429,7 @@ export class ResultsView {
       h("h3", { html: icon("runde") + "<span>Verlauf</span>" }),
       h("div", { class: "rs-two" },
         lineChart("Leben nach jeder Runde", st.lebenProRunde, "var(--viz-life)", "Leben"),
-        lineChart("Kerne im Besitz nach jeder Runde", st.kerneProRunde, "var(--viz-core)", "Kerne"),
+        lineChart(TEXTS.ui.waehrung.imBesitz, st.kerneProRunde, "var(--viz-core)", TEXTS.begriffe.waehrung),
       ),
     );
   }

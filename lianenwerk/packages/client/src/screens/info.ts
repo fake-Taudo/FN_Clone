@@ -96,7 +96,7 @@ function privacy(): HTMLElement[] {
       p("Wenn du Lianenwerk öffnest, ruft dein Browser die Spieldateien vom Server des Betreibers ab. Dabei verarbeitet der Hosting-Anbieter technisch nötige Angaben wie deine IP-Adresse, um die Dateien auszuliefern. Lianenwerk selbst wertet diese Angaben nicht aus."),
     ),
     sec("Zusammen spielen",
-      p("Nur wenn du „Zusammen spielen“ wählst, verbindet sich das Spiel mit dem Koop-Server. Der Server bekommt dabei deinen Spielernamen, welche Türme du freigeschaltet hast, und deine Befehle im Raum (Türme bauen, Kerne senden, Schnell-Chat, Marker). Freien Text gibt es nicht."),
+      p(`Nur wenn du „Zusammen spielen“ wählst, verbindet sich das Spiel mit dem Koop-Server. Der Server bekommt dabei deinen Spielernamen, welche Türme du freigeschaltet hast, und deine Befehle im Raum (Türme bauen, ${TEXTS.ui.koop.senden}, Schnell-Chat, Marker). Freien Text gibt es nicht.`),
       p("Räume liegen nur im Arbeitsspeicher des Servers und verschwinden, sobald alle gegangen sind (spätestens nach 30 Minuten ohne Spieler). Nichts davon wird auf Dauer gespeichert oder ausgewertet. Wie beim Laden der Seite sieht der Hosting-Anbieter technisch nötige Verbindungsdaten wie deine IP-Adresse."),
     ),
     sec("Verantwortlich",

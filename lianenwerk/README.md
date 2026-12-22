@@ -18,9 +18,9 @@ Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ball
 | `1`–`9` Fähigkeiten-Gruppen, `[` `]` Kategorie der Bauleiste, `H` Werkbuch | |
 | `Esc` oder `P` Pause, `F11` Vollbild | Pause-Knopf |
 
-Im Koop zusätzlich: Kerne senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
+Im Koop zusätzlich: Bananen senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
 
-Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Kerne, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
+Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
 
 ## Lokal starten
 
@@ -43,10 +43,10 @@ Produktions-Build: `npm run build:client` (nach `packages/client/dist`), ansehen
 | `npm run check` | Typprüfung, Datenvalidierung (JSON-Schemas, Querverweise), Kartenvalidierung, alle Vitest-Tests | ~1 min |
 | `npm test` | Vitest: Sim-Regeln, Wellen, Daten, Turmwerte gegen den Katalog, Karten, Koop (Mehrclient, Chaos, Last), Speichern, Texte, Audio, Balance-Prüfungen, Originalität, Leistung | ~45 s |
 | `npm run test:perf` | 1500 Entitäten unter 8 ms pro Tick; 80 Runden bei ×3 ohne Speicherwachstum über 20 % | ~15 s |
-| `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Kerne senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
+| `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Bananen senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
 | `npm run test:soak` | 30 Minuten Zufallsbedienung im Browser (wiederholbar über `--seed`), keine Konsolenfehler erlaubt | 30 min |
 | `npm run test:fps` | Bildrate im Browser als Ersatz für ein echtes Mittelklasse-Handy: Pixel 7 quer, CPU 4× gedrosselt, M10 Schwer mit vollem Ausbau und späten Runden; liest das Perf-Overlay. Headless ohne GPU, also nur ein Anhaltspunkt (Ergebnis und Grund in `DECISIONS.md`) | ~2 min |
-| `npm run balance` | Balance-Simulator mit drei Bots, schreibt `BALANCE_REPORT.md` und die Kurven in `docs/balance` | ~40 min auf 4 Kernen |
+| `npm run balance` | Balance-Simulator mit drei Bots, schreibt `BALANCE_REPORT.md` und die Kurven in `docs/balance` | ~40 min auf 4 Prozessorkernen |
 
 `test:ui` und `test:soak` bauen den Client bei Bedarf, starten `vite preview` und den Koop-Server selbst und räumen danach auf. Optionen: `-- --build` (neu bauen), `-- --url http://…` (gegen eine laufende Seite), `test:ui -- --nur desktop|touch|fehler|koop`, `test:soak -- --minuten 5 --seed 7`, `test:fps -- --drossel 6`. Playwright steht in den devDependencies; einmalig `npx playwright install chromium`, falls noch kein Chromium da ist (oder `LW_CHROMIUM=/pfad/zu/chrome` setzen).
 
@@ -62,7 +62,7 @@ npm run upgrade-texte            # Upgrade-Beschreibungen aus den Werten neu erz
 
 ## Balance-Simulator
 
-`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Kern und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Kerne je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
+`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Banane und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Bananen je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
 
 ```bash
 npm run balance                              # alle drei Bots, Läufe wie im Bericht

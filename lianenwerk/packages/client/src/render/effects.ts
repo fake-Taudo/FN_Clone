@@ -1,5 +1,6 @@
 // Partikel und schwebende Texte (4.5). Fester Pool, keine Allokationen pro Frame.
 import { INK, ellipse, gearPath, rrect, shade, type Ctx } from "./art";
+import { drawBanana } from "./bananaArt";
 
 /** #RRGGBB mit Deckkraft als rgba(). */
 function rgbaHex(hex: string, a: number): string {
@@ -300,7 +301,7 @@ export class Effects {
     p.rot = angle; p.size = size; p.life = 0.07;
   }
 
-  /** Schwebender Text. coin = Münzoptik für Kerne. Ab 20 Zahlen/s wird zusammengefasst. */
+  /** Schwebender Text. Bananen-Beträge (PK.Coin) tragen eine kleine Banane vor der Zahl. Ab 20 Zahlen/s wird zusammengefasst. */
   text(x: number, y: number, text: string, color = "#fff", big = false, size?: number): void {
     const p = this.spawn(PK.Text, x, y);
     if (!p) return;
@@ -308,7 +309,7 @@ export class Effects {
   }
 
   coins(x: number, y: number, n: number): void {
-    // Zusammenfassen: nahe, frische Münz-Texte übernehmen den Betrag
+    // Zusammenfassen: nahe, frische Bananen-Zahlen übernehmen den Betrag
     const now = this.now;
     while (this.textTimes.length && now - this.textTimes[0] > 1) this.textTimes.shift();
     const busy = this.textTimes.length >= 20;
@@ -709,8 +710,7 @@ export class Effects {
             const cr = fs * 0.42;
             const cx = p.x - w / 2 - cr * 0.6;
             tx = p.x + cr * 0.6;
-            ellipse(c, cx, y, cr, cr); c.fillStyle = "#FFC93C"; c.fill(); c.lineWidth = Math.max(2, fs * 0.1); c.strokeStyle = INK; c.stroke();
-            ellipse(c, cx - cr * 0.3, y - cr * 0.3, cr * 0.3, cr * 0.18); c.fillStyle = "rgba(255,255,255,0.8)"; c.fill();
+            drawBanana(c, cx, y, cr * 2.5, 0, { line: 3 });
           }
           c.lineJoin = "round";
           c.lineWidth = Math.max(3, fs * 0.2); c.strokeStyle = INK; c.strokeText(p.text, tx, y);

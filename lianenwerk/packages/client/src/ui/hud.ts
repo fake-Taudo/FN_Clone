@@ -59,7 +59,7 @@ export class HudView {
     this.kerne = new Counter(this.kerneEl);
     const tl = h("div", { class: "hud-tl" },
       this.livesBox,
-      h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("kern") }), this.kerneEl),
+      h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("banane") }), this.kerneEl),
       h("div", { class: "pill pill-round", title: tooltip("runde") }, h("span", { html: icon("runde") }), this.roundEl),
     );
     this.pauseBtn = button("round-btn", icon("pause"), () => act.pause(), tooltip("pause"));

@@ -1,9 +1,10 @@
 // Koop-Spielerleiste oben in der Mitte (13.2, 12.2, 12.3): Spieler mit Farbe und Form, Kerne, Ping, Host, Bereit;
-// „Kerne senden“ mit Schnellwahl und Regler, Schnell-Chat und Emotes als Sprechblasen, Münzflug und Sende-Protokoll.
+// „Bananen senden“ mit Schnellwahl und Regler, Schnell-Chat und Emotes als Sprechblasen, Bananenflug und Sende-Protokoll.
 import type { Hud } from "@sim/snapshot";
 import { EMOTES, PING_WARN_MS, PLAYER_LOOKS, QUICK_CHAT, type LobbyPlayer, type PlayerShape, type RoomView } from "@sim/net/protocol";
 import { button, fmtInt, h } from "./dom";
 import { icon } from "./icons";
+import { TEXTS, fill } from "@sim/texts";
 
 const INK = "#2B2D42";
 
@@ -50,7 +51,7 @@ export class CoopBar {
 
   constructor(private me: string, private act: CoopBarActions) {
     this.list = h("div", { class: "cb-list", attrs: { role: "list", "aria-label": "Mitspieler" } });
-    this.sendBtn = button("cb-btn", icon("senden") + "<span>Kerne senden</span>", () => this.toggle("send"), "Kerne an Mitspieler senden");
+    this.sendBtn = button("cb-btn", icon("senden") + `<span>${TEXTS.ui.koop.senden}</span>`, () => this.toggle("send"), TEXTS.ui.koop.sendenAria);
     this.chatBtn = button("cb-btn", icon("chat") + "<span>Chat</span>", () => this.toggle("chat"), "Schnell-Chat und Emotes");
     this.logEl = h("div", { class: "cb-log", attrs: { "aria-live": "polite" } });
     this.el = h("div", { class: "coop-bar" }, h("div", { class: "cb-row" }, this.list, h("div", { class: "cb-btns" }, this.sendBtn, this.chatBtn)), this.logEl);
@@ -90,7 +91,7 @@ export class CoopBar {
     const bubble = h("div", { class: "pl-bubble", attrs: { hidden: "" } });
     const el = h("div", { class: "pl-item" + (p.id === this.me ? " me" : ""), title: p.name, attrs: { role: "listitem" }, style: { "--pc": look.farbe } as Record<string, string> },
       h("span", { class: "pl-av", html: shapeSvg(look.form, look.farbe) }),
-      h("span", { class: "pl-main" }, h("span", { class: "pl-name", text: p.name }, p.id === this.me ? h("span", { class: "sr-only", text: " (du)" }) : null), h("span", { class: "pl-sub" }, h("span", { class: "pl-k", html: icon("kern") }), kerne, ping)),
+      h("span", { class: "pl-main" }, h("span", { class: "pl-name", text: p.name }, p.id === this.me ? h("span", { class: "sr-only", text: " (du)" }) : null), h("span", { class: "pl-sub" }, h("span", { class: "pl-k", html: icon("banane") }), kerne, ping)),
       state, bubble);
     return { el, kerne, ping, state, bubble, key: "", bubbleTimer: 0 };
   }
@@ -116,7 +117,7 @@ export class CoopBar {
       if (p.ready && showReady) st += `<span class="pl-ready" title="Bereit">${icon("haken")}</span>`;
     }
     it.state.innerHTML = st;
-    it.el.setAttribute("aria-label", `${p.name}${p.host ? ", Host" : ""}, ${k ?? 0} Kerne${p.status !== "da" ? ", " + p.status : ""}`);
+    it.el.setAttribute("aria-label", fill(TEXTS.ui.koop.spielerAria, { name: p.name, host: p.host ? ", Host" : "", n: k ?? 0, status: p.status !== "da" ? ", " + p.status : "" }));
   }
 
   /** Sprechblase über einem Spieler (3 s). */
@@ -132,10 +133,10 @@ export class CoopBar {
     it.bubbleTimer = window.setTimeout(() => { b.hidden = true; }, 3200);
   }
 
-  /** „Anna → Ben: 250“ für alle, Münzen fliegen zum Empfänger (12.2). */
+  /** „Anna → Ben: 250“ für alle, Bananen fliegen zum Empfänger (12.2). */
   transfer(from: string, to: string, n: number): void {
     const name = (id: string) => this.room?.players.find((p) => p.id === id)?.name || "?";
-    const line = h("div", { class: "cb-line", html: `<span><b></b> → <b></b>:</span>${icon("kern")}<span>${fmtInt(n)}</span>` });
+    const line = h("div", { class: "cb-line", html: `<span><b></b> → <b></b>:</span>${icon("banane")}<span>${fmtInt(n)}</span>` });
     const bs = line.querySelectorAll("b");
     bs[0].textContent = name(from);
     bs[1].textContent = name(to);
@@ -152,7 +153,7 @@ export class CoopBar {
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const count = Math.max(3, Math.min(9, Math.round(Math.log2(n + 1))));
     for (let i = 0; i < count; i++) {
-      const c = h("i", { class: "fly-coin", html: icon("kern") });
+      const c = h("i", { class: "fly-coin", html: icon("banane") });
       const x0 = ra.left + 22, y0 = ra.top + ra.height / 2, x1 = rb.left + 22, y1 = rb.top + rb.height / 2;
       c.style.left = x0 + "px"; c.style.top = y0 + "px";
       document.body.append(c);
@@ -195,11 +196,11 @@ export class CoopBar {
     });
     range.addEventListener("input", () => { this.sendN = Number(range.value); this.refreshSend(); });
     const quick = h("div", { class: "sd-quick" });
-    for (const v of QUICK_AMOUNTS) quick.append(button("sd-q", `${icon("kern")}<span>${v}</span>`, () => { this.sendN = Math.min(v, this.myKerne); this.refreshSend(); }));
+    for (const v of QUICK_AMOUNTS) quick.append(button("sd-q", `${icon("banane")}<span>${v}</span>`, () => { this.sendN = Math.min(v, this.myKerne); this.refreshSend(); }));
     quick.append(button("sd-q all", "<span>Alles</span>", () => { this.sendN = this.myKerne; this.refreshSend(); }));
-    this.pop = h("div", { class: "cb-pop send-pop", attrs: { role: "dialog", "aria-label": "Kerne senden" } },
-      h("h3", { text: "Kerne senden" }), who, quick, h("div", { class: "sd-amount" }, range, h("span", { class: "sd-val", html: icon("kern") }, num)),
-      h("p", { class: "sd-note", text: "Kein Rückgängig: Die Kerne gehören danach dem Empfänger." }), ok);
+    this.pop = h("div", { class: "cb-pop send-pop", attrs: { role: "dialog", "aria-label": TEXTS.ui.koop.senden } },
+      h("h3", { text: TEXTS.ui.koop.senden }), who, quick, h("div", { class: "sd-amount" }, range, h("span", { class: "sd-val", html: icon("banane") }, num)),
+      h("p", { class: "sd-note", text: TEXTS.ui.koop.sendenNotiz }), ok);
     this.sendUi = { range, num, ok, who };
     this.popKind = "send";
     this.el.append(this.pop);
