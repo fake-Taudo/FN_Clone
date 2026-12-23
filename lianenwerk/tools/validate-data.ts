@@ -5,7 +5,7 @@ import Ajv, { type ErrorObject } from "ajv";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KNOWN_ABILITY_EFFECTS, KNOWN_BONUS, KNOWN_BUFF, KNOWN_FELD, KNOWN_FLAGS, KNOWN_SPEZIAL, KNOWN_STATUS } from "../packages/sim/src/towerStats";
-import type { EffectDef } from "../packages/sim/src/types";
+import type { AttackDef, EffectDef } from "../packages/sim/src/types";
 import { hatSymbol } from "../packages/client/src/kunst/symbole";
 import { buildAbilities } from "./lib/abilities";
 import { readAll, readJson, type RawData } from "./lib/dataFiles";
@@ -28,6 +28,7 @@ export function validateData(d: RawData = readAll()): Report {
 
   const files: [string, unknown, string][] = [
     ["towers.json", d.towers, "towers.schema.json"],
+    ["heroes.json", d.heroes, "heroes.schema.json"],
     ["enemies.json", d.enemies, "enemies.schema.json"],
     ["modes.json", d.modes, "modes.schema.json"],
     ["balance.json", d.balance, "balance.schema.json"],
@@ -68,6 +69,25 @@ export function validateData(d: RawData = readAll()): Report {
     if (e.modus === "bonus" && !KNOWN_BONUS.includes(String(e.param?.ziel))) errors.push(`${where}: unbekanntes Bonus-Ziel „${e.param?.ziel}“`);
   }
 
+  /** Kennt die Simulation Wirkung, Status und Buffs dieser Fähigkeit? */
+  function checkAbility(besitzer: string, a: { id: string; icon?: string; wirkung: Record<string, unknown> & { typ: string } }, w = a.wirkung): void {
+    if (!a.icon || !hatSymbol(a.icon)) errors.push(`${a.id}: unbekanntes Icon „${a.icon}“ (kein Symbol)`);
+    if (!KNOWN_ABILITY_EFFECTS.includes(w.typ)) errors.push(`${a.id}: unbekannte Fähigkeits-Wirkung „${w.typ}“`);
+    if (w.typ === "statsWaehrend") for (const e of (w.effekte as EffectDef[]) || []) checkEffect(a.id, e);
+    if (w.status) for (const k of Object.keys(w.status as object)) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${a.id}: unbekannter Status „${k}“`);
+    if (w.buff) for (const k of Object.keys(w.buff as object)) if (!KNOWN_BUFF.includes(k)) errors.push(`${a.id}: unbekannter Buff „${k}“`);
+    if (w.feld) for (const k of Object.keys(w.feld as object)) if (!KNOWN_FELD.includes(k) && k !== "radius") errors.push(`${a.id}: unbekanntes Feld „${k}“`);
+    if (!a.id.startsWith(besitzer + "_")) errors.push(`${a.id}: Fähigkeits-ID muss mit ${besitzer}_ beginnen`);
+  }
+  function checkAttack(id: string, a: AttackDef): void {
+    for (const k of Object.keys(a.status || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${id}: unbekannter Status „${k}“`);
+    for (const k of Object.keys(a.zoneStatus || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${id}: unbekannter Zonen-Status „${k}“`);
+    for (const k of Object.keys(a.buff || {})) if (!KNOWN_BUFF.includes(k)) errors.push(`${id}: unbekannter Buff „${k}“`);
+    for (const k of Object.keys(a.feld || {})) if (!KNOWN_FELD.includes(k)) errors.push(`${id}: unbekanntes Feld „${k}“`);
+    for (const f of a.flags || []) if (!KNOWN_FLAGS.includes(f)) errors.push(`${id}: unbekanntes Flag „${f}“`);
+    for (const k of Object.keys(a.spezial || {})) if (!KNOWN_SPEZIAL.includes(k)) errors.push(`${id}: unbekanntes Spezialverhalten „${k}“`);
+  }
+
   // ---------- Eindeutige IDs ----------
   const seen = new Map<string, string>();
   const unique = (id: string, where: string) => {
@@ -87,20 +107,25 @@ export function validateData(d: RawData = readAll()): Report {
       if (u.optik && !hatSymbol(u.optik)) errors.push(`${u.id}: unbekannte Optik „${u.optik}“ (kein Symbol)`);
       for (const e of u.effekte) checkEffect(u.id, e);
     });
-    const w = t.aktiv.wirkung;
-    if (!t.aktiv.icon || !hatSymbol(t.aktiv.icon)) errors.push(`${t.aktiv.id}: unbekanntes Icon „${t.aktiv.icon}“ (kein Symbol)`);
-    if (!KNOWN_ABILITY_EFFECTS.includes(w.typ)) errors.push(`${t.aktiv.id}: unbekannte Fähigkeits-Wirkung „${w.typ}“`);
-    if (w.typ === "statsWaehrend") for (const e of (w.effekte as EffectDef[]) || []) checkEffect(t.aktiv.id, e);
-    if (w.status) for (const k of Object.keys(w.status as object)) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.aktiv.id}: unbekannter Status „${k}“`);
-    if (w.buff) for (const k of Object.keys(w.buff as object)) if (!KNOWN_BUFF.includes(k)) errors.push(`${t.aktiv.id}: unbekannter Buff „${k}“`);
-    if (w.feld) for (const k of Object.keys(w.feld as object)) if (!KNOWN_FELD.includes(k)) errors.push(`${t.aktiv.id}: unbekanntes Feld „${k}“`);
-    for (const k of Object.keys(t.angriff.status || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.id}: unbekannter Status „${k}“`);
-    for (const k of Object.keys(t.angriff.zoneStatus || {})) if (!KNOWN_STATUS.includes(k as never)) errors.push(`${t.id}: unbekannter Zonen-Status „${k}“`);
-    for (const k of Object.keys(t.angriff.buff || {})) if (!KNOWN_BUFF.includes(k)) errors.push(`${t.id}: unbekannter Buff „${k}“`);
-    for (const k of Object.keys(t.angriff.feld || {})) if (!KNOWN_FELD.includes(k)) errors.push(`${t.id}: unbekanntes Feld „${k}“`);
-    for (const f of t.angriff.flags || []) if (!KNOWN_FLAGS.includes(f)) errors.push(`${t.id}: unbekanntes Flag „${f}“`);
-    for (const k of Object.keys(t.angriff.spezial || {})) if (!KNOWN_SPEZIAL.includes(k)) errors.push(`${t.id}: unbekanntes Spezialverhalten „${k}“`);
-    if (!t.aktiv.id.startsWith(t.id + "_")) errors.push(`${t.aktiv.id}: Fähigkeits-ID muss mit ${t.id}_ beginnen`);
+    checkAbility(t.id, t.aktiv);
+    checkAttack(t.id, t.angriff);
+  }
+  // Helden: Stufen 2 bis 10, zwei Fähigkeiten, die zweite kommt später
+  for (const x of d.heroes.helden) {
+    unique(x.id, "Held");
+    checkAttack(x.id, x.angriff);
+    for (const st of x.stufen) {
+      if (!hatSymbol(st.icon)) errors.push(`${x.id}: unbekanntes Icon „${st.icon}“ (kein Symbol)`);
+      for (const e of st.effekte) checkEffect(`${x.id} „${st.name}“`, e);
+    }
+    for (const f of x.faehigkeiten) {
+      unique(f.id, `Fähigkeit von ${x.id}`);
+      checkAbility(x.id, f);
+      if (f.verstaerkt) checkAbility(x.id, f, { ...f.wirkung, ...f.verstaerkt.wirkung });
+    }
+    if (x.faehigkeiten[0].ab >= x.faehigkeiten[1].ab) errors.push(`${x.id}: die zweite Fähigkeit muss nach der ersten kommen`);
+    // Nur die erste Fähigkeit eines Helden kann über Zeit wirken (abilityT)
+    if (["statsWaehrend", "auraWaehrend", "kreisel"].includes(x.faehigkeiten[1].wirkung.typ)) errors.push(`${x.id}: die zweite Fähigkeit muss sofort wirken`);
   }
   const nums = d.towers.tuerme.map((t) => t.id);
   if (nums.join() !== [...nums].sort().join()) errors.push("Türme sind nicht nach ID sortiert");
@@ -168,6 +193,11 @@ export function validateData(d: RawData = readAll()): Report {
     if (!d.towers.tuerme.some((t) => t.id === id)) errors.push(`progression.json: Turm ${id} gibt es nicht`);
     if (lv > pr.maxLevel) errors.push(`progression.json: ${id} erst ab Level ${lv}, höchstes Level ist ${pr.maxLevel}`);
   }
+  for (const h of d.heroes.helden) if (!(h.id in pr.heldenLevel)) errors.push(`progression.json: Held ${h.id} hat kein Freischalt-Level`);
+  for (const [id, lv] of Object.entries(pr.heldenLevel)) if (!d.heroes.helden.some((h) => h.id === id) || lv > pr.maxLevel) errors.push(`progression.json: Held ${id} fehlt oder kommt zu spät`);
+  pr.tagesgeschenk.tage.forEach((t, i, l) => { if (i && (t.xp <= l[i - 1].xp || t.bananen <= l[i - 1].bananen)) errors.push(`progression.json: Tagesgeschenk Tag ${i + 1} muss mehr enthalten als der Tag davor`); });
+  if (pr.tagesgeschenk.hoechstens < pr.tagesgeschenk.tage[4].bananen) errors.push("progression.json: Tagesgeschenk: Höchstmenge liegt unter dem fünften Tag");
+  if (pr.heldenLevel.H01 !== 1) errors.push("progression.json: Held H01 muss ab Level 1 verfügbar sein");
   if (pr.turmLevel.T01 !== 1) errors.push("progression.json: T01 muss ab Level 1 verfügbar sein");
   if (Object.values(pr.turmLevel).filter((l) => l === 1).length < 3) errors.push("progression.json: mindestens drei Türme ab Level 1");
   if (pr.modusLevel.leicht !== 1) errors.push("progression.json: Leicht muss ab Level 1 spielbar sein");

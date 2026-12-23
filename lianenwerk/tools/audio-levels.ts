@@ -2,7 +2,7 @@
 // im OfflineAudioContext von Chromium, misst Spitzenpegel bzw. Kurzzeit-Effektivwert und vergleicht mit den
 // Zielpegeln aus packages/client/src/audio/mix.ts. Danach ein Stresstest über die ganze Kette (Busse, Hall,
 // Kompressor, Limiter): Kampfmusik im Boss-Modus plus 120 Effekte in 3 s dürfen nie übersteuern.
-// Zuletzt die Unterscheidbarkeit der 28 Turmklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
+// Zuletzt die Unterscheidbarkeit der 28 Turmklänge und 3 Heldenklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
 // jeder Klang muss trotz Zufallsvariation näher an sich selbst liegen als an jedem anderen Turm.
 //
 // Aufruf: npm run audio:pegel             prüfen (Fehler, wenn eine Korrektur um mehr als 1 dB abweicht)
@@ -168,7 +168,7 @@ async function towerVoicesInPage(): Promise<Voice[]> {
       }
     }
   };
-  const ids = Object.keys(SFX).filter((id) => /^turm_T\d\d$/.test(id)).sort();
+  const ids = Object.keys(SFX).filter((id) => /^turm_[TH]\d\d$/.test(id)).sort();
   const out: Voice[] = [];
   for (const id of ids) {
     const def = SFX[id];
@@ -303,7 +303,7 @@ async function main(): Promise<void> {
     const tv = checkTowerVoices(await page.evaluate(towerVoicesInPage));
     console.log(`Turmklänge: ${tv.towers} geprüft, je 5 Varianten. Knappste Fälle (Abstand zum nächsten fremden Klang / Streuung der eigenen Varianten):`);
     for (const w of tv.worst) console.log(`  ${w.id} ↔ ${w.other}: ${w.ratio.toFixed(2)}`);
-    if (tv.towers !== 28) problems.push(`Turmklänge: ${tv.towers} statt 28`);
+    if (tv.towers !== 31) problems.push(`Turmklänge: ${tv.towers} statt 31`);
     for (const w of tv.worst) if (w.ratio <= 1) problems.push(`${w.id} ist von ${w.other} nicht sicher zu unterscheiden (${w.ratio.toFixed(2)})`);
 
     if (write) {

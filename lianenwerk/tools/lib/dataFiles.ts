@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent, type Content } from "../../packages/sim/src/content";
-import type { BalanceFile, BananenFile, EnemiesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
+import type { BalanceFile, BananenFile, EnemiesFile, HeroesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
 
 export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
 
@@ -17,6 +17,8 @@ export function mapFiles(): string[] {
 
 export interface RawData {
   towers: TowersFile;
+  /** Helden mit Stufen und Fähigkeiten. */
+  heroes: HeroesFile;
   enemies: EnemiesFile;
   modes: ModesFile;
   balance: BalanceFile;
@@ -36,6 +38,7 @@ export interface RawData {
 export function readAll(): RawData {
   return {
     towers: readJson("towers.json"),
+    heroes: readJson("heroes.json"),
     enemies: readJson("enemies.json"),
     modes: readJson("modes.json"),
     balance: readJson("balance.json"),
@@ -51,5 +54,5 @@ export function readAll(): RawData {
 
 export function contentFromDisk(): Content {
   const d = readAll();
-  return buildContent({ balance: d.balance, bananen: d.bananen, enemies: d.enemies, modes: d.modes, towers: d.towers, maps: d.maps });
+  return buildContent({ balance: d.balance, bananen: d.bananen, enemies: d.enemies, modes: d.modes, towers: d.towers, maps: d.maps, helden: d.heroes });
 }

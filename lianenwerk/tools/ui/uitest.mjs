@@ -155,7 +155,7 @@ async function checkTargets(page, where) {
 async function placeByDrag(page, spots) {
   for (const [cx, cy] of spots) {
     const k0 = await kerne(page);
-    const from = await center(page, ".bb-item");
+    const from = await center(page, ".bb-item:not(.held)");
     const to = await cellToClient(page, cx, cy + TOUCH_LIFT);
     await touchDrag(page, from, to);
     await page.waitForTimeout(450);
@@ -168,7 +168,7 @@ async function placeByDrag(page, spots) {
 async function placeByTap(page, spots) {
   for (const [cx, cy] of spots) {
     const k0 = await kerne(page);
-    await page.tap(".bb-item");
+    await page.tap(".bb-item:not(.held)");
     await page.waitForTimeout(250);
     const [x, y] = await cellToClient(page, cx, cy + TOUCH_LIFT);
     await page.touchscreen.tap(x, y);

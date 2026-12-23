@@ -145,7 +145,7 @@ export class ResultsView {
       else {
         const b = button("es-kachel", "", () => this.merke(u));
         b.setAttribute("aria-pressed", "false");
-        b.title = u.kind === "turm" ? T.oeffnetWerkbuch : T.oeffnetKarten;
+        b.title = u.kind === "turm" ? T.oeffnetWerkbuch : u.kind === "held" ? T.oeffnetHelden : T.oeffnetKarten;
         b.append(...innen);
         el = b;
       }

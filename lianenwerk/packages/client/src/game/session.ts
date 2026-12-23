@@ -45,7 +45,7 @@ import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
 import { rundenTurmXp, type Unlock } from "@sim/progression";
-import { levelUpKlein } from "../ui/levelUp";
+import { unlockName, levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME } from "../ui/names";
@@ -110,7 +110,7 @@ export class GameSession implements SceneState {
   marks: MapMark[] = [];
   wishes: (Wish & { until?: number })[] = [];
   /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
-  private aiming: { id: number; kind: "ability" | "manuell"; r: number } | null = null;
+  private aiming: { id: number; kind: "ability" | "manuell"; r: number; nr: number } | null = null;
   private aimHint!: HTMLElement;
 
   readonly root: HTMLElement;
@@ -150,7 +150,11 @@ export class GameSession implements SceneState {
   private abilKey = "";
   /** Fähigkeiten (Turmart), die gerade abklingen. */
   private readonly abilWartet = new Set<string>();
-  private abilGroups: { typ: string; ids: number[]; ready: number[] }[] = [];
+  /** Startbananen aus dem Tagesgeschenk in dieser Partie. */
+  private startBonus = 0;
+  private bonusVerbucht = false;
+  private rundeLief = false;
+  private abilGroups: { typ: string; nr: number; ids: number[]; ready: number[] }[] = [];
   private kerneSeen = 0;
   /** In dieser Runde schon angesagte Kartenereignisse (Typ + Zustand). */
   private announced = new Set<string>();
@@ -223,20 +227,26 @@ export class GameSession implements SceneState {
     profile.markGezeigt("turm");
     this.bar = new BuildBar(c, this.mode, {
       pick: (def, ev) => this.beginPlace(def, ev),
-      blocked: (def) => { this.bar.schuetteln(def.id); this.towerLimit(); },
+      blocked: (def) => {
+        // Der Held steht schon: Tippen auf seine Kachel wählt ihn auf dem Feld aus
+        const da = def.held && this.towers.find((t) => t.held && t.owner === this.me);
+        if (da) { this.select(da.id); return; }
+        this.bar.schuetteln(def.id); this.towerLimit();
+      },
       locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_gesperrt"); },
       mehr: () => this.openBookDirect(),
-      gesehen: (id) => { profile.markUsed("turm", id); this.bar.refreshBadges(); },
+      gesehen: (id) => { profile.markUsed(this.c.tower.get(id)?.held ? "held" : "turm", id); this.bar.refreshBadges(); },
     }, (def) => hasWater || def.platzierung !== "wasser", {
       unlocked: (id) => profile.isUnlocked("turm", id),
-      isNew: (id) => profile.isNew("turm", id),
+      isNew: (id) => profile.isNew(this.c.tower.get(id)?.held ? "held" : "turm", id),
       level: (id) => profile.unlockLevel("turm", id),
-    });
+    }, this.meinHeld());
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
       sell: (id) => this.sell(id),
       target: (id, m) => this.setTarget(id, m),
-      ability: (id) => this.ability(id),
+      ability: (id, nr) => this.ability(id, nr),
+      heldStufe: (id) => { void this.send({ c: "heldStufe", p: this.me, id }); },
       close: () => this.deselect(),
       toast: (t) => this.ov.toast(t),
       book: (typ) => this.openBookDirect({ kind: "turm", id: typ }),
@@ -307,9 +317,15 @@ export class GameSession implements SceneState {
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
     // Koop hat kein Speichern, nur Wiederverbinden (16.2).
-    if (!co && !opts.tutorial) this.link.onSave = (st) => { if (!this.ended && !this.disposed) writeSave(store, st, this.playTime); };
+    this.startBonus = co || opts.tutorial || opts.save ? 0 : profile.startBananen;
+    if (!co && !opts.tutorial) this.link.onSave = (st) => {
+      if (this.ended || this.disposed) return;
+      writeSave(store, st, this.playTime);
+      // Mit dem ersten Spielstand gehören die Startbananen zu dieser Partie
+      if (this.startBonus && !this.bonusVerbucht) { this.bonusVerbucht = true; profile.aendereStartBananen(-this.startBonus); }
+    };
     this.playTime = opts.save?.dauer ?? 0;
-    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial }, opts.save?.state ?? null);
+    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
     profile.markUsed("karte", opts.mapId);
     profile.markUsed("modus", opts.modeId);
@@ -319,7 +335,8 @@ export class GameSession implements SceneState {
     if (sp.autoStart && !opts.tutorial && (!co || co.client.isHost)) this.send({ c: "auto", p: this.me, on: true });
     if (!co && !opts.tutorial && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
-    this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne);
+    this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne + this.startBonus);
+    if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startBonus) }), 4000, { icon: "banane" });
     if (perfRequested()) this.perf = new PerfOverlay(this.root);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
@@ -561,9 +578,20 @@ export class GameSession implements SceneState {
         if (t?.owner === this.me) {
           this.tut?.signal("ability");
           haptik("faehigkeit");
-          const taste = this.abilBar.querySelector<HTMLElement>(`.abil[data-typ="${t.typ}"]`);
+          const taste = this.abilBar.querySelector<HTMLElement>(`.abil[data-typ="${t.typ}:${ev.nr ?? 0}"]`);
           if (taste) neuStarten(taste, "blitz");
         }
+        break;
+      }
+      case "heldStufe": {
+        const t = old.get(ev.tower) || this.towerById.get(ev.tower), def = t && this.c.tower.get(t.typ);
+        if (!t || !def?.held) break;
+        R.onUpgrade(ev.tower, "A", t.x, t.y, now, ev.stufe === def.pfade.A.length + 1 ? 5 : 1);
+        fx.text(t.x * CELL, t.y * CELL - 70, fill(TEXTS.ui.panel.heldStufe, { n: ev.stufe }), "#FFD75A", true, 1.3);
+        if (t.owner !== this.me) break;
+        haptik("upgrade");
+        const neu = def.held.faehigkeiten.find((f) => f.ab === ev.stufe);
+        if (neu) this.ov.toast(fill(TP.heldKommt, { name: def.name, was: neu.name }), 3500, { bild: towerIconUrl(def), info: true, on: () => this.select(t.id) });
         break;
       }
       case "cleared": {
@@ -573,6 +601,7 @@ export class GameSession implements SceneState {
         break;
       }
       case "roundStart": {
+        this.rundeLief = true;
         this.announced.clear();
         const pv = this.snap?.hud.preview;
         const sub = pv?.boss ? meldung("bossKommt") : pv?.waechter ? meldung("waechterKommt") : pv?.spezial ? meldung("spezialrunde") : "";
@@ -626,7 +655,7 @@ export class GameSession implements SceneState {
   private turmXp: Record<string, number> = {};
   /** Nach jeder geschafften Runde: XP für die eigenen Türme auf dem Feld. Reicht sie neu für eine Stufe, sagt es eine Meldung. */
   private verteileTurmXp(runde: number): void {
-    const eigene = this.towers.filter((t) => t.owner === this.me);
+    const eigene = this.towers.filter((t) => t.owner === this.me && !t.held);
     if (!eigene.length) return;
     const plus = rundenTurmXp(profile.pr, { runde, modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
     const defs = Object.keys(plus).map((id) => this.c.tower.get(id)!), vorher = new Set(defs.filter((d) => profile.kannAufwerten(d)));
@@ -678,30 +707,35 @@ export class GameSession implements SceneState {
     // Ghost bei Kerne-Änderung neu bewerten
     if (this.ghost) this.updateGhost(this.ghost.x, this.ghost.y);
     // Fähigkeiten-Leiste: ein Knopf je Turmart (eigene Türme mit freigeschalteter Fähigkeit)
-    const groups = new Map<string, { typ: string; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
+    const groups = new Map<string, { typ: string; nr: number; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
     for (const t of this.towers) {
       if (!t.abilityUnlocked || t.owner !== this.me) continue;
       const o = this.twOffset(t.id);
-      const cd = o >= 0 ? s.tw[o + 3] : 0, act = o >= 0 ? s.tw[o + 4] : 0;
-      let g = groups.get(t.typ);
-      if (!g) { g = { typ: t.typ, ids: [], ready: [], cd: Infinity, max: 1, act: false }; groups.set(t.typ, g); }
-      g.ids.push(t.id);
-      if (cd <= 0) g.ready.push(t.id);
-      if (cd < g.cd) { g.cd = cd; g.max = Math.max(1, t.abilityMax); }
-      if (act > 0) g.act = true;
+      // Helden haben zwei Fähigkeiten und damit zwei Knöpfe
+      const zweite = t.held && this.c.tower.get(t.typ)?.held?.faehigkeiten[1];
+      for (const nr of zweite && t.held!.stufe >= zweite.ab ? [0, 1] : [0]) {
+        const cd = o >= 0 ? s.tw[o + (nr ? 7 : 3)] : 0, act = o >= 0 && !nr ? s.tw[o + 4] : 0, k = t.typ + ":" + nr;
+        let g = groups.get(k);
+        if (!g) { g = { typ: t.typ, nr, ids: [], ready: [], cd: Infinity, max: 1, act: false }; groups.set(k, g); }
+        g.ids.push(t.id);
+        if (cd <= 0) g.ready.push(t.id);
+        if (cd < g.cd) { g.cd = cd; g.max = Math.max(1, nr && zweite ? zweite.abklingzeit : t.abilityMax); }
+        if (act > 0) g.act = true;
+      }
     }
-    const order = [...groups.values()].sort((a, b) => this.c.towers.findIndex((d) => d.id === a.typ) - this.c.towers.findIndex((d) => d.id === b.typ));
+    const order = [...groups.values()].sort((a, b) => this.c.towers.findIndex((d) => d.id === a.typ) - this.c.towers.findIndex((d) => d.id === b.typ) || a.nr - b.nr);
     this.abilGroups = order;
-    const key = order.map((g) => g.typ + ":" + g.ids.length).join(",");
+    const key = order.map((g) => g.typ + ":" + g.nr + ":" + g.ids.length).join(",");
     if (key !== this.abilKey) {
       this.abilKey = key;
       this.abilBar.innerHTML = "";
       order.forEach((g, i) => {
-        const def = this.c.tower.get(g.typ)!;
+        const def = this.c.tower.get(g.typ)!, kann = def.held?.faehigkeiten[g.nr] ?? def.aktiv;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
         const cv = turmFigur(def);
-        const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(def.aktiv.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
-        b.dataset.typ = g.typ;
+        const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(kann.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${kann.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
+        b.dataset.typ = g.typ + ":" + g.nr;
+        b.classList.toggle("held", !!def.held);
         b.prepend(cv);
         this.abilBar.append(b);
       });
@@ -712,8 +746,8 @@ export class GameSession implements SceneState {
       b.style.setProperty("--k", String(g.ready.length ? 0 : g.cd / g.max));
       // Glockenton, wenn eine Fähigkeit nach dem Abklingen wieder bereit ist (Kapitel 8)
       const bereit = g.ready.length > 0;
-      if (bereit && this.abilWartet.delete(g.typ)) audio.play("ui_bereit");
-      else if (!bereit) this.abilWartet.add(g.typ);
+      if (bereit && this.abilWartet.delete(g.typ + ":" + g.nr)) audio.play("ui_bereit");
+      else if (!bereit) this.abilWartet.add(g.typ + ":" + g.nr);
       b.classList.toggle("ready", bereit);
       b.classList.toggle("running", g.act);
       const n = b.querySelector(".ab-n") as HTMLElement;
@@ -724,7 +758,7 @@ export class GameSession implements SceneState {
     }
     if (this.panel.open && this.selected !== null) {
       const o = this.twOffset(this.selected);
-      if (o >= 0) this.panel.tickAbility(s.tw[o + 3], s.tw[o + 4]);
+      if (o >= 0) this.panel.tickAbility(s.tw[o + 3], s.tw[o + 4], s.tw[o + 7]);
       this.panel.tickFarm(s.hud.phase === "kampf" ? this.uhr() : null);
     }
   }
@@ -1109,19 +1143,26 @@ export class GameSession implements SceneState {
     const g = this.abilGroups[i];
     if (!g) return;
     if (!g.ready.length) { this.ov.toast(fehler("faehigkeitLaedt")); return; }
-    this.ability(g.ready[0]);
+    this.ability(g.ready[0], g.nr);
   }
 
-  private ability(id: number): void {
+  /** Held in der Bauleiste: der aus einem geladenen Spielstand, sonst der gewählte. Im Tutorial keiner. */
+  private meinHeld(): TowerDef | null {
+    if (this.opts.tutorial) return null;
+    const alt = this.opts.save?.state.towers.find((t) => this.c.tower.get(t.typ)?.held);
+    return this.c.tower.get(alt?.typ ?? profile.held) ?? null;
+  }
+
+  private ability(id: number, nr = 0): void {
     const t = this.towerById.get(id);
     if (this.coop && t && t.owner !== this.me) { this.ov.toast(fehler("faehigkeitBesitzer")); return; }
-    if (t && t.abilityPoint) {
-      const def = this.c.tower.get(t.typ)!;
-      const w = def.aktiv.wirkung as { radius?: number; streuung?: number };
-      this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), `${def.aktiv.name}: Zielpunkt auf dem Feld wählen`);
+    const kann = t && (this.c.tower.get(t.typ)?.held?.faehigkeiten[nr] ?? this.c.tower.get(t.typ)?.aktiv);
+    if (t && kann && (t.held ? !!kann.zielpunkt : t.abilityPoint)) {
+      const w = kann.wirkung as { radius?: number; streuung?: number };
+      this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), fill(TP.zielpunkt, { name: kann.name }), nr);
       return;
     }
-    this.send({ c: "ability", p: this.me, id });
+    this.send({ c: "ability", p: this.me, id, ...(nr ? { nr } : {}) });
   }
 
   private setTarget(id: number, mode: TargetMode): void {
@@ -1135,9 +1176,9 @@ export class GameSession implements SceneState {
     this.tut?.signal("target");
   }
 
-  private startAim(id: number, kind: "ability" | "manuell", r: number, text: string): void {
+  private startAim(id: number, kind: "ability" | "manuell", r: number, text: string, nr = 0): void {
     if (this.place) this.cancelPlace();
-    this.aiming = { id, kind, r };
+    this.aiming = { id, kind, r, nr };
     this.aimHint.textContent = text + " · Esc bricht ab";
     this.aimHint.hidden = false;
     this.root.classList.add("aiming");
@@ -1168,7 +1209,7 @@ export class GameSession implements SceneState {
     const p = this.aim;
     this.stopAim();
     if (!p) return;
-    if (a.kind === "ability") this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y });
+    if (a.kind === "ability") this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y, ...(a.nr ? { nr: a.nr } : {}) });
     else this.send({ c: "target", p: this.me, id: a.id, mode: "manuell", x: p.x, y: p.y });
   }
 
@@ -1527,7 +1568,7 @@ export class GameSession implements SceneState {
         else this.openPause();
         return;
       case "p": case "P": this.openPause(); return;
-      case "h": case "H": this.openBookDirect(sel ? { kind: "turm", id: sel.typ } : undefined); return;
+      case "h": case "H": this.openBookDirect(sel && !sel.held ? { kind: "turm", id: sel.typ } : undefined); return;
       case "f": case "F": this.cycleSpeed(); return;
       case "a": case "A": this.toggleAuto(); return;
       case "[": this.bar.cycleCategory(-1); return;
@@ -1543,14 +1584,17 @@ export class GameSession implements SceneState {
         }
         return;
       case "v": case "V": if (sel) this.ability(sel.id); return;
+      case "b": case "B": if (sel?.held) this.ability(sel.id, 1); return;
       case "Delete": case "Backspace": if (sel) { e.preventDefault(); this.panel.trySell(); } return;
     }
     const lower = k.toLowerCase();
     const zi = ["z", "x", "c"].indexOf(lower);
     if (zi >= 0 && sel) { const p = (["A", "B", "C"] as PathId[])[zi]; this.panel.tryUpgrade(p, sel.levels[p] + 1); return; }
     const ti = ["q", "w", "e", "r", "t", "y", "u", "i"].indexOf(lower);
-    if (ti >= 0) {
-      const def = this.bar.visible[ti];
+    if (ti >= 0 || lower === "g") {
+      const def = ti >= 0 ? this.bar.visible[ti] : this.bar.held;
+      const da = def?.held && this.bar.isFull(def) && this.towers.find((t) => t.held && t.owner === this.me);
+      if (da) { this.select(da.id); return; }
       if (def && this.bar.isFull(def)) { this.bar.schuetteln(def.id); this.towerLimit(); return; }
       if (def && this.kerne < towerPrice(def, this.mode)) { this.zuTeuer(def); return; }
       if (def) {
@@ -1619,7 +1663,12 @@ export class GameSession implements SceneState {
       { label: P.weiter, icon: "weiter", cls: "primary", on: () => this.resume() },
       { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
       { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
-      { label: P.neustart, icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => { if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId); this.exit("restart"); }) },
+      { label: P.neustart, icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => {
+        if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId);
+        // Noch keine Runde gespielt: Die Startbananen gelten auch für den neuen Anlauf
+        if (this.bonusVerbucht && !this.rundeLief) profile.aendereStartBananen(this.startBonus);
+        this.exit("restart");
+      }) },
       { label: P.karten, icon: "karte", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "karte", () => this.exit("maps")) },
       { label: P.hauptmenue, icon: "haus", cls: "breit", hinweis: stand, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
       { label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) },
@@ -1807,7 +1856,7 @@ export class GameSession implements SceneState {
         const r = profile.finishTutorial();
         if (!r) return "";
         const gain = r.schritte.length ? `Level ${r.nachher.level}` : "";
-        const names = r.schritte.flatMap((s) => s.unlocks).map((u) => (u.kind === "turm" ? this.c.tower.get(u.id)?.name : u.kind === "karte" ? this.c.map.get(u.id)?.name : this.c.mode.get(u.id as ModeDef["id"])?.name) || u.id);
+        const names = r.schritte.flatMap((s) => s.unlocks).map((u) => unlockName(this.c, u));
         this.bar.refreshBadges();
         const auf = r.schritte[r.schritte.length - 1];
         if (auf) levelUpKlein(this.c, this.stage, { titel: fill(TEXTS.ui.ergebnis.level, { n: auf.level }), level: auf.level, meister: 0, unlocks: r.schritte.flatMap((s) => s.unlocks) });

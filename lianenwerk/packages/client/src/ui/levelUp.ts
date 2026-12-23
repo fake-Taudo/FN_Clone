@@ -26,12 +26,12 @@ export function spruch(group: SpruchKey): string {
 }
 
 export function unlockName(c: Content, u: Unlock): string {
-  return (u.kind === "turm" ? c.tower.get(u.id)?.name : u.kind === "karte" ? c.map.get(u.id)?.name : c.mode.get(u.id)?.name) || u.id;
+  return (u.kind === "turm" || u.kind === "held" ? c.tower.get(u.id)?.name : u.kind === "karte" ? c.map.get(u.id)?.name : c.mode.get(u.id)?.name) || u.id;
 }
 
-/** Bild einer Freischaltung: Turm als Figur, Karte und Modus als Zeichen. */
+/** Bild einer Freischaltung: Turm und Held als Figur, Karte und Modus als Zeichen. */
 export function unlockBild(c: Content, u: Unlock): HTMLElement {
-  const def = u.kind === "turm" ? c.tower.get(u.id) : undefined;
+  const def = u.kind === "turm" || u.kind === "held" ? c.tower.get(u.id) : undefined;
   return def ? h("img", { attrs: { src: towerIconUrl(def), alt: "", draggable: "false" } })
     : h("span", { class: "frei-glyph", html: icon(u.kind === "karte" ? "karte" : "flagge") });
 }
@@ -40,10 +40,10 @@ export function unlockBild(c: Content, u: Unlock): HTMLElement {
 function rankaSatz(c: Content, a: Aufstieg): string {
   const A = TEXTS.ranka.aufstieg;
   if (a.meister > 0) return fill(A.meister, { n: a.meister });
-  const t = a.unlocks.find((u) => u.kind === "turm") ?? a.unlocks.find((u) => u.kind === "karte") ?? a.unlocks[0];
+  const t = a.unlocks.find((u) => u.kind === "held") ?? a.unlocks.find((u) => u.kind === "turm") ?? a.unlocks.find((u) => u.kind === "karte") ?? a.unlocks[0];
   if (!t) return spruch("levelUp");
   if (t.kind === "modus") return A.modus;
-  return fill(t.kind === "turm" ? A.turm : A.karte, { name: unlockName(c, t) });
+  return fill(A[t.kind], { name: unlockName(c, t) });
 }
 
 export class LevelUpBuehne {

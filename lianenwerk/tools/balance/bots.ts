@@ -646,7 +646,7 @@ class PlannerBot extends Bot {
     }
     // Upgrades entlang des Plans, mit Vorausschau: zählt erst Stufe 4 oder 5, lohnt auch Stufe 3
     for (const t of this.g.towers) {
-      if (t.owner !== this.pid || t.farm) continue;
+      if (t.owner !== this.pid || t.farm || t.def.held) continue;
       let plan = this.planOf(t);
       // Tarnung droht und der Nebenpfad ist noch frei: auf den Erkennungspfad umplanen
       if (wantDetect && !this.detects(t)) {
@@ -784,7 +784,7 @@ export class BotC extends Bot {
     if (inCombat) return; // baut nur zwischen den Runden
     for (let guard = 0; guard < 12; guard++) {
       const money = this.me.kerne;
-      const mine = this.g.towers.filter((t) => t.owner === this.pid);
+      const mine = this.g.towers.filter((t) => t.owner === this.pid && !t.def.held);
       // Hälfte der Zeit ein Upgrade an einem zufälligen Turm (bis Stufe 3), sonst ein neuer zufälliger Turm
       if (mine.length && this.rng.chance(0.5)) {
         const t = this.rng.pick(mine);

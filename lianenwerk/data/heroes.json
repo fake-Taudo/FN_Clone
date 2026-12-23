@@ -1,0 +1,694 @@
+{
+  "regeln": {
+    "xpProRunde": {
+      "basis": 20,
+      "linear": 4
+    },
+    "stufenXp": [
+      120,
+      180,
+      260,
+      380,
+      500,
+      640,
+      800,
+      980,
+      1200
+    ],
+    "preisJeXp": 1.1
+  },
+  "helden": [
+    {
+      "id": "H01",
+      "name": "Ambra",
+      "titel": "Hüterin des Bernsteins",
+      "kategorie": "Unterstützung",
+      "rolle": "Allrounderin mit Sonnenlicht, die Affen in der Nähe anfeuert.",
+      "beschreibung": "Ihr Bernsteinstab sammelt Sonnenlicht und verschießt es in gleißenden Kugeln.",
+      "kosten": 540,
+      "reichweite": 4.6,
+      "fussabdruck": "mittel",
+      "platzierung": "land",
+      "angriff": {
+        "art": "energie",
+        "schaden": 1,
+        "rate": 1.6,
+        "durchschlag": 3,
+        "typ": "geradlinig",
+        "trifft": [
+          "boden",
+          "luft"
+        ],
+        "erkennung": false,
+        "projektilTempo": 15
+      },
+      "stufen": [
+        {
+          "name": "Warmer Stab",
+          "text": "Der Bernstein wird warm: Sie schießt schneller.",
+          "icon": "uhr",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.2
+            }
+          ]
+        },
+        {
+          "name": "Goldene Stunde",
+          "text": "Neue Fähigkeit. Ihre Kugeln fliegen durch mehr Ballons.",
+          "icon": "sonne",
+          "effekte": [
+            {
+              "stat": "durchschlag",
+              "modus": "add",
+              "wert": 1
+            }
+          ]
+        },
+        {
+          "name": "Klarer Blick",
+          "text": "Im Sonnenlicht versteckt sich niemand mehr: Sie sieht Getarnte.",
+          "icon": "auge",
+          "effekte": [
+            {
+              "modus": "flag",
+              "flag": "erkennung"
+            },
+            {
+              "stat": "reichweite",
+              "modus": "add",
+              "wert": 0.4
+            }
+          ]
+        },
+        {
+          "name": "Gleißendes Licht",
+          "text": "Jede Kugel richtet mehr Schaden an.",
+          "icon": "blitz",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 2
+            }
+          ]
+        },
+        {
+          "name": "Morgenrot",
+          "text": "Affen in ihrer Nähe schießen dauerhaft schneller.",
+          "icon": "signal",
+          "effekte": [
+            {
+              "modus": "buff",
+              "param": {
+                "rate": 0.1,
+                "radius": 4.5
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sonnenregen",
+          "text": "Neue Fähigkeit. Der Bernstein lädt sich schneller auf.",
+          "icon": "bernstein",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.25
+            }
+          ]
+        },
+        {
+          "name": "Dreifacher Strahl",
+          "text": "Drei Kugeln auf einmal, leicht aufgefächert.",
+          "icon": "pfeile",
+          "effekte": [
+            {
+              "stat": "projektile",
+              "modus": "set",
+              "wert": 3
+            },
+            {
+              "stat": "faecher",
+              "modus": "set",
+              "wert": 14
+            }
+          ]
+        },
+        {
+          "name": "Mittagshitze",
+          "text": "Noch mehr Schaden, und die Kugeln fliegen weiter durch.",
+          "icon": "flamme",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 4
+            },
+            {
+              "stat": "durchschlag",
+              "modus": "add",
+              "wert": 3
+            }
+          ]
+        },
+        {
+          "name": "Herz aus Bernstein",
+          "text": "Sie schießt viel schneller, und ihr Sonnenregen fällt doppelt so dicht.",
+          "icon": "krone",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.5
+            }
+          ]
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "id": "H01_goldene_stunde",
+          "name": "Goldene Stunde",
+          "text": "Alle Affen in ihrer Nähe schießen 8 Sekunden lang 35 % schneller.",
+          "ab": 3,
+          "dauer": 8,
+          "abklingzeit": 50,
+          "icon": "sonne",
+          "sound": "faehigkeit_goldene_stunde",
+          "wirkung": {
+            "typ": "auraWaehrend",
+            "buff": {
+              "rateFaktor": 1.35,
+              "radius": 6
+            }
+          }
+        },
+        {
+          "id": "H01_sonnenregen",
+          "name": "Sonnenregen",
+          "text": "Glühender Bernstein fällt auf den Weg. Was er trifft, klebt kurz fest.",
+          "ab": 7,
+          "dauer": 0,
+          "abklingzeit": 60,
+          "icon": "bernstein",
+          "sound": "faehigkeit_sonnenregen",
+          "wirkung": {
+            "typ": "einschlaege",
+            "ziel": "weg",
+            "anzahl": 10,
+            "dauer": 2.5,
+            "radius": 1.2,
+            "schaden": 8,
+            "art": "energie",
+            "luft": true,
+            "status": {
+              "klebrig": {
+                "staerke": 0.5,
+                "dauer": 2
+              }
+            }
+          },
+          "verstaerkt": {
+            "ab": 10,
+            "text": "Doppelt so viele Treffer.",
+            "wirkung": {
+              "anzahl": 20,
+              "schaden": 12
+            }
+          }
+        }
+      ],
+      "look": {
+        "leitfarbe": "#F5A623",
+        "zweitfarbe": "#FFE27A",
+        "fell": "#D9752A",
+        "accessoire": "bernsteinstab",
+        "silhouette": "schlank"
+      },
+      "platzierSprueche": [
+        "Ein guter Platz. Hier scheint die Sonne.",
+        "Mein Stab ist warm. Los geht es.",
+        "Bleibt in meiner Nähe, dann wird es hell."
+      ],
+      "verkaufSpruch": "Ich folge der Sonne. Ruft mich, wenn es dunkel wird."
+    },
+    {
+      "id": "H02",
+      "name": "Bronja",
+      "titel": "Die Faustschmiedin",
+      "kategorie": "Technik",
+      "rolle": "Nahkämpferin mit Stahlfäusten, stark gegen Bosse und dicke Ballons.",
+      "beschreibung": "Sie hat ihre Fäuste selbst geschmiedet. Jeder Schlag auf den Boden trifft alles um sie herum.",
+      "kosten": 780,
+      "reichweite": 2.8,
+      "fussabdruck": "gross",
+      "platzierung": "land",
+      "angriff": {
+        "art": "wucht",
+        "schaden": 2,
+        "rate": 0.8,
+        "durchschlag": 0,
+        "typ": "puls",
+        "trifft": [
+          "boden",
+          "luft"
+        ],
+        "erkennung": false
+      },
+      "stufen": [
+        {
+          "name": "Aufgewärmt",
+          "text": "Die Gelenke sind geölt: Sie schlägt schneller zu.",
+          "icon": "uhr",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.2
+            }
+          ]
+        },
+        {
+          "name": "Bebenschlag",
+          "text": "Neue Fähigkeit. Ihre Schläge reichen weiter.",
+          "icon": "faust",
+          "effekte": [
+            {
+              "stat": "reichweite",
+              "modus": "add",
+              "wert": 0.3
+            }
+          ]
+        },
+        {
+          "name": "Rückstoß",
+          "text": "Jeder Schlag wirft Ballons ein Stück zurück.",
+          "icon": "welle",
+          "effekte": [
+            {
+              "modus": "status",
+              "status": "rueckstoss",
+              "param": {
+                "weite": 0.3
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gehärteter Stahl",
+          "text": "Neue Fäuste aus dem Ofen: mehr Schaden.",
+          "icon": "hammer",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 4
+            }
+          ]
+        },
+        {
+          "name": "Durch jede Polsterung",
+          "text": "Gepolsterte Ballons schützt ihre Hülle nicht mehr. Bosse trifft sie härter.",
+          "icon": "schild",
+          "effekte": [
+            {
+              "modus": "flag",
+              "flag": "ignoriertDaempfung"
+            },
+            {
+              "modus": "bonus",
+              "param": {
+                "ziel": "boss",
+                "faktor": 1.5
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ambosswurf",
+          "text": "Neue Fähigkeit. Sie schlägt noch schneller zu.",
+          "icon": "amboss",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.25
+            }
+          ]
+        },
+        {
+          "name": "Lange Arme",
+          "text": "Ihre Schläge treffen in einem größeren Umkreis.",
+          "icon": "reichweite",
+          "effekte": [
+            {
+              "stat": "reichweite",
+              "modus": "add",
+              "wert": 0.4
+            }
+          ]
+        },
+        {
+          "name": "Weißglühende Fäuste",
+          "text": "Viel mehr Schaden, und Bosse trifft sie doppelt.",
+          "icon": "glut",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 8
+            },
+            {
+              "modus": "bonus",
+              "param": {
+                "ziel": "boss",
+                "faktor": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "Meisterstück",
+          "text": "Sie trommelt im Takt der Esse, und es fallen mehr Ambosse.",
+          "icon": "krone",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.5
+            },
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 10
+            }
+          ]
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "id": "H02_bebenschlag",
+          "name": "Bebenschlag",
+          "text": "Ein Schlag, der alle Ballons im weiten Umkreis trifft und kurz anhält.",
+          "ab": 3,
+          "dauer": 0,
+          "abklingzeit": 35,
+          "icon": "faust",
+          "sound": "faehigkeit_bebenschlag",
+          "wirkung": {
+            "typ": "flaeche",
+            "radius": 4,
+            "schaden": 10,
+            "art": "wucht",
+            "status": {
+              "halt": {
+                "dauer": 1.5
+              }
+            }
+          }
+        },
+        {
+          "id": "H02_ambosswurf",
+          "name": "Ambosswurf",
+          "text": "Fünf Ambosse krachen auf die Stelle, die du antippst.",
+          "ab": 7,
+          "dauer": 0,
+          "abklingzeit": 60,
+          "zielpunkt": true,
+          "icon": "amboss",
+          "sound": "faehigkeit_ambosswurf",
+          "wirkung": {
+            "typ": "einschlaege",
+            "anzahl": 5,
+            "dauer": 1.5,
+            "radius": 1.3,
+            "streuung": 0.8,
+            "schaden": 35,
+            "art": "wucht",
+            "luft": true
+          },
+          "verstaerkt": {
+            "ab": 10,
+            "text": "Acht Ambosse, und jeder ist schwerer.",
+            "wirkung": {
+              "anzahl": 8,
+              "schaden": 55
+            }
+          }
+        }
+      ],
+      "look": {
+        "leitfarbe": "#E0762B",
+        "zweitfarbe": "#A3B1C9",
+        "fell": "#6E7690",
+        "accessoire": "stahlfaeuste",
+        "silhouette": "breit"
+      },
+      "platzierSprueche": [
+        "Tretet zurück. Hier wird gearbeitet.",
+        "Meine Fäuste sind frisch geschmiedet.",
+        "Stellt mich nah an den Weg. Ganz nah."
+      ],
+      "verkaufSpruch": "Feierabend. Die Esse brennt auch morgen noch."
+    },
+    {
+      "id": "H03",
+      "name": "Lunis",
+      "titel": "Der Laternenwächter",
+      "kategorie": "Elemente",
+      "rolle": "Sieht Getarnte von Anfang an und bremst alles, was sein Mondlicht trifft.",
+      "beschreibung": "In seiner Laterne wohnt ein Stück Mond. Sein Licht findet jeden Ballon und macht ihn müde.",
+      "kosten": 680,
+      "reichweite": 5.0,
+      "fussabdruck": "klein",
+      "platzierung": "land",
+      "angriff": {
+        "art": "frost",
+        "schaden": 1,
+        "rate": 1.1,
+        "durchschlag": 3,
+        "typ": "verfolgend",
+        "trifft": [
+          "boden",
+          "luft"
+        ],
+        "erkennung": true,
+        "projektilTempo": 9,
+        "drehrate": 7,
+        "status": {
+          "langsam": {
+            "staerke": 0.2,
+            "dauer": 1.5
+          }
+        }
+      },
+      "stufen": [
+        {
+          "name": "Heller Docht",
+          "text": "Die Laterne brennt heller: Sein Licht reicht weiter.",
+          "icon": "lampe",
+          "effekte": [
+            {
+              "stat": "reichweite",
+              "modus": "add",
+              "wert": 0.5
+            }
+          ]
+        },
+        {
+          "name": "Vollmond",
+          "text": "Neue Fähigkeit. Sein Mondlicht kommt schneller.",
+          "icon": "mond",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.25
+            }
+          ]
+        },
+        {
+          "name": "Schwere Lider",
+          "text": "Getroffene Ballons werden noch langsamer.",
+          "icon": "wolke",
+          "effekte": [
+            {
+              "modus": "status",
+              "status": "langsam",
+              "param": {
+                "staerke": 0.35,
+                "dauer": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zwei Lichter",
+          "text": "Zwei Mondlichter fliegen gleichzeitig los.",
+          "icon": "pfeile",
+          "effekte": [
+            {
+              "stat": "projektile",
+              "modus": "set",
+              "wert": 2
+            },
+            {
+              "stat": "faecher",
+              "modus": "set",
+              "wert": 24
+            }
+          ]
+        },
+        {
+          "name": "Kaltes Silber",
+          "text": "Mehr Schaden, und auch Frost-Immune spüren es ein wenig.",
+          "icon": "kristall",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 2
+            },
+            {
+              "modus": "spezial",
+              "spezial": "durchbruch",
+              "param": {
+                "art": "frost",
+                "faktor": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "name": "Schlaflied",
+          "text": "Neue Fähigkeit. Affen in seiner Nähe sehen Getarnte.",
+          "icon": "traum",
+          "effekte": [
+            {
+              "modus": "buff",
+              "param": {
+                "erkennung": true,
+                "radius": 5
+              }
+            }
+          ]
+        },
+        {
+          "name": "Drei Lichter",
+          "text": "Drei Mondlichter, und jedes fliegt durch mehr Ballons.",
+          "icon": "stern",
+          "effekte": [
+            {
+              "stat": "projektile",
+              "modus": "set",
+              "wert": 3
+            },
+            {
+              "stat": "faecher",
+              "modus": "set",
+              "wert": 36
+            },
+            {
+              "stat": "durchschlag",
+              "modus": "add",
+              "wert": 2
+            }
+          ]
+        },
+        {
+          "name": "Silberfeuer",
+          "text": "Viel mehr Schaden mit jedem Licht.",
+          "icon": "flamme",
+          "effekte": [
+            {
+              "stat": "schaden",
+              "modus": "set",
+              "wert": 4
+            }
+          ]
+        },
+        {
+          "name": "Hüter der Nacht",
+          "text": "Sein Licht kommt viel schneller, und das Schlaflied hält länger.",
+          "icon": "krone",
+          "effekte": [
+            {
+              "stat": "rate",
+              "modus": "mul",
+              "wert": 1.5
+            }
+          ]
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "id": "H03_vollmond",
+          "name": "Vollmond",
+          "text": "6 Sekunden lang sind alle Getarnten sichtbar, und Ballons in seiner Nähe werden halb so schnell.",
+          "ab": 3,
+          "dauer": 6,
+          "abklingzeit": 45,
+          "icon": "mond",
+          "sound": "faehigkeit_vollmond",
+          "wirkung": {
+            "typ": "auraWaehrend",
+            "global": true,
+            "feld": {
+              "tempo": 0.5,
+              "radius": 6
+            }
+          }
+        },
+        {
+          "id": "H03_schlaflied",
+          "name": "Schlaflied",
+          "text": "Alle Ballons auf der Karte nicken ein und bleiben kurz stehen. Bosse schlafen kürzer.",
+          "ab": 7,
+          "dauer": 0,
+          "abklingzeit": 75,
+          "icon": "traum",
+          "sound": "faehigkeit_schlaflied",
+          "wirkung": {
+            "typ": "flaeche",
+            "radius": 60,
+            "schaden": 2,
+            "art": "frost",
+            "status": {
+              "halt": {
+                "dauer": 2
+              }
+            }
+          },
+          "verstaerkt": {
+            "ab": 10,
+            "text": "Der Schlaf dauert doppelt so lang.",
+            "wirkung": {
+              "schaden": 6,
+              "status": {
+                "halt": {
+                  "dauer": 4
+                }
+              }
+            }
+          }
+        }
+      ],
+      "look": {
+        "leitfarbe": "#5A6BD0",
+        "zweitfarbe": "#FFE27A",
+        "fell": "#7C78B8",
+        "accessoire": "mondlaterne",
+        "silhouette": "klein"
+      },
+      "platzierSprueche": [
+        "Leise. Ich höre sie schon kommen.",
+        "Die Laterne ist an. Niemand schleicht hier vorbei.",
+        "Nachts arbeite ich am liebsten."
+      ],
+      "verkaufSpruch": "Dann lösche ich das Licht. Gute Nacht."
+    }
+  ]
+}

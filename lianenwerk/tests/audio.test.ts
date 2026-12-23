@@ -19,7 +19,7 @@ import {
 import { LOOP_TRIM_DB, SFX_TRIM_DB, SONG_TRIM_DB } from "../packages/client/src/audio/levels";
 import { crushCurve, karplusStrong, reverbIR, softClipCurve, Synth } from "../packages/client/src/audio/synth";
 import { INSTRUMENTS, INSTRUMENT_ROLES } from "../packages/client/src/audio/instruments";
-import { LOOPS, SFX, TOWER_IDS, upgradeSound } from "../packages/client/src/audio/sfx";
+import { HELD_IDS, LOOPS, SFX, TOWER_IDS, upgradeSound } from "../packages/client/src/audio/sfx";
 import { AudioEngine } from "../packages/client/src/audio/engine";
 import { MusicPlayer, SONGS } from "../packages/client/src/audio/music";
 import { audio, music } from "../packages/client/src/audio";
@@ -292,7 +292,7 @@ describe("Klangbausteine", () => {
 });
 
 describe("Effektkatalog", () => {
-  it("vollständig: UI, 28 Türme (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
+  it("vollständig: UI, 28 Türme und 3 Helden (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
     const need = [
       "ui_klick", "ui_hover", "ui_bestaetigen", "ui_abbrechen", "ui_fehler", "ui_kauf", "ui_verkauf", "ui_auf", "ui_zu", "ui_tab", "ui_levelup", "ui_freischaltung",
       "turm_setzen", "turm_upgrade", "turm_verkauf",
@@ -304,7 +304,8 @@ describe("Effektkatalog", () => {
     for (const id of need) expect(SFX[id], id).toBeDefined();
     for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran", "zeppelin"]) expect(LOOPS[id], id).toBeDefined();
     expect(TOWER_IDS).toEqual(c.towers.map((t) => t.id));
-    for (const t of c.towers) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
+    expect(HELD_IDS).toEqual(c.helden.map((t) => t.id));
+    for (const t of [...c.towers, ...c.helden]) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
     // 420 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
     let n = 0;
     for (const t of c.towers) for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => { const r = upgradeSound(u.sound); expect(r?.stage, u.id).toBe(i + 1); n++; });

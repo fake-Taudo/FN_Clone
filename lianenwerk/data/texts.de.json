@@ -275,7 +275,8 @@
    "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
    "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste.",
    "karte": "Eine neue Karte ist frei: {name}. Ich hab die Lianen schon gespannt.",
-   "modus": "Schwer ist jetzt offen. Nur für Affen mit Mut!"
+   "modus": "Schwer ist jetzt offen. Nur für Affen mit Mut!",
+   "held": "{name} packt schon den Rucksack! Schau im Hauptmenü bei den Helden vorbei."
   },
   "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan."
  },
@@ -666,7 +667,8 @@
    "herzbaum": "Platz des Herzbaums",
    "kerne": "Zu wenig Bananen",
    "gelaende": "Kein Baugrund",
-   "max": "Höchstzahl erreicht"
+   "max": "Höchstzahl erreicht",
+   "held": "Held steht schon"
   },
   "lang": {
    "weg": "Auf dem Weg geht es nicht. Stell den Turm etwas daneben.",
@@ -679,7 +681,8 @@
    "herzbaum": "Der Herzbaum braucht seinen Platz.",
    "kerne": "Nicht genug Bananen.",
    "gelaende": "Hier gibt es keinen Baugrund.",
-   "max": "Du hast schon 3 Plantagen. Verkaufe eine, um neu zu bauen."
+   "max": "Du hast schon 3 Plantagen. Verkaufe eine, um neu zu bauen.",
+   "held": "Dein Held steht schon auf dem Feld. Es kommt immer nur einer mit."
   }
  },
  "fehler": {
@@ -710,7 +713,9 @@
   "nichtErlaubt": "Nicht erlaubt.",
   "bossUnbekannt": "Diesen Boss gibt es nicht.",
   "gehakt": "Ups, da hat etwas gehakt. Lade die Seite neu, falls es nicht weitergeht.",
-  "nurInRunde": "Das geht nur in einer laufenden Runde."
+  "nurInRunde": "Das geht nur in einer laufenden Runde.",
+  "heldGesperrt": "Diese Fähigkeit kommt mit einer höheren Stufe.",
+  "heldLerntSelbst": "Helden haben keine Pfade. Sie lernen in jeder Runde von selbst dazu."
  },
  "meldungen": {
   "vorlaufHost": "Den Vorlauf bestimmt der Host.",
@@ -1190,7 +1195,6 @@
    "zusammenKurz": "Zusammen",
    "affen": "Affen",
    "helden": "Helden",
-   "heldenBald": "Die Helden packen noch ihre Rucksäcke. Bald sind sie da!",
    "buch": "Werkbuch",
    "profil": "Profil",
    "einstellungen": "Einstellungen",
@@ -1198,7 +1202,7 @@
    "runde": "Runde {n}/{von}",
    "fuss": "Version {version} · ohne Konto · speichert nur auf diesem Gerät",
    "xp": "{xp} / {ziel} XP",
-   "truhe": "Truhe öffnen",
+   "truhe": "Truhe mit dem Tagesgeschenk",
    "baum": "Herzbaum antippen",
    "ranka": "Ranka antippen",
    "neuImBuch": "neue Einträge",
@@ -1209,7 +1213,9 @@
    "altTitel": "Lange her!",
    "altText": "Dieser Spielstand ist {tage} Tage alt: {stand}.",
    "altWeiter": "Weiterspielen",
-   "altZurueck": "Zurück"
+   "altZurueck": "Zurück",
+   "heldNeu": "Neuer Held",
+   "geschenkDa": "Geschenk wartet"
   },
   "baum": {
    "titel": "Affen und Upgrades",
@@ -1388,13 +1394,15 @@
    "neuArt": {
     "turm": "Neuer Turm",
     "karte": "Neue Karte",
-    "modus": "Neuer Modus"
+    "modus": "Neuer Modus",
+    "held": "Neuer Held"
    },
    "neuTitel": {
     "turm": "Neuer Turm!",
     "karte": "Neue Karte!",
     "modus": "Neuer Modus!",
-    "mehrere": "Neu freigeschaltet!"
+    "mehrere": "Neu freigeschaltet!",
+    "held": "Neuer Held!"
    },
    "neu": "Neu",
    "oeffnetWerkbuch": "Öffnet nach „Weiter“ das Werkbuch",
@@ -1435,7 +1443,8 @@
     "sparen": "Am Ende lagen noch {n} Bananen bereit. Gib sie früher aus: Gebaute Türme sammeln neue Bananen.",
     "wenig": "Bau schon in den ersten Runden zwei oder drei Türme. Jede geplatzte Schicht bringt Bananen für mehr.",
     "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm in der Nähe des Herzbaums aus."
-   }
+   },
+   "oeffnetHelden": "Öffnet danach die Helden"
   },
   "werkbuch": {
    "reiterBallons": "Ballons",
@@ -1670,7 +1679,11 @@
    "nurLand": "Nur an Land",
    "nurWasser": "Nur auf Wasser",
    "proSekunde": "{n}/s",
-   "trifftGetarnte": "Trifft auch Getarnte"
+   "trifftGetarnte": "Trifft auch Getarnte",
+   "heldKommt": "{name} kann jetzt „{was}“ einsetzen.",
+   "heldSteht": "{name} steht schon auf dem Feld",
+   "zielpunkt": "{name}: Zielpunkt auf dem Feld wählen",
+   "startBananen": "{n} Bananen extra aus deiner Truhe"
   },
   "panel": {
    "titel": "Turm",
@@ -1705,14 +1718,20 @@
    "xpFreischalten": "{name}: für {n} XP dauerhaft freischalten",
    "xpFehlt": "Noch {n} XP bis zum Freischalten. Dieser Affe sammelt nach jeder Runde XP, solange er auf dem Feld steht.",
    "xpReicht": "Einmal freischalten, dann gehört diese Stufe für immer dir. Danach kaufst du sie wie gewohnt mit Bananen.",
-   "xpFertig": "{name} ist freigeschaltet."
+   "xpFertig": "{name} ist freigeschaltet.",
+   "heldStufe": "Stufe {n}",
+   "heldXp": "{n} von {max} XP",
+   "heldXpTitel": "Nach jeder geschafften Runde lernt {name} dazu.",
+   "heldMax": "Höchste Stufe",
+   "heldKauf": "{name} sofort auf Stufe {n} bringen",
+   "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-oberflaeche",
+   "stand": "2026-12-helden",
    "titel": "Neu in dieser Version",
-   "p1": "Alles aufgeräumt: größere Tasten, klare Farben und ein Spielfeld ohne Gedränge.",
-   "p2": "Das Tablet spielt jetzt auch im Hochformat, mit der Bauleiste unten.",
-   "p3": "Neu im Bautrupp: die Bananenplantage. Sie lässt Bananen wachsen, du sammelst sie ein.",
+   "p1": "Alles neu gezeichnet: ein Dorf als Hauptmenü, alle Affen und jedes Symbol.",
+   "p2": "Drei Helden helfen dir. Ambra ist sofort dabei, die anderen kommen mit deinem Level.",
+   "p3": "Türme sammeln XP und lernen damit neue Upgrades. In der Truhe liegt jeden Tag ein Geschenk.",
    "los": "Los geht’s"
   },
   "karten": {
@@ -1756,6 +1775,39 @@
    "verlassen": "Raum verlassen",
    "gespeichert": "Spielstand wird gespeichert",
    "ohneStand": "Das Tutorial speichert nicht"
+  },
+  "helden": {
+   "titel": "Helden",
+   "auswahl": "Alle Helden",
+   "voriger": "Voriger Held",
+   "naechster": "Nächster Held",
+   "zurueck": "Zurück",
+   "waehlen": "Auswählen",
+   "waehlenAria": "{name} mitnehmen",
+   "dabei": "Kommt mit",
+   "abLevel": "Kommt mit Level {n} dazu",
+   "abLevelKurz": "Level {n}",
+   "kosten": "Im Spiel",
+   "start": "Grundangriff",
+   "stufen": "Alle Stufen",
+   "stufe": "Stufe {n}",
+   "abStufe": "ab Stufe {n}",
+   "verstaerkt": "Ab Stufe {n}: {text}"
+  },
+  "geschenk": {
+   "titel": "Tagesgeschenk",
+   "tag": "Tag {n}",
+   "bananen": "+{n}",
+   "xp": "+{n} XP",
+   "holen": "Abholen",
+   "gut": "Alles klar",
+   "morgen": "Für heute ist die Truhe leer. Morgen wartet Tag {n}.",
+   "bereit": "In der Truhe klappert etwas. Schau nach!",
+   "regel": "Jeden Tag liegt etwas Neues drin. Verpasst du einen Tag, geht es einfach dort weiter, wo du warst.",
+   "wartet": "{n} Startbananen liegen für deine nächste Solo-Partie bereit.",
+   "geholt": "Abgeholt",
+   "heute": "Heute",
+   "aria": "{tag}: {bananen} Startbananen und {xp} XP"
   }
  }
 }

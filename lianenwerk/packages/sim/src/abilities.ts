@@ -2,6 +2,7 @@
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
+import { faehigkeitVon } from "./helden";
 import { grossesErnten } from "./plantage";
 import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
@@ -22,18 +23,19 @@ function statusMap(w: W): Map<StatusId, StatusParams> {
 }
 
 /** Löst die Fähigkeit aus. Prüfungen (Besitz, Freischaltung, Abklingzeit) macht Game.command. */
-export function activate(g: Game, t: Tower, x?: number, y?: number): void {
-  const a = t.def.aktiv;
+export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): void {
+  const a = faehigkeitVon(t, nr);
   const w = a.wirkung as W & { typ: string };
-  t.abilityT = abilityDuration(t);
-  t.abilityCd = abilityCooldown(t);
+  // Die zweite Fähigkeit eines Helden wirkt sofort und braucht nur ihre eigene Abklingzeit
+  if (nr) t.abilityCd2 = a.abklingzeit;
+  else { t.abilityT = abilityDuration(t); t.abilityCd = abilityCooldown(t); }
   const src = srcFor(t);
   let px = x ?? t.x, py = y ?? t.y;
   if (a.zielpunkt) {
     const d = Math.hypot(px - t.x, py - t.y);
     if (d > t.range && t.range < 900) { px = t.x + ((px - t.x) / d) * t.range; py = t.y + ((py - t.y) / d) * t.range; }
   }
-  g.events.push({ k: "ability", tower: t.id, name: a.name, x: px, y: py });
+  g.events.push({ k: "ability", tower: t.id, name: a.name, x: px, y: py, ...(nr ? { nr } : {}) });
   switch (w.typ) {
     case "statsWaehrend":
       t.abilityStats = computeStats(t.def, t.levels, (w.effekte as EffectDef[]) || []);

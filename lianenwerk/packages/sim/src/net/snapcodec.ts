@@ -36,7 +36,7 @@ const S_HUD = 1, S_TOW = 2, S_MAP = 4, S_ALARM = 8, S_PICK = 16;
 
 export interface EnemyM { id: number; unit: number; x: number; y: number; dir: number; spd: number; t0: number; flags: number; hp: number; z: number; ex: number }
 export interface ProjM { id: number; kind: number; look: number; x: number; y: number; dir: number; spd: number; t0: number; z: number }
-export interface TowerM { id: number; aim: number; shot: number; cd: number; act: number; stun: number; focus: number; tt0: number }
+export interface TowerM { id: number; aim: number; shot: number; cd: number; act: number; stun: number; focus: number; cd2: number; tt0: number }
 export interface ZoneM { id: number; kind: number; art: number; x: number; y: number; r: number; rest: number }
 
 /** Vorhergesagte Position eines Rostlings bzw. Geschosses zum Tick `t`. */
@@ -164,11 +164,11 @@ export class SnapDecoder {
     for (let n = r.uv(); n > 0; n--) {
       const id = r.uv(), mask = r.uv();
       let t = m.tw.get(id);
-      if (mask & T_NEW) { t = { id, aim: 0, shot: -100000, cd: 0, act: 0, stun: 0, focus: 0, tt0: T }; m.tw.set(id, t); }
+      if (mask & T_NEW) { t = { id, aim: 0, shot: -100000, cd: 0, act: 0, stun: 0, focus: 0, cd2: 0, tt0: T }; m.tw.set(id, t); }
       if (!t) throw new RangeError("Turm fehlt im Spiegel: " + id);
       if (mask & T_AIM) t.aim = dAng(r.uv(), AIM_Q);
       if (mask & T_SHOT) t.shot = T - r.uv();
-      if (mask & T_TIM) { t.cd = r.uv() / 10; t.act = r.uv() / 10; t.stun = r.uv() / 10; t.focus = r.uv() / 10; t.tt0 = T - r.uv(); }
+      if (mask & T_TIM) { t.cd = r.uv() / 10; t.act = r.uv() / 10; t.stun = r.uv() / 10; t.focus = r.uv() / 10; t.cd2 = r.uv() / 10; t.tt0 = T - r.uv(); }
     }
     // Zonen
     this.removals(r, m.zn);
@@ -221,7 +221,7 @@ export class SnapDecoder {
     for (const w of m.tw.values()) {
       const o = i * TW_STRIDE;
       tw[o] = w.id; tw[o + 1] = w.aim; tw[o + 2] = Math.max(0, t - w.shot);
-      tw[o + 3] = timerAt(w.cd, w.tt0, t); tw[o + 4] = timerAt(w.act, w.tt0, t); tw[o + 5] = timerAt(w.stun, w.tt0, t); tw[o + 6] = w.focus;
+      tw[o + 3] = timerAt(w.cd, w.tt0, t); tw[o + 4] = timerAt(w.act, w.tt0, t); tw[o + 5] = timerAt(w.stun, w.tt0, t); tw[o + 6] = w.focus; tw[o + 7] = timerAt(w.cd2, w.tt0, t);
       i++;
     }
     const zn = new Float32Array(Math.max(1, m.zn.size) * ZN_STRIDE);
@@ -437,7 +437,7 @@ export class SnapEncoder {
         if (qAng(s.tw[o + 1], AIM_Q) !== qAng(t.aim, AIM_Q)) mask |= T_AIM;
         if (old ? T - t.shot < SHOT_OLD : T - age !== t.shot) mask |= T_SHOT;
         if (Math.abs(timerAt(t.cd, t.tt0, T) - s.tw[o + 3]) > TOL_T || Math.abs(timerAt(t.act, t.tt0, T) - s.tw[o + 4]) > TOL_T
-          || Math.abs(timerAt(t.stun, t.tt0, T) - s.tw[o + 5]) > TOL_T || Math.abs(t.focus - s.tw[o + 6]) > TOL_T) mask |= T_TIM;
+          || Math.abs(timerAt(t.stun, t.tt0, T) - s.tw[o + 5]) > TOL_T || Math.abs(t.focus - s.tw[o + 6]) > TOL_T || Math.abs(timerAt(t.cd2, t.tt0, T) - s.tw[o + 7]) > TOL_T) mask |= T_TIM;
       }
       if (mask) twRecs.push(i, mask);
     }
@@ -447,7 +447,7 @@ export class SnapEncoder {
       w.uv(s.tw[o]); w.uv(mask);
       if (mask & T_AIM) w.uv(qAng(s.tw[o + 1], AIM_Q));
       if (mask & T_SHOT) w.uv(Math.min(SHOT_OLD, s.tw[o + 2]));
-      if (mask & T_TIM) { for (let j = 3; j <= 6; j++) w.uv(Math.round(Math.max(0, s.tw[o + j]) * 10)); w.uv(0); }
+      if (mask & T_TIM) { for (let j = 3; j <= 7; j++) w.uv(Math.round(Math.max(0, s.tw[o + j]) * 10)); w.uv(0); }
     }
 
     // Zonen
@@ -546,7 +546,7 @@ export function writeKeyframe(m: Mirror): Uint8Array {
   for (const t of m.tw.values()) {
     w.uv(t.id); w.uv(T_NEW | T_AIM | T_SHOT | T_TIM);
     w.uv(qAng(t.aim, AIM_Q)); w.uv(T - t.shot);
-    w.uv(Math.round(t.cd * 10)); w.uv(Math.round(t.act * 10)); w.uv(Math.round(t.stun * 10)); w.uv(Math.round(t.focus * 10)); w.uv(T - t.tt0);
+    w.uv(Math.round(t.cd * 10)); w.uv(Math.round(t.act * 10)); w.uv(Math.round(t.stun * 10)); w.uv(Math.round(t.focus * 10)); w.uv(Math.round(t.cd2 * 10)); w.uv(T - t.tt0);
   }
   w.uv(0); w.uv(m.zn.size);
   for (const z of m.zn.values()) {

@@ -9,6 +9,7 @@ import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, s
 import { Enemy, Projectile, Tower, Zone, PK, type Pickup, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
 import { TEXTS, fehler } from "./texts";
+import { faehigkeitFrei, faehigkeitVon, heldenRundenende, heldStufenPreis, heldVon, heldXpBis, setzeHeldXp } from "./helden";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmsRoundStart, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
 import { explode, stepProjectiles, stepZones } from "./projectiles";
@@ -24,6 +25,9 @@ export function towerRecord(t: Tower, verkauft: boolean): TowerRecord {
   return { id: t.id, typ: t.def.id, owner: t.owner, placer: t.placer || t.owner, schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, stufen: [t.levels.A, t.levels.B, t.levels.C], verkauft };
 }
 
+/** Nummer der Geschoss-Optik: Türme 1 bis 28, Helden ab 101. */
+export const schussOptik = (id: string): number => (Number(id.slice(1)) || 0) + (id[0] === "H" ? 100 : 0);
+
 export const DT = 1 / 60;
 export const TICKS_PER_SECOND = 60;
 
@@ -36,6 +40,8 @@ export interface PlayerState extends PlayerInfo {
   kerne: number;
   verdient: number;
   ausgegeben: number;
+  /** XP des verkauften Helden: Wird er neu gesetzt, macht er auf seiner Stufe weiter. */
+  heldXp?: number;
   /** Koop: false, solange der Spieler getrennt ist oder den Raum verlassen hat. */
   aktiv: boolean;
 }
@@ -47,7 +53,10 @@ export type Command =
   | { c: "upgrade"; p: string; id: number; path: PathId }
   | { c: "sell"; p: string; id: number }
   | { c: "target"; p: string; id: number; mode: TargetMode; x?: number; y?: number }
-  | { c: "ability"; p: string; id: number; x?: number; y?: number }
+  /** nr 1: zweite Fähigkeit eines Helden. */
+  | { c: "ability"; p: string; id: number; x?: number; y?: number; nr?: number }
+  /** Held: nächste Stufe sofort mit Bananen kaufen. */
+  | { c: "heldStufe"; p: string; id: number }
   | { c: "clear"; p: string; obstacle: string }
   | { c: "start"; p: string }
   | { c: "auto"; p: string; on: boolean }
@@ -104,7 +113,9 @@ export type GameEvent =
   | { k: "place"; tower: number; typ: string; x: number; y: number; owner: string }
   | { k: "upgrade"; tower: number; path: PathId; stufe: number }
   | { k: "sell"; tower: number; typ: string; x: number; y: number; kerne: number; owner: string }
-  | { k: "ability"; tower: number; name: string; x: number; y: number }
+  | { k: "ability"; tower: number; name: string; x: number; y: number; nr?: number }
+  /** Held ist aufgestiegen. */
+  | { k: "heldStufe"; tower: number; stufe: number }
   | { k: "clearStart"; obstacle: string }
   | { k: "cleared"; obstacle: string }
   | { k: "roundStart"; round: number }
@@ -134,6 +145,8 @@ export interface GameOptions {
   players: PlayerInfo[];
   /** Koop: Kerne an den Verursacher (Standard) oder gleichmäßig geteilt (5.4). */
   beute?: "verursacher" | "geteilt";
+  /** Extra-Bananen zum Start (Tagesgeschenk, nur Solo). */
+  startBonus?: number;
   /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
   debug?: boolean;
   /** Tutorial (17.1): erlaubt das Vorab-Geschenk einer Fähigkeit. */
@@ -218,7 +231,7 @@ export class Game {
     this.mode = c.mode.get(o.modeId)!;
     this.mapDiff = c.mapDifficulty.get(mapDef.schwierigkeit)!;
     this.runSeed = o.runSeed >>> 0;
-    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: this.mode.startKerne, verdient: 0, ausgegeben: 0, aktiv: true }));
+    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: this.mode.startKerne + Math.max(0, Math.floor(o.startBonus ?? 0)), verdient: 0, ausgegeben: 0, aktiv: true }));
     this.beute = o.beute || "verursacher";
     this.debug = !!o.debug;
     this.tutorial = !!o.tutorial;
@@ -286,6 +299,7 @@ export class Game {
     if (r) return r;
     if (player) {
       if (def.maxProSpieler && anzahlVon(this, def.id, player) >= def.maxProSpieler) return "max";
+      if (def.held && heldVon(this, player)) return "held";
       const p = this.player(player);
       if (!p || p.kerne < this.priceAt(def, x, y)) return "kerne";
     }
@@ -306,6 +320,7 @@ export class Game {
         if (!def) return fail("turm", fehler("turmUnbekannt"));
         if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
         if (def.maxProSpieler && anzahlVon(this, def.id, p.id) >= def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
+        if (def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
         const x = snap(cmd.x), y = snap(cmd.y);
         const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
@@ -327,6 +342,11 @@ export class Game {
         t.cooldown = 0.25;
         applyMapBonus(this, t);
         initFarm(this, t);
+        if (def.held && p.heldXp) {
+          // Wieder aufgestellt: gleiche Stufe, die Fähigkeiten laden erst auf
+          setzeHeldXp(this, t, p.heldXp, true);
+          t.abilityCd = faehigkeitVon(t, 0).abklingzeit; t.abilityCd2 = faehigkeitVon(t, 1).abklingzeit;
+        }
         this.towers.push(t);
         this.spend(p, price);
         this.stats.gebaut[def.id] = (this.stats.gebaut[def.id] || 0) + 1;
@@ -337,6 +357,7 @@ export class Game {
       case "upgrade": {
         const t = this.towerById(cmd.id);
         if (!t) return fail("turm", fehler("turmWeg"));
+        if (t.def.held) return fail("held", fehler("heldLerntSelbst"));
         const helper = t.owner !== p.id;
         if (helper && !(t.shared && t.owner)) return fail("besitz", fehler(t.owner ? "nichtDeinTurmHilfe" : "herrenlos"));
         const can = canUpgradePath(t.levels, cmd.path);
@@ -369,6 +390,7 @@ export class Game {
         if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
         const value = this.sellFor(t);
         farmSold(this, t);
+        if (t.def.held) p.heldXp = t.heldXp;
         this.towers.splice(i, 1);
         // eigene Minen verschwinden mit dem Turm
         for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
@@ -393,12 +415,24 @@ export class Game {
         const t = this.towerById(cmd.id);
         if (!t) return fail("turm", fehler("turmWeg"));
         if (t.owner !== p.id) return fail("besitz", fehler("faehigkeitBesitzer"));
-        if (!t.abilityUnlocked) return fail("gesperrt", fehler("faehigkeitGesperrt"));
-        if (t.abilityCd > 0) return fail("abklingen", fehler("faehigkeitLaedt"));
-        if (t.def.aktiv.wirkung.nurInRunde && this.phase !== "kampf") return fail("phase", fehler("nurInRunde"));
-        if (t.def.aktiv.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
-        activate(this, t, cmd.x, cmd.y);
+        const nr = cmd.nr === 1 && t.def.held ? 1 : 0, f = faehigkeitVon(t, nr);
+        if (!faehigkeitFrei(t, nr)) return fail("gesperrt", fehler(t.def.held ? "heldGesperrt" : "faehigkeitGesperrt"));
+        if ((nr ? t.abilityCd2 : t.abilityCd) > 0) return fail("abklingen", fehler("faehigkeitLaedt"));
+        if (f.wirkung.nurInRunde && this.phase !== "kampf") return fail("phase", fehler("nurInRunde"));
+        if (f.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
+        activate(this, t, cmd.x, cmd.y, nr);
         this.stats.faehigkeiten++;
+        return { ok: true };
+      }
+      case "heldStufe": {
+        const t = this.towerById(cmd.id);
+        if (!t || !t.def.held) return fail("turm", fehler("turmWeg"));
+        if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
+        const r = this.c.heldenRegeln, price = heldStufenPreis(r, t.heldStufe, t.heldXp, this.mode);
+        if (price === null) return fail("max", fehler("pfadVoll"));
+        if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
+        this.spend(p, price);
+        setzeHeldXp(this, t, heldXpBis(r, t.heldStufe + 1));
         return { ok: true };
       }
       case "clear": {
@@ -448,6 +482,7 @@ export class Game {
         if (!t) return fail("turm", fehler("turmWeg"));
         if (t.owner) return fail("besitz", fehler("hatBesitzer"));
         if (t.def.maxProSpieler && anzahlVon(this, t.def.id, p.id) >= t.def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
+        if (t.def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         t.owner = p.id;
         t.shared = false;
         this.towersChanged();
@@ -595,6 +630,7 @@ export class Game {
     }
     for (const t of this.towers) {
       if (t.abilityCd > 0) t.abilityCd = Math.max(0, t.abilityCd - dt);
+      if (t.abilityCd2 > 0) t.abilityCd2 = Math.max(0, t.abilityCd2 - dt);
       if (t.abilityT > 0) {
         t.abilityT = Math.max(0, t.abilityT - dt);
         if (t.abilityT === 0) { t.abilityStats = null; this.buffDirty = true; this.towerVersion++; }
@@ -793,6 +829,7 @@ export class Game {
     for (const z of this.zones) if (!z.mine) z.alive = false;
     this.scheduled.length = 0;
     farmsRoundEnd(this, this.round >= this.mode.runden);
+    heldenRundenende(this, this.round);
     this.stats.lebenProRunde.push(this.lives);
     this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
     this.events.push({ k: "roundEnd", round: this.round, heal: healed });
@@ -826,7 +863,7 @@ export class Game {
     const s = t.s;
     const p = this.newProjectile();
     p.kind = kind;
-    p.look = t.def.id === "T08" ? 8 : Number(t.def.id.slice(1)) || 0;
+    p.look = schussOptik(t.def.id);
     p.x = (fromX ?? t.x) + Math.cos(angle) * (fromX === undefined ? 0.35 : 0.1);
     p.y = (fromY ?? t.y) + Math.sin(angle) * (fromX === undefined ? 0.35 : 0.1) - (fromX === undefined ? 0.15 : 0);
     p.speed = s.projektilTempo * t.buffSpeed;
@@ -856,7 +893,7 @@ export class Game {
     const s = t.s;
     const p = this.newProjectile();
     p.kind = PK.wurf;
-    p.look = Number(t.def.id.slice(1)) || 0;
+    p.look = schussOptik(t.def.id);
     p.sx = p.x = t.x; p.sy = p.y = t.y - 0.2;
     p.tx = tx; p.ty = ty;
     const d = Math.hypot(tx - t.x, ty - t.y);

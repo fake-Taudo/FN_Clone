@@ -50,7 +50,7 @@ export const EVENT_SCHEMA: { [K in Kind]: [string, F][] } = {
   place: [["tower", "u"], ["typ", "T"], ...XY, ["owner", "s"]],
   upgrade: [["tower", "u"], ["path", "P"], ["stufe", "u"]],
   sell: [["tower", "u"], ["typ", "T"], ...XY, ["kerne", "u"], ["owner", "s"]],
-  ability: [["tower", "u"], ["name", "s"], ...XY],
+  ability: [["tower", "u"], ["name", "s"], ...XY, ["nr", "u?"]],
   clearStart: [["obstacle", "s"]],
   cleared: [["obstacle", "s"]],
   roundStart: [["round", "u"]],
@@ -70,6 +70,7 @@ export const EVENT_SCHEMA: { [K in Kind]: [string, F][] } = {
   reife: [["id", ID], ["tower", "u"], ...XY, ["stufe", "u"]],
   sack: [["tower", "u"], ...XY, ["n", "u"], ["owner", "s"]],
   bank: [["tower", "u"], ...XY, ["n", "u"], ["auto", "u"], ["owner", "s"], ["by", "s"]],
+  heldStufe: [["tower", "u"], ["stufe", "u"]],
 };
 
 export const EVENT_KINDS = Object.keys(EVENT_SCHEMA) as Kind[];
@@ -80,9 +81,12 @@ const PATHS: PathId[] = ["A", "B", "C"];
 export class EventCodec {
   private unitIdx: Map<string, number>;
   private towerIdx: Map<string, number>;
+  /** Erst alle Türme, dann die Helden. */
+  private typen: string[];
   constructor(private c: Content) {
+    this.typen = [...c.towers, ...c.helden].map((t) => t.id);
     this.unitIdx = new Map(c.unitList.map((u, i) => [u.id, i]));
-    this.towerIdx = new Map(c.towers.map((t, i) => [t.id, i]));
+    this.towerIdx = new Map(this.typen.map((id, i) => [id, i]));
   }
 
   write(w: ByteWriter, ev: GameEvent): void {
@@ -123,7 +127,7 @@ export class EventCodec {
         case "s": out[name] = r.str(); break;
         case "A": out[name] = DAMAGE_TYPES[r.u8()] ?? DAMAGE_TYPES[0]; break;
         case "U": case "U?": out[name] = this.c.unitList[r.uv()]?.id ?? ""; break;
-        case "T": out[name] = this.c.towers[r.uv()]?.id ?? ""; break;
+        case "T": out[name] = this.typen[r.uv()] ?? ""; break;
         case "P": out[name] = PATHS[r.u8()] ?? "A"; break;
         case "C": { const n = r.uv(); const a: number[] = []; for (let i = 0; i < n; i++) a.push(r.c()); out[name] = a; break; }
       }

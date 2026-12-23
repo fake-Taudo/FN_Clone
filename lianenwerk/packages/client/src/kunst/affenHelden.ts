@@ -28,7 +28,7 @@ export const HELDENFIGUREN: Record<string, () => string> = {
   },
   H03: () => {
     const f = "#7C78B8", haut = "#EADFF5", nacht = "#33408C";
-    const laterne = g("translate(18 0)", glied("M250 330L262 122", "#5A4A7A", 11) + linie("M262 122Q262 88 290 92", "#5A4A7A", 7) + `<circle cx="292" cy="142" r="50" fill="#FFE27A" opacity=".3"/>` + linie("M291 94V108", "#C5CFE2", 3, KONTUR_KALT, 4) + teil("M300 110A34 34 0 1 0 322 160A27 27 0 1 1 300 110Z", "#FFE27A", { s: 6, h: 4, innen: glanz(272, 128, 5, 9, 20, 0.9) }));
+    const laterne = g("translate(18 0)", glied("M250 330L262 122", "#5A4A7A", 11) + linie("M262 122Q262 88 290 92", "#5A4A7A", 7) + `<circle cx="292" cy="142" r="33" fill="#FFE27A" opacity=".3"/>` + linie("M291 94V108", "#C5CFE2", 3, KONTUR_KALT, 4) + teil("M300 110A34 34 0 1 0 322 160A27 27 0 1 1 300 110Z", "#FFE27A", { s: 6, h: 4, innen: glanz(272, 128, 5, 9, 20, 0.9) }));
     return teil("M112 210C70 236 42 288 30 328Q62 312 84 324Q112 308 148 318Q184 308 214 324Q236 312 262 322C250 282 226 236 190 210Z", nacht, { ...kalt, s: 9, h: 5, innen: [[74, 290, 8], [104, 262, 6], [224, 292, 7], [60, 312, 5]].map(([x, y, r]) => `<path d="${zacken(x, y, r, r * 0.45, 5)}" fill="#FFE27A"/>`).join("") })
       + glied("M130 288C126 300 122 306 118 314", f, 22) + fuss(114, 321, 0, haut) + glied("M172 288C178 300 182 306 186 314", f, 22) + fuss(188, 321, 0, haut)
       + rumpf(f, `<path d="M90 190H214V320H90Z" fill="#5A6BD0"/><path d="M90 190H120V320H90Z" fill="${dunkler("#5A6BD0")}"/><path d="M92 272Q150 286 210 270" fill="none" stroke="${KONTUR}" stroke-width="17"/><path d="M92 272Q150 286 210 270" fill="none" stroke="${GOLD}" stroke-width="8"/>`)

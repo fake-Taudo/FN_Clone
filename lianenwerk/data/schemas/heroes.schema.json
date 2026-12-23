@@ -1,0 +1,740 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "heroes.schema.json",
+ "title": "Lianenwerk – Helden",
+ "type": "object",
+ "required": [
+  "regeln",
+  "helden"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "regeln": {
+   "type": "object",
+   "required": [
+    "xpProRunde",
+    "stufenXp",
+    "preisJeXp"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "xpProRunde": {
+     "type": "object",
+     "required": [
+      "basis",
+      "linear"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "basis": {
+       "type": "number",
+       "minimum": 0
+      },
+      "linear": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "stufenXp": {
+     "type": "array",
+     "minItems": 9,
+     "maxItems": 9,
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "XP für den Schritt auf Stufe 2 bis 10"
+    },
+    "preisJeXp": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Bananen je fehlender XP beim Sofortkauf"
+    }
+   }
+  },
+  "helden": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/definitions/held"
+   }
+  }
+ },
+ "definitions": {
+  "schadensart": {
+   "enum": [
+    "stich",
+    "wucht",
+    "energie",
+    "hitze",
+    "frost",
+    "saeure",
+    "explosion",
+    "natur"
+   ]
+  },
+  "farbe": {
+   "type": "string",
+   "pattern": "^#[0-9A-Fa-f]{6}$"
+  },
+  "text": {
+   "type": "string",
+   "minLength": 3
+  },
+  "statKey": {
+   "enum": [
+    "reichweite",
+    "minReichweite",
+    "schaden",
+    "rate",
+    "durchschlag",
+    "projektile",
+    "faecher",
+    "salve",
+    "streuung",
+    "projektilTempo",
+    "flaeche",
+    "dauer",
+    "staerke",
+    "sprunge",
+    "sprungweite",
+    "kegel",
+    "ziele",
+    "linie",
+    "drehrate",
+    "trefferRadius",
+    "zoneRadius",
+    "zoneDauer",
+    "zoneIntervall",
+    "zoneSchaden",
+    "minenMax",
+    "drohnen",
+    "drohnenTempo",
+    "drohnenReichweite",
+    "zweitSchaden",
+    "zweitRadius",
+    "splitter",
+    "splitterSchaden",
+    "auraRadius",
+    "kerneBonus",
+    "art",
+    "zweitArt",
+    "zoneArt"
+   ]
+  },
+  "effekt": {
+   "type": "object",
+   "required": [
+    "modus"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "stat": {
+     "$ref": "#/definitions/statKey"
+    },
+    "modus": {
+     "enum": [
+      "set",
+      "add",
+      "mul",
+      "max",
+      "flag",
+      "spezial",
+      "status",
+      "buff",
+      "feld",
+      "bonus"
+     ]
+    },
+    "wert": {
+     "type": [
+      "number",
+      "string",
+      "boolean"
+     ]
+    },
+    "flag": {
+     "type": "string",
+     "minLength": 2
+    },
+    "spezial": {
+     "type": "string",
+     "minLength": 2
+    },
+    "param": {
+     "type": "object"
+    },
+    "status": {
+     "$ref": "#/definitions/statusId"
+    },
+    "ort": {
+     "enum": [
+      "treffer",
+      "zone"
+     ]
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "modus": {
+        "enum": [
+         "set",
+         "add",
+         "mul",
+         "max"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "stat",
+       "wert"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "modus": {
+        "const": "flag"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "flag"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "modus": {
+        "const": "spezial"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "spezial"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "modus": {
+        "const": "status"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "status"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "modus": {
+        "enum": [
+         "buff",
+         "feld",
+         "bonus"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "param"
+      ]
+     }
+    }
+   ]
+  },
+  "angriff": {
+   "type": "object",
+   "required": [
+    "art",
+    "schaden",
+    "rate",
+    "durchschlag",
+    "typ",
+    "trifft",
+    "erkennung"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "art": {
+     "$ref": "#/definitions/schadensart"
+    },
+    "schaden": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rate": {
+     "type": "number",
+     "minimum": 0
+    },
+    "durchschlag": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "typ": {
+     "enum": [
+      "hitscan",
+      "geradlinig",
+      "verfolgend",
+      "wurf",
+      "prallend",
+      "strahl",
+      "puls",
+      "kegel",
+      "minen",
+      "drohnen",
+      "aura",
+      "keiner"
+     ]
+    },
+    "trifft": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "boden",
+       "luft"
+      ]
+     },
+     "uniqueItems": true
+    },
+    "erkennung": {
+     "type": "boolean"
+    },
+    "projektilTempo": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "projektile": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "faecher": {
+     "type": "number",
+     "minimum": 0
+    },
+    "salve": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "streuung": {
+     "type": "number",
+     "minimum": 0
+    },
+    "flaeche": {
+     "type": "number",
+     "minimum": 0
+    },
+    "sprunge": {
+     "type": "number",
+     "minimum": 0
+    },
+    "sprungweite": {
+     "type": "number",
+     "minimum": 0
+    },
+    "kegel": {
+     "type": "number",
+     "minimum": 0
+    },
+    "ziele": {
+     "type": "number",
+     "minimum": 0
+    },
+    "linie": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drehrate": {
+     "type": "number",
+     "minimum": 0
+    },
+    "minenMax": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drohnen": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drohnenTempo": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drohnenReichweite": {
+     "type": "number",
+     "minimum": 0
+    },
+    "auraRadius": {
+     "type": "number",
+     "minimum": 0
+    },
+    "zone": {
+     "type": "object",
+     "required": [
+      "radius",
+      "dauer",
+      "intervall",
+      "schaden"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "radius": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "dauer": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "intervall": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "schaden": {
+       "type": "number",
+       "minimum": 0
+      },
+      "art": {
+       "$ref": "#/definitions/schadensart"
+      }
+     }
+    },
+    "status": {
+     "$ref": "#/definitions/statusMap"
+    },
+    "zoneStatus": {
+     "$ref": "#/definitions/statusMap"
+    },
+    "buff": {
+     "type": "object"
+    },
+    "feld": {
+     "type": "object"
+    },
+    "flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
+    "minReichweite": {
+     "type": "number",
+     "minimum": 0
+    },
+    "spezial": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "statusId": {
+   "enum": [
+    "langsam",
+    "frost",
+    "brand",
+    "saeure",
+    "wurzel",
+    "hack",
+    "mark",
+    "klebrig",
+    "schwach",
+    "halt",
+    "rueckstoss",
+    "zurueck",
+    "rueckwaerts",
+    "enthuellen",
+    "aurasperre",
+    "sprungsperre",
+    "spore"
+   ]
+  },
+  "statusMap": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/definitions/statusId"
+   },
+   "additionalProperties": {
+    "type": "object"
+   }
+  },
+  "stufe": {
+   "type": "object",
+   "required": [
+    "name",
+    "text",
+    "icon",
+    "effekte"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 28
+    },
+    "text": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 110
+    },
+    "icon": {
+     "type": "string",
+     "minLength": 2
+    },
+    "effekte": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/definitions/effekt"
+     }
+    }
+   }
+  },
+  "faehigkeit": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "text",
+    "ab",
+    "dauer",
+    "abklingzeit",
+    "icon",
+    "sound",
+    "wirkung"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^H\\d\\d_[a-z0-9_]+$"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 2
+    },
+    "text": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 130
+    },
+    "ab": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10,
+     "description": "Frei ab dieser Heldenstufe"
+    },
+    "dauer": {
+     "type": "number",
+     "minimum": 0
+    },
+    "abklingzeit": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "zielpunkt": {
+     "type": "boolean"
+    },
+    "icon": {
+     "type": "string",
+     "minLength": 2
+    },
+    "sound": {
+     "type": "string",
+     "minLength": 2
+    },
+    "wirkung": {
+     "type": "object",
+     "required": [
+      "typ"
+     ],
+     "properties": {
+      "typ": {
+       "type": "string",
+       "minLength": 2
+      }
+     }
+    },
+    "verstaerkt": {
+     "type": "object",
+     "required": [
+      "ab",
+      "text",
+      "wirkung"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ab": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 10
+      },
+      "text": {
+       "type": "string",
+       "minLength": 8
+      },
+      "wirkung": {
+       "type": "object"
+      }
+     }
+    }
+   }
+  },
+  "held": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "titel",
+    "kategorie",
+    "rolle",
+    "beschreibung",
+    "kosten",
+    "reichweite",
+    "fussabdruck",
+    "platzierung",
+    "angriff",
+    "look",
+    "platzierSprueche",
+    "verkaufSpruch",
+    "stufen",
+    "faehigkeiten"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^H\\d\\d$"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 14
+    },
+    "titel": {
+     "type": "string",
+     "minLength": 4
+    },
+    "kategorie": {
+     "enum": [
+      "Fernkampf",
+      "Technik",
+      "Explosiv",
+      "Elemente",
+      "Natur",
+      "Unterstützung",
+      "Wasser",
+      "Wirtschaft"
+     ]
+    },
+    "rolle": {
+     "$ref": "#/definitions/text"
+    },
+    "beschreibung": {
+     "$ref": "#/definitions/text"
+    },
+    "kosten": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 5000
+    },
+    "reichweite": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 40
+    },
+    "fussabdruck": {
+     "enum": [
+      "klein",
+      "mittel",
+      "gross"
+     ]
+    },
+    "platzierung": {
+     "enum": [
+      "land",
+      "wasser"
+     ]
+    },
+    "angriff": {
+     "$ref": "#/definitions/angriff"
+    },
+    "look": {
+     "type": "object",
+     "required": [
+      "leitfarbe",
+      "zweitfarbe",
+      "fell",
+      "accessoire",
+      "silhouette"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "leitfarbe": {
+       "$ref": "#/definitions/farbe"
+      },
+      "zweitfarbe": {
+       "$ref": "#/definitions/farbe"
+      },
+      "fell": {
+       "$ref": "#/definitions/farbe"
+      },
+      "accessoire": {
+       "type": "string",
+       "minLength": 2
+      },
+      "silhouette": {
+       "type": "string",
+       "minLength": 2
+      }
+     }
+    },
+    "platzierSprueche": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/definitions/text"
+     }
+    },
+    "verkaufSpruch": {
+     "$ref": "#/definitions/text"
+    },
+    "stufen": {
+     "type": "array",
+     "minItems": 9,
+     "maxItems": 9,
+     "items": {
+      "$ref": "#/definitions/stufe"
+     },
+     "description": "Stufe 2 bis 10"
+    },
+    "faehigkeiten": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "$ref": "#/definitions/faehigkeit"
+     }
+    }
+   }
+  }
+ }
+}

@@ -52,6 +52,10 @@ export interface Profile {
   turmXp: Record<string, number>;
   /** Freigeschaltete Stufen je Turmart (Pfad A, B, C). Fehlt ein Turm, gelten die Gratis-Stufen. */
   turmStufen: Record<string, [number, number, number]>;
+  /** Gewählter Held; kommt in jede Partie mit. */
+  held: string;
+  /** Tagesgeschenk: wie viele schon abgeholt, wann zuletzt (Ortsdatum), Startbananen für die nächste Solo-Partie. */
+  geschenk: { nr: number; letztes: string; bananen: number };
   /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
   gesehen: { buch: number; frei: string[]; neuigkeiten: string };
 }
@@ -73,7 +77,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     siegel: {},
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
-    turmXp: {}, turmStufen: {},
+    turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 },
     gesehen: { buch: 0, frei: [], neuigkeiten: "" },
   };
 }
@@ -100,6 +104,9 @@ const countMap = (v: unknown, ok: (s: string) => boolean): Record<string, number
   return out;
 };
 
+/** Kalendertag am Ort des Spielers, z. B. „2026-12-23“. */
+export function ortsdatum(d: Date): string { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+
 /** Offene Einträge der Ballonkunde (Ballons, Wächter, Bosse). */
 export function buchEintraege(p: Pick<Profile, "werkbuch">): number { return p.werkbuch.rostlinge.length + p.werkbuch.waechter.length + p.werkbuch.bosse.length; }
 
@@ -114,7 +121,7 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.erstesSpiel = typeof raw.erstesSpiel === "string" && !Number.isNaN(Date.parse(raw.erstesSpiel)) ? raw.erstesSpiel : null;
   out.tutorialErledigt = raw.tutorialErledigt === true;
   out.hinweise = strList(raw.hinweise, (s) => /^[a-z][A-Za-z0-9_]{1,40}$/.test(s)).slice(0, 200);
-  out.neu = strList(raw.neu, (s) => /^(turm|karte|modus):[A-Za-z0-9]+$/.test(s));
+  out.neu = strList(raw.neu, (s) => /^(turm|karte|modus|held):[A-Za-z0-9]+$/.test(s));
   if (raw.siegel && typeof raw.siegel === "object") {
     for (const [map, list] of Object.entries(raw.siegel as Record<string, unknown>)) {
       const modes = strList(list, (s) => (MODES as string[]).includes(s)) as ModeDef["id"][];
@@ -135,10 +142,13 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
       if (/^T\d\d$/.test(id) && Array.isArray(v) && v.length === 3) out.turmStufen[id] = v.map((n) => int(n, 0, 5) ?? 0) as [number, number, number];
     }
   }
+  if (typeof raw.held === "string" && /^H\d\d$/.test(raw.held)) out.held = raw.held;
+  const gs = (raw.geschenk && typeof raw.geschenk === "object" ? raw.geschenk : {}) as Record<string, unknown>;
+  out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "", bananen: int(gs.bananen, 0, 9999) ?? 0 };
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
   out.gesehen.buch = ge ? int(ge.buch) ?? 0 : buchEintraege(out);
-  out.gesehen.frei = strList(ge?.frei, (s) => /^(turm|karte|modus):[A-Za-z0-9]+$/.test(s)).filter((k) => out.neu.includes(k));
+  out.gesehen.frei = strList(ge?.frei, (s) => /^(turm|karte|modus|held):[A-Za-z0-9]+$/.test(s)).filter((k) => out.neu.includes(k));
   out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;
 }
@@ -229,6 +239,15 @@ export class ProfileStore {
 
   isNew(kind: UnlockKind, id: string): boolean { return this.p.neu.includes(unlockKey(kind, id)); }
 
+  /** Held für die nächste Partie. Ein noch gesperrter (z. B. nach einem Import) fällt auf den ersten zurück. */
+  get held(): string { return this.table.some((u) => u.kind === "held" && u.id === this.p.held) && this.isUnlocked("held", this.p.held) ? this.p.held : "H01"; }
+  waehleHeld(id: string): boolean {
+    if (!this.table.some((u) => u.kind === "held" && u.id === id) || !this.isUnlocked("held", id)) return false;
+    if (this.p.held !== id) { this.p = { ...this.p, held: id }; this.save(); }
+    this.markUsed("held", id);
+    return true;
+  }
+
   /** XP im aktuellen Level (oder in der Meisterstufe): Stand, Ziel und Anteil für den Balken. */
   get xpStand(): { xp: number; ziel: number; k: number; meister: boolean } {
     const meister = this.p.level >= this.pr.maxLevel, ziel = meister ? xpPerMaster(this.pr) : xpForLevel(this.pr, this.p.level);
@@ -283,7 +302,7 @@ export class ProfileStore {
   get buchNeu(): boolean { return buchEintraege(this.p) > this.p.gesehen.buch; }
 
   /** Neuer Turm, neue Karte oder neuer Modus, den der Spieler noch nicht in Leiste oder Kartenwahl gesehen hat? */
-  get freiNeu(): boolean { return this.p.neu.some((k) => !this.p.gesehen.frei.includes(k)); }
+  get freiNeu(): boolean { return this.p.neu.some((k) => !k.startsWith("held:") && !this.p.gesehen.frei.includes(k)); }
 
   private merkeGesehen(teil: Partial<Profile["gesehen"]>): void {
     this.p = { ...this.p, gesehen: { ...this.p.gesehen, ...teil } };
@@ -363,7 +382,7 @@ export class ProfileStore {
     st.spielzeit += Math.max(0, Math.round(m.dauer));
     st.bosseBesiegt += m.bosseBesiegt.length;
     st.besteRunde = Math.max(st.besteRunde, Math.floor(m.erreicht));
-    for (const [id, n] of Object.entries(m.gebaut)) if (n > 0) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
+    for (const [id, n] of Object.entries(m.gebaut)) if (n > 0 && /^T/.test(id)) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
     st.kartenNutzung[m.mapId] = (st.kartenNutzung[m.mapId] || 0) + 1;
     if (!p.erstesSpiel) p.erstesSpiel = now.toISOString();
     for (const b of m.bosseBesiegt) if (/^B\d$/.test(b) && !p.werkbuch.bosse.includes(b)) p.werkbuch.bosse.push(b);
@@ -371,6 +390,38 @@ export class ProfileStore {
     this.p = p;
     this.save();
     return { xp, stufen, neuesSiegel };
+  }
+
+  // ---------- Tagesgeschenk ----------
+
+  /** Tag des Geschenks, das als Nächstes dran ist (0 bis 4). Verpasste Tage ändern daran nichts. */
+  get geschenkTag(): number { return this.p.geschenk.nr % this.pr.tagesgeschenk.tage.length; }
+  /** Ein Geschenk je Kalendertag. Liegt das letzte weit in der Zukunft (Uhr war verstellt), gilt es nicht. */
+  geschenkBereit(now = new Date()): boolean {
+    const l = this.p.geschenk.letztes, heute = ortsdatum(now);
+    return !this.readonly && (l < heute || l > ortsdatum(new Date(now.getTime() + 2 * 864e5)));
+  }
+  get startBananen(): number { return this.p.geschenk.bananen; }
+  /** Abholen: XP sofort, Bananen warten auf die nächste Solo-Partie. Null, wenn heute schon geholt. */
+  holeGeschenk(now = new Date()): { tag: number; xp: number; bananen: number; stufen: XpResult } | null {
+    if (!this.geschenkBereit(now)) return null;
+    const G = this.pr.tagesgeschenk, tag = this.geschenkTag, { xp, bananen } = G.tage[tag];
+    const stufen = this.buche(xp), p = this.p;
+    this.p = { ...p, geschenk: { nr: p.geschenk.nr + 1, letztes: ortsdatum(now), bananen: Math.min(G.hoechstens, p.geschenk.bananen + bananen) } };
+    this.save();
+    return { tag, xp, bananen, stufen };
+  }
+  /** Die Startbananen sind in einer Partie gelandet (−n) oder kommen nach einem Neustart vor Runde 1 zurück (+n). */
+  aendereStartBananen(n: number): void {
+    const g = this.p.geschenk;
+    this.p = { ...this.p, geschenk: { ...g, bananen: Math.max(0, Math.min(this.pr.tagesgeschenk.hoechstens, g.bananen + n)) } };
+    this.save();
+  }
+  private buche(xp: number): XpResult {
+    const stufen = addXp(this.pr, this.table, this.levelState, xp), neu = [...this.p.neu];
+    for (const s of stufen.schritte) for (const u of s.unlocks) { const k = unlockKey(u.kind, u.id); if (!neu.includes(k)) neu.push(k); }
+    this.p = { ...this.p, level: stufen.nachher.level, xp: stufen.nachher.xp, meister: stufen.nachher.meister, neu };
+    return stufen;
   }
 
   /** Entwicklermenü (11.6): Level direkt setzen. Neue Freischaltungen bekommen „NEU“. */

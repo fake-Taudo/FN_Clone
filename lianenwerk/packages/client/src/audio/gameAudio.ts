@@ -185,7 +185,13 @@ export class GameAudio {
       }
       case "ability": {
         const t = tw(ev.tower);
-        if (t) audio.play(`faehigkeit_${t.typ}`, this.towerOpts(t));
+        // Die zweite Fähigkeit eines Helden klingt eine Quarte höher
+        if (t) audio.play(`faehigkeit_${t.typ}`, this.towerOpts(t, ev.nr ? { pitch: 4 / 3 } : {}));
+        break;
+      }
+      case "heldStufe": {
+        const t = tw(ev.tower);
+        if (t) audio.play("turm_upgrade", this.towerOpts(t, { param: Math.ceil(ev.stufe / 2) }));
         break;
       }
       case "clearStart": audio.play("hindernis_start"); break;

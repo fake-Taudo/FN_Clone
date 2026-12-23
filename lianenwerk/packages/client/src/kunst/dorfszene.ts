@@ -4,11 +4,13 @@ import { h, neuStarten } from "../ui/dom";
 import { bildAdresse } from "./stil";
 import * as D from "./dorf";
 
-type Format = "quer" | "hoch" | "schmal";
+type Format = "quer" | "flach" | "hoch" | "schmal";
 type Platz = [x: number, y: number, mass: number];
 /** Mittelpunkt, Fußhöhe und Größe je Format. */
 const PLAETZE: Record<Format, Record<"huette" | "baum" | "muehle" | "truhe" | "ranka" | "fels", Platz> & { palmen: [number, number, number, number][]; breite: number; heben: number }> = {
   quer: { breite: 1780, heben: 0, huette: [500, 868, 0.94], baum: [1000, 916, 0.82], muehle: [1508, 866, 0.82], truhe: [208, 1000, 0.86], ranka: [1800, 1006, 0.84], fels: [-20, 900, 0.8], palmen: [[258, 850, 1, 0], [1770, 846, 1.06, 1], [2060, 880, 0.94, 0], [-180, 880, 1.04, 1]] },
+  // Handy quer: Die Menüknöpfe reichen bis ins Dorf, darum steht die Truhe weiter hinten links
+  flach: { breite: 1780, heben: 0, huette: [500, 868, 0.94], baum: [1000, 916, 0.82], muehle: [1508, 866, 0.82], truhe: [-70, 896, 0.98], ranka: [1800, 1006, 0.84], fels: [2300, 900, 0.8], palmen: [[258, 850, 1, 0], [1770, 846, 1.06, 1], [2060, 880, 0.94, 0], [-180, 880, 1.04, 1]] },
   hoch: { breite: 1040, heben: 0, huette: [690, 852, 0.74], baum: [1000, 930, 0.84], muehle: [1326, 850, 0.72], truhe: [590, 1000, 0.7], ranka: [1412, 1010, 0.74], fels: [330, 880, 0.7], palmen: [[520, 836, 0.84, 1], [1490, 836, 0.88, 0], [180, 860, 0.9, 0], [1830, 870, 0.9, 1]] },
   schmal: { breite: 800, heben: 150, huette: [742, 838, 0.56], baum: [1000, 916, 0.74], muehle: [1270, 838, 0.58], truhe: [700, 1000, 0.62], ranka: [1300, 1010, 0.72], fels: [560, 860, 0.5], palmen: [[634, 826, 0.66, 1], [1384, 826, 0.68, 0], [440, 850, 0.8, 0], [1560, 850, 0.8, 1]] },
 };
@@ -46,7 +48,7 @@ export class Dorf {
   }
 
   groesse(b: number, hoehe: number): void {
-    const format: Format = b > hoehe * 1.12 ? "quer" : b < 700 ? "schmal" : "hoch", P = PLAETZE[format];
+    const format: Format = b > hoehe * 1.9 ? "flach" : b > hoehe * 1.12 ? "quer" : b < 700 ? "schmal" : "hoch", P = PLAETZE[format];
     const e = Math.min(hoehe / 1290, b / P.breite), rest = hoehe - 1290 * e, heben = Math.min(P.heben * e, rest);
     this.el.style.setProperty("--e", e.toFixed(4) + "px");
     this.el.style.setProperty("--oben", (rest - heben).toFixed(1) + "px");

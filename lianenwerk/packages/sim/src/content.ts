@@ -1,5 +1,5 @@
 // Bündelt alle Spieldaten mit Nachschlage-Tabellen. Daten kommen aus data/*.json.
-import type { AuraDef, BalanceFile, BananenFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
+import type { AuraDef, BalanceFile, BananenFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, HeldenRegeln, HeldRoh, HeroesFile, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
 
 /** Gemeinsame Sicht auf Rostlinge, Wächter und Bosse. */
 export interface UnitDef {
@@ -36,7 +36,11 @@ export interface Content {
   mode: Map<string, ModeDef>;
   mapDifficulty: Map<string, MapDifficultyDef>;
   towers: TowerDef[];
+  /** Alle Türme und Helden nach Id. */
   tower: Map<string, TowerDef>;
+  /** Helden in der Form eines Turms (höchstens einer je Spieler). Nicht in `towers`. */
+  helden: TowerDef[];
+  heldenRegeln: HeldenRegeln;
   maps: MapDef[];
   map: Map<string, MapDef>;
   /** Index jedes Rostling-, Wächter- und Boss-Typs für kompakte Snapshots. */
@@ -46,7 +50,22 @@ export interface Content {
   unitList: UnitDef[];
 }
 
-export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; enemies: EnemiesFile; modes: ModesFile; towers: TowersFile; maps: MapDef[] }): Content {
+/** Ein Held spielt sich wie ein Turm mit einem einzigen Pfad: Stufe 2 bis 10 liegen in `pfade.A`. */
+function heldAlsTurm(h: HeldRoh): TowerDef {
+  const { stufen, titel, faehigkeiten, ...rest } = h;
+  return {
+    ...rest,
+    pfadFaktor: { A: 1, B: 1, C: 1 },
+    pfadNamen: { A: h.name, B: "", C: "" },
+    pfade: { A: stufen.map((s, i) => ({ id: `${h.id}S${i + 2}`, name: s.name, text: s.text, icon: s.icon, sound: "", effekte: s.effekte })), B: [], C: [] },
+    aktiv: { ...faehigkeiten[0], beschreibungsPfad: "A" },
+    held: { titel, faehigkeiten },
+  };
+}
+const OHNE_HELDEN: HeroesFile = { regeln: { xpProRunde: { basis: 0, linear: 0 }, stufenXp: [], preisJeXp: 1 }, helden: [] };
+
+export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; enemies: EnemiesFile; modes: ModesFile; towers: TowersFile; maps: MapDef[]; helden?: HeroesFile }): Content {
+  const H = src.helden ?? OHNE_HELDEN, helden = H.helden.map(heldAlsTurm);
   const unitIds = [
     ...src.enemies.rostlinge.map((e) => e.id),
     ...src.enemies.waechter.map((e) => e.id),
@@ -72,7 +91,9 @@ export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; 
     mode: new Map(src.modes.modi.map((m) => [m.id, m])),
     mapDifficulty: new Map(src.modes.kartenSchwierigkeit.map((m) => [m.id, m])),
     towers: src.towers.tuerme,
-    tower: new Map(src.towers.tuerme.map((t) => [t.id, t])),
+    tower: new Map([...src.towers.tuerme, ...helden].map((t) => [t.id, t])),
+    helden,
+    heldenRegeln: H.regeln,
     maps: src.maps,
     map: new Map(src.maps.map((m) => [m.id, m])),
     unitIndex: new Map(unitIds.map((id, i) => [id, i])),

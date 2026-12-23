@@ -271,14 +271,36 @@ const TOWER_SHOT: Record<string, Fn> = {
 
 export const TOWER_IDS = Object.keys(TOWER_SHOT);
 
+/** Helden: eigene Schussklänge, etwas voller als die Türme. */
+const HELD_SHOT: Record<string, Fn> = {
+  // Ambra: warmer Glockenton mit Funkeln
+  H01: (s, o, t, p) => {
+    s.tone(o, t, { wave: "triangle", f: 740 * p.pitch, f2: 988 * p.pitch, glide: 0.05, dur: 0.2, a: 0.002, d: 0.19, peak: 0.22 });
+    return s.tone(o, t + 0.03, { f: 1976 * p.pitch, dur: 0.16, a: 0.002, d: 0.155, peak: 0.07 });
+  },
+  // Bronja: Stahlfaust auf Boden, dumpf mit kurzem Klirren
+  H02: (s, o, t, p) => {
+    s.tone(o, t, { f: 130 * p.pitch, f2: 48 * p.pitch, glide: 0.09, dur: 0.24, a: 0.001, d: 0.23, peak: 0.5 });
+    s.hiss(o, t, { type: "lowpass", f: 1400, f2: 300, q: 0.7, dur: 0.12, a: 0.001, d: 0.115, peak: 0.2 });
+    return s.tone(o, t + 0.01, { wave: "square", f: 1180 * p.pitch, dur: 0.09, a: 0.001, d: 0.085, peak: 0.035 });
+  },
+  // Lunis: leiser, gläserner Nachtton, der nach oben schwebt
+  H03: (s, o, t, p) => {
+    s.tone(o, t, { f: 523 * p.pitch, f2: 698 * p.pitch, glide: 0.16, dur: 0.3, a: 0.02, d: 0.27, peak: 0.2 });
+    return s.tone(o, t + 0.05, { f: 1397 * p.pitch, dur: 0.3, a: 0.01, d: 0.28, peak: 0.06 });
+  },
+};
+export const HELD_IDS = Object.keys(HELD_SHOT);
+const SCHUSS: Record<string, Fn> = { ...TOWER_SHOT, ...HELD_SHOT };
+
 /** Grundton der Fähigkeit je Turm (Index), damit jede anders klingt. */
 function towerPitch(i: number): number {
   return 220 * Math.pow(2, ((i * 5) % 12) / 12);
 }
 
 const TOWERS: Record<string, SfxDef> = {};
-TOWER_IDS.forEach((id, i) => {
-  TOWERS[`turm_${id}`] = fx(0.6, TOWER_SHOT[id], { group: `turm_${id}`, gain: 0.9 });
+[...TOWER_IDS, ...HELD_IDS].forEach((id, i) => {
+  TOWERS[`turm_${id}`] = fx(0.6, SCHUSS[id], { group: `turm_${id}`, gain: 0.9 });
   // Fähigkeit Anfang: Kraft-Anstieg + dreimal der eigene Klang
   TOWERS[`faehigkeit_${id}`] = fx(1.1, (s, o, t, p) => {
     const f0 = towerPitch(i) * p.pitch;
@@ -287,7 +309,7 @@ TOWER_IDS.forEach((id, i) => {
     lp.frequency.exponentialRampToValueAtTime(4000, t + 0.45);
     s.tone(lp, t, { wave: "sawtooth", f: f0, f2: f0 * 2, glide: 0.45, dur: 0.5, a: 0.02, d: 0.45, peak: 0.16 });
     let end = t;
-    for (let k = 0; k < 3; k++) end = Math.max(end, TOWER_SHOT[id](s, o, t + 0.4 + k * 0.12, { ...p, pitch: p.pitch * (1 + k * 0.12) }));
+    for (let k = 0; k < 3; k++) end = Math.max(end, SCHUSS[id](s, o, t + 0.4 + k * 0.12, { ...p, pitch: p.pitch * (1 + k * 0.12) }));
     return end;
   }, { prio: PRIO.wichtig, group: "faehigkeit" });
   // Fähigkeit Ende: absinkender Ton + leiser Nachklang

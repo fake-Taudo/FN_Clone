@@ -142,6 +142,8 @@ export interface Ausbau { A: number; B: number; C: number; icons: Partial<Record
 /** Ausbau aus den gekauften Stufen eines Turms; ohne Upgrades undefined. */
 export function ausbauVon(def: TowerDef, l?: Record<PathId, number>): Ausbau | undefined {
   if (!l || l.A + l.B + l.C === 0) return undefined;
+  // Helden wachsen alle zwei Stufen ein Stück; der Strahlenkranz kommt mit Stufe 10
+  if (def.held) { const A = l.A >= def.pfade.A.length ? 5 : Math.min(4, l.A >> 1); return A ? { A, B: 0, C: 0, icons: {} } : undefined; }
   const sym = (p: PathId) => def.pfade[p][l[p] - 1]?.icon;
   return { A: l.A, B: l.B, C: l.C, icons: { A: sym("A"), B: sym("B"), C: sym("C") } };
 }

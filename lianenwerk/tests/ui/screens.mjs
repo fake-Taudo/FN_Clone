@@ -3,7 +3,7 @@
 //
 //   node tests/ui/screens.mjs --out vorher|nachher [--build] [--messen] [--vp ipad-hoch-safari,desktop-1440] [--nur menue,partie,…] [--scale 2] [--ohne-bilder]
 //
-// Blöcke: menue, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
+// Blöcke: menue, neu, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
 // Bricht mit Code 1 ab, wenn die Konsole Fehler zeigt oder ein Bild nicht zustande kommt.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,6 +63,21 @@ async function viewport(browser, base, vp) {
     void v;
     await ctx.close();
   });
+  if (OUT_NEU) await block("neu", async () => {
+    // Upgrade-Baum, Helden, Tagesgeschenk und Helden-Panel, mit einem Profil, das noch etwas zu lernen hat
+    const { ctx, page, v } = await neueSeite(browser, vp, "neu", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T02: 90 }, turmStufen: { T01: [3, 2, 1] } }), SCALE);
+    const los = async () => { await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(500); };
+    await los(); await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tg-karte"); await page.waitForTimeout(400); await shot(page, "01b-tagesgeschenk");
+    await druck(page, v, ".tg-karte .big-btn"); await page.waitForTimeout(600); await shot(page, "01c-tagesgeschenk-geholt");
+    await los(); await druck(page, v, ".mm-affen"); await page.waitForSelector(".baum-screen"); await page.waitForTimeout(400); await shot(page, "01d-upgrade-baum");
+    await los(); await druck(page, v, ".mm-helden"); await page.waitForSelector(".helden-screen"); await page.waitForTimeout(400); await shot(page, "01e-helden");
+    await druck(page, v, ".bm-pfeil.links"); await page.waitForTimeout(300); await shot(page, "01f-held-gesperrt");
+    await partie(page, base, { frei: false }); await dbg(page, "1000", 6);
+    await waehle(page, await setze(page, "g")); await page.waitForTimeout(400); await shot(page, "06h-held");
+    for (let i = 0; i < 6; i++) { await page.keyboard.press("z"); await page.waitForTimeout(120); }
+    await page.waitForTimeout(400); await shot(page, "06i-held-stufe-7");
+    await ctx.close();
+  });
   await block("karten", async () => {
     const { ctx, page, v } = await neueSeite(browser, vp, "karten", log, testprofil(), SCALE);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(500);
@@ -79,7 +94,7 @@ async function viewport(browser, base, vp) {
     await partie(page, base);
     await shot(page, "05-partie-vor-start");
     if (await gesperrt(page)) { await ctx.close(); return; }
-    if (!v.touch) { await page.locator(".bb-item").nth(1).hover(); await page.waitForTimeout(500); await shot(page, "05b-kurzinfo"); }
+    if (!v.touch) { await page.locator(".bb-item:not(.held)").nth(1).hover(); await page.waitForTimeout(500); await shot(page, "05b-kurzinfo"); }
     // Platzieren: gültig und ungültig
     const [gx, gy] = await cellToClient(page, 14, 11), [ux, uy] = await cellToClient(page, 12, 4.2);
     await page.keyboard.press("q"); await page.mouse.move(gx, gy); await page.mouse.move(gx + 2, gy); await shot(page, "07-platzieren-gueltig");

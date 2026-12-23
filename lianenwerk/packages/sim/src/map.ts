@@ -45,7 +45,7 @@ export function effectCycle(e: MapEffectDef, mapT: number): CycleState | null {
   return tm ? cycleAt(mapT, tm.zyklus, tm.dauer, tm.vor, tm.nach) : null;
 }
 
-export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasser", "land", "herzbaum", "kerne", "gelaende", "max"] as const;
+export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasser", "land", "herzbaum", "kerne", "gelaende", "max", "held"] as const;
 export type PlaceReason = (typeof PLACE_REASONS)[number];
 
 

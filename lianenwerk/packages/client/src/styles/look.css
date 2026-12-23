@@ -33,3 +33,18 @@
 .go-btn.fight { background: linear-gradient(#FFD25C, var(--k-gelb) 48%, var(--k-gelb-tief)); }
 .auto-btn { color: #fff; border: 4px solid var(--k-kontur); border-radius: 15px; background: linear-gradient(#B98448, #8E5E2C); box-shadow: inset 0 0 0 3px var(--k-holz-hell), 0 5px 0 rgba(44,20,7,.55); } .auto-btn.on { background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 5px 0 rgba(44,20,7,.55); }
 .abil { border: 4px solid var(--k-kontur); background: linear-gradient(var(--k-blau-hell), var(--k-blau)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(30,12,4,.4); } .abil > img.affe { width: 88%; height: 88%; object-fit: contain; display: block; pointer-events: none; }
+
+/* ---------- Helden in Leiste und Panel ---------- */
+.bb-item.held { background: linear-gradient(#FFF0A8, #FFC83A 50%, #FF9F2B); } .bb-item.held.poor { background: linear-gradient(#CDBE96, #A58E5E); } .bb-item.held .bb-max { left: 1px; right: auto; top: 0; padding: 0; background: none; border: 0; box-shadow: none; } .bb-item.held .bb-max .ic { width: 28px; height: 28px; display: block; }
+.bb-item.held.da .bb-price { visibility: hidden; } .bb-item.held.da > img.affe { opacity: .8; }
+.tp-titel { font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--k-kontur); }
+.tpanel:not(.sheet) .tp-held { flex: 0 0 auto; } .tp-held { gap: 8px; margin: 0 3px; }
+.th-stand { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 14px; background: rgba(122,74,34,.34); box-shadow: inset 0 3px 5px rgba(60,28,8,.35), 0 2px 0 rgba(255,255,255,.28); } .th-stand .stern { width: 66px; height: 66px; } .th-stand .stern b { font-size: 25px; } .th-stand > div { display: grid; gap: 4px; } .th-stand > div > b { font: 400 19px/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; }
+.th-stand .balken { width: 100%; }
+.tp-up.th-kauf { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 76px; padding: 6px 12px 6px 8px; text-align: left; border: 4px solid var(--k-kontur); border-radius: 16px; background: linear-gradient(var(--k-gruen-hell), var(--k-gruen) 48%, var(--k-gruen-tief)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(44,20,7,.5); }
+.tp-up.th-kauf.poor { background: linear-gradient(#B9A08A, #8F755E); } .tp-up.th-kauf::before { display: none; } .th-ic .ic { width: 58px; height: 58px; display: block; } .th-wort { display: grid; gap: 2px; } .th-wort small { font-size: 15px; font-weight: 700; line-height: 1; text-shadow: 0 1px 0 rgba(20,60,10,.7); } .tp-up.th-kauf .tp-up-name { font-size: 18px; line-height: 1.05; text-align: left; }
+.th-text { margin: 0 4px; font-size: var(--t-m); font-weight: 600; line-height: 1.25; color: var(--k-kontur); }
+.tp-abil.locked { background: linear-gradient(#A9B6C2, #7F8E9C); box-shadow: inset 0 0 0 3px #CDD6DE, 0 4px 0 rgba(44,20,7,.5); } .tp-abil.locked .ic { filter: grayscale(.8); }
+.sheet .tp-body > .tp-held { justify-content: flex-start; gap: 14px; } .sheet .th-text { font-size: 19px; } .lay-K .tp-titel { display: none; }
+/* Fähigkeiten eines Helden: goldener Knopf mit dem Zeichen der Fähigkeit statt des Porträts */
+.abil.held { background: linear-gradient(#FFF0A8, #FFC83A 50%, #FF9F2B); } .abil.held > img { visibility: hidden; } .abil.held .ab-art { inset: 5px; width: auto; height: auto; padding: 0; background: none; border: 0; box-shadow: none; } .abil.held .ab-art .ic { width: 100%; height: 100%; }

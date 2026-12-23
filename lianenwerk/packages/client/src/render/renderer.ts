@@ -656,9 +656,9 @@ export class Renderer {
   }
 
   private lookDefs: (TowerDef | undefined)[] = [];
-  /** Turm-Definition zu einer Geschoss-Optik (Turmnummer). */
+  /** Turm-Definition zu einer Geschoss-Optik (Turmnummer, Helden ab 101). */
   private lookDef(look: number): TowerDef | undefined {
-    if (!(look in this.lookDefs)) this.lookDefs[look] = this.c.tower.get("T" + String(look).padStart(2, "0"));
+    if (!(look in this.lookDefs)) this.lookDefs[look] = this.c.tower.get((look > 100 ? "H" : "T") + String(look % 100).padStart(2, "0"));
     return this.lookDefs[look];
   }
 

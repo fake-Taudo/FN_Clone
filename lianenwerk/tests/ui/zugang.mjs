@@ -156,7 +156,7 @@ export async function ziehen(browser, base, log, pruefe) {
   await partie(page, base);
   const cdp = await ctx.newCDPSession(page);
   const finger = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
-  const kachel = async (n) => { const r = await page.locator(".bb-item").nth(n).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  const kachel = async (n) => { const r = await page.locator(".bb-item:not(.held)").nth(n).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const rolle = () => page.$eval(".bb-list", (e) => e.scrollLeft);
   const [sx, sy] = await kachel(4), s0 = await rolle(), k0 = await kerne(page);
   await finger("touchStart", sx, sy);

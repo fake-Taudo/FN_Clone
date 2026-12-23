@@ -26,6 +26,7 @@ export function fmtDuration(sec: number): string {
 /** Text zu einer Freischaltung („Turm Wurzel-Orang-Utan“). */
 export function unlockLabel(c: Content, u: Unlock): string {
   if (u.kind === "turm") return "Turm " + (c.tower.get(u.id)?.name || u.id);
+  if (u.kind === "held") return "Held " + (c.tower.get(u.id)?.name || u.id);
   if (u.kind === "karte") return "Karte " + (c.map.get(u.id)?.name || u.id);
   return "Modus " + (c.mode.get(u.id)?.name || u.id);
 }
@@ -87,7 +88,7 @@ export class ProfileScreen {
     const nx = nextUnlock(profile.table, p.level);
     if (nx) {
       const alle = profile.table.filter((u) => u.level === nx.level);
-      const pic = nx.kind === "turm" ? h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } }) : h("span", { class: "frei-glyph", html: icon(nx.kind === "karte" ? "karte" : "flagge") });
+      const pic = nx.kind === "turm" || nx.kind === "held" ? h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } }) : h("span", { class: "frei-glyph", html: icon(nx.kind === "karte" ? "karte" : "flagge") });
       b.append(h("section", { class: "pf-next" }, pic, h("div", {}, h("small", { text: T.naechste }), h("p", {}, h("b", { text: fill(T.aufLevel, { n: nx.level }) + ": " }), alle.map((u) => unlockLabel(this.c, u)).join(", ")))));
     } else b.append(h("section", { class: "pf-next" }, h("p", { text: T.alles })));
 

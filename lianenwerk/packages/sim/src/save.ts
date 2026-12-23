@@ -12,6 +12,7 @@ import { applyMapBonus } from "./mapFx";
 import { newStats, type MatchStats } from "./stats";
 import { targetModesFor } from "./towerAI";
 import { computeStats } from "./towerStats";
+import { heldVon, setzeHeldXp } from "./helden";
 import type { DamageType } from "./types";
 
 export const SAVE_VERSION = 2;
@@ -29,6 +30,8 @@ export interface SaveTower {
   gift?: true;
   /** Nur Bananenplantage. */
   farm?: SaveFarm;
+  /** Nur Helden: XP dieser Partie und Abklingzeit der zweiten Fähigkeit. */
+  held?: { xp: number; cd2: number };
 }
 
 export interface SaveMine {
@@ -38,7 +41,7 @@ export interface SaveMine {
 export interface SaveState {
   schemaVersion: number;
   opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt" };
-  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number }[];
+  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number }[];
   round: number;
   lives: number;
   tick: number;
@@ -69,7 +72,7 @@ export function captureState(g: Game): SaveState | null {
   return {
     schemaVersion: SAVE_VERSION,
     opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute },
-    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}) })),
     round: g.round,
     lives: g.lives,
     tick: g.tickCount,
@@ -81,6 +84,7 @@ export function captureState(g: Game): SaveState | null {
       schaden: Math.round(t.counters.schaden), huellen: t.counters.huellen, kerne: t.counters.kerne, shots: t.shots,
       ...(t.abilityGift ? { gift: true as const } : {}),
       ...(t.farm ? { farm: { ...t.farm, rng: t.farm.rng.state } } : {}),
+      ...(t.def.held ? { held: { xp: t.heldXp, cd2: Math.round(t.abilityCd2 * 100) / 100 } } : {}),
     })),
     mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t })),
     fxT: g.fx.t,
@@ -115,6 +119,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     const sp = s.players[i];
     p.kerne = num(sp.kerne) ? Math.max(0, Math.floor(sp.kerne)) : 0;
     p.verdient = num(sp.verdient) ? Math.max(0, Math.floor(sp.verdient)) : 0;
+    if (num(sp.heldXp) && sp.heldXp > 0) p.heldXp = Math.floor(sp.heldXp);
     p.ausgegeben = num(sp.ausgegeben) ? Math.max(0, Math.floor(sp.ausgegeben)) : 0;
   });
   const obstacles = new Set(g.map.def.hindernisse.map((h) => h.id));
@@ -126,7 +131,8 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     if (!num(st.id) || ids.has(st.id) || !num(st.x) || !num(st.y) || st.x < 0 || st.y < 0 || st.x > 32 || st.y > 18) throw new SaveError("Ungültiger Turm.");
     const [A, B, C] = Array.isArray(st.levels) ? st.levels : [];
     const levels = { A: 0, B: 0, C: 0 };
-    for (const [path, n] of [["A", A], ["B", B], ["C", C]] as const) {
+    // Helden steigen über ihre XP auf (unten), nicht über Pfade
+    if (!def.held) for (const [path, n] of [["A", A], ["B", B], ["C", C]] as const) {
       if (!num(n) || n < 0 || n > 5) throw new SaveError("Ungültige Stufe.");
       for (let k = 0; k < n; k++) {
         const ok = canUpgradePath(levels, path);
@@ -134,6 +140,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
         levels[path]++;
       }
     }
+    if (def.held && heldVon(g, st.owner)) throw new SaveError("Mehr als ein Held.");
     if (!g.players.some((p) => p.id === st.owner)) throw new SaveError("Unbekannter Besitzer.");
     ids.add(st.id);
     const t = new Tower();
@@ -155,6 +162,10 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.shots = num(st.shots) ? st.shots : 0;
     t.placedTick = g.tickCount;
     t.cooldown = 0.25;
+    if (def.held) {
+      setzeHeldXp(g, t, num(st.held?.xp) ? Math.max(0, Math.floor(st.held.xp)) : 0, true);
+      t.abilityCd2 = num(st.held?.cd2) ? Math.max(0, st.held.cd2) : 0;
+    }
     applyMapBonus(g, t);
     initFarm(g, t);
     if (t.farm && st.farm) {

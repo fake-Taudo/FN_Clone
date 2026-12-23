@@ -320,6 +320,9 @@ export class Tower {
   targetId = 0;
   abilityCd = 0;
   abilityT = 0;
+  /** Helden: Abklingzeit der zweiten Fähigkeit und gesammelte XP dieser Partie. */
+  abilityCd2 = 0;
+  heldXp = 0;
   stunT = 0;
   /** Gesamtzahl abgefeuerter Salven (für „jeder N-te Schuss“). */
   shots = 0;
@@ -382,7 +385,9 @@ export class Tower {
 
   /** Tutorial (17.1): Fähigkeit vorab geschenkt. */
   abilityGift = false;
-  get abilityUnlocked(): boolean { return this.abilityGift || this.levels.A >= 4 || this.levels.B >= 4 || this.levels.C >= 4; }
+  /** Stufe eines Helden (1 bis 10); bei Türmen ohne Bedeutung. */
+  get heldStufe(): number { return this.levels.A + 1; }
+  get abilityUnlocked(): boolean { if (this.def.held) return this.heldStufe >= this.def.held.faehigkeiten[0].ab; return this.abilityGift || this.levels.A >= 4 || this.levels.B >= 4 || this.levels.C >= 4; }
   get mainPath(): "A" | "B" | "C" | null {
     if (this.levels.A > 2) return "A";
     if (this.levels.B > 2) return "B";

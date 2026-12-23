@@ -1,7 +1,7 @@
 // Werkbank-Level, XP und Freischaltungen (Kapitel 11). Reine Funktionen: Client (Solo) und Server (Koop) rechnen gleich.
 import type { MapDef, ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } from "./types";
 
-export type UnlockKind = "turm" | "karte" | "modus";
+export type UnlockKind = "turm" | "karte" | "modus" | "held";
 export interface Unlock { kind: UnlockKind; id: string; level: number }
 
 /** XP für den Schritt von Level L auf L+1: round(250 + 90·L + 4·L²). */
@@ -97,13 +97,14 @@ export function addXp(pr: ProgressionFile, table: Unlock[], s: LevelState, gain:
   return { vorher, nachher: { level, xp, meister }, schritte };
 }
 
-/** Alle Freischaltungen, nach Level sortiert (Türme, Karten, Modi). */
+/** Alle Freischaltungen, nach Level sortiert (Türme, Helden, Karten, Modi). */
 export function unlockTable(pr: ProgressionFile, maps: readonly MapDef[]): Unlock[] {
   const out: Unlock[] = [];
   for (const [id, level] of Object.entries(pr.turmLevel)) out.push({ kind: "turm", id, level });
   for (const m of maps) out.push({ kind: "karte", id: m.id, level: m.level });
   for (const [id, level] of Object.entries(pr.modusLevel)) out.push({ kind: "modus", id, level });
-  const order: Record<UnlockKind, number> = { turm: 0, karte: 1, modus: 2 };
+  for (const [id, level] of Object.entries(pr.heldenLevel)) out.push({ kind: "held", id, level });
+  const order: Record<UnlockKind, number> = { turm: 0, held: 1, karte: 2, modus: 3 };
   return out.sort((a, b) => a.level - b.level || order[a.kind] - order[b.kind] || a.id.localeCompare(b.id));
 }
 

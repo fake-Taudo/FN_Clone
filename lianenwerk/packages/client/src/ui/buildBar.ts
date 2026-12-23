@@ -70,8 +70,10 @@ export class BuildBar {
   active: string | null = null;
   /** Eigene Türme je Art, nur für Türme mit Höchstzahl (Plantage: „2 / 3“). */
   private counts = new Map<string, number>();
+  /** Der Held des Spielers steht schon auf dem Feld. */
+  private heldDa = false;
 
-  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN) {
+  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN, readonly held: TowerDef | null = null) {
     this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
     this.schild = h("div", { class: "bb-schild", text: T.leisteLeer, attrs: { "aria-live": "polite" } });
     this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist", "aria-label": T.leiste, "data-scroll": "" } });
@@ -88,7 +90,7 @@ export class BuildBar {
 
   get categories(): Kategorie[] { return this.cats; }
   /** Baubare Türme der aktuellen Ansicht (Tasten Q bis I wählen die ersten acht). */
-  get visible(): TowerDef[] { return this.items.map((i) => i.def); }
+  get visible(): TowerDef[] { return this.items.filter((i) => !i.def.held).map((i) => i.def); }
 
   setCategory(k: Kategorie | null): void {
     if (k !== null && !this.cats.includes(k)) return;
@@ -126,13 +128,15 @@ export class BuildBar {
     this.list.innerHTML = "";
     this.items = [];
     const a = leistenAnsicht(this.c.towers, this.cat, this.access, this.allowed);
-    a.frei.forEach((def, i) => {
+    // Der Held steht immer ganz vorn; seine Taste ist G
+    [...(this.held ? [this.held] : []), ...a.frei].forEach((def, n) => {
+      const i = this.held ? n - 1 : n;
       const price = towerPrice(def, this.mode), neu = this.access.isNew(def.id);
-      const el = h("button", { class: "bb-item" + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
+      const el = h("button", { class: "bb-item" + (def.held ? " held" : "") + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
         this.bild(def),
         h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
-        i < TASTEN.length ? h("kbd", { class: "bb-key", text: TASTEN[i] }) : null,
-        def.maxProSpieler ? h("span", { class: "bb-max" }) : null,
+        i < TASTEN.length ? h("kbd", { class: "bb-key", text: def.held ? "G" : TASTEN[i] }) : null,
+        def.maxProSpieler || def.held ? h("span", { class: "bb-max" }) : null,
         neu ? h("span", { class: "new-badge", text: T.neu }) : null,
       );
       el.addEventListener("pointerdown", (ev) => {
@@ -173,7 +177,7 @@ export class BuildBar {
   /** „Neu“ nach dem ersten Ansehen oder Bauen entfernen; frisch freigeschaltete Türme (Tutorial) ergänzen. */
   refreshBadges(): void {
     const frei = leistenAnsicht(this.c.towers, this.cat, this.access, this.allowed).frei.length;
-    if (frei !== this.items.length) { const t = this.list.scrollTop, l = this.list.scrollLeft; this.renderList(); this.list.scrollTop = t; this.list.scrollLeft = l; }
+    if (frei !== this.visible.length) { const t = this.list.scrollTop, l = this.list.scrollLeft; this.renderList(); this.list.scrollTop = t; this.list.scrollLeft = l; }
     for (const it of this.items) {
       const b = it.el.querySelector(".new-badge");
       if (b && !this.access.isNew(it.def.id)) b.remove();
@@ -182,21 +186,30 @@ export class BuildBar {
   }
 
   /** Höchstzahl erreicht (Plantage: 3 pro Spieler)? */
-  isFull(def: TowerDef): boolean { return !!def.maxProSpieler && (this.counts.get(def.id) ?? 0) >= def.maxProSpieler; }
+  isFull(def: TowerDef): boolean { return def.held ? this.heldDa : !!def.maxProSpieler && (this.counts.get(def.id) ?? 0) >= def.maxProSpieler; }
 
   /** Eigene Türme zählen (nur Arten mit Höchstzahl) und die Kacheln nachführen. */
   setCounts(own: Iterable<{ typ: string }>): void {
     const n = new Map<string, number>();
     for (const t of own) if (this.c.tower.get(t.typ)?.maxProSpieler) n.set(t.typ, (n.get(t.typ) ?? 0) + 1);
-    let same = n.size === this.counts.size;
+    let held = false;
+    for (const t of own) if (this.c.tower.get(t.typ)?.held) held = true;
+    let same = n.size === this.counts.size && held === this.heldDa;
     if (same) for (const [k, v] of n) if (this.counts.get(k) !== v) { same = false; break; }
     if (same) return;
     this.counts = n;
+    this.heldDa = held;
     this.refreshMax();
   }
 
   private refreshMax(): void {
     for (const it of this.items) {
+      if (it.def.held) {
+        it.el.querySelector(".bb-max")!.innerHTML = this.heldDa ? icon("haken") : icon("krone");
+        it.el.classList.toggle("da", this.heldDa);
+        it.el.setAttribute("aria-label", this.heldDa ? fill(T.heldSteht, { name: it.def.name }) : fill(TEXTS.ui.waehrung.preisAria, { name: it.def.name, n: it.price }));
+        continue;
+      }
       const max = it.def.maxProSpieler;
       if (!max) continue;
       const n = this.counts.get(it.def.id) ?? 0, full = n >= max;
@@ -212,7 +225,7 @@ export class BuildBar {
   update(kerne: number): void {
     if (kerne === this.lastKerne) return;
     this.lastKerne = kerne;
-    for (const it of this.items) it.el.classList.toggle("poor", kerne < it.price);
+    for (const it of this.items) it.el.classList.toggle("poor", kerne < it.price && !(it.def.held && this.heldDa));
   }
 
   setActive(id: string | null): void {

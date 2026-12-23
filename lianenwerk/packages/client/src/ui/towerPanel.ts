@@ -11,7 +11,7 @@ import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
 import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
-import { Blase, blasenText, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips } from "./komponenten";
+import { Blase, balken, blasenText, levelStern, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { PATH_VAR } from "../tokens";
 import { turmFigur } from "./sprites";
@@ -24,7 +24,10 @@ export interface PanelActions {
   upgrade(id: number, path: PathId): void;
   sell(id: number): void;
   target(id: number, mode: TargetMode): void;
-  ability(id: number): void;
+  /** nr 1: zweite Fähigkeit eines Helden. */
+  ability(id: number, nr?: number): void;
+  /** Held sofort eine Stufe weiter bringen. */
+  heldStufe?(id: number): void;
   close(): void;
   toast(text: string): void;
   /** Turm im Werkbuch nachschlagen (11.4). */
@@ -79,7 +82,7 @@ export class TowerPanel {
   breite = 380;
   /** Zuletzt gekaufter Pfad: Der neue Punkt springt auf. */
   private gekauft: PathId | null = null;
-  private abilBtn: HTMLButtonElement | null = null;
+  private abilBtns: { el: HTMLButtonElement; max: number }[] = [];
   private kerne = 0;
   /** Upgrade-Bestätigung (13.5): aus, ab Stufe 4 oder immer. Zweiter Druck (oder Doppelklick) kauft. */
   confirmMode: UpgradeConfirm = "ab4";
@@ -136,16 +139,16 @@ export class TowerPanel {
     this.render();
   }
 
-  /** Abklingkreis der Fähigkeit (jedes Frame). */
-  tickAbility(cd: number, active: number): void {
-    if (!this.abilBtn || !this.view) return;
-    const max = this.view.abilityMax || 1;
-    const k = cd > 0 ? cd / max : 0;
-    this.abilBtn.style.setProperty("--k", String(k));
-    this.abilBtn.classList.toggle("ready", cd <= 0);
-    this.abilBtn.classList.toggle("running", active > 0);
-    const lab = this.abilBtn.querySelector(".ab-cd");
-    if (lab) { const t = cd > 0 ? fill(T.sekunden, { n: Math.ceil(cd) }) : active > 0 ? T.aktiv : T.bereit; if (lab.textContent !== t) lab.textContent = t; }
+  /** Abklingkreis der Fähigkeiten (jedes Frame); `cd2` nur bei Helden. */
+  tickAbility(cd: number, active: number, cd2 = 0): void {
+    this.abilBtns.forEach(({ el, max }, nr) => {
+      const rest = nr ? cd2 : cd, laeuft = !nr && active > 0;
+      el.style.setProperty("--k", String(rest > 0 ? rest / max : 0));
+      el.classList.toggle("ready", rest <= 0);
+      el.classList.toggle("running", laeuft);
+      const lab = el.querySelector(".ab-cd"), t = rest > 0 ? fill(T.sekunden, { n: Math.ceil(rest) }) : laeuft ? T.aktiv : T.bereit;
+      if (lab && lab.textContent !== t) lab.textContent = t;
+    });
   }
 
   /** Plantage: „Nächste Banane in 6 s“ mit Fortschrittsring (jedes Frame). `uhr` = Karten-Uhr, null außerhalb der Runde. */
@@ -205,7 +208,7 @@ export class TowerPanel {
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
     const co = this.coop;
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0, this.xp ? [this.xp.turmXp(def.id), PATHS.map((p) => this.fehlt(p))] : 0]);
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0, this.xp && !v.held ? [this.xp.turmXp(def.id), PATHS.map((p) => this.fehlt(p))] : 0, v.held ? [v.held, this.kerne >= (v.held.preis ?? 0)] : 0]);
     if (key === this.key) { this.farmNumbers(v); this.zahlen(v); return; }
     this.key = key;
     this.farmEl = null;
@@ -217,13 +220,13 @@ export class TowerPanel {
     const zahl = (k: "huellen" | "schaden" | "kerne") => { const wert = fmtInt(v.counters[k]), el = h("b", { text: wert }); this.statEl.push({ k, el, wert }); return el; };
     const zaehler = h("div", { class: "tp-zaehler", title: v.farm ? TEXTS.ui.plantage.summe : T.schichtenTitel, html: icon(v.farm ? "banane" : "schichten") + `<span class="sr-only">${v.farm ? TEXTS.ui.plantage.summe : T.schichten}</span>` });
     // XP nur, solange dieser Turm noch etwas zu lernen hat
-    const xpChip = this.xp && PATHS.some((p) => this.xp!.fehltXp(def, p, 5) > 0) ? h("b", { class: "tp-xp", text: fill(T.xp, { n: fmtInt(this.xp.turmXp(def.id)) }), title: fill(T.xpTitel, { name: def.name }) }) : null;
+    const xpChip = v.held ? h("small", { class: "tp-titel", text: def.held!.titel }) : this.xp && PATHS.some((p) => this.xp!.fehltXp(def, p, 5) > 0) ? h("b", { class: "tp-xp", text: fill(T.xp, { n: fmtInt(this.xp.turmXp(def.id)) }), title: fill(T.xpTitel, { name: def.name }) }) : null;
     b.append(h("header", { class: "tp-head" }, h("h2", { text: def.name }), h("div", { class: "tp-kopfzeile" }, zaehler, xpChip)));
     this.el.classList.toggle("schmal", this.breite < SCHMAL);
     const mine = this.mine(v), tune = this.canTune(v);
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), T.werte);
     bild.append(turmFigur(def, v.levels), h("span", { class: "tp-bild-i", html: icon("info") }));
-    const karte = h("div", { class: "tp-karte" }, bild, this.act.book ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
+    const karte = h("div", { class: "tp-karte" }, bild, this.act.book && !v.held ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
     if (v.targetModes.length) karte.append(this.zielWahl(v, tune));
     b.append(karte, button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen));
     if (co) b.append(this.ownerLine(v, co));
@@ -232,17 +235,16 @@ export class TowerPanel {
     if (ernte) { b.append(ernte.el); zaehler.append(ernte.summe); } else zaehler.append(zahl("huellen"));
 
     // Drei Pfadzeilen: links Abzeichen und Stufen, Mitte der letzte Kauf, rechts das Kaufschild
-    const paths = h("div", { class: "tp-paths" });
-    for (const p of PATHS) paths.append(this.pfadZeile(v, def, p, tune, armedKey === "up" + p));
+    const paths = h("div", { class: "tp-paths" + (v.held ? " tp-held" : "") });
+    if (v.held) this.heldTeil(paths, v, def, v.held, mine);
+    else for (const p of PATHS) paths.append(this.pfadZeile(v, def, p, tune, armedKey === "up" + p));
     b.append(paths);
     this.gekauft = null;
 
     // Fähigkeit
-    this.abilBtn = null;
-    if (v.abilityUnlocked && mine) {
-      this.abilBtn = button("tp-abil", `<i class="ab-ring"></i>${icon(def.aktiv.icon || "faehigkeit")}<span><small>${T.faehigkeit}</small><b>${esc(def.aktiv.name)}</b></span><em class="ab-cd">${T.bereit}</em>`, () => this.act.ability(v.id), `${def.aktiv.name}: ${def.aktiv.text} (V)`);
-      b.append(this.abilBtn);
-    }
+    this.abilBtns = [];
+    if (v.held) def.held!.faehigkeiten.forEach((f, nr) => paths.append(this.faehigkeit(v, f, nr, v.held!.stufe >= f.ab && mine ? "" : fill(T.heldAb, { n: f.ab }))));
+    else if (v.abilityUnlocked && mine) b.append(this.faehigkeit(v, def.aktiv, 0));
 
     // Fuß: Verkaufswert und Verkaufen, Koop-Tasten
     const foot = h("div", { class: "tp-foot" });
@@ -267,6 +269,35 @@ export class TowerPanel {
     b.scrollTop = scroll;
     if (ernte) this.farmNumbers(v);
     if (armedKey.startsWith("up")) this.zeigePfad(armedKey.slice(2) as PathId);
+  }
+
+  /** Taste einer Fähigkeit; mit `zu` steht dort, ab wann sie kommt, und Tippen erklärt sie. */
+  private faehigkeit(v: TowerView, f: { name: string; text: string; icon?: string; abklingzeit: number }, nr: number, zu = ""): HTMLButtonElement {
+    const el = button("tp-abil" + (zu ? " locked" : ""), `<i class="ab-ring"></i>${icon(f.icon || "faehigkeit")}<span><small>${T.faehigkeit}</small><b>${esc(f.name)}</b></span><em class="ab-cd">${zu || T.bereit}</em>`,
+      () => { if (!zu) this.act.ability(v.id, nr); else if (this.blase.offen) this.blaseZu(); else this.zeigeBlase(el, blasenText(f.name, f.text, [], icon(f.icon || "faehigkeit"))); }, `${f.name}: ${f.text} (${zu || (nr ? "B" : "V")})`);
+    if (!zu) this.abilBtns.push({ el, max: (nr ? f.abklingzeit : v.abilityMax) || 1 });
+    return el;
+  }
+
+  /** Held: Stufenstern mit XP-Balken, darunter die nächste Stufe zum Sofortkauf. */
+  private heldTeil(box: HTMLElement, v: TowerView, def: TowerDef, held: NonNullable<TowerView["held"]>, mine: boolean): void {
+    const up = def.pfade.A[held.stufe - 1], voll = held.preis === null;
+    const text = voll ? T.heldMax : fill(T.heldXp, { n: fmtInt(held.xp), max: fmtInt(held.ziel) });
+    box.append(h("div", { class: "th-stand", title: fill(T.heldXpTitel, { name: def.name }) }, levelStern(held.stufe), h("div", {}, h("b", { text: fill(T.heldStufe, { n: held.stufe }) }), balken(voll ? 1 : held.xp / Math.max(1, held.ziel), text, voll ? "gold" : ""))));
+    if (!up || voll) return;
+    const arm = this.kerne < held.preis!;
+    const taste = button("tp-up th-kauf" + (mine ? (arm ? " poor" : "") : " foreign"), `<span class="th-ic">${icon(up.icon)}</span><span class="th-wort"><small>${fill(T.heldStufe, { n: held.stufe + 1 })}</small><b class="tp-up-name">${esc(up.name)}</b></span><span class="tp-up-price">${icon("banane")}<b>${fmtInt(held.preis!)}</b></span>`,
+      () => this.tryHeld(), `${fill(T.heldKauf, { name: def.name, n: held.stufe + 1 })} (Z)`);
+    box.append(taste, h("p", { class: "th-text", text: up.text }));
+  }
+
+  /** Nächste Stufe des Helden sofort kaufen (Taste Z). */
+  tryHeld(): void {
+    const v = this.view, preis = v?.held?.preis;
+    if (!v || preis === null || preis === undefined) return;
+    if (!this.mine(v)) { this.act.toast(this.notYours(v)); return; }
+    if (this.kerne < preis) { const el = this.body.querySelector<HTMLElement>(".th-kauf"); if (el) neuStarten(el, "schuettel"); }
+    this.act.heldStufe?.(v.id);
   }
 
   private zielWahl(v: TowerView, tune: boolean): HTMLElement {
@@ -416,6 +447,7 @@ export class TowerPanel {
   tryUpgrade(p: PathId, stufe: number): void {
     const v = this.view;
     if (!v) return;
+    if (v.held) { if (p === "A") this.tryHeld(); return; }
     if (!this.canTune(v)) { this.act.toast(this.notYours(v)); return; }
     const next = v.next[p];
     if (!next) return;

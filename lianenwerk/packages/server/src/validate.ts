@@ -22,7 +22,8 @@ export function validCommand(raw: unknown): Command | null {
     case "target":
       return int(c.id) && TARGETS.has(c.mode as string) && optNum(c.x) && optNum(c.y)
         ? { c: "target", p: "", id: c.id, mode: c.mode as "erster", x: c.x as number | undefined, y: c.y as number | undefined } : null;
-    case "ability": return int(c.id) && optNum(c.x) && optNum(c.y) ? { c: "ability", p: "", id: c.id, x: c.x as number | undefined, y: c.y as number | undefined } : null;
+    case "ability": return int(c.id) && optNum(c.x) && optNum(c.y) ? { c: "ability", p: "", id: c.id, x: c.x as number | undefined, y: c.y as number | undefined, ...(c.nr === 1 ? { nr: 1 } : {}) } : null;
+    case "heldStufe": return int(c.id) ? { c: "heldStufe", p: "", id: c.id } : null;
     case "clear": return str(c.obstacle, 16) ? { c: "clear", p: "", obstacle: c.obstacle } : null;
     case "start": return { c: "start", p: "" };
     case "auto": return typeof c.on === "boolean" ? { c: "auto", p: "", on: c.on } : null;

@@ -141,6 +141,10 @@ export interface ProgressionFile {
   koopFaktorProSpieler: number;
   modusLevel: Record<ModeDef["id"], number>;
   turmLevel: Record<string, number>;
+  /** Helden: frei ab diesem Level. */
+  heldenLevel: Record<string, number>;
+  /** Truhe im Dorf: fünf Tage mit steigendem Inhalt; `hoechstens` so viele Startbananen lassen sich ansparen. */
+  tagesgeschenk: { tage: { xp: number; bananen: number }[]; hoechstens: number };
   meisterTitel: string[];
 }
 
@@ -308,12 +312,36 @@ export interface TowerDef {
   pfadNamen: Record<PathId, string>;
   pfade: Record<PathId, UpgradeDef[]>;
   aktiv: AbilityDef;
+  /** Nur Helden: Stufen und beide Fähigkeiten. `pfade.A` enthält dann die Stufen 2 bis 10, B und C sind leer. */
+  held?: HeldInfo;
   look: { leitfarbe: string; zweitfarbe: string; fell: string; accessoire: string; silhouette: string };
   platzierSprueche: string[];
   verkaufSpruch: string;
 }
 
 export interface TowersFile { tuerme: TowerDef[] }
+
+// ---------- Helden ----------
+
+/** Fähigkeit eines Helden: frei ab Stufe `ab`, auf Wunsch später verstärkt. */
+export interface HeldFaehigkeit extends Omit<AbilityDef, "beschreibungsPfad"> {
+  ab: number;
+  icon: string;
+  verstaerkt?: { ab: number; text: string; wirkung: Record<string, unknown> };
+}
+export interface HeldInfo { titel: string; faehigkeiten: HeldFaehigkeit[] }
+
+export interface HeldRoh extends Omit<TowerDef, "pfade" | "pfadFaktor" | "pfadNamen" | "aktiv" | "held" | "maxProSpieler" | "upgradeKostenBasis">, HeldInfo {
+  stufen: { name: string; text: string; icon: string; effekte: EffectDef[] }[];
+}
+export interface HeldenRegeln {
+  xpProRunde: { basis: number; linear: number };
+  /** XP für den Schritt auf Stufe 2 bis 10. */
+  stufenXp: number[];
+  /** Bananen je fehlender XP, wenn eine Stufe sofort gekauft wird. */
+  preisJeXp: number;
+}
+export interface HeroesFile { regeln: HeldenRegeln; helden: HeldRoh[] }
 
 // ---------- Karten ----------
 

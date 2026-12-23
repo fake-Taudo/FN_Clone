@@ -3,7 +3,7 @@
   "$id": "progression.schema.json",
   "title": "Lianenwerk – Werkbank-Level, XP und Freischaltungen (Kapitel 11)",
   "type": "object",
-  "required": ["maxLevel", "xp", "turmXp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "modusLevel", "turmLevel", "meisterTitel"],
+  "required": ["maxLevel", "xp", "turmXp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "modusLevel", "turmLevel", "heldenLevel", "tagesgeschenk", "meisterTitel"],
   "additionalProperties": false,
   "properties": {
     "maxLevel": { "type": "integer", "minimum": 2, "maximum": 200 },
@@ -43,10 +43,20 @@
       "type": "object", "required": ["leicht", "mittel", "schwer"], "additionalProperties": false,
       "properties": { "leicht": { "type": "integer", "minimum": 1 }, "mittel": { "type": "integer", "minimum": 1 }, "schwer": { "type": "integer", "minimum": 1 } }
     },
+    "heldenLevel": {
+      "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^H\\d\\d$" }, "additionalProperties": { "type": "integer", "minimum": 1 }
+    },
     "turmLevel": {
       "type": "object",
       "propertyNames": { "pattern": "^T\\d\\d$" },
       "additionalProperties": { "type": "integer", "minimum": 1 }
+    },
+    "tagesgeschenk": {
+      "type": "object", "required": ["tage", "hoechstens"], "additionalProperties": false,
+      "properties": {
+        "tage": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "object", "required": ["xp", "bananen"], "additionalProperties": false, "properties": { "xp": { "type": "integer", "minimum": 1 }, "bananen": { "type": "integer", "minimum": 1 } } } },
+        "hoechstens": { "type": "integer", "minimum": 1 }
+      }
     },
     "meisterTitel": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 }, "uniqueItems": true }
   }

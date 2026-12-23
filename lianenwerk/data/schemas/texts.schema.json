@@ -114,7 +114,8 @@
             "meister",
             "turm",
             "karte",
-            "modus"
+            "modus",
+            "held"
           ],
           "additionalProperties": false,
           "properties": {
@@ -123,6 +124,12 @@
               "minLength": 5,
               "maxLength": 90,
               "pattern": "\\{n\\}"
+            },
+            "held": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 90,
+              "pattern": "\\{name\\}"
             },
             "turm": {
               "type": "string",

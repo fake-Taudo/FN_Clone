@@ -748,3 +748,15 @@ Außerdem:
 - **Bestandsschutz per Profil-Version 2:** Wer schon gespielt hat, behält alle Upgrades der Türme, die er bis dahin hatte. Später erreichte Türme lernen von vorn.
 - **Die Sperre sitzt im Client, nicht in der Simulation.** XP und Freischaltungen liegen nur auf dem Gerät, der Koop-Server könnte sie ohnehin nicht prüfen. Regeln, Netzprotokoll und Balance-Läufe bleiben dadurch unverändert.
 - **Neulings-Test:** `tools/balance/neuling.ts` spielt ein frisches Profil durch die ersten sechs Partien. Die Bots gewinnen mit Sperren so oft wie ohne; Stufe 3 geht in der ersten Partie um Runde 19 auf, Stufe 4 am Ende.
+
+## 2026-12-23 · Helden und Tagesgeschenk
+
+- **Ein Held ist technisch ein Turm mit Stufen statt Pfaden** (`packages/sim/src/helden.ts`, Daten in `data/heroes.json`). Setzen, Zielen, Verkaufen, Netz und Speichern laufen über denselben Weg wie bei Türmen. Neu sind nur Heldenstufen, eine zweite Fähigkeit und die Regel „einer je Spieler und Partie“.
+- **Ambra ist sofort frei, Bronja ab Level 8, Lunis ab Level 18.** Die Level liegen zwischen den Freischaltungen der Türme, damit kein Aufstieg überladen ist.
+- **Gekaufte Heldenstufen zählen nicht zum Verkaufswert.** Sonst wäre der Held ein Zwischenlager für Bananen.
+- **Netzprotokoll Version 4.** Die Schnappschüsse tragen die Ladezeit der zweiten Fähigkeit. Server und Seite müssen deshalb zusammen veröffentlicht werden.
+- **Kein Held im Tutorial.** Dort geht es um Setzen, Zielen und den ersten Ausbau.
+- **Tagesgeschenk nach dem Kalendertag des Geräts,** nicht nach 24 Stunden. Verpasste Tage setzen nichts zurück. Wer die Uhr zurückstellt, bekommt nichts doppelt; war sie einmal falsch in der Zukunft, öffnet sich die Truhe am nächsten echten Tag wieder.
+- **Startbananen gelten für die nächste neue Solo-Partie,** höchstens 600 auf Vorrat. Im Koop nicht, dort beginnen alle gleich. Wer vor Runde 1 neu startet, behält sie.
+- **Der Vergleich „Simulation unverändert“ aus Teil 4 ist angepasst.** Punkt 7 der Abnahme schützt jetzt die Werte von Türmen, Ballons, Karten, Modi und Wirtschaft. Dass Partien ohne Held bitgenau gleich laufen, prüft weiterhin Punkt 8.
+- **Heldenstärke gemessen** mit `tools/balance/neuling.ts B 1 4 [Held]` (frisches Profil, vier Partien auf Leicht und Mittel, ein Startwert je Held). Jeder Held steht ab Runde 4 bis 8 und erreicht Stufe 9 in 40 Runden, Stufe 10 in 60. Mit Held gewinnt der Bot alle vier Partien, ohne verliert er eine (M01 Mittel in Runde 49). Auf Leicht hält er auch ohne Held fast alle Leben, dort lässt sich ein Unterschied nicht ablesen. Schwer und Experte sind mit Helden nicht gemessen.

@@ -23,6 +23,7 @@ import { normalizeCode } from "@sim/net/protocol";
 import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect } from "./screens/modeSelect";
 import { BaumScreen } from "./screens/baum";
+import { HeldenScreen } from "./screens/helden";
 import { MainMenu } from "./screens/mainMenu";
 import { InfoScreen } from "./screens/info";
 import { WerkbuchScreen } from "./screens/werkbuch";
@@ -162,6 +163,7 @@ function showMenu(): void {
     // Erste Partie (17.1): das Tutorial auf M01 (Leicht)
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
     affen: () => show(() => new BaumScreen(app, content, showMenu)),
+    helden: () => showHelden(showMenu),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
     book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },
@@ -184,6 +186,8 @@ function openCoop(code?: string): void {
   hub = h;
   h.open(code);
 }
+
+function showHelden(zurueck: () => void, id?: string): void { show(() => new HeldenScreen(app, content, zurueck, id)); }
 
 function showProfile(): void { show(() => new ProfileScreen(app, content, showMenu)); }
 
@@ -238,6 +242,7 @@ function onExit(action: SessionExit, ziel?: Unlock): void {
   else if (action === "restart" && lastMap) play(lastMap, lastMode);
   // Vom Endbildschirm aus: erst die gemerkte Freischaltung ansehen, danach zur Kartenwahl
   else if (action === "maps" && ziel?.kind === "turm") show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
+  else if (action === "maps" && ziel?.kind === "held") showHelden(showMapSelect, ziel.id);
   else if (action === "maps") { if (ziel?.kind === "karte") lastMap = ziel.id; showMapSelect(); }
   else showMenu();
 }

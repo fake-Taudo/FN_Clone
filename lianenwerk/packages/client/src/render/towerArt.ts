@@ -42,6 +42,18 @@ export function drawPips(c: Ctx, rx: number, ry: number, h: number, levels: Reco
   }
 }
 
+/** Held: goldener Stern mit der Stufe vorn am Sockel. */
+function drawHeldStufe(c: Ctx, r: number, stufe: number): void {
+  const y = r * 0.5;
+  c.beginPath();
+  for (let k = 0; k < 10; k++) { const rr = k % 2 ? 11 : 19, a = -Math.PI / 2 + (k * Math.PI) / 5; c.lineTo(Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  c.closePath(); c.lineJoin = "round";
+  inkFill(c, "#FFC83A", 3);
+  c.font = "400 18px 'Lilita One', Fredoka, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.strokeStyle = INK; c.lineWidth = 4.5; c.strokeText(String(stufe), 0, y + 1.5);
+  c.fillStyle = "#fff"; c.fillText(String(stufe), 0, y + 1.5);
+}
+
 /** Dicke Linie mit Kontur. */
 function stick(c: Ctx, x0: number, y0: number, x1: number, y1: number, w: number, color: string): void {
   c.lineCap = "round";
@@ -82,7 +94,7 @@ export function drawTower(c: Ctx, def: TowerDef, r: number, pose: TowerPose): vo
     if (pose.shotAge < 0.08 && typ !== "aura" && typ !== "keiner" && typ !== "minen" && typ !== "puls") muzzle(c, b * 0.4, -h * 0.5, r / 22.5, def);
     c.restore();
   }
-  if (!pose.ghost) drawPips(c, r * 0.98, r * 0.34, r * 0.1, pose.levels);
+  if (pose.ghost) { /* noch keine Stufen */ } else if (def.held) drawHeldStufe(c, r, pose.levels.A + 1); else drawPips(c, r * 0.98, r * 0.34, r * 0.1, pose.levels);
 }
 
 // ---------- Geschosse ----------
@@ -117,6 +129,16 @@ export function drawProjectileSprite(c: Ctx, kind: number, heavy: boolean, color
 export function drawShot(c: Ctx, def: TowerDef | undefined, kind: number, color: string, t: number): void {
   const L = def?.look;
   switch (def?.id) {
+    case "H01": // Bernsteinkugel mit Lichthof
+      c.fillStyle = "rgba(255,190,60,0.35)"; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill();
+      ball(c, 0, 0, 5.4, "#FFA928", 1.6);
+      c.fillStyle = "#FFF1B8"; c.beginPath(); c.arc(1.6, -1.8, 1.7, 0, 7); c.fill();
+      return;
+    case "H03": // Mondsichel, dreht sich langsam
+      c.rotate(t * 5);
+      c.fillStyle = "rgba(255,236,160,0.35)"; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill();
+      c.beginPath(); c.arc(0, 0, 6.4, 0.7, 5.6); c.quadraticCurveTo(-3.4, 0, 4.9, 4.1); c.closePath(); inkFill(c, "#FFE27A", 1.5);
+      return;
     case "T01":
       c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(-10, -1, 7, 2);
       ball(c, 0, 0, 3.8, "#B8C0CC", 1.6);

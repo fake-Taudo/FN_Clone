@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bilder der Stilprobe: Hauptmenü (mit Spielstand), Partie mit offenem Turm-Panel und Upgrade-Baum.
-//   node tools/ui/stilprobe.mjs --out ordner [--vp ipad-quer,ipad-hoch-app] [--nur menue,partie,baum] [--scale 2] [--lernen] [--build]
+//   node tools/ui/stilprobe.mjs --out ordner [--vp ipad-quer,ipad-hoch-app] [--nur menue,partie,baum,helden,geschenk] [--scale 2] [--lernen] [--build]
 //   --lernen: Profil mit Turm-XP und teils gesperrten Upgrades statt „alles frei“
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -32,6 +32,24 @@ async function eins(vp) {
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(1100); await bild(page, vp, "menue");
   }
   if (will("baum")) { await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-affen").click(); await page.waitForTimeout(900); await bild(page, vp, "baum"); }
+  if (will("helden")) {
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-helden").click(); await page.waitForTimeout(900); await bild(page, vp, "helden");
+    await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300); await page.locator(".hd-stufen .bm-knoten").nth(6).click(); await page.waitForTimeout(500); await bild(page, vp, "helden-3");
+    if (await page.locator(".bm-frei").count()) await page.locator(".bm-frei").click();
+    await partie(page, base, { frei: !opt.lernen }); await dbg(page, "1000", 5).catch(() => {});
+    const da = await setze(page, "g", M01_SPOTS);
+    await waehle(page, da); await page.waitForTimeout(500); await bild(page, vp, "held-1");
+    for (let i = 0; i < 7; i++) { await page.keyboard.press("z"); await page.waitForTimeout(120); }
+    await page.waitForTimeout(1500); await bild(page, vp, "held-8");
+  }
+  if (will("geschenk")) {
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(1100); await bild(page, vp, "truhe");
+    await page.locator(".mm-truhe").click(); await page.waitForTimeout(600); await bild(page, vp, "geschenk-1");
+    await page.locator(".tg-karte .big-btn").click(); await page.waitForTimeout(500);
+    for (let i = 0; i < 4 && await page.locator(".lu-buehne").count(); i++) { await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
+    await page.waitForTimeout(500); await bild(page, vp, "geschenk-2");
+    await partie(page, base, { frei: !opt.lernen }); await page.waitForTimeout(300); await bild(page, vp, "geschenk-3");
+  }
   await ctx.close();
 }
 try { const q = [...VP]; await Promise.all([0, 1, 2].map(async () => { for (let v; (v = q.shift());) await eins(v).catch((e) => log.errors.push(v + ": " + e.message.split("\n")[0])); })); } finally { await browser.close(); stopAll(); }

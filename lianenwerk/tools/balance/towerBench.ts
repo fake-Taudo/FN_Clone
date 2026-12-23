@@ -65,7 +65,8 @@ function benchScenario(c: Content, towerId: string, combo: [number, number, numb
   const t = g.towerById(r.id!)!;
   // Hauptpfad zuerst, damit jeder Zwischenstand erlaubt ist
   const order = PATHS.map((p, i) => ({ p, n: combo[i] })).sort((x, y) => y.n - x.n);
-  for (const { p, n } of order) for (let k = 0; k < n; k++) {
+  if (def.held) for (let k = 0; k < combo[0]; k++) g.command({ c: "heldStufe", p: "b", id: t.id });
+  else for (const { p, n } of order) for (let k = 0; k < n; k++) {
     if (!canUpgradePath(t.levels, p).ok) throw new Error(`Ausbau ${towerId} ${comboKey(combo)} unmöglich`);
     g.command({ c: "upgrade", p: "b", id: t.id, path: p });
   }

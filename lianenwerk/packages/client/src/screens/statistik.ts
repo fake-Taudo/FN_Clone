@@ -50,6 +50,9 @@ function compact(n: number): string {
   return fmtInt(n);
 }
 
+/** Ausbau als Text: drei Pfade bei Türmen („5-2-0“), eine Stufe bei Helden. */
+const stand = (held: boolean, st: readonly number[]): string => (held ? fill(TEXTS.ui.panel.heldStufe, { n: st[0] + 1 }) : st.join("-"));
+
 type TeamCol = { k: string; label: string; ic: Parameters<typeof icon>[0] };
 
 /** Bild laden und quadratisch auf die Leinwand zeichnen; fehlt es, bleibt der Platz leer. */
@@ -218,7 +221,7 @@ export class StatistikView {
         h("img", { class: "rs-mvp-pic", attrs: { src: towerIconUrl(def, lv), alt: "" } }),
         h("div", {},
           h("p", { class: "rs-bubble", text: quote }),
-          h("p", { class: "rs-mvp-name" }, h("b", { text: def.name }), ` · Stufen ${lv.A}-${lv.B}-${lv.C}${m.verkauft ? " · verkauft" : ""}`),
+          h("p", { class: "rs-mvp-name" }, h("b", { text: def.name }), ` · ${def.held ? stand(true, m.stufen) : "Stufen " + stand(false, m.stufen)}${m.verkauft ? " · verkauft" : ""}`),
           h("p", { class: "rs-mvp-nums", text: fill(RS.mvpZeile, { schaden: fmtInt(m.schaden), schichten: fmtInt(m.huellen) }) }),
         ),
       ),
@@ -238,7 +241,7 @@ export class StatistikView {
       same.set(t.typ, n);
       const dup = top.filter((x) => x.typ === t.typ).length > 1;
       const name = (def?.name || t.typ) + (dup ? ` ${n}` : "");
-      return { img: def ? towerIconUrl(def, { A: t.stufen[0], B: t.stufen[1], C: t.stufen[2] }) : "", name, sub: `${t.stufen.join("-")}${t.verkauft ? " · verkauft" : ""}`, value: t.schaden, text: fmtInt(t.schaden), k: t.schaden / max };
+      return { img: def ? towerIconUrl(def, { A: t.stufen[0], B: t.stufen[1], C: t.stufen[2] }) : "", name, sub: `${stand(!!def?.held, t.stufen)}${t.verkauft ? " · verkauft" : ""}`, value: t.schaden, text: fmtInt(t.schaden), k: t.schaden / max };
     });
     return h("section", { class: "rs-towers" },
       h("h3", { html: icon("zahnrad") + "<span>Schaden nach Turm</span>" }),

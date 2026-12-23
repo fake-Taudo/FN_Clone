@@ -6,12 +6,13 @@ import { DAMAGE_TYPES, type PathId } from "./types";
 import type { RoundPreview } from "./waves";
 import { targetModesFor } from "./towerAI";
 import { abilityCooldown, abilityDuration, needsPoint } from "./abilities";
+import { heldMax, heldStufenPreis, heldXpBis } from "./helden";
 import { speedOf } from "./enemyAI";
 import { farmWerte } from "./plantage";
 
 export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1), kartenBits (EX)
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
-export const TW_STRIDE = 7; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT
+export const TW_STRIDE = 8; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT, abilityCd2 (nur Helden)
 export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
 export const DR_STRIDE = 5; // towerId, x, y, angle, big
 export const BM_STRIDE = 6; // towerId, x1, y1, x2, y2, artIndex
@@ -67,6 +68,8 @@ export interface TowerView {
   abilityDur: number;
   /** Fähigkeit braucht einen Zielpunkt auf der Karte. */
   abilityPoint: boolean;
+  /** Nur Helden: Stufe, XP im Schritt zur nächsten Stufe und Preis für den Sofortkauf (null auf der höchsten Stufe). */
+  held?: HeldView;
   targetModes: TargetMode[];
   /** Manueller Zielpunkt (nur im Modus „manuell“). */
   aimAt: [number, number] | null;
@@ -160,10 +163,18 @@ function farmView(g: Game, t: Tower): FarmView {
   return { naechste: r3(g.fx.t + f.restT / 60), intervall: w.intervall, sack: f.sack, markt: !!w.markt, geerntet: f.geerntet, ertrag: f.ertrag, verdorben: f.verdorben, bank: f.bank, gold: f.gold };
 }
 
+export interface HeldView { stufe: number; max: number; xp: number; ziel: number; preis: number | null }
+
+function heldView(g: Game, t: Tower): HeldView {
+  const r = g.c.heldenRegeln, s = t.heldStufe, max = heldMax(r), von = heldXpBis(r, s);
+  return { stufe: s, max, xp: t.heldXp - von, ziel: s < max ? heldXpBis(r, s + 1) - von : 0, preis: heldStufenPreis(r, s, t.heldXp, g.mode) };
+}
+
 export function towerViews(g: Game): TowerView[] {
   return g.towers.map((t) => {
     const next = {} as TowerView["next"];
     for (const p of ["A", "B", "C"] as PathId[]) {
+      if (t.def.held) { next[p] = null; continue; }
       const can = canUpgradePath(t.levels, p);
       if (!can.ok && can.grund === "max") { next[p] = null; continue; }
       const stufe = t.levels[p] + 1;
@@ -176,7 +187,7 @@ export function towerViews(g: Game): TowerView[] {
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
-      counters: { ...t.counters }, ...(t.farm ? { farm: farmView(g, t) } : {}), next,
+      counters: { ...t.counters }, ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
     };
   });
 }
@@ -300,7 +311,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
-    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT;
+    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.abilityCd2;
   });
   const zn = feld(puffer, "zn", Math.max(1, g.zones.length) * ZN_STRIDE);
   let zN = 0;

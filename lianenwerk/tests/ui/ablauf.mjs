@@ -27,7 +27,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   await partie(page, base);
   let k = await kerne(page), gesetzt = null;
   for (const [cx, cy] of M01_SPOTS) {
-    await druck(page, v, ".bb-item"); await warte(150);
+    await druck(page, v, ".bb-item:not(.held)"); await warte(150);
     await zelle(cx, cy + (v.touch ? LIFT : 0)); await warte(450);
     if ((await kerne(page)) < k) { gesetzt = [cx, cy]; break; }
     if (await page.locator(".game.setzt").count()) { await page.keyboard.press("Escape"); await warte(200); }
@@ -41,7 +41,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   if (!v.touch) {
     let zog = false;
     for (const [cx, cy] of M01_SPOTS.slice(1)) {
-      const r = await page.locator(".bb-item").nth(1).boundingBox(), [x, y] = await cellToClient(page, cx, cy);
+      const r = await page.locator(".bb-item:not(.held)").nth(1).boundingBox(), [x, y] = await cellToClient(page, cx, cy);
       await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down();
       await page.mouse.move((r.x + x) / 2, (r.y + y) / 2, { steps: 6 }); await page.mouse.move(x, y, { steps: 6 }); await page.mouse.up(); await warte(450);
       if ((zog = (await kerne(page)) < k)) break;

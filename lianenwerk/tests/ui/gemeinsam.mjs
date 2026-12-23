@@ -98,9 +98,9 @@ export async function waehle(page, zelle) {
   const [x, y] = await cellToClient(page, zelle[0], zelle[1]);
   await page.mouse.click(x, y);
   // Ein frisch gesetzter Turm öffnet sein Panel selbst. Kam das gerade erst, hat der Klick es wieder geschlossen: noch einmal.
-  if (!(await page.waitForSelector(".tpanel .tp-path", { timeout: 2500 }).catch(() => null))) {
+  if (!(await page.waitForSelector(".tpanel :is(.tp-path, .tp-held)", { timeout: 2500 }).catch(() => null))) {
     await page.mouse.click(x, y);
-    await page.waitForSelector(".tpanel .tp-path", { timeout: 5000 });
+    await page.waitForSelector(".tpanel :is(.tp-path, .tp-held)", { timeout: 5000 });
   }
   await page.waitForTimeout(350);
 }

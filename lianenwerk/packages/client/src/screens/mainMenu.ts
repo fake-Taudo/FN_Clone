@@ -2,6 +2,7 @@
 // Holzschild „Fortsetzen“ (nur mit Spielstand, 16.2), unten runde Holzring-Knöpfe mit „Spielen“ genau in der Mitte.
 import type { Content } from "@sim/content";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
+import { zeigeTagesgeschenk } from "../ui/tagesgeschenk";
 import { badge, balken, fenster, levelStern } from "../ui/komponenten";
 import { layoutKlasse } from "../ui/layout";
 import { icon } from "../ui/icons";
@@ -23,6 +24,8 @@ export interface MainMenuActions {
   play: () => void;
   /** Affen und ihre Upgrades. */
   affen: () => void;
+  /** Helden ansehen und auswählen. */
+  helden: () => void;
   coop: () => void;
   resume: (save: SaveFile) => void;
   book: () => void;
@@ -122,7 +125,8 @@ export class MainMenu {
     this.dorf = this.baueDorf();
     this.logoCv = h("canvas", { class: "mm-logo-cv", attrs: { "aria-hidden": "true" } });
     this.baumEl = button("mm-ort mm-baum", "", () => this.dorf.tippBaum(), T.baum);
-    this.truheEl = button("mm-ort mm-truhe", "", () => { this.dorf.tippTruhe(); this.ranka.say(this.tipps.next()); }, T.truhe);
+    this.truheEl = button("mm-ort mm-truhe", "", () => { this.dorf.tippTruhe(); zeigeTagesgeschenk(this.c, this.el, () => this.still, this.tipps.next(), () => this.nachGeschenk()); }, T.truhe);
+    this.truheZeichen();
     const last = listSaves(store)[0];
     const rund = (cls: string, bild: KnopfName, wort: string, on: () => void, neu = "", aria = wort) => {
       const b = button(cls, `${knopfBild(bild)}<span class="mm-wort">${wort}</span>`, on, neu ? `${aria} (${neu})` : aria);
@@ -133,7 +137,7 @@ export class MainMenu {
     const play = rund("mm-play", "spielen", T.spielen, () => this.act.play(), profile.freiNeu ? T.neuFrei : "");
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
       rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked("turm", t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
-      rund("mm-kapsel mm-helden", "helden", T.helden, () => this.ranka.say(T.heldenBald)),
+      rund("mm-kapsel mm-helden", "helden", T.helden, () => this.act.helden(), c.helden.some((d) => profile.isNew("held", d.id)) ? T.heldNeu : ""),
       play,
       rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), "", T.zusammenAria),
       rund("mm-kapsel mm-buch", "werkbuch", T.buch, () => this.act.book(), profile.buchNeu ? T.neuImBuch : ""),
@@ -183,6 +187,19 @@ export class MainMenu {
     setTimeout(() => { if (!this.neuigkeiten()) play.focus({ preventScroll: true }); }, 0);
   }
 
+  /** Abzeichen an der Truhe, solange heute ein Geschenk wartet. */
+  private truheZeichen(): void {
+    const da = profile.geschenkBereit();
+    this.truheEl.classList.toggle("wartet", da);
+    this.truheEl.replaceChildren(...(da ? [badge()] : []));
+    this.truheEl.setAttribute("aria-label", da ? `${T.truhe} (${T.geschenkDa})` : T.truhe);
+  }
+  /** Nach dem Abholen: Level-Stern und Truhe auffrischen. */
+  private nachGeschenk(): void {
+    this.truheZeichen();
+    this.el.querySelector(".mm-profile")?.replaceWith(levelGruppe("mm-profile", () => this.act.profile()));
+  }
+
   /** „Fortsetzen“: Holzschild mit Kartenbild und „Runde 2/40“. Ältere Spielstände fragen kurz nach. */
   private fortsetzen(f: SaveFile): HTMLButtonElement {
     const tage = Math.floor((Date.now() - Date.parse(f.datum)) / 864e5);
@@ -203,7 +220,7 @@ export class MainMenu {
     const neuling = !p.tutorialErledigt && !p.stats.partien;
     profile.markNeuigkeiten(n.stand, neuling);
     if (neuling || !this.el.isConnected) return false;
-    const liste = h("ul", { class: "neu-liste" }, ...[["alle", n.p1], ["zumhome", n.p2], ["banane", n.p3]].map(([ic, t]) => h("li", {}, h("span", { html: icon(ic) }), h("span", { text: t }))));
+    const liste = h("ul", { class: "neu-liste" }, ...[["stern", n.p1], ["bernstein", n.p2], ["truhe", n.p3]].map(([ic, t]) => h("li", {}, h("span", { html: icon(ic) }), h("span", { text: t }))));
     this.el.append(fenster({ titel: n.titel, inhalt: [liste], tasten: [{ text: n.los, icon: "spielen", art: "primary" }], cls: "neu-karte" }).el);
     return true;
   }

@@ -137,6 +137,7 @@ describe("Ablage der Spielstände (16.1)", async () => {
   const { MemoryKV, Store, exportAll, importAll } = await import("../packages/client/src/store/storage");
   const { deleteSave, listSaves, readSave, writeSave } = await import("../packages/client/src/store/saves");
   const { knownVersion } = await import("../packages/client/src/store/known");
+  const { PROFILE_VERSION } = await import("../packages/client/src/store/profile");
 
   it("einer je Karte und Modus, neuester zuerst, Export/Import inklusive", () => {
     const store = new Store(new MemoryKV());

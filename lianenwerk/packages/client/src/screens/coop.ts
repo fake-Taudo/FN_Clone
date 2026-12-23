@@ -37,7 +37,7 @@ const BEUTE_TEXT: Record<Beute, { name: string; text: string }> = {
 };
 
 /** Türme, die dieser Spieler selbst freigeschaltet hat (12.2: jeder baut nur seine eigenen). */
-function myTowers(c: Content): string[] { return c.towers.filter((t) => profile.isUnlocked("turm", t.id)).map((t) => t.id); }
+function myTowers(c: Content): string[] { return [...c.towers.filter((t) => profile.isUnlocked("turm", t.id)).map((t) => t.id), profile.held]; }
 
 export function inviteLink(code: string): string { return `${location.origin}${location.pathname}?raum=${code}`; }
 
