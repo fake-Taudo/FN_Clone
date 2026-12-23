@@ -776,3 +776,4 @@ Außerdem:
 - **Startbildschirm bei jedem Öffnen:** Laden, Startbild, Hauptmenü. Der Tipp auf START schaltet zugleich den Ton frei, den Browser erst nach einer Berührung erlauben.
 - **Alles eigene Zeichnungen.** Die Vorlagen gaben Aufbau und Stimmung vor, Figuren, Münze, Schrift und Luftschiff sind aus Lianenwerk.
 - **Balance-Messwerte bleiben gültig.** Die Prüfsummen von Turmkraft und Plantage lassen die Gruppe jetzt weg. Vor dem Umstellen geprüft: Mit der alten Kategorie ergibt sich genau die gespeicherte Summe, und 432 nachgemessene Ausbaustände aller 27 Kampftürme stimmen exakt überein.
+- **Freigegeben und veröffentlicht am 2026-12-23,** ohne Änderungen am Entwurf.
