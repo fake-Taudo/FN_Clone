@@ -1,6 +1,6 @@
 # Neuer Look, Turm-XP, Helden und Tagesgeschenk
 
-Stand 23.12.2026, Branch `ui-overhaul`. **Noch nicht live**, wartet auf Pauls Freigabe.
+Stand 23.12.2026, Branch `ui-overhaul`. Paul hat die Freigabe am 23.12.2026 erteilt, der Stand liegt auf dem Live-Branch.
 
 ## Was neu ist
 
