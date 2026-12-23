@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { MemoryKV, PREFIX, Store, exportAll, importAll } from "../packages/client/src/store/storage";
 import { SETTINGS_KEY, SETTINGS_VERSION, SettingsStore, defaultSettings, migrateSettings } from "../packages/client/src/store/settings";
+import { leistungAn } from "../packages/client/src/ui/perfOverlay";
 import { knownVersion } from "../packages/client/src/store/known";
 import { autoQualityStep, type AutoQuality } from "../packages/client/src/game/quality";
 
@@ -150,5 +151,16 @@ describe("Qualitätsautomatik (18)", () => {
     const one = fresh();
     expect(run(one, 30, 30, true, 1)).toBe(2);
     expect(one.density).toBe(0.4);
+  });
+});
+
+describe("Leistungsanzeige", () => {
+  it("ist aus, lässt sich einschalten und bleibt gespeichert; alte Einstellungen bekommen den Schalter dazu", () => {
+    const kv = new MemoryKV(), s = new SettingsStore(new Store(kv), base);
+    expect(leistungAn(s.value)).toBe(false);
+    s.set("grafik.leistungsanzeige", true);
+    expect(leistungAn(new SettingsStore(new Store(kv), base).value)).toBe(true);
+    const { leistungsanzeige: _, ...ohne } = base.grafik;
+    expect(migrateSettings({ ...base, grafik: { ...ohne, partikel: "wenig" } }, base).settings.grafik).toEqual({ ...base.grafik, partikel: "wenig" });
   });
 });

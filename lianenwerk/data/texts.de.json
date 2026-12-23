@@ -1323,6 +1323,8 @@
    "uiGroesseHinweis": "Skaliert Schriften und alle Tippflächen.",
    "parallaxe": "Bewegtes Hauptmenü",
    "parallaxeHinweis": "Die Lichtung folgt leicht dem Zeiger oder der Geräte-Neigung.",
+   "leistung": "Leistungsanzeige (FPS)",
+   "leistungHinweis": "Zeigt in der Partie Bildrate, Rechenzeit und die Zahl der Ballons, links unter Leben und Bananen.",
    "app": "Als App installieren",
    "appHinweis": "Startet ohne Browserleiste, mit mehr Platz fürs Spielfeld.",
    "appSchritt1": "Tippe im Browser auf „Teilen“.",
@@ -1361,7 +1363,7 @@
    "vorschauNaechste": "Runde {runde}: {n} Ballons"
   },
   "perf": {
-   "zeile": "Ballons {ballons} · Geschosse {geschosse} · Türme {tuerme} · Zonen {zonen}"
+   "zeile": "Ballons {ballons} · Geschosse {geschosse}\nTürme {tuerme} · Zonen {zonen}"
   },
   "ergebnis": {
    "mvpZeile": "{schaden} Schaden · {schichten} Schichten",

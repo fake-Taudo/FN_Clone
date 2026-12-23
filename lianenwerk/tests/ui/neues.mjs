@@ -79,3 +79,50 @@ export async function neues(browser, base, vp, log, pruefe) {
   ok((await profil()).geschenk.bananen === 0, "die Startbananen gab es nur einmal");
   await ctx.close();
 }
+
+/** Leistungsanzeige: Schalter unter „Grafik“ wirkt mitten in der Partie, verdeckt nichts und bleibt gespeichert; ?perf=1 lässt sich damit auch ausschalten. */
+export async function anzeige(browser, base, vp, log, pruefe, bilder = null) {
+  const { ctx, page, v } = await neueSeite(browser, vp, "anzeige", log, testprofil(), bilder ? 2 : 1);
+  const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms);
+  const da = () => page.locator(".perf-overlay").count(), schalter = page.locator('[role="switch"][aria-labelledby="st-grafik-leistungsanzeige"]');
+  const auf = async () => {
+    await page.keyboard.press("p"); await page.waitForSelector(".pause-card"); await warte(300);
+    await page.locator('.pause-card button:has-text("Einstellungen")').click(); await page.waitForSelector('[role="tab"]'); await warte(300);
+    await page.locator('[role="tab"]:has-text("Grafik")').click(); await schalter.scrollIntoViewIfNeeded(); await warte(200);
+  };
+  const zu = async () => { for (let i = 0; i < 5 && await page.locator(".pause-card, .settings-card").count(); i++) { await page.keyboard.press("Escape"); await warte(350); } };
+  await partie(page, base);
+  ok((await da()) === 0, "Leistungsanzeige ist anfangs aus");
+  await auf(); ok((await schalter.getAttribute("aria-checked")) === "false", "Schalter steht unter Grafik auf aus");
+  await (v.touch ? schalter.tap() : schalter.click()); await warte(200);
+  ok((await schalter.getAttribute("aria-checked")) === "true" && (await da()) === 1, "Einschalten wirkt sofort, auch in der laufenden Partie");
+  if (bilder) await page.screenshot({ path: `${bilder}/anzeige-${vp}-1.png` });
+  await zu(); await warte(900);
+  const t = await page.textContent(".perf-overlay");
+  ok(/FPS \d+/.test(t) && /Frame Ø [\d,]+ ms/.test(t) && /Ballons \d+/.test(t), `zeigt Bildrate, Rechenzeit und Ballons (${t.split("\n")[0]})`);
+  const stoert = () => page.evaluate(() => {
+    const r = (e) => e.getBoundingClientRect(), a = r(document.querySelector(".perf-overlay")), aus = [];
+    if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) aus.push("ragt hinaus");
+    for (const sel of [".pill-lives", ".pill-kerne", ".rundenband", ".hud-mitte button", ".buildbar", ".go-btn", ".abil", ".tpanel:not([hidden])", ".ranka-say:not([hidden]) .rs-bubble"]) for (const e of document.querySelectorAll(sel)) {
+      const b = r(e); if (b.width && b.height && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) aus.push(sel);
+    }
+    return aus;
+  });
+  ok(!(await page.locator(".settings-card, .pause-card").count()), "Fenster wieder zu, die Partie läuft weiter");
+  ok(!(await stoert()).length, `verdeckt weder Anzeigen noch Tasten (${(await stoert()).join(", ") || "frei"})`);
+  if (bilder) await page.screenshot({ path: `${bilder}/anzeige-${vp}-2.png` });
+  if (vp.startsWith("handy")) { // Auf dem Handy rückt die Ecke neben das Turm-Panel; am iPad liegt ein linkes Panel darüber
+    await waehle(page, await setze(page, "q", M01_SPOTS)); await warte(600);
+    ok(!(await stoert()).length, `auch neben dem offenen Turm-Panel frei (${(await stoert()).join(", ") || "frei"})`);
+    if (bilder) await page.screenshot({ path: `${bilder}/anzeige-${vp}-3.png` });
+  }
+  await partie(page, base); await warte(300);
+  ok((await da()) === 1, "bleibt in der nächsten Partie an");
+  await auf(); await (v.touch ? schalter.tap() : schalter.click()); await warte(200); await zu();
+  ok((await da()) === 0, "Ausschalten wirkt sofort");
+  await partie(page, base, { karte: "M01", modus: "leicht", extra: "&perf=1" }); await warte(300);
+  const vorher = await da(); await auf(); const an = await schalter.getAttribute("aria-checked");
+  await (v.touch ? schalter.tap() : schalter.click()); await warte(200); await zu();
+  ok(vorher === 1 && an === "true" && (await da()) === 0, "mit ?perf=1 steht der Schalter auf an und schaltet auch dann aus");
+  await ctx.close();
+}

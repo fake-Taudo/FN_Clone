@@ -34,12 +34,12 @@ async function overlay() {
   const num = (re) => { const m = re.exec(t); return m ? Number(m[1].replace(",", ".")) : NaN; };
   return {
     fps: num(/FPS (\d+)/),
-    avg: num(/Frame Ø ([\d.]+)/),
-    p95: num(/P95 ([\d.]+)/),
-    tick: num(/Tick Ø ([\d.]+)/),
+    avg: num(/Frame Ø ([\d.,]+)/),
+    p95: num(/P95 ([\d.,]+)/),
+    tick: num(/Tick Ø ([\d.,]+)/),
     ent: num(/Entitäten (\d+)/),
     rost: num(/(?:Rostlinge|Ballons) (\d+)/), // alte und neue Anzeige (Teil 2)
-    dpr: num(/Auflösung ≤ ([\d.]+)/),
+    dpr: num(/Auflösung ≤ ([\d.,]+)/),
   };
 }
 

@@ -8,13 +8,14 @@ import type { Settings } from "../store/settings";
 import { knownVersion } from "../store/known";
 import { audio } from "../audio";
 import { TEXTS } from "@sim/texts";
+import { adresseVergessen, leistungAn } from "../ui/perfOverlay";
 import { blattband, fenster } from "../ui/komponenten";
 
 const E = TEXTS.ui.einstellungen;
 
 type Opt = [value: string | number, label: string];
 
-interface Row { path: string; label: string; hint?: string; opts?: Opt[]; regler?: boolean; probe?: string }
+interface Row { path: string; label: string; hint?: string; opts?: Opt[]; regler?: boolean; probe?: string; an?: (s: Settings) => boolean; vorher?: () => void }
 
 const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   { id: "ton", title: "Ton", icon: "ton", rows: [
@@ -31,6 +32,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
     { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Weniger Wackeln, Partikel und Banner-Bewegung." },
     { path: "grafik.schadenszahlen", label: "Schadenszahlen anzeigen" },
     { path: "grafik.parallaxe", label: E.parallaxe, hint: E.parallaxeHinweis },
+    { path: "grafik.leistungsanzeige", label: E.leistung, hint: E.leistungHinweis, an: leistungAn, vorher: adresseVergessen },
   ] },
   { id: "steuerung", title: "Steuerung", icon: "manuell", rows: [
     { path: "steuerung.layout", label: E.layout, hint: E.layoutHinweis, opts: [["auto", E.layouts.auto], ["leiste", E.layouts.leiste], ["dock", E.layouts.dock]] },
@@ -114,9 +116,9 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
       }
       return h("div", { class: "st-row" }, head, seg);
     }
-    const on = v === true;
+    const on = r.an ? r.an(s) : v === true;
     const sw = h("button", { class: "st-switch" + (on ? " on" : ""), attrs: { type: "button", role: "switch", "aria-checked": String(on), "aria-labelledby": id } }, h("i"));
-    sw.addEventListener("click", () => { settings.set(r.path, !on); renderBody(); });
+    sw.addEventListener("click", () => { r.vorher?.(); settings.set(r.path, !on); renderBody(); });
     return h("div", { class: "st-row" }, head, sw);
   };
   const renderTabs = () => {

@@ -760,3 +760,9 @@ Außerdem:
 - **Startbananen gelten für die nächste neue Solo-Partie,** höchstens 600 auf Vorrat. Im Koop nicht, dort beginnen alle gleich. Wer vor Runde 1 neu startet, behält sie.
 - **Der Vergleich „Simulation unverändert“ aus Teil 4 ist angepasst.** Punkt 7 der Abnahme schützt jetzt die Werte von Türmen, Ballons, Karten, Modi und Wirtschaft. Dass Partien ohne Held bitgenau gleich laufen, prüft weiterhin Punkt 8.
 - **Heldenstärke gemessen** mit `tools/balance/neuling.ts B 1 4 [Held]` (frisches Profil, vier Partien auf Leicht und Mittel, ein Startwert je Held). Jeder Held steht ab Runde 4 bis 8 und erreicht Stufe 9 in 40 Runden, Stufe 10 in 60. Mit Held gewinnt der Bot alle vier Partien, ohne verliert er eine (M01 Mittel in Runde 49). Auf Leicht hält er auch ohne Held fast alle Leben, dort lässt sich ein Unterschied nicht ablesen. Schwer und Experte sind mit Helden nicht gemessen.
+
+## 2026-12-23 · Leistungsanzeige als Einstellung
+
+**Entscheidung:** Unter Einstellungen → Grafik gibt es den Schalter „Leistungsanzeige (FPS)“. Er ist anfangs aus, wirkt sofort (auch aus der Pause heraus) und bleibt gespeichert. `?perf=1` in der Adresse schaltet die Anzeige weiterhin ein, für die Messwerkzeuge. Der Schalter steht dann auf „an“, und wer ihn betätigt, schaltet die Anzeige auch dort aus.
+**Ort:** Die Anzeige lag über Leben, Bananen, Runde und Vorschau. Jetzt steht sie in der linken Ecke unter Leben und Bananen, im Koop unter den Mitspielern. Auf schmalem Feld (Handy quer, iPad hoch) rückt sie unter Rankas Sprechblase und zeigt nur Bildrate, Frame- und Tick-Zeit, Ballons, Geschosse, Türme und Zonen. Entitäten, Partikel, Auflösung, Qualität und Speicher kommen auf größeren Feldern dazu.
+**Bewusst so:** Sie fängt keine Berührungen ab, darunter lässt sich also normal bauen. Ein links geöffnetes Turm-Panel auf dem iPad liegt über ihr. Den Speicherwert liefert nur Chrome, in Safari fehlt die Zeile.

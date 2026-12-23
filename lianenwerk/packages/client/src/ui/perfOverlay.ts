@@ -1,6 +1,7 @@
-// Performance-Overlay (18): mit ?perf=1 in der Adresse. FPS, Frame-Zeit (Mittel und 95. Perzentil),
+// Leistungsanzeige (18): Schalter in den Einstellungen unter „Grafik“ oder ?perf=1 in der Adresse. FPS, Frame-Zeit (Mittel und 95. Perzentil),
 // Entitäten, Partikel, Sim-Tick-Zeit, Auflösungsstufe und (wo der Browser es verrät) Speicher.
 import { TEXTS, fill } from "@sim/texts";
+import type { Settings } from "../store/settings";
 
 export interface PerfInfo {
   enemies: number;
@@ -21,6 +22,12 @@ export function perfRequested(search = typeof location !== "undefined" ? locatio
   return new URLSearchParams(search).get("perf") === "1";
 }
 
+/** ?perf=1 gilt, bis der Schalter in den Einstellungen das erste Mal betätigt wird. */
+let perAdresse: boolean | null = null;
+/** Soll die Anzeige zu sehen sein? */
+export const leistungAn = (s: Readonly<Settings>): boolean => (perAdresse ??= perfRequested()) || s.grafik.leistungsanzeige;
+export function adresseVergessen(): void { perAdresse = false; }
+
 /** Mittel und 95. Perzentil einer Liste von Frame-Zeiten in ms. */
 export function frameStats(ms: readonly number[]): { avg: number; p95: number } {
   if (!ms.length) return { avg: 0, p95: 0 };
@@ -29,9 +36,13 @@ export function frameStats(ms: readonly number[]): { avg: number; p95: number } 
 }
 
 const WINDOW = 120;
+const zahl = (n: number, stellen: number): string => n.toFixed(stellen).replace(".", ",");
 
 export class PerfOverlay {
   readonly el: HTMLDivElement;
+  private haupt = document.createElement("div");
+  /** Nebenwerte: auf dem Handy ausgeblendet (style.css). */
+  private neben = document.createElement("div");
   private frames: number[] = [];
   private nextAt = 0;
   private frameCount = 0;
@@ -41,6 +52,8 @@ export class PerfOverlay {
     this.el = document.createElement("div");
     this.el.className = "perf-overlay";
     this.el.setAttribute("aria-hidden", "true");
+    this.neben.className = "neben";
+    this.el.append(this.haupt, this.neben);
     parent.appendChild(this.el);
   }
 
@@ -58,14 +71,20 @@ export class PerfOverlay {
     this.nextAt = now + 0.5;
     const st = frameStats(this.frames);
     const mem = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+    // Kurze Zeilen: Die Anzeige steht unter Leben und Bananen und soll dort schmal bleiben
     const lines = [
-      `FPS ${fps.toFixed(0)} · Frame Ø ${st.avg.toFixed(1)} ms · P95 ${st.p95.toFixed(1)} ms`,
-      info.tickMs < 0 ? "Tick: Server" : `Tick Ø ${info.tickMs.toFixed(2)} ms · Spitze ${info.tickPeakMs.toFixed(2)} ms · ×${info.speed}`,
+      `FPS ${fps.toFixed(0)} · Tempo ×${info.speed}`,
+      `Frame Ø ${zahl(st.avg, 1)} ms · P95 ${zahl(st.p95, 1)} ms`,
+      info.tickMs < 0 ? "Tick: Server" : `Tick Ø ${zahl(info.tickMs, 2)} ms · Spitze ${zahl(info.tickPeakMs, 2)} ms`,
       fill(TEXTS.ui.perf.zeile, { ballons: info.enemies, geschosse: info.projectiles, tuerme: info.towers, zonen: info.zones }),
-      `Entitäten ${info.enemies + info.projectiles + info.towers + info.zones} · Partikel ${info.particles}`,
-      `Auflösung ≤ ${info.dprCap}× · Qualität ${info.quality}${mem ? ` · Speicher ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ""}`,
     ];
-    this.el.textContent = lines.join("\n");
+    const neben = [
+      `Entitäten ${info.enemies + info.projectiles + info.towers + info.zones} · Partikel ${info.particles}`,
+      `Auflösung ≤ ${zahl(info.dprCap, info.dprCap % 1 ? 1 : 0)}× · Qualität ${info.quality}`,
+      ...(mem ? [`Speicher ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB`] : []),
+    ];
+    this.haupt.textContent = lines.join("\n") + "\n";
+    this.neben.textContent = neben.join("\n");
   }
 
   dispose(): void { this.el.remove(); }

@@ -20,7 +20,7 @@ import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
 import { HudView } from "../ui/hud";
-import { PerfOverlay, perfRequested } from "../ui/perfOverlay";
+import { PerfOverlay, leistungAn, perfRequested } from "../ui/perfOverlay";
 import { autoQualityStep } from "./quality";
 import { bananeBei, bananenAufWeg, reife, sackBei, sackOrt, sammelMass, type SammelMass } from "./ernte";
 import { BuildBar } from "../ui/buildBar";
@@ -162,7 +162,7 @@ export class GameSession implements SceneState {
   private dmgNumbers = false;
   private autoQuality = true;
   private qualityName = "auto";
-  /** ?perf=1: Performance-Overlay (18). */
+  /** Leistungsanzeige (18): Einstellung „Grafik“ oder ?perf=1. */
   private perf: PerfOverlay | null = null;
   private baseDensity = 1;
   private autoDensity = 1;
@@ -337,7 +337,6 @@ export class GameSession implements SceneState {
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne + this.startBonus);
     if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startBonus) }), 4000, { icon: "banane" });
-    if (perfRequested()) this.perf = new PerfOverlay(this.root);
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = !co;
@@ -350,6 +349,7 @@ export class GameSession implements SceneState {
 
   /** Nur mit ?perf=1: Zeichenzeit und Bilddauer je Frame (abwechselnd), für die Leistungsprüfung; `debugFrames` leert die Liste. */
   private zeichenMs: number[] = [];
+  private readonly misst = perfRequested();
   debugFrames(): number[] { return this.zeichenMs.splice(0); }
 
   private loop = (ts: number) => {
@@ -362,9 +362,9 @@ export class GameSession implements SceneState {
     this.sound.setPaused(this.paused || this.ended);
     // Vor dem Zeichnen: Eine neue Auflösung leert die Leinwand, das Bild muss danach noch entstehen
     this.watchFps(dt);
-    const t0 = this.perf ? performance.now() : 0;
+    const t0 = this.misst ? performance.now() : 0;
     this.renderer.render(this, now, dt);
-    if (this.perf) this.zeichenMs.push(performance.now() - t0, dt * 1000);
+    if (this.misst) this.zeichenMs.push(performance.now() - t0, dt * 1000);
     this.frameUi(now);
     this.ranka.update(now, this.snap, this.paused || this.ended || this.ov.modalOpen || !!this.results || this.ov.introOpen);
     if (this.tut?.active) {
@@ -1100,6 +1100,8 @@ export class GameSession implements SceneState {
 
   /** Einstellungen auf Darstellung, Effekte, Bedienung und Qualität übertragen. */
   private applySettings(st: Settings): void {
+    if (leistungAn(st)) this.perf ??= new PerfOverlay(this.hud.links);
+    else { this.perf?.dispose(); this.perf = null; }
     const g = st.grafik;
     const calm = g.bewegungReduzieren;
     this.renderer.shakeEnabled = g.wackeln && !calm;

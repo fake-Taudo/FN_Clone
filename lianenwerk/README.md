@@ -20,7 +20,7 @@ Inhalt: 28 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ball
 
 Im Koop zusätzlich: Bananen senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
 
-Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?startwert=7` fester Zufallswert der Partie (nur mit `?debug=1`), `?perf=1` Leistungsanzeige (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
+Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?startwert=7` fester Zufallswert der Partie (nur mit `?debug=1`), `?perf=1` Leistungsanzeige, auch unter Einstellungen → Grafik (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
 
 ## Lokal starten
 

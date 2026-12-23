@@ -6,7 +6,7 @@
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
 //   git       7 Werte der Türme, Ballons, Karten, Modi und Wirtschaft unverändert seit Beginn von Teil 4
-//   neues     Tagesgeschenk, Helden und Turm-XP auf drei Größen
+//   neues     Tagesgeschenk, Helden, Turm-XP und Leistungsanzeige auf drei Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem Stand vor Teil 4
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
 //   zugang    Tastatur, Drehen, Ziehen, Anzeigehilfen (Kapitel 9)
@@ -20,7 +20,7 @@ import { args, launch, ROOT, startGame, stopAll } from "../../tools/ui/lib.mjs";
 import { ablauf } from "./ablauf.mjs";
 import { neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
 import { leistung } from "./leistung.mjs";
-import { neues } from "./neues.mjs";
+import { anzeige, neues } from "./neues.mjs";
 import { drehen, hilfen, tastatur, ziehen } from "./zugang.mjs";
 
 const opt = args();
@@ -107,7 +107,7 @@ try {
       if (want("farben")) await sicher("farben", "Farben", (p) => farben(browser, base, p));
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
-        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].map((vp) => () => sicher("neues", vp, (p) => neues(browser, base, vp, log, p))) : []),
+        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),
       ];
@@ -119,7 +119,7 @@ try {
   gruppe("konsole")(log.errors.length === 0, "5 · keine Konsolenfehler im Funktionsdurchlauf" + (log.errors.length ? ": " + log.errors.slice(0, 5).join(" · ") : ""));
 } finally { await browser.close(); stopAll(); }
 
-const TITEL = { messung: "Messung aller Bildschirme", farben: "Pfadfarben", git: "Unberührte Teile", tests: "Vorhandene Tests", ablauf: "Funktionsdurchlauf", neues: "Tagesgeschenk, Helden und Turm-XP", zugang: "Eingabe und Barrierefreiheit", leistung: "Leistung", konsole: "Konsole" };
+const TITEL = { messung: "Messung aller Bildschirme", farben: "Pfadfarben", git: "Unberührte Teile", tests: "Vorhandene Tests", ablauf: "Funktionsdurchlauf", neues: "Tagesgeschenk, Helden, Turm-XP und Leistungsanzeige", zugang: "Eingabe und Barrierefreiheit", leistung: "Leistung", konsole: "Konsole" };
 for (const [k, titel] of Object.entries(TITEL)) if (ergebnis[k]) drucke(k, titel);
 const alle = Object.values(ergebnis).flat(), rot = alle.filter((x) => !x.ok).length, sek = Math.round((Date.now() - t0) / 1000);
 if (typeof opt.nur !== "string") writeFileSync(join(ROOT, "docs/ui-screens/check-ui.json"), JSON.stringify({ stand: git("rev-parse", "--short", "HEAD"), sekunden: sek, gruen: alle.length - rot, rot, ergebnis }, null, 1) + "\n");
