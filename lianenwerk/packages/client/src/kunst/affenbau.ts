@@ -2,7 +2,7 @@
 // Gesichtsmaske, farbige Iris, Blattschopf und Ringelschwanz. Blick nach rechts, Licht von oben rechts.
 import { KONTUR, dunkler, glied, kreis, mische, teil } from "./stil";
 
-export type Miene = "entschlossen" | "froh" | "frech" | "stolz";
+export type Miene = "entschlossen" | "froh" | "frech" | "stolz" | "jubel" | "trost";
 export interface KopfOpt {
   fell: string; haut?: string; iris?: string; miene?: Miene; dreh?: number;
   /** Blattschopf oben; aus, wenn ein Hut sitzt. */
@@ -25,6 +25,7 @@ function ohr(x: number, y: number, r: number, fell: string, haut: string): strin
 }
 
 function auge(x: number, y: number, rx: number, ry: number, iris: string, miene: Miene, links: boolean, fell: string): string {
+  if (miene === "jubel") return `<path d="M${x - 20} ${y + 9}Q${x} ${y - 26} ${x + 20} ${y + 8}" fill="none" stroke="${KONTUR}" stroke-width="8.5"/>`;
   const px = x + 5, py = y + (miene === "stolz" ? -1 : 2), zu = miene === "frech" && !links;
   if (zu) return `<path d="M${x - 19} ${y + 4}Q${x} ${y - 17} ${x + 19} ${y + 2}" fill="none" stroke="${KONTUR}" stroke-width="7.5"/><path d="M${x + 15} ${y - 2}l9-6M${x + 11} ${y - 8}l5-9" stroke="${KONTUR}" stroke-width="4.500"/>`;
   const lid = miene === "entschlossen" || miene === "frech"
@@ -40,7 +41,8 @@ function braue(x: number, y: number, dreh: number, farbe: string): string {
 
 const MUND: Record<Miene, string> = {
   entschlossen: `<path d="M-12 50Q14 62 42 44" fill="none" stroke="${KONTUR}" stroke-width="6"/><path d="M39 38q8 3 7 11" fill="none" stroke="${KONTUR}" stroke-width="4.500"/>`,
-  froh: "", frech: "",
+  froh: "", frech: "", jubel: "",
+  trost: `<path d="M-6 52Q14 60 34 50" fill="none" stroke="${KONTUR}" stroke-width="6"/>`,
   stolz: `<path d="M-10 48Q14 66 40 46" fill="none" stroke="${KONTUR}" stroke-width="6"/><path d="M-15 44q3 6 6 7M44 42q-2 6-6 7" fill="none" stroke="${KONTUR}" stroke-width="4.500"/>`,
 };
 const LACHEN = teil("M-16 40Q14 50 46 36Q47 66 17 69Q-13 68-16 40Z", "#8B2230", { s: 0, h: 0, k: 5.5, innen: `<path d="M-6 66Q14 48 38 60V80H-6Z" fill="#F2727F"/><path d="M-14 38Q14 50 46 35L43 45Q15 57-11 48Z" fill="#fff"/>` });
@@ -49,13 +51,13 @@ const LACHEN = teil("M-16 40Q14 50 46 36Q47 66 17 69Q-13 68-16 40Z", "#8B2230", 
 export function kopf(o: KopfOpt): string {
   const haut = o.haut ?? HAUT, m = o.miene ?? "froh", brauenfarbe = o.braue ?? dunkler(o.fell, 0.55), a = o.augen ?? 1;
   const schopf = o.schopf === false ? "" : teil("M-20-70C-44-84-48-108-36-124C-22-116-10-104-6-88C-8-108 4-128 22-134C30-116 26-98 14-84C24-96 40-102 54-98C50-82 36-70 18-66Z", o.fell, { s: 5, h: 4, innen: `<path d="M-34-116Q-18-96-10-74M20-126Q10-100 6-76M50-94Q32-86 16-70" fill="none" stroke="${dunkler(o.fell)}" stroke-width="4"/>` });
-  const zorn = m === "entschlossen" ? 14 : m === "frech" ? 8 : m === "stolz" ? -2 : -8;
+  const zorn = m === "entschlossen" ? 14 : m === "frech" ? 8 : m === "stolz" ? -2 : m === "trost" ? -20 : -8, hoch = m === "froh" || m === "jubel" || m === "trost";
   return `<g transform="rotate(${o.dreh ?? 0})">${o.hinten ?? ""}${o.ohren === false ? "" : ohr(84, 0, 21, o.fell, haut) + ohr(-86, 6, 27, o.fell, haut)}${schopf}`
     + teil(SCHAEDEL, o.fell, { s: 11, h: 5 })
     + teil(MASKE, haut, { s: 6, h: 0, k: 0, dunkel: mische(haut, "#C8683A", 0.34), innen: (o.schatten ? `<path d="${o.schatten}" fill="${mische(haut, "#C8683A", 0.4)}"/>` : "") + `<ellipse cx="-38" cy="36" rx="13" ry="9" fill="#F08A6A" opacity=".55"/><ellipse cx="66" cy="32" rx="10" ry="8" fill="#F08A6A" opacity=".5"/>` })
     + `<path d="${MASKE}" fill="none" stroke="${dunkler(o.fell, 0.4)}" stroke-width="3"/>`
     + auge(-20, -8, 24 * a, 28 * a, o.iris ?? "#6FA83A", m, true, o.fell) + auge(42, -9, 22 * a, 27 * a, o.iris ?? "#6FA83A", m, false, o.fell)
-    + braue(-24, m === "froh" ? -50 : -44, zorn, brauenfarbe) + braue(46, m === "froh" ? -50 : m === "frech" ? -34 : -44, -zorn, brauenfarbe)
+    + braue(-24, hoch ? -50 : -44, zorn, brauenfarbe) + braue(46, hoch ? -50 : m === "frech" ? -34 : -44, -zorn, brauenfarbe)
     + `<path d="M7 25Q14 19 24 24Q22 32 15 32Q8 32 7 25Z" fill="${dunkler(haut, 0.72)}"/>` + (MUND[m] || LACHEN)
     + (o.gesicht ?? "") + (o.vorn ?? "") + `</g>`;
 }

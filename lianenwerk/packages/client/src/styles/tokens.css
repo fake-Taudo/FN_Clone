@@ -2,11 +2,22 @@
    Pfadfarben stehen zusätzlich in tokens.ts (für das Canvas); ein Test prüft, dass beide gleich sind. */
 :root {
   /* Grundfarben */
-  --c-outline: #2B2D42;
-  --c-panel: #FFF3D9;
-  --c-panel-2: #F4DFB4;
+  --c-outline: #2C1407;
+  /* Tafeln: blau, Schrift weiß; Karten darin dunkler */
+  --c-tinte: #FFFFFF;
+  --c-tinte-dunkel: #1E0C03;
+  --c-karte: #22529B;
+  --c-karte-2: #1A417F;
+  --c-blase: #FFF8E8;
+  --c-gesperrt: #3C4C66;
+  /* Gewählt: orange wie das Titelband */
+  --an: linear-gradient(#FFA24A, var(--k-band) 48%, var(--k-band-tief));
+  /* Strahlen hinter Affenbildern */
+  --strahlen: linear-gradient(transparent 80%, rgba(20,79,143,.5)), repeating-conic-gradient(from 8deg at 50% 56%, rgba(255,255,255,.2) 0 10deg, transparent 10deg 24deg), linear-gradient(var(--k-blau-hell), var(--k-blau));
+  --c-panel: #2E68BA;
+  --c-panel-2: #1D4A8D;
   --c-weiss: #FFFFFF;
-  --c-text-leise: #55586F;
+  --c-text-leise: #E4F0FF;
   --c-bark: #6B4226;
   --c-bark-2: #4E2F1A;
   --c-bark-hell: #8A5A36;
@@ -14,14 +25,14 @@
   --c-leaf: #2FBF4A;
   --c-leaf-hell: #6FDD7F;
   --c-leaf-dark: #1E8E37;
-  --c-leaf-text: #14692A;
-  /* Moos: Spiel-Panels über dem Feld */
-  --c-moss: #1F4A2C;
-  --c-moss-2: #173A22;
-  --c-moss-edge: #4C8A58;
-  --c-text-on-moss: #FFF3D9;
-  --c-moss-leise: #B9D6BC;
-  --c-plus: #8CF0A0;
+  --c-leaf-text: #C9F78F;
+  /* Blasen und Hinweise über dem Feld: dunkles Holz (Namen aus der Moos-Zeit) */
+  --c-moss: #4A2A12;
+  --c-moss-2: #341B0A;
+  --c-moss-edge: #9A6A38;
+  --c-text-on-moss: #FFF6E2;
+  --c-moss-leise: #EBD3AC;
+  --c-plus: #A8F25C;
   /* Kaufen */
   --c-buy: #6EDC84;
   --c-buy-dark: #3FB05A;
@@ -81,9 +92,10 @@
   --r-m: 18px;
   --r-l: 28px;
   --r-voll: 999px;
+  --nacht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 66C28 40 46 26 74 26C70 54 52 68 24 66ZM32 60L58 38M112 150C108 124 118 108 144 100C150 126 138 144 112 150ZM118 142L134 116'/%3E%3Ccircle cx='132' cy='46' r='17'/%3E%3Cpath d='M132 20v9M132 63v9M106 46h9M149 46h9M114 28l6 6M144 58l6 6M150 28l-6 6M120 58l-6 6M36 128h34M53 111v34'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(circle at 60% 40%, #1E6AA8, var(--k-blau-nacht) 45%, #0A2A52);
   --linie: 3px solid var(--c-outline);
   --linie-s: 2px solid var(--c-outline);
-  --schatten: 0 4px 0 var(--c-outline);
+  --schatten: 0 4px 0 rgba(24, 10, 3, .5);
   --glanz: inset 0 2px 0 rgba(255, 255, 255, .55);
   /* Dunkle Kontur um helle Schrift */
   --kontur: 1.5px 0 0 var(--c-outline), -1.5px 0 0 var(--c-outline), 0 1.5px 0 var(--c-outline), 0 -1.5px 0 var(--c-outline),
@@ -116,4 +128,4 @@
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
 }
-.kontrast { --c-outline: #000; --k-kontur: #000; --c-text-leise: #2A2A2A; --c-moss: #10301A; --c-moss-2: #0A2212; --c-moss-leise: #E4F2E5; --linie: 4px solid #000; }
+.kontrast { --c-outline: #000; --k-kontur: #000; --c-tinte-dunkel: #000; --c-panel: #16407C; --c-panel-2: #0C2A56; --c-karte: #0C2A56; --c-karte-2: #071C3C; --c-text-leise: #FFFFFF; --c-moss: #2A1406; --c-moss-2: #160A02; --c-moss-leise: #FFFFFF; --linie: 4px solid #000; }

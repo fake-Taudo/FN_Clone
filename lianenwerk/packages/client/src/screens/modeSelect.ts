@@ -57,7 +57,7 @@ export class ModeSelect {
     this.el = h("div", { class: "screen mode-screen" },
       h("div", { class: "mode-top" },
         button("round-btn mode-back", icon("zurueck"), () => this.back(), T.modusZurueck),
-        blattband(T.modusTitel, "gruen", "h1"),
+        blattband(T.modusTitel, "band", "h1"),
         h("div", { class: "mode-map" }, shot, h("div", {},
           h("h2", { text: map.name }),
           h("p", {}, h("span", { class: "ms-diff " + DIFF_CLASS[map.schwierigkeit], text: diff?.name || "" }), " ", h("span", { class: "ms-theme", text: map.thema })),

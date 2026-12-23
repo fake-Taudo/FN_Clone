@@ -230,7 +230,7 @@ export class MainMenu {
     this.dorf.groesse(r.width, r.height);
     this.layoutLogo();
     // Tippflächen über Herzbaum und Truhe, Ranka steht als Knopf im Dorf
-    for (const [el, o] of [[this.baumEl, this.dorf.orte.baum], [this.truheEl, this.dorf.orte.truhe], [this.ranka.el, this.dorf.orte.ranka]] as const) Object.assign(el.style, { left: o.x + "px", top: o.y + "px", width: o.b + "px", height: o.h + "px" });
+    for (const [el, o] of [[this.baumEl, this.dorf.orte.baum], [this.truheEl, this.dorf.orte.truhe], [this.ranka.el, this.dorf.orte.ranka]] as const) Object.assign(el.style, { left: Math.min(o.x, r.width - o.b) + "px", top: o.y + "px", width: o.b + "px", height: o.h + "px" });
   }
 
   private layoutLogo(): void {

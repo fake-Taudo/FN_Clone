@@ -82,7 +82,7 @@ export class LevelUpBuehne {
       const titel = a.unlocks.length === 1 ? T.neuTitel[a.unlocks[0].kind] : T.neuTitel.mehrere;
       mitte.classList.add("frei");
       el.classList.toggle("viele", a.unlocks.length > 4);
-      mitte.replaceChildren(blattband(titel, "gruen"), h("div", { class: "lu-kacheln" }, ...a.unlocks.map((u, i) =>
+      mitte.replaceChildren(blattband(titel, "band"), h("div", { class: "lu-kacheln" }, ...a.unlocks.map((u, i) =>
         h("div", { class: "lu-kachel", style: { "--d": `${i * 0.12}s` } as Record<string, string> },
           h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("small", { text: T.neuArt[u.kind] }), h("b", { text: unlockName(this.c, u) })))));
       a.unlocks.forEach((_, i) => { if (i < 4) window.setTimeout(() => { if (this.el === el) audio.play("ui_freischaltung"); }, 120 * i + 80); });

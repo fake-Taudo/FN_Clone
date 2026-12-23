@@ -29,7 +29,7 @@ export function showUiKatalog(parent: HTMLElement, c: Content): void {
 
   const seite = h("div", { class: "kat", attrs: { "data-scroll": "" } },
     h("h1", { text: "UI-Katalog" }), klasse,
-    abschnitt("Blattband", ...(["gruen", "gold", "grau", "tuerkis"] as const).map((f) => mit(f, blattband({ gruen: "Wähle eine Karte", gold: "Geschafft!", grau: "Der Herzbaum ist gefallen", tuerkis: "Zusammen spielen" }[f], f)))),
+    abschnitt("Blattband", ...(["band", "gold", "grau"] as const).map((f) => mit(f, blattband({ band: "Wähle eine Karte", gold: "Geschafft!", grau: "Der Herzbaum ist gefallen" }[f], f)))),
     abschnitt("Tasten", ...tasten("primary", "primary"), ...tasten("", "secondary"), ...tasten("danger", "danger"), mit("groß", taste("primary gross", "Los geht’s"))),
     abschnitt("Runde Tasten", mit("48", button("round-btn k48", icon("info"), () => {})), mit("56", button("round-btn", icon("menue"), () => {})), mit("mit Abzeichen", (() => { const b = button("round-btn", icon("buch"), () => {}); b.append(badge()); return b; })())),
     abschnitt("Pillen", mit("Leben", h("div", { class: "pill pill-lives", html: `<span>${icon("herz")}</span><b class="num">200</b>` })), mit("Bananen", h("div", { class: "pill pill-kerne", html: `<span>${icon("banane")}</span><b class="num">1.250</b>` })), mit("Warnung", h("div", { class: "pill pill-kerne arm-dauer", html: `<span>${icon("banane")}</span><b class="num">12</b>` }))),

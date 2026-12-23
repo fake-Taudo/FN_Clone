@@ -1,6 +1,6 @@
 // Große Affen-Illustrationen (Panel, Upgrade-Baum, Menüknöpfe, Spielfeld). T01, T02, T05, Held 1 und Ranka stehen hier,
 // alle weiteren Türme in affenTuerme.ts, die Helden 2 und 3 in affenHelden.ts. Ausgebaute Affen bekommen Ausrüstung dazu.
-import { HAUT, fuss, hand, kopf, rumpf, schwanz, stirnbrille } from "./affenbau";
+import { type Miene, HAUT, fuss, hand, kopf, rumpf, schwanz, stirnbrille } from "./affenbau";
 import type { PathId, TowerDef } from "@sim/types";
 import { KONTUR, KONTUR_KALT, bild, dunkler, glanz, glied, heller, kreis, platte, teil } from "./stil";
 import { HELDENFIGUREN, HELDENKOEPFE } from "./affenHelden";
@@ -37,12 +37,13 @@ const koepfe: Record<string, () => string> = {
     const reif = `<path d="M-82-26Q-40-58 4-58Q54-58 84-28" fill="none" stroke="${KONTUR}" stroke-width="21"/><path d="M-82-26Q-40-58 4-58Q54-58 84-28" fill="none" stroke="#F6D25A" stroke-width="9"/>` + teil("M8-80L26-60L8-36L-10-60Z", "#3FD0A2", { s: 4, h: 3, k: 6, innen: glanz(13, -65, 5, 3, -40) });
     return kopf({ fell: f, miene: "stolz", iris: "#E08A1C", dreh: -3, schopf: false, ohren: false, hinten: teil(zacken, maehne, { s: 10, h: 6, innen: `<path d="${mitte}" stroke="${dunkler(maehne, 0.28)}" stroke-width="6"/>` }), vorn: reif });
   },
-  ranka: () => {
+  ranka: () => rankaKopf("froh"),
+};
+function rankaKopf(miene: Miene): string {
     const f = "#E2672B", kabel = "#1D93A3";
     const zopf = (s: 1 | -1) => glied(s < 0 ? "M-74 22C-112 40-90 76-116 104" : "M80 20C112 40 92 74 112 102", kabel, 13) + `<g transform="translate(${s < 0 ? -118 : 114} 110) rotate(${s < 0 ? 24 : -20})">` + teil(platte(-13, -8, 26, 24, 5), "#F0953C", { s: 4, h: 2, k: 5.5 }) + `<path d="M-6 18v9M6 18v9" stroke="${KONTUR}" stroke-width="6"/></g>`;
-    return kopf({ fell: f, miene: "froh", iris: "#2C9C8C", dreh: 3, hinten: zopf(-1) + zopf(1), vorn: stirnbrille("#4FE3D2", "#8A5328") });
-  },
-};
+    return kopf({ fell: f, miene, iris: "#2C9C8C", dreh: 3, hinten: zopf(-1) + zopf(1), vorn: stirnbrille("#4FE3D2", "#8A5328") });
+}
 /** Kopf um (0,0), etwa 190 breit. */
 export const affenKopf = (id: string): string => koepfe[id]();
 
@@ -110,16 +111,27 @@ function heldLoewe(): string {
 }
 
 /** Ranka, die Ingenieurin: Kabelzöpfe, Schweißerbrille, Schraubenschlüssel. Steht im Dorf und spricht in den Blasen. */
-function ranka(): string {
-  const f = "#E2672B", kabel = "#1D93A3";
-  const schluessel = `<g transform="translate(268 196) rotate(24)">` + teil("M-8 60V-10C-24-18-28-40-16-54L-6-44V-28H8V-44L18-54C30-40 26-18 10-10V60Q1 68-8 60Z", "#A9B6CB", { s: 5, h: 4, kontur: KONTUR_KALT }) + `</g>`;
-  return glied("M126 228C96 236 86 258 108 270", f, 21)
-    + glied("M128 288C124 300 118 306 114 314", f, 24) + fuss(110, 321, 0) + glied("M174 288C180 300 184 306 188 314", f, 24) + fuss(190, 321, 0)
+const RANKA_FELL = "#E2672B", RANKA_KABEL = "#1D93A3";
+const schluessel = (x: number, y: number, dreh: number) => `<g transform="translate(${x} ${y}) rotate(${dreh})">` + teil("M-8 60V-10C-24-18-28-40-16-54L-6-44V-28H8V-44L18-54C30-40 26-18 10-10V60Q1 68-8 60Z", "#A9B6CB", { s: 5, h: 4, kontur: KONTUR_KALT }) + `</g>`;
+/** Beine und Latzhose. */
+function rankaRumpf(): string {
+  const f = RANKA_FELL, kabel = RANKA_KABEL;
+  return glied("M128 288C124 300 118 306 114 314", f, 24) + fuss(110, 321, 0) + glied("M174 288C180 300 184 306 188 314", f, 24) + fuss(190, 321, 0)
     + rumpf(f, `<path d="M90 240H214V320H90Z" fill="${kabel}"/><path d="M90 240H122V320H90Z" fill="${dunkler(kabel)}"/><path d="M90 240H214" stroke="${KONTUR}" stroke-width="5.500"/><path d="M116 190L124 244M186 190L182 244" stroke="${KONTUR}" stroke-width="18"/><path d="M116 190L124 244M186 190L182 244" stroke="${kabel}" stroke-width="8"/>`)
-    + teil(platte(132, 258, 42, 28, 6), heller(kabel, 0.2), { s: 4, h: 0, k: 5 })
-    + `<g transform="translate(152 126)">` + koepfe.ranka() + `</g>`
-    + schluessel + glied("M182 230C206 250 230 250 254 236", f, 21) + hand(262, 230, -66) + hand(114, 272, 10, HAUT, -1);
+    + teil(platte(132, 258, 42, 28, 6), heller(kabel, 0.2), { s: 4, h: 0, k: 5 });
 }
+const rankaHaupt = (m: Miene, cls = "") => `<g${cls}><g transform="translate(152 126)">` + rankaKopf(m) + `</g></g>`;
+function ranka(): string {
+  const f = RANKA_FELL;
+  return glied("M126 228C96 236 86 258 108 270", f, 21) + rankaRumpf() + rankaHaupt("froh")
+    + schluessel(268, 196, 24) + glied("M182 230C206 250 230 250 254 236", f, 21) + hand(262, 230, -66) + hand(114, 272, 10, HAUT, -1);
+}
+/** Porträt für Sprechblasen. */
+export const rankaPortrait = (): string => bild("-128 -120 250 246", rankaKopf("froh"));
+/** Sieg und Level-Up: Arme hoch, der Schlüssel in der Hand. Arme und Kopf sind Gruppen, damit CSS sie bewegen kann. */
+export const rankaJubel = (): string => bild("-22 -62 348 396", `<g class="ranka-arm-l">` + glied("M120 226C70 214 34 160 34 70", RANKA_FELL, 22) + hand(34, 52, -96) + `</g><g class="ranka-arm-r">` + schluessel(276, 6, 12) + glied("M184 226C236 214 268 160 270 78", RANKA_FELL, 22) + hand(270, 58, -84, HAUT, -1) + `</g>` + rankaRumpf() + rankaHaupt("jubel", ` class="ranka-kopf"`));
+/** Niederlage: Hand am Herzen, sanfter Blick. */
+export const rankaTrost = (): string => bild("8 -12 300 352", glied("M124 228C92 238 84 262 104 276", RANKA_FELL, 21) + hand(110, 278, 14, HAUT, -1) + rankaRumpf() + rankaHaupt("trost", ` class="ranka-kopf"`) + glied("M182 230C222 246 214 274 170 250", RANKA_FELL, 20) + hand(160, 244, 200));
 
 const FIGUREN: Record<string, () => string> = { ...TURMFIGUREN, ...HELDENFIGUREN, T01: spaeher, T02: dornenwerfer, T05: funkeningenieur, H01: heldLoewe, ranka };
 /** Gibt es zu diesem Turm oder Helden eine Illustration? */

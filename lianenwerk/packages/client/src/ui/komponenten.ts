@@ -10,23 +10,18 @@ import { icon } from "./icons";
 const K = "var(--c-outline)";
 let laufNr = 0;
 
-export type BandFarbe = "gruen" | "gold" | "grau" | "tuerkis";
+export type BandFarbe = "band" | "gold" | "grau";
 
-/** Blattband: Titelband, dessen Enden in Blattspitzen auslaufen; links hängt eine Ranke mit kleinem Zahnrad. Beliebig breit. */
-export function blattband(text: string, farbe: BandFarbe = "gruen", tag: "h1" | "h2" | "div" = "h2"): HTMLElement {
-  const spitze = `<svg viewBox="0 0 40 60" preserveAspectRatio="none" aria-hidden="true"><path class="bl-f" d="M41 7C26 6 9 14 1 31c9 15 25 22 40 22z"/><path class="bl-k" d="M41 7C26 6 9 14 1 31c9 15 25 22 40 22"/><path class="bl-a" d="M41 31H10M30 31l-8-9M22 31l-6 7"/></svg>`;
-  const mitte = `<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="bl-f" d="M0 7Q50 -1 100 7V53Q50 60 0 53Z"/><path class="bl-h" d="M0 12Q50 4 100 12V24Q50 17 0 24Z"/><path class="bl-k" d="M0 7Q50 -1 100 7M0 53Q50 60 100 53"/></svg>`;
-  const ranke = `<svg class="bl-ranke" viewBox="0 0 44 54" aria-hidden="true"><path d="M30 2c-14 2-20 10-16 20 3 8 8 9 5 16" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M30 2c-14 2-20 10-16 20 3 8 8 9 5 16" fill="none" stroke="#3FA34D" stroke-width="2.6" stroke-linecap="round"/><path d="M13 17c-7-2-11 1-12 6 6 2 11 0 12-6z" fill="#6EDC84" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="19" cy="44" r="6.5" fill="#FFB800" stroke="${K}" stroke-width="5.6" stroke-dasharray="3.1 3.7"/><circle cx="19" cy="44" r="6" fill="#FFB800" stroke="${K}" stroke-width="2"/><circle cx="19" cy="44" r="2" fill="${K}"/></svg>`;
-  return h("div", { class: `blattband bl-${farbe}` },
-    h("span", { class: "bl-l", html: spitze }), h("span", { class: "bl-m", html: mitte }, h(tag, { class: "bl-text", text })), h("span", { class: "bl-r", html: spitze }), h("span", { html: ranke, class: "bl-ra" }));
+/** Titelband: gewölbtes Stoffband mit gefalteten Enden, beliebig breit. Gold trägt gelbe Schrift, Grau steht für Niederlagen. */
+export function blattband(text: string, farbe: BandFarbe = "band", tag: "h1" | "h2" | "div" = "h2"): HTMLElement {
+  const ende = `<svg viewBox="0 0 70 80" preserveAspectRatio="none" aria-hidden="true"><path class="bl-e" d="M70 5Q34 0 3 7L17 30Q19 36 15 42L4 63Q36 55 70 60Z"/><path class="bl-n" d="M41 16L70 5V60L46 70Z"/></svg>`;
+  const mitte = `<svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path class="bl-f" d="M0 13Q50 21 100 13L99 70Q50 79 1 70Z"/><path class="bl-u" d="M.8 61Q50 70 99.200 61L99 70Q50 79 1 70Z"/><path class="bl-h" d="M1.500 19Q50 27 98.500 19"/><path class="bl-k" d="M0 13Q50 21 100 13L99 70Q50 79 1 70Z"/></svg>`;
+  return h("div", { class: `blattband bl-${farbe}` }, h("span", { class: "bl-l", html: ende }), h("span", { class: "bl-m", html: mitte }, h(tag, { class: "bl-text", text })), h("span", { class: "bl-r", html: ende }));
 }
 
-/** Level-Blüte: sechs runde Blätter mit der Level-Zahl. `auf` lässt sie sich öffnen (Level-Up). */
+/** Level-Stern für Fenster und Listen. `auf` lässt ihn aufspringen (Level-Up). */
 export function levelBluete(level: number, cls = ""): HTMLElement {
-  const id = "lb" + ++laufNr;
-  const blatt = (w: number) => `<ellipse cx="50" cy="25" rx="17" ry="21" fill="url(#${id})" stroke="${K}" stroke-width="5" transform="rotate(${w} 50 50)"/>`;
-  return h("span", { class: "bluete " + cls, attrs: { role: "img", "aria-label": `Level ${level}` },
-    html: `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC62E"/><stop offset=".55" stop-color="#8FCB3F"/><stop offset="1" stop-color="#2FA84A"/></linearGradient></defs><g class="bluete-blaetter">${[0, 60, 120, 180, 240, 300].map(blatt).join("")}</g><circle cx="50" cy="50" r="21" fill="#1E8E37" stroke="${K}" stroke-width="5"/></svg><b>${level}</b>` });
+  return h("span", { class: "bluete " + cls, attrs: { role: "img", "aria-label": `Level ${level}` } }, h("img", { attrs: { src: bildAdresse("stern", stern), alt: "", draggable: "false" } }), h("b", { text: String(level) }));
 }
 
 /** Level-Stern mit der Zahl in der blauen Mitte. */
@@ -35,7 +30,7 @@ export function levelStern(level: number, cls = ""): HTMLElement {
 }
 
 export type MedailleArt = "bronze" | "silber" | "gold" | "leer";
-const MED: Record<MedailleArt, [string, string]> = { bronze: ["#D98A4E", "#F2B98A"], silber: ["#B9C3CF", "#E9EFF5"], gold: ["#FFB800", "#FFE28A"], leer: ["#D8CBB0", "#E8DEC8"] };
+const MED: Record<MedailleArt, [string, string]> = { bronze: ["#D98A4E", "#F2B98A"], silber: ["#B9C3CF", "#E9EFF5"], gold: ["#FFB800", "#FFE28A"], leer: ["#5C7FB4", "#7C9CCB"] };
 
 /** Siegel als Zahnrad-Blatt-Medaille: Bronze (Leicht), Silber (Mittel), Gold (Schwer), leer = noch offen. */
 export function medaille(art: MedailleArt, titel = ""): HTMLElement {

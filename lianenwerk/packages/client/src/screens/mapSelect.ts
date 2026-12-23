@@ -77,7 +77,7 @@ export class MapSelect {
     this.el = h("div", { class: "screen map-select" },
       h("header", { class: "ms-head" },
         onBack ? button("round-btn ms-back", icon("zurueck"), () => onBack(), T.zurueck) : null,
-        blattband(T.titel, "gruen", "h1"),
+        blattband(T.titel, "band", "h1"),
         levelGruppe("klein ms-level", () => (onProfile ?? onBack ?? (() => {}))())),
       this.chips,
       grid,

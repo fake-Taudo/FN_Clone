@@ -51,7 +51,7 @@ export async function messen(page) {
       const r = el.getBoundingClientRect();
       if (!sichtbar(el, r)) continue;
       // Reiner Hintergrund ohne Inhalt (z. B. die Sonnenstrahlen am Endbildschirm) wird mit Absicht beschnitten.
-      if (el.getAttribute("aria-hidden") === "true" && !el.childElementCount && !el.textContent.trim()) continue;
+      if (el.getAttribute("aria-hidden") === "true" && !el.querySelector("button, a") && !el.textContent.trim()) continue;
       // Zierrat (Abzeichen, Schein, Ranken) darf absichtlich über den Rand stehen; Text und Bilder im Fluss nicht.
       if (cs.overflowX === "visible") {
         const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !absolut(k, el) && k.getClientRects().length);
