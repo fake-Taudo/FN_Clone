@@ -267,6 +267,11 @@
 .tp-up-price { position: relative; display: inline-flex; align-items: center; gap: 3px; line-height: 1; } .tp-up-price b { font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; } .tp-up-price .ic { width: 22px; height: 22px; }
 .tp-up.poor .tf-b { fill: #8FA9CF; stroke: #D7E3F4; } .tp-up.poor .tp-up-price b { color: #FF6A4D; } .tp-up.poor .tp-up-ic { opacity: .85; }
 .tp-up:is(.locked, .foreign) .tf-b { fill: #8C9399; stroke: #C5CBD0; } .tp-up:is(.locked, .foreign) .tf-c { opacity: .16; } .tp-up.locked { justify-content: center; gap: 5px; } .tp-up.locked .tp-up-ic { width: 40px; height: 40px; margin: 0; }
+/* Noch nicht gelernt: blauer Bauplan mit Schloss und XP; reicht die XP, leuchtet er */
+.tp-up.lernen .tf-b { fill: #4A6C9C; stroke: #B9CDE8; } .tp-up.lernen .tp-up-ic { filter: grayscale(.55) brightness(.8); } .tp-up.lernen .tp-up-price .ic { width: 20px; height: 20px; } .tp-up.lernen .tp-up-price b { font-size: 18px; color: #DDEBFF; }
+.tp-up.lernen.reif .tf-b { fill: var(--k-blau); stroke: #fff; } .tp-up.lernen.reif .tp-up-ic { filter: none; } .tp-up.lernen.reif .tp-up-price b { color: #FFE27A; font-size: 20px; } .tp-up.gelernt { animation: gewaehlt .4s var(--kurve-pop); }
+.tp-kopfzeile { display: flex; align-items: center; justify-content: center; gap: 12px; } .tp-xp { padding: 2px 10px 3px; border-radius: 9px; background: rgba(66,34,12,.7); font: 400 16px/1.1 var(--schrift-titel); color: #A6F05A; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }
+.bs-xp { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; } .bs-xp .ic { width: 22px; height: 22px; flex: none; }
 .tp-up.max { justify-content: center; gap: 4px; } .tp-up.max .tf-b { fill: var(--k-gelb); } .tp-up.max .tp-up-name { font-size: 24px; text-transform: uppercase; }
 .tp-up.armed .tf-b { fill: var(--k-gruen-hell); stroke: #FFF3A0; } .tp-up.armed { animation: gewaehlt .22s var(--kurve-pop); } .tp-up.fuenf .tf-b { stroke: var(--k-gelb); }
 .tp-funke { position: absolute; right: -3px; top: -6px; } .tp-funke .ic { width: 34px; height: 34px; }

@@ -1,5 +1,5 @@
 // Werkbank-Level, XP und Freischaltungen (Kapitel 11). Reine Funktionen: Client (Solo) und Server (Koop) rechnen gleich.
-import type { MapDef, ModeDef, MapDifficultyDef, ProgressionFile } from "./types";
+import type { MapDef, ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } from "./types";
 
 export type UnlockKind = "turm" | "karte" | "modus";
 export interface Unlock { kind: UnlockKind; id: string; level: number }
@@ -41,6 +41,30 @@ export function matchXp(pr: ProgressionFile, m: MatchXpInput): MatchXp {
   const koopFaktor = 1 + pr.koopFaktorProSpieler * (Math.max(1, Math.min(4, m.spieler)) - 1);
   const basis = rundenXp + siegXp;
   return { basis, rundenXp, siegXp, modusFaktor, kartenFaktor, koopFaktor, gesamt: Math.round(basis * modusFaktor * kartenFaktor * koopFaktor) };
+}
+
+/** Turm-XP, um Stufe `stufe` (1–5) eines Pfads dauerhaft freizuschalten. Teure Türme kosten mehr, aber nur mit der Wurzel des Preises. */
+export function stufenXp(pr: ProgressionFile, def: TowerDef, path: PathId, stufe: number): number {
+  const n = pr.turmXp.stufen[stufe - 1] ?? 0;
+  return Math.round((n * Math.sqrt(def.kosten / pr.turmXp.bezugspreis) * def.pfadFaktor[path]) / 10) * 10;
+}
+
+/** So viele Stufen je Pfad sind bei jedem Turm von Anfang an frei (die ohne XP-Preis). */
+export function gratisStufen(pr: ProgressionFile): number {
+  const i = pr.turmXp.stufen.findIndex((n) => n > 0);
+  return i < 0 ? 5 : i;
+}
+
+/** Turm-XP für eine geschaffte Runde, verteilt auf die eigenen Turmarten nach investierten Bananen. */
+export function rundenTurmXp(pr: ProgressionFile, m: { runde: number; modus: ModeDef["id"]; kartenSchwierigkeit: MapDifficultyDef["id"]; spieler: number }, tuerme: readonly { typ: string; invested: number }[]): Record<string, number> {
+  const koop = 1 + pr.koopFaktorProSpieler * (Math.max(1, Math.min(4, m.spieler)) - 1);
+  const topf = (pr.turmXp.basis + pr.turmXp.linear * m.runde) * (pr.modusFaktor[m.modus] ?? 1) * (pr.kartenFaktor[m.kartenSchwierigkeit] ?? 1) * koop;
+  const je = new Map<string, number>();
+  let summe = 0;
+  for (const t of tuerme) { const n = Math.max(1, t.invested); je.set(t.typ, (je.get(t.typ) || 0) + n); summe += n; }
+  const out: Record<string, number> = {};
+  for (const [typ, n] of je) out[typ] = Math.max(1, Math.round((topf * n) / summe));
+  return out;
 }
 
 export interface LevelState { level: number; xp: number; meister: number }

@@ -151,7 +151,7 @@ describe("Ablage der Spielstände (16.1)", async () => {
     expect(readSave(store, "M01", "schwer")).toBeNull();
     const other = new Store(new MemoryKV());
     expect(importAll(other, JSON.stringify(exportAll(store)), knownVersion)).toEqual({ ok: true, anzahl: 2 });
-    expect(knownVersion("profil")).toBe(1);
+    expect(knownVersion("profil")).toBe(PROFILE_VERSION);
     expect(knownVersion("spielstand:M99x:mittel")).toBeNull();
     deleteSave(store, "M02", "leicht");
     expect(listSaves(store)).toHaveLength(1);

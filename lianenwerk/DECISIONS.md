@@ -738,3 +738,13 @@ Außerdem:
 - **Neue Zeichnungen gehen vor, alte bleiben als Rückfall.** `icon()`, `turmFigur()` und `feldbild()` nehmen das neue Bild, sobald es existiert. So kann der Umbau Turm für Turm laufen.
 - **Turm-Panel:** Der Zielmodus ist immer der Pfeilwähler auf der Bildkarte. Schaden und verdiente Bananen stehen in der Werte-Blase (Bild antippen), der Schichten-Zähler unter dem Namen.
 - **Der Upgrade-Baum zeigt in der Stilprobe einen festen Beispielstand.** Echte Turm-XP kommen in einem eigenen Schritt. Vorher geht nichts davon live.
+
+## 2026-12-23 · Neuer Look überall und Turm-XP
+
+- **Blaue Tafeln, orange Bänder, Stern als Level-Zeichen** gelten für alle Bildschirme. Moosgrün bleibt nur noch in Karten und Laub. Kleine weiße Schrift auf hellen Tasten hat eine dunkle Kontur, der Kontrast-Test misst sie gegen diese Kontur.
+- **Turm-XP kommt nach jeder geschafften Runde,** verteilt nach den Bananen, die in jeder eigenen Turmart stecken. Schaden als Maßstab hätte Unterstützer, Frost und Plantage benachteiligt.
+- **Stufe 1 jedes Pfads ist bei jedem Turm frei.** So funktioniert das Tutorial ohne Sonderfall, und ein neuer Turm ist nie nackt. Stufe 2 bis 5 kosten einmalig XP (Preise in `progression.json`, teurere Türme etwas mehr).
+- **Freischalten geht auch mitten in der Partie** direkt im Turm-Panel, mit einem Tipp. Danach wird die Stufe wie gewohnt mit Bananen gekauft.
+- **Bestandsschutz per Profil-Version 2:** Wer schon gespielt hat, behält alle Upgrades der Türme, die er bis dahin hatte. Später erreichte Türme lernen von vorn.
+- **Die Sperre sitzt im Client, nicht in der Simulation.** XP und Freischaltungen liegen nur auf dem Gerät, der Koop-Server könnte sie ohnehin nicht prüfen. Regeln, Netzprotokoll und Balance-Läufe bleiben dadurch unverändert.
+- **Neulings-Test:** `tools/balance/neuling.ts` spielt ein frisches Profil durch die ersten sechs Partien. Die Bots gewinnen mit Sperren so oft wie ohne; Stufe 3 geht in der ersten Partie um Runde 19 auf, Stufe 4 am Ende.

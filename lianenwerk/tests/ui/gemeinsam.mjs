@@ -67,8 +67,8 @@ export async function schliesse(page) {
   }
 }
 
-export async function partie(page, base, { karte = "M01", modus = "leicht", extra = "", intro = true } = {}) {
-  await page.goto(`${base}?debug=1&unlockall=1&karte=${karte}&modus=${modus}${extra}`);
+export async function partie(page, base, { karte = "M01", modus = "leicht", extra = "", intro = true, frei = true } = {}) {
+  await page.goto(`${base}?debug=1${frei ? "&unlockall=1" : ""}&karte=${karte}&modus=${modus}${extra}`);
   await page.waitForSelector(".stage canvas", { timeout: 30000 });
   await page.waitForTimeout(1700);
   await ohneDebug(page);

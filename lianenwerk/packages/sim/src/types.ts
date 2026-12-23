@@ -134,6 +134,8 @@ export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficulty
 export interface ProgressionFile {
   maxLevel: number;
   xp: { basis: number; linear: number; quadrat: number; proRunde: number; sieg: number };
+  /** Turm-XP: je geschaffter Runde r gibt es basis + linear·r; `stufen` ist der Freischaltpreis je Stufe für einen Turm zum Bezugspreis. */
+  turmXp: { basis: number; linear: number; stufen: number[]; bezugspreis: number };
   modusFaktor: Record<ModeDef["id"], number>;
   kartenFaktor: Record<MapDifficultyDef["id"], number>;
   koopFaktorProSpieler: number;

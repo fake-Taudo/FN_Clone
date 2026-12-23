@@ -37,6 +37,14 @@ export interface PanelActions {
   sack?(id: number): void;
 }
 
+/** Turm-XP: welche Stufen eines Turms dauerhaft frei sind und was die nächste kostet. */
+export interface PanelXp {
+  turmXp(id: string): number;
+  /** XP, um einen Pfad bis zu dieser Stufe zu öffnen (0 = schon frei). */
+  fehltXp(def: TowerDef, p: PathId, bis: number): number;
+  schalteStufeFrei(def: TowerDef, p: PathId, bis: number): boolean;
+}
+
 /** Koop-Sicht für das Panel: wer bin ich, bin ich Host, wie sehen die Spieler aus. */
 export interface PanelCoop {
   me: string;
@@ -82,7 +90,7 @@ export class TowerPanel {
   /** Plantage: Teile der Ernte-Zeile, die ohne Neuaufbau nachgeführt werden. */
   private farmEl: { ring: HTMLElement; text: HTMLElement; chips: Record<"geerntet" | "verdorben" | "bank", HTMLElement>; summe: HTMLElement; wartet: boolean | null; sek: number } | null = null;
 
-  constructor(private c: Content, private act: PanelActions, private mode: ModeDef) {
+  constructor(private c: Content, private act: PanelActions, private mode: ModeDef, private xp: PanelXp | null = null) {
     this.body = h("div", { class: "tp-body" });
     this.el = h("section", { class: "tpanel", attrs: { "aria-label": T.titel, "data-scroll": "" } }, this.body);
     this.el.addEventListener("pointerdown", (e) => { this.lastPointer = e.pointerType; e.stopPropagation(); });
@@ -197,7 +205,7 @@ export class TowerPanel {
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
     const co = this.coop;
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0]);
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0, this.xp ? [this.xp.turmXp(def.id), PATHS.map((p) => this.fehlt(p))] : 0]);
     if (key === this.key) { this.farmNumbers(v); this.zahlen(v); return; }
     this.key = key;
     this.farmEl = null;
@@ -208,7 +216,9 @@ export class TowerPanel {
     // Kopf: Name und Zähler; Bildkarte (Tippen zeigt die aktuellen Werte) mit Werkbuch und Zielmodus; Schließen in der Ecke
     const zahl = (k: "huellen" | "schaden" | "kerne") => { const wert = fmtInt(v.counters[k]), el = h("b", { text: wert }); this.statEl.push({ k, el, wert }); return el; };
     const zaehler = h("div", { class: "tp-zaehler", title: v.farm ? TEXTS.ui.plantage.summe : T.schichtenTitel, html: icon(v.farm ? "banane" : "schichten") + `<span class="sr-only">${v.farm ? TEXTS.ui.plantage.summe : T.schichten}</span>` });
-    b.append(h("header", { class: "tp-head" }, h("h2", { text: def.name }), zaehler));
+    // XP nur, solange dieser Turm noch etwas zu lernen hat
+    const xpChip = this.xp && PATHS.some((p) => this.xp!.fehltXp(def, p, 5) > 0) ? h("b", { class: "tp-xp", text: fill(T.xp, { n: fmtInt(this.xp.turmXp(def.id)) }), title: fill(T.xpTitel, { name: def.name }) }) : null;
+    b.append(h("header", { class: "tp-head" }, h("h2", { text: def.name }), h("div", { class: "tp-kopfzeile" }, zaehler, xpChip)));
     this.el.classList.toggle("schmal", this.breite < SCHMAL);
     const mine = this.mine(v), tune = this.canTune(v);
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), T.werte);
@@ -283,17 +293,17 @@ export class TowerPanel {
       taste = button("tp-up locked", name(grund) + icon("schloss", "tp-up-ic"), () => { this.wackeln(p); this.zeigeSperre(p, grund); }, grund);
     } else if (!tune) {
       taste = button("tp-up foreign", name(esc(up.name)) + icon("schloss", "tp-up-ic") + preis, () => this.act.toast(this.notYours(v)), up.name);
+    } else if (this.fehlt(p) > 0) {
+      const n = this.fehlt(p), reif = this.xp!.turmXp(def.id) >= n;
+      taste = button("tp-up lernen" + (reif ? " reif" : ""), `${name(esc(up.name))}${icon(up.icon, "tp-up-ic")}<span class="tp-up-price">${icon("schloss")}<b>${fill(T.xp, { n: fmtInt(n) })}</b></span>`, () => this.lerne(p), fill(T.xpFreischalten, { name: up.name, n: fmtInt(n) }));
+      this.zeigeBeiZeigen(taste, p);
     } else {
       const poor = this.kerne < next.price, funke = lv + 1 === 4 && !v.abilityUnlocked;
       taste = button("tp-up" + (poor ? " poor" : "") + (armed ? " armed" : "") + (lv + 1 === 5 ? " fuenf" : ""),
         `${name(armed ? T.kaufen : esc(up.name))}${icon(up.icon, "tp-up-ic")}${preis}${funke ? `<span class="tp-funke" title="${T.schaltetFrei}">${icon("funke")}</span>` : ""}`,
         () => this.tryUpgrade(p, lv + 1));
       taste.setAttribute("aria-label", `${up.name}: ${up.text} (${["Z", "X", "C"][PATHS.indexOf(p)]})${funke ? ". " + T.schaltetFrei : ""}`);
-      taste.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.zeigePfad(p); });
-      taste.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !this.armed) this.blaseZu(); });
-      taste.addEventListener("focus", () => { if (taste.matches(":focus-visible")) this.zeigePfad(p); });
-      taste.addEventListener("blur", () => { if (!this.armed) this.blaseZu(); });
-      gedrueckthalten(taste, () => this.zeigePfad(p), () => this.blaseZu());
+      this.zeigeBeiZeigen(taste, p);
     }
     const letzter = lv ? ups[lv - 1] : null;
     const mitte = letzter
@@ -301,6 +311,34 @@ export class TowerPanel {
       : h("div", { class: "tp-hat leer" }, h("span", { text: T.leer }));
     return h("div", { class: "tp-path" + (next && !next.ok ? " zu" : ""), attrs: { "data-p": p }, style: { "--pc": PATH_VAR[p] } as Record<string, string> },
       h("div", { class: "tp-stufen", title: def.pfadNamen[p] }, pfadAbzeichen(p), h("span", { class: "sr-only", text: def.pfadNamen[p] }), punkte), mitte, taste);
+  }
+
+  /** Beschreibung beim Zeigen, beim Fokus und beim Gedrückthalten. */
+  private zeigeBeiZeigen(taste: HTMLElement, p: PathId): void {
+    taste.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.zeigePfad(p); });
+    taste.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !this.armed) this.blaseZu(); });
+    taste.addEventListener("focus", () => { if (taste.matches(":focus-visible")) this.zeigePfad(p); });
+    taste.addEventListener("blur", () => { if (!this.armed) this.blaseZu(); });
+    gedrueckthalten(taste, () => this.zeigePfad(p), () => this.blaseZu());
+  }
+
+  /** Turm-XP, die für die nächste Stufe dieses Pfads noch auszugeben sind (0 = frei oder nichts mehr zu kaufen). */
+  private fehlt(p: PathId): number {
+    const v = this.view, def = this.def;
+    return this.xp && v && def && v.next[p]?.ok ? this.xp.fehltXp(def, p, v.levels[p] + 1) : 0;
+  }
+
+  /** Stufe dauerhaft freischalten; reichen die XP nicht, erklärt die Blase, woher sie kommen. */
+  private lerne(p: PathId): void {
+    const v = this.view!, def = this.def!, stufe = v.levels[p] + 1, name = def.pfade[p][stufe - 1].name;
+    if (!this.xp!.schalteStufeFrei(def, p, stufe)) { audio.play("ui_gesperrt"); this.wackeln(p); this.zeigePfad(p); return; }
+    audio.play("ui_freischaltung");
+    this.blaseZu();
+    this.key = "";
+    this.render();
+    const el = this.tasteVon(p);
+    if (el) neuStarten(el, "gelernt");
+    this.act.toast(fill(T.xpFertig, { name }));
   }
 
   private tasteVon(p: PathId): HTMLElement | null { return this.body.querySelector(`.tp-path[data-p="${p}"] .tp-up`); }
@@ -328,6 +366,8 @@ export class TowerPanel {
     const inhalt = blasenText(up.name, rows.length ? upgradeBaseText(up.text) : up.text, rows, icon(up.icon));
     inhalt.unshift(h("small", { class: "bs-stufe", text: `${fill(T.stufe, { pfad: p, n: lv + 1 })} · ${def.pfadNamen[p]}` }));
     if (lv + 1 === 4 && !v.abilityUnlocked) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") + `<span>${T.schaltetFrei}: <b>${esc(def.aktiv.name)}</b></span>` }));
+    const n = this.fehlt(p);
+    if (n > 0) { const da = this.xp!.turmXp(def.id); inhalt.push(h("p", { class: "bs-xp", html: icon("schloss") + `<span>${da >= n ? T.xpReicht : fill(T.xpFehlt, { n: fmtInt(n - da) })}</span>` })); }
     this.zeigeBlase(taste, inhalt);
     this.blasePfad = p;
   }
@@ -380,6 +420,7 @@ export class TowerPanel {
     const next = v.next[p];
     if (!next) return;
     if (!next.ok) { this.wackeln(p); this.zeigeSperre(p, sperrGrund(v.levels, p)); return; }
+    if (this.fehlt(p) > 0) { this.lerne(p); return; }
     const needConfirm = this.confirmMode === "immer" || (this.confirmMode === "ab4" && stufe >= 4);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "up" + p;
     if (needConfirm && !armedHere) { this.arm("up" + p); return; }

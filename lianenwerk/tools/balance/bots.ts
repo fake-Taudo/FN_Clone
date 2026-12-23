@@ -422,7 +422,11 @@ export abstract class Bot {
     return r.ok;
   }
 
+  /** Turm-XP: Stufen, die dieser Spieler noch nicht freigeschaltet hat (fehlt = alles frei). */
+  gesperrt?: (typ: string, path: PathId, stufe: number) => boolean;
+
   protected upgrade(t: Tower, path: PathId): boolean {
+    if (this.gesperrt?.(t.def.id, path, t.levels[path] + 1)) return false;
     const price = this.g.upgradeCost(t, path, t.levels[path] + 1);
     const r = this.g.command({ c: "upgrade", p: this.pid, id: t.id, path });
     if (r.ok) this.spent.set(t.def.id, (this.spent.get(t.def.id) || 0) + price);
@@ -522,7 +526,7 @@ class PlannerBot extends Bot {
         const lv = { ...t.levels };
         let kosten = 0, erster = 0;
         for (let k = t.levels[p] + 1; k <= (p === plan.main ? 5 : 2); k++) {
-          if (!canUpgradePath(lv, p).ok) break;
+          if (!canUpgradePath(lv, p).ok || this.gesperrt?.(t.def.id, p, k)) break;
           lv[p] = k;
           const preis = this.g.upgradeCost(t, p, k);
           kosten += preis;
@@ -659,7 +663,7 @@ class PlannerBot extends Bot {
         let cost = 0, bestRatio = 0, firstPrice = 0, firstValue = 0;
         const lv = { ...t.levels };
         for (let k = t.levels[p] + 1; k <= cap; k++) {
-          if (!canUpgradePath(lv, p).ok) break;
+          if (!canUpgradePath(lv, p).ok || this.gesperrt?.(t.def.id, p, k)) break;
           lv[p] = k;
           const step = this.g.upgradeCost(t, p, k);
           cost += step;

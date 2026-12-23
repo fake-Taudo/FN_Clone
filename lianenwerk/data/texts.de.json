@@ -1203,6 +1203,7 @@
    "ranka": "Ranka antippen",
    "neuImBuch": "neue Einträge",
    "neuFrei": "neue Freischaltung",
+   "neueStufe": "ein Affe kann etwas lernen",
    "zusammenAria": "Zusammen spielen: Koop für bis zu 4 Spieler",
    "profilAria": "Profil: {name}, Level {level}, {xp}",
    "altTitel": "Lange her!",
@@ -1222,7 +1223,10 @@
    "naechster": "Nächster Affe",
    "zurueck": "Zurück zum Hauptmenü",
    "faehigkeit": "Bringt die Fähigkeit {name}",
-   "status": "{name}: {stand}"
+   "status": "{name}: {stand}",
+   "auswahl": "Affen auswählen",
+   "bereit": "kann eine Stufe freischalten",
+   "sammeln": "XP sammelt dieser Affe nach jeder Runde, in der er auf dem Feld steht."
   },
   "seite": {
    "beschreibung": "Lianenwerk: Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk. Tower-Defense im Browser, allein oder zu viert."
@@ -1395,6 +1399,8 @@
    "neu": "Neu",
    "oeffnetWerkbuch": "Öffnet nach „Weiter“ das Werkbuch",
    "oeffnetKarten": "Öffnet nach „Weiter“ die Kartenwahl",
+   "turmXp": "Turm-XP",
+   "turmXpZeile": "+{n}",
    "merken": "Nach „Weiter“ ansehen",
    "gemerkt": "Öffnet nach „Weiter“",
    "naechste": "Auf Level {n}: {was}",
@@ -1650,6 +1656,7 @@
    "zuWenig": "Zu wenig Bananen",
    "fehlen": "Noch {n} Bananen fehlen.",
    "neuerBallon": "Neuer Ballon: {name}",
+   "turmXpReicht": "{name} hat genug XP für eine neue Stufe.",
    "neuerBallonImmun": "Neuer Ballon: {name} (immun gegen {arten})",
    "waechterIn": "Wächter in {n} Runden",
    "waechterNaechste": "Wächter in der nächsten Runde",
@@ -1692,7 +1699,13 @@
    "stufe": "Pfad {pfad} · Stufe {n}",
    "pfeilZiel": "Zielmodus wechseln",
    "werte": "Aktuelle Werte",
-   "sperreText": "Ein Pfad geht bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Willst du umplanen, verkaufe den Turm und baue neu."
+   "sperreText": "Ein Pfad geht bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu. Willst du umplanen, verkaufe den Turm und baue neu.",
+   "xp": "{n} XP",
+   "xpTitel": "Turm-XP von {name}",
+   "xpFreischalten": "{name}: für {n} XP dauerhaft freischalten",
+   "xpFehlt": "Noch {n} XP bis zum Freischalten. Dieser Affe sammelt nach jeder Runde XP, solange er auf dem Feld steht.",
+   "xpReicht": "Einmal freischalten, dann gehört diese Stufe für immer dir. Danach kaufst du sie wie gewohnt mit Bananen.",
+   "xpFertig": "{name} ist freigeschaltet."
   },
   "neuigkeiten": {
    "stand": "2026-12-oberflaeche",

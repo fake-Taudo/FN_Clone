@@ -11,7 +11,7 @@ import type { MatchReward } from "../store/profile";
 import { shapeSvg } from "../ui/coopBar";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { balken, blattband, levelBluete, medaille } from "../ui/komponenten";
+import { badge, balken, blattband, levelBluete, medaille } from "../ui/komponenten";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
 import { towerIconUrl } from "../ui/sprites";
@@ -26,6 +26,8 @@ export interface ResultsOptions {
   report: MatchReport;
   end: ResultEnd;
   reward: MatchReward;
+  /** In dieser Partie gesammelte Turm-XP je Turmart. */
+  turmXp?: Record<string, number>;
   mapName: string;
   modeName: string;
   /** Echte Spielzeit ohne Pausen (Sekunden). */
@@ -158,7 +160,19 @@ export class ResultsView {
       h("h3", {}, h("span", { text: T.belohnungen }), h("b", { class: "es-xp", text: fill(T.xp, { xp: fmtInt(reward.xp.gesamt) }) })),
       h("div", { class: "es-stand" }, this.bluete, this.stand.el),
       reihe.childElementCount ? reihe : null,
+      this.turmXpZeile(),
       profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
+  }
+
+  /** Welche Affen wie viel gelernt haben (die vier fleißigsten); das Ausrufezeichen heißt: Eine Stufe ist freischaltbar. */
+  private turmXpZeile(): HTMLElement | null {
+    const top = Object.entries(this.o.turmXp || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    if (!top.length) return null;
+    return h("div", { class: "es-turmxp" }, h("span", { text: T.turmXp }), ...top.map(([id, n]) => {
+      const def = this.c.tower.get(id)!, el = h("span", { class: "es-txp", title: def.name }, h("img", { attrs: { src: towerIconUrl(def), alt: def.name } }), h("b", { text: fill(T.turmXpZeile, { n: fmtInt(n) }) }));
+      if (profile.kannAufwerten(def)) el.append(badge());
+      return el;
+    }));
   }
 
   /** Kachel angetippt: „Weiter“ führt danach ins Werkbuch bzw. zur Karte. Nochmal tippen nimmt es zurück. */

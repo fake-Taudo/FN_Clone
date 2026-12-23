@@ -100,7 +100,7 @@ describe("Profil (11.5, 16.1)", () => {
     expect(saved.name).toBe("Kiki");
     expect(saved.schemaVersion).toBe(PROFILE_VERSION);
     // kaputte Werte fallen auf Standard zurück, ohne Version wird angehoben
-    const m = migrateProfile({ level: 999, xp: -5, name: "", neu: ["turm:T05", "<script>"], siegel: { M01: ["mittel", "ultra"], X: ["leicht"] } }, defaultProfile(() => 0), 50);
+    const m = migrateProfile({ level: 999, xp: -5, name: "", neu: ["turm:T05", "<script>"], siegel: { M01: ["mittel", "ultra"], X: ["leicht"] } }, defaultProfile(() => 0), 50, table);
     expect(m.profile.level).toBe(50);
     expect(m.profile.xp).toBe(0);
     expect(m.profile.name).toBe("Affenfreund1");

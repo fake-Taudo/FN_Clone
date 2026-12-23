@@ -3,7 +3,7 @@
   "$id": "progression.schema.json",
   "title": "Lianenwerk – Werkbank-Level, XP und Freischaltungen (Kapitel 11)",
   "type": "object",
-  "required": ["maxLevel", "xp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "modusLevel", "turmLevel", "meisterTitel"],
+  "required": ["maxLevel", "xp", "turmXp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "modusLevel", "turmLevel", "meisterTitel"],
   "additionalProperties": false,
   "properties": {
     "maxLevel": { "type": "integer", "minimum": 2, "maximum": 200 },
@@ -17,6 +17,17 @@
         "quadrat": { "type": "number", "minimum": 0 },
         "proRunde": { "type": "number", "minimum": 0 },
         "sieg": { "type": "number", "minimum": 0 }
+      }
+    },
+    "turmXp": {
+      "type": "object",
+      "required": ["basis", "linear", "stufen", "bezugspreis"],
+      "additionalProperties": false,
+      "properties": {
+        "basis": { "type": "number", "minimum": 0 },
+        "linear": { "type": "number", "minimum": 0 },
+        "stufen": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "minimum": 0 } },
+        "bezugspreis": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
     "modusFaktor": {

@@ -41,14 +41,14 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
 
   it("alte Profile ohne das Feld: Bekanntes gilt als gesehen, nichts blinkt auf einmal", () => {
     const { gesehen: _weg, ...alt } = { ...defaultProfile(() => 0.5), werkbuch: { rostlinge: ["R01", "R03"], waechter: ["W1"], bosse: [] } };
-    const m = migrateProfile(alt, defaultProfile(() => 0.5), PROGRESSION.maxLevel).profile;
+    const m = migrateProfile(alt, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile;
     expect(m.gesehen).toEqual({ buch: 3, frei: [], neuigkeiten: "" });
     expect(buchEintraege(m)).toBe(3);
   });
 
   it("verträgt kaputte Werte im Feld", () => {
     const roh = { ...defaultProfile(() => 0.5), neu: ["turm:T05"], gesehen: { buch: "viele", frei: ["turm:T05", "<b>", 7, "karte:M99"], neuigkeiten: 12 } };
-    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel).profile.gesehen).toEqual({ buch: 0, frei: ["turm:T05"], neuigkeiten: "" });
+    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile.gesehen).toEqual({ buch: 0, frei: ["turm:T05"], neuigkeiten: "" });
   });
 
   it("„Neu in dieser Version“ wird genau einmal gemerkt", () => {

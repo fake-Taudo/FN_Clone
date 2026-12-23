@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { restoreGame } from "@sim/save";
-import { PROGRESSION } from "@sim/data";
+import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { defaultProfile, migrateProfile } from "../../packages/client/src/store/profile";
 import { content } from "../helpers";
 import { outcome, playRound } from "./make-fixtures";
@@ -22,7 +22,7 @@ describe("Altstand laden", () => {
 
   it("Profil vom Ausgangsstand behält Werkbuch-Entdeckungen, Siegel und Level", () => {
     const f = fx("profil-main.json");
-    const r = migrateProfile(f.profil, defaultProfile(() => 0.5), PROGRESSION.maxLevel);
+    const r = migrateProfile(f.profil, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks());
     expect(r.hinweis).toBeUndefined();
     expect(r.profile.level).toBe(14);
     expect(r.profile.werkbuch).toEqual(f.profil.werkbuch);

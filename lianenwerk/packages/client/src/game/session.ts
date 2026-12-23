@@ -15,7 +15,7 @@ import { CoopBar, lookOf } from "../ui/coopBar";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
-import { balloonChipUrl, turmFigur } from "../ui/sprites";
+import { balloonChipUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
@@ -44,7 +44,7 @@ import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
-import type { Unlock } from "@sim/progression";
+import { rundenTurmXp, type Unlock } from "@sim/progression";
 import { levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
@@ -243,7 +243,7 @@ export class GameSession implements SceneState {
       share: (id, on) => { void this.send({ c: "share", p: this.me, id, on }); },
       adopt: (id) => { void this.send({ c: "adopt", p: this.me, id }); },
       sack: (id) => this.holeSack(id),
-    }, this.mode);
+    }, this.mode, profile);
     this.ov = new Overlays();
     this.sound = new GameAudio({ map: this.map.def, content: c, me: this.me, coop: !!co });
     this.abilBar = h("div", { class: "abil-bar", attrs: { "aria-label": "Fähigkeiten" } });
@@ -584,6 +584,7 @@ export class GameSession implements SceneState {
       case "karte": this.mapEvent(ev.typ, ev.state); break;
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
+        this.verteileTurmXp(ev.round);
         if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good"); this.ansagen(ev.round); }
         break;
       case "banane": R.onFarm(ev.tower, "wurfAt", now); break;
@@ -619,6 +620,20 @@ export class GameSession implements SceneState {
       case "niederlage": this.ended = true; setTimeout(() => this.finish("niederlage"), 900); break;
       default: break;
     }
+  }
+
+  /** Turm-XP dieser Partie je Turmart (für den Endbildschirm). */
+  private turmXp: Record<string, number> = {};
+  /** Nach jeder geschafften Runde: XP für die eigenen Türme auf dem Feld. Reicht sie neu für eine Stufe, sagt es eine Meldung. */
+  private verteileTurmXp(runde: number): void {
+    const eigene = this.towers.filter((t) => t.owner === this.me);
+    if (!eigene.length) return;
+    const plus = rundenTurmXp(profile.pr, { runde, modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
+    const defs = Object.keys(plus).map((id) => this.c.tower.get(id)!), vorher = new Set(defs.filter((d) => profile.kannAufwerten(d)));
+    profile.gibTurmXp(plus);
+    for (const [id, n] of Object.entries(plus)) this.turmXp[id] = (this.turmXp[id] || 0) + n;
+    const neu = defs.find((d) => !vorher.has(d) && profile.kannAufwerten(d));
+    if (neu && !this.tut?.active && !this.ended) this.ov.toast(fill(TP.turmXpReicht, { name: neu.name }), 3500, { bild: towerIconUrl(neu), info: true, on: () => { const t = this.towers.find((x) => x.typ === neu.id && x.owner === this.me); if (t) this.select(t.id); } });
   }
 
   /** Erste Begegnung mit einem Ballon überhaupt: Meldung mit Bild, Tippen öffnet seine Werkbuch-Karte. */
@@ -1717,7 +1732,7 @@ export class GameSession implements SceneState {
     const reward = profile.recordMatch(summary);
     this.ov.closeModal();
     const view = new ResultsView(this.c, {
-      report: rep, end, reward, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
+      report: rep, end, reward, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
       restart: () => this.exit("restart"), maps: (ziel) => this.exit("maps", ziel), home: () => this.exit("home"),
       coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,

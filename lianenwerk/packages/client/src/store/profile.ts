@@ -1,11 +1,12 @@
 // Profil (11.5, 16.1): Name, Werkbank-Level, XP, Freischaltungen, Siegel, Gesamtstatistik, Werkbuch-Fortschritt.
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
-import { addXp, matchXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
-import type { MapDifficultyDef, ModeDef, ProgressionFile } from "@sim/types";
+import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
+import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
-export const PROFILE_VERSION = 1;
+/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. */
+export const PROFILE_VERSION = 2;
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = "Affenfreund";
 
@@ -47,10 +48,15 @@ export interface Profile {
   stats: ProfileStats;
   /** Werkbuch: Rostlinge und Wächter nach erster Begegnung, Bosse nach dem Besiegen. */
   werkbuch: { rostlinge: string[]; waechter: string[]; bosse: string[] };
+  /** Turm-XP, die noch nicht ausgegeben ist, je Turmart. */
+  turmXp: Record<string, number>;
+  /** Freigeschaltete Stufen je Turmart (Pfad A, B, C). Fehlt ein Turm, gelten die Gratis-Stufen. */
+  turmStufen: Record<string, [number, number, number]>;
   /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
   gesehen: { buch: number; frei: string[]; neuigkeiten: string };
 }
 
+const PFADE: PathId[] = ["A", "B", "C"];
 const MODES: ModeDef["id"][] = ["leicht", "mittel", "schwer"];
 
 export function defaultProfile(rand: () => number = Math.random): Profile {
@@ -67,6 +73,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     siegel: {},
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
+    turmXp: {}, turmStufen: {},
     gesehen: { buch: 0, frei: [], neuigkeiten: "" },
   };
 }
@@ -122,6 +129,12 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.werkbuch.rostlinge = strList(wb.rostlinge, (s) => /^R\d\d$/.test(s));
   out.werkbuch.waechter = strList(wb.waechter, (s) => /^W\d$/.test(s));
   out.werkbuch.bosse = strList(wb.bosse, (s) => /^B\d$/.test(s));
+  out.turmXp = countMap(raw.turmXp, (s) => /^T\d\d$/.test(s));
+  if (raw.turmStufen && typeof raw.turmStufen === "object") {
+    for (const [id, v] of Object.entries(raw.turmStufen as Record<string, unknown>)) {
+      if (/^T\d\d$/.test(id) && Array.isArray(v) && v.length === 3) out.turmStufen[id] = v.map((n) => int(n, 0, 5) ?? 0) as [number, number, number];
+    }
+  }
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
   out.gesehen.buch = ge ? int(ge.buch) ?? 0 : buchEintraege(out);
@@ -131,11 +144,18 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
 }
 
 /** Ältere Versionen schrittweise anheben. Version 1 ist die erste. */
-const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (raw: Record<string, unknown>, table: readonly Unlock[]) => Record<string, unknown>> = {
+  // Bestandsschutz: Wer schon gespielt hat, behält alle Upgrades der Türme, die er bis dahin hatte.
+  1: (raw, table) => {
+    const stats = raw.stats as Record<string, unknown> | undefined, level = int(raw.level, 1) ?? 1;
+    const gespielt = level > 1 || (int(raw.xp) ?? 0) > 0 || (int(stats?.partien) ?? 0) > 0;
+    return gespielt ? { ...raw, turmStufen: Object.fromEntries(table.filter((u) => u.kind === "turm" && u.level <= level).map((u) => [u.id, [5, 5, 5]])) } : raw;
+  },
+};
 
 export type ProfileLoad = { profile: Profile; hinweis?: string; schreibgeschuetzt?: boolean };
 
-export function migrateProfile(raw: unknown, base: Profile, maxLevel: number): ProfileLoad {
+export function migrateProfile(raw: unknown, base: Profile, maxLevel: number, table: readonly Unlock[]): ProfileLoad {
   if (raw === null || raw === undefined) return { profile: base };
   if (typeof raw !== "object" || Array.isArray(raw)) return { profile: base, hinweis: "Dein Profil war beschädigt. Lianenwerk hat ein neues angelegt." };
   let obj = raw as Record<string, unknown>;
@@ -145,7 +165,7 @@ export function migrateProfile(raw: unknown, base: Profile, maxLevel: number): P
   }
   while (ver < PROFILE_VERSION) {
     const step = MIGRATIONS[ver];
-    if (step) obj = step(obj);
+    if (step) obj = step(obj, table);
     ver++;
   }
   return { profile: merge(base, obj, maxLevel) };
@@ -187,7 +207,7 @@ export class ProfileStore {
   hinweis?: string;
 
   constructor(private store: Store, private base: () => Profile, readonly pr: ProgressionFile, readonly table: Unlock[]) {
-    const r = migrateProfile(store.read(PROFILE_KEY), base(), pr.maxLevel);
+    const r = migrateProfile(store.read(PROFILE_KEY), base(), pr.maxLevel, table);
     this.p = r.profile;
     this.readOnly = !!r.schreibgeschuetzt;
     this.hinweis = r.hinweis;
@@ -213,6 +233,50 @@ export class ProfileStore {
   get xpStand(): { xp: number; ziel: number; k: number; meister: boolean } {
     const meister = this.p.level >= this.pr.maxLevel, ziel = meister ? xpPerMaster(this.pr) : xpForLevel(this.pr, this.p.level);
     return { xp: this.p.xp, ziel, k: Math.max(0, Math.min(1, this.p.xp / ziel)), meister };
+  }
+
+  /** Dauerhaft freigeschaltete Stufen eines Turms je Pfad. */
+  stufen(id: string): Record<PathId, number> {
+    const g = this.unlockAll ? 5 : gratisStufen(this.pr), s = this.p.turmStufen[id];
+    return { A: Math.max(g, s?.[0] ?? 0), B: Math.max(g, s?.[1] ?? 0), C: Math.max(g, s?.[2] ?? 0) };
+  }
+  turmXp(id: string): number { return this.p.turmXp[id] || 0; }
+  stufeXp(def: TowerDef, p: PathId, stufe: number): number { return stufenXp(this.pr, def, p, stufe); }
+
+  /** Reicht die Turm-XP für mindestens eine nächste Stufe? */
+  kannAufwerten(def: TowerDef): boolean {
+    const frei = this.stufen(def.id), xp = this.turmXp(def.id);
+    return PFADE.some((p) => frei[p] < 5 && xp >= this.stufeXp(def, p, frei[p] + 1));
+  }
+
+  /** So viele Turm-XP kostet es, diesen Pfad bis zu dieser Stufe zu öffnen (0 = schon frei). Mitspieler können einen Turm weiter ausbauen, als man selbst darf. */
+  fehltXp(def: TowerDef, p: PathId, bis: number): number {
+    let n = 0;
+    for (let k = this.stufen(def.id)[p] + 1; k <= bis; k++) n += this.stufeXp(def, p, k);
+    return n;
+  }
+
+  /** Einen Pfad bis zu dieser Stufe mit Turm-XP freischalten. False, wenn die XP nicht reichen oder die Stufe schon offen ist. */
+  schalteStufeFrei(def: TowerDef, p: PathId, bis = this.stufen(def.id)[p] + 1): boolean {
+    const frei = this.stufen(def.id), xp = this.turmXp(def.id);
+    if (bis > 5 || bis <= frei[p]) return false;
+    const n = this.fehltXp(def, p, bis);
+    if (xp < n) return false;
+    frei[p] = bis;
+    this.p = { ...this.p, turmXp: { ...this.p.turmXp, [def.id]: xp - n }, turmStufen: { ...this.p.turmStufen, [def.id]: [frei.A, frei.B, frei.C] } };
+    this.save();
+    return true;
+  }
+
+  /** Turm-XP einer geschafften Runde gutschreiben. Voll ausgebaute Türme brauchen keine mehr. */
+  gibTurmXp(plus: Record<string, number>): void {
+    const turmXp = { ...this.p.turmXp };
+    for (const [id, n] of Object.entries(plus)) {
+      const s = this.p.turmStufen[id];
+      if (n > 0 && !(s && s.every((k) => k >= 5))) turmXp[id] = (turmXp[id] || 0) + Math.round(n);
+    }
+    this.p = { ...this.p, turmXp };
+    this.save();
   }
 
   /** Neue Einträge in der Ballonkunde seit dem letzten Besuch? */
@@ -347,7 +411,7 @@ export class ProfileStore {
 
   /** Nach Import oder „Alles löschen“. */
   reload(): void {
-    const r = migrateProfile(this.store.read(PROFILE_KEY), this.base(), this.pr.maxLevel);
+    const r = migrateProfile(this.store.read(PROFILE_KEY), this.base(), this.pr.maxLevel, this.table);
     this.p = r.profile;
     this.readOnly = !!r.schreibgeschuetzt;
     this.hinweis = r.hinweis;

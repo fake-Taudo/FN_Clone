@@ -132,7 +132,7 @@ export class MainMenu {
     const klein = (cls: string, bild: KnopfName, wort: string, on: () => void) => button("mm-klein " + cls, `${knopfBild(bild)}<span class="sr-only">${wort}</span>`, on, wort);
     const play = rund("mm-play", "spielen", T.spielen, () => this.act.play(), profile.freiNeu ? T.neuFrei : "");
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
-      rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen()),
+      rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked("turm", t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
       rund("mm-kapsel mm-helden", "helden", T.helden, () => this.ranka.say(T.heldenBald)),
       play,
       rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), "", T.zusammenAria),

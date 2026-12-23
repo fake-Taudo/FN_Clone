@@ -88,6 +88,8 @@
 .es-naechste { display: flex; align-items: center; gap: 8px; font-size: var(--t-m); font-weight: 500; }
 .es-naechste img, .es-naechste .frei-glyph { width: 40px; height: 40px; object-fit: contain; flex: none; border-radius: 12px; }
 
+.es-turmxp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: var(--t-s); font-weight: 600; } .es-turmxp > span:first-child { color: var(--c-text-leise); }
+.es-txp { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 3px; border: var(--linie-s); border-radius: 12px; background: var(--c-karte); } .es-txp img { width: 34px; height: 34px; object-fit: contain; } .es-txp b { color: var(--c-leaf-text); font-variant-numeric: tabular-nums; } .es-txp .badge { position: absolute; right: -8px; top: -9px; }
 .es-team { grid-area: team; }
 .es-team ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: 8px; }
 .es-spieler { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 18px; background: var(--c-karte); border: var(--linie-s); box-shadow: inset 7px 0 0 var(--pc); padding-left: 14px; }
