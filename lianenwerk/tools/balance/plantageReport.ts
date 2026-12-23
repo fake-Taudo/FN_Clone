@@ -146,7 +146,11 @@ export interface Messwerte {
   /** Gewonnene Partien ohne Plantage (Mittel, Mittel-Karten), in denen `--pruefen` nachmisst. */
   partien: { mapId: string; seed: number }[];
 }
-export const datenSumme = (c: Content) => createHash("sha1").update(JSON.stringify([c.tower.get("T28"), c.bananen])).digest("hex").slice(0, 12);
+/** Die Gruppe (`kategorie`) ist reine Anzeige und zählt nicht mit. */
+export const datenSumme = (c: Content) => {
+  const { kategorie: _, ...werte } = c.tower.get("T28")!;
+  return createHash("sha1").update(JSON.stringify([werte, c.bananen])).digest("hex").slice(0, 12);
+};
 export function readMesswerte(): Messwerte | null { return existsSync(MESSWERTE) ? (JSON.parse(readFileSync(MESSWERTE, "utf8")) as Messwerte) : null; }
 
 export function readFarm(): FarmResult[] { return existsSync(FARM_RESULTS) ? (JSON.parse(readFileSync(FARM_RESULTS, "utf8")) as FarmResult[]) : []; }

@@ -34,7 +34,7 @@ export async function kaufe(page, ort, stufen) {
 
 /** Plantage auf den ersten freien Platz der Liste. Gesetzt wird in der Bauphase, da liegt keine Banane im Weg. */
 export async function setze(page, spots) {
-  await page.click('.bb-tab[aria-label^="Wirtschaft"]').catch(() => {});
+  await page.click('.bb-tab[aria-label^="Unterstützung"]').catch(() => {});
   for (const s of spots) {
     const k0 = Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, ""));
     const [x, y] = await cellToClient(page, s[0], s[1]);
@@ -116,7 +116,7 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   // Der Gast schickt alles, der Host baut davon eine Plantage
   await B.click("button.pl-item"); await B.waitForSelector(".send-pop");
   await B.locator(".sd-q").last().click(); await B.click(".sd-ok"); await A.waitForTimeout(1200);
-  await A.click('.bb-tab[aria-label^="Wirtschaft"]'); // legt die Leiste auf T28
+  await A.click('.bb-tab[aria-label^="Unterstützung"]'); // legt die Leiste auf T28
   if (!(await setze(A, FREI))) throw new Error("Koop: Plantage nicht gebaut");
   for (const p of [A, B]) await p.click(".go-btn").catch(() => {});
   const vorher = await kerne(A);

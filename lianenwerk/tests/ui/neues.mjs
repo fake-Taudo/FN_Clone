@@ -126,3 +126,49 @@ export async function anzeige(browser, base, vp, log, pruefe, bilder = null) {
   ok(vorher === 1 && an === "true" && (await da()) === 0, "mit ?perf=1 steht der Schalter auf an und schaltet auch dann aus");
   await ctx.close();
 }
+
+/** Laden → Startbild → Hauptmenü bei jedem Öffnen; Affenmenü mit vier Gruppen, gesperrten Karten und dem Weg in den Baum und zurück. */
+export async function affen(browser, base, vp, log, pruefe) {
+  const { ctx, page, v } = await neueSeite(browser, vp, "affen", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T05: 20 }, turmStufen: { T01: [1, 0, 0] } }), 1);
+  await page.addInitScript(() => { window.lwStartbild = true; });
+  const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms);
+  const text = (sel) => page.locator(sel).first().textContent().then((t) => t.replace(/\s+/g, " ").trim()).catch(() => "");
+
+  // Laden und Startbild
+  await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#boot .lade-herz");
+  ok((await text("#boot")) === "Lädt…" && (await page.evaluate(() => getComputedStyle(document.getElementById("boot")).backgroundColor)) === "rgb(0, 0, 0)", "Laden: nur Münze und „Lädt…“ auf Schwarz");
+  await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot")); await warte(300);
+  ok((await page.evaluate(() => performance.now())) > 1000 && (await page.locator(".main-menu").count()) === 0, "danach wartet der Startbildschirm, das Hauptmenü noch nicht");
+  const leer = await page.evaluate(() => [...document.querySelectorAll(".start-screen img")].filter((i) => !i.complete || !i.naturalWidth).length);
+  ok(leer === 0 && (await page.locator(".sb-affe").count()) === 13, "Ranka, drei Helden und neun Affen sind gezeichnet");
+  const frei = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), k = r(".start-knopf"), u = r(".sb-unter"); return k.top >= u.bottom - 4 && k.bottom <= innerHeight && k.height >= 48; });
+  ok(frei, "START liegt frei unter der Unterzeile und ganz im Bild");
+  const url = page.url(); await page.evaluate(() => history.back()); await warte(300);
+  ok(page.url() === url && await page.locator(".start-knopf").isVisible(), "„Zurück“ lässt den Startbildschirm stehen");
+  await druck(page, v, ".start-knopf"); await page.waitForSelector(".main-menu"); await warte(500);
+  ok((await page.locator(".start-screen").count()) === 0, "START führt ins Hauptmenü");
+  await page.goto(base); await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot"));
+  await page.keyboard.press("Enter"); await page.waitForSelector(".main-menu"); await warte(500);
+  ok(true, "Startbild kommt bei jedem Öffnen, Enter genügt");
+
+  // Affenmenü
+  await druck(page, v, ".mm-affen"); await page.waitForSelector(".affen-screen"); await warte(500);
+  const an = () => text(".af-gruppe.an b"), ids = () => page.$$eval(".af-karte", (l) => l.map((e) => e.dataset.turm).join(" "));
+  ok((await an()) === "Primär" && (await page.locator(".af-karte").count()) === 7, "öffnet mit der Gruppe, die etwas lernen kann: Primär, sieben Karten");
+  ok((await page.locator('.af-karte[data-turm="T01"] > .badge').count()) === 1 && /XP: 340/.test(await text('.af-karte[data-turm="T01"]')), "Schleuder-Späher zeigt XP und das Abzeichen");
+  const alle = [await ids()];
+  for (let i = 0; i < 3; i++) { await druck(page, v, ".bm-pfeil.rechts"); await warte(420); alle.push(await ids()); }
+  ok(new Set(alle.join(" ").split(" ")).size === 28 && (await an()) === "Unterstützung", "Pfeile führen durch alle vier Gruppen mit zusammen 28 Affen");
+  await page.keyboard.press("ArrowRight"); await warte(300); ok((await an()) === "Primär", "Pfeiltaste geht weiter, nach der letzten kommt die erste");
+  await druck(page, v, ".af-gruppe >> nth=1"); await warte(450);
+  ok((await an()) === "Militär", "Gruppenknopf wechselt die Gruppe");
+  await druck(page, v, '.af-karte[data-turm="T08"]'); await warte(350);
+  ok(/Level 13/.test(await text('.af-karte[data-turm="T08"]')) && /Level 13/.test(await text(".af-blase")) && (await page.locator(".baum-screen").count()) === 0, "gesperrte Karte: Schloss, „Level 13“ und Erklärung statt Baum");
+  await druck(page, v, '.af-karte[data-turm="T11"]'); await page.waitForSelector(".baum-screen"); await warte(300);
+  ok((await text(".bm-schild h1")) === "Raketen-Pavian", "freie Karte öffnet den Upgrade-Baum dieses Affen");
+  await druck(page, v, ".bm-zurueck"); await page.waitForSelector(".affen-screen"); await warte(300);
+  ok((await an()) === "Militär", "Zurück führt in dieselbe Gruppe");
+  await page.keyboard.press("Escape"); await page.waitForSelector(".main-menu");
+  ok(true, "Esc führt ins Hauptmenü");
+  await ctx.close();
+}

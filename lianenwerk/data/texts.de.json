@@ -1227,12 +1227,32 @@
    "vorher": "Erst „{name}“ freischalten",
    "voriger": "Voriger Affe",
    "naechster": "Nächster Affe",
-   "zurueck": "Zurück zum Hauptmenü",
+   "zurueck": "Zurück zu den Affen",
    "faehigkeit": "Bringt die Fähigkeit {name}",
    "status": "{name}: {stand}",
-   "auswahl": "Affen auswählen",
-   "bereit": "kann eine Stufe freischalten",
    "sammeln": "XP sammelt dieser Affe nach jeder Runde, in der er auf dem Feld steht."
+  },
+  "start": {
+   "laedt": "Lädt…",
+   "willkommen": "Willkommen bei",
+   "unterzeile": "Affen gegen die Ballons von Grauwerk",
+   "knopf": "Start",
+   "version": "Version {v}",
+   "level": "{name}, Level {n}"
+  },
+  "affen": {
+   "titel": "Affen",
+   "gruppen": "Affengruppen",
+   "xp": "XP: {n}",
+   "fertig": "Alles gelernt",
+   "level": "Level {n}",
+   "zu": "Wird auf Level {n} freigeschaltet.",
+   "zuAria": "{name}, gesperrt bis Level {n}",
+   "bereit": "kann eine Stufe freischalten",
+   "neu": "Neu",
+   "vorige": "Vorige Gruppe",
+   "naechste": "Nächste Gruppe",
+   "zurueck": "Zurück zum Hauptmenü"
   },
   "seite": {
    "beschreibung": "Lianenwerk: Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk. Tower-Defense im Browser, allein oder zu viert."
@@ -1729,11 +1749,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-helden",
+   "stand": "2026-12-gruppen",
    "titel": "Neu in dieser Version",
-   "p1": "Alles neu gezeichnet: ein Dorf als Hauptmenü, alle Affen und jedes Symbol.",
-   "p2": "Drei Helden helfen dir. Ambra ist sofort dabei, die anderen kommen mit deinem Level.",
-   "p3": "Türme sammeln XP und lernen damit neue Upgrades. In der Truhe liegt jeden Tag ein Geschenk.",
+   "p1": "Das Affenmenü ist neu: 28 Affen in vier Gruppen, Primär, Militär, Zauberer und Unterstützung.",
+   "p2": "Jede Gruppe hat ihre eigene Farbe. Du erkennst sie auch in der Bauleiste und im Werkbuch.",
+   "p3": "Beim Öffnen begrüßen dich Ranka, ihre Helden und ihre Affen auf dem neuen Startbildschirm.",
    "los": "Los geht’s"
   },
   "karten": {

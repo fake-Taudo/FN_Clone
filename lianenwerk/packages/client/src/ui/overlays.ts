@@ -1,8 +1,9 @@
 // Banner, Hinweise, Menüs über dem Spielfeld.
+import { TEXTS } from "@sim/texts";
 import { button, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { blattband } from "./komponenten";
-import { rankaSvg } from "./ranka";
+import { ladebild } from "../kunst/muenze";
 
 export class Overlays {
   readonly el: HTMLElement;
@@ -111,16 +112,10 @@ export class Overlays {
     }
   }
 
-  /** Ladebildschirm einer Karte (10.1): Name, Ranka-Satz, Fortschrittsbalken; blendet nach `ms` aus. */
-  mapLoading(name: string, ranka: string, ms: number, done: () => void): void {
-    const fill = h("i");
-    const el = h("div", { class: "map-load", attrs: { role: "status", "aria-live": "polite" } },
-      h("div", { class: "ml-name", text: name }),
-      h("div", { class: "ml-ranka" }, h("div", { class: "ml-face", html: rankaSvg() }), h("p", { text: ranka })),
-      h("div", { class: "boot-bar" }, fill),
-    );
+  /** Ladebildschirm einer Karte: dieselbe Münze wie beim Start; blendet nach `ms` aus. */
+  mapLoading(ms: number, done: () => void): void {
+    const el = h("div", { class: "laden", attrs: { role: "status" }, html: ladebild(TEXTS.ui.start.laedt) });
     this.el.append(el);
-    requestAnimationFrame(() => { fill.style.transition = `width ${ms / 1000}s ease-out`; fill.style.width = "100%"; });
     setTimeout(() => { el.classList.add("out"); done(); setTimeout(() => el.remove(), 400); }, ms);
   }
 

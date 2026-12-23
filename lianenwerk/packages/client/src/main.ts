@@ -1,4 +1,4 @@
-// Einstieg: Ladebildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
+// Einstieg: Ladebildschirm → Startbildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
 // Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
 import "./styles/tokens.css";
 // Reihenfolge zählt: erst die Bausteine, dann die Regeln der einzelnen Bildschirme (sie dürfen die Bausteine anpassen)
@@ -6,8 +6,10 @@ import "./styles/komponenten.css";
 import "./style.css";
 import "./styles/partie.css";
 import "./styles/look.css";
+import "./styles/start.css";
 import "./styles/menue.css";
 import "./styles/baum.css";
+import "./styles/gruppen.css";
 import "./styles/ende.css";
 import "./styles/fenster.css";
 import "./styles/buch.css";
@@ -15,13 +17,14 @@ import "./styles/koop.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
-import { TEXTS } from "@sim/texts";
 import type { Unlock } from "@sim/progression";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
+import { StartScreen } from "./screens/start";
 import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect } from "./screens/modeSelect";
+import { AffenScreen } from "./screens/affen";
 import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
 import { MainMenu } from "./screens/mainMenu";
@@ -30,14 +33,13 @@ import { WerkbuchScreen } from "./screens/werkbuch";
 import { ProfileScreen } from "./screens/profileScreen";
 import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
-import { Logo } from "./render/logo";
-import { rankaSvg } from "./ui/ranka";
 import { applyFontScale, profile, store } from "./store/app";
 import { deleteSave, type SaveFile } from "./store/saves";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
 import { installPfeiltasten } from "./ui/pfeiltasten";
 import { music } from "./audio";
+import type { Gruppe } from "./ui/gruppen";
 import { MENU_SONG } from "./audio/music";
 
 const app = document.getElementById("app")!;
@@ -57,42 +59,8 @@ const DEBUG = query.get("debug") === "1";
 /** Tutorial (17.1): immer dieselbe Karte, derselbe Modus und dieselben Wellen. */
 const TUTORIAL_MAP = "M01";
 const TUTORIAL_SEED = 1709;
-
-function setBoot(k: number): void {
-  const fill = document.getElementById("boot-fill");
-  if (fill) fill.style.width = Math.round(k * 100) + "%";
-}
-
-/** Ladetipp mit Ranka (13.1 Nr. 1). */
-function bootTip(): void {
-  const tips = TEXTS.ranka.ladetipps;
-  const el = document.getElementById("boot-tip");
-  if (!el) return;
-  const face = document.createElement("span");
-  face.className = "boot-face";
-  face.innerHTML = rankaSvg();
-  const text = document.createElement("span");
-  text.textContent = tips[Math.floor(Math.random() * tips.length)];
-  el.textContent = "";
-  el.append(face, text);
-}
-
-/** Ladebildschirm (13.1 Nr. 1): das Logo aus Lianen und Zahnrädern ersetzt die Schrift, sobald die Schrift geladen ist. */
-function bootLogo(): void {
-  const host = document.querySelector(".boot-logo") as HTMLElement | null;
-  if (!host) return;
-  const cv = document.createElement("canvas");
-  cv.className = "boot-logo-cv";
-  cv.setAttribute("aria-hidden", "true");
-  host.textContent = "";
-  host.append(cv, Object.assign(document.createElement("span"), { className: "sr-only", textContent: "Lianenwerk" }));
-  const logo = new Logo(cv);
-  const r = cv.getBoundingClientRect();
-  logo.build(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
-  const t0 = performance.now();
-  const tick = (now: number) => { if (!cv.isConnected) return; logo.draw((now - t0) / 1000); requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}
+/** So lange (ms ab Seitenaufruf) ist die Lademünze mindestens zu sehen. */
+const LADEZEIT_MIN = 1000;
 
 function guardGestures(): void {
   // Kein Browser-Zoom, kein Kontextmenü, kein Doppeltipp-Zoom (13.3)
@@ -107,7 +75,7 @@ function guardGestures(): void {
 /**
  * Hardware-Zurück (Android) und Zurück-Wischen verlassen das Spiel nicht versehentlich (19.2). Ein eigener
  * Verlaufseintrag fängt „Zurück“ ab; „Zurück“ wirkt dann wie Esc: Dialog schließen, eine Ebene zurück, in der
- * Partie die Pause öffnen. Im Hauptmenü bleibt der Eintrag weg, ein zweites „Zurück“ verlässt die Seite also
+ * Partie die Pause öffnen. Im Start- und Hauptmenü bleibt der Eintrag weg, ein zweites „Zurück“ verlässt die Seite also
  * wie gewohnt. Die nächste Bedienung setzt den Eintrag wieder.
  */
 function guardBack(): void {
@@ -122,7 +90,7 @@ function guardBack(): void {
   window.addEventListener("keydown", arm, true);
   window.addEventListener("popstate", () => {
     armed = false;
-    if (document.querySelector(".main-menu")) return;
+    if (document.querySelector(".main-menu, .start-screen")) return;
     arm();
     const target = (document.activeElement as HTMLElement | null) || document.body;
     target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
@@ -162,7 +130,7 @@ function showMenu(): void {
   show(() => new MainMenu(app, content, {
     // Erste Partie (17.1): das Tutorial auf M01 (Leicht)
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
-    affen: () => show(() => new BaumScreen(app, content, showMenu)),
+    affen: () => showAffen(),
     helden: () => showHelden(showMenu),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
@@ -185,6 +153,18 @@ function openCoop(code?: string): void {
   });
   hub = h;
   h.open(code);
+}
+
+/** Startbildschirm: steht bei jedem Öffnen vor dem Hauptmenü; START schaltet zugleich den Ton frei. */
+function showStart(): StartScreen {
+  let s!: StartScreen;
+  show(() => (s = new StartScreen(app, showMenu)));
+  return s;
+}
+
+/** Affenmenü; eine Karte öffnet den Upgrade-Baum, „Zurück“ führt wieder zur Gruppe dieses Affen. */
+function showAffen(gruppe?: Gruppe): void {
+  show(() => new AffenScreen(app, content, showMenu, (def) => show(() => new BaumScreen(app, content, (d) => showAffen(d.kategorie), def.id)), gruppe));
 }
 
 function showHelden(zurueck: () => void, id?: string): void { show(() => new HeldenScreen(app, content, zurueck, id)); }
@@ -256,8 +236,6 @@ function openDataSettings(): void {
 }
 
 async function boot(): Promise<void> {
-  bootTip();
-  setBoot(0.15);
   guardGestures();
   installAudio();
   installPfeiltasten();
@@ -271,7 +249,6 @@ async function boot(): Promise<void> {
   window.addEventListener("resize", applyFontScale);
   await new Promise((r) => setTimeout(r, 30));
   content = loadContent();
-  setBoot(0.55);
   // Katalogseite für die Ballon-Darstellung (Teil 2, 5.3) – nicht im Menü verlinkt
   if (query.has("ui-katalog")) {
     const { showUiKatalog } = await import("./screens/uiKatalog");
@@ -290,24 +267,24 @@ async function boot(): Promise<void> {
   }
   try {
     await Promise.race([
-      Promise.all(["400 16px Fredoka", "600 16px Fredoka", "700 16px Fredoka"].map((f) => document.fonts.load(f))),
+      Promise.all(["400 16px Fredoka", "600 16px Fredoka", "700 16px Fredoka", '400 16px "Lilita One"'].map((f) => document.fonts.load(f))),
       new Promise((r) => setTimeout(r, 2000)),
     ]);
   } catch { /* Schrift kommt später nach */ }
-  bootLogo();
-  setBoot(1);
   const bootEl = document.getElementById("boot");
   const direct = fromUrl();
   // Einladungslink (12.1): ?raum=K7M2QD öffnet „Raum beitreten“ mit dem Code; der Parameter verschwindet aus der Adresse
   const invite = query.get("raum") ? normalizeCode(query.get("raum") || "") : "";
   if (invite) { query.delete("raum"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
-  // Kurz das Logo zeigen, dann geht es los
-  await new Promise((r) => setTimeout(r, direct || invite ? 0 : 350));
+  // Der Startbildschirm entsteht unter der Münze; sie bleibt mindestens eine Sekunde stehen und bis alle Bilder da sind
+  if (!invite && !direct) {
+    await Promise.race([showStart().fertig, new Promise((r) => setTimeout(r, 4000))]);
+    await new Promise((r) => setTimeout(r, Math.max(0, LADEZEIT_MIN - performance.now())));
+  }
   if (invite) openCoop(invite);
   else if (direct) play(direct.map, direct.mode);
-  else showMenu();
   if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
-  if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 450); }
+  if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 400); }
 }
 
 boot();

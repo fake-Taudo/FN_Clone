@@ -460,7 +460,7 @@ class PlannerBot extends Bot {
 
   protected types(): string[] { return this.kampf; }
   /** Türme außer der Plantage; für sie gilt die eigene Rechnung in wirtschaft(). */
-  private readonly kampf = this.allowed.filter((id) => this.g.c.tower.get(id)!.kategorie !== "Wirtschaft");
+  private readonly kampf = this.allowed.filter((id) => !this.g.c.tower.get(id)!.angriff.spezial?.plantage);
 
   // ---------------- Plantagen (Teil 3) ----------------
 

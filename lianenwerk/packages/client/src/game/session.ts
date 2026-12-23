@@ -338,11 +338,11 @@ export class GameSession implements SceneState {
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne + this.startBonus);
     if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startBonus) }), 4000, { icon: "banane" });
     this.raf = requestAnimationFrame(this.loop);
-    // Ladebildschirm mit Ranka-Satz, danach die Kartenregeln (10.1: vor Spielstart erklärt)
+    // Ladebildschirm, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = !co;
     this.setPaused(true);
     // Im Tutorial erklärt Ranka selbst: keine Regel-Box
-    this.ov.mapLoading(this.map.def.name, this.map.def.rankaSatz, this.ov.reduceMotion ? 500 : 1100, () => (this.tut ? this.resume() : this.showRules(true)));
+    this.ov.mapLoading(this.ov.reduceMotion ? 500 : 1100, () => (this.tut ? this.resume() : this.showRules(true)));
   }
 
   // ---------------- Ablauf ----------------

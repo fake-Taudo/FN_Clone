@@ -59,7 +59,7 @@ async function start(browser, base) {
 }
 
 async function plantageTab(page) {
-  await reiter(page, "Wirtschaft");
+  await reiter(page, "Unterstützung");
   await page.waitForSelector('.bb-item[data-turm="T28"]');
 }
 

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PATH_COLOR } from "../../packages/client/src/tokens";
 import { leistenAnsicht, VORFREUDE } from "../../packages/client/src/ui/buildBar";
+import { GRUPPEN, nachGruppen } from "../../packages/client/src/ui/gruppen";
 import { nochUebrig } from "../../packages/client/src/ui/hud";
 import { ICON_NAMES } from "../../packages/client/src/ui/icons";
 import { kameraHub, layoutKlasse, teileAuf } from "../../packages/client/src/ui/layout";
@@ -70,11 +71,18 @@ describe("Bauleiste (7.4)", () => {
     expect(a.bald).toHaveLength(VORFREUDE);
     expect(a.frei.length + a.bald.length + a.rest).toBe(content.towers.length);
   });
-  it("alles frei: nichts gesperrt, jeder Turm in „Alle“ und in genau einer Kategorie", () => {
+  it("alles frei: nichts gesperrt, jeder Turm in „Alle“ und in genau einer der vier Gruppen, je sieben", () => {
     const alle = leistenAnsicht(content.towers, null, zugang(99));
     expect(alle).toMatchObject({ bald: [], rest: 0 });
-    const kats = [...new Set(content.towers.map((t) => t.kategorie))];
-    expect(kats.reduce((n, k) => n + leistenAnsicht(content.towers, k, zugang(99)).frei.length, 0)).toBe(alle.frei.length);
+    const zahlen = GRUPPEN.map((k) => leistenAnsicht(content.towers, k, zugang(99)).frei.length);
+    expect(zahlen).toEqual([7, 7, 7, 7]);
+    expect(zahlen.reduce((n, k) => n + k, 0)).toBe(alle.frei.length);
+  });
+  it("Affenmenü und Werkbuch: Gruppen in fester Reihenfolge, darin nach Level", () => {
+    const l = nachGruppen(content.towers, zugang(99).level).map((t) => t.id);
+    expect(l).toHaveLength(28);
+    expect(l.slice(0, 7)).toEqual(["T01", "T02", "T03", "T15", "T18", "T20", "T21"]);
+    expect(content.towers.find((t) => t.id === l[27])?.kategorie).toBe("Unterstützung");
   });
   it("Karten ohne Wasser blenden Wassertürme aus", () => {
     const a = leistenAnsicht(content.towers, null, zugang(99), (d) => d.platzierung !== "wasser");

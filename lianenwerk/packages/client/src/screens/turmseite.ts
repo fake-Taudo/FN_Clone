@@ -8,6 +8,7 @@ import { computeStats, statDiff, upgradeBaseText, type Levels } from "@sim/tower
 import { PATHS, type ModeDef, type PathId, type TowerDef } from "@sim/types";
 import { button, fmtInt, h } from "../ui/dom";
 import { farmRows, rundErtrag } from "../ui/farmInfo";
+import { gruppenKlasse } from "../ui/gruppen";
 import { icon } from "../ui/icons";
 import { type Blase, blasenText, gedrueckthalten, pfadAbzeichen, pips } from "../ui/komponenten";
 import { DMG_NAME } from "../ui/names";
@@ -115,7 +116,7 @@ export function turmSeite(o: TurmseiteWerte, a: TurmseiteAktionen): HTMLElement[
     h("p", { class: "wt-band" }, h("span", { text: def.beschreibung }), h("small", { text: def.rolle })),
     h("div", { class: "wt-spalten" },
       h("section", { class: "wt-links" },
-        h("div", { class: "wt-bild" }, h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, vorschau), alt: def.name, draggable: "false" } })),
+        h("div", { class: "wt-bild " + gruppenKlasse(def) }, h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, vorschau), alt: def.name, draggable: "false" } })),
         h("h4", { class: "wb-sub wt-werte-kopf", text: p ? fill(W.werteMit, { name: def.pfade[p][vorschau[p] - 1].name }) : W.werteGrund }),
         h("div", { class: "wt-werte" }, ...werte.map(([ic, l, v]) => h("span", { class: "wt-wert" + (v.length > 11 ? " breit" : "") }, h("span", { html: icon(ic) }), h("small", { text: l }), h("b", { text: v })))),
         h("section", { class: "wt-faehigkeit" },

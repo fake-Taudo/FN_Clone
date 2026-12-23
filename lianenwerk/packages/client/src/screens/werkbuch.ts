@@ -11,6 +11,7 @@ import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { farmRechenText, farmRechnung, farmVerderbenText } from "../ui/farmInfo";
 import { Blase, blattband } from "../ui/komponenten";
+import { gruppenBild, gruppenKlasse, gruppenKlasseVon, nachGruppen, type Gruppe } from "../ui/gruppen";
 import { DMG_NAME } from "../ui/names";
 import { enemyIconUrl, towerIconUrl } from "../ui/sprites";
 import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, joinDe, layerChain, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
@@ -20,7 +21,7 @@ import { chip, turmKopf, turmSeite } from "./turmseite";
 export type BookFocus = { kind: "turm" | "rostling"; id: string };
 type Tab = "tuerme" | "rostlinge" | "gegner" | "status" | "arten";
 
-interface Entry { id: string; name: string; known: boolean; img?: string; glyph?: string; color?: string; fresh?: boolean; badge?: string }
+interface Entry { id: string; name: string; known: boolean; img?: string; glyph?: string; color?: string; fresh?: boolean; badge?: string; gruppe?: Gruppe }
 
 const W = TEXTS.ui.werkbuch, BG = TEXTS.begriffe;
 
@@ -78,11 +79,9 @@ export class Werkbuch {
     const wb = profile.value.werkbuch;
     switch (tab) {
       case "tuerme":
-        return this.c.towers.slice()
-          .sort((a, b) => profile.unlockLevel("turm", a.id) - profile.unlockLevel("turm", b.id) || a.id.localeCompare(b.id))
-          .map((d) => {
+        return nachGruppen(this.c.towers, (id) => profile.unlockLevel("turm", id)).map((d) => {
             const known = profile.isUnlocked("turm", d.id);
-            return { id: d.id, name: d.name, known, img: towerIconUrl(d), fresh: known && profile.isNew("turm", d.id), badge: known ? undefined : "Level " + profile.unlockLevel("turm", d.id) };
+            return { id: d.id, name: d.name, known, gruppe: d.kategorie, img: towerIconUrl(d), fresh: known && profile.isNew("turm", d.id), badge: known ? undefined : "Level " + profile.unlockLevel("turm", d.id) };
           });
       case "rostlinge":
         return this.c.enemies.map((e) => ({ id: e.id, name: e.name, known: wb.rostlinge.includes(e.id), img: enemyIconUrl(this.c, e.id, 72) }));
@@ -133,14 +132,17 @@ export class Werkbuch {
     if (!this.sel[this.tab] || !es.some((e) => e.id === this.sel[this.tab])) this.sel[this.tab] = (es.find((e) => e.known) || es[0]).id;
     this.listEl.innerHTML = "";
     this.listEl.className = "wb-list wb-list-" + this.tab;
-    for (const e of es) this.listEl.append(this.tile(e));
+    es.forEach((e, i) => {
+      if (e.gruppe && e.gruppe !== es[i - 1]?.gruppe) this.listEl.append(h("div", { class: "wb-gruppe " + gruppenKlasseVon(e.gruppe), attrs: { role: "presentation" }, html: `<img src="${gruppenBild(e.gruppe)}" alt="" draggable="false"><b>${e.gruppe}</b>` }));
+      this.listEl.append(this.tile(e));
+    });
     this.renderDetail();
   }
 
   private tile(e: Entry): HTMLElement {
     const on = e.id === this.sel[this.tab];
     const label = e.known ? e.name : "???";
-    const b = h("button", { class: "wb-tile" + (on ? " on" : "") + (e.known ? "" : " unknown") + (e.fresh ? " fresh" : ""), attrs: { type: "button", role: "option", "aria-selected": String(on), tabindex: on ? "0" : "-1", "aria-label": e.known ? e.name : (e.badge ? `Gesperrt, ab ${e.badge}` : "Unbekannt") } });
+    const b = h("button", { class: "wb-tile" + (e.gruppe ? " " + gruppenKlasseVon(e.gruppe) : "") + (on ? " on" : "") + (e.known ? "" : " unknown") + (e.fresh ? " fresh" : ""), attrs: { type: "button", role: "option", "aria-selected": String(on), tabindex: on ? "0" : "-1", "aria-label": e.known ? e.name : (e.badge ? `Gesperrt, ab ${e.badge}` : "Unbekannt") } });
     if (e.img) b.append(h("img", { attrs: { src: e.img, alt: "", draggable: "false" } }));
     else if (e.glyph) b.append(h("span", { class: "wb-glyph", html: icon(e.glyph), style: { "--gc": e.color || "#ddd" } }));
     b.append(h("span", { class: "wb-name", text: this.tab === "tuerme" && !e.known ? e.name : label }));
@@ -168,7 +170,7 @@ export class Werkbuch {
     const lv = profile.unlockLevel("turm", def.id);
     if (!known) {
       return [
-        turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie)]),
+        turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie, "gruppe " + gruppenKlasse(def))]),
         h("div", { class: "wt-bild gesperrt" }, h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def), alt: "" } })),
         h("p", { class: "wb-locked", html: icon("schloss") + `<span>Wird auf <b>Level ${lv}</b> freigeschaltet.</span>` }),
         h("p", { class: "wb-hint", text: "Werte, Upgrades und Tipps siehst du, sobald er in deiner Werkstatt steht." }),
@@ -177,7 +179,7 @@ export class Werkbuch {
     const farm = computeStats(def, this.preview).spezial.has("plantage");
     const neu = profile.isNew("turm", def.id);
     return [
-      turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie), neu ? chip(W.neu, "neu") : chip(lv > 1 ? fill(W.abLevel, { n: lv }) : W.vonAnfang, "level")]),
+      turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie, "gruppe " + gruppenKlasse(def)), neu ? chip(W.neu, "neu") : chip(lv > 1 ? fill(W.abLevel, { n: lv }) : W.vonAnfang, "level")]),
       ...turmSeite({ c: this.c, def, mittel: this.mittel, vorschau: this.preview, level: lv, neu }, {
         blase: this.blase,
         vorschau: (p, stufe) => {

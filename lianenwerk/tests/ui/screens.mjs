@@ -3,7 +3,7 @@
 //
 //   node tests/ui/screens.mjs --out vorher|nachher [--build] [--messen] [--vp ipad-hoch-safari,desktop-1440] [--nur menue,partie,…] [--scale 2] [--ohne-bilder]
 //
-// Blöcke: menue, neu, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
+// Blöcke: menue, start, neu, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
 // Bricht mit Code 1 ab, wenn die Konsole Fehler zeigt oder ein Bild nicht zustande kommt.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,13 +63,27 @@ async function viewport(browser, base, vp) {
     void v;
     await ctx.close();
   });
+  if (OUT_NEU) await block("start", async () => {
+    // Ladebildschirm (das Programm wird aufgehalten) und Startbildschirm (sonst drückt `watch` START von selbst)
+    const { ctx, page } = await neueSeite(browser, vp, "start", log, testprofil(), SCALE);
+    await page.addInitScript(() => { window.lwStartbild = true; });
+    let frei; const halt = new Promise((r) => { frei = r; });
+    await page.route("**/assets/index-*.js", async (r) => { await halt; await r.continue(); });
+    await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector(".lade-herz"); await page.waitForTimeout(500); await shot(page, "00-laden");
+    frei(); await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot")); await page.waitForTimeout(400); await shot(page, "00b-startbild");
+    await ctx.close();
+  });
   if (OUT_NEU) await block("neu", async () => {
     // Upgrade-Baum, Helden, Tagesgeschenk und Helden-Panel, mit einem Profil, das noch etwas zu lernen hat
     const { ctx, page, v } = await neueSeite(browser, vp, "neu", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T02: 90 }, turmStufen: { T01: [3, 2, 1] } }), SCALE);
     const los = async () => { await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(500); };
     await los(); await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tg-karte"); await page.waitForTimeout(400); await shot(page, "01b-tagesgeschenk");
     await druck(page, v, ".tg-karte .big-btn"); await page.waitForTimeout(600); await shot(page, "01c-tagesgeschenk-geholt");
-    await los(); await druck(page, v, ".mm-affen"); await page.waitForSelector(".baum-screen"); await page.waitForTimeout(400); await shot(page, "01d-upgrade-baum");
+    await los(); await druck(page, v, ".mm-affen"); await page.waitForSelector(".affen-screen"); await page.waitForTimeout(600);
+    for (const [i, g] of ["primaer", "militaer", "zauberer", "unterstuetzung"].entries()) { await druck(page, v, `.af-gruppe >> nth=${i}`); await page.waitForTimeout(500); await shot(page, "01g-affen-" + g); }
+    await druck(page, v, ".af-karte.zu"); await page.waitForTimeout(500); await shot(page, "01h-affen-gesperrt");
+    await druck(page, v, ".af-gruppe >> nth=0"); await page.waitForTimeout(500);
+    await druck(page, v, ".af-karte"); await page.waitForSelector(".baum-screen"); await page.waitForTimeout(400); await shot(page, "01d-upgrade-baum");
     await los(); await druck(page, v, ".mm-helden"); await page.waitForSelector(".helden-screen"); await page.waitForTimeout(400); await shot(page, "01e-helden");
     await druck(page, v, ".bm-pfeil.links"); await page.waitForTimeout(300); await shot(page, "01f-held-gesperrt");
     await partie(page, base, { frei: false }); await dbg(page, "1000", 6);

@@ -228,7 +228,7 @@ async function main(): Promise<void> {
     const page = await browser.newPage({ viewport: { width: 2000, height: 520 } });
     const errs: string[] = [];
     page.on("pageerror", (e: Error) => errs.push(e.message));
-    await page.addInitScript({ content: "window.__name = (f) => f;" });
+    await page.addInitScript({ content: "window.__name = (f) => f; new MutationObserver(() => document.querySelector(\".start-knopf\")?.click()).observe(document, { childList: true, subtree: true });" });
     await page.goto(url);
     await page.waitForSelector(".main-menu", { timeout: 30000 });
     const r: ProbeResult = await page.evaluate(probeInPage);

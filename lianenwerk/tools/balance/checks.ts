@@ -88,7 +88,7 @@ export function fullBuildCosts(c: Content, modeId = "mittel"): { min: BuildCost;
       let cost = towerPrice(def, mode);
       for (const p of PATHS) for (let k = 1; k <= lv[p]; k++) cost += upgradePrice(c, def, p, k, mode);
       const combo = `${lv.A}${lv.B}${lv.C}`;
-      const kampf = def.kategorie !== "Wirtschaft";
+      const kampf = !def.angriff.spezial?.plantage;
       if (kampf && (!min || cost < min.cost)) min = { tower: def.id, combo, cost };
       if (kampf && (!max || cost > max.cost)) max = { tower: def.id, combo, cost };
       lo = Math.min(lo, cost); hi = Math.max(hi, cost);

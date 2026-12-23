@@ -31,7 +31,7 @@ describe("Oberfläche", () => {
     expect(missing).toEqual([]);
   });
 
-  it("Schadensarten, Zielmodi und Kategorien haben Icons", () => {
+  it("Schadensarten und Zielmodi haben Icons", () => {
     for (const a of ["stich", "wucht", "energie", "hitze", "frost", "saeure", "explosion", "natur"]) expect(hasIcon(a)).toBe(true);
     for (const t of c.towers) for (const m of ["erster", "letzter", "staerkster", "naechster"]) expect(hasIcon(m), `${t.id} ${m}`).toBe(true);
   });

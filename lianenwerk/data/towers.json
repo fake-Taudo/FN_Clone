@@ -3,7 +3,7 @@
   {
    "id": "T01",
    "name": "Schleuder-Späher",
-   "kategorie": "Fernkampf",
+   "kategorie": "Primär",
    "rolle": "Günstiger Allrounder für den Einstieg.",
    "beschreibung": "Schießt Kiesel mit dem Gummischlauch und trifft Boden und Luft.",
    "kosten": 220,
@@ -363,7 +363,7 @@
   {
    "id": "T02",
    "name": "Dornenwerfer",
-   "kategorie": "Fernkampf",
+   "kategorie": "Primär",
    "rolle": "Nahbereich-Streuschuss, stark gegen dichte Gruppen.",
    "beschreibung": "Schleudert einen Fächer aus Dornen auf alles, was zu nah kommt.",
    "kosten": 300,
@@ -709,7 +709,7 @@
   {
    "id": "T03",
    "name": "Kettenpeitscher",
-   "kategorie": "Fernkampf",
+   "kategorie": "Primär",
    "rolle": "Nahbereichs-Wirbel: trifft alle in Reichweite, auch Getarnte.",
    "beschreibung": "Wirbelt eine Eisenkugel an der Kette und trifft alles ringsum.",
    "kosten": 380,
@@ -1046,7 +1046,7 @@
   {
    "id": "T04",
    "name": "Trommel-Brecher",
-   "kategorie": "Fernkampf",
+   "kategorie": "Unterstützung",
    "rolle": "Schockwellen gegen Bodenmassen, stoppt und bremst.",
    "beschreibung": "Schlägt die Kupfertrommel und schickt Schockwellen über den Boden.",
    "kosten": 520,
@@ -1392,7 +1392,7 @@
   {
    "id": "T05",
    "name": "Funken-Ingenieur",
-   "kategorie": "Technik",
+   "kategorie": "Unterstützung",
    "rolle": "Kettenblitz gegen Gruppen, zuverlässiger Energieschaden.",
    "beschreibung": "Schickt Blitze, die von Ballon zu Ballon springen.",
    "kosten": 350,
@@ -1721,7 +1721,7 @@
   {
    "id": "T06",
    "name": "Laser-Gibbon",
-   "kategorie": "Technik",
+   "kategorie": "Zauberer",
    "rolle": "Präziser Dauerstrahl, später eine Mehrfachziel-Anlage.",
    "beschreibung": "Hält einen Laserstrahl auf Ballons, bis sie nachgeben.",
    "kosten": 700,
@@ -2063,7 +2063,7 @@
   {
    "id": "T07",
    "name": "Tesla-Orang",
-   "kategorie": "Technik",
+   "kategorie": "Zauberer",
    "rolle": "Feldturm: verlangsamt und beschädigt alles in Reichweite.",
    "beschreibung": "Entlädt die Teslaspule in Pulsen, die alles ringsum bremsen.",
    "kosten": 600,
@@ -2409,7 +2409,7 @@
   {
    "id": "T08",
    "name": "Drohnen-Schwarmmeister",
-   "kategorie": "Technik",
+   "kategorie": "Militär",
    "rolle": "Fliegende Patrouille, flexibel gegen Tarnung und Flieger.",
    "beschreibung": "Steuert einen Schwarm Drohnen, die über dem Weg patrouillieren.",
    "kosten": 650,
@@ -2740,7 +2740,7 @@
   {
    "id": "T09",
    "name": "Hacker-Makake",
-   "kategorie": "Technik",
+   "kategorie": "Unterstützung",
    "rolle": "Schwächer-Turm: hackt Ballons, hebt Tarnung und Immunitäten auf.",
    "beschreibung": "Schickt Hack-Pakete, die Tarnung und Immunitäten kurz abschalten.",
    "kosten": 480,
@@ -3411,7 +3411,7 @@
   {
    "id": "T11",
    "name": "Raketen-Pavian",
-   "kategorie": "Explosiv",
+   "kategorie": "Militär",
    "rolle": "Flächenschaden mit Lenkraketen, solide gegen Gruppen und Flieger.",
    "beschreibung": "Feuert Raketen, die ihr Ziel verfolgen und in einer Fläche explodieren.",
    "kosten": 520,
@@ -3768,7 +3768,7 @@
   {
    "id": "T12",
    "name": "Minen-Legger",
-   "kategorie": "Explosiv",
+   "kategorie": "Militär",
    "rolle": "Legt Minen auf den Weg, trifft alle, auch Getarnte.",
    "beschreibung": "Verteilt Minen auf dem Weg, die beim Drauftreten hochgehen.",
    "kosten": 360,
@@ -4123,7 +4123,7 @@
   {
    "id": "T13",
    "name": "Mörser-Mandrill",
-   "kategorie": "Explosiv",
+   "kategorie": "Militär",
    "rolle": "Artillerie über die ganze Karte, mit Mindestreichweite.",
    "beschreibung": "Schießt Granaten über die ganze Karte, aber nie ganz in die Nähe.",
    "kosten": 900,
@@ -4526,7 +4526,7 @@
   {
    "id": "T14",
    "name": "Feuerwerks-Kapuziner",
-   "kategorie": "Explosiv",
+   "kategorie": "Zauberer",
    "rolle": "Streufeuer mit Hitze und Flächenbrand, spektakulär.",
    "beschreibung": "Schießt bunte Funkensalven, die Ballons in Brand setzen.",
    "kosten": 560,
@@ -4908,7 +4908,7 @@
   {
    "id": "T15",
    "name": "Frost-Kühler",
-   "kategorie": "Elemente",
+   "kategorie": "Primär",
    "rolle": "Verlangsamer und Einfrierer mit ungerichtetem Kältepuls.",
    "beschreibung": "Schickt Kältepulse, die alles ringsum bremsen und manchmal einfrieren.",
    "kosten": 340,
@@ -5256,7 +5256,7 @@
   {
    "id": "T16",
    "name": "Flammen-Schmied",
-   "kategorie": "Elemente",
+   "kategorie": "Zauberer",
    "rolle": "Starker Nahbereichs-Flammenwerfer mit Brandstatus.",
    "beschreibung": "Speit einen Flammenkegel auf alles, was zu nah an die Esse kommt.",
    "kosten": 480,
@@ -5629,7 +5629,7 @@
   {
    "id": "T17",
    "name": "Säure-Chemiker",
-   "kategorie": "Elemente",
+   "kategorie": "Zauberer",
    "rolle": "Pfützen auf dem Weg, bricht Immunitäten durch Verätzung.",
    "beschreibung": "Wirft Säurekolben, die zischende Pfützen auf dem Weg hinterlassen.",
    "kosten": 450,
@@ -5981,7 +5981,7 @@
   {
    "id": "T18",
    "name": "Harz-Sammler",
-   "kategorie": "Elemente",
+   "kategorie": "Primär",
    "rolle": "Verlangsamer mit Panzerbruch-Effekt (Klebrig).",
    "beschreibung": "Spritzt Harzklumpen, die Ballons verkleben und mürbe machen.",
    "kosten": 280,
@@ -6345,7 +6345,7 @@
   {
    "id": "T19",
    "name": "Scharfschützen-Uakari",
-   "kategorie": "Fernkampf",
+   "kategorie": "Militär",
    "rolle": "Globale Reichweite, hoher Einzelschaden, Wirtschaftshelfer.",
    "beschreibung": "Trifft jeden Ballon auf der Karte, langsam, aber mit Wucht.",
    "kosten": 650,
@@ -6664,7 +6664,7 @@
   {
    "id": "T20",
    "name": "Armbrust-Veteran",
-   "kategorie": "Fernkampf",
+   "kategorie": "Primär",
    "rolle": "Durchschlag in der Linie, solider Dauerbrenner.",
    "beschreibung": "Schießt schwere Bolzen, die ganze Reihen von Ballons durchbohren.",
    "kosten": 430,
@@ -7008,7 +7008,7 @@
   {
    "id": "T21",
    "name": "Sägeblatt-Werfer",
-   "kategorie": "Fernkampf",
+   "kategorie": "Primär",
    "rolle": "Prallende Sägeblätter, großartig in engen Wegkurven.",
    "beschreibung": "Wirft Sägeblätter, die von Ballon zu Ballon springen.",
    "kosten": 420,
@@ -7339,7 +7339,7 @@
   {
    "id": "T22",
    "name": "Lianen-Druide",
-   "kategorie": "Natur",
+   "kategorie": "Zauberer",
    "rolle": "Kontrolle: hält Boden-Ballons mit Wurzeln fest.",
    "beschreibung": "Lässt Wurzeln aus dem Boden schießen, die Ballons festhalten.",
    "kosten": 500,
@@ -7699,7 +7699,7 @@
   {
    "id": "T23",
    "name": "Sporen-Gärtner",
-   "kategorie": "Natur",
+   "kategorie": "Zauberer",
    "rolle": "Sporenwolken auf dem Weg, wirkt auch gegen Flieger.",
    "beschreibung": "Wirft Sporenkolben, aus denen Wolken über dem Weg wabern.",
    "kosten": 480,
@@ -8704,7 +8704,7 @@
   {
    "id": "T26",
    "name": "Kanu-Harpunier",
-   "kategorie": "Wasser",
+   "kategorie": "Militär",
    "rolle": "Wasserturm: zieht Ballons zurück. Nur auf Wasser.",
    "beschreibung": "Paddelt im Kanu und zieht Ballons mit der Harpune zurück.",
    "kosten": 380,
@@ -9041,7 +9041,7 @@
   {
    "id": "T27",
    "name": "Torpedo-Taucher",
-   "kategorie": "Wasser",
+   "kategorie": "Militär",
    "rolle": "Wasserturm: schwere Explosionen gegen Boden-Ballons. Nur auf Wasser.",
    "beschreibung": "Taucht im Wasser und schießt Torpedos auf Boden-Ballons.",
    "kosten": 600,
@@ -9385,7 +9385,7 @@
   {
    "id": "T28",
    "name": "Bananenplantage",
-   "kategorie": "Wirtschaft",
+   "kategorie": "Unterstützung",
    "rolle": "Verdient Bananen, greift nicht an.",
    "beschreibung": "Wirft Bananen ab. Sammle sie ein, bevor sie faulen. Bank, bessere Ernte oder Markt machen daraus ein gutes Einkommen.",
    "kosten": 1000,

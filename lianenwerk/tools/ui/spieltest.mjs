@@ -122,9 +122,9 @@ try {
   if (hasPlantage) {
     await step("Bananenplantage bauen (Teil 3)", async () => {
       // Das Startgeld reicht auf Leicht nicht für Türme und Plantage: Bananen aus dem Entwicklermenü
-      await reiter(page, "Wirtschaft");
+      await reiter(page, "Unterstützung");
       const kachel = '.bb-item[data-turm="T28"]';
-      check(await page.isVisible(kachel), "Plantage in der Bauleiste (Reiter Wirtschaft)");
+      check(await page.isVisible(kachel), "Plantage in der Bauleiste (Gruppe Unterstützung)");
       const taste = await page.$eval(kachel + " .bb-max", (e) => e.textContent.trim());
       check(taste === "0 / 3", `Kachel zeigt „${taste}“`);
       if (!(await page.isVisible(".dbg-panel"))) await page.click(".dbg-toggle");

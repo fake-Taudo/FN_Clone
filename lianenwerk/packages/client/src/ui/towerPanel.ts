@@ -17,6 +17,7 @@ import { PATH_VAR } from "../tokens";
 import { turmFigur } from "./sprites";
 import { audio } from "../audio";
 import { button, fmtInt, h, neuStarten } from "./dom";
+import { gruppenKlasse } from "./gruppen";
 import { icon } from "./icons";
 import { shapeSvg } from "./coopBar";
 
@@ -226,7 +227,7 @@ export class TowerPanel {
     const mine = this.mine(v), tune = this.canTune(v);
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), T.werte);
     bild.append(turmFigur(def, v.levels), h("span", { class: "tp-bild-i", html: icon("info") }));
-    const karte = h("div", { class: "tp-karte" }, bild, this.act.book && !v.held ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
+    const karte = h("div", { class: "tp-karte " + gruppenKlasse(def) }, bild, this.act.book && !v.held ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
     if (v.targetModes.length) karte.append(this.zielWahl(v, tune));
     b.append(karte, button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen));
     if (co) b.append(this.ownerLine(v, co));

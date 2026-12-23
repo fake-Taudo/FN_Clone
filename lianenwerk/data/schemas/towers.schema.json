@@ -486,14 +486,10 @@
     },
     "kategorie": {
      "enum": [
-      "Fernkampf",
-      "Technik",
-      "Explosiv",
-      "Elemente",
-      "Natur",
-      "Unterstützung",
-      "Wasser",
-      "Wirtschaft"
+      "Primär",
+      "Militär",
+      "Zauberer",
+      "Unterstützung"
      ]
     },
     "rolle": {

@@ -14,21 +14,31 @@
 <title>Lianenwerk</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23F2C14E' stroke='%232B2D42' stroke-width='3'/%3E%3Cpath d='M9 19c4-1 6-5 7-10 1 5 3 9 7 10-3 2-5 3-7 5-2-2-4-3-7-5z' fill='%232FBF71' stroke='%232B2D42' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Fredoka;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fredoka-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Lilita One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
+/* Ladebildschirm: gilt beim Start und vor jeder Karte (kunst/muenze.ts) */
+html{background:#000}
+.laden{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2.4vmin,22px);padding-bottom:6vh;background:#000;transition:opacity .35s}
+.laden.out{opacity:0;pointer-events:none}
+.lade-muenze{position:relative;width:clamp(120px,24vmin,230px);aspect-ratio:1}
+.lade-muenze::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,20,.95) 62%,rgba(255,196,0,.42) 78%,transparent);animation:lade-schein 1.5s ease-in-out infinite}
+.lade-muenze img{position:absolute;inset:0;width:100%;height:100%}
+.lade-herz{transform-origin:50% 49%;animation:lade-herz 1.5s ease-in-out infinite}
+.lade-wort{margin:0;font:400 clamp(26px,5vmin,46px)/1.1 "Lilita One",Fredoka,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#FFBE0B}
+@keyframes lade-herz{0%,46%,100%{transform:none}12%{transform:scale(1.24)}22%{transform:scale(1.04)}32%{transform:scale(1.16)}}
+@keyframes lade-schein{0%,46%,100%{opacity:.62}12%,32%{opacity:1}}
+.ruhig .lade-herz,.ruhig .lade-muenze::before{animation:none}
+@media (prefers-reduced-motion:reduce){.lade-herz,.lade-muenze::before{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="boot" class="boot">
-    <div class="boot-logo">Lianenwerk</div>
-    <div class="boot-bar"><i id="boot-fill"></i></div>
-    <p class="boot-tip" id="boot-tip">Ranka schraubt noch an den Lianen …</p>
-  </div>
+  <div id="boot" class="laden" role="status"><!--ladebild--></div>
 </div>
 <noscript><p style="font:18px sans-serif;color:#fff;padding:24px">Lianenwerk braucht JavaScript. Bitte schalte es ein.</p></noscript>
 <script type="module" src="./src/main.ts"></script>

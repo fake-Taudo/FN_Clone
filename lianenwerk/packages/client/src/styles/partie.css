@@ -244,7 +244,7 @@
 .tp-close { width: 48px; height: 48px; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 50%; } .tp-close:active { box-shadow: none; } .tp-close .ic { width: 38px; height: 38px; }
 .tp-body > .tp-close { position: absolute; right: 2px; top: 2px; z-index: 2; } .tp-body > .tp-close .ic { width: 30px; height: 30px; }
 /* Bildkarte */
-.tp-karte { position: relative; flex: 0 1 214px !important; min-height: 128px; border: 4px solid #fff; outline: 3px solid var(--k-kontur); border-radius: 13px; overflow: hidden; margin: 2px 4px; background: linear-gradient(transparent 74%, rgba(20,79,143,.55)), repeating-conic-gradient(from 8deg at 50% 58%, rgba(255,255,255,.2) 0 10deg, transparent 10deg 24deg), linear-gradient(var(--k-blau-hell), var(--k-blau)); }
+.tp-karte { position: relative; flex: 0 1 214px !important; min-height: 128px; border: 4px solid #fff; outline: 3px solid var(--k-kontur); border-radius: 13px; overflow: hidden; margin: 2px 4px; background: var(--strahlen); }
 .tp-bild { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px 0 20px; background: none; border: 0; box-shadow: none; border-radius: 9px; display: grid; place-items: center; } .tp-bild:active { transform: none; box-shadow: none; }
 .tp-bild > :is(img, canvas) { height: 100%; width: auto; min-height: 0; max-width: 100%; object-fit: contain; display: block; filter: drop-shadow(0 5px 0 rgba(20,50,90,.28)); }
 .tp-bild-i { position: absolute; left: 5px; top: 4px; } .tp-bild-i .ic { width: 38px; height: 38px; display: block; }

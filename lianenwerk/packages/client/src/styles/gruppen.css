@@ -1,0 +1,69 @@
+/* Die vier Affengruppen: Farben für Karten, Bauleiste, Turm-Panel, Werkbuch und Upgrade-Baum; dazu das Affenmenü. */
+.gr-primaer { --gr-hell: #6CC4FF; --gr: #3FA5F0; --gr-licht: #A8E0FF; --gr-tief: #1C6FC0; }
+.gr-militaer { --gr-hell: #A5E95C; --gr: #5DBF33; --gr-licht: #CDF59E; --gr-tief: #2F8417; }
+.gr-zauberer { --gr-hell: #C9A0FF; --gr: #9C5CEB; --gr-licht: #DFC9FF; --gr-tief: #6A2FB5; }
+.gr-hilfe { --gr-hell: #FFC684; --gr: #F78F36; --gr-licht: #FFE0B5; --gr-tief: #C25A0C; }
+.gr-held { --gr-hell: #FFE88C; --gr: #FFC233; --gr-licht: #FFF3BE; --gr-tief: #D98A0B; }
+:is(.gr-primaer, .gr-militaer, .gr-zauberer, .gr-hilfe, .gr-held) { --strahlen: linear-gradient(transparent 80%, color-mix(in srgb, var(--gr-tief) 45%, transparent)), repeating-conic-gradient(from 8deg at 50% 56%, rgba(255,255,255,.2) 0 10deg, transparent 10deg 24deg), linear-gradient(var(--gr-hell), var(--gr)); }
+
+/* Bauleiste: Abzeichen statt Filter-Chips, die gewählte Gruppe leuchtet */
+.bb-tab.gruppe { width: 52px; min-width: 48px; height: 52px; padding: 0; justify-content: center; background: none; border: 0; box-shadow: none; } .bb-tab.gruppe img { width: 52px; height: 52px; display: block; }
+.bb-tab.gruppe.on { background: none; box-shadow: none; } .bb-tab.gruppe.on img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #FFE27A); transform: scale(1.06); } .bb-tab.gruppe:not(.on) img { opacity: .86; }
+.bb-tab.gruppe span, .bb-tab.gruppe.on span { display: none; } .bb-tabs { align-items: center; justify-content: space-between; }
+.dock .bb-tabs { gap: 10px; } .dock .bb-tab.gruppe { width: auto; gap: 4px; padding-right: 6px; } .dock .bb-tab.gruppe span { display: inline; font: 400 18px/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; } .dock .bb-tab.gruppe.on span { color: #FFE27A; }
+/* Seitenleiste: „Alle“ steht oben neben dem Namensschild, darunter passen alle vier Gruppen nebeneinander */
+:is(.lay-L, .lay-D) .bb-kopf { grid-template-columns: repeat(4, minmax(48px, 1fr)); gap: 6px 2px; align-items: center; justify-items: center; } :is(.lay-L, .lay-D) .bb-tabs { display: contents; }
+:is(.lay-L, .lay-D) .bb-schild { grid-column: 1 / 4; justify-self: stretch; min-height: 48px; margin-right: 6px; padding: 2px 4px; font-size: 17px; line-height: 1.05; white-space: normal; } :is(.lay-L, .lay-D) .bb-tab:not(.gruppe) { grid-row: 1; grid-column: 4; width: 48px; padding: 0; justify-content: center; } :is(.lay-L, .lay-D) .bb-tab:not(.gruppe) span { display: none; }
+/* Handy quer: Der vierte Knopf schaut hervor, damit man das Wischen sieht */
+.lay-K .bb-tabs { gap: 0; } .lay-K .bb-tab { width: 48px; } .lay-K .bb-tab.gruppe { height: 48px; } .lay-K .bb-tab.gruppe img { width: 48px; height: 48px; } .lay-K .bb-tab:not(.gruppe) { padding: 0 6px; margin-right: 2px; } .lay-K .bb-tab:first-child span { display: none; }
+/* Hochformat: Die Namen stehen an den Gruppen, das Schild darüber entfällt */
+.dock .bb-kopf { grid-template-columns: minmax(0, 1fr); } .dock .bb-schild { display: none; } .dock .bb-tabs { justify-content: space-between; }
+
+/* Werkbuch: Überschrift je Gruppe, Kacheln in Gruppenfarbe */
+.wb-gruppe { grid-column: 1 / -1; display: flex; align-items: center; gap: .4rem; padding-top: .35rem; } .wb-gruppe img { width: 2.6rem; height: 2.6rem; display: block; } .wb-gruppe b { font: 400 max(17px, 1.1rem)/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }
+.wb-tile:is(.gr-primaer, .gr-militaer, .gr-zauberer, .gr-hilfe):not(.unknown, .on) { background: linear-gradient(color-mix(in srgb, var(--gr) 62%, #0E2A55), color-mix(in srgb, var(--gr-tief) 72%, #0A1F40)); }
+@media (max-width: 900px) and (orientation: portrait) { .wb-gruppe { grid-column: auto; flex-direction: column; justify-content: center; padding: 0; } }
+@media (max-height: 520px) { .wb-gruppe { flex-direction: column; gap: 0; } .wb-gruppe b { font-size: 14px; } }
+.wt-chip.gruppe { background: var(--gr-tief); }
+
+/* ==================== Affenmenü ==================== */
+.affen-screen { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0D2F3A; color: #fff; --reihen: 2; --spalten: 4; --seite: 78px; --fuss: 148px;
+  /* Kartenbreite: so groß, wie Breite und Höhe es zulassen */
+  --kb: min(214px, (100vw - var(--sal) - var(--sar) - 2 * var(--seite) - 24px) / var(--spalten) / 1.16, (100dvh - var(--sat) - var(--sab) - var(--fuss) - 26px) / var(--reihen) / 1.34); }
+.af-hinten { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .af-hinten > .dorf { inset: -24px; filter: blur(7px) brightness(.42) saturate(.75); } .af-hinten::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6,40,58,.55), rgba(10,58,66,.35) 60%, rgba(4,30,60,.6)); }
+.affen-screen > :not(.af-hinten, .bm-zurueck, .blase, .sr-only) { position: relative; }
+.af-mitte { display: flex; align-items: center; justify-content: center; gap: 6px; padding: calc(var(--sat) + 14px) calc(var(--sar) + 8px) 0 calc(var(--sal) + 8px); min-height: 0; }
+.af-karten { display: grid; grid-template-columns: repeat(calc(2 * var(--spalten)), max(calc(var(--kb) * .58), var(--mind, 0px))); row-gap: calc(var(--kb) * .07); justify-content: center; touch-action: pan-y; }
+.af-karte { grid-column: span 2; justify-self: center; position: relative; display: block; width: var(--kb); min-width: 0; min-height: 0; padding: calc(var(--kb) * .1) 0 0; background: none; border: 0; box-shadow: none; border-radius: 16px; color: #fff; font: inherit; cursor: pointer; }
+.af-karte:nth-child(5) { grid-column: 2 / span 2; }
+.af-karte:active { transform: scale(.97); box-shadow: none; }
+.af-bild { position: relative; display: block; aspect-ratio: 1 / 1.13; border: calc(var(--kb) * .021 + 1px) solid var(--gr-tief); border-radius: calc(var(--kb) * .055 + 2px); overflow: hidden; box-shadow: 0 calc(var(--kb) * .03) 0 rgba(3,20,34,.45);
+  background: linear-gradient(168deg, transparent 71%, var(--gr) 71.4%), linear-gradient(192deg, transparent 66%, color-mix(in srgb, var(--gr) 72%, var(--gr-licht)) 66.4%), linear-gradient(var(--gr-licht), var(--gr-hell)); }
+.af-bild > .affe { position: absolute; left: 3%; top: 4%; width: 94%; height: 82%; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(20,30,60,.2)); }
+.af-name { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font: 400 clamp(14px, calc(var(--kb) * .108), 23px)/1 var(--schrift-titel); letter-spacing: .01em; white-space: nowrap; -webkit-text-stroke: .24em var(--k-kontur); paint-order: stroke fill; text-shadow: 0 .1em 0 var(--k-kontur); }
+.af-fuss { position: absolute; left: 0; right: 0; bottom: 3%; display: flex; align-items: center; justify-content: center; gap: 4px; } .af-fuss b { font: 400 clamp(14px, calc(var(--kb) * .1), 21px)/1.1 var(--schrift-titel); color: #C8FF6E; -webkit-text-stroke: .24em var(--k-kontur); paint-order: stroke fill; }
+.af-karte.zu .af-bild { border-color: #4C5560; background: linear-gradient(168deg, transparent 71%, #59626D 71.4%), linear-gradient(192deg, transparent 66%, #69737E 66.4%), linear-gradient(#97A1AB, #77818C); } .af-karte.zu .affe { filter: grayscale(1) brightness(.42); opacity: .85; } .af-karte.zu .af-fuss { flex-direction: column; gap: 0; } .af-karte.zu .af-fuss .ic { width: calc(var(--kb) * .34); height: calc(var(--kb) * .34); margin-bottom: -2px; } .af-karte.zu .af-fuss b { color: #fff; }
+.af-karte > .badge, .af-ring > .badge { position: absolute; right: -9px; top: calc(var(--kb) * .1 - 8px); } .af-karte > .new-badge { top: calc(var(--kb) * .1 - 8px); right: -9px; } .af-ring > .badge { right: -3px; top: 0; }
+.af-karte:focus-visible { outline: 4px solid var(--k-gelb); outline-offset: 4px; }
+.af-karten.kommt .af-karte { animation: af-kommt .26s var(--kurve-gleiten) backwards; animation-delay: calc(var(--i) * 16ms); } @keyframes af-kommt { from { opacity: 0; transform: translate(calc(var(--von) * 34px), 8px) scale(.94); } }
+.af-karte.schuettel { animation: schuettel .32s; }
+.affen-screen .bm-pfeil { width: 64px; height: 84px; margin: 0; } .affen-screen .bm-pfeil::before { width: 50px; height: 62px; } .affen-screen .bm-pfeil:active { transform: scale(.92); box-shadow: none; }
+
+.af-gruppen { display: grid; grid-template-columns: repeat(4, minmax(0, 190px)); justify-content: center; height: calc(var(--fuss) + var(--sab)); padding: 6px 12px calc(var(--sab) + 10px); }
+.af-gruppe { display: grid; justify-items: center; align-content: end; gap: 0; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; color: #fff; font: inherit; cursor: pointer; border-radius: 20px; } .af-gruppe:active { transform: scale(.96); box-shadow: none; }
+.af-ring { position: relative; width: calc(var(--fuss) * .7); height: calc(var(--fuss) * .7); display: block; border-radius: 50%; transition: transform .18s var(--kurve-pop); } .af-ring > img { width: 100%; height: 100%; display: block; }
+.af-ring::before { content: ""; position: absolute; inset: 1px 1px 0; border-radius: 50%; opacity: 0; box-shadow: 0 0 0 5px #FFF6C8, 0 0 18px 9px rgba(255,226,110,.8); transition: opacity .15s; } .af-ring > img { position: relative; }
+.af-gruppe.an .af-ring { transform: scale(1.05); } .af-gruppe.an .af-ring::before { opacity: 1; }
+.af-gruppe b { margin-top: -10px; position: relative; font: 400 21px/1.2 var(--schrift-titel); text-transform: uppercase; -webkit-text-stroke: .24em var(--k-kontur); paint-order: stroke fill; text-shadow: 0 .1em 0 var(--k-kontur); }
+.affen-screen .bs-text + .bs-text { margin-top: 6px; font-weight: 700; color: var(--k-gelb); }
+/* Hochformat: 2, 3 und 2 Karten; die Pfeile stehen unten neben den Gruppen */
+@media (max-aspect-ratio: 1/1) {
+  .affen-screen { --reihen: 3; --spalten: 3; --seite: 14px; --fuss: 164px; --kb: min(250px, (100vw - 40px) / 3 / 1.14, (100dvh - var(--sat) - var(--sab) - var(--fuss) - 100px) / 3 / 1.34); }
+  .af-karte:nth-child(1), .af-karte:nth-child(6) { grid-column: 2 / span 2; } .af-karte:nth-child(5) { grid-column: span 2; }
+  .af-mitte { padding-top: calc(var(--sat) + 84px); } .affen-screen .bm-pfeil { position: absolute; bottom: -128px; z-index: 1; } .affen-screen .bm-pfeil.links { left: 12px; } .affen-screen .bm-pfeil.rechts { right: 12px; }
+  .af-gruppen { padding-inline: 78px; }
+}
+@media (max-width: 699px) and (orientation: portrait) { .affen-screen { --fuss: 116px; } .af-name { white-space: normal; width: 112%; text-align: center; top: auto; bottom: calc(100% - var(--kb) * .17); } .af-karten { row-gap: calc(var(--kb) * .2); } .affen-screen .bm-pfeil { width: 48px; bottom: -92px; } .affen-screen .bm-pfeil::before { width: 34px; height: 44px; } .affen-screen .bm-pfeil.links { left: 0; } .affen-screen .bm-pfeil.rechts { right: 0; } .af-gruppen { padding-inline: 40px; } .af-gruppe { min-width: 0; } .af-gruppe b { font-size: 14px; margin-top: -4px; } .af-ring { width: 66px; height: 66px; } }
+/* Handy quer: Namen brauchen mehr Breite als die Karten */
+@media (max-height: 479px) { .af-karte > :is(.badge, .new-badge) { top: calc(var(--kb) * .1 + 7px); right: -12px; } .affen-screen { --fuss: 92px; --seite: 60px; --mind: min(78px, calc((100vw - var(--sal) - var(--sar) - 150px) / 8)); --kb: min(150px, (100dvh - var(--sat) - var(--sab) - var(--fuss) - 18px) / 2 / 1.33); } .af-mitte { padding-top: calc(var(--sat) + 8px); } .af-gruppen { grid-template-columns: repeat(4, 132px); } .af-gruppe b { font-size: 16px; margin-top: -7px; } .af-gruppen { padding-bottom: calc(var(--sab) + 5px); } .affen-screen .bm-pfeil { width: 52px; height: 64px; } .affen-screen .bm-pfeil::before { width: 38px; height: 48px; } }
+.ruhig .af-karten.kommt .af-karte { animation: fade-in .12s backwards; } @media (prefers-reduced-motion: reduce) { .af-karten.kommt .af-karte { animation: fade-in .12s backwards; } }

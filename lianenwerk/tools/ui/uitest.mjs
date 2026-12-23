@@ -202,7 +202,7 @@ async function desktop(browser, base) {
     await page.goto(base + "?debug=1", { waitUntil: "commit" });
     await page.waitForSelector("#boot", { timeout: 8000 });
     await page.screenshot({ path: join(SHOTS, "desktop-01-laden.jpg"), type: "jpeg", quality: 80 });
-    shots.push({ name: "desktop-01-laden", text: "Ladebildschirm mit Fortschrittsbalken und Ranka-Tipp" });
+    shots.push({ name: "desktop-01-laden", text: "Ladebildschirm mit der Herzbaum-Münze" });
     await page.waitForSelector(".main-menu", { timeout: 15000 });
     await page.waitForTimeout(1800);
     check(await page.isVisible(".mm-play") && await page.isVisible(".mm-coop"), "Hauptmenü mit Spielen und Zusammen spielen");

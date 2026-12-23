@@ -1,4 +1,4 @@
-// Bauleiste bzw. Dock (Teil 4, 7.4): Namensschild, Filter-Chips mit „Alle“, Turm-Kacheln, unten die Start-Gruppe.
+// Bauleiste bzw. Dock (Teil 4, 7.4): Namensschild, „Alle“ und die vier Affengruppen, Turm-Kacheln, unten die Start-Gruppe.
 // Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Werkbuch).
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
@@ -9,14 +9,10 @@ import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { TEXTS, fill } from "@sim/texts";
+import { GRUPPEN, gruppenBild, gruppenKlasse, type Gruppe } from "./gruppen";
 
 const T = TEXTS.ui.partie;
 
-export type Kategorie = TowerDef["kategorie"];
-export const CATEGORIES: Kategorie[] = ["Fernkampf", "Technik", "Explosiv", "Elemente", "Natur", "Unterstützung", "Wasser", "Wirtschaft"];
-export const CAT_ICON: Record<Kategorie, string> = {
-  Fernkampf: "stich", Technik: "energie", Explosiv: "explosion", Elemente: "hitze", Natur: "natur", Unterstützung: "stern", Wasser: "wasser", Wirtschaft: "banane",
-};
 /** So viele gesperrte Türme zeigt die Leiste als Vorfreude. */
 export const VORFREUDE = 4;
 const TASTEN = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
@@ -44,8 +40,8 @@ export interface BuildAccess {
 
 const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, level: () => null };
 
-/** Reihenfolge der Leiste: freie Türme der Kategorie, dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
-export function leistenAnsicht(towers: readonly TowerDef[], kat: Kategorie | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: { def: TowerDef; level: number }[]; rest: number } {
+/** Reihenfolge der Leiste: freie Türme der Gruppe, dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
+export function leistenAnsicht(towers: readonly TowerDef[], kat: Gruppe | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: { def: TowerDef; level: number }[]; rest: number } {
   const hier = towers.filter((t) => allowed(t) && (kat === null || t.kategorie === kat));
   const frei = hier.filter((t) => access.unlocked(t.id));
   const zu = hier.filter((t) => !access.unlocked(t.id)).map((def) => ({ def, level: access.level(def.id) ?? 0 })).sort((a, b) => a.level - b.level);
@@ -61,10 +57,10 @@ export class BuildBar {
   private list: HTMLElement;
   private abbruch: HTMLElement;
   private items: { def: TowerDef; el: HTMLElement; price: number }[] = [];
-  private cat: Kategorie | null = null;
+  private cat: Gruppe | null = null;
   private blase = new Blase("bb-tip");
   private lastKerne = -1;
-  private cats: Kategorie[];
+  private cats: Gruppe[];
   /** Dock (Hochformat): Kacheln in zwei Reihen, seitlich scrollend; die Kurzinfo steht dann über der Kachel. */
   dock = false;
   active: string | null = null;
@@ -74,7 +70,7 @@ export class BuildBar {
   private heldDa = false;
 
   constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN, readonly held: TowerDef | null = null) {
-    this.cats = CATEGORIES.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
+    this.cats = GRUPPEN.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
     this.schild = h("div", { class: "bb-schild", text: T.leisteLeer, attrs: { "aria-live": "polite" } });
     this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist", "aria-label": T.leiste, "data-scroll": "" } });
     this.list = h("div", { class: "bb-list", attrs: { "data-scroll": "" } });
@@ -88,13 +84,14 @@ export class BuildBar {
     this.renderList();
   }
 
-  get categories(): Kategorie[] { return this.cats; }
+  get categories(): Gruppe[] { return this.cats; }
   /** Baubare Türme der aktuellen Ansicht (Tasten Q bis I wählen die ersten acht). */
   get visible(): TowerDef[] { return this.items.filter((i) => !i.def.held).map((i) => i.def); }
 
-  setCategory(k: Kategorie | null): void {
+  setCategory(k: Gruppe | null): void {
     if (k !== null && !this.cats.includes(k)) return;
     this.cat = k;
+    this.schild.textContent = k ?? T.leisteLeer;
     this.renderTabs();
     this.renderList();
     this.list.scrollTop = 0; this.list.scrollLeft = 0;
@@ -104,7 +101,7 @@ export class BuildBar {
   }
 
   cycleCategory(d: number): void {
-    const alle: (Kategorie | null)[] = [null, ...this.cats];
+    const alle: (Gruppe | null)[] = [null, ...this.cats];
     this.setCategory(alle[(alle.indexOf(this.cat) + d + alle.length) % alle.length]);
   }
 
@@ -113,7 +110,7 @@ export class BuildBar {
     this.tabs.innerHTML = "";
     for (const k of [null, ...this.cats]) {
       const fresh = k !== null && this.hasNew(k), name = k ?? T.alle;
-      const b = h("button", { class: "bb-tab" + (k === this.cat ? " on" : "") + (fresh ? " fresh" : ""), html: icon(k ? CAT_ICON[k] : "alle") + `<span>${name}</span>`, title: k ?? T.alleAria, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": (k ?? T.alleAria) + (fresh ? ", " + T.neu : "") } });
+      const b = h("button", { class: "bb-tab" + (k ? " gruppe" : "") + (k === this.cat ? " on" : "") + (fresh ? " fresh" : ""), html: (k ? `<img src="${gruppenBild(k)}" alt="" draggable="false">` : icon("alle")) + `<span>${name}</span>`, title: k ?? T.alleAria, attrs: { type: "button", role: "tab", "aria-selected": String(k === this.cat), "aria-label": (k ?? T.alleAria) + (fresh ? ", " + T.neu : "") } });
       b.addEventListener("click", () => this.setCategory(k));
       this.tabs.append(b);
     }
@@ -132,7 +129,7 @@ export class BuildBar {
     [...(this.held ? [this.held] : []), ...a.frei].forEach((def, n) => {
       const i = this.held ? n - 1 : n;
       const price = towerPrice(def, this.mode), neu = this.access.isNew(def.id);
-      const el = h("button", { class: "bb-item" + (def.held ? " held" : "") + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
+      const el = h("button", { class: "bb-item " + gruppenKlasse(def) + (def.held ? " held" : "") + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
         this.bild(def),
         h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
         i < TASTEN.length ? h("kbd", { class: "bb-key", text: def.held ? "G" : TASTEN[i] }) : null,
@@ -170,7 +167,7 @@ export class BuildBar {
 
   private schildZurueck(): void { this.schild.textContent = (this.active && this.c.tower.get(this.active)?.name) || this.schild.textContent; }
 
-  private hasNew(k: Kategorie): boolean {
+  private hasNew(k: Gruppe): boolean {
     return this.c.towers.some((t) => t.kategorie === k && this.allowed(t) && this.access.unlocked(t.id) && this.access.isNew(t.id));
   }
 

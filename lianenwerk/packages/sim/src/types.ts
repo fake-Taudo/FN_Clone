@@ -296,7 +296,8 @@ export interface AbilityDef {
 export interface TowerDef {
   id: string;
   name: string;
-  kategorie: "Fernkampf" | "Technik" | "Explosiv" | "Elemente" | "Natur" | "Unterstützung" | "Wasser" | "Wirtschaft";
+  /** Gruppe im Affenmenü, in der Bauleiste und im Werkbuch; hat keinen Einfluss auf das Spiel. */
+  kategorie: "Primär" | "Militär" | "Zauberer" | "Unterstützung";
   rolle: string;
   beschreibung: string;
   kosten: number;

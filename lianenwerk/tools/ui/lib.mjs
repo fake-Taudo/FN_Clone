@@ -89,7 +89,19 @@ export function stopAll() {
 
 /** Hängt Fehlersammler an eine Seite: Seitenfehler und console.error zählen als Fehler, Warnungen werden mitgeschrieben.
  *  `allow` nimmt Fehlermeldungen aus, die ein Test absichtlich auslöst (etwa ein nicht erreichbarer Server). */
+/**
+ * Drückt auf dem Startbildschirm von selbst START, damit Prüfungen wie bisher im Hauptmenü beginnen. Den Startbildschirm
+ * selbst prüft tests/ui/neues.mjs; dort steht `window.lwStartbild = true` im Fenster, dann bleibt er stehen.
+ */
+export function startWeiter(page) {
+  return page.addInitScript(() => {
+    const druecke = () => { if (!window.lwStartbild) document.querySelector(".start-knopf")?.click(); };
+    new MutationObserver(druecke).observe(document, { childList: true, subtree: true });
+  });
+}
+
 export function watch(page, tag, log, allow = null) {
+  startWeiter(page).catch(() => { /* Seite schon zu */ });
   page.on("pageerror", (e) => log.errors.push(`${tag} Seitenfehler: ${e.stack || e.message}`));
   page.on("console", (m) => {
     if (m.type() === "error" && allow && allow.test(m.text())) log.warnings.push(`${tag} erwartet: ${m.text()}`);

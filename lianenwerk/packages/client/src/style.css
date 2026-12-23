@@ -21,15 +21,9 @@ button { font: inherit; color: inherit; }
 kbd { font-family: inherit; }
 .ic { width: 1.6rem; height: 1.6rem; display: block; flex: none; }
 
-/* ---------- Ladebildschirm ---------- */
-.boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.2rem; transition: opacity .4s; z-index: 50;
-  background: var(--nacht); }
-.boot.out { opacity: 0; pointer-events: none; }
-.boot-logo { font-weight: 700; font-size: clamp(2.6rem, 9vw, 5.2rem); color: var(--c-core); letter-spacing: .02em;
-  -webkit-text-stroke: .18em var(--c-outline); paint-order: stroke fill; text-shadow: 0 .12em 0 var(--c-outline); }
+/* ---------- Fortschrittsbalken (Koop: Server wacht auf); der Ladebildschirm steht in index.html ---------- */
 .boot-bar { width: min(22rem, 70vw); height: 1.4rem; border: 3px solid var(--c-outline); border-radius: 999px; background: var(--c-panel); overflow: hidden; box-shadow: 0 4px 0 var(--c-outline); }
 .boot-bar i { display: block; height: 100%; width: 0; background: linear-gradient(var(--c-buy), var(--c-leaf)); border-right: 3px solid var(--c-outline); transition: width .3s; }
-.boot-tip { margin: 0; color: #fff; font-size: var(--t-m); max-width: 34rem; text-align: center; padding: 0 1rem; }
 
 /* ---------- Spielfläche ---------- */
 .game { position: absolute; inset: 0; --field-l: 0px; --field-r: 0px; --field-t: 0px; --field-b: 0px; }
@@ -98,17 +92,6 @@ kbd { font-family: inherit; }
 .mode-back { flex: none; } .mode-back .ic { width: 50%; height: 50%; }
 .ms-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ma); border: 2px solid var(--c-outline); }
 
-/* ---------- Ladebildschirm einer Karte ---------- */
-.map-load { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 1.1rem; pointer-events: auto;
-  background: var(--nacht); transition: opacity .4s; }
-.map-load.out { opacity: 0; pointer-events: none; }
-.ml-name { font-weight: 700; font-size: clamp(2rem, 6vw, 3.6rem); color: var(--c-core); -webkit-text-stroke: .14em var(--c-outline); paint-order: stroke fill; text-shadow: 0 .1em 0 var(--c-outline); text-align: center; padding: 0 1rem; }
-.ml-ranka { display: flex; align-items: center; gap: .8rem; max-width: min(36rem, 90vw); }
-.ml-face { width: 5.5rem; height: 5.5rem; flex: none; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
-.ml-face :is(svg, img) { width: 100%; height: 100%; display: block; }
-.ml-ranka p { position: relative; margin: 0; color: var(--c-tinte-dunkel); background: var(--c-blase); border: 3px solid var(--c-outline); border-radius: 1rem; box-shadow: 0 4px 0 var(--c-outline); padding: .6rem .9rem; font-size: 1.1rem; font-weight: 600; }
-.ml-ranka p::before { content: ""; position: absolute; left: -.75rem; top: 50%; margin-top: -.55rem; border: .55rem solid transparent; border-right: .75rem solid var(--c-outline); border-left: 0; }
-
 /* ---------- Kartenregeln ---------- */
 .rules-card { max-width: min(34rem, 92vw); }
 .rules { display: grid; gap: .6rem; margin-bottom: 1rem; text-align: left; }
@@ -134,7 +117,6 @@ kbd { font-family: inherit; }
 
 /* Allgemein */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.boot-logo-cv { display: block; width: min(40rem, 86vw); aspect-ratio: 3.4; }
 .app-modal { position: fixed; z-index: 60; }
 
 /* Info, Datenschutz, Impressum (17.4) */
@@ -185,9 +167,6 @@ kbd { font-family: inherit; }
 .et-warn { margin: 0; font-size: var(--t-s); font-weight: 700; color: #FFD9A0; }
 .et-text { margin: 0; font-size: var(--t-s); color: var(--c-text-leise); max-width: 15rem; }
 
-.boot-tip { display: flex; align-items: center; gap: .7rem; text-align: left; }
-.boot-face { width: 3.4rem; height: 3.4rem; flex: none; filter: drop-shadow(0 3px 0 rgba(0,0,0,.3)); }
-.boot-face :is(svg, img) { width: 100%; height: 100%; display: block; }
 
 /* ===================== Phase 6: Fortschritt ===================== */
 :root { --viz-bar: var(--c-leaf-text); --viz-life: #FF9DB5; --viz-core: #FFD65C; --viz-grid: rgba(255,255,255,.26); --sub: var(--c-text-leise); }

@@ -263,7 +263,7 @@ async function main(): Promise<void> {
     const errs: string[] = [];
     page.on("pageerror", (e) => errs.push(e.message));
     // tsx/esbuild kann Hilfsaufrufe (__name) in die übergebene Funktion einfügen
-    await page.addInitScript({ content: `window.__name = (f) => f; window.__nur = ${JSON.stringify(nur)};` });
+    await page.addInitScript({ content: `window.__name = (f) => f; new MutationObserver(() => document.querySelector(".start-knopf")?.click()).observe(document, { childList: true, subtree: true }); window.__nur = ${JSON.stringify(nur)};` });
     await page.goto(url);
     await page.waitForSelector(".main-menu", { timeout: 30000 });
     const res = await page.evaluate(measureInPage);

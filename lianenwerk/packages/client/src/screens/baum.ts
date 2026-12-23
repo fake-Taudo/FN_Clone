@@ -1,17 +1,16 @@
 // Affen und Upgrades: Holzschild mit Name und Turm-XP, links die Bildkarte des gewählten Upgrades mit „Freischalten“,
-// rechts der Baum aus drei Pfaden zu fünf Stufen. Antippen wählt, der Knopf schaltet frei.
+// rechts der Baum aus drei Pfaden zu fünf Stufen. Antippen wählt, der Knopf schaltet frei. Öffnet sich aus dem Affenmenü.
 import type { Content } from "@sim/content";
 import type { PathId, TowerDef } from "@sim/types";
 import { upgradePrice } from "@sim/balance";
 import { TEXTS, fill } from "@sim/texts";
 import { bildAdresse } from "../kunst/stil";
 import { scheibe, type ScheibenArt } from "../kunst/symbole";
-import { hatAffenbild } from "../kunst/affen";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { audio } from "../audio";
-import { badge } from "../ui/komponenten";
-import { towerIconUrl, turmFigur } from "../ui/sprites";
+import { gruppenKlasse, nachGruppen } from "../ui/gruppen";
+import { turmFigur } from "../ui/sprites";
 import { profile } from "../store/app";
 
 const T = TEXTS.ui.baum;
@@ -21,16 +20,14 @@ export class BaumScreen {
   readonly el: HTMLElement;
   private i = 0;
   private wahl: { p: PathId; i: number } = { p: "A", i: 0 };
-  private leiste = h("nav", { class: "bm-leiste", attrs: { "aria-label": T.auswahl, "data-scroll": "" } });
   private tuerme: TowerDef[];
-  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.zurueck(); else if (e.key === "ArrowLeft") this.weiter(-1); else if (e.key === "ArrowRight") this.weiter(1); };
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.zurueck(this.def); else if (e.key === "ArrowLeft") this.weiter(-1); else if (e.key === "ArrowRight") this.weiter(1); };
 
-  constructor(parent: HTMLElement, private c: Content, private zurueck: () => void) {
-    this.tuerme = c.towers.filter((t) => hatAffenbild(t.id) && profile.isUnlocked("turm", t.id));
+  constructor(parent: HTMLElement, private c: Content, private zurueck: (def: TowerDef) => void, start?: string) {
+    this.tuerme = nachGruppen(c.towers, (id) => profile.unlockLevel("turm", id)).filter((t) => profile.isUnlocked("turm", t.id));
     this.el = h("div", { class: "baum-screen" });
     parent.append(this.el);
-    // Zuerst der Affe, der gerade etwas lernen kann
-    this.i = Math.max(0, this.tuerme.findIndex((t) => profile.kannAufwerten(t)));
+    this.i = Math.max(0, this.tuerme.findIndex((t) => t.id === start));
     this.waehleNaechste();
     window.addEventListener("keydown", this.onKey);
     this.zeichne();
@@ -69,7 +66,7 @@ export class BaumScreen {
         : button("bm-frei" + (art === "teuer" ? " teuer" : ""), `<span>${T.freischalten}</span><b>${fill(T.kosten, { n: fmtInt(xp) })}</b>`, () => this.schalteFrei(p, i), `${up.name}: ${T.freischalten} ${fmtInt(xp)} XP`);
     const karte = h("section", { class: "bm-karte" },
       h("h2", { text: up.name }),
-      h("div", { class: "bm-bild" }, turmFigur(def), h("span", { class: "bm-gross", html: icon(up.icon) })),
+      h("div", { class: "bm-bild " + gruppenKlasse(def) }, turmFigur(def), h("span", { class: "bm-gross", html: icon(up.icon) })),
       h("div", { class: "bm-worte" }, h("p", { class: "bm-text", text: up.text }), tat, h("p", { class: "bm-kosten", html: `<span>${T.spielkosten}</span>${icon("banane")}<b>${fmtInt(this.preis(p, i))}</b>` })));
     const baum = h("div", { class: "bm-baum" });
     for (const q of PFADE) for (let k = 0; k < 5; k++) {
@@ -79,23 +76,7 @@ export class BaumScreen {
       if (k) b.classList.add(k < frei[q] + 1 ? "weg-frei" : "weg-zu");
       baum.append(b);
     }
-    this.el.replaceChildren(button("bm-zurueck", icon("zurueck"), this.zurueck, T.zurueck), kopf, h("div", { class: "bm-inhalt" }, karte, baum), this.leiste);
-    this.fuelleLeiste();
-  }
-
-  /** Alle Affen zum direkten Springen; das Ausrufezeichen zeigt, wer eine Stufe freischalten kann. */
-  private fuelleLeiste(): void {
-    const x = this.leiste.scrollLeft;
-    this.leiste.replaceChildren(...this.tuerme.map((t, n) => {
-      const an = n === this.i, reif = profile.kannAufwerten(t);
-      const b = button("bm-kopfbild" + (an ? " an" : ""), `<img src="${towerIconUrl(t)}" alt="" draggable="false">`, () => this.zeige(n), reif ? `${t.name} (${T.bereit})` : t.name);
-      if (an) b.setAttribute("aria-current", "true");
-      if (reif) b.append(badge());
-      return b;
-    }));
-    this.leiste.scrollLeft = x;
-    const an = this.leiste.children[this.i] as HTMLElement | undefined;
-    if (an && (an.offsetLeft < this.leiste.scrollLeft || an.offsetLeft + an.offsetWidth > this.leiste.scrollLeft + this.leiste.clientWidth)) this.leiste.scrollLeft = an.offsetLeft - this.leiste.clientWidth / 2 + an.offsetWidth / 2;
+    this.el.replaceChildren(button("bm-zurueck", icon("zurueck"), () => this.zurueck(this.def), T.zurueck), kopf, h("div", { class: "bm-inhalt" }, karte, baum));
   }
 
   private schalteFrei(p: PathId, i: number): void {

@@ -31,7 +31,7 @@ async function eins(vp) {
   if (will("menue")) {
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(1100); await bild(page, vp, "menue");
   }
-  if (will("baum")) { await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-affen").click(); await page.waitForTimeout(900); await bild(page, vp, "baum"); }
+  if (will("baum")) { await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-affen").click(); await page.locator(".af-karte:not(.zu)").first().click(); await page.waitForTimeout(900); await bild(page, vp, "baum"); }
   if (will("helden")) {
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-helden").click(); await page.waitForTimeout(900); await bild(page, vp, "helden");
     await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300); await page.locator(".hd-stufen .bm-knoten").nth(6).click(); await page.waitForTimeout(500); await bild(page, vp, "helden-3");
