@@ -1,6 +1,8 @@
 // Eigene Icon-Sprache (4.6): dicke Kontur, satte Füllung, 32×32-Raster. Keine fremden Icon-Sätze.
 import { PROP_SVG, bananeSvg } from "../render/props";
 
+import { bildAdresse } from "../kunst/stil";
+import { hatSymbol, symbol } from "../kunst/symbole";
 const K = "#2B2D42";
 const S = `stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -132,10 +134,12 @@ export const ICON_NAMES: string[] = [...Object.keys(P), ...Object.keys(PROP_SVG)
 
 /** Gibt es ein Icon mit diesem Namen (eigenes oder Requisit)? */
 export function hasIcon(name: string): boolean {
-  return name in P || name in (PROP_SVG as Record<string, string>);
+  return hatSymbol(name) || name in P || name in (PROP_SVG as Record<string, string>);
 }
 
 export function icon(name: IconName, cls = ""): string {
+  // Neue, große Zeichnungen (kunst/symbole.ts) gehen vor; was dort noch fehlt, bleibt beim alten Strich
+  if (hatSymbol(name)) return `<img class="ic neu ${cls}" src="${bildAdresse("sym:" + name, () => symbol(name))}" alt="" aria-hidden="true" draggable="false">`;
   const body = P[name] ?? (PROP_SVG as Record<string, string>)[name] ?? P.info;
   return `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
 }

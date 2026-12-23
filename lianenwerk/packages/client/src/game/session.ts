@@ -15,7 +15,7 @@ import { CoopBar, lookOf } from "../ui/coopBar";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
-import { balloonChipUrl, turmBild } from "../ui/sprites";
+import { balloonChipUrl, turmFigur } from "../ui/sprites";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
@@ -684,7 +684,7 @@ export class GameSession implements SceneState {
       order.forEach((g, i) => {
         const def = this.c.tower.get(g.typ)!;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
-        const cv = turmBild(def, 128);
+        const cv = turmFigur(def, 128);
         const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(def.aktiv.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
         b.dataset.typ = g.typ;
         b.prepend(cv);

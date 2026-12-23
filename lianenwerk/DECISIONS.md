@@ -729,3 +729,12 @@ Außerdem:
 - **Vergleichsstand für „keine Änderung an der Simulation“ ist der Beginn von Teil 4** (letzter gemeinsamer Commit mit `bananen-system`), nicht der Live-Branch. Gegen ihn enthält der Unterschied auch die gewollten Änderungen aus Teil 2 und 3.
 - **`data/schemas/texts.schema.json` zählt zu den Texten.** Teil 4 hat dort drei Spruchlisten eingetragen (Sieg je Medaille). Spieldaten sind unverändert.
 - **Eine Abnahme, ein Befehl.** `npm run test:abnahme` bündelt alle Prüfungen aus Kapitel 12 und 9. Die Leistung läuft zuletzt und allein, damit andere Prüfungen sie nicht verfälschen.
+
+## 2026-12-23 · Neuer Look nach Pauls Vorlagen: Stilprobe
+
+- **Die Regel „keine orangefarbenen Bänder, kein Stern als Level-Zeichen“ ist aufgehoben.** Paul hat 15 Bilder und ein Video als Vorlage geschickt und „nah an der Vorlage“ gewählt. Übernommen wird das Schema: Holztafeln, blaue Bildkarten, umrandete Schrift, Kaufschilder, runde Knöpfe im Holzring, Dorf als Hauptmenü. Figuren, Gebäude, Symbole, Logo und Texte sind eigene Zeichnungen, nichts ist abgepaust oder kopiert.
+- **Alles bleibt im Code gezeichnet** (`packages/client/src/kunst`): `stil.ts` (Kontur, Licht, Schatten), `affen.ts`, `symbole.ts`, `teile.ts` (Knöpfe, Stern, Band), `dorf.ts` und `dorfszene.ts`. Die Zeichnungen landen als SVG-Bild in der Seite und sind in jeder Größe scharf.
+- **Zweite Schrift „Lilita One“** (freie OFL-Lizenz, liegt bei) für Titel, Zahlen und Tasten. Fließtext bleibt Fredoka.
+- **Neue Zeichnungen gehen vor, alte bleiben als Rückfall.** `icon()`, `turmFigur()` und `feldbild()` nehmen das neue Bild, sobald es existiert. So kann der Umbau Turm für Turm laufen.
+- **Turm-Panel:** Der Zielmodus ist immer der Pfeilwähler auf der Bildkarte. Schaden und verdiente Bananen stehen in der Werte-Blase (Bild antippen), der Schichten-Zähler unter dem Namen.
+- **Der Upgrade-Baum zeigt in der Stilprobe einen festen Beispielstand.** Echte Turm-XP kommen in einem eigenen Schritt. Vorher geht nichts davon live.

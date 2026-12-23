@@ -7,6 +7,7 @@ import { propImage } from "./props";
 import type { TowerDef, PathId } from "@sim/types";
 
 import { PATH_COLOR } from "../tokens";
+import { feldbild } from "../kunst/feldbild";
 
 export interface TowerPose {
   t: number;            // Zeit in s (Animation)
@@ -210,11 +211,28 @@ function drawBoat(c: Ctx, def: TowerDef, r: number, levels: Record<PathId, numbe
 
 // ---------- ganzer Turm ----------
 
+/** Neue Figur: steht auf einem weichen Schatten, atmet, dreht sich zum Ziel und holt beim Schuss aus. */
+function drawNeu(c: Ctx, bild: HTMLCanvasElement, r: number, pose: TowerPose): void {
+  const links = Math.cos(pose.aim) < -0.05, b = r * 4.1, h = (b * bild.height) / bild.width;
+  c.fillStyle = "rgba(24,40,16,.34)";
+  ellipse(c, 0, 0, r * 1.1, r * 0.38); c.fill();
+  c.save();
+  const atmen = 1 + Math.sin(pose.t * 2.2 + (pose.blinkSeed || 0)) * 0.018, k = pose.shotAge < 0.22 ? 1 - pose.shotAge / 0.22 : 0;
+  c.scale((pose.scaleX ?? 1) * (links ? -1 : 1) * (1 + k * 0.05), (pose.scaleY ?? 1) * atmen * (1 - k * 0.05));
+  c.rotate(k * 0.13 + Math.sin(pose.t * 1.1 + (pose.blinkSeed || 0) * 3) * 0.012);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(bild, -b * 0.47, -h * 0.955, b, h);
+  c.restore();
+  if (!pose.ghost) drawPips(c, r * 0.98, r * 0.34, r * 0.1, pose.levels);
+}
+
 /** Ganzer Turm am Ursprung (Fußpunkt). */
 export function drawTower(c: Ctx, def: TowerDef, r: number, pose: TowerPose): void {
   const L = def.look;
   // Die Bananenplantage ist kein Affe auf einem Sockel, sondern eine ganze Anlage
   if (def.id === "T28") { drawPlantage(c, L, r, pose); return; }
+  const neu = feldbild(def.id);
+  if (neu) { drawNeu(c, neu, r, pose); return; }
   const accent = mainColor(pose.levels);
   const facingLeft = Math.cos(pose.aim) < -0.05;
   const h = def.platzierung === "wasser" ? drawBoat(c, def, r, pose.levels, pose.t) : drawPedestal(c, r, pose.levels, pose.t);

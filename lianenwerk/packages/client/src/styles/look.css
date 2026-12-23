@@ -1,0 +1,35 @@
+/* Neuer Look für die Partie: Anzeige direkt auf dem Feld, Holzleiste mit blauen Kacheln, grüne Glanztasten.
+   Liegt nach partie.css; überschreibt dort nur Farben, Rahmen und Schrift, nie die Aufteilung. */
+.umriss, .pill .num, .rundenband :is(.rb-text, .num), .bb-price b, .bb-schild, .go-label, .vs-text { font-family: var(--schrift-titel); font-weight: 400; color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; text-shadow: 0 .08em 0 var(--k-kontur); letter-spacing: .01em; }
+
+/* Leben und Bananen */
+.pill { min-height: 48px; padding: 0 4px 0 0; gap: 5px; background: none; border: 0; box-shadow: none; } .pill .ic { width: 46px; height: 46px; filter: drop-shadow(0 3px 0 rgba(30,12,4,.35)); } .pill .num { font-size: 32px; } .hud-pillen { gap: 18px; }
+.pill-lives.low .num, .pill-kerne.arm-dauer .num { color: #FF7A66; } .pill-kerne.arm-dauer { background: none; }
+@keyframes hurt { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) scale(1.1); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } }
+.lay-K .pill { min-height: 40px; padding: 0; } .lay-K .pill .ic { width: 34px; height: 34px; } .lay-K .pill .num { font-size: 25px; }
+
+/* Rundenschild */
+.rundenband { border: 4px solid var(--k-kontur); border-radius: 15px 12px 16px 11px; background: var(--holzmaser), linear-gradient(var(--k-holz-hell), var(--k-holz) 30%, var(--k-holz-tief)); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 5px 0 rgba(30,12,4,.4); } .rb-wort, .rb-von { font-size: 19px; }
+.rb-balken { height: 11px; background: var(--k-holz-nacht); border-top: 3px solid var(--k-kontur); } .rb-balken i { background: linear-gradient(var(--k-blau-hell) 45%, var(--k-blau) 46%); }
+.hud-band > .round-btn { border: 4px solid var(--k-kontur); border-radius: 15px; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(30,12,4,.4); } .hud-band > .round-btn .ic { width: 62%; height: 62%; }
+.chips { border: 3px solid var(--k-kontur); background: rgba(74,42,16,.86); box-shadow: 0 4px 0 rgba(30,12,4,.35); color: #fff; } .vs-text { font-size: 18px; }
+
+/* Holzleiste */
+.buildbar { border-left-color: var(--k-kontur); background: var(--holzmaser), linear-gradient(90deg, var(--k-holz-hell), var(--k-holz) 14px, var(--k-holz) 88%, var(--k-holz-tief)); box-shadow: -6px 0 18px rgba(0,0,0,.28); } .dock .buildbar { border-top-color: var(--k-kontur); background: var(--holzmaser), linear-gradient(var(--k-holz-hell), var(--k-holz) 14px, var(--k-holz-tief)); }
+.bb-schild { min-height: 36px; border: 0; border-radius: 10px; background: rgba(90,50,20,.6); box-shadow: inset 0 3px 5px rgba(40,18,4,.5); font-size: 19px; text-transform: uppercase; }
+.bb-tab { border: 3px solid var(--k-kontur); border-radius: 13px; color: #fff; background: linear-gradient(#B98448, #8E5E2C); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 rgba(44,20,7,.5); } .bb-tab.on { color: #fff; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 3px 0 rgba(44,20,7,.5); } .bb-tab.on span { text-shadow: 0 1px 2px rgba(10,40,80,.8); } .bb-tab span { font-weight: 700; }
+.bb-list { background: rgba(90,50,20,.5); box-shadow: inset 0 4px 8px rgba(50,24,6,.45), inset 0 -4px 8px rgba(50,24,6,.3); gap: 9px; }
+.bb-item, .bb-locked, .bb-mehr { min-height: 108px; padding: 3px 3px 22px; border: 4px solid var(--k-kontur); border-radius: 13px; background: linear-gradient(var(--k-blau-hell), #3FA5F0 50%, #A8E0FF); box-shadow: inset 0 0 0 3px #fff, 0 3px 0 rgba(44,20,7,.5); }
+.bb-item > img.affe, .bb-locked > img.affe { width: min(100%, 92px); aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto; pointer-events: none; }
+.bb-price { bottom: 2px; padding: 0; min-height: 24px; border: 0; background: none; } .bb-price b { font-size: 21px; } .bb-price .ic { width: 22px; height: 22px; }
+.bb-item.poor { background: linear-gradient(#A9B6C2, #7F8E9C); box-shadow: inset 0 0 0 3px #CDD6DE, 0 3px 0 rgba(44,20,7,.5); } .bb-item.poor > :is(canvas, img.affe) { opacity: .75; filter: saturate(.55); } .bb-item.poor .bb-price b { color: #FF7A5C; }
+.bb-item.active { box-shadow: inset 0 0 0 3px #fff, 0 0 0 5px var(--k-gelb), 0 0 18px 8px rgba(255,214,60,.65); }
+.bb-locked { background: linear-gradient(#8E99A3, #6B7680); box-shadow: inset 0 0 0 3px #A9B3BC; } .bb-locked > :is(canvas, img.affe) { filter: grayscale(1) brightness(.55); opacity: .8; } .bb-lock-ic { top: auto; bottom: -6px; transform: translateX(-50%); } .bb-lock-ic .ic { width: 38px; height: 38px; }
+.lay-K :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 86px; padding-bottom: 19px; } .lay-K .bb-item > img.affe { width: 66px; } .lay-K .bb-price b { font-size: 18px; }
+.dock :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 0; } .dock .bb-item > img.affe { flex: 1; min-height: 0; width: auto; max-width: 96px; }
+
+/* Start und Auto */
+.go-btn { border: 4px solid var(--k-kontur); border-radius: 17px; background: linear-gradient(var(--k-gruen-hell), var(--k-gruen) 48%, var(--k-gruen-tief)); box-shadow: inset 0 0 0 3px #fff, 0 5px 0 rgba(44,20,7,.55); } .go-btn::before { border-radius: 24px; } .go-ring { border-radius: 22px; } .go-label { font-size: 28px; } .go-btn .go-ic .ic { width: 38px; height: 38px; }
+.go-btn.fight { background: linear-gradient(#FFD25C, var(--k-gelb) 48%, var(--k-gelb-tief)); }
+.auto-btn { color: #fff; border: 4px solid var(--k-kontur); border-radius: 15px; background: linear-gradient(#B98448, #8E5E2C); box-shadow: inset 0 0 0 3px var(--k-holz-hell), 0 5px 0 rgba(44,20,7,.55); } .auto-btn.on { background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 5px 0 rgba(44,20,7,.55); }
+.abil { border: 4px solid var(--k-kontur); background: linear-gradient(var(--k-blau-hell), var(--k-blau)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(30,12,4,.4); } .abil > img.affe { width: 88%; height: 88%; object-fit: contain; display: block; pointer-events: none; }

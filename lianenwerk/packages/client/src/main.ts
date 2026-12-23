@@ -5,7 +5,9 @@ import "./styles/tokens.css";
 import "./styles/komponenten.css";
 import "./style.css";
 import "./styles/partie.css";
+import "./styles/look.css";
 import "./styles/menue.css";
+import "./styles/baum.css";
 import "./styles/ende.css";
 import "./styles/fenster.css";
 import "./styles/buch.css";
@@ -20,6 +22,7 @@ import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
 import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect } from "./screens/modeSelect";
+import { BaumScreen } from "./screens/baum";
 import { MainMenu } from "./screens/mainMenu";
 import { InfoScreen } from "./screens/info";
 import { WerkbuchScreen } from "./screens/werkbuch";
@@ -158,6 +161,7 @@ function showMenu(): void {
   show(() => new MainMenu(app, content, {
     // Erste Partie (17.1): das Tutorial auf M01 (Leicht)
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
+    affen: () => show(() => new BaumScreen(app, content, showMenu)),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, f),
     book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },

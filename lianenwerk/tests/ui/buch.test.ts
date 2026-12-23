@@ -6,7 +6,7 @@ import { TEXTS } from "@sim/texts";
 import { statDiff, type Levels } from "@sim/towerStats";
 import { PATHS } from "@sim/types";
 import { turmWerte } from "../../packages/client/src/screens/turmseite";
-import { icon } from "../../packages/client/src/ui/icons";
+import { hasIcon, icon } from "../../packages/client/src/ui/icons";
 
 const c = loadContent();
 const mittel = c.mode.get("mittel")!;
@@ -18,7 +18,9 @@ describe("Turmseite im Werkbuch", () => {
       expect(t.pfade[p], `${t.id} ${p}`).toHaveLength(5);
       for (const u of t.pfade[p]) {
         expect(u.name.length, `${t.id} ${p}`).toBeGreaterThan(1);
-        expect(icon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon}`).toContain("<svg");
+        // eigenes Symbol: neue Zeichnung als Bild oder das bisherige SVG, nie der stille Ersatz durch das Info-Symbol
+        expect(icon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon}`).toMatch(/^<svg |^<img class="ic neu [^>]*src="data:image\/svg\+xml/);
+        expect(hasIcon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon} fehlt`).toBe(true);
         expect(icon(u.icon).length, `${t.id} ${u.name}: Symbol ${u.icon} ist leer`).toBeGreaterThan(120);
       }
     }

@@ -45,6 +45,32 @@
   --c-path-a: #00C7BE;
   --c-path-b: #FF9500;
   --c-path-c: #AF52DE;
+  /* Neuer Look: warme Kontur, blaue Flächen, Holz, Titelband, Glanztasten */
+  --k-kontur: #2C1407;
+  --k-blau: #2F97EA;
+  --k-blau-hell: #6CC4FF;
+  --k-blau-tief: #1C6FC0;
+  --k-blau-nacht: #144F8F;
+  --k-holz: #D9A25C;
+  --k-holz-hell: #F0C688;
+  --k-holz-tief: #B87B3E;
+  --k-holz-dunkel: #7A4A22;
+  --k-holz-nacht: #5A3214;
+  --k-band: #FF7A1F;
+  --k-band-tief: #D9540A;
+  --k-gruen: #5CC52E;
+  --k-gruen-hell: #A4EC5C;
+  --k-gruen-tief: #37921A;
+  --k-gelb: #FFC928;
+  --k-gelb-tief: #F09A12;
+  --k-grau: #9DB0BF;
+  --k-grau-tief: #6A7F90;
+  --k-himmel: #4DB4F2;
+  --k-himmel-unten: #C6ECFF;
+  --k-meer: #23A6C2;
+  /* Feine Maserung für Holzflächen */
+  --holzmaser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='170'%3E%3Cg fill='none' stroke='%237A4A22' stroke-opacity='.2' stroke-width='3.500' stroke-linecap='round'%3E%3Cpath d='M-5 22Q60 12 120 24T225 18M-5 74Q40 84 96 72T225 80M-5 128Q70 118 130 130T225 122M30 48H96M140 52Q170 46 200 52M20 102Q60 96 88 104M130 100H176M60 152H120'/%3E%3C/g%3E%3C/svg%3E");
+  --schrift-titel: "Lilita One", Fredoka, system-ui, sans-serif;
   /* Koop-Spieler 1 bis 4 */
   --c-koop-1: #3D7BFF;
   --c-koop-2: #A8E05F;
@@ -90,4 +116,4 @@
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
 }
-.kontrast { --c-outline: #000; --c-text-leise: #2A2A2A; --c-moss: #10301A; --c-moss-2: #0A2212; --c-moss-leise: #E4F2E5; --linie: 4px solid #000; }
+.kontrast { --c-outline: #000; --k-kontur: #000; --c-text-leise: #2A2A2A; --c-moss: #10301A; --c-moss-2: #0A2212; --c-moss-leise: #E4F2E5; --linie: 4px solid #000; }

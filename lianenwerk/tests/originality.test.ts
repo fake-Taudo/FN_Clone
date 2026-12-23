@@ -100,15 +100,21 @@ describe("Originalität (1.3)", () => {
     for (let i = 1; i < chain.length; i++) expect(chain[i]).not.toBe(chain[i - 1]);
   });
 
-  it("keine fremden Bild-, Ton- oder Videodateien; Schrift nur Fredoka mit OFL", () => {
+  it("keine fremden Bild-, Ton- oder Videodateien; Schrift nur Fredoka und Lilita One, beide mit OFL", () => {
     const files: string[] = [];
     for (const d of ["packages", "data", "site", "tools"]) walk(join(ROOT, d), files);
     const media = /\.(png|jpe?g|gif|webp|bmp|ico|svg|mp3|ogg|oga|wav|m4a|flac|aac|opus|mp4|webm|ttf|otf|woff2?)$/i;
-    const bad = files.map((f) => relative(ROOT, f)).filter((f) => media.test(f) && !/fonts\/fredoka-latin-\d{3}-normal\.woff2$/.test(f));
+    const bad = files.map((f) => relative(ROOT, f)).filter((f) => media.test(f) && !/fonts\/(fredoka-latin-\d{3}|lilita-one-latin-400)-normal\.woff2$/.test(f));
     // Einzige Ausnahme (Teil 4, 6.4): die drei App-Symbole. Sie sind selbst gezeichnet und werden von diesem Skript erzeugt.
     const eigene = [180, 192, 512].map((n) => `packages/client/public/icons/app-${n}.png`);
     expect(existsSync(join(ROOT, "tools", "ui", "app-icons.mjs"))).toBe(true);
     expect(bad.filter((f) => !eigene.includes(f))).toEqual([]);
     expect(existsSync(join(ROOT, "site", "fonts", "OFL.txt"))).toBe(true);
+    // Jede Schrift liefert ihre Lizenz mit aus
+    for (const [f, name] of [["OFL.txt", "Fredoka"], ["OFL-LilitaOne.txt", "Lilita One"]]) {
+      const text = readFileSync(join(ROOT, "packages", "client", "public", "fonts", f), "utf8");
+      expect(text).toContain(name);
+      expect(text).toContain("SIL Open Font License");
+    }
   });
 });

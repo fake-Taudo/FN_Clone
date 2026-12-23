@@ -1,5 +1,7 @@
 // Bausteine der Oberfläche (Teil 4, 5.3 und 5.4): einmal gebaut, überall genutzt. Aussehen: styles/komponenten.css.
 // Alle Zustände zeigt die Seite ?ui-katalog.
+import { bildAdresse } from "../kunst/stil";
+import { stern } from "../kunst/teile";
 import type { PathId } from "@sim/types";
 import { PATH_VAR } from "../tokens";
 import { button, h } from "./dom";
@@ -25,6 +27,11 @@ export function levelBluete(level: number, cls = ""): HTMLElement {
   const blatt = (w: number) => `<ellipse cx="50" cy="25" rx="17" ry="21" fill="url(#${id})" stroke="${K}" stroke-width="5" transform="rotate(${w} 50 50)"/>`;
   return h("span", { class: "bluete " + cls, attrs: { role: "img", "aria-label": `Level ${level}` },
     html: `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC62E"/><stop offset=".55" stop-color="#8FCB3F"/><stop offset="1" stop-color="#2FA84A"/></linearGradient></defs><g class="bluete-blaetter">${[0, 60, 120, 180, 240, 300].map(blatt).join("")}</g><circle cx="50" cy="50" r="21" fill="#1E8E37" stroke="${K}" stroke-width="5"/></svg><b>${level}</b>` });
+}
+
+/** Level-Stern mit der Zahl in der blauen Mitte. */
+export function levelStern(level: number, cls = ""): HTMLElement {
+  return h("span", { class: "stern " + cls, attrs: { role: "img", "aria-label": `Level ${level}` } }, h("img", { attrs: { src: bildAdresse("stern", stern), alt: "", draggable: "false" } }), h("b", { text: String(level) }));
 }
 
 export type MedailleArt = "bronze" | "silber" | "gold" | "leer";

@@ -14,6 +14,7 @@ import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } f
 import { PlantagenBilder } from "./plantageArt";
 import { drawRand } from "./map/rand";
 import { PATH_COLOR } from "../tokens";
+import { feldbild } from "../kunst/feldbild";
 import { drawTower, drawShot, type TowerPose } from "./towerArt";
 import { ErnteView } from "./ernteArt";
 import { preloadProps } from "./props";
@@ -1169,7 +1170,7 @@ export class Renderer {
   /** Auswahlmarker: cremefarbener Pfeil, der über dem gewählten Turm wippt. */
   private drawMarker(c: Ctx, t: TowerView, now: number): void {
     const hub = this.fx.reduceMotion ? 0 : Math.sin(now * 5) * 4;
-    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * 2.5 - 10 + hub), s = 15;
+    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * (feldbild(t.typ) ? 4 : 2.5) - 10 + hub), s = 15;
     c.beginPath(); c.moveTo(x - s, y - s); c.quadraticCurveTo(x, y - s * 0.55, x + s, y - s); c.quadraticCurveTo(x + s * 0.45, y - s * 0.1, x, y + s * 0.75); c.quadraticCurveTo(x - s * 0.45, y - s * 0.1, x - s, y - s); c.closePath();
     c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
     c.fillStyle = "#FFF6E5"; c.fill();

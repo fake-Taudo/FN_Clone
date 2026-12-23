@@ -5,6 +5,8 @@ import { drawEnemyIcon, lookFor } from "../render/enemyArt";
 import { drawBalloonChip } from "../render/balloonArt";
 import { drawTowerIcon } from "../render/towerArt";
 import { CELL } from "../render/art";
+import { affenbild, hatAffenbild } from "../kunst/affen";
+import { bildAdresse } from "../kunst/stil";
 
 const enemyCache = new Map<string, string>();
 const towerCache = new Map<string, string>();
@@ -85,8 +87,17 @@ function ganzeFigur(def: TowerDef, px: number, levels: Record<PathId, number>): 
   return cv;
 }
 
+/** Turmbild für Leiste, Panel und Fähigkeiten: neue Zeichnung, sonst die alte Figur als Canvas. */
+export function turmFigur(def: TowerDef, px = 160, levels?: Record<PathId, number>): HTMLElement {
+  if (!hatAffenbild(def.id)) return turmBild(def, px, levels);
+  const el = document.createElement("img");
+  el.className = "affe"; el.alt = ""; el.draggable = false; el.src = bildAdresse("affe:" + def.id, () => affenbild(def.id));
+  return el;
+}
+
 /** Turm mit Stufen (Standard: Grundform), quadratisch, als Bildadresse. */
 export function towerIconUrl(def: TowerDef, px = 128, levels: Record<PathId, number> = { A: 0, B: 0, C: 0 }): string {
+  if (hatAffenbild(def.id)) return bildAdresse("affe:" + def.id, () => affenbild(def.id));
   const key = `${def.id}:${px}:${levels.A}${levels.B}${levels.C}`;
   let url = towerCache.get(key);
   if (url) return url;

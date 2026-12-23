@@ -1,9 +1,11 @@
 // Logo „Lianenwerk“ (13.1 Nr. 2), prozedural: Buchstaben aus geflochtenen Lianen, ein Zahnrad als i-Punkt,
 // ein großes Kupferzahnrad hinter dem L, eine Liane webt sich durch das Wort, Blätter wiegen sich.
-import { gearPath, INK } from "./art";
+import { gearPath } from "./art";
 
+/** Warme Kontur wie bei allen neuen Zeichnungen. */
+const INK = "#2C1407";
 const WORD = "Lianenwerk";
-const FONT = (px: number) => `700 ${px}px Fredoka, ui-rounded, "Segoe UI", system-ui, sans-serif`;
+const FONT = (px: number) => `400 ${px}px "Lilita One", Fredoka, ui-rounded, system-ui, sans-serif`;
 
 interface Layout {
   W: number; H: number; F: number; dpr: number; x0: number; base: number;

@@ -1187,6 +1187,10 @@
    "spielen": "Spielen",
    "fortsetzen": "Fortsetzen",
    "zusammen": "Zusammen spielen",
+   "zusammenKurz": "Zusammen",
+   "affen": "Affen",
+   "helden": "Helden",
+   "heldenBald": "Die Helden packen noch ihre Rucksäcke. Bald sind sie da!",
    "buch": "Werkbuch",
    "profil": "Profil",
    "einstellungen": "Einstellungen",
@@ -1205,6 +1209,20 @@
    "altText": "Dieser Spielstand ist {tage} Tage alt: {stand}.",
    "altWeiter": "Weiterspielen",
    "altZurueck": "Zurück"
+  },
+  "baum": {
+   "titel": "Affen und Upgrades",
+   "xp": "XP: {n}",
+   "freischalten": "Freischalten für",
+   "kosten": "{n} XP",
+   "gekauft": "Freigeschaltet",
+   "spielkosten": "Kosten im Spiel",
+   "vorher": "Erst „{name}“ freischalten",
+   "voriger": "Voriger Affe",
+   "naechster": "Nächster Affe",
+   "zurueck": "Zurück zum Hauptmenü",
+   "faehigkeit": "Bringt die Fähigkeit {name}",
+   "status": "{name}: {stand}"
   },
   "seite": {
    "beschreibung": "Lianenwerk: Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk. Tower-Defense im Browser, allein oder zu viert."
@@ -1659,6 +1677,7 @@
    "schliessen": "Schließen (Esc)",
    "ziel": "Zielmodus",
    "leer": "Nicht aufgerüstet",
+   "gekauft": "Gekauft",
    "sperrePfad": "Nur ein Pfad über Stufe 2",
    "sperreZwei": "Nur zwei Pfade aufrüstbar",
    "max": "Max",

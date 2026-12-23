@@ -3,7 +3,7 @@
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
-import { turmBild } from "./sprites";
+import { turmFigur } from "./sprites";
 import { button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
@@ -118,8 +118,8 @@ export class BuildBar {
     this.tabs.scrollLeft = scroll;
   }
 
-  private bild(def: TowerDef): HTMLCanvasElement {
-    return turmBild(def, 160);
+  private bild(def: TowerDef): HTMLElement {
+    return turmFigur(def, 160);
   }
 
   private renderList(): void {

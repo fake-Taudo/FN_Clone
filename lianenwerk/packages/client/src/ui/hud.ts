@@ -91,7 +91,7 @@ export class HudView {
     this.band = h("div", { class: "rundenband pill-round", title: tooltip("runde"), attrs: { role: "status" } },
       this.bandIcon, h("span", { class: "rb-text" }, h("span", { class: "rb-wort", text: T.runde }), this.roundEl, this.roundsEl),
       h("span", { class: "rb-balken", attrs: { "aria-hidden": "true" } }, this.bandFill));
-    this.pauseBtn = button("round-btn menue-btn", icon("zahnrad"), () => act.pause(), tooltip("pause"));
+    this.pauseBtn = button("round-btn menue-btn", icon("zahnradgrau"), () => act.pause(), tooltip("pause"));
     this.infoBtn = button("round-btn info-btn", icon("info"), () => act.info(this.infoBtn), tooltip("karteninfo"));
 
     this.chipText = h("b", { class: "vs-text" });
