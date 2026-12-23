@@ -10,6 +10,8 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [desktop-04-info.jpg](desktop-04-info.jpg) | Info, Credits und Datenschutz |
 | [desktop-05-werkbuch.jpg](desktop-05-werkbuch.jpg) | Werkbuch (Lexikon) |
 | [desktop-06-profil.jpg](desktop-06-profil.jpg) | Profil |
+| [desktop-05b-upgrade-baum.jpg](desktop-05b-upgrade-baum.jpg) | Werkbuch: Upgrade-Baum mit Blase |
+| [desktop-03b-alles-loeschen.jpg](desktop-03b-alles-loeschen.jpg) | Alles löschen: eigenes Fenster, gedrückt halten |
 | [desktop-07-tutorial.jpg](desktop-07-tutorial.jpg) | Tutorial mit Ranka (erste Partie) |
 | [desktop-08-pause.jpg](desktop-08-pause.jpg) | Pause-Menü |
 | [desktop-09-kartenwahl.jpg](desktop-09-kartenwahl.jpg) | Kartenwahl mit Siegeln und Level-Sperren |
@@ -19,7 +21,7 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [desktop-13-turmpanel.jpg](desktop-13-turmpanel.jpg) | Turm-Panel nach dem ersten Upgrade |
 | [desktop-14-kampf.jpg](desktop-14-kampf.jpg) | Laufende Runde bei ×3 |
 | [desktop-15-statistik.jpg](desktop-15-statistik.jpg) | Niederlage-Bildschirm mit Statistik und XP |
-| [desktop-16-levelup.jpg](desktop-16-levelup.jpg) | Level-Up mit Freischaltungen |
+| [desktop-16-levelup.jpg](desktop-16-levelup.jpg) | Level-Up-Bühne |
 | [desktop-17-hauptmenue-level2.jpg](desktop-17-hauptmenue-level2.jpg) | Hauptmenü nach dem Level-Aufstieg |
 | [desktop-18-fortsetzen.jpg](desktop-18-fortsetzen.jpg) | Hauptmenü mit Fortsetzen |
 | [desktop-19-sieg.jpg](desktop-19-sieg.jpg) | Sieg-Bildschirm mit Statistik |
@@ -33,6 +35,7 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [android-02-turmpanel.jpg](android-02-turmpanel.jpg) | Pixel 7 landscape: Turm-Panel gegenüber dem Turm |
 | [android-03-partie.jpg](android-03-partie.jpg) | Pixel 7 landscape: laufende Runde |
 | [iphone-04-drehen.jpg](iphone-04-drehen.jpg) | Hochformat: Hinweis „Bitte Gerät drehen“ |
+| [fehler-01-speicher-voll.jpg](fehler-01-speicher-voll.jpg) | Fehlerbildschirm: Speicher voll |
 | [fehler-02-browser.jpg](fehler-02-browser.jpg) | Fehlerbildschirm: Browser nicht unterstützt |
 | [fehler-03-server-wecken.jpg](fehler-03-server-wecken.jpg) | Koop: Server wird geweckt |
 | [fehler-04-verbindung.jpg](fehler-04-verbindung.jpg) | Koop: Server nicht erreichbar |

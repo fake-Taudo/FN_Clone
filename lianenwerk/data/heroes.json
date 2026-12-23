@@ -311,7 +311,7 @@
         },
         {
           "name": "Durch jede Polsterung",
-          "text": "Gepolsterte Ballons schützt ihre Hülle nicht mehr. Bosse trifft sie härter.",
+          "text": "Kein Polster hält ihre Fäuste mehr auf, und Bosse trifft sie härter.",
           "icon": "schild",
           "effekte": [
             {

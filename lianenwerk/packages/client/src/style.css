@@ -228,7 +228,7 @@ button.pl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-
 .pl-sub .pl-k .ic { width: 17px; height: 17px; display: block; }
 .pl-kerne { font-weight: 700; }
 .pl-ping { margin-left: 5px; color: var(--sub); display: inline-flex; align-items: center; gap: 2px; }
-.pl-ping.warn { color: #FFD9A0; font-weight: 700; }
+.pl-ping.warn { color: #FFF0A8; font-weight: 700; }
 .pl-ping .ic { width: 15px; height: 15px; }
 .pl-geben { flex: none; } .pl-geben .ic { width: 24px; height: 24px; display: block; }
 /* Handys: nur Form und Bananen, damit die Leiste möglichst wenig Karte verdeckt (Name steht im Fenster und in der Lobby) */

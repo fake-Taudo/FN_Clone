@@ -9,6 +9,8 @@
 
 Paul hat am 22.12.2026 die Freigabe erteilt. Teil 2 bis 4 sind auf dem Live-Branch und veröffentlicht.
 
+Danach kam ein weiterer Auftrag: neuer Look nach Bildvorlagen, dazu Turm-XP, Helden und Tagesgeschenk. Fertig auf `ui-overhaul`, noch nicht live. Bericht `docs/neuer-look-bericht.md`.
+
 ## Übergaben zwischen den Teilen
 
 | Übergang | Volle Suite | Spieltest | Notiz |

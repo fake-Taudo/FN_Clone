@@ -154,7 +154,7 @@
 .bb-abbruch[hidden] { display: none; } .bb-abbruch .ic { width: 34px; height: 34px; }
 
 /* Kurzinfo eines Turms */
-.tt-preis { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px 1px 5px; border-radius: 999px; background: var(--c-panel); color: var(--c-outline); font-size: var(--t-m); }
+.tt-preis { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px 1px 5px; border-radius: 999px; background: #FFF5DC; color: #2A1608; font-size: var(--t-m); }
 .bs-name .tt-preis .ic { width: 20px; height: 20px; }
 .tt-stats { display: grid; gap: 4px; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-s); background: var(--c-moss-2); font-size: var(--t-s); }
 .tt-stats > span { display: flex; align-items: center; gap: 7px; } .tt-stats b { margin-left: auto; white-space: nowrap; } .tt-stats .ic, .tp-info-row .ic { width: 24px; height: 24px; padding: 2px; border-radius: 50%; background: var(--c-panel); }
@@ -274,7 +274,7 @@
 .bs-xp { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; } .bs-xp .ic { width: 22px; height: 22px; flex: none; }
 .tp-up.max { justify-content: center; gap: 4px; } .tp-up.max .tf-b { fill: var(--k-gelb); } .tp-up.max .tp-up-name { font-size: 24px; text-transform: uppercase; }
 .tp-up.armed .tf-b { fill: var(--k-gruen-hell); stroke: #FFF3A0; } .tp-up.armed { animation: gewaehlt .22s var(--kurve-pop); } .tp-up.fuenf .tf-b { stroke: var(--k-gelb); }
-.tp-funke { position: absolute; right: -3px; top: -6px; } .tp-funke .ic { width: 34px; height: 34px; }
+.tp-funke { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); } .tp-funke .ic { width: 34px; height: 34px; }
 /* Fähigkeit und Fuß */
 .tp-abil { position: relative; min-height: 56px; margin: 0 3px; padding: 4px 14px 4px 8px; justify-content: flex-start; gap: 9px; overflow: hidden; color: #fff; border: 4px solid var(--k-kontur); border-radius: 14px; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(44,20,7,.5); --k: 0; }
 .tp-abil .ab-ring { position: absolute; inset: 0; background: rgba(10,18,32,.5); transform-origin: right center; transform: scaleX(var(--k)); }

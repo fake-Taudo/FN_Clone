@@ -22,7 +22,7 @@ Stand 22.12.2026 · Branch `ui-overhaul` (von `bananen-system`) · Vergleichssta
 | 5 · Endbildschirme und Profil | Medaille, sechs Kennzahlen, XP-Balken und Level-Up-Bühne, nach einer Niederlage „So klappt es besser“. Die ausführliche Statistik liegt hinter einer eigenen Taste |
 | 6 · Werkbuch, Pause, Einstellungen, Koop | Upgrade-Baum 3 × 5 mit Regel-Erklärung, „Alles löschen“ in einem eigenen Fenster mit Halten, Koop-Einstieg mit sechs Code-Feldern |
 | 7 · Feinschliff | Vibration und Töne, Pfeiltasten in allen Menüs, „Bewegungen reduzieren“ überall, UI-Größe „Sehr groß“, weniger Rechenzeit je Bild |
-| 8 · Tagesbelohnung | **Nicht gebaut**, siehe Abschnitt 8 |
+| 8 · Tagesbelohnung | Zur Abnahme nicht gebaut, am 23.12. mit dem neuen Look nachgeholt |
 | 9 · QA | Automatische Abnahme mit einem Befehl: `npm run test:abnahme` |
 
 ## 2. Befunde B1 bis B18
@@ -112,7 +112,7 @@ Ausführlich in `docs/ui-wuensche-an-sim.md`.
 ## 8. Offene Punkte und Empfehlungen
 
 - **Bildrate auf echten Geräten:** Öffne das Spiel auf dem iPad mit `?perf=1` und spiele eine Runde ab 30. Die Anzeige sollte über 30 Bilder/s bleiben.
-- **Tagesbelohnung:** Der Auftrag erlaubt sie erst nach deiner Abnahme von Phase 1 bis 7. Bis dahin zeigt die Truhe im Hauptmenü einen Tipp. Sag Bescheid, wenn ich sie bauen soll.
+- **Tagesbelohnung:** nachgeholt am 23.12., siehe `docs/neuer-look-bericht.md`.
 - **Vibration:** iPhones und iPads unterstützen sie im Browser nicht. Auf Android ist sie nur im Code geprüft, nicht auf einem Gerät.
 - **Web-App auf dem Home-Bildschirm** und die Safari-Leisten sind nur nachgestellt, nicht auf einem iPad geprüft.
 

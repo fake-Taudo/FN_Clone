@@ -57,7 +57,7 @@ Nur die wichtigsten. Vollständig stehen sie in den Einzelberichten und in `DECI
 | 3 | **Eine gesperrte Bezeichnung habe ich freigegeben.** „Bananenplantage“ stand auf der Sperrliste des Originalitätstests | Du gibst den Namen im Auftrag vor. „Bananenfarm“ und „Banana Farm“ bleiben gesperrt |
 | 3 | Eine Banane ist 8 wert statt 20 | Mit 20 und einer Banane alle 5 s hätte ein Vollausbau 620 bis 880 pro Runde gebracht |
 | 3 | **Balance-Zielwert 3 ist nur teilweise erfüllt** (Abschnitt 5) | Runden auf schweren Karten dauern fast doppelt so lang |
-| 4 | Tagesbelohnung nicht gebaut | Der Auftrag verlangt vorher deine Abnahme |
+| 4 | Tagesbelohnung erst nach der Abnahme gebaut | Der Auftrag verlangt vorher deine Abnahme; nachgeholt am 23.12. |
 | 4 | „Noch 25“ (Ballons) ist berechnet, nicht gezählt | Die Simulation liefert keinen Zähler, und Teil 4 durfte sie nicht ändern |
 
 ## 5. Offene Punkte
@@ -66,7 +66,7 @@ Nur die wichtigsten. Vollständig stehen sie in den Einzelberichten und in `DECI
 
 1. **Merge nach „main“: erledigt.** Auf der Live-Seite geprüft: Solo-Spiel mit 14 Prüfungen grün, iPad im Hochformat, Web-App-Angaben. Ein Spielstand aus Teil 1 (Runde 13, 5.927 Bananen) lädt dort weiter.
 2. **Plantage auf Experte-Karten.** Bot A gewinnt dort mit Plantage 26 Prozentpunkte öfter, auf Fortgeschritten 12. Gewollt waren 3 bis 10. Mein Vorschlag: die Bosse auf diesen Karten etwas stärker machen (Boss-Faktor je Kartenklasse). Das gehört in deine getrennte Balancing-Sitzung. Dort hinein gehört auch, dass Bot A auf Leicht jede Karte gewinnt. Gewollt waren auf Fortgeschritten 75 und auf Experte 55 %.
-3. **Tagesbelohnung** bauen oder weglassen. Bis dahin zeigt die Truhe im Hauptmenü einen Tipp.
+3. ~~Tagesbelohnung bauen oder weglassen.~~ Erledigt am 23.12., siehe `docs/neuer-look-bericht.md`.
 
 **Fehlt noch**
 

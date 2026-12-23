@@ -34,7 +34,7 @@ const kind = (cmd, a) => new Promise((ja) => { const p = spawn(cmd, a, { cwd: RO
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
 
 async function messung(pruefe) {
-  const r = await kind("node", ["tests/ui/screens.mjs", "--out", "nachher", "--messen", "--ohne-bilder", "--scale", "2", "--parallel", "2", "--port", "4191"]);
+  const r = await kind("node", ["tests/ui/screens.mjs", "--out", "nachher", "--messen", "--ohne-bilder", "--scale", "2", "--parallel", ["ablauf", "zugang", "neues"].some(want) ? "2" : "4", "--port", "4191"]);
   const m = JSON.parse(readFileSync(join(ROOT, "docs/ui-screens/nachher/messung.json"), "utf8")), zahl = Object.keys(m).length;
   const T = { ueberlauf: "1 · kein Überlauf, nichts abgeschnitten", tippflaeche: "2 · Tippflächen ≥ 48 × 48 px", schrift: "3 · Schrift ≥ 14 px", kontrast: "4 · Kontrast ≥ 4,5:1", bilder: "5 · keine fehlenden Bilder" };
   for (const [k, text] of Object.entries(T)) {

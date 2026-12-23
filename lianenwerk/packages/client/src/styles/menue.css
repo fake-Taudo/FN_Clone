@@ -112,6 +112,8 @@
 .ms-card.nope, .mode-card.nope { animation: wiggle .12s 3; } .ruhig .ms-card.nope, .ruhig .mode-card.nope { animation: none; }
 .ms-note { position: sticky; bottom: calc(var(--sab) + 6px); width: fit-content; max-width: min(36rem, 92vw); margin: 14px auto 0; padding: 9px 16px; border-radius: var(--r-m); border: var(--linie); background: var(--c-panel); color: var(--c-tinte); font-weight: 600; font-size: var(--t-m); box-shadow: var(--schatten); text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; } .ms-note.show { opacity: 1; } .ms-note:empty { display: none; }
 @media (max-height: 479px) { .screen.map-select, .screen.mode-screen { padding-top: calc(var(--sat) + 8px); } .ms-head, .mode-top { margin-bottom: 0; --t-titel: 25px; } .ms-filter { margin-bottom: 0; } .ms-grid { gap: 12px; } }
+/* Tablet hochkant: Bei „Sehr groß“ wächst das Titelband nicht weiter, sonst passt die Level-Gruppe nicht mehr daneben */
+@media (min-width: 700px) and (max-width: 900px) { .ms-head { --t-titel: clamp(28px, 2.1rem, 35px); } }
 @media (max-width: 699px) { .ms-head, .mode-top { grid-template-columns: auto minmax(0, 1fr); --t-titel: 25px; } .level-gruppe.klein { grid-column: 1 / -1; justify-self: center; } .ms-filter { justify-content: flex-start; } .mode-top { --t-titel: 18px; } .ms-info { padding: 7px 8px 9px; } }
 
 /* ==================== Schwierigkeit ==================== */

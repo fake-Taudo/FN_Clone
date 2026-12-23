@@ -110,7 +110,7 @@ export class StatistikView {
 
   private xpCard(): HTMLElement {
     const x = this.o.reward.xp, pr = profile.pr;
-    const lines: [string, string][] = [[`${fmtInt(this.o.report.geschafft)} Runden × ${pr.xp.proRunde}`, `${fmtInt(x.rundenXp)} XP`]];
+    const lines: [string, string][] = [[`${fmtInt(this.o.report.geschafft)} ${this.o.report.geschafft === 1 ? "Runde" : "Runden"} × ${pr.xp.proRunde}`, `${fmtInt(x.rundenXp)} XP`]];
     if (x.siegXp) lines.push(["Sieg", `+${fmtInt(x.siegXp)} XP`]);
     if (x.modusFaktor !== 1) lines.push([`Modus ${this.o.modeName}`, `× ${String(x.modusFaktor).replace(".", ",")}`]);
     if (x.kartenFaktor !== 1) lines.push(["Kartenschwierigkeit", `× ${String(x.kartenFaktor).replace(".", ",")}`]);
