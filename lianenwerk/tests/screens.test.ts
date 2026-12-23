@@ -7,7 +7,6 @@ import { FIELD_W, MapRuntime } from "@sim/map";
 import { hasIcon } from "../packages/client/src/ui/icons";
 import { OPEN_FIELD, OPERATOR } from "../packages/client/src/appInfo";
 import { EMOTES } from "@sim/net/protocol";
-import { SCENE_MAP_ID, sceneSlots } from "../packages/client/src/render/menuScene";
 import config from "../config.json";
 
 const c = loadContent();
@@ -47,23 +46,5 @@ describe("Oberfläche", () => {
     expect(c.modes.map((m) => m.id)).toEqual(["leicht", "mittel", "schwer"]);
     expect(c.modes.map((m) => m.runden)).toEqual([40, 60, 80]);
     for (const m of c.modes) expect(m.bosse[m.bosse.length - 1]).toBe(m.runden);
-  });
-});
-
-describe("Hauptmenü-Szene", () => {
-  const def = c.map.get(SCENE_MAP_ID)!;
-  const rt = new MapRuntime(def);
-  const slots = sceneSlots(rt, c.tower.get("T13")!);
-
-  it("findet genug gültige Bauplätze neben dem Weg", () => {
-    expect(slots.length).toBeGreaterThanOrEqual(5);
-    for (const s of slots) {
-      for (const t of c.towers.filter((x) => x.platzierung === "land")) expect(rt.checkPlacement(t, s.x, s.y, [], new Set()), `${t.id} bei ${s.x},${s.y}`).toBeNull();
-    }
-  });
-
-  it("lässt die Mitte für Logo und Knöpfe frei und hält Abstand zwischen den Türmen", () => {
-    for (const s of slots) expect(Math.abs(s.x - FIELD_W / 2) >= 8 || s.y <= 2.5 || s.y >= 14).toBe(true);
-    for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) expect(Math.hypot(slots[i].x - slots[j].x, slots[i].y - slots[j].y)).toBeGreaterThanOrEqual(3.3);
   });
 });

@@ -12,7 +12,6 @@ import { icon } from "../ui/icons";
 import { DMG_NAME } from "../ui/names";
 import { TEXTS, fill } from "@sim/texts";
 import { towerIconUrl } from "../ui/sprites";
-import { drawTowerIcon } from "../render/towerArt";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../game/matchFacts";
 import { fmtDuration } from "./profileScreen";
 import { blattband } from "../ui/komponenten";
@@ -52,6 +51,13 @@ function compact(n: number): string {
 }
 
 type TeamCol = { k: string; label: string; ic: Parameters<typeof icon>[0] };
+
+/** Bild laden und quadratisch auf die Leinwand zeichnen; fehlt es, bleibt der Platz leer. */
+async function malBild(g: CanvasRenderingContext2D, src: string, x: number, y: number, px: number): Promise<void> {
+  const im = new Image(px, px);
+  im.src = src;
+  try { await im.decode(); g.drawImage(im, x, y, px, px); } catch { /* ohne Bild */ }
+}
 
 export class StatistikView {
   readonly el: HTMLElement;
@@ -209,7 +215,7 @@ export class StatistikView {
     return h("section", { class: "rs-mvp" },
       h("h3", { html: icon("pokal") + "<span>Wertvollster Turm</span>" }),
       h("div", { class: "rs-mvp-body" },
-        h("img", { class: "rs-mvp-pic", attrs: { src: towerIconUrl(def, 160, lv), alt: "" } }),
+        h("img", { class: "rs-mvp-pic", attrs: { src: towerIconUrl(def, lv), alt: "" } }),
         h("div", {},
           h("p", { class: "rs-bubble", text: quote }),
           h("p", { class: "rs-mvp-name" }, h("b", { text: def.name }), ` · Stufen ${lv.A}-${lv.B}-${lv.C}${m.verkauft ? " · verkauft" : ""}`),
@@ -232,7 +238,7 @@ export class StatistikView {
       same.set(t.typ, n);
       const dup = top.filter((x) => x.typ === t.typ).length > 1;
       const name = (def?.name || t.typ) + (dup ? ` ${n}` : "");
-      return { img: def ? towerIconUrl(def, 48, { A: t.stufen[0], B: t.stufen[1], C: t.stufen[2] }) : "", name, sub: `${t.stufen.join("-")}${t.verkauft ? " · verkauft" : ""}`, value: t.schaden, text: fmtInt(t.schaden), k: t.schaden / max };
+      return { img: def ? towerIconUrl(def, { A: t.stufen[0], B: t.stufen[1], C: t.stufen[2] }) : "", name, sub: `${t.stufen.join("-")}${t.verkauft ? " · verkauft" : ""}`, value: t.schaden, text: fmtInt(t.schaden), k: t.schaden / max };
     });
     return h("section", { class: "rs-towers" },
       h("h3", { html: icon("zahnrad") + "<span>Schaden nach Turm</span>" }),
@@ -413,7 +419,7 @@ export class StatistikView {
     const def = mvp ? this.c.tower.get(mvp.typ) : undefined;
     if (mvp && def) {
       const y = 700;
-      g.save(); g.translate(80, y); drawTowerIcon(g, def, 200, { A: mvp.stufen[0], B: mvp.stufen[1], C: mvp.stufen[2] }); g.restore();
+      await malBild(g, towerIconUrl(def, { A: mvp.stufen[0], B: mvp.stufen[1], C: mvp.stufen[2] }), 80, y, 200);
       g.textAlign = "left";
       g.fillStyle = sub; g.font = F(500, 32); g.fillText("Wertvollster Turm", 310, y + 60);
       g.fillStyle = ink; g.font = F(700, 52); g.fillText(def.name, 310, y + 120);

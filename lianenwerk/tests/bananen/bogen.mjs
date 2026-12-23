@@ -15,10 +15,11 @@ mkdirSync(OUT, { recursive: true });
 
 const def = JSON.parse(readFileSync(join(ROOT, "data", "towers.json"), "utf8")).tuerme.find((t) => t.id === "T28");
 const code = `
-import { drawTower, drawTowerIcon } from "./packages/client/src/render/towerArt";
+import { drawTower } from "./packages/client/src/render/towerArt";
 import { ErnteView, traeger } from "./packages/client/src/render/ernteArt";
-import { propImage, preloadProps } from "./packages/client/src/render/props";
-Object.assign(window, { drawTower, drawTowerIcon, ErnteView, traeger, propImage, preloadProps });
+import { drawIcon } from "./packages/client/src/render/svgIcon";
+import { affenbild } from "./packages/client/src/kunst/affen";
+Object.assign(window, { drawTower, ErnteView, traeger, drawIcon, affenbild });
 `;
 const r = await build({ stdin: { contents: code, resolveDir: ROOT, loader: "ts" }, bundle: true, write: false, format: "iife", logLevel: "error", alias: { "@sim": join(ROOT, "packages/sim/src"), "@data": join(ROOT, "data") } });
 
@@ -28,8 +29,6 @@ const fehler = [];
 page.on("pageerror", (e) => fehler.push(e.message));
 await page.setContent(`<style>body{margin:0;background:#8fc76a;font:600 15px system-ui;color:#2b2d42}canvas{display:block}</style><canvas id="a" width="1500" height="1000"></canvas>`);
 await page.addScriptTag({ content: r.outputFiles[0].text });
-await page.evaluate(() => window.preloadProps());
-await page.waitForTimeout(400);
 
 const stufen = [
   ["Stufe 0", 0, 0, 0], ["A1", 1, 0, 0], ["A2", 2, 0, 0], ["A3", 3, 0, 0], ["A4", 4, 0, 0], ["A5", 5, 0, 0],
@@ -37,6 +36,9 @@ const stufen = [
   ["C1", 0, 0, 1], ["C2", 0, 0, 2], ["C3", 0, 0, 3], ["C4", 0, 0, 4], ["C5", 0, 0, 5], ["B2 C2", 0, 2, 2],
   ["A5 B2", 5, 2, 0], ["A5 C2", 5, 0, 2], ["A2 B5", 2, 5, 0], ["B5 C2", 0, 5, 2], ["A2 C5", 2, 0, 5], ["B2 C5", 0, 2, 5],
 ];
+// Bilder laden beim ersten Zeichnen: einmal anstoßen, kurz warten, dann richtig zeichnen
+await page.evaluate(({ def }) => window.drawTower(document.createElement("canvas").getContext("2d"), def, 20, { t: 0, aim: 0, shotAge: 9, levels: { A: 0, B: 0, C: 0 } }), { def });
+await page.waitForTimeout(400);
 await page.evaluate(({ def, stufen }) => {
   const c = document.getElementById("a").getContext("2d");
   c.textAlign = "center";
@@ -50,7 +52,10 @@ await page.evaluate(({ def, stufen }) => {
 }, { def, stufen });
 await page.screenshot({ path: join(OUT, "08-plantage-stufen.jpg"), type: "jpeg", quality: 88 });
 
-await page.evaluate(({ def }) => {
+const namen = ["banane", "korb", "sparschwein", "kassenbuch", "tresor", "bankhaus", "dschungelbank", "duenger", "kuehlkiste", "staude", "goldbanane", "superstaude", "marktstand", "preisschild", "kundschaft", "handelskarren", "boerse"];
+await page.evaluate((namen) => { const c = document.createElement("canvas").getContext("2d"); for (const n of namen) window.drawIcon(c, n, 0, 0, 10); }, namen);
+await page.waitForTimeout(400);
+await page.evaluate(({ def, namen }) => {
   const cv = document.getElementById("a"), c = cv.getContext("2d");
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1500, 1000);
   c.textAlign = "center"; c.font = "600 15px system-ui";
@@ -70,16 +75,13 @@ await page.evaluate(({ def }) => {
   v.drawSaecke(c, [{ tower: 1, n: 600 }], new Map([[1, { x: 3.4, y: 4.8, r: 0.8 }]]), undefined, 0.4, 1);
   window.traeger(c, 270, 170, 1, 1.02, "leer"); window.traeger(c, 330, 170, -1, 1.02, "voll"); window.traeger(c, 390, 170, 1, 1.05, "gold");
   c.restore();
-  for (const [i, s] of [64, 96, 128].entries()) { c.save(); c.translate(1130 + i * 120, 330); window.drawTowerIcon(c, def, s); c.restore(); }
-  const namen = ["banane", "korb", "sparschwein", "kassenbuch", "tresor", "bankhaus", "dschungelbank", "duenger", "kuehlkiste", "staude", "goldbanane", "superstaude", "marktstand", "preisschild", "kundschaft", "handelskarren", "boerse"];
   namen.forEach((n, i) => {
-    const x = 60 + (i % 9) * 160, y = 560 + Math.floor(i / 9) * 210, im = window.propImage(n);
+    const x = 60 + (i % 9) * 160, y = 560 + Math.floor(i / 9) * 210;
     c.fillStyle = "#FFF6E5"; c.beginPath(); c.roundRect(x, y, 120, 120, 20); c.fill();
-    if (im) c.drawImage(im, x + 12, y + 12, 96, 96);
-    if (im) c.drawImage(im, x + 122, y + 92, 28, 28);
+    window.drawIcon(c, n, x + 60, y + 60, 96); window.drawIcon(c, n, x + 136, y + 106, 28);
     c.fillStyle = "#fff"; c.fillText(n, x + 60, y + 144);
   });
-}, { def });
+}, { def, namen });
 await page.screenshot({ path: join(OUT, "09-bananen-und-requisiten.jpg"), type: "jpeg", quality: 88 });
 await browser.close();
 if (fehler.length) { console.error("✗ " + fehler.join("\n")); process.exit(1); }

@@ -3,6 +3,7 @@
 // Alle Maße in S-Einheiten: r = 22,5 S, Fußpunkt der Anlage bei (0, 0).
 import type { PathId } from "@sim/types";
 import { INK, alpha, ellipse, gloss, inkFill, rrect, shade, type Ctx } from "./art";
+import { feldbild } from "../kunst/feldbild";
 import { drawBanana } from "./bananaArt";
 import { PATH_COLOR } from "../tokens";
 import { drawPips, type TowerPose } from "./towerArt";
@@ -242,62 +243,17 @@ function funkel(c: Ctx, x: number, y: number, r: number, t: number): void {
 
 // ---------- Farmer ----------
 
-function farmer(c: Ctx, F: Farben, x0: number, t: number, winkt: number): void {
-  const atem = Math.sin(t * 2.2) * 0.25, hut = Math.sin(t * 1.4) * 0.03;
+function farmer(c: Ctx, _F: Farben, x0: number, t: number, winkt: number): void {
+  const bild = feldbild("bauer");
+  if (!bild) return;
+  // Beim Ernten hüpft und schaukelt er, sonst atmet er nur
+  const hops = Math.abs(Math.sin(t * 9)) * 3 * winkt, atem = 1 + Math.sin(t * 2.2) * 0.014, b = 45, h = (b * bild.height) / bild.width;
   c.save();
-  c.translate(x0, 3.4);
-  c.scale(0.86, 0.86);
-  // Schwanz und Füße
-  strich(c, [-4, -5, -15, -4, -12, -17], 2, F.fell);
-  for (const x of [-3.6, 3.8]) { ellipse(c, x, -1.2, 3.6, 2.4); inkFill(c, "#6B4320", 1.5); }
-  // Körper mit Latzhose
-  ellipse(c, 0, -9 + atem, 8, 8.6); inkFill(c, F.fell, 1.9);
-  c.save();
-  ellipse(c, 0, -9 + atem, 8, 8.6); c.clip();
-  c.fillStyle = "#FFF1CC"; c.fillRect(-9, -18, 18, 9);
-  c.fillStyle = F.leit; c.fillRect(-9, -8.5, 18, 12);
-  rrect(c, -4.4, -13.6, 8.8, 7, 1.6); c.fill();
-  c.strokeStyle = F.leit; c.lineWidth = 2; c.beginPath(); c.moveTo(-3.6, -12.8); c.lineTo(-6.6, -18); c.moveTo(3.6, -12.8); c.lineTo(6.6, -18); c.stroke();
-  c.strokeStyle = shade(F.leit, -0.3); c.lineWidth = 0.9; rrect(c, -2.4, -8.6, 4.8, 3.6, 1); c.stroke();
-  c.restore();
-  ellipse(c, 0, -9 + atem, 8, 8.6); c.lineWidth = 1.9; c.strokeStyle = INK; c.stroke();
-  for (const x of [-3.2, 3.2]) { ellipse(c, x, -12.2 + atem, 1, 1); inkFill(c, F.zweit, 0.8); }
-  // Linker Arm auf der Hacke
-  strich(c, [-11.5, 1.5, -12.5, -25], 1.5, HOLZ);
-  c.beginPath(); c.moveTo(-12.8, -25.5); c.lineTo(-18.5, -24); c.lineTo(-18.8, -21.8); c.lineTo(-12.2, -23); c.closePath(); inkFill(c, "#A9B3C1", 1.4);
-  strich(c, [-6, -13, -12, -11.5], 2.6, F.fell);
-  // Kopf
-  const hy = -22.5 + atem;
-  for (const x of [-10.6, 10.6]) { ellipse(c, x, hy + 1, 3.8, 3.8); inkFill(c, F.fell, 1.8); ellipse(c, x, hy + 1, 2, 2); c.fillStyle = "#E8A98F"; c.fill(); }
-  ellipse(c, 0, hy, 10.6, 9.8); inkFill(c, F.fell, 2);
-  c.beginPath(); c.ellipse(-3.2, hy + 1, 4.7, 4.9, 0, 0, Math.PI * 2); c.ellipse(3.8, hy + 1, 4.7, 4.9, 0, 0, Math.PI * 2); c.fillStyle = "#EED3AE"; c.fill();
-  ellipse(c, 0.6, hy + 4.8, 5.8, 3.6); c.fill();
-  const zu = t % 4.3 < 0.12;
-  for (const x of [-3, 3.8]) {
-    if (zu || winkt > 0.15) { c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath(); c.arc(x, hy + 1.2, 2, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); continue; }
-    ellipse(c, x, hy + 0.4, 2.7, 3.1); inkFill(c, "#fff", 0.9); ellipse(c, x + 0.5, hy + 0.8, 1.4, 1.8); c.fillStyle = INK; c.fill();
-    c.fillStyle = "#fff"; ellipse(c, x + 0.1, hy, 0.6, 0.6); c.fill();
-  }
-  c.fillStyle = shade(F.fell, -0.4); ellipse(c, 0.6, hy + 3.2, 1.1, 0.7); c.fill();
-  c.beginPath();
-  if (winkt > 0.15) { c.arc(0.6, hy + 4.6, 2.4, 0.1, Math.PI - 0.1); c.closePath(); inkFill(c, "#8A2F3A", 1.2); }
-  else { c.moveTo(-1.6, hy + 5); c.quadraticCurveTo(0.6, hy + 6.8, 2.8, hy + 5); c.strokeStyle = INK; c.lineWidth = 1.3; c.stroke(); }
-  // Strohhut
-  c.save();
-  c.translate(0, hy - 7.6); c.rotate(-0.06 + hut);
-  ellipse(c, 0, 0, 15.6, 4.6); inkFill(c, "#F0CC74", 1.9);
-  c.strokeStyle = shade("#F0CC74", -0.22); c.lineWidth = 0.9;
-  for (const q of [0.55, 0.8]) { ellipse(c, 0, 0.3, 15.6 * q, 4.6 * q); c.stroke(); }
-  c.beginPath(); c.moveTo(-8, 0); c.bezierCurveTo(-8, -9.5, 8, -9.5, 8, 0); c.quadraticCurveTo(0, 2.4, -8, 0); c.closePath(); inkFill(c, "#F6DA8E", 1.9);
-  c.beginPath(); c.moveTo(-8, -0.2); c.quadraticCurveTo(0, 2.3, 8, -0.2); c.lineTo(7.7, -2.7); c.quadraticCurveTo(0, -0.4, -7.7, -2.7); c.closePath(); inkFill(c, "#E0563C", 1.2);
-  c.restore();
-  // Rechter Arm: winkt beim Ernten, sonst in die Seite gestemmt
-  if (winkt > 0.02) {
-    const a = Math.sin(t * 17) * 0.45 * winkt;
-    c.save(); c.translate(7.4, -12.5); c.rotate(-0.28 + a);
-    strich(c, [0, 0, 11, -5], 2.7, F.fell); ellipse(c, 12, -5.4, 2.3, 2.3); inkFill(c, "#E8C9A0", 1.4);
-    c.restore();
-  } else strich(c, [6.4, -13.2, 12, -9.5, 7.6, -5.6], 2.6, F.fell);
+  c.translate(x0, 4.2 - hops);
+  c.rotate(Math.sin(t * 17) * 0.07 * winkt);
+  c.scale(1, atem);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(bild, -b * 0.47, -h * 0.955, b, h);
   c.restore();
 }
 

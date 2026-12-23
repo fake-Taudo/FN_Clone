@@ -19,7 +19,7 @@ describe("Turmseite im Werkbuch", () => {
       for (const u of t.pfade[p]) {
         expect(u.name.length, `${t.id} ${p}`).toBeGreaterThan(1);
         // eigenes Symbol: neue Zeichnung als Bild oder das bisherige SVG, nie der stille Ersatz durch das Info-Symbol
-        expect(icon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon}`).toMatch(/^<svg |^<img class="ic neu [^>]*src="data:image\/svg\+xml/);
+        expect(icon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon}`).toMatch(/^<img class="ic [^>]*src="data:image\/svg\+xml/);
         expect(hasIcon(u.icon), `${t.id} ${u.name}: Symbol ${u.icon} fehlt`).toBe(true);
         expect(icon(u.icon).length, `${t.id} ${u.name}: Symbol ${u.icon} ist leer`).toBeGreaterThan(120);
       }

@@ -30,9 +30,9 @@ export function unlockName(c: Content, u: Unlock): string {
 }
 
 /** Bild einer Freischaltung: Turm als Figur, Karte und Modus als Zeichen. */
-export function unlockBild(c: Content, u: Unlock, px = 96): HTMLElement {
+export function unlockBild(c: Content, u: Unlock): HTMLElement {
   const def = u.kind === "turm" ? c.tower.get(u.id) : undefined;
-  return def ? h("img", { attrs: { src: towerIconUrl(def, px), alt: "", draggable: "false" } })
+  return def ? h("img", { attrs: { src: towerIconUrl(def), alt: "", draggable: "false" } })
     : h("span", { class: "frei-glyph", html: icon(u.kind === "karte" ? "karte" : "flagge") });
 }
 
@@ -84,7 +84,7 @@ export class LevelUpBuehne {
       el.classList.toggle("viele", a.unlocks.length > 4);
       mitte.replaceChildren(blattband(titel, "gruen"), h("div", { class: "lu-kacheln" }, ...a.unlocks.map((u, i) =>
         h("div", { class: "lu-kachel", style: { "--d": `${i * 0.12}s` } as Record<string, string> },
-          h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u, 128), h("small", { text: T.neuArt[u.kind] }), h("b", { text: unlockName(this.c, u) })))));
+          h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("small", { text: T.neuArt[u.kind] }), h("b", { text: unlockName(this.c, u) })))));
       a.unlocks.forEach((_, i) => { if (i < 4) window.setTimeout(() => { if (this.el === el) audio.play("ui_freischaltung"); }, 120 * i + 80); });
       await this.warte(KACHEL_MS + 350 * (a.unlocks.length - 1));
     }

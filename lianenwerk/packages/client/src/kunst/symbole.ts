@@ -1,5 +1,7 @@
 // Illustrierte Icons (100 × 100): kleine Gegenstände mit dicker Kontur, Schatten- und Lichtkante. Lesbar ab 28 px.
 import { KONTUR, KONTUR_KALT, bild, dunkler, funkel, glanz, glied, heller, kreis, platte, teil, zahnkranz } from "./stil";
+import { MENUE_SYMBOLE } from "./symboleMenue";
+import { UPGRADE_SYMBOLE } from "./symboleUpgrades";
 
 const STAHL = "#A3B1C9", HOLZ = "#C98743", GOLD = "#FFC83A", MESSING = "#E0A03A";
 const kalt = { kontur: KONTUR_KALT };
@@ -51,6 +53,8 @@ const S: Record<string, () => string> = {
   schichten: () => { const p = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 - 0.3, r = i % 2 ? 21 : 46; return `${i ? "L" : "M"}${(50 + Math.cos(a) * r).toFixed(1)} ${(50 + Math.sin(a) * r).toFixed(1)}`; }).join("") + "Z"; return teil(p, "#FFFFFF", { s: 5, h: 0, dunkel: "#FFD9A8" }); },
   haken: () => `<path d="M16 52L40 76L86 24" fill="none" stroke="${KONTUR}" stroke-width="30"/><path d="M16 52L40 76L86 24" fill="none" stroke="#6BD63A" stroke-width="16"/><path d="M20 50L41 71L84 22" fill="none" stroke="#C9F59A" stroke-width="4"/>`,
   schliessen: () => `<path d="M22 22L78 78M78 22L22 78" stroke="${KONTUR}" stroke-width="30"/><path d="M22 22L78 78M78 22L22 78" stroke="#fff" stroke-width="16"/>`,
+  ...UPGRADE_SYMBOLE,
+  ...MENUE_SYMBOLE,
 };
 
 export const hatSymbol = (name: string): boolean => name in S;

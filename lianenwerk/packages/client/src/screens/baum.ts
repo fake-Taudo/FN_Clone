@@ -59,7 +59,7 @@ export class BaumScreen {
         : button("bm-frei" + (art === "teuer" ? " teuer" : ""), `<span>${T.freischalten}</span><b>${fill(T.kosten, { n: fmtInt(xp) })}</b>`, () => this.schalteFrei(p, i, xp), `${up.name}: ${T.freischalten} ${fmtInt(xp)} XP`);
     const karte = h("section", { class: "bm-karte" },
       h("h2", { text: up.name }),
-      h("div", { class: "bm-bild" }, turmFigur(def, 256), h("span", { class: "bm-gross", html: icon(up.icon) })),
+      h("div", { class: "bm-bild" }, turmFigur(def), h("span", { class: "bm-gross", html: icon(up.icon) })),
       h("div", { class: "bm-worte" }, h("p", { class: "bm-text", text: up.text }), tat, h("p", { class: "bm-kosten", html: `<span>${T.spielkosten}</span>${icon("banane")}<b>${fmtInt(this.preis(p, i))}</b>` })));
     const baum = h("div", { class: "bm-baum" });
     for (const q of PFADE) for (let k = 0; k < 5; k++) {

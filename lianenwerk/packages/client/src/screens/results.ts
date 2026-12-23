@@ -120,7 +120,7 @@ export class ResultsView {
       chip(ic("herz"), C.leben, `${fmtInt(r.leben)} / ${fmtInt(r.startLeben)}`),
       chip(ic("platzer"), C.schichten, fmtInt(r.stats.huellen)),
       chip(ic("banane"), C.bananen, fmtInt(me?.verdient || 0)),
-      chip(turm ? h("img", { class: "es-chip-ic", attrs: { src: towerIconUrl(turm, 64), alt: "" } }) : ic("zahnrad"), C.turm, turm?.name ?? C.keinTurm, "wort"),
+      chip(turm ? h("img", { class: "es-chip-ic", attrs: { src: towerIconUrl(turm), alt: "" } }) : ic("zahnrad"), C.turm, turm?.name ?? C.keinTurm, "wort"),
       chip(ic("uhr"), C.dauer, fmtDuration(this.o.playTime)));
     const oben = end === "sieg"
       ? h("div", { class: "es-siegel" }, h("span", { class: "es-medaille" }, medaille(MEDAILLE[r.modus as keyof typeof MEDAILLE] ?? "gold", fill(T.siegel, { modus: this.o.modeName }))),
@@ -152,7 +152,7 @@ export class ResultsView {
     }
     if (!frei.length) {
       const nx = nextUnlock(profile.table, stufen.nachher.level);
-      if (nx) reihe.append(h("div", { class: "es-naechste" }, unlockBild(this.c, nx, 64), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })));
+      if (nx) reihe.append(h("div", { class: "es-naechste" }, unlockBild(this.c, nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })));
     }
     return h("section", { class: "es-lohn" },
       h("h3", {}, h("span", { text: T.belohnungen }), h("b", { class: "es-xp", text: fill(T.xp, { xp: fmtInt(reward.xp.gesamt) }) })),

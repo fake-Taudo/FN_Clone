@@ -1,17 +1,12 @@
 // Dev-Katalog (Teil 4, 5.4): zeigt jeden Baustein in jedem Zustand. Nur über ?ui-katalog erreichbar, nirgends verlinkt.
 import type { Content } from "@sim/content";
-import { drawTowerIcon } from "../render/towerArt";
 import { button, h } from "../ui/dom";
 import { icon, ICON_NAMES } from "../ui/icons";
+import { turmFigur } from "../ui/sprites";
 import { Blase, badge, balken, blasenText, blattband, levelBluete, medaille, pfadAbzeichen, pfeilwaehler, pips } from "../ui/komponenten";
 import { LayoutWaechter, teileAuf } from "../ui/layout";
 
-function turmbild(c: Content, id: string): HTMLCanvasElement {
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = 128;
-  drawTowerIcon(cv.getContext("2d")!, c.tower.get(id)!, 128);
-  return cv;
-}
+const turmbild = (c: Content, id: string): HTMLElement => turmFigur(c.tower.get(id)!);
 
 export function showUiKatalog(parent: HTMLElement, c: Content): void {
   const abschnitt = (titel: string, ...inhalt: HTMLElement[]) => h("section", { class: "kat-teil" }, h("h2", { text: titel }), h("div", { class: "kat-reihe" }, ...inhalt));

@@ -17,7 +17,6 @@ import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
 import { drawTower, drawShot, type TowerPose } from "./towerArt";
 import { ErnteView } from "./ernteArt";
-import { preloadProps } from "./props";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
 import { MapFxView, gondolaBasket } from "./map/mapFx";
 import { lookOf } from "./map/look";
@@ -180,7 +179,8 @@ export class Renderer {
 
   constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
     this.bossFx = new BossFx(c);
-    preloadProps();
+    // Alle Figuren vorab laden, damit beim ersten Bauen nichts fehlt
+    for (const t of c.towers) feldbild(t.id === "T28" ? "bauer" : t.id);
     this.stage = stage;
     this.bg = document.createElement("canvas");
     this.main = document.createElement("canvas");
@@ -1170,7 +1170,7 @@ export class Renderer {
   /** Auswahlmarker: cremefarbener Pfeil, der über dem gewählten Turm wippt. */
   private drawMarker(c: Ctx, t: TowerView, now: number): void {
     const hub = this.fx.reduceMotion ? 0 : Math.sin(now * 5) * 4;
-    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * (feldbild(t.typ) ? 4 : 2.5) - 10 + hub), s = 15;
+    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * (t.typ === "T28" ? 2.5 : 4) - 10 + hub), s = 15;
     c.beginPath(); c.moveTo(x - s, y - s); c.quadraticCurveTo(x, y - s * 0.55, x + s, y - s); c.quadraticCurveTo(x + s * 0.45, y - s * 0.1, x, y + s * 0.75); c.quadraticCurveTo(x - s * 0.45, y - s * 0.1, x - s, y - s); c.closePath();
     c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
     c.fillStyle = "#FFF6E5"; c.fill();

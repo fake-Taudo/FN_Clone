@@ -119,7 +119,7 @@ export class BuildBar {
   }
 
   private bild(def: TowerDef): HTMLElement {
-    return turmFigur(def, 160);
+    return turmFigur(def);
   }
 
   private renderList(): void {

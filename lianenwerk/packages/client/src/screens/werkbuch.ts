@@ -82,7 +82,7 @@ export class Werkbuch {
           .sort((a, b) => profile.unlockLevel("turm", a.id) - profile.unlockLevel("turm", b.id) || a.id.localeCompare(b.id))
           .map((d) => {
             const known = profile.isUnlocked("turm", d.id);
-            return { id: d.id, name: d.name, known, img: towerIconUrl(d, 96), fresh: known && profile.isNew("turm", d.id), badge: known ? undefined : "Level " + profile.unlockLevel("turm", d.id) };
+            return { id: d.id, name: d.name, known, img: towerIconUrl(d), fresh: known && profile.isNew("turm", d.id), badge: known ? undefined : "Level " + profile.unlockLevel("turm", d.id) };
           });
       case "rostlinge":
         return this.c.enemies.map((e) => ({ id: e.id, name: e.name, known: wb.rostlinge.includes(e.id), img: enemyIconUrl(this.c, e.id, 72) }));
@@ -169,7 +169,7 @@ export class Werkbuch {
     if (!known) {
       return [
         turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie)]),
-        h("div", { class: "wt-bild gesperrt" }, h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def, 192), alt: "" } })),
+        h("div", { class: "wt-bild gesperrt" }, h("img", { class: "wb-pic silhouette", attrs: { src: towerIconUrl(def), alt: "" } })),
         h("p", { class: "wb-locked", html: icon("schloss") + `<span>Wird auf <b>Level ${lv}</b> freigeschaltet.</span>` }),
         h("p", { class: "wb-hint", text: "Werte, Upgrades und Tipps siehst du, sobald er in deiner Werkstatt steht." }),
       ];
@@ -353,7 +353,7 @@ export class Werkbuch {
       const d = this.c.tower.get(s.tower)!;
       const open = profile.isUnlocked("turm", s.tower);
       const b = h("button", { class: "wb-kid" + (open ? "" : " unknown"), attrs: { type: "button" } },
-        h("img", { attrs: { src: towerIconUrl(d, 48), alt: "" } }),
+        h("img", { attrs: { src: towerIconUrl(d), alt: "" } }),
         h("span", { text: open ? `${d.name} · ${s.where}` : `??? · ab Level ${s.level}` }));
       if (open) b.addEventListener("click", () => { this.tab = "tuerme"; this.sel.tuerme = s.tower; this.preview = { A: 0, B: 0, C: 0 }; this.render(); });
       else b.disabled = true;

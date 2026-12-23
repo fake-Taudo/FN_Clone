@@ -70,7 +70,7 @@ export class ProfileScreen {
     // Kopf: Avatar (antippen: Name ändern), Level-Blüte, XP
     const titel = masterTitle(pr, p.meister);
     const top = topOf(p.stats.turmNutzung);
-    const bild = h("img", { attrs: { src: towerIconUrl(this.c.tower.get(top || "T01")!, 160), alt: "", draggable: "false" } });
+    const bild = h("img", { attrs: { src: towerIconUrl(this.c.tower.get(top || "T01")!), alt: "", draggable: "false" } });
     const aendern = () => { this.editing = true; this.render(); };
     const avatar = profile.readonly ? h("span", { class: "pf-avatar" }, bild) : button("pf-avatar", "", aendern, T.nameAendern);
     if (!profile.readonly) avatar.append(bild, h("span", { class: "pf-stift", html: icon("stift") }));
@@ -87,7 +87,7 @@ export class ProfileScreen {
     const nx = nextUnlock(profile.table, p.level);
     if (nx) {
       const alle = profile.table.filter((u) => u.level === nx.level);
-      const pic = nx.kind === "turm" ? h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!, 96), alt: "" } }) : h("span", { class: "frei-glyph", html: icon(nx.kind === "karte" ? "karte" : "flagge") });
+      const pic = nx.kind === "turm" ? h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } }) : h("span", { class: "frei-glyph", html: icon(nx.kind === "karte" ? "karte" : "flagge") });
       b.append(h("section", { class: "pf-next" }, pic, h("div", {}, h("small", { text: T.naechste }), h("p", {}, h("b", { text: fill(T.aufLevel, { n: nx.level }) + ": " }), alle.map((u) => unlockLabel(this.c, u)).join(", ")))));
     } else b.append(h("section", { class: "pf-next" }, h("p", { text: T.alles })));
 

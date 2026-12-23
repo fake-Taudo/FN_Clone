@@ -684,7 +684,7 @@ export class GameSession implements SceneState {
       order.forEach((g, i) => {
         const def = this.c.tower.get(g.typ)!;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
-        const cv = turmFigur(def, 128);
+        const cv = turmFigur(def);
         const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(def.aktiv.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${def.aktiv.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
         b.dataset.typ = g.typ;
         b.prepend(cv);

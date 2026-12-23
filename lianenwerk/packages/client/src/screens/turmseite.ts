@@ -115,7 +115,7 @@ export function turmSeite(o: TurmseiteWerte, a: TurmseiteAktionen): HTMLElement[
     h("p", { class: "wt-band" }, h("span", { text: def.beschreibung }), h("small", { text: def.rolle })),
     h("div", { class: "wt-spalten" },
       h("section", { class: "wt-links" },
-        h("div", { class: "wt-bild" }, h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, 192, vorschau), alt: def.name, draggable: "false" } })),
+        h("div", { class: "wt-bild" }, h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, vorschau), alt: def.name, draggable: "false" } })),
         h("h4", { class: "wb-sub wt-werte-kopf", text: p ? fill(W.werteMit, { name: def.pfade[p][vorschau[p] - 1].name }) : W.werteGrund }),
         h("div", { class: "wt-werte" }, ...werte.map(([ic, l, v]) => h("span", { class: "wt-wert" + (v.length > 11 ? " breit" : "") }, h("span", { html: icon(ic) }), h("small", { text: l }), h("b", { text: v })))),
         h("section", { class: "wt-faehigkeit" },
