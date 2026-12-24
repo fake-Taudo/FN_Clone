@@ -65,7 +65,7 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
     await page.click(".hint-card .hc-ok");
   };
   await karte("23-hinweis-erste-plantage", async () => {}, 8000);
-  await kaufe(page, ort, [["A", 1], ["B", 4]]);
+  await kaufe(page, ort, [["A", 1], ["B", 4]]); // B3 aufwärts: Affenbank
   await page.keyboard.press("Escape");
   await page.click(".go-btn");
   await karte("24-hinweis-wischen", async () => { const b = (await ernte(page)).bananen[0]; if (b) await page.mouse.click(b.x, b.y); }, 40000);
@@ -180,7 +180,7 @@ export async function plantageScreens(o) {
   await page.waitForTimeout(400);
   await shot(page, "14-turm-panel-plantage");
   await page.keyboard.press("Escape");
-  // Runde vorbei, dann ausbauen: 2 Stufen in zwei Pfaden, danach A5
+  // Runde vorbei, dann ausbauen: 2 Stufen in zwei Pfaden, danach die Bank (B5)
   await page.click(".go-btn.fight"); await page.click(".go-btn.fight");
   await page.waitForSelector(".go-btn:not(.fight)", { timeout: 90000 });
   await kaufe(page, eins, [["A", 2], ["B", 2]]);
@@ -191,13 +191,13 @@ export async function plantageScreens(o) {
   if (!zwei || !drei) throw new Error("Plantage 2 oder 3 nicht gebaut");
   await page.waitForTimeout(400);
   await shot(page, "16-bauleiste-gesperrt", ".buildbar");
-  await kaufe(page, eins, [["A", 3]]);
-  await kaufe(page, zwei, [["B", 5]]);
+  await kaufe(page, eins, [["B", 3]]);
+  await kaufe(page, zwei, [["A", 5]]);
   await kaufe(page, drei, [["C", 5]]);
   await page.waitForTimeout(300);
   await shot(page, "17-turm-panel-markt");
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);
-  for (const [name, s] of [["18-plantage-bank-a5", eins], ["19-plantage-hain-b5", zwei], ["20-plantage-markt-c5", drei]]) {
+  for (const [name, s] of [["18-plantage-bank-b5", eins], ["19-plantage-zentrale-a5", zwei], ["20-plantage-markt-c5", drei]]) {
     const [x, y] = await cellToClient(page, s[0], s[1]);
     await klip(page, name, x, y - 20, 360, 270);
   }

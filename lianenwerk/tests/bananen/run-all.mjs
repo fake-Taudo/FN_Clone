@@ -9,7 +9,7 @@
 //    6  Höchstzahl 3 (Solo und Koop)                                         tests/plantage.test.ts, bedienung.mjs
 //    7  Währungs-Scan                                                        tests/ballon/terms-scan.ts --set bananen
 //    8  Tippflächen und Bedienung mit Touch                                  tests/bananen/bedienung.mjs
-//    9  Zähler 28 Türme / 420 Upgrades                                       Daten und tests/data.test.ts
+//    9  Zähler 27 Türme / 405 Upgrades                                       Daten und tests/data.test.ts
 //   10  Balance-Zielwerte                                                    tools/balance/farm.ts --pruefen
 //   11  Keine Konsolenfehler (Spieltest) und Leistung mit 3 Plantagen        tools/ui/spieltest.mjs, leistung.mjs
 //   12  Screenshots                                                          tests/bananen/screens.mjs
@@ -94,8 +94,8 @@ melde(7, "Währungs-Scan", scan.code === 0, letzte(scan.out) || letzte(scan.out,
 const bz = (out) => `${zeilen(out, /^✓(?! (Spieltest|Bedienung):)/).length} Prüfungen grün, ${zeilen(out, /^✗/).length} rot`;
 melde(8, "Tippflächen ≥ 48 × 48 px, Bedienung mit Touch", bedienung.code === 0, `${bz(bedienung.out)} · ${letzte(bedienung.out, /48/)}`, bedienung);
 const t = JSON.parse(readFileSync(join(ROOT, "data", "towers.json"), "utf8")).tuerme, up = t.reduce((a, x) => a + ["A", "B", "C"].reduce((s, p) => s + x.pfade[p].length, 0), 0);
-const zaehler = v.faelle(/28 |420/);
-melde(9, "Zähler 28 Türme / 420 Upgrades", t.length === 28 && up === 420 && zaehler.n > 0 && zaehler.gut === zaehler.n && !typen.code && !daten.code && !texte.code, `${t.length} Türme, ${up} Upgrades; ${zaehler.gut}/${zaehler.n} Tests dazu grün; Typen, Daten, Upgrade-Texte ${typen.code || daten.code || texte.code ? "ROT" : "grün"}`, typen.code ? typen : daten.code ? daten : texte.code ? texte : v.r);
+const zaehler = v.faelle(/27 Türme/);
+melde(9, "Zähler 27 Türme / 405 Upgrades", t.length === 27 && up === 405 && zaehler.n > 0 && zaehler.gut === zaehler.n && !typen.code && !daten.code && !texte.code, `${t.length} Türme, ${up} Upgrades; ${zaehler.gut}/${zaehler.n} Tests dazu grün; Typen, Daten, Upgrade-Texte ${typen.code || daten.code || texte.code ? "ROT" : "grün"}`, typen.code ? typen : daten.code ? daten : texte.code ? texte : v.r);
 melde(10, "Balance-Zielwerte", balance.code === 0, zeilen(balance.out, /^[✓✗!]/).join("\n"), balance);
 const zt = zeit.faelle(/./);
 melde(11, "Keine Konsolenfehler, Leistung mit 3 Plantagen", spieltest.code === 0 && leistung.code === 0 && zt.n > 0 && zt.gut === zt.n, `Spieltest: ${bz(spieltest.out)}\n${letzte(leistung.out)}\nRechenzeit-Tests: ${zt.gut}/${zt.n} grün · ${zeilen(zeit.r.out, /Server-Tick Mittel|Rechnen/).pop() ?? ""}`, spieltest.code ? spieltest : leistung.code ? leistung : zeit.r);

@@ -1,4 +1,4 @@
-// Phase 3: Jeder Turm T01–T28 in jeder erlaubten Pfad-Kombination (5/2/0) bauen, Fähigkeit auslösen und
+// Phase 3: Jeder Turm T01–T28 (27 Türme) in jeder erlaubten Pfad-Kombination (5/2/0) bauen, Fähigkeit auslösen und
 // kämpfen lassen. Prüft: keine Abstürze, keine NaN-Werte, Angriffstürme machen Schaden, Upgrades verändern Werte.
 import { describe, expect, it } from "vitest";
 import type { Game } from "@sim/game";

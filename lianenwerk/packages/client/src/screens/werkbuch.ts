@@ -374,7 +374,7 @@ export class Werkbuch {
     const wb = profile.value.werkbuch.rostlinge;
     const immune = this.c.enemies.filter((e) => e.immun.includes(a));
     const resist = this.c.enemies.filter((e) => e.resistent.includes(a));
-    const towers = this.c.towers.filter((t) => t.angriff.art === a && profile.isUnlocked("turm", t.id));
+    const towers = this.c.towers.filter((t) => t.angriff.art === a && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner" && profile.isUnlocked("turm", t.id));
     const names = (xs: { id: string; name: string }[]) => joinDe(xs.map((e) => (wb.includes(e.id) ? e.name : "???")));
     const out = [
       head(glyph, DMG_NAME[a], "Schadensart"),
@@ -384,7 +384,7 @@ export class Werkbuch {
     ];
     if (resist.length) out.push(h("h4", { class: "wb-sub", text: "Halber Schaden bei" }), h("p", { text: names(resist) }));
     out.push(h("h4", { class: "wb-sub", text: "Deine Türme mit dieser Art" }), h("p", { text: towers.length ? joinDe(towers.map((t) => t.name)) : "Noch keiner freigeschaltet." }));
-    out.push(h("p", { class: "wb-hint", text: "Viele Upgrades ändern oder ergänzen die Schadensart. Ein Hack hebt jede Immunität kurz auf." }));
+    out.push(h("p", { class: "wb-hint", text: "Viele Upgrades ändern oder ergänzen die Schadensart." }));
     return out;
   }
 

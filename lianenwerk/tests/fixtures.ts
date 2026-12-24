@@ -90,6 +90,13 @@ function mechanicsEnemies(): EnemiesFile {
   return en;
 }
 
+/** Ebenso der Boss-Faktor der Karten: Die Testkarten sind „Mittel“, dort gilt fest ×0,9. */
+function mechanicsModes(): ModesFile {
+  const m = structuredClone(modes) as unknown as ModesFile;
+  for (const k of m.kartenSchwierigkeit) if (k.id === "mittel") k.bossHpFaktor = 0.9;
+  return m;
+}
+
 /** Ebenso die Bananenplantage: feste Werte für die Regeltests, unabhängig vom Balancing. */
 export const PROMPT_T28 = {
   basis: 150, wert: 20, A: [{ intervall: 4 }, { intervall: 3.25 }, { intervall: 2.75 }, { wert: 40, intervall: 4 }, { wert: 60, intervall: 4, zentrale: 0.25 }],
@@ -114,7 +121,7 @@ export function fixtureContent(): Content {
     balance: balance as unknown as BalanceFile,
     bananen: bananen as unknown as BananenFile,
     enemies: mechanicsEnemies(),
-    modes: modes as unknown as ModesFile,
+    modes: mechanicsModes(),
     towers: tw,
     maps: [...ALL_MAPS, LINE, FORK],
   });
@@ -125,7 +132,7 @@ export function fixtureContent(): Content {
 export function contentWith(maps: MapDef[]): Content {
   const base = fixtureContent();
   return buildContent({
-    balance: base.balance, bananen: base.bananen, enemies: mechanicsEnemies(), modes: modes as unknown as ModesFile,
+    balance: base.balance, bananen: base.bananen, enemies: mechanicsEnemies(), modes: mechanicsModes(),
     towers: { tuerme: base.towers }, maps: [...base.maps, ...maps],
   });
 }

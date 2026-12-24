@@ -2007,6 +2007,7 @@
    "zielAbbrechen": "Abbrechen",
    "startBananen": "{n} Bananen extra aus deiner Truhe",
    "tuermeNeu": "Alle Türme sind neu. Deine alten haben wir abgebaut: {n} Bananen sind zurück bei dir.",
+   "kreditFertig": "Kredit abbezahlt. Ab jetzt gehört wieder alles dir!",
    "turmWaehlen": "{name}: Tippe auf den Turm, der schneller werden soll"
   },
   "opfer": {
@@ -2064,9 +2065,9 @@
   "neuigkeiten": {
    "stand": "2026-12-tuerme",
    "titel": "Neu in dieser Version",
-   "p1": "Alle Türme sind neu: 27 Affen und Türme, jeder mit drei Pfaden, eigenem Aussehen und eigenen Schüssen.",
+   "p1": "Alle Türme sind neu: 27 Affen und Türme, jeder mit drei Pfaden und eigenen Schüssen.",
    "p2": "Ab Stufe 3 sehen sie ganz anders aus. Mörseraffe und Pfeilschussschütze bekommen ihr Ziel von dir.",
-   "p3": "Deine Turm-XP und freigeschalteten Stufen bleiben. Neue Türme kommen in einer neuen Reihenfolge dazu.",
+   "p3": "Deine Turm-XP und Stufen bleiben. Neue Türme kommen in einer neuen Reihenfolge dazu.",
    "los": "Los geht’s"
   },
   "karten": {

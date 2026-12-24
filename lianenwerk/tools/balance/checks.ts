@@ -15,7 +15,7 @@ const PATHS: PathId[] = ["A", "B", "C"];
 export interface EntryResult { mapId: string; seed: number; spent: number; startKerne: number; livesLost: number; ok: boolean }
 
 /**
- * 650 Kerne (Mittel): zwei Schleuder-Späher und das erste Upgrade, danach nichts mehr kaufen.
+ * 650 Kerne (Mittel): zwei Wurfpfeilaffen und das erste Upgrade, danach nichts mehr kaufen.
  * Runde 1–5 müssen ohne Lebensverlust durchlaufen.
  */
 export function entryTest(c: Content, mapId: string, seed: number): EntryResult {

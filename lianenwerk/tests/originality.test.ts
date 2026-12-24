@@ -34,10 +34,19 @@ const FREMD = [
 
 /**
  * Namen der Türme und Upgrades gibt seit dem 24.12.2026 der Auftrag vor („Alle Namen wie im Video“, DECISIONS.md).
- * Erlaubt sind sie nur in den Turmdaten; Ballons, Karten, Helden und alle übrigen Texte bleiben eigene.
+ * Erlaubt sind sie in den Turmdaten und dort, wo ein Text einen Turm beim Namen nennt; „MOAB“, „Bloon“ und „Ninja“ allein nur
+ * in den Turmdaten. Ballons, Karten, Helden und alle übrigen Texte bleiben eigene.
  */
 const TURMDATEN = ["data/towers.json", "data/abilities.json"];
-const TURMNAMEN = (JSON.parse(readFileSync(join(ROOT, TURMDATEN[0]), "utf8")).tuerme as { name: string }[]).map((t) => t.name).concat("MOAB", "Bloon", "Ninja").map((n) => new RegExp(n, "gi"));
+const NENNT_TUERME = ["data/texts.de.json", "data/maps/"];
+const TURMNAMEN = (JSON.parse(readFileSync(join(ROOT, TURMDATEN[0]), "utf8")).tuerme as { name: string }[]).map((t) => new RegExp(t.name, "gi"));
+const NUR_TURMDATEN = [/MOAB/gi, /Bloon/gi, /Ninja/gi];
+/** Erlaubte Turmnamen im Text durch „Turm“ ersetzen, bevor geprüft wird. */
+const ohneTurmnamen = (where: string, text: string): string => {
+  const daten = TURMDATEN.some((d) => where.startsWith(d));
+  if (!daten && !NENNT_TUERME.some((d) => where.startsWith(d))) return text;
+  return [...TURMNAMEN, ...(daten ? NUR_TURMDATEN : [])].reduce((x, n) => x.replaceAll(n, "Turm"), text);
+};
 
 function norm(s: string): string {
   return s.toLowerCase().replace(/[‐-―_\s]+/g, " ");
@@ -68,7 +77,7 @@ describe("Originalität (1.3)", () => {
     expect(all.length).toBeGreaterThan(3000);
     const hits: string[] = [];
     for (const [where, text] of all) {
-      const t = ` ${norm(TURMDATEN.some((d) => where.startsWith(d)) ? TURMNAMEN.reduce((x, n) => x.replaceAll(n, "Turm"), text) : text)} `;
+      const t = ` ${norm(ohneTurmnamen(where, text))} `;
       for (const w of FREMD) {
         const n = norm(w);
         // kurze Eigennamen nur als ganzes Wort, längere auch als Wortteil

@@ -450,7 +450,6 @@ button.pl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-
 .pill-kerne.arm { animation: pillArm .6s; }
 @keyframes pillGain { 25% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes pillArm { 0%, 40%, 80% { background: #ffb3b4; box-shadow: 0 3px 0 var(--c-outline), 0 0 0 4px var(--c-danger); } 20%, 60%, 100% { background: var(--c-panel); box-shadow: 0 3px 0 var(--c-outline); } }
-.sell-coin.gold { filter: drop-shadow(0 0 6px #FFE066); }
 /* Turm-Panel: Ernte-Zeile statt Zielmodi */
 .tf-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .tf-ring { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; flex: none; --k: 0; border: 2px solid var(--c-outline);

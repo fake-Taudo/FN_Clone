@@ -8,15 +8,16 @@ const mittel = { ...content.mode.get("mittel")!, budgetFaktor: 1 };
 const mapMittel = { ...content.mapDifficulty.get("mittel")!, budgetFaktor: 1 };
 
 describe("Budget (8.1)", () => {
+  // Seit den 27 neuen Türmen: 20 + 7·R + 0,8·R^2,05 (vorher 30 + 12·R + 0,85·R^1,95), siehe DECISIONS.md
   it("rechnet die Beispielwerte nach", () => {
-    const ex: [number, number][] = [[1, 43], [10, 226], [20, 563], [40, 1641], [60, 3244], [80, 5360]];
+    const ex: [number, number][] = [[1, 28], [10, 180], [20, 532], [40, 1839], [60, 3974], [80, 6954]];
     for (const [r, v] of ex) expect(Math.abs(roundBudget(content, r, mittel, mapMittel) - v) / v).toBeLessThan(0.01);
   });
   it("Summen über 40, 60 und 80 Runden", () => {
     const sum = (n: number) => { let s = 0; for (let r = 1; r <= n; r++) s += roundBudget(content, r, mittel, mapMittel); return s; };
-    expect(Math.abs(sum(40) - 26900) / 26900).toBeLessThan(0.02);
-    expect(Math.abs(sum(60) - 75700) / 75700).toBeLessThan(0.02);
-    expect(Math.abs(sum(80) - 162000) / 162000).toBeLessThan(0.02);
+    expect(Math.abs(sum(40) - 27500) / 27500).toBeLessThan(0.02);
+    expect(Math.abs(sum(60) - 85300) / 85300).toBeLessThan(0.02);
+    expect(Math.abs(sum(80) - 194700) / 194700).toBeLessThan(0.02);
   });
   it("Kartenschwierigkeit wächst über den Anlauf auf ihren vollen Wert", () => {
     const an = content.balance.budget.schwierigkeitAnlauf;
@@ -52,12 +53,12 @@ describe("Gefahrenwert (8.2)", () => {
 });
 
 describe("Preise und 5/2/0-Regel (5.6)", () => {
-  it("T01 im typischen Vollausbau kostet etwa 8.800 Bananen", () => {
+  it("T01 im typischen Vollausbau kostet etwa 10.060 Bananen", () => {
     const t = content.tower.get("T01")!;
     let sum = towerPrice(t, mittel);
     for (let s = 1; s <= 5; s++) sum += upgradePrice(content, t, "A", s, mittel);
     for (let s = 1; s <= 2; s++) sum += upgradePrice(content, t, "B", s, mittel);
-    expect(Math.abs(sum - 8800)).toBeLessThan(200);
+    expect(Math.abs(sum - 10060)).toBeLessThan(200);
   });
   it("gültige und ungültige Endzustände", () => {
     const valid: [number, number, number][] = [[5, 2, 0], [5, 0, 2], [2, 2, 0], [3, 1, 0], [0, 2, 5]];
@@ -91,11 +92,11 @@ describe("Sanity-Prüfungen (8.6)", () => {
       }
     }
   });
-  it("Wirtschaft: bis R60 (Mittel) sind auf Anfänger- und Mittelkarten 40–60k Kerne verdienbar", () => {
+  it("Wirtschaft: bis R60 (Mittel) sind auf Anfänger- und Mittelkarten 50–80k Kerne verdienbar", () => {
     for (const m of content.maps.filter((x) => x.schwierigkeit === "anfaenger" || x.schwierigkeit === "mittel")) {
       const k = earnableKerne(content, m.id, "mittel", 60);
-      expect(k, m.id).toBeGreaterThan(40_000);
-      expect(k, m.id).toBeLessThan(60_000);
+      expect(k, m.id).toBeGreaterThan(50_000);
+      expect(k, m.id).toBeLessThan(80_000);
     }
   });
   it("Vollausbau 5/2 kostet zwischen etwa 8.800 und 43.410 Kerne", () => {

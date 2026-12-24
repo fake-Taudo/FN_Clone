@@ -600,6 +600,14 @@ class PlannerBot extends Bot {
     return best!.plan;
   }
 
+  private planCache = new Map<string, Plan>();
+  /** Plan für einen Turm, der noch nicht steht. */
+  protected planFuer(def: TowerDef): Plan {
+    let p = this.planCache.get(def.id);
+    if (!p) { p = this.choosePlan(def, false); this.planCache.set(def.id, p); }
+    return p;
+  }
+
   protected planOf(t: Tower): Plan {
     let p = this.plans.get(t.id);
     if (!p) { p = this.choosePlan(t.def, false); this.plans.set(t.id, p); }
@@ -611,6 +619,8 @@ class PlannerBot extends Bot {
     const counts = new Map<string, number>();
     for (const t of this.g.towers) if (t.owner === this.pid) counts.set(t.def.id, (counts.get(t.def.id) || 0) + 1);
     const wantDetect = needs.camo && totals.detect < 0.35 * totals.power;
+    // Geplant wird, was in etwa acht Runden bezahlbar ist.
+    const weit = this.me.kerne + 8 * this.einkommen();
     // neue Türme (Wert nach Lage: schon gut abgedeckter Weg zählt weniger)
     for (const id of this.types()) {
       const def = this.g.c.tower.get(id)!;
@@ -630,8 +640,24 @@ class PlannerBot extends Bot {
         const dv = this.valueOf(def, `${lv.A}${lv.B}${lv.C}`, computeStats(def, lv), spot.x, spot.y, needs, totals);
         if (dv / cost > v / price) { out.push({ kind: "place", def, x: spot.x, y: spot.y, price: cost, value: dv, ratio: dv / cost, path: det.path }); continue; }
       }
-      if (v <= 0) continue;
-      out.push({ kind: "place", def, x: spot.x, y: spot.y, price, value: v, ratio: v / price });
+      // Vorausblick wie bei den Upgrades: Mancher Turm lohnt erst mit Stufe 3 oder 4 seines Hauptpfads
+      let ratio = v > 0 ? v / price : 0;
+      // … aber erst, wenn kein gleicher Turm mehr auf seinen Ausbau wartet
+      const offen = this.g.towers.some((t) => t.owner === this.me.id && t.def.id === def.id && Math.max(t.levels.A, t.levels.B, t.levels.C) < 3);
+      if (offen && s.schaden <= 0) continue; // Klebstoff allein hält nichts auf: erst den einen ausbauen, dann der nächste
+      if (!this.isSupport(def) && !offen) {
+        const lage = Math.pow(this.diversity, n) * (0.35 + 0.65 * spot.quality), main = this.planFuer(def).main, lv = { A: 0, B: 0, C: 0 };
+        let cost = price;
+        for (let k = 1; k <= 5; k++) {
+          if (this.gesperrt?.(def.id, main, k)) break;
+          cost += upgradePrice(this.g.c, def, main, k, this.g.mode);
+          if (cost > weit) break;
+          lv[main] = k;
+          ratio = Math.max(ratio, (lage * this.valueOf(def, `${lv.A}${lv.B}${lv.C}`, computeStats(def, lv), spot.x, spot.y, needs, totals)) / cost);
+        }
+      }
+      if (ratio <= 0) continue;
+      out.push({ kind: "place", def, x: spot.x, y: spot.y, price, value: v, ratio });
     }
     // Eröffnung: Ein einzelner Turm, der fast alle Startkerne bindet, hält Runde 1 auf mehreren Wegen nicht.
     // Der erste Turm kostet deshalb höchstens die Hälfte der Kerne, sofern es einen solchen gibt.
@@ -667,7 +693,7 @@ class PlannerBot extends Bot {
           if (k >= 4 && !t.abilityUnlocked) v += 0.25 * Math.max(old, 1); // Fähigkeit
           if (k === t.levels[p] + 1) { firstPrice = step; firstValue = v; }
           if (v > 0) bestRatio = Math.max(bestRatio, v / cost);
-          if (cost > 6 * Math.max(this.me.kerne, 500)) break; // zu weit weg
+          if (cost > weit) break; // zu weit weg
         }
         if (bestRatio <= 0) continue;
         out.push({ kind: "upgrade", def: t.def, x: t.x, y: t.y, tower: t, path: p, price: firstPrice, value: firstValue, ratio: bestRatio });
@@ -679,11 +705,25 @@ class PlannerBot extends Bot {
 
   /** Im Kampf erst wieder rechnen, wenn so viele Kerne da sind (Zielpreis des letzten Zugs). */
   protected waitUntil = 0;
+  /** Runde, in der zuletzt Leben verloren gingen, und der Stand der Leben beim letzten Zug. */
+  private leckRunde = -9;
+  private leben = Infinity;
+
+  /** Es kommen Ballons durch (diese oder letzte Runde): Dann spart kein Spieler auf ein teures Upgrade, er baut nach. */
+  protected leck(): boolean {
+    if (this.g.lives < this.leben) this.leckRunde = this.g.round;
+    this.leben = this.g.lives;
+    return this.g.round - this.leckRunde <= 1;
+  }
+
+  /** Einkommen je Runde, wie der Bot es bisher erlebt hat. */
+  protected einkommen(): number { return 1.1 * this.me.verdient / Math.max(1, this.g.round - 1) + 40; }
 
   act(inCombat: boolean): void {
+    const leck = this.leck();
     if (inCombat) {
       this.useAbilities();
-      if (this.geld() < this.waitUntil && !this.farmMax) return;
+      if (this.geld() < this.waitUntil && !this.farmMax && !leck) return;
     }
     const needs = this.needs(3);
     this.updateWeight(needs);
@@ -696,7 +736,7 @@ class PlannerBot extends Bot {
       list.sort((a, b) => b.ratio - a.ratio);
       const money = this.geld();
       const top = list[0];
-      const income = 1.1 * this.me.verdient / Math.max(1, this.g.round - 1) + 40;
+      const income = this.einkommen();
       // Gute Angebote (mindestens halb so effizient wie das beste): das erste bezahlbare kaufen.
       // Ist keins bezahlbar, aber eins in etwa drei Runden erreichbar, darauf sparen statt Schwaches zu kaufen.
       const good = list.filter((x) => x.ratio >= 0.5 * top.ratio);
@@ -704,6 +744,12 @@ class PlannerBot extends Bot {
       // Boss oder Wächter steht unmittelbar bevor und das Team ist nicht bereit: nicht sparen
       const urgent = !!this.bossBase && this.bossBase.ready < BOSS_SAFE && needs.bossAhead <= 1;
       if (!affordable && urgent) affordable = list.find((x) => x.price <= money);
+      // Es kommt etwas durch: das kaufen, was sofort am meisten bringt
+      if (leck && !affordable) {
+        const sofort = list.filter((x) => x.price <= money && x.value > 0).sort((a, b) => b.value / b.price - a.value / a.price);
+        if (!sofort.length) { this.waitUntil = Math.min(...list.map((x) => x.price)); return; }
+        affordable = sofort[0];
+      }
       if (!affordable) {
         const reach = good.filter((x) => x.price <= money + 3 * income);
         if (reach.length) { this.waitUntil = Math.min(...reach.map((x) => x.price)); return; }

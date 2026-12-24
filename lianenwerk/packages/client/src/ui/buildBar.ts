@@ -9,7 +9,7 @@ import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { TEXTS, fill } from "@sim/texts";
-import { GRUPPEN, gruppenBild, gruppenKlasse, type Gruppe } from "./gruppen";
+import { GRUPPEN, gruppenBild, gruppenKlasse, nachGruppen, type Gruppe } from "./gruppen";
 
 const T = TEXTS.ui.partie;
 
@@ -40,10 +40,10 @@ export interface BuildAccess {
 
 const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, level: () => null };
 
-/** Reihenfolge der Leiste: freie Türme der Gruppe, dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
+/** Reihenfolge der Leiste: freie Türme wie im Affenmenü (Primär, Militär, Zauberer, Unterstützung), dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
 export function leistenAnsicht(towers: readonly TowerDef[], kat: Gruppe | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: { def: TowerDef; level: number }[]; rest: number } {
   const hier = towers.filter((t) => allowed(t) && (kat === null || t.kategorie === kat));
-  const frei = hier.filter((t) => access.unlocked(t.id));
+  const frei = nachGruppen(hier.filter((t) => access.unlocked(t.id)), (id) => access.level(id) ?? 0);
   const zu = hier.filter((t) => !access.unlocked(t.id)).map((def) => ({ def, level: access.level(def.id) ?? 0 })).sort((a, b) => a.level - b.level);
   return { frei, bald: zu.slice(0, VORFREUDE), rest: Math.max(0, zu.length - VORFREUDE) };
 }

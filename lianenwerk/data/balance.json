@@ -6,13 +6,13 @@
   8.5,
   28.0
  ],
- "kerneProGp": 0.55,
+ "kerneProGp": 0.62,
  "budget": {
-  "basis": 30,
-  "linear": 12,
-  "faktor": 0.85,
-  "exponent": 1.95,
-  "schwierigkeitAnlauf": 20
+  "basis": 20,
+  "linear": 7,
+  "faktor": 0.8,
+  "exponent": 2.05,
+  "schwierigkeitAnlauf": 50
  },
  "koopFaktorProSpieler": 0.55,
  "gp": {

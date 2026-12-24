@@ -66,11 +66,11 @@ describe("Wellen-Generator (8)", () => {
     }
   });
 
-  it("Runde 1 bringt etwa 20 bis 40 Rostlinge", () => {
+  it("Runde 1 bringt etwa 15 bis 30 Ballons", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const n = generateRound(content, ctx("mittel", seed), 1).spawns.length;
-      expect(n).toBeGreaterThanOrEqual(20);
-      expect(n).toBeLessThanOrEqual(44); // „etwa“: nur Splitter ergeben 43
+      expect(n).toBeGreaterThanOrEqual(13);
+      expect(n).toBeLessThanOrEqual(30); // „etwa“: nur rote ergeben 28
     }
   });
 

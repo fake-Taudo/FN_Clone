@@ -12,12 +12,14 @@ export function heavyFight(c: Content, ticks = 300, target = 1500): LoadResult {
   const g = new Game(c, { mapId: "M10", modeId: "mittel", runSeed: 77, players: [{ id: "p", name: "Last", farbe: "#fff" }] });
   g.players[0].kerne = 1e9;
   g.lives = 1e12;
-  const kinds = ["T01", "T03", "T05", "T07", "T11", "T14", "T15", "T16", "T17", "T20", "T21", "T23", "T08", "T12", "T22"];
+  // Jeder Turm, der an Land steht und kämpft, auf Stufe 3/2: so sind auch Begleiter, Wachkanonen, Tiere und Zonen dabei
+  const kinds = c.towers.filter((t) => t.platzierung !== "wasser" && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner").map((t) => t.id);
   let k = 0;
   for (const s of pickSpots(g, c.tower.get("T03")!, 70, 4)) {
     const id = kinds[k++ % kinds.length];
     const r = g.command({ c: "place", p: "p", tower: id, x: s.x, y: s.y });
-    if (r.ok) { g.command({ c: "upgrade", p: "p", id: r.id!, path: "A" }); g.command({ c: "upgrade", p: "p", id: r.id!, path: "A" }); }
+    const haupt = (["A", "B", "C"] as const)[k % 3], neben = (["A", "B", "C"] as const)[(k + 1) % 3];
+    if (r.ok) for (const p of [haupt, haupt, haupt, neben, neben]) g.command({ c: "upgrade", p: "p", id: r.id!, path: p });
   }
   g.command({ c: "start", p: "p" });
   g.spawnIdx = g.plan!.spawns.length;

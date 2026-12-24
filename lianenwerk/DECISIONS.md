@@ -838,3 +838,13 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Startbild:** Hinten stehen neue Affen aus allen vier Gruppen. Gebäude und Geschütze (Affendorf, Reißnagelwerfer) sind dort durch Affen ersetzt.
 - **Werkbuch:** Bei den Zuständen stehen nur noch die, die ein Turm auslösen kann.
 - **Aufgeräumt:** 31 Sonderregeln, die nur die alten Türme hatten, sind aus der Simulation entfernt, dazu ihre Texte und Tests. Acht Partien davor und danach sind bitgleich.
+
+### Balance der neuen Türme
+
+- **Rundenbudget neu:** 20 + 7·R + 0,8·R^2,05 statt 30 + 12·R + 0,85·R^1,95. Die neuen Türme sind in den ersten beiden Stufen schwächer als die alten und ab Stufe 3 bis 4 viel stärker. Deshalb sind die ersten 25 Runden leichter, danach kommen mehr Ballons.
+- **Bananen je Gefahrenpunkt 0,62 statt 0,55,** damit trotz weniger Ballons am Anfang ähnlich viel Geld da ist. Bis Runde 60 kommen auf Anfänger- und Mittelkarten jetzt etwa 50.000 bis 80.000 Bananen zusammen (vorher 40.000 bis 60.000). Die Türme sind auf den oberen Stufen auch teurer.
+- **Kartenfaktoren:** Das Budget der Kartenklasse wächst über 50 statt 20 Runden an. Vorher endeten Partien auf den schweren Karten meist vor Runde 20, bevor jemand etwas aufbauen konnte. Dafür sind die Bosse auf leichten Karten stärker.
+- **Schwer:** 650 Startbananen statt 550, danach aber weniger Einkommen (×0,88) und etwas mehr Ballons (×1,2).
+- **Wurfpfeilaffe und Klebstoffschütze** waren in jeder Partie die beste Wahl. Ihre stärksten Pfade kosten mehr, der Klebstoff der Stufen 4 und 5 macht weniger Schaden.
+- **Bot A plant anders:** Er kauft sofort nach, wenn Ballons durchkommen, plant nur, was in etwa acht Runden bezahlbar ist, und rechnet schon beim Bauen ein, was ein Turm später kann. Vorher sparte er mit einem einzigen Affen auf Stufe 4 und verlor in Runde 8. Die Siegquoten sind deshalb nicht direkt mit dem alten Bericht vergleichbar.
+- **Originalitätsprüfung:** Die gewünschten Turmnamen dürfen jetzt auch in den Texten und Kartenbeschreibungen vorkommen, weil Tipps und Tutorial die Türme beim Namen nennen. Einzelne geschützte Begriffe bleiben überall sonst verboten.

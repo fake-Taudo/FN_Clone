@@ -16,7 +16,7 @@ export function endurance(speed = 3): EnduranceResult {
   const g = host.game;
   g.players[0].kerne = 1e9;
   // Gemischte Abwehr mit Erkennung, voll ausgebaut (5/2), stark genug für 80 Runden mit echten Leben
-  const kinds = ["T09", "T13", "T17", "T21", "T23", "T06", "T16", "T19", "T11", "T07", "T27", "T12", "T14", "T03"];
+  const kinds = ["T09", "T13", "T17", "T21", "T23", "T06", "T16", "T19", "T11", "T07", "T10", "T12", "T14", "T03", "T04", "T22", "T08", "T05"];
   let k = 0;
   for (const s of pickSpots(g, c.tower.get("T03")!, 36, 4)) {
     const id = kinds[k++ % kinds.length];

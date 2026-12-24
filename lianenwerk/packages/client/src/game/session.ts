@@ -740,6 +740,7 @@ export class GameSession implements SceneState {
         if (ev.auto || ev.by !== this.me) this.flug(sx, sy, ev.owner, false, 3);
         break;
       }
+      case "schuldenfrei": if (ev.owner === this.me) this.ov.toast(TP.kreditFertig, 2600, { icon: "banane" }); break;
       case "transfer": this.coopBar?.transfer(ev.from, ev.to, ev.n); break;
       case "adopt": {
         const who = this.owners?.get(ev.owner)?.name;

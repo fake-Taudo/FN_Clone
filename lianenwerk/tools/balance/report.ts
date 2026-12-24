@@ -35,6 +35,17 @@ export const DATA_CHANGES: string[] = [
   "Unverändert: Kerne je GP (0,55), TierFaktoren und Preise, alle Turmwerte.",
 ];
 
+/** Zweite Abstimmung: 27 neue Türme (Dezember 2026). */
+export const DATA_CHANGES_TUERME: string[] = [
+  "**Rundenbudget** (`balance.json`): 30 + 12·R + 0,85·R^1,95 → 20 + 7·R + 0,8·R^2,05. Die ersten 25 Runden sind leichter, ab Runde 35 kommen mehr Ballons. Die neuen Türme sind in den ersten beiden Stufen schwächer und ab Stufe 3 bis 4 viel stärker als die alten.",
+  "**Bananen je Gefahrenpunkt:** 0,55 → 0,62. Damit bleibt das Geld der ersten Runden trotz weniger Ballons etwa gleich.",
+  "**Schwer:** Startbananen 550 → 650, Budget ×1,15 → ×1,20, Bananen ×0,95 → ×0,88.",
+  "**Budgetfaktor der Karten:** Anfänger 0,80 → 1,15, Mittel 0,80 → 0,90, Fortgeschritten 2,20 → 2,00, Experte 2,60 → 2,20; er wächst jetzt über 50 statt 20 Runden an.",
+  "**Boss-Faktor der Karten:** Anfänger 1,0 → 2,2, Mittel 0,9 → 1,1, Fortgeschritten 3,6 → 4,5, Experte 4,75 → 3,9.",
+  "**Türme:** Wurfpfeilaffe Pfad A ×1,15 und Pfad C ×1,20 teurer; Klebstoffschütze Pfad A ×1,25 teurer und in Stufe 4 und 5 schwächer. Beide waren in jeder Partie die beste Wahl.",
+  "**Bot A spielt besser als früher:** Er sieht beim Bauen, was ein Turm später kann, plant nur, was in etwa acht Runden bezahlbar ist, und baut sofort nach, wenn Ballons durchkommen. Helden, Startgeschenke und Turm-XP nutzt er nicht.",
+];
+
 const fmt = (n: number) => Math.round(n).toLocaleString("de-DE");
 
 function cellOf(c: Content, r: MatchResult): string { return c.map.get(r.mapId)!.schwierigkeit; }
@@ -348,7 +359,9 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   md.push(...plantageKapitel(c, alle, docs));
 
   // Datenanpassungen
-  md.push("## Datenanpassungen in Phase 10", "");
+  md.push("## Datenanpassungen für die 27 neuen Türme", "");
+  for (const d of DATA_CHANGES_TUERME) md.push(`- ${d}`);
+  md.push("", "## Datenanpassungen in Phase 10 (alte Türme)", "");
   if (DATA_CHANGES.length) for (const d of DATA_CHANGES) md.push(`- ${d}`);
   else md.push("Keine.");
   md.push("", "Begründungen stehen in DECISIONS.md. Neu erzeugen: `npm run balance` (alle Zellen) oder `npm run balance -- --report-only`.", "");

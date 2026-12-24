@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Bedienung der Bananenplantage im echten Browser mit Touch (Teil 3, Kapitel 4.3 und 8 Punkt 8).
 // Handy im Querformat: Plantage bauen, Bananen am Rand der 48 × 48-Fläche antippen, wischen, Vorrang vor der
-// Turmauswahl, kein Sammeln im Platzieren-Modus, Geldsack, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
+// Turmauswahl, kein Sammeln im Platzieren-Modus, Bankkonto abheben, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
 import { GESEHEN, args, cellToClient, kerne, kerneRuhig, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
@@ -156,19 +156,28 @@ try {
     check(/^ca\. [\d.]+ pro Runde$/.test((await page.textContent(".tf-ertrag b")).trim()), `Ertrag „${(await page.textContent(".tf-ertrag b")).trim()}“`);
     const h = await page.$eval('.tp-path[data-p="A"] .tp-up', (e) => e.offsetHeight); // Layout-Höhe: Beim Öffnen ist das Panel kurz verkleinert
     check(h >= 48, `Upgrade-Knopf ${h} px hoch`);
-    await page.locator('.tp-path[data-p="A"] .tp-up').tap();
-    await page.waitForTimeout(300);
+    for (let i = 0; i < 3; i++) { await page.locator('.tp-path[data-p="B"] .tp-up').tap(); await page.waitForTimeout(300); } // dritte Stufe: Affenbank
     await page.locator(".tp-close").last().tap();
   }
   await page.tap(".go-btn.fight"); await page.tap(".go-btn.fight");
-  const sack = await warte(page, (e) => e.saecke[0], 120000, "Geldsack am Rundenende");
-  if (sack) {
-    check(sack.n === W.sack, `Geldsack mit ${sack.n} Bananen`);
-    const soll = `Bank: +${W.sack} Bananen bereit`;
-    check(await page.waitForSelector(`.toast:has-text("${soll}")`, { timeout: 2000 }).then(() => true, () => false), `Meldung „${soll}“`);
+  // Rundenende: Die Tempo-Taste wird wieder zu „Los“
+  const bau = await page.waitForSelector(".go-btn:not(.fight)", { timeout: 200000 }).then(() => true, () => false);
+  check(bau, "Runde mit Affenbank zu Ende gespielt");
+  if (bau) {
+    await page.waitForTimeout(600);
+    // Liegt noch eine alte Banane dort, holt der erste Tipp die Banane (Vorrang, siehe oben)
+    for (let i = 0; i < 4 && !(await page.isVisible(".tpanel .tf-sack")); i++) { await f.tipp(tx, ty); await page.waitForTimeout(700); }
+    await page.waitForSelector(".tpanel .tf-sack", { timeout: 4000 });
+    const konto = Number((await page.textContent(".tpanel .tf-stand")).split(" ")[0].replace(/\D/g, ""));
+    check(konto >= W.grund, `Konto mit ${konto} Bananen (Festbetrag je Runde ${W.grund})`);
     const k0 = await stand(page);
-    await f.tipp(sack.x + 22, sack.y - 22);
-    check((await stand(page)) === k0 + W.sack && (await ernte(page)).saecke.length === 0, "Sack antippen (22 px neben der Mitte) schreibt gut");
+    const taste = page.locator(".tpanel .tf-sack");
+    const th = await taste.evaluate((e) => e.offsetHeight);
+    check(th >= 48, `Taste „Bananen abheben“ ${th} px hoch`);
+    await taste.tap();
+    check((await stand(page)) === k0 + konto, `Abheben schreibt ${konto} Bananen gut`);
+    check(/^0 /.test(await page.textContent(".tpanel .tf-stand")), "Konto danach leer");
+    await page.locator(".tp-close").last().tap();
   }
 
   console.log("• Höchstzahl");

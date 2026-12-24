@@ -169,7 +169,7 @@ describe("Plantage: Ernten (4.3)", () => {
   });
 
   it("Auren und Boni anderer Türme ändern den Ertrag nicht, der Modus-Faktor schon", () => {
-    for (const [modeId, wert] of [["leicht", 22], ["mittel", 20], ["schwer", 19]] as const) {
+    for (const [modeId, wert] of [["leicht", 22], ["mittel", 20], ["schwer", 18]] as const) {
       const g = arena({ modeId });
       const t = baue(g);
       t.buffKerne = 0.5;

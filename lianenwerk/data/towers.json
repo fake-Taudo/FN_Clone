@@ -28,9 +28,9 @@
     "streuung": 0
    },
    "pfadFaktor": {
-    "A": 1.0,
+    "A": 1.15,
     "B": 1.0,
-    "C": 1.0
+    "C": 1.2
    },
    "pfadNamen": {
     "A": "Durchschlag",
@@ -9389,7 +9389,7 @@
     }
    },
    "pfadFaktor": {
-    "A": 1,
+    "A": 1.25,
     "B": 1.05,
     "C": 0.95
    },
@@ -9466,7 +9466,7 @@
         "modus": "status",
         "status": "klebrig",
         "param": {
-         "schaden": 5,
+         "schaden": 4,
          "intervall": 0.5
         }
        },
@@ -9508,7 +9508,7 @@
         "modus": "status",
         "status": "klebrig",
         "param": {
-         "schaden": 45,
+         "schaden": 24,
          "intervall": 0.5,
          "ohneBoss": false
         }

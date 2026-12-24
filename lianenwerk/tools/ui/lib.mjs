@@ -147,10 +147,10 @@ export async function reiter(page, name) {
   await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
 }
 
-/** Was Banane und Geldsack im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */
+/** Was eine Banane und der Festbetrag der Affenbank im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */
 export function plantageWerte(modus = "leicht") {
   const lies = (f) => JSON.parse(readFileSync(join(ROOT, "data", f), "utf8"));
   const t = lies("towers.json").tuerme.find((x) => x.id === "T28"), m = lies("modes.json").modi.find((x) => x.id === modus);
-  const bank = t.pfade.A[0].effekte.find((e) => e.spezial === "bank").param.auszahlung;
-  return { banane: Math.round(t.angriff.spezial.plantage.wert * m.kerneFaktor), sack: Math.round(bank * m.kerneFaktor) };
+  const bank = t.pfade.B[2].effekte.find((e) => e.spezial === "bank").param.grund;
+  return { banane: Math.round(t.angriff.spezial.plantage.wert * m.kerneFaktor), grund: Math.round(bank * m.kerneFaktor) };
 }
