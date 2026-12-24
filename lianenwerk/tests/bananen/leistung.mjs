@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Leistung mit 3 Plantagen und 6 Bananen je Plantage im Bild (Teil 3, Kapitel 5 „Last“ und 8 Punkt 11).
+// Leistung mit 3 Plantagen und vielen liegenden Bananen im Bild (Teil 3, Kapitel 5 „Last“ und 8 Punkt 11).
 //
-// Zwei gleiche Partien auf M01, einmal leer, einmal mit drei voll ausgebauten Ernte-Plantagen, deren Bananen liegen bleiben.
+// Zwei gleiche Partien auf M01, einmal leer, einmal mit drei Plantagen auf Produktion Stufe 3, deren Bananen
+// liegen bleiben (bis 10 je Plantage, mehr als auf jeder anderen Stufe; Pfad B ist die Bank und lässt nichts liegen).
 // Verglichen wird im selben Lauf: die reine Zeichenzeit je Bild (JavaScript) und die Bilddauer. Das kopflose Chromium
 // zeichnet in Software; deshalb zählt der Unterschied, nicht die absolute Bildrate.
 //
@@ -33,9 +34,9 @@ async function partie(plantagen) {
   for (let i = 0; i < 12; i++) await page.getByRole("button", { name: /\+1000/ }).click();
   await page.click(".dbg-toggle");
   const orte = [];
-  for (let i = 0; i < plantagen; i++) { const o = await setze(page, FREI.filter((s) => !orte.includes(s))); if (!o) throw new Error("Plantage nicht gebaut"); orte.push(o); await kaufe(page, o, [["B", 5]]); await page.keyboard.press("Escape"); await page.waitForTimeout(250); }
+  for (let i = 0; i < plantagen; i++) { const o = await setze(page, FREI.filter((s) => !orte.includes(s))); if (!o) throw new Error("Plantage nicht gebaut"); orte.push(o); await kaufe(page, o, [["A", 3]]); await page.keyboard.press("Escape"); await page.waitForTimeout(250); }
   await page.click(".go-btn");
-  await page.waitForTimeout(plantagen ? 14000 : 5000); // volle Beete: 6 Bananen je Plantage
+  await page.waitForTimeout(plantagen ? 14000 : 5000); // volle Beete
   await page.evaluate(() => window.__lwFrames());
   await page.waitForTimeout(sekunden * 1000);
   const f = await page.evaluate(() => window.__lwFrames()), n = (await page.evaluate(() => window.__lwErnte())).bananen.length;
@@ -51,6 +52,7 @@ try {
   zeile("ohne", ohne); zeile("3 Plantagen", mit);
   const mehr = mit.zeichnen - ohne.zeichnen, bild = mit.bild / ohne.bild - 1;
   ok = mit.bananen >= 12 && mehr <= MEHR_MS && bild <= MEHR_BILD && !log.errors.length;
+  if (mit.bananen < 12) console.log(`✗ Nur ${mit.bananen} Bananen im Bild, mindestens 12 nötig: Die Messung sagt so nichts aus.`);
   console.log(`${ok ? "✓" : "✗"} Leistung: ${mehr >= 0 ? "+" : ""}${mehr.toFixed(2)} ms Zeichenzeit je Bild (erlaubt ${MEHR_MS}), Bilddauer ${bild >= 0 ? "+" : ""}${(100 * bild).toFixed(0)} % (erlaubt ${100 * MEHR_BILD} %)`);
 } finally { await browser.close(); stopAll(); }
 if (log.errors.length) console.error("✗ Konsolenfehler:\n  " + log.errors.join("\n  "));

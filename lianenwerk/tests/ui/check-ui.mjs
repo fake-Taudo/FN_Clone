@@ -5,9 +5,9 @@
 //
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
-//   git       7 Werte der Türme, Ballons, Karten, Modi und Wirtschaft unverändert seit Beginn von Teil 4
+//   git       7 Werte der Ballons unverändert seit Beginn von Teil 4, Türme, Karten, Modi und Wirtschaft seit den 27 neuen Türmen
 //   neues     Laden, Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP und Leistungsanzeige auf drei Größen
-//   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem Stand vor Teil 4
+//   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
 //   zugang    Tastatur, Drehen, Ziehen, Anzeigehilfen (Kapitel 9)
 //   leistung  Rechenzeit je Bild (Kapitel 9), läuft allein
@@ -77,16 +77,22 @@ function basis() {
 }
 const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", von, "--", ...pfade).split("\n").filter(Boolean);
 
+/** Stand, auf dem die 27 neuen Türme und ihre Balance festgelegt wurden (siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen. */
+const STAND_TUERME = "a910560";
+
 function gitVergleich(pruefe) {
-  const b = basis(), kurz = b.slice(0, 7);
-  // Seit dem neuen Look gehören Turm-XP, Helden und Tagesgeschenk zum Auftrag; Simulation und Server durften dafür wachsen.
-  // Fest bleibt der Bestand: Werte von Türmen, Ballons, Karten, Modi und Wirtschaft. Dass Partien ohne Held gleich laufen, prüft Punkt 8.
-  // Die Gruppe eines Turms (Primär, Militär, Zauberer, Unterstützung) ist reine Anzeige und kam mit dem Affenmenü neu.
-  const ohneGruppe = (text) => JSON.stringify(JSON.parse(text), (k, v) => (k === "kategorie" ? undefined : v));
-  pruefe(ohneGruppe(git("show", `${b}:lianenwerk/data/towers.json`)) === ohneGruppe(readFileSync(join(ROOT, "data/towers.json"), "utf8")), `7 · Türme: alle Werte wie in ${kurz}, nur die Gruppen sind neu`);
-  for (const [text, pfade] of [["Ballons und Fähigkeiten", ["data/enemies.json", "data/abilities.json"]], ["Karten und Modi", ["data/maps", "data/modes.json"]], ["Balance, Bananen und Musik", ["data/balance.json", "data/bananen.json", "data/music.json"]]]) {
+  // Ballons und Musik sind seit Teil 3 unverändert. Türme, Fähigkeiten, Modi, Karten und Wirtschaft wurden mit den 27 neuen Türmen
+  // auf Wunsch neu gemacht; sie werden mit dem Stand verglichen, der dabei festgelegt wurde.
+  const b0 = basis(), ohneText = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "text" ? undefined : v));
+  pruefe(ohneText(git("show", `${b0}:lianenwerk/data/enemies.json`)) === ohneText(readFileSync(join(ROOT, "data/enemies.json"), "utf8")), `7 · Ballons: alle Werte wie in ${b0.slice(0, 7)}, nur Beschreibungen dürfen anders sein`);
+  for (const [b, text, pfade] of [
+    [b0, "Musik", ["data/music.json"]],
+    [STAND_TUERME, "Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
+    [STAND_TUERME, "Karten und Modi", ["data/maps", "data/modes.json"]],
+    [STAND_TUERME, "Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
+  ]) {
     const l = geaendert(b, ...pfade);
-    pruefe(l.length === 0, `7 · ${text}: keine Änderung seit ${kurz}` + (l.length ? ` – ${l.length} Dateien: ${l.slice(0, 5).join(", ")}` : ""));
+    pruefe(l.length === 0, `7 · ${text}: keine Änderung seit ${b.slice(0, 7)}` + (l.length ? ` – ${l.length} Dateien: ${l.slice(0, 5).join(", ")}` : ""));
   }
 }
 
@@ -97,7 +103,7 @@ async function tests(pruefe) {
   const z = (/Tests\s+(.+)/.exec(v.aus.replace(/\u001b\[[0-9;]*m/g, "")) ?? [])[1] ?? "?";
   pruefe(v.code === 0, `8 · alle Unit-Tests grün: ${z}`);
   const r = await kind("npx", ["tsx", "tests/bananen/regression.ts"]);
-  pruefe(r.code === 0, "8 · Simulation bit-identisch zum Stand vor den Umbauten (regression.ts)" + (r.code ? " – " + r.aus.split("\n").filter(Boolean).slice(-2).join(" ") : ""));
+  pruefe(r.code === 0, "8 · Simulation bit-identisch zum festgelegten Stand (regression.ts)" + (r.code ? " – " + r.aus.split("\n").filter(Boolean).slice(-2).join(" ") : ""));
 }
 
 const base = await startGame({ build: !!opt.build, port: 4199 });

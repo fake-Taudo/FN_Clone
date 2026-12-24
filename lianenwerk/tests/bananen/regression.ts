@@ -1,8 +1,8 @@
 // Regressionstest Teil 3 (Regel 0.3, Kapitel 8 Punkt 1): Sim-Läufe ohne Bananenplantage sind bit-identisch zum
 // Ausgangsstand („main“ = origin/claude/keen-davinci-svrfqe). Benutzt den Sim-Fingerabdruck aus Teil 2:
 // 8 Partien des Balance-Simulators, 2 Ereignisspuren Tick für Tick und eine Koop-Partie mit 4 Spielern.
-// Die Basis (tests/ballon/baseline-sim.json) wurde auf dem Ausgangsstand erzeugt; nur die Namen der Währung
-// dürfen sich ändern, und Namen fließen nicht in den Fingerabdruck ein.
+// Die Basis (tests/ballon/baseline-sim.json) wurde mit den 27 neuen Türmen am 2026-12-24 neu erzeugt; Namen fließen
+// nicht in den Fingerabdruck ein. Neu schreiben (nur nach gewollten Regeländerungen): fingerprint.ts --write.
 //
 //   npx tsx tests/bananen/regression.ts
 import { existsSync, readFileSync } from "node:fs";

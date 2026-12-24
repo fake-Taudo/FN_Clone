@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-22T20:47:24.709Z",
+  "aktualisiert": "2026-12-24T16:14:00.184Z",
   "phasen": [
     {
       "id": 1,
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 520,
-    "gesamt": 520,
-    "stand": "2026-12-22T09:49:03.284Z"
+    "gruen": 613,
+    "gesamt": 613,
+    "stand": "2026-12-24T16:14:00.151Z"
   },
   "ziellinie": [
     {
@@ -811,6 +811,10 @@
       "zeit": "2026-12-22T20:47:24.709Z",
       "text": "Freigabe erteilt: Ballons, Bananen und neue Oberfläche sind live",
       "commit": "855a6c0"
+    },
+    {
+      "zeit": "2026-12-24T16:14:00.184Z",
+      "text": "27 neue Affentürme fertig: eigene Zeichnungen, bewegliche Waffen, 405 Upgrades, neue Balance. Alle Prüfungen grün, wartet auf Freigabe."
     }
   ]
 }

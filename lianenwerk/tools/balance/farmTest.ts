@@ -50,10 +50,21 @@ export function runFarmTest(c: Content, s: FarmSpec): FarmResult {
     const f = t.farm!, d = f.ertrag + f.bank - vorher;
     if (d) { vorher += d; me.kerne -= d; me.verdient -= d; kasse += d; e += d; }
   };
+  /** Fähigkeiten der Plantage: Affennomie ist ihr Ertrag. Ein Kredit bringt unterm Strich nichts und würde die Kasse des Bots mitbelasten, er wird zurückgenommen. */
+  const geldregen = () => {
+    for (const ev of g.events) if (ev.k === "geld" && ev.tower === t?.id) {
+      me.kerne -= ev.n;
+      if (me.schulden) me.schulden = 0;
+      else { me.verdient -= ev.n; kasse += ev.n; e += ev.n; }
+    }
+    g.events.length = 0;
+  };
   /** Kauf auf Rechnung der Plantage. */
   const kaufe = (preis: number, cmd: Parameters<Game["command"]>[0]) => {
-    me.kerne += preis; kasse -= preis; a += preis;
+    const eigenes = me.kerne;
+    me.kerne = preis; kasse -= preis; a += preis;
     const r = g.command(cmd);
+    me.kerne += eigenes;
     if (!r.ok) throw new Error(`Plantage: ${JSON.stringify(cmd)} ${JSON.stringify(r)}`);
   };
   const naechste = (): { path: PathId; preis: number } | null => {
@@ -83,9 +94,9 @@ export function runFarmTest(c: Content, s: FarmSpec): FarmResult {
       ticks = 0;
     }
     const r = g.round;
-    g.tick(); g.events.length = 0; ticks++;
+    g.tick(); geldregen(); ticks++;
     if (ticks % 15 === 0) { bot.sammeln(); umbuchen(); }
-    if (g.phase === "kampf" && ticks % 90 === 0) bot.act(true);
+    if (g.phase === "kampf" && ticks % 90 === 0) { bot.act(true); geldregen(); }
     if (g.round !== r || (g.phase !== "kampf" && g.phase !== "bau")) {
       // Der Geldsack zählt zu der Runde, die ihn gefüllt hat
       bot.sammeln(); umbuchen();

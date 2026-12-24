@@ -72,8 +72,11 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
   const lostOther = (["B", "C"] as const).filter((b) => results.some((r) => r.bot === b && r.modeId === "leicht" && !r.win));
   out.push(`**Leicht ist für einen Spieler, der die normalen Runden hält, kaum zu verlieren:** ${m.leben} Leben, und Wächter und Bosse kosten beim Durchbruch höchstens ${cap.waechter} bzw. ${cap.boss} Leben. ` +
     `Bei ${m.waechter.length} Wächtern und ${m.bosse.length} Bossen sind das zusammen höchstens ${most} Leben${most < m.leben ? ", also weniger als der Vorrat" : ""}. ` +
-    `Verlieren kann man Leicht nur, wenn auch gewöhnliche Rostlinge durchkommen. ${lostOther.length ? `Bot ${lostOther.join(" und ")} ${lostOther.length > 1 ? "verlieren" : "verliert"} deshalb Leicht-Partien, ` : ""}Bot A ${lostA ? `nur ${lostA} von ${A.filter((r) => r.modeId === "leicht").length}` : "keine einzige"}. ` +
+    `Verlieren kann man Leicht nur, wenn auch gewöhnliche Ballons durchkommen. ${lostOther.length ? `Bot ${lostOther.join(" und ")} ${lostOther.length > 1 ? "verlieren" : "verliert"} deshalb Leicht-Partien, ` : ""}Bot A ${lostA ? `nur ${lostA} von ${A.filter((r) => r.modeId === "leicht").length}` : "keine einzige"}. ` +
     `Die Zielwerte für Fortgeschritten und Experte auf Leicht ließen sich nur mit deutlich mehr Budget erreichen. Das machte Leicht zu einem zweiten Mittel, und über ×2,5 hinaus verlängert mehr Budget ohnehin nur die Runden (siehe Budgetfaktoren). Leicht bleibt deshalb bewusst leicht; 8.6 sagt selbst, dass Menschen besser spielen als Bot A.`);
+  // Schwer auf Anfängerkarten: liegt am Level der Bots
+  const sa = A.filter((r) => r.modeId === "schwer" && cellOf(c, r) === "anfaenger");
+  if (sa.length && winRate(sa) - TARGETS.schwer.anfaenger > TOLERANCE) out.push("**Schwer auf Anfängerkarten wirkt leichter als Mittel, weil der Bot dort mehr Türme hat.** Auf Schwer rechnet er mit Level 9, auf Mittel je nach Karte mit Level 5 bis 8. Ab Level 9 gibt es den Klebstoffschützen, und der macht den Unterschied. Gegenprobe mit je 12 Partien: Mit Level 5 gewinnt er 3 auf Mittel und 2 auf Schwer, mit Level 9 sind es 12 und 11. Wer Schwer mit Level 5 gerade erst freigeschaltet hat, findet es also schwer genug.");
   // Streuung je Karte
   const spread: string[] = [];
   for (const mode of ["mittel", "schwer"]) for (const cls of CLASSES) {

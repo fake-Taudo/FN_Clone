@@ -88,6 +88,7 @@ BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs
 - `PROGRESS.md` – Fortschrittsprotokoll und Abnahme-Checkliste
 - `BALANCE_REPORT.md` – Ergebnis des Balance-Simulators
 - `docs/gesamt-abschlussbericht.md` – Abschlussbericht aller vier Teile mit offenen Punkten und Checklisten
+- `docs/neue-tuerme-bericht.md` – die 27 neuen Affentürme: Inhalt, Unterschiede zum Original, Schwierigkeit und Prüfungen
 
 ## Deploy auf Render
 

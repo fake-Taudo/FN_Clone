@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Verbleibende Leben je Runde – Leicht">
 <rect width="720" height="320" fill="#ffffff"/>
 <text x="64" y="22" font-size="15" font-weight="600" fill="#191919">Verbleibende Leben je Runde – Leicht</text>
-<text x="64" y="40" font-size="12" fill="#666666">Bot A, Mittel aus 400 Partien, Start 200 Leben</text>
+<text x="64" y="40" font-size="12" fill="#666666">Bot A, Mittel aus 80 Partien, Start 200 Leben</text>
 <circle cx="69" cy="54" r="4" fill="#257de0"/><text x="77" y="58" font-size="12" fill="#191919">Anfänger</text>
 <circle cx="147" cy="54" r="4" fill="#f47230"/><text x="155" y="58" font-size="12" fill="#191919">Mittel</text>
 <circle cx="211" cy="54" r="4" fill="#00b894"/><text x="219" y="58" font-size="12" fill="#191919">Fortgeschritten</text>
@@ -25,16 +25,16 @@
 <text x="505.1" y="294" font-size="11" fill="#666666" text-anchor="middle">35</text>
 <text x="570.0" y="294" font-size="11" fill="#666666" text-anchor="middle">40</text>
 <text x="317" y="314" font-size="11" fill="#666666" text-anchor="middle">Runde</text>
-<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.1L271.6,64.1L284.6,64.1L297.5,64.1L310.5,66.0L323.5,66.0L336.5,66.0L349.4,66.0L362.4,66.0L375.4,66.0L388.4,66.0L401.3,66.0L414.3,66.0L427.3,66.0L440.3,66.7L453.2,66.7L466.2,66.7L479.2,66.7L492.2,66.7L505.1,66.7L518.1,66.7L531.1,66.7L544.1,66.7L557.0,66.7L570.0,68.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570.0" cy="68.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,78.6L323.5,78.6L336.5,78.6L349.4,78.6L362.4,78.6L375.4,78.6L388.4,78.6L401.3,78.6L414.3,78.6L427.3,78.6L440.3,88.6L453.2,88.6L466.2,88.6L479.2,88.6L492.2,88.6L505.1,88.6L518.1,88.6L531.1,88.6L544.1,88.6L557.0,88.6L570.0,113.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570.0" cy="113.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,76.2L193.7,76.2L206.7,76.2L219.7,76.2L232.7,76.2L245.6,76.2L258.6,76.2L271.6,76.2L284.6,76.2L297.5,76.2L310.5,78.4L323.5,78.4L336.5,78.4L349.4,78.4L362.4,78.4L375.4,78.4L388.4,78.4L401.3,78.4L414.3,78.4L427.3,78.4L440.3,92.4L453.2,92.4L466.2,92.4L479.2,92.4L492.2,92.4L505.1,92.4L518.1,92.4L531.1,92.4L544.1,92.4L557.0,92.4L570.0,115.4" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570.0" cy="115.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,86.2L193.7,86.2L206.7,86.2L219.7,86.5L232.7,86.5L245.6,86.5L258.6,86.5L271.6,86.5L284.6,86.5L297.5,86.5L310.5,86.5L323.5,86.5L336.5,86.5L349.4,86.5L362.4,86.5L375.4,86.8L388.4,86.8L401.3,86.8L414.3,86.8L427.3,86.8L440.3,116.7L453.2,116.5L466.2,116.4L479.2,116.2L492.2,116.0L505.1,115.8L518.1,115.6L531.1,115.4L544.1,115.2L557.0,115.0L570.0,140.8" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570.0" cy="140.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
-<text x="582" y="72.7" font-size="12" fill="#191919">Anfänger · 196</text>
-<text x="582" y="117.0" font-size="12" fill="#191919">Mittel · 154</text>
-<text x="582" y="132.0" font-size="12" fill="#191919">Fortgeschritten · 152</text>
-<text x="582" y="147.0" font-size="12" fill="#191919">Experte · 128</text>
+<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,69.5L193.7,69.5L206.7,69.5L219.7,69.5L232.7,69.5L245.6,69.5L258.6,69.5L271.6,69.5L284.6,69.5L297.5,69.5L310.5,88.8L323.5,88.8L336.5,88.8L349.4,88.8L362.4,88.8L375.4,88.8L388.4,88.8L401.3,88.8L414.3,88.8L427.3,88.8L440.3,88.8L453.2,88.8L466.2,88.8L479.2,88.8L492.2,88.8L505.1,88.8L518.1,88.8L531.1,88.8L544.1,88.8L557.0,88.8L570.0,88.8" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="88.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,80.4L193.7,80.4L206.7,80.4L219.7,80.9L232.7,81.2L245.6,83.0L258.6,83.5L271.6,84.5L284.6,84.6L297.5,87.3L310.5,94.2L323.5,95.5L336.5,95.5L349.4,95.6L362.4,95.6L375.4,99.7L388.4,100.4L401.3,100.4L414.3,101.1L427.3,101.1L440.3,105.0L453.2,105.7L466.2,106.3L479.2,106.3L492.2,106.3L505.1,106.3L518.1,108.1L531.1,108.8L544.1,108.8L557.0,108.8L570.0,108.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="108.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,95.8L193.7,95.8L206.7,95.8L219.7,95.8L232.7,95.9L245.6,96.4L258.6,96.4L271.6,96.4L284.6,96.4L297.5,96.4L310.5,142.8L323.5,142.8L336.5,143.5L349.4,143.5L362.4,143.5L375.4,144.3L388.4,144.3L401.3,144.3L414.3,144.3L427.3,144.3L440.3,154.0L453.2,154.0L466.2,154.0L479.2,154.0L492.2,154.0L505.1,154.0L518.1,154.0L531.1,154.0L544.1,154.0L557.0,154.0L570.0,159.9" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="159.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,67.7L128.9,67.7L141.8,67.7L154.8,67.7L167.8,67.7L180.8,99.5L193.7,99.5L206.7,102.2L219.7,105.8L232.7,106.7L245.6,108.6L258.6,111.0L271.6,113.0L284.6,119.9L297.5,119.9L310.5,173.3L323.5,175.3L336.5,175.3L349.4,178.1L362.4,178.8L375.4,179.5L388.4,179.5L401.3,179.5L414.3,179.5L427.3,179.5L440.3,193.8L453.2,193.8L466.2,193.8L479.2,193.8L492.2,193.8L505.1,193.8L518.1,193.8L531.1,193.8L544.1,195.3L557.0,195.3L570.0,195.3" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="195.3" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="582" y="92.8" font-size="12" fill="#191919">Anfänger · 177</text>
+<text x="582" y="112.8" font-size="12" fill="#191919">Mittel · 158</text>
+<text x="582" y="163.9" font-size="12" fill="#191919">Fortgeschritten · 110</text>
+<text x="582" y="199.3" font-size="12" fill="#191919">Experte · 76</text>
 </svg>

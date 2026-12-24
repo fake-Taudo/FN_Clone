@@ -4,7 +4,7 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 
 | Datei | Inhalt |
 |---|---|
-| [desktop-01-laden.jpg](desktop-01-laden.jpg) | Ladebildschirm mit Fortschrittsbalken und Ranka-Tipp |
+| [desktop-01-laden.jpg](desktop-01-laden.jpg) | Ladebildschirm mit der Herzbaum-Münze |
 | [desktop-02-hauptmenue.jpg](desktop-02-hauptmenue.jpg) | Hauptmenü mit lebendiger Szene |
 | [desktop-03-einstellungen.jpg](desktop-03-einstellungen.jpg) | Einstellungen |
 | [desktop-04-info.jpg](desktop-04-info.jpg) | Info, Credits und Datenschutz |

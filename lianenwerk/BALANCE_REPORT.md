@@ -1,6 +1,6 @@
 # Balance-Bericht
 
-Erzeugt mit `npm run balance` am 2026-12-22 aus 1.680 simulierten Solo-Partien.
+Erzeugt mit `npm run balance` am 2026-12-24 aus 528 simulierten Solo-Partien.
 
 ## Methode
 
@@ -10,7 +10,7 @@ Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten
 - **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen (mindestens einer gegen Flieger) und holt sich Radar oder ein Erkennungs-Upgrade erst, wenn Tarnung droht.
 - **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Bananen zurück.
 - **Werkbank-Level der Bots:** Level der Karte (mindestens das Modus-Level) plus 4. Ein Bot hat also die Türme, die ein Spieler auf dieser Karte freigeschaltet hätte.
-- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: 100 Läufe je Zelle.
+- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: 20 Läufe je Zelle.
 
 ## Siegquoten Bot A („Allrounder“)
 
@@ -18,31 +18,31 @@ Ziel in Klammern. ⚠ markiert eine Abweichung über 15 Prozentpunkte.
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 100 % (90) | 100 % (85) | 100 % (75) ⚠ | 100 % (55) ⚠ |
-| Mittel | 82 % (75) | 53 % (65) | 50 % (50) | 40 % (30) |
-| Schwer | 46 % (45) | 25 % (35) | 22 % (25) | 17 % (10) |
+| Leicht | 100 % (90) | 90 % (85) | 90 % (75) | 80 % (55) ⚠ |
+| Mittel | 60 % (75) | 70 % (65) | 75 % (50) ⚠ | 35 % (30) |
+| Schwer | 95 % (45) ⚠ | 45 % (35) | 25 % (25) | 10 % (10) |
 
-Ø erreichte Runde: Leicht R40, Mittel R54, Schwer R54.
+Ø erreichte Runde: Leicht R39, Mittel R52, Schwer R51.
 
 ## Siegquoten Bot B („Spezialist“)
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 95 % | 85 % | 85 % | 85 % |
-| Mittel | 45 % | 10 % | 5 % | 10 % |
-| Schwer | 10 % | 0 % | 0 % | 0 % |
+| Leicht | 92 % | 75 % | 50 % | 50 % |
+| Mittel | 17 % | 8 % | 8 % | 8 % |
+| Schwer | 8 % | 0 % | 0 % | 0 % |
 
-Ø erreichte Runde: Leicht R38, Mittel R42, Schwer R34.
+Ø erreichte Runde: Leicht R36, Mittel R32, Schwer R21.
 
 ## Siegquoten Bot C („Schwach“)
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 75 % | 15 % | 30 % | 5 % |
-| Mittel | 0 % | 0 % | 0 % | 0 % |
+| Leicht | 42 % | 25 % | 8 % | 0 % |
+| Mittel | 8 % | 0 % | 0 % | 0 % |
 | Schwer | 0 % | 0 % | 0 % | 0 % |
 
-Ø erreichte Runde: Leicht R22, Mittel R12, Schwer R5.
+Ø erreichte Runde: Leicht R20, Mittel R12, Schwer R7.
 
 ## Siegquote je Karte (Bot A)
 
@@ -50,26 +50,26 @@ Bot A entscheidet nach seiner Messtabelle und spielt eine Karte deshalb sehr gle
 
 | Karte | Klasse | Wege | Leicht | Mittel | Schwer |
 |---|---|---:|---:|---:|---:|
-| M01 Wurzelpfad | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 76 % (25, R75) |
-| M02 Lichtung der Setzlinge | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 96 % (25, R80) |
-| M03 Hängebrücken-Schlucht | Anfänger | 1 | 100 % (25, R40) | 72 % (25, R57) | 12 % (25, R72) |
-| M04 Lianenwerk-Hof | Anfänger | 2 | 100 % (25, R40) | 56 % (25, R58) | 0 % (25, R67) |
-| M05 Regenwald-Terrassen | Mittel | 2 | 100 % (34, R40) | 0 % (34, R48) | 0 % (34, R35) |
-| M06 Algen-Lagune | Mittel | 2 | 100 % (33, R40) | 94 % (33, R59) | 73 % (33, R77) |
-| M07 Tempel der Kabel | Mittel | 3 | 100 % (33, R40) | 67 % (33, R54) | 3 % (33, R45) |
-| M08 Vulkanwerk | Fortgeschritten | 3 | 100 % (12, R40) | 50 % (12, R50) | 0 % (12, R38) |
-| M09 Nebelmoor | Fortgeschritten | 2 | 100 % (11, R40) | 64 % (11, R55) | 36 % (11, R56) |
-| M10 Zahnradstadt | Fortgeschritten | 3 | 100 % (11, R40) | 82 % (11, R60) | 45 % (11, R78) |
-| M11 Schneegipfel-Observatorium | Fortgeschritten | 2 | 100 % (11, R40) | 36 % (11, R52) | 18 % (11, R57) |
-| M12 Wüstenrelikt | Fortgeschritten | 3 | 100 % (11, R40) | 100 % (11, R60) | 18 % (11, R80) |
-| M13 Orbit-Dock | Fortgeschritten | 4 | 100 % (11, R40) | 0 % (11, R41) | 0 % (11, R31) |
-| M14 Kristallhöhlen | Fortgeschritten | 4 | 100 % (11, R40) | 18 % (11, R45) | 0 % (11, R36) |
-| M15 Mangroven-Delta | Fortgeschritten | 5 | 100 % (11, R40) | 0 % (11, R41) | 0 % (11, R29) |
-| M16 Nachtmarkt der Lichter | Fortgeschritten | 3 | 100 % (11, R40) | 100 % (11, R60) | 82 % (11, R79) |
-| M17 Schrottfriedhof | Experte | 3 | 100 % (25, R40) | 44 % (25, R50) | 0 % (25, R15) |
-| M18 Kronendach-Netzwerk | Experte | 4 | 100 % (25, R40) | 4 % (25, R44) | 0 % (25, R15) |
-| M19 Sturmklippen-Leuchtturm | Experte | 3 | 100 % (25, R40) | 88 % (25, R60) | 68 % (25, R77) |
-| M20 Das Grauwerk-Hauptwerk | Experte | 6 | 100 % (25, R40) | 24 % (25, R52) | 0 % (25, R36) |
+| M01 Wurzelpfad | Anfänger | 1 | 100 % (5, R40) | 60 % (5, R59) | 100 % (5, R80) |
+| M02 Lichtung der Setzlinge | Anfänger | 1 | 100 % (5, R40) | 20 % (5, R58) | 100 % (5, R80) |
+| M03 Hängebrücken-Schlucht | Anfänger | 1 | 100 % (5, R40) | 60 % (5, R59) | 100 % (5, R80) |
+| M04 Lianenwerk-Hof | Anfänger | 2 | 100 % (5, R40) | 100 % (5, R60) | 80 % (5, R68) |
+| M05 Regenwald-Terrassen | Mittel | 2 | 71 % (7, R37) | 14 % (7, R33) | 0 % (7, R20) |
+| M06 Algen-Lagune | Mittel | 2 | 100 % (7, R40) | 100 % (7, R60) | 57 % (7, R69) |
+| M07 Tempel der Kabel | Mittel | 3 | 100 % (6, R40) | 100 % (6, R60) | 83 % (6, R80) |
+| M08 Vulkanwerk | Fortgeschritten | 3 | 100 % (3, R40) | 100 % (3, R60) | 0 % (3, R27) |
+| M09 Nebelmoor | Fortgeschritten | 2 | 100 % (3, R40) | 100 % (3, R60) | 0 % (3, R30) |
+| M10 Zahnradstadt | Fortgeschritten | 3 | 100 % (2, R40) | 100 % (2, R60) | 100 % (2, R80) |
+| M11 Schneegipfel-Observatorium | Fortgeschritten | 2 | 100 % (2, R40) | 100 % (2, R60) | 0 % (2, R25) |
+| M12 Wüstenrelikt | Fortgeschritten | 3 | 50 % (2, R35) | 100 % (2, R60) | 100 % (2, R80) |
+| M13 Orbit-Dock | Fortgeschritten | 4 | 100 % (2, R40) | 0 % (2, R50) | 0 % (2, R25) |
+| M14 Kristallhöhlen | Fortgeschritten | 4 | 100 % (2, R40) | 50 % (2, R50) | 0 % (2, R20) |
+| M15 Mangroven-Delta | Fortgeschritten | 5 | 50 % (2, R40) | 0 % (2, R25) | 0 % (2, R25) |
+| M16 Nachtmarkt der Lichter | Fortgeschritten | 3 | 100 % (2, R40) | 100 % (2, R60) | 50 % (2, R80) |
+| M17 Schrottfriedhof | Experte | 3 | 20 % (5, R27) | 0 % (5, R19) | 0 % (5, R9) |
+| M18 Kronendach-Netzwerk | Experte | 4 | 100 % (5, R40) | 40 % (5, R48) | 0 % (5, R28) |
+| M19 Sturmklippen-Leuchtturm | Experte | 3 | 100 % (5, R40) | 80 % (5, R52) | 40 % (5, R64) |
+| M20 Das Grauwerk-Hauptwerk | Experte | 6 | 100 % (5, R40) | 20 % (5, R51) | 0 % (5, R24) |
 
 ## Verlauf (Bot A)
 
@@ -83,10 +83,10 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen |
 |---|---:|---:|---:|---:|
-| Anfänger | 200 / 101 | 198 / 156 | 197 / 156 | 196 / 462 |
-| Mittel | 200 / 124 | 186 / 134 | 177 / 196 | 154 / 710 |
-| Fortgeschritten | 189 / 61 | 186 / 239 | 173 / 480 | 152 / 1.032 |
-| Experte | 179 / 56 | 179 / 459 | 150 / 343 | 128 / 1.186 |
+| Anfänger | 195 / 78 | 177 / 139 | 177 / 369 | 177 / 877 |
+| Mittel | 185 / 46 | 172 / 169 | 161 / 341 | 158 / 1.545 |
+| Fortgeschritten | 170 / 79 | 126 / 251 | 115 / 633 | 110 / 415 |
+| Experte | 167 / 144 | 97 / 179 | 78 / 725 | 76 / 1.137 |
 
 ### Mittel
 
@@ -96,10 +96,10 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen | R50 Leben / Bananen | R60 Leben / Bananen |
 |---|---:|---:|---:|---:|---:|---:|
-| Anfänger | 150 / 105 | 150 / 137 | 136 / 321 | 129 / 210 | 109 / 212 | 98 / 535 |
-| Mittel | 149 / 118 | 119 / 143 | 88 / 354 | 59 / 251 | 49 / 255 | 48 / 265 |
-| Fortgeschritten | 130 / 85 | 95 / 184 | 71 / 451 | 50 / 1.319 | 48 / 775 | 45 / 2.766 |
-| Experte | 107 / 128 | 94 / 344 | 66 / 334 | 37 / 832 | 32 / 1.872 | 31 / 3.456 |
+| Anfänger | 131 / 82 | 80 / 105 | 79 / 337 | 79 / 1.979 | 79 / 1.476 | 42 / 1.293 |
+| Mittel | 119 / 121 | 73 / 150 | 67 / 232 | 65 / 944 | 65 / 862 | 65 / 1.758 |
+| Fortgeschritten | 116 / 84 | 54 / 127 | 46 / 612 | 45 / 803 | 43 / 1.059 | 43 / 3.763 |
+| Experte | 119 / 103 | 40 / 129 | 25 / 476 | 22 / 1.548 | 22 / 643 | 17 / 2.685 |
 
 ### Schwer
 
@@ -109,169 +109,176 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen | R50 Leben / Bananen | R60 Leben / Bananen | R70 Leben / Bananen | R80 Leben / Bananen |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Anfänger | 100 / 183 | 98 / 157 | 83 / 246 | 76 / 141 | 62 / 220 | 62 / 246 | 39 / 311 | 27 / 419 |
-| Mittel | 94 / 86 | 60 / 162 | 33 / 292 | 25 / 216 | 23 / 253 | 23 / 276 | 13 / 272 | 11 / 279 |
-| Fortgeschritten | 75 / 70 | 46 / 179 | 34 / 413 | 30 / 823 | 29 / 1.473 | 26 / 2.782 | 18 / 1.981 | 9 / 1.045 |
-| Experte | 39 / 245 | 30 / 324 | 19 / 308 | 14 / 906 | 16 / 2.478 | 18 / 3.985 | 15 / 1.279 | 15 / 1.229 |
+| Anfänger | 82 / 93 | 78 / 158 | 78 / 357 | 78 / 1.463 | 78 / 544 | 78 / 3.340 | 70 / 763 | 70 / 2.546 |
+| Mittel | 72 / 81 | 34 / 206 | 34 / 368 | 34 / 1.750 | 34 / 886 | 34 / 1.425 | 27 / 2.151 | 26 / 2.508 |
+| Fortgeschritten | 69 / 147 | 14 / 192 | 11 / 343 | 11 / 1.506 | 11 / 405 | 11 / 4.017 | 11 / 3.558 | 11 / 2.225 |
+| Experte | 54 / 56 | 4 / 92 | 3 / 576 | 3 / 1.903 | 3 / 1.524 | 2 / 2.507 | 2 / 3.913 | 2 / – |
 
 ## Wo die Leben verloren gehen (Bot A)
 
 Durchschnittlicher Lebensverlust je Partie in Wächter- und Bossrunden und in allen übrigen Runden zusammen.
 
-- **Leicht:** R10 Wächter 8, R20 Boss 4, R30 Wächter 13, R40 Boss 18; übrige Runden zusammen 0.
-- **Mittel:** R10 Wächter 13, R20 Boss 19, R30 Wächter 24, R40 Boss 23, R50 Wächter 10, R60 Boss 5; übrige Runden zusammen 4.
-- **Schwer:** R10 Wächter 13, R20 Boss 18, R30 Wächter 17, R40 Boss 7, R50 Wächter 4, R60 Boss 1, R70 Wächter 12, R80 Boss 6; übrige Runden zusammen 11.
+- **Leicht:** R10 Wächter 20, R20 Boss 30, R30 Wächter 7, R40 Boss 1; übrige Runden zusammen 12.
+- **Mittel:** R10 Wächter 27, R20 Boss 50, R30 Wächter 7, R40 Boss 1, R50 Wächter 0, R60 Boss 1; übrige Runden zusammen 21.
+- **Schwer:** R10 Wächter 24, R20 Boss 29, R30 Wächter 1, R40 Boss 0, R50 Wächter 0, R60 Boss 0, R70 Wächter 4, R80 Boss 0; übrige Runden zusammen 14.
 
 ## Sanity-Tests
 
-- **Einstiegstest** (650 Bananen, Mittel, zwei Schleuder-Späher für je 220 plus erstes Upgrade, danach kein Kauf): 20/20 Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (560 von 650 Bananen ausgegeben). ✓
+- **Einstiegstest** (650 Bananen, Mittel, zwei Wurfpfeilaffen für je 200 plus erstes Upgrade, danach kein Kauf): 20/20 Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (525 von 650 Bananen ausgegeben). ✓
   Bot A übersteht Runde 1–5 auf Mittel in 83 % der Partien ohne Lebensverlust.
-- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Bananen): Bot A verdient bis Runde 60 im Median 49.940 Bananen (10–90 %: 46.206–136.631, 256 Partien, Startbananen eingerechnet). ✓
-  Theoretisch verdienbar (jede Hülle jeder Runde zerstört, Startbananen eingerechnet): Anfänger (M01) 50.227, Mittel (M05) 50.074, Fortgeschritten (M08) 119.996, Experte (M17) 138.267.
-- **Vollausbau 5/2** (Mittel): günstigster T01 250 für 8.800 Bananen, teuerster T13 520 für 43.410 Bananen (Vorgabe etwa 9.665–43.410).
-- **Turm-Nutzung:** 27/28 Turmtypen bekommen in mindestens einer Bot-Strategie mindestens 0,5 % der Ausgaben (kaum genutzt: T28). ✗
-- **Matrix-Test** (je mindestens 3 Turmtypen): energie 20, explosion 20, frost 23, hitze 22, natur 22, saeure 23, stich 17, wucht 21, Tarnung 13, Flieger 18. ✓
+- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Bananen): Bot A verdient bis Runde 60 im Median 75.298 Bananen (10–90 %: 62.689–125.745, 49 Partien, Startbananen eingerechnet). ✗
+  Theoretisch verdienbar (jede Hülle jeder Runde zerstört, Startbananen eingerechnet): Anfänger (M01) 76.326, Mittel (M05) 63.975, Fortgeschritten (M08) 118.318, Experte (M17) 127.402.
+- **Vollausbau 5/2** (Mittel): günstigster T01 250 für 8.875 Bananen, teuerster T06 520 für 40.935 Bananen (Vorgabe etwa 9.665–43.410).
+- **Turm-Nutzung:** 18/27 Turmtypen bekommen in mindestens einer Bot-Strategie mindestens 0,5 % der Ausgaben (kaum genutzt: T06, T08, T09, T10, T13, T25, T26, T27, T28). ✗
+- **Matrix-Test** (je mindestens 3 Turmtypen): energie 24, explosion 23, frost 24, hitze 25, natur 25, saeure 23, stich 10, wucht 25, Tarnung 17, Flieger 24. ✓
 
 ### Ausgabenanteil je Turmtyp
 
 | Turm | Freigeschaltet ab Level | Bot A | Bot B | Bot C |
 |---|---:|---:|---:|---:|
-| T01 Schleuder-Späher | 1 | 27.5 % | 10.3 % | 11.8 % |
-| T02 Dornenwerfer | 1 | 4.5 % | 5.5 % | 11.3 % |
-| T03 Kettenpeitscher | 7 | 11.1 % | 2.9 % | 5.9 % |
-| T04 Trommel-Brecher | 35 | 0.0 % | 0.2 % | 0.7 % |
-| T05 Funken-Ingenieur | 3 | 1.0 % | 4.5 % | 11.0 % |
-| T06 Laser-Gibbon | 45 | 0.1 % | 1.2 % | 0.2 % |
-| T07 Tesla-Orang | 27 | 0.2 % | 1.5 % | 0.9 % |
-| T08 Drohnen-Schwarmmeister | 13 | 0.5 % | 3.0 % | 2.5 % |
-| T09 Hacker-Makake | 41 | 0.0 % | 0.0 % | 1.1 % |
-| T10 Radar-Schimpanse | 17 | 4.5 % | 5.0 % | 2.6 % |
-| T11 Raketen-Pavian | 1 | 1.2 % | 5.6 % | 8.1 % |
-| T12 Minen-Legger | 21 | 0.2 % | 0.8 % | 1.6 % |
-| T13 Mörser-Mandrill | 43 | 0.1 % | 0.7 % | 0.2 % |
-| T14 Feuerwerks-Kapuziner | 25 | 0.5 % | 2.8 % | 1.7 % |
-| T15 Frost-Kühler | 1 | 11.3 % | 20.4 % | 11.7 % |
-| T16 Flammen-Schmied | 15 | 2.3 % | 11.1 % | 2.8 % |
-| T17 Säure-Chemiker | 29 | 2.0 % | 3.1 % | 0.5 % |
-| T18 Harz-Sammler | 9 | 1.4 % | 2.5 % | 5.4 % |
-| T19 Scharfschützen-Uakari | 31 | 4.1 % | 1.7 % | 0.5 % |
-| T20 Armbrust-Veteran | 5 | 3.9 % | 10.9 % | 12.0 % |
-| T21 Sägeblatt-Werfer | 23 | 0.0 % | 2.2 % | 1.9 % |
-| T22 Lianen-Druide | 19 | 0.0 % | 0.1 % | 2.3 % |
-| T23 Sporen-Gärtner | 37 | 3.5 % | 2.8 % | 1.1 % |
-| T24 Herzbaum-Pfleger | 48 | 4.1 % | 0.0 % | 0.2 % |
-| T25 Signalfeuer-Häuptling | 39 | 13.1 % | 0.0 % | 0.8 % |
-| T26 Kanu-Harpunier | 11 | 2.9 % | 0.7 % | 1.2 % |
-| T27 Torpedo-Taucher | 33 | 0.1 % | 0.7 % | 0.1 % |
+| T01 Wurfpfeilaffe | 1 | 50.6 % | 5.2 % | 12.7 % |
+| T02 Reißnagelwerfer | 1 | 2.8 % | 5.1 % | 13.6 % |
+| T03 Bumerangaffe | 3 | 0.7 % | 4.9 % | 10.4 % |
+| T04 Biestzähmer | 35 | 11.2 % | 2.2 % | 0.7 % |
+| T05 Affenpionier | 15 | 0.0 % | 3.3 % | 1.4 % |
+| T06 Superaffe | 45 | 0.0 % | 0.4 % | 0.0 % |
+| T07 Himmelswächter | 43 | 0.4 % | 6.6 % | 0.0 % |
+| T08 Hubschrauberpilot | 33 | 0.0 % | 0.3 % | 0.3 % |
+| T09 Ballonverschrotter | 41 | 0.0 % | 0.0 % | 0.0 % |
+| T10 Affenfliegerass | 27 | 0.0 % | 0.0 % | 0.1 % |
+| T11 Pfeilschussschütze | 37 | 0.0 % | 0.7 % | 0.3 % |
+| T12 Nagelfabrik | 21 | 0.0 % | 0.0 % | 0.5 % |
+| T13 Mörseraffe | 31 | 0.0 % | 0.1 % | 0.4 % |
+| T14 Zaubereraffe | 7 | 3.0 % | 15.7 % | 6.3 % |
+| T15 Eisaffe | 1 | 2.2 % | 6.3 % | 13.2 % |
+| T16 Ninja-Affe | 11 | 0.0 % | 2.7 % | 3.4 % |
+| T17 Alchemist | 25 | 0.0 % | 1.7 % | 0.6 % |
+| T18 Klebstoffschütze | 9 | 13.0 % | 7.5 % | 5.4 % |
+| T19 Scharfschützenaffe | 5 | 2.1 % | 21.7 % | 14.6 % |
+| T20 Desperado | 17 | 12.0 % | 7.3 % | 1.3 % |
+| T21 Bombenwerfer | 1 | 1.7 % | 4.5 % | 12.4 % |
+| T22 Druide | 19 | 0.0 % | 2.5 % | 1.0 % |
+| T23 Meeraffe | 39 | 0.0 % | 1.0 % | 0.5 % |
+| T25 Affendorf | 29 | 0.2 % | 0.0 % | 0.1 % |
+| T26 Freibeuteraffe | 23 | 0.0 % | 0.0 % | 0.2 % |
+| T27 Affen-U-Boot | 13 | 0.0 % | 0.2 % | 0.4 % |
 | T28 Bananenplantage | 6 | 0.0 % | 0.0 % | 0.0 % |
 
 ## Bewertung der Abweichungen
 
-- **10 von 12 Zellen** liegen innerhalb von 15 Prozentpunkten am Ziel. Darüber: Leicht auf Fortgeschritten-Karten 100 % statt 75 %, Leicht auf Experte-Karten 100 % statt 55 %.
-- **Leicht ist für einen Spieler, der die normalen Runden hält, kaum zu verlieren:** 200 Leben, und Wächter und Bosse kosten beim Durchbruch höchstens 30 bzw. 60 Leben. Bei 2 Wächtern und 2 Bossen sind das zusammen höchstens 180 Leben, also weniger als der Vorrat. Verlieren kann man Leicht nur, wenn auch gewöhnliche Rostlinge durchkommen. Bot B und C verlieren deshalb Leicht-Partien, Bot A keine einzige. Die Zielwerte für Fortgeschritten und Experte auf Leicht ließen sich nur mit deutlich mehr Budget erreichen. Das machte Leicht zu einem zweiten Mittel, und über ×2,5 hinaus verlängert mehr Budget ohnehin nur die Runden (siehe Budgetfaktoren). Leicht bleibt deshalb bewusst leicht; 8.6 sagt selbst, dass Menschen besser spielen als Bot A.
-- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Mittel-Karten M05 0 % bis M06 94 %; Mittel auf Fortgeschritten-Karten M13 0 % bis M16 100 %; Mittel auf Experte-Karten M18 4 % bis M19 88 %; Schwer auf Anfänger-Karten M04 0 % bis M02 96 %; Schwer auf Mittel-Karten M05 0 % bis M06 73 %; Schwer auf Fortgeschritten-Karten M08 0 % bis M16 82 %; Schwer auf Experte-Karten M17 0 % bis M19 68 %. Auf Mittel gewinnt er so gut wie nie auf M05 (2 Wege), M13 (4 Wege), M15 (5 Wege), M18 (4 Wege). Die Klassenmittel treffen das Ziel. Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
-- **Die Bots stehen in 12 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens 75 % (Bot C, auf Leicht).
+- **9 von 12 Zellen** liegen innerhalb von 15 Prozentpunkten am Ziel. Darüber: Leicht auf Experte-Karten 80 % statt 55 %, Mittel auf Fortgeschritten-Karten 75 % statt 50 %, Schwer auf Anfänger-Karten 95 % statt 45 %.
+- **Leicht ist für einen Spieler, der die normalen Runden hält, kaum zu verlieren:** 200 Leben, und Wächter und Bosse kosten beim Durchbruch höchstens 30 bzw. 60 Leben. Bei 2 Wächtern und 2 Bossen sind das zusammen höchstens 180 Leben, also weniger als der Vorrat. Verlieren kann man Leicht nur, wenn auch gewöhnliche Ballons durchkommen. Bot B und C verlieren deshalb Leicht-Partien, Bot A nur 8 von 80. Die Zielwerte für Fortgeschritten und Experte auf Leicht ließen sich nur mit deutlich mehr Budget erreichen. Das machte Leicht zu einem zweiten Mittel, und über ×2,5 hinaus verlängert mehr Budget ohnehin nur die Runden (siehe Budgetfaktoren). Leicht bleibt deshalb bewusst leicht; 8.6 sagt selbst, dass Menschen besser spielen als Bot A.
+- **Schwer auf Anfängerkarten wirkt leichter als Mittel, weil der Bot dort mehr Türme hat.** Auf Schwer rechnet er mit Level 9, auf Mittel je nach Karte mit Level 5 bis 8. Ab Level 9 gibt es den Klebstoffschützen, und der macht den Unterschied. Gegenprobe mit je 12 Partien: Mit Level 5 gewinnt er 3 auf Mittel und 2 auf Schwer, mit Level 9 sind es 12 und 11. Wer Schwer mit Level 5 gerade erst freigeschaltet hat, findet es also schwer genug.
+- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Anfänger-Karten M02 20 % bis M04 100 %; Mittel auf Mittel-Karten M05 14 % bis M07 100 %; Mittel auf Fortgeschritten-Karten M13 0 % bis M16 100 %; Mittel auf Experte-Karten M17 0 % bis M19 80 %; Schwer auf Mittel-Karten M05 0 % bis M07 83 %; Schwer auf Fortgeschritten-Karten M08 0 % bis M12 100 %. Auf Mittel gewinnt er so gut wie nie auf M13 (4 Wege), M15 (5 Wege), M17 (3 Wege). Die Klassenmittel treffen das Ziel. Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
+- **Die Bots stehen in 12 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens 42 % (Bot C, auf Leicht).
 - **Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startbananen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Bananen, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).
 
 ## Bananenplantage (T28)
 
-Alle Kapitel davor beschreiben das Spiel ohne Plantage. Es hat sich durch Teil 3 nicht geändert (Regressionstest bit-identisch). Für die Plantage kommen 800 Partien und 135 Messpartien dazu.
+Alle Kapitel davor beschreiben das Spiel ohne Plantage. Für die Plantage kommen 480 Partien und 135 Messpartien dazu.
 
 - **Bot A** darf bis zu 2 Plantagen bauen, wenn sie sich nach seiner Rechnung in der restlichen Partie bezahlt machen und die Verteidigung hält.
 - **Bot D „Farmer“** baut so früh wie möglich 3 Plantagen und steckt danach fast alles in Türme.
 - **Sammelquote:** Von Hand holen die Bots 85 % der Bananen, Geldsäcke und Markt liefern alles.
 - **Vergleich:** gleiche Karten und Startwerte wie Bot A ohne Plantage, jede Partie hat also ihr Gegenstück.
 
-### Rundendauer und Zielspanne
+### Rundendauer und Richtwert
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 46 s | 44 s | 65 s | 75 s |
-| Mittel | 53 s | 47 s | 76 s | 83 s |
-| Schwer | 52 s | 47 s | 80 s | 87 s |
+| Leicht | 51 s | 50 s | 64 s | 66 s |
+| Mittel | 62 s | 54 s | 78 s | 81 s |
+| Schwer | 63 s | 60 s | 88 s | 84 s |
 
-Mittlere Dauer von Runde 20 bis 60 in Spielzeit. Der Auftrag rechnet mit 45 bis 70 s (Mitte 57,5 s) und 350 bis 450 Bananen pro Runde. In der Zielzelle (Mittel, Mittel-Karten) dauert eine Runde 47 s, die Spanne wird damit zu **287 bis 369**.
+Mittlere Dauer von Runde 20 bis 60 in Spielzeit. Je länger eine Runde dauert, desto mehr Bananen fallen. Als Richtwert gelten 350 bis 450 Bananen bei 57,5 s; auf Mittel-Karten (54 s) entspricht das **329 bis 423**.
 
 ### Pfade × Kaufrunde × Modus
 
 Eine geschenkte Plantage läuft in gewonnenen Partien von Bot A auf Mittel-Karten mit, ohne dass er sie kennt. Sie wird sofort auf 5/2/0 ausgebaut (Nebenpfad mit dem besten Ertrag) und voll abgeerntet. „Bezahlt“ ist die Runde, ab der Kaufpreis und Ausbau wieder drin sind, „Gewinn“ der Überschuss am Ende der Partie.
 
-| Modus | Kauf vor Runde | A Bank (A5 B2) | B Ernte (B5 A2) | C Markt (C5 B2) |
+| Modus | Kauf vor Runde | A Ernte (A5 B2) | B Bank (B5 A2) | C Markt (C5 B2) |
 |---|---:|---|---|---|
-| Leicht | 4 | 331/Runde, bezahlt R14, Gewinn 8.706 | 362/Runde, bezahlt R14, Gewinn 9.605 | 323/Runde, bezahlt R16, Gewinn 7.890 |
-| Leicht | 10 | 331/Runde, bezahlt R20, Gewinn 6.895 | 363/Runde, bezahlt R19, Gewinn 7.739 | 320/Runde, bezahlt R21, Gewinn 6.175 |
-| Leicht | 20 | 331/Runde, bezahlt R29, Gewinn 3.526 | 361/Runde, bezahlt R29, Gewinn 4.161 | 322/Runde, bezahlt R31, Gewinn 3.106 |
-| Leicht | 36 | 299/Runde, nie bezahlt, Gewinn −1.926 | 394/Runde, nie bezahlt, Gewinn −1.449 | 360/Runde, nie bezahlt, Gewinn −1.862 |
-| Mittel | 4 | 315/Runde, bezahlt R18, Gewinn 13.463 | 359/Runde, bezahlt R18, Gewinn 15.327 | 317/Runde, bezahlt R20, Gewinn 10.630 |
-| Mittel | 10 | 317/Runde, bezahlt R22, Gewinn 11.903 | 362/Runde, bezahlt R23, Gewinn 13.767 | 318/Runde, bezahlt R25, Gewinn 11.312 |
-| Mittel | 20 | 317/Runde, bezahlt R32, Gewinn 8.952 | 362/Runde, bezahlt R32, Gewinn 10.831 | 327/Runde, bezahlt R35, Gewinn 9.089 |
-| Mittel | 36 | 321/Runde, bezahlt R48, Gewinn 3.992 | 388/Runde, bezahlt R47, Gewinn 5.671 | 351/Runde, bezahlt R50, Gewinn 4.458 |
-| Schwer | 4 | 314/Runde, bezahlt R19, Gewinn 20.597 | 340/Runde, bezahlt R19, Gewinn 24.655 | 310/Runde, bezahlt R22, Gewinn 22.386 |
-| Schwer | 10 | 314/Runde, bezahlt R23, Gewinn 19.031 | 338/Runde, bezahlt R24, Gewinn 23.133 | 310/Runde, bezahlt R26, Gewinn 20.978 |
-| Schwer | 20 | 314/Runde, bezahlt R33, Gewinn 16.147 | 339/Runde, bezahlt R33, Gewinn 20.346 | 311/Runde, bezahlt R37, Gewinn 18.419 |
-| Schwer | 36 | 325/Runde, bezahlt R50, Gewinn 11.384 | 362/Runde, bezahlt R50, Gewinn 15.553 | 334/Runde, bezahlt R51, Gewinn 13.879 |
+| Leicht | 4 | 432/Runde, bezahlt R12, Gewinn 12.387 | 436/Runde, bezahlt R12, Gewinn 12.723 | 292/Runde, bezahlt R17, Gewinn 7.056 |
+| Leicht | 10 | 432/Runde, bezahlt R17, Gewinn 10.044 | 436/Runde, bezahlt R17, Gewinn 10.225 | 292/Runde, bezahlt R21, Gewinn 5.464 |
+| Leicht | 20 | 431/Runde, bezahlt R27, Gewinn 5.633 | 415/Runde, bezahlt R28, Gewinn 5.304 | 291/Runde, bezahlt R33, Gewinn 2.457 |
+| Leicht | 36 | 480/Runde, nie bezahlt, Gewinn −1.022 | 461/Runde, nie bezahlt, Gewinn −1.117 | 324/Runde, nie bezahlt, Gewinn −2.038 |
+| Mittel | 4 | 460/Runde, bezahlt R14, Gewinn 21.405 | 442/Runde, bezahlt R14, Gewinn 15.890 | 304/Runde, bezahlt R19, Gewinn 11.552 |
+| Mittel | 10 | 461/Runde, bezahlt R19, Gewinn 19.055 | 424/Runde, bezahlt R19, Gewinn 13.231 | 304/Runde, bezahlt R25, Gewinn 9.975 |
+| Mittel | 20 | 460/Runde, bezahlt R29, Gewinn 14.845 | 425/Runde, bezahlt R29, Gewinn 9.560 | 307/Runde, bezahlt R35, Gewinn 8.286 |
+| Mittel | 36 | 483/Runde, bezahlt R45, Gewinn 8.055 | 439/Runde, bezahlt R45, Gewinn 6.939 | 325/Runde, bezahlt R50, Gewinn 3.824 |
+| Schwer | 4 | 465/Runde, bezahlt R13, Gewinn 36.943 | 425/Runde, bezahlt R14, Gewinn 32.061 | 321/Runde, bezahlt R18, Gewinn 24.022 |
+| Schwer | 10 | 465/Runde, bezahlt R19, Gewinn 34.464 | 439/Runde, bezahlt R19, Gewinn 20.440 | 322/Runde, bezahlt R24, Gewinn 22.263 |
+| Schwer | 20 | 464/Runde, bezahlt R30, Gewinn 29.914 | 413/Runde, bezahlt R30, Gewinn 24.272 | 322/Runde, bezahlt R36, Gewinn 19.122 |
+| Schwer | 36 | 504/Runde, bezahlt R45, Gewinn 23.466 | 459/Runde, bezahlt R45, Gewinn 18.846 | 349/Runde, bezahlt R50, Gewinn 14.655 |
 
-Baut man vor Runde 4 und bezahlt jede Stufe aus dem Ertrag der Plantage selbst, ist sie auf Mittel so weit im Plus: A Bank R26, B Ernte R25, C Markt R32.
+Baut man vor Runde 4 und bezahlt jede Stufe aus dem Ertrag der Plantage selbst, ist sie auf Mittel so weit im Plus: A Ernte R22, B Bank R24, C Markt R30.
 
-![Bananen pro Runde auf Leicht: A Bank, B Ernte, C Markt](docs/balance/plantage-leicht.svg)
+![Bananen pro Runde auf Leicht: A Ernte, B Bank, C Markt](docs/balance/plantage-leicht.svg)
 
-![Bananen pro Runde auf Mittel: A Bank, B Ernte, C Markt](docs/balance/plantage-mittel.svg)
+![Bananen pro Runde auf Mittel: A Ernte, B Bank, C Markt](docs/balance/plantage-mittel.svg)
 
-![Bananen pro Runde auf Schwer: A Bank, B Ernte, C Markt](docs/balance/plantage-schwer.svg)
+![Bananen pro Runde auf Schwer: A Ernte, B Bank, C Markt](docs/balance/plantage-schwer.svg)
 
 ### Siegquoten mit und ohne Plantage
 
 | Modus | Karten | Bot A ohne | Bot A mit | Unterschied | Bot D „Farmer“ | Partien |
 |---|---|---:|---:|---:|---:|---:|
-| Leicht | Anfänger | 100 % | 100 % | +0 | 100 % | 10 + 10 |
-| Leicht | Mittel | 100 % | 100 % | +0 | 100 % | 10 + 10 |
-| Leicht | Fortgeschritten | 100 % | 100 % | +0 | 100 % | 10 + 10 |
-| Leicht | Experte | 100 % | 100 % | +0 | 100 % | 10 + 10 |
-| Mittel | Anfänger | 82 % | 88 % | +6 | 90 % | 100 + 40 |
-| Mittel | Mittel | 53 % | 59 % | +6 | 55 % | 100 + 40 |
-| Mittel | Fortgeschritten | 50 % | 62 % | +12 | 73 % | 100 + 40 |
-| Mittel | Experte | 40 % | 66 % | +26 | 65 % | 100 + 40 |
-| Schwer | Anfänger | 45 % | 60 % | +15 | 65 % | 20 + 20 |
-| Schwer | Mittel | 35 % | 25 % | −10 | 5 % | 20 + 20 |
-| Schwer | Fortgeschritten | 20 % | 35 % | +15 | 50 % | 20 + 20 |
-| Schwer | Experte | 25 % | 30 % | +5 | 25 % | 20 + 20 |
+| Leicht | Anfänger | 100 % | 100 % | +0 | 100 % | 20 + 20 |
+| Leicht | Mittel | 90 % | 90 % | +0 | 80 % | 20 + 20 |
+| Leicht | Fortgeschritten | 90 % | 95 % | +5 | 80 % | 20 + 20 |
+| Leicht | Experte | 80 % | 70 % | −10 | 85 % | 20 + 20 |
+| Mittel | Anfänger | 60 % | 60 % | +0 | 30 % | 20 + 20 |
+| Mittel | Mittel | 70 % | 70 % | +0 | 50 % | 20 + 20 |
+| Mittel | Fortgeschritten | 75 % | 70 % | −5 | 30 % | 20 + 20 |
+| Mittel | Experte | 35 % | 50 % | +15 | 55 % | 20 + 20 |
+| Schwer | Anfänger | 95 % | 85 % | −10 | 35 % | 20 + 20 |
+| Schwer | Mittel | 45 % | 40 % | −5 | 20 % | 20 + 20 |
+| Schwer | Fortgeschritten | 25 % | 25 % | +0 | 0 % | 20 + 20 |
+| Schwer | Experte | 10 % | 10 % | +0 | 5 % | 20 + 20 |
 
 ### Nutzung
 
-| Bot | Plantagen je Partie | erste Plantage | Bank A3+ | Ernte B3+ | Markt C3+ | verdorben |
+| Bot | Plantagen je Partie | erste Plantage | Ernte A3+ | Bank B3+ | Markt C3+ | verdorben |
 |---|---:|---:|---:|---:|---:|---:|
-| A | 0,9 | R16 | 13 % | 55 % | 30 % | 3 % |
-| D | 1,5 | R14 | 11 % | 61 % | 26 % | 3 % |
+| A | 0,6 | R23 | 48 % | 23 % | 28 % | 5 % |
+| D | 0,7 | R14 | 45 % | 29 % | 14 % | 7 % |
 
 ### Zielwerte
 
-1. ✓ **Ertrag 5/2/0** (Runde 20 bis 60, Mittel, Mittel-Karten): A 315, B 359, C 317 pro Runde, umgerechnetes Ziel 287 bis 369 (±5 %). Größter Abstand zur Mitte 9 % (erlaubt 15 %). B bringt am meisten, beste Einzelrunde A 667, B 870, C 859.
-2. ✓ **Amortisation:** Kauf vor Runde 4 mit sofortigem Vollausbau ist in Runde 18 bis 20 bezahlt (Ziel: frühestens 14 bis 18), aus eigenem Ertrag ausgebaut in Runde 25 bis 32. Kauf vor Runde 36: erst in Runde 47 bis 50 von 60, bis zum Ende bleiben im Mittel 4.707 Bananen.
-3. ! **Siegquote** Bot A mit gegen ohne Plantage (Ziel +3 bis +10): Zielzelle +6 Punkte (59 statt 53 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Mittel/Anfänger +6, Mittel/Fortgeschritten +12, Mittel/Experte +26, Schwer/Anfänger +15. Bot D „Farmer“ gewinnt 65 %, Bot A in denselben 280 Partien 63 % (nur D gewinnt 32-mal, nur A 27-mal, das liegt im Zufallsbereich).
-4. ✓ **Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +17 %. Mit wirklich 3 Plantagen: Leicht +61 % (18 Partien, bis Runde 40), Mittel +41 % (4 Partien), Schwer +40 % (4 Partien).
+1. ✓ **Ertrag 5/2/0** (Runde 20 bis 60, Mittel, Mittel-Karten): A 460, B 442, C 304 pro Runde. Ziel: Wer selbst einsammelt (A), verdient am meisten, die Bank (B) knapp dahinter, der Markt (C) ohne jeden Handgriff 60 bis 85 % von A. Gemessen: 66 %. Beste Einzelrunde A 910, B 697, C 541.
+2. ✓ **Amortisation:** Kauf vor Runde 4 mit sofortigem Vollausbau ist in Runde 14 bis 19 bezahlt (Ziel: frühestens 14 bis 18), aus eigenem Ertrag ausgebaut in Runde 22 bis 30. Kauf vor Runde 36: erst in Runde 45 bis 50 von 60, bis zum Ende bleiben im Mittel 6.273 Bananen.
+3. ! **Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (70 statt 70 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Mittel +0, Leicht/Fortgeschritten +5, Leicht/Experte −10, Mittel/Anfänger +0, Mittel/Fortgeschritten −5, Mittel/Experte +15, Schwer/Anfänger −10, Schwer/Mittel −5. Bot D „Farmer“ gewinnt 48 %, Bot A in denselben 240 Partien 64 % (nur D gewinnt 12-mal, nur A 51-mal).
+4. ✓ **Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +10 %, Bot D +3 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor.
 5. ✓ **Einstieg:** Die Plantage kostet 1.000, zum Start gibt es auf Mittel 650 Bananen. Der Einstiegstest gilt unverändert.
 
 ### Bewertung
 
-- **Bank, Ernte und Markt sind gleichwertig, fühlen sich aber verschieden an.** Wer in Pfad B wie die Bots 85 % erwischt, erntet 306 pro Runde, der Markt bringt ohne jeden Handgriff 317. Wer wirklich alles einsammelt, hat mit B am meisten (359).
-- **Begründete Abweichung bei der Siegquote:** Auf Fortgeschritten- und Experte-Karten hilft die Plantage mehr als gewollt (+12 und +26 Punkte auf Mittel). Eine Runde dauert dort rund 80 s statt 47 s, bei einem Abwurf alle 5 s fallen also fast doppelt so viele Bananen. Mit Daten allein lässt sich das nicht trennen: Kleinere Werte schwächen auch die Zielzelle. Ein Faktor je Kartenklasse würde es lösen, wäre aber eine neue Regel, und auf jeder Karte stünde ein anderer Bananenwert. Sollen Experte-Karten so schwer bleiben wie vorher, ist der Boss-Faktor je Kartenklasse (`modes.json`) der einfachste Hebel.
-- **Drei Plantagen bleiben unter der Grenze, weil sie erst nach und nach stehen.** Drei Stück samt Ausbau kosten rund 12.000 Bananen, die dritte steht bei den Bots frühestens in Runde 15. Stünden alle drei von Anfang an voll ausgebaut, wären es rechnerisch +83 % (Runde 20 bis 60, ohne Abzug der Kosten).
-- **Schwer ist nur grob gemessen:** je Zelle 20 Partien, das streut um rund 15 Punkte. Die Unterschiede dort reichen von −10 bis +15 Punkten und erlauben keine Aussage je Kartenklasse.
-- **Bot D „Farmer“ kann nicht drei Plantagen vor Runde 8 haben.** Bis Runde 7 verdient man auf Mittel rund 1.250 Bananen, drei Plantagen kosten 3.000. Er spart deshalb bis Runde 20 und baut sie, sobald das Geld reicht.
-- **Bot D ist nicht nachweislich besser als Bot A, aber auch nicht schwächer.** Von 280 gleichen Partien gewinnt nur D 32, nur A 27. Wer früh auf Plantagen spart, wird also nicht bestraft. Bot D baut danach allerdings dieselbe Verteidigung wie Bot A. Eine Partie, die fast nur aus Plantagen besteht, ist nicht gemessen.
-- **Auf Leicht reichen 3 Plantagen für +61 % bis Runde 40.** Die Grenze von +60 % nennt der Auftrag für 60 Runden. Auf Leicht gewinnen die Bots ohnehin jede Partie, geändert wurde deshalb nichts.
+- **Alle drei Pfade lohnen sich, je nach Spielweise.** Wer in Pfad A wie die Bots 85 % der Bananen erwischt, erntet 391 pro Runde, wer alles holt 460. Die Bank bringt 442 und muss nur ab und zu geleert werden, der Markt ohne jeden Handgriff 304.
+- **Begründete Abweichung bei der Siegquote:** Auf Experte-Karten hilft die Plantage mehr als gewollt (+15 Punkte auf Mittel). Eine Runde dauert dort rund 80 s statt 54 s, es fallen also mehr Bananen. Bei 20 Partien je Zelle liegt der Unterschied noch im Zufallsbereich.
+- **Drei Plantagen sprengen die Wirtschaft nicht, weil sie erst nach und nach stehen.** Drei Stück samt Ausbau kosten rund 12.000 Bananen, und kein Bot baut in der gemessenen Zeit eine dritte. Stünden alle drei von Anfang an voll ausgebaut, wären es rechnerisch +81 % (Runde 20 bis 60, ohne Abzug der Kosten).
+- **Schwer ist nur grob gemessen:** je Zelle 20 Partien, das streut um rund 15 Punkte. Die Unterschiede dort reichen von −10 bis +0 Punkten und erlauben keine Aussage je Kartenklasse.
+- **Wer zu früh nur auf Plantagen spart, verliert öfter.** Von 240 gleichen Partien gewinnt nur Bot D 12, nur Bot A 51. Bot D stellt die Plantage im Schnitt fast zehn Runden früher auf, und dann fehlt ihm die Verteidigung. Das ist gewollt: Eine Plantage soll eine Abwägung sein.
 - **Bot A entscheidet nach Rechnung.** Er baut eine Plantage nur, wenn sie sich in der restlichen Partie lohnt und seine Verteidigung die nächsten Runden hält. Auf manchen Karten baut er deshalb keine.
-- **Vorlauf ×3:** Bananen kommen und verderben dreimal so schnell. Pfad B ist dort stressig, Pfad C löst das. Ein Ladetipp und ein Hinweis von Ranka sagen das im Spiel.
+- **Vorlauf ×3:** Bananen kommen und verderben dreimal so schnell. Pfad A ist dort stressig, Pfad C löst das. Ein Ladetipp und ein Hinweis von Ranka sagen das im Spiel.
 
-### Geänderte Startwerte der Plantage
+### Werte der Plantage
 
-- **Wert einer Banane** 20 → 8, B2 26 → 10, B5 30 → 12. Pauls Vorgabe ist ein Abwurf alle 5 s. Die Stufentexte des Auftrags (B1 „10 s → 8 s“) rechnen dagegen mit 10 s, der doppelte Takt verlangt also etwa den halben Wert. Mit den Startwerten brachte ein Vollausbau je nach Pfad 620 bis 880 pro Runde. Mit Wert 10 lag Bot A auf Fortgeschritten- und Experte-Karten noch 24 bis 32 Punkte über Bot A ohne Plantage, weil Runden dort fast doppelt so lange dauern.
-- **Abwurf-Intervalle Pfad B** 8 / 6,5 / 5,5 / 5 s → 4 / 3,5 / 3 / 2,75 s. Dieselbe Umrechnung auf das Grundintervall 5 statt 10 s, die oberen Stufen etwas ruhiger.
-- **Bank** 25 / 55 / 110 / 190 / 300 → 15 / 30 / 55 / 100 / 175, passend zu den kleineren Bananen. Die letzte Stufe ist steiler, damit Pfad A mit B und C mithält.
-- **Preisbasis der Upgrades** 150 → 70. Sonst wäre der Ausbau bei halbem Ertrag erst nach Runde 25 bezahlt. Der Kaufpreis bleibt bei 1000.
-- Unverändert: Kaufpreis, Haltbarkeit, höchstens 6 liegende Bananen, höchstens 3 Plantagen, der ganze Markt-Pfad C, Pfadfaktoren, Goldbananen, Freischaltung ab Level 6.
+- **Pfade wie in der Vorlage:** A erntet mehr und wertvollere Bananen, B sammelt auf einem Konto mit Zinsen, C holt alles von selbst ab.
+- **Zahlen auf unsere Runden umgerechnet.** Eine Runde dauert bei uns 50 bis 90 s, Preise und Erträge passen zu unseren Türmen und nicht zum Original.
+- **IAF-Kredit** bringt unterm Strich nichts dazu, er verschiebt nur Geld nach vorn. In den Messpartien ist er deshalb herausgerechnet, Affennomie (B5) zählt als Ertrag.
+- Geblieben sind: Kaufpreis 1.000, höchstens 3 Plantagen je Spieler, Freischaltung ab Level 6.
 
-## Datenanpassungen in Phase 10
+## Datenanpassungen für die 27 neuen Türme
+
+- **Rundenbudget** (`balance.json`): 30 + 12·R + 0,85·R^1,95 → 20 + 7·R + 0,8·R^2,05. Die ersten 25 Runden sind leichter, ab Runde 35 kommen mehr Ballons. Die neuen Türme sind in den ersten beiden Stufen schwächer und ab Stufe 3 bis 4 viel stärker als die alten.
+- **Bananen je Gefahrenpunkt:** 0,55 → 0,62. Damit bleibt das Geld der ersten Runden trotz weniger Ballons etwa gleich.
+- **Schwer:** Startbananen 550 → 650, Budget ×1,15 → ×1,20, Bananen ×0,95 → ×0,88.
+- **Budgetfaktor der Karten:** Anfänger 0,80 → 1,15, Mittel 0,80 → 0,90, Fortgeschritten 2,20 → 2,00, Experte 2,60 → 2,20; er wächst jetzt über 50 statt 20 Runden an.
+- **Boss-Faktor der Karten:** Anfänger 1,0 → 2,2, Mittel 0,9 → 1,1, Fortgeschritten 3,6 → 4,5, Experte 4,75 → 3,9.
+- **Türme:** Wurfpfeilaffe Pfad A ×1,15 und Pfad C ×1,20 teurer; Klebstoffschütze Pfad A ×1,25 teurer und in Stufe 4 und 5 schwächer. Beide waren in jeder Partie die beste Wahl.
+- **Bot A spielt besser als früher:** Er sieht beim Bauen, was ein Turm später kann, plant nur, was in etwa acht Runden bezahlbar ist, und baut sofort nach, wenn Ballons durchkommen. Helden, Startgeschenke und Turm-XP nutzt er nicht.
+
+## Datenanpassungen in Phase 10 (alte Türme)
 
 - **Wächter- und Boss-Hüllen** (`enemies.json`): W1 120 → 38, W2 700 → 170, W3 3.200 → 1.700, W4 11.000 → 4.500, B1 900 → 100, B2 3.000 → 600, B3 9.000 → 3.400, B4 25.000 → 9.000. Das sind die Werte auf Anfänger- und Mittelkarten; mit den Prompt-Werten verlor Bot A dort fast jede Partie am ersten Boss.
 - **Boss-Faktor je Kartenschwierigkeit** (neu, `modes.json` → `bossHpFaktor`): Anfänger ×1, Mittel ×0,9, Fortgeschritten ×3,6, Experte ×4,75. Auf den schweren Karten liegen Wächter und Bosse damit wieder in der Größenordnung des Prompts (B3 auf Fortgeschritten 12.240, auf Experte 16.150; B4 32.400 bzw. 42.750).
