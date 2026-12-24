@@ -1,0 +1,351 @@
+{
+  "id": "M01",
+  "name": "Wurzelpfad",
+  "thema": "Dschungel",
+  "stil": "dschungel",
+  "schwierigkeit": "anfaenger",
+  "level": 1,
+  "beschreibung": "Ein einfacher, breiter Weg in sanften Kurven durch ein Blätterdach. Hier schweben die ersten Ballons heran. Ideal zum Lernen.",
+  "rankaSatz": "Hier habe ich meine erste Schleuder gebaut. Die Kurven sind deine Freunde!",
+  "besonderheit": "Keine. Im ersten Spiel gibt Ranka hier Tipps.",
+  "palette": {
+    "boden": "#2FBF71",
+    "bodenDunkel": "#1B7F4C",
+    "moos": "#8BD450",
+    "weg": "#E8C98F",
+    "wegRand": "#C79B5C",
+    "akzent": "#E0863C",
+    "erde": "#A9714B"
+  },
+  "herzbaum": [26.6, 9.6],
+  "wege": [
+    {
+      "id": "w1",
+      "punkte": [
+        [-1.2, 4],
+        [6, 4],
+        [13, 4],
+        [19, 4],
+        [21.4, 4.8],
+        [22.4, 6.3],
+        [21.4, 7.8],
+        [19, 8.6],
+        [13, 8.6],
+        [10.2, 8.6],
+        [7.8, 9.4],
+        [6.8, 10.9],
+        [7.8, 12.4],
+        [10.2, 13.2],
+        [16, 13.2],
+        [21.6, 13.2],
+        [24.8, 12.2],
+        [26.6, 9.6]
+      ]
+    }
+  ],
+  "wasser": [],
+  "hindernisse": [
+    {
+      "id": "h1",
+      "typ": "wurzelknoten",
+      "name": "Wurzelknoten",
+      "position": [18.5, 6],
+      "radius": 0.85,
+      "preis": 400
+    },
+    {
+      "id": "h2",
+      "typ": "wurzelknoten",
+      "name": "Wurzelknoten",
+      "position": [10.5, 10.5],
+      "radius": 0.85,
+      "preis": 400
+    },
+    {
+      "id": "h3",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [12.8, 10.8],
+      "radius": 0.62,
+      "preis": 300
+    },
+    {
+      "id": "h4",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [13.5, 7.1],
+      "radius": 0.62,
+      "preis": 250
+    },
+    {
+      "id": "h5",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [18.4, 15.8],
+      "radius": 0.62,
+      "preis": 200
+    },
+    {
+      "id": "h6",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [14, 15.2],
+      "radius": 0.62,
+      "preis": 200
+    },
+    {
+      "id": "h7",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [16.2, 10.4],
+      "radius": 0.62,
+      "preis": 150
+    },
+    {
+      "id": "h8",
+      "typ": "stumpf",
+      "name": "Baumstumpf",
+      "position": [25.1, 14.8],
+      "radius": 0.62,
+      "preis": 100
+    }
+  ],
+  "deko": [
+    {
+      "typ": "baum",
+      "position": [27.4, 13.6],
+      "groesse": 1.04,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [23.5, 16.7],
+      "groesse": 1.1,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [3.5, 10.9],
+      "groesse": 1.15,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [31, 6.6],
+      "groesse": 1,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [18.5, 0.8],
+      "groesse": 1.23,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [27.3, 1.1],
+      "groesse": 1.14,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [28.8, 17.3],
+      "groesse": 1.28,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [25.9, 5.5],
+      "groesse": 1.15,
+      "kollision": true
+    },
+    {
+      "typ": "baum",
+      "position": [25.1, 3],
+      "groesse": 1.24,
+      "kollision": true
+    },
+    {
+      "typ": "busch",
+      "position": [14.4, 10.9],
+      "groesse": 0.96,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [27.2, 5.9],
+      "groesse": 0.86,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [13.7, 1.9],
+      "groesse": 0.84,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [15.2, 7.5],
+      "groesse": 0.81,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [0.3, 2.1],
+      "groesse": 0.95,
+      "kollision": false
+    },
+    {
+      "typ": "busch",
+      "position": [31.2, 2.9],
+      "groesse": 0.74,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [5.6, 16.4],
+      "groesse": 0.69,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [3, 1.9],
+      "groesse": 0.66,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [20.7, 6.3],
+      "groesse": 0.78,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [9, 10.6],
+      "groesse": 0.78,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [30.2, 9.3],
+      "groesse": 0.61,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [29.6, 16],
+      "groesse": 0.67,
+      "kollision": false
+    },
+    {
+      "typ": "farn",
+      "position": [11.5, 5.4],
+      "groesse": 0.57,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [1.2, 2.6],
+      "groesse": 0.46,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [14.4, 6.1],
+      "groesse": 0.5,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [20.6, 7.1],
+      "groesse": 0.47,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [5.1, 7.9],
+      "groesse": 0.4,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [30, 16.2],
+      "groesse": 0.45,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [7.3, 0.6],
+      "groesse": 0.43,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [23.3, 2],
+      "groesse": 0.35,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [5.9, 2.2],
+      "groesse": 0.46,
+      "kollision": false
+    },
+    {
+      "typ": "blume",
+      "position": [31.4, 17.4],
+      "groesse": 0.48,
+      "kollision": false
+    },
+    {
+      "typ": "stein",
+      "position": [28.8, 12.1],
+      "groesse": 0.81,
+      "kollision": true
+    },
+    {
+      "typ": "stein",
+      "position": [27.7, 15],
+      "groesse": 0.78,
+      "kollision": true
+    },
+    {
+      "typ": "stein",
+      "position": [0.9, 1.3],
+      "groesse": 0.6,
+      "kollision": true
+    },
+    {
+      "typ": "pilz",
+      "position": [8.1, 10.8],
+      "groesse": 0.37,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [14.5, 9.8],
+      "groesse": 0.42,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [23.4, 4.6],
+      "groesse": 0.4,
+      "kollision": false
+    },
+    {
+      "typ": "pilz",
+      "position": [18.6, 2.9],
+      "groesse": 0.46,
+      "kollision": false
+    }
+  ],
+  "karteneffekte": [],
+  "musik": {
+    "bpm": 96,
+    "skala": "C-Dur-Pentatonik",
+    "akkorde": ["C", "Am", "F", "G"],
+    "instrumente": ["marimba", "kalimba", "bass", "shaker"],
+    "stimmung": "freundlich, verspielt"
+  }
+}

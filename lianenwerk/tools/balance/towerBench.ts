@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { Game } from "../../packages/sim/src/game";
 import type { Content } from "../../packages/sim/src/content";
 import { canUpgradePath } from "../../packages/sim/src/balance";
-import type { PathId, TowerDef } from "../../packages/sim/src/types";
+import type { MapDef, PathId, TowerDef } from "../../packages/sim/src/types";
 import { pickSpots } from "./placement";
 
 export const BENCH_SECONDS = 30;
@@ -27,8 +27,20 @@ export function comboKey(levels: Record<PathId, number> | number[]): string {
   return Array.isArray(levels) ? levels.join("") : `${levels.A}${levels.B}${levels.C}`;
 }
 
-/** Messkarte je Platzierungsart. */
-export function benchMap(def: TowerDef): string { return def.platzierung === "wasser" ? "M06" : "M01"; }
+/**
+ * Feste Messstrecken je Platzierungsart: Stand der Karten M01 und M06 vom 24.12.2026. Sie hängen bewusst nicht an den
+ * Spielkarten, sonst würde eine neue Strecke dort die Kaufentscheidungen der Bots auf allen Karten verschieben.
+ */
+const strecke = (n: string) => JSON.parse(readFileSync(new URL(`./messstrecken/${n}.json`, import.meta.url), "utf8")) as MapDef;
+const STRECKEN = { land: strecke("land"), wasser: strecke("wasser") };
+export function benchMap(def: TowerDef): string { return STRECKEN[def.platzierung === "wasser" ? "wasser" : "land"].id; }
+const mess = new WeakMap<Content, Content>();
+/** Inhalte mit den Messstrecken anstelle der Spielkarten. */
+export function benchContent(c: Content): Content {
+  let m = mess.get(c);
+  if (!m) mess.set(c, (m = { ...c, map: new Map([...c.map, ...Object.values(STRECKEN).map((d) => [d.id, d] as const)]) }));
+  return m;
+}
 
 export interface BenchResult {
   tower: string; combo: string; dps: number; x: number; y: number; range: number;
@@ -56,7 +68,7 @@ export function benchTower(c: Content, towerId: string, combo: [number, number, 
 
 function benchScenario(c: Content, towerId: string, combo: [number, number, number], sc: { hp: number; every: number; pulk: number; pulkEvery: number }): BenchResult {
   const def = c.tower.get(towerId)!;
-  const g = new Game(c, { mapId: benchMap(def), modeId: "mittel", runSeed: 99, players: [{ id: "b", name: "Bank", farbe: "#fff" }] });
+  const g = new Game(benchContent(c), { mapId: benchMap(def), modeId: "mittel", runSeed: 99, players: [{ id: "b", name: "Bank", farbe: "#fff" }] });
   g.players[0].kerne = 1e9;
   g.lives = 1e15; // durchlaufende Mess-Rostlinge dürfen die Partie nicht beenden
   const spot = pickSpots(g, def, 1)[0];
@@ -129,7 +141,7 @@ export function pathLenInRange(g: Game, x: number, y: number, r: number): number
 /** Prüfsumme der Daten, von denen die Messung abhängt (Cache-Schlüssel). */
 export function benchHash(root: string): string {
   const h = createHash("sha1");
-  for (const f of ["tools/balance/towerBench.ts", "tools/balance/powerTable.ts", "data/balance.json", "data/enemies.json", "data/maps/M01.json", "data/maps/M06.json"]) h.update(readFileSync(root + "/" + f));
+  for (const f of ["tools/balance/towerBench.ts", "tools/balance/powerTable.ts", "data/balance.json", "data/enemies.json", "tools/balance/messstrecken/land.json", "tools/balance/messstrecken/wasser.json"]) h.update(readFileSync(root + "/" + f));
   for (const f of ["packages/sim/src/towerAI.ts", "packages/sim/src/combat.ts", "packages/sim/src/projectiles.ts", "packages/sim/src/towerStats.ts"]) h.update(readFileSync(root + "/" + f));
   // Die Plantage kämpft nicht, und die Gruppe eines Turms ist reine Anzeige: beides soll keine neue Messung aller Türme auslösen
   const tuerme = JSON.parse(readFileSync(root + "/data/towers.json", "utf8")) as { tuerme: { kategorie?: string; angriff: { spezial?: { plantage?: unknown } } }[] };

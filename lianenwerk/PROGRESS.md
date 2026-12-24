@@ -443,3 +443,9 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - [x] Keine Namen, Figuren, Grafiken, Töne, Layouts oder Texte aus bestehenden Spielen: Protokoll in `DECISIONS.md`, Test `tests/originality.test.ts`.
 - [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`.
 - [x] Platz für Impressum und Datenschutz, Betreiber-Variablen wirken: Test (Betreiberfelder), UI (Info-Bildschirm).
+
+## Neuer Karten-Look (Entwurf, wartet auf Rückmeldung)
+
+- 2026-12-24: Vier Beispielkarten im neuen, gemalten Stil: M01 Steinweg-Wiese, M02 Riesenstumpf, M04 Kaktusstadt, M09 Mondsee. Dazu neuer Herzbaum und Pfeile an Eingang und Ziel auf allen Karten.
+- Die Namen und Strecken dieser vier Karten weiter oben (Phase 4) sind damit überholt.
+- Offen: die übrigen 16 Karten, sobald die Beispiele freigegeben sind.

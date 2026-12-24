@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-24T17:34:05.413Z",
+  "aktualisiert": "2026-12-24T19:13:45.617Z",
   "phasen": [
     {
       "id": 1,
@@ -820,6 +820,10 @@
       "zeit": "2026-12-24T17:34:05.413Z",
       "text": "Freigabe erteilt: Die 27 neuen Affentürme sind live",
       "commit": "42a9416"
+    },
+    {
+      "zeit": "2026-12-24T19:13:45.617Z",
+      "text": "Entwurf: vier Karten im neuen gemalten Look (Steinweg-Wiese, Riesenstumpf, Kaktusstadt, Mondsee)"
     }
   ]
 }

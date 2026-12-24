@@ -862,3 +862,4 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Abweichung vom Masterprompt:** M04 hat Wasser (Tank), keine Weiche und 7 statt 10 Hindernisse. Kleine Gewässer bis 14 Zellen brauchen nur einen Wasserplatz.
 - **Abstand zum Ufer:** Auf den gemalten Karten halten Türme und Boote 0,3 Zellen Abstand zur Wasserkante. Sonst stünden Affen mit den Füßen im See. Die alten Karten rechnen unverändert (Vergleich: 7 von 8 Partien, die Spur auf M19 und die Koop-Partie bitgleich; neu sind nur M01 und M04).
 - **Prüfwerkzeuge:** Die Zeichenfläche ist größer als das Spielfeld. Wo das Feld liegt, steht in `data-feld` der oberen Ebene; `cellToClient` rechnet damit.
+- **Feste Messstrecken:** Die Turmkraft für die Bots wird nicht mehr auf den Spielkarten M01/M06 gemessen, sondern auf deren Stand vom 24.12.2026 (`tools/balance/messstrecken/`). Die neue Strecke von M01 hatte sonst die Käufe der Bots auf allen Karten verschoben, auch auf unveränderten.
