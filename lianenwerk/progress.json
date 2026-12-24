@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-24T19:13:45.617Z",
+  "aktualisiert": "2026-12-24T21:57:49.801Z",
   "phasen": [
     {
       "id": 1,
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 613,
-    "gesamt": 613,
-    "stand": "2026-12-24T16:14:00.151Z"
+    "gruen": 617,
+    "gesamt": 617,
+    "stand": "2026-12-24T21:57:49.801Z"
   },
   "ziellinie": [
     {
@@ -824,6 +824,11 @@
     {
       "zeit": "2026-12-24T19:13:45.617Z",
       "text": "Entwurf: vier Karten im neuen gemalten Look (Steinweg-Wiese, Riesenstumpf, Kaktusstadt, Mondsee)"
+    },
+    {
+      "zeit": "2026-12-24T21:57:49.763Z",
+      "text": "Alle 20 Karten im neuen, gemalten Stil fertig und geprüft (Freigabe zum Veröffentlichen steht aus)",
+      "commit": "bdbf868"
     }
   ]
 }

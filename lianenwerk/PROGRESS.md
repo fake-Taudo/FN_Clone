@@ -451,3 +451,5 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Jede Karte hat eine eigene Szene in `packages/client/src/render/map/szene/` mit großem Blickfang, eigenen Hindernissen und zwei bis vier ruhigen Bewegungen.
 - Der alte Kartenlook ist entfernt: Boden-, Weg-, Deko- und Hinderniszeichner und die alten Kartenbeschreibungen in `tools/mapgen`.
 - Namen, Strecken und Darstellung weiter oben (Phase 4) sind damit überholt.
+- Geprüft am 2026-12-24: 617 Unit-Tests, Abnahme der Oberfläche 293 von 293 und Leistung 5 von 5, Bedienung 27 von 27, Spieltest 16 von 16. Alle 20 Karten bestehen `validate:maps`. Mit den alten Kartendateien ist die Simulation bitgleich.
+- Leistung im Testbrowser mit vierfach gebremstem Prozessor: 3 bis 6 ms Skript je Bild auf M05, M07, M15 und M18 in der Bauphase. Das Malen einer Karte beim Laden blockiert dort 1,6 bis 5,3 s. Auf echtem iPad und iPhone ist das noch nicht gemessen.

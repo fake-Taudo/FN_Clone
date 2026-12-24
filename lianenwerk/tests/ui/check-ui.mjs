@@ -80,7 +80,7 @@ const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", vo
 /** Stand, auf dem die 27 neuen Türme und ihre Balance festgelegt wurden (siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen. */
 const STAND_TUERME = "a910560";
 /** Stand, auf dem alle 20 gemalten Karten und ihre Strecken festgelegt wurden. */
-const STAND_KARTEN = "fe2c2de";
+const STAND_KARTEN = "bdbf868";
 
 function gitVergleich(pruefe) {
   // Ballons und Musik sind seit Teil 3 unverändert (Musik bis auf Titel). Türme, Fähigkeiten, Modi, Wirtschaft und später
