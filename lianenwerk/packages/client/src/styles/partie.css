@@ -21,7 +21,11 @@
 @keyframes hop { 30% { transform: translateY(-4px) scale(1.08); } }
 @keyframes hurt { 0%, 100% { transform: none; background: var(--c-panel); } 20% { transform: translateX(-4px) scale(1.06); background: #ffb3bd; } 40% { transform: translateX(4px); background: #ffb3bd; } 60% { transform: translateX(-2px); } }
 @keyframes beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12); } }
-.lives-shield { font-weight: 700; color: #0D4A78; background: #d6efff; border: var(--linie-s); border-radius: 999px; padding: 0 6px; font-size: var(--t-s); }
+.kredit { font-weight: 700; color: #7A1E12; background: #FFE0D6; border: var(--linie-s); border-radius: 999px; padding: 0 6px; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.bb-item.gratis .bb-price { background: linear-gradient(#8BE36A, #3FA832); color: #fff; }
+.tf-konto { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: var(--t-s); font-weight: 600; } .tf-stand { font-variant-numeric: tabular-nums; }
+.tf-balken { grid-column: 1 / -1; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(40,18,4,.6); border: 2px solid var(--c-outline); } .tf-balken i { display: block; height: 100%; background: linear-gradient(#FFE27A, #F0A91E); transform-origin: left; transition: transform .3s; }
+.tf-sack[aria-disabled="true"] { opacity: .6; }
 
 /* Rundenband: Rinde-Schild in Blattform (zwei runde, zwei spitze Ecken) */
 .hud-mitte { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; width: min(560px, calc(100% - 24px)); pointer-events: none; }

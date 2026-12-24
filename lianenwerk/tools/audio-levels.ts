@@ -2,7 +2,7 @@
 // im OfflineAudioContext von Chromium, misst Spitzenpegel bzw. Kurzzeit-Effektivwert und vergleicht mit den
 // Zielpegeln aus packages/client/src/audio/mix.ts. Danach ein Stresstest über die ganze Kette (Busse, Hall,
 // Kompressor, Limiter): Kampfmusik im Boss-Modus plus 120 Effekte in 3 s dürfen nie übersteuern.
-// Zuletzt die Unterscheidbarkeit der 28 Turmklänge und 3 Heldenklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
+// Zuletzt die Unterscheidbarkeit der 27 Turmklänge und 3 Heldenklänge (19.2): Merkmalsvektoren aus Spektrum und Hüllkurve,
 // jeder Klang muss trotz Zufallsvariation näher an sich selbst liegen als an jedem anderen Turm.
 //
 // Aufruf: npm run audio:pegel             prüfen (Fehler, wenn eine Korrektur um mehr als 1 dB abweicht)
@@ -219,7 +219,7 @@ async function towerVoicesInPage(): Promise<Voice[]> {
 }
 
 /**
- * Unterscheidbarkeit (Abnahme 19.2 „28 Turmklänge unterscheidbar“): Jede Aufnahme muss der eigenen
+ * Unterscheidbarkeit (Abnahme 19.2 „27 Turmklänge unterscheidbar“): Jede Aufnahme muss der eigenen
  * Zufallsvariation näher liegen als jeder Aufnahme eines anderen Turms. Gibt die knappsten Fälle zurück.
  */
 function checkTowerVoices(voices: Voice[]): { towers: number; worst: { id: string; other: string; ratio: number }[] } {

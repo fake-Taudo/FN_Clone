@@ -80,6 +80,5 @@ describe("Snapshot (Phase 2)", () => {
     expect(mv.targetModes).toEqual(["vorn", "nah", "verstreut"]);
     expect(ov.targetModes).toContain("manuell");
     expect(ov.aimAt).toEqual([12, 9]);
-    expect(s.hud.heartShield).toBe(0);
   });
 });

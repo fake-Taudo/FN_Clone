@@ -19,7 +19,7 @@ const g = (t: string, s: string) => `<g transform="${t}">${s}</g>`;
 export const KNOPF = {
   affen: () => rundknopf(g("translate(98 100) scale(.84)", affenKopf("T01")), "#2F97EA"),
   helden: () => rundknopf(g("translate(100 100) scale(.76)", affenKopf("H01")), "#2F97EA"),
-  zusammen: () => rundknopf(g("translate(142 92) scale(.55)", affenKopf("T02")) + g("translate(66 104) scale(.64)", affenKopf("T05")), "#2F97EA"),
+  zusammen: () => rundknopf(g("translate(142 92) scale(.55)", affenKopf("T16")) + g("translate(66 104) scale(.64)", affenKopf("T05")), "#2F97EA"),
   werkbuch: () => rundknopf(g("translate(100 96) rotate(7) scale(1.36) translate(-50 -50)", symbolInhalt("buch")), "#2F97EA"),
   spielen: () => rundknopf(g("translate(106 100) scale(1.02) translate(-50 -50)", symbolInhalt("spielen")), "#43B02A", { frei: false }),
   einstellungen: () => rundknopf(g("translate(100 100) scale(1.5) translate(-50 -50)", symbolInhalt("zahnradgrau")), "#2F97EA"),

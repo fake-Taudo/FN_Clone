@@ -32,7 +32,7 @@ describe("XP und Level (11.2)", () => {
     expect(r.nachher).toEqual({ level: 5, xp: 10, meister: 0 });
     expect(r.schritte.map((s) => s.level)).toEqual([2, 3, 4, 5]);
     const ids = r.schritte.flatMap((s) => s.unlocks.map((u) => u.id));
-    expect(ids).toEqual(["M03", "T05", "M04", "T20", "schwer"]);
+    expect(ids).toEqual(["M03", "T03", "M04", "T19", "schwer"]);
   });
 
   it("geht nach Level 50 in Meisterstufen über", () => {
@@ -45,12 +45,12 @@ describe("XP und Level (11.2)", () => {
 
   it("die Freischalt-Tabelle folgt 11.3", () => {
     const at = (lv: number) => table.filter((u) => u.level === lv).map((u) => u.id);
-    expect(at(1)).toEqual(["T01", "T02", "T11", "T15", "H01", "M01", "M02", "leicht", "mittel"]);
-    expect(at(48)).toEqual(["T24", "M20"]);
-    expect(table.filter((u) => u.kind === "turm")).toHaveLength(28);
+    expect(at(1)).toEqual(["T01", "T02", "T15", "T21", "H01", "M01", "M02", "leicht", "mittel"]);
+    expect(at(48)).toEqual(["M20"]);
+    expect(table.filter((u) => u.kind === "turm")).toHaveLength(27);
     expect(table.filter((u) => u.kind === "karte")).toHaveLength(20);
     expect(nextUnlock(table, 5, "turm")?.id).toBe("T28");
-    expect(nextUnlock(table, 6, "turm")?.id).toBe("T03");
+    expect(nextUnlock(table, 6, "turm")?.id).toBe("T14");
     expect(nextUnlock(table, 48)).toBeNull();
   });
 });
@@ -66,17 +66,17 @@ describe("Profil (11.5, 16.1)", () => {
 
   it("verbucht eine Partie: XP, Level-Up, NEU-Badges, Siegel und Statistik", () => {
     const s = fresh();
-    expect(s.isUnlocked("turm", "T05")).toBe(false);
+    expect(s.isUnlocked("turm", "T19")).toBe(false);
     expect(s.isUnlocked("modus", "schwer")).toBe(false);
     const r = s.recordMatch(match(), new Date("2026-12-16T10:00:00Z"));
     expect(r.xp.gesamt).toBe(2300);
     expect(r.neuesSiegel).toBe(true);
     expect(s.value.level).toBe(5); // 344 + 446 + 556 + 674 = 2020 ≤ 2300
-    expect(s.isUnlocked("turm", "T05")).toBe(true);
-    expect(s.isNew("turm", "T05")).toBe(true);
+    expect(s.isUnlocked("turm", "T19")).toBe(true);
+    expect(s.isNew("turm", "T19")).toBe(true);
     expect(s.isNew("karte", "M03")).toBe(true);
-    s.markUsed("turm", "T05");
-    expect(s.isNew("turm", "T05")).toBe(false);
+    s.markUsed("turm", "T19");
+    expect(s.isNew("turm", "T19")).toBe(false);
     expect(s.value.siegel.M01).toEqual(["mittel"]);
     expect(s.value.stats).toMatchObject({ partien: 1, siege: 1, huellen: 4000, bosseBesiegt: 3, besteRunde: 60 });
     expect(s.value.werkbuch.bosse).toEqual(["B1", "B2", "B3"]);
@@ -118,13 +118,13 @@ describe("Profil (11.5, 16.1)", () => {
   it("Entwicklermenü: Level setzen und alles freischalten", () => {
     const s = fresh();
     s.setLevel(13);
-    expect(s.isUnlocked("turm", "T08")).toBe(true);
-    expect(s.isUnlocked("turm", "T16")).toBe(false);
+    expect(s.isUnlocked("turm", "T27")).toBe(true);
+    expect(s.isUnlocked("turm", "T05")).toBe(false);
     expect(s.isNew("karte", "M08")).toBe(true);
     s.setLevel(2);
     expect(s.isNew("karte", "M08")).toBe(false);
     s.unlockAll = true;
-    expect(s.isUnlocked("turm", "T24")).toBe(true);
+    expect(s.isUnlocked("turm", "T06")).toBe(true);
   });
 });
 

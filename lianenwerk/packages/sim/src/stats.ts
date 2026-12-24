@@ -10,9 +10,9 @@ export interface BossTime { unit: string; runde: number; sek: number }
 /** Turm mit seinen Zählern (auch verkaufte Türme bleiben in der Statistik). */
 export interface TowerRecord { id: number; typ: string; owner: string; placer: string; schaden: number; huellen: number; kerne: number; stufen: [number, number, number]; verkauft: boolean }
 
-/** Ertrag der Bananenplantagen eines Spielers (Teil 3): Stück geerntet/verdorben/golden, Bananen aus Ernte und Bank. */
-export interface BananenStat { geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number }
-export const newBananenStat = (): BananenStat => ({ geerntet: 0, ertrag: 0, verdorben: 0, bank: 0, gold: 0 });
+/** Ertrag der Bananenplantagen eines Spielers (Teil 3): Stück geerntet/verdorben/Kisten, Bananen aus Ernte und Bank. */
+export interface BananenStat { geerntet: number; ertrag: number; verdorben: number; bank: number; kisten: number }
+export const newBananenStat = (): BananenStat => ({ geerntet: 0, ertrag: 0, verdorben: 0, bank: 0, kisten: 0 });
 
 export interface MatchStats {
   huellen: number;

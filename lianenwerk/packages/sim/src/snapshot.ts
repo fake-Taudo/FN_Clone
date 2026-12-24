@@ -26,7 +26,7 @@ export const EF = {
 } as const;
 
 /** Kartenbezogene Bits der Rostlinge (zehntes Feld). */
-export const EX = { cable: 1, portal: 2 } as const;
+export const EX = { cable: 1, portal: 2, sog: 16 } as const;
 /** Säure-Stapel (0–3) stecken in den Bits 2–3 des zehnten Felds (15.2: Stapelpunkte über dem Kopf). */
 export const EX_ACID_SHIFT = 2;
 
@@ -91,12 +91,16 @@ export interface TowerView {
 /** Plantage fürs Panel: `naechste` und `intervall` in Sekunden der Karten-Uhr (läuft nur in der Runde). */
 export interface FarmView {
   naechste: number; intervall: number; sack: number; markt: boolean;
-  geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number;
+  geerntet: number; ertrag: number; verdorben: number; bank: number; kisten: number;
+  /** Höchststand des Kontos (0: keine Bank). */
+  grenze: number;
+  /** Es fallen Kisten; so viel größer ist der Fingerkreis beim Sammeln. */
+  kiste: boolean; sammeln: number;
 }
 
 /** Banane am Boden fürs Rendering. Das Alter ergibt sich aus der Karten-Uhr: mapT − geboren. */
 export interface PickupView {
-  id: number; tower: number; x: number; y: number; wert: number; golden: boolean;
+  id: number; tower: number; x: number; y: number; wert: number; kiste: boolean;
   geboren: number; haltbar: number;
   /** Markt: Karten-Uhr, zu der der Träger-Affe sie abholt (fehlt: liegt, bis jemand sie holt). */
   holen?: number;
@@ -110,7 +114,7 @@ export interface Hud {
   round: number;
   rounds: number;
   phase: Phase;
-  players: { id: string; name: string; farbe: string; kerne: number }[];
+  players: { id: string; name: string; farbe: string; kerne: number; schulden?: number; gutscheine?: number }[];
   autoStart: boolean;
   autoStartT: number;
   roundProgress: number;
@@ -119,7 +123,6 @@ export interface Hud {
   clearing: { id: string; t: number }[];
   removed: string[];
   enemies: number;
-  heartShield: number;
   boss: BossHud | null;
 }
 
@@ -155,7 +158,7 @@ const LEER: never[] = [];
 export function pickupViews(g: Game): PickupView[] {
   if (!g.pickups.length) return LEER;
   return g.pickups.map((p) => {
-    const v: PickupView = { id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, golden: p.golden, geboren: r3(p.bornT), haltbar: p.haltbar / 60 };
+    const v: PickupView = { id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, kiste: p.kiste, geboren: r3(p.bornT), haltbar: p.haltbar / 60 };
     if (p.abholT >= 0) v.holen = r3(p.bornT + (p.alter + p.abholT) / 60);
     return v;
   });
@@ -163,13 +166,13 @@ export function pickupViews(g: Game): PickupView[] {
 
 export function sackViews(g: Game): SackView[] {
   let out: SackView[] | null = null;
-  for (const t of g.towers) if (t.farm && t.farm.sack > 0) (out ??= []).push({ tower: t.id, n: t.farm.sack });
+  for (const t of g.towers) if (t.farm && t.farm.sack > 0 && t.farm.sack >= farmWerte(t.stats).bank!.grenze) (out ??= []).push({ tower: t.id, n: t.farm.sack });
   return out ?? LEER;
 }
 
 function farmView(g: Game, t: Tower): FarmView {
   const f = t.farm!, w = farmWerte(t.stats);
-  return { naechste: r3(g.fx.t + f.restT / 60), intervall: w.intervall, sack: f.sack, markt: !!w.markt, geerntet: f.geerntet, ertrag: f.ertrag, verdorben: f.verdorben, bank: f.bank, gold: f.gold };
+  return { naechste: r3(g.fx.t + f.restT / 60), intervall: w.intervall, sack: f.sack, markt: !!w.markt, geerntet: f.geerntet, ertrag: f.ertrag, verdorben: f.verdorben, bank: f.bank, kisten: f.kisten, grenze: w.bank?.grenze ?? 0, kiste: w.kiste, sammeln: w.sammlung?.radius ?? 1 };
 }
 
 export interface HeldView { stufe: number; max: number; xp: number; ziel: number; preis: number | null }
@@ -230,7 +233,7 @@ export function makeHud(g: Game): Hud {
     round: g.round,
     rounds: g.mode.runden,
     phase: g.phase,
-    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
     autoStart: g.autoStart,
     autoStartT: g.autoStartT,
     roundProgress: g.phase === "kampf" && g.plan ? Math.min(1, g.roundTime / Math.max(1, g.plan.duration)) : 0,
@@ -239,7 +242,6 @@ export function makeHud(g: Game): Hud {
     clearing: g.clearing.map((c) => ({ id: c.id, t: c.t })),
     removed: [...g.removed],
     enemies: g.enemies.length,
-    heartShield: g.heartShield,
     boss: bossHud(g),
   };
 }
@@ -309,7 +311,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     en[o + 6] = e.hp / Math.max(1, e.hpMax);
     en[o + 7] = speedOf(e);
     en[o + 8] = e.airT > 0 ? Math.sin(Math.PI * Math.min(1, 1 - e.airT / 0.4)) : 0;
-    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
+    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (e.sog ? EX.sog : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
     n++;
   }
   const pr = feld(puffer, "pr", Math.max(1, g.projectiles.length) * PR_STRIDE);
@@ -325,7 +327,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
-    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.trank ? 1 : t.abilityCd2;
+    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.def.held ? t.abilityCd2 : (t.trank ? 1 : 0) + (t.taktT > 0 ? 2 : 0);
   });
   const zn = feld(puffer, "zn", Math.max(1, g.zones.length) * ZN_STRIDE);
   let zN = 0;
@@ -345,7 +347,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
   for (const t of g.towers) {
     for (const d of t.flug ? [t.flug, ...t.begleiter] : t.begleiter) {
       const o = dN * DR_STRIDE;
-      dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.w; dr[o + 4] = d.art; dr[o + 5] = d.id; dr[o + 6] = Math.min(4, (g.tickCount - d.schuss) / 60);
+      dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.w; dr[o + 4] = d.art + 100 * d.zustand; dr[o + 5] = d.id; dr[o + 6] = Math.min(4, (g.tickCount - d.schuss) / 60);
       dN++;
     }
     if (g.phase === "kampf" && t.strahl) {

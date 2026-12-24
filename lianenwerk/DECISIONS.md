@@ -818,3 +818,15 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Explosionen beim Platzen** (gefrorene und ätzende Ballons) kommen einen Augenblick später, damit ein platzender Ballon sich nicht selbst noch einmal auslöst.
 - **Weggelassen:** Der Himmelswächter hat bei „Zephyr-Sinn“ keine zusätzliche Zieleinstellung.
 - **Originalitätsprüfung:** „Ninja“ ist erlaubt, weil es Teil gewünschter Turm- und Upgrade-Namen ist, aber nur in den Turmdaten.
+
+## Unterstützungs-Gruppe (neue Türme) und Ende der alten Türme
+
+- **Module:** `sim/hilfe.ts` (Affendorf, Pionier), `sim/tiere.ts` (Biestzähmer), `sim/sauger.ts` (Ballonverschrotter), `sim/plantage.ts` (Bananenplantage). Zonen, Bisse, Sog und Schrott zeichnet `render/hilfeFx.ts`.
+- **Bananenplantage:** Bananen und Kisten fallen auf den Boden und werden wie bisher eingesammelt. Bank, Kredit, Markt und Börse folgen den Pfaden der Vorlage, die Erträge sind auf unsere Rundenlänge gerechnet. Es bleiben höchstens drei Plantagen je Spieler.
+- **Affendorf:** Mehrere Dörfer stapeln denselben Vorteil nicht, es zählt der stärkste. „Primär…“ wirkt nur auf Primär-Affen.
+- **Affenpionier:** Wachkanonen stehen begrenzte Zeit. „Übertakten“ zielt auf einen Turm, bei teuren Türmen hält es kürzer.
+- **Biestzähmer:** Er wirft auch ohne Tier Knochen, damit er vor dem ersten Upgrade nützlich ist. Mehrere Zähmer verbinden ihre Tiere nicht.
+- **Ballonverschrotter:** Der dritte Pfad fährt auf dem Weg hin und her. Er wendet erst bei größeren Abständen, sonst zappelt er vor einem stehenden Ballon.
+- **Der Herzbaum-Pfleger ist gestrichen,** er hat keine Entsprechung in der Liste. Mit ihm gehen Rindenschild, Rundenheilung und Rodungsrabatt.
+- **Freischaltung neu verteilt:** Zum Start gibt es Wurfpfeilaffe, Reißnagelwerfer, Bombenwerfer und Eisaffe. Teure und besondere Türme kommen spät, der Superaffe zuletzt (Level 45). Turm-XP und freigeschaltete Stufen bleiben an der Turmnummer hängen.
+- **Alte Zeichnungen entfernt** (`kunst/affenTuerme.ts`, alte Geschosse in `render/towerArt.ts`).

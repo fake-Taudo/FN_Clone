@@ -1,9 +1,7 @@
 // Affen-Türme auf dem Spielfeld: die Zeichnungen aus kunst/ stehen auf einem Schatten, atmen, drehen sich zum Ziel und
-// holen beim Schuss aus. Die Bananenplantage ist eine ganze Anlage (plantageArt.ts). Dazu die Geschosse je Turm.
+// holen beim Schuss aus. Dazu die Geschosse der Helden.
 import { INK, alpha, ball, ellipse, gearPath, gloss, inkFill, rrect, shade, type Ctx } from "./art";
-import { drawPlantage } from "./plantageArt";
 import type { TowerDef, PathId } from "@sim/types";
-
 import { PATH_COLOR } from "../tokens";
 import { ausbauVon } from "../kunst/affen";
 import { feldbild } from "../kunst/feldbild";
@@ -20,9 +18,6 @@ export interface TowerPose {
   happy?: number;       // 0..1 Freude (z. B. nach Upgrade)
   ghost?: boolean;
   blinkSeed?: number;
-  /** Plantage: Der Farmer winkt (0..1 nach dem Ernten), die Stauden wackeln (0..1 beim Abwurf). */
-  winkt?: number;
-  schuettelt?: number;
 }
 
 const STEEL = "#8D99AE";
@@ -56,15 +51,6 @@ function drawHeldStufe(c: Ctx, r: number, stufe: number): void {
   c.fillStyle = "#fff"; c.fillText(String(stufe), 0, y + 1.5);
 }
 
-/** Dicke Linie mit Kontur. */
-function stick(c: Ctx, x0: number, y0: number, x1: number, y1: number, w: number, color: string): void {
-  c.lineCap = "round";
-  c.strokeStyle = INK; c.lineWidth = w + 2.6;
-  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-  c.strokeStyle = color; c.lineWidth = w;
-  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-}
-
 // ---------- ganzer Turm ----------
 
 function muzzle(c: Ctx, x: number, y: number, S: number, def: TowerDef): void {
@@ -85,7 +71,6 @@ export function turmboden(c: Ctx, wasser: boolean, r: number, t: number): void {
 
 /** Ganzer Turm am Ursprung (Fußpunkt). */
 export function drawTower(c: Ctx, def: TowerDef, r: number, pose: TowerPose): void {
-  if (def.id === "T28") { drawPlantage(c, def.look, r, pose); return; }
   const wasser = def.platzierung === "wasser", b = r * 4.1;
   if (hatFigur(def.id)) {
     turmboden(c, wasser, r, pose.t);
@@ -140,9 +125,8 @@ export function drawProjectileSprite(c: Ctx, kind: number, heavy: boolean, color
   }
 }
 
-/** Turm-eigene Geschosse (Kiesel, Dorn, Bolzen, Harpune, Torpedo …); sonst die Grundform je Flugart. */
+/** Geschosse der Helden; sonst die Grundform je Flugart (Türme haben eigene Bilder, siehe kunst/schussbild). */
 export function drawShot(c: Ctx, def: TowerDef | undefined, kind: number, color: string, t: number): void {
-  const L = def?.look;
   switch (def?.id) {
     case "H01": // Bernsteinkugel mit Lichthof
       c.fillStyle = "rgba(255,190,60,0.35)"; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill();
@@ -154,63 +138,7 @@ export function drawShot(c: Ctx, def: TowerDef | undefined, kind: number, color:
       c.fillStyle = "rgba(255,236,160,0.35)"; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill();
       c.beginPath(); c.arc(0, 0, 6.4, 0.7, 5.6); c.quadraticCurveTo(-3.4, 0, 4.9, 4.1); c.closePath(); inkFill(c, "#FFE27A", 1.5);
       return;
-    case "T02":
-      c.beginPath(); c.moveTo(-8, -2); c.lineTo(7, 0); c.lineTo(-8, 2); c.closePath(); inkFill(c, L!.leitfarbe, 1.4);
-      c.fillStyle = "#8BD450"; ellipse(c, -8, 0, 2.2, 1.4); c.fill();
-      return;
-    case "T08":
-      c.fillStyle = alpha(L!.leitfarbe, 0.4); c.fillRect(-10, -1, 8, 2);
-      ellipse(c, 0, 0, 4, 1.8); inkFill(c, L!.leitfarbe, 1.2);
-      return;
-    case "T11":
-      drawProjectileSprite(c, 1, false, L!.zweitfarbe);
-      return;
-    case "T13":
-      ball(c, 0, 0, 7, "#4A4E69", 2.2);
-      c.fillStyle = L!.zweitfarbe; c.fillRect(-7, -1.2, 14, 2.4);
-      c.fillStyle = "#FFE066"; ellipse(c, 0, -9 + Math.sin(t * 30), 1.6, 1.6); c.fill();
-      return;
-    case "T14": {
-      const cols = ["#FF5C8A", "#FFD23F", "#19D3C5", "#9B5DE5"];
-      rrect(c, -6, -2.4, 12, 4.8, 2); inkFill(c, cols[Math.floor(t * 6) % 4], 1.4);
-      for (let k = 0; k < 4; k++) { c.fillStyle = cols[k]; ellipse(c, -8 - k * 2, Math.sin(t * 40 + k) * 2.5, 1.2, 1.2); c.fill(); }
-      return;
-    }
-    case "T15":
-      c.beginPath(); c.moveTo(-7, 0); c.lineTo(0, -2.2); c.lineTo(8, 0); c.lineTo(0, 2.2); c.closePath(); inkFill(c, "#DFF4FF", 1.2);
-      return;
-    case "T17":
-      ellipse(c, 0, 1, 4.6, 4.6); inkFill(c, "#F2EEFA", 1.6);
-      c.fillStyle = L!.leitfarbe; ellipse(c, 0, 2.2, 3.4, 2.6); c.fill();
-      rrect(c, -1.4, -6, 2.8, 3.4, 0.8); inkFill(c, "#F2EEFA", 1.2);
-      return;
-    case "T18":
-      ball(c, 0, 0, 4.4, L!.leitfarbe, 1.6);
-      c.fillStyle = L!.leitfarbe; ellipse(c, -5, 1.5, 2, 1.4); c.fill();
-      return;
-    case "T20":
-      stick(c, -10, 0, 6, 0, 1.2, "#B5793F");
-      c.beginPath(); c.moveTo(6, -2); c.lineTo(10, 0); c.lineTo(6, 2); c.closePath(); inkFill(c, STEEL, 1.2);
-      c.fillStyle = L!.leitfarbe; c.fillRect(-11, -2.2, 3, 4.4);
-      return;
-    case "T21":
-      c.save(); c.rotate(t * 20);
-      gearPath(c, 0, 0, 7, 5.2, 7); inkFill(c, L!.leitfarbe, 1.6);
-      ellipse(c, 0, 0, 2, 2); inkFill(c, L!.zweitfarbe, 1.2);
-      c.restore();
-      return;
-    case "T23":
-      for (let k = 0; k < 3; k++) { c.fillStyle = alpha(L!.zweitfarbe, 0.8); ellipse(c, Math.cos(k * 2.1 + t * 3) * 3, Math.sin(k * 2.1 + t * 3) * 3, 3.4, 3.4); c.fill(); }
-      ball(c, 0, 0, 3.6, L!.leitfarbe, 1.4);
-      return;
-    case "T26":
-      c.strokeStyle = alpha(L!.zweitfarbe, 0.8); c.lineWidth = 1.2; c.beginPath(); c.moveTo(-12, 0); c.quadraticCurveTo(-18, 4, -24, 2); c.stroke();
-      stick(c, -12, 0, 6, 0, 1.6, "#B5793F");
-      c.beginPath(); c.moveTo(5, -2.4); c.lineTo(11, 0); c.lineTo(5, 2.4); c.closePath(); inkFill(c, "#B8C0CC", 1.2);
-      return;
     default:
       drawProjectileSprite(c, kind, kind === 2, color);
   }
 }
-
-export { gloss };

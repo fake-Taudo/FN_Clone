@@ -25,11 +25,11 @@ function frei(p: PickupView, uhr: number, weg: ReadonlyMap<number, number>): boo
 }
 
 /** Nächste Banane, deren Tippfläche den Punkt enthält. */
-export function bananeBei(list: readonly PickupView[], x: number, y: number, m: SammelMass, uhr: number, weg: ReadonlyMap<number, number>): PickupView | null {
+export function bananeBei(list: readonly PickupView[], x: number, y: number, m: SammelMass, uhr: number, weg: ReadonlyMap<number, number>, kreis: (p: PickupView) => number = () => 1): PickupView | null {
   let best: PickupView | null = null, bd = Infinity;
   for (const p of list) {
-    const dx = Math.abs(p.x - x), dy = Math.abs(p.y - y);
-    if (dx > m.tipp || dy > m.tipp || !frei(p, uhr, weg)) continue;
+    const dx = Math.abs(p.x - x), dy = Math.abs(p.y - y), tipp = m.tipp * kreis(p);
+    if (dx > tipp || dy > tipp || !frei(p, uhr, weg)) continue;
     const d = dx * dx + dy * dy;
     if (d < bd) { bd = d; best = p; }
   }
@@ -37,13 +37,13 @@ export function bananeBei(list: readonly PickupView[], x: number, y: number, m: 
 }
 
 /** Alle Bananen, die höchstens den Wischradius vom Wegstück (x0,y0)–(x1,y1) entfernt liegen, in Wischrichtung sortiert. */
-export function bananenAufWeg(list: readonly PickupView[], x0: number, y0: number, x1: number, y1: number, m: SammelMass, uhr: number, weg: ReadonlyMap<number, number>): PickupView[] {
+export function bananenAufWeg(list: readonly PickupView[], x0: number, y0: number, x1: number, y1: number, m: SammelMass, uhr: number, weg: ReadonlyMap<number, number>, kreis: (p: PickupView) => number = () => 1): PickupView[] {
   const vx = x1 - x0, vy = y1 - y0, l2 = vx * vx + vy * vy;
   const out: { p: PickupView; k: number }[] = [];
   for (const p of list) {
     if (!frei(p, uhr, weg)) continue;
     const k = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - x0) * vx + (p.y - y0) * vy) / l2)) : 0;
-    if (Math.hypot(p.x - (x0 + vx * k), p.y - (y0 + vy * k)) <= m.wisch) out.push({ p, k });
+    if (Math.hypot(p.x - (x0 + vx * k), p.y - (y0 + vy * k)) <= m.wisch * kreis(p)) out.push({ p, k });
   }
   return out.sort((a, b) => a.k - b.k).map((o) => o.p);
 }

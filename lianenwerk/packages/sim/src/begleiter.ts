@@ -5,6 +5,8 @@ import { Begleiter, PK, type Enemy, type TargetMode, type Tower } from "./entiti
 import type { Game } from "./game";
 import { FIELD_H, FIELD_W } from "./map";
 import { canTarget, pickTargets, shotEvent, srcFor, volleyMult } from "./towerAI";
+import { begleiterEnde } from "./hilfe";
+import { stepTiere, TIERE } from "./tiere";
 import { beiSchuss, feuere, vorhalt } from "./waffen";
 
 type W = Record<string, unknown>;
@@ -106,7 +108,7 @@ function feuerAusDerLuft(g: Game, t: Tower, b: Begleiter, w: W, dt: number, rate
 
 /** Flug des Turms: läuft auch zwischen den Runden und während einer Betäubung weiter. */
 export function stepFlug(g: Game, t: Tower, dt: number): void {
-  if (t.s.typ !== "flieger") { t.flug = null; return; }
+  if (t.s.typ !== "flieger") { if (t.s.typ !== "sauger") t.flug = null; return; }
   const w = t.s.spezial.get("flugbahn") ?? {};
   if (!t.flug) { t.flug = new Begleiter(); t.flug.art = 2; t.flug.x = t.x; t.flug.y = t.y; t.flug.w = 0; }
   bewege(g, t, t.flug, w, t.target, dt);
@@ -180,9 +182,11 @@ export function stepBegleiter(g: Game, t: Tower, dt: number, ruhe: boolean): voi
     for (let i = da.length; i < soll; i++) rufe(g, t, k, w!, t.flug ? i + 1 : i, 0, t.flug?.x, t.flug?.y);
     if (da.length > soll) t.begleiter = t.begleiter.filter((b) => b.quelle !== k || da.indexOf(b) < soll);
   }
+  if (t.def.angriff.spezial?.tiere) stepTiere(g, t, dt, ruhe);
   if (!t.begleiter.length) return;
   for (const b of t.begleiter) {
-    if (b.rest > 0) { b.rest -= dt; if (b.rest <= 0) { b.rest = 0; continue; } }
+    if ((TIERE as readonly string[]).includes(b.quelle)) continue;
+    if (b.rest > 0) { b.rest -= dt; if (b.rest <= 0) { b.rest = 0; begleiterEnde(g, t, b); continue; } }
     const w = b.daten!;
     bewege(g, t, b, w, String(w.flug ?? "kreis"), dt);
     if (!ruhe) schiesst(g, t, b, w, dt);

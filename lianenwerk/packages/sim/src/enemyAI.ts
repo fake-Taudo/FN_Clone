@@ -6,6 +6,7 @@ import type { Game } from "./game";
 import type { DamageType } from "./types";
 import { PORTAL_TIME } from "./map";
 import { onBossPhase } from "./mapFx";
+import { sogOrt } from "./sauger";
 
 /** Ablageort für Rostlinge im Portal: weit weg von allen Türmen und Flächen. */
 export const OFF_MAP = -500;
@@ -17,7 +18,7 @@ const near: Enemy[] = [];
 export function speedOf(e: Enemy): number {
   if (e.invulnT > 0 && e.def.kind === "boss") return 0;
   if (e.airT > 0) return e.jumpSpeed;
-  if (e.freezeT > 0 || e.rootT > 0 || e.haltT > 0) return 0;
+  if (e.freezeT > 0 || e.rootT > 0 || e.haltT > 0 || e.sog) return 0;
   let slow = e.slowT > 0 ? e.slowPct : 0;
   if (e.stickyT > 0) slow = Math.max(slow, e.stickySlow);
   slow = Math.max(slow, e.fieldSlow, e.inZoneSlow);
@@ -75,6 +76,7 @@ export function placeOnPath(g: Game, e: Enemy): void {
   if (e.portalT > 0) { e.x = e.y = OFF_MAP; return; }
   e.x = tmp[0] - Math.sin(tmp[2]) * e.lat;
   e.y = tmp[1] + Math.cos(tmp[2]) * e.lat;
+  if (e.sog) sogOrt(g, e);
 }
 
 export function stepEnemies(g: Game, dt: number): void {
@@ -100,6 +102,7 @@ export function stepEnemies(g: Game, dt: number): void {
 function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.hitFlash > 0) e.hitFlash -= dt;
   if (e.portalT > 0) e.portalT -= dt;
+  if (e.sogSperre > 0) e.sogSperre -= dt;
   if (e.immuneFxT > 0) e.immuneFxT -= dt;
   if (e.markT > 0) { e.markT -= dt; if (e.markT <= 0) { e.markBonus = 1; e.markGeld = 0; } }
   if (e.fieldMarkT > 0) e.fieldMarkT -= dt;
@@ -223,7 +226,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
 export function spawnChildren(g: Game, e: Enemy): Enemy[] {
   const def = e.def;
   const children: Enemy[] = [];
-  const parent = { dist: e.dist, path: e.path, mods: e.mods.slice(), lat: e.lat, passed: e.passed.slice() };
+  const parent = { dist: e.dist, path: e.path, mods: e.mods.slice(), lat: e.lat, passed: e.passed.slice(), sog: e.sog, sogT: e.sogT, sogSperre: e.sogSperre };
   const inherit = {
     slowPct: e.slowPct, slowT: e.slowT / 2, markT: e.markT / 2, burnT: e.burnT / 2, burnIv: e.burnIv, burnDmg: e.burnDmg, burnOwner: e.burnOwner, burnTower: e.burnTower,
     acid: e.acidT.map((x) => x / 2), acidBonus: e.acidBonus, acidOwner: e.acidOwner, acidTower: e.acidTower, hackT: e.hackT / 2, hackBonus: e.hackBonus,
@@ -245,6 +248,7 @@ export function spawnChildren(g: Game, e: Enemy): Enemy[] {
       const off = fan ? 0.05 * n : 0.15 * n;
       const ch = g.makeEnemy(kd, mods, parent.path, Math.max(0, parent.dist - off), reuse);
       ch.passed = parent.passed.slice();
+      ch.sog = parent.sog; ch.sogT = parent.sogT; ch.sogSperre = parent.sogSperre;
       ch.lat = fan ? (total > 1 ? -0.42 + (0.84 * n) / (total - 1) : 0) : parent.lat;
       ch.slowPct = inherit.slowPct; ch.slowT = inherit.slowT; ch.markT = inherit.markT;
       ch.burnT = inherit.burnT; ch.burnIv = inherit.burnIv; ch.burnDmg = inherit.burnDmg; ch.burnOwner = inherit.burnOwner; ch.burnTower = inherit.burnTower;
@@ -505,7 +509,7 @@ function dropUnits(g: Game, e: Enemy, id: string, count: number): void {
   g.events.push({ k: "drop", id: e.id, unit: id, x: e.x, y: e.y, n: count });
 }
 
-/** Betäubt einen Turm. Schutz (T24 B2, T25 C1/C2) verkürzt oder verhindert, außer bei der Kernschmelze. */
+/** Betäubt einen Turm. Ein Schutz verkürzt oder verhindert, außer bei der Kernschmelze. */
 export function stunTower(g: Game, t: Tower, dur: number, cause: string, from: Enemy | null, unblockable = false): void {
   let d = dur;
   if (!unblockable) {

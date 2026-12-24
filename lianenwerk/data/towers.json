@@ -1507,682 +1507,1060 @@
   },
   {
    "id": "T04",
-   "name": "Trommel-Brecher",
+   "name": "Biestzähmer",
    "kategorie": "Unterstützung",
-   "rolle": "Schockwellen gegen Bodenmassen, stoppt und bremst.",
-   "beschreibung": "Schlägt die Kupfertrommel und schickt Schockwellen über den Boden.",
-   "kosten": 520,
-   "reichweite": 3.0,
-   "fussabdruck": "gross",
-   "platzierung": "land",
-   "angriff": {
-    "art": "wucht",
-    "schaden": 2,
-    "rate": 0.5,
-    "durchschlag": 0,
-    "typ": "puls",
-    "trifft": [
-     "boden"
-    ],
-    "erkennung": false
-   },
-   "pfadFaktor": {
-    "A": 1.1,
-    "B": 1.0,
-    "C": 1.0
-   },
-   "pfadNamen": {
-    "A": "Erschütterung",
-    "B": "Rhythmus",
-    "C": "Betäubung"
-   },
-   "pfade": {
-    "A": [
-     {
-      "id": "T04A1",
-      "name": "Dröhntrommel",
-      "text": "Eine größere Trommel: +0,5 Radius. (Reichweite 3 → 3,5)",
-      "icon": "trommel",
-      "sound": "up_t04a1",
-      "effekte": [
-       {
-        "stat": "reichweite",
-        "modus": "add",
-        "wert": 0.5
-       }
-      ],
-      "optik": "trommel"
-     },
-     {
-      "id": "T04A2",
-      "name": "Doppelschlag",
-      "text": "Eine zweite Welle 0,3 s nach der ersten. (Salve 1 → 2)",
-      "icon": "hammer",
-      "sound": "up_t04a2",
-      "effekte": [
-       {
-        "stat": "salve",
-        "modus": "set",
-        "wert": 2
-       }
-      ],
-      "optik": "hammer"
-     },
-     {
-      "id": "T04A3",
-      "name": "Bebenwelle",
-      "text": "Jede Welle macht 3 Schaden. (Schaden 2 → 3)",
-      "icon": "welle",
-      "sound": "up_t04a3",
-      "effekte": [
-       {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 3
-       }
-      ],
-      "optik": "welle"
-     },
-     {
-      "id": "T04A4",
-      "name": "Tektonik",
-      "text": "Radius 4,5, Getroffene werden 0,5 Zellen zurückgestoßen. (Reichweite 3,5 → 4,5; Rückstoß aus → Weite 0,5)",
-      "icon": "faust",
-      "sound": "up_t04a4",
-      "effekte": [
-       {
-        "stat": "reichweite",
-        "modus": "max",
-        "wert": 4.5
-       },
-       {
-        "modus": "status",
-        "status": "rueckstoss",
-        "param": {
-         "weite": 0.5
-        }
-       }
-      ],
-      "optik": "faust"
-     },
-     {
-      "id": "T04A5",
-      "name": "Erdbeben",
-      "text": "Alle 4 s erhalten alle Boden-Ballons der Karte 2 Wuchtschaden. (Weitpuls aus → Schaden 2, Takt 4 s)",
-      "icon": "stern",
-      "sound": "up_t04a5",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "globalPuls",
-        "param": {
-         "intervall": 4,
-         "schaden": 2,
-         "art": "wucht",
-         "nurBoden": true
-        }
-       }
-      ],
-      "optik": "stern"
-     }
-    ],
-    "B": [
-     {
-      "id": "T04B1",
-      "name": "Taktgeber",
-      "text": "+25 % Schlagtempo. (Feuerrate 0,5 → 0,63)",
-      "icon": "uhr",
-      "sound": "up_t04b1",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.25
-       }
-      ],
-      "optik": "uhr"
-     },
-     {
-      "id": "T04B2",
-      "name": "Schnellschlag",
-      "text": "+35 % Schlagtempo. (Feuerrate 0,63 → 0,84)",
-      "icon": "feder",
-      "sound": "up_t04b2",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.35
-       }
-      ],
-      "optik": "feder"
-     },
-     {
-      "id": "T04B3",
-      "name": "Wirbelschlag",
-      "text": "Schlagtempo ×1,5. (Feuerrate 0,84 → 1,27)",
-      "icon": "zahnrad",
-      "sound": "up_t04b3",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.5
-       }
-      ],
-      "optik": "zahnrad"
-     },
-     {
-      "id": "T04B4",
-      "name": "Trommelfeuer",
-      "text": "Schlagtempo noch einmal ×1,5. (Feuerrate 1,27 → 1,9)",
-      "icon": "motor",
-      "sound": "up_t04b4",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.5
-       }
-      ],
-      "optik": "motor"
-     },
-     {
-      "id": "T04B5",
-      "name": "Dauerwirbel",
-      "text": "Eine Welle alle 0,4 Sekunden. (Feuerrate 1,9 → 2,5)",
-      "icon": "ring",
-      "sound": "up_t04b5",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "max",
-        "wert": 2.5
-       }
-      ],
-      "optik": "ring"
-     }
-    ],
-    "C": [
-     {
-      "id": "T04C1",
-      "name": "Schockresonanz",
-      "text": "Getroffene sind 1,5 s lang 30 % langsamer. (Bremsen aus → Stärke 30 %, Dauer 1,5 s)",
-      "icon": "welle",
-      "sound": "up_t04c1",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "langsam",
-        "param": {
-         "staerke": 0.3,
-         "dauer": 1.5
-        }
-       }
-      ],
-      "optik": "welle"
-     },
-     {
-      "id": "T04C2",
-      "name": "Schallwand",
-      "text": "Getroffene halten 0,6 s an, höchstens alle 4 s je Ballon. (Anhalten aus → Dauer 0,6 s, Sperre 4 s)",
-      "icon": "schild",
-      "sound": "up_t04c2",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "halt",
-        "param": {
-         "dauer": 0.6,
-         "sperre": 4
-        }
-       }
-      ],
-      "optik": "schild"
-     },
-     {
-      "id": "T04C3",
-      "name": "Dröhnen",
-      "text": "Getroffene halten 1 s an. (Anhalten: Dauer 0,6 s → 1 s)",
-      "icon": "trommel",
-      "sound": "up_t04c3",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "halt",
-        "param": {
-         "dauer": 1.0
-        }
-       }
-      ],
-      "optik": "trommel"
-     },
-     {
-      "id": "T04C4",
-      "name": "Zerbrechende Schichten",
-      "text": "Löst Einfrieren und Verwurzeln, +2 Schaden gegen so Gelöste. (Lösen aus → an; Schaden gegen Eingefrorene +0 → +2; Schaden gegen Verwurzelte +0 → +2)",
-      "icon": "hammer",
-      "sound": "up_t04c4",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "loesen",
-        "param": {}
-       },
-       {
-        "modus": "bonus",
-        "param": {
-         "ziel": "gefroren",
-         "plus": 2
-        }
-       },
-       {
-        "modus": "bonus",
-        "param": {
-         "ziel": "verwurzelt",
-         "plus": 2
-        }
-       }
-      ],
-      "optik": "hammer"
-     },
-     {
-      "id": "T04C5",
-      "name": "Resonanzbruch",
-      "text": "Ignoriert Wucht-Immunität und -Resistenz, +1 Schaden ab 3 Schicht-HP. (Ignoriert Resistenz nein → ja; Immunbrecher aus → Faktor ×1, Art Wucht; Schaden gegen dicke Schichten +0 → +1)",
-      "icon": "kristall",
-      "sound": "up_t04c5",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "durchbruch",
-        "param": {
-         "art": "wucht",
-         "faktor": 1
-        }
-       },
-       {
-        "modus": "flag",
-        "flag": "ignoriertResistenz"
-       },
-       {
-        "modus": "bonus",
-        "param": {
-         "ziel": "huelle3",
-         "plus": 1
-        }
-       }
-      ],
-      "optik": "kristall"
-     }
-    ]
-   },
-   "faehigkeiten": [
-    {
-     "id": "T04_grosses_beben",
-     "ab": 4,
-     "name": "Großes Beben",
-     "text": "6 Sekunden lang dröhnt alle 0,5 s eine Welle.",
-     "dauer": 6,
-     "abklingzeit": 50,
-     "wirkung": {
-      "typ": "statsWaehrend",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "max",
-        "wert": 2
-       }
-      ]
-     },
-     "icon": "trommel",
-     "sound": "faehigkeit_grosses_beben"
-    }
-   ],
-   "look": {
-    "leitfarbe": "#B87333",
-    "zweitfarbe": "#6B4226",
-    "fell": "#3D3A3A",
-    "accessoire": "kupferreif",
-    "silhouette": "massig"
-   },
-   "platzierSprueche": [
-    "Bumm! Der Takt ist gesetzt.",
-    "Meine Trommel versteht keinen Spaß.",
-    "Boden-Ballons, hört gut zu!"
-   ],
-   "verkaufSpruch": "Ich trommel woanders weiter. Bis dann!"
-  },
-  {
-   "id": "T05",
-   "name": "Funken-Ingenieur",
-   "kategorie": "Unterstützung",
-   "rolle": "Kettenblitz gegen Gruppen, zuverlässiger Energieschaden.",
-   "beschreibung": "Schickt Blitze, die von Ballon zu Ballon springen.",
-   "kosten": 350,
-   "reichweite": 4.0,
+   "rolle": "Ruft Tiere aus Wasser, Urzeit und Luft.",
+   "beschreibung": "Wirft Knochen, bis das erste Tier kommt. Fische lauern am Weg, Echsen beißen zu, Greifvögel tragen Ballons zurück.",
+   "kosten": 250,
+   "upgradeKostenBasis": 340,
+   "reichweite": 4,
    "fussabdruck": "klein",
    "platzierung": "land",
    "angriff": {
-    "art": "energie",
-    "schaden": 1,
-    "rate": 1.1,
-    "durchschlag": 1,
-    "typ": "hitscan",
     "trifft": [
      "boden",
      "luft"
     ],
     "erkennung": false,
-    "sprunge": 3,
-    "sprungweite": 1.5
+    "art": "stich",
+    "schaden": 1,
+    "rate": 0.85,
+    "durchschlag": 2,
+    "typ": "geradlinig",
+    "projektilTempo": 13,
+    "projektile": 1,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 0,
+    "spezial": {
+     "tiere": {
+      "an": true
+     }
+    }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.1
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Kette",
-    "B": "Leistung",
-    "C": "Spezial"
+    "A": "Wasser",
+    "B": "Urzeit",
+    "C": "Luft"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T04A1",
+      "name": "Piranha",
+      "text": "Ein Piranha springt aus einem Tümpel am Weg und beißt zu. (Fisch aus → Schaden 4, Anzahl 1)",
+      "icon": "t04a1",
+      "sound": "up_t04a1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierA",
+        "param": {
+         "nr": 21,
+         "intervall": 0.95,
+         "schaden": 4,
+         "flaeche": 0.5,
+         "anzahl": 1,
+         "jagd": 1.9,
+         "lauf": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04A2",
+      "name": "Barrakuda",
+      "text": "Schneller und kräftiger. Er beißt gleich zwei Ballons. (Jagt alle 0,95 s → 0,85 s; Schaden je Biss 4 → 6; Beute auf einmal 1 → 2)",
+      "icon": "t04a2",
+      "sound": "up_t04a2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierA",
+        "param": {
+         "nr": 22,
+         "intervall": 0.85,
+         "schaden": 6,
+         "anzahl": 2,
+         "jagd": 2.1,
+         "alles": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04A3",
+      "name": "Weißer Hai",
+      "text": "Packt große Ballons, hält sie fest und schleppt sie ein Stück zurück. (Jagt alle 0,85 s → 1,2 s; Schaden je Biss 6 → 26; Fläche 0,5 → 0,8)",
+      "icon": "t04a3",
+      "sound": "up_t04a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierA",
+        "param": {
+         "nr": 23,
+         "intervall": 1.2,
+         "schaden": 26,
+         "anzahl": 3,
+         "flaeche": 0.8,
+         "halten": 0.7,
+         "zieht": 1.2,
+         "nachbiss": 5,
+         "jagd": 2.4
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04A4",
+      "name": "Orca",
+      "text": "Zieht fast alles hinab, was am Tümpel vorbeikommt, sogar kleine Zeppeline. (Jagt alle 1,2 s → 1,1 s; Schaden je Biss 26 → 75; Fläche 0,8 → 1,1)",
+      "icon": "t04a4",
+      "sound": "up_t04a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierA",
+        "param": {
+         "nr": 24,
+         "intervall": 1.1,
+         "schaden": 75,
+         "anzahl": 5,
+         "flaeche": 1.1,
+         "halten": 1,
+         "zieht": 1.8,
+         "nachbiss": 18,
+         "jagd": 2.8,
+         "zeppelin": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04A5",
+      "name": "Megalodon",
+      "text": "Der größte Hai aller Zeiten verschlingt selbst Zeppeline. (Jagt alle 1,1 s → 1 s; Schaden je Biss 75 → 620; Fläche 1,1 → 1,5)",
+      "icon": "t04a5",
+      "sound": "up_t04a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierA",
+        "param": {
+         "nr": 25,
+         "intervall": 1,
+         "schaden": 620,
+         "anzahl": 8,
+         "flaeche": 1.5,
+         "halten": 1.2,
+         "zieht": 2.2,
+         "nachbiss": 130,
+         "jagd": 3.4,
+         "boss": 1.6
+        }
+       }
+      ]
+     }
+    ],
+    "B": [
+     {
+      "id": "T04B1",
+      "name": "Mikroraptor",
+      "text": "Eine flinke kleine Echse beißt schnell hintereinander zu. (Echse aus → Schaden 3, Anzahl 1)",
+      "icon": "t04b1",
+      "sound": "up_t04b1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierB",
+        "param": {
+         "nr": 31,
+         "intervall": 0.75,
+         "schaden": 3,
+         "flaeche": 0.5,
+         "anzahl": 1,
+         "lauf": 7
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04B2",
+      "name": "Adasaurier",
+      "text": "Seine Krallen knacken auch Panzer- und Käfigballons. (Jagt alle 0,75 s → 0,62 s; Schaden je Biss 3 → 5; Beute auf einmal 1 → 2)",
+      "icon": "t04b2",
+      "sound": "up_t04b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierB",
+        "param": {
+         "nr": 32,
+         "intervall": 0.62,
+         "schaden": 5,
+         "alles": true,
+         "anzahl": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04B3",
+      "name": "Velociraptor",
+      "text": "Sehr schnell. Betäubte und gefrorene Ballons trifft er doppelt. (Jagt alle 0,62 s → 0,45 s; Schaden je Biss 5 → 11; Fläche 0,5 → 0,6)",
+      "icon": "t04b3",
+      "sound": "up_t04b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierB",
+        "param": {
+         "nr": 33,
+         "intervall": 0.45,
+         "schaden": 11,
+         "anzahl": 2,
+         "flaeche": 0.6,
+         "lauf": 9,
+         "betaeubt": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04B4",
+      "name": "Tyrannosaurus Rex",
+      "text": "Stampft und betäubt alles ringsum. Auf Knopfdruck ein gewaltiger Biss. (Jagt alle 0,45 s → 0,75 s; Schaden je Biss 11 → 28; Fläche 0,6 → 1)",
+      "icon": "t04b4",
+      "sound": "up_t04b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierB",
+        "param": {
+         "nr": 34,
+         "intervall": 0.75,
+         "schaden": 28,
+         "anzahl": 4,
+         "flaeche": 1,
+         "zeppelin": true,
+         "boss": 1.5,
+         "stampfen": {
+          "intervall": 5,
+          "radius": 2,
+          "dauer": 1,
+          "schaden": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04B5",
+      "name": "Giganotosaurier",
+      "text": "Der König der Urzeit. Sein Stampfen auf Knopfdruck trifft die ganze Karte. (Jagt alle 0,75 s → 0,7 s; Schaden je Biss 28 → 215; Fläche 1 → 1,3)",
+      "icon": "t04b5",
+      "sound": "up_t04b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierB",
+        "param": {
+         "nr": 35,
+         "intervall": 0.7,
+         "schaden": 215,
+         "anzahl": 6,
+         "flaeche": 1.3,
+         "boss": 2,
+         "stampfen": {
+          "intervall": 4,
+          "radius": 3,
+          "dauer": 1.4,
+          "schaden": 80,
+          "boss": 0.3
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T04C1",
+      "name": "Jagdfalke",
+      "text": "Der Falke schnappt sich einen Ballon und trägt ihn zurück. (Greifvogel aus → Schaden 3, Anzahl 1)",
+      "icon": "t04c1",
+      "sound": "up_t04c1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierC",
+        "param": {
+         "nr": 41,
+         "intervall": 2,
+         "schaden": 3,
+         "anzahl": 1,
+         "flaeche": 0.5,
+         "halten": 0.7,
+         "zieht": 1.6,
+         "nachbiss": 1,
+         "lauf": 7
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04C2",
+      "name": "Uhu",
+      "text": "Sieht im Dunkeln: findet getarnte Ballons und trägt auch schwere. (Erkennung nein → ja; Jagt alle 2 s → 1,6 s; Schaden je Griff 3 → 6)",
+      "icon": "t04c2",
+      "sound": "up_t04c2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "tierC",
+        "param": {
+         "nr": 42,
+         "intervall": 1.6,
+         "schaden": 6,
+         "anzahl": 2,
+         "alles": true,
+         "nachbiss": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04C3",
+      "name": "Steinadler",
+      "text": "Greift eine ganze Gruppe auf einmal und trägt sie weit zurück. (Jagt alle 1,6 s → 1,8 s; Schaden je Griff 6 → 8; Beute auf einmal 2 → 5)",
+      "icon": "t04c3",
+      "sound": "up_t04c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierC",
+        "param": {
+         "nr": 43,
+         "intervall": 1.8,
+         "schaden": 8,
+         "anzahl": 5,
+         "flaeche": 1,
+         "halten": 0.9,
+         "zieht": 2.6,
+         "nachbiss": 2,
+         "lauf": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04C4",
+      "name": "Riesenkondor",
+      "text": "Packt auch kleine Zeppeline und trägt sie den Weg zurück. (Schaden je Griff 8 → 24; Beute auf einmal 5 → 7; Fläche 1 → 1,3)",
+      "icon": "t04c4",
+      "sound": "up_t04c4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "tierC",
+        "param": {
+         "nr": 44,
+         "intervall": 1.8,
+         "schaden": 24,
+         "anzahl": 7,
+         "flaeche": 1.3,
+         "zieht": 3.2,
+         "nachbiss": 5,
+         "zeppelin": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T04C5",
+      "name": "Pouākai",
+      "text": "Der Riesenadler der Legende trägt fast alles davon, was fliegt. (Reichweite 4 → 5,5; Jagt alle 1,8 s → 1,7 s; Schaden je Griff 24 → 230)",
+      "icon": "t04c5",
+      "sound": "up_t04c5",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.5
+       },
+       {
+        "modus": "spezial",
+        "spezial": "tierC",
+        "param": {
+         "nr": 45,
+         "intervall": 1.7,
+         "schaden": 230,
+         "anzahl": 12,
+         "flaeche": 1.8,
+         "halten": 1.1,
+         "zieht": 4,
+         "nachbiss": 42,
+         "lauf": 9,
+         "boss": 1.5
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "faehigkeiten": [
+    {
+     "id": "T04_rexbiss",
+     "pfad": "B",
+     "ab": 4,
+     "name": "Rexbiss",
+     "text": "Der Rex beißt das stärkste Ziel in Reichweite und stampft.",
+     "dauer": 0,
+     "abklingzeit": 40,
+     "wirkung": {
+      "typ": "biss",
+      "schaden": 1200,
+      "boss": 0.06,
+      "nurInRunde": true,
+      "stampfen": {
+       "intervall": 5,
+       "radius": 3,
+       "dauer": 2,
+       "schaden": 20
+      }
+     },
+     "icon": "t04b4",
+     "sound": "faehigkeit_donner"
+    },
+    {
+     "id": "T04_gigastampfen",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Urzeitbeben",
+     "text": "Der Giganotosaurier beißt das stärkste Ziel und betäubt die ganze Karte.",
+     "dauer": 0,
+     "abklingzeit": 40,
+     "wirkung": {
+      "typ": "biss",
+      "schaden": 8000,
+      "boss": 0.12,
+      "weit": true,
+      "nurInRunde": true,
+      "stampfen": {
+       "intervall": 4,
+       "radius": 999,
+       "dauer": 3,
+       "boss": 0.8,
+       "schaden": 250
+      }
+     },
+     "icon": "t04b5",
+     "sound": "faehigkeit_donner"
+    }
+   ],
+   "look": {
+    "leitfarbe": "#8A5A2E",
+    "zweitfarbe": "#4FB7D8",
+    "fell": "#6E3B1C",
+    "accessoire": "zahnkette",
+    "silhouette": "schlank"
+   },
+   "platzierSprueche": [
+    "Ganz ruhig, mein Großer.",
+    "Sie beißen nur Ballons. Meistens.",
+    "Wer hat Hunger?"
+   ],
+   "verkaufSpruch": "Kommt, Freunde. Wir ziehen weiter."
+  },
+  {
+   "id": "T05",
+   "name": "Affenpionier",
+   "kategorie": "Unterstützung",
+   "rolle": "Baut Wachkanonen, Fallen und allerlei Hilfen.",
+   "beschreibung": "Schießt mit seiner Nagelpistole durch mehrere Ballons. Mit Upgrades baut er Wachkanonen, Schaum oder Fallen.",
+   "kosten": 350,
+   "reichweite": 4,
+   "fussabdruck": "klein",
+   "platzierung": "land",
+   "angriff": {
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1.25,
+    "durchschlag": 3,
+    "typ": "geradlinig",
+    "projektilTempo": 16,
+    "projektile": 1,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 0
+   },
+   "pfadFaktor": {
+    "A": 1,
+    "B": 1,
+    "C": 1
+   },
+   "pfadNamen": {
+    "A": "Wachkanonen",
+    "B": "Werkzeug",
+    "C": "Nägel und Fallen"
    },
    "pfade": {
     "A": [
      {
       "id": "T05A1",
-      "name": "Mehr Sprünge",
-      "text": "Der Blitz springt auf 5 Ziele. (Sprünge 3 → 5)",
-      "icon": "blitz",
+      "name": "Wachkanone",
+      "text": "Baut immer wieder kleine Wachkanonen neben dem Weg, die von selbst schießen. (Wachkanonen aus → Dauer 22 s, Takt 9 s)",
+      "icon": "t05a1",
       "sound": "up_t05a1",
       "effekte": [
        {
-        "stat": "sprunge",
-        "modus": "set",
-        "wert": 5
+        "modus": "spezial",
+        "spezial": "wache",
+        "param": {
+         "intervall": 9,
+         "dauer": 22,
+         "typen": [
+          {
+           "art": 8,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "gerade",
+             "art": "stich",
+             "tempo": 16,
+             "intervall": 0.6,
+             "schaden": 1,
+             "durchschlag": 2,
+             "reichweite": 3.2
+            }
+           ]
+          }
+         ]
+        }
        }
-      ],
-      "optik": "blitz"
+      ]
      },
      {
       "id": "T05A2",
-      "name": "Fernleitung",
-      "text": "Sprungweite 2,2. (Sprungweite 1,5 → 2,2)",
-      "icon": "seil",
+      "name": "Schnellere Technik",
+      "text": "Baut Wachkanonen in viel kürzerer Zeit. (Neue Wachkanone alle 9 s → 5,5 s)",
+      "icon": "t05a2",
       "sound": "up_t05a2",
       "effekte": [
        {
-        "stat": "sprungweite",
-        "modus": "set",
-        "wert": 2.2
+        "modus": "spezial",
+        "spezial": "wache",
+        "param": {
+         "intervall": 5.5
+        }
        }
-      ],
-      "optik": "seil"
+      ]
      },
      {
       "id": "T05A3",
-      "name": "Starker Blitz",
-      "text": "2 Schaden pro Ziel. (Schaden 1 → 2)",
-      "icon": "batterie",
+      "name": "Zahnkränze",
+      "text": "Alle Kanonen und die Nagelpistole feuern schneller. (Feuerrate 1,25 → 1,75)",
+      "icon": "t05a3",
       "sound": "up_t05a3",
       "effekte": [
        {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 2
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       },
+       {
+        "modus": "spezial",
+        "spezial": "wache",
+        "param": {
+         "typen": [
+          {
+           "art": 8,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "gerade",
+             "art": "stich",
+             "tempo": 16,
+             "intervall": 0.32,
+             "schaden": 2,
+             "durchschlag": 2,
+             "reichweite": 3.4
+            }
+           ]
+          }
+         ]
+        }
        }
-      ],
-      "optik": "batterie"
+      ]
      },
      {
       "id": "T05A4",
-      "name": "Gewittersturm",
-      "text": "Der Blitz trifft 9 Ziele. Schaltet Gewitterfront frei. (Sprünge 5 → 9)",
-      "icon": "wolke",
+      "name": "Wachenexperte",
+      "text": "Vier Sorten im Wechsel: Bombe, Eis, Riesennägel und Energie. (Feuerrate 1,75 → 2,1; Neue Wachkanone alle 5,5 s → 5 s; Kanone hält 22 s → 24 s)",
+      "icon": "t05a4",
       "sound": "up_t05a4",
       "effekte": [
        {
-        "stat": "sprunge",
-        "modus": "set",
-        "wert": 9
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       },
+       {
+        "modus": "spezial",
+        "spezial": "wache",
+        "param": {
+         "intervall": 5,
+         "dauer": 24,
+         "typen": [
+          {
+           "art": 10,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "wurf",
+             "art": "explosion",
+             "tempo": 16,
+             "sorte": "rakete",
+             "intervall": 0.9,
+             "schaden": 9,
+             "flaeche": 1,
+             "flug": 0.45,
+             "alles": true,
+             "reichweite": 3.8
+            }
+           ]
+          },
+          {
+           "art": 11,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "wurf",
+             "art": "frost",
+             "tempo": 16,
+             "sorte": "kugel",
+             "intervall": 1.1,
+             "schaden": 4,
+             "flaeche": 1.1,
+             "flug": 0.45,
+             "alles": true,
+             "reichweite": 3.6,
+             "status": {
+              "frost": {
+               "dauer": 1.1,
+               "bossDauer": 0
+              }
+             }
+            }
+           ]
+          },
+          {
+           "art": 9,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "gerade",
+             "art": "stich",
+             "tempo": 16,
+             "intervall": 0.55,
+             "schaden": 6,
+             "durchschlag": 9,
+             "reichweite": 3.8,
+             "alles": true,
+             "boss": 2
+            }
+           ]
+          },
+          {
+           "art": 12,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "gerade",
+             "art": "energie",
+             "tempo": 20,
+             "sorte": "plasma",
+             "intervall": 0.24,
+             "schaden": 4,
+             "durchschlag": 5,
+             "reichweite": 3.8,
+             "alles": true
+            }
+           ]
+          }
+         ]
+        }
        }
-      ],
-      "optik": "wolke"
+      ]
      },
      {
       "id": "T05A5",
-      "name": "Netz-Blitz",
-      "text": "Der Lichtbogen bleibt 2 s und trifft alle 0,5 s mit 2 Schaden. (Netzblitz aus → Schaden 2, Dauer 2 s)",
-      "icon": "netz",
+      "name": "Wachposten-Champion",
+      "text": "Rasend schnelle Plasmakanonen. Am Ende gehen sie mit einem gewaltigen Knall hoch. (Schaden 1 → 4; Feuerrate 2,1 → 3,15; Kanone hält 24 s → 20 s)",
+      "icon": "t05a5",
       "sound": "up_t05a5",
       "effekte": [
        {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       },
+       {
         "modus": "spezial",
-        "spezial": "netzBlitz",
+        "spezial": "wache",
         "param": {
-         "dauer": 2,
-         "intervall": 0.5,
-         "schaden": 2
+         "intervall": 5,
+         "dauer": 20,
+         "typen": [
+          {
+           "art": 13,
+           "flug": "steht",
+           "waffen": [
+            {
+             "typ": "gerade",
+             "art": "energie",
+             "tempo": 22,
+             "sorte": "plasma",
+             "intervall": 0.1,
+             "schaden": 16,
+             "durchschlag": 6,
+             "reichweite": 4.6,
+             "alles": true,
+             "boss": 1.4
+            }
+           ],
+           "ende": {
+            "radius": 2,
+            "schaden": 900
+           }
+          }
+         ]
         }
        }
-      ],
-      "optik": "netz"
+      ]
      }
     ],
     "B": [
      {
       "id": "T05B1",
-      "name": "Dickeres Kabel",
-      "text": "+25 % Feuerrate. (Feuerrate 1,1 → 1,38)",
-      "icon": "seil",
+      "name": "Größerer Servicebereich",
+      "text": "Er arbeitet in einem größeren Umkreis. (Reichweite 4 → 4,9)",
+      "icon": "t05b1",
       "sound": "up_t05b1",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.25
-       }
-      ],
-      "optik": "seil"
-     },
-     {
-      "id": "T05B2",
-      "name": "Kondensator",
-      "text": "Jeder 3. Blitz macht dreifachen Schaden. (Starker Schuss aus → Faktor ×3, jeder 3. Schuss)",
-      "icon": "batterie",
-      "sound": "up_t05b2",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "jederN",
-        "param": {
-         "n": 3,
-         "faktor": 3
-        }
-       }
-      ],
-      "optik": "batterie"
-     },
-     {
-      "id": "T05B3",
-      "name": "Hochspannung",
-      "text": "+1 Reichweite. (Reichweite 4 → 5)",
-      "icon": "antenne",
-      "sound": "up_t05b3",
       "effekte": [
        {
         "stat": "reichweite",
         "modus": "add",
-        "wert": 1.0
+        "wert": 0.9
        }
-      ],
-      "optik": "antenne"
+      ]
+     },
+     {
+      "id": "T05B2",
+      "name": "Abbau",
+      "text": "Nägel reißen mehr aus Zeppelinen und aus Ballons mit Polster heraus. (Schaden gegen Bosse ×1 → ×3; Schaden gegen Gepolsterte +0 → +1)",
+      "icon": "t05b2",
+      "sound": "up_t05b2",
+      "effekte": [
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 3
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gedaempft",
+         "plus": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "T05B3",
+      "name": "Reinigungsschaum",
+      "text": "Sprüht Schaum auf den Weg. Er wäscht Tarnung, Nachwachsen und Schutz ab. (Schaum aus → Schaden 1, Radius 1)",
+      "icon": "t05b3",
+      "sound": "up_t05b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "schaum",
+        "param": {
+         "intervall": 4,
+         "radius": 1,
+         "dauer": 8,
+         "takt": 0.4,
+         "schaden": 1,
+         "alles": true,
+         "status": {
+          "reinigen": {
+           "tarnung": true,
+           "nachwuchs": true,
+           "schutz": true,
+           "polster": true
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "T05B4",
-      "name": "Generator",
-      "text": "Feuerrate ×1,6. (Feuerrate 1,38 → 2,2)",
-      "icon": "motor",
+      "name": "Übertakten",
+      "text": "Auf Knopfdruck arbeitet ein Turm deiner Wahl viel schneller. (Schaden 1 → 2; Feuerrate 1,25 → 1,88; Schaden im Schaum 1 → 4)",
+      "icon": "t05b4",
       "sound": "up_t05b4",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 1.6
+        "wert": 1.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "schaum",
+        "param": {
+         "schaden": 4
+        }
        }
-      ],
-      "optik": "motor"
+      ]
      },
      {
       "id": "T05B5",
-      "name": "Kraftwerk",
-      "text": "Feuerrate ×2 und +1 Schaden. (Schaden 1 → 2; Feuerrate 2,2 → 4,4)",
-      "icon": "sonne",
+      "name": "Ultraboost",
+      "text": "Öfter bereit. Jeder Schub macht den gewählten Turm dauerhaft etwas schneller. (Schaden 2 → 5; Feuerrate 1,88 → 3; Schaum: Radius 1 → 1,3)",
+      "icon": "t05b5",
       "sound": "up_t05b5",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 2
+        "wert": 1.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       },
+       {
+        "modus": "spezial",
+        "spezial": "schaum",
+        "param": {
+         "schaden": 12,
+         "radius": 1.3
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T05C1",
+      "name": "Übergroße Nägel",
+      "text": "Riesige Nägel gehen durch viele Ballons und zersplittern gefrorene. (Durchschlag 3 → 8; Trefferradius 0,12 → 0,2; Schaden gegen Eingefrorene +0 → +1)",
+      "icon": "t05c1",
+      "sound": "up_t05c1",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 5
+       },
+       {
+        "stat": "trefferRadius",
+        "modus": "set",
+        "wert": 0.2
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "gefroren",
+         "plus": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "T05C2",
+      "name": "Nadel",
+      "text": "Nagelt Ballons kurz am Boden fest. (Anhalten aus → Chance 50 %, Dauer 0,9 s)",
+      "icon": "t05c2",
+      "sound": "up_t05c2",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 0.9,
+         "bossDauer": 0,
+         "sperre": 1.2,
+         "chance": 0.5
+        }
+       }
+      ]
+     },
+     {
+      "id": "T05C3",
+      "name": "Doppelwaffe",
+      "text": "Zwei Nagelpistolen, fast doppelt so schnell. (Schaden 1 → 2; Feuerrate 1,25 → 2,38)",
+      "icon": "t05c3",
+      "sound": "up_t05c3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.9
        },
        {
         "stat": "schaden",
         "modus": "add",
         "wert": 1
        }
-      ],
-      "optik": "sonne"
-     }
-    ],
-    "C": [
-     {
-      "id": "T05C1",
-      "name": "Isolierte Handschuhe",
-      "text": "Blitze bremsen 1 s lang um 20 %. (Bremsen aus → Stärke 20 %, Dauer 1 s)",
-      "icon": "faust",
-      "sound": "up_t05c1",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "langsam",
-        "param": {
-         "staerke": 0.2,
-         "dauer": 1
-        }
-       }
-      ],
-      "optik": "faust"
-     },
-     {
-      "id": "T05C2",
-      "name": "Radarpuls",
-      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
-      "icon": "schuessel",
-      "sound": "up_t05c2",
-      "effekte": [
-       {
-        "modus": "flag",
-        "flag": "erkennung"
-       }
-      ],
-      "optik": "schuessel"
-     },
-     {
-      "id": "T05C3",
-      "name": "Durchschlagskraft",
-      "text": "Ignoriert Polsterung, Blitze springen auch unter Schilde. (Ignoriert Polsterung nein → ja; Ignoriert Schilde nein → ja)",
-      "icon": "kristall",
-      "sound": "up_t05c3",
-      "effekte": [
-       {
-        "modus": "flag",
-        "flag": "ignoriertDaempfung"
-       },
-       {
-        "modus": "flag",
-        "flag": "ignoriertSchild"
-       }
-      ],
-      "optik": "kristall"
+      ]
      },
      {
       "id": "T05C4",
-      "name": "Impulsstoß",
-      "text": "Flieger sind 1,5 s lang um 50 % langsamer. (Bremsen: Stärke bei Fliegern – → 50 %; Bremsen: Dauer bei Fliegern – → 1,5 s)",
-      "icon": "welle",
+      "name": "Bloon-Falle",
+      "text": "Stellt eine Falle auf, die Ballons verschluckt. Ist sie voll, gibt es Extra-Bananen. (Schaden 2 → 3; Feuerrate 2,38 → 2,85; Falle aus → Radius 0,6, Takt 3 s)",
+      "icon": "t05c4",
       "sound": "up_t05c4",
       "effekte": [
        {
-        "modus": "status",
-        "status": "langsam",
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "falle",
         "param": {
-         "fliegerStaerke": 0.5,
-         "fliegerDauer": 1.5
+         "fasst": 300,
+         "geld": 45,
+         "radius": 0.6,
+         "intervall": 3
         }
        }
-      ],
-      "optik": "welle"
+      ]
      },
      {
       "id": "T05C5",
-      "name": "Überspannung",
-      "text": "Dreifacher Schaden gegen Auren-Ballons, ihre Aura setzt 4 s aus. (Aurensperre aus → Dauer 4 s; Schaden gegen Aura-Ballons ×1 → ×3)",
-      "icon": "spule",
+      "name": "XXXL-Falle",
+      "text": "Eine riesige Falle, in die sogar Zeppeline passen. (Schaden 3 → 7; Feuerrate 2,85 → 4,28; Falle fasst 300 → 9.000)",
+      "icon": "t05c5",
       "sound": "up_t05c5",
       "effekte": [
        {
-        "modus": "bonus",
-        "param": {
-         "ziel": "aura",
-         "faktor": 3
-        }
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
        },
        {
-        "modus": "status",
-        "status": "aurasperre",
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 4
+       },
+       {
+        "modus": "spezial",
+        "spezial": "falle",
         "param": {
-         "dauer": 4
+         "fasst": 9000,
+         "geld": 220,
+         "radius": 0.95,
+         "intervall": 1.5,
+         "zeppelin": true
         }
        }
-      ],
-      "optik": "spule"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T05_gewitterfront",
+     "id": "T05_uebertakten",
+     "pfad": "B",
      "ab": 4,
-     "name": "Gewitterfront",
-     "text": "6 Blitze schlagen in zufällige Ziele in Reichweite, je 4 Schaden.",
+     "name": "Übertakten",
+     "text": "Tippe auf einen Turm: Er arbeitet eine Weile viel schneller. Bei teuren Türmen hält es kürzer.",
      "dauer": 0,
-     "abklingzeit": 40,
+     "abklingzeit": 45,
      "wirkung": {
-      "typ": "einschlaege",
-      "ziel": "zufall",
-      "anzahl": 6,
-      "dauer": 1.5,
-      "radius": 0.6,
-      "schaden": 4,
-      "art": "energie"
+      "typ": "uebertakten",
+      "ziel": "turm",
+      "faktor": 1.6,
+      "dauer": 45,
+      "jeStufe": 5
      },
-     "icon": "blitz",
-     "sound": "faehigkeit_gewitterfront"
+     "icon": "t05b4",
+     "sound": "faehigkeit_ueberladung",
+     "zielpunkt": true
+    },
+    {
+     "id": "T05_ultraboost",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Ultraboost",
+     "text": "Übertaktet einen Turm und macht ihn für immer 4 % schneller, bis zu zehnmal.",
+     "dauer": 0,
+     "abklingzeit": 35,
+     "wirkung": {
+      "typ": "uebertakten",
+      "ziel": "turm",
+      "faktor": 1.7,
+      "dauer": 50,
+      "jeStufe": 5,
+      "bleibt": true
+     },
+     "icon": "t05b5",
+     "sound": "faehigkeit_ueberladung",
+     "zielpunkt": true
     }
    ],
    "look": {
-    "leitfarbe": "#F4C430",
-    "zweitfarbe": "#2EC4B6",
-    "fell": "#9A6B44",
-    "accessoire": "lampenhelm",
-    "silhouette": "mittel"
+    "leitfarbe": "#F5B81E",
+    "zweitfarbe": "#3E4657",
+    "fell": "#8D4D24",
+    "accessoire": "bauhelm",
+    "silhouette": "schlank"
    },
    "platzierSprueche": [
-    "Spulen geladen, Funken bereit!",
-    "Achtung, hier wird's knisterig.",
-    "Ein Blitz, drei Ballons. Effizient!"
+    "Kelle, Nagel, fertig!",
+    "Das hält. Meistens.",
+    "Sicherheit geht vor. Helm auf!"
    ],
-   "verkaufSpruch": "Strom aus, ich pack zusammen. Tschüss!"
+   "verkaufSpruch": "Werkzeug eingepackt, Baustelle geräumt."
   },
   {
    "id": "T06",
@@ -3902,345 +4280,611 @@
   },
   {
    "id": "T09",
-   "name": "Hacker-Makake",
+   "name": "Ballonverschrotter",
    "kategorie": "Unterstützung",
-   "rolle": "Schwächer-Turm: hackt Ballons, hebt Tarnung und Immunitäten auf.",
-   "beschreibung": "Schickt Hack-Pakete, die Tarnung und Immunitäten kurz abschalten.",
-   "kosten": 480,
-   "reichweite": 4.5,
-   "fussabdruck": "klein",
+   "rolle": "Saugt Ballons ein und zerlegt sie.",
+   "beschreibung": "Saugt Ballons in seinen Trichter und zerlegt sie Schicht für Schicht. Was er nicht schafft, pustet er wieder aus.",
+   "kosten": 850,
+   "reichweite": 3.3,
+   "fussabdruck": "mittel",
    "platzierung": "land",
    "angriff": {
-    "art": "energie",
-    "schaden": 0,
-    "rate": 0.8,
-    "durchschlag": 1,
-    "typ": "hitscan",
     "trifft": [
      "boden",
      "luft"
     ],
-    "erkennung": true,
-    "status": {
-     "hack": {
-      "dauer": 3
+    "erkennung": false,
+    "art": "stich",
+    "schaden": 1,
+    "rate": 3,
+    "durchschlag": 0,
+    "typ": "sauger",
+    "spezial": {
+     "sauger": {
+      "platz": 6,
+      "fasst": 12,
+      "sog": 0.3,
+      "takt": 0.25,
+      "halten": 4
      }
     }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.1
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Schadenscode",
-    "B": "Umlenken",
-    "C": "Netzwerk"
+    "A": "Saugkraft",
+    "B": "Schrott",
+    "C": "Reichweite"
    },
    "pfade": {
     "A": [
      {
       "id": "T09A1",
-      "name": "Fehlerzeile",
-      "text": "Das Paket verursacht 1 Energieschaden. (Schaden 0 → 1)",
-      "icon": "chip",
+      "name": "Stärkerer Sog",
+      "text": "Saugt größere Ballons ein und bremst alle anderen stärker. (Feuerrate 3 → 3,45; Schichten je Ballon höchstens 12 → 26; Bremst um 30 % → 38 %)",
+      "icon": "t09a1",
       "sound": "up_t09a1",
       "effekte": [
        {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 1
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "fasst": 26,
+         "sog": 0.38,
+         "takt": 0.2
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.15
        }
-      ],
-      "optik": "chip"
+      ]
      },
      {
       "id": "T09A2",
-      "name": "Überlauf",
-      "text": "2 Energieschaden pro Paket. (Schaden 1 → 2)",
-      "icon": "laptop",
+      "name": "Robuster Sog",
+      "text": "Auch große und harte Ballons passen jetzt hinein. (Schaden 1 → 2; Schichten je Ballon höchstens 26 → 115)",
+      "icon": "t09a2",
       "sound": "up_t09a2",
       "effekte": [
        {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "fasst": 115
+        }
+       },
+       {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 2
+        "modus": "add",
+        "wert": 1
        }
-      ],
-      "optik": "laptop"
+      ]
      },
      {
       "id": "T09A3",
-      "name": "Schädlingsprogramm",
-      "text": "Gehackte nehmen von allen Quellen +1 Schaden pro Treffer. (Hacken: Bonus – → 100 %)",
-      "icon": "virus",
+      "name": "Xenoausgerüsteter Ballonhäcksler",
+      "text": "Mehr Platz im Trichter, und aus der Ferne reißt er Fetzen aus Zeppelinen. (Schaden 2 → 4; Platz im Trichter 6 → 10; Schichten je Ballon höchstens 115 → 300)",
+      "icon": "t09a3",
       "sound": "up_t09a3",
       "effekte": [
        {
-        "modus": "status",
-        "status": "hack",
+        "modus": "spezial",
+        "spezial": "sauger",
         "param": {
-         "bonus": 1
+         "platz": 10,
+         "fasst": 300,
+         "takt": 0.14
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "modus": "spezial",
+        "spezial": "fernzug",
+        "param": {
+         "intervall": 0.4,
+         "schaden": 7,
+         "reichweite": 5.5,
+         "anzahl": 1
         }
        }
-      ],
-      "optik": "virus"
+      ]
      },
      {
       "id": "T09A4",
-      "name": "Virus",
-      "text": "Der Hack springt auf Ballons im Radius 1,2 über. (Überspringen aus → Radius 1,2, Status Hacken)",
-      "icon": "virus",
+      "name": "Super-Warp-Trichter",
+      "text": "Saugt sogar Zeppeline ein, zerlegt sie ein Stück und schleudert sie zurück. (Schaden 4 → 11; Platz im Trichter 10 → 14; Schichten je Ballon höchstens 300 → 2.000)",
+      "icon": "t09a4",
       "sound": "up_t09a4",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "statusSprung",
+        "spezial": "sauger",
         "param": {
-         "radius": 1.2,
-         "status": [
-          "hack"
-         ]
+         "platz": 14,
+         "fasst": 2000,
+         "takt": 0.09
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 7
+       },
+       {
+        "modus": "spezial",
+        "spezial": "warp",
+        "param": {
+         "anzahl": 1,
+         "bis": 3,
+         "halten": 2.5,
+         "schaden": 85,
+         "wirft": 4
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "fernzug",
+        "param": {
+         "schaden": 26,
+         "intervall": 0.33
         }
        }
-      ],
-      "optik": "virus"
+      ]
      },
      {
       "id": "T09A5",
-      "name": "Ransomware",
-      "text": "Gehackte verlieren alle 2 s 1 Schicht-HP (Bosse alle 4 s). (Hacken: Zerfall – → 2 s; Hacken: Zerfall bei Bossen – → 4 s)",
-      "icon": "banane",
+      "name": "Omni-Verschrotter",
+      "text": "Zwei Zeppeline zugleich, egal wie groß. Sein Sog reicht über die ganze Karte. (Schaden 11 → 41; Feuerrate 3,45 → 4,48; Platz im Trichter 14 → 24)",
+      "icon": "t09a5",
       "sound": "up_t09a5",
       "effekte": [
        {
-        "modus": "status",
-        "status": "hack",
+        "modus": "spezial",
+        "spezial": "sauger",
         "param": {
-         "zerfall": 2,
-         "zerfallBoss": 4
+         "platz": 24,
+         "fasst": 9000,
+         "takt": 0.05
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 30
+       },
+       {
+        "modus": "spezial",
+        "spezial": "warp",
+        "param": {
+         "anzahl": 2,
+         "bis": 9,
+         "schaden": 700,
+         "wirft": 6
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "fernzug",
+        "param": {
+         "schaden": 170,
+         "weit": true,
+         "anzahl": 2
         }
        }
-      ],
-      "optik": "banane"
+      ]
      }
     ],
     "B": [
      {
       "id": "T09B1",
-      "name": "Rückwärtsgang",
-      "text": "Gehackte laufen 1 s rückwärts. (Hacken: Rückwärts – → 1 s)",
-      "icon": "uhr",
+      "name": "Breiter Schlund",
+      "text": "Eine größere Öffnung saugt schneller und fasst mehr Ballons. (Reichweite 3,3 → 3,6; Platz im Trichter 6 → 9; Nächster Ballon nach 0,25 s → 0,16 s)",
+      "icon": "t09b1",
       "sound": "up_t09b1",
       "effekte": [
        {
-        "modus": "status",
-        "status": "hack",
+        "modus": "spezial",
+        "spezial": "sauger",
         "param": {
-         "rueckwaerts": 1
+         "platz": 9,
+         "takt": 0.16
         }
-       }
-      ],
-      "optik": "uhr"
-     },
-     {
-      "id": "T09B2",
-      "name": "Dauerschleife",
-      "text": "Gehackte laufen 2 s rückwärts. (Hacken: Rückwärts 1 s → 2 s)",
-      "icon": "ring",
-      "sound": "up_t09b2",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "hack",
-        "param": {
-         "rueckwaerts": 2
-        }
-       }
-      ],
-      "optik": "ring"
-     },
-     {
-      "id": "T09B3",
-      "name": "Fernsteuerung",
-      "text": "Gehackte machen 1 Schaden pro Sekunde an Ballons im Radius 1. (Hacken: Fernsteuerung – → 1; Hacken: Fernradius – → 1)",
-      "icon": "antenne",
-      "sound": "up_t09b3",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "hack",
-        "param": {
-         "fernsteuerung": 1,
-         "fernRadius": 1
-        }
-       }
-      ],
-      "optik": "antenne"
-     },
-     {
-      "id": "T09B4",
-      "name": "Systemabsturz",
-      "text": "15 % Chance pro Paket: Der Ballon steht 1,5 s still. (Anhalten aus → Chance 15 %, Dauer 1,5 s)",
-      "icon": "blitz",
-      "sound": "up_t09b4",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "halt",
-        "param": {
-         "chance": 0.15,
-         "dauer": 1.5
-        }
-       }
-      ],
-      "optik": "blitz"
-     },
-     {
-      "id": "T09B5",
-      "name": "Kernel-Panik",
-      "text": "Gehackte laufen 3 s rückwärts (Bosse 1,5 s). (Hacken: Rückwärts 2 s → 3 s; Hacken: Rückwärts bei Bossen – → 1,5 s)",
-      "icon": "stern",
-      "sound": "up_t09b5",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "hack",
-        "param": {
-         "rueckwaerts": 3,
-         "rueckwaertsBoss": 1.5
-        }
-       }
-      ],
-      "optik": "stern"
-     }
-    ],
-    "C": [
-     {
-      "id": "T09C1",
-      "name": "Mehrfachziele",
-      "text": "Jedes Paket trifft 2 Ziele. (Ziele 1 → 2)",
-      "icon": "pfeile",
-      "sound": "up_t09c1",
-      "effekte": [
-       {
-        "stat": "ziele",
-        "modus": "set",
-        "wert": 2
-       }
-      ],
-      "optik": "pfeile"
-     },
-     {
-      "id": "T09C2",
-      "name": "Fernzugriff",
-      "text": "+1,5 Reichweite. (Reichweite 4,5 → 6)",
-      "icon": "schuessel",
-      "sound": "up_t09c2",
-      "effekte": [
+       },
        {
         "stat": "reichweite",
         "modus": "add",
-        "wert": 1.5
+        "wert": 0.3
        }
-      ],
-      "optik": "schuessel"
+      ]
      },
      {
-      "id": "T09C3",
-      "name": "Overclocking",
-      "text": "+40 % Feuerrate. (Feuerrate 0,8 → 1,12)",
-      "icon": "zahnrad",
-      "sound": "up_t09c3",
+      "id": "T09B2",
+      "name": "Metallfresser",
+      "text": "Frisst auch Panzer- und Käfigballons, und das Sägewerk läuft schneller. (Feuerrate 3 → 4,2; Schichten je Ballon höchstens 12 → 20; Auch Panzer – → ja)",
+      "icon": "t09b2",
+      "sound": "up_t09b2",
       "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "metall": true,
+         "fasst": 20
+        }
+       },
        {
         "stat": "rate",
         "modus": "mul",
         "wert": 1.4
        }
-      ],
-      "optik": "zahnrad"
+      ]
+     },
+     {
+      "id": "T09B3",
+      "name": "Schrottfresser",
+      "text": "Findet getarnte Ballons, putzt sie blank und macht aus dem Schrott Bananen. (Schaden 1 → 2; Feuerrate 4,2 → 5,04; Erkennung nein → ja)",
+      "icon": "t09b3",
+      "sound": "up_t09b3",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 12,
+         "fasst": 115,
+         "reinigt": true
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       },
+       {
+        "modus": "spezial",
+        "spezial": "schrott",
+        "param": {
+         "wert": 0.14,
+         "hoechstens": 600
+        }
+       }
+      ]
+     },
+     {
+      "id": "T09B4",
+      "name": "Schrottrülpser",
+      "text": "Sammelt mehr Schrott und speit ihn auf Knopfdruck wieder aus. (Schaden 2 → 7; Feuerrate 5,04 → 6,55; Platz im Trichter 12 → 16)",
+      "icon": "t09b4",
+      "sound": "up_t09b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 16,
+         "fasst": 600,
+         "takt": 0.1
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 5
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       },
+       {
+        "modus": "spezial",
+        "spezial": "schrott",
+        "param": {
+         "wert": 0.2,
+         "hoechstens": 900
+        }
+       }
+      ]
+     },
+     {
+      "id": "T09B5",
+      "name": "Schmelzender Schlund",
+      "text": "Schmilzt den Schrott ein. Auf Knopfdruck fliegt er als glühende Kugel zurück. (Schaden 7 → 29; Feuerrate 6,55 → 9,17; Platz im Trichter 16 → 24)",
+      "icon": "t09b5",
+      "sound": "up_t09b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 24,
+         "fasst": 3000,
+         "takt": 0.06
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 22
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       },
+       {
+        "modus": "spezial",
+        "spezial": "schrott",
+        "param": {
+         "wert": 0.25,
+         "hoechstens": 1500
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 3
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T09C1",
+      "name": "Langstrecken-Saugen",
+      "text": "Saugt von viel weiter her und hält Ballons länger fest. (Reichweite 3,3 → 4,3; Hält fest 4 s → 6 s)",
+      "icon": "t09c1",
+      "sound": "up_t09c1",
+      "effekte": [
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "halten": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "T09C2",
+      "name": "Größere Kapazität",
+      "text": "Doppelt so viel Platz im Trichter. (Platz im Trichter 6 → 12; Schichten je Ballon höchstens 12 → 20; Nächster Ballon nach 0,25 s → 0,18 s)",
+      "icon": "t09c2",
+      "sound": "up_t09c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 12,
+         "fasst": 20,
+         "takt": 0.18
+        }
+       }
+      ]
+     },
+     {
+      "id": "T09C3",
+      "name": "Gelände-Sauger",
+      "text": "Fährt auf Rädern über den Weg, den Ballons entgegen. (Schaden 1 → 2; Feuerrate 3 → 3,6; Schichten je Ballon höchstens 20 → 115)",
+      "icon": "t09c3",
+      "sound": "up_t09c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "faehrt",
+        "param": {
+         "revier": 5,
+         "lauf": 2.6
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "fasst": 115,
+         "takt": 0.13
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       }
+      ]
      },
      {
       "id": "T09C4",
-      "name": "Botnetz",
-      "text": "4 Ziele pro Paket. (Ziele 2 → 4)",
-      "icon": "netz",
+      "name": "Rot-Aktivierter Schleifmotor",
+      "text": "Fährt über den ganzen Weg. Jeder rote Ballon macht ihn wütender und schneller. (Schaden 2 → 6; Platz im Trichter 12 → 16; Schichten je Ballon höchstens 115 → 600)",
+      "icon": "t09c4",
       "sound": "up_t09c4",
       "effekte": [
        {
-        "stat": "ziele",
-        "modus": "set",
+        "modus": "spezial",
+        "spezial": "faehrt",
+        "param": {
+         "weit": true,
+         "lauf": 3.4
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 16,
+         "fasst": 600,
+         "takt": 0.09
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
         "wert": 4
+       },
+       {
+        "modus": "spezial",
+        "spezial": "wut",
+        "param": {
+         "je": 0.03,
+         "hoechstens": 1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "saege",
+        "param": {
+         "radius": 1,
+         "takt": 0.2,
+         "schaden": 9,
+         "boss": 2
+        }
        }
-      ],
-      "optik": "netz"
+      ]
      },
      {
       "id": "T09C5",
-      "name": "Zentralserver",
-      "text": "Hack 6 s, 6 Ziele; andere Hacker im Radius 6: +30 % Rate. (Ziele 4 → 6; Hacken: Dauer 3 s → 6 s; Wirkt auf – → gleiche Türme)",
-      "icon": "laptop",
+      "name": "Umherziehendes Instrument der Beendigung",
+      "text": "Eine riesige Sägeklinge auf Rädern zerschneidet alles, was ihr im Weg steht. (Schaden 6 → 26; Platz im Trichter 16 → 24; Schichten je Ballon höchstens 600 → 3.000)",
+      "icon": "t09c5",
       "sound": "up_t09c5",
       "effekte": [
        {
-        "modus": "status",
-        "status": "hack",
+        "modus": "spezial",
+        "spezial": "faehrt",
         "param": {
-         "dauer": 6
+         "lauf": 4.2
         }
        },
        {
-        "stat": "ziele",
-        "modus": "set",
-        "wert": 6
+        "modus": "spezial",
+        "spezial": "sauger",
+        "param": {
+         "platz": 24,
+         "fasst": 3000,
+         "takt": 0.05
+        }
        },
        {
-        "modus": "buff",
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 20
+       },
+       {
+        "modus": "spezial",
+        "spezial": "wut",
         "param": {
-         "filter": "gleich",
-         "radius": 6,
-         "rate": 0.3
+         "je": 0.05,
+         "hoechstens": 1.5
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "saege",
+        "param": {
+         "radius": 1.5,
+         "takt": 0.15,
+         "schaden": 75,
+         "boss": 3
         }
        }
-      ],
-      "optik": "laptop"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T09_massen_hack",
+     "id": "T09_ruelpser",
+     "pfad": "B",
      "ab": 4,
-     "name": "Massen-Hack",
-     "text": "Alle Ballons in Reichweite sind 5 s gehackt.",
+     "name": "Schrottrülpser",
+     "text": "Speit allen Schrott in einem breiten Kegel aus. Die Hälfte seines Werts gibt es sofort.",
      "dauer": 0,
-     "abklingzeit": 45,
+     "abklingzeit": 40,
      "wirkung": {
-      "typ": "flaeche",
-      "status": {
-       "hack": {
-        "dauer": 5
-       }
-      }
+      "typ": "ruelpser",
+      "salven": 6,
+      "anzahl": 9,
+      "kegel": 70,
+      "schaden": 12,
+      "jeSchrott": 0.08,
+      "durchschlag": 6,
+      "recycling": 0.5,
+      "nurInRunde": true
      },
-     "icon": "virus",
-     "sound": "faehigkeit_massen_hack"
+     "icon": "t09b4",
+     "sound": "faehigkeit_raketenschauer"
+    },
+    {
+     "id": "T09_schmelzkugel",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Schmelzender Schlund",
+     "text": "Eine glühende Schrottkugel trifft das stärkste Ziel und lässt heiße Schlacke auf dem Weg zurück.",
+     "dauer": 0,
+     "abklingzeit": 35,
+     "wirkung": {
+      "typ": "schmelzkugel",
+      "schaden": 5000,
+      "jeSchrott": 10,
+      "radius": 2.6,
+      "schlacke": 45,
+      "lachen": 8,
+      "dauer": 10,
+      "nurInRunde": true
+     },
+     "icon": "t09b5",
+     "sound": "faehigkeit_bombe"
     }
    ],
    "look": {
-    "leitfarbe": "#3CE05A",
-    "zweitfarbe": "#1E2228",
-    "fell": "#A68A64",
-    "accessoire": "kapuze",
-    "silhouette": "klein"
+    "leitfarbe": "#7C8CA8",
+    "zweitfarbe": "#E2413F",
+    "fell": "#8D4D24",
+    "accessoire": "sauger",
+    "silhouette": "breit"
    },
    "platzierSprueche": [
-    "Laptop auf, Kapuze hoch!",
-    "Euer Code ist ja voller Lücken.",
-    "Ich hab Root-Rechte im Dschungel."
+    "Staubsauger an!",
+    "Einmal gründlich durchsaugen, bitte.",
+    "Was reinkommt, kommt in Stücken raus."
    ],
-   "verkaufSpruch": "Ich logg mich aus. Bis zum nächsten Update!"
+   "verkaufSpruch": "Beutel voll. Ich geh ihn leeren."
   },
   {
    "id": "T10",
@@ -11766,662 +12410,408 @@
    "verkaufSpruch": "Ich tauche dann mal ab."
   },
   {
-   "id": "T24",
-   "name": "Herzbaum-Pfleger",
+   "id": "T25",
+   "name": "Affendorf",
    "kategorie": "Unterstützung",
-   "rolle": "Unterstützer: heilt den Herzbaum und verstärkt Türme.",
-   "beschreibung": "Kein eigener Angriff: pflegt den Herzbaum, der jede Runde Leben zurückbekommt. Mehrere Pfleger zählen nicht doppelt, es wirkt der stärkste.",
-   "kosten": 750,
-   "reichweite": 5.0,
-   "fussabdruck": "mittel",
+   "rolle": "Macht alle Affen in der Nähe stärker.",
+   "beschreibung": "Ein Dorf voller Helfer. Türme in seinem Umkreis sehen weiter, und mit jedem Ausbau kommt mehr dazu.",
+   "kosten": 1000,
+   "upgradeKostenBasis": 600,
+   "reichweite": 3.6,
+   "fussabdruck": "gross",
    "platzierung": "land",
    "angriff": {
-    "art": "natur",
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "art": "stich",
     "schaden": 0,
     "rate": 0,
     "durchschlag": 0,
     "typ": "aura",
-    "trifft": [],
-    "erkennung": false,
-    "auraRadius": 5.0,
-    "spezial": {
-     "pflege": {
-      "leben": 1
-     }
+    "auraRadius": 3.6,
+    "buff": {
+     "reichweite": 0.1
     }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.0
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Heilung",
-    "B": "Segen",
-    "C": "Wachstum"
+    "A": "Primärtraining",
+    "B": "Aufklärung",
+    "C": "Handel"
    },
    "pfade": {
     "A": [
      {
-      "id": "T24A1",
-      "name": "Mehr Pflege",
-      "text": "+2 Herzbaum-Leben am Ende jeder Runde. (Pflege: Leben 1 → 2)",
-      "icon": "herz",
-      "sound": "up_t24a1",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "pflege",
-        "param": {
-         "leben": 2
-        }
-       }
-      ],
-      "optik": "herz"
-     },
-     {
-      "id": "T24A2",
-      "name": "Kräutertrunk",
-      "text": "+4 Leben pro Runde. (Pflege: Leben 2 → 4)",
-      "icon": "blume",
-      "sound": "up_t24a2",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "pflege",
-        "param": {
-         "leben": 4
-        }
-       }
-      ],
-      "optik": "blume"
-     },
-     {
-      "id": "T24A3",
-      "name": "Rindenschild",
-      "text": "Jede Runde 10 Schildpunkte für den Herzbaum. (Pflege: Schild – → 10)",
-      "icon": "schild",
-      "sound": "up_t24a3",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "pflege",
-        "param": {
-         "schild": 10
-        }
-       }
-      ],
-      "optik": "schild"
-     },
-     {
-      "id": "T24A4",
-      "name": "Wurzelgeflecht",
-      "text": "+8 Leben pro Runde, Schild 20. Schaltet die Lebensquelle frei. (Pflege: Leben 4 → 8; Pflege: Schild 10 → 20)",
-      "icon": "wurzel",
-      "sound": "up_t24a4",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "pflege",
-        "param": {
-         "leben": 8,
-         "schild": 20
-        }
-       }
-      ],
-      "optik": "wurzel"
-     },
-     {
-      "id": "T24A5",
-      "name": "Ewiger Baum",
-      "text": "+12 Leben pro Runde, Schild 40, +25 maximale Leben. (Pflege: Leben 8 → 12; Pflege: Schild 20 → 40; Pflege: Höchstleben – → 25)",
-      "icon": "krone",
-      "sound": "up_t24a5",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "pflege",
-        "param": {
-         "leben": 12,
-         "schild": 40,
-         "maxPlus": 25
-        }
-       }
-      ],
-      "optik": "krone"
-     }
-    ],
-    "B": [
-     {
-      "id": "T24B1",
-      "name": "Blütenglück",
-      "text": "Türme in der Aura +5 % Reichweite. (Reichweite für Nachbarn – → +5 %)",
-      "icon": "blume",
-      "sound": "up_t24b1",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "reichweite": 0.05
-        }
-       }
-      ],
-      "optik": "blume"
-     },
-     {
-      "id": "T24B2",
-      "name": "Blattschutz",
-      "text": "Betäubungen in der Aura halten nur halb so lang. (Betäubungsdauer – → −50 %)",
-      "icon": "blatt",
-      "sound": "up_t24b2",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "betaeubung": -0.5
-        }
-       }
-      ],
-      "optik": "blatt"
-     },
-     {
-      "id": "T24B3",
-      "name": "Rankenkraft",
-      "text": "Türme in der Aura +10 % Feuerrate. (Feuerrate für Nachbarn – → +10 %)",
-      "icon": "wurzel",
-      "sound": "up_t24b3",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "rate": 0.1
-        }
-       }
-      ],
-      "optik": "wurzel"
-     },
-     {
-      "id": "T24B4",
-      "name": "Sonnenlicht",
-      "text": "Aura-Radius 8, +15 % Feuerrate. (Aura 5 → 8; Feuerrate für Nachbarn +10 % → +15 %)",
-      "icon": "sonne",
-      "sound": "up_t24b4",
+      "id": "T25A1",
+      "name": "Größerer Radius",
+      "text": "Das Dorf reicht weiter. (Reichweite 3,6 → 4,6; Aura 3,6 → 4,6)",
+      "icon": "t25a1",
+      "sound": "up_t25a1",
       "effekte": [
        {
         "stat": "auraRadius",
-        "modus": "max",
-        "wert": 8
+        "modus": "add",
+        "wert": 1
        },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1
+       }
+      ]
+     },
+     {
+      "id": "T25A2",
+      "name": "Dschungel-Trommeln",
+      "text": "Der Takt der Trommeln lässt alle im Umkreis schneller angreifen. (Feuerrate für Nachbarn – → +15 %)",
+      "icon": "t25a2",
+      "sound": "up_t25a2",
+      "effekte": [
        {
         "modus": "buff",
         "param": {
          "rate": 0.15
         }
        }
-      ],
-      "optik": "sonne"
-     },
-     {
-      "id": "T24B5",
-      "name": "Waldsegen",
-      "text": "Aura-Radius 10, +20 % Feuerrate und +15 % Schaden. (Aura 8 → 10; Feuerrate für Nachbarn +15 % → +20 %; Schaden für Nachbarn – → +15 %)",
-      "icon": "stern",
-      "sound": "up_t24b5",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 10
-       },
-       {
-        "modus": "buff",
-        "param": {
-         "rate": 0.2,
-         "schadenPct": 0.15
-        }
-       }
-      ],
-      "optik": "stern"
-     }
-    ],
-    "C": [
-     {
-      "id": "T24C1",
-      "name": "Wurzelnetz",
-      "text": "Türme in der Aura verkaufen sich 10 % teurer. (Verkaufserlös – → +10 %)",
-      "icon": "banane",
-      "sound": "up_t24c1",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "verkauf": 0.1
-        }
-       }
-      ],
-      "optik": "banane"
-     },
-     {
-      "id": "T24C2",
-      "name": "Gärtnerglück",
-      "text": "Schichten, die in der Aura platzen, zahlen +10 % Bananen. (Bananen-Bonus – → +10 %)",
-      "icon": "banane",
-      "sound": "up_t24c2",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "kerne": 0.1
-        }
-       }
-      ],
-      "optik": "blume"
-     },
-     {
-      "id": "T24C3",
-      "name": "Rankenhilfe",
-      "text": "Hindernisse entfernen kostet dich 25 % weniger. (Rodung aus → Rabatt 25 %)",
-      "icon": "hammer",
-      "sound": "up_t24c3",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "rodung",
-        "param": {
-         "rabatt": 0.25
-        }
-       }
-      ],
-      "optik": "hammer"
-     },
-     {
-      "id": "T24C4",
-      "name": "Schnellbau",
-      "text": "Turm- und Upgrade-Preise in der Aura −5 %. (Turmpreise – → −5 %)",
-      "icon": "zahnrad",
-      "sound": "up_t24c4",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "preis": -0.05
-        }
-       }
-      ],
-      "optik": "zahnrad"
-     },
-     {
-      "id": "T24C5",
-      "name": "Dschungelrat",
-      "text": "Schichten von Türmen in der Aura zahlen +25 % Bananen. (Bananen-Bonus +10 % → +25 %)",
-      "icon": "krone",
-      "sound": "up_t24c5",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "kerne": 0.25
-        }
-       }
-      ],
-      "optik": "krone"
-     }
-    ]
-   },
-   "faehigkeiten": [
-    {
-     "id": "T24_lebensquelle",
-     "ab": 4,
-     "name": "Lebensquelle",
-     "text": "Stellt sofort 20 Herzbaum-Leben wieder her.",
-     "dauer": 0,
-     "abklingzeit": 90,
-     "wirkung": {
-      "typ": "heilen",
-      "leben": 20
-     },
-     "icon": "herz",
-     "sound": "faehigkeit_lebensquelle"
-    }
-   ],
-   "look": {
-    "leitfarbe": "#7ED957",
-    "zweitfarbe": "#FF9EC4",
-    "fell": "#A8805C",
-    "accessoire": "blumenkranz",
-    "silhouette": "mittel"
-   },
-   "platzierSprueche": [
-    "Gießkanne bereit, Herzbaum, ich bin da!",
-    "Ein bisschen Liebe, und alles wächst.",
-    "Schmetterlinge sind auch eine Art Team."
-   ],
-   "verkaufSpruch": "Ich gieß jetzt woanders. Pass auf den Baum auf!"
-  },
-  {
-   "id": "T25",
-   "name": "Signalfeuer-Häuptling",
-   "kategorie": "Unterstützung",
-   "rolle": "Unterstützer: Feuerraten-Bonus und bremst Ballons.",
-   "beschreibung": "Kein eigener Angriff: sein Signalfeuer lässt Türme in der Aura schneller feuern.",
-   "kosten": 520,
-   "reichweite": 4.5,
-   "fussabdruck": "mittel",
-   "platzierung": "land",
-   "angriff": {
-    "art": "hitze",
-    "schaden": 0,
-    "rate": 0,
-    "durchschlag": 0,
-    "typ": "aura",
-    "trifft": [],
-    "erkennung": false,
-    "auraRadius": 4.5,
-    "buff": {
-     "rate": 0.15
-    }
-   },
-   "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.0
-   },
-   "pfadNamen": {
-    "A": "Taktgeber",
-    "B": "Zielhilfe",
-    "C": "Schutz"
-   },
-   "pfade": {
-    "A": [
-     {
-      "id": "T25A1",
-      "name": "Lauter Takt",
-      "text": "Türme in der Aura +20 % Feuerrate. (Feuerrate für Nachbarn +15 % → +20 %)",
-      "icon": "trommel",
-      "sound": "up_t25a1",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "rate": 0.2
-        }
-       }
-      ],
-      "optik": "trommel"
-     },
-     {
-      "id": "T25A2",
-      "name": "Fernes Feuer",
-      "text": "Aura-Radius 5,5. (Aura 4,5 → 5,5)",
-      "icon": "fackel",
-      "sound": "up_t25a2",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 5.5
-       }
-      ],
-      "optik": "fackel"
+      ]
      },
      {
       "id": "T25A3",
-      "name": "Kriegstrommel",
-      "text": "+25 % Feuerrate in der Aura. (Feuerrate für Nachbarn +20 % → +25 %)",
-      "icon": "trommel",
+      "name": "Primärtraining",
+      "text": "Primäraffen im Umkreis treffen mehr Ballons und sehen noch weiter. (Primäraffen aus → Durchschlag 1, Reichweite 10 %)",
+      "icon": "t25a3",
       "sound": "up_t25a3",
       "effekte": [
        {
-        "modus": "buff",
+        "modus": "spezial",
+        "spezial": "primaer",
         "param": {
-         "rate": 0.25
+         "durchschlag": 1,
+         "reichweite": 0.1,
+         "projektilTempo": 0.25
         }
        }
-      ],
-      "optik": "hammer"
+      ]
      },
      {
       "id": "T25A4",
-      "name": "Großes Signal",
-      "text": "Aura-Radius 6,5, +30 % Feuerrate. Schaltet den Kriegsruf frei. (Aura 5,5 → 6,5; Feuerrate für Nachbarn +25 % → +30 %)",
-      "icon": "fahne",
+      "name": "Primärmentoring",
+      "text": "Primäraffen bekommen die erste Stufe jedes Pfads geschenkt und laden schneller nach. (Durchschlag für Primäraffen 1 → 2; Reichweite für Primäraffen 10 % → 15 %; Fähigkeiten laden schneller – → 10 %)",
+      "icon": "t25a4",
       "sound": "up_t25a4",
       "effekte": [
        {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 6.5
-       },
-       {
-        "modus": "buff",
+        "modus": "spezial",
+        "spezial": "primaer",
         "param": {
-         "rate": 0.3
+         "durchschlag": 2,
+         "reichweite": 0.15,
+         "abklingzeit": 0.1,
+         "gratis": 1
         }
        }
-      ],
-      "optik": "fahne"
+      ]
      },
      {
       "id": "T25A5",
-      "name": "Flammenbund",
-      "text": "+40 % Feuerrate, Aura-Radius 8. (Aura 6,5 → 8; Feuerrate für Nachbarn +30 % → +40 %)",
-      "icon": "krone",
+      "name": "Primär-Expertise",
+      "text": "Auch die zweite Stufe ist geschenkt. Eine Mega-Ballista auf dem Dach schießt mit. (Durchschlag für Primäraffen 2 → 4; Reichweite für Primäraffen 15 % → 20 %; Fähigkeiten laden schneller 10 % → 20 %)",
+      "icon": "t25a5",
       "sound": "up_t25a5",
       "effekte": [
        {
-        "modus": "buff",
+        "modus": "spezial",
+        "spezial": "primaer",
         "param": {
-         "rate": 0.4
+         "durchschlag": 4,
+         "reichweite": 0.2,
+         "abklingzeit": 0.2,
+         "gratis": 2
         }
        },
        {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 8
+        "modus": "spezial",
+        "spezial": "ballista",
+        "param": {
+         "typ": "gerade",
+         "sorte": "waffe2",
+         "intervall": 1.1,
+         "schaden": 30,
+         "durchschlag": 14,
+         "tempo": 20,
+         "weite": 14,
+         "reichweite": 9,
+         "art": "stich",
+         "alles": true,
+         "boss": 4,
+         "treffer": 0.35
+        }
        }
-      ],
-      "optik": "krone"
+      ]
      }
     ],
     "B": [
      {
       "id": "T25B1",
-      "name": "Signalrauch",
-      "text": "Türme in der Aura erkennen Tarnung. (Erkennung für Nachbarn – → ja)",
-      "icon": "wolke",
+      "name": "Wachstumsblocker",
+      "text": "Ballons im Umkreis wachsen nicht mehr nach. (Nachwachsen gestoppt – → ja)",
+      "icon": "t25b1",
       "sound": "up_t25b1",
+      "effekte": [
+       {
+        "modus": "feld",
+        "param": {
+         "keinNachwuchs": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T25B2",
+      "name": "Radar-Scanner",
+      "text": "Alle Affen im Umkreis sehen getarnte Ballons. (Erkennung nein → ja; Erkennung für Nachbarn – → ja)",
+      "icon": "t25b2",
+      "sound": "up_t25b2",
       "effekte": [
        {
         "modus": "buff",
         "param": {
          "erkennung": true
         }
-       }
-      ],
-      "optik": "wolke"
-     },
-     {
-      "id": "T25B2",
-      "name": "Rauchzeichen",
-      "text": "Türme in der Aura: +1 Durchschlag. (Durchschlag für Nachbarn – → +1)",
-      "icon": "pfeile",
-      "sound": "up_t25b2",
-      "effekte": [
+       },
        {
-        "modus": "buff",
-        "param": {
-         "durchschlag": 1
-        }
+        "modus": "flag",
+        "flag": "erkennung"
        }
-      ],
-      "optik": "pfeile"
+      ]
      },
      {
       "id": "T25B3",
-      "name": "Signalpfeile",
-      "text": "Geschosse 15 % schneller, +1 Reichweite. (Geschosstempo für Nachbarn – → +15 %; Reichweite für Nachbarn – → +1)",
-      "icon": "bolzen",
+      "name": "Affen-Nachrichtendienst",
+      "text": "Alle Affen im Umkreis knacken jeden Schutz: Panzer, Käfig und alles andere. (Trifft alle Arten – → ja)",
+      "icon": "t25b3",
       "sound": "up_t25b3",
       "effekte": [
        {
         "modus": "buff",
         "param": {
-         "projektilTempo": 0.15,
-         "reichweitePlus": 1
+         "alleArten": true
         }
        }
-      ],
-      "optik": "bolzen"
+      ]
      },
      {
       "id": "T25B4",
-      "name": "Sperrfeuer-Befehl",
-      "text": "Jeder 4. Schuss in der Aura macht doppelten Schaden. (Starker Schuss für Nachbarn – → jeder 4. Schuss)",
-      "icon": "ziel",
+      "name": "Zu den Waffen",
+      "text": "Mehr Durchschlag im Umkreis und auf Knopfdruck ein Weckruf. (Reichweite 3,6 → 4; Aura 3,6 → 4; Durchschlag für Nachbarn – → +15 %)",
+      "icon": "t25b4",
       "sound": "up_t25b4",
       "effekte": [
        {
         "modus": "buff",
         "param": {
-         "jederN": 4
+         "durchschlagPct": 0.15
         }
+       },
+       {
+        "stat": "auraRadius",
+        "modus": "add",
+        "wert": 0.4
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.4
        }
-      ],
-      "optik": "ziel"
+      ]
      },
      {
       "id": "T25B5",
-      "name": "Kommandant",
-      "text": "Türme in der Aura: +1 Schaden pro Treffer. (Schaden für Nachbarn – → +1)",
-      "icon": "helm",
+      "name": "Heimatverteidigung",
+      "text": "Noch mehr Durchschlag. Der Weckruf erreicht jetzt die ganze Karte. (Reichweite 4 → 4,6; Aura 4 → 4,6; Durchschlag für Nachbarn +15 % → +30 %)",
+      "icon": "t25b5",
       "sound": "up_t25b5",
       "effekte": [
        {
         "modus": "buff",
         "param": {
-         "schaden": 1
+         "durchschlagPct": 0.3,
+         "rate": 0.1
         }
+       },
+       {
+        "stat": "auraRadius",
+        "modus": "add",
+        "wert": 0.6
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.6
        }
-      ],
-      "optik": "helm"
+      ]
      }
     ],
     "C": [
      {
       "id": "T25C1",
-      "name": "Schutzzeichen",
-      "text": "Betäubungen in der Aura halten nur halb so lang. (Betäubungsdauer – → −50 %)",
-      "icon": "schild",
+      "name": "Affen-Business",
+      "text": "10 % Rabatt auf neue Türme und auf Upgrades bis Stufe 3 im Umkreis. (Rabatt aus → Anteil 10 %, bis Stufe 3)",
+      "icon": "t25c1",
       "sound": "up_t25c1",
       "effekte": [
        {
-        "modus": "buff",
+        "modus": "spezial",
+        "spezial": "rabatt",
         "param": {
-         "betaeubung": -0.5
+         "anteil": 0.1,
+         "bis": 3
         }
        }
-      ],
-      "optik": "schild"
+      ]
      },
      {
       "id": "T25C2",
-      "name": "Schutzgeist",
-      "text": "Türme in der Aura ignorieren Betäubung (nicht die Kernschmelze). (Schutz vor Betäubung – → ja)",
-      "icon": "sonne",
+      "name": "Affen-Handel",
+      "text": "Jedes Dorf mit Handel im Umkreis gibt noch 5 % dazu, höchstens zwei. (Je weiterem Dorf – → 5 %; Weitere Dörfer – → 2)",
+      "icon": "t25c2",
       "sound": "up_t25c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "rabatt",
+        "param": {
+         "mehr": 0.05,
+         "stapel": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T25C3",
+      "name": "Affenstadt",
+      "text": "Ballons, die Affen im Umkreis zerplatzen lassen, bringen mehr Bananen. (Bananen je Ballon – → +30 %)",
+      "icon": "t25c3",
+      "sound": "up_t25c3",
       "effekte": [
        {
         "modus": "buff",
         "param": {
-         "betaeubungImmun": true
+         "kerne": 0.3
         }
        }
-      ],
-      "optik": "sonne"
-     },
-     {
-      "id": "T25C3",
-      "name": "Kampflied",
-      "text": "Ballons in der Aura sind 10 % langsamer. (Bremsfeld – → −10 %)",
-      "icon": "trommel",
-      "sound": "up_t25c3",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "tempo": 0.1
-        }
-       }
-      ],
-      "optik": "trommel"
+      ]
      },
      {
       "id": "T25C4",
-      "name": "Kriegsgesang",
-      "text": "−15 % Tempo, Ballons werden nach 2 s markiert. (Bremsfeld −10 % → −15 %; Markieren nach – → 2 s)",
-      "icon": "ziel",
+      "name": "Affengroßstadt",
+      "text": "Größerer Radius und noch mehr Bananen. Jede Runde ein Wurfpfeilaffe geschenkt. (Reichweite 3,6 → 5,1; Aura 3,6 → 5,1; Großstadt aus → an)",
+      "icon": "t25c4",
       "sound": "up_t25c4",
       "effekte": [
        {
-        "modus": "feld",
+        "stat": "auraRadius",
+        "modus": "add",
+        "wert": 1.5
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1.5
+       },
+       {
+        "modus": "buff",
         "param": {
-         "tempo": 0.15,
-         "markierenNach": 2
+         "kerne": 0.4
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "grossstadt",
+        "param": {
+         "vorrat": 3
         }
        }
-      ],
-      "optik": "ziel"
+      ]
      },
      {
       "id": "T25C5",
-      "name": "Kriegsgeist",
-      "text": "Auren der Ballons sind gesperrt, −20 % Tempo. (Bremsfeld −15 % → −20 %; Aurensperre – → ja)",
-      "icon": "fackel",
+      "name": "Monkeyopolis",
+      "text": "Deine Plantagen im Umkreis gehen in der Stadt auf. Dafür zahlt sie jede Runde viel mehr. (Einnahmen aus → fester Betrag 350, Anteil 12 %)",
+      "icon": "t25c5",
       "sound": "up_t25c5",
       "effekte": [
        {
-        "modus": "feld",
+        "modus": "spezial",
+        "spezial": "metropole",
         "param": {
-         "aurenSperre": true,
-         "tempo": 0.2
+         "grund": 350,
+         "anteil": 0.12
         }
        }
-      ],
-      "optik": "fackel"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T25_kriegsruf",
+     "id": "T25_weckruf",
+     "pfad": "B",
      "ab": 4,
-     "name": "Kriegsruf",
-     "text": "8 s lang Feuerrate ×1,6 für alle Türme in der Aura.",
-     "dauer": 8,
+     "name": "Zu den Waffen",
+     "text": "12 s lang greifen alle Affen im Umkreis anderthalbmal so schnell an und treffen viel mehr Ballons.",
+     "dauer": 12,
      "abklingzeit": 45,
      "wirkung": {
       "typ": "auraWaehrend",
       "buff": {
-       "rateFaktor": 1.6
+       "rate": 0.5,
+       "durchschlagPct": 0.5
       }
      },
-     "icon": "fahne",
-     "sound": "faehigkeit_kriegsruf"
+     "icon": "t25b4",
+     "sound": "faehigkeit_donner"
+    },
+    {
+     "id": "T25_heimat",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Heimatverteidigung",
+     "text": "20 s lang greifen alle Affen der Karte doppelt so schnell an.",
+     "dauer": 20,
+     "abklingzeit": 60,
+     "wirkung": {
+      "typ": "auraWaehrend",
+      "buff": {
+       "rate": 1,
+       "durchschlagPct": 1,
+       "radius": 999
+      }
+     },
+     "icon": "t25b5",
+     "sound": "faehigkeit_donner"
     }
    ],
    "look": {
-    "leitfarbe": "#C1121F",
-    "zweitfarbe": "#F4B400",
-    "fell": "#7A5034",
-    "accessoire": "federschmuck",
-    "silhouette": "mittel"
+    "leitfarbe": "#C9963F",
+    "zweitfarbe": "#3E9B3A",
+    "fell": "#8D4D24",
+    "accessoire": "huette",
+    "silhouette": "kuppel"
    },
    "platzierSprueche": [
-    "Fackel hoch, Trommel bereit!",
-    "Alle mal herhören: schneller schießen!",
-    "Mein Feuer gibt den Takt an."
+    "Willkommen im Dorf!",
+    "Das Feuer brennt, die Trommeln warten.",
+    "Gemeinsam sind wir stärker."
    ],
-   "verkaufSpruch": "Signal aus. Ich zieh weiter. Tschüss!"
+   "verkaufSpruch": "Hütte abgebaut, Feuer gelöscht."
   },
   {
    "id": "T26",
@@ -13409,7 +13799,7 @@
    "name": "Bananenplantage",
    "kategorie": "Unterstützung",
    "rolle": "Verdient Bananen, greift nicht an.",
-   "beschreibung": "Wirft Bananen ab. Sammle sie ein, bevor sie faulen. Bank, bessere Ernte oder Markt machen daraus ein gutes Einkommen.",
+   "beschreibung": "Wirft Bananen ab. Sammle sie ein, bevor sie faulen. Forschung, Bank oder Markt machen daraus ein gutes Einkommen.",
    "kosten": 1000,
    "upgradeKostenBasis": 70,
    "maxProSpieler": 3,
@@ -13417,13 +13807,13 @@
    "fussabdruck": "gross",
    "platzierung": "land",
    "angriff": {
+    "trifft": [],
+    "erkennung": false,
     "art": "natur",
     "schaden": 0,
     "rate": 0,
     "durchschlag": 0,
     "typ": "keiner",
-    "trifft": [],
-    "erkennung": false,
     "spezial": {
      "plantage": {
       "intervall": 5,
@@ -13434,111 +13824,23 @@
     }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
+    "A": 1,
+    "B": 1,
     "C": 1.1
    },
    "pfadNamen": {
-    "A": "Bank",
-    "B": "Ernte",
-    "C": "Markt"
+    "A": "Produktion",
+    "B": "Bank",
+    "C": "Handel"
    },
    "pfade": {
     "A": [
      {
       "id": "T28A1",
-      "name": "Sparschwein",
-      "text": "Die Bank zahlt jede Runde Bananen aus. (Bank aus → Auszahlung 15)",
-      "icon": "sparschwein",
+      "name": "Erhöhte Produktion",
+      "text": "Gesunde Stauden: Bananen fallen schneller. (Neue Banane alle 5 s → 4 s)",
+      "icon": "t28a1",
       "sound": "up_t28a1",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 15
-        }
-       }
-      ],
-      "optik": "sparschwein"
-     },
-     {
-      "id": "T28A2",
-      "name": "Kassenbuch",
-      "text": "Genau gerechnet: Die Bank zahlt mehr aus. (Auszahlung pro Runde 15 → 30)",
-      "icon": "kassenbuch",
-      "sound": "up_t28a2",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 30
-        }
-       }
-      ],
-      "optik": "kassenbuch"
-     },
-     {
-      "id": "T28A3",
-      "name": "Tresorraum",
-      "text": "Dicke Türen, dicke Zinsen: noch mehr pro Runde. (Auszahlung pro Runde 30 → 55)",
-      "icon": "tresor",
-      "sound": "up_t28a3",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 55
-        }
-       }
-      ],
-      "optik": "tresor"
-     },
-     {
-      "id": "T28A4",
-      "name": "Bankhaus",
-      "text": "Ein echtes Haus aus Stein mit großen Auszahlungen. (Auszahlung pro Runde 55 → 100)",
-      "icon": "bankhaus",
-      "sound": "up_t28a4",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 100
-        }
-       }
-      ],
-      "optik": "bankhaus"
-     },
-     {
-      "id": "T28A5",
-      "name": "Dschungel-Bank",
-      "text": "Größte Bank im Tal. In Boss- und Wächterrunden zahlt sie doppelt. (Auszahlung pro Runde 100 → 175; Boss-Bonus – → ja)",
-      "icon": "dschungelbank",
-      "sound": "up_t28a5",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "bank",
-        "param": {
-         "auszahlung": 175,
-         "doppeltBoss": true
-        }
-       }
-      ],
-      "optik": "dschungelbank"
-     }
-    ],
-    "B": [
-     {
-      "id": "T28B1",
-      "name": "Dünger",
-      "text": "Gesunde Stauden: Die Plantage wirft schneller ab. (Neue Banane alle 5 s → 4 s)",
-      "icon": "duenger",
-      "sound": "up_t28b1",
       "effekte": [
        {
         "modus": "spezial",
@@ -13547,203 +13849,318 @@
          "intervall": 4
         }
        }
-      ],
-      "optik": "duenger"
+      ]
+     },
+     {
+      "id": "T28A2",
+      "name": "Größere Produktion",
+      "text": "Noch mehr Stauden, noch mehr Bananen. (Neue Banane alle 4 s → 3,4 s; höchstens am Boden 6 → 8)",
+      "icon": "t28a2",
+      "sound": "up_t28a2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 3.4,
+         "maxLiegend": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "T28A3",
+      "name": "Bananenplantage",
+      "text": "Ein großes Feld voller Palmen wirft viel öfter ab. (Neue Banane alle 3,4 s → 2,8 s; höchstens am Boden 8 → 10)",
+      "icon": "t28a3",
+      "sound": "up_t28a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "intervall": 2.8,
+         "maxLiegend": 10
+        }
+       }
+      ]
+     },
+     {
+      "id": "T28A4",
+      "name": "Bananen-Forschungszentrum",
+      "text": "Statt einzelner Bananen fallen ganze Kisten. (Neue Banane alle 2,8 s → 3,9 s; Wert 8 → 15; höchstens am Boden 10 → 8)",
+      "icon": "t28a4",
+      "sound": "up_t28a4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "kiste": true,
+         "wert": 15,
+         "intervall": 3.9,
+         "maxLiegend": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "T28A5",
+      "name": "Bananenzentrale",
+      "text": "Riesige Kisten. Auch deine Forschungszentren packen ihre Kisten voller. (Neue Banane alle 3,9 s → 3,6 s; Wert 15 → 24; Kisten der Forschungszentren – → 25 %)",
+      "icon": "t28a5",
+      "sound": "up_t28a5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "wert": 24,
+         "intervall": 3.6,
+         "zentrale": 0.25
+        }
+       }
+      ]
+     }
+    ],
+    "B": [
+     {
+      "id": "T28B1",
+      "name": "Langlebige Bananen",
+      "text": "Bananen bleiben doppelt so lange frisch. (Haltbar 16 s → 32 s; höchstens am Boden 6 → 9)",
+      "icon": "t28b1",
+      "sound": "up_t28b1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "plantage",
+        "param": {
+         "haltbar": 32,
+         "maxLiegend": 9
+        }
+       }
+      ]
      },
      {
       "id": "T28B2",
-      "name": "Kühlkiste",
-      "text": "Größere Bananen, die länger frisch bleiben. (Wert 8 → 10; Haltbar 16 s → 22 s)",
-      "icon": "kuehlkiste",
+      "name": "Wertvolle Bananen",
+      "text": "Größere Bananen bringen mehr ein. (Wert der Bananen – → ×1,25)",
+      "icon": "t28b2",
       "sound": "up_t28b2",
       "effekte": [
        {
         "modus": "spezial",
         "spezial": "plantage",
         "param": {
-         "wert": 10,
-         "haltbar": 22
+         "wertvoll": 1.25
         }
        }
-      ],
-      "optik": "kuehlkiste"
+      ]
      },
      {
       "id": "T28B3",
-      "name": "Zweiter Hain",
-      "text": "Eine zweite Staudenreihe wirft noch schneller ab. (Neue Banane alle 4 s → 3,5 s)",
-      "icon": "staude",
+      "name": "Affenbank",
+      "text": "Bananen landen auf einem Konto und bringen Zinsen. Tippe die Bank an, um abzuheben. (Bank aus → Zinsen 15 %, fester Betrag 30)",
+      "icon": "t28b3",
       "sound": "up_t28b3",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "plantage",
+        "spezial": "bank",
         "param": {
-         "intervall": 3.5
+         "zins": 0.15,
+         "grund": 30,
+         "grenze": 700
         }
        }
-      ],
-      "optik": "staude"
+      ]
      },
      {
       "id": "T28B4",
-      "name": "Goldbananen",
-      "text": "Jede 5. Banane glänzt golden und zählt dreifach. (Neue Banane alle 3,5 s → 3 s; Golden – → jede 5. Banane; Gold zählt – → ×3)",
-      "icon": "goldbanane",
+      "name": "IAF-Kredit",
+      "text": "Mehr Platz auf dem Konto, und auf Knopfdruck ein Kredit. (Fester Betrag pro Runde 30 → 60; Platz auf dem Konto 700 → 1.300)",
+      "icon": "t28b4",
       "sound": "up_t28b4",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "plantage",
+        "spezial": "bank",
         "param": {
-         "intervall": 3,
-         "goldJede": 5,
-         "goldFaktor": 3
+         "grund": 60,
+         "grenze": 1300
         }
        }
-      ],
-      "optik": "goldbanane"
+      ]
      },
      {
       "id": "T28B5",
-      "name": "Super-Plantage",
-      "text": "Riesenstauden: mehr Bananen, mehr Wert, öfter Gold. (Neue Banane alle 3 s → 2,75 s; Wert 10 → 12; Haltbar 22 s → 28 s)",
-      "icon": "superstaude",
+      "name": "Affennomie",
+      "text": "Zu groß zum Scheitern: Das Geld auf Knopfdruck musst du nicht mehr zurückzahlen. (Fester Betrag pro Runde 60 → 90; Platz auf dem Konto 1.300 → 2.200)",
+      "icon": "t28b5",
       "sound": "up_t28b5",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "plantage",
+        "spezial": "bank",
         "param": {
-         "intervall": 2.75,
-         "wert": 12,
-         "goldJede": 4,
-         "haltbar": 28
+         "grund": 90,
+         "grenze": 2200
         }
        }
-      ],
-      "optik": "superstaude"
+      ]
      }
     ],
     "C": [
      {
       "id": "T28C1",
-      "name": "Marktstand",
-      "text": "Ein Träger-Affe sammelt ein. Nichts verdirbt mehr. (Markt aus → Faktor ×0,8, Abholung nach 1,5 s)",
-      "icon": "marktstand",
+      "name": "EZ-Sammlung",
+      "text": "Du sammelst in größerem Umkreis. Auch liegengebliebene Bananen bringen die Hälfte. (Sammeln aus → Radius 1,8, Liegengebliebene 50 %)",
+      "icon": "t28c1",
       "sound": "up_t28c1",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "markt",
+        "spezial": "sammlung",
         "param": {
-         "faktor": 0.8,
-         "abholung": 1.5
+         "radius": 1.8,
+         "rest": 0.5
         }
        }
-      ],
-      "optik": "marktstand"
+      ]
      },
      {
       "id": "T28C2",
-      "name": "Preisschild",
-      "text": "Gute Preise: Jede Banane bringt den vollen Wert. (Marktpreis ×0,8 → ×1)",
-      "icon": "preisschild",
+      "name": "Bananenrettung",
+      "text": "Liegengebliebene Bananen bringen fast alles, und der Verkauf bringt mehr zurück. (Liegengebliebene zählen 50 % → 80 %; Verkaufserlös – → 10 %)",
+      "icon": "t28c2",
       "sound": "up_t28c2",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "markt",
+        "spezial": "sammlung",
         "param": {
-         "faktor": 1
+         "rest": 0.8,
+         "verkauf": 0.1
         }
        }
-      ],
-      "optik": "preisschild"
+      ]
      },
      {
       "id": "T28C3",
-      "name": "Stammkunden",
-      "text": "Treue Kundschaft zahlt gern etwas mehr. (Marktpreis ×1 → ×1,3)",
-      "icon": "kundschaft",
+      "name": "Marktplatz",
+      "text": "Verkauft jede Banane von selbst. Sammeln ist nicht mehr nötig. (Markt aus → Faktor ×1,3, Abholung nach 1,5 s)",
+      "icon": "t28c3",
       "sound": "up_t28c3",
       "effekte": [
        {
         "modus": "spezial",
         "spezial": "markt",
         "param": {
-         "faktor": 1.3
+         "faktor": 1.3,
+         "abholung": 1.5
         }
        }
-      ],
-      "optik": "kundschaft"
+      ]
      },
      {
       "id": "T28C4",
-      "name": "Großhandel",
-      "text": "Ganze Karren voll gehen zum besten Preis weg. (Marktpreis ×1,3 → ×1,7)",
-      "icon": "handelskarren",
+      "name": "Zentralmarkt",
+      "text": "Viel bessere Preise. Handelsschiffe bringen mehr ein. (Marktpreis ×1,3 → ×1,9; Abholung nach 1,5 s → 1,2 s; Handelsschiffe aus → Anteil 10 %, höchstens 10)",
+      "icon": "t28c4",
       "sound": "up_t28c4",
       "effekte": [
        {
         "modus": "spezial",
         "spezial": "markt",
         "param": {
-         "faktor": 1.7
+         "faktor": 1.9,
+         "abholung": 1.2
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "handelsbonus",
+        "param": {
+         "anteil": 0.1,
+         "hoechstens": 10
         }
        }
-      ],
-      "optik": "handelskarren"
+      ]
      },
      {
       "id": "T28C5",
-      "name": "Bananenbörse",
-      "text": "Börsenglück: Jede 10. Banane zahlt doppelt. (Marktpreis ×1,7 → ×2,3; Doppelt – → jede 10. Banane)",
-      "icon": "boerse",
+      "name": "Affen-Wall-Street",
+      "text": "Höchstpreise, Leben am Rundenende, und sie holt auch Bananen der Plantagen ringsum. (Marktpreis ×1,9 → ×2,8; Abholung nach 1,2 s → 1 s; Börse aus → Leben 3, Umkreis 5)",
+      "icon": "t28c5",
       "sound": "up_t28c5",
       "effekte": [
        {
         "modus": "spezial",
         "spezial": "markt",
         "param": {
-         "faktor": 2.3,
-         "doppeltJede": 10
+         "faktor": 2.8,
+         "abholung": 1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "boerse",
+        "param": {
+         "leben": 3,
+         "umkreis": 5
         }
        }
-      ],
-      "optik": "boerse"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T28_grosses_ernten",
+     "id": "T28_kredit",
+     "pfad": "B",
      "ab": 4,
-     "name": "Großes Ernten",
-     "text": "Sammelt alle eigenen Bananen ein. Dazu wirft jede eigene Plantage sofort eine ab, die gleich mitzählt.",
+     "name": "IAF-Kredit",
+     "text": "Sofort 700 Bananen. Danach geht die Hälfte jeder Einnahme an die Bank, bis alles zurückgezahlt ist.",
      "dauer": 0,
-     "abklingzeit": 45,
+     "abklingzeit": 60,
      "wirkung": {
-      "typ": "grossesErnten",
+      "typ": "kredit",
+      "geld": 700,
+      "rueckzahlung": 1
+     },
+     "icon": "t28b4",
+     "sound": "faehigkeit_kiste"
+    },
+    {
+     "id": "T28_affennomie",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Affennomie",
+     "text": "Sofort 240 Bananen, ganz ohne Rückzahlung.",
+     "dauer": 0,
+     "abklingzeit": 75,
+     "wirkung": {
+      "typ": "kredit",
+      "geld": 240,
       "nurInRunde": true
      },
-     "icon": "korb",
-     "sound": "faehigkeit_grosses_ernten"
+     "icon": "t28b5",
+     "sound": "faehigkeit_kiste"
     }
    ],
    "look": {
-    "leitfarbe": "#9BC53D",
-    "zweitfarbe": "#FFD60A",
-    "fell": "#B5763F",
-    "accessoire": "strohhut",
-    "silhouette": "gross"
+    "leitfarbe": "#4FA62E",
+    "zweitfarbe": "#F6CF45",
+    "fell": "#8D4D24",
+    "accessoire": "banane",
+    "silhouette": "breit"
    },
    "platzierSprueche": [
-    "Ärmel hoch, hier wächst bald was Gelbes!",
-    "Gute Erde, gute Sonne, gute Bananen.",
-    "Wer sät, der erntet. Und zwar alle paar Sekunden."
+    "Eine Palme macht noch keinen Dschungel. Aber Bananen!",
+    "Hier wächst dein Vermögen.",
+    "Gieß mich, ernte mich, gib mich aus."
    ],
-   "verkaufSpruch": "Tschüss, Bananen!"
+   "verkaufSpruch": "Letzte Ernte, Feierabend."
   }
  ]
 }

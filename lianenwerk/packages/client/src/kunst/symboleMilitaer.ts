@@ -9,7 +9,7 @@ import { aus, ballon, berge, eile, gesicht, knall, muenze, pfeil, visier, wasser
 import { flammenform, g, kalt, linie, strich, zacken } from "./symboleUpgrades";
 
 /** Zeppelin um (0,0), Bug rechts, etwa 88 lang. */
-const zeppelin = (farbe: string, zier = "", k = 1): string => g(`scale(${k})`, teil("M-30-8L-50-26L-44-2L-50 24L-30 8Z", dunkler(farbe, 0.2), { ...kalt, s: 4, h: 3 }) + teil(platte(-14, 20, 30, 15, 5), dunkler(farbe, 0.35), { ...kalt, s: 3, h: 3 }) + teil("M-42 0C-30-24 4-30 28-20C40-14 46-6 46 0C46 6 40 14 28 20C4 30-30 24-42 0Z", farbe, { ...kalt, s: 11, h: 5, innen: zier + glanz(20, -12, 10, 4, 14, 0.8) }));
+export const zeppelin = (farbe: string, zier = "", k = 1): string => g(`scale(${k})`, teil("M-30-8L-50-26L-44-2L-50 24L-30 8Z", dunkler(farbe, 0.2), { ...kalt, s: 4, h: 3 }) + teil(platte(-14, 20, 30, 15, 5), dunkler(farbe, 0.35), { ...kalt, s: 3, h: 3 }) + teil("M-42 0C-30-24 4-30 28-20C40-14 46-6 46 0C46 6 40 14 28 20C4 30-30 24-42 0Z", farbe, { ...kalt, s: 11, h: 5, innen: zier + glanz(20, -12, 10, 4, 14, 0.8) }));
 const ringe = strich("M-16-34Q-8 0-16 34M10-34Q20 0 10 34", 7, "#fff");
 const stern = (x: number, y: number, r: number, farbe = "#FFE45C"): string => teil(zacken(x, y, r, r * 0.45, 5), farbe, { s: 2, h: 2, k: 4.2 });
 const blitz = (x: number, y: number, k = 1, farbe = "#FFE45C", dreh = 0): string => g(`translate(${x} ${y}) rotate(${dreh}) scale(${k})`, teil("M4-26L-16 4H-3L-9 27L16-7H3L12-26Z", farbe, { ...kalt, s: 4, h: 3, k: 5.5 }));

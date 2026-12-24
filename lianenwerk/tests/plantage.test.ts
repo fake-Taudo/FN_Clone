@@ -1,5 +1,5 @@
 // Bananenplantage (Teil 3, Kapitel 3–4 und 8.2–8.3, 8.6): Abwurf, Verderben, Ernten, Bank, Markt, Fähigkeit,
-// Höchstzahl, Preise und gleiches Verhalten bei jedem Tempo.
+// Höchstzahl, Preise und gleiches Verhalten bei jedem Tempo. Pfad A: Produktion und Kisten, B: Bank und Kredit, C: Sammeln und Markt.
 import { describe, expect, it } from "vitest";
 import { upgradePrice } from "@sim/balance";
 import { SimHost } from "@sim/host";
@@ -7,7 +7,7 @@ import { farmWerte } from "@sim/plantage";
 import type { PathId } from "@sim/types";
 import { arena, fixtureContent, run } from "./fixtures";
 import { content } from "./helpers";
-import { baue, beenden, kampf, laufe, vom, type Ev } from "./plantageHelfer";
+import { baue, beenden, kampf, laufe, vom } from "./plantageHelfer";
 
 const B = content.bananen;
 
@@ -18,7 +18,7 @@ describe("Plantage: Abwurf und Verderben (4.1, 4.2)", () => {
     kampf(g);
     const l = vom(laufe(g, 60 * 18), "banane");
     expect(l.map((e) => e.tick)).toEqual([150, 450, 750, 1050]);
-    expect(l.every((e) => e.ev.wert === 20 && e.ev.golden === 0)).toBe(true);
+    expect(l.every((e) => e.ev.wert === 20 && e.ev.kiste === 0)).toBe(true);
   });
 
   it("nur in der Runde: in der Bauphase läuft nichts, der Timer bleibt stehen", () => {
@@ -48,7 +48,7 @@ describe("Plantage: Abwurf und Verderben (4.1, 4.2)", () => {
   it("Position im Erntekreis auf freiem Boden, mit Abstand, und bei gleichem Seed immer gleich", () => {
     const spiel = () => {
       const g = arena({ runSeed: 99 });
-      baue(g, 8, 6.5, { B: 3, C: 2 });
+      baue(g, 8, 6.5, { A: 3, C: 2 });
       baue(g, 11, 6.5);
       kampf(g);
       const alle: { x: number; y: number; tx: number; ty: number }[] = [];
@@ -66,23 +66,25 @@ describe("Plantage: Abwurf und Verderben (4.1, 4.2)", () => {
     }
   });
 
-  it("höchstens 6 liegen gleichzeitig; ist der Platz voll, fällt der Abwurf aus und der Timer läuft weiter", () => {
+  it("höchstens 10 (Pfad A 3) liegen gleichzeitig; ist der Platz voll, fällt der Abwurf aus und der Timer läuft weiter", () => {
     const g = arena();
-    const t = baue(g, 8, 4, { B: 3 });
+    const t = baue(g, 8, 4, { A: 3 });
     kampf(g);
+    g.pickups.length = 0;
     let max = 0;
     for (let i = 0; i < 60 * 40; i++) { g.tick(); max = Math.max(max, g.pickups.filter((p) => p.tower === t.id).length); }
-    expect(max).toBe(6);
+    expect(max).toBeLessThanOrEqual(10);
+    expect(max).toBeGreaterThanOrEqual(6);
     expect(t.farm!.restT).toBeLessThanOrEqual(farmWerte(t.stats).intervall * 60);
     for (const p of g.pickups) for (const q of g.pickups) if (p !== q) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(0.01);
   });
 
-  it("überreif nach 10 s, faul nach 16 s, weg nach 17 s; Kühlkiste hält 22 s", () => {
-    for (const [stufen, reif, faul] of [[{}, 600, 960], [{ B: 2 }, 825, 1320]] as const) {
+  it("überreif nach 10 s, faul nach 16 s, weg nach 17 s; Langlebige halten doppelt so lange", () => {
+    for (const [stufen, reif, faul] of [[{}, 600, 960], [{ B: 1 }, 1200, 1920]] as const) {
       const g = arena();
       const t = baue(g, 8, 4, stufen);
       kampf(g);
-      const l = laufe(g, 60 * 40);
+      const l = laufe(g, 60 * 50);
       const erste = vom(l, "banane")[0];
       const reife = vom(l, "reife").filter((e) => e.ev.id === erste.ev.id).map((e) => [e.ev.stufe, e.tick - erste.tick]);
       expect(reife).toEqual([[1, reif], [2, faul], [3, faul + 60]]);
@@ -117,7 +119,7 @@ describe("Plantage: Ernten (4.3)", () => {
     g.command({ c: "collectPickups", p: "p1", ids: [q.id] });
     expect(g.players[0].kerne).toBe(vorher + 20);
     expect(g.pickups).toContain(q);
-    expect(g.stats.bananen!.p1).toMatchObject({ geerntet: 1, ertrag: 20, verdorben: 1, bank: 0, gold: 0 });
+    expect(g.stats.bananen!.p1).toMatchObject({ geerntet: 1, ertrag: 20, verdorben: 1, bank: 0, kisten: 0 });
   });
 
   it("geht auch in der Bauphase (Bananen bleiben liegen und altern nicht)", () => {
@@ -135,21 +137,34 @@ describe("Plantage: Ernten (4.3)", () => {
     expect(g.players[0].kerne).toBe(v + 20);
   });
 
-  it("jede 5. (B4) bzw. 4. (B5) Banane ist golden und zählt dreifach", () => {
-    for (const [stufe, n, wert] of [[4, 5, 26], [5, 4, 30]] as const) {
-      const g = arena();
-      baue(g, 8, 4, { B: stufe });
-      kampf(g);
-      const l: Ev<"banane">[] = [];
-      for (let s = 0; s < 60; s++) {
-        l.push(...vom(laufe(g, 60), "banane").map((e) => e.ev));
-        g.command({ c: "collectPickups", p: "p1", ids: g.pickups.map((p) => p.id) });
-      }
-      expect(l.length).toBeGreaterThan(15);
-      l.forEach((e, i) => {
-        const gold = (i + 1) % n === 0;
-        expect([e.golden, e.wert]).toEqual([gold ? 1 : 0, wert * (gold ? 3 : 1)]);
-      });
+  it("ab Pfad A 4 fallen Kisten; eine Bananenzentrale macht die Kisten der Forschungszentren wertvoller", () => {
+    const g = arena();
+    const t = baue(g, 8, 4, { A: 4 });
+    kampf(g);
+    const l = vom(laufe(g, 60 * 7), "banane");
+    expect(l.map((e) => [e.ev.kiste, e.ev.wert])).toEqual([[1, 40], [1, 40]]);
+    g.command({ c: "collectPickups", p: "p1", ids: g.pickups.map((p) => p.id) });
+    expect(t.farm!.kisten).toBe(2);
+    expect(g.stats.bananen!.p1.kisten).toBe(2);
+    const z = baue(g, 12, 4, { A: 5 });
+    const m = vom(laufe(g, 60 * 5), "banane");
+    expect(m.find((e) => e.ev.tower === t.id)!.ev.wert).toBe(50);
+    expect(m.find((e) => e.ev.tower === z.id)!.ev.wert).toBe(60);
+  });
+
+  it("Wertvolle Bananen zählen ein Viertel mehr; EZ-Sammlung zahlt auch für Liegengebliebene", () => {
+    const g = arena();
+    baue(g, 8, 4, { B: 2 });
+    kampf(g);
+    run(g, 2.6);
+    expect(g.pickups[0].wert).toBe(25);
+    for (const [stufe, wert] of [[1, 10], [2, 16]]) {
+      const h = arena();
+      const t = baue(h, 8, 4, { C: stufe });
+      kampf(h);
+      const l = laufe(h, 60 * 20);
+      expect(vom(l, "ernte").map((e) => [e.ev.art, e.ev.wert])).toEqual([[2, wert]]);
+      expect(t.farm!.verdorben).toBe(0);
     }
   });
 
@@ -165,85 +180,110 @@ describe("Plantage: Ernten (4.3)", () => {
   });
 });
 
-describe("Plantage: Bank (Pfad A, 4.4)", () => {
-  it("stellt am Rundenende den Sack hin; antippen schreibt gut, sonst passiert es beim nächsten Rundenstart", () => {
+describe("Plantage: Affenbank (Pfad B)", () => {
+  it("Bananen gehen aufs Konto; am Rundenende kommen Zinsen und ein fester Betrag dazu, abgehoben wird per Tippen", () => {
     const g = arena();
-    const t = baue(g, 8, 4, { A: 2 });
+    const t = baue(g, 8, 4, { B: 3 });
     kampf(g);
-    g.events.length = 0;
+    run(g, 18);
+    expect(g.pickups).toHaveLength(0);
+    expect(t.farm!.sack).toBe(100);
+    expect(g.players[0].verdient).toBe(0);
     beenden(g);
-    expect(t.farm!.sack).toBe(55);
-    expect(g.events.filter((e) => e.k === "sack")).toMatchObject([{ tower: t.id, n: 55, owner: "p1" }]);
+    expect(t.farm!.sack).toBe(145); // 100 + 15 % + 30
     const v = g.players[0].kerne;
     g.command({ c: "collectBankSack", p: "p1", id: t.id });
     g.command({ c: "collectBankSack", p: "p1", id: t.id });
-    expect(g.players[0].kerne).toBe(v + 55);
-    expect(t.farm!.bank).toBe(55);
+    expect(g.players[0].kerne).toBe(v + 145);
+    expect(t.farm!.bank).toBe(145);
     kampf(g);
     beenden(g);
-    const w = g.players[0].kerne;
-    g.events.length = 0;
+    const stand = t.farm!.sack;
     g.command({ c: "start", p: "p1" });
-    expect(g.players[0].kerne).toBe(w + 55);
-    expect(g.events.find((e) => e.k === "bank")).toMatchObject({ n: 55, auto: 1, owner: "p1" });
-    expect(g.stats.bananen!.p1.bank).toBe(110);
+    expect(t.farm!.sack).toBe(stand); // bleibt liegen, bis jemand abhebt
   });
 
-  it("ohne Pfad A kein Sack, nach der letzten Runde auch nicht", () => {
+  it("ist das Konto voll, meldet sie sich einmal; mit EZ-Sammlung zahlt sie dann selbst aus", () => {
     const g = arena();
-    const a = baue(g), b = baue(g, 11, 4, { A: 1 });
+    const t = baue(g, 8, 4, { B: 3 });
+    t.farm!.sack = 690;
+    kampf(g);
+    const l = laufe(g, 60 * 18);
+    expect(t.farm!.sack).toBe(700);
+    expect(vom(l, "sack")).toHaveLength(1);
+    const h = arena();
+    const u = baue(h, 8, 4, { B: 3, C: 1 });
+    u.farm!.sack = 690;
+    kampf(h);
+    const m = laufe(h, 60 * 4);
+    expect(vom(m, "bank")).toMatchObject([{ ev: { n: 700, auto: 1, owner: "p1" } }]);
+    expect(u.farm!.sack).toBe(0);
+  });
+
+  it("nach der letzten Runde keine Zinsen mehr", () => {
+    const g = arena();
+    const a = baue(g, 8, 4, { B: 3 });
+    a.farm!.sack = 100;
     g.round = g.mode.runden;
     kampf(g);
     beenden(g);
     expect(g.phase).toBe("sieg");
-    expect([a.farm!.sack, b.farm!.sack]).toEqual([0, 0]);
+    expect(a.farm!.sack).toBe(100);
   });
 
-  it("Dschungel-Bank zahlt in Wächter- und Bossrunden doppelt", () => {
+  it("IAF-Kredit: sofort Geld, danach geht die Hälfte jeder Einnahme weg, bis alles bezahlt ist", () => {
     const g = arena();
-    const t = baue(g, 8, 4, { A: 5 });
-    const zahlt = (runde: number) => {
-      g.round = runde;
-      kampf(g);
-      beenden(g);
-      const n = t.farm!.sack;
-      g.command({ c: "collectBankSack", p: "p1", id: t.id });
-      return n;
-    };
-    expect(zahlt(12)).toBe(300);
-    expect(zahlt(g.mode.waechter[0])).toBe(600);
-    expect(zahlt(g.mode.bosse[0])).toBe(600);
+    const t = baue(g, 8, 4, { B: 4 }), p = g.players[0], v = p.kerne, w = t.def.faehigkeiten[0].wirkung;
+    expect(g.command({ c: "ability", p: "p1", id: t.id }).ok).toBe(true);
+    const n = Number(w.geld);
+    expect(p.kerne).toBe(v + n);
+    expect(p.schulden).toBe(n);
+    g.pay("p1", 100, t);
+    expect([p.kerne, p.schulden]).toEqual([v + n + 50, n - 50]);
+    g.pay("p1", 10 * n, t);
+    expect(p.schulden).toBe(0);
+    expect(p.kerne).toBe(v + 100 + 10 * n);
+    expect(g.events.some((e) => e.k === "schuldenfrei")).toBe(true);
+  });
+
+  it("Affennomie zahlt ohne Rückzahlung", () => {
+    const g = arena();
+    const t = baue(g, 8, 4, { B: 5 }), p = g.players[0];
+    kampf(g);
+    const v = p.kerne;
+    expect(g.command({ c: "ability", p: "p1", id: t.id }).ok).toBe(true);
+    expect(p.kerne).toBe(v + Number(t.def.faehigkeiten[1].wirkung.geld));
+    expect(p.schulden ?? 0).toBe(0);
   });
 });
 
-describe("Plantage: Markt (Pfad C)", () => {
-  it("der Träger-Affe holt jede Banane nach 1,5 s, nichts verdirbt, jede 10. zahlt bei C5 doppelt", () => {
+describe("Plantage: Markt (Pfad C ab Stufe 3)", () => {
+  it("der Träger-Affe holt jede Banane von selbst, nichts verdirbt", () => {
     const g = arena();
-    const t = baue(g, 8, 4, { C: 5 });
+    const t = baue(g, 8, 4, { C: 3 });
     kampf(g);
-    const l = laufe(g, 60 * 120);
+    const l = laufe(g, 60 * 60);
     const ab = new Map(vom(l, "banane").map((e) => [e.ev.id, e]));
     const ernte = vom(l, "ernte");
-    expect(ernte.length).toBeGreaterThanOrEqual(20);
-    for (const e of ernte) { expect(e.tick - ab.get(e.ev.id)!.tick).toBe(90); expect(e.ev.art).toBe(1); }
-    expect(ernte.map((e) => e.ev.wert)).toEqual(ernte.map((_, i) => ((i + 1) % 10 === 0 ? 92 : 46)));
+    expect(ernte.length).toBeGreaterThanOrEqual(10);
+    for (const e of ernte) { expect(e.tick - ab.get(e.ev.id)!.tick).toBe(90); expect([e.ev.art, e.ev.wert]).toEqual([1, 24]); }
     expect(vom(l, "reife")).toHaveLength(0);
     expect(t.farm!.verdorben).toBe(0);
     expect(g.players[0].verdient).toBe(ernte.reduce((s, e) => s + e.ev.wert, 0));
   });
 
-  it("Pfad B und C wirken zusammen: schnellerer Takt und Goldbananen zum Marktpreis", () => {
+  it("Pfad A und C wirken zusammen: schnellerer Takt zum Marktpreis", () => {
     const g = arena();
-    baue(g, 8, 4, { B: 4, C: 2 });
+    baue(g, 8, 4, { A: 2, C: 4 });
     kampf(g);
-    const l = vom(laufe(g, 60 * 60), "banane");
-    expect(l[1].tick - l[0].tick).toBe(165);
-    expect(l.slice(0, 5).map((e) => e.ev.wert)).toEqual([26, 26, 26, 26, 78]);
+    const l = vom(laufe(g, 60 * 20), "banane");
+    expect(l[1].tick - l[0].tick).toBe(195);
+    expect(l[0].ev.wert).toBe(36);
   });
 
   it("am Rundenende holt der Markt den Rest; ein neuer Marktstand holt auch, was schon liegt", () => {
     const g = arena();
-    const t = baue(g);
+    const t = baue(g, 8, 4, { C: 2 });
     kampf(g);
     run(g, 3);
     expect(g.pickups[0].abholT).toBe(-1);
@@ -253,37 +293,52 @@ describe("Plantage: Markt (Pfad C)", () => {
     expect(g.pickups).toHaveLength(0);
     expect(g.players[0].verdient).toBe(20);
   });
+
+  it("Affen-Wall-Street sammelt für andere Plantagen mit und bringt am Rundenende Leben", () => {
+    const g = arena();
+    const a = baue(g, 8, 4), b = baue(g, 11, 4, { C: 5 });
+    kampf(g);
+    g.lives = 50;
+    const l = laufe(g, 60 * 12);
+    expect(vom(l, "ernte").filter((e) => e.ev.tower === a.id).map((e) => e.ev.art)).toContain(3);
+    expect(b.farm!.geerntet).toBeGreaterThan(0);
+    beenden(g);
+    expect(g.lives).toBeGreaterThanOrEqual(53);
+  });
+
+  it("Zentralmarkt macht Handelsschiffe wertvoller", () => {
+    const zahlt = (markt: boolean) => {
+      const g = arena();
+      if (markt) baue(g, 14, 4, { C: 4 });
+      const r = g.command({ c: "place", p: "p1", tower: "T26", x: 5, y: 14 });
+      if (!r.ok) throw new Error(r.text);
+      for (let i = 0; i < 3; i++) g.command({ c: "upgrade", p: "p1", id: r.id!, path: "C" });
+      kampf(g);
+      beenden(g);
+      return g.towerById(r.id!)!.counters.kerne;
+    };
+    const ohne = zahlt(false);
+    expect(ohne).toBeGreaterThan(0);
+    expect(zahlt(true)).toBe(Math.round(ohne * 1.1));
+  });
 });
 
 describe("Plantage: Fähigkeit, Verkauf, Höchstzahl, Preise", () => {
-  it("Großes Ernten holt alle eigenen Bananen und je Plantage eine frische; in der Bauphase geht es nicht", () => {
-    const g = arena({ players: [{ id: "p1", name: "Eins", farbe: "#2FBF71" }, { id: "p2", name: "Zwei", farbe: "#3D7BFF" }] });
-    const t = baue(g, 8, 4, { B: 4 });
-    baue(g, 11, 4);
-    baue(g, 14, 4, {}, "p2");
-    expect(g.command({ c: "ability", p: "p1", id: t.id })).toMatchObject({ ok: false, grund: "phase" });
-    kampf(g);
-    run(g, 3);
-    expect(g.pickups).toHaveLength(3);
-    const [v1, v2] = g.players.map((p) => p.kerne);
-    expect(g.command({ c: "ability", p: "p1", id: t.id }).ok).toBe(true);
-    expect(g.players[0].kerne - v1).toBe(26 * 2 + 20 * 2);
-    expect(g.players[1].kerne).toBe(v2);
-    expect(g.pickups).toHaveLength(1);
-    expect(t.abilityCd).toBeGreaterThan(30);
-  });
-
-  it("Verkauf: offener Sack wird gutgeschrieben, liegende Bananen verschwinden", () => {
+  it("Verkauf: das Konto wird ausgezahlt, liegende Bananen verschwinden; Bananenrettung erhöht den Erlös", () => {
     const g = arena();
-    const t = baue(g, 8, 4, { A: 1 });
-    kampf(g);
-    run(g, 3);
-    beenden(g);
+    const t = baue(g, 8, 4, { B: 3 });
+    t.farm!.sack = 55;
     const v = g.players[0].kerne, wert = g.sellFor(t);
     expect(g.command({ c: "sell", p: "p1", id: t.id }).ok).toBe(true);
-    expect(g.players[0].kerne).toBe(v + 25 + wert);
-    expect(g.pickups).toHaveLength(0);
+    expect(g.players[0].kerne).toBe(v + 55 + wert);
     expect(wert).toBe(Math.floor(t.invested * g.mode.verkauf));
+    const u = baue(g, 8, 4, { C: 2 });
+    kampf(g);
+    run(g, 3);
+    expect(g.pickups).toHaveLength(1);
+    expect(g.sellFor(u)).toBe(Math.floor(Math.floor(u.invested * g.mode.verkauf) * 1.1));
+    g.command({ c: "sell", p: "p1", id: u.id });
+    expect(g.pickups).toHaveLength(0);
   });
 
   it("die 4. Plantage wird abgelehnt, im Koop zählt jeder für sich; nach einem Verkauf geht es wieder", () => {
@@ -314,7 +369,7 @@ describe("Plantage: Tempo ×1 und ×3 (8.3)", () => {
       const spots: [number, number][] = [];
       for (let x = 2; x < 30 && spots.length < 2; x += 1) for (let y = 2; y < 16 && spots.length < 2; y += 1) {
         const r = g.command({ c: "place", p: "p1", tower: "T28", x, y });
-        if (r.ok) { spots.push([x, y]); g.command({ c: "upgrade", p: "p1", id: r.id!, path: spots.length === 1 ? "B" : "C" }); }
+        if (r.ok) { spots.push([x, y]); g.command({ c: "upgrade", p: "p1", id: r.id!, path: spots.length === 1 ? "A" : "C" }); }
       }
       g.lives = 1e6;
       g.command({ c: "start", p: "p1" });

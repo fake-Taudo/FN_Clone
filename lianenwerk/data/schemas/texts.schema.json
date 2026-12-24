@@ -374,7 +374,6 @@
         "prozent",
         "mal",
         "nter",
-        "nteBanane",
         "stat",
         "status",
         "param",
@@ -442,10 +441,6 @@
           "$ref": "#/definitions/kurzTabelle"
         },
         "nter": {
-          "type": "string",
-          "pattern": "\\{n\\}"
-        },
-        "nteBanane": {
           "type": "string",
           "pattern": "\\{n\\}"
         }

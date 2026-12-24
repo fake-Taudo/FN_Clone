@@ -65,14 +65,17 @@ export type Levels = Record<PathId, number>;
 /** Benannte Spezialverhalten, Flags und Fähigkeits-Wirkungen, die die Simulation kennt. Die Datenvalidierung prüft dagegen. */
 export const KNOWN_SPEZIAL = [
   "volltreffer", "markierNetz", "jederN", "durchbruch", "zielStaerkster", "bevorzugt", "rundumSalve", "anfuehrer",
-  "salvenAbstand", "fokus", "pflege", "rodung", "eisklirren", "kettenzuendung",
+  "salvenAbstand", "fokus", "eisklirren", "kettenzuendung",
   // Phase 3: Turm-Spezialitäten aus Kapitel 9
   "globalPuls", "loesen", "netzBlitz", "reaktiv", "randSprung", "teslaNetz",
   "statusSprung", "doppelZuendung", "magnet", "finale", "zeitzuender", "regenbogen", "gefrierbruch", "nadeln",
   "feuerlache", "gluehkugel", "wolke", "autoZone", "endExplosion", "kette", "flugdauer", "pilze", "treiben",
   "lenkung", "zusatzPuls", "zoneOptik",
   // Teil 3: Bananenplantage
-  "plantage", "bank", "markt",
+  "plantage", "bank", "markt", "sammlung", "boerse", "handelsbonus",
+  // Unterstützung
+  "primaer", "rabatt", "grossstadt", "metropole", "ballista", "wache", "schaum", "falle", "tiere", "tierA", "tierB", "tierC",
+  "sauger", "warp", "fernzug", "schrott", "wut", "faehrt", "saege",
   // Neue Türme: Eigenheiten der 27 Affen
   "zweitwaffe", "zweitziel", "spionage", "tauchen", "praeventiv", "luftdetonation", "kugelsplitter", "opfer", "schwarzesLoch",
   "haufen", "rundenstart", "autoSturm",
@@ -87,9 +90,9 @@ export const KNOWN_FLAGS = [
   "manuell", "auto", "rueckkehr", "zoneLuft",
 ];
 export const KNOWN_ABILITY_EFFECTS = [
-  "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen", "grossesErnten",
+  "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen",
   "verwandeln", "erstschlag", "wechsel", "nagelsturm", "vernichtung", "kopfgeld",
-  "begleiter", "nachschub", "harpune", "welle",
+  "begleiter", "nachschub", "harpune", "welle", "kredit", "uebertakten", "biss", "ruelpser", "schmelzkugel",
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
@@ -98,11 +101,11 @@ export const KNOWN_STATUS: StatusId[] = [
 export const KNOWN_BONUS = ["flieger", "boss", "huelle3", "gedaempft", "gefroren", "verwurzelt", "markiert", "aura", "klebrig", "betaeubt", "getarnt"];
 export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
-  "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf", "preis",
+  "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf",
   "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
-  "abklingzeit", "alleArten", "stapel",
+  "abklingzeit", "alleArten", "stapel", "durchschlagPct",
 ];
-export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
+export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal", "keinNachwuchs"];
 
 export const NUMERIC: StatKey[] = [
   "reichweite", "minReichweite", "schaden", "rate", "durchschlag", "projektile", "faecher", "salve", "streuung",
@@ -245,13 +248,13 @@ export interface DiffRow { key: string; label: string; vorher: string; nachher: 
 
 const W = TEXTS.werte;
 /** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
-const PCT_PARAM = new Set(["nachStaerke", "fern", "wenig", "viele", "allein", "zorn", "leben_", "geld", "staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "tempo", "rate", "gefroren", "bremse", "jeZelle"]);
-const SEC_PARAM = new Set(["nachDauer", "bossDauer", "takt", "dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung", "betaeubt", "bossBetaeubt", "frost", "bossFrost", "zornDauer"]);
-const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis", "abklingzeit"]);
+const PCT_PARAM = new Set(["nachStaerke", "fern", "wenig", "viele", "allein", "zorn", "leben_", "geld", "staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "tempo", "rate", "gefroren", "bremse", "jeZelle", "zins", "rest", "zentrale", "mehr", "verkauf", "sog", "je", "abklingzeit"]);
+const SEC_PARAM = new Set(["nachDauer", "bossDauer", "takt", "dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung", "betaeubt", "bossBetaeubt", "frost", "bossFrost", "zornDauer", "halten"]);
+const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "abklingzeit", "durchschlagPct"]);
 const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
 const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
 /** Reihenfolge, in der eine neue Wirkung zusammengefasst wird (die zwei wichtigsten Werte). */
-const MAIN_PARAM = ["auszahlung", "staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
+const MAIN_PARAM = ["zins", "grund", "staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
 
 const num = (x: number) => (x >= 900 ? W.unbegrenzt : (Math.round(x * 100) / 100).toLocaleString("de-DE"));
 const pctTxt = (x: number, sign = false) => {
@@ -271,13 +274,12 @@ function paramTxt(k: string, v: unknown): string {
   if (typeof v === "string") return k === "art" ? dmgName(v) : v;
   const n = Number(v);
   if (k === "art") return dmgName(DAMAGE_TYPES[n] ?? String(n));
-  if (k === "faktor" || k === "goldFaktor") return fill(W.mal, { n: num(n) });
+  if (k === "faktor" || k === "wertvoll" || k === "betaeubt" && n >= 2) return fill(W.mal, { n: num(n) });
   if (k === "n") return fill(W.nter, { n: num(n) });
-  if (k === "goldJede" || k === "doppeltJede") return fill(W.nteBanane, { n: num(n) });
-  if (k === "auszahlung" || k === "wert") return n.toLocaleString("de-DE");
+  if (k === "grund" || k === "grenze" || k === "wert") return n.toLocaleString("de-DE");
   if (PCT_PARAM.has(k) || ((k === "leben" || k === "reichweite") && n > 0 && n < 1)) return pctTxt(n);
   if (SEC_PARAM.has(k)) return secTxt(n);
-  return num(n);
+  return n >= 900 && !["radius", "reichweite", "weite"].includes(k) ? n.toLocaleString("de-DE") : num(n);
 }
 
 /** Technische Parameter, die in keiner Werteliste stehen sollen. */

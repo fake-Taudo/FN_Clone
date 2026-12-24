@@ -292,7 +292,7 @@ describe("Klangbausteine", () => {
 });
 
 describe("Effektkatalog", () => {
-  it("vollständig: UI, 28 Türme und 3 Helden (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
+  it("vollständig: UI, 27 Türme und 3 Helden (Schuss, Fähigkeit Anfang/Ende), Upgrade 1–5, Gegner, Umwelt, Meta", () => {
     const need = [
       "ui_klick", "ui_hover", "ui_bestaetigen", "ui_abbrechen", "ui_fehler", "ui_kauf", "ui_verkauf", "ui_auf", "ui_zu", "ui_tab", "ui_levelup", "ui_freischaltung",
       "turm_setzen", "turm_upgrade", "turm_verkauf",
@@ -306,10 +306,10 @@ describe("Effektkatalog", () => {
     expect(TOWER_IDS).toEqual(c.towers.map((t) => t.id));
     expect(HELD_IDS).toEqual(c.helden.map((t) => t.id));
     for (const t of [...c.towers, ...c.helden]) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
-    // 420 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
+    // 405 Upgrade-Klänge aus towers.json lösen auf: Stufe = Position im Pfad
     let n = 0;
     for (const t of c.towers) for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => { const r = upgradeSound(u.sound); expect(r?.stage, u.id).toBe(i + 1); n++; });
-    expect(n).toBe(420);
+    expect(n).toBe(405);
     // wichtige Klänge haben Vorrang
     for (const id of ["luftschiff_intro", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
     expect(SFX.luftschiff_intro.duck && SFX.ui_levelup.duck).toBe(true);
@@ -490,7 +490,7 @@ describe("Ton einer Partie", () => {
       { k: "blast", tower: 7, x: 2, y: 2, r: 3, art: "explosion" }, { k: "kreisel", tower: 7, n: 3, r: 2, dauer: 4 }, { k: "zoneGone", x: 1, y: 1 },
       { k: "place", tower: 8, typ: "T01", x: 1, y: 1, owner: "p1" }, { k: "upgrade", tower: 7, path: "B", stufe: 5 }, { k: "sell", tower: 7, typ: "T05", x: 5, y: 5, kerne: 50, owner: "p1" },
       { k: "ability", tower: 7, name: "Gewitterfront", x: 5, y: 5 }, { k: "clearStart", obstacle: map.hindernisse[0].id }, { k: "cleared", obstacle: map.hindernisse[0].id },
-      { k: "roundStart", round: 3 }, { k: "roundEnd", round: 3, heal: 0 }, { k: "portal", id: 3, x: 1, y: 1, x2: 2, y2: 2 }, { k: "kran", id: 3, x: 1, y: 1 },
+      { k: "roundStart", round: 3 }, { k: "roundEnd", round: 3 }, { k: "portal", id: 3, x: 1, y: 1, x2: 2, y2: 2 }, { k: "kran", id: 3, x: 1, y: 1 },
       { k: "karte", typ: "leuchtturm", state: 2 }, { k: "transfer", from: "p2", to: "p1", n: 50 }, { k: "adopt", tower: 7, owner: "p1" },
     ];
     for (const ev of evs) {
@@ -650,12 +650,12 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
       f.currentTime += 0.5;
       return n;
     };
-    const ernte = (more: object = {}) => ga.event({ k: "ernte", id: 1, tower: 1, x: 5, y: 5, wert: 20, golden: 0, art: 0, owner: "p1", by: "p1", ...more }, none, none);
+    const ernte = (more: object = {}) => ga.event({ k: "ernte", id: 1, tower: 1, x: 5, y: 5, wert: 20, kiste: 0, art: 0, owner: "p1", by: "p1", ...more }, none, none);
     // acht Bananen in einer Serie, jede in einem eigenen Zustandsbild
     const [serie] = mitgehoert(["banane_ernte"], () => { for (let i = 0; i < 8; i++) { ga.frame(leer, none, 0.2); ernte(); } });
     expect(serie).toEqual([0, 1, 2, 3, 4, 5, 5, 5]);
     // nach einer Pause wieder von vorn, die goldene mit Glocke
-    const [neu, gold] = mitgehoert(["banane_ernte", "banane_gold"], () => { ga.frame(leer, none, 2); ernte({ golden: 1 }); });
+    const [neu, gold] = mitgehoert(["banane_ernte", "banane_gold"], () => { ga.frame(leer, none, 2); ernte({ kiste: 1 }); });
     expect(neu).toEqual([0]);
     expect(gold).toHaveLength(1);
     // Markt und fremde Ernten unterbrechen oder treiben die eigene Serie nicht
@@ -664,7 +664,7 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
     expect(hand).toEqual([0, 1]);
     const ev = { tower: 1, x: 5, y: 5 };
     const [plopp, tick, blubb, sack, bank] = mitgehoert(["banane_plopp", "banane_ueberreif", "banane_faul", "sack_bereit", "bank_auszahlung"], () => {
-      ga.event({ k: "banane", id: 2, wert: 20, golden: 1, ...ev }, none, none);
+      ga.event({ k: "banane", id: 2, wert: 20, kiste: 1, ...ev }, none, none);
       for (const stufe of [1, 2, 3]) ga.event({ k: "reife", id: 2, stufe, ...ev }, none, none);
       ga.event({ k: "sack", n: 55, owner: "p1", ...ev }, none, none);
       ga.event({ k: "sack", n: 55, owner: "p2", ...ev }, none, none);

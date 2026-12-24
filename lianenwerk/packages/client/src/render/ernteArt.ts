@@ -2,7 +2,7 @@
 // Bananen kommen aus einem Sprite-Cache: 3 Plantagen mit je 6 Bananen kosten nur ein paar Bildkopien je Frame.
 import type { PickupView, SackView, TowerView } from "@sim/snapshot";
 import { reife, sackOrt } from "../game/ernte";
-import { CELL, INK, alpha, ellipse, glint, inkFill, shade, type Ctx } from "./art";
+import { CELL, INK, alpha, ellipse, inkFill, shade, type Ctx } from "./art";
 import { BANANA_YELLOW, drawBanana } from "./bananaArt";
 
 /** Größe einer Banane auf dem Feld (Welt-Pixel); die Tippfläche ist größer (48 × 48 CSS-Pixel). */
@@ -11,17 +11,15 @@ const SPRITE = 56;
 const FALL = 0.5;
 const HOPS = 0.28;
 
-type Art = "frisch" | "gold" | "reif" | "goldreif" | "faul" | "hof";
-const LOOK: Record<Exclude<Art, "hof">, Parameters<typeof drawBanana>[5]> = {
+type Art = "frisch" | "reif" | "faul" | "hof" | "kiste" | "kistereif" | "kistefaul" | "kistehof";
+const LOOK: Record<"frisch" | "reif" | "faul", Parameters<typeof drawBanana>[5]> = {
   frisch: { fill: BANANA_YELLOW },
-  gold: { fill: "#FFB703", shine: "#FFF8D6" },
   reif: { fill: "#E9B72A", shine: "#F6DE8E", spots: 1 },
-  goldreif: { fill: "#E0951B", shine: "#FFE9B0", spots: 0.7 },
   faul: { fill: "#7A6A34", shine: null, spots: 1 },
 };
 
 /** Träger-Affe auf dem Rückweg zum Marktstand. */
-interface Rueckweg { x: number; y: number; tx: number; ty: number; t: number; golden: boolean }
+interface Rueckweg { x: number; y: number; tx: number; ty: number; t: number; kiste: boolean }
 
 export class ErnteView {
   private cache = new Map<Art, HTMLCanvasElement>();
@@ -39,10 +37,11 @@ export class ErnteView {
     cv.width = cv.height = Math.max(1, Math.ceil(SPRITE * this.k));
     const c = cv.getContext("2d")!;
     c.scale(this.k, this.k);
-    if (a === "hof") {
+    if (a.startsWith("kiste")) kiste(c, SPRITE / 2, SPRITE / 2, a as "kiste");
+    else if (a === "hof") {
       // Heller Saum für die pulsierende Kontur
       drawBanana(c, SPRITE / 2, SPRITE / 2, BANANE, 0, { fill: "#FFFBE6", shine: null, line: 9, ink: "#FFFBE6", stem: "#FFFBE6" });
-    } else drawBanana(c, SPRITE / 2, SPRITE / 2, BANANE, 0, LOOK[a]);
+    } else drawBanana(c, SPRITE / 2, SPRITE / 2, BANANE, 0, LOOK[a as "frisch"]);
     this.cache.set(a, cv);
     return cv;
   }
@@ -69,12 +68,12 @@ export class ErnteView {
       const r = this.rueck[i];
       r.t += dt / 0.75;
       if (r.t >= 1) { this.rueck.splice(i, 1); continue; }
-      traeger(c, r.x + (r.tx - r.x) * r.t, r.y + (r.ty - r.y) * r.t, r.tx < r.x ? -1 : 1, now, r.golden ? "gold" : "voll");
+      traeger(c, r.x + (r.tx - r.x) * r.t, r.y + (r.ty - r.y) * r.t, r.tx < r.x ? -1 : 1, now, r.kiste ? "kiste" : "voll");
     }
   }
 
   private banane(c: Ctx, p: PickupView, t: TowerView | undefined, alter: number, stufe: 0 | 1 | 2, ueberreifAb: number, now: number): void {
-    let x = p.x * CELL, y = p.y * CELL, sx = 1, sy = 1, rot = Math.sin(p.id * 2.4) * 0.35;
+    let x = p.x * CELL, y = p.y * CELL, sx = 1, sy = 1, rot = Math.sin(p.id * 2.4) * (p.kiste ? 0.08 : 0.35);
     const boden = y;
     if (alter < FALL && t) {
       // Abwurf: im Bogen von der Staude auf den Boden
@@ -95,7 +94,7 @@ export class ErnteView {
     }
     c.fillStyle = "rgba(0,0,0,0.24)";
     const h = Math.min(1, Math.max(0, (boden - y) / 70));
-    ellipse(c, x, boden + 9, 13 * (1 - h * 0.45), 4.6 * (1 - h * 0.45)); c.fill();
+    ellipse(c, x, boden + (p.kiste ? 14 : 9), (p.kiste ? 18 : 13) * (1 - h * 0.45), 4.6 * (1 - h * 0.45)); c.fill();
     if (stufe === 2) { this.faul(c, p, x, y, alter - p.haltbar, now, rot); return; }
     if (stufe === 1) {
       // Warnring: schrumpft bis zum Verderben auf die Banane zusammen, Farbe von Orange nach Rot
@@ -106,14 +105,14 @@ export class ErnteView {
       if (!this.ruhig) rot += Math.sin(now * (9 + k * 14)) * 0.05 * (0.4 + k);
     }
     const puls = this.ruhig ? 0.6 : 0.5 + 0.35 * Math.sin(now * 3.4 + p.id);
-    this.put(c, "hof", x, y, rot, sx, sy, puls);
-    this.put(c, p.golden ? (stufe ? "goldreif" : "gold") : stufe ? "reif" : "frisch", x, y, rot, sx, sy);
-    if (p.golden) glitzern(c, x, y, now + p.id, this.ruhig);
+    this.put(c, p.kiste ? "kistehof" : "hof", x, y, rot, sx, sy, puls);
+    this.put(c, p.kiste ? (stufe ? "kistereif" : "kiste") : stufe ? "reif" : "frisch", x, y, rot, sx, sy);
+    if (p.kiste) glitzern(c, x, y, now + p.id, this.ruhig);
   }
 
   private faul(c: Ctx, p: PickupView, x: number, y: number, seit: number, now: number, rot: number): void {
     const k = Math.min(1, Math.max(0, seit)), weg = k > 0.75 ? (k - 0.75) / 0.25 : 0;
-    this.put(c, "faul", x, y + 2, rot, 1 - weg * 0.6, (1 - weg * 0.8) * 0.94, 1 - weg);
+    this.put(c, p.kiste ? "kistefaul" : "faul", x, y + 2, rot, 1 - weg * 0.6, (1 - weg * 0.8) * 0.94, 1 - weg);
     // Fliegen
     for (let i = 0; i < 3; i++) {
       const a = now * (5 + i) + i * 2.1 + p.id;
@@ -132,10 +131,10 @@ export class ErnteView {
   }
 
   /** Banane abgeholt: zurück zum Stand, mit Banane in der Hand. */
-  onMarkt(x: number, y: number, t: TowerView | undefined, golden: boolean): void {
+  onMarkt(x: number, y: number, t: TowerView | undefined, kiste: boolean): void {
     if (!t || this.rueck.length > 8) return;
     const [tx, ty] = standOrt(t);
-    this.rueck.push({ x: x * CELL, y: y * CELL + 6, tx, ty, t: 0, golden });
+    this.rueck.push({ x: x * CELL, y: y * CELL + 6, tx, ty, t: 0, kiste });
   }
 
   /** Offene Geldsäcke: pulsieren über der Plantage, mit Betrag als Abzeichen. */
@@ -166,6 +165,26 @@ export class ErnteView {
 
 /** Platz des Marktstands vor der Plantage: Dort startet und endet der Träger-Affe. */
 export function standOrt(t: { x: number; y: number; r: number }): [number, number] { return [t.x * CELL - t.r * CELL * 0.95, t.y * CELL + t.r * CELL * 0.45]; }
+
+/** Holzkiste voller Bananen, Mitte bei (x, y). */
+function kiste(c: Ctx, x: number, y: number, art: "kiste" | "kistereif" | "kistefaul" | "kistehof"): void {
+  c.save();
+  c.translate(x, y);
+  c.lineJoin = "round"; c.lineCap = "round";
+  if (art === "kistehof") {
+    c.beginPath(); c.roundRect(-21, -17, 42, 34, 9); c.fillStyle = c.strokeStyle = "#FFFBE6"; c.lineWidth = 7; c.fill(); c.stroke();
+    c.restore();
+    return;
+  }
+  const faul = art === "kistefaul", B = faul ? { fill: "#7A6A34", shine: null, spots: 1, line: 3 } : art === "kistereif" ? { fill: "#E9B72A", spots: 1, line: 3 } : { fill: BANANA_YELLOW, line: 3 };
+  drawBanana(c, -9, -8, 25, -0.5, B); drawBanana(c, 9, -8, 25, 0.35, B); drawBanana(c, 0, -10, 26, -0.05, B);
+  const holz = faul ? "#8A6B45" : "#C9853F";
+  c.beginPath(); c.roundRect(-19, -5, 38, 20, 3); inkFill(c, holz, 3);
+  c.fillStyle = shade(holz, 0.2); c.fillRect(-17, -3.4, 34, 3.4);
+  c.strokeStyle = shade(holz, -0.38); c.lineWidth = 2.2; c.beginPath(); c.moveTo(-17, 5); c.lineTo(17, 5); c.stroke();
+  for (const sx of [-15.4, 11.2]) { c.beginPath(); c.rect(sx, -5, 4.2, 20); inkFill(c, shade(holz, -0.12), 1.8); }
+  c.restore();
+}
 
 /** Praller Sack mit Banane auf dem Bauch, Mitte bei (x, y). */
 export function geldsack(c: Ctx, x: number, y: number, k: number): void {
@@ -201,7 +220,7 @@ function glitzern(c: Ctx, x: number, y: number, t: number, ruhig: boolean): void
 }
 
 /** Kleiner Träger-Affe mit Mütze und Korb, läuft in Richtung `dir`. */
-export function traeger(c: Ctx, x: number, y: number, dir: number, t: number, last: "leer" | "voll" | "gold"): void {
+export function traeger(c: Ctx, x: number, y: number, dir: number, t: number, last: "leer" | "voll" | "kiste"): void {
   const lauf = t * 16, hops = Math.abs(Math.sin(lauf)) * 3;
   c.save();
   c.translate(x, y);
@@ -232,6 +251,6 @@ export function traeger(c: Ctx, x: number, y: number, dir: number, t: number, la
   c.beginPath(); c.ellipse(0, -25.5, 7.6, 4.6, 0, Math.PI, 0); c.lineTo(11, -25); c.lineTo(-7.6, -25); c.closePath(); inkFill(c, "#19D3C5", 2);
   // Arme nach vorn, mit oder ohne Banane
   linie([3, -13, 11, -14], 2.6, "#B5763F");
-  if (last !== "leer") { drawBanana(c, 14, -17, 19, -0.3, { line: 3, fill: last === "gold" ? "#FFB703" : undefined }); if (last === "gold") glint(c, 16, -20, 1.6); }
+  if (last === "kiste") { c.save(); c.translate(15, -17); c.scale(0.5, 0.5); kiste(c, 0, 0, "kiste"); c.restore(); } else if (last === "voll") drawBanana(c, 14, -17, 19, -0.3, { line: 3 });
   c.restore();
 }

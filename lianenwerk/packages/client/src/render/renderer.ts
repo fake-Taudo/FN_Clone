@@ -3,6 +3,7 @@
 // Schweben, Pendeln und das „Plopp“ beim Platzen laufen über Transformationen.
 import type { Content } from "@sim/content";
 import type { MapRuntime } from "@sim/map";
+import { taktschein } from "./hilfeFx";
 import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
@@ -11,14 +12,13 @@ import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } 
 import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
 import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
-import { PlantagenBilder } from "./plantageArt";
 import { drawRand } from "./map/rand";
 import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
 import { drawPips, drawTower, drawShot, turmboden, type TowerPose } from "./towerArt";
 import { trankschein } from "./zauberFx";
 import { FigurenFeld, nachArt } from "./figurenFeld";
-import { dauerstrahl, FLIEGER_PLATZ } from "./flieger";
+import { dauerstrahl, platzVon } from "./flieger";
 import { hatFigur } from "../kunst/figuren";
 import { schussTeile } from "@sim/optik";
 import { ErnteView } from "./ernteArt";
@@ -79,7 +79,7 @@ export interface SceneState {
   placing: boolean;
   /** Zielpunkt-Wahl (Fähigkeit/Manuell): Position, Turm, Wirkradius. */
   /** `fest`: Ziel eines Turms wird festgelegt (rote Marke zum Ziehen). */
-  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean } | null;
+  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean; leer?: boolean } | null;
   /** Koop: Besitzer der Türme (Ring in Spielerfarbe am Sockel). Fehlt im Solo. */
   owners?: Map<string, OwnerLook> | null;
   marks?: MapMark[];
@@ -97,7 +97,7 @@ interface Sprite {
   cv: HTMLCanvasElement; w: number; h: number; ox: number; oy: number;
   sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number;
 }
-interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; winkAt?: number; wurfAt?: number; blitzAt?: number }
+interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; blitzAt?: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
 
 const LEER_TUERME: ReadonlyMap<number, TowerView> = new Map();
@@ -115,7 +115,6 @@ export class Renderer {
   readonly bossFx: BossFx;
   /** Bananen am Boden, Geldsäcke, Träger-Affen (Teil 3). */
   readonly ernte = new ErnteView();
-  private plantagen = new PlantagenBilder();
   /** Zeitlupe der Darstellung (Boss-Tod): Faktor und Restzeit in Echtzeit-Sekunden. */
   private slowF = 1;
   private slowT = 0;
@@ -190,9 +189,10 @@ export class Renderer {
 
   constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
     this.figuren.rauch = (x, y) => this.fx.puff(x, y, "#F2F5FB", 9);
+    this.figuren.flieger.weg = (x, y) => { this.fx.smoke(x, y - 12, 4); this.fx.sparks(x, y - 14, 4, "#FFE27A"); };
     this.bossFx = new BossFx(c);
     // Alle Figuren vorab laden, damit beim ersten Bauen nichts fehlt
-    for (const t of c.towers) feldbild(t.id === "T28" ? "bauer" : t.id);
+    for (const t of c.towers) feldbild(t.id);
     this.stage = stage;
     this.bg = document.createElement("canvas");
     this.main = document.createElement("canvas");
@@ -247,7 +247,6 @@ export class Renderer {
     this.clearSprites();
     this.bossFx.setScale(this.k);
     this.ernte.setScale(this.k);
-    this.plantagen.setScale(this.k);
     this.treeSprites = [];
     this.removedKey = "\u0000";
   }
@@ -451,12 +450,6 @@ export class Renderer {
     a.blitzAt = now;
     this.anims.set(id, a);
   }
-  /** Plantage: Der Farmer winkt beim Ernten, die Stauden wackeln beim Abwurf. */
-  onFarm(id: number, was: "winkAt" | "wurfAt", now: number): void {
-    let a = this.anims.get(id);
-    if (!a) { a = { placedAt: -10, upAt: -10, upPath: null, seed: id % 7 }; this.anims.set(id, a); }
-    a[was] = now;
-  }
   onSell(t: TowerView, now: number): void {
     const def = this.c.tower.get(t.typ);
     if (def) this.sold.push({ def, x: t.x, y: t.y, r: t.r, levels: t.levels, t0: now });
@@ -571,14 +564,14 @@ export class Renderer {
     this.figuren.flieger.ruhig = this.fx.reduceMotion;
     if (snap) { this.figuren.flieger.schatten(c, snap, tuerme, now, S.paused ? 0 : dt); this.figuren.flieger.richte(snap); }
     for (const t of S.towers) {
-      if (t.typ in FLIEGER_PLATZ) continue;
+      if (platzVon(t.typ, t.levels)) continue;
       c.fillStyle = "rgba(0,0,0,0.25)";
       ellipse(c, t.x * CELL + 3, t.y * CELL + 4, t.r * CELL * TOWER_VIS * 1.15, t.r * CELL * TOWER_VIS * 0.5);
       c.fill();
     }
     this.fx.drawLow(c);
 
-    // Sortierte Figuren: 0 = Turm, 1 = Rostling, 2 = Baum, 3 = Herzbaum
+    // Sortierte Figuren: 0 = Turm, 1 = Rostling, 2 = Baum, 3 = Herzbaum, 4 = Begleiter am Boden
     const order = this.order;
     order.length = 0;
     for (let i = 0; i < S.towers.length; i++) order.push({ y: S.towers[i].y * CELL, kind: 0, i });
@@ -592,6 +585,8 @@ export class Renderer {
     }
     for (let i = 0; i < this.treeSprites.length; i++) order.push({ y: this.treeSprites[i].y, kind: 2, i });
     order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
+    const boden = this.figuren.flieger.boden();
+    for (let i = 0; i < boden.length; i++) order.push({ y: boden[i].y, kind: 4, i });
     order.sort((a, b) => a.y - b.y);
 
     { const t = this.seenPrev; this.seenPrev = this.seenNow; this.seenNow = t; t.clear(); }
@@ -599,6 +594,7 @@ export class Renderer {
       if (it.kind === 0) this.drawTowerAt(c, S.towers[it.i], snap, now, ext, S.speed, S.owners);
       else if (it.kind === 1 && snap) this.drawEnemyAt(c, snap, it.i, now, ext);
       else if (it.kind === 2) { const t = this.treeSprites[it.i]; this.blit(c, t.sp, t.x, t.y); }
+      else if (it.kind === 4) this.figuren.flieger.einen(c, boden[it.i], tuerme.get(boden[it.i].turm), now, CELL * 0.6 * TOWER_VIS);
       else if (it.kind === 3) {
         const [hx, hy] = this.map.def.herzbaum;
         const hit = Math.max(0, 1 - (now - this.heartHitAt) / 0.5);
@@ -667,6 +663,7 @@ export class Renderer {
       this.figuren.loch(c, now);
       this.figuren.zauber.ruhig = this.fx.reduceMotion;
       this.figuren.zauber.male(c, snap, now, (id) => this.enemyWorld(id), (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
+      this.figuren.hilfe.male(c, now, (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
       this.figuren.flieger.effekte(c, now, (id) => this.enemyWorld(id), (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
     }
 
@@ -714,6 +711,7 @@ export class Renderer {
       if (FigurenFeld.istHaufen(kind)) { this.figuren.haufen(c, snap, o, now); continue; }
       if (kind === ZK.dornen) { this.figuren.zauber.dornen(c, id, x, y, rest); continue; }
       if (kind === ZK.feuerwand) { this.figuren.zauber.feuerwand(c, id, x, y, r, rest, now); continue; }
+      if (this.figuren.hilfe.zone(c, kind, id, x, y, r, rest, now, this.fx.reduceMotion)) continue;
       const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
       const col = kind === ZK.mine ? ART_COLOR[art] || "#FFB703" : ZONE_COLOR[kind] || ART_COLOR[art] || "#8BD450";
       const fade = kind === ZK.mine ? 1 : Math.min(1, rest * 4);
@@ -867,6 +865,7 @@ export class Renderer {
       sp = this.enemySprite(u, 0, flash || inv, face, dmg, 0, false, bossPh);
     }
     let sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
+    if (ex & EX.sog) { const k = this.sogKlein(id, now); sq *= k; sy *= k; } else if (this.sogSeit.size) this.sogSeit.delete(id);
     // „Plopp“: neuer Ballon (Kind nach dem Platzen) wächst in 0,12 s von 80 auf 100 % mit Überschwingen
     const pt = this.popAt.get(id);
     if (pt !== undefined) {
@@ -933,6 +932,14 @@ export class Renderer {
       if (Math.random() < (hp > 0.33 ? 0.05 : 0.12)) this.fx.smoke(rx, ry, 1);
       if (hp <= 0.33 && Math.random() < 0.06) this.fx.sparks(rx, ry + zg.hh * 0.3, 2, "#FFC93C", 0, 30, 90);
     }
+  }
+
+  private sogSeit = new Map<number, number>();
+  /** Im Trichter eines Verschrotters schrumpft ein Ballon in 0,35 s auf 55 % und zappelt. */
+  private sogKlein(id: number, now: number): number {
+    let t0 = this.sogSeit.get(id);
+    if (t0 === undefined) { if (this.sogSeit.size > 200) this.sogSeit.clear(); this.sogSeit.set(id, (t0 = now)); }
+    return 1 - 0.45 * Math.min(1, (now - t0) / 0.35) + (this.fx.reduceMotion ? 0 : Math.sin(now * 30 + id) * 0.04);
   }
 
   /** Zeppelin-Maße eines Typs (null bei Ballons). */
@@ -1037,13 +1044,12 @@ export class Renderer {
     }
     c.save();
     c.translate(t.x * CELL, t.y * CELL + dy);
-    const pose: TowerPose = { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id,
-      winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 };
-    if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
-    else if (hatFigur(def.id)) {
-      if (t.target !== "tauchen" && !(def.id in FLIEGER_PLATZ)) turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
-      if (snap && o !== undefined && snap.tw[o + 7] === 1 && !def.held) trankschein(c, R, now, t.id % 7);
+    const pose: TowerPose = { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id };
+    if (hatFigur(def.id)) {
+      if (t.target !== "tauchen" && !platzVon(def.id, t.levels)) turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
+      if (snap && o !== undefined && !def.held && snap.tw[o + 7] & 1) trankschein(c, R, now, t.id % 7);
       if (this.figuren.turm(c, t, def, R, now, this.bildDt, aim, pose.shotAge, pose.blinkSeed ?? 0, sx, sy)) drawPips(c, R * 0.98, R * 0.34, R * 0.1, t.levels);
+      if (snap && o !== undefined && !def.held && snap.tw[o + 7] & 2) taktschein(c, R, now, t.id % 7, this.fx.reduceMotion);
     } else drawTower(c, def, R, pose);
     c.restore();
     if (stun > 0) {
@@ -1196,7 +1202,7 @@ export class Renderer {
   /** Auswahlmarker: cremefarbener Pfeil, der über dem gewählten Turm wippt. */
   private drawMarker(c: Ctx, t: TowerView, now: number): void {
     const hub = this.fx.reduceMotion ? 0 : Math.sin(now * 5) * 4;
-    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * (t.typ === "T28" ? 2.5 : 4) - 10 + hub), s = 15;
+    const x = t.x * CELL, y = Math.max(34, t.y * CELL - t.r * CELL * TOWER_VIS * 4 - 10 + hub), s = 15;
     c.beginPath(); c.moveTo(x - s, y - s); c.quadraticCurveTo(x, y - s * 0.55, x + s, y - s); c.quadraticCurveTo(x + s * 0.45, y - s * 0.1, x, y + s * 0.75); c.quadraticCurveTo(x - s * 0.45, y - s * 0.1, x - s, y - s); c.closePath();
     c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
     c.fillStyle = "#FFF6E5"; c.fill();

@@ -19,9 +19,9 @@ import type { DamageType } from "./types";
 export const SAVE_VERSION = 2;
 
 /** Plantage: Timer (Ticks), Zufallsstand, Zähler und offener Sack. */
-export interface SaveFarm { restT: number; rng: number; abwuerfe: number; verkaeufe: number; sack: number; geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number }
+export interface SaveFarm { restT: number; rng: number; abwuerfe: number; sack: number; geerntet: number; ertrag: number; verdorben: number; bank: number; kisten: number }
 
-export interface SavePickup { id: number; tower: number; x: number; y: number; wert: number; golden: boolean; alter: number; haltbar: number; abholT: number }
+export interface SavePickup { id: number; tower: number; x: number; y: number; wert: number; kiste: boolean; alter: number; haltbar: number; abholT: number }
 
 export interface SaveTower {
   id: number; typ: string; x: number; y: number; owner: string;
@@ -37,6 +37,9 @@ export interface SaveTower {
   opfer?: [number, number, number, number];
   /** Abklingzeit des Schwarzen Lochs. */
   loch?: number;
+  /** Ultraboost: bleibende Schübe. Monkeyopolis: Wert der aufgenommenen Plantagen. */
+  ultra?: number;
+  metropole?: number;
 }
 
 export interface SaveMine {
@@ -48,7 +51,7 @@ export interface SaveMine {
 export interface SaveState {
   schemaVersion: number;
   opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt" };
-  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number }[];
+  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number; schulden?: number; gutscheine?: number }[];
   round: number;
   lives: number;
   tick: number;
@@ -79,7 +82,7 @@ export function captureState(g: Game): SaveState | null {
   return {
     schemaVersion: SAVE_VERSION,
     opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute },
-    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}) })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}), ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
     round: g.round,
     lives: g.lives,
     tick: g.tickCount,
@@ -94,13 +97,15 @@ export function captureState(g: Game): SaveState | null {
       ...(t.def.held ? { held: { xp: t.heldXp, cd2: Math.round(t.abilityCd2 * 100) / 100 } } : {}),
       ...(t.opfer ? { opfer: [...t.opfer] as [number, number, number, number] } : {}),
       ...(t.lochCd > 0 ? { loch: Math.round(t.lochCd) } : {}),
+      ...(t.ultra ? { ultra: t.ultra } : {}),
+      ...(t.metropole ? { metropole: t.metropole } : {}),
     })),
     mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t, ...(z.naegelMax ? { haufen: [z.kind, z.naegel, z.naegelMax, z.runden] as [number, number, number, number] } : {}) })),
     fxT: g.fx.t,
     branch: [...g.branchCounter.entries()],
     nextTowerId: g.nextTowerId,
     stats: structuredClone(g.stats),
-    pickups: g.pickups.map((p) => ({ id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, golden: p.golden, alter: p.alter, haltbar: p.haltbar, abholT: p.abholT })),
+    pickups: g.pickups.map((p) => ({ id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, kiste: p.kiste, alter: p.alter, haltbar: p.haltbar, abholT: p.abholT })),
     nextPickupId: g.nextPickupId,
   };
 }
@@ -129,6 +134,8 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     p.kerne = num(sp.kerne) ? Math.max(0, Math.floor(sp.kerne)) : 0;
     p.verdient = num(sp.verdient) ? Math.max(0, Math.floor(sp.verdient)) : 0;
     if (num(sp.heldXp) && sp.heldXp > 0) p.heldXp = Math.floor(sp.heldXp);
+    if (num(sp.schulden) && sp.schulden > 0) p.schulden = Math.floor(sp.schulden);
+    if (num(sp.gutscheine) && sp.gutscheine > 0) p.gutscheine = Math.min(99, Math.floor(sp.gutscheine));
     p.ausgegeben = num(sp.ausgegeben) ? Math.max(0, Math.floor(sp.ausgegeben)) : 0;
   });
   const obstacles = new Set(g.map.def.hindernisse.map((h) => h.id));
@@ -177,6 +184,8 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     }
     if (Array.isArray(st.opfer) && st.opfer.length === 4 && st.opfer.every(num)) { t.opfer = st.opfer.map((n) => Math.max(0, n)) as [number, number, number, number]; setzeWerte(t); }
     if (num(st.loch)) t.lochCd = Math.max(0, st.loch);
+    if (num(st.ultra)) t.ultra = Math.max(0, Math.min(10, Math.floor(st.ultra)));
+    if (num(st.metropole)) t.metropole = Math.max(0, Math.floor(st.metropole));
     applyMapBonus(g, t);
     initFarm(g, t);
     if (t.farm && st.farm) {
@@ -184,7 +193,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
       const n = (v: unknown, d: number) => (num(v) ? Math.max(0, Math.floor(v)) : d);
       f.restT = n(sf.restT, f.restT);
       if (num(sf.rng)) f.rng.state = sf.rng;
-      for (const k of ["abwuerfe", "verkaeufe", "sack", "geerntet", "ertrag", "verdorben", "bank", "gold"] as const) f[k] = n(sf[k], 0);
+      for (const k of ["abwuerfe", "sack", "geerntet", "ertrag", "verdorben", "bank", "kisten"] as const) f[k] = n(sf[k], 0);
     }
     g.towers.push(t);
   }
@@ -212,7 +221,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     bananen.add(p.id);
     const alter = Math.max(0, Math.floor(p.alter));
     g.pickups.push({
-      id: p.id, tower: p.tower, x: p.x, y: p.y, wert: Math.max(1, Math.floor(p.wert)), golden: !!p.golden, alter, haltbar: p.haltbar,
+      id: p.id, tower: p.tower, x: p.x, y: p.y, wert: Math.max(1, Math.floor(p.wert)), kiste: !!p.kiste, alter, haltbar: p.haltbar,
       reif: alter >= p.haltbar * c.bananen.ueberreifAb, faul: alter >= p.haltbar, abholT: num(p.abholT) ? p.abholT : -1, bornT: g.fx.t - alter / 60,
     });
   }

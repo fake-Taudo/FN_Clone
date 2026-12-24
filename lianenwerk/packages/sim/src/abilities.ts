@@ -8,7 +8,10 @@ import { rufe } from "./begleiter";
 import type { Game } from "./game";
 import { harpune, nachschub } from "./militaer";
 import { faehigkeitVon } from "./helden";
-import { grossesErnten } from "./plantage";
+import { kredit } from "./plantage";
+import { turmBei, uebertakte } from "./hilfe";
+import { ruelpse, schmelzkugel } from "./sauger";
+import { riesenbiss } from "./tiere";
 import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
@@ -40,7 +43,7 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
   else { t.abilityT = abilityDuration(t); t.abilityCd = abilityCooldown(t); }
   const src = srcFor(t);
   let px = x ?? t.x, py = y ?? t.y;
-  if (a.zielpunkt && w.typ !== "wechsel") {
+  if (a.zielpunkt && w.typ !== "wechsel" && w.typ !== "uebertakten") {
     const d = Math.hypot(px - t.x, py - t.y);
     if (d > t.range && t.range < 900) { px = t.x + ((px - t.x) / d) * t.range; py = t.y + ((py - t.y) / d) * t.range; }
   }
@@ -167,9 +170,14 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
     case "nachschub": nachschub(g, t, w); break;
     case "harpune": harpune(g, t, w); break;
     case "welle": welle(g, t, w); break;
-    case "grossesErnten":
-      grossesErnten(g, t.owner);
+    case "kredit": kredit(g, t, w); break;
+    case "uebertakten": { const o = turmBei(g, px, py); if (o) uebertakte(g, t, o, w); break; }
+    case "biss": riesenbiss(g, t, w); break;
+    case "ruelpser":
+      t.abilityStats = turmWerte(t, (w.effekte as EffectDef[]) || []);
+      ruelpse(g, t, w);
       break;
+    case "schmelzkugel": schmelzkugel(g, t, w); break;
   }
   g.towerVersion++;
 }

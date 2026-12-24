@@ -119,7 +119,7 @@ describe("Koop-Netz: Delta-Snapshots", () => {
       expect(encoder.tafel.n).toBe(encoder.mirror.en.size);
       if (n % 5 === 0) for (const [id, x, y, , , spd, t0, , , flags, hp, z, ex, unit] of encoder.tafel.zeilen()) {
         const e = encoder.mirror.en.get(id)!;
-        expect([e.x, e.y, e.spd + 0, e.t0, e.flags, Math.round(e.hp * 255), Math.round(e.z * 100) + 0, e.ex, e.unit]).toEqual([x, y, spd + 0, t0, flags, hp, z + 0, ex, unit]);
+        expect([e.x + 0, e.y + 0, e.spd + 0, e.t0, e.flags, Math.round(e.hp * 255), Math.round(e.z * 100) + 0, e.ex, e.unit]).toEqual([x + 0, y + 0, spd + 0, t0, flags, hp, z + 0, ex, unit]);
       }
       evIn += s.ev.length;
       if (lateJoined) late.apply(bytes);

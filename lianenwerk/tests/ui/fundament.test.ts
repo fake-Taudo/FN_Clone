@@ -80,9 +80,9 @@ describe("Bauleiste (7.4)", () => {
   });
   it("Affenmenü und Werkbuch: Gruppen in fester Reihenfolge, darin nach Level", () => {
     const l = nachGruppen(content.towers, zugang(99).level).map((t) => t.id);
-    expect(l).toHaveLength(28);
+    expect(l).toHaveLength(27);
     expect(l.slice(0, 7)).toEqual(["T01", "T02", "T03", "T15", "T18", "T20", "T21"]);
-    expect(content.towers.find((t) => t.id === l[27])?.kategorie).toBe("Unterstützung");
+    expect(content.towers.find((t) => t.id === l[26])?.kategorie).toBe("Unterstützung");
   });
   it("Karten ohne Wasser blenden Wassertürme aus", () => {
     const a = leistenAnsicht(content.towers, null, zugang(99), (d) => d.platzierung !== "wasser");

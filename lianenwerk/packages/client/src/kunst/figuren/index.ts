@@ -2,6 +2,7 @@
 import type { Figur, Stufen, Takt } from "./bau";
 import { himmelswaechter } from "./t07";
 import { hubschrauber } from "./t08";
+import { ballonverschrotter } from "./t09";
 import { fliegerass } from "./t10";
 import { pfeilschuetze } from "./t11";
 import { moerseraffe } from "./t13";
@@ -9,6 +10,8 @@ import { scharfschuetze } from "./t19";
 import { wurfpfeilaffe } from "./t01";
 import { reissnagelwerfer } from "./t02";
 import { bumerangaffe } from "./t03";
+import { biestzaehmer } from "./t04";
+import { affenpionier } from "./t05";
 import { superaffe } from "./t06";
 import { nagelfabrik } from "./t12";
 import { zaubereraffe } from "./t14";
@@ -20,11 +23,13 @@ import { desperado } from "./t20";
 import { bombenwerfer } from "./t21";
 import { druide } from "./t22";
 import { meeraffe } from "./t23";
+import { affendorf } from "./t25";
 import { freibeuter } from "./t26";
 import { affenuboot } from "./t27";
+import { bananenplantage } from "./t28";
 import { BEGLEITER_FIGUREN } from "./begleiter";
 
-export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T02: reissnagelwerfer, T03: bumerangaffe, T06: superaffe, T07: himmelswaechter, T08: hubschrauber, T10: fliegerass, T11: pfeilschuetze, T12: nagelfabrik, T13: moerseraffe, T14: zaubereraffe, T15: eisaffe, T16: ninjaaffe, T17: alchemist, T18: klebstoffschuetze, T19: scharfschuetze, T20: desperado, T21: bombenwerfer, T22: druide, T23: meeraffe, T26: freibeuter, T27: affenuboot };
+export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T02: reissnagelwerfer, T03: bumerangaffe, T04: biestzaehmer, T05: affenpionier, T06: superaffe, T07: himmelswaechter, T08: hubschrauber, T09: ballonverschrotter, T10: fliegerass, T11: pfeilschuetze, T12: nagelfabrik, T13: moerseraffe, T14: zaubereraffe, T15: eisaffe, T16: ninjaaffe, T17: alchemist, T18: klebstoffschuetze, T19: scharfschuetze, T20: desperado, T21: bombenwerfer, T22: druide, T23: meeraffe, T25: affendorf, T26: freibeuter, T27: affenuboot, T28: bananenplantage };
 /** Türme und ihre Begleiter (Trägerflugzeug, Comanche …) für das Spielfeld. */
 export const figurVon = (id: string): ((l: Stufen) => Figur) | undefined => FIGUREN_NEU[id] ?? BEGLEITER_FIGUREN[id];
 export const hatFigur = (id: string): boolean => id in FIGUREN_NEU;

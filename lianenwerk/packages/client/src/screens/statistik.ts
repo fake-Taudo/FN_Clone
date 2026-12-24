@@ -193,7 +193,7 @@ export class StatistikView {
     const kopf = h("h3", { html: icon("banane") + `<span>${T.statKopf}</span>` });
     const cols: TeamCol[] = [
       { k: "geerntet", label: T.statGeerntet, ic: "korb" }, { k: "verdorben", label: T.statVerdorben, ic: "faulbanane" },
-      { k: "bank", label: T.statBank, ic: "sparschwein" }, { k: "gold", label: T.statGold, ic: "goldbanane" },
+      { k: "bank", label: T.statBank, ic: "sparschwein" }, { k: "kisten", label: T.statKisten, ic: "t28a4" },
     ];
     if (co) {
       const rows = r.spieler.map((p) => ({ p, look: co.look(p.id), n: { ...(all[p.id] ?? newBananenStat()) } as Record<string, number> }));

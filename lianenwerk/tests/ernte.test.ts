@@ -6,7 +6,7 @@ import { fixtureContent } from "./fixtures";
 
 const B = fixtureContent().bananen;
 const NIX = new Map<number, number>();
-const b = (id: number, x: number, y: number, more: Partial<PickupView> = {}): PickupView => ({ id, tower: 1, x, y, wert: 20, golden: false, geboren: 0, haltbar: 16, ...more });
+const b = (id: number, x: number, y: number, more: Partial<PickupView> = {}): PickupView => ({ id, tower: 1, x, y, wert: 20, kiste: false, geboren: 0, haltbar: 16, ...more });
 
 describe("Tippfläche", () => {
   it("ist auf jedem Bildschirm mindestens 48 × 48 CSS-Pixel groß", () => {

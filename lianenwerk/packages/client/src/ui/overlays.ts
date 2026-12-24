@@ -88,12 +88,12 @@ export class Overlays {
    * Verkauf (4.5) und Ernte (Teil 3): Bananen fliegen im Bogen vom Feld ins HUD. x/y in Client-Pixeln.
    * Bei „Bewegung reduzieren“ entfällt der Flug (die schwebende Zahl bleibt).
    */
-  coinArc(x: number, y: number, target: HTMLElement | null, n = 3, golden = false): void {
+  coinArc(x: number, y: number, target: HTMLElement | null, n = 3): void {
     if (this.reduceMotion || !target || typeof Element.prototype.animate !== "function" || this.flying > 16) return;
     const r = target.getBoundingClientRect();
     const tx = r.left + r.height * 0.5, ty = r.top + r.height * 0.5;
     for (let i = 0; i < n; i++) {
-      const coin = h("i", { class: "sell-coin" + (golden ? " gold" : ""), html: icon(golden ? "goldbanane" : "banane") });
+      const coin = h("i", { class: "sell-coin", html: icon("banane") });
       document.body.append(coin);
       this.flying++;
       const mx = (x + tx) / 2 + (n > 1 ? i - 1 : 0) * 24, my = Math.min(y, ty) - 70 - i * 12;

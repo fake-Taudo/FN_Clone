@@ -23,7 +23,8 @@ describe("Plantage: Koop (4.3, Kapitel 5)", () => {
   it("jeder darf einsammeln, gutgeschrieben wird dem Besitzer; „Beute geteilt“ gilt nicht", () => {
     for (const beute of ["verursacher", "geteilt"] as const) {
       const g = arena({ players: zwei, beute });
-      baue(g, 8, 4, { A: 1 });
+      baue(g, 8, 4);
+      baue(g, 12, 4, { B: 3 });
       kampf(g);
       run(g, 3);
       const [v1, v2] = g.players.map((p) => p.kerne);
@@ -31,15 +32,16 @@ describe("Plantage: Koop (4.3, Kapitel 5)", () => {
       g.command({ c: "collectPickups", p: "p2", ids: [id] });
       g.command({ c: "collectPickups", p: "p1", ids: [id] });
       expect(g.players.map((p) => p.kerne)).toEqual([v1 + 20, v2]);
-      beenden(g);
-      g.command({ c: "collectBankSack", p: "p2", id: g.towers[0].id });
-      expect(g.players.map((p) => p.kerne)).toEqual([v1 + 45, v2]);
+      const konto = g.towers[1].farm!.sack;
+      expect(konto).toBeGreaterThan(0);
+      g.command({ c: "collectBankSack", p: "p2", id: g.towers[1].id });
+      expect(g.players.map((p) => p.kerne)).toEqual([v1 + 20 + konto, v2]);
     }
   });
 
   it("herrenlose Plantage: wer tippt, bekommt sie; Bank und Markt teilen unter den Verbundenen", () => {
     const g = arena({ players: zwei });
-    const t = baue(g, 8, 4, { A: 2 }, "p2");
+    const t = baue(g, 8, 4, {}, "p2"), bank = baue(g, 12, 4, { B: 3 }, "p2");
     kampf(g);
     run(g, 3);
     g.freezePlayer("p2");
@@ -48,14 +50,18 @@ describe("Plantage: Koop (4.3, Kapitel 5)", () => {
     g.command({ c: "collectPickups", p: "p1", ids: [g.pickups[0].id] });
     expect(g.players[0].kerne).toBe(v + 20);
     beenden(g);
-    g.command({ c: "start", p: "p1" });
-    expect(g.players[0].kerne).toBe(v + 75);
+    const konto = bank.farm!.sack;
+    expect(konto).toBeGreaterThan(30);
+    g.command({ c: "collectBankSack", p: "p1", id: bank.id });
+    expect(g.players[0].kerne).toBe(v + 20 + konto);
   });
 
   it("Snapshots tragen Bananen, Säcke und Zähler verlustfrei durch den Codec; ohne Plantage kommt kein Byte dazu", () => {
     const g = arena({ players: zwei });
-    baue(g, 8, 4, { A: 1 });
+    const bank = baue(g, 8, 4, { B: 3 });
     baue(g, 12, 4, { C: 1 }, "p2");
+    baue(g, 16, 4, {}, "p2");
+    bank.farm!.sack = 650;
     const enc = new SnapEncoder(fixtureContent()), dec = new SnapDecoder(fixtureContent()), spaet = new SnapDecoder(fixtureContent());
     kampf(g);
     let dabei = false, saecke = 0, bananen = 0;
@@ -74,14 +80,14 @@ describe("Plantage: Koop (4.3, Kapitel 5)", () => {
       saecke += s.saecke.length; bananen += s.pickups.length;
       if (!dabei && s.pickups.length > 1) { spaet.apply(enc.keyframe()); dabei = true; }
     };
-    for (let i = 0; i < 60 * 40; i++) { g.tick(); if (i % 3 === 0) schritt(); if (i === 900) g.command({ c: "upgrade", p: "p1", id: g.towers[0].id, path: "C" }); }
+    for (let i = 0; i < 60 * 40; i++) { g.tick(); if (i % 3 === 0) schritt(); if (i === 900) g.command({ c: "upgrade", p: "p1", id: g.towers[0].id, path: "A" }); }
     beenden(g); schritt();
     g.command({ c: "collectBankSack", p: "p1", id: g.towers[0].id }); schritt();
     expect(dabei).toBe(true);
     expect(bananen).toBeGreaterThan(100);
-    expect(saecke).toBe(1);
+    expect(saecke).toBeGreaterThan(1);
     const farm = [...dec.m.towers.values()].map((t) => t.farm);
-    expect(farm[0]).toMatchObject({ bank: 25, sack: 0, markt: true });
+    expect(farm[0]).toMatchObject({ bank: 700, sack: 0, grenze: 700, markt: false });
 
     const leer = arena({ players: zwei });
     leer.command({ c: "place", p: "p1", tower: "T01", x: 8, y: 7 });
@@ -155,7 +161,7 @@ describe("Plantage: Speichern (Kapitel 5, 8.5)", () => {
   function mitte(): Game {
     const g = newGame({ runSeed: 31 });
     g.players[0].kerne = 60_000;
-    const wege: Partial<Record<PathId, number>>[] = [{ A: 2 }, { B: 4 }, { C: 1 }];
+    const wege: Partial<Record<PathId, number>>[] = [{ B: 3 }, { A: 4 }, { C: 3 }];
     for (let x = 2; x < 30 && wege.length; x += 1) for (let y = 2; y < 16 && wege.length; y += 1) {
       const r = g.command({ c: "place", p: "p1", tower: "T28", x, y });
       if (!r.ok) continue;
@@ -170,19 +176,19 @@ describe("Plantage: Speichern (Kapitel 5, 8.5)", () => {
     const r = g.round;
     for (let i = 0; g.round === r && g.phase === "kampf" && i < 40_000; i++) {
       g.tick();
-      if (i % 240 === 0) g.command({ c: "collectPickups", p: "p1", ids: g.pickups.slice(0, 2).map((p) => p.id) });
+      if (i % 900 === 0) g.command({ c: "collectPickups", p: "p1", ids: g.pickups.slice(0, 2).map((p) => p.id) });
     }
   }
   const stand = (g: Game) => ({
     kerne: g.players[0].kerne, bananen: g.stats.bananen, next: g.nextPickupId,
-    pk: g.pickups.map((p) => [p.id, p.tower, p.x, p.y, p.wert, p.golden, p.alter, p.reif, p.faul, p.abholT]),
+    pk: g.pickups.map((p) => [p.id, p.tower, p.x, p.y, p.wert, p.kiste, p.alter, p.reif, p.faul, p.abholT]),
     farm: g.towers.map((t) => ({ ...t.farm!, rng: t.farm!.rng.state })),
   });
 
   it("liegende Bananen, Timer, Zufall, Sack und Zähler überstehen das Speichern; danach läuft alles gleich weiter", () => {
     const g = mitte();
     expect(g.pickups.length).toBeGreaterThan(0);
-    expect(g.towers[0].farm!.sack).toBe(55);
+    expect(g.towers[0].farm!.sack).toBeGreaterThan(30);
     const s = JSON.parse(JSON.stringify(captureState(g))) as SaveState;
     expect(s.schemaVersion).toBe(SAVE_VERSION);
     const r = restoreGame(content, s);

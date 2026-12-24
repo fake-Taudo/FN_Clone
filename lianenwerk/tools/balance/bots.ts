@@ -376,10 +376,6 @@ export abstract class Bot {
       for (const t of this.g.towers) if (t.owner === this.pid && !this.detects(t) && (t.x - x) ** 2 + (t.y - y) ** 2 <= s.auraRadius ** 2) blind += this.effPower(t);
       if (gap > 0) v += 1.5 * Math.min(gap, blind);
     }
-    if (def.id === "T24") {
-      const lost = 1 - this.g.lives / this.g.baseLives;
-      v += Math.max(0, lost - 0.15) * 0.8 * totals.power;
-    }
     return v;
   }
 

@@ -1,51 +1,26 @@
-// Turmkatalog (Kapitel 9 des Master-Prompts, Zeile „Werte“): Kosten, Reichweite bzw. Radius, Pfadfaktoren
-// und, wo der Katalog sie als Zahl nennt, Schaden, Schadensart und Rate des Grundangriffs.
-// Prüft, dass `data/towers.json` dem Katalog folgt (Abnahme 19.2 „Werte stimmen mit dem Katalog“).
-// Bewusste Abweichungen stehen mit Begründung in DECISIONS.md und hier in AUSNAHMEN.
+// Turmliste: 27 Türme mit den Namen und Gruppen aus der Liste und den Videos vom 24.12.2026.
+// Der Turmkatalog des Master-Prompts (Kapitel 9) gilt nicht mehr, siehe DECISIONS.md.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-interface Entry { kosten: number; reichweite: number | "global" | null; pfadFaktor: Record<"A" | "B" | "C", number>; angriff?: { schaden?: number; art?: string; rate?: number } }
+const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.meta.url), "utf8")) as { tuerme: { id: string; name: string; kategorie: string; pfade: Record<string, { name: string }[]> }[] }).tuerme;
 
-const KATALOG: Record<string, Entry> = {
-  T04: { kosten: 520, reichweite: 3, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 2, art: "wucht", rate: 0.5 } },
-  T05: { kosten: 350, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 1, art: "energie", rate: 1.1 } },
-  T09: { kosten: 480, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.8 } },
-  T24: { kosten: 750, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1 } },
-  T25: { kosten: 520, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
-  // Teil 3 (Gesamtprompt Kapitel 3): Bananenplantage
-  T28: { kosten: 1000, reichweite: 1.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 0, rate: 0 } },
-};
-
-/** Bewusste Abweichungen vom Katalog (Schlüssel „Turm.Feld“), jeweils mit Eintrag in DECISIONS.md. */
-const AUSNAHMEN: Record<string, { wert: number; decisions: string }> = {};
-
-const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.meta.url), "utf8")) as { tuerme: { id: string; name: string; kosten: number; reichweite: number; pfadFaktor: Record<string, number>; angriff?: Record<string, unknown> }[] }).tuerme;
-const decisions = readFileSync(new URL("../DECISIONS.md", import.meta.url), "utf8");
-
-/** Türme nach der Liste und den Videos vom 24.12.2026; ihre Werte stehen nicht mehr im Katalog. */
-const NEU: Record<string, string> = { T01: "Wurfpfeilaffe", T02: "Reißnagelwerfer", T03: "Bumerangaffe", T15: "Eisaffe", T18: "Klebstoffschütze", T20: "Desperado", T21: "Bombenwerfer", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot",
+const NAMEN: Record<string, string> = { T01: "Wurfpfeilaffe", T02: "Reißnagelwerfer", T03: "Bumerangaffe", T15: "Eisaffe", T18: "Klebstoffschütze", T20: "Desperado", T21: "Bombenwerfer", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot",
   T14: "Zaubereraffe", T16: "Ninja-Affe", T17: "Alchemist", T22: "Druide", T23: "Meeraffe", T07: "Himmelswächter",
-  T19: "Scharfschützenaffe", T26: "Freibeuteraffe", T10: "Affenfliegerass", T08: "Hubschrauberpilot", T13: "Mörseraffe", T11: "Pfeilschussschütze" };
+  T19: "Scharfschützenaffe", T26: "Freibeuteraffe", T10: "Affenfliegerass", T08: "Hubschrauberpilot", T13: "Mörseraffe", T11: "Pfeilschussschütze",
+  T28: "Bananenplantage", T25: "Affendorf", T05: "Affenpionier", T04: "Biestzähmer", T09: "Ballonverschrotter" };
 
-describe("Turmwerte nach Katalog (19.2)", () => {
-  it("alle übrigen Türme des Katalogs sind in den Daten, die neuen heißen wie in der Liste", () => {
-    expect(towers.map((t) => t.id).sort()).toEqual([...Object.keys(KATALOG), ...Object.keys(NEU)].sort());
-    for (const [id, name] of Object.entries(NEU)) expect(towers.find((t) => t.id === id)!.name).toBe(name);
+describe("Turmliste", () => {
+  it("genau die 27 Türme der Liste, richtig benannt", () => {
+    expect(Object.fromEntries(towers.map((t) => [t.id, t.name]))).toEqual(NAMEN);
   });
 
-  it.each(Object.keys(KATALOG))("%s: Kosten, Reichweite, Pfadfaktoren und Grundangriff wie im Katalog", (id) => {
-    const k = KATALOG[id];
-    const t = towers.find((x) => x.id === id)!;
-    const want = (feld: string, wert: number | string) => AUSNAHMEN[`${id}.${feld}`]?.wert ?? wert;
-    expect(t.kosten).toBe(want("kosten", k.kosten));
-    if (typeof k.reichweite === "number") expect(t.reichweite).toBe(want("reichweite", k.reichweite));
-    if (k.reichweite === "global") expect(t.reichweite).toBeGreaterThanOrEqual(30);
-    expect(t.pfadFaktor).toEqual(k.pfadFaktor);
-    for (const [feld, wert] of Object.entries(k.angriff ?? {})) expect(t.angriff?.[feld], `${id}.${feld}`).toBe(want(feld, wert));
+  it("vier Gruppen: Primär 7, Militär 7, Zauberer 7, Unterstützung 6", () => {
+    const n = (g: string) => towers.filter((t) => t.kategorie === g).length;
+    expect(["Primär", "Militär", "Zauberer", "Unterstützung"].map(n)).toEqual([7, 7, 7, 6]);
   });
 
-  it("jede Ausnahme ist in DECISIONS.md begründet", () => {
-    for (const a of Object.values(AUSNAHMEN)) expect(decisions).toContain(a.decisions);
+  it("jeder Upgrade-Name kommt je Turm nur einmal vor", () => {
+    for (const t of towers) expect(new Set(Object.values(t.pfade).flat().map((u) => u.name)).size, t.name).toBe(15);
   });
 });

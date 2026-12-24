@@ -1,7 +1,9 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
 import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
-import { hullHpOf, towerPrice } from "@sim/balance";
+import { hullHpOf, round5, towerPrice } from "@sim/balance";
+import { GRATIS_TURM } from "@sim/game";
+import { rabattVon, type Rabatt } from "@sim/hilfe";
 import type { TargetMode } from "@sim/entities";
 import { imOpferkreis, type Command, type CommandResult, type GameEvent } from "@sim/game";
 import { computeStats } from "@sim/towerStats";
@@ -108,13 +110,15 @@ export class GameSession implements SceneState {
   selectedObstacle: string | null = null;
   ghost: Ghost | null = null;
   placing = false;
-  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean } | null = null;
+  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean; leer?: boolean } | null = null;
   // Koop (12)
   owners: Map<string, OwnerLook> | null = null;
   marks: MapMark[] = [];
   wishes: (Wish & { until?: number })[] = [];
   /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
-  private aiming: { id: number; kind: "ability" | "manuell"; r: number; nr: number } | null = null;
+  private rabatt = 0;
+  /** `turm`: Gewählt wird ein Turm, kein Ort (Übertakten). */
+  private aiming: { id: number; kind: "ability" | "manuell"; r: number; nr: number; turm?: boolean } | null = null;
   private aimHint!: HTMLElement;
   /** Zielmenü: rote Taste setzt das Ziel, die graue bricht ab. */
   private zielMenue!: HTMLElement;
@@ -139,6 +143,7 @@ export class GameSession implements SceneState {
   saeckeGeholt = new Map<number, number>();
   private sammelHilfe = false;
   /** Neue Geldsäcke dieses Zustandsbilds (eine Meldung für alle Plantagen). */
+  private fetzenNr = 0;
   private sackSumme = 0;
   /** Gerade selbst gebauter Turm: Panel beim nächsten Zustandsbild öffnen. */
   private neuGebaut: number | null = null;
@@ -282,7 +287,7 @@ export class GameSession implements SceneState {
       markHint: (k) => profile.markHint(k),
       enabled: () => settings.value.spiel.rankaTipps && !this.tut?.active,
       rand: Math.random,
-    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner, hatMarkt: (id) => (this.towerById.get(id)?.levels.C ?? 0) > 0 });
+    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner, hatMarkt: (id) => { const f = this.towerById.get(id)?.farm; return !f || f.markt || f.grenze > 0; } });
     if (opts.tutorial && !co) this.tut = this.makeTutorial();
     if (co) {
       this.coopBar = new CoopBar(this.me, {
@@ -408,6 +413,7 @@ export class GameSession implements SceneState {
       this.towers = s.towers;
       this.towerById = new Map(s.towers.map((t) => [t.id, t]));
       this.bar.setCounts(s.towers.filter((t) => t.owner === this.me));
+      this.rabatt = this.besterRabatt(this.doerfer());
       if (this.selected !== null) {
         const v = this.towerById.get(this.selected);
         if (!v) this.deselect(); else this.panel.refresh(v, this.kerne);
@@ -454,7 +460,6 @@ export class GameSession implements SceneState {
       case "immun": fx.puff(ev.x * CELL, ev.y * CELL - 14); fx.text(ev.x * CELL, ev.y * CELL - 34, meldung("immun"), "#DDE3EE"); break;
       case "leak":
         if (ev.leben > 0) { R.onLeak(now, ev.leben); if (settings.value.grafik.wackeln) this.ov.hurt(); haptik("treffer"); }
-        if (ev.schild) { const [hx, hy] = this.map.def.herzbaum; fx.ring(hx * CELL, hy * CELL - 40, "#8ECAE6", 90, 0.4, 6); fx.text(hx * CELL, hy * CELL - 120, meldung("schild", { n: ev.schild }), "#8ECAE6"); }
         break;
       case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
       case "heal": {
@@ -620,6 +625,27 @@ export class GameSession implements SceneState {
       }
       case "kombo": R.figuren.zauber.onKombo(ev.x, ev.y, ev.art, ev.stufe, now); break;
       case "welle": R.figuren.zauber.onWelle(ev.dauer, now); if (!fx.reduceMotion) R.shake(4, ev.dauer * 0.8); break;
+      case "wache":
+        // Landet nach dem Wurf des Pioniers (Fallen fallen einfach auf den Weg)
+        setTimeout(() => { fx.dust(ev.x * CELL, ev.y * CELL, 6, "#E9DCC0", 24); if (ev.id) fx.sparks(ev.x * CELL, ev.y * CELL - 12, 5, "#FFE27A", 0, -40, 130); }, ev.id ? 430 : 260);
+        break;
+      case "schaum": {
+        const t = this.towerById.get(ev.tower), m = t && R.figuren.mund(t);
+        if (m) for (let i = 0; i < 6; i++) { const q = i / 5; setTimeout(() => fx.puff(m[0] + (ev.x * CELL - m[0]) * q, m[1] + (ev.y * CELL - m[1]) * q - Math.sin(q * Math.PI) * 18, "#F4FBFF", 9 + i * 2), i * 28); }
+        break;
+      }
+      case "schnapp": R.figuren.hilfe.onSchnapp(ev.x, ev.y, now); fx.hit(ev.x * CELL, ev.y * CELL - 14, "stich"); break;
+      case "takt": R.figuren.hilfe.onTakt(ev.tower, ev.x, ev.y, now); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#5FD3FF", 110, 0.45, 8); fx.sparks(ev.x * CELL, ev.y * CELL - 30, 12, "#BFEFFF", 0, 0, 260); break;
+      case "biss": R.figuren.hilfe.onBiss(ev.x, ev.y, ev.art, now); if (ev.art % 10 >= 4) R.shake(ev.art % 10 - 2, 0.18); break;
+      case "stampfen": R.figuren.hilfe.onStampfen(ev.x, ev.y, ev.r, now); fx.dust(ev.x * CELL, ev.y * CELL, 14, "#E9DCC0", 60); R.shake(ev.r > 20 ? 7 : 4, 0.35); break;
+      case "sog": R.figuren.hilfe.onSog(ev.tower, ev.x, ev.y, now); break;
+      case "schredder": {
+        const t = this.towerById.get(ev.tower), m = t && R.figuren.mund(t);
+        if (m) { fx.shard(m[0], m[1], ["#E5312B", "#3D8BE0", "#FFC531", "#7DEB3C"][this.fetzenNr++ % 4]); if (t.levels.B >= 3) fx.sparks(m[0], m[1], 2, "#FFC27A", 0, -40, 150); }
+        break;
+      }
+      case "auswurf": { const t = this.towerById.get(ev.tower), m = t && R.figuren.mund(t); fx.puff(m?.[0] ?? ev.x * CELL, m?.[1] ?? ev.y * CELL, "#F2F5FB", 20); fx.ring(m?.[0] ?? ev.x * CELL, m?.[1] ?? ev.y * CELL, "#FFFFFF", 46, 0.28, 5); break; }
+      case "fetzen": R.figuren.hilfe.onFetzen(ev.tower, ev.x, ev.y, now); break;
       case "harpune": R.figuren.flieger.onHarpune(ev.tower, ev.id, ev.x, ev.y, ev.dauer, now); break;
       case "loch": R.figuren.onLoch(ev.x, ev.y, ev.dauer, now); R.shake(4, 0.5); break;
       case "wechsel":
@@ -691,25 +717,22 @@ export class GameSession implements SceneState {
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
         this.verteileTurmXp(ev.round);
-        if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), ev.heal > 0 ? meldung("herzbaumHeilung", { n: ev.heal }) : "", "small good"); this.ansagen(ev.round); }
+        if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), "", "small good"); this.ansagen(ev.round); }
         break;
-      case "banane": R.onFarm(ev.tower, "wurfAt", now); break;
       case "ernte": {
         const mein = ev.owner === this.me;
-        R.onFarm(ev.tower, "winkAt", now);
         // Der Markt verkauft am Stand: Betrag über der Plantage statt über der Banane
         const t = ev.art === ERNTE.markt ? this.towerById.get(ev.tower) : undefined;
-        if (t) R.ernte.onMarkt(ev.x, ev.y, t, !!ev.golden);
+        if (t) R.ernte.onMarkt(ev.x, ev.y, t, !!ev.kiste);
         if (mein) fx.coins((t?.x ?? ev.x) * CELL, (t ? t.y - t.r * 1.6 : ev.y) * CELL - 6, ev.wert);
         // Selbst getippte Bananen fliegen schon seit dem Tippen; Mitspieler und Fähigkeit lösen den Flug hier aus
         if (ev.art === ERNTE.markt || (ev.art === ERNTE.tippen && ev.by === this.me)) break;
-        if (mein) this.flug(ev.x, ev.y, ev.owner, !!ev.golden);
+        if (mein) this.flug(ev.x, ev.y, ev.owner, !!ev.kiste);
         break;
       }
       case "reife": if (ev.stufe === 3) fx.blubb(ev.x * CELL, ev.y * CELL); break;
       case "sack": if (ev.owner === this.me) this.sackSumme += ev.n; break;
       case "bank": {
-        R.onFarm(ev.tower, "winkAt", now);
         if (ev.owner !== this.me) break;
         const [sx, sy] = sackOrt(ev);
         fx.coins(sx * CELL, sy * CELL, ev.n);
@@ -779,6 +802,9 @@ export class GameSession implements SceneState {
     const kerne = this.kerne;
     if (this.coop) this.frameCoop(s, now);
     this.hud.update(s.hud, kerne, this.link.speed, this.paused, now);
+    const ich = s.hud.players.find((p) => p.id === this.me);
+    this.hud.setSchulden(ich?.schulden ?? 0);
+    this.bar.setRabatt(this.rabatt, GRATIS_TURM, ich?.gutscheine ?? 0);
     this.bar.update(kerne);
     if (kerne !== this.kerneSeen) { this.kerneSeen = kerne; if (this.panel.open) this.panel.refresh(this.towerById.get(this.selected!), kerne); if (this.selectedObstacle) this.renderObstacleTip(); }
     // Ghost bei Kerne-Änderung neu bewerten
@@ -1042,13 +1068,15 @@ export class GameSession implements SceneState {
     return s.mapT + Math.min(3 * DT, this.alpha * DT + Math.max(0, performance.now() / 1000 - this.recvAt)) * this.speed;
   }
 
+  /** EZ-Sammlung: Bananen dieser Plantage lassen sich aus größerem Umkreis holen. */
+  private kreis = (p: PickupView): number => this.towerById.get(p.tower)?.farm?.sammeln ?? 1;
   private mass(): SammelMass { return sammelMass(this.c.bananen, CELL * this.renderer.ppu, this.sammelHilfe); }
 
   /** Flug zur Bananen-Pille (Mitspieler: zu dessen Eintrag in der Spielerleiste). */
-  private flug(x: number, y: number, owner: string, golden: boolean, n = 1): void {
+  private flug(x: number, y: number, owner: string, kiste: boolean, n = kiste ? 3 : 1): void {
     const [cx, cy] = this.renderer.toClient(x, y);
     const ziel = owner === this.me || !owner ? this.root.querySelector<HTMLElement>(".pill-kerne") : this.coopBar?.itemEl(owner) ?? null;
-    this.ov.coinArc(cx, cy, ziel, n, golden);
+    this.ov.coinArc(cx, cy, ziel, n);
   }
 
   /** Bananen holen: sofort ausblenden und losfliegen lassen, gezählt wird in der Simulation. */
@@ -1057,8 +1085,8 @@ export class GameSession implements SceneState {
     const now = performance.now() / 1000, fx = this.renderer.fx;
     for (const p of list) {
       this.geholt.set(p.id, now);
-      fx.sparks(p.x * CELL, p.y * CELL - 6, p.golden ? 5 : 2, p.golden ? "#FFE066" : "#FFF3A3", 0, 0, 120);
-      this.flug(p.x, p.y, this.towerById.get(p.tower)?.owner ?? "", p.golden);
+      fx.sparks(p.x * CELL, p.y * CELL - 6, p.kiste ? 6 : 2, p.kiste ? "#E9B26A" : "#FFF3A3", 0, 0, 120);
+      this.flug(p.x, p.y, this.towerById.get(p.tower)?.owner ?? "", p.kiste);
     }
     haptik("banane");
     void this.link.send({ c: "collectPickups", p: this.me, ids: list.slice(0, 64).map((p) => p.id) });
@@ -1095,7 +1123,7 @@ export class GameSession implements SceneState {
     const [x, y] = this.renderer.toCells(clientX, clientY), m = this.mass();
     const sack = sackBei(s.saecke, (id) => this.towerById.get(id), x, y, m, this.saeckeGeholt);
     if (sack) { this.holeSack(sack.tower); return true; }
-    const p = bananeBei(s.pickups, x, y, m, this.uhr(), this.geholt);
+    const p = bananeBei(s.pickups, x, y, m, this.uhr(), this.geholt, this.kreis);
     if (!p) return false;
     this.hole([p]);
     return true;
@@ -1107,7 +1135,7 @@ export class GameSession implements SceneState {
     const [x0, y0] = this.renderer.toCells(fd.lx ?? fd.x, fd.ly ?? fd.y), [x1, y1] = this.renderer.toCells(clientX, clientY);
     fd.lx = clientX; fd.ly = clientY;
     if (!s || this.ended || !s.pickups.length || this.pressUsed === fd.id) return;
-    const l = bananenAufWeg(s.pickups, x0, y0, x1, y1, this.mass(), this.uhr(), this.geholt);
+    const l = bananenAufWeg(s.pickups, x0, y0, x1, y1, this.mass(), this.uhr(), this.geholt, this.kreis);
     if (l.length) { fd.ernte = true; fd.n = (fd.n ?? 0) + l.length; if (fd.n > 1) this.ranka.gewischt(); this.hole(l); }
   }
 
@@ -1123,11 +1151,29 @@ export class GameSession implements SceneState {
     }
   }
 
+  /** Rabatt gebende Affendörfer. */
+  private doerfer(): Rabatt[] {
+    return this.towers.flatMap((t) => {
+      const def = t.support && t.levels.C ? this.c.tower.get(t.typ) : undefined, w = def && computeStats(def, t.levels).spezial.get("rabatt");
+      return w ? [{ w, x: t.x, y: t.y, r: t.aura }] : [];
+    });
+  }
+  private gutscheine(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.gutscheine ?? 0; }
+  /** Preis eines Turms an diesem Ort; ohne Ort der günstigste irgendwo auf der Karte. */
+  private preis(def: TowerDef, x?: number, y?: number): number {
+    if (def.id === GRATIS_TURM && this.gutscheine()) return 0;
+    const base = towerPrice(def, this.mode), d = this.doerfer();
+    if (!d.length || def.held) return base;
+    const r = x === undefined ? this.besterRabatt(d) : rabattVon(d, x, y!, 0);
+    return r > 0 ? round5(base * (1 - r)) : base;
+  }
+  private besterRabatt(d: Rabatt[]): number { return Math.max(0, ...d.map((o) => rabattVon(d, o.x, o.y, 0))); }
+
   /** Zu wenig Bananen: Kachel schüttelt, Pille blinkt rot, Meldung und tiefer Ton. */
   private zuTeuer(def: TowerDef): void {
     this.bar.schuetteln(def.id);
     this.hud.denied();
-    this.ov.toast(fill(TP.fehlen, { n: fmtInt(towerPrice(def, this.mode) - this.kerne) }), 2500, { icon: "banane" });
+    this.ov.toast(fill(TP.fehlen, { n: fmtInt(this.preis(def) - this.kerne) }), 2500, { icon: "banane" });
     audio.play("ui_fehler");
   }
 
@@ -1272,7 +1318,8 @@ export class GameSession implements SceneState {
     if (this.coop && t && t.owner !== this.me) { this.ov.toast(fehler("faehigkeitBesitzer")); return; }
     const kann = this.faehigkeitVon(id, nr);
     if (t && kann && (t.held ? !!kann.zielpunkt : t.abilityPoint)) {
-      const w = kann.wirkung as { radius?: number; streuung?: number };
+      const w = kann.wirkung as { radius?: number; streuung?: number; ziel?: string };
+      if (w.ziel === "turm") { this.startAim(id, "ability", 0.6, fill(TP.turmWaehlen, { name: kann.name }), nr, true); return; }
       this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), fill(TP.zielpunkt, { name: kann.name }), nr);
       return;
     }
@@ -1291,9 +1338,9 @@ export class GameSession implements SceneState {
     this.tut?.signal("target");
   }
 
-  private startAim(id: number, kind: "ability" | "manuell", r: number, text: string, nr = 0): void {
+  private startAim(id: number, kind: "ability" | "manuell", r: number, text: string, nr = 0, turm = false): void {
     if (this.place) this.cancelPlace();
-    this.aiming = { id, kind, r, nr };
+    this.aiming = { id, kind, r, nr, turm };
     this.aimHint.textContent = text;
     this.aimHint.hidden = false;
     this.root.classList.add("aiming");
@@ -1334,6 +1381,12 @@ export class GameSession implements SceneState {
     if (!a || !t) { this.aim = null; return; }
     let [x, y] = this.renderer.toCells(clientX, clientY);
     const d = Math.hypot(x - t.x, y - t.y);
+    if (a.turm) {
+      // Nächster Turm unter dem Finger
+      const z = this.towers.map((o) => ({ o, d: Math.hypot(o.x - x, o.y - y) - o.r })).sort((p, q) => p.d - q.d)[0];
+      this.aim = z && z.d < 0.35 ? { x: z.o.x, y: z.o.y, tower: { ...t, range: 99 }, r: z.o.r * 1.25 } : { x, y, tower: { ...t, range: 99 }, r: 0.3, leer: true };
+      return;
+    }
     if (a.kind === "ability" && d > t.range && t.range < 30) { x = t.x + ((x - t.x) / d) * t.range; y = t.y + ((y - t.y) / d) * t.range; }
     if (a.kind === "manuell") { x = Math.max(0.3, Math.min(FIELD_W - 0.3, x)); y = Math.max(0.3, Math.min(FIELD_H - 0.3, y)); }
     this.aim = { x, y, tower: t, r: a.r, fest: a.kind === "manuell" };
@@ -1344,6 +1397,7 @@ export class GameSession implements SceneState {
     if (!a) return;
     this.moveAim(clientX, clientY);
     const p = this.aim;
+    if (a.turm && p?.leer) { this.ov.toast(fehler("turmWaehlen")); audio.play("ui_fehler"); return; }
     this.stopAim();
     if (p) this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y, ...(a.nr ? { nr: a.nr } : {}) });
   }
@@ -1450,7 +1504,7 @@ export class GameSession implements SceneState {
     for (const w of this.wishes) if (!w.until) blockers.push({ x: w.x, y: w.y, r: FOOTPRINT[w.def.fussabdruck] });
     let reason: PlaceReason | null = this.map.checkPlacement(p.def, x, y, blockers, new Set(this.snap?.hud.removed || []));
     if (this.bar.isFull(p.def)) reason = "max";
-    if (!reason && this.kerne < towerPrice(p.def, this.mode)) reason = "kerne";
+    if (!reason && this.kerne < this.preis(p.def, x, y)) reason = "kerne";
     this.ghost = { def: p.def, x, y, ok: !reason, reason: reason ? GHOST_TEXT[reason] : null };
   }
 
@@ -1598,7 +1652,7 @@ export class GameSession implements SceneState {
       if (p.state === "pending") {
         // Gedrückt gehalten: Es ging nur um die Kurzinfo. Zu teuer: Kachel schüttelt, nichts wird gewählt (5.5).
         if (p.gehalten) { this.cancelPlace(); return; }
-        if (this.kerne < towerPrice(p.def, this.mode)) { this.zuTeuer(p.def); this.cancelPlace(); return; }
+        if (this.kerne < this.preis(p.def)) { this.zuTeuer(p.def); this.cancelPlace(); return; }
         // Kurz getippt: Tippen-Modus (Maus: Geist folgt, Klick setzt)
         p.state = "tap";
         this.bar.hideTip();
@@ -1612,7 +1666,7 @@ export class GameSession implements SceneState {
       if (!g.ok) {
         audio.play("ui_fehler");
         if (g.reason === GHOST_TEXT.kerne) this.hud.denied();
-        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: towerPrice(p.def, this.mode) - this.kerne }) : g.reason === GHOST_TEXT.max ? TEXTS.platzieren.lang.max : g.reason);
+        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: this.preis(p.def, g.x, g.y) - this.kerne }) : g.reason === GHOST_TEXT.max ? TEXTS.platzieren.lang.max : g.reason);
         if (p.state === "drag") this.cancelPlace(); else if (p.touch) this.ghost = null;
         return;
       }
@@ -1735,7 +1789,7 @@ export class GameSession implements SceneState {
       const da = def?.held && this.bar.isFull(def) && this.towers.find((t) => t.held && t.owner === this.me);
       if (da) { this.select(da.id); return; }
       if (def && this.bar.isFull(def)) { this.bar.schuetteln(def.id); this.towerLimit(); return; }
-      if (def && this.kerne < towerPrice(def, this.mode)) { this.zuTeuer(def); return; }
+      if (def && this.kerne < this.preis(def)) { this.zuTeuer(def); return; }
       if (def) {
         this.deselect();
         this.place = { def, pointerId: -1, state: "tap", touch: false, sx: 0, sy: 0, multi: false };
@@ -1850,10 +1904,10 @@ export class GameSession implements SceneState {
   }
 
   /** Nur Entwicklermenü/Tests: Bananen und Geldsäcke mit Bildschirmpunkt (reife: 0 frisch, 1 überreif, 2 faul). */
-  debugErnte(): { bananen: { id: number; x: number; y: number; golden: boolean; reife: number; markt: boolean }[]; saecke: { tower: number; x: number; y: number; n: number }[]; pxZelle: number } {
+  debugErnte(): { bananen: { id: number; x: number; y: number; kiste: boolean; reife: number; markt: boolean }[]; saecke: { tower: number; x: number; y: number; n: number }[]; pxZelle: number } {
     const s = this.snap, u = this.uhr(), ab = this.c.bananen.ueberreifAb;
     return {
-      bananen: (s?.pickups ?? []).filter((p) => !this.geholt.has(p.id)).map((p) => { const [x, y] = this.renderer.toClient(p.x, p.y); return { id: p.id, x, y, golden: p.golden, reife: reife(p, u, ab), markt: p.holen !== undefined }; }),
+      bananen: (s?.pickups ?? []).filter((p) => !this.geholt.has(p.id)).map((p) => { const [x, y] = this.renderer.toClient(p.x, p.y); return { id: p.id, x, y, kiste: p.kiste, reife: reife(p, u, ab), markt: p.holen !== undefined }; }),
       saecke: (s?.saecke ?? []).flatMap((q) => { const t = this.towerById.get(q.tower); if (!t) return []; const [x, y] = this.renderer.toClient(...sackOrt(t)); return [{ tower: q.tower, x, y, n: q.n }]; }),
       pxZelle: CELL * this.renderer.ppu,
     };

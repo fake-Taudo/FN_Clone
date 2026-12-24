@@ -158,7 +158,7 @@ export async function affen(browser, base, vp, log, pruefe) {
   ok((await page.locator('.af-karte[data-turm="T01"] > .badge').count()) === 1 && /XP: 340/.test(await text('.af-karte[data-turm="T01"]')), "Schleuder-Späher zeigt XP und das Abzeichen");
   const alle = [await ids()];
   for (let i = 0; i < 3; i++) { await druck(page, v, ".bm-pfeil.rechts"); await warte(420); alle.push(await ids()); }
-  ok(new Set(alle.join(" ").split(" ")).size === 28 && (await an()) === "Unterstützung", "Pfeile führen durch alle vier Gruppen mit zusammen 28 Affen");
+  ok(new Set(alle.join(" ").split(" ")).size === 27 && (await an()) === "Unterstützung", "Pfeile führen durch alle vier Gruppen mit zusammen 27 Türmen");
   await page.keyboard.press("ArrowRight"); await warte(300); ok((await an()) === "Primär", "Pfeiltaste geht weiter, nach der letzten kommt die erste");
   await druck(page, v, ".af-gruppe >> nth=1"); await warte(450);
   ok((await an()) === "Militär", "Gruppenknopf wechselt die Gruppe");

@@ -85,30 +85,60 @@
    "soundId": "faehigkeit_wirbelwind"
   },
   {
-   "id": "T04_grosses_beben",
+   "id": "T04_rexbiss",
    "turm": "T04",
+   "pfad": "B",
    "ab": 4,
-   "name": "Großes Beben",
-   "wirkung": "6 Sekunden lang dröhnt alle 0,5 s eine Welle.",
-   "typ": "statsWaehrend",
-   "dauer": 6,
-   "abklingzeit": 50,
-   "zielart": "sofort",
-   "icon": "trommel",
-   "soundId": "faehigkeit_grosses_beben"
-  },
-  {
-   "id": "T05_gewitterfront",
-   "turm": "T05",
-   "ab": 4,
-   "name": "Gewitterfront",
-   "wirkung": "6 Blitze schlagen in zufällige Ziele in Reichweite, je 4 Schaden.",
-   "typ": "einschlaege",
+   "name": "Rexbiss",
+   "wirkung": "Der Rex beißt das stärkste Ziel in Reichweite und stampft.",
+   "typ": "biss",
    "dauer": 0,
    "abklingzeit": 40,
    "zielart": "sofort",
-   "icon": "blitz",
-   "soundId": "faehigkeit_gewitterfront"
+   "icon": "t04b4",
+   "soundId": "faehigkeit_donner"
+  },
+  {
+   "id": "T04_gigastampfen",
+   "turm": "T04",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Urzeitbeben",
+   "wirkung": "Der Giganotosaurier beißt das stärkste Ziel und betäubt die ganze Karte.",
+   "typ": "biss",
+   "dauer": 0,
+   "abklingzeit": 40,
+   "zielart": "sofort",
+   "icon": "t04b5",
+   "soundId": "faehigkeit_donner"
+  },
+  {
+   "id": "T05_uebertakten",
+   "turm": "T05",
+   "pfad": "B",
+   "ab": 4,
+   "name": "Übertakten",
+   "wirkung": "Tippe auf einen Turm: Er arbeitet eine Weile viel schneller. Bei teuren Türmen hält es kürzer.",
+   "typ": "uebertakten",
+   "dauer": 0,
+   "abklingzeit": 45,
+   "zielart": "Zielpunkt",
+   "icon": "t05b4",
+   "soundId": "faehigkeit_ueberladung"
+  },
+  {
+   "id": "T05_ultraboost",
+   "turm": "T05",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Ultraboost",
+   "wirkung": "Übertaktet einen Turm und macht ihn für immer 4 % schneller, bis zu zehnmal.",
+   "typ": "uebertakten",
+   "dauer": 0,
+   "abklingzeit": 35,
+   "zielart": "Zielpunkt",
+   "icon": "t05b5",
+   "soundId": "faehigkeit_ueberladung"
   },
   {
    "id": "T06_vernichtung",
@@ -237,17 +267,32 @@
    "soundId": "faehigkeit_kiste"
   },
   {
-   "id": "T09_massen_hack",
+   "id": "T09_ruelpser",
    "turm": "T09",
+   "pfad": "B",
    "ab": 4,
-   "name": "Massen-Hack",
-   "wirkung": "Alle Ballons in Reichweite sind 5 s gehackt.",
-   "typ": "flaeche",
+   "name": "Schrottrülpser",
+   "wirkung": "Speit allen Schrott in einem breiten Kegel aus. Die Hälfte seines Werts gibt es sofort.",
+   "typ": "ruelpser",
    "dauer": 0,
-   "abklingzeit": 45,
+   "abklingzeit": 40,
    "zielart": "sofort",
-   "icon": "virus",
-   "soundId": "faehigkeit_massen_hack"
+   "icon": "t09b4",
+   "soundId": "faehigkeit_raketenschauer"
+  },
+  {
+   "id": "T09_schmelzkugel",
+   "turm": "T09",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Schmelzender Schlund",
+   "wirkung": "Eine glühende Schrottkugel trifft das stärkste Ziel und lässt heiße Schlacke auf dem Weg zurück.",
+   "typ": "schmelzkugel",
+   "dauer": 0,
+   "abklingzeit": 35,
+   "zielart": "sofort",
+   "icon": "t09b5",
+   "soundId": "faehigkeit_bombe"
   },
   {
    "id": "T10_groundzero",
@@ -656,30 +701,32 @@
    "soundId": "faehigkeit_welle"
   },
   {
-   "id": "T24_lebensquelle",
-   "turm": "T24",
-   "ab": 4,
-   "name": "Lebensquelle",
-   "wirkung": "Stellt sofort 20 Herzbaum-Leben wieder her.",
-   "typ": "heilen",
-   "dauer": 0,
-   "abklingzeit": 90,
-   "zielart": "sofort",
-   "icon": "herz",
-   "soundId": "faehigkeit_lebensquelle"
-  },
-  {
-   "id": "T25_kriegsruf",
+   "id": "T25_weckruf",
    "turm": "T25",
+   "pfad": "B",
    "ab": 4,
-   "name": "Kriegsruf",
-   "wirkung": "8 s lang Feuerrate ×1,6 für alle Türme in der Aura.",
+   "name": "Zu den Waffen",
+   "wirkung": "12 s lang greifen alle Affen im Umkreis anderthalbmal so schnell an und treffen viel mehr Ballons.",
    "typ": "auraWaehrend",
-   "dauer": 8,
+   "dauer": 12,
    "abklingzeit": 45,
    "zielart": "sofort",
-   "icon": "fahne",
-   "soundId": "faehigkeit_kriegsruf"
+   "icon": "t25b4",
+   "soundId": "faehigkeit_donner"
+  },
+  {
+   "id": "T25_heimat",
+   "turm": "T25",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Heimatverteidigung",
+   "wirkung": "20 s lang greifen alle Affen der Karte doppelt so schnell an.",
+   "typ": "auraWaehrend",
+   "dauer": 20,
+   "abklingzeit": 60,
+   "zielart": "sofort",
+   "icon": "t25b5",
+   "soundId": "faehigkeit_donner"
   },
   {
    "id": "T26_harpune",
@@ -738,17 +785,32 @@
    "soundId": "faehigkeit_torpedo"
   },
   {
-   "id": "T28_grosses_ernten",
+   "id": "T28_kredit",
    "turm": "T28",
+   "pfad": "B",
    "ab": 4,
-   "name": "Großes Ernten",
-   "wirkung": "Sammelt alle eigenen Bananen ein. Dazu wirft jede eigene Plantage sofort eine ab, die gleich mitzählt.",
-   "typ": "grossesErnten",
+   "name": "IAF-Kredit",
+   "wirkung": "Sofort 700 Bananen. Danach geht die Hälfte jeder Einnahme an die Bank, bis alles zurückgezahlt ist.",
+   "typ": "kredit",
    "dauer": 0,
-   "abklingzeit": 45,
+   "abklingzeit": 60,
    "zielart": "sofort",
-   "icon": "korb",
-   "soundId": "faehigkeit_grosses_ernten"
+   "icon": "t28b4",
+   "soundId": "faehigkeit_kiste"
+  },
+  {
+   "id": "T28_affennomie",
+   "turm": "T28",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Affennomie",
+   "wirkung": "Sofort 240 Bananen, ganz ohne Rückzahlung.",
+   "typ": "kredit",
+   "dauer": 0,
+   "abklingzeit": 75,
+   "zielart": "sofort",
+   "icon": "t28b5",
+   "soundId": "faehigkeit_kiste"
   }
  ]
 }

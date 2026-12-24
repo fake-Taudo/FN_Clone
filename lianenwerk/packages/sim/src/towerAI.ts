@@ -1,6 +1,8 @@
 // Türme: Zielwahl (5.7), Angriffsarten (6.7), Unterstützer-Auren und Felder.
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { MINE_MODES, PK, TARGET_MODES, ZK, type Enemy, type TargetMode, type Tower, type Zone } from "./entities";
+import { dorfRadius, stepDorf, stepPionier, ULTRA_JE } from "./hilfe";
+import { fahre, lassAlle, stepSauger } from "./sauger";
 import { stepBegleiter, stepFlieger, stepFlug, stepRotor } from "./begleiter";
 import type { Game } from "./game";
 import { dreheLauf, festesZiel, feuerFest, stepFestStrahl } from "./militaer";
@@ -126,9 +128,10 @@ export function volleyMult(t: Tower): number {
 export function stepTowers(g: Game, dt: number): void {
   for (const t of g.towers) {
     if (t.s.typ === "flieger" || t.flug) stepFlug(g, t, dt);
-    if (t.begleiter.length || t.s.spezial.has("begleiter")) stepBegleiter(g, t, dt, t.stunT > 0);
-    if (t.stunT > 0) { t.strahl = null; continue; }
+    if (hatBegleiter(t)) stepBegleiter(g, t, dt, t.stunT > 0);
+    if (t.stunT > 0) { t.strahl = null; if (t.s.typ === "sauger") lassAlle(g, t); continue; }
     const s = t.s;
+    if (s.typ === "aura") stepDorf(g, t, dt);
     if (s.typ === "aura" || s.typ === "keiner") continue;
     stepSperren(t, dt);
     if (t.trank) stepTrank(g, t, dt);
@@ -142,6 +145,7 @@ export function stepTowers(g: Game, dt: number): void {
     if (fest) dreheLauf(t, dt);
     switch (s.typ) {
       case "strahl": if (fest) stepFestStrahl(g, t, dt, rate); else stepBeam(g, t, dt, rate); continue;
+      case "sauger": stepSauger(g, t, dt, rate); continue;
       case "flieger": stepFlieger(g, t, dt, rate); stepRotor(g, t, dt); continue;
       case "minen": if (t.cooldown <= 0 && t.mines < Math.round(s.minenMax)) { if (layMine(g, t)) t.cooldown += 1 / (rate * anlauf(g, t)); else t.cooldown = 0; } continue;
     }
@@ -163,6 +167,14 @@ export function stepTowers(g: Game, dt: number): void {
     if (t.cooldown < 0) t.cooldown = 0;
     if (g.phase === "kampf") beiSchuss(g, t);
   }
+}
+
+export const hatBegleiter = (t: Tower): boolean => t.begleiter.length > 0 || t.s.spezial.has("begleiter") || t.s.spezial.has("tiere");
+/** Bewegung zwischen den Runden: Flugzeuge, Begleiter, Tiere, fahrende Sauger. */
+export function stepPause(g: Game, t: Tower, dt: number): void {
+  if (t.s.typ === "sauger") { fahre(g, t, dt); return; }
+  if (t.flug || t.s.typ === "flieger") stepFlug(g, t, dt);
+  if (hatBegleiter(t)) stepBegleiter(g, t, dt, true);
 }
 
 /** Zu Beginn der Runde arbeitet eine clevere Nagelfabrik schneller. */
@@ -189,6 +201,7 @@ function stepExtras(g: Game, t: Tower, dt: number): void {
     stepPraeventiv(g, t);
     stepAutoSturm(g, t, dt);
     stepZauber(g, t, dt);
+    stepPionier(g, t, dt);
     const gp = sp.get("globalPuls");
     if (gp) {
       t.aux2T -= dt;
@@ -702,34 +715,40 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
     t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffIgnoreDeflect = false; t.buffEveryN = 0; t.buffHull3 = 0;
-    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffAlles = false; t.buffBoss = 0;
+    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffGratis = 0; t.buffAlles = false; t.buffBoss = 0;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
   const acc = new Map<number, Map<string, Record<string, number | boolean>>>(), stapel = new Map<string, number>();
+  // Primärtraining ist eine zweite Wirkung desselben Dorfs, nur für Primäraffen
+  const quellen: [Tower, Record<string, number | boolean | string>, string][] = [];
   for (const s of g.towers) {
-    const b = buffOf(s);
-    if (!b) continue;
-    const radius = Number(b.radius ?? s.s.auraRadius ?? 0);
+    const b = buffOf(s), w = s.s.spezial.get("primaer");
+    if (b) quellen.push([s, b, s.def.id]);
+    if (w) quellen.push([s, { filter: "primaer", ...(w as Record<string, number>) }, s.def.id + "P"]);
+  }
+  for (const [s, b, typ] of quellen) {
+    const radius = Number(b.radius ?? dorfRadius(s) ?? 0);
     for (const t of g.towers) {
       if (t === s && !b.selbst) continue;
       if (radius < 900 && Math.hypot(t.x - s.x, t.y - s.y) > radius) continue;
       const f = b.filter;
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
+      if (f === "primaer" && t.def.kategorie !== "Primär") continue;
       if (f === "zauber" && t.def.kategorie !== "Zauberer" && !t.def.held) continue;
       if (f === "wasser" && t.def.platzierung === "land") continue;
       if (f === "flotte" && t.def.platzierung === "land" && t.s.typ !== "flieger") continue;
-      if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b || "abklingzeit" in b)) continue;
+      if ((f === undefined || f === "kampf") && t.isSupport) continue;
       let per = acc.get(t.id);
       if (!per) { per = new Map(); acc.set(t.id, per); }
       // Mit „stapel“ zählt derselbe Turmtyp mehrmals, bis zu dieser Zahl
-      let von = s.def.id;
+      let von = typ;
       if (b.stapel) { const n = stapel.get(t.id + von) ?? 0; if (n >= Number(b.stapel)) continue; stapel.set(t.id + von, n + 1); von += "#" + n; }
       const cur = per.get(von) || {};
       for (const [k, v] of Object.entries(b)) {
         if (k === "radius" || k === "filter" || k === "selbst" || k === "stapel") continue;
         if (typeof v === "boolean") cur[k] = (cur[k] as boolean) || v;
-        else if (typeof v === "number") cur[k] = k === "betaeubung" || k === "preis" ? Math.min(Number(cur[k] ?? 0), v) : Math.max(Number(cur[k] ?? (k === "rateFaktor" ? 1 : 0)), v);
+        else if (typeof v === "number") cur[k] = Math.max(Number(cur[k] ?? (k === "rateFaktor" ? 1 : 0)), v);
       }
       per.set(von, cur);
     }
@@ -758,12 +777,15 @@ export function recomputeBuffs(g: Game): void {
       if (b.betaeubungImmun) t.buffStunImmune = true;
       t.buffKerne += Number(b.kerne ?? 0);
       t.buffSell += Number(b.verkauf ?? 0);
-      t.buffPrice += Number(b.preis ?? 0);
+      t.buffPierce += Math.round(t.s.durchschlag * Number(b.durchschlagPct ?? 0));
+      t.buffGratis = Math.max(t.buffGratis, Number(b.gratis ?? 0));
       t.buffCd = Math.max(t.buffCd, Number(b.abklingzeit ?? 0));
     }
     t.buffRate = (1 + rate) * rateF;
   }
   for (const t of g.towers) {
+    if (t.taktT > 0) t.buffRate *= t.taktF;
+    if (t.ultra) t.buffRate *= 1 + ULTRA_JE * t.ultra;
     const k = t.trank, w = t.stats.spezial.get("wasserbonus");
     if (k) { t.buffRate *= 1 + k.rate; t.buffRange += k.reichweite; t.buffDamage += k.schaden; t.buffBoss += k.boss; if (k.alles) t.buffAlles = true; }
     if (w && g.map.isWater(t.x, t.y)) { t.buffRate *= 1 + Number(w.rate ?? 0); t.buffRange += Number(w.reichweite ?? 0); t.buffPierce += Number(w.durchschlag ?? 0); }
@@ -802,7 +824,7 @@ export function stepFields(g: Game, dt: number): void {
     const keys = Object.keys(f);
     if (!keys.length || t.stunT > 0) continue;
     if (f.enthuellenGlobal) g.revealAllT = Math.max(g.revealAllT, 0.1);
-    const r = Number(f.radius ?? (t.s.auraRadius || t.range));
+    const r = Number(f.radius ?? (dorfRadius(t) || t.range));
     const list = r >= 900 ? g.enemies : g.queryCircle(t.x, t.y, r, cand);
     for (const e of list) {
       if (!e.alive) continue;
@@ -814,6 +836,7 @@ export function stepFields(g: Game, dt: number): void {
       if (f.aurenRadius) e.auraRadF = Math.min(e.auraRadF, Number(f.aurenRadius));
       if (f.sprungSperre) e.jumpBlockT = Math.max(e.jumpBlockT, 0.1);
       if (f.enthuellen) e.revealT = Math.max(e.revealT, 0.1);
+      if (f.keinNachwuchs) e.regenT = 4;
     }
   }
   for (const e of g.enemies) {

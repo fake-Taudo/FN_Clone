@@ -10,9 +10,9 @@ export const GRUPPEN: readonly Gruppe[] = ["Primär", "Militär", "Zauberer", "U
 /** CSS-Klasse (gr-…) setzt die Farben --gr, --gr-hell und --gr-tief, siehe gruppen.css; `kopf` ist das Gesicht auf dem Abzeichen. */
 const ART: Record<Gruppe, { klasse: string; farbe: string; kopf: string; k: number; x: number; y: number }> = {
   Primär: { klasse: "gr-primaer", farbe: "#2F9BEE", kopf: "T01", k: 0.72, x: 99, y: 106 },
-  Militär: { klasse: "gr-militaer", farbe: "#4FB52C", kopf: "T12", k: 0.74, x: 100, y: 112 },
-  Zauberer: { klasse: "gr-zauberer", farbe: "#9A55E8", kopf: "T22", k: 0.66, x: 100, y: 108 },
-  Unterstützung: { klasse: "gr-hilfe", farbe: "#F58A2C", kopf: "T28", k: 0.64, x: 100, y: 116 },
+  Militär: { klasse: "gr-militaer", farbe: "#4FB52C", kopf: "T19", k: 0.7, x: 100, y: 108 },
+  Zauberer: { klasse: "gr-zauberer", farbe: "#9A55E8", kopf: "T14", k: 0.66, x: 100, y: 108 },
+  Unterstützung: { klasse: "gr-hilfe", farbe: "#F58A2C", kopf: "T05", k: 0.7, x: 100, y: 108 },
 };
 
 export const gruppenKlasse = (def: Pick<TowerDef, "kategorie" | "held">): string => (def.held ? "gr-held" : ART[def.kategorie].klasse);

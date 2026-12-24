@@ -63,8 +63,9 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
     // Fähigkeiten gehören bei neuen Türmen zu einem Pfad und sind nicht in jedem Ausbau frei
     if (sec === 3 && t.abilityUnlocked) {
       // Ein Ortswechsel braucht einen freien Platz, alles andere zielt auf den Weg
-      const wechsel = turmFaehigkeit(t.def, t.levels)?.wirkung.typ === "wechsel";
-      const a = g.command({ c: "ability", p: "p1", id: t.id, x: wechsel ? s.x : s.x + 1, y: wechsel ? s.y : 9 });
+      // Übertakten zielt auf einen Turm, hier auf den Helfer
+      const w = turmFaehigkeit(t.def, t.levels)?.wirkung, ziel = w?.typ === "wechsel" ? s : w?.ziel === "turm" ? h : { x: s.x + 1, y: 9 };
+      const a = g.command({ c: "ability", p: "p1", id: t.id, x: ziel.x, y: ziel.y });
       if (!a.ok) throw new Error(`${def.id} Fähigkeit: ${a.text}`);
     }
     for (let i = 0; i < 60; i++) {
@@ -81,8 +82,8 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
 }
 
 describe("Alle Türme", () => {
-  it("28 Türme mit je 15 Upgrades, eindeutigen IDs und Fähigkeit", () => {
-    expect(REAL.length).toBe(28);
+  it("27 Türme mit je 15 Upgrades, eindeutigen IDs und Fähigkeit", () => {
+    expect(REAL.length).toBe(27);
     const ids = new Set<string>();
     for (const t of REAL) {
       for (const p of ["A", "B", "C"] as const) {
@@ -98,7 +99,7 @@ describe("Alle Türme", () => {
       for (const f of t.faehigkeiten) expect(f.name.length).toBeGreaterThan(0);
       expect(t.platzierSprueche.length).toBe(3);
     }
-    expect(ids.size).toBe(420);
+    expect(ids.size).toBe(405);
   });
 
   it("jedes Upgrade verändert die Werte des Turms", () => {

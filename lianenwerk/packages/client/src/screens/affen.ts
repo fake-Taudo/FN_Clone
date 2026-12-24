@@ -1,4 +1,4 @@
-// Affenmenü: die 28 Affen in vier Gruppen, je sieben Karten in zwei Reihen. Unten wechseln runde Knöpfe die Gruppe, seitlich
+// Affenmenü: die 27 Türme in vier Gruppen, bis zu sieben Karten in zwei Reihen. Unten wechseln runde Knöpfe die Gruppe, seitlich
 // Pfeile (oder Wischen). Eine freie Karte öffnet den Upgrade-Baum, eine gesperrte sagt, ab welchem Level sie frei wird.
 import type { Content } from "@sim/content";
 import { PATHS, type TowerDef } from "@sim/types";

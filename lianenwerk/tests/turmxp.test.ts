@@ -57,7 +57,7 @@ describe("Turm-XP", () => {
 
   it("Bestandsschutz: Wer schon gespielt hat, behält alle Upgrades seiner bisherigen Türme", () => {
     const alt = lade(store({ schemaVersion: 1, name: "Mango", level: 7, xp: 30, stats: { partien: 9 } }));
-    for (const id of ["T01", "T05", "T03"]) expect(alt.stufen(id)).toEqual({ A: 5, B: 5, C: 5 });
+    for (const id of ["T01", "T14", "T03"]) expect(alt.stufen(id)).toEqual({ A: 5, B: 5, C: 5 });
     expect(alt.stufen("T18")).toEqual({ A: 1, B: 1, C: 1 });
     // fertige Türme sammeln nicht weiter, neue schon
     alt.gibTurmXp({ T01: 50, T18: 50 });
@@ -72,6 +72,6 @@ describe("Turm-XP", () => {
     expect(m.turmStufen).toEqual({ T01: [5, 0, 2] });
     const p = lade();
     p.unlockAll = true;
-    expect(p.stufen("T24")).toEqual({ A: 5, B: 5, C: 5 });
+    expect(p.stufen("T06")).toEqual({ A: 5, B: 5, C: 5 });
   });
 });

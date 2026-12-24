@@ -11,15 +11,20 @@ import { malBlitz } from "./blitz";
 
 const KONTUR = "#2C1407", KALT = "#1D2140";
 /** Türme, die selbst fliegen: Am Platz bleibt nur die Landefläche. */
-export const FLIEGER_PLATZ: Record<string, "bahn" | "kreis"> = { T10: "bahn", T08: "kreis" };
+const FLIEGER_PLATZ: Record<string, "bahn" | "kreis"> = { T10: "bahn", T08: "kreis" };
+type Platz = "bahn" | "kreis" | "halt";
+/** Landefläche eines Turms, der selbst unterwegs ist; der Gelände-Sauger (T09 ab C3) lässt eine Haltebucht zurück. */
+export const platzVon = (id: string, l: { C: number }): Platz | undefined => FLIEGER_PLATZ[id] ?? (id === "T09" && l.C >= 3 ? "halt" : undefined);
+/** Tiere des Biestzähmers: 21–25 Fische, 31–35 Echsen, 41–45 Vögel. Wachkanonen: 8–13. */
+const istFisch = (a: number): boolean => a > 20 && a < 30, istEchse = (a: number): boolean => a > 30 && a < 40, istVogel = (a: number): boolean => a > 40, istWache = (a: number): boolean => a >= 8 && a <= 13;
 
-export interface Fluggast { turm: number; typ: string; art: number; x: number; y: number; vx: number; vy: number; roh: [number, number]; seit: number; seite: number; neig: number; alter: number; nr: number; takt: number; schuss: number; mx: number; my: number; gesehen: number; da: number }
+export interface Fluggast { turm: number; typ: string; art: number; /** Tiere: 0 lauert, 1 springt, 2 hält fest, 3 kehrt zurück. */ zustand: number; hub: number; tauch: number; lauf: number; vonX: number; vonY: number; x: number; y: number; vx: number; vy: number; roh: [number, number]; seit: number; seite: number; neig: number; alter: number; nr: number; takt: number; schuss: number; mx: number; my: number; gesehen: number; da: number }
 interface Kiste { x: number; y: number; t0: number; n: number; leben: number }
 interface Leine { turm: number; ziel: number; x: number; y: number; t0: number; dauer: number }
 interface Bombe { x: number; y: number; t0: number; dauer: number; tsar: boolean }
 
 /** Lande- oder Startbahn unter dem Turm. */
-export function landeplatz(c: Ctx, art: "bahn" | "kreis", R: number, l: { A: number; B: number; C: number }): void {
+export function landeplatz(c: Ctx, art: Platz, R: number, l: { A: number; B: number; C: number }): void {
   const st = Math.max(l.A, l.B, l.C), rand = st >= 5 ? "#FFC531" : st >= 3 ? "#E5312B" : "#F6EFD8";
   c.save();
   c.lineJoin = "round"; c.lineCap = "round";
@@ -29,6 +34,14 @@ export function landeplatz(c: Ctx, art: "bahn" | "kreis", R: number, l: { A: num
     c.strokeStyle = rand; c.lineWidth = R * 0.1; ellipse(c, 0, 0, R * 0.96, R * 0.48); c.stroke();
     c.strokeStyle = "#FFFFFF"; c.lineWidth = R * 0.15; c.beginPath();
     c.moveTo(-R * 0.3, -R * 0.24); c.lineTo(-R * 0.3, R * 0.24); c.moveTo(R * 0.3, -R * 0.24); c.lineTo(R * 0.3, R * 0.24); c.moveTo(-R * 0.3, 0); c.lineTo(R * 0.3, 0); c.stroke();
+  } else if (art === "halt") {
+    c.fillStyle = KALT; ellipse(c, 0, R * 0.07, R * 1.1, R * 0.56); c.fill();
+    c.fillStyle = "#6B5138"; ellipse(c, 0, 0, R * 1.02, R * 0.5); c.fill();
+    c.strokeStyle = rand; c.lineWidth = R * 0.09; c.setLineDash([R * 0.34, R * 0.2]); ellipse(c, 0, 0, R * 0.86, R * 0.41); c.stroke(); c.setLineDash([]);
+    // Kettenspuren
+    c.strokeStyle = "rgba(38,22,12,.6)"; c.lineWidth = R * 0.12; c.setLineDash([R * 0.09, R * 0.08]);
+    for (const y of [-0.13, 0.13]) { c.beginPath(); c.moveTo(-R * 0.62, R * y); c.lineTo(R * 0.62, R * y); c.stroke(); }
+    c.setLineDash([]);
   } else {
     const form = (g: number, dy: number) => { c.beginPath(); c.moveTo(-R * (1.42 + g), R * (0.34 + g * 0.6) + dy); c.lineTo(-R * (1.2 + g * 0.8), -R * (0.36 + g * 0.6) + dy); c.lineTo(R * (1.42 + g), -R * (0.36 + g * 0.6) + dy); c.lineTo(R * (1.2 + g * 0.8), R * (0.34 + g * 0.6) + dy); c.closePath(); };
     c.fillStyle = KALT; form(0.09, R * 0.05); c.fill();
@@ -73,9 +86,9 @@ export class Flieger {
     for (let i = 0; i < snap.drN; i++) {
       const o = i * DR_STRIDE, t = tuerme.get(snap.dr[o]);
       if (!t) continue;
-      const art = snap.dr[o + 4], key = `${t.id}:${art}:${art === 2 ? 0 : snap.dr[o + 5]}`, x = snap.dr[o + 1] * CELL, y = snap.dr[o + 2] * CELL, w = snap.dr[o + 3], alter = snap.dr[o + 6];
+      const roh = snap.dr[o + 4], zustand = Math.floor(roh / 100), art = roh % 100, key = `${t.id}:${art}:${art === 2 ? 0 : snap.dr[o + 5]}`, x = snap.dr[o + 1] * CELL, y = snap.dr[o + 2] * CELL, w = snap.dr[o + 3], alter = snap.dr[o + 6];
       let f = this.alle.get(key);
-      if (!f) { f = { turm: t.id, typ: t.typ, art, x, y, vx: 0, vy: 0, roh: [x, y], seit: now, seite: Math.cos(w) < 0 ? -1 : 1, neig: 0, alter: 9, nr: 0, takt: 0.6, schuss: -9, mx: 0, my: 0, gesehen: 0, da: now }; this.alle.set(key, f); }
+      if (!f) { f = { turm: t.id, typ: t.typ, art, zustand, hub: 0, tauch: istFisch(art) ? 1 : 0, lauf: 0, vonX: t.x * CELL, vonY: t.y * CELL, x, y, vx: 0, vy: 0, roh: [x, y], seit: now, seite: Math.cos(w) < 0 ? -1 : 1, neig: 0, alter: 9, nr: 0, takt: 0.6, schuss: -9, mx: 0, my: 0, gesehen: 0, da: now }; this.alle.set(key, f); }
       if (x !== f.roh[0] || y !== f.roh[1]) {
         const z = Math.max(1 / 120, now - f.seit), nx = (x - f.roh[0]) / z, ny = (y - f.roh[1]) / z, k = Math.hypot(nx, ny) > CELL * 14 ? 0 : 0.35;
         f.vx += (nx * (k ? 1 : 0) - f.vx) * (k || 1); f.vy += (ny * (k ? 1 : 0) - f.vy) * (k || 1);
@@ -86,56 +99,71 @@ export class Flieger {
       // Schneller Seitenwechsel statt Umklappen; Hubschrauber schauen zum Ziel, Flugzeuge in Flugrichtung
       const soll = Math.cos(w) < -0.08 ? -1 : Math.cos(w) > 0.08 ? 1 : Math.sign(f.seite) || 1;
       f.seite += Math.max(-dt * 9, Math.min(dt * 9, soll - f.seite));
-      const flugzeug = (art === 2 && t.typ === "T10") || art === 3;
-      const neig = flugzeug ? Math.sin(w) * 0.42 : art === 5 ? 0 : Math.max(-0.2, Math.min(0.2, (Math.abs(f.vx) / CELL) * 0.045 * Math.sign(f.vx || 1) * (Math.sign(f.seite) || 1)));
+      const flugzeug = (art === 2 && t.typ === "T10") || art === 3, boden = art === 5 || istWache(art) || istEchse(art) || (art === 2 && t.typ === "T09"), vp = Math.hypot(f.vx, f.vy) / CELL;
+      f.zustand = zustand;
+      const weich = (von: number, zu: number, k: number) => von + (zu - von) * Math.min(1, dt * k);
+      f.lauf = weich(f.lauf, istVogel(art) ? (zustand ? 1 : 0.15) : Math.min(1, vp / 2.5), 8);
+      f.tauch = weich(f.tauch, istFisch(art) && !zustand ? 1 : 0, 11);
+      f.hub = weich(f.hub, istFisch(art) ? [0, 0.95, 0.4, 0.8][zustand] : istVogel(art) ? [0, -0.75, -0.42, -0.1][zustand] : istEchse(art) && zustand === 1 ? 0.18 : 0, 7);
+      const neig = flugzeug ? Math.sin(w) * 0.42 : istFisch(art) ? (zustand ? Math.max(-0.55, Math.min(0.55, (f.vy / CELL) * 0.06 + (zustand === 1 ? -0.3 : 0.35))) : 0) : istVogel(art) ? (zustand ? Math.max(-0.4, Math.min(0.5, (f.vy / CELL) * 0.05)) : 0) : boden ? 0 : Math.max(-0.2, Math.min(0.2, (Math.abs(f.vx) / CELL) * 0.045 * Math.sign(f.vx || 1) * (Math.sign(f.seite) || 1)));
       f.neig += (neig - f.neig) * Math.min(1, dt * 7);
       if (alter < f.alter - 0.012 || (alter < 0.02 && f.alter > 0.05)) { const ab = now - f.schuss; f.nr++; f.schuss = now; if (ab < 4) f.takt = f.takt * 0.4 + Math.max(0.05, ab) * 0.6; }
       f.alter = alter; f.gesehen = this.bild;
     }
-    for (const [k, f] of this.alle) if (f.gesehen !== this.bild) this.alle.delete(k);
+    for (const [k, f] of this.alle) if (f.gesehen !== this.bild) { this.alle.delete(k); if (istWache(f.art)) this.weg?.(f.x, f.y); }
   }
+  /** Eine Wachkanone hat ausgedient (setzt der Renderer: Rauchwolke). */
+  weg: ((x: number, y: number) => void) | null = null;
 
-  private hoch(f: Fluggast): number { return (BEGLEITER_MASS[f.art]?.hoch ?? 1) * CELL; }
+  private hoch(f: Fluggast): number { return ((f.art === 2 && f.typ === "T09" ? 0 : BEGLEITER_MASS[f.art]?.hoch ?? 1) + f.hub) * CELL; }
+  /** Läuft, steht oder schwimmt am Boden: wird mit Türmen und Ballons nach Tiefe sortiert. */
+  private amBoden(f: Fluggast): boolean { return f.art === 5 || istWache(f.art) || istFisch(f.art) || istEchse(f.art) || (f.art === 2 && f.typ === "T09"); }
+  boden(): Fluggast[] { return [...this.alle.values()].filter((f) => this.amBoden(f)); }
 
   /** Schatten am Boden, vor den Figuren. */
   schatten(c: Ctx, snap: Snapshot, tuerme: Map<number, TowerView>, now: number, dt: number): void {
     this.lies(snap, tuerme, now, dt);
     c.fillStyle = "rgba(16,30,12,.24)";
-    for (const f of this.alle.values()) { const k = (BEGLEITER_MASS[f.art]?.k ?? 0.5) * 1.1; ellipse(c, f.x + (f.art === 5 ? 0 : 8), f.y + 4, 34 * k, 13 * k); c.fill(); }
+    for (const f of this.alle.values()) { if (f.tauch > 0.5) continue; const k = (BEGLEITER_MASS[f.art]?.k ?? 0.5) * 1.1; ellipse(c, f.x + (this.amBoden(f) ? 0 : 8), f.y + 4, 34 * k, 13 * k); c.fill(); }
   }
 
-  /** Alle Begleiter über den Figuren am Boden. */
+  /** Alle Begleiter in der Luft, über den Figuren am Boden. */
   male(c: Ctx, tuerme: Map<number, TowerView>, now: number, R0: number): void {
-    const liste = [...this.alle.values()].sort((a, b) => a.y - b.y);
-    for (const f of liste) {
-      const t = tuerme.get(f.turm);
-      if (!t) continue;
-      const mass = BEGLEITER_MASS[f.art] ?? { k: 0.5, hoch: 1 }, id = f.art === 2 ? f.typ : "G" + f.art, bau = feldfigur(id, t.levels);
-      if (!bau) continue;
-      const w = f.art === 2 || f.art === 3 ? 0 : this.zielwinkel(f, snapWinkel.get(f) ?? 0);
-      stelle(bau, { t: now + f.turm * 3, alter: f.alter, ziel: f.typ === "T08" && f.art === 2 ? this.zielwinkel(f, snapWinkel.get(f) ?? 0) : w, takt: f.takt, nr: f.nr, wach: Math.max(0, Math.min(1, 1 - (f.alter - 0.9) / 0.7)), ruhig: this.ruhig, aktiv: 0, tauch: 0 });
-      const r = (f.art === 2 ? t.r * CELL * 1.25 : R0) * mass.k, k = (r * 4.1) / 356, h = this.hoch(f), dreh = Math.sign(f.seite || 1) * Math.max(0.34, Math.sqrt(Math.abs(f.seite))), kommt = Math.min(1, (now - f.da) / 0.35);
-      c.save();
-      // Drehpunkt ist die Mitte der Maschine, nicht die Kufen
-      const mitte = f.art === 5 ? 0 : 118 * k;
-      c.translate(f.x, f.y - h - mitte * 0.35); c.scale(dreh * (0.4 + 0.6 * kommt), 0.4 + 0.6 * kommt); c.rotate(f.neig);
-      c.translate(0, mitte);
-      maleFigur(c, bau, k, true);
-      const m = bau.figur.muendung;
-      if (m?.length) {
-        const nr = m[f.nr % m.length], ort: [number, number] = [0, 0];
-        muendungsort(bau, nr, ort);
-        const px = ort[0] * k, py = ort[1] * k + mitte, co = Math.cos(f.neig), si = Math.sin(f.neig);
-        f.mx = dreh * (px * co - py * si); f.my = px * si + py * co - h - mitte * 0.35;
-        if (nr.blitz && f.alter < 0.09) malBlitz(c, nr, ort[0] * k, ort[1] * k, 1 - f.alter / 0.09, k * 3.1, f.nr);
-      }
-      c.restore();
+    for (const f of [...this.alle.values()].filter((f) => !this.amBoden(f)).sort((a, b) => a.y - b.y)) this.einen(c, f, tuerme.get(f.turm), now, R0);
+  }
+  /** Ein Begleiter samt Mündungsfeuer. */
+  einen(c: Ctx, f: Fluggast, t: TowerView | undefined, now: number, R0: number): void {
+    if (!t) return;
+    const mass = f.art === 2 ? { k: f.typ === "T09" ? 1 : BEGLEITER_MASS[2].k } : BEGLEITER_MASS[f.art] ?? { k: 0.5 }, id = f.art === 2 ? f.typ : "G" + f.art, bau = feldfigur(id, t.levels);
+    if (!bau) return;
+    const w = f.art === 3 || (f.art === 2 && f.typ !== "T09") ? 0 : this.zielwinkel(f, snapWinkel.get(f) ?? 0), tier = f.art > 20;
+    stelle(bau, { t: now + f.turm * 3 + (tier ? f.art : 0), alter: f.alter, ziel: f.typ === "T08" && f.art === 2 ? this.zielwinkel(f, snapWinkel.get(f) ?? 0) : w, takt: f.takt, nr: f.nr, wach: tier ? f.lauf : Math.max(0, Math.min(1, 1 - (f.alter - 0.9) / 0.7)), ruhig: this.ruhig, aktiv: tier && f.zustand === 2 ? 1 : 0, tauch: f.tauch });
+    const wurf = istWache(f.art), q = Math.min(1, (now - f.da) / (wurf ? 0.45 : 0.35)), kommt = wurf ? 0.35 + 0.65 * q : q;
+    const r = (f.art === 2 ? t.r * CELL * 1.25 : R0) * mass.k, k = (r * 4.1) / 356, h = this.hoch(f), dreh = Math.sign(f.seite || 1) * Math.max(0.34, Math.sqrt(Math.abs(f.seite)));
+    let x = f.x, y = f.y;
+    // Wachkanonen wirft der Pionier im Bogen an ihren Platz; beim Landen federn sie
+    if (wurf && q < 1) { x = f.vonX + (f.x - f.vonX) * q; y = f.vonY + (f.y - f.vonY) * q - Math.sin(q * Math.PI) * CELL * 1.3 - (1 - q) * CELL * 0.6; }
+    const feder = wurf && now - f.da > 0.45 && now - f.da < 0.7 ? Math.sin(((now - f.da - 0.45) / 0.25) * Math.PI) * 0.16 : 0;
+    c.save();
+    // Drehpunkt ist die Mitte der Maschine, nicht die Kufen
+    const mitte = this.amBoden(f) && !istFisch(f.art) ? 0 : 118 * k, heb = istFisch(f.art) ? mitte : mitte * 0.35;
+    c.translate(x, y - h - heb); c.scale(dreh * (0.4 + 0.6 * kommt) * (1 + feder), (0.4 + 0.6 * kommt) * (1 - feder)); c.rotate(f.neig + (wurf && q < 1 ? q * 6.3 : 0));
+    c.translate(0, mitte);
+    maleFigur(c, bau, k, true);
+    const m = bau.figur.muendung;
+    if (m?.length) {
+      const nr = m[f.nr % m.length], ort: [number, number] = [0, 0];
+      muendungsort(bau, nr, ort);
+      const px = ort[0] * k, py = ort[1] * k + mitte, co = Math.cos(f.neig), si = Math.sin(f.neig);
+      f.mx = dreh * (px * co - py * si); f.my = px * si + py * co - h - heb;
+      if (nr.blitz && f.alter < 0.09) malBlitz(c, nr, ort[0] * k, ort[1] * k, 1 - f.alter / 0.09, k * 3.1, f.nr);
     }
+    c.restore();
   }
   private zielwinkel(f: Fluggast, w: number): number { return (Math.atan2(Math.sin(w), Math.abs(Math.cos(w))) * 180) / Math.PI - (f.neig * 180) / Math.PI; }
   /** Merkt sich die Schussrichtung je Begleiter (für drehbare Waffen). */
   richte(snap: Snapshot): void {
-    for (let i = 0; i < snap.drN; i++) { const o = i * DR_STRIDE, f = this.alle.get(`${snap.dr[o]}:${snap.dr[o + 4]}:${snap.dr[o + 4] === 2 ? 0 : snap.dr[o + 5]}`); if (f) snapWinkel.set(f, snap.dr[o + 3]); }
+    for (let i = 0; i < snap.drN; i++) { const o = i * DR_STRIDE, art = snap.dr[o + 4] % 100, f = this.alle.get(`${snap.dr[o]}:${art}:${art === 2 ? 0 : snap.dr[o + 5]}`); if (f) snapWinkel.set(f, snap.dr[o + 3]); }
   }
 
   // ---------- Kisten, Harpunen, Bombe ----------

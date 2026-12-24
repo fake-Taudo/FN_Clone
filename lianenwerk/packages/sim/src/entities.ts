@@ -134,6 +134,8 @@ export class Enemy {
   portalT = 0;
   /** Letzte Kran-Aktivierung, die diesen Rostling schon zurückgezogen hat. */
   craneN = -1;
+  /** Im Trichter eines Ballonverschrotters: Turm, Zeit darin und Sperre, bis er wieder angesaugt werden kann. */
+  sog = 0; sogT = 0; sogSperre = 0;
 
   reset(): void {
     this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
@@ -164,7 +166,7 @@ export class Enemy {
     this.burnSpread = 0;
     this.rootDmg = 0; this.rootIv = 0.5; this.rootTick = 0; this.rootOwner = ""; this.rootTower = 0;
     this.cloudTime = 0; this.cloudSeen = 99; this.cloudTower = 0; this.cloudEatT = 0; this.cloudBreak = 0; this.cloudEat = 0; this.cloudStorm = false;
-    this.mapTempo = 1; this.cable = false; this.portalT = 0; this.craneN = -1;
+    this.mapTempo = 1; this.cable = false; this.portalT = 0; this.craneN = -1; this.sog = this.sogT = this.sogSperre = 0;
   }
 
   /** Fliegend: Flieger-Typen und Rostlinge an der Seilbahn (M18). */
@@ -250,7 +252,7 @@ export class Projectile {
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43, schaum: 44, tuempel: 45 } as const;
 /** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
 export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
@@ -303,6 +305,13 @@ export class Begleiter {
   rest = -1;
   cd: number[] = [];
   schuss = -999;
+  /** Tiere: Zustand (0 lauert, 1 springt, 2 hält fest, 3 kehrt zurück), Zeit darin, Beute, Revier und Tümpel. */
+  zustand = 0; zeit = 0;
+  beute: number[] = [];
+  heimX = 0; heimY = 0;
+  zone = 0;
+  /** Fahrender Sauger: Weg, Abstand vom Anfang und Fahrtrichtung. */
+  weg = ""; dist = 0; vor = 1;
 }
 
 export interface TowerCounters { schaden: number; huellen: number; kerne: number }
@@ -313,13 +322,12 @@ export interface Farm {
   restT: number;
   /** Eigener Zufallsstrom (Positionen). */
   rng: Rng;
-  /** Abgeworfene und verkaufte Bananen: bestimmen goldene und doppelt bezahlte. */
+  /** So oft hat sie schon abgeworfen. */
   abwuerfe: number;
-  verkaeufe: number;
-  /** Offener Geldsack der Bank. */
+  /** Kontostand der Bank. */
   sack: number;
   /** Zähler fürs Panel: Stück, Bananen daraus, Stück, Bananen aus der Bank, Stück. */
-  geerntet: number; ertrag: number; verdorben: number; bank: number; gold: number;
+  geerntet: number; ertrag: number; verdorben: number; bank: number; kisten: number;
 }
 
 /** Eine Banane am Boden. Der Besitzer ist der Besitzer der Plantage `tower`. */
@@ -327,7 +335,8 @@ export interface Pickup {
   id: number; tower: number; x: number; y: number;
   /** Gutschrift beim Einsammeln (steht beim Abwurf fest). */
   wert: number;
-  golden: boolean;
+  /** Eine ganze Kiste statt einer Banane. */
+  kiste: boolean;
   /** Alter und Haltbarkeit in Ticks. */
   alter: number; haltbar: number;
   reif: boolean; faul: boolean;
@@ -426,9 +435,22 @@ export class Tower {
   buffStunImmune = false;
   buffKerne = 0;
   buffSell = 0;
-  buffPrice = 0;
   /** Anteil, um den Abklingzeiten kürzer sind. */
   buffCd = 0;
+  /** Primärmentoring: Bis zu dieser Stufe kosten Upgrades nichts. Bruchteile des Extrageldes je Ballon. */
+  buffGratis = 0;
+  geldRest = 0;
+  /** Übertaktet: Restzeit und Faktor. Ultraboost: so viele bleibende Schübe. */
+  taktT = 0; taktF = 1;
+  ultra = 0;
+  /** Affenpionier: laufende Nummer der Wachkanonen, Falle auf dem Weg. */
+  wachNr = 0;
+  falle = 0;
+  /** Verschrotter: gesammelter Schrott, Wut (0–1). */
+  schrott = 0;
+  wut = 0;
+  /** Monkeyopolis: Wert der Plantagen, die in ihr aufgegangen sind. */
+  metropole = 0;
   /** Vorübergehend verwandelt (Fanclub): Restzeit, Gestalt (1 Superaffe, 2 Plasmaaffe) und Werte. */
   formT = 0;
   form = 0;

@@ -6,6 +6,8 @@ import { klinge } from "./t06";
 import { rakete } from "./t27";
 import { bumerang, bumerangfarbe, gleve } from "./t03";
 import { blatt, reissnagel } from "./t02";
+import { knochen } from "./t04";
+import { ballistabolzen } from "./t25";
 import { kristall } from "./t15";
 import { kleberfarbe, klecks } from "./t18";
 import { bombe, bombrakete, kleinbombe } from "./t21";
@@ -19,7 +21,7 @@ import { blitzball, dorn, wirbel } from "./t22";
 import { dreizack } from "./t23";
 import { feuerball, kugel, schaedel, splitter } from "./zauberei";
 import { flammenform, schneestern } from "../symboleUpgrades";
-import { KONTUR_KALT, dunkler, g, glied, heller, kalt, kreis, schein, strich, teil, wurfpfeil, type Stufen } from "./bau";
+import { KONTUR_KALT, dunkler, g, glied, heller, kalt, kreis, platte, schein, strich, teil, wurfpfeil, type Stufen } from "./bau";
 
 /** `r`: halbe Kantenlänge des Bilds in Zeichen-Einheiten, `k`: Weltpunkte je Einheit, `dreh`: Umdrehungen in rad/s. */
 export interface Schuss { key: string; svg: () => string; r: number; k: number; dreh?: number; spur?: { farbe: string; l: number; b: number; o?: number }; /** Dreht sich in der Luft zur Flugbahn (Raketen). */ bahn?: boolean; feuer?: boolean; /** Bleibt aufrecht und wiegt sich nur (Wirbelstürme, Geister); schaut nach links, wenn es nach links fliegt. */ fest?: boolean }
@@ -40,6 +42,8 @@ function torpedo(l: Stufen, klein = false): string {
 
 /** Kleine Rakete der Flieger und Werfer: schlanker Körper, Leitwerk, bunte Spitze. */
 const kleinrakete = (rumpf: string, spitze: string): string => teil("M-22-8L-42-22L-36 0L-42 22L-22 8Z", spitze, { ...kalt, s: 3, h: 2, k: 5.5 }) + teil("M-32-12H16C32-12 42-6 48 0C42 6 32 12 16 12H-32Z", rumpf, { ...kalt, s: 6, h: 3, k: 6, innen: `<path d="M18-16H54V16H18Z" fill="${spitze}"/>` + strich("M-12-14V14", 5, spitze) });
+/** Nagel mit flachem Kopf, Spitze nach rechts. */
+const nagel = (farbe: string, k = 1): string => g(`scale(${k})`, teil("M-30-5H16L36 0L16 5H-30Z", farbe, { ...kalt, s: 3, h: 2, k: 5 / k }) + teil("M-38-14H-28V14H-38Z", farbe, { ...kalt, s: 3, h: 2, k: 5 / k }));
 /** Leuchtspur-Kugel aus Maschinenwaffen. */
 const patrone = (farbe: string, k = 1): string => g(`scale(${k})`, teil("M-20-8H6C18-8 26-3 28 0C26 3 18 8 6 8H-20Z", farbe, { ...kalt, s: 3, h: 3, k: 5 }));
 const raketenschuss = (key: string, rumpf: string, spitze: string, k: number): Schuss => ({ key, svg: () => kleinrakete(rumpf, spitze), r: 58, k, feuer: true });
@@ -134,6 +138,23 @@ const bauplan: Record<string, (l: Stufen, sorte: number) => Schuss> = {
     const f = pfeilfarben(l);
     return { key: `t01w${l.B >= 5 ? 5 : l.B >= 4 ? 4 : l.B >= 3 ? 3 : 0}${l.A ? 1 : 0}`, svg: () => (l.B >= 5 ? schein(20, 0, 40, "#FF5CF0", 0.5) : "") + wurfpfeil(f), r: 56, k: 0.36, spur: { farbe: l.B >= 5 ? "#F5A3F2" : "#FFFFFF", l: l.B >= 1 ? 26 : 16, b: 4, o: 0.55 } };
   },
+  T04(l) {
+    const gold = Math.max(l.A, l.B, l.C) >= 5;
+    return { key: "t04k" + (gold ? 5 : 0), svg: () => (gold ? schein(0, 0, 50, "#FFD75A", 0.5) : "") + knochen(1, gold ? "#FFD75A" : "#F6EBD0"), r: 58, k: 0.3, dreh: 15, spur: { farbe: "#FFFFFF", l: 16, b: 6, o: 0.5 } };
+  },
+  T05(l, sorte) {
+    if (sorte === SCHUSS.rakete) return { key: "t05r", svg: () => schein(0, 0, 40, "#FF7A1E", 0.5) + kleinbombe(22, "#7A1E1A"), r: 44, k: 0.36, dreh: 8, spur: { farbe: "#FFB46A", l: 20, b: 9 } };
+    if (sorte === SCHUSS.kugel) return { key: "t05f", svg: () => schein(0, 0, 40, "#7FD6FF", 0.6) + g("scale(.62)", schneestern()) , r: 46, k: 0.4, dreh: 7, spur: { farbe: "#CFF3FF", l: 22, b: 9 } };
+    if (sorte === SCHUSS.plasma) { const f = l.A >= 5 ? "#5FE03A" : "#FF4FD0"; return { key: "t05p" + f, svg: () => strahl(40, 15, f), r: 58, k: l.A >= 5 ? 0.42 : 0.32, spur: { farbe: f, l: 26, b: 8 } }; }
+    if (sorte === SCHUSS.begleiter) { const gross = l.A >= 4; return { key: "t05b" + (gross ? 1 : 0), svg: () => nagel(gross ? "#59627F" : "#DCE4F2", gross ? 1.5 : 0.95), r: 62, k: 0.28, spur: { farbe: "#FFFFFF", l: 18, b: 4, o: 0.55 } }; }
+    const f = l.C >= 5 ? "#7CFF6B" : l.B >= 5 ? "#5FD3FF" : l.C >= 2 ? "#FF6A4A" : "#DCE4F2", glut = l.C >= 2 || l.B >= 5, dick = l.C >= 1 ? 1.25 : 1;
+    return { key: `t05n${f}${dick}`, svg: () => (glut ? schein(12, 0, 38, f, 0.55) : "") + nagel(f, dick), r: 60, k: 0.3, spur: { farbe: glut ? f : "#FFFFFF", l: 20, b: 5, o: 0.6 } };
+  },
+  T09(l, sorte) {
+    if (sorte === SCHUSS.waffe3) return { key: "t09g", svg: () => schein(0, 0, 92, "#FF7A1E", 0.7) + teil(kreis(0, 0, 50), "#D9380F", { s: 12, h: 7, innen: strich("M-40-14L-8 0L-20 34M10-44L4-10L40 6M2 48L14 20", 9, "#FFD23C") + strich("M-40-14L-8 0L-20 34M10-44L4-10L40 6M2 48L14 20", 3.5, "#FFFBE0") }), r: 96, k: 0.6, dreh: 6, spur: { farbe: "#FF9B3C", l: 60, b: 40 } };
+    return { key: "t09s", svg: () => teil(platte(-22, -20, 44, 40, 5), "#8B9BB5", { ...kalt, s: 7, h: 5, innen: strich("M-22-6L4 4L-6 22M8-20L22 2", 5, "#59627F") }) + teil(kreis(14, -12, 11), "#FFC531", { ...kalt, s: 3, h: 2, k: 5 }) + teil("M-26 6L-38 16L-20 24L-14 10Z", "#E2413F", { ...kalt, s: 3, h: 2, k: 5 }), r: 48, k: 0.34, dreh: 13, spur: { farbe: "#C9D2E4", l: 22, b: 10, o: 0.55 } };
+  },
+  T25() { return { key: "t25b", svg: () => schein(40, 0, 60, "#FFD75A", 0.5) + ballistabolzen(), r: 120, k: 0.36, spur: { farbe: "#FFE27A", l: 46, b: 9 } }; },
   T06(l) {
     if (l.A >= 5) return { key: "t06A5", svg: () => strahl(66, 25, "#FF7A1E", "#FFF3C0"), r: 82, k: 0.42, spur: { farbe: "#FF9B3C", l: 44, b: 11 } };
     if (l.A >= 4) return { key: "t06A4", svg: () => strahl(62, 21, "#FFC02E", "#FFFBE0"), r: 78, k: 0.38, spur: { farbe: "#FFE27A", l: 38, b: 9 } };

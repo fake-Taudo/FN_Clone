@@ -84,7 +84,6 @@ function quantHud(h: Hud): Hud {
     ...h,
     roundProgress: Math.round(h.roundProgress * 200) / 200,
     autoStartT: Math.round(h.autoStartT * 10) / 10,
-    heartShield: Math.round(h.heartShield * 10) / 10,
     clearing: h.clearing.map((c) => ({ id: c.id, t: Math.round(c.t * 20) / 20 })),
     boss: h.boss ? { ...h.boss, hp: Math.ceil(h.boss.hp) } : null,
   };

@@ -95,7 +95,7 @@ export class TowerPanel {
   coop: PanelCoop | null = null;
 
   /** Plantage: Teile der Ernte-Zeile, die ohne Neuaufbau nachgeführt werden. */
-  private farmEl: { ring: HTMLElement; text: HTMLElement; chips: Record<"geerntet" | "verdorben" | "bank", HTMLElement>; summe: HTMLElement; wartet: boolean | null; sek: number } | null = null;
+  private farmEl: { ring: HTMLElement; text: HTMLElement; chips: Record<"geerntet" | "verdorben" | "bank", HTMLElement>; summe: HTMLElement; konto?: { text: HTMLElement; balken: HTMLElement; betrag: HTMLElement }; wartet: boolean | null; sek: number } | null = null;
 
   constructor(private c: Content, private act: PanelActions, private mode: ModeDef, private xp: PanelXp | null = null) {
     this.body = h("div", { class: "tp-body" });
@@ -165,7 +165,7 @@ export class TowerPanel {
     const sek = Math.max(1, Math.ceil(rest)), wartet = uhr === null;
     if (F.wartet === wartet && F.sek === sek) return;
     F.wartet = wartet; F.sek = sek;
-    F.text.textContent = wartet ? T.wartet : fill(T.naechste, { n: sek });
+    F.text.textContent = wartet ? T.wartet : fill(f.kiste ? T.naechsteKiste : T.naechste, { n: sek });
     F.ring.classList.toggle("wartet", wartet);
   }
 
@@ -182,9 +182,14 @@ export class TowerPanel {
     for (const k of ["geerntet", "verdorben", "bank"] as const) { const t = fmtInt(f[k]); if (F.chips[k].textContent !== t) F.chips[k].textContent = t; }
     const sum = fmtInt(v.counters.kerne);
     if (F.summe.textContent !== sum) F.summe.textContent = sum;
+    const K = F.konto;
+    if (K) {
+      const t = fill(TEXTS.ui.plantage.kontoWert, { n: fmtInt(f.sack), max: fmtInt(f.grenze) });
+      if (K.text.textContent !== t) { K.text.textContent = t; K.balken.style.transform = `scaleX(${Math.min(1, f.sack / f.grenze)})`; K.betrag.textContent = "+" + fmtInt(f.sack); }
+    }
   }
 
-  /** Zeile statt der Zielmodi: Fortschrittsring, Ertrag, Zähler und ein offener Geldsack. */
+  /** Zeile statt der Zielmodi: Fortschrittsring, Ertrag, Zähler und bei einer Bank das Konto mit Taste zum Abheben. */
   private farmBlock(v: TowerView, def: TowerDef): { el: HTMLElement; summe: HTMLElement } {
     const T = TEXTS.ui.plantage, B = this.c.bananen, f = v.farm!;
     const w = farmWerte(computeStats(def, v.levels));
@@ -201,9 +206,19 @@ export class TowerPanel {
       h("div", { class: "tf-row" }, ring, text, h("span", { class: "tf-ertrag", html: icon("banane") + `<b>${fill(T.ertrag, { n: fmtInt(ertrag) })}</b>`, title: fill(T.ertragTitel, { sek: B.rundenSekunden }) })),
       h("div", { class: "tf-chips" }, chip("geerntet", "korb"), chip("verdorben", "faulbanane"), chip("bank", "sparschwein")),
     );
-    if (f.sack > 0 && this.act.sack) box.append(button("tf-sack", icon("sparschwein") + `<span>${T.sack}</span><b>+${fmtInt(f.sack)}</b>`, () => this.act.sack!(v.id), T.sackTitel));
     const summe = h("b");
     this.farmEl = { ring, text, chips, summe, wartet: null, sek: -1 };
+    if (f.grenze > 0) {
+      const kt = h("b", { class: "tf-stand" }), balken = h("i"), betrag = h("b");
+      box.append(h("div", { class: "tf-konto" }, h("span", { text: T.konto }), kt, h("span", { class: "tf-balken", attrs: { "aria-hidden": "true" } }, balken)));
+      if (this.act.sack) {
+        const taste = button("tf-sack", icon("sparschwein") + `<span>${T.sack}</span>`, () => this.act.sack!(v.id), T.sackTitel);
+        taste.append(betrag);
+        if (f.sack <= 0) taste.setAttribute("aria-disabled", "true");
+        box.append(taste);
+      }
+      this.farmEl.konto = { text: kt, balken, betrag };
+    }
     return { el: box, summe };
   }
 
@@ -212,7 +227,7 @@ export class TowerPanel {
     if (!def) return;
     const armedKey = this.armed && this.armed.until > performance.now() ? this.armed.what : "";
     const co = this.coop;
-    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? v.farm.sack : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0, this.xp && !v.held ? [this.xp.turmXp(def.id), PATHS.map((p) => this.fehlt(p))] : 0, v.held ? [v.held, this.kerne >= (v.held.preis ?? 0)] : 0]);
+    const key = JSON.stringify([v.id, v.levels, v.target, v.targetModes, v.sell, v.next, v.abilityUnlocked, v.farm ? [v.farm.sack > 0, v.farm.grenze] : 0, this.kerne >= 0 ? PATHS.map((p) => v.next[p] && this.kerne >= v.next[p]!.price) : 0, armedKey, this.breite < SCHMAL, v.owner, v.shared, co ? [co.me, co.host] : 0, this.xp && !v.held ? [this.xp.turmXp(def.id), PATHS.map((p) => this.fehlt(p))] : 0, v.held ? [v.held, this.kerne >= (v.held.preis ?? 0)] : 0]);
     if (key === this.key) { this.farmNumbers(v); this.zahlen(v); return; }
     this.key = key;
     this.farmEl = null;
@@ -326,7 +341,7 @@ export class TowerPanel {
     const lv = v.levels[p], next = v.next[p], ups = def.pfade[p], up = ups[lv];
     const punkte = pips(p, lv, !next ? "keine" : next.ok ? "offen" : "gesperrt", (i) => ups[i - 1]?.name || "");
     if (this.gekauft === p && lv > 0) punkte.children[lv - 1]?.classList.add("neu");
-    const preis = next ? `<span class="tp-up-price">${icon("banane")}<b>${fmtInt(next.price)}</b></span>` : "";
+    const preis = next ? `<span class="tp-up-price">${icon("banane")}<b>${next.price ? fmtInt(next.price) : TEXTS.ui.waehrung.gratis}</b></span>` : "";
     const name = (t: string) => `${SCHILD}<span class="tp-up-name">${t}</span>`;
     let taste: HTMLElement;
     if (!next) {

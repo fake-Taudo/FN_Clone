@@ -32,10 +32,10 @@ const HINTS = TEXTS.hinweise as Record<string, { titel: string; text: string; ic
 const has = (k: string): k is HintKey => k in HINTS;
 
 /**
- * Türme, die nur Boden-Ballons erwischen (Minen, Säurepfützen, Wurzeln): Wer einen davon baut, bekommt den
- * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Minen auf den Ballast wirken und Hochballons drüberfliegen.
+ * Türme, die nur Boden-Ballons erwischen (Nagelhaufen auf dem Weg): Wer einen davon baut, bekommt den
+ * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Nägel auf den Ballast wirken und Hochballons drüberfliegen.
  */
-export const BALLAST_TOWERS = new Set(["T12", "T17", "T22"]);
+export const BALLAST_TOWERS = new Set(["T12"]);
 
 /** Nach dem Rundenende wartet ein Hinweis, bis „Runde geschafft!“ wieder weg ist. */
 const RUHE_NACH_RUNDE = 2.4;

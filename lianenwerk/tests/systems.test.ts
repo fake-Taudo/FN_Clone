@@ -761,20 +761,6 @@ describe("Wirtschaft (5.4)", () => {
     expect(da + db).toBeGreaterThan(10);
   });
 
-  it("Pflege mehrerer Herzbaum-Pfleger stapelt nicht: Leben und Schild vom stärksten", () => {
-    const g = arena();
-    const a = place(g, "T24", 10, 4);
-    const b = place(g, "T24", 18, 4);
-    upgrade(g, a, "A", 4); // 8 Leben, Schild 20
-    upgrade(g, b, "A", 2); // 4 Leben
-    fight(g);
-    expect(g.heartShield).toBe(20);
-    g.lives = 100;
-    g.tick();
-    expect(g.phase).toBe("bau");
-    expect(g.lives).toBe(108);
-  });
-
   it("Herzbaum: Heilung nie über das Maximum", () => {
     const g = arena();
     g.lives = 140;
@@ -786,7 +772,7 @@ describe("Wirtschaft (5.4)", () => {
     const g = arena({ modeId: "leicht" });
     const t = place(g, "T01", 10, 7.5);
     expect(g.sellFor(t)).toBe(Math.floor(t.invested * 0.8));
-    expect(g.obstaclePrice(400, "p1")).toBe(340);
+    expect(g.obstaclePrice(400)).toBe(340);
   });
 });
 

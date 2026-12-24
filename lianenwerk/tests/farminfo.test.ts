@@ -30,9 +30,10 @@ describe("Rechenhilfe der Bananenplantage", () => {
   it("Werte-Zeilen folgen dem Ausbau; mit Markt verdirbt nichts", () => {
     const namen = (w: ReturnType<typeof werte>) => farmRows(w, 1.6).map((r) => r[0]);
     expect(namen(werte())).toEqual(["banane", "goldbanane", "kuehlkiste", "reichweite", "korb"]);
-    expect(namen(werte(1))).toContain("sparschwein");
-    expect(namen(werte(0, 4))).toContain("stern");
-    const markt = farmRows(werte(0, 0, 1), 1.6);
+    expect(namen(werte(0, 3))).toContain("sparschwein");
+    expect(namen(werte(4))).toContain("t28a4");
+    expect(namen(werte(0, 0, 1)).filter((n) => n === "korb")).toHaveLength(2);
+    const markt = farmRows(werte(0, 0, 3), 1.6);
     expect(markt.find((r) => r[0] === "kuehlkiste")![2]).toBe("∞");
     expect(markt.some((r) => r[0] === "marktstand")).toBe(true);
   });

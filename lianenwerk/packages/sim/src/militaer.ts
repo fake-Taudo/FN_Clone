@@ -66,9 +66,14 @@ export function stepFestStrahl(g: Game, t: Tower, dt: number, rate: number): voi
 /** Handelsschiffe bringen am Rundenende Bananen, mit Handelsimperium mehr je weiterem Handelsschiff. */
 export function handelRundenende(g: Game): void {
   const flotte = g.towers.filter((t) => t.stats.spezial.has("handel"));
+  // Jeder Zentralmarkt macht die Handelsschiffe desselben Spielers ein Stück wertvoller
+  const bonus = (owner: string): number => {
+    const m = g.towers.filter((o) => o.owner === owner && o.stats.spezial.has("handelsbonus")).map((o) => o.stats.spezial.get("handelsbonus")!);
+    return m.length ? 1 + zahl(m[0].anteil, 0) * Math.min(m.length, zahl(m[0].hoechstens, 10)) : 1;
+  };
   for (const t of flotte) {
     const w = t.stats.spezial.get("handel")!, mehr = Math.min(zahl(w.hoechstens, 20), flotte.filter((o) => o !== t && o.owner === t.owner).length);
-    const n = Math.round((zahl(w.geld, 100) + zahl(w.jeWeiteres, 0) * mehr) * g.mode.kerneFaktor);
+    const n = Math.round((zahl(w.geld, 100) + zahl(w.jeWeiteres, 0) * mehr) * bonus(t.owner) * g.mode.kerneFaktor);
     g.pay(t.owner, n, t);
     g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
   }

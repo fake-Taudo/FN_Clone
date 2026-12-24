@@ -90,16 +90,19 @@ function mechanicsEnemies(): EnemiesFile {
   return en;
 }
 
-/** Ebenso die Bananenplantage: Regeln mit den Startwerten aus Teil 3, Kapitel 3 (Takt auf 5 s umgerechnet), unabhängig vom Balancing der Phase 6. */
-export const PROMPT_T28 = { basis: 150, wert: 20, wertB2: 26, wertB5: 30, takt: { 0: 4, 2: 3.25, 3: 2.75, 4: 2.5 }, bank: [25, 55, 110, 190, 300], markt: [0.8, 1, 1.3, 1.7, 2.3] };
+/** Ebenso die Bananenplantage: feste Werte für die Regeltests, unabhängig vom Balancing. */
+export const PROMPT_T28 = {
+  basis: 150, wert: 20, A: [{ intervall: 4 }, { intervall: 3.25 }, { intervall: 2.75 }, { wert: 40, intervall: 4 }, { wert: 60, intervall: 4, zentrale: 0.25 }],
+  bank: [{ zins: 0.15, grund: 30, grenze: 700 }, { grund: 60, grenze: 1300 }, { grund: 90, grenze: 2200 }], markt: [1.2, 1.8, 2.8],
+};
 export function promptT28(tw: TowersFile): void {
   const t = tw.tuerme.find((x) => x.id === "T28")!, P = PROMPT_T28;
-  const param = (p: PathId, i: number) => (t.pfade[p][i].effekte[0] as { param: Record<string, number> }).param;
+  const param = (p: PathId, i: number, name: string) => (t.pfade[p][i].effekte.find((e) => e.modus === "spezial" && e.spezial === name) as { param: Record<string, unknown> }).param;
   t.upgradeKostenBasis = P.basis;
   (t.angriff.spezial!.plantage as { wert: number }).wert = P.wert;
-  param("B", 1).wert = P.wertB2; param("B", 4).wert = P.wertB5;
-  for (const [i, s] of Object.entries(P.takt)) param("B", Number(i)).intervall = s;
-  for (let i = 0; i < 5; i++) { param("A", i).auszahlung = P.bank[i]; param("C", i).faktor = P.markt[i]; }
+  P.A.forEach((w, i) => Object.assign(param("A", i, "plantage"), w));
+  P.bank.forEach((w, i) => Object.assign(param("B", i + 2, "bank"), w));
+  P.markt.forEach((n, i) => { param("C", i + 2, "markt").faktor = n; });
 }
 
 export function fixtureContent(): Content {

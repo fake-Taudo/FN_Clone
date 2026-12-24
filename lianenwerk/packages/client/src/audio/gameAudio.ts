@@ -88,14 +88,14 @@ export class GameAudio {
   private geerntet(ev: Extract<GameEvent, { k: "ernte" }>): void {
     const fremd = this.o.coop && ev.owner !== this.o.me && ev.by !== this.o.me;
     const o = this.at(ev.x, { foreign: fremd });
-    if (ev.art === ERNTE.markt) { audio.play("markt_kasse", o); return; }
+    if (ev.art !== ERNTE.tippen) { audio.play("markt_kasse", o); return; }
     if (fremd) { audio.play("banane_ernte", { ...o, param: 0, gain: 0.6 }); return; }
     this.ernteStep = this.ernteT < SERIE_PAUSE ? Math.min(SERIE_MAX, this.ernteStep + 1) : 0;
     this.ernteT = 0;
     // Ein Wisch bringt mehrere Bananen in einem Zustandsbild: leicht versetzt, damit die Serie hörbar bleibt
     const delay = Math.min(0.3, this.ernteBild++ * 0.05);
     audio.play("banane_ernte", { ...o, param: this.ernteStep, delay });
-    if (ev.golden) audio.play("banane_gold", { ...o, delay });
+    if (ev.kiste) audio.play("banane_gold", { ...o, delay });
   }
 
   private at(x: number, more: PlayOpts = {}): PlayOpts {
@@ -205,7 +205,7 @@ export class GameAudio {
       case "portal": audio.play("portal", this.at(ev.x)); break;
       case "kran": audio.play("kran", this.at(ev.x)); break;
       case "karte": this.mapEffect(ev.typ, ev.state); break;
-      case "banane": audio.play("banane_plopp", this.towerOpts(tw(ev.tower), { param: ev.golden })); break;
+      case "banane": audio.play("banane_plopp", this.towerOpts(tw(ev.tower), { param: ev.kiste })); break;
       case "ernte": this.geerntet(ev); break;
       case "reife":
         if (ev.stufe === 1) audio.play("banane_ueberreif", this.towerOpts(tw(ev.tower)));

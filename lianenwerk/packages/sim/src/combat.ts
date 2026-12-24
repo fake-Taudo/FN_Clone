@@ -1,4 +1,5 @@
 // Schadens- und Statussystem (Kapitel 6): Immunität, Resistenz, Dämpfung, Boni, Hüllen, Überschuss, Kinder, Status.
+import { schrottPlatzen } from "./sauger";
 import { kerneForHull } from "./balance";
 import type { Enemy, Tower } from "./entities";
 import type { Game } from "./game";
@@ -191,10 +192,12 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   const overflow = amt - e.hp;
   const def = e.def;
   let kerne = kerneForHull(g.c, def.id, e.mods, g.mode);
-  const bonus = (src.stats ? src.stats.kerneBonus : 0) + (tower ? tower.buffKerne : 0) + leaderBonus(g, e, src);
+  const bonus = (src.stats ? src.stats.kerneBonus : 0) + leaderBonus(g, e, src);
   if (bonus > 0) kerne = Math.round(kerne * (1 + bonus));
   if (e.markT > 0 && e.markGeld > 0) kerne += Math.ceil(kerne * e.markGeld);
   if (e.gold > 0) { kerne += Math.round(e.gold); e.gold = 0; }
+  // Affenstadt: Extrageld, Bruchteile sammeln sich am Turm
+  if (tower && tower.buffKerne > 0) { tower.geldRest += kerne * tower.buffKerne; const n = Math.floor(tower.geldRest); tower.geldRest -= n; kerne += n; }
   // Beute an den jetzigen Besitzer des Turms (herrenlos: an alle verbundenen Spieler, 3.2)
   const who = tower ? tower.owner : src.owner;
   g.pay(who, kerne, tower);
@@ -208,6 +211,7 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   const firstKid = kids.length ? kids[0].id : null;
   g.events.push({ k: "pop", id: e.id, unit: def.id, next: firstKid, x: e.x, y: e.y, kerne, owner: who });
   if (def.kind === "boss" || def.kind === "waechter") { g.events.push({ k: "bossDown", id: e.id, unit: def.id, x: e.x, y: e.y }); g.noteBossDown(e); }
+  schrottPlatzen(g, e, tower);
   g.onPop(e, src);
   if (!total) {
     e.alive = false;

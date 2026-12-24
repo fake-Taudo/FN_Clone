@@ -11,7 +11,8 @@ import { HAUFEN_VOLL, haufenbild, schuss, type Schuss } from "../kunst/figuren/s
 import { schussVon, schussbild } from "../kunst/schussbild";
 import { CELL, ellipse, type Ctx } from "./art";
 import { malBlitz } from "./blitz";
-import { deckplatte, Flieger, FLIEGER_PLATZ, landeplatz } from "./flieger";
+import { deckplatte, Flieger, landeplatz, platzVon } from "./flieger";
+import { HilfeFx } from "./hilfeFx";
 import { ZauberFx } from "./zauberFx";
 
 /** Merkt sich, was ein Turm gerade tut. */
@@ -37,11 +38,11 @@ export const einheit = (r: number): number => (r * 4.1) / 356;
 export function maleRuhend(c: Ctx, id: string, l: Stufen, r: number, t: number, links: boolean): boolean {
   const f = feldfigur(id, l);
   if (!f) return false;
-  const platz = FLIEGER_PLATZ[id];
+  const platz = platzVon(id, l);
   if (platz) landeplatz(c, platz, r, l);
   stelle(f, { ...RUHE, t });
   c.save();
-  if (platz) c.translate(0, -r * 0.5);
+  if (platz && platz !== "halt") c.translate(0, -r * 0.5);
   if (links) c.scale(-1, 1);
   maleFigur(c, f, einheit(r), true);
   c.restore();
@@ -81,6 +82,7 @@ export class FigurenFeld {
   private loecher: Loch[] = [];
   readonly flieger = new Flieger();
   readonly zauber = new ZauberFx();
+  readonly hilfe = new HilfeFx();
   private bild = 0;
   /** Bewegungen verringern: kein Wiegen und Wippen, nur der Schuss selbst. */
   ruhig = false;
@@ -104,7 +106,7 @@ export class FigurenFeld {
   /** Malt den Turm mit Bewegung. Der Ursprung liegt am Fußpunkt; false: keine neue Figur oder sie lädt noch. */
   turm(c: Ctx, t: TowerView, def: TowerDef, R: number, now: number, dt: number, aim: number, alter: number, seed: number, sx: number, sy: number): boolean {
     if (!hatFigur(def.id)) return false;
-    const platz = FLIEGER_PLATZ[def.id];
+    const platz = platzVon(def.id, t.levels);
     if (platz) { c.save(); c.scale(sx, sy); landeplatz(c, platz, R, t.levels); c.restore(); return true; }
     const als = t.form ? FORMEN[t.form] : null, id = als?.id ?? def.id, l = als?.l ?? t.levels, r = this.von(t.id);
     // Neuer Schuss: Das Alter springt zurück. Der Abstand zweier Schüsse gibt der Bewegung ihr Tempo.
@@ -120,7 +122,8 @@ export class FigurenFeld {
     if ((def.id === "T17" && t.levels.B >= 4) || (def.id === "T01" && t.levels.B >= 4)) feldfigur(def.id === "T17" ? "GM" : "T06", FORMEN[def.id === "T17" ? 3 : t.levels.B >= 5 ? 2 : 1].l);
     const f = feldfigur(id, l) ?? (als ? feldfigur(def.id, t.levels) : null);
     if (!f) return false;
-    const links = Math.cos(aim) < -0.05, ziel = (Math.atan2(Math.sin(aim), Math.abs(Math.cos(aim))) * 180) / Math.PI;
+    // Gebäude bleiben stehen, wie sie sind; nur die Ballista auf dem Dach dreht sich rundum
+    const haus = def.id === "T25" || def.id === "T28", links = !haus && Math.cos(aim) < -0.05, ziel = (Math.atan2(Math.sin(aim), haus ? Math.cos(aim) : Math.abs(Math.cos(aim))) * 180) / Math.PI;
     const wach = def.id === "T12" ? Math.max(0, 1 - Math.max(0, alter - 1.6)) : Math.max(0, Math.min(1, 1 - (alter - 1.1) / 0.7));
     const ruhend = this.ruhig ? 0 : now + seed * 7, start = (now - r.rakete) / 0.55;
     stelle(f, { t: ruhend, alter, ziel, takt: r.takt, nr: r.nr, wach, ruhig: this.ruhig, aktiv: start >= 0 && start < 1.7 ? Math.min(1, start) : 0, tauch: r.tauch });
@@ -236,7 +239,8 @@ export class FigurenFeld {
     if (!f) {
       const teile = schussTeile(snap.pr[o + 7]), { sorte } = teile, start = sorte === SCHUSS.rakete && teile.id === "T27", frei = sorte === SCHUSS.splitter || sorte === SCHUSS.kugel || sorte === SCHUSS.himmel;
       // Geschosse aus der Luft beginnen am Flieger, alle anderen an der Mündung des nächsten Turms dieser Art
-      const gast = frei ? null : this.flieger.naechster(teile.id, x / CELL, y / CELL, sorte !== SCHUSS.begleiter && teile.id in FLIEGER_PLATZ), t = frei || gast || sorte === SCHUSS.begleiter ? null : naechster(turmVon.get(teile.id), x / CELL, y / CELL), r = gast ?? (t && this.regung.get(t.id));
+      const ohne = frei && teile.id !== "T05" ? true : teile.id === "T05" ? sorte === SCHUSS.normal : teile.id === "T04";
+      const gast = ohne ? null : this.flieger.naechster(teile.id, x / CELL, y / CELL, sorte !== SCHUSS.begleiter && !!platzVon(teile.id, teile.l)), t = frei || gast || sorte === SCHUSS.begleiter ? null : naechster(turmVon.get(teile.id), x / CELL, y / CELL), r = gast ?? (t && this.regung.get(t.id));
       if (r && start && "rakete" in r) r.rakete = now;
       const mitte = gast && teile.id === "T10" && sorte !== SCHUSS.rakete; // rundum: aus der Mitte des Flugzeugs
       f = { turm: gast?.turm ?? t?.id ?? 0, mx: r && !mitte ? (start ? -Math.sign(r.mx || 1) * CELL * 0.72 : r.mx) : 0, my: mitte ? -CELL * 1.1 : r ? (start ? -CELL * 1.25 : r.my + HOEHE) : 0, x: gast?.x ?? (t ? t.x * CELL : x), y: gast?.y ?? (t ? t.y * CELL : y), w: start || (s.bahn && !gast) ? -Math.PI / 2 : a, gesehen: 0, rakete: start };

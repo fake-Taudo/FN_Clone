@@ -57,6 +57,9 @@ export class BuildBar {
   private list: HTMLElement;
   private abbruch: HTMLElement;
   private items: { def: TowerDef; el: HTMLElement; price: number }[] = [];
+  /** Bester Rabatt eines Affendorfs irgendwo auf der Karte; geschenkte Türme einer Affengroßstadt. */
+  private rabatt = 0;
+  private gratis: { id: string; n: number } = { id: "", n: 0 };
   private cat: Gruppe | null = null;
   private blase = new Blase("bb-tip");
   private lastKerne = -1;
@@ -162,7 +165,25 @@ export class BuildBar {
     }
     if (a.rest) this.list.append(button("bb-mehr", icon("buch") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
     this.refreshMax();
+    this.gratisZeigen();
     this.lastKerne = -1;
+  }
+
+  /** Affendorf: günstigster Preis fürs Ausgrauen, „Gratis“ für geschenkte Türme. */
+  setRabatt(rabatt: number, id: string, n: number): void {
+    if (rabatt !== this.rabatt) { this.rabatt = rabatt; this.lastKerne = -1; }
+    if (this.gratis.id === id && this.gratis.n === n) return;
+    this.gratis = { id, n };
+    this.lastKerne = -1;
+    this.gratisZeigen();
+  }
+  private gratisZeigen(): void {
+    for (const it of this.items) if (it.def.id === this.gratis.id) {
+      const n = this.gratis.n, W = TEXTS.ui.waehrung;
+      it.el.classList.toggle("gratis", n > 0);
+      it.el.querySelector(".bb-price")!.innerHTML = n ? `<b>${n > 1 ? fill(W.gratisMal, { n }) : W.gratis}</b>` : icon("banane") + `<b>${fmtInt(it.price)}</b>`;
+      it.el.setAttribute("aria-label", n ? fill(W.gratisAria, { name: it.def.name, n }) : fill(W.preisAria, { name: it.def.name, n: it.price }));
+    }
   }
 
   private schildZurueck(): void { this.schild.textContent = (this.active && this.c.tower.get(this.active)?.name) || this.schild.textContent; }
@@ -222,7 +243,7 @@ export class BuildBar {
   update(kerne: number): void {
     if (kerne === this.lastKerne) return;
     this.lastKerne = kerne;
-    for (const it of this.items) it.el.classList.toggle("poor", kerne < it.price && !(it.def.held && this.heldDa));
+    for (const it of this.items) it.el.classList.toggle("poor", kerne < (it.def.id === this.gratis.id && this.gratis.n ? 0 : it.price * (1 - this.rabatt)) && !(it.def.held && this.heldDa));
   }
 
   setActive(id: string | null): void {

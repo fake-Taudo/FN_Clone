@@ -6,7 +6,7 @@ import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
 import { FAMILY_NAME } from "@sim/waves";
 import { balloonChipUrl, enemyIconUrl } from "./sprites";
-import { Counter, button, h, neuStarten } from "./dom";
+import { Counter, button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
 import { DMG_NAME, MOD_NAME } from "./names";
 
@@ -58,7 +58,6 @@ export class HudView {
   private chipList: HTMLElement;
   private kerne: Counter;
   private lives: Counter;
-  private shieldEl: HTMLElement;
   private bossEl: HTMLElement;
   private bossName: HTMLElement;
   private bossPhase: HTMLElement;
@@ -69,17 +68,19 @@ export class HudView {
   private bossKey = "";
   private bossLagK = 1;
   private zahlenAt = -1;
-  private last = { lives: -1, maxLives: -1, shield: -1, round: -1, rounds: -1, phase: "", paused: false, auto: null as boolean | null, previewKey: "", autoT: -1, noch: -1, fort: -1, art: "" };
+  private last = { lives: -1, maxLives: -1, round: -1, rounds: -1, phase: "", paused: false, auto: null as boolean | null, previewKey: "", autoT: -1, noch: -1, fort: -1, art: "" };
   /** Koop (12.2): Nur der Host startet Runden und bestimmt Vorlauf, Pause, Auto-Start; Gäste melden „Bereit“. */
   private role: "solo" | "host" | "gast" = "solo";
   private ready = false;
+  private kreditEl: HTMLElement;
+  private schulden = 0;
 
   constructor(private c: Content, act: HudActions) {
     this.livesEl = h("b", { class: "num" });
-    this.shieldEl = h("small", { class: "lives-shield", attrs: { hidden: "" } });
-    this.livesBox = h("div", { class: "pill pill-lives", title: tooltip("leben") }, h("span", { html: icon("herz") }), this.livesEl, this.shieldEl);
+    this.livesBox = h("div", { class: "pill pill-lives", title: tooltip("leben") }, h("span", { html: icon("herz") }), this.livesEl);
     this.kerneEl = h("b", { class: "num" });
-    this.kernePill = h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("banane") }), this.kerneEl);
+    this.kreditEl = h("small", { class: "kredit", attrs: { hidden: "" } });
+    this.kernePill = h("div", { class: "pill pill-kerne", title: tooltip("kerne") }, h("span", { html: icon("banane") }), this.kerneEl, this.kreditEl);
     this.kerne = new Counter(this.kerneEl);
     this.lives = new Counter(this.livesEl);
     this.links = h("div", { class: "hud-tl" }, h("div", { class: "hud-pillen" }, this.livesBox, this.kernePill));
@@ -159,6 +160,15 @@ export class HudView {
 
   setReady(on: boolean): void { if (this.ready !== on) { this.ready = on; this.last.phase = ""; this.last.autoT = -1; } }
 
+  /** Offener Kredit neben den Bananen. */
+  setSchulden(n: number): void {
+    if (n === this.schulden) return;
+    this.schulden = n;
+    this.kreditEl.hidden = n <= 0;
+    this.kreditEl.textContent = "−" + fmtInt(n);
+    this.kreditEl.title = fill(tooltip("kredit"), { n: fmtInt(n) });
+  }
+
   update(d: HudData, kerne: number, speed: number, paused: boolean, now: number): void {
     const L = this.last;
     this.kerne.update(now);
@@ -173,12 +183,6 @@ export class HudView {
       this.livesBox.classList.toggle("low", d.lives <= d.maxLives * 0.25);
       this.livesBox.title = fill(tooltip("lebenDetail"), { n: d.lives, max: d.maxLives });
       L.lives = d.lives; L.maxLives = d.maxLives;
-    }
-    if (L.shield !== d.heartShield) {
-      L.shield = d.heartShield;
-      this.shieldEl.hidden = d.heartShield <= 0;
-      this.shieldEl.textContent = "+" + d.heartShield;
-      this.shieldEl.title = fill(tooltip("schild"), { n: d.heartShield });
     }
     if (L.round !== d.round || L.rounds !== d.rounds) {
       this.roundEl.textContent = String(d.round);

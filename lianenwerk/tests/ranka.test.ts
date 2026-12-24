@@ -36,7 +36,7 @@ function snap(o: { preview?: RoundPreview; next?: RoundPreview; flags?: number[]
   return {
     tick: 0, en, enN: flags.length, pr: new Float32Array(1), prN: 0, tw: new Float32Array(1), twN: 0, ev: [], towers: null,
     hud: { lives: o.lives ?? 100, maxLives: 100, round: 1, rounds: 40, phase: "kampf", players: [], autoStart: false, autoStartT: 0, roundProgress: 0,
-      preview: o.preview ?? pv(), nextPreview: o.next ?? pv(), clearing: [], removed: [], enemies: flags.length, heartShield: 0, boss: null },
+      preview: o.preview ?? pv(), nextPreview: o.next ?? pv(), clearing: [], removed: [], enemies: flags.length, boss: null },
   } as unknown as Snapshot;
 }
 
@@ -139,10 +139,10 @@ describe("Ranka", () => {
     ev({ k: "sack", tower: 1, x: 5, y: 3, n: 25, owner: "p1" });
     expect(plan()).toEqual(["plantage_bank", "plantage_faul", "plantage_ueberreif"]);
     // Vorlauf ×3: nur mit Plantage ohne Markt und nicht bei ×2
-    coach.tempo = 2; ev({ k: "banane", id: 3, tower: 1, x: 5, y: 3, wert: 8, golden: 0 });
-    coach.tempo = 3; ev({ k: "banane", id: 4, tower: 3, x: 5, y: 3, wert: 8, golden: 0 });
+    coach.tempo = 2; ev({ k: "banane", id: 3, tower: 1, x: 5, y: 3, wert: 8, kiste: 0 });
+    coach.tempo = 3; ev({ k: "banane", id: 4, tower: 3, x: 5, y: 3, wert: 8, kiste: 0 });
     expect(plan()).not.toContain("plantage_tempo");
-    ev({ k: "banane", id: 5, tower: 1, x: 5, y: 3, wert: 8, golden: 0 });
+    ev({ k: "banane", id: 5, tower: 1, x: 5, y: 3, wert: 8, kiste: 0 });
     expect(plan()).toContain("plantage_tempo");
     let t = 4;
     for (let i = 0; i < 6; i++) { coach.hintClosed(); coach.update((t += HINT_GAP), null, false); }
@@ -153,7 +153,7 @@ describe("Ranka", () => {
     const { coach, hints } = setup("M01");
     coach.start(0);
     coach.update(30, null, true);
-    coach.event({ k: "roundEnd", round: 1, heal: 0 } as GameEvent, null);
+    coach.event({ k: "roundEnd", round: 1 } as GameEvent, null);
     coach.event({ k: "sack", tower: 1, x: 1, y: 1, n: 15, owner: "p1" } as GameEvent, null);
     coach.update(31, null, false);
     expect(hints).toEqual([]);
@@ -162,7 +162,7 @@ describe("Ranka", () => {
   });
 
   it("Bananenplantage: zeigt das Wischen nach vier einzeln geholten Bananen; wer schon wischt, bekommt den Hinweis nicht", () => {
-    const ernte = (coach: RankaCoach, n: number, by = "p1", art: number = ERNTE.tippen) => { for (let i = 0; i < n; i++) coach.event({ k: "ernte", id: i, tower: 1, x: 1, y: 1, wert: 8, golden: 0, art, owner: "p1", by } as GameEvent, null); };
+    const ernte = (coach: RankaCoach, n: number, by = "p1", art: number = ERNTE.tippen) => { for (let i = 0; i < n; i++) coach.event({ k: "ernte", id: i, tower: 1, x: 1, y: 1, wert: 8, kiste: 0, art, owner: "p1", by } as GameEvent, null); };
     const a = setup("M01"); a.coach.start(0);
     ernte(a.coach, 10, "", ERNTE.markt); ernte(a.coach, 10, "p2"); ernte(a.coach, WISCH_NACH - 1);
     expect(a.coach.pending).not.toContain("plantage_wischen");
@@ -196,7 +196,7 @@ describe("Ranka", () => {
     coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
     expect(said.length).toBe(n); // zu kurz nach der Begrüßung
     coach.update(2 + LINE_GAP, null, false);
-    coach.event({ k: "roundEnd", round: 1, heal: 0 }, null); // Runde hatte einen Durchbruch → kein Lob
+    coach.event({ k: "roundEnd", round: 1 }, null); // Runde hatte einen Durchbruch → kein Lob
     coach.event({ k: "roundStart", round: 2 }, snap());
     expect(TEXTS.ranka.sprueche.rundeStart).toContain(said.at(-1));
     coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);

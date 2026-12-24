@@ -239,11 +239,6 @@ const TOWER_SHOT: Record<string, Fn> = {
     s.hiss(o, t, { type: "lowpass", f: 1200, q: 0.6, dur: 0.25, a: 0.06, d: 0.18, peak: 0.16 });
     return s.tone(o, t + 0.05, { f: 1568 * p.pitch, dur: 0.2, a: 0.002, d: 0.18, peak: 0.04 });
   },
-  // Herzbaum-Pfleger: warmes Glockenspiel
-  T24: (s, o, t, p) => {
-    s.tone(o, t, { f: 784 * p.pitch, dur: 0.6, a: 0.003, d: 0.58, peak: 0.08 });
-    return s.tone(o, t + 0.12, { f: 1175 * p.pitch, dur: 0.6, a: 0.003, d: 0.58, peak: 0.06 });
-  },
   // Signalfeuer: Knistern + tiefer Ruf
   T25: (s, o, t, p) => {
     for (let i = 0; i < 4; i++) s.hiss(o, t + p.r() * 0.3, { type: "bandpass", f: 1800 + p.r() * 1500, q: 2, dur: 0.02, a: 0.001, d: 0.018, peak: 0.1 });
