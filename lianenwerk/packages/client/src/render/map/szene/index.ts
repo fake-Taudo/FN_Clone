@@ -21,7 +21,12 @@ import { maleWuestenstrasse } from "./wuestenstrasse";
 import { RUNE, TEMPELLICHT, maleTempel } from "./tempel";
 import { GIPFELTOR, HUETTENRAUCH, STERNLICHT, maleGipfel } from "./gipfel";
 import { KLIPPENTOR, maleKlippen } from "./klippen";
-import { atem, bachfluss, blinken, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
+import { AUSLASS, VULKANTOR, WARNLICHT, lavaVon, maleVulkan } from "./vulkan";
+import { RADFARBE, SCHLOTE, TURMRAEDER, UHR, maleZahnradstadt } from "./zahnradstadt";
+import { SCHROTTTOR, maleSchrott } from "./schrott";
+import { PULTLICHT, SCHWEISSER, maleHauptwerk } from "./hauptwerk";
+import { linie, zahnrad } from "./bau";
+import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
 
 /** Pflanzen oder Felsen am Eingang: Darunter kommen die Ballons hervor. */
@@ -101,6 +106,32 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     male: maleKlippen, tor: KLIPPENTOR, deko: ["leuchtturm", "wrack"],
     boden: (L) => { wolkenschatten(L, "#0A2448", 0.16); for (const [x, y] of [[1445, 735], [1040, 860], [420, 852], [700, 850]] as const) wasserringe(L, x, y, 120, 46, "#F2FBFF"); glitzer(L, [[1530, 520], [1330, 800], [1550, 640], [840, 850], [260, 860], [1240, 860], [690, 480], [1070, 510]]); },
     oben: (L) => moewen(L, 4),
+  },
+  vulkan: {
+    male: maleVulkan, tor: VULKANTOR, deko: ["fuellstation"],
+    boden: (L) => { const b = lavaVon(L.def).map((p): [number, number, number, number] => { let x = 0, y = 0; for (const [u, v] of p) { x += u / p.length; y += v / p.length; } return [x, y, 62, 42]; }); atem(L, b.map(([x, y]) => [x, y, 170, "#FF7A1E"]), 0.3, 1.1); blasen(L, b, "#FFF3A8", "#E8541A"); },
+    oben: (L) => { const d = dekoOrt(L.def, "fuellstation"); if (d) { for (const [i, [a, b]] of AUSLASS.entries()) dampf(L, d[0] + a, d[1] + b, "#D8C8D0", 0.8, i ? 7 : 0); blinken(L, [[d[0] + WARNLICHT[0], d[1] + WARNLICHT[1] + 6, "#FF4D3A", 30]], 1.8); } funkenflug(L, 18); },
+  },
+  zahnrad: {
+    male: maleZahnradstadt, tor: () => {}, deko: ["uhrturm", "zahnradgrube"],
+    boden: (L) => {
+      const rad = (x: number, y: number, r: number, n: number, d: number, f: number) => dreher(L.c, `rad-${r}-${n}-${f}`, x, y, r, L.t * d, (c, q) => zahnrad(c, 0, 0, q, n, RADFARBE[f], { dick: 0, speichen: 6 }));
+      for (const d of L.def.deko) if (d.typ === "zahnradgrube") { const v = d.variante || 0; rad(d.position[0] * CELL, d.position[1] * CELL, d.groesse * 25, 16, v % 2 ? -0.22 : 0.22, v % 3); }
+      const t = dekoOrt(L.def, "uhrturm"); if (!t) return;
+      for (const [a, b, r, n, d, f] of TURMRAEDER) rad(t[0] + a, t[1] + b, r, n, d * 0.5, f);
+      const zeiger = (l: number, a: number, w: number) => { const x = t[0] + UHR[0], y = t[1] + UHR[1]; linie(L.c, [[x, y], [x + Math.cos(a) * l, y + Math.sin(a) * l]], "#3A2014", w); }; zeiger(13, L.t * 0.02 - 0.4, 4); zeiger(20, L.t * 0.24, 2.6);
+    },
+    oben: (L) => { const t = dekoOrt(L.def, "uhrturm"); if (t) SCHLOTE.forEach(([a, b], i) => dampf(L, t[0] + a, t[1] + b, "#FFFFFF", 0.85, i ? 5 : 0)); },
+  },
+  schrott: {
+    male: maleSchrott, tor: SCHROTTTOR, deko: ["zeppelinwrack"],
+    boden: (L) => { wolkenschatten(L, "#2C1A10", 0.15); },
+    oben: (L) => { steppenlaeufer(L, 800); schleier(L, [[300, 200], [980, 620], [1350, 260]], "#F0D2A0", 0.1); },
+  },
+  hauptwerk: {
+    male: maleHauptwerk, tor: () => {}, deko: ["zeppelinbau", "schaltpult"],
+    boden: (L) => { const p = dekoOrt(L.def, "schaltpult"), z = dekoOrt(L.def, "zeppelinbau"); if (p) blinken(L, PULTLICHT.map(([a, b, f]) => [p[0] + a, p[1] + b, f, 20]), 1.9); if (z) for (const [i, [a, b]] of SCHWEISSER.entries()) if (Math.sin(L.t * 1.1 + i * 2) > 0.2) { const f = 0.6 + 0.4 * Math.sin(L.t * 23 + i); atem(L, [[z[0] + a, z[1] + b, 46 * f, "#9FE8FF"], [z[0] + a, z[1] + b, 16, "#FFFFFF"]], 0.8, 9); } },
+    oben: (L) => { dampf(L, 62, -30, "#FFFFFF", 0.8, 6); dampf(L, 1500, 0, "#FFFFFF", 0.8, 8); },
   },
   western: {
     male: maleWestern, tor: WESTERNTOR, deko: ["laden", "bank", "hotel", "stall", "sheriff", "saloon", "windrad", "unterstand", "wasserturm", "tank"],

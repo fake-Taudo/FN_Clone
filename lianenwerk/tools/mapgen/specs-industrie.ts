@@ -1,6 +1,6 @@
 // Karten im neuen Look, Gruppe „industrie“. Grauwerk: Vulkanwerk, Zahnradstadt, Schrottfriedhof, Hauptwerk.
 import type { MapSpec } from "./lib";
-import { bach, band, blob, glatt, rect, strasse, wave } from "./shapes";
+import { rect } from "./shapes";
 
 export const SPECS_INDUSTRIE: MapSpec[] = [
   // ---------------------------------------------------------------- M08
@@ -17,11 +17,17 @@ export const SPECS_INDUSTRIE: MapSpec[] = [
       { id: "w3", muendetIn: { weg: "w1" }, punkte: [[6.6, 19.2], [7.6, 16.2], [11.6, 15.8], [15.4, 15.6], [17.8, 13.6], [16.6, 10.6]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(0.5, 0.5, 5.6, 4.7) },
+      { art: "dickicht", punkte: [[24.6, -1], [25, 0.6], [26.6, 1.2], [30.8, 1], [31.2, 4], [33, 4.6], [33, -1]] },
+      { art: "dickicht", punkte: [[33, 14.4], [31, 14.8], [29.8, 16.4], [27, 17.2], [26.6, 19], [33, 19]] },
+      { art: "dickicht", punkte: [[-1, 15.8], [1.8, 16.2], [3.8, 17.2], [4.2, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[-1, 8.6], [0.9, 9], [1.2, 10.6], [-1, 11]] },
       { art: "lava", punkte: [[6.2, 13.2], [5.44, 13.85], [4.88, 14.37], [4.02, 14.55], [3.07, 14.88], [1.88, 14.77], [1.9, 13.79], [1.8, 13.2], [1.48, 12.46], [2.14, 11.87], [3.04, 11.43], [4.05, 11.76], [4.62, 12.27], [5.87, 12.41]] },
       { art: "lava", punkte: [[11.08, 2.4], [10.69, 2.89], [10.04, 3.3], [9, 3.81], [8.05, 3.22], [7.34, 2.88], [6.68, 2.4], [6.88, 1.79], [7.84, 1.4], [9, 1.61], [10.25, 1.32], [11.15, 1.78]] },
       { art: "lava", punkte: [[22.47, 11.6], [22.5, 12.15], [22.15, 12.81], [21.2, 12.51], [20.51, 12.48], [19.87, 12.16], [19.47, 11.6], [19.9, 11.05], [20.65, 10.9], [21.2, 10.31], [22.01, 10.57], [22.47, 11.06]] },
       { art: "lava", punkte: [[30.31, 2.6], [30.3, 3.21], [29.25, 3.3], [28.6, 3.55], [27.8, 3.47], [26.95, 3.2], [27.11, 2.6], [27.53, 2.21], [27.65, 1.57], [28.6, 1.55], [29.4, 1.74], [29.72, 2.2]] },
     ],
+    dekoFix: [{ typ: "fuellstation", position: [3, 2.9], groesse: 5, kollision: false }],
     hindernisse: [
       { typ: "rohr", name: "Rohrbündel", preis: [800, 1000], radius: 0.85, anzahl: 2 },
       { typ: "stahlfass", name: "Stahlfass", preis: [400, 600], radius: 0.6, anzahl: 3 },
@@ -46,7 +52,12 @@ export const SPECS_INDUSTRIE: MapSpec[] = [
       { id: "w3", muendetIn: { weg: "w1" }, abschnitte: [{ von: [4.8, 17], bis: [7.6, 14.4], art: "laufband", tempo: 0.3 }], punkte: [[4.6, 19.2], [5, 16], [7.6, 14.4], [11.2, 11.2]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(2.3, 6.4, 7.6, 11.3) },
+      { art: "bauwerk", punkte: rect(28.4, -1, 33, 2.6) },
+      { art: "bauwerk", punkte: rect(28.6, 15.6, 33, 19) },
+      { art: "bauwerk", punkte: [[-1, 13.6], [1.6, 13.8], [2.2, 15.4], [2.2, 19], [-1, 19]] },
     ],
+    dekoFix: [{ typ: "uhrturm", position: [4.95, 9.1], groesse: 5, kollision: false }, { typ: "zahnradgrube", position: [30.6, 0.9], groesse: 3.6, kollision: false, variante: 0 }, { typ: "zahnradgrube", position: [30.6, 17.2], groesse: 3.4, kollision: false, variante: 1 }, { typ: "zahnradgrube", position: [0.5, 16.4], groesse: 3, kollision: false, variante: 2 }],
     hindernisse: [
       { typ: "zahnrad", name: "Riesenzahnrad", preis: [1000, 1200], radius: 0.9, anzahl: 2 },
       { typ: "kessel", name: "Dampfkessel", preis: [500, 800], radius: 0.8, anzahl: 3 },
@@ -71,7 +82,13 @@ export const SPECS_INDUSTRIE: MapSpec[] = [
       { id: "w3", punkte: [[33.2, 14.6], [28.6, 14.6], [26.4, 13.2], [27, 10.4], [29.2, 9], [29.2, 6.2], [27.4, 4], [24.4, 3.8], [22.6, 6.4], [23.4, 9.4], [22.6, 12.4], [20.4, 14.4], [17.8, 14], [17.6, 11.4], [16, 9.4]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(16.5, 1.4, 21.7, 5.9) },
+      { art: "dickicht", punkte: [[-1, -1], [5, -1], [3.8, 0.8], [1, 1.2], [-1, 1.4]] },
+      { art: "dickicht", punkte: [[-1, 14.6], [1.4, 14.9], [3, 16.4], [5, 17.2], [5.4, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[28.8, -1], [29.6, 1.2], [31.2, 2.6], [33, 3], [33, -1]] },
+      { art: "dickicht", punkte: [[10.4, 19], [11, 16.8], [13.6, 16], [16, 16.8], [16.4, 19]] },
     ],
+    dekoFix: [{ typ: "zeppelinwrack", position: [19.1, 3.8], groesse: 5, kollision: false }],
     hindernisse: [
       { typ: "schrottberg", name: "Fetzenhaufen", preis: [1200, 2500], radius: 0.9, anzahl: 4 },
       { typ: "motorblock", name: "Propellermotor", preis: [500, 800], radius: 0.7, anzahl: 4 },
@@ -100,7 +117,13 @@ export const SPECS_INDUSTRIE: MapSpec[] = [
       { id: "w5", muendetIn: { weg: "w2" }, abschnitte: [{ von: [15.6, 16], bis: [20.6, 16.4], art: "laufband", tempo: -0.3 }], punkte: [[12, 19.2], [12.4, 16.6], [15.6, 16], [20.6, 16.4], [23.8, 15.8], [25, 13.2], [26.8, 10]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(15.3, 12.4, 21.6, 14.7) },
+      { art: "bauwerk", punkte: rect(5, 5.1, 8.5, 6.9) },
+      { art: "bauwerk", punkte: [[-1, -1], [4.8, -1], [4.6, 1.4], [-1, 1.6]] },
+      { art: "bauwerk", punkte: [[28.8, -1], [29, 1.8], [33, 2.2], [33, -1]] },
+      { art: "bauwerk", punkte: [[-1, 15.6], [4.4, 16], [4.8, 19], [-1, 19]] },
     ],
+    dekoFix: [{ typ: "zeppelinbau", position: [18.45, 13.5], groesse: 6, kollision: false }, { typ: "schaltpult", position: [6.75, 6.1], groesse: 3.4, kollision: false }],
     hindernisse: [
       { typ: "tresor", name: "Grauwerk-Tresor", preis: [2000, 2500], radius: 0.9, anzahl: 2 },
       { typ: "maschinenblock", name: "Gasbehälter", preis: [900, 1400], radius: 0.85, anzahl: 4 },

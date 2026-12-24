@@ -1,14 +1,16 @@
 // Räumbare Dinge der grünen und trockenen Karten: Wurzeln, Muschelfelsen, Boote, Säulen, Kakteen, Eis, Felsen.
 import type { Ctx } from "../../art";
-import { K, bretter, fuell, kasten, kreis, linie, niete, senk, walze, zylinder } from "./bau";
+import { K, bretter, fuell, kasten, kreis, lampe, linie, niete, quader, rost, senk, walze, zahnrad, zylinder } from "./bau";
+import { schrotthaufen } from "./schrott";
 import { gewaechs, type Rinde, type Rohr } from "./holz";
 import { blattrose, graesBueschel, stein, GRUEN2 } from "./laub";
 import { eiskristalle, haube, schneehaufen } from "./gipfel";
 import { muschel, seestern } from "./lagune";
 import { waechter } from "./tempel";
 import { kaktus } from "./western";
-import { alpha, bodenSchatten, halm, klecks, oval, rrundeck, rund, shade, zug, type Pkt } from "./malkasten";
+import { alpha, bodenSchatten, halm, klecks, oval, rrundeck, rund, schein, shade, zug, type Pkt } from "./malkasten";
 
+const MESSING = "#D9A441", KUPFER = "#C8703C";
 type Gras = [string, string, string];
 const DG: Gras = ["#1F8A3A", "#46AE3E", "#8FDC55"], MG: Gras = ["#4C8A2C", "#86B53C", "#D2DE6A"], TG: Gras = ["#A07A24", "#CFA63A", "#F0D56C"];
 
@@ -88,5 +90,46 @@ function maleTrocken(c: Ctx, typ: string, x: number, y: number, r: number, rnd: 
     default: return maleTechnik(c, typ, x, y, r, rnd);
   }
 }
-function maleTechnik(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean { void c; void typ; void x; void y; void r; void rnd; return false; }
+/** Grauwerk: Rohre, Kessel, Zahnräder, Tresore, Schrott. */
+function maleTechnik(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean {
+  switch (typ) {
+    case "rohr": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.6, r * 1.6, r * 0.6, 0.55); for (const [a, b, f] of [[-0.44, 0.34, "#C8703C"], [0.44, 0.38, "#97A3B4"], [0, -0.18, "#D9A441"]] as const) { const Y = y + b * r, R = r * 0.36, x0 = x - r * 0.98 + a * r * 0.3, x1 = x + r * 0.72 + a * r * 0.3; kasten(c, x0, Y - R, x1 - x0, R * 2, senk(c, Y - R, Y + R, f, 0.4, 0.46), 2.4); c.fillStyle = "rgba(255,255,255,0.4)"; c.fillRect(x0 + 3, Y - R * 0.62, x1 - x0 - 6, R * 0.22); kasten(c, x0 + r * 0.3, Y - R * 1.12, r * 0.16, R * 2.24, senk(c, Y - R, Y + R, shade(f, -0.12), 0.4, 0.4), 1.8); kreis(c, x1, Y, R * 0.62, shade(f, 0.24), 2.4, K, R * 1.04); kreis(c, x1, Y, R * 0.38, "#241C22", 1.8, K, R * 0.7); }
+      return true;
+    }
+    case "stahlfass": case "oelfass": {
+      const f = typ === "stahlfass" ? "#6F8FB0" : "#E8743C"; bodenSchatten(c, x + r * 0.25, y + r * 0.7, r * 1.3, r * 0.6, 0.55); zylinder(c, x, y + r * 0.62, r * 0.68, r * 1.24, f, { ringe: [0.06, 0.36, 0.66, 0.94], ring: shade(f, -0.16) }); kreis(c, x + r * 0.24, y - r * 0.6, r * 0.12, "#241C22", 1.4); const g = r * 0.3; fuell(c, [[x, y - g * 0.8], [x + g, y + g * 0.8], [x - g, y + g * 0.8]], "#F6CF3A", 2); linie(c, [[x, y - g * 0.1], [x, y + g * 0.34]], K, 2.6); kreis(c, x, y + g * 0.6, 1.5, K); rost(c, x - r * 0.4, y + r * 0.4, r * 0.18, r * 0.2, rnd); return true;
+    }
+    case "schlacke": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.5, r * 1.6, r * 0.7, 0.6, "#0E0814"); schein(c, x, y + r * 0.1, r * 1.5, "#FF7A1E", 0.4); const O: [number, number, number][] = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 5 - j; i++) O.push([(i - (4 - j) / 2) * 0.44 + (rnd() - 0.5) * 0.12, 0.5 - j * 0.36, 0.32 + rnd() * 0.1]);
+      for (const [a, b, s] of O) { const X = x + a * r, Y = y + b * r, R = s * r, P = klecks(X, Y, R, R * 0.84, rnd, 8, 0.24); rund(c, P, 3); const g = c.createLinearGradient(X, Y - R, X, Y + R); g.addColorStop(0, "#8C7A88"); g.addColorStop(0.6, "#4E3E4C"); g.addColorStop(1, "#FF7A1E"); c.fillStyle = g; c.fill(); c.strokeStyle = "#1A1020"; c.lineWidth = 2; c.stroke(); if (rnd() > 0.5) { linie(c, [[X - R * 0.4, Y], [X, Y + R * 0.26], [X + R * 0.4, Y - R * 0.1]], "#FF8A2E", 2.4); linie(c, [[X - R * 0.2, Y + R * 0.12], [X, Y + R * 0.26]], "#FFE36E", 1.4); } } return true;
+    }
+    case "zahnrad": bodenSchatten(c, x + r * 0.2, y + r * 0.4, r * 1.5, r * 1.1, 0.55); zahnrad(c, x, y, r * 1.02, 13, MESSING, { dick: r * 0.2 }); zahnrad(c, x + r * 0.72, y + r * 0.62, r * 0.46, 9, KUPFER, { dick: r * 0.12, dreh: 0.2 }); return true;
+    case "kessel": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.7, r * 1.5, r * 0.6, 0.55); for (const s of [-1, 1]) fuell(c, [[x + s * r * 0.7, y + r * 0.86], [x + s * r * 0.36, y + r * 0.86], [x + s * r * 0.42, y + r * 0.4], [x + s * r * 0.62, y + r * 0.4]], "#5A4438", 2.2); zylinder(c, x + r * 0.42, y - r * 0.6, r * 0.14, r * 0.5, KUPFER, { ringe: [0.9], ring: MESSING });
+      const g = c.createRadialGradient(x - r * 0.34, y - r * 0.4, r * 0.08, x, y, r * 1.05); g.addColorStop(0, "#FFE0B8"); g.addColorStop(0.3, "#E89A5C"); g.addColorStop(0.75, KUPFER); g.addColorStop(1, "#6E3218"); kreis(c, x, y, r * 0.9, g, 2.8, K, r * 0.8); for (const q of [-0.3, 0.34]) { c.beginPath(); c.ellipse(x, y + q * r, r * 0.84, r * 0.16, 0, 0, 3.14); c.strokeStyle = K; c.lineWidth = r * 0.16; c.stroke(); c.strokeStyle = MESSING; c.lineWidth = r * 0.09; c.stroke(); } for (let i = 0; i < 7; i++) { const a = 0.3 + i * 0.42; niete(c, x + Math.cos(a) * r * 0.82, y + r * 0.34 + Math.sin(a) * r * 0.15, 1.8, "#FFE9B0"); }
+      kreis(c, x, y + r * 0.06, r * 0.27, MESSING, 2.2); kreis(c, x, y + r * 0.06, r * 0.19, "#FFFBEF", 1.4); linie(c, [[x, y + r * 0.06], [x + r * 0.11, y - r * 0.04]], "#C8342B", 2.2); return true;
+    }
+    case "kiste": {
+      const f = "#C08A50"; bodenSchatten(c, x + r * 0.2, y + r * 0.76, r * 1.4, r * 0.55, 0.5); quader(c, x, y + r * 0.8, r * 1.5, r * 1.12, r * 0.46, f, 2.6); for (let i = 1; i < 4; i++) linie(c, [[x - r * 0.75 + i * r * 0.375, y - r * 0.3], [x - r * 0.75 + i * r * 0.375, y + r * 0.78]], "rgba(70,38,14,0.55)", 1.8); linie(c, [[x - r * 0.62, y + r * 0.66], [x + r * 0.62, y - r * 0.2]], K, r * 0.24); linie(c, [[x - r * 0.62, y + r * 0.66], [x + r * 0.62, y - r * 0.2]], shade(f, 0.2), r * 0.16); for (const Y of [-0.3, 0.66]) kasten(c, x - r * 0.78, y + Y * r, r * 1.56, r * 0.16, senk(c, y + Y * r, y + (Y + 0.16) * r, "#8E9AAA", 0.3, 0.3), 1.8); for (const a of [-0.68, 0.68]) for (const b of [-0.22, 0.74]) niete(c, x + a * r, y + b * r, 1.8, "#E8EEF6"); return true;
+    }
+    case "schrottberg": schrotthaufen(c, x, y + r * 0.1, r * 0.96, Math.floor(rnd() * 5) + 7); return true;
+    case "motorblock": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.66, r * 1.5, r * 0.6, 0.55, "#2C1A10"); quader(c, x + r * 0.1, y + r * 0.72, r * 1.3, r * 0.9, r * 0.4, "#7E8C9C"); for (let i = 0; i < 4; i++) kasten(c, x - r * 0.42 + i * r * 0.3, y - r * 0.5, r * 0.18, r * 0.5, senk(c, y - r * 0.5, y, "#B06A42", 0.3, 0.3), 1.8); for (let i = 0; i < 4; i++) linie(c, [[x - r * 0.3, y + r * (0.06 + i * 0.15)], [x + r * 0.7, y + r * (0.06 + i * 0.15)]], "rgba(24,20,28,0.6)", 2.4); rost(c, x + r * 0.5, y + r * 0.5, r * 0.22, r * 0.14, rnd);
+      const px = x - r * 0.62, py = y + r * 0.2; for (let i = 0; i < 3; i++) { const a = -0.6 + i * 2.094; c.save(); c.translate(px, py); c.rotate(a); fuell(c, [[r * 0.1, -r * 0.08], [r * 0.5, -r * 0.2], [r * 0.86, -r * 0.08], [r * 0.84, r * 0.1], [r * 0.46, r * 0.14], [r * 0.1, r * 0.08]], senk(c, -r * 0.2, r * 0.14, "#D8A24A", 0.3, 0.3), 2); c.restore(); } kreis(c, px, py, r * 0.19, "#C8553D", 2.2); return true;
+    }
+    case "reifen": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.6, r * 1.6, r * 0.65, 0.5, "#2C1A10"); for (const [a, b, s] of [[-0.5, 0.42, 0.62], [0.5, 0.46, 0.6], [0, -0.16, 0.62]] as const) { const X = x + a * r, Y = y + b * r, R = s * r, P: Pkt[] = [[X - R, Y + R * 0.3], [X - R * 0.86, Y - R * 0.44], [X - R * 0.26, Y - R * 0.62], [X, Y - R * 0.9], [X + R * 0.3, Y - R * 0.62], [X + R * 0.88, Y - R * 0.4], [X + R, Y + R * 0.34], [X + R * 0.6, Y + R * 0.6], [X - R * 0.6, Y + R * 0.6]]; rund(c, P, R * 0.28); c.fillStyle = senk(c, Y - R, Y + R * 0.6, a ? "#C2A06A" : "#D2B27C", 0.24, 0.34); c.fill(); c.strokeStyle = K; c.lineWidth = 2.4; c.stroke(); linie(c, [[X - R * 0.28, Y - R * 0.56], [X + R * 0.28, Y - R * 0.56]], "#8A4A2A", 4); linie(c, [[X - R * 0.5, Y], [X - R * 0.2, Y + R * 0.2], [X - R * 0.4, Y + R * 0.4]], "rgba(90,60,26,0.55)", 1.8); linie(c, [[X + R * 0.3, Y - R * 0.2], [X + R * 0.5, Y + R * 0.2]], "rgba(90,60,26,0.55)", 1.8); } return true;
+    }
+    case "tresor": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.8, r * 1.6, r * 0.6, 0.6); for (const s of [-1, 1]) kasten(c, x + s * r * 0.62 - r * 0.12, y + r * 0.78, r * 0.24, r * 0.16, "#2B3142", 2); quader(c, x, y + r * 0.82, r * 1.7, r * 1.42, r * 0.36, "#56657E", 3); kasten(c, x - r * 0.7, y - r * 0.46, r * 1.4, r * 1.14, senk(c, y - r * 0.46, y + r * 0.7, "#8C9CB4", 0.24, 0.24), 2.4); for (const a of [-0.76, 0.76]) for (const b of [-0.5, 0.72]) niete(c, x + a * r, y + b * r, 2.4, "#D6DEEA");
+      kreis(c, x - r * 0.06, y + r * 0.12, r * 0.42, MESSING, 2.6); kreis(c, x - r * 0.06, y + r * 0.12, r * 0.29, "#56657E", 2); for (let i = 0; i < 4; i++) { const a = 0.785 + i * 1.571; linie(c, [[x - r * 0.06, y + r * 0.12], [x - r * 0.06 + Math.cos(a) * r * 0.36, y + r * 0.12 + Math.sin(a) * r * 0.36]], K, 6); linie(c, [[x - r * 0.06, y + r * 0.12], [x - r * 0.06 + Math.cos(a) * r * 0.36, y + r * 0.12 + Math.sin(a) * r * 0.36]], "#FFE9B0", 3); } kreis(c, x - r * 0.06, y + r * 0.12, r * 0.1, "#D8453A", 2); lampe(c, x + r * 0.52, y - r * 0.24, 3.8, "#FF4D4F", 4); return true;
+    }
+    case "maschinenblock": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.74, r * 1.6, r * 0.6, 0.6); quader(c, x, y + r * 0.84, r * 1.76, r * 0.36, r * 0.16, "#4E5A70", 2.4); for (const [a, f] of [[-0.44, "#D8453A"], [0.44, "#5E9AA8"]] as const) { zylinder(c, x + a * r, y + r * 0.5, r * 0.37, r * 1.02, f, { ringe: [0.2, 0.8], ring: "#D6DEEA" }); kreis(c, x + a * r, y - r * 0.62, r * 0.13, MESSING, 2); } linie(c, [[x - r * 0.44, y - r * 0.7], [x, y - r * 0.86], [x + r * 0.44, y - r * 0.7]], K, 7); linie(c, [[x - r * 0.44, y - r * 0.7], [x, y - r * 0.86], [x + r * 0.44, y - r * 0.7]], "#D6DEEA", 3.6); kreis(c, x, y + r * 0.1, r * 0.17, "#FFFBEF", 2.2); linie(c, [[x, y + r * 0.1], [x + r * 0.08, y]], "#C8342B", 2); return true;
+    }
+    default: return maleBesonders(c, typ, x, y, r, rnd);
+  }
+}
+function maleBesonders(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean { void c; void typ; void x; void y; void r; void rnd; return false; }
 export { GRUEN2, bretter, halm, kasten, niete, rrundeck, walze, zug };

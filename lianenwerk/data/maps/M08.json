@@ -1,5 +1,6 @@
 {
   "id": "M08",
+  "fassung": 2,
   "name": "Vulkanwerk",
   "thema": "Vulkan",
   "stil": "vulkan",
@@ -100,7 +101,7 @@
       "id": "h2",
       "typ": "rohr",
       "name": "Rohrbündel",
-      "position": [14.5, 12],
+      "position": [18.5, 10.5],
       "radius": 0.85,
       "preis": 800
     },
@@ -108,7 +109,7 @@
       "id": "h3",
       "typ": "stahlfass",
       "name": "Stahlfass",
-      "position": [18.5, 10.5],
+      "position": [14, 12],
       "radius": 0.6,
       "preis": 600
     },
@@ -155,165 +156,9 @@
   ],
   "deko": [
     {
-      "typ": "schlot",
-      "position": [11.9, 9],
-      "groesse": 1.51,
-      "kollision": true
-    },
-    {
-      "typ": "schlot",
-      "position": [3.1, 1.7],
-      "groesse": 1.21,
-      "kollision": true
-    },
-    {
-      "typ": "schlot",
-      "position": [25, 1.9],
-      "groesse": 1.44,
-      "kollision": true
-    },
-    {
-      "typ": "schlot",
-      "position": [1.5, 8.4],
-      "groesse": 1.36,
-      "kollision": true
-    },
-    {
-      "typ": "lavastein",
-      "position": [24.4, 11.5],
-      "groesse": 0.69,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [25, 16.6],
-      "groesse": 0.87,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [19.6, 7.6],
-      "groesse": 0.74,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [19.4, 1],
-      "groesse": 0.58,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [19, 13],
-      "groesse": 0.76,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [11.9, 11.6],
-      "groesse": 0.85,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [1.5, 17.5],
-      "groesse": 0.5,
-      "kollision": false
-    },
-    {
-      "typ": "lavastein",
-      "position": [21.8, 6.6],
-      "groesse": 0.73,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [6.5, 2.5],
-      "groesse": 1.22,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [17.5, 6.5],
-      "groesse": 1.05,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [4.4, 2.7],
-      "groesse": 1.35,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [21.8, 1.4],
-      "groesse": 1.05,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [9.9, 10.1],
-      "groesse": 1.11,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [4.6, 9.1],
-      "groesse": 1.29,
-      "kollision": false
-    },
-    {
-      "typ": "glutriss",
-      "position": [1.2, 1.4],
-      "groesse": 1.27,
-      "kollision": false
-    },
-    {
-      "typ": "rohrleitung",
-      "position": [0.5, 13.1],
-      "groesse": 1.34,
-      "kollision": true
-    },
-    {
-      "typ": "rohrleitung",
-      "position": [29, 15.8],
-      "groesse": 1.22,
-      "kollision": true
-    },
-    {
-      "typ": "rohrleitung",
-      "position": [1, 11.8],
-      "groesse": 1.25,
-      "kollision": true
-    },
-    {
-      "typ": "rohrleitung",
-      "position": [4.2, 14.7],
-      "groesse": 1.05,
-      "kollision": true
-    },
-    {
-      "typ": "warnlampe",
-      "position": [19.2, 12.6],
-      "groesse": 0.52,
-      "kollision": false
-    },
-    {
-      "typ": "warnlampe",
-      "position": [11.2, 16.9],
-      "groesse": 0.58,
-      "kollision": false
-    },
-    {
-      "typ": "warnlampe",
-      "position": [5.9, 5.7],
-      "groesse": 0.51,
-      "kollision": false
-    },
-    {
-      "typ": "warnlampe",
-      "position": [26.2, 5.3],
-      "groesse": 0.5,
+      "typ": "fuellstation",
+      "position": [3, 2.9],
+      "groesse": 5,
       "kollision": false
     }
   ],
@@ -335,6 +180,57 @@
     "stimmung": "bedrohlich, aber spielerisch"
   },
   "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [0.5, 0.5],
+        [5.6, 0.5],
+        [5.6, 4.7],
+        [0.5, 4.7]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [24.6, -1],
+        [25, 0.6],
+        [26.6, 1.2],
+        [30.8, 1],
+        [31.2, 4],
+        [33, 4.6],
+        [33, -1]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [33, 14.4],
+        [31, 14.8],
+        [29.8, 16.4],
+        [27, 17.2],
+        [26.6, 19],
+        [33, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 15.8],
+        [1.8, 16.2],
+        [3.8, 17.2],
+        [4.2, 19],
+        [-1, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 8.6],
+        [0.9, 9],
+        [1.2, 10.6],
+        [-1, 11]
+      ]
+    },
     {
       "art": "lava",
       "punkte": [

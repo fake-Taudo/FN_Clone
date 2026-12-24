@@ -1,5 +1,6 @@
 {
   "id": "M10",
+  "fassung": 2,
   "name": "Zahnradstadt",
   "thema": "Industrie",
   "stil": "zahnrad",
@@ -160,7 +161,7 @@
       "id": "h5",
       "typ": "kessel",
       "name": "Dampfkessel",
-      "position": [21.4, 1.5],
+      "position": [23.4, 11.8],
       "radius": 0.8,
       "preis": 500
     },
@@ -168,7 +169,7 @@
       "id": "h6",
       "typ": "kiste",
       "name": "Frachtkiste",
-      "position": [23.4, 11.8],
+      "position": [8.6, 9.7],
       "radius": 0.6,
       "preis": 450
     },
@@ -176,7 +177,7 @@
       "id": "h7",
       "typ": "kiste",
       "name": "Frachtkiste",
-      "position": [8.6, 9.7],
+      "position": [4.9, 2.1],
       "radius": 0.6,
       "preis": 400
     },
@@ -184,7 +185,7 @@
       "id": "h8",
       "typ": "kiste",
       "name": "Frachtkiste",
-      "position": [4.9, 2.1],
+      "position": [5.8, 13.1],
       "radius": 0.6,
       "preis": 350
     },
@@ -192,167 +193,38 @@
       "id": "h9",
       "typ": "kiste",
       "name": "Frachtkiste",
-      "position": [14.3, 2.4],
+      "position": [26, 12],
       "radius": 0.6,
       "preis": 300
     }
   ],
   "deko": [
     {
-      "typ": "zahnradturm",
-      "position": [3.4, 8.3],
-      "groesse": 1.52,
-      "kollision": true
-    },
-    {
-      "typ": "zahnradturm",
-      "position": [31.5, 6.2],
-      "groesse": 1.51,
-      "kollision": true
-    },
-    {
-      "typ": "zahnradturm",
-      "position": [27.5, 17.7],
-      "groesse": 1.3,
-      "kollision": true
-    },
-    {
-      "typ": "zahnradturm",
-      "position": [31.6, 12.6],
-      "groesse": 1.36,
-      "kollision": true
-    },
-    {
-      "typ": "schornstein",
-      "position": [15.9, 1.6],
-      "groesse": 1.21,
-      "kollision": true
-    },
-    {
-      "typ": "schornstein",
-      "position": [28, 0.8],
-      "groesse": 1.13,
-      "kollision": true
-    },
-    {
-      "typ": "schornstein",
-      "position": [30.6, 3.1],
-      "groesse": 1.15,
-      "kollision": true
-    },
-    {
-      "typ": "schornstein",
-      "position": [29.8, 1],
-      "groesse": 1.03,
-      "kollision": true
-    },
-    {
-      "typ": "dampfrohr",
-      "position": [17.7, 7.6],
-      "groesse": 0.98,
+      "typ": "uhrturm",
+      "position": [4.95, 9.1],
+      "groesse": 5,
       "kollision": false
     },
     {
-      "typ": "dampfrohr",
-      "position": [23.2, 4.1],
-      "groesse": 0.8,
-      "kollision": false
+      "typ": "zahnradgrube",
+      "position": [30.6, 0.9],
+      "groesse": 3.6,
+      "kollision": false,
+      "variante": 0
     },
     {
-      "typ": "dampfrohr",
-      "position": [4.3, 11.5],
-      "groesse": 0.98,
-      "kollision": false
+      "typ": "zahnradgrube",
+      "position": [30.6, 17.2],
+      "groesse": 3.4,
+      "kollision": false,
+      "variante": 1
     },
     {
-      "typ": "dampfrohr",
-      "position": [15.2, 16.5],
-      "groesse": 1.08,
-      "kollision": false
-    },
-    {
-      "typ": "dampfrohr",
-      "position": [21.4, 12.1],
-      "groesse": 1.01,
-      "kollision": false
-    },
-    {
-      "typ": "dampfrohr",
-      "position": [17.6, 1.1],
-      "groesse": 0.93,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [29.2, 16.5],
-      "groesse": 1.01,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [1.5, 12.4],
-      "groesse": 1.07,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [31.2, 11.1],
-      "groesse": 1.05,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [5.9, 9.3],
-      "groesse": 0.87,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [14.3, 15.7],
-      "groesse": 1.07,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [4.8, 12.7],
-      "groesse": 0.82,
-      "kollision": false
-    },
-    {
-      "typ": "bodenzahnrad",
-      "position": [10.7, 16.2],
-      "groesse": 1.03,
-      "kollision": false
-    },
-    {
-      "typ": "lampe",
-      "position": [10.4, 2.5],
-      "groesse": 0.59,
-      "kollision": false
-    },
-    {
-      "typ": "lampe",
-      "position": [23.3, 16.3],
-      "groesse": 0.58,
-      "kollision": false
-    },
-    {
-      "typ": "lampe",
-      "position": [8.7, 2.6],
-      "groesse": 0.59,
-      "kollision": false
-    },
-    {
-      "typ": "lampe",
-      "position": [8.3, 3.2],
-      "groesse": 0.5,
-      "kollision": false
-    },
-    {
-      "typ": "lampe",
-      "position": [24.4, 8.3],
-      "groesse": 0.57,
-      "kollision": false
+      "typ": "zahnradgrube",
+      "position": [0.5, 16.4],
+      "groesse": 3,
+      "kollision": false,
+      "variante": 2
     }
   ],
   "karteneffekte": [],
@@ -361,6 +233,45 @@
     "skala": "G-Mixolydisch",
     "akkorde": ["G", "F", "C", "G"],
     "instrumente": ["ticken", "marimba", "pizzikato", "zahnradklick"],
-    "stimmung": "ratternd, fröhlich"
-  }
+    "stimmung": "maschinell, fröhlich"
+  },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [2.3, 6.4],
+        [7.6, 6.4],
+        [7.6, 11.3],
+        [2.3, 11.3]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [28.4, -1],
+        [33, -1],
+        [33, 2.6],
+        [28.4, 2.6]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [28.6, 15.6],
+        [33, 15.6],
+        [33, 19],
+        [28.6, 19]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [-1, 13.6],
+        [1.6, 13.8],
+        [2.2, 15.4],
+        [2.2, 19],
+        [-1, 19]
+      ]
+    }
+  ]
 }

@@ -183,6 +183,7 @@ export function buildMap(s: MapSpec): MapDef {
     const sorted = strong.length ? analyzeSpots(def, false).land.filter((sp) => sp.x > 3 && sp.x < 29 && sp.y > 3 && sp.y < 15).sort((a, b) => b.cov - a.cov) : [];
     for (const sp of sorted) {
       if (plates.length >= s.platten.anzahl) break;
+      if (s.fassung && Math.abs(sp.x - s.herzbaum[0]) < 3 && sp.y > s.herzbaum[1] - 4.4 && sp.y < s.herzbaum[1] + 1.4) continue; // nicht unter der Baumkrone
       if (plates.some((p) => Math.hypot(p.position[0] - sp.x, p.position[1] - sp.y) < 3.2)) continue;
       if (placed.some((o) => Math.hypot(o.position[0] - sp.x, o.position[1] - sp.y) < o.radius + 1.6)) continue;
       plates.push({ art: s.platten.art, position: [sp.x, sp.y], radius: s.platten.radius });

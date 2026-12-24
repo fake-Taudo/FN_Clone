@@ -403,24 +403,24 @@ export function gondolaBasket(c: Ctx, x: number, yCable: number, yFeet: number, 
 }
 
 function crane(c: Ctx, x: number, y: number, drop: number, active: boolean, now: number): void {
-  // Ausleger kommt von oben ins Bild, Magnet hängt an der Kette
-  const topY = -10, magY = y - 120 + drop * 60;
-  c.save();
-  c.strokeStyle = INK; c.lineWidth = 16;
-  c.beginPath(); c.moveTo(x - 70, topY); c.lineTo(x + 30, topY + 26); c.stroke();
-  c.strokeStyle = "#F2C14E"; c.lineWidth = 11; c.stroke();
-  c.strokeStyle = INK; c.lineWidth = 2;
-  for (let k = 0; k < 6; k++) { const t = k / 6; c.beginPath(); c.moveTo(x - 70 + t * 100, topY - 5 + t * 26); c.lineTo(x - 60 + t * 100, topY + 5 + t * 26); c.stroke(); }
-  c.strokeStyle = "#5C6B8A"; c.lineWidth = 3; c.setLineDash([5, 3]);
-  c.beginPath(); c.moveTo(x + 22, topY + 24); c.lineTo(x, magY - 12); c.stroke();
-  c.setLineDash([]);
-  if (active) glow(c, x, magY, 70, "#4CC9F0", 0.45 + 0.15 * Math.sin(now * 12));
-  ellipse(c, x, magY, 26, 11); inkFill(c, active ? "#4CC9F0" : "#C8553D", 3);
-  rrect(c, x - 26, magY - 12, 52, 12, 4); inkFill(c, "#8D99AE", 3);
-  rrect(c, x - 6, magY - 20, 12, 9, 3); inkFill(c, "#5C6B8A", 2);
-  if (active) {
-    c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = 2;
-    for (let k = 0; k < 4; k++) { const a = now * 6 + k * 1.6; c.beginPath(); c.moveTo(x + Math.cos(a) * 30, magY + 8 + Math.sin(a) * 6); c.lineTo(x + Math.cos(a) * 18, magY + 18); c.stroke(); }
-  }
+  // Der Gitterausleger kommt von oben ins Bild (auch über dem Spielfeld), der Magnet hängt am Seil
+  const ex = x + 6, ey = 14, magY = y - 120 + drop * 60, ax = x - 250, ay = -900, w = 13;
+  c.save(); c.lineCap = c.lineJoin = "round";
+  const zieh = (p: [number, number][], f: string, b: number) => { c.beginPath(); p.forEach(([a, d], i) => (i ? c.lineTo(a, d) : c.moveTo(a, d))); c.strokeStyle = f; c.lineWidth = b; c.stroke(); };
+  const n = 26, li: [number, number][] = [], re: [number, number][] = [], zz: [number, number][] = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, X = ax + (ex - ax) * t, Y = ay + (ey - ay) * t, b = w * (1.5 - t * 0.6); li.push([X - b, Y + b * 0.28]); re.push([X + b, Y - b * 0.28]); zz.push(i % 2 ? li[i] : re[i]); }
+  for (const [f, b] of [[INK, 6.4], ["#C8902A", 3.2]] as [string, number][]) zieh(zz, f, b);
+  for (const p of [li, re]) { zieh(p, INK, 8.4); zieh(p, "#F2C14E", 5); zieh(p, "#FFE9A8", 1.4); }
+  ellipse(c, ex, ey + 4, 12, 12); inkFill(c, "#6B7484", 3); ellipse(c, ex, ey + 4, 4.4, 4.4); inkFill(c, "#F2C14E", 2);
+  for (const o of [-5, 5]) { zieh([[ex + o, ey + 12], [x + o * 0.8, magY - 24]], INK, 3.6); zieh([[ex + o, ey + 12], [x + o * 0.8, magY - 24]], "#9AA6B8", 1.6); }
+  if (active) glow(c, x, magY, 78, "#4CC9F0", 0.45 + 0.15 * Math.sin(now * 12));
+  // Haken, Gehäuse mit Wicklung und Warnstreifen, Polschuh
+  rrect(c, x - 8, magY - 28, 16, 12, 4); inkFill(c, "#6B7484", 2.6);
+  const g = c.createLinearGradient(x - 32, 0, x + 32, 0); g.addColorStop(0, "#8E2F26"); g.addColorStop(0.28, "#F07A5C"); g.addColorStop(0.6, "#D04A36"); g.addColorStop(1, "#7A241E");
+  c.beginPath(); c.moveTo(x - 24, magY - 18); c.lineTo(x + 24, magY - 18); c.lineTo(x + 33, magY); c.ellipse(x, magY, 33, 12, 0, 0, Math.PI); c.closePath(); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+  ellipse(c, x, magY - 18, 24, 7); inkFill(c, "#E8735C", 2.4);
+  for (let k = -3; k <= 3; k++) { const X = x + k * 8.6; zieh([[X, magY - 8 + (9 - k * k) * 0.8], [X + 4, magY - 1 + (9 - k * k) * 0.8]], "#F2C14E", 3.4); }
+  c.beginPath(); c.ellipse(x, magY + 1, 33, 12, 0, 0.12, Math.PI - 0.12); c.strokeStyle = active ? "#9FF0FF" : "#C6CED9"; c.lineWidth = 4; c.stroke();
+  if (active) for (let k = 0; k < 4; k++) { const a = now * 6 + k * 1.6, X = x + Math.cos(a) * 24; zieh([[X, magY + 13], [X + 6, magY + 22], [X - 3, magY + 29], [X + 4, magY + 40]], "rgba(190,246,255,0.9)", 2.2); }
   c.restore();
 }

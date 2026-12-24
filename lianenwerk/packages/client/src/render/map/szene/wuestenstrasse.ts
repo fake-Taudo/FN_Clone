@@ -69,10 +69,12 @@ function duenen(m: Maler, rt: MapRuntime, S: number): void {
 }
 
 /** Gestrandetes Luftschiff: Spanten, Längsgurte, Fetzen der Hülle, Leitwerk und Gondel, vorn vom Sand verschluckt. */
-function luftschiffwrack(m: Maler, x: number, y: number): void {
-  const c = m.c, r = wuerfel(23), ST = "#8E8A92", H = "#C9BDA6";
-  c.save(); c.translate(x, y); c.rotate(-0.06);
-  bodenSchatten(c, 26, 58, 190, 52, 0.55, SCHATTEN);
+export interface Wrackton { huelle: string; streifen: string; wehe: [string, string, string]; schatten: string; gras: [string, string, string]; stein: string }
+const WUESTENWRACK: Wrackton = { huelle: "#C9BDA6", streifen: "#B5553C", wehe: ["#F3BC62", "#DE9A40", "#C67C2A"], schatten: SCHATTEN, gras: TROCKEN, stein: "#C27E40" };
+export function luftschiffwrack(m: Maler, x: number, y: number, T = WUESTENWRACK, g = 1): void {
+  const c = m.c, r = wuerfel(23), ST = "#8E8A92", H = T.huelle;
+  c.save(); c.translate(x, y); c.scale(g, g); c.rotate(-0.06);
+  bodenSchatten(c, 26, 58, 190, 52, 0.55, T.schatten);
   // Leitwerk hinten
   for (const p of [[[92, -44], [150, -98], [158, -52], [128, -18]], [[100, 18], [156, 44], [152, 66], [96, 44]]] as Pkt[][]) { fuell(c, p, senk(c, p[1][1], p[3][1], "#9A5A48", 0.2, 0.3), 2.8); linie(c, [p[0], p[2]], "rgba(30,16,10,0.6)", 2); }
   const huelle: Pkt[] = [[-138, 26], [-124, -14], [-86, -52], [-30, -74], [40, -72], [100, -50], [136, -18], [140, 12], [120, 44], [40, 58], [-60, 58], [-124, 48]];
@@ -83,16 +85,16 @@ function luftschiffwrack(m: Maler, x: number, y: number): void {
   for (const [a, b, d] of [[-66, -40, -44], [-38, -14, -20], [-4, 16, 10]] as const) { for (const [w, f] of [[7, K], [4, ST], [1.4, shade(ST, 0.5)]] as const) { c.beginPath(); c.moveTo(-134, b + 14); c.quadraticCurveTo(0, a - 14, 138, d); c.strokeStyle = f; c.lineWidth = w; c.stroke(); } }
   // Reste der Hülle: Bahnen mit gezacktem Rand
   const bahn = (x0: number, x1: number, tief: number, f: string) => { const P: Pkt[] = [[x0, -100], [x1, -100]]; for (let i = 0; i <= 6; i++) P.push([x1 + ((x0 - x1) * i) / 6 + (r() - 0.5) * 6, tief + (r() - 0.5) * 30]); fuell(c, P, senk(c, -80, tief, f, 0.16, 0.26), 2.2); for (let i = 1; i < 3; i++) linie(c, [[x0 + ((x1 - x0) * i) / 3, -90], [x0 + ((x1 - x0) * i) / 3, tief - 22]], "rgba(70,46,26,0.4)", 1.6); };
-  bahn(-140, -100, 30, shade(H, -0.08)); bahn(-102, -70, 6, H); bahn(-70, -38, -36, "#B5553C"); bahn(34, 72, -8, H); bahn(72, 104, 24, "#B5553C"); bahn(104, 146, 40, H);
+  bahn(-140, -100, 30, shade(H, -0.08)); bahn(-102, -70, 6, H); bahn(-70, -38, -36, T.streifen); bahn(34, 72, -8, H); bahn(72, 104, 24, T.streifen); bahn(104, 146, 40, H);
   c.restore(); weich(c, huelle); c.strokeStyle = K; c.lineWidth = 3; c.stroke();
   c.strokeStyle = "rgba(255,240,206,0.65)"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-118, -20); c.quadraticCurveTo(-70, -66, -30, -70); c.stroke();
   for (let i = 0; i < 9; i++) niete(c, -132 + i * 4.2, 14 - i * 6.6, 1.8, "#D9D2C4");
   // Abgerissene Gondel
   c.save(); c.translate(-30, 52); c.rotate(0.12); kasten(c, -36, -12, 72, 26, senk(c, -12, 14, "#7A5238", 0.24, 0.3), 2.6); for (let i = 0; i < 3; i++) { kasten(c, -28 + i * 21, -7, 14, 11, i === 1 ? "#20160F" : "#7FB4BE", 2); if (i !== 1) linie(c, [[-26 + i * 21, 2], [-20 + i * 21, -5]], "rgba(255,255,255,0.6)", 2); } linie(c, [[-36, 8], [36, 8]], "#E0A43C", 2.6); c.restore();
   // Sandwehen davor
-  for (const [a, b, w, h] of [[-104, 60, 70, 20], [-10, 74, 104, 18], [92, 62, 74, 20], [-140, 40, 34, 16]] as const) { weich(c, klecks(a, b, w, h, r, 12, 0.14)); const g = c.createLinearGradient(0, b - h, 0, b + h); g.addColorStop(0, "#F3BC62"); g.addColorStop(0.5, "#DE9A40"); g.addColorStop(1, alpha("#C67C2A", 0)); c.fillStyle = g; c.fill(); c.strokeStyle = alpha("#FFE7AE", 0.7); c.lineWidth = 2; c.beginPath(); c.moveTo(a - w * 0.8, b - h * 0.4); c.quadraticCurveTo(a, b - h * 1.25, a + w * 0.8, b - h * 0.4); c.stroke(); }
+  for (const [a, b, w, h] of [[-104, 60, 70, 20], [-10, 74, 104, 18], [92, 62, 74, 20], [-140, 40, 34, 16]] as const) { weich(c, klecks(a, b, w, h, r, 12, 0.14)); const g = c.createLinearGradient(0, b - h, 0, b + h); g.addColorStop(0, T.wehe[0]); g.addColorStop(0.5, T.wehe[1]); g.addColorStop(1, alpha(T.wehe[2], 0)); c.fillStyle = g; c.fill(); c.strokeStyle = alpha("#FFE7AE", 0.7); c.lineWidth = 2; c.beginPath(); c.moveTo(a - w * 0.8, b - h * 0.4); c.quadraticCurveTo(a, b - h * 1.25, a + w * 0.8, b - h * 0.4); c.stroke(); }
   c.restore();
-  graesBueschel(c, x - 128, y + 84, 26, TROCKEN, r, 9); graesBueschel(c, x + 60, y + 92, 24, TROCKEN, r, 9); stein(c, x + 118, y + 80, 15, "#C27E40", r); stein(c, x + 10, y + 92, 10, "#B87438", r);
+  graesBueschel(c, x - 128 * g, y + 84 * g, 26, T.gras, r, 9); graesBueschel(c, x + 60 * g, y + 92 * g, 24, T.gras, r, 9); stein(c, x + 118 * g, y + 80 * g, 15, T.stein, r); stein(c, x + 10, y + 92 * g, 10, T.stein, r);
 }
 export { malePflanzen, oval, rund, zug };
 export type { Ctx };
