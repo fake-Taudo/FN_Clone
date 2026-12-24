@@ -109,32 +109,32 @@ Live-Ansicht: siehe Fortschrittsseite auf Render (Adresse in `README.md`). Masch
   - Hintergrund und bewegte Ebene laufen auf allen 20 Karten in jeder Regelphase fehlerfrei.
 
 <!-- karten-validierung:start -->
-### Kartenvalidierung (automatisch, 2026-12-15)
+### Kartenvalidierung (automatisch, 2026-12-24)
 
 Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze mit ≥ 12 Zellen Weg in Reichweite 4 · ≥ 6 Wasserplätze (Karten mit Wasser) · ≥ 2 Hindernisse auf starken Bauplätzen
 
 | Karte | Name | Weg (Zellen) | bebaubar | Bauplätze | Wasserplätze | Hindernisse auf starken Plätzen | Ergebnis |
 |---|---|---|---|---|---|---|---|
-| M01 | Wurzelpfad | 63.4 | 57.0 % | 42 | – | 4 | ✓ |
-| M02 | Lichtung der Setzlinge | 78.3 | 50.8 % | 50 | – | 3 | ✓ |
-| M03 | Hängebrücken-Schlucht | 64.7 | 56.7 % | 25 | 12 | 2 | ✓ |
-| M04 | Lianenwerk-Hof | 58.4 | 50.1 % | 34 | – | 3 | ✓ |
-| M05 | Regenwald-Terrassen | 89.8 | 51.0 % | 47 | – | 4 | ✓ |
-| M06 | Algen-Lagune | 58.6 | 55.7 % | 33 | 71 | 2 | ✓ |
-| M07 | Tempel der Kabel | 80.2 | 43.6 % | 48 | – | 4 | ✓ |
-| M08 | Vulkanwerk | 72.1 | 48.6 % | 46 | – | 3 | ✓ |
-| M09 | Nebelmoor | 67.4 | 54.9 % | 29 | 21 | 2 | ✓ |
-| M10 | Zahnradstadt | 79.0 | 50.3 % | 57 | – | 3 | ✓ |
-| M11 | Schneegipfel-Observatorium | 67.2 | 50.1 % | 30 | – | 2 | ✓ |
-| M12 | Wüstenrelikt | 70.1 | 53.7 % | 41 | 6 | 4 | ✓ |
-| M13 | Orbit-Dock | 85.8 | 49.7 % | 30 | – | 3 | ✓ |
-| M14 | Kristallhöhlen | 66.5 | 54.6 % | 43 | – | 3 | ✓ |
-| M15 | Mangroven-Delta | 75.9 | 48.3 % | 46 | 31 | 2 | ✓ |
-| M16 | Nachtmarkt der Lichter | 91.3 | 43.8 % | 82 | – | 2 | ✓ |
-| M17 | Schrottfriedhof | 90.6 | 43.6 % | 60 | – | 5 | ✓ |
-| M18 | Kronendach-Netzwerk | 91.3 | 40.8 % | 70 | – | 2 | ✓ |
-| M19 | Sturmklippen-Leuchtturm | 91.3 | 45.3 % | 67 | 24 | 2 | ✓ |
-| M20 | Das Grauwerk-Hauptwerk | 101.0 | 39.9 % | 67 | – | 3 | ✓ |
+| M01 | Steinweg-Wiese | 91.2 | 48.9 % | 62 | – | 2 | ✓ |
+| M02 | Riesenstumpf | 90.2 | 40.5 % | 48 | – | 3 | ✓ |
+| M03 | Bachlauf | 104.6 | 39.4 % | 79 | 17 | 3 | ✓ |
+| M04 | Kaktusstadt | 96.9 | 31.7 % | 47 | 1 | 3 | ✓ |
+| M05 | Regenwald-Terrassen | 89.8 | 42.8 % | 42 | – | 4 | ✓ |
+| M06 | Algen-Lagune | 58.6 | 40.8 % | 28 | 64 | 2 | ✓ |
+| M07 | Tempel der Kabel | 81.1 | 42.2 % | 45 | – | 3 | ✓ |
+| M08 | Vulkanwerk | 72.1 | 47.0 % | 45 | – | 3 | ✓ |
+| M09 | Mondsee | 80.0 | 32.9 % | 54 | 17 | 2 | ✓ |
+| M10 | Zahnradstadt | 79.0 | 46.5 % | 53 | – | 3 | ✓ |
+| M11 | Schneegipfel-Observatorium | 67.2 | 50.1 % | 31 | – | 2 | ✓ |
+| M12 | Wüstenstraße | 69.9 | 49.0 % | 47 | 8 | 4 | ✓ |
+| M13 | Orbit-Dock | 85.8 | 49.4 % | 29 | – | 3 | ✓ |
+| M14 | Kristallhöhlen | 66.5 | 50.2 % | 43 | – | 3 | ✓ |
+| M15 | Mangroven-Delta | 75.9 | 35.5 % | 38 | 26 | 3 | ✓ |
+| M16 | Nachtmarkt der Lichter | 91.3 | 40.1 % | 68 | – | 2 | ✓ |
+| M17 | Schrottfriedhof | 90.6 | 41.9 % | 59 | – | 5 | ✓ |
+| M18 | Kronendach-Netzwerk | 91.3 | 36.9 % | 70 | – | 3 | ✓ |
+| M19 | Sturmklippen-Leuchtturm | 91.3 | 39.7 % | 58 | 22 | 2 | ✓ |
+| M20 | Das Grauwerk-Hauptwerk | 101.0 | 36.2 % | 54 | – | 3 | ✓ |
 <!-- karten-validierung:ende -->
 
 ## Phase 5 · Oberfläche (fertig)
@@ -444,8 +444,10 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`.
 - [x] Platz für Impressum und Datenschutz, Betreiber-Variablen wirken: Test (Betreiberfelder), UI (Info-Bildschirm).
 
-## Neuer Karten-Look (Entwurf, wartet auf Rückmeldung)
+## Neuer Karten-Look (alle 20 Karten, wartet auf Freigabe zum Veröffentlichen)
 
 - 2026-12-24: Vier Beispielkarten im neuen, gemalten Stil: M01 Steinweg-Wiese, M02 Riesenstumpf, M04 Kaktusstadt, M09 Mondsee. Dazu neuer Herzbaum und Pfeile an Eingang und Ziel auf allen Karten.
-- Die Namen und Strecken dieser vier Karten weiter oben (Phase 4) sind damit überholt.
-- Offen: die übrigen 16 Karten, sobald die Beispiele freigegeben sind.
+- 2026-12-24: Nach der Zusage „genauso“ auch die übrigen 16 Karten. Umbenannt sind M03 Bachlauf (vorher Hängebrücken-Schlucht) und M12 Wüstenstraße (vorher Wüstenrelikt). Alle anderen behalten ihr Thema.
+- Jede Karte hat eine eigene Szene in `packages/client/src/render/map/szene/` mit großem Blickfang, eigenen Hindernissen und zwei bis vier ruhigen Bewegungen.
+- Der alte Kartenlook ist entfernt: Boden-, Weg-, Deko- und Hinderniszeichner und die alten Kartenbeschreibungen in `tools/mapgen`.
+- Namen, Strecken und Darstellung weiter oben (Phase 4) sind damit überholt.

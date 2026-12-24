@@ -243,7 +243,7 @@ Außerdem:
 
 ## 2026-12-15 · Phase 4: Kartendarstellung
 
-- Die Farben kommen aus der Palette jeder Karte. `render/map/look.ts` legt je Stil nur fest, wie gezeichnet wird: Bodenart, Wegoberfläche, Randabdunklung, Lichttupfer, Nacht.
+- (Überholt seit „Gemalte Karten“.) Die Farben kommen aus der Palette jeder Karte. `render/map/look.ts` legt je Stil nur fest, wie gezeichnet wird: Bodenart, Wegoberfläche, Randabdunklung, Lichttupfer, Nacht.
 - Statischer Hintergrund (einmal je Größe und Hindernisstand gezeichnet): Boden, Wasser, Sperrflächen, Wege, Abschnitte, Platten, Weichen, Spawn-Tore, Portalrahmen, flache Deko, Hindernisse.
 - Hohe Deko mit Kollision (Bäume, Masten, Stände, Laternen …) wird als Figur nach y sortiert gezeichnet, damit Türme und Rostlinge dahinter verschwinden können.
 - Nacht und Höhle: Der dunkle Schleier mit Lichtlöchern ist in den Hintergrund eingebacken. Figuren, Geschosse und Reichweitenkreise liegen darüber und bleiben hell (10.3, M14). Das ist günstiger als eine Lichtmaske pro Bild.
@@ -863,3 +863,14 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Abstand zum Ufer:** Auf den gemalten Karten halten Türme und Boote 0,3 Zellen Abstand zur Wasserkante. Sonst stünden Affen mit den Füßen im See. Die alten Karten rechnen unverändert (Vergleich: 7 von 8 Partien, die Spur auf M19 und die Koop-Partie bitgleich; neu sind nur M01 und M04).
 - **Prüfwerkzeuge:** Die Zeichenfläche ist größer als das Spielfeld. Wo das Feld liegt, steht in `data-feld` der oberen Ebene; `cellToClient` rechnet damit.
 - **Feste Messstrecken:** Die Turmkraft für die Bots wird nicht mehr auf den Spielkarten M01/M06 gemessen, sondern auf deren Stand vom 24.12.2026 (`tools/balance/messstrecken/`). Die neue Strecke von M01 hatte sonst die Käufe der Bots auf allen Karten verschoben, auch auf unveränderten.
+
+## Gemalte Karten (die übrigen 16)
+
+- **Themen:** M03 ist jetzt ein Bachlauf in der Wiese, M12 eine Wüstenstraße. Alle anderen Karten behalten Thema und Namen und sind im neuen Stil gemalt.
+- **Strecken:** 13 der 16 Karten behalten ihre Strecke genau. Neu verlegt sind M03 (Schleifen am Bach) und M12 (Straße um zwei Wasserlöcher). Auf M07 endet der Weg etwas tiefer, damit Tempel und Herzbaum nebeneinander Platz haben. Überall neu sind dagegen Sperrflächen, Hindernisse und Deko.
+- **Eine Szene je Karte:** 20 Karten, 20 Stile. `SZENEN` ist vollständig, einen Ersatz für Karten ohne Szene gibt es nicht mehr. Eine neue Karte braucht eine eigene Szene, das prüft TypeScript.
+- **Alter Kartenlook gelöscht:** `decoArt.ts`, `ground.ts`, `obstacleArt.ts`, `rand.ts`, `look.ts`, die Rahmen-Ebene im Renderer und die Stile „dorf“ und „moor“.
+- **Dunkle Karten** (Mondsee, Kristallhöhlen, Nachtmarkt) sind deutlich heller als vorher und bleiben trotzdem Nacht oder Höhle. Es gibt keinen dunklen Schleier mehr, das Licht ist in die Szene gemalt.
+- **Eingänge:** Ballons kommen auf jeder Karte hinter etwas hervor: Blattwerk, Felsen, Häuser, Schrott oder Technik.
+- **Große Deko** darf bis Größe 8 gehen (vorher 4), weil Blickfänge wie Wrack oder Pagode sonst nicht in die Kartendaten passen.
+- **Schwierigkeit nachgemessen** (Bot A, 240 Partien): Leicht gewinnt er fast immer, Mittel 65 %, 60 % und 30 % auf den Klassen Mittel, Fortgeschritten und Experte (Ziel 65, 50 und 30). M11 und M13 gewinnt er auf Mittel seltener als vorher. Der Grund ist seine Bauweise: Er eröffnet anders, weil mehr Plätze frei sind. Alle 378 Bauzüge aus vier Partien der alten Karten (zwei je Karte, drei davon gewonnen) sind auf den neuen genauso möglich. Deshalb wurde nichts nachgeregelt.

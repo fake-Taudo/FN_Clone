@@ -48,8 +48,8 @@
    {
     "mode": "leicht",
     "cls": "mittel",
-    "basis": 90,
-    "ohne": 90,
+    "basis": 100,
+    "ohne": 100,
     "a": 90,
     "d": 80,
     "aD": 90,
@@ -59,8 +59,8 @@
    {
     "mode": "leicht",
     "cls": "fortgeschritten",
-    "basis": 90,
-    "ohne": 90,
+    "basis": 100,
+    "ohne": 100,
     "a": 95,
     "d": 80,
     "aD": 95,
@@ -92,8 +92,8 @@
    {
     "mode": "mittel",
     "cls": "mittel",
-    "basis": 70,
-    "ohne": 70,
+    "basis": 65,
+    "ohne": 65,
     "a": 70,
     "d": 50,
     "aD": 70,
@@ -103,8 +103,8 @@
    {
     "mode": "mittel",
     "cls": "fortgeschritten",
-    "basis": 75,
-    "ohne": 75,
+    "basis": 60,
+    "ohne": 60,
     "a": 70,
     "d": 30,
     "aD": 70,
@@ -114,8 +114,8 @@
    {
     "mode": "mittel",
     "cls": "experte",
-    "basis": 35,
-    "ohne": 35,
+    "basis": 30,
+    "ohne": 30,
     "a": 50,
     "d": 55,
     "aD": 50,
@@ -136,8 +136,8 @@
    {
     "mode": "schwer",
     "cls": "mittel",
-    "basis": 45,
-    "ohne": 45,
+    "basis": 55,
+    "ohne": 55,
     "a": 40,
     "d": 20,
     "aD": 40,
@@ -147,8 +147,8 @@
    {
     "mode": "schwer",
     "cls": "fortgeschritten",
-    "basis": 25,
-    "ohne": 25,
+    "basis": 20,
+    "ohne": 20,
     "a": 25,
     "d": 0,
     "aD": 25,
@@ -158,8 +158,8 @@
    {
     "mode": "schwer",
     "cls": "experte",
-    "basis": 10,
-    "ohne": 10,
+    "basis": 15,
+    "ohne": 15,
     "a": 10,
     "d": 5,
     "aD": 10,
@@ -167,8 +167,8 @@
     "nD": 20
    }
   ],
-  "plusA": 10.161143294027708,
-  "plusD": 2.7095143055723803,
+  "plusA": 9.221974134642718,
+  "plusD": 1.7518619356550413,
   "drei": [],
   "dritteAb": 99,
   "dGegenA": {
@@ -192,12 +192,12 @@
   {
    "nr": 3,
    "stand": "begründet",
-   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (70 statt 70 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Mittel +0, Leicht/Fortgeschritten +5, Leicht/Experte −10, Mittel/Anfänger +5, Mittel/Fortgeschritten −5, Mittel/Experte +15, Schwer/Mittel −5. Bot D „Farmer“ gewinnt 48 %, Bot A in denselben 240 Partien 64 % (nur D gewinnt 12-mal, nur A 51-mal)."
+   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +5 Punkte (70 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Experte −10, Mittel/Anfänger +5, Mittel/Fortgeschritten +10, Mittel/Experte +20, Schwer/Mittel −15. Bot D „Farmer“ gewinnt 48 %, Bot A in denselben 240 Partien 64 % (nur D gewinnt 12-mal, nur A 51-mal)."
   },
   {
    "nr": 4,
    "stand": "erfüllt",
-   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +10 %, Bot D +3 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
+   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +2 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
   },
   {
    "nr": 5,
