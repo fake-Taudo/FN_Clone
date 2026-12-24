@@ -82,7 +82,8 @@
     "kerneBonus",
     "art",
     "zweitArt",
-    "zoneArt"
+    "zoneArt",
+    "typ"
    ]
   },
   "effekt": {
@@ -307,7 +308,11 @@
       "minen",
       "drohnen",
       "aura",
-      "keiner"
+      "keiner",
+      "rundum",
+      "flieger",
+      "tiere",
+      "sauger"
      ]
     },
     "trifft": {
@@ -528,7 +533,8 @@
     "platzierung": {
      "enum": [
       "land",
-      "wasser"
+      "wasser",
+      "beides"
      ]
     },
     "angriff": {
@@ -744,7 +750,9 @@
     "enthuellen",
     "aurasperre",
     "sprungsperre",
-    "spore"
+    "spore",
+    "reinigen",
+    "vergolden"
    ]
   },
   "statusMap": {

@@ -1,7 +1,7 @@
 // Baukasten der Turm-Figuren. Eine Figur besteht aus Teilen mit Drehpunkten: Die Karte zeigt alle Teile in Ruhelage,
 // das Spielfeld (feldfigur.ts) bewegt sie einzeln. Maße: Rahmen "-12 -22 356 364", Boden bei y = 326, Mitte bei x = 155,
 // Blick nach rechts. Stil: braunes Fell, orangebraunes Gesicht, große weiße Augen, blockige Brauen, dicke Kontur.
-import { KONTUR, KONTUR_KALT, dunkler, glied, heller, kennung, kreis, mische, platte, teil } from "../stil";
+import { KONTUR, KONTUR_KALT, dunkler, funkel, glanz, glied, heller, kennung, kreis, mische, platte, teil, zahnkranz } from "../stil";
 
 /** Ein bewegliches Teil. `um` ist der Drehpunkt, `an` das Teil, an dem es hängt. */
 export interface Teil { id: string; svg: string; um?: [number, number]; an?: string }
@@ -35,6 +35,8 @@ export interface KopfOpt {
   fell?: string; hell?: string; miene?: Miene; dreh?: number; schopf?: boolean; ohren?: boolean;
   /** Hinter dem Schädel, auf dem Schädel hinter dem Gesicht, über allem. */
   hinten?: string; haube?: string; vorn?: string;
+  /** Auf dem Gesicht, hinter den Augen (Augenmaske, Tuch, Bemalung). */
+  gesicht?: string;
   /** Statt der gemalten Augen (Brille, Visier, Leuchtaugen). */
   augen?: string; braue?: string | null; mund?: boolean; pupille?: string;
 }
@@ -74,7 +76,7 @@ export function kopf(o: KopfOpt = {}): string {
   return `<g transform="rotate(${o.dreh ?? 0})">${o.hinten ?? ""}${o.ohren === false ? "" : ohr(92, 16, 23, fell, hell) + ohr(-92, 18, 27, fell, hell)}${o.schopf === false ? "" : schopfform(fell)}`
     + teil(SCHAEDEL, fell, { s: 11, h: 4.5 }) + (o.haube ?? "")
     + `<path d="${MASKE}" fill="${hell}"/><path d="M-54 22C-60 52-28 74 12 75C52 74 76 54 70 26C60 50 34 60 8 58C-20 57-44 44-54 22Z" fill="${dunkler(hell, 0.16)}"/>`
-    + (o.augen ?? auge(-22, -5, 27, 32, m, true, dunkler(hell, 0.1), o.pupille ?? PUPILLE) + auge(45, -6, 25, 31, m, false, dunkler(hell, 0.1), o.pupille ?? PUPILLE)
+    + (o.gesicht ?? "") + (o.augen ?? auge(-22, -5, 27, 32, m, true, dunkler(hell, 0.1), o.pupille ?? PUPILLE) + auge(45, -6, 25, 31, m, false, dunkler(hell, 0.1), o.pupille ?? PUPILLE)
       + (br === null ? "" : braue(-28, hoch, w, br) + braue(50, m === "keck" ? hoch + 8 : hoch - 1, -w, br, 23)))
     + `<path d="M8 31h.1M20 31h.1" stroke="${mische(hell, KONTUR, 0.8)}" stroke-width="6"/>` + (o.mund === false ? "" : MUND[m]) + (o.vorn ?? "") + `</g>`;
 }
@@ -100,7 +102,7 @@ export const schwanz = (fell = FELL, wickel: string | null = "#6CBF2E"): string 
   return glied(d, fell, 14) + (wickel ? strich("M37 262C31 242 42 228 54 231", 29, KONTUR) + strich("M37 262C31 242 42 228 54 231", 17, wickel) + strich("M34 254l14-5M38 242l12 5", 4, dunkler(wickel)) : "");
 };
 /** Zwei stehende Beine mit Füßen. */
-export const beine = (fell = FELL, hell = HELL): string => arm("M130 280C122 296 116 304 112 312", fell, 23) + fuss(106, 316) + arm("M172 280C180 296 186 304 190 312", fell, 23) + fuss(190, 316);
+export const beine = (fell = FELL, hell = HELL): string => arm("M130 280C122 296 116 304 112 312", fell, 23) + fuss(106, 316, 0, hell) + arm("M172 280C180 296 186 304 190 312", fell, 23) + fuss(190, 316, 0, hell);
 /** Hautfarbene und Fell-Teile in Anzugfarbe: beide Beine mit Stiefeln. */
 export const stiefelbeine = (anzug: string, stiefel: string): string => glied("M130 280C122 296 116 302 112 308", anzug, 24) + schuh(108, 314, stiefel) + glied("M172 280C180 296 186 302 190 308", anzug, 24) + schuh(190, 314, stiefel);
 export const schuh = (x: number, y: number, farbe: string): string => g(`translate(${x} ${y})`, teil("M-19-16H9L12-8C26-8 36 0 36 12H-19C-22 2-22-8-19-16Z", farbe, { s: 5, h: 3, k: 6, innen: strich("M-24-8H16", 5, heller(farbe, 0.3)) }));
@@ -124,7 +126,7 @@ export function wurfpfeil(o: { spitze?: string; flosse?: string; rumpf?: string;
     + teil("M-30 0C-26-13-6-17 16-10L18 0L16 10C-6 17-26 13-30 0Z", r, { ...kalt, s: 5, h: 3, k: 6, innen: strich("M-14-16V16M0-16V16", 3, dunkler(r, 0.4)) })
     + teil("M15-10L46 0L15 10Q20 0 15-10Z", o.spitze ?? "#C9D2E2", { ...kalt, s: 4, h: 3, k: 6 }));
 }
-export { KONTUR, KONTUR_KALT, dunkler, glied, heller, kreis, mische, platte, teil };
+export { KONTUR, KONTUR_KALT, dunkler, funkel, glanz, glied, heller, kreis, mische, platte, teil, zahnkranz };
 
 // ---------- Bewegungen ----------
 

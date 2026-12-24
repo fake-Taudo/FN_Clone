@@ -1,11 +1,17 @@
 // Verzeichnis der Turm-Figuren aus beweglichen Teilen (bau.ts). Hier steht, welche Türme schon umgestellt sind.
 import type { Figur, Stufen, Takt } from "./bau";
 import { wurfpfeilaffe } from "./t01";
+import { reissnagelwerfer } from "./t02";
+import { bumerangaffe } from "./t03";
 import { superaffe } from "./t06";
 import { nagelfabrik } from "./t12";
+import { eisaffe } from "./t15";
+import { klebstoffschuetze } from "./t18";
+import { desperado } from "./t20";
+import { bombenwerfer } from "./t21";
 import { affenuboot } from "./t27";
 
-export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T06: superaffe, T12: nagelfabrik, T27: affenuboot };
+export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T02: reissnagelwerfer, T03: bumerangaffe, T06: superaffe, T12: nagelfabrik, T15: eisaffe, T18: klebstoffschuetze, T20: desperado, T21: bombenwerfer, T27: affenuboot };
 export const hatFigur = (id: string): boolean => id in FIGUREN_NEU;
 /** Haltung auf Karten und im Upgrade-Baum: ausgeholt und bereit zum Schuss. */
 const BEREIT: Takt = { t: 0, alter: 9, ziel: -6, takt: 1, nr: 0, wach: 1, ruhig: true, aktiv: 0, tauch: 0 };

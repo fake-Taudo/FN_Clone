@@ -101,7 +101,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.hitFlash > 0) e.hitFlash -= dt;
   if (e.portalT > 0) e.portalT -= dt;
   if (e.immuneFxT > 0) e.immuneFxT -= dt;
-  if (e.markT > 0) e.markT -= dt;
+  if (e.markT > 0) { e.markT -= dt; if (e.markT <= 0) { e.markBonus = 1; e.markGeld = 0; } }
   if (e.fieldMarkT > 0) e.fieldMarkT -= dt;
   if (e.slowT > 0) e.slowT -= dt;
   if (e.revealT > 0) e.revealT -= dt;
@@ -109,7 +109,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.hackT > 0) { e.hackT -= dt; if (e.hackT <= 0) { e.hackBonus = 0; e.hackDrainIv = 0; e.hackRemote = 0; } }
   if (e.cloudSeen < 99) e.cloudSeen += dt;
   if (e.weakT > 0) e.weakT -= dt;
-  if (e.stickyT > 0) { e.stickyT -= dt; if (e.stickyT <= 0) { e.stickyPct = 0; e.stickyUndamp = false; e.stickySeal = false; } }
+  if (e.stickyT > 0) { e.stickyT -= dt; if (e.stickyT <= 0) { e.stickyPct = 0; e.stickyUndamp = false; e.stickySeal = false; e.stickyDmg = 0; e.stickyTief = false; } }
   if (e.thawT > 0) e.thawT -= dt;
   if (e.rootThaw > 0) e.rootThaw -= dt;
   if (e.haltT > 0) e.haltT -= dt;
@@ -124,7 +124,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.invulnT > 0) e.invulnT -= dt;
   if (e.kokonT > 0) { e.kokonT -= dt; if (e.kokonT <= 0) e.immunOverride = null; }
   if (e.airT > 0) e.airT -= dt;
-  if (e.freezeT > 0) { e.freezeT -= dt; if (e.freezeT <= 0) e.thawT = 2; }
+  if (e.freezeT > 0) { e.freezeT -= dt; if (e.freezeT <= 0) { e.thawT = 2; if (e.frostNachT > 0) { e.slowPct = Math.max(e.slowT > 0 ? e.slowPct : 0, e.frostNach); e.slowT = Math.max(e.slowT, e.frostNachT); e.frostNachT = 0; } } }
   if (e.rootT > 0) { e.rootT -= dt; if (e.rootT <= 0) e.rootThaw = 2; }
   for (let k = 0; k < 3; k++) if (e.acidT[k] > 0) e.acidT[k] -= dt;
   if (e.regen) {
@@ -151,6 +151,14 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
       if (!e.alive) return;
     }
   } else { e.burnTick = 0; e.burnSpread = 0; }
+  if (e.stickyDmg > 0 && e.stickyT > 0) {
+    e.stickyTick -= dt;
+    if (e.stickyTick <= 0) {
+      e.stickyTick += e.stickyIv;
+      hit(g, e, e.stickyDmg, "saeure", srcOf(g, e.stickyOwner, e.stickyTower, null), { dot: true, alles: true });
+      if (!e.alive) return;
+    }
+  }
   if (e.rootDmg > 0 && e.rootT > 0) {
     e.rootTick -= dt;
     if (e.rootTick <= 0) {
@@ -218,7 +226,8 @@ export function spawnChildren(g: Game, e: Enemy): Enemy[] {
   const inherit = {
     slowPct: e.slowPct, slowT: e.slowT / 2, markT: e.markT / 2, burnT: e.burnT / 2, burnIv: e.burnIv, burnDmg: e.burnDmg, burnOwner: e.burnOwner, burnTower: e.burnTower,
     acid: e.acidT.map((x) => x / 2), acidBonus: e.acidBonus, acidOwner: e.acidOwner, acidTower: e.acidTower, hackT: e.hackT / 2, hackBonus: e.hackBonus,
-    stickyT: e.stickyT / 2, stickySlow: e.stickySlow, weakT: e.weakT / 2, weakPct: e.weakPct, freezeT: e.freezeT / 2, rootT: e.rootT / 2, revealT: e.revealT / 2,
+    stickyT: e.stickyTief ? e.stickyT : e.stickyT / 2, stickySlow: e.stickySlow, stickyDmg: e.stickyDmg, stickyIv: e.stickyIv, stickyTick: e.stickyTick, stickyTief: e.stickyTief, stickyOwner: e.stickyOwner, stickyTower: e.stickyTower, stickyPct: e.stickyTief ? e.stickyPct : 0,
+    frostNach: e.frostNach, frostNachT: e.frostNachT, frostTower: e.frostTower, markBonus: e.markBonus, markGeld: e.markGeld, haltT: e.haltT / 2, haltCd: e.haltCd, weakT: e.weakT / 2, weakPct: e.weakPct, freezeT: e.freezeT / 2, rootT: e.rootT / 2, revealT: e.revealT / 2,
     burnTick: e.burnTick, thawT: e.thawT, rootThaw: e.rootThaw, rustT: e.rustT,
   };
   const fan = def.abilities.some((a) => a.typ === "faecher");
@@ -241,6 +250,9 @@ export function spawnChildren(g: Game, e: Enemy): Enemy[] {
       for (let s = 0; s < 3; s++) ch.acidT[s] = inherit.acid[s];
       ch.acidBonus = inherit.acidBonus; ch.acidOwner = inherit.acidOwner; ch.acidTower = inherit.acidTower;
       ch.hackT = inherit.hackT; ch.hackBonus = inherit.hackBonus; ch.stickyT = inherit.stickyT; ch.stickySlow = inherit.stickySlow;
+      ch.stickyDmg = inherit.stickyDmg; ch.stickyIv = inherit.stickyIv; ch.stickyTick = inherit.stickyTick; ch.stickyTief = inherit.stickyTief; ch.stickyOwner = inherit.stickyOwner; ch.stickyTower = inherit.stickyTower; ch.stickyPct = Math.max(ch.stickyPct, inherit.stickyPct);
+      ch.frostNach = inherit.frostNach; ch.frostNachT = inherit.frostNachT; ch.frostTower = inherit.frostTower;
+      if (inherit.markT > 0) { ch.markBonus = inherit.markBonus; ch.markGeld = inherit.markGeld; }
       ch.weakT = inherit.weakT; ch.weakPct = inherit.weakPct; ch.freezeT = inherit.freezeT; ch.rootT = inherit.rootT; ch.revealT = inherit.revealT;
       ch.burnTick = inherit.burnTick; ch.thawT = inherit.thawT; ch.rootThaw = inherit.rootThaw; ch.rustT = inherit.rustT;
       ch.hitFlash = 0.08;

@@ -1,6 +1,7 @@
 // Aktive Fähigkeiten (5.8 und 9.2): freigeschaltet ab Stufe 4, Hauptpfad färbt sie (B: Abklingzeit −20 %, C: Dauer bzw. Radius +25 %).
 import { erstschlag, nagelsturm, turmWerte, vernichtung, verwandle } from "./besonderes";
 import { applyStatuses, strike, type HitSrc } from "./combat";
+import { feuere, kopfgeld } from "./waffen";
 import { applyMapBonus } from "./mapFx";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
@@ -56,12 +57,16 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
       const st = statusMap(w);
       const dmg = Number(w.schaden ?? 0);
       const art = (w.art as DamageType) || t.s.art;
-      g.events.push({ k: "blast", tower: t.id, x: cx, y: cy, r, art });
-      for (const e of g.queryCircle(cx, cy, r, [])) {
-        if (w.nurBoden && e.offGround) continue;
-        if (dmg > 0) strike(g, e, dmg, art, src, { area: true, noStatus: true });
-        if (e.alive && st.size) applyStatuses(g, e, st, src);
-      }
+      // Mit „wellen“ rollt die Wirkung mehrmals über das Feld
+      for (let k = 0; k < Number(w.wellen ?? 1); k++) g.schedule(k * Number(w.abstand ?? 1), () => {
+        if (k && g.phase !== "kampf") return;
+        g.events.push({ k: "blast", tower: t.id, x: cx, y: cy, r, art });
+        for (const e of g.queryCircle(cx, cy, r, [])) {
+          if (w.nurBoden && e.offGround) continue;
+          if (dmg > 0) strike(g, e, dmg, art, src, { area: true, noStatus: true, alles: !!w.alles });
+          if (e.alive && st.size) applyStatuses(g, e, st, src);
+        }
+      });
       break;
     }
     case "einschlaege": {
@@ -99,9 +104,10 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
     case "naechsterSchuss":
       t.nextShot = Number(w.schaden ?? 1);
       break;
+    case "kopfgeld": kopfgeld(g, t, w); break;
     case "kranz": {
       const n = Number(w.anzahl ?? 12), salven = Math.max(1, Number(w.salven ?? 1)), dur = Number(w.dauer ?? 0);
-      for (let i = 0; i < salven; i++) g.schedule(salven > 1 ? (dur * i) / salven : 0, () => { const tt = g.towerById(t.id); if (tt) ring(g, tt, n, PK.gerade); });
+      for (let i = 0; i < salven; i++) g.schedule(salven > 1 ? (dur * i) / salven : 0, () => { const tt = g.towerById(t.id); if (!tt) return; if (w.waffe) feuere(g, tt, { typ: "rundum", anzahl: n, immer: true, ...(w.waffe as W) }); else ring(g, tt, n, PK.gerade); });
       break;
     }
     case "kreisel": {

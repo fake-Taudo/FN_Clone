@@ -531,7 +531,12 @@ export class GameSession implements SceneState {
       }
       case "zap": case "arcs": {
         const pts = ev.pts.map((v) => v * CELL);
-        if (ev.k === "zap") { const t = this.towerById.get(ev.tower); if (t) { pts.unshift(t.x * CELL, t.y * CELL - 24); } }
+        const von = ev.k === "zap" ? this.towerById.get(ev.tower) : undefined, mund = von && R.figuren.mund(von);
+        if (mund) {
+          pts.unshift(mund[0], mund[1] + 12);
+          // Kugel: gerade Leuchtspur vom Lauf zum Ziel
+          if (ev.art === "stich" || ev.art === "wucht") { const st = Math.max(von.levels.A, von.levels.B, von.levels.C); fx.bolt(pts, st >= 5 ? "#FFC531" : "#FFE9A8", 0.14, 2.4 + Math.max(0, st - 2) * 0.9, 0); break; }
+        } else if (von) pts.unshift(von.x * CELL, von.y * CELL - 24);
         fx.bolt(pts, ART_COLOR[ev.art] || "#4CC9F0", ev.k === "zap" ? 0.16 : 0.12, ev.k === "zap" ? 3.5 : 2.4, ev.k === "zap" ? 1 : 0.6);
         break;
       }
@@ -539,7 +544,7 @@ export class GameSession implements SceneState {
         const t = this.towerById.get(ev.tower);
         if (ev.r >= 90) { R.shake(5, 0.35); if (t) fx.ring(t.x * CELL, t.y * CELL, ART_COLOR[ev.art] || "#fff", 40 * CELL, 0.6, 10); break; }
         const px = ev.x ?? t?.x, py = ev.y ?? t?.y;
-        if (px !== undefined && py !== undefined) fx.ring(px * CELL, py * CELL, ART_COLOR[ev.art] || "#fff", ev.r * CELL * 2, 0.32, 6);
+        if (px !== undefined && py !== undefined) fx.welle(px * CELL, py * CELL, ev.r * CELL, ev.art, ART_COLOR[ev.art] || "#fff", ev.x === undefined && !!t && hatFigur(t.typ));
         break;
       }
       case "boom": fx.burst(ev.x * CELL, ev.y * CELL, ev.r, ev.art, ART_COLOR[ev.art] || "#FFB703"); break;

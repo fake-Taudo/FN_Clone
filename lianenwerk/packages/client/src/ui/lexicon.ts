@@ -159,7 +159,7 @@ export const STATUS_ICON: Record<StatusId, [icon: string, color: string]> = {
   wurzel: ["natur", "#8BD450"], hack: ["energie", "#4CC9F0"], mark: ["stern", "#FFC93C"], klebrig: ["gedaempft", "#E9C46A"],
   schwach: ["immun", "#FF8FA3"], halt: ["pause", "#CDB4DB"], rueckstoss: ["wucht", "#F4A261"], zurueck: ["zurueck", "#A0C4FF"],
   rueckwaerts: ["neustart", "#BDB2FF"], enthuellen: ["getarnt", "#FFD6A5"], aurasperre: ["schloss", "#D0D1FF"],
-  sprungsperre: ["schloss", "#CAFFBF"], spore: ["natur", "#C7F9CC"],
+  sprungsperre: ["schloss", "#CAFFBF"], reinigen: ["getarnt", "#A8E6CF"], vergolden: ["stern", "#FFD23F"], spore: ["natur", "#C7F9CC"],
 };
 
 export const STATUS_IDS = Object.keys(STATUS_INFO) as StatusId[];

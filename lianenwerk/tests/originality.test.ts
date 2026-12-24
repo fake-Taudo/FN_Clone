@@ -36,8 +36,8 @@ const FREMD = [
  * Namen der Türme und Upgrades gibt seit dem 24.12.2026 der Auftrag vor („Alle Namen wie im Video“, DECISIONS.md).
  * Erlaubt sind sie nur in den Turmdaten; Ballons, Karten, Helden und alle übrigen Texte bleiben eigene.
  */
-const TURMNAMEN = ["Wurfpfeilaffe", "Superaffe", "Anti-Bloon", "MOAB-SCHREDDER", "Affen-U-Boot", "Nagelfabrik"];
 const TURMDATEN = ["data/towers.json", "data/abilities.json"];
+const TURMNAMEN = (JSON.parse(readFileSync(join(ROOT, TURMDATEN[0]), "utf8")).tuerme as { name: string }[]).map((t) => t.name).concat("MOAB", "Bloon").map((n) => new RegExp(n, "gi"));
 
 function norm(s: string): string {
   return s.toLowerCase().replace(/[‐-―_\s]+/g, " ");

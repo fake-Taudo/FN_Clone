@@ -265,7 +265,7 @@ export function turmKurzinfo(def: TowerDef, preis: number): HTMLElement[] {
     : [
       zeile("reichweite", T.reichweite, de(def.reichweite)),
       a.schaden > 0 ? zeile(a.art, DMG_NAME[a.art] || a.art, `${de(a.schaden)} × ${fill(T.proSekunde, { n: de(a.rate) })}`) : null,
-      zeile(def.platzierung === "wasser" ? "wasser" : "land", def.platzierung === "wasser" ? T.nurWasser : T.nurLand),
+      zeile(def.platzierung === "land" ? "land" : "wasser", def.platzierung === "wasser" ? T.nurWasser : def.platzierung === "beides" ? T.landUndWasser : T.nurLand),
       greift ? zeile("flieger", a.trifft.includes("luft") ? T.trifftFlieger : T.trifftKeineFlieger, "", a.trifft.includes("luft") ? "ja" : "nein") : null,
       greift ? zeile("getarnt", flaeche ? T.trifftGetarnte : a.erkennung ? T.siehtGetarnte : T.siehtKeineGetarnten, "", flaeche || a.erkennung ? "ja" : "nein") : null,
     ];

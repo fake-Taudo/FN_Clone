@@ -61,7 +61,7 @@ describe("Texte", () => {
     const tw = readAll().towers.tuerme as TowerDef[];
     const by = (id: string) => tw.find((t) => t.id === id)!;
     const z = { A: 0, B: 0, C: 0 };
-    expect(statDiff(by("T02"), z, { ...z, B: 1 }).map((r) => r.label)).toContain("Bremsen");
+    expect(statDiff(by("T15"), { ...z, A: 3 }, { ...z, A: 4 }).map((r) => r.label)).toContain("Bremsen");
     expect(statDiff(by("T01"), { ...z, A: 4 }, { ...z, A: 5 }).map((r) => r.label)).toEqual(expect.arrayContaining(["Schaden", "Teilkugeln"]));
     expect(statDiff(by("T10"), z, { ...z, B: 1 }).some((r) => r.key.startsWith("buff."))).toBe(true);
     expect(statDiff(by("T13"), { ...z, A: 4 }, { ...z, A: 5 }).some((r) => r.key === "bonus.boss" && r.nachher === "×1,5")).toBe(true);

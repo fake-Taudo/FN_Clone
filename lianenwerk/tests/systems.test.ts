@@ -177,7 +177,7 @@ describe("Bewegungssperre gegen Dauer-Zurückwerfen", () => {
     expect(applyStatus(g, e, "rueckwaerts", { dauer: 1 }, src)).toBe(true);
   });
 
-  it("Ein schneller Kettenpeitscher mit Schwungrad hält einen Boss nicht mehr fest", () => {
+  it("Ein schneller Bumerangaffe mit MOAB-Beherrschung hält einen Boss nicht fest", () => {
     const sp = fixtureContent().balance.bewegungsSperre;
     const advance = (sperre: number): number => {
       const old = sp.rueckstossBoss;
@@ -185,18 +185,18 @@ describe("Bewegungssperre gegen Dauer-Zurückwerfen", () => {
       try {
         const g = fight(arena());
         const t = place(g, "T03", 15, 10.4);
-        upgrade(g, t, "A", 4);
+        upgrade(g, t, "C", 5);
         upgrade(g, t, "B", 2);
         const b = spawn(g, "B3", 11);
         b.hp = b.hpMax = b.totalHp = 1e7;
         const d0 = b.dist;
-        run(g, 40);
+        run(g, 25);
         return b.dist - d0;
       } finally {
         sp.rueckstossBoss = old;
       }
     };
-    expect(advance(0)).toBeLessThan(4); // ohne Sperre steht der Boss vor dem Turm
+    expect(advance(0)).toBeLessThan(6); // ohne Sperre käme der Boss kaum voran
     expect(advance(sp.rueckstossBoss)).toBeGreaterThan(9); // mit Sperre läuft er durch den Radius
   });
 });

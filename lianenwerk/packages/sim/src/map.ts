@@ -49,7 +49,7 @@ export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasse
 export type PlaceReason = (typeof PLACE_REASONS)[number];
 
 
-export interface Blocker { x: number; y: number; r: number }
+export interface Blocker { x: number; y: number; r: number; /** Radius, in dem Wasser zu Eis wird (Arktischer Wind). */ eis?: number }
 
 export class MapRuntime {
   readonly def: MapDef;
@@ -167,7 +167,7 @@ export class MapRuntime {
     }
     if (this.isBlocked(x, y)) return "gelaende";
     const water = this.isWater(x, y);
-    if (t.platzierung === "land" && water) return "land";
+    if (t.platzierung === "land" && water && !towers.some((b) => b.eis && Math.hypot(x - b.x, y - b.y) <= b.eis)) return "land";
     if (t.platzierung === "wasser" && !water) return "wasser";
     for (const b of towers) {
       if (Math.hypot(x - b.x, y - b.y) < b.r + r - 1e-6) return "turm";

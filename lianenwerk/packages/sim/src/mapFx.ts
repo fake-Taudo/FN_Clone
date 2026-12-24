@@ -16,7 +16,7 @@ export function applyMapBonus(g: Game, t: Tower): void {
   t.mapRangeAdd = b.range;
   t.mapDetect = b.detect;
   t.mapRangeMul = g.fx.rangeMul;
-  t.mapRateMul = t.def.platzierung === "wasser" ? g.fx.rateMul * g.fx.waterRateMul : g.fx.rateMul;
+  t.mapRateMul = t.def.platzierung === "wasser" || (t.def.platzierung === "beides" && g.map.isWater(t.x, t.y)) ? g.fx.rateMul * g.fx.waterRateMul : g.fx.rateMul;
 }
 
 /** Zustand der Kartenregeln, Teil des Spielzustands. */

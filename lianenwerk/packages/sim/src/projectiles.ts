@@ -1,9 +1,10 @@
 // Geschosse (6.7) und liegende Zonen: gerade, verfolgend, Wurf, prallend; Pfützen, Wolken, Feuer, Minen.
-import { applyStatus, applyStatuses, hit, isImmune, strike, type HitSrc } from "./combat";
+import { applyStatus, applyStatuses, hit, isImmune, strike, type HitOpts, type HitSrc } from "./combat";
 import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
 import { haufenEnde, stepHaufen, teile } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
+import { fliegeBumerang, streue } from "./waffen";
 import { areaHits, canTarget, markNet } from "./towerAI";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
@@ -25,6 +26,14 @@ export function stepProjectiles(g: Game, dt: number): void {
       if (p.age >= p.maxAge && !p.returning) { p.maxAge = 0; p.bounces = 0; endOf(g, p); continue; }
     }
     if (p.kind === PK.verfolgend || p.kind === PK.prallend) steer(g, p, dt);
+    if (p.kind === PK.bumerang) {
+      const sub = Math.max(1, Math.ceil((p.speed * dt) / 0.25));
+      for (let k = 0; k < sub && p.alive; k++) {
+        if (!fliegeBumerang(p, dt / sub)) { p.alive = false; break; }
+        pruefe(g, p);
+      }
+      continue;
+    }
     const step = p.speed * dt;
     const sub = Math.max(1, Math.ceil(step / 0.25));
     for (let k = 0; k < sub && p.alive; k++) {
@@ -39,22 +48,14 @@ export function stepProjectiles(g: Game, dt: number): void {
       if (p.life <= 0 || p.x < -2 || p.y < -2 || p.x > 34 || p.y > 20) {
         if (p.life <= 0) {
           if (p.teiltWeg > 0) zerfalle(g, p, p.x, p.y);
-          if (p.boomR > 0) explode(g, p.x, p.y, p.boomR, p.boomDmg, p.boomArt, srcOfP(g, p), null, p.hitAir, true);
-          else if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir, p.noStatus);
-          else endBoom(g, p);
+          if (p.boomR > 0) explode(g, p.x, p.y, p.boomR, p.boomDmg, p.boomArt, srcOfP(g, p), null, p.hitAir, true, p.mehr);
+          else if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0 && !p.eigen) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir, p.noStatus);
+          else if (!p.eigen) endBoom(g, p);
         }
         p.alive = false;
         break;
       }
-      if (g.phase !== "kampf") continue;
-      g.queryCircle(p.x, p.y, p.radius, cand);
-      for (const e of cand) {
-        if (!p.alive) break;
-        if (!e.alive || p.hits.includes(e.id)) continue;
-        if (e.flying ? !p.hitAir : !p.hitGround) continue;
-        if (!e.flying && e.airT > 0 && !p.hitAir) continue;
-        impact(g, p, e);
-      }
+      pruefe(g, p);
     }
   }
   let w = 0;
@@ -64,6 +65,19 @@ export function stepProjectiles(g: Game, dt: number): void {
     else g.recycleProjectile(p);
   }
   list.length = w;
+}
+
+/** Trifft alles, was das Geschoss gerade berührt. */
+function pruefe(g: Game, p: Projectile): void {
+  if (g.phase !== "kampf") return;
+  g.queryCircle(p.x, p.y, p.radius, cand);
+  for (const e of cand) {
+    if (!p.alive) break;
+    if (!e.alive || p.hits.includes(e.id)) continue;
+    if (e.flying ? !p.hitAir : !p.hitGround) continue;
+    if (!e.flying && e.airT > 0 && !p.hitAir) continue;
+    impact(g, p, e);
+  }
 }
 
 /** Verfolgende Geschosse lenken mit begrenzter Drehrate nach; verlorene Ziele: neues Ziel im Umkreis von 1,5. */
@@ -112,19 +126,19 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   // eigene Explosion (Drohnen-Rakete, Glühklumpen)
   if (p.boomR > 0) {
     if (dmg > 0) strike(g, e, dmg, p.art, src, { noStatus: p.noStatus });
-    explode(g, hx, hy, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true);
+    explode(g, hx, hy, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true, p.mehr);
     p.alive = false;
     return;
   }
   // Flächengeschoss (Rakete, Tiefenbombe): explodiert beim ersten Treffer
-  if (s && s.flaeche > 0 && p.kind !== PK.prallend) {
+  if (s && s.flaeche > 0 && p.kind !== PK.prallend && !p.eigen) {
     explode(g, hx, hy, s.flaeche, dmg, p.art, src, s, p.hitAir, p.noStatus);
     afterHit(g, p, s, hx, hy, src);
     p.alive = false;
     return;
   }
-  strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus });
-  if (s) {
+  strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus, ...p.mehr });
+  if (s && !p.eigen) {
     afterHit(g, p, s, hx, hy, src);
     // Kettenbolzen: der Treffer wirkt anteilig auf die vorherigen Ziele
     const kt = s.spezial.get("kette");
@@ -133,7 +147,7 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
       for (const id of prev) { const o = g.enemyById(id); if (o && o.alive) strike(g, o, dmg * Number(kt.anteil ?? 0.5), p.art, src, { noStatus: true, area: true }); }
     }
   }
-  if (p.kind === PK.prallend) { bounce(g, p, hx, hy); return; }
+  if (p.kind === PK.prallend && !p.eigen) { bounce(g, p, hx, hy); return; }
   p.pierce--;
   if (p.pierce <= 0 || (p.pierce <= p.teiltBei && !p.geteilt)) zerfalle(g, p, hx, hy);
   if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
@@ -142,6 +156,8 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
 /** Folgewirkungen eines Treffers: Markier-Netz, Zweitschaden, Splitter, Zusatzpuls, Zone beim ersten Treffer. */
 function afterHit(g: Game, p: Projectile, s: TowerStats, hx: number, hy: number, src: HitSrc): void {
   if (p.noStatus) return;
+  const sb = s.spezial.get("streubomben");
+  if (sb && src.tower) streue(g, src.tower, sb, hx, hy, sb.rekursiv && src.tower.shots % Number(sb.rekursiv) === 0 ? 2 : 1);
   markNet(g, s, hx, hy);
   if (s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, hx, hy, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, p.hitAir, true);
   if (s.splitter > 0 && p.kind !== PK.drohne) splinters(g, p, hx, hy, s);
@@ -211,6 +227,9 @@ function splinters(g: Game, p: Projectile, x: number, y: number, s: TowerStats):
     q.life = 1.4; q.pierce = 1; q.damage = s.splitterSchaden || 1; q.art = p.art;
     q.owner = p.owner; q.tower = t ? t.id : p.tower; q.stats = null; q.hitAir = p.hitAir; q.hitGround = true;
     q.hits.push(...p.hits);
+    // Splitter anderer Art (Stahlsplitter einer Bombe): eigenes Bild, eigene Schadensart
+    const sf = s.spezial.get("splitterform");
+    if (sf) { q.art = (String(sf.art ?? "stich")) as DamageType; q.pierce = Number(sf.durchschlag ?? 1); q.life = Number(sf.weite ?? 1.6); q.look = schussOptik(t?.def.id ?? "T00", t?.levels, SCHUSS.splitter); }
     // Luftdetonation: vollwertige kleine Pfeile mit den Eigenschaften des Turms
     const ld = s.spezial.get("luftdetonation");
     if (ld) { q.stats = s; q.noStatus = true; q.pierce = Number(ld.durchschlag ?? 2); q.life = Number(ld.weite ?? 1.8); q.look = schussOptik(t?.def.id ?? "T00", t?.levels, SCHUSS.splitter); q.damage = Math.max(1, p.damage * Number(ld.anteil ?? 1)); }
@@ -232,7 +251,7 @@ function stepLob(g: Game, p: Projectile, dt: number): void {
   const k = Math.min(1, p.t / p.T);
   p.x = p.sx + (p.tx - p.sx) * k;
   p.y = p.sy + (p.ty - p.sy) * k;
-  p.z = Math.sin(k * Math.PI) * Math.min(2.2, 0.6 + p.T * 1.2);
+  p.z = p.flach ? 0 : Math.sin(k * Math.PI) * Math.min(2.2, 0.6 + p.T * 1.2);
   p.vx = (p.tx - p.sx) / p.T;
   p.vy = (p.ty - p.sy) / p.T;
   if (k < 1) return;
@@ -240,7 +259,8 @@ function stepLob(g: Game, p: Projectile, dt: number): void {
   if (g.phase !== "kampf") return;
   const src = srcOfP(g, p);
   if (p.boomR > 0) {
-    explode(g, p.tx, p.ty, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true);
+    explode(g, p.tx, p.ty, p.boomR, p.boomDmg, p.boomArt, src, null, p.hitAir, true, p.mehr);
+    if (p.streut > 0 && src.tower) { const sb = src.tower.s.spezial.get("streubomben"); if (sb) streue(g, src.tower, sb, p.tx, p.ty, p.streut); }
     if (p.funken > 0) sparks(g, p.tx, p.ty, p.funken, p.boomR + 1, Math.max(1, Math.round(p.boomDmg / 3)), p.boomArt, src, p.stats, p.hitAir);
     if (p.noStatus || !p.stats) return;
   }
@@ -326,12 +346,12 @@ export function zoneKind(s: TowerStats): number {
 }
 
 /** Explosion/Fläche: trifft jedes Ziel einmal, Getarnte immer, Flieger nur mit `air`. */
-export function explode(g: Game, x: number, y: number, r: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats | null, air: boolean, noStatus = false): number {
+export function explode(g: Game, x: number, y: number, r: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats | null, air: boolean, noStatus = false, mehr: HitOpts | null = null): number {
   g.events.push({ k: "boom", x, y, r, art });
   let n = 0;
   for (const e of g.queryCircle(x, y, r, [])) {
     if (s ? !areaHits(s, e, air) : e.offGround && !air) continue;
-    strike(g, e, dmg, art, src, { area: true, noStatus });
+    strike(g, e, dmg, art, src, { area: true, noStatus, ...mehr });
     n++;
   }
   return n;

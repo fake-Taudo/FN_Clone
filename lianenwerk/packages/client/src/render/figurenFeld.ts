@@ -7,7 +7,7 @@ import type { TowerDef } from "@sim/types";
 import { feldfigur, maleFigur, muendungsort, stelle, type Fertig } from "../kunst/feldfigur";
 import type { Muendung, Stufen, Takt } from "../kunst/figuren/bau";
 import { hatFigur } from "../kunst/figuren";
-import { HAUFEN_VOLL, haufenbild, type Schuss } from "../kunst/figuren/schuesse";
+import { HAUFEN_VOLL, haufenbild, schuss, type Schuss } from "../kunst/figuren/schuesse";
 import { schussVon, schussbild } from "../kunst/schussbild";
 import { CELL, ellipse, type Ctx } from "./art";
 
@@ -24,6 +24,8 @@ const RUHE: Takt = { t: 0, alter: 9, ziel: 0, takt: 1, nr: 0, wach: 0, ruhig: fa
 const WURF = 0.42, UEBERGANG = 1.5;
 /** Mitte der Geschosse über dem Boden (wie bei allen Türmen). */
 const HOEHE = 14;
+/** Klingen, die um den Turm kreisen. */
+const KRANZ: Record<string, Schuss | null> = { T03: schuss("T03", { A: 5, B: 0, C: 0 }, 0) };
 const OPFERFARBEN = ["#FF5B4A", "#4F9BFF", "#C46BFF", "#FFC531"];
 
 export const einheit = (r: number): number => (r * 4.1) / 356;
@@ -38,6 +40,31 @@ export function maleRuhend(c: Ctx, id: string, l: Stufen, r: number, t: number, 
   maleFigur(c, f, einheit(r), true);
   c.restore();
   return true;
+}
+
+let eisCv: HTMLCanvasElement | null = null;
+/** Runde Eisfläche: gefrorenes Wasser rund um den Eisaffen, einmal gemalt. */
+function eisplatte(): HTMLCanvasElement | null {
+  if (eisCv || typeof document === "undefined") return eisCv;
+  const cv = document.createElement("canvas"), n = 512, c = cv.getContext("2d");
+  cv.width = cv.height = n;
+  if (!c) return null;
+  const rand = (k: number) => { c.beginPath(); for (let i = 0; i <= 90; i++) { const a = (i / 90) * Math.PI * 2, r = n * 0.48 * k * (1 + Math.sin(a * 5) * 0.012 + Math.sin(a * 9 + 2) * 0.012); c.lineTo(n / 2 + Math.cos(a) * r, n / 2 + Math.sin(a) * r); } c.closePath(); };
+  const g = c.createRadialGradient(n / 2, n / 2, n * 0.08, n / 2, n / 2, n * 0.5);
+  g.addColorStop(0, "rgba(232,250,255,.8)"); g.addColorStop(0.7, "rgba(178,232,252,.62)"); g.addColorStop(1, "rgba(150,216,246,.55)");
+  rand(1); c.fillStyle = g; c.fill(); c.lineWidth = 7; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();
+  rand(0.93); c.lineWidth = 3; c.strokeStyle = "rgba(120,190,226,.5)"; c.stroke();
+  // Risse und Glanzstreifen
+  c.lineCap = "round"; c.lineJoin = "round";
+  for (let i = 0; i < 9; i++) {
+    let a = i * 0.72 + 0.3, r = n * (0.14 + (i % 3) * 0.06), x = n / 2 + Math.cos(a) * r, y = n / 2 + Math.sin(a) * r;
+    c.beginPath(); c.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { a += Math.sin(i * 5 + k * 2.3) * 0.5; r = n * 0.055; x += Math.cos(a) * r; y += Math.sin(a) * r; c.lineTo(x, y); }
+    c.lineWidth = 3; c.strokeStyle = i % 2 ? "rgba(255,255,255,.8)" : "rgba(110,180,220,.5)"; c.stroke();
+  }
+  c.lineWidth = 9; c.strokeStyle = "rgba(255,255,255,.55)";
+  for (const [x, y, l] of [[0.26, 0.3, 0.1], [0.32, 0.36, 0.06], [0.66, 0.7, 0.1], [0.72, 0.62, 0.05]]) { c.beginPath(); c.moveTo(x * n, y * n); c.lineTo((x + l) * n, (y - l) * n); c.stroke(); }
+  return (eisCv = cv);
 }
 
 export class FigurenFeld {
@@ -110,6 +137,48 @@ export class FigurenFeld {
     if (m.blitz && r.alter < 0.11) malBlitz(c, m, ort[0] * k, ort[1] * k, 1 - r.alter / 0.11, k * 3.1, r.nr);
   }
 
+  /** Ort der Mündung in Weltpunkten (für Schusslinien); null, wenn der Turm noch nie gemalt wurde. */
+  mund(t: TowerView): [number, number] | null {
+    const r = this.regung.get(t.id);
+    return r && r.zuletzt >= 0 ? [t.x * CELL + r.mx, t.y * CELL + r.my] : null;
+  }
+
+  // ---------- Felder der Türme ----------
+
+  /** Eisflächen unter den Figuren: an Land nur ein Hauch Reif, auf dem Wasser eine begehbare Platte. */
+  boden(c: Ctx, tuerme: readonly TowerView[], wasser: readonly (readonly (readonly [number, number])[])[]): void {
+    for (const t of tuerme) {
+      if (!t.eis) continue;
+      const cv = eisplatte(), r = t.eis * CELL, x = t.x * CELL, y = t.y * CELL;
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(226,248,255,.42)"); g.addColorStop(0.6, "rgba(200,240,255,.24)"); g.addColorStop(1, "rgba(200,240,255,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      if (!cv || !wasser.length) continue;
+      c.save();
+      c.beginPath();
+      for (const w of wasser) { w.forEach(([px, py], i) => (i ? c.lineTo(px * CELL, py * CELL) : c.moveTo(px * CELL, py * CELL))); c.closePath(); }
+      c.clip("evenodd");
+      c.drawImage(cv, x - r, y - r, r * 2, r * 2);
+      c.restore();
+    }
+  }
+  /** Klingen, die um einen Turm kreisen, samt Schweif. */
+  kraenze(c: Ctx, tuerme: readonly TowerView[], now: number): void {
+    for (const t of tuerme) {
+      if (!t.kranz) continue;
+      const [n, r] = t.kranz, s = KRANZ[t.typ], b = s && schussbild(s);
+      if (!s || !b) continue;
+      const x0 = t.x * CELL, y0 = t.y * CELL - HOEHE, R = r * CELL, h = s.r * s.k;
+      for (let i = 0; i < n; i++) {
+        const a = now * 4.2 + (i / n) * Math.PI * 2, x = x0 + Math.cos(a) * R, y = y0 + Math.sin(a) * R;
+        c.lineCap = "round";
+        for (let k = 0; k < 4; k++) { c.strokeStyle = `rgba(255,226,122,${0.5 - k * 0.12})`; c.lineWidth = h * (0.9 - k * 0.18); c.beginPath(); c.arc(x0, y0, R, a - 0.16 * (k + 1), a - 0.16 * k); c.stroke(); }
+        c.fillStyle = "rgba(0,0,0,.18)"; ellipse(c, x, y + HOEHE + 4, h * 0.7, h * 0.3); c.fill();
+        c.save(); c.translate(x, y); c.rotate(now * 16); c.drawImage(b.cv, -h, -h, h * 2, h * 2); c.restore();
+      }
+    }
+  }
+
   private unterWasser(c: Ctx, t: TowerView, R: number, now: number, tauch: number): void {
     const reaktor = t.levels.A >= 4;
     c.save();
@@ -150,7 +219,7 @@ export class FigurenFeld {
     const id = snap.pr[o], a = snap.pr[o + 4], sp = snap.pr[o + 5], z = snap.pr[o + 6];
     let x = (snap.pr[o + 2] + Math.cos(a) * sp * ext) * CELL, y = (snap.pr[o + 3] + Math.sin(a) * sp * ext) * CELL, f = this.flug.get(id);
     if (!f) {
-      const teile = schussTeile(snap.pr[o + 7]), rakete = teile.sorte === SCHUSS.rakete, frei = teile.sorte === SCHUSS.splitter || teile.sorte === SCHUSS.kugel;
+      const teile = schussTeile(snap.pr[o + 7]), rakete = teile.sorte === SCHUSS.rakete, frei = teile.sorte === SCHUSS.splitter || teile.sorte === SCHUSS.kugel || teile.sorte === SCHUSS.himmel;
       const t = frei ? null : naechster(turmVon.get(teile.id), x / CELL, y / CELL), r = t && this.regung.get(t.id);
       if (r && rakete) r.rakete = now;
       f = { turm: t?.id ?? 0, mx: r ? (rakete ? -Math.sign(r.mx || 1) * CELL * 0.72 : r.mx) : 0, my: r ? (rakete ? -CELL * 1.25 : r.my + HOEHE) : 0, x: t ? t.x * CELL : x, y: t ? t.y * CELL : y, w: rakete ? -Math.PI / 2 : a, gesehen: 0, rakete };
@@ -162,7 +231,8 @@ export class FigurenFeld {
       const q = Math.min(1, Math.hypot(x - f.x, y - f.y) / (UEBERGANG * CELL)), u = 1 - q * q * (3 - 2 * q);
       x += f.mx * u; y += f.my * u;
     }
-    this.male(c, s, x, y - HOEHE, a, now + id);
+    if (z > 0.01) { c.fillStyle = "rgba(0,0,0,.2)"; ellipse(c, x, y + 2, 8 - z, 3.6 - z * 0.5); c.fill(); }
+    this.male(c, s, x, y - HOEHE - z * CELL, a, now + id);
     return true;
   }
 
@@ -177,6 +247,7 @@ export class FigurenFeld {
       c.beginPath(); c.moveTo(-l, 0); c.lineTo(0, -b / 2); c.lineTo(0, b / 2); c.closePath(); c.fill();
       c.globalAlpha = 1;
     }
+    if (s.feuer) flamme(c, -s.r * s.k * 0.55, s.r * s.k * 0.16);
     const b = schussbild(s);
     if (s.dreh) c.rotate(now * s.dreh);
     if (b) { const h = s.r * s.k; c.drawImage(b.cv, -h, -h, h * 2, h * 2); }
@@ -196,8 +267,8 @@ export class FigurenFeld {
     c.fillStyle = "rgba(0,0,0,.2)"; ellipse(c, x, y + 2, 9, 4); c.fill();
     c.save();
     c.translate(nx, ny); c.rotate(f.w);
-    const l = 20 + Math.random() * 12, hinten = -s.r * s.k * 0.72;
-    for (const [farbe, k] of [["#FF6A2B", 1], ["#FFD23C", 0.62], ["#FFFFFF", 0.3]] as const) { c.fillStyle = farbe; c.beginPath(); c.moveTo(hinten, -6 * k); c.quadraticCurveTo(hinten - l * k * 0.6, -5 * k, hinten - l * k, 0); c.quadraticCurveTo(hinten - l * k * 0.6, 5 * k, hinten, 6 * k); c.closePath(); c.fill(); }
+    const hinten = -s.r * s.k * 0.72;
+    flamme(c, hinten, 6);
     const b = schussbild(s);
     if (b) { const h = s.r * s.k; c.drawImage(b.cv, -h, -h, h * 2, h * 2); }
     c.restore();
@@ -264,6 +335,12 @@ export class FigurenFeld {
       c.restore();
     }
   }
+}
+
+/** Triebwerksfeuer nach links, flackernd. */
+function flamme(c: Ctx, x: number, b: number): void {
+  const l = b * (3.3 + Math.random() * 2);
+  for (const [farbe, k] of [["#FF6A2B", 1], ["#FFD23C", 0.62], ["#FFFFFF", 0.3]] as const) { c.fillStyle = farbe; c.beginPath(); c.moveTo(x, -b * k); c.quadraticCurveTo(x - l * k * 0.6, -b * k * 0.83, x - l * k, 0); c.quadraticCurveTo(x - l * k * 0.6, b * k * 0.83, x, b * k); c.closePath(); c.fill(); }
 }
 
 function naechster(liste: TowerView[] | undefined, x: number, y: number): TowerView | null {

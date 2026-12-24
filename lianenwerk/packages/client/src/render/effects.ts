@@ -399,6 +399,18 @@ export class Effects {
     }
   }
 
+  /** Puls eines Turms: Feuerring aus Flammen oder Frostwelle mit Kristallen, sonst ein Lichtring. */
+  welle(x: number, y: number, r: number, art: string, color: string, figur: boolean): void {
+    this.ring(x, y, color, r * 2, 0.32, 6);
+    if (!figur || (art !== "hitze" && art !== "frost")) return;
+    const heiss = art === "hitze", n = Math.min(heiss ? 12 : 9, Math.round(r / 9));
+    this.ring(x, y, heiss ? "#FFE27A" : "#FFFFFF", r * 1.7, 0.26, heiss ? 12 : 9);
+    for (let i = 0; i < n; i++) {
+      const a = ((i + Math.random() * 0.6) / n) * Math.PI * 2, d = r * (0.62 + Math.random() * 0.3), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.9;
+      if (heiss) this.flames(px, py, 1); else this.crystals(px, py, 1);
+    }
+  }
+
   /** Kleiner Lichtring („Pling“). */
   glint(x: number, y: number, color: string, size = 10): void {
     const p = this.spawn(PK.Glint, x, y);

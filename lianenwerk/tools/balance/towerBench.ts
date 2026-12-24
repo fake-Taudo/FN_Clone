@@ -102,6 +102,7 @@ function benchScenario(c: Content, towerId: string, combo: [number, number, numb
     res.dps = res.strom = res.zaeh = t.counters.schaden / Math.max(1, inRange / 60);
     return res;
   }
+  let sekunden = BENCH_SECONDS;
   for (let i = 0; i < ticks; i++) {
     const n = (i % sc.every === 0 ? 1 : 0) + (sc.pulkEvery && i % sc.pulkEvery === sc.pulkEvery >> 1 ? sc.pulk : 0);
     for (let k = 0; k < n; k++) {
@@ -110,9 +111,10 @@ function benchScenario(c: Content, towerId: string, combo: [number, number, numb
     }
     g.tick();
     g.events.length = 0;
-    if (g.phase !== "kampf") break;
+    // Alles zerstört: Die Runde ist vorbei, gezählt wird nur die gespielte Zeit
+    if (g.phase !== "kampf") { sekunden = Math.max(1, (i + 1) / 60); break; }
   }
-  res.dps = res.strom = res.zaeh = t.counters.schaden / BENCH_SECONDS;
+  res.dps = res.strom = res.zaeh = t.counters.schaden / sekunden;
   return res;
 }
 

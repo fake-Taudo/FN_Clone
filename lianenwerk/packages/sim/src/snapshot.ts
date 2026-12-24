@@ -74,6 +74,10 @@ export interface TowerView {
   targetModes: TargetMode[];
   /** Verwandelt (Fanclub): 1 Superaffe, 2 Plasmaaffe. */
   form?: number;
+  /** Gefrorenes Wasser: Radius, in dem Landtürme auf Wasser stehen dürfen. */
+  eis?: number;
+  /** Kreisende Klingen: Anzahl und Radius. */
+  kranz?: [number, number];
   /** Sonnentempel: Stufen der Opfergaben (Primär, Militär, Zauberer, Unterstützung). */
   opfer?: number[];
   /** Manueller Zielpunkt (nur im Modus „manuell“). */
@@ -192,9 +196,14 @@ export function towerViews(g: Game): TowerView[] {
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
-      counters: { ...t.counters }, ...(t.form ? { form: t.form } : {}), ...(t.opfer ? { opfer: t.opfer.map(opferStufe) } : {}), ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
+      counters: { ...t.counters }, ...(t.form ? { form: t.form } : {}), ...(t.eis ? { eis: t.eis } : {}), ...kranzView(t), ...(t.opfer ? { opfer: t.opfer.map(opferStufe) } : {}), ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
     };
   });
+}
+
+function kranzView(t: Tower): { kranz?: [number, number] } {
+  const k = t.s.spezial.get("kranz");
+  return k ? { kranz: [Number(k.anzahl ?? 6), Number(k.radius ?? t.range * 0.55)] } : {};
 }
 
 /** Wirkradius auf andere Türme bzw. Rostlinge (Unterstützer, Turm-Buffs wie Zentralserver). */

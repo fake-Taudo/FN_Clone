@@ -51,7 +51,7 @@ export function turmWerte(c: Content, def: TowerDef, mittel: ModeDef, stufen: Le
   if (s.sprunge > 0) rows.push(["energie", W.spruenge, num(s.sprunge)]);
   if (s.drohnen > 0) rows.push(["flieger", W.drohnen, num(s.drohnen)]);
   if (!hilft) rows.push(["flieger", W.flieger, s.trifftLuft ? W.trifft : W.trifftNicht], ["getarnt", W.getarnte, s.erkennung ? W.sieht : W.siehtNicht]);
-  rows.push([def.platzierung, W.platz, `${def.platzierung === "wasser" ? W.wasser : W.land} · ${GROESSE[def.fussabdruck]}`]);
+  rows.push([def.platzierung === "land" ? "land" : "wasser", W.platz, `${def.platzierung === "wasser" ? W.wasser : def.platzierung === "beides" ? W.beides : W.land} · ${GROESSE[def.fussabdruck]}`]);
   return rows;
 }
 

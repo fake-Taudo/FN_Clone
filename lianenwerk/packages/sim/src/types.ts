@@ -193,12 +193,13 @@ export type StatKey =
   | "zoneRadius" | "zoneDauer" | "zoneIntervall" | "zoneSchaden"
   | "minenMax" | "drohnen" | "drohnenTempo" | "drohnenReichweite"
   | "zweitSchaden" | "zweitRadius" | "splitter" | "splitterSchaden"
-  | "auraRadius" | "kerneBonus" | "art" | "zweitArt" | "zoneArt";
+  | "auraRadius" | "kerneBonus" | "art" | "zweitArt" | "zoneArt" | "typ";
 
 /** Statuseffekte, die Türme verursachen können (Kapitel 6.6). */
 export type StatusId =
   | "langsam" | "frost" | "brand" | "saeure" | "wurzel" | "hack" | "mark" | "klebrig" | "schwach"
-  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore";
+  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore"
+  | "reinigen" | "vergolden";
 
 export interface StatusParams {
   dauer?: number;
@@ -241,7 +242,7 @@ export interface UpgradeDef {
 
 export type AttackType =
   | "hitscan" | "geradlinig" | "verfolgend" | "wurf" | "prallend" | "strahl" | "puls" | "kegel"
-  | "minen" | "drohnen" | "aura" | "keiner";
+  | "minen" | "drohnen" | "aura" | "keiner" | "rundum" | "flieger" | "tiere" | "sauger";
 
 export interface AttackDef {
   art: DamageType;
@@ -308,7 +309,8 @@ export interface TowerDef {
   kosten: number;
   reichweite: number;
   fussabdruck: "klein" | "mittel" | "gross";
-  platzierung: "land" | "wasser";
+  /** `beides`: steht an Land und im Wasser. */
+  platzierung: "land" | "wasser" | "beides";
   angriff: AttackDef;
   /** Höchstzahl je Spieler (fehlt: unbegrenzt). */
   maxProSpieler?: number;

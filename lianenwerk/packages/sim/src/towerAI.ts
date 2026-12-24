@@ -5,6 +5,7 @@ import type { Game } from "./game";
 import { legeHaufen, spionage, stepAutoSturm, stepPraeventiv, stepTauchen, stepZweitwaffe } from "./besonderes";
 import { faehigkeitVon } from "./helden";
 import { zoneKind } from "./projectiles";
+import { beiSchuss, kaelteschock, lageTempo, stepKranz, stepLage, stepSperren, stepWaffen, stepZapfen, wirfBumerang } from "./waffen";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
 
@@ -50,6 +51,8 @@ function score(g: Game, t: Tower, e: Enemy, mode: TargetMode): number {
     default: sc = rem;
   }
   const pref = t.s.spezial.get("bevorzugt");
+  // Klebstoff zuerst auf Ballons, die noch nicht kleben
+  if (pref?.unbeklebt) return e.stickyT > 0 ? sc + 1e6 : sc;
   if (pref && (e.markT > 0 || e.fieldMarkT > 0 || e.acidStacks > 0 || e.rootT > 0)) sc -= 1e6;
   return sc;
 }
@@ -99,8 +102,8 @@ export function deflect(g: Game, t: Tower, target: Enemy): Enemy {
   return target;
 }
 
-export function effectiveRate(t: Tower): number {
-  return t.s.rate * t.buffRate * t.debuffRate * t.plateRate * t.mapRateMul;
+export function effectiveRate(t: Tower, g?: Game): number {
+  return t.s.rate * t.buffRate * t.debuffRate * t.plateRate * t.mapRateMul * (g ? lageTempo(g, t) : 1);
 }
 
 /** Schadensfaktor für „jeder N-te Schuss“ (Kondensator, Finale, Sperrfeuer-Befehl). */
@@ -119,7 +122,9 @@ export function stepTowers(g: Game, dt: number): void {
     if (t.stunT > 0) continue;
     const s = t.s;
     if (s.typ === "aura" || s.typ === "keiner") continue;
-    const rate = effectiveRate(t);
+    stepSperren(t, dt);
+    stepLage(g, t, dt);
+    const rate = effectiveRate(t, g);
     if (rate <= 0) continue;
     if (t.target === "tauchen") { stepTauchen(g, t, dt); continue; }
     if (t.cooldown > 0) t.cooldown -= dt;
@@ -145,6 +150,7 @@ export function stepTowers(g: Game, dt: number): void {
     t.salvoT = salvoGap(t, rate);
     t.cooldown += 1 / rate;
     if (t.cooldown < 0) t.cooldown = 0;
+    if (g.phase === "kampf") beiSchuss(g, t);
   }
 }
 
@@ -166,6 +172,9 @@ function stepExtras(g: Game, t: Tower, dt: number): void {
   const sp = t.s.spezial;
   if (g.phase === "kampf") {
     stepZweitwaffe(g, t, dt);
+    stepWaffen(g, t, dt);
+    stepKranz(g, t, dt);
+    stepZapfen(g, t, dt);
     stepPraeventiv(g, t);
     stepAutoSturm(g, t, dt);
     const gp = sp.get("globalPuls");
@@ -228,6 +237,13 @@ function attack(g: Game, t: Tower, inSalvo: boolean): boolean {
       if (zz) for (let i = 1; i < Number(zz.anzahl ?? 2); i++) fireVolley(g, t, pickTargets(g, t, i + 1, [])[i] ?? target, true);
       return true;
     }
+    case "rundum": {
+      if (s.spezial.has("feuerring")) return firePulse(g, t);
+      if (!g.queryCircle(t.x, t.y, t.range, cand).some((e) => canTarget(g, t, e))) return false;
+      shotEvent(g, t, t.aim);
+      ring(g, t, Math.max(3, Math.round(s.projektile)), PK.gerade, t.range + 0.3);
+      return true;
+    }
     case "hitscan": return fireHitscan(g, t);
     case "puls": return firePulse(g, t);
     case "kegel": return fireCone(g, t);
@@ -266,24 +282,31 @@ function fireVolley(g: Game, t: Tower, target: Enemy, leise = false): void {
   if (!leise) shotEvent(g, t, base);
   const mult = volleyMult(t);
   const n = Math.max(1, Math.round(s.projektile)), weit = s.spezial.has("spionage") ? Math.hypot(px - t.x, py - t.y) * 1.4 + 2 : 0;
-  const fan = (s.faecher * Math.PI) / 180;
+  const fan = (s.faecher * Math.PI) / 180, bum = s.typ === "prallend" ? undefined : s.spezial.get("bumerang");
   for (let i = 0; i < n; i++) {
     let a = base + (n > 1 ? -fan / 2 + (fan * i) / (n - 1) : 0);
     if (s.streuung > 0) a += ((g.rng.next() - 0.5) * s.streuung * Math.PI) / 180;
+    if (bum) { const q = wirfBumerang(g, t, a, bum, target, a - base); q.damage *= mult; continue; }
     const lenk = s.spezial.get("lenkung");
     const kind = s.typ === "verfolgend" || lenk ? PK.verfolgend : s.typ === "prallend" ? PK.prallend : PK.gerade;
     const p = g.spawnProjectile(t, a, kind);
     if (lenk) p.turn = Number(lenk.drehrate ?? 4);
     p.damage *= mult;
     p.targetId = target.id;
+    if (p.crit > 0) p.crit = volltrefferChance(t, s.spezial.get("volltreffer")!, target);
     if (weit > p.life) p.life = weit;
   }
 }
 
+/** Chance auf einen Volltreffer; mit `fern` steigt sie, je weiter das Ziel weg ist. */
+function volltrefferChance(t: Tower, vt: Record<string, unknown>, e: Enemy): number {
+  return Number(vt.chance) + (vt.fern ? Number(vt.fern) * Math.min(1, Math.hypot(e.x - t.x, e.y - t.y) / Math.min(16, t.range)) : 0);
+}
+
 /** Rundum: n Geschosse gleichmäßig verteilt (Dornenregen, Bolzenwand, Stachelsturm). */
-export function ring(g: Game, t: Tower, n: number, kind: number = PK.gerade): void {
+export function ring(g: Game, t: Tower, n: number, kind: number = PK.gerade, weit = 0): void {
   const off = g.rng.next() * Math.PI * 2;
-  for (let i = 0; i < n; i++) g.spawnProjectile(t, off + (i / n) * Math.PI * 2, kind);
+  for (let i = 0; i < n; i++) { const p = g.spawnProjectile(t, off + (i / n) * Math.PI * 2, kind); if (weit) p.life = weit; }
   t.lastShot = g.tickCount;
 }
 
@@ -322,7 +345,7 @@ function fireHitscan(g: Game, t: Tower): boolean {
     let dmg = s.schaden * mult;
     if (t.nextShot > 0) { dmg = t.nextShot; t.nextShot = 0; }
     const vt = s.spezial.get("volltreffer");
-    if (vt && g.rng.next() < Number(vt.chance)) dmg *= Number(vt.faktor);
+    if (vt && g.rng.next() < volltrefferChance(t, vt, first)) dmg *= Number(vt.faktor);
     const capped = first.isBossLike && dmg > s.schaden * mult ? capFor(g, first) : undefined;
     const hitIds = [first.id];
     if (s.flaeche > 0) {
@@ -418,6 +441,7 @@ function firePulse(g: Game, t: Tower): boolean {
   const src = srcFor(t);
   shotEvent(g, t, t.aim);
   g.events.push({ k: "pulse", tower: t.id, r, art: s.art });
+  kaelteschock(g, t);
   const mult = volleyMult(t);
   const hitIds: number[] = [];
   for (const e of hits) {
@@ -736,7 +760,7 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
     t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffIgnoreDeflect = false; t.buffEveryN = 0; t.buffHull3 = 0;
-    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0;
+    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffAlles = false;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
   const acc = new Map<number, Map<string, Record<string, number | boolean>>>();
@@ -750,7 +774,7 @@ export function recomputeBuffs(g: Game): void {
       const f = b.filter;
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
-      if (f === "wasser" && t.def.platzierung !== "wasser") continue;
+      if (f === "wasser" && t.def.platzierung === "land") continue;
       if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b || "abklingzeit" in b)) continue;
       let per = acc.get(t.id);
       if (!per) { per = new Map(); acc.set(t.id, per); }
@@ -781,6 +805,7 @@ export function recomputeBuffs(g: Game): void {
       if (b.siehtMarkierte) t.buffSeesMarked = true;
       if (b.erkennung) t.buffDetect = true;
       if (b.ignoriertAblenker) t.buffIgnoreDeflect = true;
+      if (b.alleArten) t.buffAlles = true;
       if (b.jederN) t.buffEveryN = t.buffEveryN ? Math.min(t.buffEveryN, Number(b.jederN)) : Number(b.jederN);
       if (b.betaeubung) t.buffStun = Math.min(t.buffStun, 1 + Number(b.betaeubung));
       if (b.betaeubungImmun) t.buffStunImmune = true;

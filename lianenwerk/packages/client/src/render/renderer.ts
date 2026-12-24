@@ -557,6 +557,7 @@ export class Renderer {
         else ellipse(c, x, y + 2, L.size * (fly ? 0.62 : 0.8) * zk, L.size * (fly ? 0.24 : 0.3) * zk);
         c.fill();
       }
+      this.figuren.boden(c, S.towers, this.map.def.wasser);
       this.drawZones(c, snap, now);
       this.bossFx.drawLow(c, snap, now, (i) => this.extrap(snap.en, i * EN_STRIDE, ext));
     }
@@ -625,6 +626,7 @@ export class Renderer {
     }
 
     // Geschosse
+    this.figuren.kraenze(c, S.towers, now);
     if (snap) {
       const arten = nachArt(S.towers, this.turmarten);
       for (let i = 0; i < snap.prN; i++) {
@@ -1047,7 +1049,7 @@ export class Renderer {
       winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 };
     if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
     else if (hatFigur(def.id)) {
-      if (t.target !== "tauchen") turmboden(c, def.platzierung === "wasser", R, now);
+      if (t.target !== "tauchen") turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
       if (this.figuren.turm(c, t, def, R, now, this.bildDt, aim, pose.shotAge, pose.blinkSeed ?? 0, sx, sy)) drawPips(c, R * 0.98, R * 0.34, R * 0.1, t.levels);
     } else drawTower(c, def, R, pose);
     c.restore();

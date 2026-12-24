@@ -8,6 +8,7 @@ import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, type Pickup, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
+import { hinterlasse, rettung, verlust } from "./waffen";
 import { OPFER_GRUPPEN, haufenRundenende, setzeWerte, stepForm, turmWerte, verschluckt } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
 import { TEXTS, fehler } from "./texts";
@@ -780,6 +781,7 @@ export class Game {
   /** Nach dem Platzen einer Hülle (vor dem Erzeugen der Kinder). */
   onPop(e: Enemy, src: HitSrc): void {
     if (e.def.kind === "boss") onBossDeath(this, e);
+    hinterlasse(this, e);
     const x = e.x, y = e.y;
     // Reaktivstrahl (T06 C4): stirbt ein Ziel, springt ein Blitz zum nächsten Rostling
     const ra = src.stats?.spezial.get("reaktiv");
@@ -836,9 +838,11 @@ export class Game {
 
   leak(e: Enemy): void {
     if (verschluckt(this, e)) return;
+    if (rettung(this)) { if (!e.alive || !e.isBossLike) { e.alive = false; return; } }
     let dmg = e.totalHp;
     if (e.def.kind === "boss") dmg = Math.min(dmg, this.c.balance.durchbruchMax.boss);
     if (e.def.kind === "waechter") dmg = Math.min(dmg, this.c.balance.durchbruchMax.waechter);
+    dmg = verlust(this, e, dmg);
     const absorbed = Math.min(this.heartShield, dmg);
     this.heartShield -= absorbed;
     dmg -= absorbed;

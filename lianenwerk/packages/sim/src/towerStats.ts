@@ -79,6 +79,8 @@ export const KNOWN_SPEZIAL = [
   // Neue Türme: Eigenheiten der 27 Affen
   "zweitwaffe", "zweitziel", "spionage", "tauchen", "praeventiv", "luftdetonation", "kugelsplitter", "opfer", "schwarzesLoch",
   "haufen", "rundenstart", "autoSturm",
+  "waffe2", "waffe3", "waffe4", "bumerang", "kranz", "lagetempo", "bombensturm", "schonung", "scherben", "lache", "kaelteschock",
+  "streubomben", "splitterform", "feuerring", "eisflaeche", "zapfen",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
@@ -86,18 +88,18 @@ export const KNOWN_FLAGS = [
 ];
 export const KNOWN_ABILITY_EFFECTS = [
   "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen", "grossesErnten",
-  "verwandeln", "erstschlag", "wechsel", "nagelsturm", "vernichtung",
+  "verwandeln", "erstschlag", "wechsel", "nagelsturm", "vernichtung", "kopfgeld",
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
-  "halt", "rueckstoss", "zurueck", "rueckwaerts", "enthuellen", "aurasperre", "sprungsperre", "spore",
+  "halt", "rueckstoss", "zurueck", "rueckwaerts", "enthuellen", "aurasperre", "sprungsperre", "spore", "reinigen", "vergolden",
 ];
-export const KNOWN_BONUS = ["flieger", "boss", "huelle3", "gedaempft", "gefroren", "verwurzelt", "markiert", "aura", "klebrig"];
+export const KNOWN_BONUS = ["flieger", "boss", "huelle3", "gedaempft", "gefroren", "verwurzelt", "markiert", "aura", "klebrig", "betaeubt", "getarnt"];
 export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf", "preis",
   "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
-  "abklingzeit",
+  "abklingzeit", "alleArten",
 ];
 export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
 
@@ -107,7 +109,7 @@ export const NUMERIC: StatKey[] = [
   "trefferRadius", "zoneRadius", "zoneDauer", "zoneIntervall", "zoneSchaden", "minenMax", "drohnen", "drohnenTempo",
   "drohnenReichweite", "zweitSchaden", "zweitRadius", "splitter", "splitterSchaden", "auraRadius", "kerneBonus",
 ];
-export const TYPE_KEYS: StatKey[] = ["art", "zweitArt", "zoneArt"];
+export const TYPE_KEYS: StatKey[] = ["art", "zweitArt", "zoneArt", "typ"];
 
 /** Alle gekauften Upgrades in fester Ordnung (Stufe, dann Pfad). */
 export function ownedUpgrades(def: TowerDef, levels: Levels): UpgradeDef[] {
@@ -245,15 +247,15 @@ export interface DiffRow { key: string; label: string; vorher: string; nachher: 
 
 const W = TEXTS.werte;
 /** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
-const PCT_PARAM = new Set(["staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "bossDauer", "tempo", "rate"]);
-const SEC_PARAM = new Set(["dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung"]);
+const PCT_PARAM = new Set(["nachStaerke", "fern", "wenig", "viele", "allein", "zorn", "leben_", "geld", "staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "bossDauer", "tempo", "rate"]);
+const SEC_PARAM = new Set(["nachDauer", "takt", "dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung"]);
 const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis", "abklingzeit"]);
 const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
 const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
 /** Reihenfolge, in der eine neue Wirkung zusammengefasst wird (die zwei wichtigsten Werte). */
 const MAIN_PARAM = ["auszahlung", "staerke", "schaden", "schadenPct", "faktor", "chance", "anzahl", "leben", "schild", "radius", "weite", "dauer", "intervall", "n"];
 
-const num = (x: number) => (x >= 99 ? W.unbegrenzt : (Math.round(x * 100) / 100).toLocaleString("de-DE"));
+const num = (x: number) => (x >= 900 ? W.unbegrenzt : (Math.round(x * 100) / 100).toLocaleString("de-DE"));
 const pctTxt = (x: number, sign = false) => {
   const v = Math.round(x * 100);
   return fill(W.prozent, { n: (sign && v > 0 ? "+" : "") + (v < 0 ? "−" + Math.abs(v) : String(v)) });
@@ -280,9 +282,12 @@ function paramTxt(k: string, v: unknown): string {
   return num(n);
 }
 
+/** Technische Parameter, die in keiner Werteliste stehen sollen. */
+const STILL = new Set(["typ", "sorte", "stark", "leise", "immer", "unbeklebt", "nurBoss", "treffer", "drehrate", "fest", "weit", "verteilt", "panikDauer", "panikReichweite", "panikGeld", "bossMax", "fliegt", "wechselt", "sortiert"]);
+
 /** Kurzfassung einer neuen Wirkung: die zwei wichtigsten Werte. */
 function summary(p: Record<string, unknown>): string {
-  const keys = Object.keys(p).filter((k) => typeof p[k] === "number" || typeof p[k] === "string" || Array.isArray(p[k]));
+  const keys = Object.keys(p).filter((k) => !STILL.has(k)).filter((k) => typeof p[k] === "number" || typeof p[k] === "string" || Array.isArray(p[k]));
   keys.sort((a, b) => rank(a) - rank(b));
   const top = keys.slice(0, 2).map((k) => (k === "n" ? "" : label(W.param, k) + " ") + paramTxt(k, p[k]));
   return top.length ? top.join(", ") : W.an;
@@ -294,7 +299,7 @@ function paramRows(out: DiffRow[], key: string, name: string, a: Record<string, 
   if (!b) return;
   if (!a) { out.push({ key, label: name, vorher: W.aus, nachher: summary(b) }); return; }
   for (const k of Object.keys(b)) {
-    if (JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
+    if (STILL.has(k) || JSON.stringify(a[k]) === JSON.stringify(b[k]) || (b[k] !== null && typeof b[k] === "object" && !Array.isArray(b[k]))) continue;
     // Eigene Beschriftung je Verhalten („plantage_intervall“), sonst „Name: Parameter“
     const own = W.param[(key.slice(key.indexOf(".") + 1) + "_" + k) as keyof typeof W.param] as string | undefined;
     out.push({ key: key + "." + k, label: own ?? name + ": " + label(W.param, k), vorher: paramTxt(k, a[k]), nachher: paramTxt(k, b[k]) });
@@ -318,12 +323,12 @@ export function diffStats(a: TowerStats, b: TowerStats): DiffRow[] {
   for (const k of NUMERIC) {
     const x = a[k as keyof TowerStats] as number, y = b[k as keyof TowerStats] as number;
     if (Math.abs(x - y) < 1e-6) continue;
-    const f = PCT_STAT.has(k) ? (v: number) => pctTxt(v, true) : SEC_STAT.has(k) ? secTxt : num;
+    const f = PCT_STAT.has(k) ? (v: number) => pctTxt(v, true) : SEC_STAT.has(k) ? secTxt : k === "durchschlag" ? (v: number) => (v >= 99 ? W.unbegrenzt : num(v)) : num;
     rows.push({ key: k, label: label(W.stat, k), vorher: f(x), nachher: f(y) });
   }
   for (const k of TYPE_KEYS) {
     const x = a[k as keyof TowerStats], y = b[k as keyof TowerStats];
-    if (x !== y) rows.push({ key: k, label: label(W.stat, k), vorher: dmgName(x), nachher: dmgName(y) });
+    if (x !== y && k !== "typ") rows.push({ key: k, label: label(W.stat, k), vorher: dmgName(x), nachher: dmgName(y) });
   }
   if (a.erkennung !== b.erkennung) rows.push({ key: "erkennung", label: W.stat.erkennung, vorher: a.erkennung ? W.ja : W.nein, nachher: b.erkennung ? W.ja : W.nein });
   if (a.trifftLuft !== b.trifftLuft) rows.push({ key: "luft", label: W.stat.trifftLuft, vorher: a.trifftLuft ? W.ja : W.nein, nachher: b.trifftLuft ? W.ja : W.nein });

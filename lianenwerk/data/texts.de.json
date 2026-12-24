@@ -827,7 +827,8 @@
    "zweitArt": "Zusatzart",
    "zoneArt": "Zonenart",
    "erkennung": "Erkennung",
-   "trifftLuft": "Trifft Flieger"
+   "trifftLuft": "Trifft Flieger",
+   "typ": "Angriff"
   },
   "status": {
    "langsam": "Bremsen",
@@ -846,7 +847,9 @@
    "enthuellen": "Enttarnen",
    "aurasperre": "Aurensperre",
    "sprungsperre": "Sprungsperre",
-   "spore": "Sporen"
+   "spore": "Sporen",
+   "reinigen": "Verstärkung entfernen",
+   "vergolden": "Vergolden"
   },
   "param": {
    "dauer": "Dauer",
@@ -933,7 +936,7 @@
    "naegel": "Nägel",
    "wahl": "Ort wählbar",
    "weit": "ganze Karte",
-   "boss": "gegen Zeppeline",
+   "boss": "gegen Bosse",
    "waechter": "gegen Wächter",
    "neben": "Schaden ringsum",
    "zweitwaffe_boss": "Raketen gegen Zeppeline",
@@ -941,7 +944,39 @@
    "haufen_runden": "Weitere Runden",
    "haufen_wahl": "Ort wählbar",
    "tauchen_schaden": "Schaden unter Wasser",
-   "tauchen_intervall": "Schadenstakt"
+   "tauchen_intervall": "Schadenstakt",
+   "typ": "Art",
+   "flaeche": "Fläche",
+   "stark": "Zielt auf Stärkste",
+   "alles": "auch Geschützte",
+   "breite": "Breite",
+   "takt": "Takt",
+   "nurBoss": "nur Zeppeline",
+   "nachStaerke": "danach langsamer",
+   "nachDauer": "danach für",
+   "tarnung": "Tarnung",
+   "nachwuchs": "Nachwachsen",
+   "polster": "Polster",
+   "schutz": "Schutz",
+   "plus": "Zusatzschaden",
+   "erneut": "sofort wieder",
+   "ohneBoss": "ohne Zeppeline",
+   "unbeklebt": "erst Unbeklebte",
+   "tief": "durch alle Schichten",
+   "fern": "bei weiten Zielen",
+   "wenig": "bei wenigen Ballons",
+   "allein": "allein",
+   "viele": "bei vielen Ballons",
+   "panikRate": "Tempo nach Verlust",
+   "panikReichweite": "Reichweite nach Verlust",
+   "panikDauer": "Dauer nach Verlust",
+   "panikGeld": "Bananen nach Verlust",
+   "faecher": "Fächer",
+   "sorte": "Geschoss",
+   "rekursiv": "streut doppelt, jeder n-te",
+   "treffer": "Trefferradius",
+   "salve": "Salve",
+   "geld": "mehr Bananen"
   },
   "spezial": {
    "volltreffer": "Volltreffer",
@@ -1002,7 +1037,23 @@
    "schwarzesLoch": "Schwarzes Loch",
    "haufen": "Nägel",
    "rundenstart": "Rundenbeginn",
-   "autoSturm": "Selbst-Teppich"
+   "autoSturm": "Selbst-Teppich",
+   "waffe2": "Zweite Waffe",
+   "waffe3": "Dritte Waffe",
+   "waffe4": "Vierte Waffe",
+   "bumerang": "Flugbahn",
+   "kranz": "Kreisende Klingen",
+   "lagetempo": "Tempo je nach Lage",
+   "bombensturm": "Bombensturm",
+   "schonung": "Schonung",
+   "scherben": "Eisscherben",
+   "lache": "Klebepfützen",
+   "kaelteschock": "Kälteschock",
+   "streubomben": "Streubomben",
+   "splitterform": "Splitter",
+   "feuerring": "Feuerring",
+   "eisflaeche": "Eisfläche",
+   "zapfen": "Eiszapfen"
   },
   "buff": {
    "rate": "Feuerrate für Nachbarn",
@@ -1027,7 +1078,8 @@
    "rateFaktor": "Feuerrate-Faktor",
    "radius": "Wirkradius",
    "selbst": "Wirkt auf sich selbst",
-   "reichweitePlus": "Reichweite für Nachbarn"
+   "reichweitePlus": "Reichweite für Nachbarn",
+   "alleArten": "Trifft alle Arten"
   },
   "filter": {
    "gleich": "gleiche Türme",
@@ -1054,7 +1106,9 @@
    "verwurzelt": "gegen Verwurzelte",
    "markiert": "gegen Markierte",
    "aura": "gegen Aura-Ballons",
-   "klebrig": "gegen Klebrige"
+   "klebrig": "gegen Klebrige",
+   "betaeubt": "gegen Betäubte",
+   "getarnt": "gegen Getarnte"
   },
   "flag": {
    "erkennung": "Erkennung",
@@ -1126,7 +1180,7 @@
    },
    "klebrig": {
     "name": "Klebrig",
-    "text": "Harz bremst, und Wucht- und Stich-Treffer machen +1 Schaden."
+    "text": "Kleber bremst. Scharfer Kleber nimmt außerdem nach und nach Schichten weg."
    },
    "schwach": {
     "name": "Geschwächt",
@@ -1163,6 +1217,14 @@
    "spore": {
     "name": "In Sporen",
     "text": "Wer lange in der Sporenwolke steckt, verliert Immunitäten und wird angefressen."
+   },
+   "reinigen": {
+    "name": "Gereinigt",
+    "text": "Der Ballon verliert Tarnung, Nachwachsen oder Panzer, und seine Kinder auch."
+   },
+   "vergolden": {
+    "name": "Vergoldet",
+    "text": "Platzt der Ballon, bringt er Extrabananen."
    }
   },
   "schaden": {
@@ -1560,6 +1622,7 @@
    "platz": "Platz",
    "land": "Land",
    "wasser": "Wasser",
+   "beides": "Land und Wasser",
    "klein": "klein",
    "mittel": "mittel",
    "gross": "groß",
@@ -1733,6 +1796,7 @@
    "siehtKeineGetarnten": "Sieht keine Getarnten",
    "nurLand": "Nur an Land",
    "nurWasser": "Nur auf Wasser",
+   "landUndWasser": "An Land und auf Wasser",
    "proSekunde": "{n}/s",
    "trifftGetarnte": "Trifft auch Getarnte",
    "heldKommt": "{name} kann jetzt „{was}“ einsetzen.",

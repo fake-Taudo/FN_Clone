@@ -1,6 +1,7 @@
 // Laufzeit-Objekte. Rostlinge, Geschosse und Zonen werden über Pools wiederverwendet.
 import type { Rng } from "./rng";
 import type { ModId } from "./balance";
+import type { HitOpts } from "./combat";
 import type { UnitDef } from "./content";
 import type { TowerStats, Levels } from "./towerStats";
 import type { DamageType, EffectDef, TowerDef } from "./types";
@@ -53,12 +54,18 @@ export class Enemy {
   // Status (Kapitel 6.6)
   slowPct = 0; slowT = 0;
   freezeT = 0; thawT = 0;
+  /** Dauerfrost: So stark und so lange bleibt der Ballon nach dem Auftauen langsam. */
+  frostNach = 0; frostNachT = 0;
   burnT = 0; burnTick = 0; burnIv = 0.5; burnDmg = 1; burnOwner = ""; burnTower = 0;
   acidT = [0, 0, 0]; acidOwner = ""; acidTower = 0; acidBonus = 0.1; acidDecayT = 0; acidDecayIv = 0;
   rootT = 0; rootThaw = 0;
   hackT = 0; hackBonus = 0; hackDrainT = 0; hackDrainIv = 0; hackOwner = ""; hackTower = 0;
-  markT = 0; markBonus = 1;
+  markT = 0; markBonus = 1; markGeld = 0;
+  /** Zusätzliche Bananen beim Platzen (vergoldet). */
+  gold = 0;
   stickyT = 0; stickySlow = 0; stickyPct = 0; stickyUndamp = false; stickySeal = false;
+  /** Kleber: Schaden über Zeit; durchtränkt alle Schichten (`stickyTief`). */
+  stickyDmg = 0; stickyIv = 1; stickyTick = 0; stickyTief = false; stickyOwner = ""; stickyTower = 0;
   weakT = 0; weakPct = 0.15;
   haltT = 0; haltCd = 0;
   revT = 0;
@@ -135,6 +142,8 @@ export class Enemy {
     this.acidT[0] = this.acidT[1] = this.acidT[2] = 0; this.acidOwner = ""; this.acidTower = 0; this.acidBonus = 0.1;
     this.acidDecayT = this.acidDecayIv = 0;
     this.rootT = this.rootThaw = this.hackT = this.hackBonus = this.hackDrainT = this.hackDrainIv = 0; this.hackOwner = ""; this.hackTower = 0;
+    this.frostNach = this.frostNachT = this.markGeld = this.gold = 0;
+    this.stickyDmg = this.stickyTick = 0; this.stickyIv = 1; this.stickyTief = false; this.stickyOwner = ""; this.stickyTower = 0;
     this.markT = this.stickyT = this.stickySlow = this.stickyPct = this.weakT = 0;
     this.stickyUndamp = this.stickySeal = false;
     this.markBonus = 1; this.weakPct = 0.15;
@@ -169,7 +178,7 @@ export class Enemy {
 }
 
 /** Geschossarten (Optik und Flugverhalten). */
-export const PK = { gerade: 0, verfolgend: 1, wurf: 2, prallend: 3, drohne: 4 } as const;
+export const PK = { gerade: 0, verfolgend: 1, wurf: 2, prallend: 3, drohne: 4, bumerang: 5, weg: 6 } as const;
 
 export class Projectile {
   id = 0;
@@ -213,17 +222,25 @@ export class Projectile {
   geteilt = false; teiltBei = 0;
   /** Riesenkugel: Restweg, bei dem sie spätestens das erste Mal zerfällt. */
   teiltWeg = 0;
+  /** Geschoss einer Zusatzwaffe: eigene Trefferwirkung statt der Turmwerte. */
+  eigen = false;
+  mehr: HitOpts | null = null;
+  /** Fällt vom Himmel: ohne Wurfbogen. */
+  flach = false;
+  /** So oft streut eine Streubombe beim Einschlag weiter. */
+  streut = 0;
 
   reset(): void {
     this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
     this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
     this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
+    this.eigen = false; this.mehr = null; this.flach = false; this.streut = 0;
   }
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42 } as const;
 /** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
 export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
@@ -392,6 +409,25 @@ export class Tower {
   /** Schwarzes Loch: Restzeit und Abklingzeit. */
   lochT = 0;
   lochCd = 0;
+  /** Zusatzwaffen: Zeitgeber, letzter Schuss und welche Waffe es war. */
+  waffenT = [0, 0, 0];
+  lastWaffe = -999;
+  waffeNr = 0;
+  kranzT = 0;
+  zapfenT = 0;
+  /** Lagetempo: letzter Faktor, Wut (0–1), Schreck nach einem Lebensverlust. */
+  lage = 1;
+  lageAt = -99;
+  zorn = 0;
+  panikT = 0;
+  /** Sperren: Bombenblitz, Schonung der Leben. */
+  rettungCd = 0;
+  schonT = 0;
+  schonCd = 0;
+  /** Fliegender Turm: Flugzeug oder Hubschrauber unterwegs. */
+  flug: { x: number; y: number; w: number; u: number; vx: number; vy: number } | null = null;
+  /** Trifft jede Ballonart, auch gegen Immunität (Nachrichtendienst). */
+  buffAlles = false;
   /** Laufende Schwächung durch Boss-Effekte (Hitze-Aura): Faktor auf die Rate. */
   debuffRate = 1;
   /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
@@ -421,7 +457,9 @@ export class Tower {
   get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
   /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
   get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.formStats ?? this.stats; }
-  get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul; }
+  get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul * (this.panikT > 0 ? Number(this.s.spezial.get("lagetempo")?.panikReichweite ?? 1) : 1); }
+  /** Gefrorenes Wasser um den Turm trägt Landtürme. */
+  get eis(): number { return Number(this.stats.spezial.get("eisflaeche")?.radius ?? 0); }
   get detects(): boolean { return this.s.erkennung || this.buffDetect || this.mapDetect; }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

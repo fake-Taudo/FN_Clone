@@ -114,7 +114,7 @@ export function besserTipp(c: Content, r: MatchReport, frei: (turm: string) => b
   const genutzt = new Set(r.tuerme.map((t) => t.typ));
   // Eigene Türme zuerst (nach Schaden), dann freigeschaltete nach Preis; Wassertürme nur, wenn die Karte sie schon trug
   const eigene = [...new Set(rankTowers(r, 99).map((t) => t.typ).concat([...genutzt]))].map((id) => c.tower.get(id)!).filter(Boolean);
-  const andere = c.towers.filter((t) => !genutzt.has(t.id) && frei(t.id) && t.platzierung === "land").sort((a, b) => a.kosten - b.kosten);
+  const andere = c.towers.filter((t) => !genutzt.has(t.id) && frei(t.id) && t.platzierung !== "wasser").sort((a, b) => a.kosten - b.kosten);
   const main = mainCause(leakCauses(c, r));
   const unit = main ? c.units.get(main.unit) : undefined;
   if (main?.grund === "Tarnung") {
