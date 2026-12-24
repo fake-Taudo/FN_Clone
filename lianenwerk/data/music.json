@@ -3,7 +3,7 @@
   "stuecke": [
     {
       "id": "M01",
-      "titel": "Kurven im Blätterdach",
+      "titel": "Schleifen über die Wiese",
       "karte": "M01",
       "bpm": 96,
       "grundton": "C",
@@ -42,7 +42,7 @@
     },
     {
       "id": "M02",
-      "titel": "Setzlinge im Licht",
+      "titel": "Laub im Licht",
       "karte": "M02",
       "bpm": 100,
       "grundton": "G",
@@ -122,7 +122,7 @@
     },
     {
       "id": "M04",
-      "titel": "Werkstatt-Trubel",
+      "titel": "Trubel auf der Hauptstraße",
       "karte": "M04",
       "bpm": 108,
       "grundton": "A",
@@ -322,7 +322,7 @@
     },
     {
       "id": "M09",
-      "titel": "Lichter im Nebel",
+      "titel": "Lichter am Mondsee",
       "karte": "M09",
       "bpm": 90,
       "grundton": "A",

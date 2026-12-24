@@ -24,7 +24,7 @@ export interface ObstSpec { typ: string; name: string; preis: [number, number]; 
 export interface DecoSpec { typ: string; anzahl: number; groesse: [number, number]; kollision: boolean; wo: "rand" | "frei" | "wasser" | "nahWeg" | "fern" | "sperre"; varianten?: number }
 
 export interface MapSpec {
-  id: string; name: string; thema: string; stil: MapStyle; schwierigkeit: MapDef["schwierigkeit"]; level: number;
+  id: string; fassung?: number; name: string; thema: string; stil: MapStyle; schwierigkeit: MapDef["schwierigkeit"]; level: number;
   beschreibung: string; rankaSatz: string; besonderheit: string;
   palette: Record<string, string>;
   herzbaum: Vec;
@@ -123,7 +123,7 @@ export function buildMap(s: MapSpec): MapDef {
   });
 
   const def: MapDef = {
-    id: s.id, name: s.name, thema: s.thema, stil: s.stil, schwierigkeit: s.schwierigkeit, level: s.level,
+    id: s.id, ...(s.fassung ? { fassung: s.fassung } : {}), name: s.name, thema: s.thema, stil: s.stil, schwierigkeit: s.schwierigkeit, level: s.level,
     beschreibung: s.beschreibung, rankaSatz: s.rankaSatz, besonderheit: s.besonderheit, palette: s.palette,
     herzbaum: s.herzbaum, wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
   };
@@ -143,6 +143,8 @@ export function buildMap(s: MapSpec): MapDef {
   const blocked = (x: number, y: number, r: number) =>
     placed.some((o) => Math.hypot(o.position[0] - x, o.position[1] - y) < o.radius + r + 0.5) ||
     (s.dekoFix || []).some((d) => d.kollision && Math.hypot(d.position[0] - x, d.position[1] - y) < d.groesse * 0.55 + r + 0.3);
+  // in den gemalten Szenen kleben Hindernisse nicht im Dickicht, am Ufer oder an einem Blickfang
+  const eng = (x: number, y: number, r: number) => !!s.fassung && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => { const a = (i / 8) * 6.2832, q = r + 0.15; return isBlocked(x + Math.cos(a) * q, y + Math.sin(a) * q) || isWater(x + Math.cos(a) * q, y + Math.sin(a) * q); });
   const strong = strongSpots(def);
   const usedStrong: Spot[] = [];
   let id = 1;
@@ -151,17 +153,20 @@ export function buildMap(s: MapSpec): MapDef {
     let pos: Vec | null = null;
     if (i < s.stark) {
       for (const sp of strong) {
-        if (usedStrong.some((u) => Math.hypot(u.x - sp.x, u.y - sp.y) < 4)) continue;
-        if (rt.pathDistance(sp.x, sp.y) < PATH_HALF_WIDTH + spec.radius * 0.5 + 0.05) continue;
-        if (blocked(sp.x, sp.y, spec.radius)) continue;
+        if (usedStrong.some((u) => Math.hypot(u.x - sp.x, u.y - sp.y) < (s.fassung ? 3 : 4))) continue;
+        if (rt.pathDistance(sp.x, sp.y) < (s.fassung ? 0.72 + spec.radius * 0.95 : PATH_HALF_WIDTH + spec.radius * 0.5 + 0.05)) continue;
+        if (blocked(sp.x, sp.y, spec.radius) || eng(sp.x, sp.y, spec.radius)) continue;
         usedStrong.push(sp); pos = [sp.x, sp.y]; break;
       }
     }
     for (let tries = 0; !pos && tries < 4000; tries++) {
       const x = r1(rng.range(1.2, FIELD_W - 1.2)), y = r1(rng.range(1.2, FIELD_H - 1.2));
       const pd = rt.pathDistance(x, y);
-      if (pd < PATH_HALF_WIDTH + spec.radius * 0.5 + 0.35 || pd > 3.2) continue;
+      if (pd < (s.fassung ? 0.74 + spec.radius : PATH_HALF_WIDTH + spec.radius * 0.5 + 0.35) || pd > 3.2) continue;
+      if (eng(x, y, spec.radius)) continue;
       if (isWater(x, y) || isBlocked(x, y) || Math.hypot(x - hx, y - hy) < 2.6) continue;
+      // nicht hinter der Krone des Herzbaums verstecken
+      if (s.fassung && Math.abs(x - hx) < 2.6 && y < hy && y > hy - 4.2) continue;
       if (blocked(x, y, spec.radius)) continue;
       const c = cov(x, y);
       if (c < 5) continue;

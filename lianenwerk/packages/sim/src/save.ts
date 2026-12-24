@@ -52,6 +52,8 @@ export interface SaveMine {
 export interface SaveState {
   schemaVersion: number;
   opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt" };
+  /** Fassung der Karte (fehlt = 1). Passt sie nicht mehr zur Karte, sind Wege und Hindernisse neu (siehe restoreGame). */
+  karte?: number;
   players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number; schulden?: number; gutscheine?: number }[];
   round: number;
   lives: number;
@@ -69,6 +71,8 @@ export interface SaveState {
   nextPickupId: number;
   /** Nur frisch angehobene Stände: So viele Bananen kamen für die alten Türme zurück. */
   erstattet?: number;
+  /** Nur frisch angepasste Stände: Die Karte hat inzwischen neue Wege. */
+  neueKarte?: true;
 }
 
 /**
@@ -93,6 +97,29 @@ export function migrateSave(s: SaveState): SaveState {
   };
 }
 
+/**
+ * Passt einen Spielstand an die heutige Fassung seiner Karte an. Haben sich Wege oder Hindernisse geändert, stünden die
+ * Türme falsch: Sie werden zum vollen Wert zurückgegeben (Helden behalten ihre XP), Minen, liegende Bananen und geräumte
+ * Hindernisse verfallen. Runde, Leben und Guthaben bleiben.
+ */
+export function passeKarteAn(s: SaveState, fassung: number): SaveState {
+  if ((s.karte ?? 1) === fassung || !Array.isArray(s.players) || !Array.isArray(s.towers)) return s;
+  const wert = (v: unknown) => (typeof v === "number" && v > 0 && Number.isFinite(v) ? Math.floor(v) : 0);
+  const zurueck = new Map<string, number>(), xp = new Map<string, number>();
+  for (const t of s.towers) {
+    zurueck.set(t.owner, (zurueck.get(t.owner) ?? 0) + wert(t.invested) + wert(t.farm?.sack) + wert(t.farm?.bank));
+    if (t.held) xp.set(t.owner, wert(t.held.xp));
+  }
+  for (const p of s.pickups || []) { const t = s.towers.find((x) => x.id === p.tower); if (t) zurueck.set(t.owner, (zurueck.get(t.owner) ?? 0) + wert(p.wert)); }
+  const summe = [...zurueck.values()].reduce((a, n) => a + n, 0) + wert(s.erstattet);
+  return {
+    ...s, karte: fassung, neueKarte: true,
+    players: s.players.map((p) => { const h = Math.max(wert(p.heldXp), xp.get(p.id) ?? 0); return { ...p, kerne: wert(p.kerne) + (zurueck.get(p.id) ?? 0), ...(h ? { heldXp: h } : {}) }; }),
+    towers: [], mines: [], pickups: [], removed: [], branch: [], nextPickupId: wert(s.nextPickupId) || 1,
+    ...(summe ? { erstattet: summe } : {}),
+  };
+}
+
 /** Stand am Ende der Bauphase. In einer laufenden Runde gibt es keinen Spielstand (null). */
 export function captureState(g: Game): SaveState | null {
   if (g.phase !== "bau") return null;
@@ -101,6 +128,7 @@ export function captureState(g: Game): SaveState | null {
   return {
     schemaVersion: SAVE_VERSION,
     opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute },
+    ...(g.map.def.fassung ? { karte: g.map.def.fassung } : {}),
     players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}), ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
     round: g.round,
     lives: g.lives,
@@ -141,6 +169,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   const o = s.opts;
   if (!o || !c.map.has(o.mapId) || !c.mode.has(o.modeId) || !num(o.runSeed)) throw new SaveError("Karte oder Modus unbekannt.");
   if (!Array.isArray(s.players) || !s.players.length) throw new SaveError("Keine Spieler.");
+  s = passeKarteAn(s, c.map.get(o.mapId)!.fassung ?? 1);
   const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe) })), ...extra });
   if (!num(s.round) || s.round < 1 || s.round > g.mode.runden) throw new SaveError("Ungültige Runde.");
   if (!num(s.lives) || s.lives <= 0) throw new SaveError("Ungültige Leben.");

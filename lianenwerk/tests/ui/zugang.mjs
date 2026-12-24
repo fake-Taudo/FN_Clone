@@ -133,7 +133,7 @@ export async function drehen(browser, base, log, pruefe) {
   await partie(page, base);
   const z = await setze(page, "q");
   await waehle(page, z);
-  const lese = () => page.evaluate(() => ({ marke: window.__marke, offen: !!document.querySelector(".tpanel:not([hidden])"), sheet: !!document.querySelector(".game.dock .tpanel:not([hidden])"), titel: document.querySelector(".tpanel .tp-title b, .tpanel h2, .tpanel h3")?.textContent, runde: document.querySelector(".rundenband b")?.textContent, bananen: document.querySelector(".pill-kerne .num")?.textContent, feld: (() => { const r = document.querySelector(".stage canvas").getBoundingClientRect(); return r.width / r.height; })() }));
+  const lese = () => page.evaluate(() => ({ marke: window.__marke, offen: !!document.querySelector(".tpanel:not([hidden])"), sheet: !!document.querySelector(".game.dock .tpanel:not([hidden])"), titel: document.querySelector(".tpanel .tp-title b, .tpanel h2, .tpanel h3")?.textContent, runde: document.querySelector(".rundenband b")?.textContent, bananen: document.querySelector(".pill-kerne .num")?.textContent, feld: (() => { const [, , w, h] = document.querySelector(".stage .layer-main").dataset.feld.split(" ").map(Number); return w / h; })() }));
   await page.evaluate(() => { window.__marke = 7; });
   const a = await lese();
   await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(700);

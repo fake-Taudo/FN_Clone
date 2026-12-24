@@ -369,10 +369,11 @@ export interface MapPathDef {
 }
 
 /** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
-export type MapStyle = "dschungel" | "dorf" | "lagune" | "tempel" | "vulkan" | "moor" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk";
+export type MapStyle = "dschungel" | "dorf" | "lagune" | "tempel" | "vulkan" | "moor" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
+  | "wiese" | "herbst" | "western" | "nachtwald";
 
-/** Unbebaubare Fläche (Lava, Abgrund, Leere im All, Kluft). */
-export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft"; punkte: Vec[] }
+/** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
+export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }
 
 /** Sonderplatte: Türme, deren Mittelpunkt darauf steht, erhalten einen Bonus. */
 export interface PlateDef { art: "leuchtplatte" | "kristallplatte"; position: Vec; radius: number }
@@ -398,6 +399,8 @@ export interface DecoDef { typ: string; position: Vec; groesse: number; kollisio
 
 export interface MapDef {
   id: string;
+  /** Fassung der Karte: steigt, wenn sich Strecke oder Blickfänge ändern (alte Spielstände werden dann angepasst). */
+  fassung?: number;
   name: string;
   thema: string;
   stil: MapStyle;

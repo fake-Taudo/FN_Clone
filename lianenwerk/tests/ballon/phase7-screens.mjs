@@ -98,7 +98,7 @@ async function main() {
       await shot(page, "09-tutorial-begruessung");
       await page.locator(".tut-card button", { hasText: "Weiter" }).first().click();
       await page.waitForTimeout(600);
-      for (const [cx, cy] of [[11.6, 7.0], [17.6, 6.0], [14, 11.0]]) {
+      for (const [cx, cy] of [[18.3, 6.4], [14.2, 8.8], [12.4, 13]]) {
         const [x, y] = await cellToClient(page, cx, cy);
         await page.mouse.move(x, y); await page.keyboard.press("q"); await page.mouse.move(x + 1, y + 1); await page.mouse.click(x, y);
         await page.waitForTimeout(700);
@@ -118,7 +118,7 @@ async function main() {
         await tabs.nth(i).click(); await page.waitForTimeout(150);
       }
       await page.locator('.bb-item[data-turm="T12"]').click();
-      const [x, y] = await cellToClient(page, 11.6, 7.0);
+      const [x, y] = await cellToClient(page, 18.3, 6.4);
       await page.mouse.move(x, y); await page.mouse.move(x + 1, y + 1); await page.mouse.click(x, y);
       await page.waitForSelector(".hint-card", { timeout: 8000 }).catch(() => {});
       await shot(page, "11-hinweis-ballast");

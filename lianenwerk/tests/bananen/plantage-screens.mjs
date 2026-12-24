@@ -46,7 +46,7 @@ export async function setze(page, spots) {
   }
   return null;
 }
-export const FREI = [[11.6, 7.0], [17.6, 6.0], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [18.9, 11.2]];
+export const FREI = [[18.3, 6.4], [14.2, 8.8], [12.4, 13], [7.4, 13], [23.2, 11.6], [14.2, 8.8], [23.2, 7.4]];
 
 /** Ranka-Hinweise zur Plantage (jeder einmal) und der Siegbildschirm mit den Zeilen der Plantage. */
 export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg, shot }) {

@@ -28,6 +28,10 @@
       "type": "string",
       "pattern": "^M\\d\\d$"
     },
+    "fassung": {
+      "type": "integer",
+      "minimum": 1
+    },
     "name": {
       "type": "string",
       "minLength": 3
@@ -54,7 +58,11 @@
         "schrott",
         "krone",
         "klippe",
-        "hauptwerk"
+        "hauptwerk",
+        "wiese",
+        "herbst",
+        "western",
+        "nachtwald"
       ]
     },
     "schwierigkeit": {
@@ -257,7 +265,7 @@
               "lava",
               "abgrund",
               "leere",
-              "kluft"
+              "kluft", "dickicht", "bauwerk"
             ]
           },
           "punkte": {

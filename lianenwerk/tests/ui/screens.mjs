@@ -110,7 +110,7 @@ async function viewport(browser, base, vp) {
     if (await gesperrt(page)) { await ctx.close(); return; }
     if (!v.touch) { await page.locator(".bb-item:not(.held)").nth(1).hover(); await page.waitForTimeout(500); await shot(page, "05b-kurzinfo"); }
     // Platzieren: gültig und ungültig
-    const [gx, gy] = await cellToClient(page, 14, 11), [ux, uy] = await cellToClient(page, 12, 4.2);
+    const [gx, gy] = await cellToClient(page, 12.4, 13), [ux, uy] = await cellToClient(page, 13, 7);
     await page.keyboard.press("q"); await page.mouse.move(gx, gy); await page.mouse.move(gx + 2, gy); await shot(page, "07-platzieren-gueltig");
     await page.mouse.move(ux, uy); await page.mouse.move(ux + 2, uy); await shot(page, "07b-platzieren-ungueltig");
     await page.keyboard.press("Escape");

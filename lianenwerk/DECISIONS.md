@@ -848,3 +848,17 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Wurfpfeilaffe und Klebstoffschütze** waren in jeder Partie die beste Wahl. Ihre stärksten Pfade kosten mehr, der Klebstoff der Stufen 4 und 5 macht weniger Schaden.
 - **Bot A plant anders:** Er kauft sofort nach, wenn Ballons durchkommen, plant nur, was in etwa acht Runden bezahlbar ist, und rechnet schon beim Bauen ein, was ein Turm später kann. Vorher sparte er mit einem einzigen Affen auf Stufe 4 und verlor in Runde 8. Die Siegquoten sind deshalb nicht direkt mit dem alten Bericht vergleichbar.
 - **Originalitätsprüfung:** Die gewünschten Turmnamen dürfen jetzt auch in den Texten und Kartenbeschreibungen vorkommen, weil Tipps und Tutorial die Türme beim Namen nennen. Einzelne geschützte Begriffe bleiben überall sonst verboten.
+
+## Gemalte Karten (vier Beispielkarten)
+
+- **Wunsch:** detailreiche, tiefe Karten nach dem Designschema der sechs Bilder, eigene Zeichnungen, keine Weihnachtssachen. Zuerst vier Beispiele: Steinweg-Wiese (M01), Riesenstumpf (M02), Kaktusstadt (M04), Mondsee (M09). Die übrigen 16 folgen nach der Rückmeldung und sind bis dahin im alten Stil.
+- **Aufbau:** `render/map/szene/` ist ein eigener Malkasten (Boden, Wege, Laub, Holz, Hindernisse) mit einer Datei je Szene. Eine Szene besteht aus festem Bild, ruhiger Bewegung am Boden, Figuren und Blattwerk über den Eingängen. `SZENEN` in `index.ts` ordnet sie dem Kartenstil zu.
+- **Bis zum Bildschirmrand:** Das feste Bild füllt die ganze Fläche statt nur das Feld. Zufall hängt nie am Bildausschnitt, damit Feld und Umgebung zusammenpassen (Test in `mapArt.test.ts`).
+- **Neu malen nur bei Bedarf:** Beim Drehen des Geräts wird das alte Bild gestreckt gezeigt und nach einer Viertelsekunde Ruhe neu gemalt. Senkt die Automatik die Auflösung, bleibt das feste Bild scharf.
+- **Hindernisse und kahle Bäume** stehen als Figuren zwischen Türmen und Ballons. Große Dinge (Stumpf, Häuser, Hütte, Auto) sind feste Sperrflächen.
+- **Pfeile** vor der Runde: grün am Eingang, orange bis rot vor dem Herzbaum, auf allen 20 Karten. Auch der neue Herzbaum steht überall.
+- **Kartenfassung:** Karten mit neuen Wegen tragen `fassung`. Ein Spielstand von einer älteren Fassung läuft weiter; seine Türme kommen zum vollen Wert zurück, Helden behalten ihre XP.
+- **Kaktusstadt (M04) ist ein einziger Weg:** Hauptstraße mitten durch die Stadt, oben zurück, unten wieder vor. Der erste Entwurf mit Weiche war zu kurz (Bot A gewann Mittel nie, vorher immer) und hatte nur 25 gute Bauplätze, jetzt sind es 47.
+- **Abweichung vom Masterprompt:** M04 hat Wasser (Tank), keine Weiche und 7 statt 10 Hindernisse. Kleine Gewässer bis 14 Zellen brauchen nur einen Wasserplatz.
+- **Abstand zum Ufer:** Auf den gemalten Karten halten Türme und Boote 0,3 Zellen Abstand zur Wasserkante. Sonst stünden Affen mit den Füßen im See. Die alten Karten rechnen unverändert (Vergleich: 7 von 8 Partien, die Spur auf M19 und die Koop-Partie bitgleich; neu sind nur M01 und M04).
+- **Prüfwerkzeuge:** Die Zeichenfläche ist größer als das Spielfeld. Wo das Feld liegt, steht in `data-feld` der oberen Ebene; `cellToClient` rechnet damit.

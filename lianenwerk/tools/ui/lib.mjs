@@ -112,8 +112,13 @@ export function watch(page, tag, log, allow = null) {
 }
 
 /** Bildschirmpunkt einer Rasterposition. Das Feld (32 × 18 Zellen) ist die erste Ebene in `.stage`; daneben liegt nur gezeichnete Landschaft. */
+/** Rechteck des Spielfelds in Client-Pixeln. Die Zeichenflächen reichen bei gemalten Karten darüber hinaus. */
+export async function feldRect(page) {
+  return page.$eval(".stage .layer-main", (e) => { const b = e.getBoundingClientRect(), [x, y, w, h] = e.dataset.feld.split(" ").map(Number); return { l: b.left + x, t: b.top + y, w, h }; });
+}
+
 export async function cellToClient(page, x, y) {
-  const r = await page.$eval(".stage canvas", (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
+  const r = await feldRect(page);
   return [r.l + (x / 32) * r.w, r.t + (y / 18) * r.h];
 }
 

@@ -7,7 +7,12 @@ import { DECO_TYPES, drawDeco } from "../packages/client/src/render/map/decoArt"
 import { OBSTACLE_TYPES, drawObstacle } from "../packages/client/src/render/map/obstacleArt";
 import { MapFxView, gondolaBasket } from "../packages/client/src/render/map/mapFx";
 import { lookOf } from "../packages/client/src/render/map/look";
-import { drawBackground } from "../packages/client/src/render/worldArt";
+import { maleVorne, szeneVon, szenenFiguren } from "../packages/client/src/render/map/szene";
+import { maleHindernis } from "../packages/client/src/render/map/szene/hindernisse";
+import { neuerMaler } from "../packages/client/src/render/map/szene/malkasten";
+import { malePfeile } from "../packages/client/src/render/map/szene/pfeile";
+import { maleHerzbaum } from "../packages/client/src/render/map/szene/herzbaum";
+import { drawBackground, drawSzene } from "../packages/client/src/render/worldArt";
 import type { Ctx } from "../packages/client/src/render/art";
 
 /**
@@ -55,8 +60,29 @@ describe("Kartengrafik", () => {
   it("jede Deko und jedes Hindernis der 20 Karten hat eine eigene Zeichnung", () => {
     const deco = new Set<string>(DECO_TYPES), obst = new Set<string>(OBSTACLE_TYPES);
     for (const m of ALL_MAPS) {
+      const sz = szeneVon(m);
+      if (sz) {
+        for (const d of m.deko) expect(sz.deko, `${m.id}: Deko „${d.typ}“`).toContain(d.typ);
+        for (const o of m.hindernisse) expect(maleHindernis(mockCtx([]), o.typ, 100, 100, 30), `${m.id}: Hindernis „${o.typ}“`).toBe(true);
+        continue;
+      }
       for (const d of m.deko) expect(deco.has(d.typ), `${m.id}: Deko „${d.typ}“`).toBe(true);
       for (const o of m.hindernisse) expect(obst.has(o.typ), `${m.id}: Hindernis „${o.typ}“`).toBe(true);
+    }
+  });
+
+  it("Feld und Landschaft daneben werden gleich gemalt, egal wie groß der Ausschnitt ist", () => {
+    // Aufgezeichnet wird, was im Feld gestempelt und gefüllt wird. Hängt der Zufall am Ausschnitt, verschiebt sich etwas.
+    const spur = (id: string, A: { x0: number; y0: number; x1: number; y1: number }) => {
+      const orte = new Set<string>(), m = ALL_MAPS.find((x) => x.id === id)!, c = mockCtx([]) as unknown as Record<string, unknown>;
+      const p = new Proxy(c, { get: (t, k) => (k === "translate" || k === "ellipse" ? (x: number, y: number) => { if (x > 100 && x < 1500 && y > 100 && y < 800) orte.add(`${x.toFixed(2)}/${y.toFixed(2)}`); } : t[k as string]), set: (t, k, v) => { t[k as string] = v; return true; } });
+      drawSzene(p as unknown as Ctx, new MapRuntime(m), 0.7, A);
+      return orte;
+    };
+    for (const m of ALL_MAPS.filter((x) => szeneVon(x))) {
+      const feld = spur(m.id, { x0: 0, y0: 0, x1: 1600, y1: 900 }), weit = spur(m.id, { x0: -400, y0: -300, x1: 2000, y1: 1200 });
+      expect(feld.size, m.id).toBeGreaterThan(200);
+      expect([...feld].filter((o) => !weit.has(o)), m.id).toEqual([]);
     }
   });
 
@@ -85,8 +111,18 @@ describe("Kartengrafik", () => {
       const log: string[] = [];
       const c = mockCtx(log);
       const rt = new MapRuntime(m);
-      drawBackground(c, rt, new Set());
-      drawBackground(c, rt, new Set(m.hindernisse.map((o) => o.id)));
+      const sz = szeneVon(m);
+      if (sz) {
+        // fein (Spiel) und grob (Vorschaubild), dazu Bewegung, Figuren, Blattwerk, Pfeile
+        const A = { x0: -300, y0: -200, x1: 1900, y1: 1100 };
+        for (const k of [0.7, 0.2]) { expect(drawSzene(c, rt, k, A)).toBe(true); maleVorne(neuerMaler(c, k, A), m, rt); }
+        for (const f of szenenFiguren(m)) f.male(c, neuerMaler(c, 0.7, A));
+        for (let t = 0; t < 40; t += 0.37) { const L = { c, t, def: m, A }; sz.boden?.(L); sz.oben?.(L); malePfeile(c, rt, t, 1); }
+      } else {
+        drawBackground(c, rt, new Set());
+        drawBackground(c, rt, new Set(m.hindernisse.map((o) => o.id)));
+      }
+      maleHerzbaum(c, 300, 300, 1.3, 0.5, 0.4);
       const fx = new MapFxView(m, rt);
       // jede Phase jeder zyklischen Regel einmal treffen
       const times = [0, 1, 30];

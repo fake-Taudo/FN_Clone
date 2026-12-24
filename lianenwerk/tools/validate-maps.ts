@@ -23,6 +23,8 @@ export interface MapResult {
 /** Grenzwerte aus 10.1 und 10.4. */
 export const RULES = {
   wegMin: 45, wegMax: 110, bebaubarMin: 0.18, bauplaetzeMin: 25, abdeckungMin: 12, abdeckungRadius: 4,
+  /** Bis zu dieser Fläche (Zellen²) gilt Wasser als Tümpel oder Tank: ein Wasserplatz genügt. */
+  kleinesWasser: 14,
   wasserplaetzeMin: 6, wasserAbdeckungMin: 6, spawnWegMin: 30, spawnAbstandMin: 5, hudRand: 2, starkMin: 2, portalSprungMin: 12,
   /** Anteil der besten Bauplätze, die als „stark“ gelten. */
   starkAnteil: 0.08,
@@ -228,7 +230,9 @@ export function validateMap(def: MapDef): MapResult {
   const bauplaetze = pack([...both.values()], RULES.abdeckungMin, 0.5).length;
   if (bauplaetze < RULES.bauplaetzeMin) fehler.push(`Nur ${bauplaetze} getrennte Bauplätze mit ≥ ${RULES.abdeckungMin} Zellen Wegabdeckung (mind. ${RULES.bauplaetzeMin})`);
   const wasserplaetze = def.wasser.length ? pack(sp.water, RULES.wasserAbdeckungMin, FOOTPRINT.mittel).length : 0;
-  if (def.wasser.length && wasserplaetze < RULES.wasserplaetzeMin) fehler.push(`Nur ${wasserplaetze} Wasserplätze, die den Weg abdecken (mind. ${RULES.wasserplaetzeMin})`);
+  // Ein Tank oder Tümpel darf mit weniger auskommen als ein See
+  const wasserMin = def.wasser.reduce((a, w) => a + flaeche(w), 0) < RULES.kleinesWasser ? 1 : RULES.wasserplaetzeMin;
+  if (def.wasser.length && wasserplaetze < wasserMin) fehler.push(`Nur ${wasserplaetze} Wasserplätze, die den Weg abdecken (mind. ${wasserMin})`);
 
   // Starke Bauplätze, die erst ein Hindernis freigibt
   const strong = strongSpots(def);
@@ -241,6 +245,12 @@ export function validateMap(def: MapDef): MapResult {
   if (def.hindernisse.length && starkBlockiert < RULES.starkMin) fehler.push(`Nur ${starkBlockiert} Hindernisse blockieren starke Bauplätze (mind. ${RULES.starkMin})`);
 
   return { id: def.id, name: def.name, weglaenge, bebaubar, bauplaetze, wasserplaetze, starkBlockiert, fehler };
+}
+
+function flaeche(p: readonly (readonly [number, number])[]): number {
+  let a = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += p[j][0] * p[i][1] - p[i][0] * p[j][1];
+  return Math.abs(a) / 2;
 }
 
 export function validateMaps(maps: MapDef[] = readAll().maps): MapResult[] {

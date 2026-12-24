@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Game } from "@sim/game";
 import { ALL_MAPS } from "@sim/maps";
-import { mainPathIds, spawnPathIds } from "@sim/map";
+import { MapRuntime, mainPathIds, spawnPathIds } from "@sim/map";
+import type { TowerDef } from "@sim/types";
 import { pickSpots } from "../tools/balance/placement";
 import { analyzeSpots, validateMap } from "../tools/validate-maps";
 import { content } from "./helpers";
@@ -17,7 +18,7 @@ const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; h
   M01: { spawns: 1, weichen: 0, wasser: false, hindernisse: 8, preis: [100, 400], regeln: [] },
   M02: { spawns: 1, weichen: 0, wasser: false, hindernisse: 8, preis: [120, 500], regeln: [] },
   M03: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [150, 400], regeln: [] },
-  M04: { spawns: 1, weichen: 1, wasser: false, hindernisse: 10, preis: [100, 500], regeln: [] },
+  M04: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [100, 500], regeln: [] },
   M05: { spawns: 2, weichen: 0, wasser: false, hindernisse: 8, preis: [150, 700], regeln: ["regen"] },
   M06: { spawns: 1, weichen: 1, wasser: true, hindernisse: 6, preis: [150, 600], regeln: [] },
   M07: { spawns: 1, weichen: 2, wasser: false, hindernisse: 10, preis: [200, 900], regeln: [] },
@@ -119,4 +120,17 @@ describe("Karten M01–M20", () => {
       }, 60_000);
     });
   }
+
+  it("Gemalte Karten: kein Landturm mit den Füßen im Wasser, kein Boot auf dem Ufer", () => {
+    const land = { fussabdruck: "klein", platzierung: "land" } as TowerDef, boot = { fussabdruck: "mittel", platzierung: "wasser" } as TowerDef;
+    for (const id of ["M04", "M09"]) {
+      const rt = new MapRuntime(content.map.get(id)!); let boote = 0;
+      for (let x = 0.5; x < 32; x += 0.25) for (let y = 0.5; y < 18; y += 0.25) {
+        const nass = rt.isWater(x, y), rand = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => rt.isWater(x + a, y + b) !== nass);
+        if (nass || rand) expect(rt.checkPlacement(land, x, y, [], new Set())).not.toBeNull();
+        if (rt.checkPlacement(boot, x, y, [], new Set()) === null) { boote++; expect(nass && !rand).toBe(true); }
+      }
+      expect(boote).toBeGreaterThan(0);
+    }
+  });
 });

@@ -15,7 +15,7 @@ export const VIEWPORTS = {
   "handy-hoch": { width: 390, height: 844, touch: true, klasse: "hoch" },
 };
 
-export const M01_SPOTS = [[11.6, 7.0], [17.6, 6.0], [18.9, 11.2], [14, 11.0], [10.5, 12], [22, 10], [8, 9.5], [6, 7]];
+export const M01_SPOTS = [[18.3, 6.4], [14.2, 8.8], [23.2, 7.4], [12.4, 13], [7.4, 13], [23.2, 11.6], [5.4, 8.8], [13, 5]];
 const TEXTE = JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8"));
 
 /** Profil mit etwas Spielgeschichte: Statistik, Siegel und Werkbuch sind gefüllt. */

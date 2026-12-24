@@ -352,7 +352,8 @@ export class GameSession implements SceneState {
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne + this.startBonus);
     if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startBonus) }), 4000, { icon: "banane" });
-    if (opts.save?.state.erstattet) this.ov.toast(fill(TP.tuermeNeu, { n: fmtInt(opts.save.state.erstattet) }), 7000, { icon: "banane" });
+    if (opts.save?.state.neueKarte) this.ov.toast(fill(TP.karteNeu, { n: fmtInt(opts.save.state.erstattet ?? 0) }), 8000, { icon: "banane" });
+    else if (opts.save?.state.erstattet) this.ov.toast(fill(TP.tuermeNeu, { n: fmtInt(opts.save.state.erstattet) }), 7000, { icon: "banane" });
     this.raf = requestAnimationFrame(this.loop);
     // Ladebildschirm, danach die Kartenregeln (10.1: vor Spielstart erklärt)
     this.userPaused = !co;

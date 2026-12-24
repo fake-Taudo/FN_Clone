@@ -46,3 +46,35 @@ export function wave(a: Vec, b: Vec, n: number, amp: number, freq = 1, phase = 0
 export function rect(x0: number, y0: number, x1: number, y1: number): Vec[] {
   return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 }
+
+/**
+ * Straße mit geraden Stücken und runden Ecken: `ecken` sind die Eckpunkte, `r` der Radius der Kurven. Liefert so dichte
+ * Stützpunkte, dass der geglättete Weg die Geraden wirklich gerade lässt.
+ */
+export function strasse(ecken: Vec[], r = 1.2): Vec[] {
+  const out: Vec[] = [];
+  const setze = (x: number, y: number) => {
+    const l = out[out.length - 1];
+    if (!l || Math.hypot(l[0] - x, l[1] - y) > 0.12) out.push([r2(x), r2(y)]);
+  };
+  const gerade = (a: Vec, b: Vec) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.2));
+    for (let i = 0; i <= n; i++) setze(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n);
+  };
+  let von = ecken[0];
+  for (let i = 1; i < ecken.length - 1; i++) {
+    const [ax, ay] = ecken[i - 1], [bx, by] = ecken[i], [cx, cy] = ecken[i + 1];
+    const l1 = Math.hypot(ax - bx, ay - by), l2 = Math.hypot(cx - bx, cy - by), q = Math.min(r, l1 * 0.5, l2 * 0.5);
+    const p: Vec = [bx + ((ax - bx) / l1) * q, by + ((ay - by) / l1) * q], s: Vec = [bx + ((cx - bx) / l2) * q, by + ((cy - by) / l2) * q];
+    gerade(von, p);
+    // Viertelbogen (bei rechten Winkeln genau, sonst sehr nah dran)
+    for (let k = 1; k < 5; k++) {
+      const t = k / 5, u = 1 - t, w = 0.7071;
+      const n = u * u + 2 * u * t * w + t * t;
+      setze((u * u * p[0] + 2 * u * t * w * bx + t * t * s[0]) / n, (u * u * p[1] + 2 * u * t * w * by + t * t * s[1]) / n);
+    }
+    von = s;
+  }
+  gerade(von, ecken[ecken.length - 1]);
+  return out;
+}

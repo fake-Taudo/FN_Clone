@@ -1,7 +1,7 @@
 // Solo-Spielstand (16.2) und Partiebericht (16.3): Speichern nur in der Bauphase, Fortsetzen ergibt dieselbe Runde.
 import { describe, expect, it } from "vitest";
 import { matchReport } from "@sim/report";
-import { SAVE_VERSION, SaveError, captureState, migrateSave, restoreGame, type SaveState } from "@sim/save";
+import { SAVE_VERSION, SaveError, captureState, migrateSave, passeKarteAn, restoreGame, type SaveState } from "@sim/save";
 import { leaksPerRound } from "@sim/stats";
 import { content, goodSpots, newGame, runRound } from "./helpers";
 
@@ -57,6 +57,31 @@ describe("Spielstände von vor den neuen Türmen (Version 2)", () => {
     const neu = JSON.parse(JSON.stringify(captureState(restoreGame(content, alt())))) as SaveState;
     expect(neu.erstattet).toBeUndefined();
     expect(migrateSave(neu)).toEqual(neu);
+  });
+});
+
+describe("Spielstände von Karten, deren Wege sich geändert haben", () => {
+  it("behalten Runde, Leben und Helden-XP, geben die Türme zum vollen Wert zurück und räumen Minen und Hindernisse ab", () => {
+    const g = midGame("M01", 3), s = JSON.parse(JSON.stringify(captureState(g))) as SaveState;
+    expect(s.karte).toBe(g.map.def.fassung);
+    delete s.karte; // Stand von der ersten Fassung der Karte
+    const wert = s.towers.reduce((n, t) => n + t.invested, 0), r = restoreGame(content, s);
+    expect(wert).toBeGreaterThan(500);
+    expect([r.round, r.lives, r.towers.length, r.removed.size, r.zones.filter((z) => z.mine).length]).toEqual([g.round, g.lives, 0, 0, 0]);
+    expect(r.players[0].kerne).toBe(s.players[0].kerne + wert);
+    const p = passeKarteAn(s, g.map.def.fassung!);
+    expect([p.erstattet, p.neueKarte]).toEqual([wert, true]);
+    // nur einmal: Der nächste Stand passt zur Karte
+    const neu = JSON.parse(JSON.stringify(captureState(r))) as SaveState;
+    expect(neu.neueKarte).toBeUndefined();
+    expect(passeKarteAn(neu, g.map.def.fassung!)).toBe(neu);
+    for (let i = 0; i < 2; i++) runRound(r);
+    expect(r.round).toBe(g.round + 2);
+  });
+  it("Karten ohne neue Fassung bleiben unberührt", () => {
+    const s = JSON.parse(JSON.stringify(captureState(midGame("M13", 1)))) as SaveState;
+    expect(s.karte).toBeUndefined();
+    expect(restoreGame(content, s).towers).toHaveLength(s.towers.length);
   });
 });
 

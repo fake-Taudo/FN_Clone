@@ -8,6 +8,8 @@ export const PATH_HALF_WIDTH = 0.55;
 export const FOOTPRINT: Record<TowerDef["fussabdruck"], number> = { klein: 0.45, mittel: 0.6, gross: 0.8 };
 export const HEART_RADIUS = 1.5;
 export const SNAP = 0.25;
+/** Abstand zur Wasserkante auf den gemalten Karten (mit `fassung`), in Zellen. */
+const UFER = 0.3;
 /** Kartenregeln (Karteneffekte), die die Simulation kennt (10.3). */
 export const KNOWN_MAP_EFFECTS: MapEffectType[] = ["regen", "nebel", "schneesturm", "hitzewelle", "sturmwellen", "lavafluss", "gezeiten", "magnetkran", "leuchtturm", "laternen", "alarm"];
 /** Teleport-Dauer: so lange sind Rostlinge zwischen den Portalen unsichtbar und unangreifbar. */
@@ -135,6 +137,12 @@ export class MapRuntime {
     return inside;
   }
 
+  /** Näher als UFER an der Wasserkante? Dort stünden Landtürme mit den Füßen im Wasser und Boote auf dem Gras. */
+  private amUfer(x: number, y: number, water: boolean): boolean {
+    for (let i = 0; i < 8; i++) if (this.isWater(x + Math.cos((i * Math.PI) / 4) * UFER, y + Math.sin((i * Math.PI) / 4) * UFER) !== water) return true;
+    return false;
+  }
+
   /** Liegt der Punkt in einer unbebaubaren Fläche (Lava, Abgrund …)? */
   isBlocked(x: number, y: number): boolean {
     for (const a of this.def.sperrflaechen || []) if (pointInPoly(x, y, a.punkte)) return true;
@@ -167,8 +175,9 @@ export class MapRuntime {
     }
     if (this.isBlocked(x, y)) return "gelaende";
     const water = this.isWater(x, y);
-    if (t.platzierung === "land" && water && !towers.some((b) => b.eis && Math.hypot(x - b.x, y - b.y) <= b.eis)) return "land";
-    if (t.platzierung === "wasser" && !water) return "wasser";
+    const ufer = !!this.def.fassung && this.def.wasser.length > 0 && this.amUfer(x, y, water);
+    if (t.platzierung === "land" && (water || ufer) && !towers.some((b) => b.eis && Math.hypot(x - b.x, y - b.y) <= b.eis)) return "land";
+    if (t.platzierung === "wasser" && (!water || ufer)) return "wasser";
     for (const b of towers) {
       if (Math.hypot(x - b.x, y - b.y) < b.r + r - 1e-6) return "turm";
     }

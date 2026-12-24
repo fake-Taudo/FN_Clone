@@ -8,6 +8,9 @@ import { drawPaths, drawPortalFrames, drawSections, drawSpawnGates, drawSwitches
 import { TALL_DECO, drawDeco } from "./map/decoArt";
 import { drawObstacle } from "./map/obstacleArt";
 import { lookOf, pal } from "./map/look";
+import { szeneVon } from "./map/szene";
+import { maleHerzbaum } from "./map/szene/herzbaum";
+import { neuerMaler, type Flaeche } from "./map/szene/malkasten";
 
 /** Deko, die als eigene Figur (nach y sortiert mit Türmen und Rostlingen) gezeichnet wird statt im Hintergrund. */
 export function isSpriteDeco(d: { typ: string; kollision: boolean }): boolean {
@@ -21,6 +24,20 @@ const LIGHTS: Record<string, [string, string, number]> = {
   kristall: ["violett", "#9B5DE5", 1.8], leuchtpilz: ["neon", "#19D3C5", 1.7], glutriss: ["lava", "#FF6B35", 1.4], stand: ["gold", "#FFC93C", 1.8],
   leuchtturm: ["gold", "#FFE066", 2.4], seidenband: ["magenta", "#E05297", 0.8],
 };
+
+/**
+ * Gemalte Szene (map/szene) in den Ausschnitt `A` zeichnen; false, wenn die Karte noch im alten Stil ist. Hindernisse und
+ * schlanke Deko gehören nicht dazu: Sie stehen als Figuren zwischen Türmen und Ballons (szenenFiguren).
+ */
+export function drawSzene(c: Ctx, rt: MapRuntime, k: number, A: Flaeche = { x0: 0, y0: 0, x1: WORLD_W, y1: WORLD_H }): boolean {
+  const s = szeneVon(rt.def);
+  if (!s) return false;
+  c.save();
+  c.lineJoin = "round"; c.lineCap = "round";
+  s.male(neuerMaler(c, k, A), rt.def, rt);
+  c.restore();
+  return true;
+}
 
 /** Statischer Hintergrund. ctx ist bereits auf Welt-Einheiten skaliert. Sprite-Deko (isSpriteDeco) zeichnet der Renderer. */
 export function drawBackground(c: Ctx, rt: MapRuntime, removed: ReadonlySet<string>): void {
@@ -100,66 +117,7 @@ export function drawSpriteDeco(c: Ctx, def: MapDef, i: number): void {
 }
 
 /** Der Herzbaum: lebendig, mit pochendem Herz im Stamm. hit = 0..1 Treffer-Zucken. */
-export function drawHeartTree(c: Ctx, x: number, y: number, t: number, hit: number, lifeFrac: number): void {
-  const s = CELL * 1.45;
-  const sway = Math.sin(t * 0.9) * 2;
-  const shake = hit > 0 ? Math.sin(t * 60) * hit * 4 : 0;
-  c.save();
-  c.translate(x + shake, y);
-  ellipse(c, 6, s * 0.15, s * 1.2, s * 0.38);
-  c.fillStyle = "rgba(0,0,0,0.28)"; c.fill();
-  // Wurzeln
-  c.lineCap = "round";
-  for (const [dx, dy] of [[-1.0, 0.15], [-0.55, 0.3], [0.6, 0.28], [1.0, 0.12]]) {
-    c.beginPath(); c.moveTo(0, -s * 0.2); c.quadraticCurveTo(dx * s * 0.6, -s * 0.05, dx * s, dy * s);
-    c.strokeStyle = INK; c.lineWidth = 14; c.stroke();
-    c.strokeStyle = "#8B5A2B"; c.lineWidth = 9; c.stroke();
-  }
-  // Stamm
-  c.beginPath();
-  c.moveTo(-s * 0.42, s * 0.05);
-  c.quadraticCurveTo(-s * 0.3, -s * 0.6, -s * 0.38, -s * 1.15);
-  c.lineTo(s * 0.38, -s * 1.15);
-  c.quadraticCurveTo(s * 0.3, -s * 0.6, s * 0.42, s * 0.05);
-  c.closePath();
-  const g = c.createLinearGradient(-s * 0.4, 0, s * 0.4, 0);
-  g.addColorStop(0, "#6b4220"); g.addColorStop(0.45, "#9a6634"); g.addColorStop(1, "#5a3416");
-  inkFill(c, g, 4);
-  c.strokeStyle = "#4a2a10"; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(-s * 0.18, -s * 1.0); c.quadraticCurveTo(-s * 0.25, -s * 0.5, -s * 0.15, 0); c.stroke();
-  // Herz-Höhle
-  const beat = 1 + Math.max(0, Math.sin(t * 4.2)) * 0.12 * (0.4 + lifeFrac * 0.6);
-  ellipse(c, 0, -s * 0.5, s * 0.22, s * 0.26);
-  inkFill(c, "#3b1d14", 3);
-  const glow = c.createRadialGradient(0, -s * 0.5, 2, 0, -s * 0.5, s * 0.5);
-  glow.addColorStop(0, `rgba(255,92,138,${0.55 * lifeFrac + 0.15})`);
-  glow.addColorStop(1, "rgba(255,92,138,0)");
-  c.fillStyle = glow;
-  c.fillRect(-s * 0.6, -s * 1.1, s * 1.2, s * 1.2);
-  c.save();
-  c.translate(0, -s * 0.5);
-  c.scale(beat * s * 0.012, beat * s * 0.012);
-  heartShape(c);
-  inkFill(c, mix("#7a3045", "#FF5C8A", lifeFrac), 2.6 / (beat * s * 0.012));
-  c.restore();
-  // Krone
-  c.translate(sway, 0);
-  const crown: [number, number, number][] = [[-0.8, -1.35, 0.55], [0.8, -1.4, 0.55], [0, -1.75, 0.68], [-0.45, -1.95, 0.45], [0.5, -1.95, 0.45], [0, -1.25, 0.5]];
-  for (const [bx, by, br] of crown) { ellipse(c, bx * s, by * s, br * s, br * s * 0.9); inkFill(c, "#1B7F4C", 4); }
-  for (const [bx, by, br] of crown) { ellipse(c, bx * s - 3, by * s - 4, br * s * 0.84, br * s * 0.72); c.fillStyle = "#2FBF71"; c.fill(); }
-  for (const [bx, by, br] of crown.slice(0, 3)) gloss(c, bx * s - br * s * 0.5, by * s - br * s * 0.6, br * s * 0.7, br * s * 0.18, 0.32);
-  // Blüten in Herzrosa
-  for (let i = 0; i < 7; i++) {
-    const bx = (hash2(i, 51) - 0.5) * s * 1.9, by = -s * (1.2 + hash2(i, 52) * 0.8);
-    ellipse(c, bx, by, 4.5, 4.5);
-    inkFill(c, "#FF5C8A", 1.6);
-  }
-  // Leuchtader (Technik im Dschungel)
-  c.strokeStyle = alpha("#19D3C5", 0.65 + Math.sin(t * 2) * 0.2);
-  c.lineWidth = 3;
-  c.beginPath(); c.moveTo(-s * 0.3, -s * 1.1); c.quadraticCurveTo(-s * 0.05, -s * 0.85, -s * 0.12, -s * 0.72); c.stroke();
-  c.restore();
-}
+export const drawHeartTree = maleHerzbaum;
 
 export function heartShape(c: Ctx): void {
   c.beginPath();

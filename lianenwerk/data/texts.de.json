@@ -340,7 +340,7 @@
    "text": "Das war's schon. Als Dankeschön gibt's einen Schub Erfahrung für Werkbank-Level 2. Viel Spaß!"
   },
   "wiederholen": "Tutorial wiederholen",
-  "wiederholenText": "Startet das Tutorial auf Der Dschungelpfad (Leicht) neu.",
+  "wiederholenText": "Startet das Tutorial auf Steinweg-Wiese (Leicht) neu.",
   "pauseVerlassen": "Das Tutorial wird nicht gespeichert. Du kannst es jederzeit in den Einstellungen wiederholen.",
   "pauseNeustart": "Das Tutorial beginnt von vorn, mit Ranka ab Schritt 1.",
   "pauseAufgeben": "Die Partie endet sofort und zählt als verloren. Im Tutorial wird nichts gespeichert."
@@ -2006,6 +2006,7 @@
    "zielSetzen": "Ziel setzen",
    "zielAbbrechen": "Abbrechen",
    "startBananen": "{n} Bananen extra aus deiner Truhe",
+   "karteNeu": "Diese Karte hat neue Wege. Deine Türme haben wir abgebaut: {n} Bananen sind zurück bei dir.",
    "tuermeNeu": "Alle Türme sind neu. Deine alten haben wir abgebaut: {n} Bananen sind zurück bei dir.",
    "kreditFertig": "Kredit abbezahlt. Ab jetzt gehört wieder alles dir!",
    "turmWaehlen": "{name}: Tippe auf den Turm, der schneller werden soll"

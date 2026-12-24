@@ -1,372 +1,267 @@
 {
   "id": "M04",
-  "name": "Lianenwerk-Hof",
-  "thema": "Dschungel-Dorf",
-  "stil": "dorf",
+  "fassung": 2,
+  "name": "Kaktusstadt",
+  "thema": "Westernstadt",
+  "stil": "western",
   "schwierigkeit": "anfaenger",
   "level": 4,
-  "beschreibung": "Das Dorf der Kolonie mit Werkstätten, Seilbahn-Masten und Lagerhallen aus Bambus und Kupfer. Hinter dem Tor teilt sich der Weg um die große Werkhalle.",
-  "rankaSatz": "Willkommen zu Hause! Pass auf die Weiche auf, die Ballons nehmen beide Wege.",
-  "besonderheit": "Eine Weiche: Die Ballons nehmen abwechselnd den oberen und den unteren Weg. Die Seilbahn im Hintergrund fährt nur zur Zierde.",
+  "beschreibung": "Eine kleine Stadt mitten im Sand. Die Hauptstraße führt mitten hindurch, dann oben zurück und unten wieder vor.",
+  "rankaSatz": "Bau an der Hauptstraße! Dort kommen die Ballons gleich mehrmals vorbei.",
+  "besonderheit": "Die Ballons kommen dreimal durch die Stadt: Mitte, oben, unten. Die Häuser stehen fest, der Wassertank trägt Boote.",
   "palette": {
-    "boden": "#7FCB5B",
-    "bodenDunkel": "#1B7F4C",
-    "moos": "#B5DD6A",
-    "weg": "#E3C18A",
-    "wegRand": "#B98A4E",
-    "akzent": "#E0863C",
-    "erde": "#A9714B",
-    "bambus": "#F2C14E",
-    "ader": "#19D3C5"
+    "boden": "#E3A857",
+    "bodenDunkel": "#B77A35",
+    "moos": "#C9B75A",
+    "weg": "#5E5550",
+    "wegRand": "#8A6B48",
+    "akzent": "#F2C14E",
+    "erde": "#9A6233",
+    "wasser": "#2E8C86",
+    "wasserTief": "#1C5F63"
   },
-  "herzbaum": [17.6, 14.3],
+  "herzbaum": [28.8, 15.9],
   "wege": [
     {
       "id": "w1",
       "punkte": [
-        [-1.2, 3.8],
-        [4, 4],
-        [6.6, 6.4],
-        [6.6, 10.4],
-        [8.4, 13],
-        [11, 12.6],
-        [12, 8.4],
-        [13.6, 12],
-        [18, 13],
-        [22.4, 12],
-        [24, 8.4],
-        [27, 9.6],
-        [28.2, 13],
-        [26.2, 15.4],
-        [21, 15.6],
-        [17.6, 14.3]
-      ],
-      "weichen": [
-        {
-          "bei": 23.25,
-          "ziele": ["w1", "w2"]
-        }
+        [-1.2, 9],
+        [0.99, 9],
+        [3.18, 9],
+        [5.37, 9],
+        [7.56, 9],
+        [9.75, 9],
+        [11.95, 9],
+        [14.14, 9],
+        [16.33, 9],
+        [18.52, 9],
+        [20.71, 9],
+        [22.9, 9],
+        [23.22, 8.95],
+        [23.54, 8.8],
+        [23.8, 8.54],
+        [23.95, 8.22],
+        [24, 7.9],
+        [24, 5.55],
+        [24, 3.2],
+        [23.95, 2.88],
+        [23.8, 2.56],
+        [23.54, 2.3],
+        [23.22, 2.15],
+        [22.9, 2.1],
+        [20.9, 2.1],
+        [18.9, 2.1],
+        [18.58, 2.15],
+        [18.26, 2.3],
+        [18, 2.56],
+        [17.85, 2.88],
+        [17.8, 3.2],
+        [17.8, 4.9],
+        [17.75, 5.22],
+        [17.6, 5.54],
+        [17.34, 5.8],
+        [17.02, 5.95],
+        [16.7, 6],
+        [14.7, 6],
+        [12.7, 6],
+        [12.38, 5.95],
+        [12.06, 5.8],
+        [11.8, 5.54],
+        [11.65, 5.22],
+        [11.6, 4.9],
+        [11.6, 3.2],
+        [11.55, 2.88],
+        [11.4, 2.56],
+        [11.14, 2.3],
+        [10.82, 2.15],
+        [10.5, 2.1],
+        [8.5, 2.1],
+        [6.5, 2.1],
+        [6.18, 2.15],
+        [5.86, 2.3],
+        [5.6, 2.56],
+        [5.45, 2.88],
+        [5.4, 3.2],
+        [5.4, 5.54],
+        [5.4, 7.88],
+        [5.4, 10.22],
+        [5.4, 12.56],
+        [5.4, 14.9],
+        [5.45, 15.22],
+        [5.6, 15.54],
+        [5.86, 15.8],
+        [6.18, 15.95],
+        [6.5, 16],
+        [8.5, 16],
+        [10.5, 16],
+        [10.82, 15.95],
+        [11.14, 15.8],
+        [11.4, 15.54],
+        [11.55, 15.22],
+        [11.6, 14.9],
+        [11.6, 13.1],
+        [11.65, 12.78],
+        [11.8, 12.46],
+        [12.06, 12.2],
+        [12.38, 12.05],
+        [12.7, 12],
+        [14.7, 12],
+        [16.7, 12],
+        [17.02, 12.05],
+        [17.34, 12.2],
+        [17.6, 12.46],
+        [17.75, 12.78],
+        [17.8, 13.1],
+        [17.8, 14.9],
+        [17.85, 15.22],
+        [18, 15.54],
+        [18.26, 15.8],
+        [18.58, 15.95],
+        [18.9, 16],
+        [21.38, 16],
+        [23.85, 16],
+        [26.33, 16],
+        [28.8, 16]
       ]
-    },
-    {
-      "id": "w2",
-      "punkte": [
-        [12, 8.4],
-        [13.6, 4.8],
-        [18, 3.4],
-        [22.4, 4.8],
-        [24, 8.4]
-      ],
-      "muendetIn": {
-        "weg": "w1",
-        "bei": 40.5
-      }
     }
   ],
-  "wasser": [],
+  "wasser": [
+    [
+      [29.25, 8],
+      [29.11, 8.61],
+      [28.71, 9.13],
+      [28.11, 9.48],
+      [27.4, 9.6],
+      [26.69, 9.48],
+      [26.09, 9.13],
+      [25.69, 8.61],
+      [25.55, 8],
+      [25.69, 7.39],
+      [26.09, 6.87],
+      [26.69, 6.52],
+      [27.4, 6.4],
+      [28.11, 6.52],
+      [28.71, 6.87],
+      [29.11, 7.39]
+    ]
+  ],
   "hindernisse": [
     {
       "id": "h1",
-      "typ": "werkbank",
-      "name": "Werkbank",
-      "position": [24.5, 12],
-      "radius": 0.85,
+      "typ": "faesser",
+      "name": "Fässerstapel",
+      "position": [7, 7.5],
+      "radius": 0.75,
       "preis": 500
     },
     {
       "id": "h2",
-      "typ": "werkbank",
-      "name": "Werkbank",
-      "position": [10, 9.5],
-      "radius": 0.85,
-      "preis": 500
-    },
-    {
-      "id": "h3",
-      "typ": "fass",
-      "name": "Kupferfass",
-      "position": [15.2, 9.9],
-      "radius": 0.55,
+      "typ": "faesser",
+      "name": "Fässerstapel",
+      "position": [7, 10.5],
+      "radius": 0.75,
       "preis": 350
     },
     {
-      "id": "h4",
-      "typ": "kiste",
-      "name": "Werkzeugkiste",
-      "position": [4.1, 6.9],
-      "radius": 0.6,
+      "id": "h3",
+      "typ": "heuballen",
+      "name": "Heuballen",
+      "position": [1.3, 10.6],
+      "radius": 0.65,
       "preis": 300
     },
     {
-      "id": "h5",
-      "typ": "kiste",
-      "name": "Werkzeugkiste",
-      "position": [11.2, 5],
-      "radius": 0.6,
-      "preis": 250
-    },
-    {
-      "id": "h6",
-      "typ": "fass",
-      "name": "Kupferfass",
-      "position": [5.1, 11.9],
+      "id": "h4",
+      "typ": "holzkiste",
+      "name": "Holzkiste",
+      "position": [11.4, 10.4],
       "radius": 0.55,
-      "preis": 250
-    },
-    {
-      "id": "h7",
-      "typ": "kiste",
-      "name": "Werkzeugkiste",
-      "position": [28.3, 9.2],
-      "radius": 0.6,
       "preis": 200
     },
     {
-      "id": "h8",
-      "typ": "kiste",
-      "name": "Werkzeugkiste",
-      "position": [30.2, 13.3],
-      "radius": 0.6,
+      "id": "h5",
+      "typ": "heuballen",
+      "name": "Heuballen",
+      "position": [20.8, 10.5],
+      "radius": 0.65,
       "preis": 150
     },
     {
-      "id": "h9",
-      "typ": "fass",
-      "name": "Kupferfass",
-      "position": [2, 6.2],
+      "id": "h6",
+      "typ": "holzkiste",
+      "name": "Holzkiste",
+      "position": [25.4, 2.2],
       "radius": 0.55,
       "preis": 150
     },
     {
-      "id": "h10",
-      "typ": "kiste",
-      "name": "Werkzeugkiste",
-      "position": [12, 15.2],
-      "radius": 0.6,
+      "id": "h7",
+      "typ": "holzkiste",
+      "name": "Holzkiste",
+      "position": [16.5, 7.7],
+      "radius": 0.55,
       "preis": 100
     }
   ],
   "deko": [
     {
-      "typ": "werkhalle",
-      "position": [18, 8.4],
-      "groesse": 2.4,
-      "kollision": true
-    },
-    {
-      "typ": "seilbahnmast",
-      "position": [1.6, 2],
-      "groesse": 1,
-      "kollision": true
-    },
-    {
-      "typ": "seilbahnmast",
-      "position": [11, 2],
-      "groesse": 1,
-      "kollision": true
-    },
-    {
-      "typ": "seilbahnmast",
-      "position": [21.5, 2],
-      "groesse": 1,
-      "kollision": true
-    },
-    {
-      "typ": "seilbahnmast",
-      "position": [30.6, 2],
-      "groesse": 1,
-      "kollision": true
-    },
-    {
-      "typ": "huette",
-      "position": [9, 1.8],
-      "groesse": 1.49,
-      "kollision": true
-    },
-    {
-      "typ": "huette",
-      "position": [5.7, 17.3],
-      "groesse": 1.61,
-      "kollision": true
-    },
-    {
-      "typ": "huette",
-      "position": [31.7, 8.2],
-      "groesse": 1.61,
-      "kollision": true
-    },
-    {
-      "typ": "huette",
-      "position": [30.1, 6.7],
-      "groesse": 1.62,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [17.2, 1.7],
-      "groesse": 1.17,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [13.5, 1.1],
-      "groesse": 1.18,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [24, 0.8],
-      "groesse": 1.02,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [11, 3.4],
-      "groesse": 1.1,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [1.1, 7.8],
-      "groesse": 1.3,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [8.4, 3.3],
-      "groesse": 1.09,
-      "kollision": true
-    },
-    {
-      "typ": "zaun",
-      "position": [7.7, 13.8],
-      "groesse": 1.06,
+      "typ": "laden",
+      "position": [8.5, 4.75],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "zaun",
-      "position": [16.4, 5.1],
-      "groesse": 1.03,
+      "typ": "saloon",
+      "position": [14.7, 2.95],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "zaun",
-      "position": [7.2, 4.4],
-      "groesse": 0.95,
+      "typ": "bank",
+      "position": [20.9, 4.75],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "zaun",
-      "position": [20, 14.2],
-      "groesse": 1.09,
+      "typ": "hotel",
+      "position": [8.5, 13.35],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "zaun",
-      "position": [19.1, 16.6],
-      "groesse": 0.9,
+      "typ": "stall",
+      "position": [14.7, 14.75],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "blume",
-      "position": [16.3, 0.5],
-      "groesse": 0.48,
+      "typ": "sheriff",
+      "position": [20.9, 13.35],
+      "groesse": 3.9,
       "kollision": false
     },
     {
-      "typ": "blume",
-      "position": [27.3, 1.4],
-      "groesse": 0.41,
+      "typ": "windrad",
+      "position": [2.4, 4.6],
+      "groesse": 3,
       "kollision": false
     },
     {
-      "typ": "blume",
-      "position": [20.9, 9.3],
-      "groesse": 0.41,
+      "typ": "unterstand",
+      "position": [2.3, 13.4],
+      "groesse": 3.4,
       "kollision": false
     },
     {
-      "typ": "blume",
-      "position": [10.1, 0.4],
-      "groesse": 0.48,
+      "typ": "wasserturm",
+      "position": [28.4, 3.5],
+      "groesse": 3,
       "kollision": false
     },
     {
-      "typ": "blume",
-      "position": [8.7, 14.9],
-      "groesse": 0.4,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [29.7, 15.6],
-      "groesse": 0.43,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [0.9, 1.2],
-      "groesse": 0.36,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [9.5, 14.4],
-      "groesse": 0.38,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [24, 4.3],
-      "groesse": 0.86,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [26.5, 1.8],
-      "groesse": 0.61,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [13.8, 16.6],
-      "groesse": 0.89,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [10.9, 0.3],
-      "groesse": 0.69,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [29.4, 12.5],
-      "groesse": 0.56,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [23.4, 14.3],
-      "groesse": 0.53,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [14.4, 5.7],
-      "groesse": 0.6,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [0.6, 2.1],
-      "groesse": 0.5,
-      "kollision": false
-    },
-    {
-      "typ": "fackel",
-      "position": [20.9, 11.2],
-      "groesse": 0.51,
+      "typ": "tank",
+      "position": [27.4, 8],
+      "groesse": 3.7,
       "kollision": false
     }
   ],
@@ -377,5 +272,88 @@
     "akkorde": ["Am", "F", "C", "Em"],
     "instrumente": ["marimba", "pizzikato-bass", "handclaps", "kalimba"],
     "stimmung": "geschäftig, gemütlich"
-  }
+  },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [6.55, 3.1],
+        [10.45, 3.1],
+        [10.45, 6.4],
+        [6.55, 6.4]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [12.75, 1.3000000000000003],
+        [16.65, 1.3000000000000003],
+        [16.65, 4.6],
+        [12.75, 4.6]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [18.95, 3.1],
+        [22.849999999999998, 3.1],
+        [22.849999999999998, 6.4],
+        [18.95, 6.4]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [6.55, 11.7],
+        [10.45, 11.7],
+        [10.45, 15],
+        [6.55, 15]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [12.75, 13.1],
+        [16.65, 13.1],
+        [16.65, 16.4],
+        [12.75, 16.4]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [18.95, 11.7],
+        [22.849999999999998, 11.7],
+        [22.849999999999998, 15],
+        [18.95, 15]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [1, 2],
+        [4.1, 2],
+        [4.1, 6.4],
+        [1, 6.4]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [0.5, 11.4],
+        [4, 11.4],
+        [4, 15.4],
+        [0.5, 15.4]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [26.8, 1.6],
+        [30.9, 1.6],
+        [30.9, 5.4],
+        [26.8, 5.4]
+      ]
+    }
+  ]
 }

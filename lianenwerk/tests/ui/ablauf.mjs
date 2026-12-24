@@ -35,7 +35,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   ok(!!gesetzt, `Turm durch Tippen gesetzt (${k} → ${await kerne(page)} Bananen)`);
   await panelZu();
   k = await kerne(page);
-  await page.keyboard.press("q"); await zelle(12, 4.2 + (v.touch ? LIFT : 0)); await warte(400);
+  await page.keyboard.press("q"); await zelle(13, 7 + (v.touch ? LIFT : 0)); await warte(400);
   ok((await kerne(page)) === k, "auf dem Weg lässt sich nichts bauen");
   if (await page.locator(".game.setzt").count()) { await page.keyboard.press("Escape"); await warte(250); }
   if (!v.touch) {

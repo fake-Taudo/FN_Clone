@@ -38,6 +38,11 @@ const L: Record<MapStyle, MapLook> = {
   schrott: { ground: "asche", path: "metall", edge: "#140E0C", edgeA: 0.38, sun: "#FFE8B0", tufts: 0, night: 0, sign: "#F2C14E" },
   krone: { ground: "laub", path: "holz", edge: "#0A3A20", edgeA: 0.25, sun: "#FFE08A", tufts: 0, night: 0, sign: "#FFE08A" },
   klippe: { ground: "fels", path: "kies", edge: "#28324A", edgeA: 0.3, sun: "#FFFFFF", tufts: 220, night: 0, sign: "#FF4D4F" },
+  // Gemalte Szenen (map/szene): Boden und Weg kommen von dort, hier stehen nur Schilder- und Randfarben.
+  wiese: { ground: "gras", path: "pflaster", edge: "#1E4A0C", edgeA: 0.2, sun: "#FFFAC8", tufts: 0, night: 0, sign: "#F2C14E" },
+  herbst: { ground: "laub", path: "pflaster", edge: "#5A3408", edgeA: 0.2, sun: "#FFE9A0", tufts: 0, night: 0, sign: "#F6921E" },
+  western: { ground: "sand", path: "kies", edge: "#6B3A12", edgeA: 0.18, sun: "#FFE9B8", tufts: 0, night: 0, sign: "#EBC22F" },
+  nachtwald: { ground: "moor", path: "erde", edge: "#021613", edgeA: 0.4, sun: null, tufts: 0, night: 0, sign: "#5FF0DC" },
   hauptwerk: { ground: "metall", path: "metall", edge: "#140A0E", edgeA: 0.45, sun: null, tufts: 0, night: 0, sign: "#F2C14E" },
 };
 

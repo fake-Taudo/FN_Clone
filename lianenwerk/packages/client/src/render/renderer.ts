@@ -22,13 +22,22 @@ import { dauerstrahl, platzVon } from "./flieger";
 import { hatFigur } from "../kunst/figuren";
 import { schussTeile } from "@sim/optik";
 import { ErnteView } from "./ernteArt";
-import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
+import { drawBackground, drawHeartTree, drawSpriteDeco, drawSzene, isSpriteDeco } from "./worldArt";
 import { MapFxView, gondolaBasket } from "./map/mapFx";
+import { maleVorne, szeneVon, szenenFiguren, type Szene } from "./map/szene";
+import { torPlaetze } from "./map/szene/bewuchs";
+import { neuerMaler, type Flaeche } from "./map/szene/malkasten";
+import { malePfeile } from "./map/szene/pfeile";
 import { lookOf } from "./map/look";
 import { ART_COLOR, Effects } from "./effects";
 import { ANY_STATUS, drawBalloonStatus, type BalloonG } from "./status";
 import { BossFx } from "./bossFx";
 import { MARK_SECONDS, MARK_TEXT, type MarkKind, type PlayerShape } from "@sim/net/protocol";
+
+/** Gemalte Szenen: So weit reicht die bewegte Ebene über das Feld hinaus (Welt-Einheiten), wenn dort Platz ist. */
+const UEBERSTAND = 180;
+/** Nach dem Drehen oder Ziehen am Fenster malt die Szene erst neu, wenn die Größe so lange steht (Sekunden). */
+const MALPAUSE = 0.25;
 
 /** Sprunghöhe in Welt-Pixeln (R23, W2). */
 const JUMP_PX = 46;
@@ -165,7 +174,20 @@ export class Renderer {
   swing = true;
   /** Windstärke 0–1 bei Schneesturm und Sturmwellen: Ballons neigen sich leicht mit dem Wind (nur Optik). */
   private wind = 0;
-  private treeSprites: { x: number; y: number; sp: Sprite }[] = [];
+  private treeSprites: { x: number; y: number; sp: Sprite; id?: string }[] = [];
+  /** Gemalte Szene dieser Karte (neuer Stil), sonst undefined. */
+  private szene: Szene | undefined;
+  /** Fertig gemaltes Bild: Größe, für die es gilt, und die Welt, die es zeigt. `ab` = Zeitpunkt für das Neumalen. */
+  private bild: { key: string; A: Flaeche; dpr: number; ab: number } | null = null;
+  private bildZiel: { key: string; A: Flaeche } | null = null;
+  /** Blattwerk über den Eingängen. */
+  private vorne: { sp: Sprite; x: number; y: number }[] = [];
+  /** Verschiebung der bewegten Ebene in Gerätepixeln und ihr sichtbarer Ausschnitt der Welt. */
+  private mx = 0;
+  private my = 0;
+  private sicht: Flaeche = { x0: 0, y0: 0, x1: WORLD_W, y1: WORLD_H };
+  /** Pfeile vor der Runde: 0..1 eingeblendet. */
+  private pfeilAn = 0;
   private mapFx: MapFxView;
   /** Nacht- oder Höhlenkarte: Reichweitenkreise kräftiger (M14). */
   private dark: boolean;
@@ -204,7 +226,8 @@ export class Renderer {
     this.bgc = this.bg.getContext("2d", { alpha: false })!;
     this.mc = this.main.getContext("2d")!;
     this.mapFx = new MapFxView(map.def, map);
-    this.dark = lookOf(map.def).night > 0;
+    this.szene = szeneVon(map.def);
+    this.dark = lookOf(map.def).night > 0 || !!this.szene?.nacht;
     for (const u of c.unitList) {
       const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
       this.looks[u.index] = L;
@@ -236,19 +259,87 @@ export class Renderer {
     const s = this.stage.style;
     s.left = flaeche.left + "px"; s.top = flaeche.top + "px"; s.width = flaeche.width + "px"; s.height = flaeche.height + "px";
     const ox = rect.left - flaeche.left, oy = rect.top - flaeche.top;
-    for (const cv of [this.bg, this.main]) {
-      cv.width = Math.round(rect.width * dpr);
-      cv.height = Math.round(rect.height * dpr);
-      const cs = cv.style;
-      cs.left = ox + "px"; cs.top = oy + "px"; cs.width = rect.width + "px"; cs.height = rect.height + "px";
+    // Gemalte Szenen: Das feste Bild füllt die ganze Fläche, die bewegte Ebene ragt ein Stück über das Feld hinaus.
+    const u = this.szene ? UEBERSTAND * this.ppu : 0, ganz = (v: number) => Math.floor(Math.max(0, Math.min(v, u)) * dpr) / dpr;
+    const l = ganz(ox), o = ganz(oy), r = ganz(flaeche.width - ox - rect.width), un = ganz(flaeche.height - oy - rect.height);
+    this.mx = l * dpr; this.my = o * dpr;
+    this.main.dataset.feld = [l, o, rect.width, rect.height].join(" "); // Lage des Spielfelds auf der Ebene (für die Prüfwerkzeuge)
+    this.sicht = { x0: -l / this.ppu, y0: -o / this.ppu, x1: WORLD_W + r / this.ppu, y1: WORLD_H + un / this.ppu };
+    const ebene = (cv: HTMLCanvasElement, x: number, y: number, w: number, h: number, d: number) => {
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+      const cs = cv.style; cs.left = x + "px"; cs.top = y + "px"; cs.width = w + "px"; cs.height = h + "px";
+    };
+    ebene(this.main, ox - l, oy - o, rect.width + l + r, rect.height + o + un, dpr);
+    if (this.szene) {
+      this.rim.hidden = true; this.rim.width = this.rim.height = 1;
+      this.szeneFlaeche(rect, flaeche, dpr);
+    } else {
+      ebene(this.bg, ox, oy, rect.width, rect.height, dpr);
+      this.drawRim(rect, flaeche, dpr);
     }
-    this.drawRim(rect, flaeche, dpr);
     this.hub(this.hubY, true);
     this.clearSprites();
     this.bossFx.setScale(this.k);
     this.ernte.setScale(this.k);
     this.treeSprites = [];
+    this.vorne = [];
     this.removedKey = "\u0000";
+  }
+
+  /**
+   * Leinwand der gemalten Szene an die Fläche anpassen. Das alte Bild bleibt gestreckt stehen, bis die Größe ruht; ändert
+   * sich nur die Auflösung (automatische Qualitätsstufe), bleibt es ganz: Ein ruhendes Bild kostet keine Rechenzeit.
+   */
+  private szeneFlaeche(rect: { left: number; top: number; width: number; height: number }, fl: { left: number; top: number; width: number; height: number }, dpr: number): void {
+    const ox = rect.left - fl.left, oy = rect.top - fl.top, key = [ox, oy, rect.width, fl.width, fl.height].map((v) => v.toFixed(1)).join(":");
+    const A = { x0: -ox / this.ppu, y0: -oy / this.ppu, x1: (fl.width - ox) / this.ppu, y1: (fl.height - oy) / this.ppu };
+    if (this.bildZiel?.key === key) return;
+    const alt = this.bild, cv = this.bg;
+    let kopie: HTMLCanvasElement | null = null;
+    if (alt) { kopie = document.createElement("canvas"); kopie.width = cv.width; kopie.height = cv.height; kopie.getContext("2d")!.drawImage(cv, 0, 0); }
+    const d = alt ? alt.dpr : dpr;
+    cv.width = Math.round(fl.width * d); cv.height = Math.round(fl.height * d);
+    cv.style.left = cv.style.top = "0"; cv.style.width = fl.width + "px"; cv.style.height = fl.height + "px";
+    this.bildZiel = { key, A };
+    if (alt && kopie) {
+      const k = this.ppu * d, B = alt.A;
+      this.bgc.setTransform(1, 0, 0, 1, 0, 0);
+      this.bgc.fillStyle = this.map.def.palette.bodenDunkel; this.bgc.fillRect(0, 0, cv.width, cv.height);
+      this.bgc.drawImage(kopie, (B.x0 - A.x0) * k, (B.y0 - A.y0) * k, (B.x1 - B.x0) * k, (B.y1 - B.y0) * k);
+      alt.ab = performance.now() / 1000 + MALPAUSE;
+    }
+    this.bild = { key: "", A, dpr: d, ab: alt ? alt.ab : 0 };
+  }
+
+  /** Szene malen, falls das Bild noch fehlt oder zu einer alten Größe gehört. */
+  private maleSzene(): void {
+    const b = this.bild, z = this.bildZiel;
+    if (!b || !z || b.key === z.key || performance.now() / 1000 < b.ab) return;
+    const c = this.bgc, k = this.ppu * b.dpr;
+    c.setTransform(k, 0, 0, k, -z.A.x0 * k, -z.A.y0 * k);
+    drawSzene(c, this.map, k, z.A);
+    b.key = z.key; b.A = z.A;
+  }
+
+  /** Hindernisse, schlanke Bäume und das Blattwerk über den Eingängen einmal vormalen. */
+  private szeneFiguren(removed: readonly string[]): void {
+    const def = this.map.def;
+    if (!this.treeSprites.length) {
+      for (const f of szenenFiguren(def)) {
+        const sp = this.makeSprite(f.b, f.h, f.l, f.o, (cc) => { cc.lineJoin = cc.lineCap = "round"; cc.translate(-f.x, -f.y); f.male(cc, neuerMaler(cc, this.k, { x0: f.x - f.l, y0: f.y - f.o, x1: f.x - f.l + f.b, y1: f.y - f.o + f.h })); });
+        this.treeSprites.push({ x: f.x, y: f.y, sp, id: f.id });
+      }
+      for (const id of this.map.spawns) {
+        const p = this.map.pathById.get(id), x = p ? p.xs[0] * CELL : 0, y = p ? p.ys[0] * CELL : 0;
+        const nah = torPlaetze(this.map).filter((t) => Math.hypot(t.x - x, t.y - y) < 260);
+        const A = { x0: Math.min(...nah.map((t) => t.x)) - 130, y0: Math.min(...nah.map((t) => t.y)) - 190, x1: Math.max(...nah.map((t) => t.x)) + 130, y1: Math.max(...nah.map((t) => t.y)) + 130 }, S = this.sicht;
+        // nur, was in der bewegten Ebene zu sehen ist
+        const x0 = Math.max(A.x0, S.x0), y0 = Math.max(A.y0, S.y0), x1 = Math.min(A.x1, S.x1), y1 = Math.min(A.y1, S.y1);
+        if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+        this.vorne.push({ x: x0, y: y0, sp: this.makeSprite(x1 - x0, y1 - y0, 0, 0, (cc) => { cc.lineJoin = cc.lineCap = "round"; cc.translate(-x0, -y0); maleVorne(neuerMaler(cc, this.k, { x0, y0, x1, y1 }), def, this.map); }) });
+      }
+    }
+    if (removed.length) this.treeSprites = this.treeSprites.filter((t) => !t.id || !removed.includes(t.id));
   }
 
   /** Rahmen neu zeichnen. Hebt die Kamera das Feld an, liegt der frei werdende Streifen unten unter dem Sheet. */
@@ -289,7 +380,10 @@ export class Renderer {
 
   private ensureBackground(removed: readonly string[]): void {
     const key = removed.slice().sort().join(",");
+    if (this.szene) this.maleSzene();
     if (key === this.removedKey) return;
+    // Kommt ein geräumtes Hindernis zurück (neuer Spielstand), alle Figuren neu aufstellen
+    if (this.szene) { if (this.removedKey.split(",").some((q) => q && !removed.includes(q))) { this.treeSprites = []; this.vorne = []; } this.removedKey = key; this.szeneFiguren(removed); return; }
     this.removedKey = key;
     const c = this.bgc;
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
@@ -499,7 +593,15 @@ export class Renderer {
     const c = this.mc;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, this.main.width, this.main.height);
-    c.setTransform(this.k, 0, 0, this.k, 0, 0);
+    c.setTransform(this.k, 0, 0, this.k, this.mx, this.my);
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    const leben = { c, t: this.fx.reduceMotion ? 2.6 : now, def: this.map.def, A: this.sicht };
+    if (this.szene) this.szene.boden?.(leben);
+    // Pfeile zeigen vor der Runde, wo es hineingeht und wohin
+    const bau = !hud || hud.phase === "bau";
+    this.pfeilAn = Math.max(0, Math.min(1, this.pfeilAn + (bau ? dt * 2.4 : -dt * 3)));
+    if (this.pfeilAn > 0) malePfeile(c, this.map, leben.t, this.pfeilAn);
     c.lineJoin = "round";
     c.lineCap = "round";
     const mapT = snap && snap.hud.phase === "kampf" ? snap.mapT : -1;
@@ -613,6 +715,7 @@ export class Renderer {
       for (const it of flyers) this.drawEnemyAt(c, snap, it.i, now, ext);
     }
 
+    for (const v of this.vorne) this.blit(c, v.sp, v.x, v.y);
     if (snap) this.drawBeams(c, snap, now);
     this.figuren.flieger.male(c, tuerme, now, CELL * 0.6 * TOWER_VIS);
     if (sel) this.drawMarker(c, sel, now);
@@ -671,6 +774,7 @@ export class Renderer {
     this.fx.draw(c, this.ppu);
     this.figuren.flieger.bombe(c, now);
     if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now, (id) => this.enemyWorld(id));
+    if (this.szene) this.szene.oben?.(leben);
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
     if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
