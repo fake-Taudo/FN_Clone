@@ -13,7 +13,7 @@ import { farmWerte } from "./plantage";
 
 export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1), kartenBits (EX)
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
-export const TW_STRIDE = 8; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT, abilityCd2 (nur Helden)
+export const TW_STRIDE = 8; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT, abilityCd2 (Helden) bzw. 1 mit Trank
 export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
 export const DR_STRIDE = 7; // towerId, x, y, Winkel, Art (begleiter.ts), Nummer, Zeit seit dem letzten Schuss (s, höchstens 4)
 export const BM_STRIDE = 6; // towerId, x1, y1, x2, y2, artIndex
@@ -325,7 +325,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
-    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.abilityCd2;
+    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.trank ? 1 : t.abilityCd2;
   });
   const zn = feld(puffer, "zn", Math.max(1, g.zones.length) * ZN_STRIDE);
   let zN = 0;

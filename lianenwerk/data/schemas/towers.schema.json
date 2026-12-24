@@ -328,6 +328,10 @@
      "type": "number",
      "exclusiveMinimum": 0
     },
+    "trefferRadius": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
     "projektile": {
      "type": "integer",
      "minimum": 0

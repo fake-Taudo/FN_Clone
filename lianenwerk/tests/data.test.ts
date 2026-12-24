@@ -31,7 +31,7 @@ describe("Datenvalidierung", () => {
     const d = clone(readAll());
     const a = d.abilities as { faehigkeiten: { turm: string; zielart: string; icon: string }[] };
     expect(a.faehigkeiten.map((x) => x.turm)).toEqual(d.towers.tuerme.flatMap((t) => t.faehigkeiten.map(() => t.id)));
-    expect(new Set(a.faehigkeiten.map((x) => x.zielart))).toEqual(new Set(["sofort", "Zielpunkt", "Auswahl"]));
+    expect(new Set(a.faehigkeiten.map((x) => x.zielart))).toEqual(new Set(["sofort", "Zielpunkt"]));
     d.towers.tuerme[3].faehigkeiten[0].abklingzeit += 5;
     expect(validateData(d).errors.join("\n")).toMatch(/abilities.json passt nicht/);
     const d2 = clone(readAll());

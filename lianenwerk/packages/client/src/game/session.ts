@@ -573,7 +573,7 @@ export class GameSession implements SceneState {
       case "form": {
         const t = this.towerById.get(ev.tower) || old.get(ev.tower);
         R.figuren.onForm(ev.tower, ev.form, now);
-        if (t) { fx.ring(t.x * CELL, t.y * CELL - 20, ev.form === 2 ? "#FF5CF0" : "#4F9BFF", 60, 0.4, 7); fx.sparks(t.x * CELL, t.y * CELL - 30, 8, ev.form === 2 ? "#FF9BF6" : "#FFE27A", 0, 0, 200); }
+        if (t) { fx.ring(t.x * CELL, t.y * CELL - 20, ev.form === 3 ? "#6BE04A" : ev.form === 2 ? "#FF5CF0" : "#4F9BFF", 60, 0.4, 7); fx.sparks(t.x * CELL, t.y * CELL - 30, 8, ev.form === 3 ? "#B9FF6B" : ev.form === 2 ? "#FF9BF6" : "#FFE27A", 0, 0, 200); }
         break;
       }
       case "opfer": {
@@ -602,6 +602,24 @@ export class GameSession implements SceneState {
         R.figuren.flieger.onBombe(ev.x, ev.y, ev.dauer, (t?.levels.B ?? 0) >= 5, now);
         break;
       }
+      case "haftbombe": R.figuren.zauber.onHaftbombe(ev.tower, ev.id, ev.x, ev.y, ev.dauer, (this.towerById.get(ev.tower)?.levels.C ?? 0) >= 5, now); break;
+      case "trank": {
+        R.figuren.zauber.onTrank(ev.tower, ev.x, ev.y, ev.dauer, now);
+        setTimeout(() => { fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF9B3C", 58, 0.35, 5); fx.sparks(ev.x * CELL, ev.y * CELL - 26, 8, "#FFC27A", 0, -60, 170); }, ev.dauer * 1000);
+        break;
+      }
+      case "ranke": R.figuren.zauber.onRanke(ev.id, ev.x, ev.y, ev.dauer, now); break;
+      case "gold": R.figuren.zauber.onGold(ev.id); fx.sparks(ev.x * CELL, ev.y * CELL - 16, 6, "#FFD75A", 0, 0, 150); fx.glint(ev.x * CELL, ev.y * CELL - 16, "#FFC531", 16); break;
+      case "geschrumpft": fx.puff(ev.x * CELL, ev.y * CELL - 14, "#FF9BE8", 15); fx.glint(ev.x * CELL, ev.y * CELL - 14, "#FF4FC0", 13); break;
+      case "lied": R.figuren.zauber.onLied(ev.x, ev.y, ev.r, now); break;
+      case "griff": {
+        const t = this.towerById.get(ev.tower);
+        R.figuren.zauber.onGriff(ev.tower, ev.pts, t?.levels.A ?? 3, now);
+        for (let i = 0; i < Math.min(ev.pts.length, 10); i += 2) fx.hit(ev.pts[i] * CELL, ev.pts[i + 1] * CELL - 12, "wucht");
+        break;
+      }
+      case "kombo": R.figuren.zauber.onKombo(ev.x, ev.y, ev.art, ev.stufe, now); break;
+      case "welle": R.figuren.zauber.onWelle(ev.dauer, now); if (!fx.reduceMotion) R.shake(4, ev.dauer * 0.8); break;
       case "harpune": R.figuren.flieger.onHarpune(ev.tower, ev.id, ev.x, ev.y, ev.dauer, now); break;
       case "loch": R.figuren.onLoch(ev.x, ev.y, ev.dauer, now); R.shake(4, 0.5); break;
       case "wechsel":

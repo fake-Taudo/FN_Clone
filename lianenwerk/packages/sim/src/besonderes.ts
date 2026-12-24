@@ -36,7 +36,7 @@ export const turmWerte = (t: Tower, extra: readonly EffectDef[] = []): TowerStat
 /** Grundwerte und die Werte einer laufenden Verwandlung neu berechnen. */
 export function setzeWerte(t: Tower): void {
   t.stats = turmWerte(t);
-  if (t.formEffekte) t.formStats = turmWerte(t, t.formEffekte);
+  if (t.formEffekte) { const alt = t.formStats; t.formStats = turmWerte(t, t.formEffekte); if (alt && !alt.spezial.size) { t.formStats.spezial.clear(); t.formStats.status.clear(); } }
 }
 
 // ---------------- Raketen: Zweitwaffe, Erstschlag, Präventivschlag ----------------
@@ -150,11 +150,15 @@ export function stepTauchen(g: Game, t: Tower, dt: number): void {
 
 /** Fanclub: der Turm selbst und die nächsten gleichen Türme spielen für kurze Zeit eine stärkere Rolle. */
 export function verwandle(g: Game, t: Tower, w: W, dauer: number): void {
-  const nah = g.towers.filter((o) => o !== t && o.def.id === t.def.id && o.owner === t.owner && o.formT <= 0)
+  // `alle`: jeder kämpfende Affe in Reichweite, sonst nur gleiche Türme auf der ganzen Karte
+  const passt = (o: Tower): boolean => (w.alle ? !o.isSupport && !o.def.held && !["flieger", "minen", "strahl"].includes(o.stats.typ) && !o.stats.flags.has("manuell") && Math.hypot(o.x - t.x, o.y - t.y) <= t.range + 1 : o.def.id === t.def.id);
+  const nah = g.towers.filter((o) => o !== t && passt(o) && o.owner === t.owner && o.formT <= 0)
     .sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) || a.id - b.id).slice(0, Number(w.anzahl ?? 10));
   for (const o of [t, ...nah]) {
     o.form = Number(w.form ?? 1); o.formT = dauer; o.formEffekte = (w.effekte as EffectDef[]) ?? [];
     o.formStats = turmWerte(o, o.formEffekte);
+    // Ein Monster kämpft nur mit seinem Laser, nicht mit den Eigenheiten des Turms
+    if (w.alle) { o.formStats.spezial.clear(); o.formStats.status.clear(); }
     o.cooldown = Math.min(o.cooldown, 0.1);
     g.events.push({ k: "form", tower: o.id, form: o.form });
   }

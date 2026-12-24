@@ -1,4 +1,5 @@
 // Laufzeit-Objekte. Rostlinge, Geschosse und Zonen werden über Pools wiederverwendet.
+import type { Trank } from "./zauber";
 import type { Rng } from "./rng";
 import type { ModId } from "./balance";
 import type { HitOpts } from "./combat";
@@ -232,18 +233,24 @@ export class Projectile {
   fall = 0;
   /** So oft streut eine Streubombe beim Einschlag weiter. */
   streut = 0;
+  /** Geisterballon: der Weg, den er zurückläuft (`t` ist der Abstand vom Anfang). */
+  weg = "";
+  /** Kugelblitz: Datensatz der Funken und Zeit bis zum nächsten; Wachstum je Zelle Flug. */
+  puls: Record<string, unknown> | null = null;
+  pulsT = 0;
+  waechst = 0;
 
   reset(): void {
     this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
     this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
     this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
-    this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0;
+    this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0; this.weg = ""; this.puls = null; this.pulsT = 0; this.waechst = 0;
   }
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43 } as const;
 /** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
 export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
@@ -276,9 +283,11 @@ export class Zone {
   /** Nagelhaufen: übrige Nägel, Anfangszahl, schon Getroffene, Runden, die er noch überdauert, zählt zur Höchstzahl. */
   naegel = 0; naegelMax = 0;
   hits: number[] = [];
+  /** Fläche mit eigenen Werten: Statuswirkung und Durchbruch statt der Zonenwerte des Turms. */
+  mehr: HitOpts | null = null;
   runden = 0;
   zaehlt = true;
-  reset(): void { this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
+  reset(): void { this.mehr = null; this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
 }
 
 /** Etwas, das zu einem Turm gehört, aber an einem anderen Ort ist: Flugzeug, Hubschrauber, abgesetzter Affe (begleiter.ts). */
@@ -406,6 +415,13 @@ export class Tower {
   buffIgnoreDeflect = false;
   buffEveryN = 0;
   buffHull3 = 0;
+  /** Zeitgeber der Zauber (zauber.ts), Vorrat des Nekromanten, Pfeil-Kombo und Trank des Alchemisten. */
+  uhren: Record<string, number> = {};
+  seelen = 0;
+  kombo = 0; komboT = 0;
+  trank: Trank | null = null;
+  /** Zusatzschaden gegen Zeppeline (Trank). */
+  buffBoss = 0;
   buffStun = 1;
   buffStunImmune = false;
   buffKerne = 0;

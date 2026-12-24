@@ -11,11 +11,18 @@ import { kleberfarbe, klecks } from "./t18";
 import { bombe, bombrakete, kleinbombe } from "./t21";
 import { ananas, fliegerbombe } from "./t10";
 import { granate } from "./t13";
-import { flammenform } from "../symboleUpgrades";
+import { windpfeil } from "./t07";
+import { geist } from "./t14";
+import { blendgranate, wurfstern } from "./t16";
+import { kolben } from "./t17";
+import { blitzball, dorn, wirbel } from "./t22";
+import { dreizack } from "./t23";
+import { feuerball, kugel, schaedel, splitter } from "./zauberei";
+import { flammenform, schneestern } from "../symboleUpgrades";
 import { KONTUR_KALT, dunkler, g, glied, heller, kalt, kreis, schein, strich, teil, wurfpfeil, type Stufen } from "./bau";
 
 /** `r`: halbe Kantenlänge des Bilds in Zeichen-Einheiten, `k`: Weltpunkte je Einheit, `dreh`: Umdrehungen in rad/s. */
-export interface Schuss { key: string; svg: () => string; r: number; k: number; dreh?: number; spur?: { farbe: string; l: number; b: number; o?: number }; /** Dreht sich in der Luft zur Flugbahn (Raketen). */ bahn?: boolean; feuer?: boolean }
+export interface Schuss { key: string; svg: () => string; r: number; k: number; dreh?: number; spur?: { farbe: string; l: number; b: number; o?: number }; /** Dreht sich in der Luft zur Flugbahn (Raketen). */ bahn?: boolean; feuer?: boolean; /** Bleibt aufrecht und wiegt sich nur (Wirbelstürme, Geister); schaut nach links, wenn es nach links fliegt. */ fest?: boolean }
 
 /** Lichtgeschoss: farbige Hülle, heller Kern. */
 const strahl = (l: number, b: number, huelle: string, kern = "#FFFFFF"): string => schein(0, 0, l * 1.1, huelle, 0.42)
@@ -39,6 +46,44 @@ const raketenschuss = (key: string, rumpf: string, spitze: string, k: number): S
 const pfeilschuss = (key: string, o: Parameters<typeof wurfpfeil>[0], k: number, spur: string, licht?: string): Schuss => ({ key, svg: () => (licht ? schein(18, 0, 38, licht, 0.5) : "") + wurfpfeil(o), r: 56, k, spur: { farbe: spur, l: 26, b: 4, o: 0.6 } });
 
 const bauplan: Record<string, (l: Stufen, sorte: number) => Schuss> = {
+  T14(l, sorte) {
+    const { A, B, C } = l;
+    if (sorte === SCHUSS.himmel) { const f = C >= 5 ? "#C77BFF" : "#A6F06A"; return { key: "t14g" + C, svg: () => geist(f), r: 78, k: C >= 5 ? 0.4 : 0.32, fest: true }; }
+    if (sorte === SCHUSS.waffe2) return { key: "t14f", svg: () => g("rotate(-90)", feuerball(0.86)), r: 74, k: 0.42, spur: { farbe: "#FF9B3C", l: 34, b: 14 } };
+    if (sorte === SCHUSS.waffe3 || sorte === SCHUSS.begleiter) { const h = sorte === SCHUSS.begleiter ? B >= 5 : B >= 4; return { key: `t14d${sorte}${h ? 1 : 0}`, svg: () => g("rotate(90) translate(0 -4)", flammenform(h ? "#FF3A1E" : "#FF7A1E", h ? "#FFF3C0" : "#FFD23C")) + schein(0, 0, 40, "#FF7A1E", 0.4), r: 56, k: h ? 0.36 : 0.29, spur: { farbe: "#FFB46A", l: 22, b: 9, o: 0.6 } }; }
+    const f = A >= 5 ? "#9A4BFF" : A >= 4 ? "#4FB8FF" : C >= 5 ? "#A02BFF" : C >= 4 ? "#7BE33A" : C >= 3 ? "#FF7AF0" : B >= 3 ? "#FF7A1E" : C >= 1 ? "#8E3BFF" : "#E03BF0", r = A >= 5 ? 26 : A >= 3 ? 21 : A >= 2 || C >= 1 ? 18 : 15;
+    return { key: `t14m${f}${r}`, svg: () => kugel(r, f, { zacken: A >= 3 ? 10 : 8 }) + (A >= 4 ? g("rotate(90) translate(0 4)", splitter("#DFF6FF", 1)) : C >= 4 ? g("scale(.4)", schaedel(1)) : ""), r: r * 2.7 + 6, k: 0.36, dreh: C >= 4 || A >= 4 ? undefined : 8, spur: { farbe: f, l: 26 + A * 4, b: 10, o: 0.7 } };
+  },
+  T16(l, sorte) {
+    const { A, B, C } = l;
+    if (sorte === SCHUSS.waffe3) return { key: "t16b" + (C >= 5 ? 5 : 3), svg: () => blendgranate(C >= 5 ? 1.2 : 1), r: 52, k: 0.3, dreh: 9 };
+    const f = A >= 5 ? "#FFE27A" : A >= 2 ? "#DCE6F6" : B >= 5 ? "#E0393A" : B >= 4 ? "#B79BE8" : C >= 1 ? "#5FB8FF" : "#59627F", s = A >= 5 ? "#FFB52E" : B >= 5 ? "#FF3A3A" : C >= 1 && A < 2 ? "#3F8CFF" : undefined;
+    return { key: `t16s${f}${s ? 1 : 0}`, svg: () => wurfstern(f, { schein: s, lang: A >= 2, kern: A >= 5 ? "#E0232B" : undefined }), r: s ? 72 : 56, k: A >= 5 ? 0.34 : 0.28, dreh: 24, spur: { farbe: A >= 5 ? "#FFE27A" : "#FFFFFF", l: 26, b: 7, o: 0.6 } };
+  },
+  T17(l, sorte) {
+    const { A, B, C } = l;
+    if (sorte === SCHUSS.waffe2) return { key: "t17g", svg: () => kolben("#FFC531", { form: "spitz", schein: "#FFC531", kork: "#FFC531" }), r: 72, k: 0.3, dreh: 10 };
+    if (sorte === SCHUSS.waffe3) return { key: "t17r", svg: () => kolben("#FF4FC0", { schein: "#FF4FC0", k: 1.1, kork: "#FFC531" }), r: 76, k: 0.36, dreh: 9 };
+    const f = A >= 5 ? "#8CF03C" : A >= 3 ? "#FF7A1E" : B >= 4 ? "#FF4FC0" : B >= 3 ? "#7A5BFF" : B === 2 ? "#5FC8F5" : B === 1 ? "#A03BE0" : "#E5312B";
+    return { key: `t17k${f}${A >= 1 ? 1 : 0}`, svg: () => kolben(f, { schein: B >= 3 || A >= 4 ? f : undefined }), r: 66, k: A >= 1 ? 0.32 : 0.27, dreh: 11 };
+  },
+  T22(l, sorte) {
+    const { A, B, C } = l;
+    if (sorte === SCHUSS.waffe3) return { key: "t22w" + (A >= 5 ? 5 : 3), svg: () => (A >= 5 ? schein(0, 0, 76, "#C77BFF", 0.5) : "") + wirbel(1, A >= 5 ? "#C9A8FF" : "#E9E2FA", A >= 5 ? "#6B3AC9" : "#8E7BC9"), r: 80, k: A >= 5 ? 1.05 : 0.66, fest: true };
+    if (sorte === SCHUSS.waffe4) return { key: "t22k" + (A >= 5 ? 5 : 4), svg: () => blitzball(30, A >= 5 ? "#9A4BFF" : "#E84BD8"), r: 76, k: A >= 5 ? 0.56 : 0.44, dreh: 5, spur: { farbe: "#F08BFF", l: 26, b: 16, o: 0.5 } };
+    const f = C >= 5 ? "#FF3A1E" : C >= 3 ? "#C9302B" : B >= 5 ? "#4FA82E" : B >= 3 ? "#5B7A2A" : A >= 1 ? "#4A2A1A" : "#8A4A22";
+    return { key: "t22d" + f, svg: () => (C >= 3 ? schein(8, 0, 46, "#FF5A2A", C >= 5 ? 0.6 : 0.4) : "") + dorn(f), r: 54, k: C >= 5 ? 0.36 : A >= 1 ? 0.31 : 0.26, spur: { farbe: C >= 3 ? "#FF9B6A" : "#FFFFFF", l: 16, b: 4, o: 0.5 } };
+  },
+  T23(l, sorte) {
+    if (sorte !== SCHUSS.normal) return { key: "t23s", svg: () => schein(0, 0, 46, "#8FE3FF", 0.6) + teil(kreis(0, 0, 21), "#DFF6FF", { ...kalt, s: 6, h: 4, k: 5 }) + g("scale(.36)", schneestern(40)), r: 56, k: 0.36, dreh: 6, spur: { farbe: "#DFF6FF", l: 26, b: 9, o: 0.7 } };
+    const st = l.B >= 5 ? 5 : l.B >= 3 ? 3 : l.B >= 2 ? 2 : l.B >= 1 ? 1 : 0, a = l.A >= 5 ? 5 : l.A >= 3 ? 3 : 0, c = l.C >= 3 ? 3 : 0;
+    return { key: `t23d${st}${a}${c}`, svg: () => g("translate(-22 0)", dreizack({ A: a, B: st, C: c }, 0.92)), r: 136, k: st >= 5 ? 0.34 : st >= 3 ? 0.3 : 0.24, spur: { farbe: st >= 2 ? "#BFF0FF" : a ? "#D9B8FF" : "#FFFFFF", l: 34, b: 7, o: 0.6 } };
+  },
+  T07(l, sorte) {
+    const { A, B, C } = l, s = Math.max(A, B, C), k = `${A >= 3 ? A : Math.min(A, 1)}${B >= 3 ? 3 : B}${C >= 3 ? 3 : C}`, f = B >= 2 ? "#FFE23C" : C >= 2 ? "#8FE3FF" : A >= 2 ? "#7FF0DC" : "#FFFFFF";
+    if (sorte === SCHUSS.splitter) return { key: "t07s" + k, svg: () => windpfeil(l, 0.8), r: 66, k: 0.24, spur: { farbe: f, l: 20, b: 4, o: 0.6 } };
+    return { key: "t07p" + k, svg: () => windpfeil(l), r: 78, k: 0.32 + (s >= 5 ? 0.06 : 0), spur: { farbe: f, l: 34, b: 6, o: s >= 3 ? 0.8 : 0.55 } };
+  },
   T19() { return { key: "t19s", svg: () => teil("M-14-7L16 0L-14 7L-7 0Z", "#FFE27A", { ...kalt, s: 3, h: 2, k: 4.5 }), r: 26, k: 0.34, spur: { farbe: "#FFE9A8", l: 18, b: 4 } }; },
   T26(l, sorte) {
     if (sorte === SCHUSS.rakete) return raketenschuss("t26r" + l.A, l.A >= 5 ? "#33405F" : "#E6ECF8", l.A >= 5 ? "#FFC531" : "#E5312B", 0.26);
@@ -141,7 +186,9 @@ const bauplan: Record<string, (l: Stufen, sorte: number) => Schuss> = {
   },
 };
 /** Geschoss eines umgestellten Turms, sonst null. */
-export function schuss(id: string, l: Stufen, sorte: number): Schuss | null { return bauplan[id]?.(l, sorte) ?? null; }
+/** Laser eines Monsters: gleich, wer sich verwandelt hat. */
+const monsterlaser: Schuss = { key: "monster", svg: () => strahl(46, 18, "#5FE02E", "#F2FFD0"), r: 64, k: 0.34, spur: { farbe: "#A6F06A", l: 28, b: 11, o: 0.7 } };
+export function schuss(id: string, l: Stufen, sorte: number): Schuss | null { return sorte === SCHUSS.monster ? monsterlaser : (bauplan[id]?.(l, sorte) ?? null); }
 
 // ---------- Nagelhaufen auf dem Weg ----------
 

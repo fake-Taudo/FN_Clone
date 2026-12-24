@@ -79,6 +79,8 @@ export const KNOWN_SPEZIAL = [
   "waffe2", "waffe3", "waffe4", "bumerang", "kranz", "lagetempo", "bombensturm", "schonung", "scherben", "lache", "kaelteschock",
   "streubomben", "splitterform", "feuerring", "eisflaeche", "zapfen",
   "flugbahn", "flugtempo", "begleiter", "begleiter2", "fallwind", "schub", "rotor", "handel", "dauerstrahl", "eliteziel", "schrapnell", "deck",
+  "wegzone", "armee", "saboteur", "kraehenfuesse", "klebebombe", "trank", "trankdauer", "instabil", "goldtrank", "schrumpfen", "ranke", "waldgeist",
+  "lageschaden", "wasserbonus", "waechst", "melodie", "kombo", "eisreste",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
@@ -87,7 +89,7 @@ export const KNOWN_FLAGS = [
 export const KNOWN_ABILITY_EFFECTS = [
   "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen", "grossesErnten",
   "verwandeln", "erstschlag", "wechsel", "nagelsturm", "vernichtung", "kopfgeld",
-  "begleiter", "nachschub", "harpune",
+  "begleiter", "nachschub", "harpune", "welle",
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
@@ -98,7 +100,7 @@ export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf", "preis",
   "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
-  "abklingzeit", "alleArten",
+  "abklingzeit", "alleArten", "stapel",
 ];
 export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
 
@@ -143,7 +145,7 @@ export function baseStats(def: TowerDef): TowerStats {
     ziele: a.ziele ?? 1,
     linie: a.linie ?? 1,
     drehrate: a.drehrate ?? 0,
-    trefferRadius: 0.12,
+    trefferRadius: a.trefferRadius ?? 0.12,
     zoneRadius: z?.radius ?? 0,
     zoneDauer: z?.dauer ?? 0,
     zoneIntervall: z?.intervall ?? 0.5,
@@ -243,8 +245,8 @@ export interface DiffRow { key: string; label: string; vorher: string; nachher: 
 
 const W = TEXTS.werte;
 /** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
-const PCT_PARAM = new Set(["nachStaerke", "fern", "wenig", "viele", "allein", "zorn", "leben_", "geld", "staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "tempo", "rate"]);
-const SEC_PARAM = new Set(["nachDauer", "bossDauer", "takt", "dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung"]);
+const PCT_PARAM = new Set(["nachStaerke", "fern", "wenig", "viele", "allein", "zorn", "leben_", "geld", "staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "tempo", "rate", "gefroren", "bremse", "jeZelle"]);
+const SEC_PARAM = new Set(["nachDauer", "bossDauer", "takt", "dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung", "betaeubt", "bossBetaeubt", "frost", "bossFrost", "zornDauer"]);
 const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis", "abklingzeit"]);
 const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
 const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
@@ -273,20 +275,20 @@ function paramTxt(k: string, v: unknown): string {
   if (k === "n") return fill(W.nter, { n: num(n) });
   if (k === "goldJede" || k === "doppeltJede") return fill(W.nteBanane, { n: num(n) });
   if (k === "auszahlung" || k === "wert") return n.toLocaleString("de-DE");
-  if (PCT_PARAM.has(k)) return pctTxt(n);
+  if (PCT_PARAM.has(k) || ((k === "leben" || k === "reichweite") && n > 0 && n < 1)) return pctTxt(n);
   if (SEC_PARAM.has(k)) return secTxt(n);
   return num(n);
 }
 
 /** Technische Parameter, die in keiner Werteliste stehen sollen. */
-const STILL = new Set(["typ", "sorte", "stark", "leise", "immer", "unbeklebt", "nurBoss", "treffer", "drehrate", "fest", "weit", "verteilt", "panikDauer", "panikReichweite", "panikGeld", "bossMax", "fliegt", "wechselt", "sortiert", "ruf", "flug", "nr", "sicht", "zuender", "projektile"]);
+const STILL = new Set(["typ", "sorte", "stark", "leise", "immer", "unbeklebt", "nurBoss", "treffer", "drehrate", "fest", "weit", "verteilt", "panikDauer", "panikReichweite", "panikGeld", "bossMax", "fliegt", "wechselt", "sortiert", "ruf", "flug", "nr", "sicht", "zuender", "projektile", "vorrat", "voll", "optik", "lebenMax", "bossBetaeubt", "bossFrost", "nurImmun"]);
 
 /** Listen aus Datensätzen (z. B. mehrere Waffen) passen in keine Klammer. */
 const liste = (v: unknown): boolean => Array.isArray(v) && v.some((x) => typeof x === "object");
 
 /** Kurzfassung einer neuen Wirkung: die zwei wichtigsten Werte. */
 function summary(p: Record<string, unknown>): string {
-  const keys = Object.keys(p).filter((k) => !STILL.has(k) && !liste(p[k]) && !(k === "art" && typeof p[k] === "number")).filter((k) => typeof p[k] === "number" || typeof p[k] === "string" || Array.isArray(p[k]));
+  const keys = Object.keys(p).filter((k) => !STILL.has(k) && !liste(p[k]) && !(k === "art" && !DMG_LABEL[String(p[k])])).filter((k) => typeof p[k] === "number" || typeof p[k] === "string" || Array.isArray(p[k]));
   keys.sort((a, b) => rank(a) - rank(b));
   const top = keys.slice(0, 2).map((k) => (k === "n" ? "" : label(W.param, k) + " ") + paramTxt(k, p[k]));
   return top.length ? top.join(", ") : W.an;

@@ -114,6 +114,7 @@ export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: Hit
       if (t.buffDamage > 0) amt += t.buffDamage;
       if (t.buffDamagePct > 0) amt += Math.ceil(amt * t.buffDamagePct);
       if (t.buffHull3 > 0 && e.hp >= 3) amt += t.buffHull3;
+      if (t.buffBoss > 0 && e.isBossLike) amt += t.buffBoss;
     }
     // Zerbrechen: Wucht und Explosion lösen Einfrieren auf (+1)
     if (e.freezeT > 0 && (art === "wucht" || art === "explosion")) {

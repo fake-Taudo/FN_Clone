@@ -9,6 +9,7 @@ import { faehigkeitVon } from "./helden";
 import { zoneKind } from "./projectiles";
 import { beiSchuss, kaelteschock, lageTempo, schiesse, stepKranz, stepLage, stepSperren, stepWaffen, stepZapfen, wirfBumerang } from "./waffen";
 import type { TowerStats } from "./towerStats";
+import { lageSchaden, stepTrank, stepZauber } from "./zauber";
 import type { DamageType } from "./types";
 
 const cand: Enemy[] = [];
@@ -130,6 +131,7 @@ export function stepTowers(g: Game, dt: number): void {
     const s = t.s;
     if (s.typ === "aura" || s.typ === "keiner") continue;
     stepSperren(t, dt);
+    if (t.trank) stepTrank(g, t, dt);
     stepLage(g, t, dt);
     const rate = effectiveRate(t, g);
     if (rate <= 0) continue;
@@ -186,6 +188,7 @@ function stepExtras(g: Game, t: Tower, dt: number): void {
     stepZapfen(g, t, dt);
     stepPraeventiv(g, t);
     stepAutoSturm(g, t, dt);
+    stepZauber(g, t, dt);
     const gp = sp.get("globalPuls");
     if (gp) {
       t.aux2T -= dt;
@@ -266,6 +269,7 @@ export function shotEvent(g: Game, t: Tower, angle: number): void {
   t.aim = angle;
   t.lastShot = g.tickCount;
   t.shots++;
+  if (t.trank && t.trank.schuesse < 1e8) t.trank.schuesse--;
   g.events.push({ k: "shot", tower: t.id, angle });
 }
 
@@ -290,7 +294,7 @@ function fireVolley(g: Game, t: Tower, target: Enemy, leise = false): void {
   const [px, py] = s.typ === "geradlinig" ? lead(g, t, target, speed) : [target.x, target.y];
   const base = Math.atan2(py - t.y, px - t.x);
   if (!leise) shotEvent(g, t, base);
-  const mult = volleyMult(t);
+  const mult = volleyMult(t) * lageSchaden(g, t, target), wachs = s.spezial.get("waechst");
   const n = Math.max(1, Math.round(s.projektile)), weit = s.spezial.has("spionage") ? Math.hypot(px - t.x, py - t.y) * 1.4 + 2 : 0;
   const fan = (s.faecher * Math.PI) / 180, bum = s.typ === "prallend" ? undefined : s.spezial.get("bumerang");
   for (let i = 0; i < n; i++) {
@@ -301,6 +305,7 @@ function fireVolley(g: Game, t: Tower, target: Enemy, leise = false): void {
     const kind = s.typ === "verfolgend" || lenk ? PK.verfolgend : s.typ === "prallend" ? PK.prallend : PK.gerade;
     const p = g.spawnProjectile(t, a, kind);
     if (lenk) p.turn = Number(lenk.drehrate ?? 4);
+    if (wachs) p.waechst = Number(wachs.jeZelle ?? 0.15);
     p.damage *= mult;
     p.targetId = target.id;
     if (p.crit > 0) p.crit = volltrefferChance(t, s.spezial.get("volltreffer")!, target);
@@ -697,10 +702,10 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
     t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffIgnoreDeflect = false; t.buffEveryN = 0; t.buffHull3 = 0;
-    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffAlles = false;
+    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffAlles = false; t.buffBoss = 0;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
-  const acc = new Map<number, Map<string, Record<string, number | boolean>>>();
+  const acc = new Map<number, Map<string, Record<string, number | boolean>>>(), stapel = new Map<string, number>();
   for (const s of g.towers) {
     const b = buffOf(s);
     if (!b) continue;
@@ -711,18 +716,22 @@ export function recomputeBuffs(g: Game): void {
       const f = b.filter;
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
+      if (f === "zauber" && t.def.kategorie !== "Zauberer" && !t.def.held) continue;
       if (f === "wasser" && t.def.platzierung === "land") continue;
       if (f === "flotte" && t.def.platzierung === "land" && t.s.typ !== "flieger") continue;
       if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b || "abklingzeit" in b)) continue;
       let per = acc.get(t.id);
       if (!per) { per = new Map(); acc.set(t.id, per); }
-      const cur = per.get(s.def.id) || {};
+      // Mit „stapel“ zählt derselbe Turmtyp mehrmals, bis zu dieser Zahl
+      let von = s.def.id;
+      if (b.stapel) { const n = stapel.get(t.id + von) ?? 0; if (n >= Number(b.stapel)) continue; stapel.set(t.id + von, n + 1); von += "#" + n; }
+      const cur = per.get(von) || {};
       for (const [k, v] of Object.entries(b)) {
-        if (k === "radius" || k === "filter" || k === "selbst") continue;
+        if (k === "radius" || k === "filter" || k === "selbst" || k === "stapel") continue;
         if (typeof v === "boolean") cur[k] = (cur[k] as boolean) || v;
         else if (typeof v === "number") cur[k] = k === "betaeubung" || k === "preis" ? Math.min(Number(cur[k] ?? 0), v) : Math.max(Number(cur[k] ?? (k === "rateFaktor" ? 1 : 0)), v);
       }
-      per.set(s.def.id, cur);
+      per.set(von, cur);
     }
   }
   for (const t of g.towers) {
@@ -753,6 +762,11 @@ export function recomputeBuffs(g: Game): void {
       t.buffCd = Math.max(t.buffCd, Number(b.abklingzeit ?? 0));
     }
     t.buffRate = (1 + rate) * rateF;
+  }
+  for (const t of g.towers) {
+    const k = t.trank, w = t.stats.spezial.get("wasserbonus");
+    if (k) { t.buffRate *= 1 + k.rate; t.buffRange += k.reichweite; t.buffDamage += k.schaden; t.buffBoss += k.boss; if (k.alles) t.buffAlles = true; }
+    if (w && g.map.isWater(t.x, t.y)) { t.buffRate *= 1 + Number(w.rate ?? 0); t.buffRange += Number(w.reichweite ?? 0); t.buffPierce += Number(w.durchschlag ?? 0); }
   }
   // Tesla-Netz (T07): verbundene gleiche Türme verstärken sich gegenseitig
   for (const t of g.towers) {

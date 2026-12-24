@@ -12,6 +12,7 @@ import { schussVon, schussbild } from "../kunst/schussbild";
 import { CELL, ellipse, type Ctx } from "./art";
 import { malBlitz } from "./blitz";
 import { deckplatte, Flieger, FLIEGER_PLATZ, landeplatz } from "./flieger";
+import { ZauberFx } from "./zauberFx";
 
 /** Merkt sich, was ein Turm gerade tut. */
 interface Regung { alter: number; schuss: number; takt: number; nr: number; tauch: number; rakete: number; zuletzt: number; mx: number; my: number; form: number; formAt: number }
@@ -19,8 +20,8 @@ interface Flug { turm: number; mx: number; my: number; x: number; y: number; w: 
 interface Wurf { x: number; y: number; t0: number }
 export interface Loch { x: number; y: number; t0: number; dauer: number }
 
-/** Verwandelte Wurfpfeilaffen (Fanclub) sehen aus wie Superaffen. */
-const FORMEN: Record<number, { id: string; l: Stufen }> = { 1: { id: "T06", l: { A: 0, B: 0, C: 0 } }, 2: { id: "T06", l: { A: 2, B: 0, C: 0 } } };
+/** Verwandelte Wurfpfeilaffen (Fanclub) sehen aus wie Superaffen, vom Alchemisten Verwandelte wie Monster. */
+const FORMEN: Record<number, { id: string; l: Stufen }> = { 1: { id: "T06", l: { A: 0, B: 0, C: 0 } }, 2: { id: "T06", l: { A: 2, B: 0, C: 0 } }, 3: { id: "GM", l: { A: 0, B: 0, C: 0 } } };
 const RUHE: Takt = { t: 0, alter: 9, ziel: 0, takt: 1, nr: 0, wach: 0, ruhig: false, aktiv: 0, tauch: 0 };
 /** So lange fliegt ein Nagelhaufen; so weit reicht der Übergang von der Mündung zur echten Flugbahn (Zellen). */
 const WURF = 0.42, UEBERGANG = 1.5;
@@ -79,6 +80,7 @@ export class FigurenFeld {
   private zonenDa = new Map<number, number>();
   private loecher: Loch[] = [];
   readonly flieger = new Flieger();
+  readonly zauber = new ZauberFx();
   private bild = 0;
   /** Bewegungen verringern: kein Wiegen und Wippen, nur der Schuss selbst. */
   ruhig = false;
@@ -114,7 +116,9 @@ export class FigurenFeld {
     r.alter = alter; r.zuletzt = this.bild;
     const taucht = t.target === "tauchen";
     r.tauch = Math.max(0, Math.min(1, r.tauch + (taucht ? dt : -dt) / 0.9));
-    const f = feldfigur(id, l);
+    // Verwandlungen liegen schon bereit, wenn sie gebraucht werden; bis dahin bleibt die alte Figur stehen
+    if ((def.id === "T17" && t.levels.B >= 4) || (def.id === "T01" && t.levels.B >= 4)) feldfigur(def.id === "T17" ? "GM" : "T06", FORMEN[def.id === "T17" ? 3 : t.levels.B >= 5 ? 2 : 1].l);
+    const f = feldfigur(id, l) ?? (als ? feldfigur(def.id, t.levels) : null);
     if (!f) return false;
     const links = Math.cos(aim) < -0.05, ziel = (Math.atan2(Math.sin(aim), Math.abs(Math.cos(aim))) * 180) / Math.PI;
     const wach = def.id === "T12" ? Math.max(0, 1 - Math.max(0, alter - 1.6)) : Math.max(0, Math.min(1, 1 - (alter - 1.1) / 0.7));
@@ -251,7 +255,8 @@ export class FigurenFeld {
 
   private male(c: Ctx, s: Schuss, x: number, y: number, a: number, now: number): void {
     c.save();
-    c.translate(x, y); c.rotate(a);
+    c.translate(x, y);
+    if (s.fest) { if (Math.cos(a) < 0) c.scale(-1, 1); c.rotate(Math.sin(now * 9) * 0.13); } else c.rotate(a);
     if (s.spur) {
       const { farbe, l, b, o } = s.spur;
       const g = c.createLinearGradient(-l, 0, 0, 0);

@@ -253,6 +253,8 @@ export interface AttackDef {
   trifft: ("boden" | "luft")[];
   erkennung: boolean;
   projektilTempo?: number;
+  /** Breite des Geschosses in Zellen (sonst 0,12). */
+  trefferRadius?: number;
   projektile?: number;
   faecher?: number;
   salve?: number;

@@ -1,7 +1,9 @@
-// Begleiter der Türme (Art-Nummern aus sim/begleiter.ts): Trägerflugzeug, Comanche, Marine-Affe.
+// Begleiter der Türme (Art-Nummern aus sim/begleiter.ts): Trägerflugzeug, Comanche, Marine-Affe, Phönix, Lava-Phönix.
 import { DUNKEL, STAHL, g, type Figur, type Stufen } from "./bau";
 import { affe, guertel, haende, panzer, zielen, zweihand } from "./affe";
 import { comanche } from "./t08";
+import { phoenix } from "./t14";
+import { monster } from "./t17";
 import { barett, buechse } from "./t19";
 import { traegerflugzeug } from "./t26";
 
@@ -13,7 +15,9 @@ function marine(): Figur {
 }
 /** Figur je Art; das Aussehen richtet sich nach dem Ausbau des Turms. */
 export const BEGLEITER_FIGUREN: Record<string, (l: Stufen) => Figur> = {
-  G3: (l) => traegerflugzeug(l.A >= 5), G4: (l) => comanche(l.C >= 5), G5: marine,
+  G3: (l) => traegerflugzeug(l.A >= 5), G4: (l) => comanche(l.C >= 5), G5: marine, G6: () => phoenix(false), G7: () => phoenix(true),
+  // In dieses Monster verwandelt der Alchemist sich und andere (Form 3)
+  GM: monster,
 };
 /** Größe im Verhältnis zum Turm und Höhe über dem Boden in Zellen. */
-export const BEGLEITER_MASS: Record<number, { k: number; hoch: number }> = { 2: { k: 0.94, hoch: 1.05 }, 3: { k: 0.42, hoch: 1 }, 4: { k: 0.56, hoch: 0.95 }, 5: { k: 0.78, hoch: 0 } };
+export const BEGLEITER_MASS: Record<number, { k: number; hoch: number }> = { 2: { k: 0.94, hoch: 1.05 }, 3: { k: 0.42, hoch: 1 }, 4: { k: 0.56, hoch: 0.95 }, 5: { k: 0.78, hoch: 0 }, 6: { k: 0.72, hoch: 1 }, 7: { k: 1.05, hoch: 1.1 } };

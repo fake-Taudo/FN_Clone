@@ -2,7 +2,7 @@
 import type { PathId } from "./types";
 
 /** Sorten von Geschossen eines Turms. */
-export const SCHUSS = { normal: 0, rakete: 1, kugel: 2, super: 3, plasma: 4, splitter: 5, waffe2: 6, waffe3: 7, waffe4: 8, begleiter: 9, himmel: 10 } as const;
+export const SCHUSS = { normal: 0, rakete: 1, kugel: 2, super: 3, plasma: 4, splitter: 5, waffe2: 6, waffe3: 7, waffe4: 8, begleiter: 9, himmel: 10, monster: 11 } as const;
 
 /** Turmnummer (Helden ab 101) + 200 · Ausbau (0–215) + 43200 · Sorte. */
 export function schussOptik(id: string, l?: Record<PathId, number>, sorte = 0): number {

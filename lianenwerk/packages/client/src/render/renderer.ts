@@ -16,6 +16,7 @@ import { drawRand } from "./map/rand";
 import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
 import { drawPips, drawTower, drawShot, turmboden, type TowerPose } from "./towerArt";
+import { trankschein } from "./zauberFx";
 import { FigurenFeld, nachArt } from "./figurenFeld";
 import { dauerstrahl, FLIEGER_PLATZ } from "./flieger";
 import { hatFigur } from "../kunst/figuren";
@@ -664,6 +665,8 @@ export class Renderer {
       this.figuren.fertigMitGeschossen();
       this.figuren.fertigMitZonen(snap);
       this.figuren.loch(c, now);
+      this.figuren.zauber.ruhig = this.fx.reduceMotion;
+      this.figuren.zauber.male(c, snap, now, (id) => this.enemyWorld(id), (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
       this.figuren.flieger.effekte(c, now, (id) => this.enemyWorld(id), (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
     }
 
@@ -709,6 +712,8 @@ export class Renderer {
       const o = i * ZN_STRIDE;
       const id = snap.zn[o], kind = snap.zn[o + 1], x = snap.zn[o + 2] * CELL, y = snap.zn[o + 3] * CELL, r = snap.zn[o + 4] * CELL, rest = snap.zn[o + 5];
       if (FigurenFeld.istHaufen(kind)) { this.figuren.haufen(c, snap, o, now); continue; }
+      if (kind === ZK.dornen) { this.figuren.zauber.dornen(c, id, x, y, rest); continue; }
+      if (kind === ZK.feuerwand) { this.figuren.zauber.feuerwand(c, id, x, y, r, rest, now); continue; }
       const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
       const col = kind === ZK.mine ? ART_COLOR[art] || "#FFB703" : ZONE_COLOR[kind] || ART_COLOR[art] || "#8BD450";
       const fade = kind === ZK.mine ? 1 : Math.min(1, rest * 4);
@@ -1037,6 +1042,7 @@ export class Renderer {
     if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
     else if (hatFigur(def.id)) {
       if (t.target !== "tauchen" && !(def.id in FLIEGER_PLATZ)) turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
+      if (snap && o !== undefined && snap.tw[o + 7] === 1 && !def.held) trankschein(c, R, now, t.id % 7);
       if (this.figuren.turm(c, t, def, R, now, this.bildDt, aim, pose.shotAge, pose.blinkSeed ?? 0, sx, sy)) drawPips(c, R * 0.98, R * 0.34, R * 0.1, t.levels);
     } else drawTower(c, def, R, pose);
     c.restore();

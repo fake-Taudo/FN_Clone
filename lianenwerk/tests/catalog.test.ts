@@ -10,13 +10,7 @@ interface Entry { kosten: number; reichweite: number | "global" | null; pfadFakt
 const KATALOG: Record<string, Entry> = {
   T04: { kosten: 520, reichweite: 3, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 2, art: "wucht", rate: 0.5 } },
   T05: { kosten: 350, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 1, art: "energie", rate: 1.1 } },
-  T07: { kosten: 600, reichweite: 3.2, pfadFaktor: { A: 1, B: 1, C: 1.2 } },
   T09: { kosten: 480, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.8 } },
-  T14: { kosten: 560, reichweite: 4.8, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.6 } },
-  T16: { kosten: 480, reichweite: 2.6, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
-  T17: { kosten: 450, reichweite: 4.4, pfadFaktor: { A: 1, B: 1, C: 1.2 }, angriff: { rate: 0.5 } },
-  T22: { kosten: 500, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
-  T23: { kosten: 480, reichweite: 4.2, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.5 } },
   T24: { kosten: 750, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T25: { kosten: 520, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   // Teil 3 (Gesamtprompt Kapitel 3): Bananenplantage
@@ -31,6 +25,7 @@ const decisions = readFileSync(new URL("../DECISIONS.md", import.meta.url), "utf
 
 /** Türme nach der Liste und den Videos vom 24.12.2026; ihre Werte stehen nicht mehr im Katalog. */
 const NEU: Record<string, string> = { T01: "Wurfpfeilaffe", T02: "Reißnagelwerfer", T03: "Bumerangaffe", T15: "Eisaffe", T18: "Klebstoffschütze", T20: "Desperado", T21: "Bombenwerfer", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot",
+  T14: "Zaubereraffe", T16: "Ninja-Affe", T17: "Alchemist", T22: "Druide", T23: "Meeraffe", T07: "Himmelswächter",
   T19: "Scharfschützenaffe", T26: "Freibeuteraffe", T10: "Affenfliegerass", T08: "Hubschrauberpilot", T13: "Mörseraffe", T11: "Pfeilschussschütze" };
 
 describe("Turmwerte nach Katalog (19.2)", () => {

@@ -6,6 +6,7 @@ import { haufenEnde, stepHaufen, teile } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
 import { fliegeBumerang, streue } from "./waffen";
 import { areaHits, canTarget, markNet } from "./towerAI";
+import { fliegeWeg, komboTreffer, stepPuls } from "./zauber";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
 
@@ -34,6 +35,9 @@ export function stepProjectiles(g: Game, dt: number): void {
       }
       continue;
     }
+    if (p.kind === PK.weg) { if (fliegeWeg(g, p, dt)) pruefe(g, p); else p.alive = false; continue; }
+    if (p.puls) stepPuls(g, p, dt);
+    if (p.waechst > 0) { const k = 1 + p.waechst * p.speed * dt; p.damage = Math.min(p.damage * k, (p.stats?.schaden ?? p.damage) * 3); p.radius = Math.min(0.55, p.radius * (1 + (k - 1) * 0.6)); }
     const step = p.speed * dt;
     const sub = Math.max(1, Math.ceil(step / 0.25));
     for (let k = 0; k < sub && p.alive; k++) {
@@ -156,6 +160,7 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
 /** Folgewirkungen eines Treffers: Markier-Netz, Zweitschaden, Splitter, Zusatzpuls, Zone beim ersten Treffer. */
 function afterHit(g: Game, p: Projectile, s: TowerStats, hx: number, hy: number, src: HitSrc): void {
   if (p.noStatus) return;
+  if (s.spezial.has("kombo")) { const e = g.enemyById(p.hits[p.hits.length - 1]); if (e) komboTreffer(g, p, e); }
   const sb = s.spezial.get("streubomben");
   if (sb && src.tower) streue(g, src.tower, sb, hx, hy, sb.rekursiv && src.tower.shots % Number(sb.rekursiv) === 0 ? 2 : 1);
   markNet(g, s, hx, hy);
@@ -390,14 +395,15 @@ export function stepZones(g: Game, dt: number): void {
         }
       }
     }
-    if (!z.stats && z.damage <= 0) continue;
+    if (!z.stats && !z.mehr && z.damage <= 0) continue;
     z.tickT -= dt;
     if (z.tickT > 0) continue;
     z.tickT += z.interval;
     const src = srcOfP(g, z);
     for (const e of g.queryCircle(z.x, z.y, z.r, cand)) {
       if (e.offGround && !(z.hitAir && e.flying)) continue;
-      if (z.damage > 0) hit(g, e, z.damage, z.art, src, { area: true, dot: true });
+      if (z.damage > 0) hit(g, e, z.damage, z.art, src, { area: true, dot: true, alles: !!z.mehr?.alles });
+      if (e.alive && z.mehr?.status) applyStatuses(g, e, z.mehr.status, src);
       if (e.alive && z.stats && z.stats.zoneStatus.size) applyStatuses(g, e, z.stats.zoneStatus, src);
     }
   }

@@ -7,6 +7,7 @@ import { SCHUSS, schussOptik } from "./optik";
 import { explode } from "./projectiles";
 import { areaHits, canTarget, pickTargets, srcFor } from "./towerAI";
 import type { DamageType, StatusId, StatusParams } from "./types";
+import { griff, sammleSeelen, zauberPlatzen } from "./zauber";
 
 type W = Record<string, unknown>;
 export const WAFFEN = ["waffe2", "waffe3", "waffe4"] as const;
@@ -42,6 +43,7 @@ export function schiesse(g: Game, t: Tower, w: W, winkel: number, o: { x?: numbe
   p.radius = zahl(w.treffer, 0.14); p.turn = lenk ? zahl(w.drehrate, 9) : 0;
   p.crit = 0; p.teiltBei = 0; p.teiltWeg = 0; p.maxAge = 0; p.noStatus = true; p.eigen = true;
   p.mehr = trefferVon(w);
+  if (w.umkreis) p.puls = w;
   if (w.flaeche) { p.boomR = Number(w.flaeche); p.boomDmg = p.damage; p.boomArt = p.art; p.damage = 0; }
   if (o.ziel) p.targetId = o.ziel.id;
   return p;
@@ -110,6 +112,7 @@ export function feuere(g: Game, t: Tower, w: W, von?: { x: number; y: number }):
       }
       break;
     }
+    case "griff": griff(g, t, w, ziele); break;
     case "puls": {
       g.events.push({ k: "pulse", tower: t.id, r: reich, art, ...(von ? { x: x0, y: y0 } : {}) });
       for (const q of g.queryCircle(x0, y0, reich, [])) if (areaHits(t.s, q, t.s.trifftLuft)) strike(g, q, zahl(w.schaden, 1), art, src, { ...o, area: true });
@@ -278,6 +281,8 @@ export function stepSperren(t: Tower, dt: number): void {
 /** Gefrorene werfen Scherben, Beklebte hinterlassen eine Lache. */
 export function hinterlasse(g: Game, e: Enemy): void {
   const x = e.x, y = e.y;
+  sammleSeelen(g, e);
+  zauberPlatzen(g, e);
   if (e.freezeT > 0 && e.frostTower) {
     const t = g.towerById(e.frostTower), w = t?.s.spezial.get("scherben");
     if (t && w && g.projectiles.length < 900) {

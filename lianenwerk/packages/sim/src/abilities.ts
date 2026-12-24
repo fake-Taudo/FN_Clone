@@ -12,6 +12,7 @@ import { grossesErnten } from "./plantage";
 import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
+import { welle } from "./zauber";
 import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
 
 type W = Record<string, unknown>;
@@ -165,6 +166,7 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
     }
     case "nachschub": nachschub(g, t, w); break;
     case "harpune": harpune(g, t, w); break;
+    case "welle": welle(g, t, w); break;
     case "grossesErnten":
       grossesErnten(g, t.owner);
       break;

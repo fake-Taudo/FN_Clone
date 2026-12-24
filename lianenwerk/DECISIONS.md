@@ -808,3 +808,13 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Begleiter:** Flugzeuge, Hubschrauber, Trägerflugzeuge und der abgesetzte Marine-Affe nutzen ein gemeinsames System (`packages/sim/src/begleiter.ts`). Zauberer und Unterstützung bauen darauf auf.
 - **Hubschrauber halten Abstand:** Jeder Hubschrauber hat seinen eigenen Platz rund ums Ziel, damit sie sich nicht verdecken.
 - **Weggelassen:** Der Support-Chinook versetzt keine anderen Affen; er wirft Kisten mit Bananen und Leben ab.
+
+## Zauberer-Gruppe (neue Türme)
+
+- **Eigenes Modul:** Alles Besondere der Zauberer (Feuerwand, Geisterballons, Haftbomben, Tränke, Ranken, Gesang, Tentakel, Flutwelle, Pfeil-Kombo) steht in `packages/sim/src/zauber.ts`, die Effekte dazu in `packages/client/src/render/zauberFx.ts`.
+- **Tränke:** Der Alchemist wirft seine Tränke von selbst auf Affen in der Nähe. Wer gerade einen hat, leuchtet am Boden warm. Mehrere Alchemisten überschreiben sich, die Wirkung stapelt sich nicht.
+- **Gold und Schrumpfen** wirken nicht auf Zeppeline.
+- **Verwandlung in Monster:** Verwandelte Affen behalten Platz, Ausbau und Besitzer und schießen 20 s lang mit dem grünen Laser.
+- **Explosionen beim Platzen** (gefrorene und ätzende Ballons) kommen einen Augenblick später, damit ein platzender Ballon sich nicht selbst noch einmal auslöst.
+- **Weggelassen:** Der Himmelswächter hat bei „Zephyr-Sinn“ keine zusätzliche Zieleinstellung.
+- **Originalitätsprüfung:** „Ninja“ ist erlaubt, weil es Teil gewünschter Turm- und Upgrade-Namen ist, aber nur in den Turmdaten.

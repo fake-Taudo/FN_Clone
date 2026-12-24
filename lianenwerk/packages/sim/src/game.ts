@@ -17,6 +17,7 @@ import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmsRoundStart, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
 import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
+import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
 import { handelRundenende, standardZiel } from "./militaer";
 import { stepBegleiter, stepFlug } from "./begleiter";
@@ -142,6 +143,19 @@ export type GameEvent =
   | { k: "kiste"; tower: number; x: number; y: number; n: number; leben: number }
   /** Harpune zieht Zeppelin `id` herunter. */
   | { k: "harpune"; tower: number; id: number; x: number; y: number; dauer: number }
+  /** Haftbombe klebt an Zeppelin `id`; Trank fliegt zu Turm `id`; Ranke packt Ballon `id`. */
+  | { k: "haftbombe"; tower: number; id: number; x: number; y: number; dauer: number }
+  | { k: "trank"; tower: number; id: number; x: number; y: number; dauer: number }
+  | { k: "ranke"; tower: number; id: number; x: number; y: number; dauer: number }
+  /** Ballon wird zu Gold bzw. schrumpft zu einem roten Ballon. */
+  | { k: "gold"; id: number; x: number; y: number }
+  | { k: "geschrumpft"; id: number; unit: string; x: number; y: number }
+  /** Eine Flutwelle rollt über die ganze Karte. */
+  | { k: "welle"; tower: number; dauer: number }
+  /** Gesang des Meeraffen; Tentakel packen zu (Zielpunkte); Pfeil-Kombo des Himmelswächters. */
+  | { k: "lied"; tower: number; x: number; y: number; r: number }
+  | { k: "griff"; tower: number; pts: number[] }
+  | { k: "kombo"; tower: number; art: string; stufe: number; x: number; y: number }
   /** Held ist aufgestiegen. */
   | { k: "heldStufe"; tower: number; stufe: number }
   | { k: "clearStart"; obstacle: string }
@@ -762,6 +776,7 @@ export class Game {
     if (jump) e.jumpT = Number(jump.intervall);
     if (def.aura && def.aura.intervall) e.timers[0] = def.aura.intervall;
     e.spawnTick = this.tickCount;
+    if (def.kind !== "rostling" && !reuse) sabotiert(this, e);
     this.stats.begegnet[def.id] = (this.stats.begegnet[def.id] || 0) + 1;
     if (def.kind === "boss") enterPhase(this, e);
     placeOnPath(this, e);
@@ -923,7 +938,7 @@ export class Game {
     const s = t.s;
     const p = this.newProjectile();
     p.kind = kind;
-    p.look = schussOptik(t.def.id, t.levels, t.form ? (t.form === 2 ? SCHUSS.plasma : SCHUSS.super) : 0);
+    p.look = schussOptik(t.def.id, t.levels, [SCHUSS.normal, SCHUSS.super, SCHUSS.plasma, SCHUSS.monster][t.form] ?? 0);
     p.x = (fromX ?? t.x) + Math.cos(angle) * (fromX === undefined ? 0.35 : 0.1);
     p.y = (fromY ?? t.y) + Math.sin(angle) * (fromX === undefined ? 0.35 : 0.1) - (fromX === undefined ? 0.15 : 0);
     p.speed = s.projektilTempo * t.buffSpeed;

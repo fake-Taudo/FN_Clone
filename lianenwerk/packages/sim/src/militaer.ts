@@ -76,9 +76,12 @@ export function handelRundenende(g: Game): void {
 
 /** Nachschub: eine Kiste mit Bananen und Leben. Die Gutschrift kommt sofort, der Fallschirm ist nur fürs Auge. */
 export function nachschub(g: Game, t: Tower, w: W): void {
-  const n = Math.round(zahl(w.geld, 0) * g.mode.kerneFaktor), leben = zahl(w.leben, 0);
+  // Dschungelbeute: mehr für jede Bananenplantage in der Nähe
+  const farmen = w.jePlantage ? g.towers.filter((o) => o.farm && o.owner === t.owner && Math.hypot(o.x - t.x, o.y - t.y) <= zahl(w.umkreis, 6)).length : 0;
+  const n = Math.round((zahl(w.geld, 0) + zahl(w.jePlantage, 0) * farmen) * g.mode.kerneFaktor), leben = zahl(w.leben, 0);
   if (n) g.pay(t.owner, n, t);
   if (leben) g.heal(leben);
+  if (w.ohneKiste) { g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n }); return; }
   g.events.push({ k: "kiste", tower: t.id, x: t.flug?.x ?? t.x, y: t.flug?.y ?? t.y, n, leben });
 }
 
