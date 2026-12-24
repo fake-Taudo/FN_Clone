@@ -1,6 +1,6 @@
 # 27 neue Affentürme
 
-Stand 24.12.2026, Branch `ui-overhaul`. Noch nicht veröffentlicht.
+Stand 24.12.2026. Freigegeben und veröffentlicht (Commit `42a9416`).
 
 ## Was neu ist
 

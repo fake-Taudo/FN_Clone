@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-24T16:14:00.184Z",
+  "aktualisiert": "2026-12-24T17:34:05.413Z",
   "phasen": [
     {
       "id": 1,
@@ -815,6 +815,11 @@
     {
       "zeit": "2026-12-24T16:14:00.184Z",
       "text": "27 neue Affentürme fertig: eigene Zeichnungen, bewegliche Waffen, 405 Upgrades, neue Balance. Alle Prüfungen grün, wartet auf Freigabe."
+    },
+    {
+      "zeit": "2026-12-24T17:34:05.413Z",
+      "text": "Freigabe erteilt: Die 27 neuen Affentürme sind live",
+      "commit": "42a9416"
     }
   ]
 }
