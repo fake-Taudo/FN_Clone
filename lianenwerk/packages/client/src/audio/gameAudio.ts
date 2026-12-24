@@ -313,13 +313,13 @@ export class GameAudio {
     if (this.idUnit.size > 4000) this.idUnit.clear();
     // Zeppeline und Luftschiffe brummen, solange einer fliegt
     this.setLoop("zeppelin", this.paused || !hud.boss ? 0 : hud.boss.kind === "boss" ? 1 : 0.8, 0.6);
-    // Strahlen und Drohnen summen, solange es sie gibt
+    // Strahlen summen, solange es sie gibt; Flugzeuge und Hubschrauber (Art 1–4) brummen, Tiere und Wachkanonen nicht
     this.setLoop("laser", this.paused ? 0 : Math.min(1, s.bmN * 0.5), 0.12);
     let drones = 0;
-    for (let i = 0; i < s.drN; i++) if (s.dr[i * DR_STRIDE] >= 0) drones++;
+    for (let i = 0; i < s.drN; i++) { const art = s.dr[i * DR_STRIDE + 4] % 100; if (art >= 1 && art <= 4) drones++; }
     this.setLoop("drohnen", this.paused || hud.phase !== "kampf" ? 0 : Math.min(1, drones * 0.25), 0.3);
     if (!this.paused && hud.phase === "kampf") {
-      // Auren (Radar, Herzbaum-Pfleger, Signalfeuer) melden sich ab und zu mit ihrem Klang
+      // Helfer ohne Waffe (Affendorf) melden sich ab und zu mit ihrem Klang
       this.auraT -= dt;
       if (this.auraT <= 0) {
         this.auraT = 3.5 + Math.random() * 2;

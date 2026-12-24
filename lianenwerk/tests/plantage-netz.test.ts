@@ -206,12 +206,16 @@ describe("Plantage: Speichern (Kapitel 5, 8.5)", () => {
     expect(r.towers[0].farm).toMatchObject({ sack: 0, geerntet: 0 });
   });
 
-  it("ein Spielstand der Version 1 aus dem Live-Stand lädt und spielt sich wie dort weiter", () => {
-    const f = JSON.parse(readFileSync(new URL("./bananen/spielstand-v1.json", import.meta.url), "utf8")) as { state: SaveState; danach: Record<string, unknown> };
+  it("ein Spielstand der Version 1 aus dem Live-Stand lädt: alte Türme weg, ihr voller Wert zurück", () => {
+    const f = JSON.parse(readFileSync(new URL("./bananen/spielstand-v1.json", import.meta.url), "utf8")) as { state: SaveState };
     expect(f.state.schemaVersion).toBe(1);
+    const alt = f.state.towers.reduce((a, t) => a + t.invested, 0);
     const g = restoreGame(echt, f.state); // echte Daten wie im Live-Stand
     expect(g.pickups).toHaveLength(0);
-    for (let i = 0; i < 4; i++) runde(g);
-    expect({ round: g.round, phase: g.phase, lives: g.lives, kerne: g.players[0].kerne, huellen: g.stats.huellen, getoetet: g.stats.getoetet, leaks: g.stats.leaks }).toEqual(f.danach);
+    expect(g.towers).toHaveLength(0);
+    expect(g.zones.filter((z) => z.mine)).toHaveLength(0);
+    expect(g.players[0].kerne).toBe(f.state.players[0].kerne + alt);
+    expect(g.round).toBe(f.state.round);
+    expect(g.lives).toBe(f.state.lives);
   });
 });

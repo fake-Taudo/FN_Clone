@@ -360,7 +360,7 @@ export abstract class Bot {
     this.wz = Math.min(0.9, Math.max(0.15, w));
   }
 
-  /** Wert eines Unterstützers (Buff auf Nachbarn, Erkennung, Herzbaum-Pflege). */
+  /** Wert eines Unterstützers (Buff auf Nachbarn, Erkennung). */
   protected supportValue(def: TowerDef, s: TowerStats, x: number, y: number, needs: Needs, totals: Totals): number {
     let v = 0;
     const share = buffShare(s);
@@ -370,7 +370,7 @@ export abstract class Bot {
       v += share * near;
     }
     if (s.buff.erkennung === true && needs.camo) {
-      // Radar: macht die Nachbarn zu Erkennern, bis zur Lücke im Team
+      // Radar-Scanner: macht die Nachbarn zu Erkennern, bis zur Lücke im Team
       const gap = 0.35 * Math.max(totals.power, 12) - totals.detect;
       let blind = 0;
       for (const t of this.g.towers) if (t.owner === this.pid && !this.detects(t) && (t.x - x) ** 2 + (t.y - y) ** 2 <= s.auraRadius ** 2) blind += this.effPower(t);
@@ -753,7 +753,7 @@ export class BotB extends PlannerBot {
 
   constructor(g: Game, pid: string, allowed: string[], seed: number) {
     super(g, pid, allowed, seed);
-    const attackers = allowed.filter((id) => g.c.tower.get(id)!.angriff.typ !== "aura" && g.c.tower.get(id)!.platzierung === "land");
+    const attackers = allowed.filter((id) => g.c.tower.get(id)!.angriff.typ !== "aura" && g.c.tower.get(id)!.platzierung !== "wasser");
     const water = allowed.filter((id) => g.c.tower.get(id)!.platzierung === "wasser");
     const want = this.rng.int(3, 4);
     const picks: string[] = [];
@@ -769,8 +769,8 @@ export class BotB extends PlannerBot {
 
   protected override types(): string[] {
     const t = [...this.picks];
-    // Radar nur bei Bedarf und wenn kein gewählter Turm selbst erkennt
-    if (this.allowed.includes("T10") && this.needs().camo && this.totals().detect === 0) t.push("T10");
+    // Getarnte in Sicht und niemand erkennt sie: Ninja-Affe (von Anfang an), davor der Wurfpfeilaffe mit „Verbesserte Sicht“
+    if (this.needs().camo && this.totals().detect === 0) { const id = this.allowed.includes("T16") ? "T16" : "T01"; if (!t.includes(id)) t.push(id); }
     return t;
   }
 }

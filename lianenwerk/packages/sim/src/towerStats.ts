@@ -64,13 +64,7 @@ export type Levels = Record<PathId, number>;
 
 /** Benannte Spezialverhalten, Flags und Fähigkeits-Wirkungen, die die Simulation kennt. Die Datenvalidierung prüft dagegen. */
 export const KNOWN_SPEZIAL = [
-  "volltreffer", "markierNetz", "jederN", "durchbruch", "zielStaerkster", "bevorzugt", "rundumSalve", "anfuehrer",
-  "salvenAbstand", "fokus", "eisklirren", "kettenzuendung",
-  // Phase 3: Turm-Spezialitäten aus Kapitel 9
-  "globalPuls", "loesen", "netzBlitz", "reaktiv", "randSprung", "teslaNetz",
-  "statusSprung", "doppelZuendung", "magnet", "finale", "zeitzuender", "regenbogen", "gefrierbruch", "nadeln",
-  "feuerlache", "gluehkugel", "wolke", "autoZone", "endExplosion", "kette", "flugdauer", "pilze", "treiben",
-  "lenkung", "zusatzPuls", "zoneOptik",
+  "volltreffer", "durchbruch", "bevorzugt", "rundumSalve", "salvenAbstand", "endExplosion", "lenkung",
   // Teil 3: Bananenplantage
   "plantage", "bank", "markt", "sammlung", "boerse", "handelsbonus",
   // Unterstützung

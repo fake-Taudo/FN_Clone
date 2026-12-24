@@ -3,7 +3,7 @@
 // projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
 import { activate, abilityCooldown } from "./abilities";
 import { canUpgradePath, hullHpOf, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
-import { applyStatus, deal, hit, strike, type HitSrc } from "./combat";
+import { deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, ZK, type Pickup, type TargetMode } from "./entities";
@@ -15,7 +15,7 @@ import { TEXTS, fehler } from "./texts";
 import { faehigkeitFrei, faehigkeitVon, heldenRundenende, heldStufenPreis, heldVon, heldXpBis, setzeHeldXp } from "./helden";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
-import { explode, stepProjectiles, stepZones } from "./projectiles";
+import { stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } from "./towerAI";
@@ -831,37 +831,6 @@ export class Game {
     if (e.def.kind === "boss") onBossDeath(this, e);
     hinterlasse(this, e);
     const x = e.x, y = e.y;
-    // Reaktivstrahl (T06 C4): stirbt ein Ziel, springt ein Blitz zum nächsten Rostling
-    const ra = src.stats?.spezial.get("reaktiv");
-    if (ra && src.tower) {
-      const t = src.tower, s = src.stats!;
-      const dead = e.id;
-      this.schedule(0.05, () => {
-        if (this.phase !== "kampf") return;
-        let best: Enemy | null = null, bd = Infinity;
-        for (const o of this.queryCircle(x, y, Number(ra.radius ?? 2.5), [])) {
-          if (!o.alive || o.id === dead || (o.offGround && !s.trifftLuft)) continue;
-          const d = Math.hypot(o.x - x, o.y - y);
-          if (d < bd) { bd = d; best = o; }
-        }
-        if (!best) return;
-        this.events.push({ k: "arcs", tower: t.id, art: s.art, pts: [x, y, best.x, best.y] });
-        strike(this, best, Number(ra.schaden ?? 3), (String(ra.art ?? s.art)) as DamageType, { owner: t.owner, tower: t, stats: s }, { noStatus: true });
-      });
-    }
-    // Gefrierbruch (T15 B5): zerplatzende Eingefrorene frieren ihre Nachbarn ein
-    if (e.freezeT > 0 && e.frostTower) {
-      const ft = this.towerById(e.frostTower);
-      const gb = ft?.s.spezial.get("gefrierbruch");
-      if (ft && gb) {
-        const fsrc: HitSrc = { owner: ft.owner, tower: ft, stats: ft.s };
-        for (const o of this.queryCircle(x, y, Number(gb.radius ?? 1.5), [])) {
-          if (o === e || !o.alive || o.offGround) continue;
-          applyStatus(this, o, "frost", { dauer: Number(gb.dauer ?? 1) }, fsrc);
-        }
-        this.events.push({ k: "pulse", tower: ft.id, r: Number(gb.radius ?? 1.5), art: "frost", x, y });
-      }
-    }
     // Pilzsturm (T23 B5): Rostlinge, die in der Sporenwolke vergehen, hinterlassen eine kleine Wolke
     if (e.cloudStorm && e.cloudSeen < 0.3 && e.cloudTower) {
       const ct = this.towerById(e.cloudTower);
@@ -875,13 +844,6 @@ export class Game {
   /** Wächter oder Boss besiegt: Zeit seit dem Auftauchen festhalten (16.3). */
   noteBossDown(e: Enemy): void {
     this.stats.bossZeiten.push({ unit: e.def.id, runde: this.round, sek: Math.round(((this.tickCount - e.spawnTick) / TICKS_PER_SECOND) * 10) / 10 });
-  }
-
-  /** Eis zerbricht (Wucht/Explosion auf Eingefrorene): Eisklirren des Frost-Turms. */
-  onShatter(e: Enemy): void {
-    const t = e.frostTower ? this.towerById(e.frostTower) : null;
-    const sp = t?.s.spezial.get("eisklirren");
-    if (t && sp) explode(this, e.x, e.y, Number(sp.radius ?? 1), Number(sp.schaden ?? 3), "frost", { owner: t.owner, tower: t, stats: t.s }, null, t.s.trifftLuft, true);
   }
 
   leak(e: Enemy): void {
@@ -974,8 +936,6 @@ export class Game {
     if (vt) { p.crit = Number(vt.chance); p.critMult = Number(vt.faktor); }
     const ks = s.spezial.get("kugelsplitter");
     if (ks) { p.teiltBei = Math.ceil(p.pierce * Number(ks.bei ?? 0.5)); p.teiltWeg = p.life / 2; }
-    const fd = s.spezial.get("flugdauer");
-    if (fd && kind === PK.prallend) { p.maxAge = Number(fd.sekunden ?? 5); p.bounces = 999; p.life = 99; }
     return p;
   }
 

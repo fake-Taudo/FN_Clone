@@ -91,7 +91,7 @@ export class Werkbuch {
           ...this.c.bosses.map((b) => ({ id: b.id, name: b.name, known: wb.bosse.includes(b.id), img: enemyIconUrl(this.c, b.id, 72) })),
         ];
       case "status":
-        return STATUS_IDS.map((id) => ({ id, name: STATUS_INFO[id].name, known: this.statusKnown(id), glyph: STATUS_ICON[id][0], color: STATUS_ICON[id][1] }));
+        return STATUS_IDS.filter((id) => this.sources.get(id)?.length).map((id) => ({ id, name: STATUS_INFO[id].name, known: this.statusKnown(id), glyph: STATUS_ICON[id][0], color: STATUS_ICON[id][1] }));
       case "arten":
         return DMG_TYPES.map((a) => ({ id: a, name: DMG_NAME[a], known: true, glyph: a, color: ART_COLOR[a] }));
     }

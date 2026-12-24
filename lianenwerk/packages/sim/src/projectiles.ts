@@ -1,11 +1,11 @@
 // Geschosse (6.7) und liegende Zonen: gerade, verfolgend, Wurf, prallend; Pfützen, Wolken, Feuer, Minen.
-import { applyStatus, applyStatuses, hit, isImmune, strike, type HitOpts, type HitSrc } from "./combat";
+import { applyStatuses, hit, strike, type HitOpts, type HitSrc } from "./combat";
 import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
 import { haufenEnde, stepHaufen, teile } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
 import { fliegeBumerang, streue } from "./waffen";
-import { areaHits, canTarget, markNet } from "./towerAI";
+import { areaHits, canTarget } from "./towerAI";
 import { fliegeWeg, komboTreffer, stepPuls } from "./zauber";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
@@ -144,12 +144,6 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus, ...p.mehr });
   if (s && !p.eigen) {
     afterHit(g, p, s, hx, hy, src);
-    // Kettenbolzen: der Treffer wirkt anteilig auf die vorherigen Ziele
-    const kt = s.spezial.get("kette");
-    if (kt && p.hits.length > 1) {
-      const prev = p.hits.slice(Math.max(0, p.hits.length - 1 - Number(kt.anzahl ?? 5)), p.hits.length - 1);
-      for (const id of prev) { const o = g.enemyById(id); if (o && o.alive) strike(g, o, dmg * Number(kt.anteil ?? 0.5), p.art, src, { noStatus: true, area: true }); }
-    }
   }
   if (p.kind === PK.prallend && !p.eigen) { bounce(g, p, hx, hy); return; }
   p.pierce--;
@@ -157,26 +151,14 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
 }
 
-/** Folgewirkungen eines Treffers: Markier-Netz, Zweitschaden, Splitter, Zusatzpuls, Zone beim ersten Treffer. */
+/** Folgewirkungen eines Treffers: Zweitschaden, Splitter, Zone beim ersten Treffer. */
 function afterHit(g: Game, p: Projectile, s: TowerStats, hx: number, hy: number, src: HitSrc): void {
   if (p.noStatus) return;
   if (s.spezial.has("kombo")) { const e = g.enemyById(p.hits[p.hits.length - 1]); if (e) komboTreffer(g, p, e); }
   const sb = s.spezial.get("streubomben");
   if (sb && src.tower) streue(g, src.tower, sb, hx, hy, sb.rekursiv && src.tower.shots % Number(sb.rekursiv) === 0 ? 2 : 1);
-  markNet(g, s, hx, hy);
   if (s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, hx, hy, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, p.hitAir, true);
   if (s.splitter > 0 && p.kind !== PK.drohne) splinters(g, p, hx, hy, s);
-  const zp = s.spezial.get("zusatzPuls");
-  if (zp) {
-    const art = String(zp.art ?? "frost") as DamageType;
-    const r = Number(zp.radius ?? 1.5);
-    g.events.push({ k: "pulse", tower: p.tower, r, art, x: hx, y: hy });
-    for (const o of g.queryCircle(hx, hy, r, [])) {
-      if (!areaHits(s, o, p.hitAir)) continue;
-      if (Number(zp.schaden ?? 0) > 0) strike(g, o, Number(zp.schaden), art, src, { area: true, noStatus: true });
-      if (o.alive && zp.langsamStaerke) applyStatus(g, o, "langsam", { staerke: Number(zp.langsamStaerke), dauer: Number(zp.langsamDauer ?? 1.5) }, src);
-    }
-  }
   if (s.zoneDauer > 0 && p.hits.length === 1 && p.kind !== PK.wurf) {
     g.addZone({ kind: zoneKind(s), x: hx, y: hy, r: s.zoneRadius || 1, dur: s.zoneDauer, interval: s.zoneIntervall, damage: s.zoneSchaden, art: s.zoneArt, owner: p.owner, tower: p.tower, stats: s, hitAir: s.flags.has("zoneLuft") });
   }
@@ -283,65 +265,21 @@ export function sparks(g: Game, x: number, y: number, n: number, spread: number,
   }
 }
 
-/** Nächster Wegpunkt zu (x, y): Weg-Id und Abstand. */
-function nearestPathPoint(g: Game, x: number, y: number): { path: string; dist: number } | null {
-  let best: { path: string; dist: number } | null = null, bd = Infinity;
-  const o = [0, 0, 0];
-  for (const p of g.map.paths) {
-    for (let d = 0; d <= p.length; d += 0.25) {
-      p.sample(d, o);
-      const dd = (o[0] - x) ** 2 + (o[1] - y) ** 2;
-      if (dd < bd) { bd = dd; best = { path: p.id, dist: d }; }
-    }
-  }
-  return best && bd < 2.25 ? best : null;
-}
-
-/** Einschlag eines Wurfs: Fläche, Zone, Submunition, Wolke, Zeitzünder. */
+/** Einschlag eines Wurfs: Fläche, Funken, Zone. */
 export function land(g: Game, x: number, y: number, dmg: number, art: DamageType, src: HitSrc, s: TowerStats, air: boolean): void {
-  const rb = s.spezial.get("regenbogen");
   const r = s.flaeche || 0.6;
-  if (rb && Array.isArray(rb.arten) && rb.arten.length && dmg > 0) rainbow(g, x, y, r, dmg, rb.arten as DamageType[], src, s, air);
-  else if (dmg > 0 || s.status.size) explode(g, x, y, r, dmg, art, src, s, air);
+  if (dmg > 0 || s.status.size) explode(g, x, y, r, dmg, art, src, s, air);
   if (dmg > 0 && s.zweitSchaden > 0 && s.zweitRadius > 0) explode(g, x, y, s.zweitRadius, s.zweitSchaden, s.zweitArt, src, s, air, true);
   if (dmg > 0 && s.splitter > 0) sparks(g, x, y, Math.round(s.splitter), r + 0.6, s.splitterSchaden || 1, art, src, s, air);
-  const tz = s.spezial.get("zeitzuender");
-  if (tz && dmg > 0) g.schedule(Number(tz.verzoegerung ?? 1), () => { if (g.phase === "kampf") explode(g, x, y, Number(tz.radius ?? r), dmg, art, src, s, air, true); });
-  const tw = s.spezial.get("treiben");
   if (s.zoneDauer > 0) {
-    const z = g.addZone({
+    g.addZone({
       kind: zoneKind(s), x, y, r: s.zoneRadius || 1, dur: s.zoneDauer, interval: s.zoneIntervall, damage: s.zoneSchaden,
       art: s.zoneArt, owner: src.owner, tower: src.tower ? src.tower.id : 0, stats: s, hitAir: s.flags.has("zoneLuft"),
     });
-    if (tw) {
-      const pp = nearestPathPoint(g, x, y);
-      if (pp) { z.path = pp.path; z.dist = pp.dist; z.drift = Number(tw.weite ?? 2) / Math.max(0.5, s.zoneDauer); }
-    }
-  }
-  const wk = s.spezial.get("wolke");
-  if (wk) {
-    g.addZone({
-      kind: 1, x, y, r: Number(wk.radius ?? 1.2), dur: Number(wk.dauer ?? 3), interval: s.zoneIntervall || 0.5, damage: Number(wk.schaden ?? Math.max(1, s.zoneSchaden)),
-      art: (String(wk.art ?? s.zoneArt ?? "natur")) as DamageType, owner: src.owner, tower: src.tower ? src.tower.id : 0, stats: s, hitAir: true,
-    });
-  }
-}
-
-/** Regenbogen-Salve: jeder Getroffene erhält eine Schadensart, gegen die er nicht immun ist. */
-function rainbow(g: Game, x: number, y: number, r: number, dmg: number, arten: DamageType[], src: HitSrc, s: TowerStats, air: boolean): void {
-  g.events.push({ k: "boom", x, y, r, art: arten[Math.floor(g.rng.next() * arten.length)] });
-  for (const e of g.queryCircle(x, y, r, [])) {
-    if (!areaHits(s, e, air)) continue;
-    const off = Math.floor(g.rng.next() * arten.length);
-    let art = arten[off];
-    for (let k = 0; k < arten.length; k++) { const a = arten[(off + k) % arten.length]; if (!isImmune(e, a)) { art = a; break; } }
-    strike(g, e, dmg, art, src, { area: true });
   }
 }
 
 export function zoneKind(s: TowerStats): number {
-  const zo = s.spezial.get("zoneOptik");
-  if (zo && zo.art !== undefined) return Number(zo.art);
   switch (s.zoneArt) {
     case "saeure": return 0;
     case "natur": return s.zoneSchaden > 0 && s.zoneStatus.size === 0 ? 1 : s.zoneStatus.has("langsam") && !s.zoneStatus.has("klebrig") ? 4 : 1;
@@ -378,23 +316,6 @@ export function stepZones(g: Game, dt: number): void {
       if (p) { z.dist = Math.max(0, z.dist - z.drift * dt); const o = [0, 0, 0]; p.sample(z.dist, o); z.x = o[0]; z.y = o[1]; }
     }
     if (z.mine) { stepMine(g, z, dt); continue; }
-    const pz = z.stats?.spezial.get("pilze");
-    if (pz) {
-      z.aux -= dt;
-      if (z.aux <= 0) {
-        z.aux = Number(pz.intervall ?? 0.8);
-        let best: Enemy | null = null, bd = Infinity;
-        for (const e of g.queryCircle(z.x, z.y, Number(pz.reichweite ?? 2), cand)) {
-          if (e.offGround) continue;
-          const d = Math.hypot(e.x - z.x, e.y - z.y);
-          if (d < bd) { bd = d; best = e; }
-        }
-        if (best) {
-          g.events.push({ k: "arcs", tower: z.tower, art: "natur", pts: [z.x, z.y, best.x, best.y] });
-          hit(g, best, Number(pz.schaden ?? 1), "natur", srcOfP(g, z), { area: true });
-        }
-      }
-    }
     if (!z.stats && !z.mehr && z.damage <= 0) continue;
     z.tickT -= dt;
     if (z.tickT > 0) continue;
@@ -432,30 +353,8 @@ export function detonate(g: Game, z: Zone): void {
   mineGone(g, z);
   const s = z.stats;
   const src = srcOfP(g, z);
-  let dmg = z.damage;
-  const mg = s?.spezial.get("magnet");
-  if (mg) {
-    // Magnetmine: zieht Rostlinge auf dem gleichen Weg heran, +1 Schaden je Angezogenem
-    const o = [0, 0, 0];
-    let n = 0;
-    for (const e of g.queryCircle(z.x, z.y, Number(mg.radius ?? 1.5), [])) {
-      if (e.offGround || e.isBossLike) continue;
-      n++;
-      if (z.path && e.path === z.path) {
-        e.dist += (z.dist - e.dist) * 0.8;
-        const p = g.map.pathById.get(e.path);
-        if (p) { p.sample(e.dist, o); e.x = o[0]; e.y = o[1]; }
-      }
-    }
-    dmg += n;
-    if (n) g.events.push({ k: "pulse", tower: z.tower, r: Number(mg.radius ?? 1.5), art: "energie", x: z.x, y: z.y });
-  }
+  const dmg = z.damage;
   explode(g, z.x, z.y, z.r, dmg, z.art, src, s, false);
-  const dz = s?.spezial.get("doppelZuendung");
-  if (dz) {
-    const x = z.x, y = z.y, r = z.r, art = z.art;
-    g.schedule(Number(dz.abstand ?? 0.5), () => { if (g.phase === "kampf") explode(g, x, y, r, dmg, art, src, s, false, true); });
-  }
   if (s) {
     if (s.splitter > 0) {
       const t = g.towerById(z.tower);
@@ -468,8 +367,6 @@ export function detonate(g: Game, z: Zone): void {
       }
     }
     if (s.zoneDauer > 0) land(g, z.x, z.y, 0, z.art, src, s, false);
-    const chain = s.spezial.get("kettenzuendung");
-    if (chain) for (const o of g.zones) if (o.alive && o.mine && Math.hypot(o.x - z.x, o.y - z.y) <= Number(chain.radius)) detonate(g, o);
   }
 }
 

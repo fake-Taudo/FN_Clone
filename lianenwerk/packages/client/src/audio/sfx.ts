@@ -130,124 +130,150 @@ const TOWER_SHOT: Record<string, Fn> = {
     s.hiss(o, t, { type: "bandpass", f: 600 * p.pitch, f2: 2600 * p.pitch, q: 2, dur: 0.1, a: 0.005, d: 0.09, peak: 0.22 });
     return s.tone(o, t, { wave: "triangle", f: 320 * p.pitch, f2: 170 * p.pitch, glide: 0.08, dur: 0.1, a: 0.002, d: 0.09, peak: 0.12 });
   },
-  // Dorn-„Tsch“
+  // Reißnagelwerfer: helles „Tsch“
   T02: (s, o, t, p) => {
     s.hiss(o, t, { type: "highpass", f: 3200 * p.pitch, q: 0.8, dur: 0.07, a: 0.001, d: 0.065, peak: 0.22 });
     return s.tone(o, t, { f: 1800 * p.pitch, dur: 0.02, a: 0.001, d: 0.015, peak: 0.08 });
   },
-  // Kette-„Klirr-Whoosh“
+  // Bumerangaffe: Flattern, das dreimal vorbeizieht
   T03: (s, o, t, p) => {
-    s.hiss(o, t, { type: "bandpass", f: 500, f2: 1800, q: 1.4, dur: 0.22, a: 0.04, d: 0.18, peak: 0.18 });
     let end = t;
-    for (let i = 0; i < 4; i++) end = s.fm(o, t + 0.05 + i * 0.03, { f: (2400 + p.r() * 1400) * p.pitch, ratio: 1.41, index: 2, dur: 0.08, a: 0.001, d: 0.07, peak: 0.06 });
+    for (let i = 0; i < 3; i++) end = s.hiss(o, t + i * 0.075, { type: "bandpass", f: (700 + i * 260) * p.pitch, f2: (1500 + i * 200) * p.pitch, q: 2.4, dur: 0.07, a: 0.02, d: 0.05, peak: 0.24 - i * 0.05 });
+    s.tone(o, t, { wave: "triangle", f: 240 * p.pitch, f2: 380 * p.pitch, glide: 0.2, dur: 0.22, a: 0.01, d: 0.2, peak: 0.07 });
     return end;
   },
-  // Trommel-„Dum“
+  // Biestzähmer: Knochenwurf, hohles Klackern
   T04: (s, o, t, p) => {
-    s.tone(o, t, { f: 95 * p.pitch, f2: 52 * p.pitch, glide: 0.2, dur: 0.4, a: 0.002, d: 0.38, peak: 0.6 });
-    return s.hiss(o, t, { type: "lowpass", f: 400, q: 0.7, dur: 0.1, a: 0.001, d: 0.09, peak: 0.25 });
+    s.hiss(o, t, { type: "bandpass", f: 500, f2: 1300, q: 1.4, dur: 0.1, a: 0.015, d: 0.085, peak: 0.16 });
+    s.tone(o, t + 0.05, { wave: "triangle", f: 760 * p.pitch, f2: 640 * p.pitch, glide: 0.03, dur: 0.07, a: 0.001, d: 0.065, peak: 0.26 });
+    return s.tone(o, t + 0.12, { wave: "triangle", f: 940 * p.pitch, f2: 800 * p.pitch, glide: 0.03, dur: 0.06, a: 0.001, d: 0.055, peak: 0.16 });
   },
-  // Funken-Zisch
+  // Affenpionier: Druckluftnagler, „Pft-Tack“
   T05: (s, o, t, p) => {
-    const lp = s.filter("bandpass", 2200, 1.2, o);
-    s.fm(lp, t, { wave: "sawtooth", f: 140 * p.pitch, ratio: 7.3, index: 9, index2: 2, dur: 0.12, a: 0.001, d: 0.11, peak: 0.16 });
-    return s.hiss(o, t, { type: "highpass", f: 4500, q: 0.6, dur: 0.08, a: 0.001, d: 0.075, peak: 0.12 });
+    s.hiss(o, t, { type: "bandpass", f: 4200, f2: 1800, q: 0.9, dur: 0.07, a: 0.002, d: 0.065, peak: 0.24 });
+    s.tone(o, t + 0.045, { wave: "square", f: 210 * p.pitch, f2: 120 * p.pitch, glide: 0.03, dur: 0.05, a: 0.001, d: 0.045, peak: 0.14 });
+    return s.fm(o, t + 0.05, { f: 1900 * p.pitch, ratio: 1.41, index: 1.4, dur: 0.06, a: 0.001, d: 0.055, peak: 0.07 });
   },
   // Superaffe: kurzer heller Strahl, leise, weil er sehr schnell schießt
   T06: (s, o, t, p) => s.tone(o, t, { wave: "square", f: 1600 * p.pitch, f2: 700 * p.pitch, glide: 0.12, dur: 0.14, a: 0.002, d: 0.13, peak: 0.08 }),
-  // Tesla-Knistern mit Brummen
+  // Himmelswächter: Lichtspeer, Akkord mit Windhauch
   T07: (s, o, t, p) => {
-    s.tone(s.filter("lowpass", 600, 2, o), t, { wave: "sawtooth", f: 100 * p.pitch, dur: 0.25, a: 0.005, d: 0.24, peak: 0.25 });
-    let end = t;
-    for (let i = 0; i < 5; i++) end = s.hiss(o, t + i * 0.03 + p.r() * 0.02, { type: "highpass", f: 3500, q: 0.7, dur: 0.02, a: 0.001, d: 0.018, peak: 0.14 });
-    return end;
+    for (const k of [1, 1.5, 2.25]) s.tone(o, t, { wave: "triangle", f: 520 * k * p.pitch, f2: 780 * k * p.pitch, glide: 0.09, dur: 0.26, a: 0.004, d: 0.25, peak: 0.1 / k });
+    return s.hiss(o, t, { type: "bandpass", f: 1800, f2: 5200, q: 0.8, dur: 0.22, a: 0.03, d: 0.19, peak: 0.09 });
   },
-  // Drohnen: kleiner Zischer mit Rotor-Ton
+  // Hubschrauberpilot: zwei Pfeile unter Rotorschlag
   T08: (s, o, t, p) => {
-    s.tone(o, t, { wave: "square", f: 2200 * p.pitch, f2: 1400 * p.pitch, glide: 0.05, dur: 0.06, a: 0.001, d: 0.055, peak: 0.05 });
-    return s.hiss(o, t, { type: "bandpass", f: 3000, q: 2, dur: 0.05, a: 0.001, d: 0.045, peak: 0.08 });
-  },
-  // Hacker: digitales Zirpen durch den Bitcrusher
-  T09: (s, o, t, p) => {
-    const cr = s.shaper("crush", 6, o);
     let end = t;
-    for (let i = 0; i < 4; i++) end = s.tone(cr, t + i * 0.035, { wave: "square", f: [880, 1320, 990, 1760][i] * p.pitch, dur: 0.03, a: 0.001, d: 0.028, peak: 0.12 });
+    for (let i = 0; i < 2; i++) {
+      s.tone(o, t + i * 0.06, { f: 105 * p.pitch, f2: 70 * p.pitch, glide: 0.04, dur: 0.055, a: 0.003, d: 0.05, peak: 0.22 });
+      end = s.hiss(o, t + i * 0.06, { type: "bandpass", f: 2300 * p.pitch, f2: 3400, q: 1.8, dur: 0.045, a: 0.002, d: 0.04, peak: 0.15 });
+    }
     return end;
   },
-  // Radar: Sonar-Ping
-  T10: (s, o, t, p) => {
-    s.tone(o, t, { f: 1250 * p.pitch, dur: 0.6, a: 0.003, d: 0.58, peak: 0.12 });
-    return s.tone(o, t + 0.18, { f: 1250 * p.pitch, dur: 0.4, a: 0.003, d: 0.38, peak: 0.04 });
+  // Ballonverschrotter: Schlürfen, dann knirscht das Mahlwerk
+  T09: (s, o, t, p) => {
+    s.hiss(o, t, { type: "bandpass", f: 260, f2: 1500, q: 3, dur: 0.24, a: 0.12, d: 0.11, peak: 0.3 });
+    s.tone(o, t, { wave: "sawtooth", f: 82 * p.pitch, f2: 124 * p.pitch, glide: 0.22, dur: 0.34, a: 0.05, d: 0.28, peak: 0.08 });
+    let end = t;
+    for (let i = 0; i < 4; i++) end = s.hiss(o, t + 0.21 + i * 0.035, { type: "bandpass", f: 700 + p.r() * 500, q: 3, dur: 0.028, a: 0.001, d: 0.026, peak: 0.24 });
+    return end;
   },
-  // Raketenstart
+  // Affenfliegerass: Pfeilsalve im Vorbeiflug, Motor fällt ab
+  T10: (s, o, t, p) => {
+    const lp = s.filter("lowpass", 1100, 1.5, o);
+    s.tone(lp, t, { wave: "sawtooth", f: 176 * p.pitch, f2: 118 * p.pitch, glide: 0.32, dur: 0.36, a: 0.04, d: 0.31, peak: 0.16 });
+    let end = t;
+    for (let i = 0; i < 5; i++) end = s.hiss(o, t + i * 0.028, { type: "highpass", f: 2600 + i * 260, q: 0.8, dur: 0.024, a: 0.001, d: 0.022, peak: 0.1 });
+    return Math.max(end, t + 0.36);
+  },
+  // Pfeilschussschütze: ratterndes „Brrt“
   T11: (s, o, t, p) => {
-    s.hiss(o, t, { type: "lowpass", f: 300, f2: 2500, q: 1, dur: 0.35, a: 0.01, d: 0.33, peak: 0.25 });
-    return s.tone(o, t, { wave: "sawtooth", f: 90 * p.pitch, f2: 260 * p.pitch, glide: 0.3, dur: 0.3, a: 0.01, d: 0.28, peak: 0.06 });
+    let end = t;
+    for (let i = 0; i < 3; i++) {
+      s.tone(o, t + i * 0.032, { wave: "square", f: 330 * p.pitch, f2: 210 * p.pitch, glide: 0.02, dur: 0.026, a: 0.001, d: 0.024, peak: 0.13 });
+      end = s.hiss(o, t + i * 0.032, { type: "bandpass", f: 1500 * p.pitch, q: 1.2, dur: 0.024, a: 0.001, d: 0.022, peak: 0.2 });
+    }
+    return end;
   },
   // Nagelfabrik: „Klonk“ beim Auswerfen
   T12: (s, o, t, p) => {
     s.fm(o, t, { f: 260 * p.pitch, ratio: 1.6, index: 1.5, dur: 0.18, a: 0.001, d: 0.17, peak: 0.2 });
     return s.tone(o, t, { f: 120 * p.pitch, dur: 0.1, a: 0.001, d: 0.09, peak: 0.25 });
   },
-  // Mörser-„Thoomp“
+  // Mörseraffe: „Thoomp“
   T13: (s, o, t, p) => {
     s.tone(o, t, { f: 160 * p.pitch, f2: 60 * p.pitch, glide: 0.12, dur: 0.3, a: 0.002, d: 0.28, peak: 0.55 });
     return s.hiss(o, t, { type: "lowpass", f: 800, f2: 200, q: 0.7, dur: 0.25, a: 0.002, d: 0.24, peak: 0.2 });
   },
-  // Feuerwerk: Pfeifen nach oben
+  // Zaubereraffe: magischer Funke, Glöckchen steigen auf
   T14: (s, o, t, p) => {
-    s.tone(o, t, { f: 700 * p.pitch, f2: 2300 * p.pitch, glide: 0.35, dur: 0.38, a: 0.02, d: 0.36, peak: 0.08 });
-    return s.hiss(o, t, { type: "highpass", f: 3000, q: 0.7, dur: 0.3, a: 0.02, d: 0.28, peak: 0.07 });
+    s.fm(o, t, { f: 620 * p.pitch, ratio: 2.76, index: 2.4, index2: 0.3, dur: 0.2, a: 0.002, d: 0.19, peak: 0.13 });
+    let end = t;
+    for (let i = 0; i < 3; i++) end = s.tone(o, t + 0.05 + i * 0.045, { f: 1046.5 * PENTA[i + 1] * p.pitch, dur: 0.15, a: 0.001, d: 0.145, peak: 0.07 });
+    return end;
   },
-  // Frost: kristallines Schimmern
+  // Eisaffe: kristallines Schimmern
   T15: (s, o, t, p) => {
     s.fm(o, t, { f: 2600 * p.pitch, ratio: 1.5, index: 0.8, dur: 0.3, a: 0.003, d: 0.28, peak: 0.08 });
     return s.hiss(o, t, { type: "highpass", f: 6000, q: 0.5, dur: 0.25, a: 0.01, d: 0.24, peak: 0.1 });
   },
-  // Flammenstoß
-  T16: (s, o, t, p) => s.hiss(o, t, { type: "lowpass", f: 900 * p.pitch, f2: 400, q: 1.5, dur: 0.28, a: 0.03, d: 0.25, peak: 0.3, rate: 0.7 }),
-  // Säure-Gluckern
+  // Ninja-Affe: Wurfstern, „Schwing“ mit klarem Metallton
+  T16: (s, o, t, p) => {
+    s.hiss(o, t, { type: "highpass", f: 5200, q: 0.9, dur: 0.05, a: 0.004, d: 0.045, peak: 0.16 });
+    return s.fm(o, t + 0.012, { f: 3100 * p.pitch, ratio: 1.19, index: 1.1, index2: 0.2, dur: 0.17, a: 0.001, d: 0.165, peak: 0.09 });
+  },
+  // Alchemist: Glasflasche klirrt, dann gluckert es
   T17: (s, o, t, p) => {
+    s.fm(o, t, { f: 2300 * p.pitch, ratio: 2.4, index: 0.9, dur: 0.09, a: 0.001, d: 0.085, peak: 0.08 });
     let end = t;
-    for (let i = 0; i < 3; i++) end = s.tone(o, t + i * 0.06, { f: (300 + i * 90) * p.pitch, f2: (700 + i * 140) * p.pitch, glide: 0.05, dur: 0.06, a: 0.003, d: 0.055, peak: 0.12 });
+    for (let i = 0; i < 3; i++) end = s.tone(o, t + 0.05 + i * 0.06, { f: (300 + i * 90) * p.pitch, f2: (700 + i * 140) * p.pitch, glide: 0.05, dur: 0.06, a: 0.003, d: 0.055, peak: 0.13 });
     return end;
   },
-  // Harz-Klatsch
+  // Klebstoffschütze: nasses „Schplotsch“
   T18: (s, o, t, p) => {
     s.hiss(o, t, { type: "lowpass", f: 700, q: 2, dur: 0.12, a: 0.004, d: 0.11, peak: 0.25 });
     return s.tone(o, t, { f: 300 * p.pitch, f2: 110 * p.pitch, glide: 0.1, dur: 0.12, a: 0.003, d: 0.11, peak: 0.2 });
   },
-  // Scharfschütze: scharfer Knall
+  // Scharfschützenaffe: scharfer Knall
   T19: (s, o, t, p) => {
     s.hiss(o, t, { type: "highpass", f: 2000, q: 0.5, dur: 0.06, a: 0.0005, d: 0.055, peak: 0.4 });
     return s.tone(o, t, { f: 150 * p.pitch, f2: 70 * p.pitch, glide: 0.1, dur: 0.15, a: 0.001, d: 0.14, peak: 0.3 });
   },
-  // Armbrust: Sehnen-Schnappen
+  // Desperado: trockener Revolverschuss mit Spannhahn
   T20: (s, o, t, p) => {
-    s.pluck(o, t, { f: 98 * p.pitch, dur: 0.25, damp: 0.98, bright: 0.7, peak: 0.45 });
-    return s.hiss(o, t, { type: "bandpass", f: 1500, q: 2, dur: 0.03, a: 0.001, d: 0.028, peak: 0.15 });
+    s.hiss(o, t, { type: "bandpass", f: 1300 * p.pitch, f2: 500, q: 0.6, dur: 0.11, a: 0.0005, d: 0.105, peak: 0.42 });
+    s.tone(o, t, { wave: "triangle", f: 260 * p.pitch, f2: 95 * p.pitch, glide: 0.06, dur: 0.1, a: 0.001, d: 0.095, peak: 0.3 });
+    return s.tone(o, t + 0.13, { wave: "square", f: 1450 * p.pitch, dur: 0.018, a: 0.001, d: 0.016, peak: 0.07 });
   },
-  // Sägeblatt: „Zing“
-  T21: (s, o, t, p) => s.fm(o, t, { f: 1400 * p.pitch, ratio: 2.01, index: 1.2, index2: 0.4, dur: 0.25, a: 0.004, d: 0.24, peak: 0.1 }),
-  // Lianen-Peitsche mit Holzklang
+  // Bombenwerfer: rundes „Plomp“ aus dem Rohr, Lunte zischt
+  T21: (s, o, t, p) => {
+    s.tone(o, t, { f: 210 * p.pitch, f2: 88 * p.pitch, glide: 0.07, dur: 0.2, a: 0.002, d: 0.19, peak: 0.5 });
+    s.tone(o, t, { wave: "triangle", f: 430 * p.pitch, f2: 190 * p.pitch, glide: 0.05, dur: 0.09, a: 0.001, d: 0.085, peak: 0.18 });
+    return s.hiss(o, t + 0.05, { type: "highpass", f: 5000, q: 0.6, dur: 0.24, a: 0.03, d: 0.2, peak: 0.05 });
+  },
+  // Druide: Dornen im Blätterwind mit Holzton
   T22: (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 900, f2: 2600, q: 1.5, dur: 0.12, a: 0.02, d: 0.1, peak: 0.16 });
     return s.tone(o, t + 0.08, { f: 520 * p.pitch, dur: 0.12, a: 0.001, d: 0.11, peak: 0.16 });
   },
-  // Sporen-Puff
+  // Meeraffe: Dreizack, Wellenrauschen mit gesungenem Ton
   T23: (s, o, t, p) => {
-    s.hiss(o, t, { type: "lowpass", f: 1200, q: 0.6, dur: 0.25, a: 0.06, d: 0.18, peak: 0.16 });
-    return s.tone(o, t + 0.05, { f: 1568 * p.pitch, dur: 0.2, a: 0.002, d: 0.18, peak: 0.04 });
+    s.hiss(o, t, { type: "lowpass", f: 500, f2: 1700, q: 0.8, dur: 0.26, a: 0.07, d: 0.18, peak: 0.2 });
+    s.tone(o, t + 0.02, { f: 587 * p.pitch, f2: 880 * p.pitch, glide: 0.14, dur: 0.3, a: 0.04, d: 0.25, peak: 0.13 });
+    return s.tone(o, t + 0.16, { f: 1320 * p.pitch, f2: 1980 * p.pitch, glide: 0.04, dur: 0.06, a: 0.003, d: 0.055, peak: 0.05 });
   },
-  // Signalfeuer: Knistern + tiefer Ruf
+  // Affendorf (schießt nicht): zwei Handtrommeln
   T25: (s, o, t, p) => {
-    for (let i = 0; i < 4; i++) s.hiss(o, t + p.r() * 0.3, { type: "bandpass", f: 1800 + p.r() * 1500, q: 2, dur: 0.02, a: 0.001, d: 0.018, peak: 0.1 });
-    return s.tone(s.filter("lowpass", 700, 1, o), t, { wave: "sawtooth", f: 147 * p.pitch, dur: 0.5, a: 0.08, d: 0.2, s: 0.5, r: 0.2, peak: 0.08 });
+    s.tone(o, t, { f: 196 * p.pitch, f2: 150 * p.pitch, glide: 0.06, dur: 0.2, a: 0.001, d: 0.19, peak: 0.38 });
+    s.hiss(o, t, { type: "bandpass", f: 900, q: 1.5, dur: 0.03, a: 0.001, d: 0.028, peak: 0.14 });
+    s.tone(o, t + 0.17, { f: 294 * p.pitch, f2: 236 * p.pitch, glide: 0.05, dur: 0.16, a: 0.001, d: 0.155, peak: 0.3 });
+    return s.tone(o, t + 0.26, { f: 294 * p.pitch, f2: 236 * p.pitch, glide: 0.05, dur: 0.16, a: 0.001, d: 0.155, peak: 0.24 });
   },
-  // Harpune: „Schunk“ und ein Spritzer
+  // Freibeuteraffe: Pfeile von Deck, dazu Holzknarren und Gischt
   T26: (s, o, t, p) => {
-    s.hiss(o, t, { type: "bandpass", f: 1200, f2: 500, q: 1.5, dur: 0.15, a: 0.005, d: 0.14, peak: 0.2 });
-    return s.tone(o, t + 0.1, { f: 400 * p.pitch, f2: 900 * p.pitch, glide: 0.05, dur: 0.08, a: 0.002, d: 0.075, peak: 0.08 });
+    s.hiss(o, t, { type: "bandpass", f: 1000, f2: 2200, q: 1.6, dur: 0.08, a: 0.004, d: 0.075, peak: 0.2 });
+    s.fm(o, t + 0.02, { f: 170 * p.pitch, ratio: 0.51, index: 2.6, index2: 0.6, dur: 0.16, a: 0.01, d: 0.15, peak: 0.17 });
+    return s.hiss(o, t + 0.1, { type: "highpass", f: 2600, q: 0.6, dur: 0.18, a: 0.05, d: 0.13, peak: 0.07 });
   },
   // Affen-U-Boot: tiefes „Blubb“ unter Wasser
   T27: (s, o, t, p) => {
@@ -565,7 +591,7 @@ export const LOOPS: Record<string, LoopDef> = {
   },
   // Wächter-Zeppeline und Luftschiffe: Brummen mit Propellerschlag, solange einer fliegt
   zeppelin: { gain: 0.09, make: zeppelinLoop },
-  // Drohnen-Schwarm: Rotorsummen
+  // Flugzeuge und Hubschrauber: Motorsummen
   drohnen: {
     gain: 0.035,
     make: (s, out) => {

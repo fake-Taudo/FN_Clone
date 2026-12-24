@@ -1,7 +1,7 @@
 // Solo-Spielstand (16.2) und Partiebericht (16.3): Speichern nur in der Bauphase, Fortsetzen ergibt dieselbe Runde.
 import { describe, expect, it } from "vitest";
 import { matchReport } from "@sim/report";
-import { SAVE_VERSION, SaveError, captureState, restoreGame, type SaveState } from "@sim/save";
+import { SAVE_VERSION, SaveError, captureState, migrateSave, restoreGame, type SaveState } from "@sim/save";
 import { leaksPerRound } from "@sim/stats";
 import { content, goodSpots, newGame, runRound } from "./helpers";
 
@@ -29,6 +29,36 @@ function midGame(map = "M01", rounds = 6) {
 function outcome(g: ReturnType<typeof newGame>) {
   return { round: g.round, phase: g.phase, lives: g.lives, kerne: g.players[0].kerne, huellen: g.stats.huellen, getoetet: g.stats.getoetet, leaks: g.stats.leaks };
 }
+
+describe("Spielstände von vor den neuen Türmen (Version 2)", () => {
+  const alt = (): SaveState => {
+    const g = newGame({ mapId: "M01", runSeed: 5 });
+    g.players[0].kerne = 9000;
+    const [a, b] = goodSpots(g, "T01", 2);
+    g.command({ c: "place", p: "p1", tower: "T01", x: a.x, y: a.y });
+    g.command({ c: "place", p: "p1", tower: "T28", x: b.x, y: b.y });
+    expect(goodSpots(g, "H02", 8).some((c) => g.command({ c: "place", p: "p1", tower: "H02", x: c.x, y: c.y }).ok)).toBe(true);
+    const s = JSON.parse(JSON.stringify(captureState(g))) as SaveState;
+    s.schemaVersion = 2;
+    s.towers.find((t) => t.typ === "T01")!.typ = "T24"; // gibt es nicht mehr
+    s.towers.find((t) => t.typ === "T28")!.farm!.sack = 120;
+    s.pickups = [{ id: 1, tower: s.towers.find((t) => t.typ === "T28")!.id, x: 3, y: 3, wert: 20, kiste: false, alter: 10, haltbar: 900, abholT: -1 }];
+    return s;
+  };
+  it("geben Türme, Säcke und liegende Bananen zurück und lassen den Helden stehen", () => {
+    const s = alt(), wert = s.towers.filter((t) => t.typ !== "H02").reduce((n, t) => n + t.invested, 0) + 140;
+    const g = restoreGame(content, s);
+    expect(g.towers.map((t) => t.def.id)).toEqual(["H02"]);
+    expect(g.pickups).toHaveLength(0);
+    expect(g.players[0].kerne).toBe(s.players[0].kerne + wert);
+    expect(migrateSave(s).erstattet).toBe(wert);
+  });
+  it("werden nur einmal erstattet", () => {
+    const neu = JSON.parse(JSON.stringify(captureState(restoreGame(content, alt())))) as SaveState;
+    expect(neu.erstattet).toBeUndefined();
+    expect(migrateSave(neu)).toEqual(neu);
+  });
+});
 
 describe("Spielstand (16.2)", () => {
   it("gibt es nur in der Bauphase", () => {

@@ -830,3 +830,11 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Der Herzbaum-Pfleger ist gestrichen,** er hat keine Entsprechung in der Liste. Mit ihm gehen Rindenschild, Rundenheilung und Rodungsrabatt.
 - **Freischaltung neu verteilt:** Zum Start gibt es Wurfpfeilaffe, Reißnagelwerfer, Bombenwerfer und Eisaffe. Teure und besondere Türme kommen spät, der Superaffe zuletzt (Level 45). Turm-XP und freigeschaltete Stufen bleiben an der Turmnummer hängen.
 - **Alte Zeichnungen entfernt** (`kunst/affenTuerme.ts`, alte Geschosse in `render/towerArt.ts`).
+
+## Umstellung auf die 27 Türme
+
+- **Alte Spielstände:** Spielstand-Version 3. Gespeicherte Partien laufen weiter, aber die alten Türme sind weg und ihr voller Wert (mit Upgrades, Säcken und liegenden Bananen) kommt zurück. Helden bleiben stehen. Beim Fortsetzen sagt eine kurze Meldung, wie viel es war.
+- **Klänge:** Jeder der 27 Türme hat einen eigenen Schussklang, passend zu Waffe oder Werkzeug. Pegel und Unterscheidbarkeit sind neu gemessen (`npm run audio:pegel`).
+- **Startbild:** Hinten stehen neue Affen aus allen vier Gruppen. Gebäude und Geschütze (Affendorf, Reißnagelwerfer) sind dort durch Affen ersetzt.
+- **Werkbuch:** Bei den Zuständen stehen nur noch die, die ein Turm auslösen kann.
+- **Aufgeräumt:** 31 Sonderregeln, die nur die alten Türme hatten, sind aus der Simulation entfernt, dazu ihre Texte und Tests. Acht Partien davor und danach sind bitgleich.

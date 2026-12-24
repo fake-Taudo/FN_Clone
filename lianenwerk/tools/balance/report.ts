@@ -308,7 +308,7 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   md.push("## Sanity-Tests", "");
   const entry = ["M01", "M02", "M03", "M04"].flatMap((m) => [1, 2, 3, 4, 5].map((s) => entryTest(c, m, s)));
   const entryOk = entry.filter((e) => e.ok).length;
-  md.push(`- **Einstiegstest** (650 Bananen, Mittel, zwei Schleuder-Späher für je ${fmt(c.tower.get("T01")!.kosten)} plus erstes Upgrade, danach kein Kauf): ${entryOk}/${entry.length} Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (${fmt(entry[0].spent)} von ${fmt(entry[0].startKerne)} Bananen ausgegeben). ${entryOk === entry.length ? "✓" : "✗"}`);
+  md.push(`- **Einstiegstest** (650 Bananen, Mittel, zwei Wurfpfeilaffen für je ${fmt(c.tower.get("T01")!.kosten)} plus erstes Upgrade, danach kein Kauf): ${entryOk}/${entry.length} Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (${fmt(entry[0].spent)} von ${fmt(entry[0].startKerne)} Bananen ausgegeben). ${entryOk === entry.length ? "✓" : "✗"}`);
   const cleanA = results.filter((r) => r.bot === "A" && r.modeId === "mittel");
   if (cleanA.length) md.push(`  Bot A übersteht Runde 1–5 auf Mittel in ${Math.round((100 * cleanA.filter((r) => r.cleanStart).length) / cleanA.length)} % der Partien ohne Lebensverlust.`);
   const e60 = results.filter((r) => r.bot === "A" && r.modeId === "mittel" && r.earned.length >= 60).map((r) => r.earned[59]);

@@ -64,22 +64,8 @@ export function strike(g: Game, e: Enemy, amount: number, art: DamageType, src: 
   if (o.status && !immune && e.alive && e.id === id) applyStatuses(g, e, o.status, src, art);
   else if (!o.noStatus && !immune && st && st.status.size > 0 && e.alive && e.id === id) {
     applyStatuses(g, e, st.status, src, art);
-    const sp = st.spezial.get("statusSprung");
-    if (sp) spreadStatus(g, e, st, sp, src);
   }
-  // Zerbrechende Hüllen (T04 C4): Wucht löst Verwurzeln
-  if (st && e.alive && e.rootT > 0 && st.spezial.has("loesen") && (art === "wucht" || art === "explosion")) { e.rootT = 0; e.rootThaw = 2; }
   return dmg;
-}
-
-/** Status springt auf Nachbarn über (Virus, Phosphor, Haftfeuer, Zähes Harz). Kein Weiterspringen. */
-function spreadStatus(g: Game, e: Enemy, st: TowerStats, sp: Record<string, unknown>, src: HitSrc): void {
-  const ids = (sp.status as StatusId[]) || [];
-  const r = Number(sp.radius ?? 1);
-  for (const o of g.queryCircle(e.x, e.y, r, [])) {
-    if (o === e || !o.alive) continue;
-    for (const id of ids) { const p = st.status.get(id); if (p) applyStatus(g, o, id, p, src); }
-  }
 }
 
 function breakthrough(src: HitSrc, art: DamageType): boolean {
@@ -123,7 +109,6 @@ export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: Hit
       e.freezeT = 0;
       e.thawT = 2;
       g.events.push({ k: "shatter", id: e.id, x: e.x, y: e.y, tower: e.frostTower });
-      g.onShatter(e);
     }
     if (e.markT > 0 || e.fieldMarkT > 0) amt += e.markBonus + (t ? t.buffMarkBonus : 0);
     if (e.hackT > 0 && e.hackBonus > 0) amt += e.hackBonus;
@@ -192,7 +177,7 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   const overflow = amt - e.hp;
   const def = e.def;
   let kerne = kerneForHull(g.c, def.id, e.mods, g.mode);
-  const bonus = (src.stats ? src.stats.kerneBonus : 0) + leaderBonus(g, e, src);
+  const bonus = (src.stats ? src.stats.kerneBonus : 0);
   if (bonus > 0) kerne = Math.round(kerne * (1 + bonus));
   if (e.markT > 0 && e.markGeld > 0) kerne += Math.ceil(kerne * e.markGeld);
   if (e.gold > 0) { kerne += Math.round(e.gold); e.gold = 0; }
@@ -228,12 +213,6 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
     });
   }
   return amt;
-}
-
-function leaderBonus(g: Game, e: Enemy, src: HitSrc): number {
-  const sp = src.stats?.spezial.get("anfuehrer");
-  if (!sp || !src.tower || src.tower.target !== "erster") return 0;
-  return Number(sp.bonus ?? 0.5);
 }
 
 // ---------------- Status ----------------

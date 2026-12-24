@@ -12,7 +12,6 @@ import { zoneKind } from "./projectiles";
 import { beiSchuss, kaelteschock, lageTempo, schiesse, stepKranz, stepLage, stepSperren, stepWaffen, stepZapfen, wirfBumerang } from "./waffen";
 import type { TowerStats } from "./towerStats";
 import { lageSchaden, stepTrank, stepZauber } from "./zauber";
-import type { DamageType } from "./types";
 
 const cand: Enemy[] = [];
 const cand2: Enemy[] = [];
@@ -70,14 +69,12 @@ export function pickTargets(g: Game, t: Tower, n: number, out: Enemy[], radius =
   out.length = 0;
   let list = g.queryCircle(cx, cy, radius, cand);
   if (radius === t.range && t.s.spezial.has("spionage")) list = spionage(g, t, list);
-  let mode = t.target;
-  if (t.s.spezial.has("zielStaerkster")) mode = "staerkster";
   const minR = t.s.minReichweite;
   const scored: { e: Enemy; sc: number }[] = [];
   for (const e of list) {
     if (!canTarget(g, t, e)) continue;
     if (minR > 0 && Math.hypot(e.x - t.x, e.y - t.y) < minR) continue;
-    scored.push({ e, sc: score(g, t, e, mode) });
+    scored.push({ e, sc: score(g, t, e, t.target) });
   }
   if (n === 1) {
     let best: Enemy | null = null, bs = Infinity;
@@ -114,11 +111,9 @@ export function effectiveRate(t: Tower, g?: Game): number {
   return t.s.rate * t.buffRate * t.debuffRate * t.plateRate * t.mapRateMul * (g ? lageTempo(g, t) : 1);
 }
 
-/** Schadensfaktor für „jeder N-te Schuss“ (Kondensator, Finale, Sperrfeuer-Befehl). */
+/** Schadensfaktor für „jeder N-te Schuss“ (Vorteil von einem Nachbarn). */
 export function volleyMult(t: Tower): number {
   let m = 1;
-  const j = t.s.spezial.get("jederN");
-  if (j && t.shots % Number(j.n) === 0) m *= Number(j.faktor);
   if (t.buffEveryN > 0 && t.shots % t.buffEveryN === 0) m *= 2;
   return m;
 }
@@ -202,37 +197,6 @@ function stepExtras(g: Game, t: Tower, dt: number): void {
     stepAutoSturm(g, t, dt);
     stepZauber(g, t, dt);
     stepPionier(g, t, dt);
-    const gp = sp.get("globalPuls");
-    if (gp) {
-      t.aux2T -= dt;
-      if (t.aux2T <= 0 && g.enemies.length) {
-        t.aux2T = Number(gp.intervall ?? 5);
-        globalPulse(g, t, Number(gp.schaden ?? 1), (String(gp.art ?? t.s.art)) as DamageType, gp.nurBoden !== false);
-      }
-    }
-    const gk = sp.get("gluehkugel");
-    if (gk) {
-      t.aux3T -= dt;
-      if (t.aux3T <= 0) {
-        const tg = pickTargets(g, t, 1, cand2, Number(gk.reichweite ?? 6))[0];
-        if (tg) {
-          t.aux3T = Number(gk.intervall ?? 3);
-          const q = g.spawnLob(t, tg.x, tg.y);
-          q.damage = 0; q.boomR = Number(gk.radius ?? 0.8); q.boomDmg = Number(gk.schaden ?? 4); q.boomArt = "hitze"; q.noStatus = true;
-        } else t.aux3T = 0;
-      }
-    }
-    const az = sp.get("autoZone");
-    if (az) {
-      t.aux3T -= dt;
-      if (t.aux3T <= 0) {
-        t.aux3T = Number(az.intervall ?? 5);
-        for (let i = 0; i < Math.max(1, Number(az.anzahl ?? 1)); i++) {
-          const pt = pickPathPoint(g, t, i === 0 ? "vorn" : "verstreut", 1);
-          if (pt) layZone(g, t, pt.x, pt.y);
-        }
-      }
-    }
   }
   const rs = sp.get("rundumSalve");
   if (rs) {
@@ -339,14 +303,6 @@ export function ring(g: Game, t: Tower, n: number, kind: number = PK.gerade, wei
 }
 
 /** Erdbeben: trifft alle Rostlinge auf der Karte (Bodenziele). */
-function globalPulse(g: Game, t: Tower, dmg: number, art: DamageType, nurBoden: boolean): void {
-  const src = srcFor(t);
-  for (const e of g.enemies.slice()) {
-    if (!e.alive || (nurBoden && e.offGround)) continue;
-    strike(g, e, dmg, art, src, { area: true, noStatus: true });
-  }
-  g.events.push({ k: "pulse", tower: t.id, r: 99, art });
-}
 
 /** Legt eine Zone mit den Zonenwerten des Turms an einen Punkt. */
 export function layZone(g: Game, t: Tower, x: number, y: number): void {
@@ -420,49 +376,15 @@ function fireHitscan(g: Game, t: Tower): boolean {
       from = next;
       jumps--;
     }
-    markNet(g, s, fx, fy);
     g.events.push({ k: "zap", tower: t.id, art: s.art, pts });
-    const nb = s.spezial.get("netzBlitz");
-    if (nb) netFlash(g, t, hitIds.slice(), Number(nb.dauer ?? 2), Number(nb.intervall ?? 0.5), Number(nb.schaden ?? 2), s.art);
     first = from;
   }
   return true;
 }
 
-/** Blitznetz: die Kette bleibt kurz bestehen und schlägt in Abständen erneut zu. */
-function netFlash(g: Game, t: Tower, ids: number[], dauer: number, iv: number, dmg: number, art: DamageType): void {
-  const src = srcFor(t);
-  for (let k = 1; k * iv <= dauer + 1e-6; k++) {
-    g.schedule(k * iv, () => {
-      const pts: number[] = [];
-      let px = NaN, py = NaN;
-      for (const id of ids) {
-        const e = g.enemyById(id);
-        if (!e || !e.alive) continue;
-        if (!Number.isNaN(px)) pts.push(px, py, e.x, e.y);
-        px = e.x; py = e.y;
-        strike(g, e, dmg, art, src, { area: true, noStatus: true });
-      }
-      if (pts.length) g.events.push({ k: "arcs", tower: t.id, art, pts });
-    });
-  }
-}
-
 export function capFor(g: Game, e: Enemy): number {
   const frac = e.def.kind === "boss" ? 0.15 : 0.25;
   return Math.max(1, Math.floor((e.def.kind === "rostling" ? e.def.huelleHp : e.hpMax) * frac));
-}
-
-/** Markier-Netz (T01 C4): Markierung springt auf bis zu n Rostlinge in der Nähe. */
-export function markNet(g: Game, s: TowerStats, x: number, y: number): void {
-  const mn = s.spezial.get("markierNetz");
-  if (!mn) return;
-  let n = 0;
-  for (const o of g.queryCircle(x, y, Number(mn.radius), [])) {
-    if (n >= Number(mn.anzahl)) break;
-    o.markT = Math.max(o.markT, Number(mn.dauer) * o.statusF);
-    n++;
-  }
 }
 
 // ---------------- Puls (Ketten, Tesla, Frost, Trommel) ----------------
@@ -500,32 +422,6 @@ function firePulse(g: Game, t: Tower): boolean {
     }
     if (pts.length) g.events.push({ k: "arcs", tower: t.id, art: s.zweitArt, pts });
   }
-  // Randsprung: Blitze springen vom Rand des Pulses auf Rostlinge außerhalb
-  const rsp = s.spezial.get("randSprung");
-  if (rsp) {
-    const pts: number[] = [];
-    const out = g.queryCircle(t.x, t.y, r + Number(rsp.radius ?? 1.5), []).filter((o) => !hitIds.includes(o.id) && areaHits(s, o, s.trifftLuft));
-    out.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y));
-    for (const o of out.slice(0, Math.round(Number(rsp.anzahl ?? 2)))) {
-      const a = Math.atan2(o.y - t.y, o.x - t.x);
-      pts.push(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, o.x, o.y);
-      strike(g, o, s.schaden * mult, s.art, src, { area: true });
-    }
-    if (pts.length) g.events.push({ k: "arcs", tower: t.id, art: s.art, pts });
-  }
-  // Eisnadeln: nach dem Puls fliegen Nadeln auf die nächsten Ziele
-  const nd = s.spezial.get("nadeln");
-  if (nd) {
-    const reach = Number(nd.reichweite ?? 5.5);
-    const tg = pickTargets(g, t, Math.round(Number(nd.anzahl ?? 3)), [], reach);
-    for (const e of tg) {
-      const q = g.spawnProjectile(t, Math.atan2(e.y - t.y, e.x - t.x), PK.gerade);
-      q.damage = Number(nd.schaden ?? 2); q.art = (String(nd.art ?? "frost")) as DamageType;
-      q.pierce = Math.round(Number(nd.durchschlag ?? 2)); q.life = reach + 1; q.noStatus = true; q.speed = Math.max(q.speed, 10);
-      q.vx = Math.cos(Math.atan2(e.y - t.y, e.x - t.x)) * q.speed; q.vy = Math.sin(Math.atan2(e.y - t.y, e.x - t.x)) * q.speed;
-      q.targetId = e.id;
-    }
-  }
   return true;
 }
 
@@ -546,11 +442,6 @@ function fireCone(g: Game, t: Tower): boolean {
     while (d > Math.PI) d -= Math.PI * 2;
     while (d < -Math.PI) d += Math.PI * 2;
     if (Math.abs(d) <= half + 0.08) strike(g, e, s.schaden * mult, s.art, src, { area: true });
-  }
-  const fl = s.spezial.get("feuerlache");
-  if (fl && (t.aux2T === 0 || g.tickCount - t.aux2T >= Number(fl.intervall ?? 2) * 60)) {
-    t.aux2T = g.tickCount;
-    g.addZone({ kind: ZK.feuer, x: target.x, y: target.y, r: Number(fl.radius ?? 0.8), dur: Number(fl.dauer ?? 3), interval: 0.5, damage: Number(fl.schaden ?? 1), art: "hitze", owner: t.owner, tower: t.id, stats: null });
   }
   return true;
 }
@@ -580,11 +471,6 @@ function fireLob(g: Game, t: Tower): boolean {
     }
     const p = g.spawnLob(t, tx, ty);
     p.damage *= mult;
-    const fin = s.spezial.get("finale");
-    if (fin && i === 0 && t.shots % Math.max(1, Number(fin.n ?? 5)) === 0) {
-      p.boomR = Number(fin.radius ?? 2); p.boomDmg = p.damage * Number(fin.faktor ?? 2); p.boomArt = s.art;
-      p.funken = Math.round(Number(fin.funken ?? 12));
-    }
   }
   return true;
 }
@@ -622,12 +508,7 @@ function stepBeam(g: Game, t: Tower, dt: number, rate: number): void {
   t.cooldown += 1 / rate;
   t.shots++;
   const src = srcFor(t);
-  let dmg = s.schaden * volleyMult(t);
-  const fk = s.spezial.get("fokus");
-  if (fk) {
-    if (fk.proSekunde) dmg += Math.min(Number(fk.max ?? 5), Math.floor(t.focusT * Number(fk.proSekunde)));
-    if (fk.nach && t.focusT >= Number(fk.nach)) dmg *= Number(fk.faktor ?? 2);
-  }
+  const dmg = s.schaden * volleyMult(t);
   for (const id of t.beam) {
     const e = g.enemyById(id);
     if (!e) continue;
@@ -789,17 +670,6 @@ export function recomputeBuffs(g: Game): void {
     const k = t.trank, w = t.stats.spezial.get("wasserbonus");
     if (k) { t.buffRate *= 1 + k.rate; t.buffRange += k.reichweite; t.buffDamage += k.schaden; t.buffBoss += k.boss; if (k.alles) t.buffAlles = true; }
     if (w && g.map.isWater(t.x, t.y)) { t.buffRate *= 1 + Number(w.rate ?? 0); t.buffRange += Number(w.reichweite ?? 0); t.buffPierce += Number(w.durchschlag ?? 0); }
-  }
-  // Tesla-Netz (T07): verbundene gleiche Türme verstärken sich gegenseitig
-  for (const t of g.towers) {
-    const tn = t.stats.spezial.get("teslaNetz");
-    if (!tn) continue;
-    let n = 0;
-    for (const o of g.towers) if (o !== t && o.def.id === t.def.id && Math.hypot(o.x - t.x, o.y - t.y) <= Number(tn.radius ?? 4)) n++;
-    t.netLinks = n;
-    if (!n) continue;
-    t.buffRate *= 1 + Number(tn.rate ?? 0) * n;
-    t.buffDamagePct += Math.min(Number(tn.schadenMax ?? 1), Number(tn.schadenPct ?? 0) * n);
   }
   g.buffDirty = false;
 }

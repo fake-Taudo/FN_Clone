@@ -1,5 +1,5 @@
 // Solo-Spielstände (16.1/16.2): höchstens einer je Karte und Modus („spielstand:M05:schwer“), also bis zu 60.
-import { SAVE_VERSION, type SaveState } from "@sim/save";
+import { SAVE_VERSION, migrateSave, type SaveState } from "@sim/save";
 import type { ModeDef } from "@sim/types";
 import type { SaveResult, Store } from "./storage";
 
@@ -38,10 +38,10 @@ export function writeSave(store: Store, state: SaveState, dauer: number, now = n
   return store.write(saveKey(f.karte, f.modus), f);
 }
 
-/** Liest einen Spielstand; unbrauchbare oder neuere Stände gelten als nicht vorhanden. Ältere hebt restoreGame an. */
+/** Liest einen Spielstand; unbrauchbare oder neuere Stände gelten als nicht vorhanden, ältere werden angehoben. */
 export function readSave(store: Store, map: string, mode: string): SaveFile | null {
   const f = store.read<SaveFile>(saveKey(map, mode));
-  return valid(f, map, mode) ? f : null;
+  return valid(f, map, mode) ? { ...f, state: migrateSave(f.state) } : null;
 }
 
 function valid(f: SaveFile | null, map: string, mode: string): f is SaveFile {

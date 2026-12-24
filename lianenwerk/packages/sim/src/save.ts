@@ -2,6 +2,7 @@
 // Seed, Karte, Modus, Runde, Kerne, Leben, Türme, Minen, entfernte Hindernisse, Karten-Uhr, Weichenzähler, Statistik.
 // Die Runde selbst ist deterministisch (Seed je Runde), deshalb braucht es keine Rostlinge oder Geschosse.
 // Version 2 (Teil 3) enthält zusätzlich liegende Bananen und je Plantage Timer, Zufallsstand, Geldsack und Zähler.
+// Version 3 gehört zu den 27 neuen Türmen: Ältere Stände geben die alten Türme zum vollen Wert zurück.
 import { canUpgradePath } from "./balance";
 import type { Content } from "./content";
 import { setzeWerte } from "./besonderes";
@@ -16,7 +17,7 @@ import { computeStats } from "./towerStats";
 import { heldVon, setzeHeldXp } from "./helden";
 import type { DamageType } from "./types";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Plantage: Timer (Ticks), Zufallsstand, Zähler und offener Sack. */
 export interface SaveFarm { restT: number; rng: number; abwuerfe: number; sack: number; geerntet: number; ertrag: number; verdorben: number; bank: number; kisten: number }
@@ -66,12 +67,30 @@ export interface SaveState {
   /** Liegende Bananen (ab Version 2). */
   pickups: SavePickup[];
   nextPickupId: number;
+  /** Nur frisch angehobene Stände: So viele Bananen kamen für die alten Türme zurück. */
+  erstattet?: number;
 }
 
-/** Hebt ältere Spielstände auf die aktuelle Version. Version 1 kannte keine Bananen: Es liegen einfach keine da. */
+/**
+ * Hebt ältere Spielstände auf die aktuelle Version. Version 1 kannte keine Bananen: Es liegen einfach keine da.
+ * Vor Version 3 standen unter denselben Nummern andere Türme. Sie verschwinden, und ihr Besitzer bekommt alles zurück:
+ * den vollen Preis samt Upgrades, dazu volle Säcke und liegende Bananen der Plantagen. Helden bleiben stehen.
+ */
 export function migrateSave(s: SaveState): SaveState {
-  if (s.schemaVersion === 1) return { ...s, schemaVersion: SAVE_VERSION, pickups: [], nextPickupId: 1 };
-  return s;
+  if (s.schemaVersion >= SAVE_VERSION || !Array.isArray(s.players) || !Array.isArray(s.towers)) return s;
+  const held = (t: SaveTower) => /^H\d/.test(String(t.typ));
+  const wert = (v: unknown) => (typeof v === "number" && v > 0 && Number.isFinite(v) ? Math.floor(v) : 0);
+  const zurueck = new Map<string, number>();
+  const gut = (owner: string, n: number) => zurueck.set(owner, (zurueck.get(owner) ?? 0) + n);
+  for (const t of s.towers) if (!held(t)) gut(t.owner, wert(t.invested) + wert(t.farm?.sack) + wert(t.farm?.bank));
+  for (const p of s.pickups || []) { const t = s.towers.find((x) => x.id === p.tower); if (t) gut(t.owner, wert(p.wert)); }
+  const summe = [...zurueck.values()].reduce((a, n) => a + n, 0);
+  return {
+    ...s, schemaVersion: SAVE_VERSION,
+    players: s.players.map((p) => ({ ...p, kerne: wert(p.kerne) + (zurueck.get(p.id) ?? 0) })),
+    towers: s.towers.filter(held), mines: [], pickups: [], nextPickupId: wert(s.nextPickupId) || 1,
+    ...(summe ? { erstattet: summe } : {}),
+  };
 }
 
 /** Stand am Ende der Bauphase. In einer laufenden Runde gibt es keinen Spielstand (null). */

@@ -155,7 +155,7 @@ export async function affen(browser, base, vp, log, pruefe) {
   await druck(page, v, ".mm-affen"); await page.waitForSelector(".affen-screen"); await warte(500);
   const an = () => text(".af-gruppe.an b"), ids = () => page.$$eval(".af-karte", (l) => l.map((e) => e.dataset.turm).join(" "));
   ok((await an()) === "Primär" && (await page.locator(".af-karte").count()) === 7, "öffnet mit der Gruppe, die etwas lernen kann: Primär, sieben Karten");
-  ok((await page.locator('.af-karte[data-turm="T01"] > .badge').count()) === 1 && /XP: 340/.test(await text('.af-karte[data-turm="T01"]')), "Schleuder-Späher zeigt XP und das Abzeichen");
+  ok((await page.locator('.af-karte[data-turm="T01"] > .badge').count()) === 1 && /XP: 340/.test(await text('.af-karte[data-turm="T01"]')), "Wurfpfeilaffe zeigt XP und das Abzeichen");
   const alle = [await ids()];
   for (let i = 0; i < 3; i++) { await druck(page, v, ".bm-pfeil.rechts"); await warte(420); alle.push(await ids()); }
   ok(new Set(alle.join(" ").split(" ")).size === 27 && (await an()) === "Unterstützung", "Pfeile führen durch alle vier Gruppen mit zusammen 27 Türmen");
@@ -163,9 +163,9 @@ export async function affen(browser, base, vp, log, pruefe) {
   await druck(page, v, ".af-gruppe >> nth=1"); await warte(450);
   ok((await an()) === "Militär", "Gruppenknopf wechselt die Gruppe");
   await druck(page, v, '.af-karte[data-turm="T08"]'); await warte(350);
-  ok(/Level 13/.test(await text('.af-karte[data-turm="T08"]')) && /Level 13/.test(await text(".af-blase")) && (await page.locator(".baum-screen").count()) === 0, "gesperrte Karte: Schloss, „Level 13“ und Erklärung statt Baum");
-  await druck(page, v, '.af-karte[data-turm="T11"]'); await page.waitForSelector(".baum-screen"); await warte(300);
-  ok((await text(".bm-schild h1")) === "Raketen-Pavian", "freie Karte öffnet den Upgrade-Baum dieses Affen");
+  ok(/Level 33/.test(await text('.af-karte[data-turm="T08"]')) && /Level 33/.test(await text(".af-blase")) && (await page.locator(".baum-screen").count()) === 0, "gesperrte Karte: Schloss, „Level 33“ und Erklärung statt Baum");
+  await druck(page, v, '.af-karte[data-turm="T19"]'); await page.waitForSelector(".baum-screen"); await warte(300);
+  ok((await text(".bm-schild h1")) === "Scharfschützenaffe", "freie Karte öffnet den Upgrade-Baum dieses Affen");
   await druck(page, v, ".bm-zurueck"); await page.waitForSelector(".affen-screen"); await warte(300);
   ok((await an()) === "Militär", "Zurück führt in dieselbe Gruppe");
   await page.keyboard.press("Escape"); await page.waitForSelector(".main-menu");

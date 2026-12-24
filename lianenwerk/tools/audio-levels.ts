@@ -303,7 +303,7 @@ async function main(): Promise<void> {
     const tv = checkTowerVoices(await page.evaluate(towerVoicesInPage));
     console.log(`Turmklänge: ${tv.towers} geprüft, je 5 Varianten. Knappste Fälle (Abstand zum nächsten fremden Klang / Streuung der eigenen Varianten):`);
     for (const w of tv.worst) console.log(`  ${w.id} ↔ ${w.other}: ${w.ratio.toFixed(2)}`);
-    if (tv.towers !== 31) problems.push(`Turmklänge: ${tv.towers} statt 31`);
+    if (tv.towers !== 30) problems.push(`Turmklänge: ${tv.towers} statt 30`);
     for (const w of tv.worst) if (w.ratio <= 1) problems.push(`${w.id} ist von ${w.other} nicht sicher zu unterscheiden (${w.ratio.toFixed(2)})`);
 
     if (write) {

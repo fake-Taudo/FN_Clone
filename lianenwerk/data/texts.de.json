@@ -8,12 +8,12 @@
    "Ein Turm nah an einer Kurve sieht die Ballons doppelt so lange.",
    "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
    "Getarnte Ballons sieht nur, wer Erkennung hat. Augen auf!",
-   "Flieger lachen über Bodentürme. Nicht jeder Turm trifft in die Luft.",
+   "Hochballons schweben über Nägel hinweg. Da hilft nur ein Affe, der wirft oder schießt.",
    "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
    "Ein Baumstumpf im Weg? Wegräumen kostet Bananen, schafft aber Platz.",
    "Leertaste startet die Runde. F macht alles schneller.",
    "Der Herzbaum spürt jeden Ballon, der landet. Pass gut auf ihn auf.",
-   "Stufe 4 schaltet eine Fähigkeit frei. Drück sie im richtigen Moment!",
+   "Viele Pfade bringen ab Stufe 4 eine Fähigkeit. Drück sie im richtigen Moment!",
    "Lieber drei gute Türme als zehn halbe.",
    "Grauwerk schickt die dicken Brocken später. Plan voraus!",
    "Ein markierter Ballon bekommt mehr Schaden. Präzision zahlt sich aus.",
@@ -22,33 +22,33 @@
    "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
    "Ich hab mal einen Ballon geflickt. Er hat sich bedankt und ist weitergeschwebt.",
    "Bananen sind mehr als Futter: Die Affen tauschen und bauen damit.",
-   "Schleuder-Späher treffen Boden und Luft. Ein guter erster Turm auf jeder Karte.",
-   "Wasserplätze gehören dem Kanu-Harpunier und dem Torpedo-Taucher. Sonst niemandem.",
+   "Wurfpfeilaffen treffen Boden und Luft. Ein guter erster Turm auf jeder Karte.",
+   "Aufs Wasser gehören Affen-U-Boot, Freibeuteraffe und Meeraffe. Der Eisaffe kann beides.",
    "Tipp einen Ballon an, dann siehst du seine Stärken und Schwächen.",
    "Die Vorschau oben verrät, wer als Nächstes kommt. Ein Blick lohnt sich.",
    "Jede fünfte Runde ist eine Spezialrunde: Dann kommt eine Familie besonders oft.",
    "Wächter-Zeppeline kommen in Runde 10, 30 und 50, Luftschiffe in 20, 40 und 60.",
-   "Der Radar-Schimpanse schießt nicht, aber mit ihm sehen alle Türme in seiner Nähe mehr.",
+   "Ein Affendorf mit Radar-Scanner zeigt allen Türmen in der Nähe getarnte Ballons.",
    "Explosionen treffen viele auf einmal. Gut gegen dichte Gruppen.",
    "Käfigballons lachen über Stich. Gegen sie helfen Energie und Explosionen.",
-   "Gummiballons schlucken Energie. Da müssen Schleudern, Dornen und Feuer ran.",
-   "Der Herzbaum-Pfleger gibt dem Herzbaum nach jeder Runde Leben zurück.",
-   "Das Signalfeuer lässt Türme in seiner Aura schneller feuern. Bau eng drumherum!",
+   "Gummiballons schlucken Energie. Da müssen Pfeile, Bomben und Feuer ran.",
+   "Eine Bananenplantage lohnt sich früh. Aber nur, wenn genug Affen den Weg bewachen.",
+   "Mit Dschungel-Trommeln im Affendorf schießen alle Türme drumherum schneller. Bau eng!",
    "Gleiche Unterstützer wirken nicht doppelt, es zählt der stärkste. Misch verschiedene!",
    "Frost bremst, Feuer brennt nach, Säure ätzt. Jede Schadensart hat ihren Trick.",
-   "Der Scharfschütze trifft überall auf der Karte. Langsam, aber mit Wumms.",
-   "Der Mörser schießt weit, aber nie ganz in die Nähe. Stell ihn nicht direkt an den Weg.",
-   "Minen liegen auf dem Weg und warten. Am besten vor einer Kurve.",
-   "Der Hacker-Makake schaltet Tarnung und Immunitäten kurz ab. Sehr praktisch!",
-   "Laserstrahlen bleiben dran, bis der Ballon nachgibt. Gut gegen dicke Brocken.",
-   "Harz verklebt Ballons und macht sie mürbe. Danach tut jeder Treffer mehr weh.",
-   "Lianen halten Ballons fest. Dann haben die anderen Türme Zeit zum Zielen.",
+   "Der Scharfschützenaffe trifft überall auf der Karte. Langsam, aber mit Wumms.",
+   "Der Mörseraffe schießt genau dorthin, wo du sein Ziel festlegst. Am besten auf eine Kurve.",
+   "Die Nagelfabrik streut Nägel auf den Weg. Am stärksten ist sie kurz vor dem Herzbaum.",
+   "Ninja-Affen sehen getarnte Ballons von Anfang an. Sehr praktisch!",
+   "Der Pfeilschussschütze feuert auf sein festes Ziel. Leg es dorthin, wo sich alles staut.",
+   "Leim macht Ballons langsam. Dann haben alle anderen länger Zeit zum Zielen.",
+   "Die Ranken des Druiden halten Ballons fest. Je länger sie hängen, desto besser.",
    "Zielmodus „Stärkster“ ist gut gegen Bosse, „Erster“ gegen schnelle Ballons.",
    "Mit Tab wechselst du den Zielmodus. Mit Z, X und C kaufst du Upgrades.",
    "Taste H öffnet das Werkbuch. Da steht alles über Türme und Ballons.",
    "A schaltet den Auto-Start um. Dann geht die nächste Runde von allein los.",
    "Mit Shift und Klick baust du mehrere Türme gleicher Art nacheinander.",
-   "Ein Turm auf Stufe 5 bekommt ein neues Aussehen. Sieh genau hin!",
+   "Ab Stufe 3 bekommt ein Turm in jedem Pfad ein neues Aussehen. Sieh genau hin!",
    "Pfad A, B oder C: Jeder Pfad macht aus einem Turm etwas ganz anderes.",
    "Weichen schicken Ballons abwechselnd links und rechts. Deck beide Seiten ab.",
    "Portale werfen Ballons woanders hin. Bau auch hinter dem Ausgang.",
@@ -60,7 +60,7 @@
    "Flickballons kleben Pflaster auf andere Ballons. Hol sie zuerst runter!",
    "Schirmballons spannen Schirmkuppeln auf. Ein schneller Turm knackt sie am besten.",
    "Köderballons locken Geschosse mit ihrem Blinklicht an. Flächenschaden hilft dagegen.",
-   "Sprungballons hüpfen per Düse über Minen und Pfützen. Gut gezielte Türme erwischen sie.",
+   "Sprungballons hüpfen per Düse über Nägel und Pfützen. Gut gezielte Türme erwischen sie.",
    "Ein Traubenballon steckt voller Türkis-Ballons. Wenn er platzt, wird der Himmel bunt.",
    "Elite-Ballons tragen einen goldenen Ring: dickere Schichten, etwas schneller.",
    "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
@@ -77,7 +77,7 @@
    "Luft raus! Wer zuerst die Außenschicht knackt, spart sich viel Arbeit.",
    "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
    "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
-   "Hochballons haben keinen Ballast. Minen und Pfützen erwischen nur Boden-Ballons.",
+   "Hochballons haben keinen Ballast. Nägel und Pfützen erwischen nur Boden-Ballons.",
    "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen.",
    "Bei Vorlauf ×3 faulen Bananen dreimal so schnell. Der Markt-Pfad sammelt für dich."
   ],
@@ -178,7 +178,7 @@
     "Der Dschungel gehört wieder uns. Das hast du prima gemacht!",
     "Grauwerk packt ein. Magst du als Nächstes Mittel probieren?",
     "Deine Türme stehen goldrichtig. Du hast ein gutes Auge.",
-    "Schleudern hoch! Der Herzbaum trägt heute ein Extra-Blatt für dich.",
+    "Pfeile hoch! Der Herzbaum trägt heute ein Extra-Blatt für dich.",
     "Gewonnen! Heute Abend gibt es Bananenkuchen für alle."
    ],
    "siegMittel": [
@@ -233,7 +233,7 @@
     "Wusstest du? Grauwerk hat den Affen ihre Bananen abgenommen. Hol sie zurück!",
     "Der Herzbaum ist über tausend Jahre alt. Und kein bisschen müde.",
     "Meine Brille? Die ist für Notfälle. Und für Stil.",
-    "Grauwerk schreibt uns Briefe. Wir bauen Schleudern daraus.",
+    "Grauwerk schreibt uns Briefe. Wir falten Papierflieger daraus.",
     "Heute schon einen Turm umarmt? Sie mögen das.",
     "Tippe mich ruhig öfter an. Ich hab noch mehr Geschichten.",
     "Tipp auf den Herzbaum. Er tut so, als mag er das nicht.",
@@ -296,8 +296,8 @@
    {
     "id": "platzieren",
     "titel": "Deinen ersten Turm bauen",
-    "text": "Wähl in der Bauleiste den Schleuder-Späher und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
-    "textTouch": "Tipp in der Bauleiste auf den Schleuder-Späher und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
+    "text": "Wähl in der Bauleiste den Wurfpfeilaffen und setz ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht.",
+    "textTouch": "Tipp in der Bauleiste auf den Wurfpfeilaffen und zieh ihn neben den Weg. Der Kreis zeigt die Reichweite. Rot heißt: Hier geht es nicht."
    },
    {
     "id": "los",
@@ -349,17 +349,17 @@
   "tarnung": {
    "titel": "Getarnte Ballons",
    "icon": "getarnt",
-   "text": "Getarnte Ballons! Radar-Schimpansen oder Erkennungs-Upgrades helfen."
+   "text": "Getarnte Ballons! Der Wurfpfeilaffe sieht sie mit „Verbesserte Sicht“, Ninja-Affen sehen sie immer."
   },
   "flieger": {
    "titel": "Hochballons",
    "icon": "flieger",
-   "text": "Hochballons! Ohne Ballast. Minen und Pfützen erwischen sie nicht. Der Schleuder-Späher trifft sie."
+   "text": "Hochballons! Ohne Ballast. Nägel und Pfützen erwischen sie nicht. Der Wurfpfeilaffe trifft sie."
   },
   "ballast": {
    "titel": "Boden-Ballons",
    "icon": "land",
-   "text": "Der Ballast schleift am Boden. Minen und Pfützen wirken darauf. Hochballons ohne Ballast fliegen drüber."
+   "text": "Der Ballast schleift am Boden. Nägel und Pfützen wirken darauf. Hochballons ohne Ballast fliegen drüber."
   },
   "aura_reparatur": {
    "titel": "Flick-Aura",
@@ -394,7 +394,7 @@
   "wasserplatz": {
    "titel": "Wasserplätze",
    "icon": "wasser",
-   "text": "Auf dem Wasser können nur der Kanu-Harpunier und der Torpedo-Taucher stehen."
+   "text": "Aufs Wasser passen Affen-U-Boot, Freibeuteraffe, Meeraffe und Eisaffe."
   },
   "hindernis": {
    "titel": "Hindernisse",
@@ -539,7 +539,7 @@
   "immun_saeure": {
    "titel": "Immun gegen Säure",
    "icon": "immun",
-   "text": "Glasurballon: Säure perlt an der Glasur ab. Bolzen und Wucht helfen.",
+   "text": "Glasurballon: Säure perlt an der Glasur ab. Pfeile und Wucht helfen.",
    "art": "saeure"
   },
   "immun_explosion": {
@@ -551,7 +551,7 @@
   "immun_natur": {
    "titel": "Immun gegen Natur",
    "icon": "immun",
-   "text": "Flechtballon: Lianen und Sporen rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
+   "text": "Flechtballon: Ranken rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
    "art": "natur"
   },
   "plantage": {
@@ -816,7 +816,7 @@
    "zoneDauer": "Zonendauer",
    "zoneIntervall": "Zonentakt",
    "zoneSchaden": "Zonenschaden",
-   "minenMax": "Minen",
+   "minenMax": "Nagelhaufen",
    "zweitSchaden": "Zusatzschaden",
    "zweitRadius": "Zusatzradius",
    "splitter": "Splitter",
@@ -1149,43 +1149,12 @@
   },
   "spezial": {
    "volltreffer": "Volltreffer",
-   "markierNetz": "Markiernetz",
-   "jederN": "Starker Schuss",
    "durchbruch": "Immunbrecher",
-   "zielStaerkster": "Zielt auf Stärkste",
    "bevorzugt": "Vorrangziel",
    "rundumSalve": "Rundumsalve",
-   "anfuehrer": "Anführer",
    "salvenAbstand": "Salventakt",
-   "fokus": "Fokus",
-   "eisklirren": "Eisklirren",
-   "kettenzuendung": "Kettenzündung",
-   "globalPuls": "Weitpuls",
-   "loesen": "Lösen",
-   "netzBlitz": "Netzblitz",
-   "reaktiv": "Sprungblitz",
-   "randSprung": "Randsprung",
-   "teslaNetz": "Spulennetz",
-   "statusSprung": "Überspringen",
-   "doppelZuendung": "Doppelzündung",
-   "magnet": "Magnet",
-   "finale": "Finale",
-   "zeitzuender": "Zeitzünder",
-   "regenbogen": "Farbwechsel",
-   "gefrierbruch": "Gefrierbruch",
-   "nadeln": "Nadeln",
-   "feuerlache": "Feuerlache",
-   "gluehkugel": "Glühkugel",
-   "wolke": "Wolke",
-   "autoZone": "Selbstzone",
    "endExplosion": "Endknall",
-   "kette": "Kette",
-   "flugdauer": "Flugdauer",
-   "pilze": "Pilze",
-   "treiben": "Treiben",
    "lenkung": "Lenkung",
-   "zoneOptik": "Zonenbild",
-   "zusatzPuls": "Zusatzpuls",
    "plantage": "Plantage",
    "bank": "Bank",
    "markt": "Markt",
@@ -1387,7 +1356,7 @@
    },
    "wurzel": {
     "name": "Verwurzelt",
-    "text": "Lianen packen die Ballastleine und halten den Ballon fest. Danach 2 s nicht wieder verwurzelbar."
+    "text": "Ranken packen die Ballastleine und halten den Ballon fest. Danach 2 s nicht wieder verwurzelbar."
    },
    "hack": {
     "name": "Gehackt",
@@ -1451,14 +1420,14 @@
    }
   },
   "schaden": {
-   "stich": "Spitze Geschosse: Kiesel, Dornen, Bolzen, Sägeblätter, Harpunen.",
-   "wucht": "Schläge und Wellen: Ketten, Trommeln, Brecher. Zerbricht Eis.",
-   "energie": "Funken, Laser, Blitze und Drohnenstrahlen.",
-   "hitze": "Flammen und Feuerwerk. Setzt Ballons in Brand.",
+   "stich": "Spitze Geschosse: Pfeile, Nägel, Klingen, Bumerangs.",
+   "wucht": "Schläge und Wellen. Zerbricht Eis.",
+   "energie": "Zauberkugeln, Laser, Plasma und Blitze.",
+   "hitze": "Flammen und Feuerbälle. Setzt Ballons in Brand.",
    "frost": "Kälte bremst und friert ein. Frost-Immune bleiben unbeeindruckt.",
    "saeure": "Ätzt Schichten an und stapelt sich bis zum Lochfraß.",
-   "explosion": "Raketen, Minen, Mörser, Torpedos. Trifft eine ganze Fläche und zerbricht Eis.",
-   "natur": "Lianen, Sporen und die Kraft des Herzbaums."
+   "explosion": "Bomben, Raketen und Mörser. Trifft eine ganze Fläche und zerbricht Eis.",
+   "natur": "Ranken und die Kraft des Herzbaums."
   },
   "faehigkeit": {
    "abwurf": "Wirft alle {intervall} s {anzahl} × {name} ab.",
@@ -1468,7 +1437,7 @@
    "kokon": "Spinnt sich alle {intervall} s für {dauer} s in einen Kokon. Dann wirken nur {arten}.",
    "tarnAura": "Tarnt Ballons im Umkreis von {radius} Zellen.",
    "schwaeche": "{art}-Schaden wirkt {faktor}-fach.",
-   "schmelzspur": "Zieht eine Glutspur und schmilzt Pfützen, Harz und Minen auf seinem Weg weg.",
+   "schmelzspur": "Zieht eine Glutspur und schmilzt Pfützen, Leim und Nägel auf seinem Weg weg.",
    "zuendung": "Betäubt alle {intervall} s den nächsten Turm im Umkreis von {radius} Zellen für {dauer} s.",
    "kernschmelze": "Kernschmelze beim Platzen: Türme im Umkreis von {radius} Zellen sind {dauer} s betäubt.",
    "rotation": "Wechselt alle {intervall} s seine Immunität ({arten}).",
@@ -1478,7 +1447,7 @@
    "schildringEiner": "den ersten Treffer",
    "schildringMehr": "die nächsten {n} Treffer",
    "getarnt": "Getarnt: nur Türme mit Erkennung können ihn anvisieren.",
-   "sprung": "Zündet alle {intervall} s die Sprung-Düse und hüpft {weite} Zellen weit, über Minen und Pfützen hinweg.",
+   "sprung": "Zündet alle {intervall} s die Sprung-Düse und hüpft {weite} Zellen weit, über Nägel und Pfützen hinweg.",
    "reparaturAura": "Flickt Ballons im Umkreis von {radius} Zellen ({menge} {schichten} pro Sekunde).",
    "schildAura": "Spannt eine Schirmkuppel auf ({radius} Zellen), die alle {erneuerung} s einen Treffer abfängt.",
    "wechselImmunitaet": "Wechselt alle {intervall} s eine Immunität ({arten}).",
@@ -1496,7 +1465,7 @@
    "tarnBasis": "Sieht Getarnte von Anfang an.",
    "tarnAb": "Sieht Getarnte ab „{upgrade}“ ({pfad} {stufe}).",
    "tarnFlaeche": "Flächen ohne Zielwahl treffen auch Getarnte.",
-   "tarnNie": "Sieht keine Getarnten: Ein Radar-Schimpanse in der Nähe hilft.",
+   "tarnNie": "Sieht keine Getarnten: Ein Affendorf mit Radar-Scanner in der Nähe hilft.",
    "immunAn": "{art} prallt ab an: {namen}.",
    "immunKein": "Gegen {art} ist kein gewöhnlicher Ballon immun.",
    "aura": "Unterstützt Türme in seinem Kreis. Stell ihn mitten in deine Verteidigung."
@@ -1774,7 +1743,7 @@
     "tarnung": "Getarnte Ballons sind durchgekommen. Erkennung liegt in Pfad {pfad}, Stufe {stufe}: {turm}.",
     "tarnungBasis": "Getarnte Ballons sind durchgekommen. Diesen Turm stört Tarnung nicht: {turm}.",
     "tarnungMehr": "Getarnte Ballons sind durchgekommen. Ein Turm mit Erkennung reicht nicht: Stell einen zweiten weiter vorn auf.",
-    "flieger": "Hochballons sind durchgekommen. Minen und Pfützen treffen sie nicht. Das hier trifft Boden und Luft: {turm}.",
+    "flieger": "Hochballons sind durchgekommen. Nägel und Pfützen treffen sie nicht. Das hier trifft Boden und Luft: {turm}.",
     "fliegerMehr": "Hochballons sind durchgekommen. Bau die Türme aus, die auch Luft treffen, zum Beispiel: {turm}.",
     "immun": "{ballon} ist immun gegen {art}. Dagegen hilft eine zweite Schadensart, zum Beispiel {zweite}: {turm}.",
     "boss": "{ballon} war zu stark. Stell deine besten Türme an eine Kurve, dort bleibt er länger in Reichweite.",
@@ -1805,8 +1774,8 @@
    "bewegung": "Bewegung",
    "boden": "Boden-Ballon",
    "luft": "Hochballon",
-   "bodenText": "Mit Ballast: Der Ballast schleift am Boden. Minen und Pfützen wirken darauf.",
-   "luftText": "Ohne Ballast: Er schwebt hoch über dem Weg. Minen und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
+   "bodenText": "Mit Ballast: Der Ballast schleift am Boden. Nägel und Pfützen wirken darauf.",
+   "luftText": "Ohne Ballast: Er schwebt hoch über dem Weg. Nägel und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
    "immun": "Immun",
    "immunNichts": "gegen nichts",
    "halberSchaden": "Halber Schaden",
@@ -2037,6 +2006,7 @@
    "zielSetzen": "Ziel setzen",
    "zielAbbrechen": "Abbrechen",
    "startBananen": "{n} Bananen extra aus deiner Truhe",
+   "tuermeNeu": "Alle Türme sind neu. Deine alten haben wir abgebaut: {n} Bananen sind zurück bei dir.",
    "turmWaehlen": "{name}: Tippe auf den Turm, der schneller werden soll"
   },
   "opfer": {
@@ -2092,11 +2062,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-gruppen",
+   "stand": "2026-12-tuerme",
    "titel": "Neu in dieser Version",
-   "p1": "Das Affenmenü ist neu: 28 Affen in vier Gruppen, Primär, Militär, Zauberer und Unterstützung.",
-   "p2": "Jede Gruppe hat ihre eigene Farbe. Du erkennst sie auch in der Bauleiste und im Werkbuch.",
-   "p3": "Beim Öffnen begrüßen dich Ranka, ihre Helden und ihre Affen auf dem neuen Startbildschirm.",
+   "p1": "Alle Türme sind neu: 27 Affen und Türme, jeder mit drei Pfaden, eigenem Aussehen und eigenen Schüssen.",
+   "p2": "Ab Stufe 3 sehen sie ganz anders aus. Mörseraffe und Pfeilschussschütze bekommen ihr Ziel von dir.",
+   "p3": "Deine Turm-XP und freigeschalteten Stufen bleiben. Neue Türme kommen in einer neuen Reihenfolge dazu.",
    "los": "Los geht’s"
   },
   "karten": {
