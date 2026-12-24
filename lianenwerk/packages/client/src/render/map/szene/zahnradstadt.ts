@@ -12,6 +12,8 @@ import { abschnitte, laufband, pflaster, wegweiser } from "./wege2";
 export const MESSING = "#D9A441", KUPFER = "#C8703C";
 export const RADFARBE = [MESSING, KUPFER, "#A9B4C2"];
 
+export const ZAHNRADTOR = (m: Maler, x: number, y: number, z: number, i: number): void => haus(m, x, y + 40, 78 + z * 24, 70 + z * 30, i);
+
 export function maleZahnradstadt(m: Maler, def: MapDef, rt: MapRuntime): void {
   const c = m.c, S = 131;
   metallboden(m, rt, { platte: ["#C28A52", "#B57C48", "#CC9A5E", "#A8703F", "#8FA294", "#C28A52"], fuge: "#5A3420", licht: "#FFC45A", warm: "#A8573A", niete: "#F0D08C" }, S, schattenKarte(def, rt, 0.42), 100, 0.3);
@@ -23,7 +25,7 @@ export function maleZahnradstadt(m: Maler, def: MapDef, rt: MapRuntime): void {
   laternen(m, def, rt);
   wegweiser(m, def, rt, "#7A4A2C", "#4E8FA0");
   haeuserzeile(m, rt, S);
-  maleTore(m, rt, (mm, x, y, z, i) => haus(mm, x, y + 40, 78 + z * 24, 70 + z * 30, i));
+  maleTore(m, rt, ZAHNRADTOR);
 }
 /** In den Boden eingelassene Zahnradringe aus hellem Messing. */
 function intarsien(m: Maler, def: MapDef, rt: MapRuntime, S: number): void {

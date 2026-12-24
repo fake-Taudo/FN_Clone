@@ -79,8 +79,18 @@ describe("Spielstände von Karten, deren Wege sich geändert haben", () => {
     expect(r.round).toBe(g.round + 2);
   });
   it("Karten ohne neue Fassung bleiben unberührt", () => {
-    const s = JSON.parse(JSON.stringify(captureState(midGame("M13", 1)))) as SaveState;
-    expect(s.karte).toBeUndefined();
+    const def = content.map.get("M13")!, fassung = def.fassung;
+    delete def.fassung; // alle Karten haben inzwischen eine zweite Fassung, hier zählt der Weg ohne Angabe
+    try {
+      const s = JSON.parse(JSON.stringify(captureState(midGame("M13", 1)))) as SaveState;
+      expect(s.karte).toBeUndefined();
+      expect(s.towers.length).toBeGreaterThan(0);
+      expect(restoreGame(content, s).towers).toHaveLength(s.towers.length);
+    } finally { def.fassung = fassung; }
+  });
+  it("passt die Fassung, bleiben die Türme stehen", () => {
+    const s = JSON.parse(JSON.stringify(captureState(midGame("M16", 1)))) as SaveState;
+    expect(s.karte).toBe(2);
     expect(restoreGame(content, s).towers).toHaveLength(s.towers.length);
   });
 });

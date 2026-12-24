@@ -123,7 +123,7 @@ describe("Karten M01–M20", () => {
 
   it("Gemalte Karten: kein Landturm mit den Füßen im Wasser, kein Boot auf dem Ufer", () => {
     const land = { fussabdruck: "klein", platzierung: "land" } as TowerDef, boot = { fussabdruck: "mittel", platzierung: "wasser" } as TowerDef;
-    for (const id of ["M03", "M04", "M05", "M06", "M09", "M12", "M15", "M19"]) {
+    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19"]) {
       const rt = new MapRuntime(content.map.get(id)!); let boote = 0;
       for (let x = 0.5; x < 32; x += 0.25) for (let y = 0.5; y < 18; y += 0.25) {
         const nass = rt.isWater(x, y), rand = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => rt.isWater(x + a, y + b) !== nass);

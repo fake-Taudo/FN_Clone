@@ -5,8 +5,6 @@ import type { MapDef, MapEffectDef, PathSectionDef } from "@sim/types";
 import { effectCycle, type CycleState, type MapRuntime } from "@sim/map";
 import type { PathRuntime } from "@sim/path";
 import { CELL, INK, WORLD_H, WORLD_W, alpha, ellipse, hash2, inkFill, rrect, shade, type Ctx } from "../art";
-import { glow } from "./decoArt";
-import { pal } from "./look";
 import { LAMPENHOEHE } from "./szene/klippen";
 import { CABLE_H, PATH_W, drawCable, polyRange, portalPairs } from "./paths";
 
@@ -16,6 +14,14 @@ interface SecRef { p: PathRuntime; s: PathSectionDef }
 
 /** Zustand einer Regel für die Anzeige: 0 Ruhe, 1 Warnung/Vorlauf, 2 aktiv, 3 Nachlauf; level 0..1 (z. B. Wasserstand). */
 interface FxState { typ: MapEffectDef["typ"]; state: CycleState["state"]; k: number; level: number }
+
+/** Palettenfarbe der Karte mit Ersatz. */
+const pal = (def: MapDef, key: string, ersatz: string): string => def.palette[key] || ersatz;
+function glow(c: Ctx, x: number, y: number, r: number, color: string, a: number): void {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, alpha(color, a)); g.addColorStop(1, alpha(color, 0));
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
 
 export class MapFxView {
   private secs: SecRef[] = [];

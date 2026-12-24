@@ -126,7 +126,7 @@ export const SPECS_TROCKEN: MapSpec[] = [
     hindernisse: [
       { typ: "felsen", name: "Klippenfels", preis: [1200, 1600], radius: 0.85, anzahl: 2 },
       { typ: "fischernetz", name: "Fischernetz", preis: [500, 800], radius: 0.65, anzahl: 4 },
-      { typ: "fass", name: "Treibgutfass", preis: [300, 400], radius: 0.55, anzahl: 5 },
+      { typ: "treibfass", name: "Treibgutfass", preis: [300, 400], radius: 0.55, anzahl: 5 },
     ],
     stark: 2,
     deko: [],

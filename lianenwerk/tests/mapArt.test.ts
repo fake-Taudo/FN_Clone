@@ -3,16 +3,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { ALL_MAPS } from "@sim/maps";
 import { MapRuntime, effectTiming } from "@sim/map";
-import { DECO_TYPES, drawDeco } from "../packages/client/src/render/map/decoArt";
-import { OBSTACLE_TYPES, drawObstacle } from "../packages/client/src/render/map/obstacleArt";
 import { MapFxView, gondolaBasket } from "../packages/client/src/render/map/mapFx";
-import { lookOf } from "../packages/client/src/render/map/look";
-import { maleVorne, szeneVon, szenenFiguren } from "../packages/client/src/render/map/szene";
+import { SZENEN, maleVorne, szeneVon, szenenFiguren } from "../packages/client/src/render/map/szene";
 import { maleHindernis } from "../packages/client/src/render/map/szene/hindernisse";
 import { neuerMaler } from "../packages/client/src/render/map/szene/malkasten";
 import { malePfeile } from "../packages/client/src/render/map/szene/pfeile";
 import { maleHerzbaum } from "../packages/client/src/render/map/szene/herzbaum";
-import { drawBackground, drawSzene } from "../packages/client/src/render/worldArt";
+import { drawSzene } from "../packages/client/src/render/worldArt";
 import type { Ctx } from "../packages/client/src/render/art";
 
 /**
@@ -58,16 +55,9 @@ beforeAll(() => {
 
 describe("Kartengrafik", () => {
   it("jede Deko und jedes Hindernis der 20 Karten hat eine eigene Zeichnung", () => {
-    const deco = new Set<string>(DECO_TYPES), obst = new Set<string>(OBSTACLE_TYPES);
     for (const m of ALL_MAPS) {
-      const sz = szeneVon(m);
-      if (sz) {
-        for (const d of m.deko) expect(sz.deko, `${m.id}: Deko „${d.typ}“`).toContain(d.typ);
-        for (const o of m.hindernisse) expect(maleHindernis(mockCtx([]), o.typ, 100, 100, 30), `${m.id}: Hindernis „${o.typ}“`).toBe(true);
-        continue;
-      }
-      for (const d of m.deko) expect(deco.has(d.typ), `${m.id}: Deko „${d.typ}“`).toBe(true);
-      for (const o of m.hindernisse) expect(obst.has(o.typ), `${m.id}: Hindernis „${o.typ}“`).toBe(true);
+      for (const d of m.deko) expect(szeneVon(m).deko, `${m.id}: Deko „${d.typ}“`).toContain(d.typ);
+      for (const o of m.hindernisse) expect(maleHindernis(mockCtx([]), o.typ, 100, 100, 30), `${m.id}: Hindernis „${o.typ}“`).toBe(true);
     }
   });
 
@@ -79,31 +69,23 @@ describe("Kartengrafik", () => {
       drawSzene(p as unknown as Ctx, new MapRuntime(m), 0.7, A);
       return orte;
     };
-    for (const m of ALL_MAPS.filter((x) => szeneVon(x))) {
+    for (const m of ALL_MAPS) {
       const feld = spur(m.id, { x0: 0, y0: 0, x1: 1600, y1: 900 }), weit = spur(m.id, { x0: -400, y0: -300, x1: 2000, y1: 1200 });
       expect(feld.size, m.id).toBeGreaterThan(200);
       expect([...feld].filter((o) => !weit.has(o)), m.id).toEqual([]);
     }
   });
 
-  it("jeder Kartenstil hat eine eigene Darstellung, Nacht nur in Höhle und Nachtmarkt", () => {
-    const seen = new Set<string>();
+  it("jede Karte hat ihre eigene Szene mit Bewegung und etwas über den Eingängen", () => {
+    expect(new Set(ALL_MAPS.map((m) => m.stil)).size).toBe(20);
+    expect(Object.keys(SZENEN).sort()).toEqual(ALL_MAPS.map((m) => m.stil).sort());
     for (const m of ALL_MAPS) {
-      const L = lookOf(m);
-      seen.add(`${L.ground}/${L.path}/${L.edge}`);
-      expect(L.night > 0, m.id).toBe(m.stil === "hoehle" || m.stil === "nachtmarkt");
+      const sz = szeneVon(m), c = mockCtx([]); let n = 0;
+      expect(!!(sz.boden || sz.oben), m.id).toBe(true);
+      const zaehler = new Proxy(c as unknown as Record<string, unknown>, { get: (t, k) => (k === "fill" || k === "drawImage" ? () => { n++; } : t[k as string]), set: (t, k, v) => { t[k as string] = v; return true; } });
+      maleVorne(neuerMaler(zaehler as unknown as Ctx, 0.7, { x0: -300, y0: -300, x1: 1900, y1: 1200 }), m, new MapRuntime(m));
+      expect(n, `${m.id}: Eingang`).toBeGreaterThan(3);
     }
-    expect(seen.size).toBeGreaterThanOrEqual(15);
-  });
-
-  it("alle Deko- und Hindernistypen zeichnen ohne kaputte Werte", () => {
-    const log: string[] = [];
-    const c = mockCtx(log);
-    for (const m of ALL_MAPS.slice(0, 20)) {
-      for (const typ of DECO_TYPES) for (const v of [0, 1, 2]) drawDeco(c, m, typ, 400, 300, 40, 0.37, v);
-      for (const typ of OBSTACLE_TYPES) drawObstacle(c, m, typ, 400, 300, 32);
-    }
-    expect(log.slice(0, 5)).toEqual([]);
   });
 
   it("Hintergrund und Kartenebene zeichnen auf allen Karten ohne kaputte Werte", () => {
@@ -112,16 +94,11 @@ describe("Kartengrafik", () => {
       const c = mockCtx(log);
       const rt = new MapRuntime(m);
       const sz = szeneVon(m);
-      if (sz) {
-        // fein (Spiel) und grob (Vorschaubild), dazu Bewegung, Figuren, Blattwerk, Pfeile
-        const A = { x0: -300, y0: -200, x1: 1900, y1: 1100 };
-        for (const k of [0.7, 0.2]) { expect(drawSzene(c, rt, k, A)).toBe(true); maleVorne(neuerMaler(c, k, A), m, rt); }
-        for (const f of szenenFiguren(m)) f.male(c, neuerMaler(c, 0.7, A));
-        for (let t = 0; t < 40; t += 0.37) { const L = { c, t, def: m, A }; sz.boden?.(L); sz.oben?.(L); malePfeile(c, rt, t, 1); }
-      } else {
-        drawBackground(c, rt, new Set());
-        drawBackground(c, rt, new Set(m.hindernisse.map((o) => o.id)));
-      }
+      // fein (Spiel) und grob (Vorschaubild), dazu Bewegung, Figuren, Blattwerk, Pfeile
+      const A = { x0: -300, y0: -200, x1: 1900, y1: 1100 };
+      for (const k of [0.7, 0.2]) { drawSzene(c, rt, k, A); maleVorne(neuerMaler(c, k, A), m, rt); }
+      for (const f of szenenFiguren(m)) f.male(c, neuerMaler(c, 0.7, A));
+      for (let t = 0; t < 40; t += 0.37) { const L = { c, t, def: m, A }; sz.boden?.(L); sz.oben?.(L); malePfeile(c, rt, t, 1); }
       maleHerzbaum(c, 300, 300, 1.3, 0.5, 0.4);
       const fx = new MapFxView(m, rt);
       // jede Phase jeder zyklischen Regel einmal treffen

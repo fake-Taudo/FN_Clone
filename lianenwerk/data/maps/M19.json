@@ -209,7 +209,7 @@
     },
     {
       "id": "h7",
-      "typ": "fass",
+      "typ": "treibfass",
       "name": "Treibgutfass",
       "position": [12.1, 2.3],
       "radius": 0.55,
@@ -217,7 +217,7 @@
     },
     {
       "id": "h8",
-      "typ": "fass",
+      "typ": "treibfass",
       "name": "Treibgutfass",
       "position": [22.3, 7.8],
       "radius": 0.55,
@@ -225,7 +225,7 @@
     },
     {
       "id": "h9",
-      "typ": "fass",
+      "typ": "treibfass",
       "name": "Treibgutfass",
       "position": [9.8, 7.1],
       "radius": 0.55,
@@ -233,7 +233,7 @@
     },
     {
       "id": "h10",
-      "typ": "fass",
+      "typ": "treibfass",
       "name": "Treibgutfass",
       "position": [3.7, 2.1],
       "radius": 0.55,
@@ -241,7 +241,7 @@
     },
     {
       "id": "h11",
-      "typ": "fass",
+      "typ": "treibfass",
       "name": "Treibgutfass",
       "position": [29, 2.9],
       "radius": 0.55,

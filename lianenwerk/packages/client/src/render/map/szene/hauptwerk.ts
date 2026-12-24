@@ -10,6 +10,8 @@ import { wegAbstand } from "./wege";
 import { abschnitte, laufband, portale, stahlweg, wegweiser } from "./wege2";
 
 const BLAU = "#7E8FA8", ROT = "#D8453A", GELB = "#F2B632";
+export const HAUPTWERKTOR = (m: Maler, x: number, y: number, _z: number, i: number): void => aufbau(m.c, x, y + 24, i % 2 ? 3 : 0, wuerfel(ortSeed(x, y)));
+
 export function maleHauptwerk(m: Maler, def: MapDef, rt: MapRuntime): void {
   const c = m.c, S = 151;
   metallboden(m, rt, { platte: ["#8A97AC", "#7F8DA3", "#96A2B5", "#8895A6"], fuge: "#333C50", licht: "#FF8A4A", warm: "#C8553D", niete: "#D6DEEA" }, S, schattenKarte(def, rt, 0.4), 100, 0.34);
@@ -25,7 +27,7 @@ export function maleHauptwerk(m: Maler, def: MapDef, rt: MapRuntime): void {
   const items: [number, number, number][] = [[62, 58, 0], [186, 50, 1], [1500, 62, 2], [1574, 98, 0], [54, 868, 2], [176, 884, 0]];
   for (let j = -5; j < 13; j++) for (let i = -7; i < 18; i++) { const r = wuerfel(S * 7 + j * 53 + i), x = i * 122 + r() * 40, y = j * 118 + r() * 30; if ((x > -60 && x < 1660 && y > -30 && y < 990) || wegAbstand(rt, x, y) < 100) continue; items.push([x, y, Math.floor(r() * 4)]); }
   items.sort((a, b) => a[1] - b[1]); for (const [x, y, i] of items) if (sichtbar(m, x, y, 130)) aufbau(c, x, y, i, wuerfel(ortSeed(x, y)));
-  maleTore(m, rt, (mm, x, y, z, i) => { aufbau(mm.c, x, y + 24, i % 2 ? 3 : 0, wuerfel(ortSeed(x, y))); void z; });
+  maleTore(m, rt, HAUPTWERKTOR);
 }
 /** Gelbe Bodenlinien, Pfeile und Hallennummern. */
 function markierung(m: Maler, rt: MapRuntime): void {

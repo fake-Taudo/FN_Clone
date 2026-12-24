@@ -12,6 +12,8 @@ import { laterne } from "./zahnradstadt";
 const WARM = "#FFB84A", TIEF = "#0C0C28", GOLD = "#F2C14E", ROT = "#E2483E";
 export const TUCH = [ROT, "#8E5AD8", "#1FA79A", "#F08A2E", "#3F7FD8"];
 
+export const MARKTTOR = (m: Maler, x: number, y: number, z: number, i: number): void => nachthaus(m.c, x, y + 44, 80 + z * 16, 72 + z * 26, i, m.fein);
+
 export function maleNachtmarkt(m: Maler, def: MapDef, rt: MapRuntime): void {
   const c = m.c, S = 181, licht = def.karteneffekte.flatMap((e) => (e.typ === "laternen" ? e.positionen : [])).map(([x, y]) => [x * CELL, y * CELL] as Pkt);
   steinplatz(m, S, schattenKarte(def, rt, 0.4), rt);
@@ -30,7 +32,7 @@ export function maleNachtmarkt(m: Maler, def: MapDef, rt: MapRuntime): void {
   items.sort((a, b) => a[1] - b[1]); for (const [x, y, v] of items) if (sichtbar(m, x, y - 50, 160)) nachthaus(c, x, y, 116, 92 + (v % 3) * 14, v, m.fein);
   for (const [x, y] of licht) laterne(c, x, y + 8, GOLD, WARM, 66);
   wegweiser(m, def, rt, "#6A4632", ROT);
-  maleTore(m, rt, (mm, x, y, z, i) => nachthaus(mm.c, x, y + 44, 80 + z * 16, 72 + z * 26, i, mm.fein));
+  maleTore(m, rt, MARKTTOR);
 }
 /** Steinplatten im Läuferverband, jede mit eigenem Ton, Kantenlicht und Rissen. */
 function steinplatz(m: Maler, S: number, dunkel: (x: number, y: number) => number, rt: MapRuntime): void {

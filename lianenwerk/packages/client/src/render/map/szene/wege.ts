@@ -286,6 +286,7 @@ export function bohlen(m: Maler, p: PathRuntime, von: number, bis: number, holz:
   while (s < e) {
     const b = Math.min(e - s, 15 + rnd() * 12), [x, y, a] = amWeg(p, s + b / 2), o = 36 + rnd() * 7, u = 36 + rnd() * 7, f = shade(holz, (rnd() - 0.5) * 0.3), v = rnd(), dreh = (rnd() - 0.5) * 0.045;
     if (sichtbar(m, x, y, 60)) {
+      const eigen = wuerfel(ortSeed(x, y, 7)); // eigener Zufall: Der Bildausschnitt darf die nächsten Bretter nicht verändern
       c.save(); c.translate(x, y); c.rotate(a + dreh);
       const P: Pkt[] = [[-b / 2, -o], [b / 2, -o - (v - 0.5) * 3], [b / 2, u], [-b / 2, u + (v - 0.5) * 3]];
       c.fillStyle = shade(f, -0.55); rund(c, P.map(([i, j]) => [i, j + 5] as Pkt), 2); c.fill();
@@ -293,7 +294,7 @@ export function bohlen(m: Maler, p: PathRuntime, von: number, bis: number, holz:
       rund(c, P, 2); c.fillStyle = g; c.fill(); c.strokeStyle = shade(f, -0.6); c.lineWidth = 1.7; c.stroke();
       if (m.fein) {
         c.strokeStyle = alpha(shade(f, -0.5), 0.5); c.lineWidth = 1;
-        for (let i = 0; i < 2; i++) { const lx = (rnd() - 0.5) * b * 0.7, bg = (rnd() - 0.5) * 4; c.beginPath(); c.moveTo(lx, -o + 5); c.bezierCurveTo(lx + bg, -10, lx - bg, 12, lx, u - 6); c.stroke(); }
+        for (let i = 0; i < 2; i++) { const lx = (eigen() - 0.5) * b * 0.7, bg = (eigen() - 0.5) * 4; c.beginPath(); c.moveTo(lx, -o + 5); c.bezierCurveTo(lx + bg, -10, lx - bg, 12, lx, u - 6); c.stroke(); }
         if (v > 0.7) { c.beginPath(); c.ellipse(0, (v - 0.85) * 120, 2.6, 4, 0, 0, 6.29); c.stroke(); }
         c.fillStyle = "#1F1712"; for (const j of [-o + 7, u - 7]) { oval(c, 0, j, 1.5, 1.5); c.fill(); }
         c.fillStyle = "rgba(255,255,255,0.12)"; c.fillRect(-b / 2 + 1, -o + 1.5, b - 2, 2);

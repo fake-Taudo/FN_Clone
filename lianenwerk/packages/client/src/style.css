@@ -29,7 +29,6 @@ kbd { font-family: inherit; }
 .game { position: absolute; inset: 0; --field-l: 0px; --field-r: 0px; --field-t: 0px; --field-b: 0px; }
 .stage { position: absolute; overflow: hidden; border-radius: .4rem; box-shadow: 0 0 0 3px rgba(0,0,0,.25), 0 10px 40px rgba(0,0,0,.35); touch-action: none; }
 .layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.layer-rim { pointer-events: none; }
 .layer[hidden] { display: none; }
 
 /* Zielpunkt-Wahl (Fähigkeit/Manuell) */

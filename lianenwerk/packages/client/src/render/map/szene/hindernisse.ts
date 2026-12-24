@@ -137,6 +137,7 @@ export function maleHindernis(c: Ctx, typ: string, x: number, y: number, r: numb
     case "baumstumpf": baumstumpf(c, x, y, r * 0.86, rnd); return true;
     case "stamm": baumstamm(c, x, y, r, rnd() > 0.5 ? 0.5 + rnd() * 0.5 : 2.2 + rnd() * 0.5, rnd); return true;
     case "pilzkreis": pilzgruppe(c, x, y - r * 0.1, r, rnd); return true;
+    case "treibfass": fass(c, x, y + r * 0.86, r * 0.7, r * 1.5, "#A97A4C", rnd); graesBueschel(c, x - r * 0.72, y + r * 0.96, r * 0.5, ["#1F7A6A", "#2FA58A", "#7FDCB8"], rnd, 7); graesBueschel(c, x + r * 0.6, y + r * 0.98, r * 0.42, ["#1F7A6A", "#2FA58A", "#7FDCB8"], rnd, 6); return true;
     case "faesser": faesserstapel(c, x, y, r, rnd); return true;
     case "heuballen": heuballen(c, x, y, r, rnd); return true;
     case "holzkiste": holzkiste(c, x, y, r, rnd); return true;

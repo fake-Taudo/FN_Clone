@@ -14,6 +14,8 @@ export const NEON = "#19D3C5", MAGENTA = "#FF5CA8";
 const METALL = "#B9B6E2", TIEF = "#0E0A26";
 export const schaechte = (def: MapDef): Pkt[][] => (def.sperrflaechen || []).filter((a) => a.art === "leere").map((a) => a.punkte.map(([x, y]) => [x < 0 ? -900 : x > 32 ? 2500 : x * CELL, y * CELL] as Pkt));
 
+export const ORBITTOR = (m: Maler, x: number, y: number, _z: number, i: number): void => modul(m.c, x, y + 26, i % 2 ? 2 : 0, wuerfel(ortSeed(x, y, i)));
+
 export function maleOrbit(m: Maler, def: MapDef, rt: MapRuntime): void {
   const c = m.c, S = 163;
   metallboden(m, rt, { platte: ["#8582C6", "#7B78BC", "#918ECF", "#7470B4", "#7F86CA"], fuge: "#322A66", licht: NEON, warm: "#8A4E9E", niete: "#D9D6FF" }, S, schattenKarte(def, rt, 0.4), 100, 0.24);
@@ -30,7 +32,7 @@ export function maleOrbit(m: Maler, def: MapDef, rt: MapRuntime): void {
   const items: [number, number, number][] = [[52, 62, 0], [138, 46, 2], [58, 878, 1], [150, 890, 2]];
   for (let j = -5; j < 13; j++) for (let i = -7; i < 18; i++) { const r = wuerfel(S * 7 + j * 53 + i), x = i * 132 + r() * 40, y = j * 124 + r() * 30, v = Math.floor(r() * 4); if ((x > -70 && x < 1670 && y > -40 && y < 1000) || wegAbstand(rt, x, y) < 104 || Math.abs(y - 460) < 190) continue; items.push([x, y, v]); }
   items.sort((a, b) => a[1] - b[1]); for (const [x, y, v] of items) if (sichtbar(m, x, y, 140)) modul(c, x, y, v, wuerfel(ortSeed(x, y)));
-  maleTore(m, rt, (mm, x, y, z, i) => modul(mm.c, x, y + 26, i % 2 ? 2 : 0, wuerfel(ortSeed(x, y, i + (z > 0.5 ? 1 : 0)))));
+  maleTore(m, rt, ORBITTOR);
 }
 
 /** Offener Schacht: Deckkante mit Leuchtlinie, darunter Sterne und Nebel. */

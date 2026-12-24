@@ -22,12 +22,12 @@ import { RUNE, TEMPELLICHT, maleTempel } from "./tempel";
 import { GIPFELTOR, HUETTENRAUCH, STERNLICHT, maleGipfel } from "./gipfel";
 import { KLIPPENTOR, maleKlippen } from "./klippen";
 import { AUSLASS, VULKANTOR, WARNLICHT, lavaVon, maleVulkan } from "./vulkan";
-import { RADFARBE, SCHLOTE, TURMRAEDER, UHR, maleZahnradstadt } from "./zahnradstadt";
+import { RADFARBE, SCHLOTE, TURMRAEDER, UHR, ZAHNRADTOR, maleZahnradstadt } from "./zahnradstadt";
 import { SCHROTTTOR, maleSchrott } from "./schrott";
-import { PULTLICHT, SCHWEISSER, maleHauptwerk } from "./hauptwerk";
-import { TRIEBWERK, maleOrbit } from "./orbit";
+import { PULTLICHT, SCHWEISSER, HAUPTWERKTOR, maleHauptwerk } from "./hauptwerk";
+import { TRIEBWERK, ORBITTOR, maleOrbit } from "./orbit";
 import { HOEHLENTOR, KERN, maleHoehle } from "./hoehle";
-import { BRUNNEN, KETTEN, maleNachtmarkt } from "./nachtmarkt";
+import { BRUNNEN, KETTEN, MARKTTOR, maleNachtmarkt } from "./nachtmarkt";
 import { DORFLICHT, KRONENTOR, maleKrone } from "./krone";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
@@ -50,7 +50,7 @@ export interface Szene {
   nacht?: boolean;
 }
 
-export const SZENEN: Partial<Record<MapStyle, Szene>> = {
+export const SZENEN: Record<MapStyle, Szene> = {
   wiese: {
     male: maleWiese, tor: WIESENTOR, deko: [],
     boden: (L) => wolkenschatten(L),
@@ -117,7 +117,7 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     oben: (L) => { const d = dekoOrt(L.def, "fuellstation"); if (d) { for (const [i, [a, b]] of AUSLASS.entries()) dampf(L, d[0] + a, d[1] + b, "#D8C8D0", 0.8, i ? 7 : 0); blinken(L, [[d[0] + WARNLICHT[0], d[1] + WARNLICHT[1] + 6, "#FF4D3A", 30]], 1.8); } funkenflug(L, 18); },
   },
   zahnrad: {
-    male: maleZahnradstadt, tor: () => {}, deko: ["uhrturm", "zahnradgrube"],
+    male: maleZahnradstadt, tor: ZAHNRADTOR, deko: ["uhrturm", "zahnradgrube"],
     boden: (L) => {
       const rad = (x: number, y: number, r: number, n: number, d: number, f: number) => dreher(L.c, `rad-${r}-${n}-${f}`, x, y, r, L.t * d, (c, q) => zahnrad(c, 0, 0, q, n, RADFARBE[f], { dick: 0, speichen: 6 }));
       for (const d of L.def.deko) if (d.typ === "zahnradgrube") { const v = d.variante || 0; rad(d.position[0] * CELL, d.position[1] * CELL, d.groesse * 25, 16, v % 2 ? -0.22 : 0.22, v % 3); }
@@ -133,12 +133,12 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     oben: (L) => { steppenlaeufer(L, 800); schleier(L, [[300, 200], [980, 620], [1350, 260]], "#F0D2A0", 0.1); },
   },
   hauptwerk: {
-    male: maleHauptwerk, tor: () => {}, deko: ["zeppelinbau", "schaltpult"],
+    male: maleHauptwerk, tor: HAUPTWERKTOR, deko: ["zeppelinbau", "schaltpult"],
     boden: (L) => { const p = dekoOrt(L.def, "schaltpult"), z = dekoOrt(L.def, "zeppelinbau"); if (p) blinken(L, PULTLICHT.map(([a, b, f]) => [p[0] + a, p[1] + b, f, 20]), 1.9); if (z) for (const [i, [a, b]] of SCHWEISSER.entries()) if (Math.sin(L.t * 1.1 + i * 2) > 0.2) { const f = 0.6 + 0.4 * Math.sin(L.t * 23 + i); atem(L, [[z[0] + a, z[1] + b, 46 * f, "#9FE8FF"], [z[0] + a, z[1] + b, 16, "#FFFFFF"]], 0.8, 9); } },
     oben: (L) => { dampf(L, 62, -30, "#FFFFFF", 0.8, 6); dampf(L, 1500, 0, "#FFFFFF", 0.8, 8); },
   },
   orbit: {
-    male: maleOrbit, tor: () => {}, deko: ["planet", "raumgleiter"],
+    male: maleOrbit, tor: ORBITTOR, deko: ["planet", "raumgleiter"],
     boden: (L) => {
       glitzer(L, [[690, 66], [790, 50], [900, 72], [700, 850], [820, 862], [930, 846], [30, 380], [150, 520], [1540, 372], [1560, 556]], "#FFFFFF");
       const g = dekoOrt(L.def, "raumgleiter"); if (g) atem(L, TRIEBWERK.map(([a, b]) => [g[0] + a + 16, g[1] + b, 34, "#8FE8FF"]), 0.6, 5);
@@ -152,7 +152,7 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     oben: (L) => { gluehwuermchen(L, [[320, 250], [620, 330], [900, 300], [1050, 480], [1280, 380], [820, 690], [480, 780], [1180, 760]], "#9CFFF0"); schleier(L, [[500, 420], [1180, 560]], "#8FA8FF", 0.1); },
   },
   nachtmarkt: {
-    male: maleNachtmarkt, tor: () => {}, nacht: true, deko: ["pagode", "basarzeile", "brunnen", "nachthaus", "laterne"],
+    male: maleNachtmarkt, tor: MARKTTOR, nacht: true, deko: ["pagode", "basarzeile", "brunnen", "nachthaus", "laterne"],
     boden: (L) => { const b = dekoOrt(L.def, "brunnen"); if (b) wasserringe(L, b[0] + BRUNNEN[0], b[1] + BRUNNEN[1], 42, 23, "#E6FFFB", 2); atem(L, KETTEN.flatMap((k) => k.slice(1).map(([x, y], i): [number, number, number, string] => [(x + k[i][0]) / 2, y - 26, 84, "#FFB84A"])), 0.2, 1.2); },
     oben: (L) => { const b = dekoOrt(L.def, "brunnen"); if (b) glitzer(L, [[b[0] - 22, b[1] - 8], [b[0] + 24, b[1] - 4], [b[0] + 2, b[1] - 34]], "#FFFFFF"); gluehwuermchen(L, [[330, 300], [860, 270], [1290, 500], [760, 690], [1180, 700], [430, 520]], "#FFE08A"); },
   },
@@ -188,7 +188,7 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
   },
 };
 
-export const szeneVon = (def: MapDef): Szene | undefined => SZENEN[def.stil];
+export const szeneVon = (def: MapDef): Szene => SZENEN[def.stil];
 
 /** Dinge, die als Figur zwischen Türmen und Ballons stehen: Hindernisse und hohe, schlanke Deko. */
 export interface Figur {
@@ -224,7 +224,6 @@ export function szenenFiguren(def: MapDef): Figur[] {
 
 /** Blattwerk über den Eingängen (liegt über den Ballons). */
 export function maleVorne(m: Maler, def: MapDef, rt: MapRuntime): void {
-  const s = szeneVon(def);
-  if (s) maleTore(m, rt, s.tor);
+  maleTore(m, rt, szeneVon(def).tor);
 }
 export type { LebenBild };

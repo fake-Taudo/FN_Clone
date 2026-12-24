@@ -43,11 +43,9 @@
     "stil": {
       "enum": [
         "dschungel",
-        "dorf",
         "lagune",
         "tempel",
         "vulkan",
-        "moor",
         "zahnrad",
         "schnee",
         "wueste",
@@ -343,7 +341,7 @@
           "groesse": {
             "type": "number",
             "exclusiveMinimum": 0,
-            "maximum": 4
+            "maximum": 8
           },
           "kollision": {
             "type": "boolean"
