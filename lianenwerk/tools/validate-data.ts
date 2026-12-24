@@ -96,7 +96,7 @@ export function validateData(d: RawData = readAll()): Report {
   };
   for (const t of d.towers.tuerme) {
     unique(t.id, "Turm");
-    unique(t.aktiv.id, `Fähigkeit von ${t.id}`);
+    for (const f of t.faehigkeiten) unique(f.id, `Fähigkeit von ${t.id}`);
     for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => {
       unique(u.id, `Upgrade von ${t.id}`);
       const want = `${t.id}${p}${i + 1}`;
@@ -107,7 +107,7 @@ export function validateData(d: RawData = readAll()): Report {
       if (u.optik && !hatSymbol(u.optik)) errors.push(`${u.id}: unbekannte Optik „${u.optik}“ (kein Symbol)`);
       for (const e of u.effekte) checkEffect(u.id, e);
     });
-    checkAbility(t.id, t.aktiv);
+    for (const f of t.faehigkeiten) checkAbility(t.id, f);
     checkAttack(t.id, t.angriff);
   }
   // Helden: Stufen 2 bis 10, zwei Fähigkeiten, die zweite kommt später

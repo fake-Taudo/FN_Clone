@@ -172,7 +172,10 @@ describe("Koop: Mehrclient-Test (12.5)", () => {
     expect(room.closed).toBe(false);
     expect(t.srv.lobby.rooms.has(code), "Raum lebt").toBe(true);
     // Am Ende: jeder Befehl hat eine Antwort, alle Spiegel gleich, Kerne bei allen gleich
-    await settle(() => all.every((b) => sent.get(b)!.every((x) => b.results.has(x.s))) && mirrorsEqual(t, code, all));
+    await settle(() => all.every((b) => sent.get(b)!.every((x) => b.results.has(x.s))));
+    // Der letzte Befehl kann nach dem letzten Zustandsbild angekommen sein: Ein Takt bringt ihn zu allen
+    t.clock.now += 50; t.srv.lobby.tick();
+    await settle(() => mirrorsEqual(t, code, all));
     for (const b of all) expect(b.dec.m.hud!.players.map((p) => p.kerne)).toEqual(g.players.map((p) => p.kerne));
     expect(checks).toBeGreaterThan(3);
     // Es wurde wirklich gespielt: gebaut, aufgerüstet, verschenkt, und Unsinn wurde sauber abgelehnt

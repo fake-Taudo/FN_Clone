@@ -125,7 +125,7 @@ const UI: Record<string, SfxDef> = {
 // ---------------------------------------------------------------- Türme: 27 eigene Schuss- und Aktionsklänge
 
 const TOWER_SHOT: Record<string, Fn> = {
-  // Schleuder-„Fwip“
+  // Wurfpfeilaffe: „Fwip“ des Wurfpfeils
   T01: (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 600 * p.pitch, f2: 2600 * p.pitch, q: 2, dur: 0.1, a: 0.005, d: 0.09, peak: 0.22 });
     return s.tone(o, t, { wave: "triangle", f: 320 * p.pitch, f2: 170 * p.pitch, glide: 0.08, dur: 0.1, a: 0.002, d: 0.09, peak: 0.12 });
@@ -153,7 +153,7 @@ const TOWER_SHOT: Record<string, Fn> = {
     s.fm(lp, t, { wave: "sawtooth", f: 140 * p.pitch, ratio: 7.3, index: 9, index2: 2, dur: 0.12, a: 0.001, d: 0.11, peak: 0.16 });
     return s.hiss(o, t, { type: "highpass", f: 4500, q: 0.6, dur: 0.08, a: 0.001, d: 0.075, peak: 0.12 });
   },
-  // Laser-Gibbon: kurzer Lichtblitz (der Strahl selbst summt als Schleife)
+  // Superaffe: kurzer heller Strahl, leise, weil er sehr schnell schießt
   T06: (s, o, t, p) => s.tone(o, t, { wave: "square", f: 1600 * p.pitch, f2: 700 * p.pitch, glide: 0.12, dur: 0.14, a: 0.002, d: 0.13, peak: 0.08 }),
   // Tesla-Knistern mit Brummen
   T07: (s, o, t, p) => {
@@ -184,7 +184,7 @@ const TOWER_SHOT: Record<string, Fn> = {
     s.hiss(o, t, { type: "lowpass", f: 300, f2: 2500, q: 1, dur: 0.35, a: 0.01, d: 0.33, peak: 0.25 });
     return s.tone(o, t, { wave: "sawtooth", f: 90 * p.pitch, f2: 260 * p.pitch, glide: 0.3, dur: 0.3, a: 0.01, d: 0.28, peak: 0.06 });
   },
-  // Mine ablegen: „Klonk“
+  // Nagelfabrik: „Klonk“ beim Auswerfen
   T12: (s, o, t, p) => {
     s.fm(o, t, { f: 260 * p.pitch, ratio: 1.6, index: 1.5, dur: 0.18, a: 0.001, d: 0.17, peak: 0.2 });
     return s.tone(o, t, { f: 120 * p.pitch, dur: 0.1, a: 0.001, d: 0.09, peak: 0.25 });
@@ -254,7 +254,7 @@ const TOWER_SHOT: Record<string, Fn> = {
     s.hiss(o, t, { type: "bandpass", f: 1200, f2: 500, q: 1.5, dur: 0.15, a: 0.005, d: 0.14, peak: 0.2 });
     return s.tone(o, t + 0.1, { f: 400 * p.pitch, f2: 900 * p.pitch, glide: 0.05, dur: 0.08, a: 0.002, d: 0.075, peak: 0.08 });
   },
-  // Torpedo: tiefes „Blubb“ mit Motor
+  // Affen-U-Boot: tiefes „Blubb“ unter Wasser
   T27: (s, o, t, p) => {
     s.tone(o, t, { f: 110 * p.pitch, f2: 70 * p.pitch, glide: 0.2, dur: 0.3, a: 0.005, d: 0.28, peak: 0.4 });
     let end = t;

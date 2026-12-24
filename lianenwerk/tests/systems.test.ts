@@ -696,20 +696,20 @@ describe("Aktive Fähigkeiten (5.8)", () => {
 
   it("Hauptpfad B: Abklingzeit −20 %; Hauptpfad C: Wirkdauer +25 %", () => {
     const g = fight(arena());
-    const b = place(g, "T01", 10, 7.5);
+    const b = place(g, "X01", 10, 7.5);
     upgrade(g, b, "B", 4);
     g.command({ c: "ability", p: "p1", id: b.id });
     expect(b.abilityCd).toBeCloseTo(45 * 0.8, 5);
     expect(b.abilityT).toBeCloseTo(8, 5);
-    const c = place(g, "T01", 14, 7.5);
+    const c = place(g, "X01", 14, 7.5);
     upgrade(g, c, "C", 4);
     g.command({ c: "ability", p: "p1", id: c.id });
     expect(c.abilityT).toBeCloseTo(10, 5);
   });
 
-  it("Sperrfeuer verdreifacht die Rate während der Wirkdauer", () => {
+  it("Eine Fähigkeit mit Effekten ändert die Rate während der Wirkdauer", () => {
     const g = fight(arena());
-    const t = place(g, "T01", 10, 7.5);
+    const t = place(g, "X01", 10, 7.5);
     upgrade(g, t, "B", 4);
     const r0 = t.s.rate;
     g.command({ c: "ability", p: "p1", id: t.id });

@@ -8,9 +8,11 @@
 //   npm run test:ui -- --nur desktop|touch|fehler|koop
 //
 // Bricht mit Code 1 ab, wenn ein Schritt scheitert oder die Seite einen Fehler in die Konsole schreibt.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, cellToClient, ensureShots, kerne, launch, playwright, SHOTS, startGame, startKoop, stopAll, watch } from "./lib.mjs";
+
+const TUERME = JSON.parse(readFileSync(new URL("../../data/towers.json", import.meta.url), "utf8")).tuerme;
 
 const opt = args();
 const log = { errors: [], warnings: [] };
@@ -238,7 +240,10 @@ async function desktop(browser, base) {
     await page.click(".mm-buch");
     await page.waitForSelector(".wt-baum");
     check((await page.$$(".wt-baum .wb-path")).length === 3 && (await page.$$(".wt-baum .wt-up")).length === 15, "drei Reihen mit je fünf Upgrades");
-    check((await page.$$(".wt-baum .wt-funke")).length === 3, "das Upgrade mit der Fähigkeit trägt in jeder Reihe das Funken-Abzeichen");
+    // Fähigkeiten gehören zu einem Pfad; ohne Pfadangabe gelten sie für alle drei
+    const turm = await page.$eval(".wt-baum", (el) => el.closest("[data-turm]")?.getAttribute("data-turm") ?? "T01");
+    const soll = TUERME.find((t) => t.id === turm).faehigkeiten.reduce((n, f) => n + (f.pfad ? 1 : 3), 0);
+    check((await page.$$(".wt-baum .wt-funke")).length === soll, `jedes Upgrade mit einer Fähigkeit trägt das Funken-Abzeichen (${soll})`);
     const name = () => page.textContent(".wt-titel h3");
     const erster = await name();
     await page.click(".wt-kopf .pw-pfeil >> nth=1");

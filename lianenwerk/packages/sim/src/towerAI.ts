@@ -2,6 +2,8 @@
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { Drone, MINE_MODES, PK, TARGET_MODES, ZK, type Enemy, type TargetMode, type Tower, type Zone } from "./entities";
 import type { Game } from "./game";
+import { legeHaufen, spionage, stepAutoSturm, stepPraeventiv, stepTauchen, stepZweitwaffe } from "./besonderes";
+import { faehigkeitVon } from "./helden";
 import { zoneKind } from "./projectiles";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
@@ -12,9 +14,10 @@ const tmp = [0, 0, 0];
 
 export function targetModesFor(t: Tower): TargetMode[] {
   const s = t.stats;
-  if (s.typ === "minen") return MINE_MODES;
+  if (s.typ === "minen") return s.spezial.has("haufen") && !s.spezial.get("haufen")!.wahl ? [] : MINE_MODES;
   if (s.typ === "aura" || s.typ === "keiner") return [];
   if (s.flags.has("manuell")) return ["erster", "staerkster", "naechster", "manuell"];
+  if (s.spezial.has("tauchen")) return [...TARGET_MODES, "tauchen"];
   return TARGET_MODES;
 }
 
@@ -54,7 +57,8 @@ function score(g: Game, t: Tower, e: Enemy, mode: TargetMode): number {
 /** Bis zu n beste Ziele im Radius (nach Zielmodus). */
 export function pickTargets(g: Game, t: Tower, n: number, out: Enemy[], radius = t.range, cx = t.x, cy = t.y): Enemy[] {
   out.length = 0;
-  const list = g.queryCircle(cx, cy, radius, cand);
+  let list = g.queryCircle(cx, cy, radius, cand);
+  if (radius === t.range && t.s.spezial.has("spionage")) list = spionage(g, t, list);
   let mode = t.target;
   if (t.s.spezial.has("zielStaerkster")) mode = "staerkster";
   const minR = t.s.minReichweite;
@@ -117,12 +121,13 @@ export function stepTowers(g: Game, dt: number): void {
     if (s.typ === "aura" || s.typ === "keiner") continue;
     const rate = effectiveRate(t);
     if (rate <= 0) continue;
+    if (t.target === "tauchen") { stepTauchen(g, t, dt); continue; }
     if (t.cooldown > 0) t.cooldown -= dt;
     stepExtras(g, t, dt);
     switch (s.typ) {
       case "strahl": stepBeam(g, t, dt, rate); continue;
       case "drohnen": stepDrones(g, t, dt, rate); continue;
-      case "minen": if (t.cooldown <= 0 && t.mines < Math.round(s.minenMax)) { if (layMine(g, t)) t.cooldown += 1 / rate; else t.cooldown = 0; } continue;
+      case "minen": if (t.cooldown <= 0 && t.mines < Math.round(s.minenMax)) { if (layMine(g, t)) t.cooldown += 1 / (rate * anlauf(g, t)); else t.cooldown = 0; } continue;
     }
     // Salven (mehrere Angriffe kurz hintereinander)
     if (t.salvoLeft > 0) {
@@ -143,6 +148,12 @@ export function stepTowers(g: Game, dt: number): void {
   }
 }
 
+/** Zu Beginn der Runde arbeitet eine clevere Nagelfabrik schneller. */
+function anlauf(g: Game, t: Tower): number {
+  const a = t.s.spezial.get("rundenstart");
+  return a && g.roundTime < Number(a.dauer ?? 4) ? Number(a.faktor ?? 3) : 1;
+}
+
 function salvoGap(t: Tower, rate: number): number {
   const sp = t.s.spezial.get("salvenAbstand");
   if (sp) return Number(sp.sekunden);
@@ -154,6 +165,9 @@ function salvoGap(t: Tower, rate: number): number {
 function stepExtras(g: Game, t: Tower, dt: number): void {
   const sp = t.s.spezial;
   if (g.phase === "kampf") {
+    stepZweitwaffe(g, t, dt);
+    stepPraeventiv(g, t);
+    stepAutoSturm(g, t, dt);
     const gp = sp.get("globalPuls");
     if (gp) {
       t.aux2T -= dt;
@@ -209,6 +223,9 @@ function attack(g: Game, t: Tower, inSalvo: boolean): boolean {
       target = deflect(g, t, target);
       t.targetId = target.id;
       fireVolley(g, t, target);
+      // Robo-Affe: Der zweite Arm nimmt sich ein eigenes Ziel (oder hilft beim ersten)
+      const zz = s.spezial.get("zweitziel");
+      if (zz) for (let i = 1; i < Number(zz.anzahl ?? 2); i++) fireVolley(g, t, pickTargets(g, t, i + 1, [])[i] ?? target, true);
       return true;
     }
     case "hitscan": return fireHitscan(g, t);
@@ -241,14 +258,14 @@ function lead(g: Game, t: Tower, target: Enemy, speed: number): [number, number]
   return [px, py];
 }
 
-function fireVolley(g: Game, t: Tower, target: Enemy): void {
+function fireVolley(g: Game, t: Tower, target: Enemy, leise = false): void {
   const s = t.s;
   const speed = s.projektilTempo * t.buffSpeed;
   const [px, py] = s.typ === "geradlinig" ? lead(g, t, target, speed) : [target.x, target.y];
   const base = Math.atan2(py - t.y, px - t.x);
-  shotEvent(g, t, base);
+  if (!leise) shotEvent(g, t, base);
   const mult = volleyMult(t);
-  const n = Math.max(1, Math.round(s.projektile));
+  const n = Math.max(1, Math.round(s.projektile)), weit = s.spezial.has("spionage") ? Math.hypot(px - t.x, py - t.y) * 1.4 + 2 : 0;
   const fan = (s.faecher * Math.PI) / 180;
   for (let i = 0; i < n; i++) {
     let a = base + (n > 1 ? -fan / 2 + (fan * i) / (n - 1) : 0);
@@ -259,6 +276,7 @@ function fireVolley(g: Game, t: Tower, target: Enemy): void {
     if (lenk) p.turn = Number(lenk.drehrate ?? 4);
     p.damage *= mult;
     p.targetId = target.id;
+    if (weit > p.life) p.life = weit;
   }
 }
 
@@ -608,8 +626,14 @@ export function pickPathPoint(g: Game, t: Tower, mode: TargetMode, minGap = 0.6)
 
 function layMine(g: Game, t: Tower): boolean {
   if (g.phase !== "kampf") return false;
-  const pt = pickPathPoint(g, t, MINE_MODES.includes(t.target) ? t.target : "vorn");
+  const nagel = t.s.spezial.has("haufen");
+  const pt = pickPathPoint(g, t, MINE_MODES.includes(t.target) ? t.target : nagel ? "verstreut" : "vorn", nagel ? 0.35 : 0.6);
   if (!pt) return false;
+  if (nagel) {
+    legeHaufen(g, t, pt.x, pt.y, pt.path, pt.dist);
+    shotEvent(g, t, Math.atan2(pt.y - t.y, pt.x - t.x));
+    return true;
+  }
   const z = placeMine(g, t, pt.x, pt.y);
   z.path = pt.path; z.dist = pt.dist;
   shotEvent(g, t, Math.atan2(pt.y - t.y, pt.x - t.x));
@@ -712,7 +736,7 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
     t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffIgnoreDeflect = false; t.buffEveryN = 0; t.buffHull3 = 0;
-    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0;
+    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffPrice = 0; t.buffRangeAdd = 0; t.buffCd = 0;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
   const acc = new Map<number, Map<string, Record<string, number | boolean>>>();
@@ -727,7 +751,7 @@ export function recomputeBuffs(g: Game): void {
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
       if (f === "wasser" && t.def.platzierung !== "wasser") continue;
-      if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b)) continue;
+      if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b || "abklingzeit" in b)) continue;
       let per = acc.get(t.id);
       if (!per) { per = new Map(); acc.set(t.id, per); }
       const cur = per.get(s.def.id) || {};
@@ -763,6 +787,7 @@ export function recomputeBuffs(g: Game): void {
       t.buffKerne += Number(b.kerne ?? 0);
       t.buffSell += Number(b.verkauf ?? 0);
       t.buffPrice += Number(b.preis ?? 0);
+      t.buffCd = Math.max(t.buffCd, Number(b.abklingzeit ?? 0));
     }
     t.buffRate = (1 + rate) * rateF;
   }
@@ -783,9 +808,10 @@ export function recomputeBuffs(g: Game): void {
 /** Buff-Werte eines Turms inklusive Aura-Fähigkeit. */
 function buffOf(t: Tower): Record<string, number | boolean | string> | null {
   const s = t.s;
-  const has = Object.keys(s.buff).length > 0;
-  const w = t.def.aktiv.wirkung;
-  const ab = t.abilityT > 0 && w.typ === "auraWaehrend" && w.buff ? (w.buff as Record<string, number | boolean>) : null;
+  // Der Reaktor hilft den Nachbarn nur, solange das Boot untergetaucht ist
+  const has = Object.keys(s.buff).length > 0 && (!s.spezial.has("tauchen") || t.target === "tauchen");
+  const w = t.abilityT > 0 ? faehigkeitVon(t, 0)?.wirkung : undefined;
+  const ab = w?.typ === "auraWaehrend" && w.buff ? (w.buff as Record<string, number | boolean>) : null;
   if (!has && !ab) return null;
   return ab ? { ...s.buff, ...ab } : s.buff;
 }
@@ -794,8 +820,8 @@ function buffOf(t: Tower): Record<string, number | boolean | string> | null {
 export function stepFields(g: Game, dt: number): void {
   for (const t of g.towers) {
     let f = t.s.feld;
-    const w = t.def.aktiv.wirkung;
-    if (t.abilityT > 0 && w.typ === "auraWaehrend" && w.feld) f = { ...f, ...(w.feld as Record<string, number | boolean>) };
+    const w = t.abilityT > 0 ? faehigkeitVon(t, 0)?.wirkung : undefined;
+    if (w?.typ === "auraWaehrend" && w.feld) f = { ...f, ...(w.feld as Record<string, number | boolean>) };
     const keys = Object.keys(f);
     if (!keys.length || t.stunT > 0) continue;
     if (f.enthuellenGlobal) g.revealAllT = Math.max(g.revealAllT, 0.1);

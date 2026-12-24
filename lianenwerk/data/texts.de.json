@@ -701,7 +701,8 @@
   "pfadGesperrt": "Gesperrt: Dieser Turm hat schon zwei Pfade. Verkaufe und baue neu, wenn du umplanen willst.",
   "zielmodus": "Unbekannter Zielmodus.",
   "faehigkeitBesitzer": "Nur der Besitzer darf die Fähigkeit auslösen.",
-  "faehigkeitGesperrt": "Die Fähigkeit kommt mit Stufe 4.",
+  "faehigkeitGesperrt": "Diese Fähigkeit kommt mit einer höheren Stufe.",
+  "zuWeit": "So weit kann er nicht springen.",
   "faehigkeitLaedt": "Die Fähigkeit lädt noch.",
   "zielpunkt": "Wähle einen Zielpunkt.",
   "hindernisWeg": "Das ist schon weg.",
@@ -764,6 +765,7 @@
   "ziel_vorn": "Zielt auf den Weg weit vorn, kurz vor dem Herzbaum.",
   "ziel_nah": "Zielt auf den Weg dicht am Turm.",
   "ziel_verstreut": "Verteilt die Treffer über den ganzen Weg in Reichweite.",
+  "ziel_tauchen": "Taucht ab: Ballons im Umkreis verlieren ihre Tarnung. Das Boot schießt dabei nicht.",
   "menue": "Menü (P)",
   "vorlaufHost": "Vorlauf bestimmt der Host",
   "vorlaufWechseln": "Vorlauf wechseln (F)",
@@ -884,6 +886,7 @@
    "arten": "Arten",
    "status": "Status",
    "abstand": "Abstand",
+   "schritt": "Abstand der Haufen",
    "anteil": "Anteil",
    "drehrate": "Drehtempo",
    "durchschlag": "Durchschlag",
@@ -923,7 +926,22 @@
    "bank_doppeltBoss": "Boss-Bonus",
    "markt_faktor": "Marktpreis",
    "markt_abholung": "Abholung nach",
-   "markt_doppeltJede": "Doppelt"
+   "markt_doppeltJede": "Doppelt",
+   "an": "an",
+   "runden": "weitere Runden",
+   "brand": "Feuer",
+   "naegel": "Nägel",
+   "wahl": "Ort wählbar",
+   "weit": "ganze Karte",
+   "boss": "gegen Zeppeline",
+   "waechter": "gegen Wächter",
+   "neben": "Schaden ringsum",
+   "zweitwaffe_boss": "Raketen gegen Zeppeline",
+   "haufen_haltbar": "Nägel halten",
+   "haufen_runden": "Weitere Runden",
+   "haufen_wahl": "Ort wählbar",
+   "tauchen_schaden": "Schaden unter Wasser",
+   "tauchen_intervall": "Schadenstakt"
   },
   "spezial": {
    "volltreffer": "Volltreffer",
@@ -972,7 +990,19 @@
    "zusatzPuls": "Zusatzpuls",
    "plantage": "Plantage",
    "bank": "Bank",
-   "markt": "Markt"
+   "markt": "Markt",
+   "zweitwaffe": "Raketen",
+   "zweitziel": "Zweite Kanone",
+   "spionage": "Spionage",
+   "tauchen": "Abtauchen",
+   "praeventiv": "Präventivschlag",
+   "luftdetonation": "Teilpfeile",
+   "kugelsplitter": "Teilkugeln",
+   "opfer": "Opfergaben",
+   "schwarzesLoch": "Schwarzes Loch",
+   "haufen": "Nägel",
+   "rundenstart": "Rundenbeginn",
+   "autoSturm": "Selbst-Teppich"
   },
   "buff": {
    "rate": "Feuerrate für Nachbarn",
@@ -992,6 +1022,7 @@
    "kerne": "Bananen-Bonus",
    "verkauf": "Verkaufserlös",
    "preis": "Turmpreise",
+   "abklingzeit": "Fähigkeiten laden schneller",
    "filter": "Wirkt auf",
    "rateFaktor": "Feuerrate-Faktor",
    "radius": "Wirkradius",
@@ -1001,7 +1032,8 @@
   "filter": {
    "gleich": "gleiche Türme",
    "nichtSupport": "Angriffstürme",
-   "wasser": "Wassertürme"
+   "wasser": "Wassertürme",
+   "alle": "alle Türme"
   },
   "feld": {
    "tempo": "Bremsfeld",
@@ -1536,6 +1568,7 @@
    "wirkt": "Wirkt {s} s",
    "abklingzeit": "Abklingzeit {s} s",
    "faehigkeitAb": "Kommt mit Stufe 4 in einem beliebigen Pfad.",
+   "faehigkeitPfad": "Pfad „{pfad}“, ab Stufe {n}.",
    "traegtFaehigkeit": "Schaltet die Fähigkeit „{name}“ frei",
    "imModusMittel": "im Modus Mittel",
    "upgrades": "Upgrades",
@@ -1706,6 +1739,15 @@
    "heldSteht": "{name} steht schon auf dem Feld",
    "zielpunkt": "{name}: Zielpunkt auf dem Feld wählen",
    "startBananen": "{n} Bananen extra aus deiner Truhe"
+  },
+  "opfer": {
+   "einer": "Ein Turm im Kreis wird geopfert. Er verschwindet für immer.",
+   "viele": "{n} Türme im Kreis werden geopfert. Sie verschwinden für immer.",
+   "keiner": "Im Kreis steht kein anderer Turm. Ohne Opfergaben bekommt der Tempel keine Zusatzkräfte.",
+   "wozu": "Je mehr Bananen in einer Gruppe stecken, desto stärker wird der Tempel: Primär gibt Klingen, Militär Raketen, Zauberer stärkere Strahlen, Unterstützung hilft den Nachbarn.",
+   "ja": "Opfern und kaufen",
+   "jaOhne": "Trotzdem kaufen",
+   "nein": "Abbrechen"
   },
   "panel": {
    "titel": "Turm",

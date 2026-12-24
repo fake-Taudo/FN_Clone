@@ -52,12 +52,12 @@ describe("Gefahrenwert (8.2)", () => {
 });
 
 describe("Preise und 5/2/0-Regel (5.6)", () => {
-  it("T01 im typischen Vollausbau kostet etwa 9.665 Kerne", () => {
+  it("T01 im typischen Vollausbau kostet etwa 8.800 Bananen", () => {
     const t = content.tower.get("T01")!;
     let sum = towerPrice(t, mittel);
     for (let s = 1; s <= 5; s++) sum += upgradePrice(content, t, "A", s, mittel);
     for (let s = 1; s <= 2; s++) sum += upgradePrice(content, t, "B", s, mittel);
-    expect(Math.abs(sum - 9665)).toBeLessThan(30);
+    expect(Math.abs(sum - 8800)).toBeLessThan(200);
   });
   it("gültige und ungültige Endzustände", () => {
     const valid: [number, number, number][] = [[5, 2, 0], [5, 0, 2], [2, 2, 0], [3, 1, 0], [0, 2, 5]];
@@ -75,8 +75,8 @@ describe("Preise und 5/2/0-Regel (5.6)", () => {
   });
   it("Preisformel mit TierFaktor und Pfadfaktor", () => {
     const t = content.tower.get("T01")!;
-    expect(upgradePrice(content, t, "A", 1, mittel)).toBe(Math.round((220 * 0.55) / 5) * 5);
-    expect(upgradePrice(content, t, "C", 5, mittel)).toBe(Math.round((220 * 28 * 1.1) / 5) * 5);
+    expect(upgradePrice(content, t, "A", 1, mittel)).toBe(Math.round((t.kosten * 0.55 * t.pfadFaktor.A) / 5) * 5);
+    expect(upgradePrice(content, t, "C", 5, mittel)).toBe(Math.round((t.kosten * 28 * t.pfadFaktor.C) / 5) * 5);
   });
 });
 

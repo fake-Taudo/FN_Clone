@@ -2,6 +2,7 @@
 import { KONTUR, KONTUR_KALT, bild, dunkler, funkel, glanz, glied, heller, kreis, platte, teil, zahnkranz } from "./stil";
 import { MENUE_SYMBOLE } from "./symboleMenue";
 import { UPGRADE_SYMBOLE } from "./symboleUpgrades";
+import { NEUE_SYMBOLE } from "./symboleNeu";
 
 const STAHL = "#A3B1C9", HOLZ = "#C98743", GOLD = "#FFC83A", MESSING = "#E0A03A";
 const kalt = { kontur: KONTUR_KALT };
@@ -54,6 +55,7 @@ const S: Record<string, () => string> = {
   haken: () => `<path d="M16 52L40 76L86 24" fill="none" stroke="${KONTUR}" stroke-width="30"/><path d="M16 52L40 76L86 24" fill="none" stroke="#6BD63A" stroke-width="16"/><path d="M20 50L41 71L84 22" fill="none" stroke="#C9F59A" stroke-width="4"/>`,
   schliessen: () => `<path d="M22 22L78 78M78 22L22 78" stroke="${KONTUR}" stroke-width="30"/><path d="M22 22L78 78M78 22L22 78" stroke="#fff" stroke-width="16"/>`,
   ...UPGRADE_SYMBOLE,
+  ...NEUE_SYMBOLE,
   ...MENUE_SYMBOLE,
 };
 

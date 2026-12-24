@@ -1,20 +1,37 @@
 {
  "faehigkeiten": [
   {
-   "id": "T01_sperrfeuer",
+   "id": "T01_fanclub",
    "turm": "T01",
-   "name": "Sperrfeuer",
-   "wirkung": "8 Sekunden lang dreifache Feuerrate.",
-   "typ": "statsWaehrend",
-   "dauer": 8,
+   "pfad": "B",
+   "ab": 4,
+   "name": "Superaffen-Fanclub",
+   "wirkung": "15 s lang werden dieser und bis zu 10 weitere Wurfpfeilaffen zu Superaffen.",
+   "typ": "verwandeln",
+   "dauer": 15,
+   "abklingzeit": 50,
+   "zielart": "sofort",
+   "icon": "t01b4",
+   "soundId": "faehigkeit_sperrfeuer"
+  },
+  {
+   "id": "T01_plasmafanclub",
+   "turm": "T01",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Plasmaaffen-Fanclub",
+   "wirkung": "15 s lang werden dieser und bis zu 20 weitere Wurfpfeilaffen zu Plasmaaffen.",
+   "typ": "verwandeln",
+   "dauer": 15,
    "abklingzeit": 45,
    "zielart": "sofort",
-   "icon": "pfeile",
+   "icon": "t01b5",
    "soundId": "faehigkeit_sperrfeuer"
   },
   {
    "id": "T02_dornenregen",
    "turm": "T02",
+   "ab": 4,
    "name": "Dornenregen",
    "wirkung": "10 Dornensalven rundherum in 4 Sekunden.",
    "typ": "kranz",
@@ -27,6 +44,7 @@
   {
    "id": "T03_wirbelwind",
    "turm": "T03",
+   "ab": 4,
    "name": "Wirbelwind",
    "wirkung": "5 Sekunden lang wirbelt die Kette viermal so schnell.",
    "typ": "statsWaehrend",
@@ -39,6 +57,7 @@
   {
    "id": "T04_grosses_beben",
    "turm": "T04",
+   "ab": 4,
    "name": "Großes Beben",
    "wirkung": "6 Sekunden lang dröhnt alle 0,5 s eine Welle.",
    "typ": "statsWaehrend",
@@ -51,6 +70,7 @@
   {
    "id": "T05_gewitterfront",
    "turm": "T05",
+   "ab": 4,
    "name": "Gewitterfront",
    "wirkung": "6 Blitze schlagen in zufällige Ziele in Reichweite, je 4 Schaden.",
    "typ": "einschlaege",
@@ -61,20 +81,79 @@
    "soundId": "faehigkeit_gewitterfront"
   },
   {
-   "id": "T06_orbitalstrahl",
+   "id": "T06_vernichtung",
    "turm": "T06",
-   "name": "Orbitalstrahl",
-   "wirkung": "5 Sekunden Breitstrahl: 6 Schaden pro Tick auf alle in der Linie.",
-   "typ": "statsWaehrend",
-   "dauer": 5,
+   "pfad": "B",
+   "ab": 4,
+   "name": "Vernichtung",
+   "wirkung": "Eine Druckwelle zerstört die meisten Ballons im Umkreis.",
+   "typ": "vernichtung",
+   "dauer": 0,
    "abklingzeit": 45,
    "zielart": "sofort",
-   "icon": "prisma",
-   "soundId": "faehigkeit_orbitalstrahl"
+   "icon": "t06b4",
+   "soundId": "faehigkeit_ueberladung"
+  },
+  {
+   "id": "T06_antibloon",
+   "turm": "T06",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Große Vernichtung",
+   "wirkung": "Zerstört fast alles auf der halben Karte.",
+   "typ": "vernichtung",
+   "dauer": 0,
+   "abklingzeit": 40,
+   "zielart": "sofort",
+   "icon": "t06b5",
+   "soundId": "faehigkeit_ueberladung"
+  },
+  {
+   "id": "T06_finsterwechsel",
+   "turm": "T06",
+   "pfad": "C",
+   "ab": 3,
+   "name": "Finsterwechsel",
+   "wirkung": "Wechselt sofort an einen freien Ort in der Nähe.",
+   "typ": "wechsel",
+   "dauer": 0,
+   "abklingzeit": 45,
+   "zielart": "Zielpunkt",
+   "icon": "t06c3",
+   "soundId": "faehigkeit_ueberladung"
+  },
+  {
+   "id": "T06_championwechsel",
+   "turm": "T06",
+   "pfad": "C",
+   "ab": 4,
+   "name": "Finsterwechsel",
+   "wirkung": "Wechselt sofort an einen freien Ort, auch weit entfernt.",
+   "typ": "wechsel",
+   "dauer": 0,
+   "abklingzeit": 30,
+   "zielart": "Zielpunkt",
+   "icon": "t06c4",
+   "soundId": "faehigkeit_ueberladung"
+  },
+  {
+   "id": "T06_nachtwechsel",
+   "turm": "T06",
+   "pfad": "C",
+   "ab": 5,
+   "name": "Finsterwechsel",
+   "wirkung": "Wechselt sofort an jeden freien Ort der Karte.",
+   "typ": "wechsel",
+   "dauer": 0,
+   "abklingzeit": 20,
+   "zielart": "Zielpunkt",
+   "icon": "t06c5",
+   "soundId": "faehigkeit_ueberladung"
   },
   {
    "id": "T07_entladung",
    "turm": "T07",
+   "ab": 4,
    "name": "Entladung",
    "wirkung": "Mega-Puls: 8 Schaden an alle im Radius 5.",
    "typ": "flaeche",
@@ -87,6 +166,7 @@
   {
    "id": "T08_angriffsbefehl",
    "turm": "T08",
+   "ab": 4,
    "name": "Angriffsbefehl",
    "wirkung": "Alle Drohnen greifen 5 s lang das stärkste Ziel an, dreifache Rate.",
    "typ": "statsWaehrend",
@@ -99,6 +179,7 @@
   {
    "id": "T09_massen_hack",
    "turm": "T09",
+   "ab": 4,
    "name": "Massen-Hack",
    "wirkung": "Alle Ballons in Reichweite sind 5 s gehackt.",
    "typ": "flaeche",
@@ -111,6 +192,7 @@
   {
    "id": "T10_scan",
    "turm": "T10",
+   "ab": 4,
    "name": "Scan",
    "wirkung": "6 s lang sind alle Ballons sichtbar, Türme in der Aura +25 % Schaden.",
    "typ": "auraWaehrend",
@@ -123,6 +205,7 @@
   {
    "id": "T11_raketenschauer",
    "turm": "T11",
+   "ab": 4,
    "name": "Raketenschauer",
    "wirkung": "12 Raketen regnen auf ein Zielgebiet, je 3 Schaden.",
    "typ": "einschlaege",
@@ -133,20 +216,37 @@
    "soundId": "faehigkeit_raketenschauer"
   },
   {
-   "id": "T12_minenfeld",
+   "id": "T12_nagelsturm",
    "turm": "T12",
-   "name": "Minenfeld",
-   "wirkung": "12 Minen liegen sofort verteilt auf dem Weg.",
-   "typ": "minen",
+   "pfad": "B",
+   "ab": 4,
+   "name": "Nagelsturm",
+   "wirkung": "Bedeckt den ganzen Weg für 10 s mit Nägeln.",
+   "typ": "nagelsturm",
    "dauer": 0,
-   "abklingzeit": 40,
+   "abklingzeit": 45,
    "zielart": "sofort",
-   "icon": "mine",
+   "icon": "t12b4",
+   "soundId": "faehigkeit_minenfeld"
+  },
+  {
+   "id": "T12_nagelteppich",
+   "turm": "T12",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Nagelteppich",
+   "wirkung": "Bedeckt den ganzen Weg für 12 s mit besonders vielen Nägeln.",
+   "typ": "nagelsturm",
+   "dauer": 0,
+   "abklingzeit": 35,
+   "zielart": "sofort",
+   "icon": "t12b5",
    "soundId": "faehigkeit_minenfeld"
   },
   {
    "id": "T13_dauerfeuer",
    "turm": "T13",
+   "ab": 4,
    "name": "Dauerfeuer",
    "wirkung": "6 Granaten in 6 Sekunden auf das gewählte Ziel.",
    "typ": "einschlaege",
@@ -159,6 +259,7 @@
   {
    "id": "T14_silvester",
    "turm": "T14",
+   "ab": 4,
    "name": "Silvester",
    "wirkung": "8 s lang jede Sekunde eine Großsalve mit 40 Funken.",
    "typ": "einschlaege",
@@ -171,6 +272,7 @@
   {
    "id": "T15_eiszeit",
    "turm": "T15",
+   "ab": 4,
    "name": "Eiszeit",
    "wirkung": "Alle Ballons im Radius 6 sind 2 s eingefroren (Bosse 1 s).",
    "typ": "flaeche",
@@ -183,6 +285,7 @@
   {
    "id": "T16_drachenatem",
    "turm": "T16",
+   "ab": 4,
    "name": "Drachenatem",
    "wirkung": "5 s lang: Kegel 140°, +1,5 Reichweite, ein Tick alle 0,1 s.",
    "typ": "statsWaehrend",
@@ -195,6 +298,7 @@
   {
    "id": "T17_saeureflut",
    "turm": "T17",
+   "ab": 4,
    "name": "Säureflut",
    "wirkung": "5 große Säurepfützen auf dem Weg in Reichweite.",
    "typ": "zonen",
@@ -207,6 +311,7 @@
   {
    "id": "T18_harzflut",
    "turm": "T18",
+   "ab": 4,
    "name": "Harzflut",
    "wirkung": "Eine Harzfläche (Radius 3) am Zielpunkt: 8 s lang 80 % Klebrig.",
    "typ": "zonen",
@@ -219,6 +324,7 @@
   {
    "id": "T19_todesschuss",
    "turm": "T19",
+   "ab": 4,
    "name": "Todesschuss",
    "wirkung": "Der nächste Schuss macht 60 Schaden (bei Bossen begrenzt).",
    "typ": "naechsterSchuss",
@@ -231,6 +337,7 @@
   {
    "id": "T20_bolzenwand",
    "turm": "T20",
+   "ab": 4,
    "name": "Bolzenwand",
    "wirkung": "20 Bolzen fliegen in alle Richtungen.",
    "typ": "kranz",
@@ -243,6 +350,7 @@
   {
    "id": "T21_saegesturm",
    "turm": "T21",
+   "ab": 4,
    "name": "Sägesturm",
    "wirkung": "8 Sägeblätter kreisen 6 s um den Turm, je 2 Schaden.",
    "typ": "kreisel",
@@ -255,6 +363,7 @@
   {
    "id": "T22_dschungelaufstand",
    "turm": "T22",
+   "ab": 4,
    "name": "Dschungelaufstand",
    "wirkung": "Alle Boden-Ballons in Reichweite sind 3 s verwurzelt.",
    "typ": "flaeche",
@@ -267,6 +376,7 @@
   {
    "id": "T23_sporensturm",
    "turm": "T23",
+   "ab": 4,
    "name": "Sporensturm",
    "wirkung": "Sporenwolken überall auf dem Weg in Reichweite.",
    "typ": "zonen",
@@ -279,6 +389,7 @@
   {
    "id": "T24_lebensquelle",
    "turm": "T24",
+   "ab": 4,
    "name": "Lebensquelle",
    "wirkung": "Stellt sofort 20 Herzbaum-Leben wieder her.",
    "typ": "heilen",
@@ -291,6 +402,7 @@
   {
    "id": "T25_kriegsruf",
    "turm": "T25",
+   "ab": 4,
    "name": "Kriegsruf",
    "wirkung": "8 s lang Feuerrate ×1,6 für alle Türme in der Aura.",
    "typ": "auraWaehrend",
@@ -303,6 +415,7 @@
   {
    "id": "T26_netzfischzug",
    "turm": "T26",
+   "ab": 4,
    "name": "Netzfischzug",
    "wirkung": "Ein Netz (Radius 2,5) zieht Ballons 3 Zellen zurück und hält sie 2 s.",
    "typ": "flaeche",
@@ -313,20 +426,37 @@
    "soundId": "faehigkeit_netzfischzug"
   },
   {
-   "id": "T27_tiefenbombenteppich",
+   "id": "T27_erstschlag",
    "turm": "T27",
-   "name": "Tiefenbombenteppich",
-   "wirkung": "10 Tiefenbomben entlang des Wegs in Reichweite, je 6 Schaden.",
-   "typ": "einschlaege",
+   "pfad": "B",
+   "ab": 4,
+   "name": "Erstschlag",
+   "wirkung": "Eine schwere Rakete trifft das stärkste Ziel auf der ganzen Karte.",
+   "typ": "erstschlag",
    "dauer": 0,
-   "abklingzeit": 45,
+   "abklingzeit": 50,
    "zielart": "sofort",
-   "icon": "torpedo",
-   "soundId": "faehigkeit_tiefenbombenteppich"
+   "icon": "t27b4",
+   "soundId": "faehigkeit_torpedo"
+  },
+  {
+   "id": "T27_praeventivschlag",
+   "turm": "T27",
+   "pfad": "B",
+   "ab": 5,
+   "name": "Präventivschlag",
+   "wirkung": "Eine noch stärkere Rakete trifft das stärkste Ziel auf der ganzen Karte.",
+   "typ": "erstschlag",
+   "dauer": 0,
+   "abklingzeit": 40,
+   "zielart": "sofort",
+   "icon": "t27b5",
+   "soundId": "faehigkeit_torpedo"
   },
   {
    "id": "T28_grosses_ernten",
    "turm": "T28",
+   "ab": 4,
    "name": "Großes Ernten",
    "wirkung": "Sammelt alle eigenen Bananen ein. Dazu wirft jede eigene Plantage sofort eine ab, die gleich mitzählt.",
    "typ": "grossesErnten",

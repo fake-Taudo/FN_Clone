@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Game } from "@sim/game";
 import type { Tower } from "@sim/entities";
 import type { PathId, TowerDef } from "@sim/types";
+import { turmFaehigkeit } from "@sim/helden";
 import { upgradeBaseText } from "@sim/towerStats";
 import { arena, fixtureContent, spawn } from "./fixtures";
 
@@ -59,8 +60,11 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
       const e = spawn(g, units[(sec + k) % units.length], 0.5 + k * 0.6);
       e.hp = e.hpMax = 30;
     }
-    if (sec === 3) {
-      const a = g.command({ c: "ability", p: "p1", id: t.id, x: s.x + 1, y: 9 });
+    // Fähigkeiten gehören bei neuen Türmen zu einem Pfad und sind nicht in jedem Ausbau frei
+    if (sec === 3 && t.abilityUnlocked) {
+      // Ein Ortswechsel braucht einen freien Platz, alles andere zielt auf den Weg
+      const wechsel = turmFaehigkeit(t.def, t.levels)?.wirkung.typ === "wechsel";
+      const a = g.command({ c: "ability", p: "p1", id: t.id, x: wechsel ? s.x : s.x + 1, y: wechsel ? s.y : 9 });
       if (!a.ok) throw new Error(`${def.id} Fähigkeit: ${a.text}`);
     }
     for (let i = 0; i < 60; i++) {
@@ -91,7 +95,7 @@ describe("Alle Türme", () => {
           expect(u.effekte.length).toBeGreaterThan(0);
         }
       }
-      expect(t.aktiv.name.length).toBeGreaterThan(0);
+      for (const f of t.faehigkeiten) expect(f.name.length).toBeGreaterThan(0);
       expect(t.platzierSprueche.length).toBe(3);
     }
     expect(ids.size).toBe(420);

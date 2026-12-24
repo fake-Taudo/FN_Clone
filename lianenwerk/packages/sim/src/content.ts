@@ -58,7 +58,7 @@ function heldAlsTurm(h: HeldRoh): TowerDef {
     pfadFaktor: { A: 1, B: 1, C: 1 },
     pfadNamen: { A: h.name, B: "", C: "" },
     pfade: { A: stufen.map((s, i) => ({ id: `${h.id}S${i + 2}`, name: s.name, text: s.text, icon: s.icon, sound: "", effekte: s.effekte })), B: [], C: [] },
-    aktiv: { ...faehigkeiten[0], beschreibungsPfad: "A" },
+    faehigkeiten: [],
     held: { titel, faehigkeiten },
   };
 }

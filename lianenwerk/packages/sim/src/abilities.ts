@@ -1,5 +1,7 @@
 // Aktive Fähigkeiten (5.8 und 9.2): freigeschaltet ab Stufe 4, Hauptpfad färbt sie (B: Abklingzeit −20 %, C: Dauer bzw. Radius +25 %).
+import { erstschlag, nagelsturm, turmWerte, vernichtung, verwandle } from "./besonderes";
 import { applyStatuses, strike, type HitSrc } from "./combat";
+import { applyMapBonus } from "./mapFx";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
 import { faehigkeitVon } from "./helden";
@@ -12,11 +14,13 @@ import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
 type W = Record<string, unknown>;
 
 /** Ist die Wirkung zielgerichtet (Zielpunkt wählen)? */
-export function needsPoint(t: Tower): boolean { return !!t.def.aktiv.zielpunkt; }
+export function needsPoint(t: Tower): boolean { return !!faehigkeitVon(t, 0)?.zielpunkt; }
 
-export function abilityDuration(t: Tower): number { return t.def.aktiv.dauer * (t.mainPath === "C" ? 1.25 : 1); }
-export function abilityCooldown(t: Tower): number { return t.def.aktiv.abklingzeit * (t.mainPath === "B" ? 0.8 : 1); }
-const radiusF = (t: Tower) => (t.mainPath === "C" ? 1.25 : 1);
+/** Der Hauptpfad färbt nur Fähigkeiten, die nicht selbst zu einem Pfad gehören. */
+const haupt = (t: Tower) => (t.def.faehigkeiten.some((f) => f.pfad) ? null : t.mainPath);
+export function abilityDuration(t: Tower): number { return (faehigkeitVon(t, 0)?.dauer ?? 0) * (haupt(t) === "C" ? 1.25 : 1); }
+export function abilityCooldown(t: Tower): number { return (faehigkeitVon(t, 0)?.abklingzeit ?? 0) * (haupt(t) === "B" ? 0.8 : 1); }
+const radiusF = (t: Tower) => (haupt(t) === "C" ? 1.25 : 1);
 
 function statusMap(w: W): Map<StatusId, StatusParams> {
   return new Map(Object.entries((w.status as Record<string, StatusParams>) || {}) as [StatusId, StatusParams][]);
@@ -25,20 +29,21 @@ function statusMap(w: W): Map<StatusId, StatusParams> {
 /** Löst die Fähigkeit aus. Prüfungen (Besitz, Freischaltung, Abklingzeit) macht Game.command. */
 export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): void {
   const a = faehigkeitVon(t, nr);
+  if (!a) return;
   const w = a.wirkung as W & { typ: string };
   // Die zweite Fähigkeit eines Helden wirkt sofort und braucht nur ihre eigene Abklingzeit
   if (nr) t.abilityCd2 = a.abklingzeit;
   else { t.abilityT = abilityDuration(t); t.abilityCd = abilityCooldown(t); }
   const src = srcFor(t);
   let px = x ?? t.x, py = y ?? t.y;
-  if (a.zielpunkt) {
+  if (a.zielpunkt && w.typ !== "wechsel") {
     const d = Math.hypot(px - t.x, py - t.y);
     if (d > t.range && t.range < 900) { px = t.x + ((px - t.x) / d) * t.range; py = t.y + ((py - t.y) / d) * t.range; }
   }
   g.events.push({ k: "ability", tower: t.id, name: a.name, x: px, y: py, ...(nr ? { nr } : {}) });
   switch (w.typ) {
     case "statsWaehrend":
-      t.abilityStats = computeStats(t.def, t.levels, (w.effekte as EffectDef[]) || []);
+      t.abilityStats = turmWerte(t, (w.effekte as EffectDef[]) || []);
       g.buffDirty = true;
       break;
     case "auraWaehrend":
@@ -129,6 +134,19 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
         const p = pts[Math.floor(g.rng.next() * pts.length)];
         placeMine(g, t, p.x, p.y);
       }
+      break;
+    }
+    case "verwandeln": verwandle(g, t, w, t.abilityT); break;
+    case "erstschlag": erstschlag(g, t, w); break;
+    case "vernichtung": vernichtung(g, t, w); break;
+    case "nagelsturm": nagelsturm(g, t, w); break;
+    case "wechsel": {
+      const x0 = t.x, y0 = t.y;
+      t.x = px; t.y = py; t.aimX = px; t.aimY = py;
+      t.pathPts = null; t.pathPtsRange = 0; t.beam.length = 0;
+      applyMapBonus(g, t);
+      g.buffDirty = true;
+      g.events.push({ k: "wechsel", tower: t.id, x: x0, y: y0, x2: px, y2: py });
       break;
     }
     case "grossesErnten":

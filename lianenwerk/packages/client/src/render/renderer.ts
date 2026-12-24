@@ -15,7 +15,10 @@ import { PlantagenBilder } from "./plantageArt";
 import { drawRand } from "./map/rand";
 import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
-import { drawTower, drawShot, type TowerPose } from "./towerArt";
+import { drawPips, drawTower, drawShot, turmboden, type TowerPose } from "./towerArt";
+import { FigurenFeld, nachArt } from "./figurenFeld";
+import { hatFigur } from "../kunst/figuren";
+import { schussTeile } from "@sim/optik";
 import { ErnteView } from "./ernteArt";
 import { drawBackground, drawHeartTree, drawSpriteDeco, isSpriteDeco } from "./worldArt";
 import { MapFxView, gondolaBasket } from "./map/mapFx";
@@ -169,6 +172,10 @@ export class Renderer {
   private colorblind = false;
   private removedKey = "";
   private anims = new Map<number, TowerAnim>();
+  /** Bewegliche Turm-Figuren mit ihren Geschossen und Nagelhaufen. */
+  readonly figuren = new FigurenFeld();
+  private turmarten = new Map<string, TowerView[]>();
+  private bildDt = 0;
   private sold: Sold[] = [];
   private heartHitAt = -10;
   private shakeT = 0;
@@ -178,6 +185,7 @@ export class Renderer {
   shakeEnabled = true;
 
   constructor(stage: HTMLElement, private c: Content, private map: MapRuntime) {
+    this.figuren.rauch = (x, y) => this.fx.puff(x, y, "#F2F5FB", 9);
     this.bossFx = new BossFx(c);
     // Alle Figuren vorab laden, damit beim ersten Bauen nichts fehlt
     for (const t of c.towers) feldbild(t.id === "T28" ? "bauer" : t.id);
@@ -472,6 +480,9 @@ export class Renderer {
   render(S: SceneState, now: number, dt: number): void {
     this.madeThisFrame = 0;
     const snap = S.snap;
+    this.bildDt = S.paused ? 0 : dt;
+    this.figuren.ruhig = this.fx.reduceMotion;
+    this.figuren.beginne();
     this.lastSnap = snap ?? null;
     const hud = snap?.hud;
     this.ensureBackground(hud ? hud.removed : []);
@@ -615,8 +626,10 @@ export class Renderer {
 
     // Geschosse
     if (snap) {
+      const arten = nachArt(S.towers, this.turmarten);
       for (let i = 0; i < snap.prN; i++) {
         const o = i * PR_STRIDE;
+        if (this.figuren.geschoss(c, snap, o, ext, now, arten)) continue;
         const a = snap.pr[o + 4], sp = snap.pr[o + 5], kind = snap.pr[o + 1], z = snap.pr[o + 6];
         const x = (snap.pr[o + 2] + Math.cos(a) * sp * ext) * CELL;
         const y = (snap.pr[o + 3] + Math.sin(a) * sp * ext) * CELL;
@@ -636,6 +649,9 @@ export class Renderer {
         drawShot(c, def, kind, col, now);
         c.restore();
       }
+      this.figuren.fertigMitGeschossen();
+      this.figuren.fertigMitZonen(snap);
+      this.figuren.loch(c, now);
     }
 
     if (snap && snap.saecke.length) this.ernte.drawSaecke(c, snap.saecke, farmen, S.saeckeGeholt, now, Math.max(1, 0.62 / this.ppu));
@@ -655,17 +671,29 @@ export class Renderer {
     }
   }
 
-  private lookDefs: (TowerDef | undefined)[] = [];
+  /** Große Ziele unter Dauerfeuer flackern, statt durchgehend weiß zu bleiben: kurz weiß, dann Pause. */
+  private blitzSeit = new Map<number, number>();
+  private darfBlitzen(id: number, now: number, gross: boolean): boolean {
+    if (!gross) return true;
+    const t = now - (this.blitzSeit.get(id) ?? -9);
+    if (t < 0.05) return true;
+    if (t < 0.3) return false;
+    if (this.blitzSeit.size > 60) this.blitzSeit.clear();
+    this.blitzSeit.set(id, now);
+    return true;
+  }
+  private lookDefs = new Map<number, TowerDef | undefined>();
   /** Turm-Definition zu einer Geschoss-Optik (Turmnummer, Helden ab 101). */
   private lookDef(look: number): TowerDef | undefined {
-    if (!(look in this.lookDefs)) this.lookDefs[look] = this.c.tower.get((look > 100 ? "H" : "T") + String(look % 100).padStart(2, "0"));
-    return this.lookDefs[look];
+    if (!this.lookDefs.has(look)) this.lookDefs.set(look, this.c.tower.get(schussTeile(look).id));
+    return this.lookDefs.get(look);
   }
 
   private drawZones(c: Ctx, snap: Snapshot, now: number): void {
     for (let i = 0; i < snap.znN; i++) {
       const o = i * ZN_STRIDE;
       const id = snap.zn[o], kind = snap.zn[o + 1], x = snap.zn[o + 2] * CELL, y = snap.zn[o + 3] * CELL, r = snap.zn[o + 4] * CELL, rest = snap.zn[o + 5];
+      if (FigurenFeld.istHaufen(kind)) { this.figuren.haufen(c, snap, o, now); continue; }
       const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
       const col = kind === ZK.mine ? ART_COLOR[art] || "#FFB703" : ZONE_COLOR[kind] || ART_COLOR[art] || "#8BD450";
       const fade = kind === ZK.mine ? 1 : Math.min(1, rest * 4);
@@ -812,7 +840,7 @@ export class Renderer {
       y = yCable + 18 + L.size * 0.9 + Math.sin(now * 2.2 + id) * 1.5;
       gondolaBasket(c, x, yCable, y, L.size, this.map.def, true);
     }
-    const flash = (f & EF.flash) !== 0;
+    const flash = (f & EF.flash) !== 0 && this.darfBlitzen(snap.en[o], now, !!this.zgeo[u]);
     const hidden = (f & EF.hidden) !== 0;
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
     const maxHp = this.hpOf[u];
@@ -1018,7 +1046,10 @@ export class Renderer {
     const pose: TowerPose = { t: now, aim, shotAge: stun > 0 ? 9 : shotAge, levels: t.levels, scaleX: sx, scaleY: sy, happy, blinkSeed: a ? a.seed : t.id,
       winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 };
     if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
-    else drawTower(c, def, R, pose);
+    else if (hatFigur(def.id)) {
+      if (t.target !== "tauchen") turmboden(c, def.platzierung === "wasser", R, now);
+      if (this.figuren.turm(c, t, def, R, now, this.bildDt, aim, pose.shotAge, pose.blinkSeed ?? 0, sx, sy)) drawPips(c, R * 0.98, R * 0.34, R * 0.1, t.levels);
+    } else drawTower(c, def, R, pose);
     c.restore();
     if (stun > 0) {
       for (let i = 0; i < 3; i++) {

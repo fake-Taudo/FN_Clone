@@ -4,7 +4,7 @@ import { CODE_CHARS, HOLD_SECONDS, normalizeCode, isRoomCode } from "@sim/net/pr
 import { cleanName, isBlockedName } from "@sim/net/names";
 import { originAllowed } from "../packages/server/src/server";
 import { Bot, testServer, until } from "./netbot";
-import { goodSpots } from "./helpers";
+import { content, goodSpots } from "./helpers";
 
 type TS = Awaited<ReturnType<typeof testServer>>;
 let ts: TS | null = null;
@@ -142,7 +142,7 @@ describe("Koop-Server: Partie", () => {
     expect(guest.results.get(s3)!.ok).toBe(true);
     await until(() => host.dec.m.towers.size === 1 && host.dec.m.hud!.players[0].kerne === 750, () => t.step());
     expect(host.dec.m.towers.get(g.towers[0].id)!.owner).toBe("p2");
-    expect(g.player("p2")!.kerne).toBe(650 - 220 - 100);
+    expect(g.player("p2")!.kerne).toBe(650 - content.tower.get("T01")!.kosten - 100);
     // Gast darf weder pausieren noch beschleunigen
     guest.send({ t: "pause", on: true });
     guest.send({ t: "speed", n: 3 });

@@ -3,14 +3,15 @@ import type { Rng } from "./rng";
 import type { ModId } from "./balance";
 import type { UnitDef } from "./content";
 import type { TowerStats, Levels } from "./towerStats";
-import type { DamageType, TowerDef } from "./types";
+import type { DamageType, EffectDef, TowerDef } from "./types";
+import { turmFaehigkeit } from "./helden";
 
-export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut";
+export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut" | "tauchen";
 export const TARGET_MODES: TargetMode[] = ["erster", "letzter", "staerkster", "naechster"];
 export const MINE_MODES: TargetMode[] = ["vorn", "nah", "verstreut"];
 export const TARGET_NAME: Record<TargetMode, string> = {
   erster: "Erster", letzter: "Letzter", staerkster: "Stärkster", naechster: "Nächster", manuell: "Manuell",
-  vorn: "Weit vorn", nah: "Nah am Turm", verstreut: "Verstreut",
+  vorn: "Weit vorn", nah: "Nah am Turm", verstreut: "Verstreut", tauchen: "Untergetaucht",
 };
 
 export class Enemy {
@@ -208,17 +209,23 @@ export class Projectile {
   noStatus = false;
   /** Feuerwerk: Zahl der Funken (Mini-Explosionen) beim Einschlag. */
   funken = 0;
+  /** Riesenkugel: hat sich schon geteilt. Bruchteil des ursprünglichen Durchschlags, ab dem sie es tut. */
+  geteilt = false; teiltBei = 0;
+  /** Riesenkugel: Restweg, bei dem sie spätestens das erste Mal zerfällt. */
+  teiltWeg = 0;
 
   reset(): void {
     this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
     this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
-    this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0;
+    this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
   }
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10 } as const;
+/** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
+export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
 /** Liegengebliebene Fläche: Pfütze, Wolke, Feuer, Mine … */
 export class Zone {
@@ -246,7 +253,12 @@ export class Zone {
   dist = 0;
   /** Freier Zeitgeber (Pilze). */
   aux = 0;
-  reset(): void { this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
+  /** Nagelhaufen: übrige Nägel, Anfangszahl, schon Getroffene, Runden, die er noch überdauert, zählt zur Höchstzahl. */
+  naegel = 0; naegelMax = 0;
+  hits: number[] = [];
+  runden = 0;
+  zaehlt = true;
+  reset(): void { this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
 }
 
 export class Drone {
@@ -368,6 +380,18 @@ export class Tower {
   buffKerne = 0;
   buffSell = 0;
   buffPrice = 0;
+  /** Anteil, um den Abklingzeiten kürzer sind. */
+  buffCd = 0;
+  /** Vorübergehend verwandelt (Fanclub): Restzeit, Gestalt (1 Superaffe, 2 Plasmaaffe) und Werte. */
+  formT = 0;
+  form = 0;
+  formEffekte: EffectDef[] | null = null;
+  formStats: TowerStats | null = null;
+  /** Sonnentempel: geopferter Wert je Gruppe (Primär, Militär, Zauberer, Unterstützung). */
+  opfer: [number, number, number, number] | null = null;
+  /** Schwarzes Loch: Restzeit und Abklingzeit. */
+  lochT = 0;
+  lochCd = 0;
   /** Laufende Schwächung durch Boss-Effekte (Hitze-Aura): Faktor auf die Rate. */
   debuffRate = 1;
   /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
@@ -387,7 +411,7 @@ export class Tower {
   abilityGift = false;
   /** Stufe eines Helden (1 bis 10); bei Türmen ohne Bedeutung. */
   get heldStufe(): number { return this.levels.A + 1; }
-  get abilityUnlocked(): boolean { if (this.def.held) return this.heldStufe >= this.def.held.faehigkeiten[0].ab; return this.abilityGift || this.levels.A >= 4 || this.levels.B >= 4 || this.levels.C >= 4; }
+  get abilityUnlocked(): boolean { if (this.def.held) return this.heldStufe >= this.def.held.faehigkeiten[0].ab; return this.abilityGift || turmFaehigkeit(this.def, this.levels) !== null; }
   get mainPath(): "A" | "B" | "C" | null {
     if (this.levels.A > 2) return "A";
     if (this.levels.B > 2) return "B";
@@ -396,7 +420,7 @@ export class Tower {
   }
   get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
   /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
-  get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.stats; }
+  get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.formStats ?? this.stats; }
   get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul; }
   get detects(): boolean { return this.s.erkennung || this.buffDetect || this.mapDetect; }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }

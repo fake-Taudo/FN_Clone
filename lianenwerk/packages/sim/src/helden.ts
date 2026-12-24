@@ -4,7 +4,7 @@ import { round5 } from "./balance";
 import type { Tower } from "./entities";
 import type { Game } from "./game";
 import { computeStats } from "./towerStats";
-import type { AbilityDef, HeldenRegeln, HeldFaehigkeit, ModeDef } from "./types";
+import type { HeldenRegeln, HeldFaehigkeit, ModeDef, PathId, PfadFaehigkeit, TowerDef } from "./types";
 
 export const heldMax = (r: HeldenRegeln): number => r.stufenXp.length + 1;
 
@@ -36,13 +36,21 @@ export function heldVon(g: { towers: readonly Tower[] }, spieler: string): Tower
   return null;
 }
 
-/** Fähigkeit `nr` (0 oder 1) in der Fassung für diese Stufe; Türme haben nur die eine. */
-export function faehigkeitVon(t: Tower, nr: number): AbilityDef | HeldFaehigkeit {
-  const f = t.def.held?.faehigkeiten[nr];
-  if (!f) return t.def.aktiv;
+/** Fähigkeit, die ein Turm mit diesen Stufen hat: im passenden Pfad die höchste erreichte. */
+export function turmFaehigkeit(def: TowerDef, l: Record<PathId, number>): PfadFaehigkeit | null {
+  let best: PfadFaehigkeit | null = null;
+  for (const f of def.faehigkeiten) if ((f.pfad ? l[f.pfad] : Math.max(l.A, l.B, l.C)) >= f.ab && (!best || f.ab > best.ab)) best = f;
+  return best;
+}
+
+/** Fähigkeit `nr` (0 oder 1) in der Fassung für diese Stufe; Türme haben höchstens eine. */
+export function faehigkeitVon(t: Tower, nr: number): PfadFaehigkeit | HeldFaehigkeit | null {
+  if (!t.def.held) return nr ? null : (turmFaehigkeit(t.def, t.levels) ?? (t.abilityGift ? (t.def.faehigkeiten[0] ?? null) : null));
+  const f = t.def.held.faehigkeiten[nr];
+  if (!f) return null;
   return f.verstaerkt && t.heldStufe >= f.verstaerkt.ab ? { ...f, wirkung: { ...f.wirkung, ...f.verstaerkt.wirkung } } : f;
 }
-export const faehigkeitFrei = (t: Tower, nr: number): boolean => (t.def.held ? t.heldStufe >= (t.def.held.faehigkeiten[nr]?.ab ?? 99) : nr === 0 && t.abilityUnlocked);
+export const faehigkeitFrei = (t: Tower, nr: number): boolean => (t.def.held ? t.heldStufe >= (t.def.held.faehigkeiten[nr]?.ab ?? 99) : faehigkeitVon(t, nr) !== null);
 
 /** Setzt XP und passt Stufe und Werte an. Jede neue Stufe meldet sich einzeln. */
 export function setzeHeldXp(g: Game, t: Tower, xp: number, still = false): void {

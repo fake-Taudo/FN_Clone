@@ -244,10 +244,10 @@ export class Effects {
     }
   }
 
-  puff(x: number, y: number, color = "#DDE3EE"): void {
+  puff(x: number, y: number, color = "#DDE3EE", size = 18): void {
     const p = this.spawn(PK.Puff, x, y);
     if (!p) return;
-    p.size = 18; p.life = 0.5; p.color = color;
+    p.size = size; p.life = 0.5; p.color = color;
   }
 
   confetti(x: number, y: number, color: string, n = 14): void {

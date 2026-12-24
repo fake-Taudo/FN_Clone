@@ -63,12 +63,12 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   // Upgrades, 5/2/0-Regel, Zielmodus
   await waehle(page, gesetzt);
   k = await kerne(page);
-  await kaufe(page, "A");
+  await kaufe(page, "B");
   ok((await kerne(page)) < k, `Upgrade gekauft (${k} → ${await kerne(page)} Bananen)`);
-  await kaufe(page, "ABB");
+  await kaufe(page, "BAA"); // Pfad B trägt beim Wurfpfeilaffen die Fähigkeit
   ok(/Nur zwei Pfade/.test(await text('.tp-path[data-p="C"]')), "Regel: dritter Pfad gesperrt („Nur zwei Pfade aufrüstbar“)");
-  await kaufe(page, "A");
-  ok(/Nur ein Pfad/.test(await text('.tp-path[data-p="B"]')), "Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)");
+  await kaufe(page, "B");
+  ok(/Nur ein Pfad/.test(await text('.tp-path[data-p="A"]')), "Regel: zweiter Pfad endet bei Stufe 2 („Nur ein Pfad über Stufe 2“)");
   k = await kerne(page);
   await page.locator('.tp-path[data-p="C"] .tp-up').evaluate((e) => e.click()); await warte(250);
   ok((await kerne(page)) === k, "gesperrtes Upgrade kostet nichts");
@@ -76,7 +76,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   const z0 = await ziel();
   await page.locator(await page.locator(".tp-targets.eng").count() ? ".tp-targets.eng button >> nth=1" : ".tp-tgt:not(.on)").first().click(); await warte(350);
   ok((await ziel()) !== z0, `Zielmodus gewechselt (${z0} → ${await ziel()})`);
-  await kaufe(page, "A"); await warte(500);
+  await kaufe(page, "B"); await warte(500);
   const abil = await page.locator(".abil").count();
   ok(abil > 0, "Stufe 4 schaltet die Fähigkeit frei");
   await panelZu();

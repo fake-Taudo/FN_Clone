@@ -1,4 +1,5 @@
-// Große Affen-Illustrationen (Panel, Upgrade-Baum, Menüknöpfe, Spielfeld). T01, T02, T05, Held 1 und Ranka stehen hier,
+// Große Affen-Illustrationen (Panel, Upgrade-Baum, Menüknöpfe, Spielfeld). T02, T05, Held 1 und Ranka stehen hier,
+// umgestellte Türme aus beweglichen Teilen in figuren/,
 // alle weiteren Türme in affenTuerme.ts, die Helden 2 und 3 in affenHelden.ts. Ausgebaute Affen bekommen Ausrüstung dazu.
 import { type Miene, HAUT, fuss, hand, kopf, rumpf, schwanz, stirnbrille } from "./affenbau";
 import type { PathId, TowerDef } from "@sim/types";
@@ -6,16 +7,15 @@ import { KONTUR, KONTUR_KALT, bild, dunkler, glanz, glied, heller, kreis, platte
 import { HELDENFIGUREN, HELDENKOEPFE } from "./affenHelden";
 import { TURMFIGUREN, TURMKOEPFE, mitWucht } from "./affenTuerme";
 import { symbolInhalt } from "./symbole";
+import { FIGUREN_NEU, figurSvg } from "./figuren";
+import { kopf as neuerKopf } from "./figuren/bau";
 import { zacken } from "./symboleUpgrades";
 
 // ---------- Köpfe (auch einzeln für runde Knöpfe) ----------
 
 const koepfe: Record<string, () => string> = {
   ...TURMKOEPFE, ...HELDENKOEPFE,
-  T01: () => {
-    const f = "#B0642C";
-    return kopf({ fell: f, miene: "entschlossen", iris: "#4FA33A", dreh: -5, vorn: stirnbrille("#5FE0C4", "#2D9A50") });
-  },
+  T01: () => neuerKopf({ miene: "grimmig", dreh: -4 }),
   T02: () => {
     const f = "#9A5B34", lila = "#8E4FC4", dorn = "#C58BF2";
     const stachel = (x: number, y: number, w: number, dreh: number, farbe = dorn, l = 58) => `<g transform="translate(${x} ${y}) rotate(${dreh})">` + teil(`M${-w} 0Q${-w * 0.5} ${-l * 0.5} 0 ${-l}Q${w * 0.5} ${-l * 0.5} ${w} 0Z`, farbe, { s: 4, h: 3, k: 6, innen: `<path d="M${-w} 0L0-14L${w} 0Z" fill="${dunkler(farbe, 0.45)}"/>` }) + `</g>`;
@@ -46,25 +46,6 @@ function rankaKopf(miene: Miene): string {
 }
 /** Kopf um (0,0), etwa 190 breit. */
 export const affenKopf = (id: string): string => koepfe[id]();
-
-/** T01 Schleuder-Späher: spannt eine große Astgabel-Schleuder. */
-function spaeher(): string {
-  const f = "#B0642C", weste = "#35B25C";
-  const holz = "#C98743";
-  const gabel = teil("M262 246L268 196C252 186 244 166 247 142Q256 134 264 142C263 160 270 170 281 172C292 170 298 160 299 144Q308 136 315 145C315 170 305 188 290 197L283 248Q271 256 262 246Z", holz, { s: 5, h: 3, innen: `<path d="M273 240l5-42M255 150q2 22 18 32M306 152q-3 20-17 30" fill="none" stroke="${dunkler(holz)}" stroke-width="3.500"/>` });
-  const band = (d: string) => `<path d="${d}" fill="none" stroke="${KONTUR}" stroke-width="13"/><path d="${d}" fill="none" stroke="#E2503C" stroke-width="5.500"/>`;
-  return schwanz("M118 282C78 300 34 288 32 248C30 220 58 212 64 232", f, "0 18 9 15 9 15 9 15 9 15 9 400")
-    + band("M304 150L132 216")
-    + glied("M176 226C200 236 226 232 258 222", f, 20)
-    + glied("M128 286C114 300 104 306 98 318", f, 24) + fuss(94, 322, 4) + glied("M176 286C190 298 198 304 204 314", f, 24) + fuss(206, 319, -4)
-    + rumpf(f, `<path d="M90 190H134Q126 250 132 310H90ZM214 190H178Q188 250 180 310H214Z" fill="${weste}"/><path d="M90 190H112Q104 250 110 310H90Z" fill="${dunkler(weste)}"/><path d="M134 196Q126 250 132 306M178 196Q188 250 180 306" fill="none" stroke="${KONTUR}" stroke-width="5"/><path d="M96 278Q150 292 206 276" fill="none" stroke="${KONTUR}" stroke-width="19"/><path d="M96 278Q150 292 206 276" fill="none" stroke="#7B4A22" stroke-width="9"/>`)
-    + teil(platte(166, 266, 34, 30, 8), "#C07A3A", { s: 4, h: 2, k: 5.5, innen: `<path d="M164 278h40" stroke="${KONTUR}" stroke-width="4.500"/>` }) + `<circle cx="183" cy="279" r="4" fill="#FFD75A" stroke="${KONTUR}" stroke-width="3"/>`
-    + gabel + hand(268, 222, -86, HAUT)
-    + `<g transform="translate(158 122)">` + koepfe.T01() + `</g>`
-    + band("M256 148L130 212")
-    + glied("M118 228C92 236 84 220 108 212", f, 20)
-    + teil(kreis(140, 210, 13), "#9AA7B8", { s: 4, h: 3, k: 5, kontur: KONTUR_KALT }) + hand(120, 212, -8);
-}
 
 /** T02 Dornenwerfer: Helm aus Dornenranken, ein Fächer Dornen zwischen den Fingern. */
 function dornenwerfer(): string {
@@ -133,9 +114,9 @@ export const rankaJubel = (): string => bild("-22 -62 348 396", `<g class="ranka
 /** Niederlage: Hand am Herzen, sanfter Blick. */
 export const rankaTrost = (): string => bild("8 -12 300 352", glied("M124 228C92 238 84 262 104 276", RANKA_FELL, 21) + hand(110, 278, 14, HAUT, -1) + rankaRumpf() + rankaHaupt("trost", ` class="ranka-kopf"`) + glied("M182 230C222 246 214 274 170 250", RANKA_FELL, 20) + hand(160, 244, 200));
 
-const FIGUREN: Record<string, () => string> = { ...TURMFIGUREN, ...HELDENFIGUREN, T01: spaeher, T02: dornenwerfer, T05: funkeningenieur, H01: heldLoewe, ranka };
+const FIGUREN: Record<string, () => string> = { ...TURMFIGUREN, ...HELDENFIGUREN, T02: dornenwerfer, T05: funkeningenieur, H01: heldLoewe, ranka };
 /** Gibt es zu diesem Turm oder Helden eine Illustration? */
-export const hatAffenbild = (id: string): boolean => id in FIGUREN;
+export const hatAffenbild = (id: string): boolean => id in FIGUREN_NEU || id in FIGUREN;
 
 /** Ausbau eines Turms: Stufe je Pfad und Symbol des zuletzt gekauften Upgrades je Pfad. */
 export interface Ausbau { A: number; B: number; C: number; icons: Partial<Record<"A" | "B" | "C", string>> }
@@ -158,6 +139,8 @@ function schulter(x: number, y: number, seite: 1 | -1, farbe: string, stufe: num
 const glorie = (farbe: string): string => `<path d="${zacken(156, 178, 176, 138, 18)}" fill="${farbe}" opacity=".42"/><path d="${zacken(156, 178, 150, 120, 18)}" fill="#FFF3B0" opacity=".5"/>`;
 
 function figurMit(id: string, a?: Ausbau): string {
+  // Umgestellte Türme bringen ihr Aussehen je Ausbau selbst mit
+  if (id in FIGUREN_NEU) return figurSvg(FIGUREN_NEU[id](a ?? { A: 0, B: 0, C: 0 }));
   const f = FIGUREN[id];
   if (!a) return f();
   const m = Math.max(a.A, a.B, a.C), farbe = PFADFARBE[a.A === m ? "A" : a.B === m ? "B" : "C"];
@@ -175,4 +158,4 @@ export const affenbild = (id: string, a?: Ausbau): string => bild("-12 -22 356 3
 /** Schlüssel für Zwischenspeicher. */
 export const ausbauKey = (id: string, a?: Ausbau): string => (a && a.A + a.B + a.C ? `affe:${id}:${a.A}${a.B}${a.C}` : `affe:${id}`);
 /** Brustbild für runde Menüknöpfe. */
-export const affenbrust = (id: string): string => bild("40 0 240 240", FIGUREN[id]());
+export const affenbrust = (id: string): string => bild("40 0 240 240", figurMit(id));

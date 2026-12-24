@@ -777,3 +777,27 @@ Außerdem:
 - **Alles eigene Zeichnungen.** Die Vorlagen gaben Aufbau und Stimmung vor, Figuren, Münze, Schrift und Luftschiff sind aus Lianenwerk.
 - **Balance-Messwerte bleiben gültig.** Die Prüfsummen von Turmkraft und Plantage lassen die Gruppe jetzt weg. Vor dem Umstellen geprüft: Mit der alten Kategorie ergibt sich genau die gespeicherte Summe, und 432 nachgemessene Ausbaustände aller 27 Kampftürme stimmen exakt überein.
 - **Freigegeben und veröffentlicht am 2026-12-23,** ohne Änderungen am Entwurf.
+
+## 2026-12-24 · Neue Türme: 27 Affen nach Liste und Videos
+
+Auftrag: Alle bisherigen Türme durch die 27 aus der Liste ersetzen, Stil sehr nah an den Videos, aber eigene Zeichnungen, dazu Schussanimationen. Antworten auf die Rückfragen:
+
+- **Namen wie im Video** für Türme und Upgrades. Die Erklärtexte sind eigene.
+- **Wirkung wie im Original, Zahlen angepasst** an unsere Ballons, Runden und Bananen.
+- **Helden und Ranka bleiben,** nur kleine Anpassungen an den neuen Strich.
+- **Auf dem Feld von vorne,** mit beweglichen Armen, Waffen und Rohren. Waffen zielen auf den Ballon.
+- **Hubschrauberpilot:** Verfolgen lässt sich von Anfang an einstellen. **Pfeilschussschütze:** Das Ziel wird fest gesetzt, nur der untere Pfad kann auf selbstständiges Zielen umgestellt werden. **Mörseraffe:** Das Ziel wird immer gesetzt, über einen Knopf „Ziel festlegen“ und eine rote Zielmarke.
+- **Ab Stufe 3 deutlich neues Aussehen** je Pfad, Stufe 1 und 2 ändern Kleinigkeiten.
+- **Paragons** kommen vorerst nicht.
+- **Ablauf:** zuerst Wurfpfeilaffe, Affen-U-Boot, Superaffe und Nagelfabrik komplett, dann Freigabe, dann die übrigen 23. Veröffentlicht wird erst nach Freigabe.
+
+So ist es gebaut (gilt auch für die übrigen 23):
+
+- **Figuren aus beweglichen Teilen** (`kunst/figuren/`): Eine Figur ist eine Liste von Teilen mit Drehpunkt und einer Bewegungsfunktion. Dieselbe Zeichnung steht auf Karten, im Panel und auf dem Feld. Auf dem Feld wird jedes Teil einmal gemalt und danach nur noch gedreht (`kunst/feldfigur.ts`), darum kostet die Bewegung kaum Rechenzeit.
+- **Geschosse** haben je Pfad und Stufe ein eigenes Bild (`figuren/schuesse.ts`). Die Optik-Kennzahl im Zustandsbild (`sim/optik.ts`) sagt, welches. Sie starten sichtbar an Hand oder Rohr und gehen auf den ersten 1,5 Zellen in die gerechnete Flugbahn über; an der Rechnung selbst ändert das nichts.
+- **Fähigkeiten gehören zum Pfad** (`faehigkeiten` mit `pfad` und `ab`). Ein Turm kann mehrere haben, die Fähigkeitenleiste zeigt je Art einen Knopf.
+- **Zahlen:** Wurfpfeilaffe 200 Bananen, Reichweite 4,1, 1,6 Würfe je Sekunde. Geprüft mit dem Neuling-Test: Ein frisches Profil gewinnt M01 Leicht und Mittel, M02 Leicht und M03 Leicht (je 2 Durchgänge). Der große Balance-Lauf über alle Karten und Modi folgt, wenn alle 27 stehen.
+- **Vergleich mit dem alten Stand:** `tests/bananen/regression.ts` und der Abschnitt `git` von `check-ui` vergleichen mit den alten Türmen und schlagen darum zu Recht an. Mit den alten Turmdaten rechnet die neue Simulation bitgleich (geprüft in einer Kopie). Die Vergleichsbasis wird einmal neu gesetzt, wenn alle 27 Türme fertig sind.
+- **Sonnentempel** fragt vor dem Kauf nach und zeigt, welche Türme er opfert. Die Gruppe der Opfer bestimmt seine Zusatzkräfte.
+- **Große Ziele flackern** unter Dauerfeuer, statt durchgehend weiß zu bleiben (der Superaffe trifft über 20-mal je Sekunde).
+- **Originalitätsprüfung:** Turm- und Upgrade-Namen sind auf Wunsch die aus dem Video. Die Prüfung erlaubt sie nur in `towers.json` und `abilities.json`, alle anderen Texte bleiben eigene.

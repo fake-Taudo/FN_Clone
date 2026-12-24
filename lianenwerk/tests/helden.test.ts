@@ -107,9 +107,9 @@ describe("Helden", () => {
       expect(t.abilityCd2).toBeCloseTo(b.abklingzeit - 4, 1);
       const s = makeSnapshot(g, -1);
       expect(s.tw[7]).toBeCloseTo(t.abilityCd2, 3);
-      const vor = JSON.stringify(faehigkeitVon(t, 1).wirkung);
+      const vor = JSON.stringify(faehigkeitVon(t, 1)!.wirkung);
       setzeHeldXp(g, t, heldXpBis(R, heldMax(R)));
-      expect(JSON.stringify(faehigkeitVon(t, 1).wirkung)).not.toBe(vor);
+      expect(JSON.stringify(faehigkeitVon(t, 1)!.wirkung)).not.toBe(vor);
     }
   });
 

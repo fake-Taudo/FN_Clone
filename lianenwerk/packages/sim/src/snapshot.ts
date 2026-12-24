@@ -6,6 +6,7 @@ import { DAMAGE_TYPES, type PathId } from "./types";
 import type { RoundPreview } from "./waves";
 import { targetModesFor } from "./towerAI";
 import { abilityCooldown, abilityDuration, needsPoint } from "./abilities";
+import { opferStufe } from "./besonderes";
 import { heldMax, heldStufenPreis, heldXpBis } from "./helden";
 import { speedOf } from "./enemyAI";
 import { farmWerte } from "./plantage";
@@ -71,6 +72,10 @@ export interface TowerView {
   /** Nur Helden: Stufe, XP im Schritt zur nächsten Stufe und Preis für den Sofortkauf (null auf der höchsten Stufe). */
   held?: HeldView;
   targetModes: TargetMode[];
+  /** Verwandelt (Fanclub): 1 Superaffe, 2 Plasmaaffe. */
+  form?: number;
+  /** Sonnentempel: Stufen der Opfergaben (Primär, Militär, Zauberer, Unterstützung). */
+  opfer?: number[];
   /** Manueller Zielpunkt (nur im Modus „manuell“). */
   aimAt: [number, number] | null;
   counters: { schaden: number; huellen: number; kerne: number };
@@ -187,7 +192,7 @@ export function towerViews(g: Game): TowerView[] {
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
-      counters: { ...t.counters }, ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
+      counters: { ...t.counters }, ...(t.form ? { form: t.form } : {}), ...(t.opfer ? { opfer: t.opfer.map(opferStufe) } : {}), ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
     };
   });
 }
@@ -195,7 +200,7 @@ export function towerViews(g: Game): TowerView[] {
 /** Wirkradius auf andere Türme bzw. Rostlinge (Unterstützer, Turm-Buffs wie Zentralserver). */
 function auraOf(t: Tower): number {
   const s = t.s;
-  if (s.buff && Object.keys(s.buff).length) return Number(s.buff.radius ?? (s.auraRadius || t.range));
+  if (s.buff && Object.keys(s.buff).length) { const r = Number(s.buff.radius ?? (s.auraRadius || t.range)); return r >= 900 ? 0 : r; }
   if (s.feld && Object.keys(s.feld).length) return Number(s.feld.radius ?? (s.auraRadius || t.range));
   return t.isSupport ? s.auraRadius || t.range : 0;
 }
@@ -319,7 +324,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     if (!z.alive) continue;
     const o = zN * ZN_STRIDE;
     zn[o] = z.id; zn[o + 1] = z.kind; zn[o + 2] = z.x; zn[o + 3] = z.y; zn[o + 4] = z.r;
-    zn[o + 5] = z.mine ? (z.armed > 0 ? 1 : 0) : Math.max(0, Math.min(1, z.t / Math.max(0.01, z.dur)));
+    zn[o + 5] = z.naegelMax ? z.naegel / z.naegelMax : z.mine ? (z.armed > 0 ? 1 : 0) : Math.max(0, Math.min(1, z.t / Math.max(0.01, z.dur)));
     zn[o + 6] = DAMAGE_TYPES.indexOf(z.art);
     zN++;
   }

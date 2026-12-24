@@ -8,6 +8,8 @@ import type { Content, UnitDef } from "./content";
 import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, type Pickup, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
+import { OPFER_GRUPPEN, haufenRundenende, setzeWerte, stepForm, turmWerte, verschluckt } from "./besonderes";
+import { SCHUSS, schussOptik } from "./optik";
 import { TEXTS, fehler } from "./texts";
 import { faehigkeitFrei, faehigkeitVon, heldenRundenende, heldStufenPreis, heldVon, heldXpBis, setzeHeldXp } from "./helden";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
@@ -26,7 +28,6 @@ export function towerRecord(t: Tower, verkauft: boolean): TowerRecord {
 }
 
 /** Nummer der Geschoss-Optik: Türme 1 bis 28, Helden ab 101. */
-export const schussOptik = (id: string): number => (Number(id.slice(1)) || 0) + (id[0] === "H" ? 100 : 0);
 
 export const DT = 1 / 60;
 export const TICKS_PER_SECOND = 60;
@@ -74,6 +75,10 @@ export type Command =
   /** Geldsack der Bank antippen; id = Plantage. */
   | { c: "collectBankSack"; p: string; id: number };
 
+/** Gehört dieser Turm zu den Opfergaben, wenn `t` zum Sonnentempel wird? */
+export const imOpferkreis = (t: { id: number; x: number; y: number; owner: string }, o: { id: number; x: number; y: number; owner: string; def: { held?: unknown } }, kreis: number): boolean =>
+  o.id !== t.id && o.owner === t.owner && !o.def.held && Math.hypot(o.x - t.x, o.y - t.y) <= kreis;
+
 export type CommandResult = { ok: true; id?: number } | { ok: false; grund: string; text: string };
 
 export type GameEvent =
@@ -114,6 +119,16 @@ export type GameEvent =
   | { k: "upgrade"; tower: number; path: PathId; stufe: number }
   | { k: "sell"; tower: number; typ: string; x: number; y: number; kerne: number; owner: string }
   | { k: "ability"; tower: number; name: string; x: number; y: number; nr?: number }
+  /** Verwandelt (Fanclub): 1 Superaffe, 2 Plasmaaffe, 0 wieder der Alte. */
+  | { k: "form"; tower: number; form: number }
+  /** Der Sonnentempel hat einen Turm geopfert (`tower` ist der Tempel). */
+  | { k: "opfer"; tower: number; typ: string; x: number; y: number }
+  /** Schwarzes Loch am Herzbaum. */
+  | { k: "loch"; tower: number; x: number; y: number; dauer: number }
+  /** Turm hat den Ort gewechselt. */
+  | { k: "wechsel"; tower: number; x: number; y: number; x2: number; y2: number }
+  /** Nagelhaufen `id` fliegt vom Turm auf den Weg. */
+  | { k: "haufen"; tower: number; id: number; x: number; y: number }
   /** Held ist aufgestiegen. */
   | { k: "heldStufe"; tower: number; stufe: number }
   | { k: "clearStart"; obstacle: string }
@@ -345,7 +360,7 @@ export class Game {
         if (def.held && p.heldXp) {
           // Wieder aufgestellt: gleiche Stufe, die Fähigkeiten laden erst auf
           setzeHeldXp(this, t, p.heldXp, true);
-          t.abilityCd = faehigkeitVon(t, 0).abklingzeit; t.abilityCd2 = faehigkeitVon(t, 1).abklingzeit;
+          t.abilityCd = faehigkeitVon(t, 0)!.abklingzeit; t.abilityCd2 = faehigkeitVon(t, 1)!.abklingzeit;
         }
         this.towers.push(t);
         this.spend(p, price);
@@ -366,13 +381,13 @@ export class Game {
         const price = this.upgradeCost(t, cmd.path, stufe);
         if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         const hadAbility = t.abilityUnlocked;
+        const kreis = t.range;
         t.levels = { ...t.levels, [cmd.path]: stufe };
         t.invested += price;
-        t.stats = computeStats(t.def, t.levels);
-        if (t.abilityStats && t.abilityT > 0) {
-          const w = t.def.aktiv.wirkung;
-          t.abilityStats = computeStats(t.def, t.levels, (w.effekte as never) || []);
-        }
+        t.stats = turmWerte(t);
+        if (cmd.path === "A" && stufe >= 4 && t.stats.spezial.has("opfer")) this.opfere(t, kreis);
+        setzeWerte(t);
+        if (t.abilityStats && t.abilityT > 0) t.abilityStats = turmWerte(t, (faehigkeitVon(t, 0)?.wirkung.effekte as never) || []);
         if (!targetModesFor(t).includes(t.target)) t.target = targetModesFor(t)[0] || "erster";
         if (!hadAbility && t.abilityUnlocked) t.abilityCd = 0;
         farmUpgraded(this, t);
@@ -389,14 +404,10 @@ export class Game {
         const t = this.towers[i];
         if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
         const value = this.sellFor(t);
-        farmSold(this, t);
         if (t.def.held) p.heldXp = t.heldXp;
-        this.towers.splice(i, 1);
-        // eigene Minen verschwinden mit dem Turm
-        for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
+        this.entferne(t);
         p.kerne += value;
         this.stats.verkauft++;
-        this.stats.archiv.push(towerRecord(t, true));
         this.towersChanged();
         this.events.push({ k: "sell", tower: t.id, typ: t.def.id, x: t.x, y: t.y, kerne: value, owner: p.id });
         return { ok: true };
@@ -407,6 +418,7 @@ export class Game {
         if (t.owner !== p.id && !(t.shared && t.owner)) return fail("besitz", fehler("nichtDeinTurm"));
         if (!targetModesFor(t).includes(cmd.mode)) return fail("modus", fehler("zielmodus"));
         t.target = cmd.mode;
+        this.buffDirty = true;
         if (cmd.mode === "manuell" && Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) { t.aimX = cmd.x!; t.aimY = cmd.y!; }
         this.towerVersion++;
         return { ok: true };
@@ -416,11 +428,17 @@ export class Game {
         if (!t) return fail("turm", fehler("turmWeg"));
         if (t.owner !== p.id) return fail("besitz", fehler("faehigkeitBesitzer"));
         const nr = cmd.nr === 1 && t.def.held ? 1 : 0, f = faehigkeitVon(t, nr);
-        if (!faehigkeitFrei(t, nr)) return fail("gesperrt", fehler(t.def.held ? "heldGesperrt" : "faehigkeitGesperrt"));
+        if (!f || !faehigkeitFrei(t, nr)) return fail("gesperrt", fehler(t.def.held ? "heldGesperrt" : "faehigkeitGesperrt"));
         if ((nr ? t.abilityCd2 : t.abilityCd) > 0) return fail("abklingen", fehler("faehigkeitLaedt"));
         if (f.wirkung.nurInRunde && this.phase !== "kampf") return fail("phase", fehler("nurInRunde"));
         if (f.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
-        activate(this, t, cmd.x, cmd.y, nr);
+        if (f.wirkung.typ === "wechsel") {
+          const x = snap(cmd.x!), y = snap(cmd.y!);
+          if (Math.hypot(x - t.x, y - t.y) > Number(f.wirkung.radius ?? 6) + 0.3) return fail("ort", fehler("zuWeit"));
+          const grund = this.map.checkPlacement(t.def, x, y, this.towers.filter((o) => o !== t), this.removed);
+          if (grund) return fail(grund, TEXTS.platzieren.lang[grund]);
+          activate(this, t, x, y, nr);
+        } else activate(this, t, cmd.x, cmd.y, nr);
         this.stats.faehigkeiten++;
         return { ok: true };
       }
@@ -509,6 +527,24 @@ export class Game {
         if (t) leereSack(this, t, p.id);
         return { ok: true };
       }
+    }
+  }
+
+  /** Nimmt einen Turm vom Feld (Verkauf, Opfer). Seine Minen und Nägel verschwinden mit ihm. */
+  private entferne(t: Tower): void {
+    farmSold(this, t);
+    this.towers.splice(this.towers.indexOf(t), 1);
+    for (const z of this.zones) if (z.mine && z.tower === t.id) z.alive = false;
+    this.stats.archiv.push(towerRecord(t, true));
+  }
+
+  /** Sonnentempel: Alle eigenen Türme im Kreis (außer Helden) gehen in ihm auf; ihr Wert zählt je Gruppe. */
+  private opfere(t: Tower, kreis: number): void {
+    t.opfer ??= [0, 0, 0, 0];
+    for (const o of this.towers.filter((x) => imOpferkreis(t, x, kreis))) {
+      t.opfer[OPFER_GRUPPEN.indexOf(o.def.kategorie)] += o.invested;
+      this.entferne(o);
+      this.events.push({ k: "opfer", tower: t.id, typ: o.def.id, x: o.x, y: o.y });
     }
   }
 
@@ -629,8 +665,10 @@ export class Game {
       if (cl.t <= 0) { this.removed.add(cl.id); this.clearing.splice(i, 1); this.towerVersion++; this.events.push({ k: "cleared", obstacle: cl.id }); }
     }
     for (const t of this.towers) {
-      if (t.abilityCd > 0) t.abilityCd = Math.max(0, t.abilityCd - dt);
-      if (t.abilityCd2 > 0) t.abilityCd2 = Math.max(0, t.abilityCd2 - dt);
+      const cd = dt / (1 - t.buffCd);
+      if (t.abilityCd > 0) t.abilityCd = Math.max(0, t.abilityCd - cd);
+      if (t.abilityCd2 > 0) t.abilityCd2 = Math.max(0, t.abilityCd2 - cd);
+      stepForm(this, t, dt);
       if (t.abilityT > 0) {
         t.abilityT = Math.max(0, t.abilityT - dt);
         if (t.abilityT === 0) { t.abilityStats = null; this.buffDirty = true; this.towerVersion++; }
@@ -797,6 +835,7 @@ export class Game {
   }
 
   leak(e: Enemy): void {
+    if (verschluckt(this, e)) return;
     let dmg = e.totalHp;
     if (e.def.kind === "boss") dmg = Math.min(dmg, this.c.balance.durchbruchMax.boss);
     if (e.def.kind === "waechter") dmg = Math.min(dmg, this.c.balance.durchbruchMax.waechter);
@@ -827,6 +866,7 @@ export class Game {
     const healed = care > 0 ? this.heal(care) : 0;
     // liegende Flächen (außer Minen) verschwinden
     for (const z of this.zones) if (!z.mine) z.alive = false;
+    haufenRundenende(this);
     this.scheduled.length = 0;
     farmsRoundEnd(this, this.round >= this.mode.runden);
     heldenRundenende(this, this.round);
@@ -863,7 +903,7 @@ export class Game {
     const s = t.s;
     const p = this.newProjectile();
     p.kind = kind;
-    p.look = schussOptik(t.def.id);
+    p.look = schussOptik(t.def.id, t.levels, t.form ? (t.form === 2 ? SCHUSS.plasma : SCHUSS.super) : 0);
     p.x = (fromX ?? t.x) + Math.cos(angle) * (fromX === undefined ? 0.35 : 0.1);
     p.y = (fromY ?? t.y) + Math.sin(angle) * (fromX === undefined ? 0.35 : 0.1) - (fromX === undefined ? 0.15 : 0);
     p.speed = s.projektilTempo * t.buffSpeed;
@@ -883,6 +923,8 @@ export class Game {
     if (kind === PK.prallend) { p.bounces = Math.max(1, Math.round(s.sprunge)); p.pierce = 999; }
     const vt = s.spezial.get("volltreffer");
     if (vt) { p.crit = Number(vt.chance); p.critMult = Number(vt.faktor); }
+    const ks = s.spezial.get("kugelsplitter");
+    if (ks) { p.teiltBei = Math.ceil(p.pierce * Number(ks.bei ?? 0.5)); p.teiltWeg = p.life / 2; }
     const fd = s.spezial.get("flugdauer");
     if (fd && kind === PK.prallend) { p.maxAge = Number(fd.sekunden ?? 5); p.bounces = 999; p.life = 99; }
     return p;
@@ -893,7 +935,7 @@ export class Game {
     const s = t.s;
     const p = this.newProjectile();
     p.kind = PK.wurf;
-    p.look = schussOptik(t.def.id);
+    p.look = schussOptik(t.def.id, t.levels);
     p.sx = p.x = t.x; p.sy = p.y = t.y - 0.2;
     p.tx = tx; p.ty = ty;
     const d = Math.hypot(tx - t.x, ty - t.y);

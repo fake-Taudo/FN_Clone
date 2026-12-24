@@ -8,13 +8,13 @@ import { buildContent, type Content } from "@sim/content";
 import { ALL_MAPS } from "@sim/maps";
 import { Game, type GameOptions } from "@sim/game";
 import type { Enemy, Tower } from "@sim/entities";
-import type { AttackDef, BalanceFile, BananenFile, EffectDef, EnemiesFile, MapDef, ModesFile, PathId, TowerDef, TowersFile } from "@sim/types";
+import type { AttackDef, BalanceFile, BananenFile, EffectDef, EnemiesFile, MapDef, ModesFile, PathId, PfadFaehigkeit, TowerDef, TowersFile } from "@sim/types";
 import type { ModId } from "@sim/balance";
 
 const T01 = (towers as unknown as TowersFile).tuerme[0];
 
 /** Test-Turm auf Basis von T01 mit eigenem Angriff und optionalen Upgrade-Effekten je Stufe. */
-export function fixtureTower(id: string, angriff: Partial<AttackDef>, o: { reichweite?: number; pfadEffekte?: Partial<Record<"A" | "B" | "C", EffectDef[][]>>; aktiv?: Partial<TowerDef["aktiv"]>; platzierung?: "land" | "wasser" } = {}): TowerDef {
+export function fixtureTower(id: string, angriff: Partial<AttackDef>, o: { reichweite?: number; pfadEffekte?: Partial<Record<"A" | "B" | "C", EffectDef[][]>>; aktiv?: Partial<PfadFaehigkeit>; platzierung?: "land" | "wasser" } = {}): TowerDef {
   const t: TowerDef = JSON.parse(JSON.stringify(T01));
   t.id = id;
   t.name = "Test " + id;
@@ -25,7 +25,7 @@ export function fixtureTower(id: string, angriff: Partial<AttackDef>, o: { reich
     const list = o.pfadEffekte?.[p];
     t.pfade[p] = t.pfade[p].map((u, i) => ({ ...u, id: `${id}${p}${i + 1}`, effekte: list && list[i] ? list[i] : [{ stat: "schaden", modus: "add", wert: 0 }] }));
   }
-  if (o.aktiv) t.aktiv = { ...t.aktiv, ...o.aktiv, id: id + "_aktiv" } as TowerDef["aktiv"];
+  t.faehigkeiten = [{ id: id + "_aktiv", ab: 4, name: "Test", text: "Test.", icon: "stern", dauer: 8, abklingzeit: 45, wirkung: { typ: "statsWaehrend", effekte: [{ stat: "rate", modus: "mul", wert: 3 }] }, ...o.aktiv }];
   return t;
 }
 

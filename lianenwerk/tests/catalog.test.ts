@@ -8,18 +8,15 @@ import { readFileSync } from "node:fs";
 interface Entry { kosten: number; reichweite: number | "global" | null; pfadFaktor: Record<"A" | "B" | "C", number>; angriff?: { schaden?: number; art?: string; rate?: number } }
 
 const KATALOG: Record<string, Entry> = {
-  T01: { kosten: 220, reichweite: 4.2, pfadFaktor: { A: 1, B: 0.9, C: 1.1 }, angriff: { schaden: 1, art: "stich", rate: 1.4 } },
   T02: { kosten: 300, reichweite: 2.6, pfadFaktor: { A: 1, B: 1, C: 1.2 }, angriff: { schaden: 1, art: "stich", rate: 0.8 } },
   T03: { kosten: 380, reichweite: 1.8, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 1, art: "wucht" } },
   T04: { kosten: 520, reichweite: 3, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 2, art: "wucht", rate: 0.5 } },
   T05: { kosten: 350, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 1, art: "energie", rate: 1.1 } },
-  T06: { kosten: 700, reichweite: 5, pfadFaktor: { A: 1, B: 1.1, C: 1 } },
   T07: { kosten: 600, reichweite: 3.2, pfadFaktor: { A: 1, B: 1, C: 1.2 } },
   T08: { kosten: 650, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
   T09: { kosten: 480, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.8 } },
   T10: { kosten: 400, reichweite: 5.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T11: { kosten: 520, reichweite: 5.2, pfadFaktor: { A: 1, B: 1.1, C: 1 }, angriff: { schaden: 2, art: "explosion", rate: 0.7 } },
-  T12: { kosten: 360, reichweite: 4, pfadFaktor: { A: 1, B: 0.9, C: 1.1 } },
   T13: { kosten: 900, reichweite: "global", pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 5, art: "explosion", rate: 0.35 } },
   T14: { kosten: 560, reichweite: 4.8, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.6 } },
   T15: { kosten: 340, reichweite: 3.2, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
@@ -34,22 +31,23 @@ const KATALOG: Record<string, Entry> = {
   T24: { kosten: 750, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T25: { kosten: 520, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T26: { kosten: 380, reichweite: 4.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 2, art: "stich", rate: 0.8 } },
-  T27: { kosten: 600, reichweite: 5.5, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 4, art: "explosion", rate: 0.6 } },
   // Teil 3 (Gesamtprompt Kapitel 3): Bananenplantage
   T28: { kosten: 1000, reichweite: 1.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 0, rate: 0 } },
 };
 
 /** Bewusste Abweichungen vom Katalog (Schlüssel „Turm.Feld“), jeweils mit Eintrag in DECISIONS.md. */
-const AUSNAHMEN: Record<string, { wert: number; decisions: string }> = {
-  "T01.rate": { wert: 1.6, decisions: "T01 Feuerrate 1,6 statt 1,4" },
-};
+const AUSNAHMEN: Record<string, { wert: number; decisions: string }> = {};
 
-const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.meta.url), "utf8")) as { tuerme: { id: string; kosten: number; reichweite: number; pfadFaktor: Record<string, number>; angriff?: Record<string, unknown> }[] }).tuerme;
+const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.meta.url), "utf8")) as { tuerme: { id: string; name: string; kosten: number; reichweite: number; pfadFaktor: Record<string, number>; angriff?: Record<string, unknown> }[] }).tuerme;
 const decisions = readFileSync(new URL("../DECISIONS.md", import.meta.url), "utf8");
 
+/** Türme nach der Liste und den Videos vom 24.12.2026; ihre Werte stehen nicht mehr im Katalog. */
+const NEU: Record<string, string> = { T01: "Wurfpfeilaffe", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot" };
+
 describe("Turmwerte nach Katalog (19.2)", () => {
-  it("alle 28 Türme des Katalogs sind in den Daten", () => {
-    expect(towers.map((t) => t.id).sort()).toEqual(Object.keys(KATALOG).sort());
+  it("alle übrigen Türme des Katalogs sind in den Daten, die neuen heißen wie in der Liste", () => {
+    expect(towers.map((t) => t.id).sort()).toEqual([...Object.keys(KATALOG), ...Object.keys(NEU)].sort());
+    for (const [id, name] of Object.entries(NEU)) expect(towers.find((t) => t.id === id)!.name).toBe(name);
   });
 
   it.each(Object.keys(KATALOG))("%s: Kosten, Reichweite, Pfadfaktoren und Grundangriff wie im Katalog", (id) => {

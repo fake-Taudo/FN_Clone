@@ -7,6 +7,8 @@ import type { TowerDef, PathId } from "@sim/types";
 import { PATH_COLOR } from "../tokens";
 import { ausbauVon } from "../kunst/affen";
 import { feldbild } from "../kunst/feldbild";
+import { hatFigur } from "../kunst/figuren";
+import { maleRuhend } from "./figurenFeld";
 
 export interface TowerPose {
   t: number;            // Zeit in s (Animation)
@@ -73,14 +75,27 @@ function muzzle(c: Ctx, x: number, y: number, S: number, def: TowerDef): void {
   c.closePath(); c.fill();
 }
 
+/** Schatten auf dem Boden, auf dem Wasser laufende Ringe. */
+export function turmboden(c: Ctx, wasser: boolean, r: number, t: number): void {
+  if (wasser) {
+    // Ringe auf dem Wasser, laufen langsam nach außen
+    for (let i = 0; i < 2; i++) { const k = (t * 0.35 + i * 0.5) % 1; c.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; c.lineWidth = 2.5; ellipse(c, 0, 0, r * (1.3 + k * 0.7), r * (0.46 + k * 0.26)); c.stroke(); }
+  } else { c.fillStyle = "rgba(24,40,16,.34)"; ellipse(c, 0, 0, r * 1.1, r * 0.38); c.fill(); }
+}
+
 /** Ganzer Turm am Ursprung (Fußpunkt). */
 export function drawTower(c: Ctx, def: TowerDef, r: number, pose: TowerPose): void {
   if (def.id === "T28") { drawPlantage(c, def.look, r, pose); return; }
   const wasser = def.platzierung === "wasser", b = r * 4.1;
-  if (wasser) {
-    // Ringe auf dem Wasser, laufen langsam nach außen
-    for (let i = 0; i < 2; i++) { const k = (pose.t * 0.35 + i * 0.5) % 1; c.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; c.lineWidth = 2.5; ellipse(c, 0, 0, r * (1.3 + k * 0.7), r * (0.46 + k * 0.26)); c.stroke(); }
-  } else { c.fillStyle = "rgba(24,40,16,.34)"; ellipse(c, 0, 0, r * 1.1, r * 0.38); c.fill(); }
+  if (hatFigur(def.id)) {
+    turmboden(c, wasser, r, pose.t);
+    c.save(); c.scale(pose.scaleX ?? 1, pose.scaleY ?? 1);
+    maleRuhend(c, def.id, pose.levels, r, pose.t, Math.cos(pose.aim) < -0.05);
+    c.restore();
+    if (!pose.ghost) drawPips(c, r * 0.98, r * 0.34, r * 0.1, pose.levels);
+    return;
+  }
+  turmboden(c, wasser, r, pose.t);
   const bild = feldbild(def.id, ausbauVon(def, pose.levels));
   if (bild) {
     const links = Math.cos(pose.aim) < -0.05, h = (b * bild.height) / bild.width;
@@ -139,10 +154,6 @@ export function drawShot(c: Ctx, def: TowerDef | undefined, kind: number, color:
       c.fillStyle = "rgba(255,236,160,0.35)"; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill();
       c.beginPath(); c.arc(0, 0, 6.4, 0.7, 5.6); c.quadraticCurveTo(-3.4, 0, 4.9, 4.1); c.closePath(); inkFill(c, "#FFE27A", 1.5);
       return;
-    case "T01":
-      c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(-10, -1, 7, 2);
-      ball(c, 0, 0, 3.8, "#B8C0CC", 1.6);
-      return;
     case "T02":
       c.beginPath(); c.moveTo(-8, -2); c.lineTo(7, 0); c.lineTo(-8, 2); c.closePath(); inkFill(c, L!.leitfarbe, 1.4);
       c.fillStyle = "#8BD450"; ellipse(c, -8, 0, 2.2, 1.4); c.fill();
@@ -196,12 +207,6 @@ export function drawShot(c: Ctx, def: TowerDef | undefined, kind: number, color:
       c.strokeStyle = alpha(L!.zweitfarbe, 0.8); c.lineWidth = 1.2; c.beginPath(); c.moveTo(-12, 0); c.quadraticCurveTo(-18, 4, -24, 2); c.stroke();
       stick(c, -12, 0, 6, 0, 1.6, "#B5793F");
       c.beginPath(); c.moveTo(5, -2.4); c.lineTo(11, 0); c.lineTo(5, 2.4); c.closePath(); inkFill(c, "#B8C0CC", 1.2);
-      return;
-    case "T27":
-      c.fillStyle = "rgba(255,255,255,0.6)";
-      for (let k = 0; k < 3; k++) { const q = (t * 3 + k / 3) % 1; ellipse(c, -10 - q * 10, Math.sin(k * 3 + t * 9) * 2, 1 + q, 1 + q); c.fill(); }
-      rrect(c, -9, -3.2, 17, 6.4, 3.2); inkFill(c, L!.zweitfarbe, 1.6);
-      c.fillStyle = L!.leitfarbe; c.fillRect(-4, -3, 2, 6);
       return;
     default:
       drawProjectileSprite(c, kind, kind === 2, color);

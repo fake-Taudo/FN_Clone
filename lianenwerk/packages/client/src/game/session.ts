@@ -3,11 +3,14 @@ import type { Content } from "@sim/content";
 import { FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
 import { hullHpOf, towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
-import type { Command, CommandResult, GameEvent } from "@sim/game";
+import { imOpferkreis, type Command, type CommandResult, type GameEvent } from "@sim/game";
+import { computeStats } from "@sim/towerStats";
+import { gruppenKlasse } from "../ui/gruppen";
 import { EF, EN_STRIDE, TW_STRIDE, type PickupView, type Snapshot, type TowerView } from "@sim/snapshot";
 import { ERNTE } from "@sim/plantage";
 import { DT } from "@sim/game";
-import type { MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
+import type { AbilityDef, MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
+import { turmFaehigkeit } from "@sim/helden";
 import { WorkerLink, type SimLink } from "../simClient";
 import { NetLink } from "../net/netLink";
 import type { CoopClient, CoopState } from "../net/coopClient";
@@ -16,6 +19,7 @@ import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
 import { balloonChipUrl, towerIconUrl, turmFigur } from "../ui/sprites";
+import { hatFigur } from "../kunst/figuren";
 import { EnemyTip } from "../ui/enemyTip";
 import { CELL } from "../render/art";
 import { ART_COLOR } from "../render/effects";
@@ -243,6 +247,7 @@ export class GameSession implements SceneState {
     }, this.meinHeld());
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
+      fragtSelbst: (id, p) => this.opfergaben(id, p) !== null,
       sell: (id) => this.sell(id),
       target: (id, m) => this.setTarget(id, m),
       ability: (id, nr) => this.ability(id, nr),
@@ -350,6 +355,8 @@ export class GameSession implements SceneState {
   /** Nur mit ?perf=1: Zeichenzeit und Bilddauer je Frame (abwechselnd), für die Leistungsprüfung; `debugFrames` leert die Liste. */
   private zeichenMs: number[] = [];
   private readonly misst = perfRequested();
+  /** Nur mit ?debug=1: schickt einen Befehl im eigenen Namen, die Simulation prüft ihn wie jeden anderen. */
+  debugBefehl(b: Omit<Command, "p"> & { p?: string }): Promise<unknown> { return this.link.send({ ...b, p: this.me } as Command); }
   debugFrames(): number[] { return this.zeichenMs.splice(0); }
 
   private loop = (ts: number) => {
@@ -545,9 +552,31 @@ export class GameSession implements SceneState {
       case "zoneGone": fx.puff(ev.x * CELL, ev.y * CELL - 4, "#C9B79C"); break;
       case "shot": {
         const t = old.get(ev.tower) || this.towerById.get(ev.tower);
-        if (t) fx.flash(t.x * CELL + Math.cos(ev.angle) * t.r * CELL * 1.1, t.y * CELL - t.r * CELL * 1.25 + Math.sin(ev.angle) * t.r * CELL * 0.5, ev.angle, 11);
+        if (t && !hatFigur(t.typ)) fx.flash(t.x * CELL + Math.cos(ev.angle) * t.r * CELL * 1.1, t.y * CELL - t.r * CELL * 1.25 + Math.sin(ev.angle) * t.r * CELL * 0.5, ev.angle, 11);
         break;
       }
+      case "haufen": {
+        const t = this.towerById.get(ev.tower) || old.get(ev.tower);
+        if (t) R.figuren.onWurf(ev.id, t.x, t.y, now);
+        break;
+      }
+      case "form": {
+        const t = this.towerById.get(ev.tower) || old.get(ev.tower);
+        R.figuren.onForm(ev.tower, ev.form, now);
+        if (t) { fx.ring(t.x * CELL, t.y * CELL - 20, ev.form === 2 ? "#FF5CF0" : "#4F9BFF", 60, 0.4, 7); fx.sparks(t.x * CELL, t.y * CELL - 30, 8, ev.form === 2 ? "#FF9BF6" : "#FFE27A", 0, 0, 200); }
+        break;
+      }
+      case "opfer": {
+        // Der geopferte Turm löst sich in Licht auf, das zum Tempel fliegt
+        const t = this.towerById.get(ev.tower) || old.get(ev.tower);
+        fx.ring(ev.x * CELL, ev.y * CELL - 16, "#FFC02E", 70, 0.6, 8);
+        if (t) { const dx = t.x - ev.x, dy = t.y - ev.y, l = Math.hypot(dx, dy) || 1; fx.sparks(ev.x * CELL, ev.y * CELL - 24, 14, "#FFE27A", dx / l, dy / l, 420); fx.ring(t.x * CELL, t.y * CELL - 30, "#FFE27A", 150, 0.8, 10); }
+        break;
+      }
+      case "loch": R.figuren.onLoch(ev.x, ev.y, ev.dauer, now); R.shake(4, 0.5); break;
+      case "wechsel":
+        for (const [x, y] of [[ev.x, ev.y], [ev.x2, ev.y2]]) { fx.ring(x * CELL, y * CELL - 14, "#8E4BFF", 95, 0.5, 9); fx.smoke(x * CELL, y * CELL - 18, 9); fx.sparks(x * CELL, y * CELL - 24, 10, "#C77BFF", 0, 0, 240); }
+        break;
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
         if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; haptik("setzen"); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
@@ -578,7 +607,7 @@ export class GameSession implements SceneState {
         if (t?.owner === this.me) {
           this.tut?.signal("ability");
           haptik("faehigkeit");
-          const taste = this.abilBar.querySelector<HTMLElement>(`.abil[data-typ="${t.typ}:${ev.nr ?? 0}"]`);
+          const taste = this.abilBar.querySelector<HTMLElement>(`.abil[data-typ="${this.faehigkeitKey(t, ev.nr ?? 0)}"]`);
           if (taste) neuStarten(taste, "blitz");
         }
         break;
@@ -707,34 +736,34 @@ export class GameSession implements SceneState {
     // Ghost bei Kerne-Änderung neu bewerten
     if (this.ghost) this.updateGhost(this.ghost.x, this.ghost.y);
     // Fähigkeiten-Leiste: ein Knopf je Turmart (eigene Türme mit freigeschalteter Fähigkeit)
-    const groups = new Map<string, { typ: string; nr: number; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
+    const groups = new Map<string, { typ: string; nr: number; k: string; ids: number[]; ready: number[]; cd: number; max: number; act: boolean }>();
     for (const t of this.towers) {
       if (!t.abilityUnlocked || t.owner !== this.me) continue;
       const o = this.twOffset(t.id);
       // Helden haben zwei Fähigkeiten und damit zwei Knöpfe
       const zweite = t.held && this.c.tower.get(t.typ)?.held?.faehigkeiten[1];
       for (const nr of zweite && t.held!.stufe >= zweite.ab ? [0, 1] : [0]) {
-        const cd = o >= 0 ? s.tw[o + (nr ? 7 : 3)] : 0, act = o >= 0 && !nr ? s.tw[o + 4] : 0, k = t.typ + ":" + nr;
+        const cd = o >= 0 ? s.tw[o + (nr ? 7 : 3)] : 0, act = o >= 0 && !nr ? s.tw[o + 4] : 0, k = this.faehigkeitKey(t, nr);
         let g = groups.get(k);
-        if (!g) { g = { typ: t.typ, nr, ids: [], ready: [], cd: Infinity, max: 1, act: false }; groups.set(k, g); }
+        if (!g) { g = { typ: t.typ, nr, k, ids: [], ready: [], cd: Infinity, max: 1, act: false }; groups.set(k, g); }
         g.ids.push(t.id);
         if (cd <= 0) g.ready.push(t.id);
         if (cd < g.cd) { g.cd = cd; g.max = Math.max(1, nr && zweite ? zweite.abklingzeit : t.abilityMax); }
         if (act > 0) g.act = true;
       }
     }
-    const order = [...groups.values()].sort((a, b) => this.c.towers.findIndex((d) => d.id === a.typ) - this.c.towers.findIndex((d) => d.id === b.typ) || a.nr - b.nr);
+    const order = [...groups.values()].sort((a, b) => this.c.towers.findIndex((d) => d.id === a.typ) - this.c.towers.findIndex((d) => d.id === b.typ) || a.nr - b.nr || a.k.localeCompare(b.k));
     this.abilGroups = order;
-    const key = order.map((g) => g.typ + ":" + g.nr + ":" + g.ids.length).join(",");
+    const key = order.map((g) => g.k + ":" + g.ids.length).join(",");
     if (key !== this.abilKey) {
       this.abilKey = key;
       this.abilBar.innerHTML = "";
       order.forEach((g, i) => {
-        const def = this.c.tower.get(g.typ)!, kann = def.held?.faehigkeiten[g.nr] ?? def.aktiv;
+        const def = this.c.tower.get(g.typ)!, kann = this.faehigkeitVon(g.ids[0], g.nr)!;
         const hk = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
         const cv = turmFigur(def);
         const b = button("abil", `<i class="ab-ring"></i><b class="ab-rest"></b><span class="ab-art">${icon(kann.icon || "faehigkeit")}</span>${hk}<em class="ab-n"></em>`, () => this.abilityGroup(i), `${kann.name} – ${def.name}${i < 9 ? ` (${i + 1})` : ""}`);
-        b.dataset.typ = g.typ + ":" + g.nr;
+        b.dataset.typ = g.k;
         b.classList.toggle("held", !!def.held);
         b.prepend(cv);
         this.abilBar.append(b);
@@ -746,8 +775,8 @@ export class GameSession implements SceneState {
       b.style.setProperty("--k", String(g.ready.length ? 0 : g.cd / g.max));
       // Glockenton, wenn eine Fähigkeit nach dem Abklingen wieder bereit ist (Kapitel 8)
       const bereit = g.ready.length > 0;
-      if (bereit && this.abilWartet.delete(g.typ + ":" + g.nr)) audio.play("ui_bereit");
-      else if (!bereit) this.abilWartet.add(g.typ + ":" + g.nr);
+      if (bereit && this.abilWartet.delete(g.k)) audio.play("ui_bereit");
+      else if (!bereit) this.abilWartet.add(g.k);
       b.classList.toggle("ready", bereit);
       b.classList.toggle("running", g.act);
       const n = b.querySelector(".ab-n") as HTMLElement;
@@ -1138,7 +1167,30 @@ export class GameSession implements SceneState {
     }
   }
 
-  private upgrade(id: number, p: PathId): void { this.send({ c: "upgrade", p: this.me, id, path: p }); }
+  private upgrade(id: number, p: PathId): void {
+    const gaben = this.opfergaben(id, p), t = this.towerById.get(id);
+    const kaufe = () => void this.send({ c: "upgrade", p: this.me, id, path: p });
+    if (!gaben || !t || !this.snap || this.kerne < (t.next[p]?.price ?? 0)) { kaufe(); return; }
+    // Der Tempel verschlingt alle eigenen Türme im Kreis: vorher zeigen, welche das sind
+    const O = TEXTS.ui.opfer, name = this.c.tower.get(t.typ)!.pfade[p][t.levels[p]].name;
+    const inhalt = h("div", { class: "opfer" }, h("p", { text: gaben.length ? fill(gaben.length === 1 ? O.einer : O.viele, { n: gaben.length }) : O.keiner }));
+    if (gaben.length) {
+      const reihe = h("div", { class: "opfer-reihe" });
+      for (const o of gaben.slice(0, 14)) { const d = this.c.tower.get(o.typ)!; reihe.append(h("span", { class: gruppenKlasse(d), attrs: { title: d.name } }, turmFigur(d, o.levels))); }
+      if (gaben.length > 14) reihe.append(h("b", { text: `+${gaben.length - 14}` }));
+      inhalt.append(reihe, h("p", { class: "opfer-klein", text: O.wozu }));
+    }
+    const zu = () => this.ov.closeModal();
+    this.ov.menu(name, inhalt, [{ label: gaben.length ? O.ja : O.jaOhne, cls: "primary", on: () => { zu(); kaufe(); } }, { label: O.nein, on: zu }], "opfer-karte", zu);
+  }
+
+  /** Eigene Türme, die dieser Kauf opfern würde; null, wenn das Upgrade nichts opfert. */
+  private opfergaben(id: number, p: PathId): TowerView[] | null {
+    const t = this.towerById.get(id), def = t && this.c.tower.get(t.typ);
+    if (!t || !def || p !== "A" || t.levels.A < 3 || !computeStats(def, { ...t.levels, A: t.levels.A + 1 }).spezial.has("opfer")) return null;
+    const mit = (v: TowerView) => ({ id: v.id, x: v.x, y: v.y, owner: v.owner, def: this.c.tower.get(v.typ)! });
+    return this.towers.filter((o) => imOpferkreis(mit(t), mit(o), t.range));
+  }
   private sell(id: number): void { this.send({ c: "sell", p: this.me, id }); this.deselect(); }
   /** Knopf der Fähigkeiten-Leiste: löst den nächsten bereiten Turm dieser Art aus. */
   private abilityGroup(i: number): void {
@@ -1155,10 +1207,22 @@ export class GameSession implements SceneState {
     return this.c.tower.get(alt?.typ ?? profile.held) ?? null;
   }
 
+  /** Fähigkeit eines stehenden Turms oder Helden. */
+  private faehigkeitVon(id: number, nr: number): AbilityDef | null {
+    const t = this.towerById.get(id), def = t && this.c.tower.get(t.typ);
+    return !def ? null : def.held ? (def.held.faehigkeiten[nr] ?? null) : (turmFaehigkeit(def, t.levels) ?? def.faehigkeiten[0] ?? null);
+  }
+
+  /** Gleiche Fähigkeiten teilen sich einen Knopf; ein Turm kann je Pfad eine andere haben. */
+  private faehigkeitKey(t: TowerView, nr: number): string {
+    const def = this.c.tower.get(t.typ);
+    return def && !def.held && def.faehigkeiten.length > 1 ? `${t.typ}:${nr}:${(turmFaehigkeit(def, t.levels) ?? def.faehigkeiten[0]).id}` : `${t.typ}:${nr}`;
+  }
+
   private ability(id: number, nr = 0): void {
     const t = this.towerById.get(id);
     if (this.coop && t && t.owner !== this.me) { this.ov.toast(fehler("faehigkeitBesitzer")); return; }
-    const kann = t && (this.c.tower.get(t.typ)?.held?.faehigkeiten[nr] ?? this.c.tower.get(t.typ)?.aktiv);
+    const kann = this.faehigkeitVon(id, nr);
     if (t && kann && (t.held ? !!kann.zielpunkt : t.abilityPoint)) {
       const w = kann.wirkung as { radius?: number; streuung?: number };
       this.startAim(id, "ability", Number(w.radius ?? w.streuung ?? 1.2), fill(TP.zielpunkt, { name: kann.name }), nr);

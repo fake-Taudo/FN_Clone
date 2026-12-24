@@ -61,21 +61,21 @@ function baum(o: TurmseiteWerte, a: TurmseiteAktionen): HTMLElement {
   for (const p of PATHS) {
     const reihe = h("div", { class: "wt-stufen" });
     def.pfade[p].forEach((u, i) => {
-      const stufe = i + 1, an = vorschau[p] === stufe;
+      const stufe = i + 1, an = vorschau[p] === stufe, funke = def.faehigkeiten.find((f) => f.ab === stufe && (!f.pfad || f.pfad === p));
       const preis = fmtInt(upgradePrice(c, def, p, stufe, mittel));
       const taste = h("button", {
         class: `wb-up wt-up${an ? " on" : ""}${stufe === 5 ? " fuenf" : ""}`,
         attrs: { type: "button", "aria-pressed": String(an), "data-stufe": String(stufe), "aria-label": fill(TEXTS.ui.waehrung.upgradeAria, { pfad: def.pfadNamen[p], stufe, name: u.name, text: u.text, n: preis }) },
       },
         h("span", { class: "wt-feld" }, h("span", { html: icon(u.icon) }), h("i", { class: "wt-nr", text: String(stufe), attrs: { "aria-hidden": "true" } }),
-          stufe === 4 ? h("span", { class: "wt-funke", html: icon("funke"), title: fill(W.traegtFaehigkeit, { name: def.aktiv.name }) }) : null),
+          funke ? h("span", { class: "wt-funke", html: icon("funke"), title: fill(W.traegtFaehigkeit, { name: funke.name }) }) : null),
         h("span", { class: "wt-name", text: u.name, attrs: { lang: "de" } }));
       const zeige = (anker: HTMLElement) => {
         const vor: Levels = { A: 0, B: 0, C: 0, [p]: i }, nach: Levels = { A: 0, B: 0, C: 0, [p]: stufe };
         const diff = statDiff(def, vor, nach);
         const inhalt = blasenText(u.name, diff.length ? upgradeBaseText(u.text) : u.text, diff, icon(u.icon));
         inhalt.unshift(h("small", { class: "bs-stufe", text: fill(TEXTS.ui.panel.stufe, { pfad: p, n: stufe }) }));
-        if (stufe === 4) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") }, h("span", { text: fill(W.traegtFaehigkeit, { name: def.aktiv.name }) })));
+        if (funke) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") }, h("span", { text: fill(W.traegtFaehigkeit, { name: funke.name }) })));
         inhalt.push(h("p", { class: "bs-preis", html: icon("banane") }, h("b", { text: preis }), h("span", { text: W.imModusMittel })));
         a.blase.zeige(anker.querySelector(".wt-feld")!.getBoundingClientRect(), window.innerHeight > 520 ? "oben" : "links", inhalt);
       };
@@ -110,7 +110,7 @@ function regelKasten(): HTMLElement {
 export function turmSeite(o: TurmseiteWerte, a: TurmseiteAktionen): HTMLElement[] {
   const { c, def, mittel, vorschau } = o;
   const p = PATHS.find((x) => vorschau[x] > 0);
-  const ab = def.aktiv;
+  const mitPfad = def.faehigkeiten.some((f) => f.pfad);
   const werte = turmWerte(c, def, mittel, vorschau);
   return [
     h("p", { class: "wt-band" }, h("span", { text: def.beschreibung }), h("small", { text: def.rolle })),
@@ -119,11 +119,11 @@ export function turmSeite(o: TurmseiteWerte, a: TurmseiteAktionen): HTMLElement[
         h("div", { class: "wt-bild " + gruppenKlasse(def) }, h("img", { class: "wb-pic", attrs: { src: towerIconUrl(def, vorschau), alt: def.name, draggable: "false" } })),
         h("h4", { class: "wb-sub wt-werte-kopf", text: p ? fill(W.werteMit, { name: def.pfade[p][vorschau[p] - 1].name }) : W.werteGrund }),
         h("div", { class: "wt-werte" }, ...werte.map(([ic, l, v]) => h("span", { class: "wt-wert" + (v.length > 11 ? " breit" : "") }, h("span", { html: icon(ic) }), h("small", { text: l }), h("b", { text: v })))),
-        h("section", { class: "wt-faehigkeit" },
+        ...def.faehigkeiten.map((ab) => h("section", { class: "wt-faehigkeit" },
           h("h4", { html: icon("funke") }, h("span", { text: ab.name })),
           h("p", { text: ab.text }),
           h("div", { class: "wt-chips" }, ab.dauer > 0 ? chip(fill(W.wirkt, { s: num(ab.dauer) })) : null, chip(fill(W.abklingzeit, { s: num(ab.abklingzeit) }))),
-          h("small", { text: W.faehigkeitAb }))),
+          h("small", { text: mitPfad ? fill(W.faehigkeitPfad, { pfad: def.pfadNamen[ab.pfad!], n: ab.ab }) : W.faehigkeitAb })))),
       h("section", { class: "wt-rechts" },
         h("h4", { class: "wb-sub", text: W.upgrades }), baum(o, a),
         h("p", { class: "wb-hint", text: W.upgradesHinweis }), regelKasten())),

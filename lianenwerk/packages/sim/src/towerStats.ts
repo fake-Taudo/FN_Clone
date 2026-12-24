@@ -76,6 +76,9 @@ export const KNOWN_SPEZIAL = [
   "lenkung", "zusatzPuls", "zoneOptik",
   // Teil 3: Bananenplantage
   "plantage", "bank", "markt",
+  // Neue Türme: Eigenheiten der 27 Affen
+  "zweitwaffe", "zweitziel", "spionage", "tauchen", "praeventiv", "luftdetonation", "kugelsplitter", "opfer", "schwarzesLoch",
+  "haufen", "rundenstart", "autoSturm",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
@@ -83,6 +86,7 @@ export const KNOWN_FLAGS = [
 ];
 export const KNOWN_ABILITY_EFFECTS = [
   "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen", "grossesErnten",
+  "verwandeln", "erstschlag", "wechsel", "nagelsturm", "vernichtung",
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
@@ -93,6 +97,7 @@ export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf", "preis",
   "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
+  "abklingzeit",
 ];
 export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal"];
 
@@ -242,7 +247,7 @@ const W = TEXTS.werte;
 /** Werte, die als Anteil (0,3 = 30 %) gespeichert sind. */
 const PCT_PARAM = new Set(["staerke", "chance", "bonus", "anteil", "rabatt", "schadenPct", "fliegerStaerke", "bossMax", "langsamStaerke", "bossFaktor", "bossDauer", "tempo", "rate"]);
 const SEC_PARAM = new Set(["dauer", "intervall", "sekunden", "verzoegerung", "abstand", "langsamDauer", "fliegerDauer", "nach", "zerfall", "zerfallBoss", "sperre", "rueckwaerts", "rueckwaertsBoss", "bruchNach", "haltbar", "abholung"]);
-const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis"]);
+const PCT_BUFF = new Set(["rate", "reichweite", "projektilTempo", "schadenPct", "betaeubung", "kerne", "verkauf", "preis", "abklingzeit"]);
 const PCT_STAT = new Set<StatKey>(["kerneBonus"]);
 const SEC_STAT = new Set<StatKey>(["zoneDauer", "zoneIntervall"]);
 /** Reihenfolge, in der eine neue Wirkung zusammengefasst wird (die zwei wichtigsten Werte). */
@@ -253,7 +258,7 @@ const pctTxt = (x: number, sign = false) => {
   const v = Math.round(x * 100);
   return fill(W.prozent, { n: (sign && v > 0 ? "+" : "") + (v < 0 ? "−" + Math.abs(v) : String(v)) });
 };
-const secTxt = (x: number) => fill(W.sekunden, { n: num(x) });
+const secTxt = (x: number) => fill(W.sekunden, { n: x >= 99 && x < 999 ? String(Math.round(x)) : num(x) });
 const dmgName = (a: unknown) => (typeof a === "string" ? (DMG_LABEL[a] ?? a) : String(a));
 const DMG_LABEL: Record<string, string> = { stich: "Stich", wucht: "Wucht", energie: "Energie", hitze: "Hitze", frost: "Frost", saeure: "Säure", explosion: "Explosion", natur: "Natur" };
 const label = (tab: Record<string, string>, k: string) => tab[k] ?? k;

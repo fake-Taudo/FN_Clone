@@ -4,6 +4,7 @@
 // Version 2 (Teil 3) enthält zusätzlich liegende Bananen und je Plantage Timer, Zufallsstand, Geldsack und Zähler.
 import { canUpgradePath } from "./balance";
 import type { Content } from "./content";
+import { setzeWerte } from "./besonderes";
 import { Tower, type TargetMode } from "./entities";
 import { Game, type GameOptions } from "./game";
 import { FOOTPRINT } from "./map";
@@ -32,10 +33,16 @@ export interface SaveTower {
   farm?: SaveFarm;
   /** Nur Helden: XP dieser Partie und Abklingzeit der zweiten Fähigkeit. */
   held?: { xp: number; cd2: number };
+  /** Sonnentempel: geopferter Wert je Gruppe. */
+  opfer?: [number, number, number, number];
+  /** Abklingzeit des Schwarzen Lochs. */
+  loch?: number;
 }
 
 export interface SaveMine {
   tower: number; x: number; y: number; r: number; damage: number; art: DamageType; armed: number; path: string; dist: number; drift: number; t: number;
+  /** Nagelhaufen: Art, übrige Nägel, Anfangszahl, Runden, die er noch hält. */
+  haufen?: [number, number, number, number];
 }
 
 export interface SaveState {
@@ -85,8 +92,10 @@ export function captureState(g: Game): SaveState | null {
       ...(t.abilityGift ? { gift: true as const } : {}),
       ...(t.farm ? { farm: { ...t.farm, rng: t.farm.rng.state } } : {}),
       ...(t.def.held ? { held: { xp: t.heldXp, cd2: Math.round(t.abilityCd2 * 100) / 100 } } : {}),
+      ...(t.opfer ? { opfer: [...t.opfer] as [number, number, number, number] } : {}),
+      ...(t.lochCd > 0 ? { loch: Math.round(t.lochCd) } : {}),
     })),
-    mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t })),
+    mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t, ...(z.naegelMax ? { haufen: [z.kind, z.naegel, z.naegelMax, z.runden] as [number, number, number, number] } : {}) })),
     fxT: g.fx.t,
     branch: [...g.branchCounter.entries()],
     nextTowerId: g.nextTowerId,
@@ -166,6 +175,8 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
       setzeHeldXp(g, t, num(st.held?.xp) ? Math.max(0, Math.floor(st.held.xp)) : 0, true);
       t.abilityCd2 = num(st.held?.cd2) ? Math.max(0, st.held.cd2) : 0;
     }
+    if (Array.isArray(st.opfer) && st.opfer.length === 4 && st.opfer.every(num)) { t.opfer = st.opfer.map((n) => Math.max(0, n)) as [number, number, number, number]; setzeWerte(t); }
+    if (num(st.loch)) t.lochCd = Math.max(0, st.loch);
     applyMapBonus(g, t);
     initFarm(g, t);
     if (t.farm && st.farm) {
@@ -188,6 +199,10 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     z.dist = num(m.dist) ? m.dist : 0;
     z.drift = num(m.drift) ? m.drift : 0;
     z.t = num(m.t) ? m.t : 0;
+    if (Array.isArray(m.haufen) && m.haufen.every(num)) {
+      [z.kind, z.naegel, z.naegelMax, z.runden] = m.haufen;
+      z.zaehlt = true;
+    }
     t.mines++;
   }
   g.fx.t = num(s.fxT) ? Math.max(0, s.fxT) : 0;

@@ -32,6 +32,13 @@ const FREMD = [
   "dungeon defenders", "infinitode", "mindustry", "sanctum",
 ];
 
+/**
+ * Namen der Türme und Upgrades gibt seit dem 24.12.2026 der Auftrag vor („Alle Namen wie im Video“, DECISIONS.md).
+ * Erlaubt sind sie nur in den Turmdaten; Ballons, Karten, Helden und alle übrigen Texte bleiben eigene.
+ */
+const TURMNAMEN = ["Wurfpfeilaffe", "Superaffe", "Anti-Bloon", "MOAB-SCHREDDER", "Affen-U-Boot", "Nagelfabrik"];
+const TURMDATEN = ["data/towers.json", "data/abilities.json"];
+
 function norm(s: string): string {
   return s.toLowerCase().replace(/[‐-―_\s]+/g, " ");
 }
@@ -61,7 +68,7 @@ describe("Originalität (1.3)", () => {
     expect(all.length).toBeGreaterThan(3000);
     const hits: string[] = [];
     for (const [where, text] of all) {
-      const t = ` ${norm(text)} `;
+      const t = ` ${norm(TURMDATEN.some((d) => where.startsWith(d)) ? TURMNAMEN.reduce((x, n) => x.replaceAll(n, "Turm"), text) : text)} `;
       for (const w of FREMD) {
         const n = norm(w);
         // kurze Eigennamen nur als ganzes Wort, längere auch als Wortteil

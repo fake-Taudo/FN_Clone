@@ -16,6 +16,8 @@ function midGame(map = "M01", rounds = 6) {
   g.command({ c: "upgrade", p: "p1", id: g.towers[0].id, path: "A" });
   g.command({ c: "upgrade", p: "p1", id: g.towers[0].id, path: "A" });
   g.command({ c: "upgrade", p: "p1", id: g.towers[0].id, path: "A" });
+  // Langlebige Nägel: Ihre Haufen bleiben über das Rundenende hinaus liegen
+  for (let i = 0; i < 3; i++) expect(g.command({ c: "upgrade", p: "p1", id: g.towers[3].id, path: "C" }).ok).toBe(true);
   g.command({ c: "target", p: "p1", id: g.towers[1].id, mode: "staerkster" });
   const o = g.map.def.hindernisse[0];
   g.command({ c: "clear", p: "p1", obstacle: o.id });
@@ -91,7 +93,7 @@ describe("Partiebericht (16.3)", () => {
     expect(rep.ergebnis).toBe("laufend");
     expect(rep.geschafft).toBe(3);
     expect(rep.stats.gebaut).toEqual({ T01: 3, T12: 1 });
-    expect(rep.stats.upgrades).toBe(3);
+    expect(rep.stats.upgrades).toBe(6);
     expect(rep.stats.verkauft).toBe(1);
     expect(rep.stats.hindernisse).toBe(1);
     expect(rep.tuerme).toHaveLength(4);

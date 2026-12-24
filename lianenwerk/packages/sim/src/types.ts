@@ -284,13 +284,18 @@ export interface AbilityDef {
   id: string;
   name: string;
   text: string;
-  beschreibungsPfad: PathId;
   dauer: number;
   abklingzeit: number;
   zielpunkt?: boolean;
   icon?: string;
   sound?: string;
   wirkung: { typ: string; [k: string]: unknown };
+}
+
+export interface PfadFaehigkeit extends AbilityDef {
+  /** Fehlt bei Türmen mit nur einer Fähigkeit: Dann zählt jeder Pfad. */
+  pfad?: PathId;
+  ab: number;
 }
 
 export interface TowerDef {
@@ -312,7 +317,8 @@ export interface TowerDef {
   pfadFaktor: Record<PathId, number>;
   pfadNamen: Record<PathId, string>;
   pfade: Record<PathId, UpgradeDef[]>;
-  aktiv: AbilityDef;
+  /** Aktive Fähigkeiten: frei ab Stufe `ab` ihres Pfads, die höchste erreichte gilt. Leer bei Helden (dort in `held`). */
+  faehigkeiten: PfadFaehigkeit[];
   /** Nur Helden: Stufen und beide Fähigkeiten. `pfade.A` enthält dann die Stufen 2 bis 10, B und C sind leer. */
   held?: HeldInfo;
   look: { leitfarbe: string; zweitfarbe: string; fell: string; accessoire: string; silhouette: string };
@@ -325,14 +331,14 @@ export interface TowersFile { tuerme: TowerDef[] }
 // ---------- Helden ----------
 
 /** Fähigkeit eines Helden: frei ab Stufe `ab`, auf Wunsch später verstärkt. */
-export interface HeldFaehigkeit extends Omit<AbilityDef, "beschreibungsPfad"> {
+export interface HeldFaehigkeit extends AbilityDef {
   ab: number;
   icon: string;
   verstaerkt?: { ab: number; text: string; wirkung: Record<string, unknown> };
 }
 export interface HeldInfo { titel: string; faehigkeiten: HeldFaehigkeit[] }
 
-export interface HeldRoh extends Omit<TowerDef, "pfade" | "pfadFaktor" | "pfadNamen" | "aktiv" | "held" | "maxProSpieler" | "upgradeKostenBasis">, HeldInfo {
+export interface HeldRoh extends Omit<TowerDef, "pfade" | "pfadFaktor" | "pfadNamen" | "faehigkeiten" | "held" | "maxProSpieler" | "upgradeKostenBasis">, HeldInfo {
   stufen: { name: string; text: string; icon: string; effekte: EffectDef[] }[];
 }
 export interface HeldenRegeln {

@@ -71,6 +71,12 @@ export const EVENT_SCHEMA: { [K in Kind]: [string, F][] } = {
   sack: [["tower", "u"], ...XY, ["n", "u"], ["owner", "s"]],
   bank: [["tower", "u"], ...XY, ["n", "u"], ["auto", "u"], ["owner", "s"], ["by", "s"]],
   heldStufe: [["tower", "u"], ["stufe", "u"]],
+  // Neue Türme
+  form: [["tower", "u"], ["form", "u"]],
+  opfer: [["tower", "u"], ["typ", "T"], ...XY],
+  loch: [["tower", "u"], ...XY, ["dauer", "c"]],
+  wechsel: [["tower", "u"], ...XY, ["x2", "c"], ["y2", "c"]],
+  haufen: [["tower", "u"], ["id", ID], ...XY],
 };
 
 export const EVENT_KINDS = Object.keys(EVENT_SCHEMA) as Kind[];

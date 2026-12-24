@@ -4,7 +4,8 @@
 import type { UpgradeConfirm } from "../store/settings";
 import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
-import type { ModeDef, PathId, TowerDef } from "@sim/types";
+import type { ModeDef, PathId, PfadFaehigkeit, TowerDef } from "@sim/types";
+import { turmFaehigkeit } from "@sim/helden";
 import { ertragProRunde, farmWerte } from "@sim/plantage";
 import { farmRows, rundErtrag } from "./farmInfo";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
@@ -23,6 +24,8 @@ import { shapeSvg } from "./coopBar";
 
 export interface PanelActions {
   upgrade(id: number, path: PathId): void;
+  /** true: Dieser Kauf fragt mit einem eigenen Fenster nach (Sonnentempel). */
+  fragtSelbst?(id: number, path: PathId): boolean;
   sell(id: number): void;
   target(id: number, mode: TargetMode): void;
   /** nr 1: zweite Fähigkeit eines Helden. */
@@ -245,7 +248,7 @@ export class TowerPanel {
     // Fähigkeit
     this.abilBtns = [];
     if (v.held) def.held!.faehigkeiten.forEach((f, nr) => paths.append(this.faehigkeit(v, f, nr, v.held!.stufe >= f.ab && mine ? "" : fill(T.heldAb, { n: f.ab }))));
-    else if (v.abilityUnlocked && mine) b.append(this.faehigkeit(v, def.aktiv, 0));
+    else if (v.abilityUnlocked && mine) b.append(this.faehigkeit(v, turmFaehigkeit(def, v.levels) ?? def.faehigkeiten[0], 0));
 
     // Fuß: Verkaufswert und Verkaufen, Koop-Tasten
     const foot = h("div", { class: "tp-foot" });
@@ -330,7 +333,7 @@ export class TowerPanel {
       taste = button("tp-up lernen" + (reif ? " reif" : ""), `${name(esc(up.name))}${icon(up.icon, "tp-up-ic")}<span class="tp-up-price">${icon("schloss")}<b>${fill(T.xp, { n: fmtInt(n) })}</b></span>`, () => this.lerne(p), fill(T.xpFreischalten, { name: up.name, n: fmtInt(n) }));
       this.zeigeBeiZeigen(taste, p);
     } else {
-      const poor = this.kerne < next.price, funke = lv + 1 === 4 && !v.abilityUnlocked;
+      const poor = this.kerne < next.price, funke = this.neueFaehigkeit(p);
       taste = button("tp-up" + (poor ? " poor" : "") + (armed ? " armed" : "") + (lv + 1 === 5 ? " fuenf" : ""),
         `${name(armed ? T.kaufen : esc(up.name))}${icon(up.icon, "tp-up-ic")}${preis}${funke ? `<span class="tp-funke" title="${T.schaltetFrei}">${icon("funke")}</span>` : ""}`,
         () => this.tryUpgrade(p, lv + 1));
@@ -343,6 +346,12 @@ export class TowerPanel {
       : h("div", { class: "tp-hat leer" }, h("span", { text: T.leer }));
     return h("div", { class: "tp-path" + (next && !next.ok ? " zu" : ""), attrs: { "data-p": p }, style: { "--pc": PATH_VAR[p] } as Record<string, string> },
       h("div", { class: "tp-stufen", title: def.pfadNamen[p] }, pfadAbzeichen(p), h("span", { class: "sr-only", text: def.pfadNamen[p] }), punkte), mitte, taste);
+  }
+
+  /** Fähigkeit, die mit der nächsten Stufe dieses Pfads dazukommt oder die bisherige ablöst. */
+  private neueFaehigkeit(p: PathId): PfadFaehigkeit | null {
+    const v = this.view!, def = this.def!, neu = turmFaehigkeit(def, { ...v.levels, [p]: v.levels[p] + 1 });
+    return neu && neu !== turmFaehigkeit(def, v.levels) ? neu : null;
   }
 
   /** Beschreibung beim Zeigen, beim Fokus und beim Gedrückthalten. */
@@ -397,7 +406,8 @@ export class TowerPanel {
     // Mit Werteliste ohne die Klammer im Text: Die Liste zeigt die Änderung für genau diesen Turm (alle Pfade eingerechnet).
     const inhalt = blasenText(up.name, rows.length ? upgradeBaseText(up.text) : up.text, rows, icon(up.icon));
     inhalt.unshift(h("small", { class: "bs-stufe", text: `${fill(T.stufe, { pfad: p, n: lv + 1 })} · ${def.pfadNamen[p]}` }));
-    if (lv + 1 === 4 && !v.abilityUnlocked) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") + `<span>${T.schaltetFrei}: <b>${esc(def.aktiv.name)}</b></span>` }));
+    const neu = this.neueFaehigkeit(p);
+    if (neu) inhalt.push(h("p", { class: "bs-funke", html: icon("funke") + `<span>${T.schaltetFrei}: <b>${esc(neu.name)}</b></span>` }));
     const n = this.fehlt(p);
     if (n > 0) { const da = this.xp!.turmXp(def.id); inhalt.push(h("p", { class: "bs-xp", html: icon("schloss") + `<span>${da >= n ? T.xpReicht : fill(T.xpFehlt, { n: fmtInt(n - da) })}</span>` })); }
     this.zeigeBlase(taste, inhalt);
@@ -456,9 +466,11 @@ export class TowerPanel {
     if (this.fehlt(p) > 0) { this.lerne(p); return; }
     const needConfirm = this.confirmMode === "immer" || (this.confirmMode === "ab4" && stufe >= 4);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "up" + p;
-    if (needConfirm && !armedHere) { this.arm("up" + p); return; }
+    const fragt = this.act.fragtSelbst?.(v.id, p) ?? false;
+    if (needConfirm && !armedHere && !fragt) { this.arm("up" + p); return; }
     this.armed = null;
-    if (this.kerne < next.price) this.wackeln(p);
+    if (fragt) this.blaseZu();
+    else if (this.kerne < next.price) this.wackeln(p);
     else { this.gekauft = p; this.blaseZu(); }
     this.act.upgrade(v.id, p);
   }

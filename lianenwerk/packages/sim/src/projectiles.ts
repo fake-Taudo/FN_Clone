@@ -2,6 +2,8 @@
 import { applyStatus, applyStatuses, hit, isImmune, strike, type HitSrc } from "./combat";
 import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
+import { haufenEnde, stepHaufen, teile } from "./besonderes";
+import { SCHUSS, schussOptik } from "./optik";
 import { areaHits, canTarget, markNet } from "./towerAI";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
@@ -33,8 +35,10 @@ export function stepProjectiles(g: Game, dt: number): void {
         const t = g.towerById(p.tower);
         if (!t || Math.hypot(t.x - p.x, t.y - p.y) < 0.4) { p.alive = false; break; }
       }
+      if (!p.geteilt && p.teiltWeg > 0 && p.life <= p.teiltWeg) zerfalle(g, p, p.x, p.y);
       if (p.life <= 0 || p.x < -2 || p.y < -2 || p.x > 34 || p.y > 20) {
         if (p.life <= 0) {
+          if (p.teiltWeg > 0) zerfalle(g, p, p.x, p.y);
           if (p.boomR > 0) explode(g, p.x, p.y, p.boomR, p.boomDmg, p.boomArt, srcOfP(g, p), null, p.hitAir, true);
           else if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir, p.noStatus);
           else endBoom(g, p);
@@ -131,6 +135,7 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   }
   if (p.kind === PK.prallend) { bounce(g, p, hx, hy); return; }
   p.pierce--;
+  if (p.pierce <= 0 || (p.pierce <= p.teiltBei && !p.geteilt)) zerfalle(g, p, hx, hy);
   if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
 }
 
@@ -206,7 +211,18 @@ function splinters(g: Game, p: Projectile, x: number, y: number, s: TowerStats):
     q.life = 1.4; q.pierce = 1; q.damage = s.splitterSchaden || 1; q.art = p.art;
     q.owner = p.owner; q.tower = t ? t.id : p.tower; q.stats = null; q.hitAir = p.hitAir; q.hitGround = true;
     q.hits.push(...p.hits);
+    // Luftdetonation: vollwertige kleine Pfeile mit den Eigenschaften des Turms
+    const ld = s.spezial.get("luftdetonation");
+    if (ld) { q.stats = s; q.noStatus = true; q.pierce = Number(ld.durchschlag ?? 2); q.life = Number(ld.weite ?? 1.8); q.look = schussOptik(t?.def.id ?? "T00", t?.levels, SCHUSS.splitter); q.damage = Math.max(1, p.damage * Number(ld.anteil ?? 1)); }
   }
+}
+
+/** Riesenkugel: zerfällt auf halbem Weg und noch einmal am Ende in kleine Kugeln. */
+function zerfalle(g: Game, p: Projectile, x: number, y: number): void {
+  const t = p.teiltBei > 0 ? g.towerById(p.tower) : undefined, ks = p.stats?.spezial.get("kugelsplitter");
+  if (!t || !ks) return;
+  p.geteilt = true;
+  teile(g, t, x, y, ks, p.hits);
 }
 
 // ---------------- Wurf ----------------
@@ -329,7 +345,7 @@ export function stepZones(g: Game, dt: number): void {
     const z = list[i];
     if (!z.alive) continue;
     z.t -= dt;
-    if (z.t <= 0) { z.alive = false; if (z.mine) mineGone(g, z); continue; }
+    if (z.t <= 0) { if (z.naegelMax) { haufenEnde(g, z); continue; } z.alive = false; if (z.mine) mineGone(g, z); continue; }
     if (g.phase !== "kampf") continue;
     if (z.drift !== 0 && z.path) {
       const p = g.map.pathById.get(z.path);
@@ -375,6 +391,7 @@ export function stepZones(g: Game, dt: number): void {
 
 function stepMine(g: Game, z: Zone, dt: number): void {
   if (z.armed > 0) { z.armed -= dt; return; }
+  if (z.naegelMax) { stepHaufen(g, z); return; }
   for (const e of g.queryCircle(z.x, z.y, 0.45, cand)) {
     if (e.offGround) continue;
     detonate(g, z);

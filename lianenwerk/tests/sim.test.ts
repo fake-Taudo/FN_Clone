@@ -21,7 +21,7 @@ describe("Platzierung (5.5)", () => {
     const spot = bestSpots(g, "T01", 1)[0];
     expect(g.command({ c: "place", p: "p1", tower: "T01", x: spot.x, y: spot.y }).ok).toBe(true);
     expect(g.command({ c: "place", p: "p1", tower: "T01", x: spot.x + 0.5, y: spot.y }).ok).toBe(false);
-    expect(g.players[0].kerne).toBe(650 - 220);
+    expect(g.players[0].kerne).toBe(650 - t.kosten);
   });
   it("Mindestabstand Turmkante zu Wegmitte 0,55", () => {
     const g = newGame();
@@ -145,9 +145,9 @@ describe("Partie", () => {
     expect(g.command({ c: "upgrade", p: "p1", id, path: "B" }).ok).toBe(false);
     expect(g.command({ c: "upgrade", p: "p1", id, path: "C" }).ok).toBe(false);
     const t = g.towers[0];
-    expect(t.stats.schaden).toBe(4);
-    expect(t.stats.durchschlag).toBe(6);
-    expect(t.abilityUnlocked).toBe(true);
+    expect(t.stats.schaden).toBe(12);
+    expect(t.stats.durchschlag).toBe(90);
+    expect(t.abilityUnlocked).toBe(false); // Der Fanclub gehört zu Pfad B
     const invested = t.invested;
     const k = g.players[0].kerne;
     g.command({ c: "sell", p: "p1", id });

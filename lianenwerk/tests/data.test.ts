@@ -27,12 +27,12 @@ describe("Datenvalidierung", () => {
     }
   });
 
-  it("abilities.json enthält alle 28 Fähigkeiten und muss zu towers.json passen", () => {
+  it("abilities.json enthält alle Fähigkeiten und muss zu towers.json passen", () => {
     const d = clone(readAll());
     const a = d.abilities as { faehigkeiten: { turm: string; zielart: string; icon: string }[] };
-    expect(a.faehigkeiten.map((x) => x.turm)).toEqual(d.towers.tuerme.map((t) => t.id));
+    expect(a.faehigkeiten.map((x) => x.turm)).toEqual(d.towers.tuerme.flatMap((t) => t.faehigkeiten.map(() => t.id)));
     expect(new Set(a.faehigkeiten.map((x) => x.zielart))).toEqual(new Set(["sofort", "Zielpunkt", "Auswahl"]));
-    d.towers.tuerme[3].aktiv.abklingzeit += 5;
+    d.towers.tuerme[3].faehigkeiten[0].abklingzeit += 5;
     expect(validateData(d).errors.join("\n")).toMatch(/abilities.json passt nicht/);
     const d2 = clone(readAll());
     d2.towers.tuerme[0].pfade.C[2].icon = "gibtsnicht";

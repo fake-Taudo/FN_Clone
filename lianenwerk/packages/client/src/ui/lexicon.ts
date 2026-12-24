@@ -107,7 +107,7 @@ export function statusSources(c: Content, levelOf: (towerId: string) => number):
   for (const d of c.towers) {
     for (const k of Object.keys(d.angriff.status || {})) add(k, d.id, "Grundangriff");
     for (const k of Object.keys(d.angriff.zoneStatus || {})) add(k, d.id, "Grundangriff");
-    for (const k of Object.keys((d.aktiv.wirkung as { status?: object }).status || {})) add(k, d.id, d.aktiv.name);
+    for (const f of d.faehigkeiten) for (const k of Object.keys((f.wirkung as { status?: object }).status || {})) add(k, d.id, f.name);
     for (const p of ["A", "B", "C"] as PathId[]) d.pfade[p].forEach((u, i) => { for (const e of u.effekte) if (e.modus === "status" && e.status) add(e.status, d.id, `${d.pfadNamen[p]} ${i + 1}`); });
   }
   for (const list of out.values()) list.sort((a, b) => a.level - b.level || a.tower.localeCompare(b.tower));

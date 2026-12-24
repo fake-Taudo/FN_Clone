@@ -1,0 +1,25 @@
+// Verzeichnis der Turm-Figuren aus beweglichen Teilen (bau.ts). Hier steht, welche Türme schon umgestellt sind.
+import type { Figur, Stufen, Takt } from "./bau";
+import { wurfpfeilaffe } from "./t01";
+import { superaffe } from "./t06";
+import { nagelfabrik } from "./t12";
+import { affenuboot } from "./t27";
+
+export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T06: superaffe, T12: nagelfabrik, T27: affenuboot };
+export const hatFigur = (id: string): boolean => id in FIGUREN_NEU;
+/** Haltung auf Karten und im Upgrade-Baum: ausgeholt und bereit zum Schuss. */
+const BEREIT: Takt = { t: 0, alter: 9, ziel: -6, takt: 1, nr: 0, wach: 1, ruhig: true, aktiv: 0, tauch: 0 };
+/** Die ganze Figur als ein Bild; jedes Teil steht in seiner Lage. */
+export function figurSvg(f: Figur, takt: Takt = BEREIT): string {
+  const lagen = f.bewegung(takt), nach = new Map(f.teile.map((t) => [t.id, t]));
+  const z = (n: number) => +n.toFixed(3);
+  const lage = (id: string): string => {
+    const t = nach.get(id)!, q = lagen[id], [ux, uy] = t.um ?? [155, 326], vor = t.an ? lage(t.an) : "";
+    return q ? `${vor}translate(${z(ux + (q.x ?? 0))} ${z(uy + (q.y ?? 0))})rotate(${z(q.r ?? 0)})scale(${z(q.sx ?? 1)} ${z(q.sy ?? 1)})translate(${z(-ux)} ${z(-uy)})` : vor;
+  };
+  const teile = f.teile.map((t) => {
+    const a = lagen[t.id]?.a ?? 1;
+    return !t.svg || a <= 0.01 ? "" : `<g transform="${lage(t.id)}"${a < 1 ? ` opacity="${z(a)}"` : ""}>${t.svg}</g>`;
+  }).join("");
+  return f.karte ? `<g transform="${f.karte}">${teile}</g>` : teile;
+}
