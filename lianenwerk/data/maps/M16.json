@@ -1,5 +1,6 @@
 {
   "id": "M16",
+  "fassung": 2,
   "name": "Nachtmarkt der Lichter",
   "thema": "Nachtbasar",
   "stil": "nachtmarkt",
@@ -105,7 +106,7 @@
       "id": "h3",
       "typ": "marktstand",
       "name": "Verlassener Marktstand",
-      "position": [3.6, 12.7],
+      "position": [7.8, 1.2],
       "radius": 0.85,
       "preis": 700
     },
@@ -113,7 +114,7 @@
       "id": "h4",
       "typ": "lampion",
       "name": "Lampionständer",
-      "position": [27.2, 5.9],
+      "position": [24.4, 13.3],
       "radius": 0.55,
       "preis": 450
     },
@@ -121,7 +122,7 @@
       "id": "h5",
       "typ": "lampion",
       "name": "Lampionständer",
-      "position": [7.8, 1.2],
+      "position": [2.5, 10.5],
       "radius": 0.55,
       "preis": 400
     },
@@ -129,7 +130,7 @@
       "id": "h6",
       "typ": "lampion",
       "name": "Lampionständer",
-      "position": [24.4, 13.3],
+      "position": [28.1, 10.5],
       "radius": 0.55,
       "preis": 350
     },
@@ -137,7 +138,7 @@
       "id": "h7",
       "typ": "lampion",
       "name": "Lampionständer",
-      "position": [2.5, 10.5],
+      "position": [9.3, 14],
       "radius": 0.55,
       "preis": 300
     },
@@ -145,7 +146,7 @@
       "id": "h8",
       "typ": "fass",
       "name": "Gewürzfass",
-      "position": [28.1, 10.5],
+      "position": [22.7, 13.1],
       "radius": 0.55,
       "preis": 250
     },
@@ -153,7 +154,7 @@
       "id": "h9",
       "typ": "fass",
       "name": "Gewürzfass",
-      "position": [9.3, 14],
+      "position": [16, 13.3],
       "radius": 0.55,
       "preis": 250
     },
@@ -161,7 +162,7 @@
       "id": "h10",
       "typ": "fass",
       "name": "Gewürzfass",
-      "position": [14.4, 10.7],
+      "position": [5.8, 4.9],
       "radius": 0.55,
       "preis": 200
     },
@@ -169,7 +170,7 @@
       "id": "h11",
       "typ": "fass",
       "name": "Gewürzfass",
-      "position": [15.6, 9.1],
+      "position": [29.7, 7.1],
       "radius": 0.55,
       "preis": 200
     },
@@ -177,12 +178,44 @@
       "id": "h12",
       "typ": "fass",
       "name": "Gewürzfass",
-      "position": [22.7, 13.1],
+      "position": [19.7, 1.8],
       "radius": 0.55,
       "preis": 150
     }
   ],
   "deko": [
+    {
+      "typ": "pagode",
+      "position": [4, 15.9],
+      "groesse": 5,
+      "kollision": false
+    },
+    {
+      "typ": "basarzeile",
+      "position": [10.6, 5.4],
+      "groesse": 5,
+      "kollision": false
+    },
+    {
+      "typ": "brunnen",
+      "position": [16.4, 9.9],
+      "groesse": 2.4,
+      "kollision": false
+    },
+    {
+      "typ": "nachthaus",
+      "position": [0.8, 7.4],
+      "groesse": 3.4,
+      "kollision": false,
+      "variante": 1
+    },
+    {
+      "typ": "nachthaus",
+      "position": [31, 1],
+      "groesse": 3.4,
+      "kollision": false,
+      "variante": 2
+    },
     {
       "typ": "laterne",
       "position": [7.4, 4.8],
@@ -209,201 +242,14 @@
     },
     {
       "typ": "laterne",
-      "position": [26.3, 13.8],
+      "position": [27.1, 5.9],
       "groesse": 0.7,
       "kollision": true
     },
     {
       "typ": "laterne",
-      "position": [29.3, 4.1],
+      "position": [26.3, 13.8],
       "groesse": 0.7,
-      "kollision": true
-    },
-    {
-      "typ": "stand",
-      "position": [4.1, 7.1],
-      "groesse": 0.98,
-      "kollision": true,
-      "variante": 1
-    },
-    {
-      "typ": "stand",
-      "position": [31.5, 11.4],
-      "groesse": 0.96,
-      "kollision": true,
-      "variante": 2
-    },
-    {
-      "typ": "stand",
-      "position": [27.2, 0.8],
-      "groesse": 1.07,
-      "kollision": true,
-      "variante": 1
-    },
-    {
-      "typ": "stand",
-      "position": [20.4, 13.8],
-      "groesse": 1.11,
-      "kollision": true,
-      "variante": 2
-    },
-    {
-      "typ": "stand",
-      "position": [29.6, 12.9],
-      "groesse": 1.05,
-      "kollision": true,
-      "variante": 2
-    },
-    {
-      "typ": "stand",
-      "position": [26.9, 16.9],
-      "groesse": 1.19,
-      "kollision": true,
-      "variante": 1
-    },
-    {
-      "typ": "stand",
-      "position": [29, 0.3],
-      "groesse": 1.02,
-      "kollision": true,
-      "variante": 1
-    },
-    {
-      "typ": "stand",
-      "position": [28.8, 2.3],
-      "groesse": 1.2,
-      "kollision": true,
-      "variante": 2
-    },
-    {
-      "typ": "lampionkette",
-      "position": [19.7, 4.9],
-      "groesse": 1.52,
-      "kollision": false
-    },
-    {
-      "typ": "lampionkette",
-      "position": [7, 2.3],
-      "groesse": 1.19,
-      "kollision": false
-    },
-    {
-      "typ": "lampionkette",
-      "position": [15.6, 12.9],
-      "groesse": 1.06,
-      "kollision": false
-    },
-    {
-      "typ": "lampionkette",
-      "position": [7.2, 6.8],
-      "groesse": 1.2,
-      "kollision": false
-    },
-    {
-      "typ": "lampionkette",
-      "position": [24.6, 10.6],
-      "groesse": 1.42,
-      "kollision": false
-    },
-    {
-      "typ": "lampionkette",
-      "position": [12.5, 9.2],
-      "groesse": 1.25,
-      "kollision": false
-    },
-    {
-      "typ": "teppich",
-      "position": [25.2, 17.4],
-      "groesse": 0.85,
-      "kollision": false,
-      "variante": 1
-    },
-    {
-      "typ": "teppich",
-      "position": [18, 1.4],
-      "groesse": 0.97,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "teppich",
-      "position": [11.5, 0.9],
-      "groesse": 1.01,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "teppich",
-      "position": [17.9, 9.3],
-      "groesse": 0.97,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "teppich",
-      "position": [1.1, 7.6],
-      "groesse": 0.99,
-      "kollision": false,
-      "variante": 0
-    },
-    {
-      "typ": "seidenband",
-      "position": [16.1, 17.1],
-      "groesse": 0.88,
-      "kollision": false
-    },
-    {
-      "typ": "seidenband",
-      "position": [2.4, 17.2],
-      "groesse": 1.02,
-      "kollision": false
-    },
-    {
-      "typ": "seidenband",
-      "position": [1.6, 8.9],
-      "groesse": 0.91,
-      "kollision": false
-    },
-    {
-      "typ": "seidenband",
-      "position": [30.3, 0.6],
-      "groesse": 0.83,
-      "kollision": false
-    },
-    {
-      "typ": "seidenband",
-      "position": [4, 17.3],
-      "groesse": 1.03,
-      "kollision": false
-    },
-    {
-      "typ": "kiste",
-      "position": [1.1, 9.8],
-      "groesse": 0.58,
-      "kollision": true
-    },
-    {
-      "typ": "kiste",
-      "position": [13.7, 16.5],
-      "groesse": 0.55,
-      "kollision": true
-    },
-    {
-      "typ": "kiste",
-      "position": [10.5, 16.6],
-      "groesse": 0.51,
-      "kollision": true
-    },
-    {
-      "typ": "kiste",
-      "position": [10.5, 17.6],
-      "groesse": 0.63,
-      "kollision": true
-    },
-    {
-      "typ": "kiste",
-      "position": [1.6, 0.7],
-      "groesse": 0.53,
       "kollision": true
     }
   ],
@@ -416,8 +262,8 @@
         [17.6, 6.3],
         [5.6, 13.2],
         [23.1, 10.4],
-        [26.3, 13.8],
-        [29.3, 4.1]
+        [27.1, 5.9],
+        [26.3, 13.8]
       ]
     }
   ],
@@ -427,5 +273,52 @@
     "akkorde": ["G#m", "E", "B", "F#"],
     "instrumente": ["zupfsaite", "gloeckchen", "handtrommel"],
     "stimmung": "festlich, geheimnisvoll"
-  }
+  },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [1.4, 13.3],
+        [6.6, 13.3],
+        [6.6, 17.7],
+        [1.4, 17.7]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [8.2, 4.4],
+        [13, 4.4],
+        [13, 6.6],
+        [8.2, 6.6]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [-1, 5.2],
+        [2.6, 5.2],
+        [2.6, 9],
+        [-1, 9]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [15.1, 8.7],
+        [17.7, 8.7],
+        [17.7, 10.9],
+        [15.1, 10.9]
+      ]
+    },
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [29.4, -1],
+        [29.6, 2.4],
+        [33, 2.6],
+        [33, -1]
+      ]
+    }
+  ]
 }

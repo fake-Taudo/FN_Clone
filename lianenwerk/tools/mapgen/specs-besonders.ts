@@ -1,6 +1,6 @@
 // Karten im neuen Look, Gruppe „besonders“. Besondere Orte: Raumstation, Höhle, Nachtmarkt, Kronendach.
 import type { MapSpec } from "./lib";
-import { bach, band, blob, glatt, rect, strasse, wave } from "./shapes";
+import { blob, glatt, rect } from "./shapes";
 
 export const SPECS_BESONDERS: MapSpec[] = [
   // ---------------------------------------------------------------- M13
@@ -18,11 +18,14 @@ export const SPECS_BESONDERS: MapSpec[] = [
       { id: "w4", punkte: [[28.2, 2.6], [28.8, 5.8], [26.4, 7.2], [23, 6.4], [20.6, 4.4], [17.4, 5.4], [15.2, 9]] },
     ],
     sperrflaechen: [
-      { art: "leere", punkte: [[-0.5, 8.9], [4.2, 8.9], [4.2, 9.5], [-0.5, 9.5]] },
-      { art: "leere", punkte: [[19.53, 1.2], [18.65, 1.68], [17.53, 2.03], [16, 2.15], [14.16, 2.2], [13.34, 1.68], [13.13, 1.2], [13.1, 0.68], [14.33, 0.29], [16, 0.15], [17.36, 0.46], [18.88, 0.68]] },
-      { art: "leere", punkte: [[19.1, 16.9], [18.6, 17.37], [17.55, 17.74], [16, 18.06], [14.52, 17.7], [13.43, 17.36], [12.7, 16.9], [13.06, 16.37], [14.35, 16.01], [16, 16.06], [17.72, 15.97], [18.97, 16.36]] },
-      { art: "leere", punkte: [[32.08, 9], [32.01, 9.6], [31.6, 10.19], [30.8, 10.08], [30.13, 9.99], [29.57, 9.61], [29.28, 9], [29.59, 8.4], [30.2, 8.11], [30.8, 7.68], [31.53, 7.91], [31.99, 8.41]] },
+      { art: "leere", punkte: glatt([[-1, 7.2], [2.6, 7.4], [3.8, 9.1], [2.8, 11], [-1, 11.2]]) },
+      { art: "leere", punkte: glatt(blob(16, 1.2, 3.4, 1.05, 4)) },
+      { art: "leere", punkte: glatt(blob(16, 17, 3.6, 1.15, 5)) },
+      { art: "leere", punkte: glatt([[33, 6.6], [30.6, 7], [29.7, 9.1], [30.4, 11.2], [33, 11.6]]) },
+      { art: "bauwerk", punkte: rect(-1, -1, 3.4, 1.6) },
+      { art: "bauwerk", punkte: rect(-1, 16.7, 3.6, 19) },
     ],
+    dekoFix: [{ typ: "raumgleiter", position: [31.6, 9.2], groesse: 4, kollision: false }, { typ: "planet", position: [1.2, 9.2], groesse: 3, kollision: false }],
     hindernisse: [
       { typ: "solarsegel", name: "Solarsegel", preis: [1200, 1500], radius: 0.85, anzahl: 2 },
       { typ: "container", name: "Frachtcontainer", preis: [600, 900], radius: 0.75, anzahl: 3 },
@@ -48,7 +51,13 @@ export const SPECS_BESONDERS: MapSpec[] = [
       { id: "w4", punkte: [[23.4, 13.8], [24.4, 10.6], [27.4, 8.4]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(1.4, 8.3, 5.9, 12.2) },
+      { art: "dickicht", punkte: [[-1, -1], [7.4, -1], [6.4, 0.8], [3, 1.4], [1.2, 2.4], [-1, 2.6]] },
+      { art: "dickicht", punkte: [[-1, 14.6], [2, 15], [4.4, 16.6], [5.2, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[15.6, 19], [16.4, 16.8], [19.6, 16], [23, 16.8], [24, 19]] },
+      { art: "dickicht", punkte: [[27.6, -1], [28.2, 1.2], [30.2, 2.6], [31.4, 5], [33, 5.4], [33, -1]] },
     ],
+    dekoFix: [{ typ: "riesenkristall", position: [3.65, 10.6], groesse: 4.4, kollision: false }],
     hindernisse: [
       { typ: "kristall", name: "Kristallgruppe", preis: [900, 1100], radius: 0.85, anzahl: 2 },
       { typ: "stalagmit", name: "Stalagmit", preis: [450, 650], radius: 0.65, anzahl: 4 },
@@ -74,7 +83,13 @@ export const SPECS_BESONDERS: MapSpec[] = [
       { id: "w3", muendetIn: { weg: "w1" }, punkte: [[9.6, 7.7], [10.4, 9.8], [9.6, 12]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(1.4, 13.3, 6.6, 17.7) },
+      { art: "bauwerk", punkte: rect(8.2, 4.4, 13, 6.6) },
+      { art: "bauwerk", punkte: rect(-1, 5.2, 2.6, 9) },
+      { art: "bauwerk", punkte: rect(15.1, 8.7, 17.7, 10.9) },
+      { art: "bauwerk", punkte: [[29.4, -1], [29.6, 2.4], [33, 2.6], [33, -1]] },
     ],
+    dekoFix: [{ typ: "pagode", position: [4, 15.9], groesse: 5, kollision: false }, { typ: "basarzeile", position: [10.6, 5.4], groesse: 5, kollision: false }, { typ: "brunnen", position: [16.4, 9.9], groesse: 2.4, kollision: false }, { typ: "nachthaus", position: [0.8, 7.4], groesse: 3.4, kollision: false, variante: 1 }, { typ: "nachthaus", position: [31, 1], groesse: 3.4, kollision: false, variante: 2 }],
     hindernisse: [
       { typ: "marktstand", name: "Verlassener Marktstand", preis: [700, 900], radius: 0.85, anzahl: 3 },
       { typ: "lampion", name: "Lampionständer", preis: [300, 450], radius: 0.55, anzahl: 4 },
@@ -101,9 +116,15 @@ export const SPECS_BESONDERS: MapSpec[] = [
       { id: "w4", ueberSperre: { art: "bruecke" }, muendetIn: { weg: "w1" }, punkte: [[8.6, 16], [10.6, 13.8], [13, 12.8]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(2.6, 5.7, 7.4, 9.3) },
+      { art: "dickicht", punkte: [[-1, -1], [6, -1], [5, 1], [2, 1.8], [-1, 2]] },
+      { art: "dickicht", punkte: [[-1, 16.6], [2, 16.8], [4, 17.8], [4.4, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[33, 15.4], [30, 15.8], [27, 17], [25.6, 19], [33, 19]] },
+      { art: "dickicht", punkte: [[28.4, -1], [29, 1.2], [31, 2], [33, 2.4], [33, -1]] },
       { art: "kluft", punkte: [[9.31, -0.69], [9.08, 1.25], [9.07, 3.23], [9.16, 5.18], [9.27, 7.14], [9.38, 9.06], [9.51, 10.94], [9.56, 12.82], [9.4, 14.7], [9.06, 16.58], [8.7, 18.48], [10.08, 18.7], [10.29, 16.77], [10.62, 14.85], [10.88, 12.89], [10.85, 10.92], [10.67, 8.97], [10.58, 7.02], [10.46, 5.11], [10.3, 3.23], [10.38, 1.36], [10.7, -0.53]] },
       { art: "kluft", punkte: [[19.56, -0.61], [19.67, 1.4], [20.02, 3.44], [20.35, 5.4], [20.55, 7.26], [20.7, 9], [20.74, 10.77], [20.52, 12.66], [20.11, 14.63], [19.84, 16.7], [20.03, 18.72], [22.76, 18.5], [22.67, 16.68], [22.59, 14.9], [22.87, 13.03], [23.37, 11.06], [23.47, 8.98], [23.11, 6.91], [22.82, 4.91], [22.59, 3.02], [22.25, 1.26], [22.15, -0.57]] },
     ],
+    dekoFix: [{ typ: "baumhausdorf", position: [5, 7.9], groesse: 5, kollision: false }],
     hindernisse: [
       { typ: "baumhaus", name: "Altes Baumhaus", preis: [1200, 1500], radius: 0.9, anzahl: 2 },
       { typ: "kistenstapel", name: "Kistenstapel", preis: [400, 700], radius: 0.65, anzahl: 5 },

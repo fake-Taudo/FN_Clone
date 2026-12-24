@@ -158,7 +158,7 @@ export function wegweiser(m: Maler, def: MapDef, rt: MapRuntime, pfahl: string, 
     const p = rt.pathById.get(w.id)!, [x, y, a] = amWeg(p, wb.bei * CELL);
     const ri = wb.ziele.map((z) => { const [X, Y] = z === w.id ? amWeg(p, wb.bei * CELL + 95) : amWeg(rt.pathById.get(z)!, 95); return Math.atan2(Y - y, X - x); });
     let best: [number, number, number] = [x, y, -1];
-    for (let i = 0; i < 16; i++) { const b = a + (i / 16) * 6.2832; for (const R of [62, 76]) { const X = x + Math.cos(b) * R, Y = y + Math.sin(b) * R * 0.95, d = Math.min(1.15, rt.pathDistance(X / CELL, Y / CELL)) - (rt.isBlocked(X / CELL, Y / CELL) || rt.isWater(X / CELL, Y / CELL) ? 3 : 0) - (def.hindernisse.some((o) => Math.hypot(o.position[0] * CELL - X, o.position[1] * CELL - Y) < o.radius * CELL + 24) ? 1 : 0) - R * 0.001; if (d > best[2]) best = [X, Y, d]; } }
+    for (let i = 0; i < 16; i++) { const b = a + (i / 16) * 6.2832; for (const R of [62, 76]) { const X = x + Math.cos(b) * R, Y = y + Math.sin(b) * R * 0.95, d = Math.min(1.15, rt.pathDistance(X / CELL, Y / CELL)) - (rt.isBlocked(X / CELL, Y / CELL) || rt.isWater(X / CELL, Y / CELL) ? 3 : 0) - ((def.sonderplatten || []).some((o) => Math.hypot(o.position[0] * CELL - X, o.position[1] * CELL - Y) < 62) ? 2 : 0) - (def.hindernisse.some((o) => Math.hypot(o.position[0] * CELL - X, o.position[1] * CELL - Y) < o.radius * CELL + 24) ? 1 : 0) - R * 0.001; if (d > best[2]) best = [X, Y, d]; } }
     if (sichtbar(m, best[0], best[1], 60)) schildpfahl(m.c, best[0], best[1], ri, pfahl, brett, zeichen);
   }
 }

@@ -25,6 +25,10 @@ import { AUSLASS, VULKANTOR, WARNLICHT, lavaVon, maleVulkan } from "./vulkan";
 import { RADFARBE, SCHLOTE, TURMRAEDER, UHR, maleZahnradstadt } from "./zahnradstadt";
 import { SCHROTTTOR, maleSchrott } from "./schrott";
 import { PULTLICHT, SCHWEISSER, maleHauptwerk } from "./hauptwerk";
+import { TRIEBWERK, maleOrbit } from "./orbit";
+import { HOEHLENTOR, KERN, maleHoehle } from "./hoehle";
+import { BRUNNEN, KETTEN, maleNachtmarkt } from "./nachtmarkt";
+import { DORFLICHT, KRONENTOR, maleKrone } from "./krone";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
@@ -132,6 +136,30 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     male: maleHauptwerk, tor: () => {}, deko: ["zeppelinbau", "schaltpult"],
     boden: (L) => { const p = dekoOrt(L.def, "schaltpult"), z = dekoOrt(L.def, "zeppelinbau"); if (p) blinken(L, PULTLICHT.map(([a, b, f]) => [p[0] + a, p[1] + b, f, 20]), 1.9); if (z) for (const [i, [a, b]] of SCHWEISSER.entries()) if (Math.sin(L.t * 1.1 + i * 2) > 0.2) { const f = 0.6 + 0.4 * Math.sin(L.t * 23 + i); atem(L, [[z[0] + a, z[1] + b, 46 * f, "#9FE8FF"], [z[0] + a, z[1] + b, 16, "#FFFFFF"]], 0.8, 9); } },
     oben: (L) => { dampf(L, 62, -30, "#FFFFFF", 0.8, 6); dampf(L, 1500, 0, "#FFFFFF", 0.8, 8); },
+  },
+  orbit: {
+    male: maleOrbit, tor: () => {}, deko: ["planet", "raumgleiter"],
+    boden: (L) => {
+      glitzer(L, [[690, 66], [790, 50], [900, 72], [700, 850], [820, 862], [930, 846], [30, 380], [150, 520], [1540, 372], [1560, 556]], "#FFFFFF");
+      const g = dekoOrt(L.def, "raumgleiter"); if (g) atem(L, TRIEBWERK.map(([a, b]) => [g[0] + a + 16, g[1] + b, 34, "#8FE8FF"]), 0.6, 5);
+      blinken(L, [[1156, 455, "#19D3C5", 20], [1304, 455, "#19D3C5", 20], [1230, 382, "#FFD23F", 20], [1230, 528, "#FFD23F", 20]], 2);
+    },
+    oben: () => {},
+  },
+  hoehle: {
+    male: maleHoehle, tor: HOEHLENTOR, nacht: true, deko: ["riesenkristall"],
+    boden: (L) => { const d = dekoOrt(L.def, "riesenkristall"); if (d) atem(L, [[d[0], d[1], 190, "#2FE0D0"], ...KERN.map(([a, b]): [number, number, number, string] => [d[0] + a, d[1] + b, 46, "#FFFFFF"])], 0.3, 0.9); atem(L, (L.def.sonderplatten || []).map((p) => [p.position[0] * CELL, p.position[1] * CELL, 54, "#2FE0D0"]), 0.24, 1.4); },
+    oben: (L) => { gluehwuermchen(L, [[320, 250], [620, 330], [900, 300], [1050, 480], [1280, 380], [820, 690], [480, 780], [1180, 760]], "#9CFFF0"); schleier(L, [[500, 420], [1180, 560]], "#8FA8FF", 0.1); },
+  },
+  nachtmarkt: {
+    male: maleNachtmarkt, tor: () => {}, nacht: true, deko: ["pagode", "basarzeile", "brunnen", "nachthaus", "laterne"],
+    boden: (L) => { const b = dekoOrt(L.def, "brunnen"); if (b) wasserringe(L, b[0] + BRUNNEN[0], b[1] + BRUNNEN[1], 42, 23, "#E6FFFB", 2); atem(L, KETTEN.flatMap((k) => k.slice(1).map(([x, y], i): [number, number, number, string] => [(x + k[i][0]) / 2, y - 26, 84, "#FFB84A"])), 0.2, 1.2); },
+    oben: (L) => { const b = dekoOrt(L.def, "brunnen"); if (b) glitzer(L, [[b[0] - 22, b[1] - 8], [b[0] + 24, b[1] - 4], [b[0] + 2, b[1] - 34]], "#FFFFFF"); gluehwuermchen(L, [[330, 300], [860, 270], [1290, 500], [760, 690], [1180, 700], [430, 520]], "#FFE08A"); },
+  },
+  krone: {
+    male: maleKrone, tor: KRONENTOR, deko: ["baumhausdorf"],
+    boden: (L) => { schleier(L, [[500, 160], [505, 640], [1080, 120], [1085, 560], [1070, 800]], "#F2FFFA", 0.2); wolkenschatten(L, "#0A4A2A", 0.15); const d = dekoOrt(L.def, "baumhausdorf"); if (d) atem(L, DORFLICHT.map(([a, b]) => [d[0] + a, d[1] + b, 40, "#FFC45A"]), 0.4, 1.3); },
+    oben: (L) => { falter(L, [[700, 330, "#FF7AB8"], [900, 760, "#FFB42E"], [1330, 300, "#7FB8FF"]]); laubfall(L, ["#8ED04A", "#FFD23F", "#4FAE42"], 8); },
   },
   western: {
     male: maleWestern, tor: WESTERNTOR, deko: ["laden", "bank", "hotel", "stall", "sheriff", "saloon", "windrad", "unterstand", "wasserturm", "tank"],

@@ -1,5 +1,6 @@
 {
   "id": "M18",
+  "fassung": 2,
   "name": "Kronendach-Netzwerk",
   "thema": "Dschungel-Baumhäuser",
   "stil": "krone",
@@ -157,7 +158,7 @@
       "id": "h2",
       "typ": "baumhaus",
       "name": "Altes Baumhaus",
-      "position": [15.5, 10.5],
+      "position": [15.5, 11],
       "radius": 0.9,
       "preis": 1200
     },
@@ -165,7 +166,7 @@
       "id": "h3",
       "typ": "kistenstapel",
       "name": "Kistenstapel",
-      "position": [22.6, 14.9],
+      "position": [16.8, 2.6],
       "radius": 0.65,
       "preis": 700
     },
@@ -173,7 +174,7 @@
       "id": "h4",
       "typ": "kistenstapel",
       "name": "Kistenstapel",
-      "position": [2.7, 1.9],
+      "position": [30, 6.1],
       "radius": 0.65,
       "preis": 650
     },
@@ -181,7 +182,7 @@
       "id": "h5",
       "typ": "kistenstapel",
       "name": "Kistenstapel",
-      "position": [16.8, 2.6],
+      "position": [2.4, 14.5],
       "radius": 0.65,
       "preis": 550
     },
@@ -189,7 +190,7 @@
       "id": "h6",
       "typ": "kistenstapel",
       "name": "Kistenstapel",
-      "position": [23.8, 7.4],
+      "position": [18, 15.7],
       "radius": 0.65,
       "preis": 500
     },
@@ -197,7 +198,7 @@
       "id": "h7",
       "typ": "seilrolle",
       "name": "Seilrolle",
-      "position": [30, 6.1],
+      "position": [12.8, 1.8],
       "radius": 0.55,
       "preis": 450
     },
@@ -205,7 +206,7 @@
       "id": "h8",
       "typ": "kistenstapel",
       "name": "Kistenstapel",
-      "position": [4.3, 6.8],
+      "position": [5.2, 1.7],
       "radius": 0.65,
       "preis": 400
     },
@@ -213,7 +214,7 @@
       "id": "h9",
       "typ": "seilrolle",
       "name": "Seilrolle",
-      "position": [22.3, 1.5],
+      "position": [26.2, 2.6],
       "radius": 0.55,
       "preis": 400
     },
@@ -221,7 +222,7 @@
       "id": "h10",
       "typ": "seilrolle",
       "name": "Seilrolle",
-      "position": [2.4, 14.5],
+      "position": [18, 6.3],
       "radius": 0.55,
       "preis": 400
     },
@@ -229,7 +230,7 @@
       "id": "h11",
       "typ": "seilrolle",
       "name": "Seilrolle",
-      "position": [8.3, 1.2],
+      "position": [13, 7.3],
       "radius": 0.55,
       "preis": 350
     },
@@ -237,256 +238,16 @@
       "id": "h12",
       "typ": "seilrolle",
       "name": "Seilrolle",
-      "position": [18, 15.7],
+      "position": [23.7, 14.8],
       "radius": 0.55,
       "preis": 300
     }
   ],
   "deko": [
     {
-      "typ": "blattwerk",
-      "position": [29.1, 9.3],
-      "groesse": 1.12,
-      "kollision": false,
-      "variante": 0
-    },
-    {
-      "typ": "blattwerk",
-      "position": [28.1, 16.4],
-      "groesse": 1.07,
-      "kollision": false,
-      "variante": 1
-    },
-    {
-      "typ": "blattwerk",
-      "position": [30.6, 3.9],
-      "groesse": 1.08,
-      "kollision": false,
-      "variante": 0
-    },
-    {
-      "typ": "blattwerk",
-      "position": [31.1, 11.9],
-      "groesse": 1.05,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [30.8, 13.5],
-      "groesse": 1.32,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [24.6, 17.4],
-      "groesse": 1.1,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [18.1, 6],
-      "groesse": 1.06,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [3.5, 9.8],
-      "groesse": 1.32,
-      "kollision": false,
-      "variante": 0
-    },
-    {
-      "typ": "blattwerk",
-      "position": [12.9, 7.1],
-      "groesse": 1.17,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [2.5, 6.5],
-      "groesse": 1.1,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [17.4, 11.5],
-      "groesse": 1.58,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "blattwerk",
-      "position": [4.9, 1.6],
-      "groesse": 1.41,
-      "kollision": false,
-      "variante": 2
-    },
-    {
-      "typ": "ast",
-      "position": [0.5, 11],
-      "groesse": 1.15,
-      "kollision": true
-    },
-    {
-      "typ": "ast",
-      "position": [4, 17.4],
-      "groesse": 1.03,
-      "kollision": true
-    },
-    {
-      "typ": "ast",
-      "position": [16.8, 0.9],
-      "groesse": 1.14,
-      "kollision": true
-    },
-    {
-      "typ": "ast",
-      "position": [15, 1.5],
-      "groesse": 1.35,
-      "kollision": true
-    },
-    {
-      "typ": "ast",
-      "position": [1.1, 13.8],
-      "groesse": 1.08,
-      "kollision": true
-    },
-    {
-      "typ": "ast",
-      "position": [19.7, 17],
-      "groesse": 1.25,
-      "kollision": true
-    },
-    {
-      "typ": "nest",
-      "position": [28.9, 1.2],
-      "groesse": 0.65,
-      "kollision": false
-    },
-    {
-      "typ": "nest",
-      "position": [27.8, 2.1],
-      "groesse": 0.52,
-      "kollision": false
-    },
-    {
-      "typ": "nest",
-      "position": [6.6, 1.6],
-      "groesse": 0.62,
-      "kollision": false
-    },
-    {
-      "typ": "nest",
-      "position": [12.3, 1],
-      "groesse": 0.61,
-      "kollision": false
-    },
-    {
-      "typ": "haengematte",
-      "position": [31.1, 1.9],
-      "groesse": 0.98,
-      "kollision": false
-    },
-    {
-      "typ": "haengematte",
-      "position": [7.2, 7.5],
-      "groesse": 0.98,
-      "kollision": false
-    },
-    {
-      "typ": "haengematte",
-      "position": [7.1, 1.2],
-      "groesse": 0.89,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [20.9, 16.2],
-      "groesse": 1.15,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [9.8, 2.6],
-      "groesse": 0.92,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [22.5, 6.9],
-      "groesse": 0.84,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [21.2, 15.6],
-      "groesse": 0.96,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [22, 16.8],
-      "groesse": 0.98,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [21.2, 6.3],
-      "groesse": 1.17,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [10.4, 7.1],
-      "groesse": 1.22,
-      "kollision": false
-    },
-    {
-      "typ": "liane",
-      "position": [10.5, 8.5],
-      "groesse": 0.95,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [5.4, 3],
-      "groesse": 0.37,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [19.1, 2.5],
-      "groesse": 0.43,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [4.3, 9.6],
-      "groesse": 0.34,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [13.3, 3.3],
-      "groesse": 0.38,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [5, 2.7],
-      "groesse": 0.32,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [12.2, 17.4],
-      "groesse": 0.31,
+      "typ": "baumhausdorf",
+      "position": [5, 7.9],
+      "groesse": 5,
       "kollision": false
     }
   ],
@@ -499,6 +260,55 @@
     "stimmung": "luftig, abenteuerlich"
   },
   "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [2.6, 5.7],
+        [7.4, 5.7],
+        [7.4, 9.3],
+        [2.6, 9.3]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, -1],
+        [6, -1],
+        [5, 1],
+        [2, 1.8],
+        [-1, 2]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 16.6],
+        [2, 16.8],
+        [4, 17.8],
+        [4.4, 19],
+        [-1, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [33, 15.4],
+        [30, 15.8],
+        [27, 17],
+        [25.6, 19],
+        [33, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [28.4, -1],
+        [29, 1.2],
+        [31, 2],
+        [33, 2.4],
+        [33, -1]
+      ]
+    },
     {
       "art": "kluft",
       "punkte": [
