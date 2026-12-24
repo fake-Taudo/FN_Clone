@@ -1,61 +1,79 @@
 {
   "id": "M03",
-  "name": "Hängebrücken-Schlucht",
-  "thema": "Dschungel + Fluss",
-  "stil": "dschungel",
+  "fassung": 2,
+  "name": "Bachlauf",
+  "thema": "Wiese + Bach",
+  "stil": "bach",
   "schwierigkeit": "anfaenger",
   "level": 2,
-  "beschreibung": "Ein Fluss teilt das Tal. Der Weg überquert ihn zweimal auf schwankenden Hängebrücken.",
-  "rankaSatz": "Im Fluss stehen meine Kanu-Freunde. Wasser-Türme sind hier Gold wert!",
-  "besonderheit": "Der Fluss gehört den Wasser-Türmen (Affen-U-Boot, Freibeuteraffe, Meeraffe). Über die Brücken führt nur der Weg der Ballons.",
+  "beschreibung": "Ein blauer Bach plätschert über die Wiese und füllt in der Mitte einen Teich. Der Steinweg kreist darum und überquert ihn dreimal auf Holzbrücken.",
+  "rankaSatz": "Im Teich stehen meine Boots-Freunde. Wasser-Türme sind hier Gold wert!",
+  "besonderheit": "Teich und Bach gehören den Wasser-Türmen (Affen-U-Boot, Freibeuteraffe, Meeraffe). Über die drei Brücken führt nur der Weg der Ballons.",
   "palette": {
-    "boden": "#2FBF71",
-    "bodenDunkel": "#1B7F4C",
-    "moos": "#8BD450",
-    "weg": "#E8C98F",
-    "wegRand": "#C79B5C",
-    "akzent": "#A9714B",
-    "erde": "#A9714B",
-    "wasser": "#3DA9FC",
-    "wasserTief": "#1F6FB8",
-    "holz": "#A9714B"
+    "boden": "#8FCB2C",
+    "bodenDunkel": "#5B9A1E",
+    "moos": "#B9E04A",
+    "weg": "#C4C4B6",
+    "wegRand": "#6B6257",
+    "akzent": "#F59A23",
+    "erde": "#7A6248",
+    "wasser": "#2FA8E8",
+    "wasserTief": "#1668B8",
+    "holz": "#A2622F"
   },
-  "herzbaum": [4.8, 7.4],
+  "herzbaum": [4.2, 10.7],
   "wege": [
     {
       "id": "w1",
       "punkte": [
-        [-1.2, 2.6],
-        [3.6, 2.6],
-        [6.6, 4.4],
-        [9.6, 4.2],
-        [12.2, 5.4],
-        [13.4, 7.4],
-        [16, 8],
-        [20, 8],
-        [24.6, 7.8],
-        [27.6, 8.4],
-        [28.8, 10],
-        [27.6, 11.6],
-        [24.6, 12.2],
-        [20, 12.4],
-        [16, 12.6],
-        [12.4, 12.4],
-        [8.6, 12.6],
-        [5.2, 13],
-        [2.8, 11.6],
-        [2.6, 9],
-        [4.8, 7.4]
+        [5.6, -1.2],
+        [5.6, 1.4],
+        [6.9, 3.7],
+        [9.6, 3.9],
+        [12.4, 2.6],
+        [16, 1.9],
+        [20.4, 2.1],
+        [24.4, 3.9],
+        [26.6, 7.4],
+        [26.6, 11.2],
+        [25, 14],
+        [21.6, 15.7],
+        [16.6, 16.3],
+        [11.4, 16],
+        [8.5, 15],
+        [8.3, 13.7],
+        [10.4, 13.3],
+        [14.2, 13.8],
+        [18, 13.6],
+        [21, 12],
+        [22.9, 9.4],
+        [22.6, 6.7],
+        [20.2, 4.8],
+        [16.8, 4.4],
+        [14.2, 5],
+        [14, 6.4],
+        [16.6, 6.9],
+        [18.9, 8],
+        [18.6, 10],
+        [16.4, 11.1],
+        [12.8, 11.1],
+        [8.8, 10.5],
+        [4.2, 10.7]
       ],
       "abschnitte": [
         {
-          "von": 18.05,
-          "bis": 21.4,
+          "von": 32.9,
+          "bis": 35.35,
           "art": "bruecke"
         },
         {
-          "von": 44.55,
-          "bis": 48.35,
+          "von": 66.9,
+          "bis": 69.05,
+          "art": "bruecke"
+        },
+        {
+          "von": 89.35,
+          "bis": 91.65,
           "art": "bruecke"
         }
       ]
@@ -63,376 +81,199 @@
   ],
   "wasser": [
     [
-      [14.53, -1],
-      [14.2, 0.74],
-      [13.95, 2.57],
-      [13.95, 4.44],
-      [14.36, 6.21],
-      [15.01, 7.76],
-      [15.49, 9.18],
-      [15.48, 10.55],
-      [15.05, 11.86],
-      [14.55, 13.31],
-      [14.12, 14.97],
-      [13.72, 16.74],
-      [13.4, 18.42],
-      [16.17, 18.74],
-      [16.27, 17.26],
-      [16.48, 15.77],
-      [17.19, 14.25],
-      [17.95, 12.59],
-      [18.09, 10.71],
-      [17.85, 8.86],
-      [17.65, 7.05],
-      [17.24, 5.38],
-      [16.61, 3.95],
-      [16.43, 2.57],
-      [16.82, 1.27],
-      [17.23, -0.2]
+      [0.29, -1.2],
+      [0.43, -0.83],
+      [0.61, -0.31],
+      [0.79, 0.33],
+      [0.93, 1.02],
+      [1.08, 1.69],
+      [1.25, 2.31],
+      [1.49, 2.92],
+      [1.81, 3.53],
+      [2.21, 4.13],
+      [2.65, 4.71],
+      [3.13, 5.28],
+      [3.65, 5.83],
+      [4.22, 6.33],
+      [4.83, 6.75],
+      [5.46, 7.1],
+      [6.09, 7.38],
+      [6.71, 7.61],
+      [7.28, 7.87],
+      [7.81, 8.16],
+      [8.31, 8.47],
+      [8.85, 8.8],
+      [9.43, 9.11],
+      [10.03, 9.39],
+      [10.62, 9.67],
+      [11.17, 9.98],
+      [11.69, 10.27],
+      [12.22, 10.46],
+      [12.82, 10.51],
+      [13.47, 10.45],
+      [14.13, 10.36],
+      [14.78, 10.28],
+      [15.37, 10.2],
+      [15.88, 10.14],
+      [16.31, 10.08],
+      [16.7, 10.01],
+      [17.1, 9.96],
+      [17.48, 9.94],
+      [17.86, 9.99],
+      [18.24, 10.13],
+      [18.66, 10.35],
+      [19.15, 10.62],
+      [19.7, 10.91],
+      [20.31, 11.22],
+      [20.97, 11.56],
+      [21.63, 11.94],
+      [22.31, 12.36],
+      [23.01, 12.84],
+      [23.73, 13.31],
+      [24.45, 13.74],
+      [25.14, 14.13],
+      [25.79, 14.5],
+      [26.39, 14.9],
+      [26.94, 15.34],
+      [27.45, 15.82],
+      [27.96, 16.3],
+      [28.52, 16.78],
+      [29.13, 17.26],
+      [29.73, 17.75],
+      [30.27, 18.25],
+      [30.71, 18.73],
+      [31.06, 19.19],
+      [31.38, 19.6],
+      [31.7, 19.93],
+      [32.01, 20.16],
+      [32.26, 20.32],
+      [33.78, 18.84],
+      [33.54, 18.68],
+      [33.25, 18.42],
+      [32.92, 18.07],
+      [32.55, 17.65],
+      [32.15, 17.21],
+      [31.68, 16.74],
+      [31.11, 16.24],
+      [30.48, 15.74],
+      [29.81, 15.26],
+      [29.16, 14.8],
+      [28.54, 14.37],
+      [27.94, 13.94],
+      [27.35, 13.5],
+      [26.74, 13.06],
+      [26.09, 12.63],
+      [25.37, 12.2],
+      [24.6, 11.8],
+      [23.82, 11.42],
+      [23.06, 11.04],
+      [22.37, 10.66],
+      [21.73, 10.27],
+      [21.12, 9.87],
+      [20.52, 9.47],
+      [19.93, 9.11],
+      [19.35, 8.82],
+      [18.81, 8.61],
+      [18.31, 8.47],
+      [17.84, 8.36],
+      [17.38, 8.25],
+      [16.89, 8.11],
+      [16.33, 7.95],
+      [15.77, 7.81],
+      [15.26, 7.69],
+      [14.84, 7.59],
+      [14.48, 7.51],
+      [14.11, 7.42],
+      [13.69, 7.28],
+      [13.25, 7.07],
+      [12.76, 6.81],
+      [12.25, 6.55],
+      [11.69, 6.36],
+      [11.07, 6.26],
+      [10.41, 6.24],
+      [9.72, 6.25],
+      [9.05, 6.23],
+      [8.41, 6.16],
+      [7.82, 6.07],
+      [7.29, 5.92],
+      [6.81, 5.73],
+      [6.36, 5.48],
+      [5.87, 5.16],
+      [5.34, 4.81],
+      [4.83, 4.45],
+      [4.35, 4.07],
+      [3.96, 3.68],
+      [3.66, 3.25],
+      [3.43, 2.76],
+      [3.26, 2.22],
+      [3.12, 1.65],
+      [2.98, 1.09],
+      [2.83, 0.54],
+      [2.68, -0.06],
+      [2.54, -0.66],
+      [2.42, -1.19],
+      [2.35, -1.58]
     ]
   ],
   "hindernisse": [
     {
       "id": "h1",
-      "typ": "fels",
-      "name": "Flussfels",
-      "position": [25, 10],
-      "radius": 0.75,
+      "typ": "moosstein",
+      "name": "Bachstein",
+      "position": [14, 12.5],
+      "radius": 0.55,
       "preis": 400
     },
     {
       "id": "h2",
-      "typ": "fels",
-      "name": "Flussfels",
-      "position": [19, 10],
-      "radius": 0.75,
+      "typ": "moosstein",
+      "name": "Bachstein",
+      "position": [10.5, 12],
+      "radius": 0.55,
       "preis": 350
     },
     {
       "id": "h3",
-      "typ": "fels",
-      "name": "Flussfels",
-      "position": [7.7, 1.6],
-      "radius": 0.75,
+      "typ": "moosstein",
+      "name": "Bachstein",
+      "position": [17, 12.5],
+      "radius": 0.55,
       "preis": 250
     },
     {
       "id": "h4",
-      "typ": "fels",
-      "name": "Flussfels",
-      "position": [12.8, 13.7],
-      "radius": 0.75,
+      "typ": "moosstein",
+      "name": "Bachstein",
+      "position": [18.9, 11.6],
+      "radius": 0.55,
       "preis": 200
     },
     {
       "id": "h5",
-      "typ": "baumstamm",
+      "typ": "stamm",
       "name": "Umgestürzter Stamm",
-      "position": [11.9, 3.2],
-      "radius": 0.7,
+      "position": [7.7, 1.6],
+      "radius": 0.65,
       "preis": 150
     },
     {
       "id": "h6",
-      "typ": "baumstamm",
+      "typ": "stamm",
       "name": "Umgestürzter Stamm",
-      "position": [22.6, 14.6],
-      "radius": 0.7,
+      "position": [25.5, 16.6],
+      "radius": 0.65,
       "preis": 150
     },
     {
       "id": "h7",
-      "typ": "baumstamm",
+      "typ": "stamm",
       "name": "Umgestürzter Stamm",
-      "position": [19.3, 14],
-      "radius": 0.7,
+      "position": [7.2, 12.1],
+      "radius": 0.65,
       "preis": 150
     }
   ],
-  "deko": [
-    {
-      "typ": "baum",
-      "position": [28.3, 1.9],
-      "groesse": 1.01,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [20.8, 16.8],
-      "groesse": 1.28,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [31.3, 0.3],
-      "groesse": 1.14,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [7.9, 7.8],
-      "groesse": 1.14,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [1.5, 7.9],
-      "groesse": 1.2,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [2.2, 14.9],
-      "groesse": 1.28,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [26.3, 15.6],
-      "groesse": 1.01,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [17.9, 4.3],
-      "groesse": 1.2,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [19.1, 15.9],
-      "groesse": 1.23,
-      "kollision": true
-    },
-    {
-      "typ": "busch",
-      "position": [27.2, 5.9],
-      "groesse": 0.81,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [24.5, 15.6],
-      "groesse": 0.82,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [18.4, 5.9],
-      "groesse": 0.84,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [17.7, 16.8],
-      "groesse": 0.77,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [4.6, 16.9],
-      "groesse": 0.77,
-      "kollision": false
-    },
-    {
-      "typ": "busch",
-      "position": [29.9, 15.2],
-      "groesse": 0.86,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [12.6, 15.6],
-      "groesse": 0.71,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [25.4, 6.4],
-      "groesse": 0.53,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [29.9, 6.1],
-      "groesse": 0.65,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [21, 14.6],
-      "groesse": 0.51,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [2.6, 1.3],
-      "groesse": 0.73,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [20.3, 2.7],
-      "groesse": 0.53,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [27.4, 13.4],
-      "groesse": 0.72,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [20.1, 17.3],
-      "groesse": 0.42,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [19.7, 3.8],
-      "groesse": 0.47,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [17.8, 2.1],
-      "groesse": 0.45,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [30.4, 17.2],
-      "groesse": 0.37,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [31.4, 13.6],
-      "groesse": 0.36,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [22.2, 16.1],
-      "groesse": 0.49,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [10.4, 1.5],
-      "groesse": 0.41,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [24, 3.5],
-      "groesse": 0.38,
-      "kollision": false
-    },
-    {
-      "typ": "blume",
-      "position": [17.3, 15.4],
-      "groesse": 0.42,
-      "kollision": false
-    },
-    {
-      "typ": "stein",
-      "position": [28.3, 0.8],
-      "groesse": 0.72,
-      "kollision": true
-    },
-    {
-      "typ": "stein",
-      "position": [26.8, 1],
-      "groesse": 0.71,
-      "kollision": true
-    },
-    {
-      "typ": "stein",
-      "position": [24, 0.6],
-      "groesse": 0.81,
-      "kollision": true
-    },
-    {
-      "typ": "schilf",
-      "position": [15.8, 1.2],
-      "groesse": 0.52,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [14.4, 16.5],
-      "groesse": 0.67,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [15.9, 17.5],
-      "groesse": 0.68,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [15.6, 17],
-      "groesse": 0.63,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [16.3, 1.1],
-      "groesse": 0.67,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [14.6, 6.3],
-      "groesse": 0.61,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [15.4, 15.4],
-      "groesse": 0.55,
-      "kollision": false
-    },
-    {
-      "typ": "schilf",
-      "position": [15.9, 11.2],
-      "groesse": 0.59,
-      "kollision": false
-    },
-    {
-      "typ": "seerose",
-      "position": [14.2, 15.8],
-      "groesse": 0.46,
-      "kollision": false
-    },
-    {
-      "typ": "seerose",
-      "position": [14, 2.8],
-      "groesse": 0.45,
-      "kollision": false
-    },
-    {
-      "typ": "seerose",
-      "position": [14.9, 14.6],
-      "groesse": 0.51,
-      "kollision": false
-    },
-    {
-      "typ": "seerose",
-      "position": [14.2, 17.6],
-      "groesse": 0.42,
-      "kollision": false
-    },
-    {
-      "typ": "seerose",
-      "position": [16.5, 3.4],
-      "groesse": 0.47,
-      "kollision": false
-    }
-  ],
+  "deko": [],
   "karteneffekte": [],
   "musik": {
     "bpm": 104,
@@ -440,5 +281,51 @@
     "akkorde": ["Dm", "G", "Dm", "C"],
     "instrumente": ["floete", "kalimba", "holzblock", "bongo"],
     "stimmung": "abenteuerlich, fließend"
-  }
+  },
+  "sperrflaechen": [
+    {
+      "art": "dickicht",
+      "punkte": [
+        [7.4, -1],
+        [8.2, 0.8],
+        [10.6, 1.2],
+        [12.4, 0.2],
+        [13, -1]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 1.6],
+        [0.4, 3.4],
+        [1.2, 5.6],
+        [2.4, 7.4],
+        [1.2, 9],
+        [-1, 9.6]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 13.8],
+        [1.6, 13.6],
+        [3.6, 14.6],
+        [5, 16.4],
+        [6, 19],
+        [-1, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [27, -1],
+        [27.6, 1.2],
+        [29.4, 3],
+        [29.8, 5.6],
+        [30.8, 8],
+        [33, 8.6],
+        [33, -1]
+      ]
+    }
+  ]
 }

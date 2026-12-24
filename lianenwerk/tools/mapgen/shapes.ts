@@ -78,3 +78,34 @@ export function strasse(ecken: Vec[], r = 1.2): Vec[] {
   gerade(von, ecken[ecken.length - 1]);
   return out;
 }
+
+/** Ecken abschneiden, bis die Form weich ist: Gezeichnetes Ufer und Regel (Wasser, gesperrt) decken sich dann genau. */
+export function glatt(p: Vec[], stufen = 2): Vec[] {
+  let q = p;
+  for (let s = 0; s < stufen; s++) {
+    const n: Vec[] = [];
+    q.forEach((a, i) => { const b = q[(i + 1) % q.length]; n.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); });
+    q = n;
+  }
+  return q.map(([x, y]) => [r2(x), r2(y)]);
+}
+
+/**
+ * Bachlauf aus Mittelpunkten mit Breite [x, y, breite]; breite Stellen werden zu Teichen. Punkt i und Punkt n-1-i liegen
+ * sich gegenüber, daraus liest die Zeichnung die Mittellinie zurück.
+ */
+export function bach(mitte: [number, number, number][], seed = 1, wob = 0.08, je = 5): Vec[] {
+  const at = (i: number) => mitte[Math.max(0, Math.min(mitte.length - 1, i))], pt: [number, number, number][] = [];
+  for (let i = 0; i < mitte.length - 1; i++) for (let k = 0; k < je; k++) {
+    const t = k / je, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    pt.push([0, 1, 2].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t)) as [number, number, number]);
+  }
+  pt.push(mitte[mitte.length - 1]);
+  const li: Vec[] = [], re: Vec[] = [];
+  pt.forEach(([x, y, w], i) => {
+    const a = pt[Math.max(0, i - 1)], b = pt[Math.min(pt.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+    const k1 = 1 + wob * Math.sin(i * 0.9 + seed), k2 = 1 + wob * Math.sin(i * 0.7 + seed * 2.3);
+    li.push([r2(x + nx * w * 0.5 * k1), r2(y + ny * w * 0.5 * k1)]); re.push([r2(x - nx * w * 0.5 * k2), r2(y - ny * w * 0.5 * k2)]);
+  });
+  return [...li, ...re.reverse()];
+}

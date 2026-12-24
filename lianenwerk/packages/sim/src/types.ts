@@ -370,7 +370,7 @@ export interface MapPathDef {
 
 /** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
 export type MapStyle = "dschungel" | "dorf" | "lagune" | "tempel" | "vulkan" | "moor" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
-  | "wiese" | "herbst" | "western" | "nachtwald";
+  | "wiese" | "herbst" | "western" | "nachtwald" | "bach";
 
 /** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
 export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }

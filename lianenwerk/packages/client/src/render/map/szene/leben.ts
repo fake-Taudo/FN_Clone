@@ -16,7 +16,7 @@ export interface LebenBild {
 
 const flecke = new Map<string, CanvasImageSource>();
 /** Weicher runder Fleck in einer Farbe, einmal gemalt und danach nur noch gestempelt. */
-function fleck(c: Ctx, farbe: string, x: number, y: number, rx: number, ry: number, a: number): void {
+export function fleck(c: Ctx, farbe: string, x: number, y: number, rx: number, ry: number, a: number): void {
   if (a <= 0.004) return;
   let b = flecke.get(farbe);
   if (!b) {
@@ -29,9 +29,9 @@ function fleck(c: Ctx, farbe: string, x: number, y: number, rx: number, ry: numb
   c.globalAlpha = alt * a; c.drawImage(b, x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = alt;
 }
 
-const mod = (v: number, n: number): number => ((v % n) + n) % n;
+export const mod = (v: number, n: number): number => ((v % n) + n) % n;
 /** 0..1..0 mit weichen Enden. */
-const huegel = (q: number, rand = 0.15): number => Math.min(1, q / rand, (1 - q) / rand);
+export const huegel = (q: number, rand = 0.15): number => Math.min(1, q / rand, (1 - q) / rand);
 
 // ---------- Wiese ----------
 

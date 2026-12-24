@@ -2,6 +2,7 @@
 import type { Ctx } from "../../art";
 import { alpha, bodenSchatten, halm, klecks, oval, rrundeck, rund, shade, wuerfel, zug, type Pkt } from "./malkasten";
 import { graesBueschel, pilz, stein, fallblatt } from "./laub";
+import { maleDing } from "./dinge";
 
 type Gras = [string, string, string];
 const GRAS: Gras = ["#5DA51C", "#86C92A", "#B4E445"];
@@ -129,7 +130,9 @@ export function axt(c: Ctx, x: number, y: number, r: number): void {
 /** Zeichnet ein Hindernis; false, wenn es hier keine Zeichnung dafür gibt. */
 export function maleHindernis(c: Ctx, typ: string, x: number, y: number, r: number): boolean {
   const rnd = wuerfel(Math.round(x * 13 + y * 7));
+  if (maleDing(c, typ, x, y, r, rnd)) return true;
   switch (typ) {
+    case "stumpf": baumstumpf(c, x, y, r * 0.9, rnd, "#7E5634", ["#1F8A3A", "#46AE3E", "#8FDC55"]); return true;
     case "moosstein": stein(c, x - r * 0.12, y - r * 0.02, r * 0.86, "#A9AAA0", rnd, "#7DBB35"); stein(c, x + r * 0.7, y + r * 0.52, r * 0.34, "#A3A498", rnd); graesBueschel(c, x - r * 0.86, y + r * 0.8, r * 0.5, GRAS, rnd, 7); graesBueschel(c, x + r * 0.24, y + r * 0.95, r * 0.44, GRAS, rnd, 6); return true;
     case "baumstumpf": baumstumpf(c, x, y, r * 0.86, rnd); return true;
     case "stamm": baumstamm(c, x, y, r, rnd() > 0.5 ? 0.5 + rnd() * 0.5 : 2.2 + rnd() * 0.5, rnd); return true;

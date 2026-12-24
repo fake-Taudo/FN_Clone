@@ -27,10 +27,10 @@ export function wegLinie(c: Ctx, p: PathRuntime, vor = 900): void {
 }
 
 /** Beginnt der Weg am Kartenrand (dann führt er aus dem Bild) oder zweigt er ab? */
-const vonAussen = (p: PathRuntime): boolean => p.xs[0] < 0 || p.ys[0] < 0 || p.xs[0] > 32 || p.ys[0] > 18;
+export const vonAussen = (p: PathRuntime): boolean => p.xs[0] < 0 || p.ys[0] < 0 || p.xs[0] > 32 || p.ys[0] > 18;
 
 /** Alle Wege als Linienzug, mit Verlängerung nach draußen. */
-function alle(c: Ctx, rt: MapRuntime, breite: number, farbe: string): void {
+export function alle(c: Ctx, rt: MapRuntime, breite: number, farbe: string): void {
   c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = breite; c.strokeStyle = farbe;
   for (const p of rt.paths) { wegLinie(c, p, vonAussen(p) ? 900 : 0); c.stroke(); }
 }
@@ -47,6 +47,46 @@ export function wegAbstand(rt: MapRuntime, x: number, y: number): number {
 }
 
 export interface Steinton { platte: string[]; flanke: string; bett: string; kiesel: string[]; gras: [string, string, string] }
+
+export interface Wegstueck { p: PathRuntime; s0: number; s1: number; k0: number; k1: number }
+
+/** Teilt alle Wege in Platten auf. An Kreuzungen und Einmündungen liegt nur eine Lage; `schraeg` = wie schief die Fugen laufen. */
+export function wegStuecke(rt: MapRuntime, laengen: () => number, laenge: () => number, schraeg = 20, fuge = 2.6, eng = 37): Wegstueck[] {
+  const gelegt: Pkt[] = [], out: Wegstueck[] = [];
+  for (const p of rt.paths) {
+    const L = p.length * CELL, von = vonAussen(p) ? -900 : 0, frei: [number, number][] = [];
+    let start: number | null = null;
+    const eigene: Pkt[] = [];
+    const belegt = (s: number): boolean => {
+      const [x, y] = amWeg(p, s);
+      for (const g of gelegt) if ((g[0] - x) ** 2 + (g[1] - y) ** 2 < eng * eng) return true;
+      // eigene, schon belegte Strecke, aber nicht das eben gelegte Stück davor
+      const bis = eigene.length - 12;
+      for (let i = 0; i < bis; i++) if ((eigene[i][0] - x) ** 2 + (eigene[i][1] - y) ** 2 < eng * eng) return true;
+      return false;
+    };
+    for (let s = von; s <= L; s += 8) {
+      if (belegt(s)) { if (start !== null) { frei.push([start, s - 8]); start = null; } } else if (start === null) start = s;
+      const [x, y] = amWeg(p, s); eigene.push([x, y]);
+    }
+    if (start !== null) frei.push([start, L - 40]);
+    for (const [a, b] of frei) {
+      const ziel = b - a; if (ziel < 14) continue;
+      // Stückelung: zufällige Längen, am Ende passend gestreckt
+      const st: number[] = []; let sum = 0;
+      while (sum < ziel - 26) { const l = laenge(); st.push(l); sum += l; }
+      if (!st.length) { st.push(ziel); sum = ziel; }
+      const f = ziel / sum; let s = a, k0 = 0;
+      st.forEach((l0, i) => {
+        // Fugen laufen leicht schräg; benachbarte Platten teilen sich die Schräge
+        const l = l0 * f, k1 = i === st.length - 1 ? 0 : (laengen() - 0.5) * Math.min(schraeg, l * 0.36);
+        out.push({ p, s0: s + fuge, s1: s + l - fuge, k0, k1 }); s += l; k0 = k1;
+      });
+    }
+    gelegt.push(...eigene);
+  }
+  return out;
+}
 
 /** Steinplatten im Kiesbett. */
 export function steinweg(m: Maler, rt: MapRuntime, t: Steinton, seed: number): void {
@@ -73,40 +113,7 @@ export function steinweg(m: Maler, rt: MapRuntime, t: Steinton, seed: number): v
     c.fillStyle = f; oval(c, x, y, r, r * 0.84); c.fill();
     c.fillStyle = alpha("#FFFFFF", 0.2); oval(c, x - r * 0.25, y - r * 0.3, r * 0.5, r * 0.3); c.fill();
   }
-  // Platten: an Kreuzungen liegt nur eine Lage
-  const gelegt: Pkt[] = [];
-  for (const p of rt.paths) {
-    const L = p.length * CELL, von = lauf(p), frei: [number, number][] = [];
-    let start: number | null = null;
-    const eigene: Pkt[] = [];
-    const belegt = (s: number): boolean => {
-      const [x, y] = amWeg(p, s);
-      for (const g of gelegt) if ((g[0] - x) ** 2 + (g[1] - y) ** 2 < 37 * 37) return true;
-      // eigene, schon belegte Strecke, aber nicht das eben gelegte Stück davor
-      const bis = eigene.length - 12;
-      for (let i = 0; i < bis; i++) if ((eigene[i][0] - x) ** 2 + (eigene[i][1] - y) ** 2 < 37 * 37) return true;
-      return false;
-    };
-    for (let s = von; s <= L; s += 8) {
-      if (belegt(s)) { if (start !== null) { frei.push([start, s - 8]); start = null; } } else if (start === null) start = s;
-      const [x, y] = amWeg(p, s); eigene.push([x, y]);
-    }
-    if (start !== null) frei.push([start, L - 40]);
-    for (const [a, b] of frei) {
-      const ziel = b - a; if (ziel < 14) continue;
-      // Stückelung: zufällige Längen, am Ende passend gestreckt
-      const st: number[] = []; let sum = 0;
-      while (sum < ziel - 26) { const kurz = laengen() < 0.2, l = kurz ? 24 + laengen() * 12 : 48 + laengen() * 34; st.push(l); sum += l; }
-      if (!st.length) { st.push(ziel); sum = ziel; }
-      const f = ziel / sum; let s = a, k0 = 0;
-      st.forEach((l0, i) => {
-        // Fugen laufen leicht schräg; benachbarte Platten teilen sich die Schräge
-        const l = l0 * f, k1 = i === st.length - 1 ? 0 : (laengen() - 0.5) * Math.min(20, l * 0.36);
-        platte(m, p, s + 2.6, s + l - 2.6, B, t, k0, k1); s += l; k0 = k1;
-      });
-    }
-    gelegt.push(...eigene);
-  }
+  for (const w of wegStuecke(rt, laengen, () => { const kurz = laengen() < 0.2; return kurz ? 24 + laengen() * 12 : 48 + laengen() * 34; })) platte(m, w.p, w.s0, w.s1, B, t, w.k0, w.k1);
   c.restore();
 }
 
