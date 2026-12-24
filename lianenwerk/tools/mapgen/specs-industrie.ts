@@ -66,7 +66,7 @@ export const SPECS_INDUSTRIE: MapSpec[] = [
     stark: 3,
     deko: [],
     effekte: [],
-    musik: { bpm: 120, skala: "G-Mixolydisch", akkorde: ["G", "F", "C", "G"], instrumente: ["ticken", "marimba", "pizzikato", "zahnradklick"], stimmung: "maschinell, fröhlich" },
+    musik: { bpm: 120, skala: "G-Mixolydisch", akkorde: ["G", "F", "C", "G"], instrumente: ["ticken", "marimba", "pizzikato", "zahnradklick"], stimmung: "ratternd, fröhlich" },
   },
   // ---------------------------------------------------------------- M17
   {
