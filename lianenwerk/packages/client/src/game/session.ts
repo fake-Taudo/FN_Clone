@@ -1,6 +1,6 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
-import { FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
+import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
 import { hullHpOf, towerPrice } from "@sim/balance";
 import type { TargetMode } from "@sim/entities";
 import { imOpferkreis, type Command, type CommandResult, type GameEvent } from "@sim/game";
@@ -108,7 +108,7 @@ export class GameSession implements SceneState {
   selectedObstacle: string | null = null;
   ghost: Ghost | null = null;
   placing = false;
-  aim: { x: number; y: number; tower: TowerView; r: number } | null = null;
+  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean } | null = null;
   // Koop (12)
   owners: Map<string, OwnerLook> | null = null;
   marks: MapMark[] = [];
@@ -116,6 +116,8 @@ export class GameSession implements SceneState {
   /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
   private aiming: { id: number; kind: "ability" | "manuell"; r: number; nr: number } | null = null;
   private aimHint!: HTMLElement;
+  /** Zielmenü: rote Taste setzt das Ziel, die graue bricht ab. */
+  private zielMenue!: HTMLElement;
 
   readonly root: HTMLElement;
   private stage: HTMLElement;
@@ -294,9 +296,12 @@ export class GameSession implements SceneState {
     }
     if (this.coopBar) this.hud.links.append(this.coopBar.el);
     this.hud.mitte.append(this.bubble.el, this.hintCard.el, this.aimHint);
+    this.zielMenue = h("div", { class: "ziel-menue", attrs: { hidden: "" } },
+      button("zm-ab", icon("schliessen") + `<span>${TP.zielAbbrechen}</span>`, () => this.stopAim(), TP.zielAbbrechen),
+      button("zm-setzen", `<i class="zm-kreuz"></i><b>${TP.zielSetzen}</b>`, () => this.setzeZiel(), TP.zielSetzen));
     this.ov.mitte = this.hud.mitte;
     this.bar.fuss.append(this.hud.startGruppe);
-    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.enemyTip.el, this.bar.el, this.panel.el, this.tut?.el ?? null, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
+    this.root = h("div", { class: "game" + (co ? " coop" : "") }, this.stage, this.hud.el, this.abilBar, this.obstacleTip, this.enemyTip.el, this.bar.el, this.panel.el, this.zielMenue, this.tut?.el ?? null, this.pausedEl, this.ov.el, this.connEl, this.pingMenu?.el ?? null, rot);
     parent.append(this.root);
 
     // Eingabe auf dem Spielfeld
@@ -578,6 +583,26 @@ export class GameSession implements SceneState {
         if (t) { const dx = t.x - ev.x, dy = t.y - ev.y, l = Math.hypot(dx, dy) || 1; fx.sparks(ev.x * CELL, ev.y * CELL - 24, 14, "#FFE27A", dx / l, dy / l, 420); fx.ring(t.x * CELL, t.y * CELL - 30, "#FFE27A", 150, 0.8, 10); }
         break;
       }
+      case "wind": if (!fx.reduceMotion) { fx.ring(ev.x * CELL, ev.y * CELL, "#DDF2FF", ev.r * CELL * 1.7, 0.45, 6); fx.dust(ev.x * CELL, ev.y * CELL, 5, "#EAF6FF", ev.r * CELL * 0.8); } break;
+      case "geld": {
+        const t = this.towerById.get(ev.tower);
+        if (t && t.owner !== this.me) break;
+        fx.coins(ev.x * CELL, ev.y * CELL - 34, ev.n);
+        break;
+      }
+      case "kiste": {
+        const t = this.towerById.get(ev.tower);
+        R.figuren.flieger.onKiste(ev.x, ev.y, ev.n, ev.leben, now);
+        if (ev.n && t?.owner === this.me) setTimeout(() => fx.coins(ev.x * CELL - 22, ev.y * CELL - 30, ev.n), 1400);
+        if (ev.leben) setTimeout(() => fx.text(ev.x * CELL + 22, ev.y * CELL - 34, "+" + ev.leben, "#FF8FA0"), 1500);
+        break;
+      }
+      case "bombe": {
+        const t = this.towerById.get(ev.tower);
+        R.figuren.flieger.onBombe(ev.x, ev.y, ev.dauer, (t?.levels.B ?? 0) >= 5, now);
+        break;
+      }
+      case "harpune": R.figuren.flieger.onHarpune(ev.tower, ev.id, ev.x, ev.y, ev.dauer, now); break;
       case "loch": R.figuren.onLoch(ev.x, ev.y, ev.dauer, now); R.shake(4, 0.5); break;
       case "wechsel":
         for (const [x, y] of [[ev.x, ev.y], [ev.x2, ev.y2]]) { fx.ring(x * CELL, y * CELL - 14, "#8E4BFF", 95, 0.5, 9); fx.smoke(x * CELL, y * CELL - 18, 9); fx.sparks(x * CELL, y * CELL - 24, 10, "#C77BFF", 0, 0, 240); }
@@ -1240,7 +1265,8 @@ export class GameSession implements SceneState {
     if (mode === "manuell") {
       const t = this.towerById.get(id);
       const def = t && this.c.tower.get(t.typ);
-      this.startAim(id, "manuell", Math.max(0.6, def?.angriff.flaeche ?? 0.8), "Zielpunkt für den Turm wählen");
+      if (!t || !def) return;
+      this.startAim(id, "manuell", Math.max(0.6, computeStats(def, t.levels).flaeche || 0.8), fill(TP.zielWaehlen, { name: def.name }));
       return;
     }
     this.send({ c: "target", p: this.me, id, mode });
@@ -1250,17 +1276,38 @@ export class GameSession implements SceneState {
   private startAim(id: number, kind: "ability" | "manuell", r: number, text: string, nr = 0): void {
     if (this.place) this.cancelPlace();
     this.aiming = { id, kind, r, nr };
-    this.aimHint.textContent = text + " · Esc bricht ab";
+    this.aimHint.textContent = text;
     this.aimHint.hidden = false;
     this.root.classList.add("aiming");
-    if (this.mouse.x >= 0) this.moveAim(this.mouse.x, this.mouse.y);
+    this.root.classList.toggle("zielt", kind === "manuell");
+    this.zielMenue.hidden = kind !== "manuell";
+    if (kind === "manuell") {
+      // Die rote Marke steht dort, wohin der Turm gerade zielt
+      const t = this.towerById.get(id);
+      if (t) this.aim = { x: t.aimAt?.[0] ?? t.x, y: t.aimAt?.[1] ?? t.y, tower: t, r, fest: true };
+      this.blaseZuBeimZielen();
+    } else if (this.mouse.x >= 0) this.moveAim(this.mouse.x, this.mouse.y);
   }
 
   private stopAim(): void {
     this.aiming = null;
     this.aim = null;
     this.aimHint.hidden = true;
-    this.root.classList.remove("aiming");
+    this.zielMenue.hidden = true;
+    this.root.classList.remove("aiming", "zielt");
+  }
+  private blaseZuBeimZielen(): void { this.bubble.hide(); this.infoBlase.zu(); this.kamera(); }
+
+  /** Rote Taste im Zielmenü: Der Turm zielt ab jetzt auf die Marke. */
+  private setzeZiel(): void {
+    const a = this.aiming, p = this.aim;
+    this.stopAim();
+    if (!a || !p) return;
+    this.send({ c: "target", p: this.me, id: a.id, mode: "manuell", x: p.x, y: p.y });
+    this.tut?.signal("target");
+    haptik("setzen");
+    const R = this.renderer;
+    R.fx.ring(p.x * CELL, p.y * CELL, "#FF3B30", 70, 0.4, 7);
   }
 
   private moveAim(clientX: number, clientY: number): void {
@@ -1269,8 +1316,9 @@ export class GameSession implements SceneState {
     if (!a || !t) { this.aim = null; return; }
     let [x, y] = this.renderer.toCells(clientX, clientY);
     const d = Math.hypot(x - t.x, y - t.y);
-    if (d > t.range && t.range < 900) { x = t.x + ((x - t.x) / d) * t.range; y = t.y + ((y - t.y) / d) * t.range; }
-    this.aim = { x, y, tower: t, r: a.r };
+    if (a.kind === "ability" && d > t.range && t.range < 30) { x = t.x + ((x - t.x) / d) * t.range; y = t.y + ((y - t.y) / d) * t.range; }
+    if (a.kind === "manuell") { x = Math.max(0.3, Math.min(FIELD_W - 0.3, x)); y = Math.max(0.3, Math.min(FIELD_H - 0.3, y)); }
+    this.aim = { x, y, tower: t, r: a.r, fest: a.kind === "manuell" };
   }
 
   private commitAim(clientX: number, clientY: number): void {
@@ -1279,9 +1327,7 @@ export class GameSession implements SceneState {
     this.moveAim(clientX, clientY);
     const p = this.aim;
     this.stopAim();
-    if (!p) return;
-    if (a.kind === "ability") this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y, ...(a.nr ? { nr: a.nr } : {}) });
-    else this.send({ c: "target", p: this.me, id: a.id, mode: "manuell", x: p.x, y: p.y });
+    if (p) this.send({ c: "ability", p: this.me, id: a.id, x: p.x, y: p.y, ...(a.nr ? { nr: a.nr } : {}) });
   }
 
   // ---------------- Auswahl ----------------
@@ -1510,7 +1556,8 @@ export class GameSession implements SceneState {
     const fd = this.fieldDown;
     if (fd && fd.id === e.pointerId && Math.hypot(e.clientX - fd.x, e.clientY - fd.y) > 12) fd.moved = true;
     if (fd && fd.id === e.pointerId && !this.place && !this.aiming) this.sammelWisch(fd, e.clientX, e.clientY);
-    if (this.aiming) { this.moveAim(e.clientX, e.clientY); return; }
+    // Eigenes Ziel: Die Marke folgt dem Finger nur, solange er auf dem Feld liegt
+    if (this.aiming) { if (this.aiming.kind === "ability" || (fd && fd.id === e.pointerId)) this.moveAim(e.clientX, e.clientY); return; }
     const p = this.place;
     if (!p) { this.hover(e); return; }
     if (p.state === "pending" && e.pointerId === p.pointerId) {
@@ -1569,6 +1616,7 @@ export class GameSession implements SceneState {
     if (d && d.id === e.pointerId) {
       this.fieldDown = null;
       if (this.tipId !== null && !this.tipHover) { this.tipId = null; this.enemyTip.hide(); }
+      if (this.aiming?.kind === "manuell") { this.moveAim(e.clientX, e.clientY); return; }
       if (d.ernte || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
       if (this.aiming) { this.commitAim(e.clientX, e.clientY); return; }
       this.tapField(e.clientX, e.clientY);
@@ -1588,7 +1636,8 @@ export class GameSession implements SceneState {
     const [x, y] = this.renderer.toCells(clientX, clientY);
     let best: TowerView | null = null, bd = Infinity;
     for (const t of this.towers) {
-      const d = Math.min(Math.hypot(x - t.x, y - t.y), Math.hypot(x - t.x, y - (t.y - t.r * 1.2)));
+      const fl = this.renderer.figuren.flieger.von(t.id); // Flugzeug und Hubschrauber lassen sich auch in der Luft antippen
+      const d = Math.min(Math.hypot(x - t.x, y - t.y), Math.hypot(x - t.x, y - (t.y - t.r * 1.2)), fl ? Math.hypot(x - fl.x / CELL, y - fl.y / CELL + 1.1) : 9);
       if (d < Math.max(0.55, t.r + 0.2) && d < bd) { bd = d; best = t; }
     }
     return best;
@@ -1628,6 +1677,7 @@ export class GameSession implements SceneState {
     if (k === "Enter" && this.hintCard.visible) { e.preventDefault(); this.hintCard.close(); return; }
     if (k === "Escape" && (this.pingMenu?.open || this.coopBar?.popOpen)) { e.preventDefault(); this.pingMenu?.close(); this.coopBar?.closePop(); return; }
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
+    if (k === "Enter" && this.aiming?.kind === "manuell") { e.preventDefault(); this.setzeZiel(); return; }
     switch (k) {
       case " ": e.preventDefault(); this.startOrSpeed(); return;
       case "Escape":
@@ -1647,7 +1697,7 @@ export class GameSession implements SceneState {
       case "Tab":
         if (sel) {
           e.preventDefault();
-          const ms = sel.targetModes;
+          const ms = sel.targetModes.length > 1 ? sel.targetModes.filter((m) => m !== "manuell") : sel.targetModes;
           if (ms.length) {
             const i = Math.max(0, ms.indexOf(sel.target));
             this.setTarget(sel.id, ms[(i + (e.shiftKey ? ms.length - 1 : 1)) % ms.length]);

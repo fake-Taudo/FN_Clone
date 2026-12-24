@@ -7,12 +7,13 @@ import type { TowerStats, Levels } from "./towerStats";
 import type { DamageType, EffectDef, TowerDef } from "./types";
 import { turmFaehigkeit } from "./helden";
 
-export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut" | "tauchen";
+export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut" | "tauchen" | "kreis" | "acht" | "mitte" | "verfolgen" | "elite";
 export const TARGET_MODES: TargetMode[] = ["erster", "letzter", "staerkster", "naechster"];
 export const MINE_MODES: TargetMode[] = ["vorn", "nah", "verstreut"];
 export const TARGET_NAME: Record<TargetMode, string> = {
-  erster: "Erster", letzter: "Letzter", staerkster: "Stärkster", naechster: "Nächster", manuell: "Manuell",
+  erster: "Erster", letzter: "Letzter", staerkster: "Stärkster", naechster: "Nächster", manuell: "Festes Ziel",
   vorn: "Weit vorn", nah: "Nah am Turm", verstreut: "Verstreut", tauchen: "Untergetaucht",
+  kreis: "Kreis", acht: "Acht", mitte: "Kartenmitte", verfolgen: "Verfolgen", elite: "Elite",
 };
 
 export class Enemy {
@@ -67,7 +68,7 @@ export class Enemy {
   /** Kleber: Schaden über Zeit; durchtränkt alle Schichten (`stickyTief`). */
   stickyDmg = 0; stickyIv = 1; stickyTick = 0; stickyTief = false; stickyOwner = ""; stickyTower = 0;
   weakT = 0; weakPct = 0.15;
-  haltT = 0; haltCd = 0;
+  haltT = 0; haltCd = 0; schockT = 0;
   revT = 0;
   /** Sperren gegen Dauer-Zurückwerfen (Rückstoß bzw. erneuter Rückwärtslauf erst danach). */
   pushCd = 0; revCd = 0;
@@ -147,7 +148,7 @@ export class Enemy {
     this.markT = this.stickyT = this.stickySlow = this.stickyPct = this.weakT = 0;
     this.stickyUndamp = this.stickySeal = false;
     this.markBonus = 1; this.weakPct = 0.15;
-    this.haltT = this.haltCd = this.revT = this.pushCd = this.revCd = 0;
+    this.haltT = this.haltCd = this.schockT = this.revT = this.pushCd = this.revCd = 0;
     this.revealT = this.camoAuraT = this.auraOffT = this.jumpBlockT = this.shieldHits = this.shieldRenew = 0;
     this.inShieldAura = false;
     this.fieldSlow = this.fieldMarkT = this.inZoneSlow = 0; this.auraRadF = 1; this.fieldTime = 0; this.jumpSpeed = 0; this.healAcc = 0; this.passed = []; this.inField = false;
@@ -227,6 +228,8 @@ export class Projectile {
   mehr: HitOpts | null = null;
   /** Fällt vom Himmel: ohne Wurfbogen. */
   flach = false;
+  /** Fallzeit einer abgeworfenen Bombe; danach liegt sie, bis der Zünder abläuft (0: normaler Wurf). */
+  fall = 0;
   /** So oft streut eine Streubombe beim Einschlag weiter. */
   streut = 0;
 
@@ -235,7 +238,7 @@ export class Projectile {
     this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
     this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
-    this.eigen = false; this.mehr = null; this.flach = false; this.streut = 0;
+    this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0;
   }
 }
 
@@ -278,14 +281,19 @@ export class Zone {
   reset(): void { this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
 }
 
-export class Drone {
-  x = 0; y = 0;
-  vx = 0; vy = 0;
-  cd = 0;
-  targetId = 0;
-  angle = 0;
-  shots = 0;
-  big = false;
+/** Etwas, das zu einem Turm gehört, aber an einem anderen Ort ist: Flugzeug, Hubschrauber, abgesetzter Affe (begleiter.ts). */
+export class Begleiter {
+  id = 0;
+  /** Aussehen (Nummer im Zustandsbild), Datensatz und laufende Nummer in der Gruppe. */
+  art = 1; quelle = ""; nr = 0;
+  daten: Record<string, unknown> | null = null;
+  x = 0; y = 0; vx = 0; vy = 0;
+  /** Blickrichtung und Phase auf der Flugbahn. */
+  w = 0; u = 0;
+  /** Restzeit in Sekunden (−1: bleibt für immer). */
+  rest = -1;
+  cd: number[] = [];
+  schuss = -999;
 }
 
 export interface TowerCounters { schaden: number; huellen: number; kerne: number }
@@ -367,9 +375,15 @@ export class Tower {
   /** Weitere Neben-Timer (Glühklumpen, Feuerlache, Auto-Zonen, Mutterschiff). */
   aux3T = 0;
   aux4T = 0;
-  /** Mutterschiff (T08 C5). */
-  mother: Drone | null = null;
-  drones: Drone[] = [];
+  /** Der Turm selbst, wenn er fliegt, und seine Begleiter. */
+  flug: Begleiter | null = null;
+  begleiter: Begleiter[] = [];
+  begleiterNr = 0;
+  /** Sperre bis zum nächsten Hilferuf; Ballons, die der Fallwind schon erwischt hat. */
+  rufT = 0;
+  geblasen = new Set<number>();
+  /** Ende des Dauerstrahls. */
+  strahl: [number, number] | null = null;
   /** Wegpunkte in Reichweite (Minen, Zonen auf dem Weg), bei Wertänderung neu berechnet. */
   pathPts: { path: string; dist: number; x: number; y: number; rem: number }[] | null = null;
   pathPtsRange = 0;
@@ -424,8 +438,6 @@ export class Tower {
   rettungCd = 0;
   schonT = 0;
   schonCd = 0;
-  /** Fliegender Turm: Flugzeug oder Hubschrauber unterwegs. */
-  flug: { x: number; y: number; w: number; u: number; vx: number; vy: number } | null = null;
   /** Trifft jede Ballonart, auch gegen Immunität (Nachrichtendienst). */
   buffAlles = false;
   /** Laufende Schwächung durch Boss-Effekte (Hitze-Aura): Faktor auf die Rate. */
@@ -459,7 +471,7 @@ export class Tower {
   get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.formStats ?? this.stats; }
   get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul * (this.panikT > 0 ? Number(this.s.spezial.get("lagetempo")?.panikReichweite ?? 1) : 1); }
   /** Gefrorenes Wasser um den Turm trägt Landtürme. */
-  get eis(): number { return Number(this.stats.spezial.get("eisflaeche")?.radius ?? 0); }
+  get eis(): number { return Number((this.stats.spezial.get("eisflaeche") ?? this.stats.spezial.get("deck"))?.radius ?? 0); }
   get detects(): boolean { return this.s.erkennung || this.buffDetect || this.mapDetect; }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

@@ -248,13 +248,14 @@ function zerfalle(g: Game, p: Projectile, x: number, y: number): void {
 
 function stepLob(g: Game, p: Projectile, dt: number): void {
   p.t += dt;
-  const k = Math.min(1, p.t / p.T);
+  // Mit „fall“ liegt das Geschoss schon am Boden, bevor der Zünder abläuft
+  const T = p.fall || p.T, k = Math.min(1, p.t / T);
   p.x = p.sx + (p.tx - p.sx) * k;
   p.y = p.sy + (p.ty - p.sy) * k;
-  p.z = p.flach ? 0 : Math.sin(k * Math.PI) * Math.min(2.2, 0.6 + p.T * 1.2);
-  p.vx = (p.tx - p.sx) / p.T;
-  p.vy = (p.ty - p.sy) / p.T;
-  if (k < 1) return;
+  p.z = p.flach ? 0 : p.fall ? (1 - k * k) * 1.1 : Math.sin(k * Math.PI) * Math.min(2.2, 0.6 + p.T * 1.2);
+  p.vx = k < 1 ? (p.tx - p.sx) / T : 0;
+  p.vy = k < 1 ? (p.ty - p.sy) / T : 0;
+  if (p.t < p.T) return;
   p.alive = false;
   if (g.phase !== "kampf") return;
   const src = srcOfP(g, p);

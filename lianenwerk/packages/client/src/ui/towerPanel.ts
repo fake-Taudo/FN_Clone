@@ -231,8 +231,9 @@ export class TowerPanel {
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), T.werte);
     bild.append(turmFigur(def, v.levels), h("span", { class: "tp-bild-i", html: icon("info") }));
     const karte = h("div", { class: "tp-karte " + gruppenKlasse(def) }, bild, this.act.book && !v.held ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
-    if (v.targetModes.length) karte.append(this.zielWahl(v, tune));
+    if (v.targetModes.some((m) => m !== "manuell")) karte.append(this.zielWahl(v, tune));
     b.append(karte, button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen));
+    if (v.targetModes.includes("manuell")) b.append(this.zielTaste(v, tune));
     if (co) b.append(this.ownerLine(v, co));
 
     const ernte = v.farm ? this.farmBlock(v, def) : null;
@@ -304,9 +305,16 @@ export class TowerPanel {
     this.act.heldStufe?.(v.id);
   }
 
+  /** Rote Taste für ein eigenes Ziel: Mörser, Pfeilschussschütze, Hubschrauber. */
+  private zielTaste(v: TowerView, tune: boolean): HTMLElement {
+    const el = button("tp-ziel" + (v.target === "manuell" ? " an" : ""), `<i class="zm-kreuz"></i><span>${T.zielFestlegen}</span>`, () => { if (tune) this.act.target(v.id, "manuell"); else this.act.toast(this.notYours(v)); }, T.zielFestlegenTitel);
+    return el;
+  }
+
+  /** Zielmodi zum Durchschalten; das eigene Ziel hat seine eigene Taste. */
   private zielWahl(v: TowerView, tune: boolean): HTMLElement {
     const setze = (m: TargetMode) => { if (tune) this.act.target(v.id, m); else this.act.toast(this.notYours(v)); };
-    const weiter = (d: 1 | -1) => { const l = v.targetModes, i = Math.max(0, l.indexOf(v.target)); setze(l[(i + d + l.length) % l.length]); };
+    const weiter = (d: 1 | -1) => { const l: TargetMode[] = v.targetModes.filter((m) => m !== "manuell"), i = l.indexOf(v.target); setze(i < 0 ? l[d > 0 ? 0 : l.length - 1] : l[(i + d + l.length) % l.length]); };
     const el = pfeilwaehler(`<b>${TARGET_NAME[v.target]}</b>`, weiter, T.ziel);
     el.classList.add("tp-targets", "eng");
     if (!tune) el.classList.add("ro");
@@ -506,7 +514,6 @@ function infoBlock(def: TowerDef, v: TowerView): HTMLElement[] {
   if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
   if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
   if (s.sprunge > 0) rows.push(["energie", "Sprünge", num(s.sprunge)]);
-  if (s.drohnen > 0) rows.push(["flieger", "Drohnen", num(s.drohnen)]);
   rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
   rows.push(["getarnt", "Getarnte", v.detects ? "sieht" : "sieht nicht"]);
   rows.push(["schaden", T.schadenTitel, fmtInt(v.counters.schaden)], ["banane", T.bananenTitel, fmtInt(v.counters.kerne)]);

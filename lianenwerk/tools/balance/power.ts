@@ -40,10 +40,9 @@ function trefferJeSchuss(s: TowerStats): number {
 /** Schadenskraft pro Sekunde (ohne Lage). Unterstützer ohne eigenen Angriff liefern 0. */
 export function attackPower(s: TowerStats): number {
   const salve = Math.max(1, s.projektile) * Math.max(1, s.salve) * (s.faecher > 1 ? 0.6 * s.faecher : 1);
-  const drohnen = s.typ === "drohnen" ? Math.max(1, s.drohnen) : 1;
   const treffer = trefferJeSchuss(s);
   const proSchuss = s.schaden + statusWert(s.status) + 0.6 * s.zweitSchaden * (1 + s.zweitRadius) + 0.5 * s.splitter * s.splitterSchaden;
-  let p = proSchuss * treffer * salve * drohnen * s.rate;
+  let p = proSchuss * treffer * salve * s.rate;
   if (s.zoneSchaden > 0 || s.zoneStatus.size) {
     const ticks = s.zoneIntervall > 0 ? Math.min(12, s.zoneDauer / s.zoneIntervall) : 4;
     p += (s.zoneSchaden * ticks * 0.35 + statusWert(s.zoneStatus)) * (1 + 1.4 * s.zoneRadius) * Math.min(1, s.rate * 1.5);

@@ -1,11 +1,13 @@
 // Türme: Zielwahl (5.7), Angriffsarten (6.7), Unterstützer-Auren und Felder.
 import { applyStatuses, strike, type HitSrc } from "./combat";
-import { Drone, MINE_MODES, PK, TARGET_MODES, ZK, type Enemy, type TargetMode, type Tower, type Zone } from "./entities";
+import { MINE_MODES, PK, TARGET_MODES, ZK, type Enemy, type TargetMode, type Tower, type Zone } from "./entities";
+import { stepBegleiter, stepFlieger, stepFlug, stepRotor } from "./begleiter";
 import type { Game } from "./game";
+import { dreheLauf, festesZiel, feuerFest, stepFestStrahl } from "./militaer";
 import { legeHaufen, spionage, stepAutoSturm, stepPraeventiv, stepTauchen, stepZweitwaffe } from "./besonderes";
 import { faehigkeitVon } from "./helden";
 import { zoneKind } from "./projectiles";
-import { beiSchuss, kaelteschock, lageTempo, stepKranz, stepLage, stepSperren, stepWaffen, stepZapfen, wirfBumerang } from "./waffen";
+import { beiSchuss, kaelteschock, lageTempo, schiesse, stepKranz, stepLage, stepSperren, stepWaffen, stepZapfen, wirfBumerang } from "./waffen";
 import type { TowerStats } from "./towerStats";
 import type { DamageType } from "./types";
 
@@ -17,7 +19,9 @@ export function targetModesFor(t: Tower): TargetMode[] {
   const s = t.stats;
   if (s.typ === "minen") return s.spezial.has("haufen") && !s.spezial.get("haufen")!.wahl ? [] : MINE_MODES;
   if (s.typ === "aura" || s.typ === "keiner") return [];
-  if (s.flags.has("manuell")) return ["erster", "staerkster", "naechster", "manuell"];
+  if (s.typ === "flieger") return (s.spezial.get("flugbahn")?.arten as TargetMode[]) ?? ["kreis"];
+  if (s.flags.has("manuell")) return s.flags.has("auto") ? ["manuell", ...TARGET_MODES] : ["manuell"];
+  if (s.spezial.has("eliteziel")) return ["elite", ...TARGET_MODES];
   if (s.spezial.has("tauchen")) return [...TARGET_MODES, "tauchen"];
   return TARGET_MODES;
 }
@@ -47,6 +51,7 @@ function score(g: Game, t: Tower, e: Enemy, mode: TargetMode): number {
   switch (mode) {
     case "letzter": sc = -rem; break;
     case "staerkster": sc = -e.totalHp * 1000 + rem * 0.001; break;
+    case "elite": sc = rem < 9 ? rem - 1e9 : -e.totalHp * 1000 + rem * 0.001; break;
     case "naechster": sc = Math.hypot(e.x - t.x, e.y - t.y); break;
     default: sc = rem;
   }
@@ -107,7 +112,7 @@ export function effectiveRate(t: Tower, g?: Game): number {
 }
 
 /** Schadensfaktor für „jeder N-te Schuss“ (Kondensator, Finale, Sperrfeuer-Befehl). */
-function volleyMult(t: Tower): number {
+export function volleyMult(t: Tower): number {
   let m = 1;
   const j = t.s.spezial.get("jederN");
   if (j && t.shots % Number(j.n) === 0) m *= Number(j.faktor);
@@ -119,7 +124,9 @@ function volleyMult(t: Tower): number {
 
 export function stepTowers(g: Game, dt: number): void {
   for (const t of g.towers) {
-    if (t.stunT > 0) continue;
+    if (t.s.typ === "flieger" || t.flug) stepFlug(g, t, dt);
+    if (t.begleiter.length || t.s.spezial.has("begleiter")) stepBegleiter(g, t, dt, t.stunT > 0);
+    if (t.stunT > 0) { t.strahl = null; continue; }
     const s = t.s;
     if (s.typ === "aura" || s.typ === "keiner") continue;
     stepSperren(t, dt);
@@ -129,9 +136,11 @@ export function stepTowers(g: Game, dt: number): void {
     if (t.target === "tauchen") { stepTauchen(g, t, dt); continue; }
     if (t.cooldown > 0) t.cooldown -= dt;
     stepExtras(g, t, dt);
+    const fest = festesZiel(t);
+    if (fest) dreheLauf(t, dt);
     switch (s.typ) {
-      case "strahl": stepBeam(g, t, dt, rate); continue;
-      case "drohnen": stepDrones(g, t, dt, rate); continue;
+      case "strahl": if (fest) stepFestStrahl(g, t, dt, rate); else stepBeam(g, t, dt, rate); continue;
+      case "flieger": stepFlieger(g, t, dt, rate); stepRotor(g, t, dt); continue;
       case "minen": if (t.cooldown <= 0 && t.mines < Math.round(s.minenMax)) { if (layMine(g, t)) t.cooldown += 1 / (rate * anlauf(g, t)); else t.cooldown = 0; } continue;
     }
     // Salven (mehrere Angriffe kurz hintereinander)
@@ -224,6 +233,7 @@ function stepExtras(g: Game, t: Tower, dt: number): void {
 /** Feuert einen Angriff ab. Gibt false zurück, wenn kein Ziel da war. */
 function attack(g: Game, t: Tower, inSalvo: boolean): boolean {
   const s = t.s;
+  if (festesZiel(t)) return feuerFest(g, t);
   switch (s.typ) {
     case "geradlinig": case "verfolgend": case "prallend": {
       let target = inSalvo ? g.enemyById(t.targetId) : null;
@@ -252,7 +262,7 @@ function attack(g: Game, t: Tower, inSalvo: boolean): boolean {
   return false;
 }
 
-function shotEvent(g: Game, t: Tower, angle: number): void {
+export function shotEvent(g: Game, t: Tower, angle: number): void {
   t.aim = angle;
   t.lastShot = g.tickCount;
   t.shots++;
@@ -336,6 +346,7 @@ function fireHitscan(g: Game, t: Tower): boolean {
   const s = t.s;
   const targets = pickTargets(g, t, Math.max(1, Math.round(s.ziele)), []);
   if (!targets.length) return false;
+  t.targetId = targets[0].id;
   const src = srcFor(t);
   const mult = volleyMult(t);
   shotEvent(g, t, Math.atan2(targets[0].y - t.y, targets[0].x - t.x));
@@ -365,6 +376,12 @@ function fireHitscan(g: Game, t: Tower): boolean {
       if (line.length) pts.push(ex, ey);
     }
     if (s.zoneDauer > 0) layZone(g, t, first.x, first.y);
+    // Schrapnell: Splitter fliegen hinter dem Ziel weiter
+    const sn = s.spezial.get("schrapnell");
+    if (sn) {
+      const n = Number(sn.anzahl ?? 5), fan = (Number(sn.kegel ?? 60) * Math.PI) / 180, w0 = Math.atan2(first.y - t.y, first.x - t.x);
+      for (let k = 0; k < n; k++) schiesse(g, t, { sorte: "splitter", tempo: 14, weite: 2.2, art: s.art, ...sn }, w0 - fan / 2 + (fan * k) / Math.max(1, n - 1), { x: first.x, y: first.y }).hits.push(first.id);
+    }
     // Kettenblitz
     let jumps = Math.round(s.sprunge) - 1;
     let from = first;
@@ -673,86 +690,6 @@ export function placeMine(g: Game, t: Tower, x: number, y: number): Zone {
   return z;
 }
 
-// ---------------- Drohnen ----------------
-
-function stepDrones(g: Game, t: Tower, dt: number, rate: number): void {
-  const s = t.s;
-  const want = Math.max(0, Math.round(s.drohnen));
-  while (t.drones.length < want) {
-    const d = new Drone();
-    const a = (t.drones.length / Math.max(1, want)) * Math.PI * 2;
-    d.x = t.x + Math.cos(a) * 0.8; d.y = t.y + Math.sin(a) * 0.8;
-    t.drones.push(d);
-  }
-  if (t.drones.length > want) t.drones.length = want;
-  const patrol = t.range;
-  const speed = s.drohnenTempo * (1 + Number(s.spezial.get("drohnenBonus")?.tempo ?? 0));
-  const focus = s.spezial.get("zielStaerkster");
-  const targets = pickTargets(g, t, focus?.alle ? 1 : Math.max(1, t.drones.length), []);
-  const rj = s.spezial.get("raketeJedeN");
-  const rk = s.spezial.get("raketen");
-  t.drones.forEach((d, i) => {
-    let target = targets.length ? targets[i % targets.length] : null;
-    if (target && Math.hypot(target.x - t.x, target.y - t.y) > patrol + 0.5) target = null;
-    let gx: number, gy: number;
-    if (target) {
-      const a = g.tickCount * 0.02 + (i * Math.PI * 2) / t.drones.length;
-      gx = target.x + Math.cos(a) * 1.1; gy = target.y + Math.sin(a) * 1.1;
-    } else {
-      const a = g.tickCount * 0.015 + (i * Math.PI * 2) / Math.max(1, t.drones.length);
-      gx = t.x + Math.cos(a) * 1.2; gy = t.y + Math.sin(a) * 1.2;
-    }
-    flyTo(d, gx, gy, speed * dt);
-    // auf Patrouillenradius begrenzen
-    const fx = d.x - t.x, fy = d.y - t.y, fr = Math.hypot(fx, fy);
-    if (fr > patrol) { d.x = t.x + (fx / fr) * patrol; d.y = t.y + (fy / fr) * patrol; }
-    if (d.cd > 0) d.cd -= dt;
-    if (target) d.angle = Math.atan2(target.y - d.y, target.x - d.x);
-    if (!target || d.cd > 0 || g.phase !== "kampf") return;
-    if (Math.hypot(target.x - d.x, target.y - d.y) > s.drohnenReichweite + target.def.radius) return;
-    d.cd += 1 / rate;
-    d.shots++;
-    const p = g.spawnProjectile(t, d.angle, PK.gerade, d.x, d.y);
-    p.targetId = target.id;
-    p.life = s.drohnenReichweite + 1.5;
-    const rocket = rk ? rk : rj && d.shots % Math.max(1, Number(rj.n ?? 4)) === 0 ? rj : null;
-    if (rocket) {
-      p.kind = PK.verfolgend; p.turn = 8;
-      p.boomR = Number(rocket.radius ?? 1); p.boomDmg = Number(rocket.schaden ?? s.schaden); p.boomArt = "explosion";
-    }
-    t.lastShot = g.tickCount;
-    t.shots++;
-  });
-  stepMothership(g, t, dt);
-}
-
-function flyTo(d: Drone, gx: number, gy: number, step: number): void {
-  const dx = gx - d.x, dy = gy - d.y, dist = Math.hypot(dx, dy);
-  const st = Math.min(dist, step);
-  if (dist > 1e-6) { d.x += (dx / dist) * st; d.y += (dy / dist) * st; }
-}
-
-/** Mutterschiff (T08 A5): große Drohne, fliegt über die ganze Karte zum stärksten Rostling und wirft Bomben. */
-function stepMothership(g: Game, t: Tower, dt: number): void {
-  const ms = t.s.spezial.get("mutterschiff");
-  if (!ms) { t.mother = null; return; }
-  if (!t.mother) { t.mother = new Drone(); t.mother.big = true; t.mother.x = t.x; t.mother.y = t.y - 0.6; }
-  const m = t.mother;
-  let target: Enemy | null = null, best = -1;
-  for (const e of g.enemies) if (canTarget(g, t, e) && e.totalHp > best) { best = e.totalHp; target = e; }
-  if (target) { flyTo(m, target.x, target.y - 0.4, 3.2 * dt); m.angle = Math.atan2(target.y - m.y, target.x - m.x); }
-  else flyTo(m, t.x + Math.cos(g.tickCount * 0.01) * 1.5, t.y - 0.6 + Math.sin(g.tickCount * 0.01) * 1.5, 3.2 * dt);
-  if (m.cd > 0) m.cd -= dt;
-  if (!target || m.cd > 0 || g.phase !== "kampf" || Math.hypot(target.x - m.x, target.y - m.y) > 2.5) return;
-  m.cd = Number(ms.intervall ?? 1.5);
-  m.shots++;
-  const q = g.spawnLob(t, target.x, target.y);
-  q.sx = q.x = m.x; q.sy = q.y = m.y; q.T = 0.4;
-  q.damage = 0; q.boomR = Number(ms.radius ?? 1.5); q.boomDmg = Number(ms.schaden ?? 6); q.boomArt = "explosion"; q.noStatus = true;
-  q.hitAir = true;
-  t.lastShot = g.tickCount;
-}
-
 // ---------------- Unterstützer: Buffs und Felder ----------------
 
 /** Berechnet alle Buffs neu (bei Turmänderungen und Aura-Fähigkeiten). Gleiche Quell-Typen stapeln nicht, verschiedene addieren sich. */
@@ -775,6 +712,7 @@ export function recomputeBuffs(g: Game): void {
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
       if (f === "wasser" && t.def.platzierung === "land") continue;
+      if (f === "flotte" && t.def.platzierung === "land" && t.s.typ !== "flieger") continue;
       if ((f === undefined || f === "kampf") && t.isSupport && !("betaeubung" in b || "betaeubungImmun" in b || "verkauf" in b || "preis" in b || "abklingzeit" in b)) continue;
       let per = acc.get(t.id);
       if (!per) { per = new Map(); acc.set(t.id, per); }

@@ -145,22 +145,6 @@ describe("Puls, Hitscan und Kegel", () => {
 });
 
 describe("Geschosse, Wurf und Minen", () => {
-  it("Drohnen-Raketen explodieren, das Mutterschiff erscheint im Snapshot", () => {
-    const g = fight(arena());
-    const t = place(g, "X09", 10, 7.5);
-    sp(t, "raketen", { radius: 1, schaden: 2 });
-    sp(t, "mutterschiff", { schaden: 4, radius: 1.5, intervall: 1 });
-    const e = tank(g, 10);
-    pin(e);
-    run(g, 1.5);
-    expect(t.mother).not.toBeNull();
-    expect(g.events.some((ev) => ev.k === "boom")).toBe(true);
-    const snap = makeSnapshot(g, -1);
-    let big = 0;
-    for (let i = 0; i < snap.drN; i++) if (snap.dr[i * DR_STRIDE + 4] === 1) big++;
-    expect(big).toBe(1);
-  });
-
   it("Endlosblatt fliegt bis zur Flugdauer und trifft mehrfach", () => {
     const g = fight(arena());
     const t = place(g, "X11", 10, 7.5);

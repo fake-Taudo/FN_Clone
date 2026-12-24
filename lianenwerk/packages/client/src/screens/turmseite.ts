@@ -49,7 +49,6 @@ export function turmWerte(c: Content, def: TowerDef, mittel: ModeDef, stufen: Le
   if (s.projektile > 1) rows.push(["verstreut", W.geschosse, num(s.projektile)]);
   if (s.flaeche > 0) rows.push(["explosion", W.flaeche, num(s.flaeche)]);
   if (s.sprunge > 0) rows.push(["energie", W.spruenge, num(s.sprunge)]);
-  if (s.drohnen > 0) rows.push(["flieger", W.drohnen, num(s.drohnen)]);
   if (!hilft) rows.push(["flieger", W.flieger, s.trifftLuft ? W.trifft : W.trifftNicht], ["getarnt", W.getarnte, s.erkennung ? W.sieht : W.siehtNicht]);
   rows.push([def.platzierung === "land" ? "land" : "wasser", W.platz, `${def.platzierung === "wasser" ? W.wasser : def.platzierung === "beides" ? W.beides : W.land} · ${GROESSE[def.fussabdruck]}`]);
   return rows;

@@ -109,9 +109,6 @@
     "zoneIntervall",
     "zoneSchaden",
     "minenMax",
-    "drohnen",
-    "drohnenTempo",
-    "drohnenReichweite",
     "zweitSchaden",
     "zweitRadius",
     "splitter",
@@ -298,7 +295,6 @@
       "puls",
       "kegel",
       "minen",
-      "drohnen",
       "aura",
       "keiner",
       "rundum",
@@ -369,18 +365,6 @@
      "minimum": 0
     },
     "minenMax": {
-     "type": "number",
-     "minimum": 0
-    },
-    "drohnen": {
-     "type": "number",
-     "minimum": 0
-    },
-    "drohnenTempo": {
-     "type": "number",
-     "minimum": 0
-    },
-    "drohnenReichweite": {
      "type": "number",
      "minimum": 0
     },

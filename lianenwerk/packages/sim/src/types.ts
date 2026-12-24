@@ -191,14 +191,14 @@ export type StatKey =
   | "streuung" | "projektilTempo" | "flaeche" | "dauer" | "staerke"
   | "sprunge" | "sprungweite" | "kegel" | "ziele" | "linie" | "drehrate" | "trefferRadius"
   | "zoneRadius" | "zoneDauer" | "zoneIntervall" | "zoneSchaden"
-  | "minenMax" | "drohnen" | "drohnenTempo" | "drohnenReichweite"
+  | "minenMax"
   | "zweitSchaden" | "zweitRadius" | "splitter" | "splitterSchaden"
   | "auraRadius" | "kerneBonus" | "art" | "zweitArt" | "zoneArt" | "typ";
 
 /** Statuseffekte, die Türme verursachen können (Kapitel 6.6). */
 export type StatusId =
   | "langsam" | "frost" | "brand" | "saeure" | "wurzel" | "hack" | "mark" | "klebrig" | "schwach"
-  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore"
+  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "schock" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore"
   | "reinigen" | "vergolden";
 
 export interface StatusParams {
@@ -242,7 +242,7 @@ export interface UpgradeDef {
 
 export type AttackType =
   | "hitscan" | "geradlinig" | "verfolgend" | "wurf" | "prallend" | "strahl" | "puls" | "kegel"
-  | "minen" | "drohnen" | "aura" | "keiner" | "rundum" | "flieger" | "tiere" | "sauger";
+  | "minen" | "aura" | "keiner" | "rundum" | "flieger" | "tiere" | "sauger";
 
 export interface AttackDef {
   art: DamageType;
@@ -266,9 +266,6 @@ export interface AttackDef {
   drehrate?: number;
   zone?: { radius: number; dauer: number; intervall: number; schaden: number; art?: DamageType };
   minenMax?: number;
-  drohnen?: number;
-  drohnenTempo?: number;
-  drohnenReichweite?: number;
   auraRadius?: number;
   status?: Partial<Record<StatusId, StatusParams>>;
   zoneStatus?: Partial<Record<StatusId, StatusParams>>;

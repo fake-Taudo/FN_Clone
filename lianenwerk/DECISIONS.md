@@ -801,3 +801,10 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Sonnentempel** fragt vor dem Kauf nach und zeigt, welche Türme er opfert. Die Gruppe der Opfer bestimmt seine Zusatzkräfte.
 - **Große Ziele flackern** unter Dauerfeuer, statt durchgehend weiß zu bleiben (der Superaffe trifft über 20-mal je Sekunde).
 - **Originalitätsprüfung:** Turm- und Upgrade-Namen sind auf Wunsch die aus dem Video. Die Prüfung erlaubt sie nur in `towers.json` und `abilities.json`, alle anderen Texte bleiben eigene.
+
+## Militär-Gruppe (neue Türme)
+
+- **Eigenes Ziel:** Mörseraffe und Pfeilschussschütze schießen immer auf einen festgelegten Punkt, der Hubschrauberpilot kann es zusätzlich zum Verfolgen. Die rote Taste „Ziel festlegen“ öffnet ein Zielmenü mit roter Marke; „Ziel setzen“ übernimmt, „Abbrechen“ lässt alles beim Alten. Der Pfeilschussschütze zielt erst ab der vierten Stufe des unteren Pfads auf Wunsch selbst.
+- **Begleiter:** Flugzeuge, Hubschrauber, Trägerflugzeuge und der abgesetzte Marine-Affe nutzen ein gemeinsames System (`packages/sim/src/begleiter.ts`). Zauberer und Unterstützung bauen darauf auf.
+- **Hubschrauber halten Abstand:** Jeder Hubschrauber hat seinen eigenen Platz rund ums Ziel, damit sie sich nicht verdecken.
+- **Weggelassen:** Der Support-Chinook versetzt keine anderen Affen; er wirft Kisten mit Bananen und Leben ab.

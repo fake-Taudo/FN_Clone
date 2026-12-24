@@ -343,13 +343,13 @@ describe("Angriffsarten (6.7)", () => {
     expect(t.mines).toBeLessThanOrEqual(4);
   });
 
-  it("Drohnen fliegen zum Ziel und schießen", () => {
+  it("Begleiter fliegen zum Ziel und schießen", () => {
     const g = fight(arena());
     const t = place(g, "X09", 10, 5);
     const e = spawn(g, "R04", 12);
     pin(e);
     run(g, 2);
-    expect(t.drones.length).toBe(3);
+    expect(t.begleiter.length).toBe(3);
     expect(t.counters.schaden).toBeGreaterThan(0);
   });
 

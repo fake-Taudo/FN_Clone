@@ -1236,7 +1236,7 @@
      {
       "id": "T03B3",
       "name": "Bionik-Bumerang",
-      "text": "Ein Roboterarm wirft rasend schnell und trifft Zeppeline härter. (Feuerrate 1,5 → 3,61; Schaden gegen Bosse ×1 → ×2)",
+      "text": "Ein Arm aus Stahl wirft rasend schnell und trifft Zeppeline härter. (Feuerrate 1,5 → 3,61; Schaden gegen Bosse ×1 → ×2)",
       "icon": "t03b3",
       "sound": "up_t03b3",
       "effekte": [
@@ -3086,336 +3086,563 @@
   },
   {
    "id": "T08",
-   "name": "Drohnen-Schwarmmeister",
+   "name": "Hubschrauberpilot",
    "kategorie": "Militär",
-   "rolle": "Fliegende Patrouille, flexibel gegen Tarnung und Flieger.",
-   "beschreibung": "Steuert einen Schwarm Drohnen, die über dem Weg patrouillieren.",
-   "kosten": 650,
-   "reichweite": 5.0,
+   "rolle": "Fliegt den Ballons hinterher.",
+   "beschreibung": "Fliegt über der Karte und feuert zwei Pfeilkanonen ab. Er verfolgt die Ballons oder schwebt dort, wo du ihn hinschickst.",
+   "kosten": 1200,
+   "upgradeKostenBasis": 700,
+   "reichweite": 40,
    "fussabdruck": "mittel",
    "platzierung": "land",
    "angriff": {
-    "art": "stich",
-    "schaden": 1,
-    "rate": 1.111,
-    "durchschlag": 1,
-    "typ": "drohnen",
     "trifft": [
      "boden",
      "luft"
     ],
     "erkennung": false,
-    "drohnen": 3,
-    "drohnenTempo": 4.5,
-    "drohnenReichweite": 2,
-    "projektilTempo": 14
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1.9,
+    "durchschlag": 3,
+    "typ": "flieger",
+    "projektilTempo": 15,
+    "projektile": 2,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 3,
+    "spezial": {
+     "flugbahn": {
+      "arten": [
+       "verfolgen",
+       "manuell"
+      ],
+      "tempo": 3.4,
+      "sicht": 3.6,
+      "weite": 5.5
+     }
+    }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.1
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Schwarm",
-    "B": "Bewaffnung",
-    "C": "Logistik"
+    "A": "Angriff",
+    "B": "Unterstützung",
+    "C": "Geschwader"
    },
    "pfade": {
     "A": [
      {
       "id": "T08A1",
-      "name": "Mehr Drohnen",
-      "text": "5 Drohnen statt 3. (Drohnen 3 → 5)",
-      "icon": "drohne",
+      "name": "Vierfach Wurfpfeile",
+      "text": "Vier Pfeile je Salve. (Geschosse 2 → 4)",
+      "icon": "t08a1",
       "sound": "up_t08a1",
       "effekte": [
        {
-        "stat": "drohnen",
-        "modus": "set",
-        "wert": 5
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 2
        }
-      ],
-      "optik": "drohne"
+      ]
      },
      {
       "id": "T08A2",
-      "name": "Leichtbaurahmen",
-      "text": "Drohnen fliegen 40 % schneller. (Drohnentempo 4,5 → 6,3)",
-      "icon": "feder",
+      "name": "Verfolgung",
+      "text": "Klebt den Ballons dichter an den Fersen und feuert dabei schneller. (Feuerrate 1,9 → 2,28; Flugtempo aus → beim Verfolgen 1,35)",
+      "icon": "t08a2",
       "sound": "up_t08a2",
       "effekte": [
        {
-        "stat": "drohnenTempo",
-        "modus": "mul",
-        "wert": 1.4
-       }
-      ],
-      "optik": "feder"
-     },
-     {
-      "id": "T08A3",
-      "name": "Schnellfeuer",
-      "text": "Drohnen schießen 40 % schneller. (Feuerrate 1,11 → 1,56)",
-      "icon": "uhr",
-      "sound": "up_t08a3",
-      "effekte": [
+        "modus": "spezial",
+        "spezial": "flugtempo",
+        "param": {
+         "jagd": 1.35
+        }
+       },
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 1.4
+        "wert": 1.2
        }
-      ],
-      "optik": "uhr"
+      ]
+     },
+     {
+      "id": "T08A3",
+      "name": "Rasier-Rotor",
+      "text": "Der Rotor zerfetzt jeden Ballon, den er berührt, egal welcher Art. (Rotorblätter aus → Schaden 3, Radius 1)",
+      "icon": "t08a3",
+      "sound": "up_t08a3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "rotor",
+        "param": {
+         "radius": 1,
+         "schaden": 3,
+         "takt": 0.2
+        }
+       }
+      ]
      },
      {
       "id": "T08A4",
-      "name": "Großschwarm",
-      "text": "9 Drohnen. Schaltet den Angriffsbefehl frei. (Drohnen 5 → 9)",
-      "icon": "drohne",
+      "name": "Apache-Wurfpfeilschiff",
+      "text": "Acht Pfeile, doppelt so schnell, dazu Raketen. (Schaden 1 → 2; Feuerrate 2,28 → 4,56; Geschosse 4 → 8)",
+      "icon": "t08a4",
       "sound": "up_t08a4",
       "effekte": [
        {
-        "stat": "drohnen",
-        "modus": "set",
-        "wert": 9
-       }
-      ],
-      "optik": "drohne"
-     },
-     {
-      "id": "T08A5",
-      "name": "Superschwarm",
-      "text": "14 Drohnen mit je 2 Schaden. (Schaden 1 → 2; Drohnen 9 → 14)",
-      "icon": "krone",
-      "sound": "up_t08a5",
-      "effekte": [
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 4
+       },
        {
-        "stat": "drohnen",
-        "modus": "set",
-        "wert": 14
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
        },
        {
         "stat": "schaden",
-        "modus": "max",
-        "wert": 2
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "rotor",
+        "param": {
+         "schaden": 8,
+         "radius": 1.1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "typ": "gerade",
+         "intervall": 1.3,
+         "anzahl": 4,
+         "faecher": 26,
+         "schaden": 10,
+         "flaeche": 0.9,
+         "tempo": 13,
+         "reichweite": 4.5,
+         "art": "explosion",
+         "alles": true,
+         "sorte": "rakete"
+        }
        }
-      ],
-      "optik": "krone"
+      ]
+     },
+     {
+      "id": "T08A5",
+      "name": "Apache-Prime",
+      "text": "Laser, Plasma und ein Rotor, der sogar Zeppeline zersägt. (Schaden 2 → 10; Durchschlag 3 → 8; Schadensart Stich → Energie)",
+      "icon": "t08a5",
+      "sound": "up_t08a5",
+      "effekte": [
+       {
+        "stat": "art",
+        "modus": "set",
+        "wert": "energie"
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 8
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 5
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich",
+          "energie"
+         ],
+         "faktor": 1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "rotor",
+        "param": {
+         "schaden": 45,
+         "radius": 1.3,
+         "boss": 2
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "schaden": 70,
+         "intervall": 0.9
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.5
+        }
+       }
+      ]
      }
     ],
     "B": [
      {
       "id": "T08B1",
-      "name": "Zielvisier",
-      "text": "Drohnen schießen 1 Zelle weiter. (Drohnenreichweite 2 → 3)",
-      "icon": "fernrohr",
+      "name": "Größere Jets",
+      "text": "Fliegt viel schneller. (Flugtempo aus → durch Jets 1,45)",
+      "icon": "t08b1",
       "sound": "up_t08b1",
       "effekte": [
        {
-        "stat": "drohnenReichweite",
-        "modus": "add",
-        "wert": 1.0
+        "modus": "spezial",
+        "spezial": "flugtempo",
+        "param": {
+         "jets": 1.45
+        }
        }
-      ],
-      "optik": "fernrohr"
+      ]
      },
      {
       "id": "T08B2",
-      "name": "Mikroraketen",
-      "text": "Jeder 4. Schuss ist eine Rakete (Radius 0,6, 2 Schaden). (Rakete aus → Schaden 2, Radius 0,6)",
-      "icon": "rakete",
+      "name": "IFR",
+      "text": "Instrumentenflug: sieht getarnte Ballons. (Erkennung nein → ja)",
+      "icon": "t08b2",
       "sound": "up_t08b2",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "raketeJedeN",
-        "param": {
-         "n": 4,
-         "radius": 0.6,
-         "schaden": 2
-        }
-       }
-      ],
-      "optik": "rakete"
-     },
-     {
-      "id": "T08B3",
-      "name": "Durchschlagmunition",
-      "text": "Drohnenschüsse durchschlagen 3 Ballons. (Durchschlag 1 → 3)",
-      "icon": "bolzen",
-      "sound": "up_t08b3",
-      "effekte": [
-       {
-        "stat": "durchschlag",
-        "modus": "set",
-        "wert": 3
-       }
-      ],
-      "optik": "bolzen"
-     },
-     {
-      "id": "T08B4",
-      "name": "Panzerbrecher",
-      "text": "2 Schaden, ignoriert Polsterung. (Schaden 1 → 2; Ignoriert Polsterung nein → ja)",
-      "icon": "hammer",
-      "sound": "up_t08b4",
-      "effekte": [
-       {
-        "stat": "schaden",
-        "modus": "max",
-        "wert": 2
-       },
-       {
-        "modus": "flag",
-        "flag": "ignoriertDaempfung"
-       }
-      ],
-      "optik": "hammer"
-     },
-     {
-      "id": "T08B5",
-      "name": "Raketenschwarm",
-      "text": "Drohnen feuern nur noch Raketen (Radius 0,8, 3 Schaden). (Raketen aus → Schaden 3, Radius 0,8)",
-      "icon": "rakete",
-      "sound": "up_t08b5",
-      "effekte": [
-       {
-        "modus": "spezial",
-        "spezial": "raketen",
-        "param": {
-         "radius": 0.8,
-         "schaden": 3
-        }
-       }
-      ],
-      "optik": "rakete"
-     }
-    ],
-    "C": [
-     {
-      "id": "T08C1",
-      "name": "Infrarotsensor",
-      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
-      "icon": "auge",
-      "sound": "up_t08c1",
       "effekte": [
        {
         "modus": "flag",
         "flag": "erkennung"
        }
-      ],
-      "optik": "auge"
+      ]
+     },
+     {
+      "id": "T08B3",
+      "name": "Fallwind",
+      "text": "Bläst Ballons unter sich ein ganzes Stück zurück. (Feuerrate 1,9 → 2,38; Fallwind aus → Anzahl 5, Radius 1,7)",
+      "icon": "t08b3",
+      "sound": "up_t08b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "fallwind",
+        "param": {
+         "radius": 1.7,
+         "intervall": 1.3,
+         "dauer": 5,
+         "anzahl": 5
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.25
+       }
+      ]
+     },
+     {
+      "id": "T08B4",
+      "name": "Support-Chinook",
+      "text": "Bläst viel mehr Ballons zurück. Auf Knopfdruck wirft er Bananen und Leben ab. (Schaden 1 → 2; Feuerrate 2,38 → 3,8; Fallwind: Radius 1,7 → 2,2)",
+      "icon": "t08b4",
+      "sound": "up_t08b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "fallwind",
+        "param": {
+         "radius": 2.2,
+         "intervall": 0.8,
+         "dauer": 8,
+         "anzahl": 12
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       }
+      ]
+     },
+     {
+      "id": "T08B5",
+      "name": "Spezial-Platzerei",
+      "text": "Setzt auf Knopfdruck einen Marine-Affen mit Schnellfeuergewehr ab. (Schaden 2 → 6; Feuerrate 3,8 → 6,08; Fallwind: Dauer 8 s → 10 s)",
+      "icon": "t08b5",
+      "sound": "up_t08b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 4
+       },
+       {
+        "modus": "spezial",
+        "spezial": "fallwind",
+        "param": {
+         "anzahl": 20,
+         "dauer": 10
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T08C1",
+      "name": "Schnellere Pfeile",
+      "text": "Die Pfeile fliegen schneller und weiter. (Geschosstempo 15 → 21; Flugbahn: Weite 5,5 → 7)",
+      "icon": "t08c1",
+      "sound": "up_t08c1",
+      "effekte": [
+       {
+        "stat": "projektilTempo",
+        "modus": "add",
+        "wert": 6
+       },
+       {
+        "modus": "spezial",
+        "spezial": "flugbahn",
+        "param": {
+         "weite": 7
+        }
+       }
+      ]
      },
      {
       "id": "T08C2",
-      "name": "Fernflug",
-      "text": "Patrouillenradius 7. (Reichweite 5 → 7)",
-      "icon": "antenne",
+      "name": "Schneller Feuern",
+      "text": "Feuert ein Drittel schneller. (Feuerrate 1,9 → 2,57)",
+      "icon": "t08c2",
       "sound": "up_t08c2",
       "effekte": [
        {
-        "stat": "reichweite",
-        "modus": "max",
-        "wert": 7.0
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.35
        }
-      ],
-      "optik": "antenne"
+      ]
      },
      {
       "id": "T08C3",
-      "name": "Wegmarkierung",
-      "text": "Drohnen bevorzugen markierte, verätzte oder verwurzelte Ziele. (Vorrangziel aus → an)",
-      "icon": "ziel",
+      "name": "MOAB-Schub",
+      "text": "Drückt Zeppeline mit dem Abwind zurück, sie kommen kaum voran. (Schaden 1 → 2; Abwind aus → Radius 2, gegen Wächter 0,7; Schaden gegen Bosse +0 → +2)",
+      "icon": "t08c3",
       "sound": "up_t08c3",
       "effekte": [
        {
         "modus": "spezial",
-        "spezial": "bevorzugt",
-        "param": {}
+        "spezial": "schub",
+        "param": {
+         "radius": 2,
+         "waechter": 0.7,
+         "boss": 0.6
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 2
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
        }
-      ],
-      "optik": "ziel"
+      ]
      },
      {
       "id": "T08C4",
-      "name": "Nachführung",
-      "text": "Drohnen fliegen 50 % schneller. (Drohnenbonus aus → Tempo 50 %)",
-      "icon": "motor",
+      "name": "Comanche-Verteidigung",
+      "text": "Wird es eng, kommen drei kleine Comanches zu Hilfe. (Feuerrate 2,57 → 3,33; Begleiter aus → Anzahl 3, Tempo 460 %)",
+      "icon": "t08c4",
       "sound": "up_t08c4",
       "effekte": [
        {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       },
+       {
         "modus": "spezial",
-        "spezial": "drohnenBonus",
+        "spezial": "begleiter",
         "param": {
-         "tempo": 0.5
+         "art": 4,
+         "anzahl": 3,
+         "flug": "verfolgen",
+         "tempo": 4.6,
+         "ruf": {
+          "dauer": 16,
+          "sperre": 14,
+          "ab": 40
+         },
+         "waffe": {
+          "typ": "gerade",
+          "intervall": 0.28,
+          "anzahl": 2,
+          "faecher": 6,
+          "schaden": 4,
+          "durchschlag": 4,
+          "tempo": 17,
+          "reichweite": 3.6,
+          "art": "stich",
+          "alles": true
+         }
         }
        }
-      ],
-      "optik": "motor"
+      ]
      },
      {
       "id": "T08C5",
-      "name": "Mutterschiff",
-      "text": "Eine große Drohne fliegt über die ganze Karte: 4 Explosionsschaden. (Mutterschiff aus → Schaden 4, Radius 1)",
-      "icon": "rucksack",
+      "name": "Comanche-Kommandant",
+      "text": "Die drei Comanches bleiben für immer und schießen auch Raketen. (Schaden 2 → 7; Feuerrate 3,33 → 4,67)",
+      "icon": "t08c5",
       "sound": "up_t08c5",
       "effekte": [
        {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 5
+       },
+       {
         "modus": "spezial",
-        "spezial": "mutterschiff",
+        "spezial": "begleiter",
         "param": {
-         "schaden": 4,
-         "radius": 1.0,
-         "intervall": 1.5
+         "ruf": false,
+         "waffen": [
+          {
+           "typ": "gerade",
+           "intervall": 0.2,
+           "anzahl": 2,
+           "faecher": 6,
+           "schaden": 16,
+           "durchschlag": 6,
+           "tempo": 18,
+           "reichweite": 3.8,
+           "art": "stich",
+           "alles": true,
+           "boss": 1.5
+          },
+          {
+           "typ": "lenk",
+           "intervall": 1.6,
+           "schaden": 60,
+           "flaeche": 1,
+           "tempo": 13,
+           "reichweite": 5,
+           "art": "explosion",
+           "alles": true,
+           "sorte": "rakete"
+          }
+         ]
         }
        }
-      ],
-      "optik": "rucksack"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T08_angriffsbefehl",
+     "id": "T08_chinook",
+     "pfad": "B",
      "ab": 4,
-     "name": "Angriffsbefehl",
-     "text": "Alle Drohnen greifen 5 s lang das stärkste Ziel an, dreifache Rate.",
-     "dauer": 5,
-     "abklingzeit": 40,
+     "name": "Support-Chinook",
+     "text": "Wirft eine Kiste mit Bananen und eine mit Leben ab.",
+     "dauer": 0,
+     "abklingzeit": 60,
      "wirkung": {
-      "typ": "statsWaehrend",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 3
-       },
-       {
-        "modus": "spezial",
-        "spezial": "zielStaerkster",
-        "param": {
-         "alle": true
-        }
-       }
-      ]
+      "typ": "nachschub",
+      "geld": 200,
+      "leben": 10,
+      "nurInRunde": true
      },
-     "icon": "drohne",
-     "sound": "faehigkeit_angriffsbefehl"
+     "icon": "t08b4",
+     "sound": "faehigkeit_kiste"
+    },
+    {
+     "id": "T08_marine",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Spezial-Platzerei",
+     "text": "Ein Marine-Affe mit Schnellfeuergewehr kämpft 30 s lang dort, wo du tippst. Dazu fällt Nachschub.",
+     "dauer": 30,
+     "abklingzeit": 50,
+     "wirkung": {
+      "typ": "begleiter",
+      "art": 5,
+      "anzahl": 1,
+      "dauer": 30,
+      "flug": "steht",
+      "geld": 350,
+      "leben": 15,
+      "waffe": {
+       "typ": "gerade",
+       "intervall": 0.07,
+       "schaden": 16,
+       "durchschlag": 8,
+       "tempo": 22,
+       "reichweite": 6.5,
+       "art": "stich",
+       "alles": true
+      },
+      "nurInRunde": true
+     },
+     "icon": "t08b5",
+     "sound": "faehigkeit_kiste",
+     "zielpunkt": true
     }
    ],
    "look": {
-    "leitfarbe": "#4FC3F7",
-    "zweitfarbe": "#1B6CA8",
-    "fell": "#8C6A4F",
-    "accessoire": "vrbrille",
-    "silhouette": "mittel"
+    "leitfarbe": "#2E9E3E",
+    "zweitfarbe": "#D62F2B",
+    "fell": "#5A3A22",
+    "accessoire": "pilot",
+    "silhouette": "hubschrauber"
    },
    "platzierSprueche": [
-    "Schwarm startklar, Brille auf!",
-    "Meine Drohnen sehen mehr als ich.",
-    "Patrouille läuft, Fernbedienung warm."
+    "Rotoren drehen, los geht es!",
+    "Wohin soll ich fliegen?",
+    "Bitte die Hüte festhalten."
    ],
-   "verkaufSpruch": "Drohnen landen, ich lande auch. Tschüss!"
+   "verkaufSpruch": "Landeplatz in Sicht. Over and out."
   },
   {
    "id": "T09",
@@ -3761,532 +3988,955 @@
   },
   {
    "id": "T10",
-   "name": "Radar-Schimpanse",
-   "kategorie": "Unterstützung",
-   "rolle": "Unterstützer: Erkennung und Reichweite für Türme in der Aura.",
-   "beschreibung": "Kein eigener Angriff: Türme in seiner Aura erkennen getarnte Ballons.",
-   "kosten": 400,
-   "reichweite": 5.5,
-   "fussabdruck": "mittel",
-   "platzierung": "land",
-   "angriff": {
-    "art": "stich",
-    "schaden": 0,
-    "rate": 0,
-    "durchschlag": 0,
-    "typ": "aura",
-    "trifft": [],
-    "erkennung": false,
-    "auraRadius": 5.5,
-    "buff": {
-     "erkennung": true
-    }
-   },
-   "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.0
-   },
-   "pfadNamen": {
-    "A": "Reichweite",
-    "B": "Feuerleitung",
-    "C": "Störung"
-   },
-   "pfade": {
-    "A": [
-     {
-      "id": "T10A1",
-      "name": "Verstärkte Antenne",
-      "text": "+1 Aura-Radius, Türme in der Aura +10 % Reichweite. (Aura 5,5 → 6,5; Reichweite für Nachbarn – → +10 %)",
-      "icon": "antenne",
-      "sound": "up_t10a1",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "add",
-        "wert": 1
-       },
-       {
-        "modus": "buff",
-        "param": {
-         "reichweite": 0.1
-        }
-       }
-      ],
-      "optik": "antenne"
-     },
-     {
-      "id": "T10A2",
-      "name": "Langwellen",
-      "text": "+1 Aura-Radius, Türme in der Aura +15 % Reichweite. (Aura 6,5 → 7,5; Reichweite für Nachbarn +10 % → +15 %)",
-      "icon": "welle",
-      "sound": "up_t10a2",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "add",
-        "wert": 1
-       },
-       {
-        "modus": "buff",
-        "param": {
-         "reichweite": 0.15
-        }
-       }
-      ],
-      "optik": "welle"
-     },
-     {
-      "id": "T10A3",
-      "name": "Satellitenlink",
-      "text": "Aura-Radius 9,5. (Aura 7,5 → 9,5)",
-      "icon": "schuessel",
-      "sound": "up_t10a3",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 9.5
-       }
-      ],
-      "optik": "schuessel"
-     },
-     {
-      "id": "T10A4",
-      "name": "Fernortung",
-      "text": "Türme in der Aura +20 % Reichweite. Schaltet den Scan frei. (Reichweite für Nachbarn +15 % → +20 %)",
-      "icon": "fernrohr",
-      "sound": "up_t10a4",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "reichweite": 0.2
-        }
-       }
-      ],
-      "optik": "fernrohr"
-     },
-     {
-      "id": "T10A5",
-      "name": "Globale Abdeckung",
-      "text": "Die Aura deckt die ganze Karte, +25 % Reichweite. (Aura 9,5 → ∞; Reichweite für Nachbarn +20 % → +25 %)",
-      "icon": "stern",
-      "sound": "up_t10a5",
-      "effekte": [
-       {
-        "stat": "auraRadius",
-        "modus": "max",
-        "wert": 999
-       },
-       {
-        "modus": "buff",
-        "param": {
-         "reichweite": 0.25
-        }
-       }
-      ],
-      "optik": "stern"
-     }
-    ],
-    "B": [
-     {
-      "id": "T10B1",
-      "name": "Zielhilfe",
-      "text": "Türme in der Aura: Geschosse 25 % schneller. (Geschosstempo für Nachbarn – → +25 %)",
-      "icon": "pfeile",
-      "sound": "up_t10b1",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "projektilTempo": 0.25
-        }
-       }
-      ],
-      "optik": "pfeile"
-     },
-     {
-      "id": "T10B2",
-      "name": "Ballistikrechner",
-      "text": "Türme in der Aura: +1 Durchschlag. (Durchschlag für Nachbarn – → +1)",
-      "icon": "chip",
-      "sound": "up_t10b2",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "durchschlag": 1
-        }
-       }
-      ],
-      "optik": "chip"
-     },
-     {
-      "id": "T10B3",
-      "name": "Taktische Sicht",
-      "text": "Noch +1 Durchschlag, Türme ignorieren Köder. (Durchschlag für Nachbarn +1 → +2; Köder-Schutz für Nachbarn – → ja)",
-      "icon": "auge",
-      "sound": "up_t10b3",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "durchschlag": 2,
-         "ignoriertAblenker": true
-        }
-       }
-      ],
-      "optik": "auge"
-     },
-     {
-      "id": "T10B4",
-      "name": "Zielzuweisung",
-      "text": "Türme in der Aura: +15 % Feuerrate. (Feuerrate für Nachbarn – → +15 %)",
-      "icon": "ziel",
-      "sound": "up_t10b4",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "rate": 0.15
-        }
-       }
-      ],
-      "optik": "ziel"
-     },
-     {
-      "id": "T10B5",
-      "name": "Gefechtsvernetzung",
-      "text": "+25 % Feuerrate, +1 Schaden gegen Schichten ab 3 HP. (Feuerrate für Nachbarn +15 % → +25 %; Bonus auf dicke Schichten – → +1)",
-      "icon": "netz",
-      "sound": "up_t10b5",
-      "effekte": [
-       {
-        "modus": "buff",
-        "param": {
-         "rate": 0.25,
-         "huelle3Bonus": 1
-        }
-       }
-      ],
-      "optik": "netz"
-     }
-    ],
-    "C": [
-     {
-      "id": "T10C1",
-      "name": "Funkstörung",
-      "text": "Auren der Ballons in der Aura haben 25 % weniger Radius. (Auren-Reichweite – → ×0,75)",
-      "icon": "welle",
-      "sound": "up_t10c1",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "aurenRadius": 0.75
-        }
-       }
-      ],
-      "optik": "welle"
-     },
-     {
-      "id": "T10C2",
-      "name": "Aura-Sperre",
-      "text": "Ballons in der Aura können ihre Auren nicht nutzen. (Aurensperre – → ja)",
-      "icon": "schild",
-      "sound": "up_t10c2",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "aurenSperre": true
-        }
-       }
-      ],
-      "optik": "schild"
-     },
-     {
-      "id": "T10C3",
-      "name": "Peilung",
-      "text": "Ballons in der Aura sind markiert. (Markierfeld – → ja)",
-      "icon": "ziel",
-      "sound": "up_t10c3",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "markieren": true
-        }
-       }
-      ],
-      "optik": "ziel"
-     },
-     {
-      "id": "T10C4",
-      "name": "Lähmender Funk",
-      "text": "Ballons in der Aura sind 15 % langsamer. (Bremsfeld – → −15 %)",
-      "icon": "spule",
-      "sound": "up_t10c4",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "tempo": 0.15
-        }
-       }
-      ],
-      "optik": "spule"
-     },
-     {
-      "id": "T10C5",
-      "name": "Totalstörung",
-      "text": "−25 % Tempo, markiert, Auren und Sprünge gesperrt. (Bremsfeld −15 % → −25 %; Sprungsperre – → ja)",
-      "icon": "blitz",
-      "sound": "up_t10c5",
-      "effekte": [
-       {
-        "modus": "feld",
-        "param": {
-         "tempo": 0.25,
-         "markieren": true,
-         "aurenSperre": true,
-         "sprungSperre": true
-        }
-       }
-      ],
-      "optik": "blitz"
-     }
-    ]
-   },
-   "faehigkeiten": [
-    {
-     "id": "T10_scan",
-     "ab": 4,
-     "name": "Scan",
-     "text": "6 s lang sind alle Ballons sichtbar, Türme in der Aura +25 % Schaden.",
-     "dauer": 6,
-     "abklingzeit": 45,
-     "wirkung": {
-      "typ": "auraWaehrend",
-      "global": true,
-      "buff": {
-       "schadenPct": 0.25
-      }
-     },
-     "icon": "schuessel",
-     "sound": "faehigkeit_scan"
-    }
-   ],
-   "look": {
-    "leitfarbe": "#8E5CC9",
-    "zweitfarbe": "#F2EEFA",
-    "fell": "#4A3728",
-    "accessoire": "satellitenschuessel",
-    "silhouette": "mittel"
-   },
-   "platzierSprueche": [
-    "Schüssel ausgerichtet, Empfang top!",
-    "Ich sehe was, was ihr nicht seht.",
-    "Funkkontakt zu allen Türmen steht."
-   ],
-   "verkaufSpruch": "Sendeschluss für heute. Tschüss!"
-  },
-  {
-   "id": "T11",
-   "name": "Raketen-Pavian",
+   "name": "Affenfliegerass",
    "kategorie": "Militär",
-   "rolle": "Flächenschaden mit Lenkraketen, solide gegen Gruppen und Flieger.",
-   "beschreibung": "Feuert Raketen, die ihr Ziel verfolgen und in einer Fläche explodieren.",
-   "kosten": 520,
-   "reichweite": 5.2,
+   "rolle": "Kreist über der Karte und schießt rundum.",
+   "beschreibung": "Fliegt seine Runden über der Karte und feuert dabei 8 Pfeile in alle Richtungen.",
+   "kosten": 800,
+   "upgradeKostenBasis": 600,
+   "reichweite": 40,
    "fussabdruck": "mittel",
    "platzierung": "land",
    "angriff": {
-    "art": "explosion",
-    "schaden": 2,
-    "rate": 0.7,
-    "durchschlag": 1,
-    "typ": "verfolgend",
     "trifft": [
      "boden",
      "luft"
     ],
     "erkennung": false,
-    "flaeche": 1.0,
-    "projektilTempo": 8,
-    "drehrate": 5,
-    "faecher": 20
+    "art": "stich",
+    "schaden": 1,
+    "rate": 0.72,
+    "durchschlag": 5,
+    "typ": "flieger",
+    "projektilTempo": 13,
+    "projektile": 8,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 0,
+    "spezial": {
+     "flugbahn": {
+      "arten": [
+       "kreis",
+       "acht"
+      ],
+      "radius": 3.2,
+      "tempo": 5.2,
+      "sicht": 6.5,
+      "weite": 7,
+      "rundum": true
+     }
+    }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.1,
-    "C": 1.0
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Sprengkraft",
-    "B": "Salven",
-    "C": "Lenkung"
+    "A": "Kampfflug",
+    "B": "Bomben",
+    "C": "Zielsystem"
+   },
+   "pfade": {
+    "A": [
+     {
+      "id": "T10A1",
+      "name": "Schnellfeuer",
+      "text": "Feuert ein Drittel öfter. (Feuerrate 0,72 → 0,97)",
+      "icon": "t10a1",
+      "sound": "up_t10a1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.35
+       }
+      ]
+     },
+     {
+      "id": "T10A2",
+      "name": "Viel mehr Pfeile",
+      "text": "12 Pfeile je Salve. (Geschosse 8 → 12)",
+      "icon": "t10a2",
+      "sound": "up_t10a2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 4
+       }
+      ]
+     },
+     {
+      "id": "T10A3",
+      "name": "Kampfflugzeug",
+      "text": "Raketen gegen Zeppeline und noch mehr Tempo beim Feuern. (Schaden 1 → 2; Feuerrate 0,97 → 1,56; Zweite Waffe aus → Schaden 26, Anzahl 2)",
+      "icon": "t10a3",
+      "sound": "up_t10a3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "typ": "lenk",
+         "intervall": 1.6,
+         "anzahl": 2,
+         "verteilt": true,
+         "schaden": 26,
+         "flaeche": 0.9,
+         "tempo": 13,
+         "reichweite": 9,
+         "art": "explosion",
+         "alles": true,
+         "nurBoss": true,
+         "sorte": "rakete"
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10A4",
+      "name": "Operation: Pfeilsturm",
+      "text": "Ein Tarnkappenbomber: doppelt so viele Pfeile, doppelt so oft. (Schaden 2 → 3; Feuerrate 1,56 → 3,11; Geschosse 12 → 20)",
+      "icon": "t10a4",
+      "sound": "up_t10a4",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 8
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10A5",
+      "name": "Himmelsschredder",
+      "text": "Ein Vorhang aus Pfeilen, durch den nichts mehr kommt. (Schaden 3 → 11; Feuerrate 3,11 → 4,35; Durchschlag 5 → 10)",
+      "icon": "t10a5",
+      "sound": "up_t10a5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 12
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.4
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 8
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 5
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.6
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "schaden": 160
+        }
+       }
+      ]
+     }
+    ],
+    "B": [
+     {
+      "id": "T10B1",
+      "name": "Explodierende Ananas",
+      "text": "Wirft alle 3 Sekunden eine Ananas ab, die kurz darauf explodiert. (Dritte Waffe aus → Schaden 3, Takt 3 s)",
+      "icon": "t10b1",
+      "sound": "up_t10b1",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "typ": "abwurf",
+         "intervall": 3,
+         "schaden": 3,
+         "flaeche": 1.15,
+         "zuender": 1.6,
+         "reichweite": 3,
+         "art": "explosion",
+         "alles": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10B2",
+      "name": "Spionageflugzeug",
+      "text": "Sieht getarnte Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Getarnte +0 → +1)",
+      "icon": "t10b2",
+      "sound": "up_t10b2",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "getarnt",
+         "plus": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10B3",
+      "name": "Bomberass",
+      "text": "Wirft Bombenteppiche entlang des Weges. (Vierte Waffe aus → Schaden 6, Takt 1,5 s)",
+      "icon": "t10b3",
+      "sound": "up_t10b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "waffe4",
+        "param": {
+         "typ": "abwurf",
+         "intervall": 1.5,
+         "salve": 4,
+         "abstand": 0.15,
+         "schaden": 6,
+         "flaeche": 1.2,
+         "zuender": 0.5,
+         "streuung": 0.35,
+         "reichweite": 3.2,
+         "art": "explosion",
+         "alles": true,
+         "boss": 1.5
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10B4",
+      "name": "Ground Zero",
+      "text": "Stärkere Teppiche. Auf Knopfdruck fällt eine Bombe, die fast alles zerstört. (Dritte Waffe: Schaden 3 → 10; Vierte Waffe: Salve 4 → 5; Vierte Waffe: Schaden 6 → 22)",
+      "icon": "t10b4",
+      "sound": "up_t10b4",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "waffe4",
+        "param": {
+         "schaden": 22,
+         "salve": 5
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "schaden": 10
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10B5",
+      "name": "Tsar-Bomba",
+      "text": "Die größte Bombe überhaupt. Was sie übersteht, ist lange betäubt. (Schaden 1 → 4; Feuerrate 0,72 → 1,08; Dritte Waffe: Schaden 10 → 60)",
+      "icon": "t10b5",
+      "sound": "up_t10b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "waffe4",
+        "param": {
+         "schaden": 110,
+         "salve": 6,
+         "flaeche": 1.5
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "schaden": 60
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T10C1",
+      "name": "Schärfere Pfeile",
+      "text": "Jeder Pfeil trifft 8 Ballons. (Durchschlag 5 → 8)",
+      "icon": "t10c1",
+      "sound": "up_t10c1",
+      "effekte": [
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 3
+       }
+      ]
+     },
+     {
+      "id": "T10C2",
+      "name": "Zentrierter Pfad",
+      "text": "Neue Flugbahn um die Mitte der Karte, dazu fliegt er schneller. (Feuerrate 0,72 → 0,83; Flugbahn: Arten kreis/acht → kreis/acht/mitte; Flugtempo aus → auf der Bahn 1,2)",
+      "icon": "t10c2",
+      "sound": "up_t10c2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "flugbahn",
+        "param": {
+         "arten": [
+          "kreis",
+          "acht",
+          "mitte"
+         ]
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "flugtempo",
+        "param": {
+         "pfad": 1.2
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.15
+       }
+      ]
+     },
+     {
+      "id": "T10C3",
+      "name": "Nie-daneben-Zielsystem",
+      "text": "Pfeile lenken selbst zum nächsten Ballon, auch zu getarnten. (Schaden 1 → 2; Erkennung nein → ja; Lenkung aus → an)",
+      "icon": "t10c3",
+      "sound": "up_t10c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "lenkung",
+        "param": {
+         "drehrate": 8
+        }
+       },
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       }
+      ]
+     },
+     {
+      "id": "T10C4",
+      "name": "Spukgestalt",
+      "text": "Ein Gespensterflieger: Dauerfeuer aus Pfeilen, dazu Bomben. (Schaden 2 → 3; Feuerrate 0,83 → 2,48; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "icon": "t10c4",
+      "sound": "up_t10c4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 3
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "typ": "abwurf",
+         "intervall": 0.8,
+         "schaden": 14,
+         "flaeche": 1.1,
+         "zuender": 0.45,
+         "reichweite": 3.4,
+         "art": "explosion",
+         "alles": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "T10C5",
+      "name": "Fliegende Festung",
+      "text": "Drei Geschütztürme in einem Riesenflugzeug. Mehr Feuer geht nicht. (Schaden 3 → 8; Feuerrate 2,48 → 4,22; Geschosse 8 → 20)",
+      "icon": "t10c5",
+      "sound": "up_t10c5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 12
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.7
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 5
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.5
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "schaden": 70,
+         "intervall": 0.6
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "faehigkeiten": [
+    {
+     "id": "T10_groundzero",
+     "pfad": "B",
+     "ab": 4,
+     "name": "Ground Zero",
+     "text": "Eine große Bombe trifft jeden Ballon auf der Karte.",
+     "dauer": 0,
+     "abklingzeit": 45,
+     "wirkung": {
+      "typ": "vernichtung",
+      "bombe": true,
+      "schaden": 700,
+      "waechter": 0.5,
+      "boss": 0.05,
+      "nurInRunde": true
+     },
+     "icon": "t10b4",
+     "sound": "faehigkeit_bombe"
+    },
+    {
+     "id": "T10_tsarbomba",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Tsar-Bomba",
+     "text": "Eine riesige Bombe trifft alles und betäubt den Rest 6 s lang.",
+     "dauer": 0,
+     "abklingzeit": 35,
+     "wirkung": {
+      "typ": "vernichtung",
+      "bombe": true,
+      "schaden": 4500,
+      "waechter": 0.8,
+      "boss": 0.08,
+      "status": {
+       "halt": {
+        "dauer": 6,
+        "bossDauer": 3
+       }
+      },
+      "nurInRunde": true
+     },
+     "icon": "t10b5",
+     "sound": "faehigkeit_bombe"
+    }
+   ],
+   "look": {
+    "leitfarbe": "#4C9A2A",
+    "zweitfarbe": "#E5312B",
+    "fell": "#8D4D24",
+    "accessoire": "flieger",
+    "silhouette": "flugzeug"
+   },
+   "platzierSprueche": [
+    "Freigabe zum Start!",
+    "Schal sitzt, Motor läuft.",
+    "Einmal Looping, bitte."
+   ],
+   "verkaufSpruch": "Landung geglückt. Motor aus."
+  },
+  {
+   "id": "T11",
+   "name": "Pfeilschussschütze",
+   "kategorie": "Militär",
+   "rolle": "Schnellfeuergewehr mit festem Zielpunkt.",
+   "beschreibung": "Feuert pausenlos Pfeile auf die Stelle, die du festlegst. Tippe auf „Ziel festlegen“.",
+   "kosten": 750,
+   "reichweite": 40,
+   "fussabdruck": "mittel",
+   "platzierung": "land",
+   "angriff": {
+    "trifft": [
+     "boden",
+     "luft"
+    ],
+    "erkennung": false,
+    "art": "stich",
+    "schaden": 1,
+    "rate": 6,
+    "durchschlag": 1,
+    "typ": "geradlinig",
+    "projektilTempo": 17,
+    "projektile": 1,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 17,
+    "drehrate": 2,
+    "flags": [
+     "manuell"
+    ]
+   },
+   "pfadFaktor": {
+    "A": 1,
+    "B": 1,
+    "C": 1
+   },
+   "pfadNamen": {
+    "A": "Laser",
+    "B": "Raketen",
+    "C": "Abwehr"
    },
    "pfade": {
     "A": [
      {
       "id": "T11A1",
-      "name": "Größere Sprengköpfe",
-      "text": "+0,3 Explosionsradius. (Fläche 1 → 1,3)",
-      "icon": "rakete",
+      "name": "Schuss-Bündelung",
+      "text": "Viel weniger Streuung und etwas schneller. (Feuerrate 6 → 6,72; Streuung 17 → 5,95)",
+      "icon": "t11a1",
       "sound": "up_t11a1",
       "effekte": [
        {
-        "stat": "flaeche",
-        "modus": "add",
-        "wert": 0.3
+        "stat": "streuung",
+        "modus": "mul",
+        "wert": 0.35
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.12
        }
-      ],
-      "optik": "rakete"
+      ]
      },
      {
       "id": "T11A2",
-      "name": "Panzerbrecher",
-      "text": "3 Schaden pro Explosion. (Schaden 2 → 3)",
-      "icon": "hammer",
+      "name": "Laserschock",
+      "text": "Getroffene Ballons knistern und platzen eine Sekunde später noch einmal. (Laserschock aus → Schaden 1, nach 1 s)",
+      "icon": "t11a2",
       "sound": "up_t11a2",
       "effekte": [
        {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 3
+        "modus": "status",
+        "status": "schock",
+        "param": {
+         "schaden": 1,
+         "nach": 1
+        }
        }
-      ],
-      "optik": "hammer"
+      ]
      },
      {
       "id": "T11A3",
-      "name": "Streusprengkopf",
-      "text": "Beim Einschlag fliegen 4 Splitter mit je 1 Schaden. (Splitter 0 → 4; Splitterschaden 0 → 1)",
-      "icon": "stern",
+      "name": "Laserkanone",
+      "text": "Starke Laser, die durch ganze Reihen gehen. (Schaden 1 → 2; Feuerrate 6,72 → 8,74; Durchschlag 1 → 4)",
+      "icon": "t11a3",
       "sound": "up_t11a3",
       "effekte": [
        {
-        "stat": "splitter",
+        "stat": "art",
         "modus": "set",
-        "wert": 4
-       },
-       {
-        "stat": "splitterSchaden",
-        "modus": "set",
-        "wert": 1
-       }
-      ],
-      "optik": "stern"
-     },
-     {
-      "id": "T11A4",
-      "name": "Großsprengkopf",
-      "text": "Radius 2,0 und 5 Schaden. Schaltet Raketenschauer frei. (Schaden 3 → 5; Fläche 1,3 → 2)",
-      "icon": "granate",
-      "sound": "up_t11a4",
-      "effekte": [
-       {
-        "stat": "flaeche",
-        "modus": "max",
-        "wert": 2.0
+        "wert": "energie"
        },
        {
         "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 3
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       },
+       {
+        "stat": "projektilTempo",
         "modus": "set",
-        "wert": 5
+        "wert": 24
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 1
+        }
+       },
+       {
+        "modus": "status",
+        "status": "schock",
+        "param": {
+         "schaden": 2,
+         "nach": 1
+        }
        }
-      ],
-      "optik": "granate"
+      ]
+     },
+     {
+      "id": "T11A4",
+      "name": "Plasmabeschleuniger",
+      "text": "Ein Dauerstrahl bis zum Zielpunkt, am Ende doppelt so stark. (Schaden 2 → 5; Feuerrate 8,74 → 10; Durchschlag 4 → 14)",
+      "icon": "t11a4",
+      "sound": "up_t11a4",
+      "effekte": [
+       {
+        "stat": "typ",
+        "modus": "set",
+        "wert": "strahl"
+       },
+       {
+        "stat": "rate",
+        "modus": "set",
+        "wert": 10
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "set",
+        "wert": 14
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       },
+       {
+        "modus": "spezial",
+        "spezial": "dauerstrahl",
+        "param": {
+         "breite": 0.28,
+         "ende": 2
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 3
+        }
+       }
+      ]
      },
      {
       "id": "T11A5",
-      "name": "Thermobar",
-      "text": "8 Schaden, Radius 2,4, setzt 3 s in Brand. (Schaden 5 → 8; Fläche 2 → 2,4; Brand aus → Schaden 1, Dauer 3 s)",
-      "icon": "flamme",
+      "name": "Strahl des Untergangs",
+      "text": "Ein riesiger Strahl quer über die Karte, der alles trifft. (Schaden 5 → 30; Durchschlag 14 → ∞; Dauerstrahl: Breite 0,28 → 0,6)",
+      "icon": "t11a5",
       "sound": "up_t11a5",
       "effekte": [
        {
         "stat": "schaden",
+        "modus": "add",
+        "wert": 25
+       },
+       {
+        "stat": "durchschlag",
         "modus": "set",
-        "wert": 8
+        "wert": 200
        },
        {
-        "stat": "flaeche",
-        "modus": "max",
-        "wert": 2.4
-       },
-       {
-        "modus": "status",
-        "status": "brand",
+        "modus": "spezial",
+        "spezial": "dauerstrahl",
         "param": {
-         "dauer": 3,
-         "schaden": 1,
-         "intervall": 0.5
+         "breite": 0.6,
+         "ende": 0
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 12
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "energie"
+         ],
+         "faktor": 1
         }
        }
-      ],
-      "optik": "flamme"
+      ]
      }
     ],
     "B": [
      {
       "id": "T11B1",
-      "name": "Zwillingsrohr",
-      "text": "2 Raketen pro Salve. (Geschosse 1 → 2)",
-      "icon": "pfeile",
+      "name": "Top-Zielsystem",
+      "text": "Trifft auch getarnte Ballons. (Feuerrate 6 → 6,3; Erkennung nein → ja)",
+      "icon": "t11b1",
       "sound": "up_t11b1",
       "effekte": [
        {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 2
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.05
        }
-      ],
-      "optik": "pfeile"
+      ]
      },
      {
       "id": "T11B2",
-      "name": "Nachlader",
-      "text": "+40 % Feuerrate. (Feuerrate 0,7 → 0,98)",
-      "icon": "uhr",
+      "name": "Schnellere Rotation",
+      "text": "Der Lauf dreht schneller: ein Drittel mehr Pfeile. (Feuerrate 6,3 → 8,51)",
+      "icon": "t11b2",
       "sound": "up_t11b2",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 1.4
+        "wert": 1.35
        }
-      ],
-      "optik": "uhr"
+      ]
      },
      {
       "id": "T11B3",
-      "name": "Raketenmagazin",
-      "text": "4 Raketen pro Salve. (Geschosse 2 → 4; Fächer 20 → 40)",
-      "icon": "rucksack",
+      "name": "Wasser Raketenrampe",
+      "text": "Raketen statt Pfeile. Sie treffen jede Art und explodieren. (Schaden 1 → 2; Feuerrate 8,51 → 6,8; Geschosstempo 17 → 19)",
+      "icon": "t11b3",
       "sound": "up_t11b3",
       "effekte": [
        {
-        "stat": "projektile",
+        "stat": "art",
         "modus": "set",
-        "wert": 4
+        "wert": "explosion"
        },
        {
-        "stat": "faecher",
+        "stat": "flaeche",
         "modus": "set",
-        "wert": 40
+        "wert": 0.75
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "explosion",
+          "stich"
+         ],
+         "faktor": 1
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 0.8
+       },
+       {
+        "stat": "projektilTempo",
+        "modus": "set",
+        "wert": 19
        }
-      ],
-      "optik": "rucksack"
+      ]
      },
      {
       "id": "T11B4",
-      "name": "Schwarmraketen",
-      "text": "6 Raketen pro Salve, Feuerrate ×1,4. (Feuerrate 0,98 → 1,37; Geschosse 4 → 6; Fächer 40 → 60)",
-      "icon": "rakete",
+      "name": "Raketensturm",
+      "text": "Stärkere Raketen und auf Knopfdruck ein ganzer Hagel davon. (Schaden 2 → 4; Feuerrate 6,8 → 9,19; Fläche 0,75 → 0,9)",
+      "icon": "t11b4",
       "sound": "up_t11b4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.35
+       },
+       {
+        "stat": "flaeche",
+        "modus": "add",
+        "wert": 0.15
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T11B5",
+      "name": "M.A.D.",
+      "text": "Langsame Mega-Raketen mit unfassbarem Schaden an Zeppelinen. (Schaden 4 → 18; Feuerrate 9,19 → 3,86; Fläche 0,9 → 1,4)",
+      "icon": "t11b5",
+      "sound": "up_t11b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 0.42
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 14
+       },
+       {
+        "stat": "flaeche",
+        "modus": "add",
+        "wert": 0.5
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 300
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T11C1",
+      "name": "Schnellschwenk",
+      "text": "Dreht den Lauf viel schneller zum Ziel. (Drehtempo 2 → 4,8)",
+      "icon": "t11c1",
+      "sound": "up_t11c1",
+      "effekte": [
+       {
+        "stat": "drehrate",
+        "modus": "mul",
+        "wert": 2.4
+       }
+      ]
+     },
+     {
+      "id": "T11C2",
+      "name": "Starke Wurfpfeile",
+      "text": "Schwere Pfeile: schneller, 3 Ballons je Pfeil, auch Panzer und Käfige. (Feuerrate 6 → 6,9; Durchschlag 1 → 3; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "icon": "t11c2",
+      "sound": "up_t11c2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.15
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "T11C3",
+      "name": "Schrotmunition",
+      "text": "Sechs Kugeln je Schuss, dafür nur auf kurze Entfernung. (Reichweite 40 → 7,5; Schaden 1 → 2; Feuerrate 6,9 → 3,45)",
+      "icon": "t11c3",
+      "sound": "up_t11c3",
       "effekte": [
        {
         "stat": "projektile",
@@ -4296,160 +4946,177 @@
        {
         "stat": "faecher",
         "modus": "set",
-        "wert": 60
+        "wert": 26
+       },
+       {
+        "stat": "streuung",
+        "modus": "set",
+        "wert": 5
        },
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 1.4
-       }
-      ],
-      "optik": "rakete"
-     },
-     {
-      "id": "T11B5",
-      "name": "Raketenhagel",
-      "text": "8 Raketen pro Salve, Feuerrate mindestens 1,4. (Feuerrate 1,37 → 1,4; Geschosse 6 → 8; Fächer 60 → 80)",
-      "icon": "feuerwerk",
-      "sound": "up_t11b5",
-      "effekte": [
-       {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 8
+        "wert": 0.5
        },
        {
-        "stat": "faecher",
+        "stat": "reichweite",
         "modus": "set",
-        "wert": 80
+        "wert": 7.5
        },
        {
-        "stat": "rate",
-        "modus": "max",
-        "wert": 1.4
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
        }
-      ],
-      "optik": "feuerwerk"
-     }
-    ],
-    "C": [
-     {
-      "id": "T11C1",
-      "name": "Lenkraketen",
-      "text": "Raketen lenken doppelt so scharf nach. (Drehtempo 5 → 10)",
-      "icon": "ziel",
-      "sound": "up_t11c1",
-      "effekte": [
-       {
-        "stat": "drehrate",
-        "modus": "mul",
-        "wert": 2
-       }
-      ],
-      "optik": "ziel"
-     },
-     {
-      "id": "T11C2",
-      "name": "Infrarotsucher",
-      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
-      "icon": "auge",
-      "sound": "up_t11c2",
-      "effekte": [
-       {
-        "modus": "flag",
-        "flag": "erkennung"
-       }
-      ],
-      "optik": "auge"
-     },
-     {
-      "id": "T11C3",
-      "name": "Schnelle Rakete",
-      "text": "Raketen fliegen 50 % schneller. (Geschosstempo 8 → 12)",
-      "icon": "motor",
-      "sound": "up_t11c3",
-      "effekte": [
-       {
-        "stat": "projektilTempo",
-        "modus": "mul",
-        "wert": 1.5
-       }
-      ],
-      "optik": "motor"
+      ]
      },
      {
       "id": "T11C4",
-      "name": "Weitschuss",
-      "text": "+2 Reichweite. (Reichweite 5,2 → 7,2)",
-      "icon": "fernrohr",
+      "name": "Bloon-Gebiets Abwehrsystem",
+      "text": "Eine vierläufige Automatikkanone. Sie kann auch selbst zielen. (Schaden 2 → 3; Feuerrate 3,45 → 8,97; Erkennung nein → ja)",
+      "icon": "t11c4",
       "sound": "up_t11c4",
       "effekte": [
        {
-        "stat": "reichweite",
+        "modus": "flag",
+        "flag": "auto"
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2.6
+       },
+       {
+        "stat": "schaden",
         "modus": "add",
-        "wert": 2.0
-       }
-      ],
-      "optik": "fernrohr"
-     },
-     {
-      "id": "T11C5",
-      "name": "Präzisionsschlag",
-      "text": "Ignoriert Köder, doppelter Schaden gegen Flieger. (Ignoriert Köder nein → ja; Schaden gegen Flieger ×1 → ×2)",
-      "icon": "krone",
-      "sound": "up_t11c5",
-      "effekte": [
+        "wert": 1
+       },
        {
         "modus": "flag",
-        "flag": "ignoriertAblenker"
+        "flag": "erkennung"
        },
        {
         "modus": "bonus",
         "param": {
-         "ziel": "flieger",
-         "faktor": 2
+         "ziel": "huelle3",
+         "plus": 2
         }
        }
-      ],
-      "optik": "krone"
+      ]
+     },
+     {
+      "id": "T11C5",
+      "name": "Bloon-Ausschlusszone",
+      "text": "Sechs Läufe, gewaltiger Schaden. Hier kommt nichts vorbei. (Reichweite 7,5 → 8,5; Schaden 3 → 12; Feuerrate 8,97 → 11,66)",
+      "icon": "t11c5",
+      "sound": "up_t11c5",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 9
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 8
+        }
+       }
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T11_raketenschauer",
+     "id": "T11_raketensturm",
+     "pfad": "B",
      "ab": 4,
-     "name": "Raketenschauer",
-     "text": "12 Raketen regnen auf ein Zielgebiet, je 3 Schaden.",
-     "dauer": 0,
-     "abklingzeit": 45,
-     "zielpunkt": true,
+     "name": "Raketensturm",
+     "text": "4 s lang fliegen Raketen in einem breiten Kegel.",
+     "dauer": 4,
+     "abklingzeit": 30,
      "wirkung": {
-      "typ": "einschlaege",
-      "anzahl": 12,
-      "dauer": 2,
-      "radius": 1.0,
-      "streuung": 2,
-      "schaden": 3,
-      "art": "explosion"
+      "typ": "kranz",
+      "kegel": 70,
+      "anzahl": 5,
+      "salven": 24,
+      "dauer": 4,
+      "waffe": {
+       "schaden": 10,
+       "flaeche": 0.9,
+       "tempo": 19,
+       "weite": 26,
+       "art": "explosion",
+       "alles": true,
+       "sorte": "rakete"
+      }
      },
-     "icon": "rakete",
+     "icon": "t11b4",
+     "sound": "faehigkeit_raketenschauer"
+    },
+    {
+     "id": "T11_mad",
+     "pfad": "B",
+     "ab": 5,
+     "name": "M.A.D.",
+     "text": "8 s lang ein Sturm aus schweren Raketen.",
+     "dauer": 8,
+     "abklingzeit": 30,
+     "wirkung": {
+      "typ": "kranz",
+      "kegel": 60,
+      "anzahl": 6,
+      "salven": 48,
+      "dauer": 8,
+      "waffe": {
+       "schaden": 45,
+       "flaeche": 1.1,
+       "tempo": 20,
+       "weite": 30,
+       "art": "explosion",
+       "alles": true,
+       "boss": 3,
+       "sorte": "rakete"
+      }
+     },
+     "icon": "t11b5",
      "sound": "faehigkeit_raketenschauer"
     }
    ],
    "look": {
-    "leitfarbe": "#FF7A1A",
-    "zweitfarbe": "#D7263D",
-    "fell": "#9C8467",
-    "accessoire": "gehoerschutz",
-    "silhouette": "mittel"
+    "leitfarbe": "#5FA62C",
+    "zweitfarbe": "#8E99A8",
+    "fell": "#8D4D24",
+    "accessoire": "stahlhelm",
+    "silhouette": "gatling"
    },
    "platzierSprueche": [
-    "Gehörschutz drauf, Raketen drin!",
-    "Countdown läuft: drei, zwei, eins!",
-    "Ich treffe sogar Flieger, versprochen."
+    "Läufe drehen sich warm!",
+    "Zeig mir, wohin.",
+    "Viel hilft viel!"
    ],
-   "verkaufSpruch": "Ich heb ab zu neuen Ufern. Tschüss!"
+   "verkaufSpruch": "Munition verstaut. War mir ein Fest!"
   },
   {
    "id": "T12",
@@ -4907,126 +5574,292 @@
   },
   {
    "id": "T13",
-   "name": "Mörser-Mandrill",
+   "name": "Mörseraffe",
    "kategorie": "Militär",
-   "rolle": "Artillerie über die ganze Karte, mit Mindestreichweite.",
-   "beschreibung": "Schießt Granaten über die ganze Karte, aber nie ganz in die Nähe.",
-   "kosten": 900,
+   "rolle": "Granaten auf einen festen Zielpunkt.",
+   "beschreibung": "Schießt Granaten in hohem Bogen auf die Stelle, die du festlegst. Tippe auf „Ziel festlegen“.",
+   "kosten": 600,
    "reichweite": 40,
-   "fussabdruck": "gross",
+   "fussabdruck": "mittel",
    "platzierung": "land",
    "angriff": {
-    "art": "explosion",
-    "schaden": 5,
-    "rate": 0.35,
-    "durchschlag": 0,
-    "typ": "wurf",
     "trifft": [
-     "boden"
+     "boden",
+     "luft"
     ],
     "erkennung": false,
-    "flaeche": 1.6,
-    "projektilTempo": 9,
-    "minReichweite": 3,
+    "art": "explosion",
+    "schaden": 1,
+    "rate": 0.55,
+    "durchschlag": 0,
+    "typ": "wurf",
+    "projektilTempo": 11,
+    "flaeche": 1.35,
+    "streuung": 0.8,
     "flags": [
      "manuell"
     ]
    },
    "pfadFaktor": {
-    "A": 1.1,
-    "B": 1.0,
-    "C": 1.0
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Kaliber",
-    "B": "Feuerrate",
-    "C": "Spezial"
+    "A": "Sprengkraft",
+    "B": "Tempo",
+    "C": "Brand"
    },
    "pfade": {
     "A": [
      {
       "id": "T13A1",
-      "name": "Größeres Kaliber",
-      "text": "Explosionsradius 2,0. (Fläche 1,6 → 2)",
-      "icon": "granate",
+      "name": "Größere Explosion",
+      "text": "Jede Granate trifft eine größere Fläche. (Fläche 1,35 → 1,7)",
+      "icon": "t13a1",
       "sound": "up_t13a1",
       "effekte": [
        {
         "stat": "flaeche",
-        "modus": "max",
-        "wert": 2.0
+        "modus": "add",
+        "wert": 0.35
        }
-      ],
-      "optik": "granate"
+      ]
      },
      {
       "id": "T13A2",
-      "name": "Schwere Granate",
-      "text": "8 Schaden pro Granate. (Schaden 5 → 8)",
-      "icon": "kugel",
+      "name": "Bloon-Meister",
+      "text": "Jede Granate nimmt 2 Schichten mehr. (Schaden 1 → 3)",
+      "icon": "t13a2",
       "sound": "up_t13a2",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 8
+        "modus": "add",
+        "wert": 2
        }
-      ],
-      "optik": "kugel"
+      ]
      },
      {
       "id": "T13A3",
-      "name": "Streugranate",
-      "text": "6 Submunitionen mit je 2 Schaden. (Splitter 0 → 6; Splitterschaden 0 → 2)",
-      "icon": "stern",
+      "name": "Granatenschock",
+      "text": "Eine Schockwelle betäubt alles rund um den Einschlag. (Schaden 3 → 4; Zusatzschaden 0 → 2; Zusatzradius 0 → 2,4)",
+      "icon": "t13a3",
       "sound": "up_t13a3",
       "effekte": [
        {
-        "stat": "splitter",
+        "stat": "zweitRadius",
         "modus": "set",
-        "wert": 6
+        "wert": 2.4
        },
        {
-        "stat": "splitterSchaden",
+        "stat": "zweitSchaden",
         "modus": "set",
         "wert": 2
-       }
-      ],
-      "optik": "stern"
-     },
-     {
-      "id": "T13A4",
-      "name": "Schockgranate",
-      "text": "Getroffene halten 1 s an. Schaltet Dauerfeuer frei. (Anhalten aus → Dauer 1 s)",
-      "icon": "blitz",
-      "sound": "up_t13a4",
-      "effekte": [
+       },
+       {
+        "stat": "zweitArt",
+        "modus": "set",
+        "wert": "explosion"
+       },
        {
         "modus": "status",
         "status": "halt",
         "param": {
-         "dauer": 1
+         "dauer": 0.9,
+         "bossDauer": 0,
+         "sperre": 0.6
         }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
        }
-      ],
-      "optik": "blitz"
+      ]
+     },
+     {
+      "id": "T13A4",
+      "name": "Die Größte",
+      "text": "Ein riesiges gelbes Rohr: gewaltige Granaten für ganze Ballonhaufen. (Schaden 4 → 18; Feuerrate 0,55 → 0,63; Fläche 1,7 → 2,4)",
+      "icon": "t13a4",
+      "sound": "up_t13a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 14
+       },
+       {
+        "stat": "flaeche",
+        "modus": "add",
+        "wert": 0.7
+       },
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 6
+       },
+       {
+        "stat": "zweitRadius",
+        "modus": "set",
+        "wert": 3.1
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.15
+       }
+      ]
      },
      {
       "id": "T13A5",
-      "name": "Hammer",
-      "text": "20 Schaden, Radius 2,4, +50 % gegen Bosse und Wächter. (Schaden 8 → 20; Fläche 2 → 2,4; Schaden gegen Bosse ×1 → ×1,5)",
-      "icon": "hammer",
+      "name": "Die Allergrößte",
+      "text": "Größer geht es nicht. Jeder Einschlag lässt die Karte beben. (Schaden 18 → 108; Fläche 2,4 → 3,3; Zusatzschaden 6 → 35)",
+      "icon": "t13a5",
       "sound": "up_t13a5",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 20
+        "modus": "add",
+        "wert": 90
        },
        {
         "stat": "flaeche",
-        "modus": "max",
+        "modus": "add",
+        "wert": 0.9
+       },
+       {
+        "stat": "zweitSchaden",
+        "modus": "set",
+        "wert": 35
+       },
+       {
+        "stat": "zweitRadius",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1.6,
+         "bossDauer": 0.5,
+         "sperre": 0.6
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "faktor": 1.6
+        }
+       }
+      ]
+     }
+    ],
+    "B": [
+     {
+      "id": "T13B1",
+      "name": "Schnelleres Nachladen",
+      "text": "Lädt ein Drittel schneller nach. (Feuerrate 0,55 → 0,73)",
+      "icon": "t13b1",
+      "sound": "up_t13b1",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.33
+       }
+      ]
+     },
+     {
+      "id": "T13B2",
+      "name": "Schnelles Nachladen",
+      "text": "Noch einmal ein Drittel schneller. (Feuerrate 0,73 → 0,99)",
+      "icon": "t13b2",
+      "sound": "up_t13b2",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.35
+       }
+      ]
+     },
+     {
+      "id": "T13B3",
+      "name": "Schwere Granaten",
+      "text": "Viel mehr Schaden an Panzern, dicken Schichten, Zeppelinen und Betäubten. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Explosion; Schaden gegen dicke Schichten +0 → +4)",
+      "icon": "t13b3",
+      "sound": "up_t13b3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "explosion"
+         ],
+         "faktor": 1
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "huelle3",
+         "plus": 4
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "betaeubt",
+         "plus": 3
+        }
+       }
+      ]
+     },
+     {
+      "id": "T13B4",
+      "name": "Artillerie-Geschütz",
+      "text": "Drei Läufe feuern reihum. Auf Knopfdruck kommt ein Schnellfeuer. (Schaden 2 → 4; Feuerrate 0,99 → 2,37)",
+      "icon": "t13b4",
+      "sound": "up_t13b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
         "wert": 2.4
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 2
+       }
+      ]
+     },
+     {
+      "id": "T13B5",
+      "name": "Platz-Methode",
+      "text": "Dauer-Schnellfeuer. Auf Knopfdruck prasseln Granaten auf die ganze Karte. (Schaden 4 → 9; Feuerrate 2,37 → 6,16; Schaden gegen Bosse ×1 → ×1,5)",
+      "icon": "t13b5",
+      "sound": "up_t13b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 5
        },
        {
         "modus": "bonus",
@@ -5035,280 +5868,245 @@
          "faktor": 1.5
         }
        }
-      ],
-      "optik": "hammer"
-     }
-    ],
-    "B": [
-     {
-      "id": "T13B1",
-      "name": "Schnelllader",
-      "text": "+30 % Feuerrate. (Feuerrate 0,35 → 0,45)",
-      "icon": "uhr",
-      "sound": "up_t13b1",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.3
-       }
-      ],
-      "optik": "uhr"
-     },
-     {
-      "id": "T13B2",
-      "name": "Zwei Rohre",
-      "text": "2 Granaten pro Schuss. (Geschosse 1 → 2)",
-      "icon": "pfeile",
-      "sound": "up_t13b2",
-      "effekte": [
-       {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 2
-       }
-      ],
-      "optik": "pfeile"
-     },
-     {
-      "id": "T13B3",
-      "name": "Automatik",
-      "text": "Feuerrate ×1,6. (Feuerrate 0,45 → 0,73)",
-      "icon": "zahnrad",
-      "sound": "up_t13b3",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.6
-       }
-      ],
-      "optik": "zahnrad"
-     },
-     {
-      "id": "T13B4",
-      "name": "Granatfeuer",
-      "text": "Feuerrate ×1,5. (Feuerrate 0,73 → 1,09)",
-      "icon": "motor",
-      "sound": "up_t13b4",
-      "effekte": [
-       {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.5
-       }
-      ],
-      "optik": "motor"
-     },
-     {
-      "id": "T13B5",
-      "name": "Artillerie",
-      "text": "4 Rohre, Feuerrate mindestens 1,4. (Feuerrate 1,09 → 1,4; Geschosse 2 → 4)",
-      "icon": "krone",
-      "sound": "up_t13b5",
-      "effekte": [
-       {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 4
-       },
-       {
-        "stat": "rate",
-        "modus": "max",
-        "wert": 1.4
-       }
-      ],
-      "optik": "krone"
+      ]
      }
     ],
     "C": [
      {
       "id": "T13C1",
-      "name": "Leuchtgranate",
-      "text": "Leuchtfläche (Radius 1,8, 4 s) markiert und zeigt Getarnte. (Zonenradius 0 → 1,8; Zonendauer 0 s → 4 s; Markieren aus → Dauer 1 s)",
-      "icon": "lampe",
+      "name": "Höhere Zielgenauigkeit",
+      "text": "Trifft genau den Zielpunkt, auch getarnte Ballons. (Feuerrate 0,55 → 0,61; Streuung 0,8 → 0,15; Erkennung nein → ja)",
+      "icon": "t13c1",
       "sound": "up_t13c1",
       "effekte": [
        {
-        "stat": "zoneRadius",
-        "modus": "max",
-        "wert": 1.8
+        "stat": "streuung",
+        "modus": "set",
+        "wert": 0.15
        },
        {
-        "stat": "zoneDauer",
-        "modus": "max",
-        "wert": 4
+        "modus": "flag",
+        "flag": "erkennung"
        },
        {
-        "modus": "status",
-        "status": "mark",
-        "param": {
-         "dauer": 1
-        },
-        "ort": "zone"
-       },
-       {
-        "modus": "status",
-        "status": "enthuellen",
-        "param": {
-         "dauer": 1
-        },
-        "ort": "zone"
-       },
-       {
-        "modus": "spezial",
-        "spezial": "zoneOptik",
-        "param": {
-         "art": 6
-        }
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.1
        }
-      ],
-      "optik": "lampe"
+      ]
      },
      {
       "id": "T13C2",
-      "name": "Säuregranate",
-      "text": "Die Fläche wird 5 s lang zur Säurepfütze. (Zonendauer 4 s → 5 s; Zonenschaden 0 → 1; Zonenart Explosion → Säure)",
-      "icon": "tropfen",
+      "name": "Heißes Zeug",
+      "text": "Getroffene Ballons brennen weiter. (Brand aus → Schaden 1, Dauer 4 s)",
+      "icon": "t13c2",
       "sound": "up_t13c2",
-      "effekte": [
-       {
-        "stat": "zoneArt",
-        "modus": "set",
-        "wert": "saeure"
-       },
-       {
-        "stat": "zoneSchaden",
-        "modus": "max",
-        "wert": 1
-       },
-       {
-        "stat": "zoneDauer",
-        "modus": "max",
-        "wert": 5
-       },
-       {
-        "modus": "spezial",
-        "spezial": "zoneOptik",
-        "param": {
-         "art": 0
-        }
-       }
-      ],
-      "optik": "tropfen"
-     },
-     {
-      "id": "T13C3",
-      "name": "Hitzegranate",
-      "text": "Getroffene brennen 3 s. (Brand aus → Schaden 1, Dauer 3 s)",
-      "icon": "flamme",
-      "sound": "up_t13c3",
       "effekte": [
        {
         "modus": "status",
         "status": "brand",
         "param": {
-         "dauer": 3,
+         "dauer": 4,
          "schaden": 1,
-         "intervall": 0.5
+         "intervall": 1
         }
        }
-      ],
-      "optik": "flamme"
+      ]
+     },
+     {
+      "id": "T13C3",
+      "name": "Signalgeber",
+      "text": "Leuchtgranaten nehmen Ballons für immer die Tarnung. (Schaden 1 → 2; Feuerrate 0,61 → 0,73; Fläche 1,35 → 1,85)",
+      "icon": "t13c3",
+      "sound": "up_t13c3",
+      "effekte": [
+       {
+        "modus": "status",
+        "status": "reinigen",
+        "param": {
+         "tarnung": true
+        }
+       },
+       {
+        "stat": "flaeche",
+        "modus": "add",
+        "wert": 0.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       }
+      ]
      },
      {
       "id": "T13C4",
-      "name": "Klebegranate",
-      "text": "Getroffene sind 3 s lang um 60 % langsamer. (Bremsen aus → Stärke 60 %, Dauer 3 s)",
-      "icon": "harz",
+      "name": "Schmetter-Granaten",
+      "text": "Reißt Ballons alle Extras herunter. Der Brand wird viel heißer. (Schaden 2 → 5; Feuerrate 0,73 → 0,94; Brand: Dauer 4 s → 5 s)",
+      "icon": "t13c4",
       "sound": "up_t13c4",
       "effekte": [
        {
         "modus": "status",
-        "status": "langsam",
+        "status": "reinigen",
         "param": {
-         "staerke": 0.6,
-         "dauer": 3
+         "tarnung": true,
+         "nachwuchs": true,
+         "polster": true,
+         "schutz": true
         }
+       },
+       {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 5,
+         "schaden": 8,
+         "intervall": 0.75
+        }
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.3
        }
-      ],
-      "optik": "harz"
+      ]
      },
      {
       "id": "T13C5",
-      "name": "Flächenverbot",
-      "text": "6 s Absperrfeld: Ballons −40 % Tempo, +20 % Eingangsschaden. (Zonendauer 5 s → 6 s; Bremsen aus → Stärke 40 %, Dauer 0,7 s; Schwächen aus → Stärke 20 %, Dauer 0,7 s)",
-      "icon": "fahne",
+      "name": "Bloon-Veraschung",
+      "text": "Wo die Granate einschlägt, steht eine Wand aus Feuer. (Schaden 5 → 13; Zonenradius 0 → 1,7; Zonendauer 0 s → 4 s)",
+      "icon": "t13c5",
       "sound": "up_t13c5",
       "effekte": [
        {
+        "modus": "status",
+        "status": "brand",
+        "param": {
+         "dauer": 7,
+         "schaden": 40,
+         "intervall": 0.75
+        }
+       },
+       {
+        "stat": "zoneRadius",
+        "modus": "set",
+        "wert": 1.7
+       },
+       {
         "stat": "zoneDauer",
-        "modus": "max",
-        "wert": 6
+        "modus": "set",
+        "wert": 4
        },
        {
-        "modus": "status",
-        "status": "langsam",
-        "param": {
-         "staerke": 0.4,
-         "dauer": 0.7
-        },
-        "ort": "zone"
+        "stat": "zoneSchaden",
+        "modus": "set",
+        "wert": 14
        },
        {
-        "modus": "status",
-        "status": "schwach",
-        "param": {
-         "staerke": 0.2,
-         "dauer": 0.7
-        },
-        "ort": "zone"
+        "stat": "zoneIntervall",
+        "modus": "set",
+        "wert": 0.5
+       },
+       {
+        "stat": "zoneArt",
+        "modus": "set",
+        "wert": "hitze"
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 8
        },
        {
         "modus": "spezial",
-        "spezial": "zoneOptik",
+        "spezial": "durchbruch",
         "param": {
-         "art": 5
+         "arten": [
+          "explosion",
+          "hitze"
+         ],
+         "faktor": 1
         }
        }
-      ],
-      "optik": "fahne"
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T13_dauerfeuer",
+     "id": "T13_bombardierung",
+     "pfad": "B",
      "ab": 4,
-     "name": "Dauerfeuer",
-     "text": "6 Granaten in 6 Sekunden auf das gewählte Ziel.",
-     "dauer": 6,
+     "name": "Artillerie-Geschütz",
+     "text": "8 s lang feuert der Mörser viermal so schnell.",
+     "dauer": 8,
+     "abklingzeit": 40,
+     "wirkung": {
+      "typ": "statsWaehrend",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 4
+       }
+      ]
+     },
+     "icon": "t13b4",
+     "sound": "faehigkeit_moerser"
+    },
+    {
+     "id": "T13_platzmethode",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Platz-Methode",
+     "text": "Granaten schlagen auf dem ganzen Weg ein und betäuben, was sie treffen.",
+     "dauer": 0,
      "abklingzeit": 40,
      "wirkung": {
       "typ": "einschlaege",
-      "ziel": "ziel",
-      "anzahl": 6,
-      "dauer": 6,
-      "radius": 2.0,
-      "luft": false
+      "anzahl": 60,
+      "dauer": 8,
+      "ziel": "weg",
+      "radius": 1.7,
+      "schaden": 60,
+      "art": "explosion",
+      "luft": true,
+      "status": {
+       "halt": {
+        "dauer": 1.5,
+        "bossDauer": 0.4
+       }
+      },
+      "nurInRunde": true
      },
-     "icon": "granate",
-     "sound": "faehigkeit_dauerfeuer"
+     "icon": "t13b5",
+     "sound": "faehigkeit_moerser"
     }
    ],
    "look": {
-    "leitfarbe": "#2F5DA8",
-    "zweitfarbe": "#C8323C",
-    "fell": "#5A4A3A",
-    "accessoire": "stahlhelm",
-    "silhouette": "massig"
+    "leitfarbe": "#6FBF2E",
+    "zweitfarbe": "#F6C82E",
+    "fell": "#8D4D24",
+    "accessoire": "helm",
+    "silhouette": "moerser"
    },
    "platzierSprueche": [
-    "Rohr ausgerichtet, Helm sitzt!",
-    "Ich schieße über die ganze Karte. Ehrlich.",
-    "Zu nah? Dann muss das jemand anderes machen."
+    "Ohren zu, es wird laut!",
+    "Ziel festlegen, ich mache den Rest.",
+    "Dreißig Grad nach links … Feuer!"
    ],
-   "verkaufSpruch": "Das Rohr bleibt kalt. Bis bald!"
+   "verkaufSpruch": "Rohr abgekühlt. Bis bald!"
   },
   {
    "id": "T14",
@@ -6133,7 +6931,7 @@
      {
       "id": "T15C5",
       "name": "Eiszapfenpfahl",
-      "text": "Riesige Eisnägel: viel Schaden, und selbst Zeppeline frieren ein. (Schaden 2 → 14; Feuerrate 1,38 → 2,21; Einfrieren: Dauer bei Bossen 0 % → 80 %)",
+      "text": "Riesige Eisnägel: viel Schaden, und selbst Zeppeline frieren ein. (Schaden 2 → 14; Feuerrate 1,38 → 2,21; Einfrieren: Dauer bei Bossen 0 s → 0,8 s)",
       "icon": "t15c5",
       "sound": "up_t15c5",
       "effekte": [
@@ -7479,324 +8277,456 @@
   },
   {
    "id": "T19",
-   "name": "Scharfschützen-Uakari",
+   "name": "Scharfschützenaffe",
    "kategorie": "Militär",
-   "rolle": "Globale Reichweite, hoher Einzelschaden, Wirtschaftshelfer.",
-   "beschreibung": "Trifft jeden Ballon auf der Karte, langsam, aber mit Wucht.",
-   "kosten": 650,
+   "rolle": "Trifft jeden Ballon auf der ganzen Karte.",
+   "beschreibung": "Zielt mit dem Fernrohr über die ganze Karte. Jeder Schuss nimmt zwei Schichten, dafür schießt er langsam.",
+   "kosten": 350,
    "reichweite": 40,
    "fussabdruck": "klein",
    "platzierung": "land",
    "angriff": {
-    "art": "stich",
-    "schaden": 3,
-    "rate": 0.5,
-    "durchschlag": 1,
-    "typ": "hitscan",
     "trifft": [
      "boden",
      "luft"
     ],
-    "erkennung": false
+    "erkennung": false,
+    "art": "stich",
+    "schaden": 2,
+    "rate": 0.85,
+    "durchschlag": 1,
+    "typ": "hitscan"
    },
    "pfadFaktor": {
-    "A": 1.1,
-    "B": 1.0,
-    "C": 1.0
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
     "A": "Kaliber",
-    "B": "Tempo",
-    "C": "Ziel"
+    "B": "Ausrüstung",
+    "C": "Schnellfeuer"
    },
    "pfade": {
     "A": [
      {
       "id": "T19A1",
-      "name": "Gezogener Lauf",
-      "text": "5 Schaden pro Schuss. (Schaden 3 → 5)",
-      "icon": "fernrohr",
+      "name": "Vollmantel-Geschoss",
+      "text": "4 Schichten je Schuss. Durchschlägt auch Panzerballons. (Schaden 2 → 4; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "icon": "t19a1",
       "sound": "up_t19a1",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 5
+        "modus": "add",
+        "wert": 2
+       },
+       {
+        "modus": "spezial",
+        "spezial": "durchbruch",
+        "param": {
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
+        }
        }
-      ],
-      "optik": "fernrohr"
+      ]
      },
      {
       "id": "T19A2",
-      "name": "Panzerbrechend",
-      "text": "Der Schuss durchschlägt 3 Ballons. (Durchschlag 1 → 3)",
-      "icon": "bolzen",
+      "name": "Großkaliber",
+      "text": "7 Schichten je Schuss. (Schaden 4 → 7)",
+      "icon": "t19a2",
       "sound": "up_t19a2",
       "effekte": [
        {
-        "stat": "durchschlag",
-        "modus": "set",
+        "stat": "schaden",
+        "modus": "add",
         "wert": 3
        }
-      ],
-      "optik": "bolzen"
+      ]
      },
      {
       "id": "T19A3",
-      "name": "Schwere Kugel",
-      "text": "9 Schaden pro Schuss. (Schaden 5 → 9)",
-      "icon": "kugel",
+      "name": "Tödliche Präzision",
+      "text": "20 Schaden je Schuss, noch viel mehr gegen dicke Schichten. (Schaden 7 → 20; Schaden gegen dicke Schichten +0 → +20)",
+      "icon": "t19a3",
       "sound": "up_t19a3",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 9
+        "modus": "add",
+        "wert": 13
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "huelle3",
+         "plus": 20
+        }
        }
-      ],
-      "optik": "kugel"
+      ]
      },
      {
       "id": "T19A4",
-      "name": "Großkaliber",
-      "text": "18 Schaden, ignoriert Polsterung. Schaltet den Todesschuss frei. (Schaden 9 → 18; Ignoriert Polsterung nein → ja)",
-      "icon": "hammer",
+      "name": "Verstümmel-MOAB",
+      "text": "Ein Treffer betäubt Zeppeline für einen Moment. (Schaden 20 → 34; Anhalten aus → Dauer 0,6 s, Dauer bei Bossen 1,2 s)",
+      "icon": "t19a4",
       "sound": "up_t19a4",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 18
+        "modus": "add",
+        "wert": 14
        },
        {
-        "modus": "flag",
-        "flag": "ignoriertDaempfung"
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 0.6,
+         "bossDauer": 1.2,
+         "sperre": 3
+        }
        }
-      ],
-      "optik": "hammer"
+      ]
      },
      {
       "id": "T19A5",
-      "name": "Meisterschuss",
-      "text": "40 Schaden, durchschlägt 5 Ballons. (Schaden 18 → 40; Durchschlag 3 → 5)",
-      "icon": "krone",
+      "name": "MOAB-Lähmung",
+      "text": "Zeppeline bleiben viel länger stehen und nehmen von allen Türmen mehr Schaden. (Schaden 34 → 274; Feuerrate 0,85 → 1,06; Anhalten: Dauer 0,6 s → 1 s)",
+      "icon": "t19a5",
       "sound": "up_t19a5",
       "effekte": [
        {
         "stat": "schaden",
-        "modus": "set",
-        "wert": 40
+        "modus": "add",
+        "wert": 240
        },
        {
-        "stat": "durchschlag",
-        "modus": "set",
-        "wert": 5
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.25
+       },
+       {
+        "modus": "status",
+        "status": "halt",
+        "param": {
+         "dauer": 1,
+         "bossDauer": 3,
+         "sperre": 4.2
+        }
+       },
+       {
+        "modus": "status",
+        "status": "mark",
+        "param": {
+         "dauer": 5,
+         "plus": 6
+        }
        }
-      ],
-      "optik": "krone"
+      ]
      }
     ],
     "B": [
      {
       "id": "T19B1",
-      "name": "Repetierer",
-      "text": "+40 % Feuerrate. (Feuerrate 0,5 → 0,7)",
-      "icon": "zahnrad",
+      "name": "Nachtsichtgerät",
+      "text": "Sieht getarnte Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Getarnte +0 → +2)",
+      "icon": "t19b1",
       "sound": "up_t19b1",
+      "effekte": [
+       {
+        "modus": "flag",
+        "flag": "erkennung"
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "getarnt",
+         "plus": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "T19B2",
+      "name": "Schrapnellschuss",
+      "text": "Hinter dem Ziel fliegen Splitter weiter. (Schrapnell aus → Schaden 1, Anzahl 5)",
+      "icon": "t19b2",
+      "sound": "up_t19b2",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "schrapnell",
+        "param": {
+         "anzahl": 5,
+         "schaden": 1,
+         "durchschlag": 2,
+         "kegel": 60
+        }
+       }
+      ]
+     },
+     {
+      "id": "T19B3",
+      "name": "Abprallgeschoss",
+      "text": "Die Kugel springt auf bis zu 3 weitere Ballons. (Schaden 2 → 3; Feuerrate 0,85 → 1,02; Sprünge 0 → 4)",
+      "icon": "t19b3",
+      "sound": "up_t19b3",
+      "effekte": [
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 4
+       },
+       {
+        "stat": "sprungweite",
+        "modus": "set",
+        "wert": 4.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.2
+       }
+      ]
+     },
+     {
+      "id": "T19B4",
+      "name": "Nachschub-Abwurf",
+      "text": "Schießt schneller. Auf Knopfdruck kommt eine Kiste voller Bananen. (Schaden 3 → 4; Feuerrate 1,02 → 1,53)",
+      "icon": "t19b4",
+      "sound": "up_t19b4",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       }
+      ]
+     },
+     {
+      "id": "T19B5",
+      "name": "Elite-Scharfschütze",
+      "text": "Alle Scharfschützen schießen schneller, und er sucht sich selbst das beste Ziel. (Schaden 4 → 8; Feuerrate 1,53 → 3,06; Sprünge 4 → 7)",
+      "icon": "t19b5",
+      "sound": "up_t19b5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 2
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 4
+       },
+       {
+        "stat": "sprunge",
+        "modus": "set",
+        "wert": 7
+       },
+       {
+        "modus": "spezial",
+        "spezial": "eliteziel",
+        "param": {
+         "an": true
+        }
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.4,
+         "radius": 999,
+         "filter": "gleich",
+         "selbst": true
+        }
+       }
+      ]
+     }
+    ],
+    "C": [
+     {
+      "id": "T19C1",
+      "name": "Schnellfeuer",
+      "text": "Schießt 40 % schneller. (Feuerrate 0,85 → 1,19)",
+      "icon": "t19c1",
+      "sound": "up_t19c1",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
         "wert": 1.4
        }
-      ],
-      "optik": "zahnrad"
+      ]
      },
      {
-      "id": "T19B2",
-      "name": "Magazin",
-      "text": "Zwei Schüsse kurz hintereinander. (Salve 1 → 2)",
-      "icon": "rucksack",
-      "sound": "up_t19b2",
-      "effekte": [
-       {
-        "stat": "salve",
-        "modus": "set",
-        "wert": 2
-       }
-      ],
-      "optik": "rucksack"
-     },
-     {
-      "id": "T19B3",
-      "name": "Halbautomatik",
-      "text": "Feuerrate ×2. (Feuerrate 0,7 → 1,4)",
-      "icon": "motor",
-      "sound": "up_t19b3",
+      "id": "T19C2",
+      "name": "Noch schneller Feuern",
+      "text": "Noch einmal 40 % schneller. (Feuerrate 1,19 → 1,67)",
+      "icon": "t19c2",
+      "sound": "up_t19c2",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 2
+        "wert": 1.4
        }
-      ],
-      "optik": "motor"
+      ]
      },
      {
-      "id": "T19B4",
-      "name": "Schnellfeuer",
-      "text": "Feuerrate ×1,6. (Feuerrate 1,4 → 2,24)",
-      "icon": "uhr",
-      "sound": "up_t19b4",
+      "id": "T19C3",
+      "name": "Semi-Automatisch",
+      "text": "Drückt dreimal so oft ab. (Feuerrate 1,67 → 5)",
+      "icon": "t19c3",
+      "sound": "up_t19c3",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
-        "wert": 1.6
+        "wert": 3
        }
-      ],
-      "optik": "uhr"
+      ]
      },
      {
-      "id": "T19B5",
-      "name": "Dauerfeuer",
-      "text": "6 Schuss pro Sekunde, +2 Schaden. (Schaden 3 → 5; Feuerrate 2,24 → 6)",
-      "icon": "sonne",
-      "sound": "up_t19b5",
+      "id": "T19C4",
+      "name": "Vollautomatisches Gewehr",
+      "text": "Dauerfeuer, das auch Panzerballons und Zeppeline knackt. (Schaden 2 → 3; Feuerrate 5 → 11; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "icon": "t19c4",
+      "sound": "up_t19c4",
       "effekte": [
        {
         "stat": "rate",
-        "modus": "max",
-        "wert": 6
+        "modus": "mul",
+        "wert": 2.2
        },
        {
         "stat": "schaden",
         "modus": "add",
-        "wert": 2
-       }
-      ],
-      "optik": "sonne"
-     }
-    ],
-    "C": [
-     {
-      "id": "T19C1",
-      "name": "Nachtsicht",
-      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
-      "icon": "auge",
-      "sound": "up_t19c1",
-      "effekte": [
-       {
-        "modus": "flag",
-        "flag": "erkennung"
-       }
-      ],
-      "optik": "auge"
-     },
-     {
-      "id": "T19C2",
-      "name": "Spezialmarkierer",
-      "text": "Treffer markieren das Ziel 4 s. (Markieren aus → Dauer 4 s)",
-      "icon": "ziel",
-      "sound": "up_t19c2",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "mark",
-        "param": {
-         "dauer": 4
-        }
-       }
-      ],
-      "optik": "ziel"
-     },
-     {
-      "id": "T19C3",
-      "name": "Flugabwehr",
-      "text": "Doppelter Schaden gegen Flieger. (Schaden gegen Flieger ×1 → ×2)",
-      "icon": "drohne",
-      "sound": "up_t19c3",
-      "effekte": [
-       {
-        "modus": "bonus",
-        "param": {
-         "ziel": "flieger",
-         "faktor": 2
-        }
-       }
-      ],
-      "optik": "drohne"
-     },
-     {
-      "id": "T19C4",
-      "name": "Anführer-Treffer",
-      "text": "Im Modus „Erster“ zahlen geplatzte Schichten +50 % Bananen. (Anführer aus → Bonus 50 %)",
-      "icon": "banane",
-      "sound": "up_t19c4",
-      "effekte": [
+        "wert": 1
+       },
        {
         "modus": "spezial",
-        "spezial": "anfuehrer",
+        "spezial": "durchbruch",
         "param": {
-         "bonus": 0.5
+         "arten": [
+          "stich"
+         ],
+         "faktor": 1
         }
-       }
-      ],
-      "optik": "banane"
-     },
-     {
-      "id": "T19C5",
-      "name": "Kopfgeld",
-      "text": "Geplatzte Schichten zahlen +25 % Bananen, +50 % Schaden gegen Bosse. (Bananen-Bonus 0 % → +25 %; Schaden gegen Bosse ×1 → ×1,5)",
-      "icon": "banane",
-      "sound": "up_t19c5",
-      "effekte": [
-       {
-        "stat": "kerneBonus",
-        "modus": "add",
-        "wert": 0.25
        },
        {
         "modus": "bonus",
         "param": {
          "ziel": "boss",
-         "faktor": 1.5
+         "plus": 2
+        }
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "huelle3",
+         "plus": 2
         }
        }
-      ],
-      "optik": "krone"
+      ]
+     },
+     {
+      "id": "T19C5",
+      "name": "Elite-Verteidiger",
+      "text": "Je weiter die Ballons, desto schneller. Kostet einer Leben, 7 s lang viermal so schnell. (Schaden 3 → 7; Feuerrate 11 → 18,69; Tempo je nach Lage aus → am Wegende 1,2, Tempo nach Verlust 4)",
+      "icon": "t19c5",
+      "sound": "up_t19c5",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.7
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 4
+       },
+       {
+        "modus": "bonus",
+        "param": {
+         "ziel": "boss",
+         "plus": 6
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "lagetempo",
+        "param": {
+         "weg": 1.2,
+         "panikRate": 4,
+         "panikDauer": 7
+        }
+       }
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T19_todesschuss",
+     "id": "T19_nachschub",
+     "pfad": "B",
      "ab": 4,
-     "name": "Todesschuss",
-     "text": "Der nächste Schuss macht 60 Schaden (bei Bossen begrenzt).",
+     "name": "Nachschub-Abwurf",
+     "text": "Eine Kiste mit Bananen fällt vom Himmel.",
      "dauer": 0,
-     "abklingzeit": 25,
+     "abklingzeit": 60,
      "wirkung": {
-      "typ": "naechsterSchuss",
-      "schaden": 60
+      "typ": "nachschub",
+      "geld": 220,
+      "nurInRunde": true
      },
-     "icon": "ziel",
-     "sound": "faehigkeit_todesschuss"
+     "icon": "t19b4",
+     "sound": "faehigkeit_kiste"
+    },
+    {
+     "id": "T19_elitenachschub",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Elite-Scharfschütze",
+     "text": "Eine viel größere Kiste mit Bananen.",
+     "dauer": 0,
+     "abklingzeit": 60,
+     "wirkung": {
+      "typ": "nachschub",
+      "geld": 650,
+      "nurInRunde": true
+     },
+     "icon": "t19b5",
+     "sound": "faehigkeit_kiste"
     }
    ],
    "look": {
-    "leitfarbe": "#C0392B",
-    "zweitfarbe": "#6B7A2E",
-    "fell": "#B0703C",
-    "accessoire": "tarnkapuze",
-    "silhouette": "schlank"
+    "leitfarbe": "#6E8A3A",
+    "zweitfarbe": "#F2C230",
+    "fell": "#8D4D24",
+    "accessoire": "barett",
+    "silhouette": "lang"
    },
    "platzierSprueche": [
-    "Fernrohr justiert, Wind geprüft.",
-    "Ich sehe dich. Ja, genau dich.",
-    "Ein Schuss, ein Treffer. Meistens."
+    "Ziel erfasst. Kaffee später.",
+    "Von hier oben sehe ich alles.",
+    "Pst. Ich konzentriere mich."
    ],
-   "verkaufSpruch": "Umhang eingepackt. Man sieht sich!"
+   "verkaufSpruch": "Gewehr gesichert. Bis zum nächsten Einsatz!"
   },
   {
    "id": "T20",
@@ -8449,7 +9379,7 @@
      {
       "id": "T21A4",
       "name": "Bloon-Aufschlag",
-      "text": "Der Knall betäubt Ballons, und der Lauf reicht weiter. (Reichweite 4,4 → 5,2; Schaden 4 → 6; Anhalten aus → Dauer 1,1 s, Dauer bei Bossen 0 %)",
+      "text": "Der Knall betäubt Ballons, und der Lauf reicht weiter. (Reichweite 4,4 → 5,2; Schaden 4 → 6; Anhalten aus → Dauer 1,1 s, Dauer bei Bossen 0 s)",
       "icon": "t21a4",
       "sound": "up_t21a4",
       "effekte": [
@@ -10196,342 +11126,541 @@
   },
   {
    "id": "T26",
-   "name": "Kanu-Harpunier",
+   "name": "Freibeuteraffe",
    "kategorie": "Militär",
-   "rolle": "Wasserturm: zieht Ballons zurück. Nur auf Wasser.",
-   "beschreibung": "Paddelt im Kanu und zieht Ballons mit der Harpune zurück.",
-   "kosten": 380,
-   "reichweite": 4.6,
+   "rolle": "Schiff mit Pfeilen nach beiden Seiten.",
+   "beschreibung": "Schießt vom Wasser aus schwere Pfeile nach beiden Seiten. Kann nur auf dem Wasser stehen.",
+   "kosten": 400,
+   "reichweite": 5.2,
    "fussabdruck": "mittel",
    "platzierung": "wasser",
    "angriff": {
-    "art": "stich",
-    "schaden": 2,
-    "rate": 0.8,
-    "durchschlag": 1,
-    "typ": "geradlinig",
     "trifft": [
      "boden",
      "luft"
     ],
     "erkennung": false,
-    "projektilTempo": 13,
-    "status": {
-     "zurueck": {
-      "weite": 0.8,
-      "bossMax": 0.3
+    "art": "stich",
+    "schaden": 1,
+    "rate": 1,
+    "durchschlag": 4,
+    "typ": "geradlinig",
+    "projektilTempo": 14,
+    "projektile": 1,
+    "faecher": 0,
+    "salve": 1,
+    "streuung": 0,
+    "spezial": {
+     "zweitziel": {
+      "anzahl": 2
      }
     }
    },
    "pfadFaktor": {
-    "A": 1.0,
-    "B": 1.0,
-    "C": 1.1
+    "A": 1,
+    "B": 1,
+    "C": 1
    },
    "pfadNamen": {
-    "A": "Zugkraft",
-    "B": "Fang",
-    "C": "Kenntnis"
+    "A": "Kriegsschiff",
+    "B": "Piraten",
+    "C": "Handel"
    },
    "pfade": {
     "A": [
      {
       "id": "T26A1",
-      "name": "Widerhaken",
-      "text": "Zieht Ballons 1,4 Zellen zurück. (Zurückwerfen: Weite 0,8 → 1,4)",
-      "icon": "harpune",
+      "name": "Schneller Schießen",
+      "text": "Lädt ein Drittel schneller nach. (Feuerrate 1 → 1,33)",
+      "icon": "t26a1",
       "sound": "up_t26a1",
       "effekte": [
        {
-        "modus": "status",
-        "status": "zurueck",
-        "param": {
-         "weite": 1.4
-        }
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.33
        }
-      ],
-      "optik": "harpune"
+      ]
      },
      {
       "id": "T26A2",
-      "name": "Schnellwinde",
-      "text": "+30 % Feuerrate. (Feuerrate 0,8 → 1,04)",
-      "icon": "seil",
+      "name": "Doppelschuss",
+      "text": "Zwei Pfeile je Seite. (Geschosse 1 → 2; Fächer 0 → 9)",
+      "icon": "t26a2",
       "sound": "up_t26a2",
+      "effekte": [
+       {
+        "stat": "projektile",
+        "modus": "set",
+        "wert": 2
+       },
+       {
+        "stat": "faecher",
+        "modus": "set",
+        "wert": 9
+       }
+      ]
+     },
+     {
+      "id": "T26A3",
+      "name": "Zerstörer",
+      "text": "Ein graues Kriegsschiff, das fast ohne Pause feuert. (Reichweite 5,2 → 5,5; Feuerrate 1,33 → 3,99)",
+      "icon": "t26a3",
+      "sound": "up_t26a3",
+      "effekte": [
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 3
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.3
+       }
+      ]
+     },
+     {
+      "id": "T26A4",
+      "name": "Flugzeugträger",
+      "text": "Drei Flugzeuge starten vom Deck und jagen Ballons auf der ganzen Karte. (Schaden 1 → 2; Begleiter aus → Anzahl 3, Tempo 650 %)",
+      "icon": "t26a4",
+      "sound": "up_t26a4",
+      "effekte": [
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 1
+       },
+       {
+        "modus": "spezial",
+        "spezial": "begleiter",
+        "param": {
+         "art": 3,
+         "anzahl": 3,
+         "flug": "verfolgen",
+         "tempo": 6.5,
+         "waffen": [
+          {
+           "typ": "gerade",
+           "intervall": 0.32,
+           "anzahl": 2,
+           "faecher": 7,
+           "schaden": 3,
+           "durchschlag": 4,
+           "tempo": 17,
+           "reichweite": 3.4,
+           "art": "stich"
+          },
+          {
+           "typ": "lenk",
+           "intervall": 2.6,
+           "schaden": 22,
+           "flaeche": 0.9,
+           "tempo": 12,
+           "reichweite": 5,
+           "art": "explosion",
+           "nurBoss": true,
+           "sorte": "rakete"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "T26A5",
+      "name": "Träger-Flaggschiff",
+      "text": "Landaffen dürfen rundherum aufs Wasser. Alle Schiffe und Flieger feuern schneller. (Schaden 2 → 5; Feuerrate 3,99 → 5,19; Deck auf dem Wasser aus → Radius 2,6)",
+      "icon": "t26a5",
+      "sound": "up_t26a5",
       "effekte": [
        {
         "stat": "rate",
         "modus": "mul",
         "wert": 1.3
-       }
-      ],
-      "optik": "seil"
-     },
-     {
-      "id": "T26A3",
-      "name": "Stahlseil",
-      "text": "3 Schaden pro Harpune. (Schaden 2 → 3)",
-      "icon": "kette",
-      "sound": "up_t26a3",
-      "effekte": [
-       {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 3
-       }
-      ],
-      "optik": "kette"
-     },
-     {
-      "id": "T26A4",
-      "name": "Ankerharpune",
-      "text": "Getroffene halten 1 s fest. Schaltet den Netzfischzug frei. (Anhalten aus → Dauer 1 s)",
-      "icon": "anker",
-      "sound": "up_t26a4",
-      "effekte": [
-       {
-        "modus": "status",
-        "status": "halt",
-        "param": {
-         "dauer": 1
-        }
-       }
-      ],
-      "optik": "anker"
-     },
-     {
-      "id": "T26A5",
-      "name": "Tiefsee-Harpune",
-      "text": "6 Schaden, zieht 2,5 Zellen zurück. (Schaden 3 → 6; Zurückwerfen: Weite 1,4 → 2,5)",
-      "icon": "krone",
-      "sound": "up_t26a5",
-      "effekte": [
-       {
-        "stat": "schaden",
-        "modus": "set",
-        "wert": 6
        },
        {
-        "modus": "status",
-        "status": "zurueck",
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       },
+       {
+        "modus": "bonus",
         "param": {
-         "weite": 2.5
+         "ziel": "boss",
+         "faktor": 1.5
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "deck",
+        "param": {
+         "radius": 2.6
+        }
+       },
+       {
+        "modus": "buff",
+        "param": {
+         "rate": 0.2,
+         "radius": 999,
+         "filter": "flotte",
+         "selbst": true
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "begleiter",
+        "param": {
+         "waffen": [
+          {
+           "typ": "gerade",
+           "intervall": 0.18,
+           "anzahl": 3,
+           "faecher": 12,
+           "schaden": 9,
+           "durchschlag": 8,
+           "tempo": 18,
+           "reichweite": 3.8,
+           "art": "stich",
+           "alles": true,
+           "boss": 1.5
+          },
+          {
+           "typ": "lenk",
+           "intervall": 1.5,
+           "schaden": 95,
+           "flaeche": 1.1,
+           "tempo": 13,
+           "reichweite": 6,
+           "art": "explosion",
+           "nurBoss": true,
+           "sorte": "rakete"
+          }
+         ]
         }
        }
-      ],
-      "optik": "krone"
+      ]
      }
     ],
     "B": [
      {
       "id": "T26B1",
-      "name": "Doppelharpune",
-      "text": "2 Harpunen pro Wurf. (Geschosse 1 → 2; Fächer 0 → 10)",
-      "icon": "pfeile",
+      "name": "Traubenhagel",
+      "text": "Zusätzlich fliegen 5 Traubenkugeln im Fächer. (Zweite Waffe aus → Schaden 1, Anzahl 5)",
+      "icon": "t26b1",
       "sound": "up_t26b1",
       "effekte": [
        {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 2
-       },
-       {
-        "stat": "faecher",
-        "modus": "set",
-        "wert": 10
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "typ": "gerade",
+         "intervall": 1.3,
+         "anzahl": 5,
+         "faecher": 42,
+         "schaden": 1,
+         "durchschlag": 1,
+         "tempo": 11,
+         "treffer": 0.16,
+         "art": "stich"
+        }
        }
-      ],
-      "optik": "pfeile"
+      ]
      },
      {
       "id": "T26B2",
-      "name": "Schnellwurf",
-      "text": "+40 % Feuerrate. (Feuerrate 0,8 → 1,12)",
-      "icon": "feder",
+      "name": "Hot-Shot",
+      "text": "Glühende Trauben: mehr Schaden, knacken Panzer und setzen in Brand. (Zweite Waffe: Schaden 1 → 2; Zweite Waffe: Art Stich → Hitze; Zweite Waffe: auch Geschützte – → ja)",
+      "icon": "t26b2",
       "sound": "up_t26b2",
       "effekte": [
        {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 1.4
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "schaden": 2,
+         "art": "hitze",
+         "alles": true,
+         "status": {
+          "brand": {
+           "dauer": 3,
+           "schaden": 1,
+           "intervall": 1
+          }
+         }
+        }
        }
-      ],
-      "optik": "feder"
+      ]
      },
      {
       "id": "T26B3",
-      "name": "Fangnetz",
-      "text": "3 Harpunen im Fächer. (Geschosse 2 → 3; Fächer 10 → 30)",
-      "icon": "netz",
+      "name": "Kanonenschiff",
+      "text": "Eine dicke Kanone an Deck verschießt Bomben. (Reichweite 5,2 → 5,5; Dritte Waffe aus → Schaden 4, Takt 1,4 s)",
+      "icon": "t26b3",
       "sound": "up_t26b3",
       "effekte": [
        {
-        "stat": "projektile",
-        "modus": "set",
-        "wert": 3
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "typ": "gerade",
+         "intervall": 1.4,
+         "schaden": 4,
+         "flaeche": 1.2,
+         "tempo": 12,
+         "art": "explosion",
+         "alles": true
+        }
        },
        {
-        "stat": "faecher",
-        "modus": "set",
-        "wert": 30
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.3
        }
-      ],
-      "optik": "netz"
+      ]
      },
      {
       "id": "T26B4",
-      "name": "Fischerchor",
-      "text": "Ein zweiter Affe paddelt mit: Feuerrate ×2. (Feuerrate 1,12 → 2,24)",
-      "icon": "ring",
+      "name": "Affenpiraten",
+      "text": "Zwei Kanonen. Auf Knopfdruck zieht eine Harpune einen Zeppelin herunter. (Feuerrate 1 → 1,3; Zweite Waffe: Anzahl 5 → 7; Zweite Waffe: Schaden 2 → 4)",
+      "icon": "t26b4",
       "sound": "up_t26b4",
       "effekte": [
        {
-        "stat": "rate",
-        "modus": "mul",
-        "wert": 2
-       }
-      ],
-      "optik": "helm"
-     },
-     {
-      "id": "T26B5",
-      "name": "Hochseeflotte",
-      "text": "Drei Würfe pro Salve, Feuerrate mindestens 1,6. (Salve 1 → 3)",
-      "icon": "anker",
-      "sound": "up_t26b5",
-      "effekte": [
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "intervall": 0.9,
+         "anzahl": 2,
+         "verteilt": true,
+         "schaden": 12
+        }
+       },
        {
-        "stat": "salve",
-        "modus": "set",
-        "wert": 3
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "anzahl": 7,
+         "schaden": 4
+        }
        },
        {
         "stat": "rate",
-        "modus": "max",
-        "wert": 1.6
+        "modus": "mul",
+        "wert": 1.3
        }
-      ],
-      "optik": "fahne"
+      ]
+     },
+     {
+      "id": "T26B5",
+      "name": "Piratenfürst",
+      "text": "Mehr Feuerkraft. Viele Enterhaken holen Zeppeline auf einmal und bringen Bananen. (Schaden 1 → 5; Feuerrate 1,3 → 2,08; Zweite Waffe: Anzahl 7 → 9)",
+      "icon": "t26b5",
+      "sound": "up_t26b5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "waffe3",
+        "param": {
+         "intervall": 0.7,
+         "anzahl": 3,
+         "schaden": 55,
+         "flaeche": 1.4
+        }
+       },
+       {
+        "modus": "spezial",
+        "spezial": "waffe2",
+        "param": {
+         "anzahl": 9,
+         "schaden": 14
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 4
+       }
+      ]
      }
     ],
     "C": [
      {
       "id": "T26C1",
-      "name": "Sonar",
-      "text": "Erkennt Tarnung. (Erkennung nein → ja)",
-      "icon": "welle",
+      "name": "Langstrecke",
+      "text": "Mehr Reichweite, schnellere Pfeile, mehr Durchschlag. (Reichweite 5,2 → 6,2; Durchschlag 4 → 6; Geschosstempo 14 → 18)",
+      "icon": "t26c1",
       "sound": "up_t26c1",
-      "effekte": [
-       {
-        "modus": "flag",
-        "flag": "erkennung"
-       }
-      ],
-      "optik": "welle"
-     },
-     {
-      "id": "T26C2",
-      "name": "Fernwurf",
-      "text": "+1,5 Reichweite. (Reichweite 4,6 → 6,1)",
-      "icon": "fernrohr",
-      "sound": "up_t26c2",
       "effekte": [
        {
         "stat": "reichweite",
         "modus": "add",
-        "wert": 1.5
+        "wert": 1
+       },
+       {
+        "stat": "projektilTempo",
+        "modus": "add",
+        "wert": 4
+       },
+       {
+        "stat": "durchschlag",
+        "modus": "add",
+        "wert": 2
        }
-      ],
-      "optik": "fernrohr"
+      ]
      },
      {
-      "id": "T26C3",
-      "name": "Wellenreiter",
-      "text": "Harpunen ignorieren Köder. (Ignoriert Köder nein → ja)",
-      "icon": "welle",
-      "sound": "up_t26c3",
+      "id": "T26C2",
+      "name": "Ausguck",
+      "text": "Im Krähennest sieht man getarnte Ballons. (Reichweite 6,2 → 6,6; Erkennung nein → ja)",
+      "icon": "t26c2",
+      "sound": "up_t26c2",
       "effekte": [
        {
         "modus": "flag",
-        "flag": "ignoriertAblenker"
+        "flag": "erkennung"
+       },
+       {
+        "stat": "reichweite",
+        "modus": "add",
+        "wert": 0.4
        }
-      ],
-      "optik": "blase"
+      ]
+     },
+     {
+      "id": "T26C3",
+      "name": "Handelsschiff",
+      "text": "Bringt am Ende jeder Runde Bananen. (Bananen je Runde aus → 110)",
+      "icon": "t26c3",
+      "sound": "up_t26c3",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "handel",
+        "param": {
+         "geld": 110
+        }
+       }
+      ]
      },
      {
       "id": "T26C4",
-      "name": "Fang des Tages",
-      "text": "Geplatzte Schichten zahlen +20 % Bananen. (Bananen-Bonus 0 % → +20 %)",
-      "icon": "banane",
+      "name": "Lieblingshandel",
+      "text": "Mehr Bananen je Runde. Türme in der Nähe verkaufen sich besser. (Feuerrate 1 → 1,6; Bananen je Runde 110 → 300; Verkaufserlös – → +10 %)",
+      "icon": "t26c4",
       "sound": "up_t26c4",
       "effekte": [
        {
-        "stat": "kerneBonus",
-        "modus": "add",
-        "wert": 0.2
-       }
-      ],
-      "optik": "banane"
-     },
-     {
-      "id": "T26C5",
-      "name": "Flottenkommando",
-      "text": "Andere Wasser-Türme im Radius 5: +20 % Feuerrate. (Wirkt auf – → Wassertürme; Wirkradius – → 5; Feuerrate für Nachbarn – → +20 %)",
-      "icon": "fahne",
-      "sound": "up_t26c5",
-      "effekte": [
+        "modus": "spezial",
+        "spezial": "handel",
+        "param": {
+         "geld": 300
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.6
+       },
        {
         "modus": "buff",
         "param": {
-         "filter": "wasser",
-         "radius": 5,
-         "rate": 0.2
+         "verkauf": 0.1,
+         "radius": 5.5,
+         "filter": "alle"
         }
        }
-      ],
-      "optik": "fahne"
+      ]
+     },
+     {
+      "id": "T26C5",
+      "name": "Handelsimperium",
+      "text": "Noch viel mehr Bananen, dazu ein Bonus für jedes weitere Handelsschiff. (Schaden 1 → 4; Feuerrate 1,6 → 2,4; Bananen je Runde 300 → 850)",
+      "icon": "t26c5",
+      "sound": "up_t26c5",
+      "effekte": [
+       {
+        "modus": "spezial",
+        "spezial": "handel",
+        "param": {
+         "geld": 850,
+         "jeWeiteres": 90,
+         "hoechstens": 10
+        }
+       },
+       {
+        "stat": "rate",
+        "modus": "mul",
+        "wert": 1.5
+       },
+       {
+        "stat": "schaden",
+        "modus": "add",
+        "wert": 3
+       }
+      ]
      }
     ]
    },
    "faehigkeiten": [
     {
-     "id": "T26_netzfischzug",
+     "id": "T26_harpune",
+     "pfad": "B",
      "ab": 4,
-     "name": "Netzfischzug",
-     "text": "Ein Netz (Radius 2,5) zieht Ballons 3 Zellen zurück und hält sie 2 s.",
+     "name": "Affenpiraten",
+     "text": "Eine Harpune zieht den stärksten Zeppelin herunter.",
      "dauer": 0,
-     "abklingzeit": 40,
-     "zielpunkt": true,
+     "abklingzeit": 45,
      "wirkung": {
-      "typ": "flaeche",
-      "radius": 2.5,
-      "status": {
-       "zurueck": {
-        "weite": 3,
-        "bossMax": 1
-       },
-       "halt": {
-        "dauer": 2
-       }
-      }
+      "typ": "harpune",
+      "anzahl": 1,
+      "schaden": 1800,
+      "boss": 0.07,
+      "geld": 60,
+      "nurInRunde": true
      },
-     "icon": "netz",
-     "sound": "faehigkeit_netzfischzug"
+     "icon": "t26b4",
+     "sound": "faehigkeit_harpune"
+    },
+    {
+     "id": "T26_enterhaken",
+     "pfad": "B",
+     "ab": 5,
+     "name": "Piratenfürst",
+     "text": "Zehn Enterhaken holen die stärksten Ballons der Karte. Zeppeline bringen Bananen.",
+     "dauer": 0,
+     "abklingzeit": 30,
+     "wirkung": {
+      "typ": "harpune",
+      "anzahl": 10,
+      "schaden": 6000,
+      "boss": 0.09,
+      "geld": 150,
+      "nurInRunde": true
+     },
+     "icon": "t26b5",
+     "sound": "faehigkeit_harpune"
     }
    ],
    "look": {
-    "leitfarbe": "#1FB5AC",
-    "zweitfarbe": "#F6D743",
-    "fell": "#9A7656",
-    "accessoire": "blaetterhut",
-    "silhouette": "mittel"
+    "leitfarbe": "#8A5A2B",
+    "zweitfarbe": "#2B2D35",
+    "fell": "#8D4D24",
+    "accessoire": "pirat",
+    "silhouette": "boot"
    },
    "platzierSprueche": [
-    "Kanu dicht, Harpune scharf!",
-    "Petri Heil, Ballons!",
-    "Ich zieh euch zurück, wo ihr hergekommen seid."
+    "Anker lichten!",
+    "Arr! Wo sind die Ballons?",
+    "Dieses Wasser gehört jetzt mir."
    ],
-   "verkaufSpruch": "Ich paddel weiter. Ahoi!"
+   "verkaufSpruch": "Segel einholen. Die See ruft woanders!"
   },
   {
    "id": "T27",

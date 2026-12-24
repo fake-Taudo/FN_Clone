@@ -182,7 +182,7 @@ export class SnapDecoder {
     }
     // Drohnen und Strahlen: jedes Mal vollständig (wenige, ändern sich ständig)
     m.dr = [];
-    for (let n = r.uv(); n > 0; n--) m.dr.push(r.uv(), r.iv() / 100, r.iv() / 100, dAng(r.uv(), AIM_Q), r.u8());
+    for (let n = r.uv(); n > 0; n--) m.dr.push(r.uv(), r.iv() / 100, r.iv() / 100, dAng(r.uv(), AIM_Q), r.u8(), r.u8(), r.u8() / 60);
     m.bm = [];
     for (let n = r.uv(); n > 0; n--) m.bm.push(r.uv(), r.iv() / 100, r.iv() / 100, r.iv() / 100, r.iv() / 100, r.u8() - 1);
     for (let n = r.uv(); n > 0; n--) this.pending.push(this.ev.read(r));
@@ -479,7 +479,7 @@ export class SnapEncoder {
     w.uv(s.drN);
     for (let i = 0; i < s.drN; i++) {
       const o = i * DR_STRIDE;
-      w.uv(s.dr[o]); w.iv(qPos(s.dr[o + 1])); w.iv(qPos(s.dr[o + 2])); w.uv(qAng(s.dr[o + 3], AIM_Q)); w.u8(s.dr[o + 4] ? 1 : 0);
+      w.uv(s.dr[o]); w.iv(qPos(s.dr[o + 1])); w.iv(qPos(s.dr[o + 2])); w.uv(qAng(s.dr[o + 3], AIM_Q)); w.u8(s.dr[o + 4]); w.u8(s.dr[o + 5]); w.u8(Math.min(240, Math.round(s.dr[o + 6] * 60)));
     }
     w.uv(s.bmN);
     for (let i = 0; i < s.bmN; i++) {
@@ -554,7 +554,7 @@ export function writeKeyframe(m: Mirror): Uint8Array {
     w.uv(z.kind); w.u8(z.art + 1); w.iv(qPos(z.x)); w.iv(qPos(z.y)); w.iv(qPos(z.r)); w.u8(Math.round(z.rest * 255));
   }
   w.uv(m.dr.length / DR_STRIDE);
-  for (let i = 0; i < m.dr.length; i += DR_STRIDE) { w.uv(m.dr[i]); w.iv(qPos(m.dr[i + 1])); w.iv(qPos(m.dr[i + 2])); w.uv(qAng(m.dr[i + 3], AIM_Q)); w.u8(m.dr[i + 4]); }
+  for (let i = 0; i < m.dr.length; i += DR_STRIDE) { w.uv(m.dr[i]); w.iv(qPos(m.dr[i + 1])); w.iv(qPos(m.dr[i + 2])); w.uv(qAng(m.dr[i + 3], AIM_Q)); w.u8(m.dr[i + 4]); w.u8(m.dr[i + 5]); w.u8(Math.round(m.dr[i + 6] * 60)); }
   w.uv(m.bm.length / BM_STRIDE);
   for (let i = 0; i < m.bm.length; i += BM_STRIDE) { w.uv(m.bm[i]); for (let j = 1; j <= 4; j++) w.iv(qPos(m.bm[i + j])); w.u8(m.bm[i + 5] + 1); }
   w.uv(0);

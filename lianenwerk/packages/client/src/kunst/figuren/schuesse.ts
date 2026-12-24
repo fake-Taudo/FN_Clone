@@ -9,6 +9,8 @@ import { blatt, reissnagel } from "./t02";
 import { kristall } from "./t15";
 import { kleberfarbe, klecks } from "./t18";
 import { bombe, bombrakete, kleinbombe } from "./t21";
+import { ananas, fliegerbombe } from "./t10";
+import { granate } from "./t13";
 import { flammenform } from "../symboleUpgrades";
 import { KONTUR_KALT, dunkler, g, glied, heller, kalt, kreis, schein, strich, teil, wurfpfeil, type Stufen } from "./bau";
 
@@ -29,7 +31,55 @@ function torpedo(l: Stufen, klein = false): string {
     + (l.B >= 1 && !klein ? strich("M2-11L-8-22M14-10L4-21M2 11L-8 22M14 10L4 21", 7, KONTUR_KALT) + strich("M2-11L-8-22M14-10L4-21M2 11L-8 22M14 10L4 21", 2.5, "#E6ECF8") : "");
 }
 
+/** Kleine Rakete der Flieger und Werfer: schlanker Körper, Leitwerk, bunte Spitze. */
+const kleinrakete = (rumpf: string, spitze: string): string => teil("M-22-8L-42-22L-36 0L-42 22L-22 8Z", spitze, { ...kalt, s: 3, h: 2, k: 5.5 }) + teil("M-32-12H16C32-12 42-6 48 0C42 6 32 12 16 12H-32Z", rumpf, { ...kalt, s: 6, h: 3, k: 6, innen: `<path d="M18-16H54V16H18Z" fill="${spitze}"/>` + strich("M-12-14V14", 5, spitze) });
+/** Leuchtspur-Kugel aus Maschinenwaffen. */
+const patrone = (farbe: string, k = 1): string => g(`scale(${k})`, teil("M-20-8H6C18-8 26-3 28 0C26 3 18 8 6 8H-20Z", farbe, { ...kalt, s: 3, h: 3, k: 5 }));
+const raketenschuss = (key: string, rumpf: string, spitze: string, k: number): Schuss => ({ key, svg: () => kleinrakete(rumpf, spitze), r: 58, k, feuer: true });
+const pfeilschuss = (key: string, o: Parameters<typeof wurfpfeil>[0], k: number, spur: string, licht?: string): Schuss => ({ key, svg: () => (licht ? schein(18, 0, 38, licht, 0.5) : "") + wurfpfeil(o), r: 56, k, spur: { farbe: spur, l: 26, b: 4, o: 0.6 } });
+
 const bauplan: Record<string, (l: Stufen, sorte: number) => Schuss> = {
+  T19() { return { key: "t19s", svg: () => teil("M-14-7L16 0L-14 7L-7 0Z", "#FFE27A", { ...kalt, s: 3, h: 2, k: 4.5 }), r: 26, k: 0.34, spur: { farbe: "#FFE9A8", l: 18, b: 4 } }; },
+  T26(l, sorte) {
+    if (sorte === SCHUSS.rakete) return raketenschuss("t26r" + l.A, l.A >= 5 ? "#33405F" : "#E6ECF8", l.A >= 5 ? "#FFC531" : "#E5312B", 0.26);
+    if (sorte === SCHUSS.begleiter) return { key: "t26f" + l.A, svg: () => patrone(l.A >= 5 ? "#FFC531" : "#E6ECF8"), r: 34, k: 0.24, spur: { farbe: l.A >= 5 ? "#FFE27A" : "#FFFFFF", l: 22, b: 4 } };
+    if (sorte === SCHUSS.waffe2) { const heiss = l.B >= 2; return { key: "t26t" + (l.B >= 5 ? 5 : heiss ? 2 : 1), svg: () => (heiss ? schein(0, 0, 36, "#FF6A1E", 0.6) : "") + teil(kreis(0, 0, 17), l.B >= 5 ? "#FFC531" : heiss ? "#FF6A3A" : "#B23BB4", { s: 6, h: 5, k: 5.5 }), r: 40, k: 0.24, spur: { farbe: heiss ? "#FFA25A" : "#E58AD0", l: 14, b: 6 } }; }
+    if (sorte === SCHUSS.waffe3) return { key: "t26k" + l.B, svg: () => (l.B >= 5 ? schein(0, 0, 54, "#FFC531", 0.5) : "") + teil(kreis(0, 0, 25), l.B >= 5 ? "#26422F" : "#2B2D35", { ...kalt, s: 9, h: 7 }), r: 56, k: 0.3 + (l.B - 3) * 0.03, spur: { farbe: l.B >= 5 ? "#FFE27A" : "#C9CEDA", l: 26, b: 12, o: 0.65 } };
+    if (l.A >= 3) return { key: "t26g" + (l.A >= 5 ? 5 : 3), svg: () => patrone(l.A >= 5 ? "#FFC531" : "#E6ECF8", 1.15), r: 38, k: 0.28, spur: { farbe: l.A >= 5 ? "#FFE27A" : "#FFFFFF", l: 26, b: 5 } };
+    return pfeilschuss("t26w" + (l.A >= 1 ? 1 : 0) + (l.C >= 3 ? 1 : 0), { flosse: l.C >= 3 ? "#FFC531" : l.A >= 1 ? "#4F9BFF" : "#33405C", spitze: "#DCE6F6", rumpf: "#8A5630" }, 0.36, "#FFFFFF");
+  },
+  T10(l, sorte) {
+    const ab = (key: string, svg: () => string, r: number, k: number): Schuss => ({ key, svg, r, k, bahn: true });
+    if (sorte === SCHUSS.rakete) return raketenschuss("t10r" + l.A, l.A >= 5 ? "#F6EFD8" : "#E6ECF8", l.A >= 5 ? "#E5312B" : "#5FA62C", l.A >= 4 ? 0.32 : 0.28);
+    if (sorte === SCHUSS.waffe3) return ab("t10a", () => ananas(), 76, 0.22);
+    if (sorte === SCHUSS.waffe4) return ab("t10b" + l.B, () => fliegerbombe(l.B >= 5 ? "#8E1F2B" : l.B >= 4 ? "#5B6B4A" : "#59627F", l.B >= 5 ? "#FFC531" : "#E5312B"), 66, l.B >= 5 ? 0.32 : 0.25);
+    if (sorte === SCHUSS.waffe2) return ab("t10g" + l.C, () => fliegerbombe(l.C >= 5 ? "#C5CFE2" : "#4FA82E", l.C >= 5 ? "#3E6EA8" : "#2E5E16"), 66, l.C >= 5 ? 0.3 : 0.25);
+    if (l.A >= 5) return pfeilschuss("t10A5", { flosse: "#E5312B", spitze: "#FFE27A", rumpf: "#7A1424" }, 0.34, "#FF9B6A", "#FF7A1E");
+    if (l.A >= 4) return pfeilschuss("t10A4", { flosse: "#E5312B", spitze: "#E6ECF8", rumpf: "#2B2F3D" }, 0.32, "#FFB4AA");
+    if (l.C >= 5) return { key: "t10C5", svg: () => patrone("#FFC531", 1.2), r: 40, k: 0.3, spur: { farbe: "#FFE9A8", l: 30, b: 5 } };
+    if (l.C >= 3) return pfeilschuss("t10C" + l.C, { flosse: l.C >= 4 ? "#E5312B" : "#4F9BFF", spitze: "#FFE27A", rumpf: l.C >= 4 ? "#2B2F3D" : "#2F5FA8" }, 0.31, l.C >= 4 ? "#FFB4AA" : "#BFE0FF", l.C >= 4 ? "#FF4A3C" : "#5FC8F5");
+    return pfeilschuss("t10w" + (l.C >= 1 ? 1 : 0), { flosse: l.C >= 1 ? "#E5312B" : "#4C9A2A", spitze: l.C >= 1 ? "#FFFFFF" : "#DCE6F6" }, 0.3, "#FFFFFF");
+  },
+  T08(l, sorte) {
+    if (sorte === SCHUSS.rakete) return raketenschuss("t08r" + (l.C >= 5 ? "c" : l.A), l.A >= 5 ? "#F6EFD8" : "#8E99A8", l.A >= 5 || l.C >= 5 ? "#FFC531" : "#E5312B", 0.27);
+    if (sorte === SCHUSS.begleiter) { const m = l.B >= 5, f = m ? "#FFD23C" : l.C >= 5 ? "#FFC531" : "#9FDFFF"; return { key: `t08b${m ? "m" : l.C}`, svg: () => patrone(f, m ? 0.9 : 1), r: 34, k: m ? 0.3 : 0.24, spur: { farbe: f, l: m ? 34 : 22, b: 4 } }; }
+    if (l.A >= 5) return { key: "t08A5", svg: () => strahl(52, 16, "#FFB01E", "#FFFBE0"), r: 68, k: 0.32, spur: { farbe: "#FFE27A", l: 34, b: 7 } };
+    if (l.A >= 4) return { key: "t08A4", svg: () => patrone("#FF8A5A", 1.05), r: 36, k: 0.29, spur: { farbe: "#FFB48A", l: 28, b: 5 } };
+    if (l.C >= 4) return { key: "t08C" + l.C, svg: () => patrone(l.C >= 5 ? "#FFC531" : "#9FDFFF", 1.1), r: 38, k: 0.29, spur: { farbe: l.C >= 5 ? "#FFE27A" : "#CFF0FF", l: 28, b: 5 } };
+    return pfeilschuss(`t08w${l.C >= 1 ? 1 : 0}${l.B >= 4 ? 4 : l.A >= 3 ? 3 : 0}`, { flosse: l.B >= 4 ? "#F2C230" : l.A >= 3 ? "#E8892A" : "#2EA43E", spitze: l.C >= 1 ? "#FFFFFF" : "#DCE6F6" }, 0.3, "#FFFFFF");
+  },
+  T13(l) {
+    const st = Math.max(l.A, l.B, l.C) >= 3 ? (l.A >= 3 ? "A" + l.A : l.B >= 3 ? "B" + l.B : "C" + l.C) : "";
+    const [f, b, k] = l.A >= 3 ? [["#F6C82E", "#59B02E", 0.36], ["#F6C82E", "#59B02E", 0.46], ["#3A3340", "#FF7A1E", 0.56]][l.A - 3] as [string, string, number] : l.B >= 3 ? [["#7B8496", "#FFC531", 0.32], ["#F6C82E", "#59627F", 0.3], ["#B4442A", "#FFC531", 0.32]][l.B - 3] as [string, string, number] : l.C >= 3 ? [["#59A85A", "#FFF3C0", 0.32], ["#7B8A96", "#FF7A35", 0.33], ["#A8331C", "#FFC531", 0.36]][l.C - 3] as [string, string, number] : [l.C >= 2 ? "#C4442A" : "#79C02E", "#F6C82E", l.A >= 1 ? 0.32 : 0.28];
+    const heiss = l.C === 2 || l.C >= 4 || l.A >= 5;
+    return { key: `t13${st || "w" + (l.A ? 1 : 0) + (l.C >= 2 ? 1 : 0)}`, svg: () => (heiss ? schein(0, 0, 60, "#FF7A1E", 0.5) : "") + granate(f, b), r: 64, k, bahn: true, feuer: heiss };
+  },
+  T11(l, sorte) {
+    if (sorte === SCHUSS.rakete || l.B >= 3) { const st = Math.max(3, l.B); return raketenschuss("t11r" + st + (sorte === SCHUSS.rakete ? "s" : ""), st >= 5 ? "#5B2A8E" : "#E6ECF8", st >= 5 ? "#8CF03C" : st >= 4 ? "#A24BFF" : "#4FA82E", st >= 5 ? (sorte === SCHUSS.rakete ? 0.36 : 0.46) : 0.28); }
+    if (l.A >= 3) return { key: "t11l", svg: () => strahl(56, 12, "#FF3A2F", "#FFE3DC"), r: 70, k: 0.34, spur: { farbe: "#FF7A6A", l: 34, b: 6 } };
+    if (l.C >= 3) return { key: "t11k" + l.C, svg: () => (l.C >= 5 ? schein(0, 0, 38, "#5FC8F5", 0.6) : "") + teil(kreis(0, 0, l.C >= 5 ? 17 : 14), l.C >= 4 ? "#DCE6F6" : "#8E99A8", { ...kalt, s: 5, h: 4, k: 5 }), r: 40, k: l.C >= 5 ? 0.3 : 0.26, spur: { farbe: l.C >= 4 ? "#9FDFFF" : "#FFE9A8", l: 22, b: 7 } };
+    return pfeilschuss(`t11w${l.A >= 2 ? 1 : 0}${l.C >= 2 ? 1 : 0}`, { flosse: l.C >= 2 ? "#4F9BFF" : "#5FA62C", spitze: l.A >= 2 ? "#FF6A5A" : "#DCE6F6" }, l.C >= 2 ? 0.34 : 0.28, l.A >= 2 ? "#FF9B8E" : "#FFFFFF", l.A >= 2 ? "#FF4A3C" : undefined);
+  },
   T01(l, sorte) {
     if (sorte === SCHUSS.super) return { key: "t01s", svg: () => wurfpfeil({ flosse: "#3F8CFF", spitze: "#F1F6FF", rumpf: "#2E4A8C" }), r: 56, k: 0.26, spur: { farbe: "#8EC1FF", l: 22, b: 4 } };
     if (sorte === SCHUSS.plasma) return { key: "t01p", svg: () => strahl(44, 17, "#E24BE0", "#FFE3FD"), r: 62, k: 0.32, spur: { farbe: "#F08BF0", l: 26, b: 6 } };

@@ -2,7 +2,7 @@
 // gemalt. Beim Zeichnen dreht und schiebt die Bewegung der Figur nur noch die fertigen Bilder.
 import { bild, bildAdresse } from "./stil";
 import type { Figur, Lage, Muendung, Stufen, Takt } from "./figuren/bau";
-import { FIGUREN_NEU } from "./figuren";
+import { figurVon } from "./figuren";
 
 /** Bildpunkte je Zeichen-Einheit und Rand um den Rahmen (große Formen ragen heraus). */
 const FEIN = 0.92, RAND = 70, B = 356 + RAND * 2, H = 364 + RAND * 2, X0 = -12 - RAND, Y0 = -22 - RAND;
@@ -38,10 +38,11 @@ function schneide(quelle: CanvasRenderingContext2D, x0: number, w: number, h: nu
 export function feldfigur(id: string, l: Stufen): Fertig | null {
   const key = schluessel(id, l), da = fertig.get(key);
   if (da) return da;
-  if (typeof Image === "undefined" || !(id in FIGUREN_NEU)) return null;
+  const bau = figurVon(id);
+  if (typeof Image === "undefined" || !bau) return null;
   if (!laedt.has(key)) {
     laedt.add(key);
-    const figur = FIGUREN_NEU[id]({ A: l.A, B: l.B, C: l.C }), n = figur.teile.length;
+    const figur = bau({ A: l.A, B: l.B, C: l.C }), n = figur.teile.length;
     const im = new Image();
     im.onload = () => {
       const w = Math.round(B * FEIN), h = Math.round(H * FEIN), cv = document.createElement("canvas");

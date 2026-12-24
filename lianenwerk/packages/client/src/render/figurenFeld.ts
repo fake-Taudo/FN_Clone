@@ -5,11 +5,13 @@ import { SCHUSS, schussTeile } from "@sim/optik";
 import { ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import type { TowerDef } from "@sim/types";
 import { feldfigur, maleFigur, muendungsort, stelle, type Fertig } from "../kunst/feldfigur";
-import type { Muendung, Stufen, Takt } from "../kunst/figuren/bau";
+import type { Stufen, Takt } from "../kunst/figuren/bau";
 import { hatFigur } from "../kunst/figuren";
 import { HAUFEN_VOLL, haufenbild, schuss, type Schuss } from "../kunst/figuren/schuesse";
 import { schussVon, schussbild } from "../kunst/schussbild";
 import { CELL, ellipse, type Ctx } from "./art";
+import { malBlitz } from "./blitz";
+import { deckplatte, Flieger, FLIEGER_PLATZ, landeplatz } from "./flieger";
 
 /** Merkt sich, was ein Turm gerade tut. */
 interface Regung { alter: number; schuss: number; takt: number; nr: number; tauch: number; rakete: number; zuletzt: number; mx: number; my: number; form: number; formAt: number }
@@ -34,8 +36,11 @@ export const einheit = (r: number): number => (r * 4.1) / 356;
 export function maleRuhend(c: Ctx, id: string, l: Stufen, r: number, t: number, links: boolean): boolean {
   const f = feldfigur(id, l);
   if (!f) return false;
+  const platz = FLIEGER_PLATZ[id];
+  if (platz) landeplatz(c, platz, r, l);
   stelle(f, { ...RUHE, t });
   c.save();
+  if (platz) c.translate(0, -r * 0.5);
   if (links) c.scale(-1, 1);
   maleFigur(c, f, einheit(r), true);
   c.restore();
@@ -73,6 +78,7 @@ export class FigurenFeld {
   private wuerfe = new Map<number, Wurf>();
   private zonenDa = new Map<number, number>();
   private loecher: Loch[] = [];
+  readonly flieger = new Flieger();
   private bild = 0;
   /** Bewegungen verringern: kein Wiegen und Wippen, nur der Schuss selbst. */
   ruhig = false;
@@ -96,6 +102,8 @@ export class FigurenFeld {
   /** Malt den Turm mit Bewegung. Der Ursprung liegt am Fußpunkt; false: keine neue Figur oder sie lädt noch. */
   turm(c: Ctx, t: TowerView, def: TowerDef, R: number, now: number, dt: number, aim: number, alter: number, seed: number, sx: number, sy: number): boolean {
     if (!hatFigur(def.id)) return false;
+    const platz = FLIEGER_PLATZ[def.id];
+    if (platz) { c.save(); c.scale(sx, sy); landeplatz(c, platz, R, t.levels); c.restore(); return true; }
     const als = t.form ? FORMEN[t.form] : null, id = als?.id ?? def.id, l = als?.l ?? t.levels, r = this.von(t.id);
     // Neuer Schuss: Das Alter springt zurück. Der Abstand zweier Schüsse gibt der Bewegung ihr Tempo.
     if (alter < r.alter - 0.012 || (alter < 0.02 && r.alter > 0.05)) {
@@ -139,6 +147,8 @@ export class FigurenFeld {
 
   /** Ort der Mündung in Weltpunkten (für Schusslinien); null, wenn der Turm noch nie gemalt wurde. */
   mund(t: TowerView): [number, number] | null {
+    const fl = this.flieger.von(t.id);
+    if (fl) return [fl.x + fl.mx, fl.y + fl.my];
     const r = this.regung.get(t.id);
     return r && r.zuletzt >= 0 ? [t.x * CELL + r.mx, t.y * CELL + r.my] : null;
   }
@@ -149,10 +159,11 @@ export class FigurenFeld {
   boden(c: Ctx, tuerme: readonly TowerView[], wasser: readonly (readonly (readonly [number, number])[])[]): void {
     for (const t of tuerme) {
       if (!t.eis) continue;
-      const cv = eisplatte(), r = t.eis * CELL, x = t.x * CELL, y = t.y * CELL;
+      const deck = t.typ === "T26", cv = deck ? deckplatte() : eisplatte(), r = t.eis * CELL, x = t.x * CELL, y = t.y * CELL;
       const g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, "rgba(226,248,255,.42)"); g.addColorStop(0.6, "rgba(200,240,255,.24)"); g.addColorStop(1, "rgba(200,240,255,0)");
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      c.fillStyle = g;
+      if (!deck) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       if (!cv || !wasser.length) continue;
       c.save();
       c.beginPath();
@@ -219,10 +230,12 @@ export class FigurenFeld {
     const id = snap.pr[o], a = snap.pr[o + 4], sp = snap.pr[o + 5], z = snap.pr[o + 6];
     let x = (snap.pr[o + 2] + Math.cos(a) * sp * ext) * CELL, y = (snap.pr[o + 3] + Math.sin(a) * sp * ext) * CELL, f = this.flug.get(id);
     if (!f) {
-      const teile = schussTeile(snap.pr[o + 7]), rakete = teile.sorte === SCHUSS.rakete, frei = teile.sorte === SCHUSS.splitter || teile.sorte === SCHUSS.kugel || teile.sorte === SCHUSS.himmel;
-      const t = frei ? null : naechster(turmVon.get(teile.id), x / CELL, y / CELL), r = t && this.regung.get(t.id);
-      if (r && rakete) r.rakete = now;
-      f = { turm: t?.id ?? 0, mx: r ? (rakete ? -Math.sign(r.mx || 1) * CELL * 0.72 : r.mx) : 0, my: r ? (rakete ? -CELL * 1.25 : r.my + HOEHE) : 0, x: t ? t.x * CELL : x, y: t ? t.y * CELL : y, w: rakete ? -Math.PI / 2 : a, gesehen: 0, rakete };
+      const teile = schussTeile(snap.pr[o + 7]), { sorte } = teile, start = sorte === SCHUSS.rakete && teile.id === "T27", frei = sorte === SCHUSS.splitter || sorte === SCHUSS.kugel || sorte === SCHUSS.himmel;
+      // Geschosse aus der Luft beginnen am Flieger, alle anderen an der Mündung des nächsten Turms dieser Art
+      const gast = frei ? null : this.flieger.naechster(teile.id, x / CELL, y / CELL, sorte !== SCHUSS.begleiter && teile.id in FLIEGER_PLATZ), t = frei || gast || sorte === SCHUSS.begleiter ? null : naechster(turmVon.get(teile.id), x / CELL, y / CELL), r = gast ?? (t && this.regung.get(t.id));
+      if (r && start && "rakete" in r) r.rakete = now;
+      const mitte = gast && teile.id === "T10" && sorte !== SCHUSS.rakete; // rundum: aus der Mitte des Flugzeugs
+      f = { turm: gast?.turm ?? t?.id ?? 0, mx: r && !mitte ? (start ? -Math.sign(r.mx || 1) * CELL * 0.72 : r.mx) : 0, my: mitte ? -CELL * 1.1 : r ? (start ? -CELL * 1.25 : r.my + HOEHE) : 0, x: gast?.x ?? (t ? t.x * CELL : x), y: gast?.y ?? (t ? t.y * CELL : y), w: start || (s.bahn && !gast) ? -Math.PI / 2 : a, gesehen: 0, rakete: start };
       this.flug.set(id, f);
     }
     if (s.bahn) { this.rakete(c, s, f, x, y, z); f.gesehen = this.bild; return true; }
@@ -268,11 +281,11 @@ export class FigurenFeld {
     c.save();
     c.translate(nx, ny); c.rotate(f.w);
     const hinten = -s.r * s.k * 0.72;
-    flamme(c, hinten, 6);
+    if (s.feuer) flamme(c, hinten, 6);
     const b = schussbild(s);
     if (b) { const h = s.r * s.k; c.drawImage(b.cv, -h, -h, h * 2, h * 2); }
     c.restore();
-    if (this.rauch && this.bild % 2 === 0) this.rauch(nx + Math.cos(f.w) * hinten, ny + Math.sin(f.w) * hinten);
+    if (s.feuer && this.rauch && this.bild % 2 === 0) this.rauch(nx + Math.cos(f.w) * hinten, ny + Math.sin(f.w) * hinten);
   }
   private letzteX = new WeakMap<Flug, number>();
   private letzteY = new WeakMap<Flug, number>();
@@ -349,39 +362,6 @@ function naechster(liste: TowerView[] | undefined, x: number, y: number): TowerV
   return d < 36 ? best : null;
 }
 
-/** Mündungsfeuer: `q` klingt von 1 auf 0 ab, `g` ist die Größe. */
-function malBlitz(c: Ctx, m: Muendung, x: number, y: number, q: number, g: number, nr: number): void {
-  const r = 9 * g * (m.k ?? 1) * (0.7 + (1 - q) * 0.6), farbe = m.farbe ?? "#FFD75A";
-  c.save();
-  c.translate(x, y); c.globalAlpha *= Math.min(1, q * 1.6);
-  const schein = (f: string, k: number) => { const v = c.createRadialGradient(0, 0, 0, 0, 0, r * k); v.addColorStop(0, "#FFFFFF"); v.addColorStop(0.35, f); v.addColorStop(1, f.length === 7 ? f + "00" : "rgba(255,255,255,0)"); c.fillStyle = v; c.beginPath(); c.arc(0, 0, r * k, 0, 7); c.fill(); };
-  switch (m.blitz) {
-    case "feuer":
-      schein("#FF9A2A", 1.5);
-      c.fillStyle = "#FFE27A"; c.beginPath();
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + nr, w = i % 2 ? r * 0.45 : r * (0.95 + ((i * 7 + nr) % 3) * 0.18); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); }
-      c.closePath(); c.fill();
-      c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, r * 0.38, 0, 7); c.fill();
-      break;
-    case "plasma": case "strahl":
-      schein(farbe, m.blitz === "strahl" ? 1.7 : 1.35);
-      c.strokeStyle = farbe; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, r * (1.5 - q * 0.6), 0, 7); c.stroke();
-      break;
-    case "funken":
-      schein(farbe, 1);
-      c.strokeStyle = farbe; c.lineWidth = 2.4; c.lineCap = "round";
-      for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.42 + Math.sin(nr * 3 + i) * 0.2, w = r * (1.7 - q * 0.8); c.beginPath(); c.moveTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); c.stroke(); }
-      break;
-    case "blasen":
-      c.fillStyle = "rgba(255,255,255,.92)"; c.strokeStyle = "rgba(70,150,190,.8)"; c.lineWidth = 1.4;
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + nr, w = r * (1.25 - q * 0.7); c.beginPath(); c.arc(Math.cos(a) * w, Math.sin(a) * w * 0.8, r * (0.24 + (i % 3) * 0.08), 0, 7); c.fill(); c.stroke(); }
-      break;
-    default: // Staub
-      c.fillStyle = "rgba(255,255,255,.85)";
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + nr * 0.7, w = r * (1.35 - q * 0.8); c.beginPath(); c.arc(Math.cos(a) * w, Math.sin(a) * w * 0.7, r * 0.4 * (0.5 + q * 0.5), 0, 7); c.fill(); }
-  }
-  c.restore();
-}
 /** Türme nach Art, für die Zuordnung der Geschosse. */
 export function nachArt(tuerme: readonly TowerView[], aus: Map<string, TowerView[]>): Map<string, TowerView[]> {
   for (const l of aus.values()) l.length = 0;

@@ -1,10 +1,12 @@
 // Aktive Fähigkeiten (5.8 und 9.2): freigeschaltet ab Stufe 4, Hauptpfad färbt sie (B: Abklingzeit −20 %, C: Dauer bzw. Radius +25 %).
 import { erstschlag, nagelsturm, turmWerte, vernichtung, verwandle } from "./besonderes";
 import { applyStatuses, strike, type HitSrc } from "./combat";
-import { feuere, kopfgeld } from "./waffen";
+import { feuere, kopfgeld, schiesse } from "./waffen";
 import { applyMapBonus } from "./mapFx";
 import { PK, type Enemy, type Tower } from "./entities";
+import { rufe } from "./begleiter";
 import type { Game } from "./game";
+import { harpune, nachschub } from "./militaer";
 import { faehigkeitVon } from "./helden";
 import { grossesErnten } from "./plantage";
 import { explode, sparks } from "./projectiles";
@@ -107,7 +109,7 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
     case "kopfgeld": kopfgeld(g, t, w); break;
     case "kranz": {
       const n = Number(w.anzahl ?? 12), salven = Math.max(1, Number(w.salven ?? 1)), dur = Number(w.dauer ?? 0);
-      for (let i = 0; i < salven; i++) g.schedule(salven > 1 ? (dur * i) / salven : 0, () => { const tt = g.towerById(t.id); if (!tt) return; if (w.waffe) feuere(g, tt, { typ: "rundum", anzahl: n, immer: true, ...(w.waffe as W) }); else ring(g, tt, n, PK.gerade); });
+      for (let i = 0; i < salven; i++) g.schedule(salven > 1 ? (dur * i) / salven : 0, () => { const tt = g.towerById(t.id); if (!tt) return; if (w.kegel) kegelsalve(g, tt, w, n); else if (w.waffe) feuere(g, tt, { typ: "rundum", anzahl: n, immer: true, ...(w.waffe as W) }); else ring(g, tt, n, PK.gerade); });
       break;
     }
     case "kreisel": {
@@ -155,11 +157,26 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
       g.events.push({ k: "wechsel", tower: t.id, x: x0, y: y0, x2: px, y2: py });
       break;
     }
+    case "begleiter": {
+      const n = Number(w.anzahl ?? 1);
+      for (let i = 0; i < n; i++) rufe(g, t, "faehigkeit", w, i, Number(w.dauer ?? 20), px + (i - (n - 1) / 2) * 0.9, py);
+      if (w.geld || w.leben) nachschub(g, t, w);
+      break;
+    }
+    case "nachschub": nachschub(g, t, w); break;
+    case "harpune": harpune(g, t, w); break;
     case "grossesErnten":
       grossesErnten(g, t.owner);
       break;
   }
   g.towerVersion++;
+}
+
+/** Raketensturm: ein breiter Kegel in Laufrichtung. */
+function kegelsalve(g: Game, t: Tower, w: W, n: number): void {
+  const fan = (Number(w.kegel) * Math.PI) / 180;
+  t.lastShot = g.tickCount;
+  for (let i = 0; i < n; i++) schiesse(g, t, w.waffe as W, t.aim - fan / 2 + (fan * (i + g.rng.next())) / n);
 }
 
 /** Zonen-Werte für Fähigkeiten-Zonen: Turmwerte mit eigenem Zonen-Status. */

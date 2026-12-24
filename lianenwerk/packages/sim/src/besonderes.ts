@@ -1,13 +1,14 @@
 // Eigenheiten der neuen Türme: Zweitwaffen und Erstschlag, Abtauchen, Verwandlung (Fanclub), Sonnentempel,
 // Schwarzes Loch, Ortswechsel und Nagelhaufen auf dem Weg.
-import { isImmune, strike } from "./combat";
+import { applyStatuses, isImmune, strike } from "./combat";
 import { HAUFEN, PK, ZK, type Enemy, type Tower, type Zone } from "./entities";
 import type { Game } from "./game";
+import { FIELD_H, FIELD_W } from "./map";
 import { SCHUSS, schussOptik } from "./optik";
 import { explode } from "./projectiles";
 import { pickTargets, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
-import type { DamageType, EffectDef } from "./types";
+import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
 
 type W = Record<string, unknown>;
 const punkt = [0, 0, 0], liste: Enemy[] = [];
@@ -93,7 +94,21 @@ export function stepPraeventiv(g: Game, t: Tower): void {
 
 /** Vernichtung: trifft alles im Umkreis, Wächter und Bosse gedeckelt. */
 export function vernichtung(g: Game, t: Tower, w: W): void {
-  const r = Number(w.radius ?? 5), src = srcFor(t);
+  const r = Number(w.radius ?? 5), src = srcFor(t), st = w.status ? new Map(Object.entries(w.status as Record<string, StatusParams>) as [StatusId, StatusParams][]) : null;
+  if (w.bombe) { // Große Bombe: fällt auf die Kartenmitte und trifft alles
+    const T = 0.9, id = t.id;
+    g.events.push({ k: "bombe", tower: id, x: FIELD_W / 2, y: FIELD_H / 2, dauer: T });
+    g.schedule(T, () => {
+      const tt = g.towerById(id) ?? t;
+      g.events.push({ k: "blast", tower: id, x: FIELD_W / 2, y: FIELD_H / 2, r: 20, art: "explosion" });
+      for (const e of g.enemies.slice()) {
+        if (!e.alive || e.portalT > 0) continue;
+        strike(g, e, Number(w.schaden ?? 200), "explosion", srcFor(tt), { cap: deckel(e, w), alles: true, area: true, noStatus: true });
+        if (st && e.alive) applyStatuses(g, e, st, srcFor(tt));
+      }
+    });
+    return;
+  }
   g.events.push({ k: "blast", tower: t.id, x: t.x, y: t.y, r, art: "energie" });
   for (const e of g.queryCircle(t.x, t.y, r, [])) strike(g, e, Number(w.schaden ?? 200), wirksam(e, t.s.art), src, { cap: deckel(e, w), area: true, noStatus: true });
 }

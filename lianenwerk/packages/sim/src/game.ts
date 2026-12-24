@@ -18,6 +18,8 @@ import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmsRoundStart, fa
 import { explode, stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { recomputeBuffs, stepFields, stepTowers, targetModesFor } from "./towerAI";
+import { handelRundenende, standardZiel } from "./militaer";
+import { stepBegleiter, stepFlug } from "./begleiter";
 import { computeStats, type TowerStats } from "./towerStats";
 import type { DamageType, MapEffectType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
 import { generateRound, spawnPaths, type RoundPlan, type RoundPreview } from "./waves";
@@ -130,6 +132,16 @@ export type GameEvent =
   | { k: "wechsel"; tower: number; x: number; y: number; x2: number; y2: number }
   /** Nagelhaufen `id` fliegt vom Turm auf den Weg. */
   | { k: "haufen"; tower: number; id: number; x: number; y: number }
+  /** Große Bombe fällt auf die Kartenmitte. */
+  | { k: "bombe"; tower: number; x: number; y: number; dauer: number }
+  /** Fallwind eines Hubschraubers. */
+  | { k: "wind"; x: number; y: number; r: number }
+  /** Bananen vom Handelsschiff oder von einer Harpune. */
+  | { k: "geld"; tower: number; x: number; y: number; n: number }
+  /** Nachschubkiste am Fallschirm. */
+  | { k: "kiste"; tower: number; x: number; y: number; n: number; leben: number }
+  /** Harpune zieht Zeppelin `id` herunter. */
+  | { k: "harpune"; tower: number; id: number; x: number; y: number; dauer: number }
   /** Held ist aufgestiegen. */
   | { k: "heldStufe"; tower: number; stufe: number }
   | { k: "clearStart"; obstacle: string }
@@ -353,7 +365,8 @@ export class Game {
         t.invested = price;
         t.stats = computeStats(def, t.levels);
         t.target = targetModesFor(t)[0] || "erster";
-        t.aimX = x; t.aimY = y;
+        [t.aimX, t.aimY] = standardZiel(this, t);
+        if (t.target === "manuell") t.aim = Math.atan2(t.aimY - t.y, t.aimX - t.x);
         t.placedTick = this.tickCount;
         t.cooldown = 0.25;
         applyMapBonus(this, t);
@@ -690,6 +703,7 @@ export class Game {
         if (this.autoStartT <= 0) this.startRound();
       }
       stepProjectiles(this, dt);
+      for (const t of this.towers) if (t.flug || t.s.typ === "flieger" || t.begleiter.length || t.s.spezial.has("begleiter")) { stepFlug(this, t, dt); stepBegleiter(this, t, dt, true); }
       return;
     }
     if (this.phase !== "kampf") return;
@@ -873,6 +887,8 @@ export class Game {
     haufenRundenende(this);
     this.scheduled.length = 0;
     farmsRoundEnd(this, this.round >= this.mode.runden);
+    handelRundenende(this);
+    for (const t of this.towers) t.geblasen.clear();
     heldenRundenende(this, this.round);
     this.stats.lebenProRunde.push(this.lives);
     this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));

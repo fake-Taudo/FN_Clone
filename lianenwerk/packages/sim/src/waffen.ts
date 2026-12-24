@@ -93,6 +93,14 @@ export function feuere(g: Game, t: Tower, w: W, von?: { x: number; y: number }):
       });
       break;
     }
+    case "abwurf": { // fällt vom Flugzeug, bleibt liegen und geht nach dem Zünder hoch
+      const T = zahl(w.zuender, 0.55);
+      for (let i = 0; i < n; i++) {
+        const [x, y] = vorhalt(g, e, T), s = i || w.streuung ? zahl(w.streuung, 0.5) : 0, a = g.rng.next() * 7;
+        wirf(g, t, w, x + Math.cos(a) * s, y + Math.sin(a) * s, T, { sx: x0, sy: y0 }).fall = Math.min(T, 0.5);
+      }
+      break;
+    }
     case "kegel": {
       const halb = (zahl(w.kegel, 50) * Math.PI) / 360;
       for (const q of g.queryCircle(x0, y0, reich, [])) {
@@ -220,6 +228,7 @@ export function lageTempo(g: Game, t: Tower): number {
     if (w.viele) f += Number(w.viele) * Math.min(1, n / 14);
   }
   if (w.allein) { let n = 0; for (const o of g.towers) if (o !== t && Math.hypot(o.x - t.x, o.y - t.y) <= t.range) n++; f += Math.max(0, Number(w.allein) - n * 0.12); }
+  if (w.weg) { const e = t.targetId ? g.enemyById(t.targetId) : null; if (e) f += Number(w.weg) * Math.min(1, Math.max(0, e.dist / Math.max(1, e.dist + g.map.remaining(e.path, e.dist)))); }
   if (w.leben) f += Math.min(zahl(w.lebenMax, 1), Math.max(0, g.baseLives - g.lives) * Number(w.leben));
   if (w.zorn) f += Number(w.zorn) * t.zorn;
   if (t.panikT > 0) f *= zahl(w.panikRate, 1);

@@ -15,7 +15,7 @@ export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sp
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
 export const TW_STRIDE = 8; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT, abilityCd2 (nur Helden)
 export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
-export const DR_STRIDE = 5; // towerId, x, y, angle, big
+export const DR_STRIDE = 7; // towerId, x, y, Winkel, Art (begleiter.ts), Nummer, Zeit seit dem letzten Schuss (s, höchstens 4)
 export const BM_STRIDE = 6; // towerId, x1, y1, x2, y2, artIndex
 
 /** Statusbits der Rostlinge (Float32 trägt ganze Zahlen bis 2^24 exakt). */
@@ -338,15 +338,21 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     zN++;
   }
   let dCount = 0, bCount = 0;
-  for (const t of g.towers) { dCount += t.drones.length + (t.mother ? 1 : 0); bCount += t.beam.length * (g.phase === "kampf" ? 1 : 0); }
+  for (const t of g.towers) { dCount += t.begleiter.length + (t.flug ? 1 : 0); bCount += (t.beam.length + (t.strahl ? 1 : 0)) * (g.phase === "kampf" ? 1 : 0); }
   const dr = feld(puffer, "dr", Math.max(1, dCount) * DR_STRIDE);
   const bm = feld(puffer, "bm", Math.max(1, bCount) * BM_STRIDE);
   let dN = 0, bN = 0;
   for (const t of g.towers) {
-    for (const d of t.mother ? [...t.drones, t.mother] : t.drones) {
+    for (const d of t.flug ? [t.flug, ...t.begleiter] : t.begleiter) {
       const o = dN * DR_STRIDE;
-      dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.angle; dr[o + 4] = d.big ? 1 : 0;
+      dr[o] = t.id; dr[o + 1] = d.x; dr[o + 2] = d.y; dr[o + 3] = d.w; dr[o + 4] = d.art; dr[o + 5] = d.id; dr[o + 6] = Math.min(4, (g.tickCount - d.schuss) / 60);
       dN++;
+    }
+    if (g.phase === "kampf" && t.strahl) {
+      const o = bN * BM_STRIDE;
+      bm[o] = t.id; bm[o + 1] = t.x; bm[o + 2] = t.y; bm[o + 3] = t.strahl[0]; bm[o + 4] = t.strahl[1]; bm[o + 5] = DAMAGE_TYPES.indexOf(t.s.art);
+      bN++;
+      continue;
     }
     if (g.phase !== "kampf" || !t.beam.length || g.tickCount - t.lastShot > 2) continue;
     const s = t.s;

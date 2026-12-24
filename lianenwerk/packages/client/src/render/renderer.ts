@@ -17,6 +17,7 @@ import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
 import { drawPips, drawTower, drawShot, turmboden, type TowerPose } from "./towerArt";
 import { FigurenFeld, nachArt } from "./figurenFeld";
+import { dauerstrahl, FLIEGER_PLATZ } from "./flieger";
 import { hatFigur } from "../kunst/figuren";
 import { schussTeile } from "@sim/optik";
 import { ErnteView } from "./ernteArt";
@@ -76,7 +77,8 @@ export interface SceneState {
   ghost: Ghost | null;
   placing: boolean;
   /** Zielpunkt-Wahl (Fähigkeit/Manuell): Position, Turm, Wirkradius. */
-  aim: { x: number; y: number; tower: TowerView; r: number } | null;
+  /** `fest`: Ziel eines Turms wird festgelegt (rote Marke zum Ziehen). */
+  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean } | null;
   /** Koop: Besitzer der Türme (Ring in Spielerfarbe am Sockel). Fehlt im Solo. */
   owners?: Map<string, OwnerLook> | null;
   marks?: MapMark[];
@@ -174,6 +176,7 @@ export class Renderer {
   private anims = new Map<number, TowerAnim>();
   /** Bewegliche Turm-Figuren mit ihren Geschossen und Nagelhaufen. */
   readonly figuren = new FigurenFeld();
+  private tuermeNachNr = new Map<number, TowerView>();
   private turmarten = new Map<string, TowerView[]>();
   private bildDt = 0;
   private sold: Sold[] = [];
@@ -561,7 +564,13 @@ export class Renderer {
       this.drawZones(c, snap, now);
       this.bossFx.drawLow(c, snap, now, (i) => this.extrap(snap.en, i * EN_STRIDE, ext));
     }
+    const tuerme = this.tuermeNachNr;
+    tuerme.clear();
+    for (const t of S.towers) tuerme.set(t.id, t);
+    this.figuren.flieger.ruhig = this.fx.reduceMotion;
+    if (snap) { this.figuren.flieger.schatten(c, snap, tuerme, now, S.paused ? 0 : dt); this.figuren.flieger.richte(snap); }
     for (const t of S.towers) {
+      if (t.typ in FLIEGER_PLATZ) continue;
       c.fillStyle = "rgba(0,0,0,0.25)";
       ellipse(c, t.x * CELL + 3, t.y * CELL + 4, t.r * CELL * TOWER_VIS * 1.15, t.r * CELL * TOWER_VIS * 0.5);
       c.fill();
@@ -607,7 +616,8 @@ export class Renderer {
       for (const it of flyers) this.drawEnemyAt(c, snap, it.i, now, ext);
     }
 
-    if (snap) { this.drawBeams(c, snap, now); this.drawDrones(c, snap, now); }
+    if (snap) this.drawBeams(c, snap, now);
+    this.figuren.flieger.male(c, tuerme, now, CELL * 0.6 * TOWER_VIS);
     if (sel) this.drawMarker(c, sel, now);
     if (sel && sel.aimAt) this.drawCrosshair(c, sel.aimAt[0] * CELL, sel.aimAt[1] * CELL, now);
 
@@ -654,10 +664,12 @@ export class Renderer {
       this.figuren.fertigMitGeschossen();
       this.figuren.fertigMitZonen(snap);
       this.figuren.loch(c, now);
+      this.figuren.flieger.effekte(c, now, (id) => this.enemyWorld(id), (id) => { const t = tuerme.get(id); return t ? this.figuren.mund(t) : null; });
     }
 
     if (snap && snap.saecke.length) this.ernte.drawSaecke(c, snap.saecke, farmen, S.saeckeGeholt, now, Math.max(1, 0.62 / this.ppu));
     this.fx.draw(c, this.ppu);
+    this.figuren.flieger.bombe(c, now);
     if (this.bossFx.warnCount) this.bossFx.drawHigh(c, new Map(S.towers.map((t) => [t.id, t])), now, (id) => this.enemyWorld(id));
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
@@ -666,10 +678,11 @@ export class Renderer {
     if (S.marks) for (const m of S.marks) this.drawMark(c, m, now);
     if (S.aim) {
       const A = S.aim;
-      if (A.tower.range < 900) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
+      if (A.tower.range < 30) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
       c.fillStyle = rgba("#FF4D4F", 0.18); ellipse(c, A.x * CELL, A.y * CELL, A.r * CELL, A.r * CELL * 0.7); c.fill();
       c.strokeStyle = rgba("#FF4D4F", 0.8); c.lineWidth = 2.5; c.stroke();
-      this.drawCrosshair(c, A.x * CELL, A.y * CELL, now);
+      if (A.fest) { c.strokeStyle = "rgba(255,59,48,.75)"; c.lineWidth = 3; c.setLineDash([10, 9]); c.lineDashOffset = -now * 30; c.beginPath(); c.moveTo(A.tower.x * CELL, A.tower.y * CELL - 14); c.lineTo(A.x * CELL, A.y * CELL); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
+      this.drawCrosshair(c, A.x * CELL, A.y * CELL, now, A.fest);
     }
   }
 
@@ -742,6 +755,8 @@ export class Renderer {
       const o = i * BM_STRIDE;
       const t = this.twIndex.get(snap.bm[o]);
       const focus = t !== undefined ? Math.min(1, snap.tw[t + 6] / 3) : 0;
+      const turm = this.tuermeNachNr.get(snap.bm[o]), mund = turm?.typ === "T11" ? this.figuren.mund(turm) : null;
+      if (turm && mund) { dauerstrahl(c, mund[0], mund[1], snap.bm[o + 3] * CELL, snap.bm[o + 4] * CELL - 12, turm.levels.A, now); continue; }
       const x1 = snap.bm[o + 1] * CELL, y1 = snap.bm[o + 2] * CELL - 34, x2 = snap.bm[o + 3] * CELL, y2 = snap.bm[o + 4] * CELL - 14;
       const col = ART_COLOR[DAMAGE_TYPES[snap.bm[o + 5]]] || "#4CC9F0";
       const w = 5 + focus * 6 + Math.sin(now * 40 + i) * 1.2;
@@ -755,45 +770,17 @@ export class Renderer {
     }
   }
 
-  private drawDrones(c: Ctx, snap: Snapshot, now: number): void {
-    for (let i = 0; i < snap.drN; i++) {
-      const o = i * DR_STRIDE;
-      const x = snap.dr[o + 1] * CELL, y = snap.dr[o + 2] * CELL, a = snap.dr[o + 3], big = snap.dr[o + 4] > 0;
-      const s = big ? 1.9 : 1;
-      c.fillStyle = "rgba(0,0,0,0.18)"; ellipse(c, x, y + 4, 11 * s, 4 * s); c.fill();
-      const h = y - (big ? 62 : 44) + Math.sin(now * (big ? 2 : 5) + i) * 3;
-      if (big) {
-        // Mutterschiff: Scheibe mit Leuchtring, Bombenschacht und vier Rotoren
-        const g = 0.45 + 0.25 * Math.sin(now * 4);
-        c.fillStyle = `rgba(79,195,247,${g * 0.45})`; ellipse(c, x, h + 2, 30, 12); c.fill();
-        for (const [dx, dy] of [[-20, -6], [20, -6], [-14, 6], [14, 6]]) {
-          c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h); c.lineTo(x + dx, h + dy - 6); c.stroke();
-          const r = Math.cos(now * 38 + dx) * 10;
-          c.strokeStyle = "rgba(43,45,66,0.75)"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + dx - r, h + dy - 8); c.lineTo(x + dx + r, h + dy - 8); c.stroke();
-        }
-        ellipse(c, x, h, 24, 10); c.fillStyle = "#1B6CA8"; c.fill(); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke();
-        ellipse(c, x, h - 4, 12, 6); c.fillStyle = "#4FC3F7"; c.fill(); c.stroke();
-        c.fillStyle = "#EAF4FF"; ellipse(c, x - 4, h - 6, 3, 1.4); c.fill();
-        for (let k = 0; k < 6; k++) { const aa = (k / 6) * Math.PI * 2 + now; c.fillStyle = Math.sin(now * 6 + k) > 0 ? "#FFE066" : "#F2C14E"; ellipse(c, x + Math.cos(aa) * 19, h + Math.sin(aa) * 6.5, 1.8, 1.8); c.fill(); }
-        rrect(c, x - 5, h + 6, 10, 4, 1.5); c.fillStyle = INK; c.fill();
-        continue;
-      }
-      c.save(); c.translate(x, h); c.rotate(a);
-      rrect(c, -9, -6, 18, 12, 5); c.fillStyle = "#4FC3F7"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-      ellipse(c, 3, 0, 3.4, 3.4); c.fillStyle = "#1B6CA8"; c.fill(); c.stroke();
-      c.fillStyle = INK; c.fillRect(8, -1.5, 5, 3);
-      c.restore();
-      c.strokeStyle = rgba("#2B2D42", 0.7); c.lineWidth = 2;
-      for (const dx of [-7, 7]) { const r = Math.cos(now * 40 + i + dx) * 7; c.beginPath(); c.moveTo(x + dx - r, h - 9); c.lineTo(x + dx + r, h - 9); c.stroke(); }
+  private drawCrosshair(c: Ctx, x: number, y: number, now: number, gross = false): void {
+    const r = (gross ? 30 : 19) + Math.sin(now * 4) * 1.6;
+    c.save(); c.lineCap = "round";
+    if (gross) { c.fillStyle = "rgba(255,60,50,.22)"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    for (const [f, w] of [["#2C1407", 9], ["#FF3B30", 4.6]] as const) {
+      c.strokeStyle = f; c.lineWidth = w;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+      c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + dx * r * 0.52, y + dy * r * 0.52); c.lineTo(x + dx * r * 1.42, y + dy * r * 1.42); } c.stroke();
     }
-  }
-
-  private drawCrosshair(c: Ctx, x: number, y: number, now: number): void {
-    const r = 18 + Math.sin(now * 4) * 2;
-    c.strokeStyle = "#FF4D4F"; c.lineWidth = 3;
-    ellipse(c, x, y, r, r * 0.7); c.stroke();
-    c.beginPath(); c.moveTo(x - r * 1.4, y); c.lineTo(x - r * 0.5, y); c.moveTo(x + r * 0.5, y); c.lineTo(x + r * 1.4, y);
-    c.moveTo(x, y - r); c.lineTo(x, y - r * 0.35); c.moveTo(x, y + r * 0.35); c.lineTo(x, y + r); c.stroke();
+    c.fillStyle = "#2C1407"; c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); c.fillStyle = "#FF3B30"; c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fill();
+    c.restore();
   }
 
   private extrap(en: Float32Array, o: number, ext: number): [number, number] {
@@ -1049,7 +1036,7 @@ export class Renderer {
       winkt: a?.winkAt !== undefined ? Math.max(0, 1 - (now - a.winkAt) / 1.1) : 0, schuettelt: a?.wurfAt !== undefined && !this.fx.reduceMotion ? Math.max(0, 1 - (now - a.wurfAt) / 0.45) : 0 };
     if (def.id === "T28") this.plantagen.draw(c, t.id, def.look, R, pose);
     else if (hatFigur(def.id)) {
-      if (t.target !== "tauchen") turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
+      if (t.target !== "tauchen" && !(def.id in FLIEGER_PLATZ)) turmboden(c, def.platzierung === "wasser" || (def.platzierung === "beides" && this.map.isWater(t.x, t.y)), R, now);
       if (this.figuren.turm(c, t, def, R, now, this.bildDt, aim, pose.shotAge, pose.blinkSeed ?? 0, sx, sy)) drawPips(c, R * 0.98, R * 0.34, R * 0.1, t.levels);
     } else drawTower(c, def, R, pose);
     c.restore();

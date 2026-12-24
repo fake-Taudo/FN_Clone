@@ -59,7 +59,7 @@ export const FIX: TowerDef[] = [
   fixtureTower("X06", { typ: "wurf", schaden: 5, rate: 0.5, art: "explosion", flaeche: 1.6, projektilTempo: 8, trifft: ["boden"] }, { reichweite: 30 }),
   fixtureTower("X07", { typ: "wurf", schaden: 0, rate: 0.5, art: "saeure", flaeche: 0.8, projektilTempo: 8, trifft: ["boden"], zone: { radius: 1, dauer: 6, intervall: 0.5, schaden: 1, art: "saeure" } }, { reichweite: 5 }),
   fixtureTower("X08", { typ: "minen", schaden: 3, rate: 2, art: "explosion", flaeche: 0.9, minenMax: 4, trifft: ["boden"] }, { reichweite: 4 }),
-  fixtureTower("X09", { typ: "drohnen", schaden: 1, rate: 1.1, art: "stich", drohnen: 3, drohnenTempo: 6, drohnenReichweite: 2, projektilTempo: 14 }, { reichweite: 5 }),
+  fixtureTower("X09", { typ: "keiner", schaden: 0, rate: 1, art: "stich", spezial: { begleiter: { art: 1, anzahl: 3, flug: "verfolgen", tempo: 6, waffe: { typ: "gerade", intervall: 0.9, schaden: 1, durchschlag: 1, tempo: 14, reichweite: 2 } } } }, { reichweite: 5 }),
   fixtureTower("X10", { typ: "verfolgend", schaden: 2, rate: 1, art: "explosion", flaeche: 1, projektilTempo: 9, drehrate: 8 }, { reichweite: 5 }),
   fixtureTower("X11", { typ: "prallend", schaden: 1, rate: 1, art: "stich", sprunge: 4, sprungweite: 2, projektilTempo: 12 }, { reichweite: 5 }),
   fixtureTower("X12", { typ: "aura", schaden: 0, rate: 0, art: "stich", trifft: [], auraRadius: 4, buff: { rate: 0.5, erkennung: true } }, { reichweite: 4 }),

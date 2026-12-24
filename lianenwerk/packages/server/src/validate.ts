@@ -3,7 +3,7 @@
 import type { Command } from "@sim/game";
 import { MARK_KINDS, type ClientMsg } from "@sim/net/protocol";
 
-const TARGETS = new Set(["erster", "letzter", "staerkster", "naechster", "manuell", "vorn", "nah", "verstreut"]);
+const TARGETS = new Set(["erster", "letzter", "staerkster", "naechster", "manuell", "vorn", "nah", "verstreut", "tauchen", "kreis", "acht", "mitte", "verfolgen", "elite"]);
 const PATHS = new Set(["A", "B", "C"]);
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);

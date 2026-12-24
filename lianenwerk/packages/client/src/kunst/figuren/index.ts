@@ -1,5 +1,10 @@
 // Verzeichnis der Turm-Figuren aus beweglichen Teilen (bau.ts). Hier steht, welche Türme schon umgestellt sind.
 import type { Figur, Stufen, Takt } from "./bau";
+import { hubschrauber } from "./t08";
+import { fliegerass } from "./t10";
+import { pfeilschuetze } from "./t11";
+import { moerseraffe } from "./t13";
+import { scharfschuetze } from "./t19";
 import { wurfpfeilaffe } from "./t01";
 import { reissnagelwerfer } from "./t02";
 import { bumerangaffe } from "./t03";
@@ -9,9 +14,13 @@ import { eisaffe } from "./t15";
 import { klebstoffschuetze } from "./t18";
 import { desperado } from "./t20";
 import { bombenwerfer } from "./t21";
+import { freibeuter } from "./t26";
 import { affenuboot } from "./t27";
+import { BEGLEITER_FIGUREN } from "./begleiter";
 
-export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T02: reissnagelwerfer, T03: bumerangaffe, T06: superaffe, T12: nagelfabrik, T15: eisaffe, T18: klebstoffschuetze, T20: desperado, T21: bombenwerfer, T27: affenuboot };
+export const FIGUREN_NEU: Record<string, (l: Stufen) => Figur> = { T01: wurfpfeilaffe, T02: reissnagelwerfer, T03: bumerangaffe, T06: superaffe, T08: hubschrauber, T10: fliegerass, T11: pfeilschuetze, T12: nagelfabrik, T13: moerseraffe, T15: eisaffe, T18: klebstoffschuetze, T19: scharfschuetze, T20: desperado, T21: bombenwerfer, T26: freibeuter, T27: affenuboot };
+/** Türme und ihre Begleiter (Trägerflugzeug, Comanche …) für das Spielfeld. */
+export const figurVon = (id: string): ((l: Stufen) => Figur) | undefined => FIGUREN_NEU[id] ?? BEGLEITER_FIGUREN[id];
 export const hatFigur = (id: string): boolean => id in FIGUREN_NEU;
 /** Haltung auf Karten und im Upgrade-Baum: ausgeholt und bereit zum Schuss. */
 const BEREIT: Takt = { t: 0, alter: 9, ziel: -6, takt: 1, nr: 0, wach: 1, ruhig: true, aktiv: 0, tauch: 0 };

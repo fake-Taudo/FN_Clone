@@ -112,6 +112,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   if (e.stickyT > 0) { e.stickyT -= dt; if (e.stickyT <= 0) { e.stickyPct = 0; e.stickyUndamp = false; e.stickySeal = false; e.stickyDmg = 0; e.stickyTief = false; } }
   if (e.thawT > 0) e.thawT -= dt;
   if (e.rootThaw > 0) e.rootThaw -= dt;
+  if (e.schockT > 0) e.schockT -= dt;
   if (e.haltT > 0) e.haltT -= dt;
   if (e.haltCd > 0) e.haltCd -= dt;
   if (e.revT > 0) e.revT -= dt;

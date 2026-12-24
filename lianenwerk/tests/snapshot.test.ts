@@ -5,7 +5,7 @@ import { ZK } from "@sim/entities";
 import { arena, fight, pin, place, run, spawn } from "./fixtures";
 
 describe("Snapshot (Phase 2)", () => {
-  it("enthält Zonen, Drohnen und Strahlen mit festen Schrittweiten", () => {
+  it("enthält Zonen, Begleiter und Strahlen mit festen Schrittweiten", () => {
     const g = fight(arena());
     for (let i = 0; i < 6; i++) pin(spawn(g, "R05", 6 + i * 0.4));
     pin(spawn(g, "B2", 25)); // hält die Runde offen

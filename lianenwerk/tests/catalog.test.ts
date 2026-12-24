@@ -11,20 +11,14 @@ const KATALOG: Record<string, Entry> = {
   T04: { kosten: 520, reichweite: 3, pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 2, art: "wucht", rate: 0.5 } },
   T05: { kosten: 350, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 1, art: "energie", rate: 1.1 } },
   T07: { kosten: 600, reichweite: 3.2, pfadFaktor: { A: 1, B: 1, C: 1.2 } },
-  T08: { kosten: 650, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
   T09: { kosten: 480, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.8 } },
-  T10: { kosten: 400, reichweite: 5.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
-  T11: { kosten: 520, reichweite: 5.2, pfadFaktor: { A: 1, B: 1.1, C: 1 }, angriff: { schaden: 2, art: "explosion", rate: 0.7 } },
-  T13: { kosten: 900, reichweite: "global", pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 5, art: "explosion", rate: 0.35 } },
   T14: { kosten: 560, reichweite: 4.8, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.6 } },
   T16: { kosten: 480, reichweite: 2.6, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
   T17: { kosten: 450, reichweite: 4.4, pfadFaktor: { A: 1, B: 1, C: 1.2 }, angriff: { rate: 0.5 } },
-  T19: { kosten: 650, reichweite: "global", pfadFaktor: { A: 1.1, B: 1, C: 1 }, angriff: { schaden: 3, art: "stich", rate: 0.5 } },
   T22: { kosten: 500, reichweite: 4, pfadFaktor: { A: 1, B: 1, C: 1.1 } },
   T23: { kosten: 480, reichweite: 4.2, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { rate: 0.5 } },
   T24: { kosten: 750, reichweite: 5, pfadFaktor: { A: 1, B: 1, C: 1 } },
   T25: { kosten: 520, reichweite: 4.5, pfadFaktor: { A: 1, B: 1, C: 1 } },
-  T26: { kosten: 380, reichweite: 4.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 2, art: "stich", rate: 0.8 } },
   // Teil 3 (Gesamtprompt Kapitel 3): Bananenplantage
   T28: { kosten: 1000, reichweite: 1.6, pfadFaktor: { A: 1, B: 1, C: 1.1 }, angriff: { schaden: 0, rate: 0 } },
 };
@@ -36,7 +30,8 @@ const towers = (JSON.parse(readFileSync(new URL("../data/towers.json", import.me
 const decisions = readFileSync(new URL("../DECISIONS.md", import.meta.url), "utf8");
 
 /** Türme nach der Liste und den Videos vom 24.12.2026; ihre Werte stehen nicht mehr im Katalog. */
-const NEU: Record<string, string> = { T01: "Wurfpfeilaffe", T02: "Reißnagelwerfer", T03: "Bumerangaffe", T15: "Eisaffe", T18: "Klebstoffschütze", T20: "Desperado", T21: "Bombenwerfer", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot" };
+const NEU: Record<string, string> = { T01: "Wurfpfeilaffe", T02: "Reißnagelwerfer", T03: "Bumerangaffe", T15: "Eisaffe", T18: "Klebstoffschütze", T20: "Desperado", T21: "Bombenwerfer", T06: "Superaffe", T12: "Nagelfabrik", T27: "Affen-U-Boot",
+  T19: "Scharfschützenaffe", T26: "Freibeuteraffe", T10: "Affenfliegerass", T08: "Hubschrauberpilot", T13: "Mörseraffe", T11: "Pfeilschussschütze" };
 
 describe("Turmwerte nach Katalog (19.2)", () => {
   it("alle übrigen Türme des Katalogs sind in den Daten, die neuen heißen wie in der Liste", () => {

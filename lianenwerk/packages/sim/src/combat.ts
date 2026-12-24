@@ -396,6 +396,18 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
       return true;
     }
     case "rueckwaerts": return reverse(g, e, e.isBossLike ? Number(p.bossDauer ?? (p.dauer ?? 1) / 2) : p.dauer ?? 1);
+    case "schock": { // Der Schlag kommt erst nach einer Weile
+      if (e.schockT > 0) return false;
+      const id = e.id, nach = Number(p.nach ?? 1);
+      e.schockT = nach;
+      g.schedule(nach, () => {
+        const z = g.enemyById(id);
+        if (!z?.alive || g.phase !== "kampf") return;
+        g.events.push({ k: "arcs", tower: towerId, art: "energie", pts: [z.x - 0.3, z.y - 0.3, z.x + 0.3, z.y + 0.2] });
+        strike(g, z, Number(p.schaden ?? 1), "energie", src, { noStatus: true, area: true });
+      });
+      return true;
+    }
     case "enthuellen": e.revealT = Math.max(e.revealT, p.dauer ?? 1); return true;
     case "aurasperre":
       if (p.nurGefroren && e.freezeT <= 0) return false;
