@@ -444,7 +444,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`.
 - [x] Platz für Impressum und Datenschutz, Betreiber-Variablen wirken: Test (Betreiberfelder), UI (Info-Bildschirm).
 
-## Neuer Karten-Look (alle 20 Karten, wartet auf Freigabe zum Veröffentlichen)
+## Neuer Karten-Look (alle 20 Karten, veröffentlicht)
 
 - 2026-12-24: Vier Beispielkarten im neuen, gemalten Stil: M01 Steinweg-Wiese, M02 Riesenstumpf, M04 Kaktusstadt, M09 Mondsee. Dazu neuer Herzbaum und Pfeile an Eingang und Ziel auf allen Karten.
 - 2026-12-24: Nach der Zusage „genauso“ auch die übrigen 16 Karten. Umbenannt sind M03 Bachlauf (vorher Hängebrücken-Schlucht) und M12 Wüstenstraße (vorher Wüstenrelikt). Alle anderen behalten ihr Thema.
@@ -453,3 +453,4 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Namen, Strecken und Darstellung weiter oben (Phase 4) sind damit überholt.
 - Geprüft am 2026-12-24: 617 Unit-Tests, Abnahme der Oberfläche 293 von 293 und Leistung 5 von 5, Bedienung 27 von 27, Spieltest 16 von 16. Alle 20 Karten bestehen `validate:maps`. Mit den alten Kartendateien ist die Simulation bitgleich.
 - Leistung im Testbrowser mit vierfach gebremstem Prozessor: 3 bis 6 ms Skript je Bild auf M05, M07, M15 und M18 in der Bauphase. Das Malen einer Karte beim Laden blockiert dort 1,6 bis 5,3 s. Auf echtem iPad und iPhone ist das noch nicht gemessen.
+- 2026-12-24: Freigegeben und auf Render veröffentlicht (Stand `1d9e438`). Auf der echten Seite sind alle 20 Karten geöffnet und eine Runde auf iPad- und iPhone-Größe gestartet, ohne Konsolenfehler.
