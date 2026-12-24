@@ -4,6 +4,7 @@ import { band, blob, rect, wave } from "./shapes";
 import { SPECS_B } from "./specs-b";
 import { SPECS_NEU } from "./specs-neu";
 import { SPECS_GRUEN } from "./specs-gruen";
+import { SPECS_TROCKEN } from "./specs-trocken";
 import { SPECS_C } from "./specs-c";
 
 const JUNGLE_DECO: MapSpec["deko"] = [
@@ -219,4 +220,4 @@ export const SPECS: MapSpec[] = [
 ];
 
 /** Karten im neuen, detailreichen Look (eigene Szenen) lösen die alten Beschreibungen ab. */
-for (const neu of [...SPECS_NEU, ...SPECS_GRUEN]) SPECS[SPECS.findIndex((s) => s.id === neu.id)] = neu;
+for (const neu of [...SPECS_NEU, ...SPECS_GRUEN, ...SPECS_TROCKEN]) SPECS[SPECS.findIndex((s) => s.id === neu.id)] = neu;

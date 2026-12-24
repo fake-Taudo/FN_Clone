@@ -17,7 +17,11 @@ import { DSCHUNGELTOR, FALL, maleRegenwald, wasserfallStreifen } from "./regenwa
 import { STRANDTOR, maleLagune } from "./lagune";
 import { MANGROVENTOR, MANGROVE_R, mangroveBild, maleMangroven } from "./mangroven";
 import { PALME_R, PALMGRUEN, palmeBild } from "./tropen";
-import { bachfluss, blinken, fische, glitzer, libellen, moewen } from "./leben2";
+import { maleWuestenstrasse } from "./wuestenstrasse";
+import { RUNE, TEMPELLICHT, maleTempel } from "./tempel";
+import { GIPFELTOR, HUETTENRAUCH, STERNLICHT, maleGipfel } from "./gipfel";
+import { KLIPPENTOR, maleKlippen } from "./klippen";
+import { atem, bachfluss, blinken, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
 
 /** Pflanzen oder Felsen am Eingang: Darunter kommen die Ballons hervor. */
@@ -77,6 +81,26 @@ export const SZENEN: Partial<Record<MapStyle, Szene>> = {
     male: maleMangroven, tor: MANGROVENTOR, deko: ["stelzenhaus", "mangrovenbaum"],
     boden: (L) => { const h = dekoOrt(L.def, "stelzenhaus"); bachfluss(L, "#FFF1D6", ["#9CC542", "#E0B23A"], 12, 26); wasserringe(L, 340, 330, 60, 60, "#FFF1D6", 1); if (h) blinken(L, [[h[0] + 84, h[1] - 10, "#FFC45A", 46]], 3.4); },
     oben: (L) => { libellen(L, [[340, 480, "#2FC8E8"], [690, 330, "#FF7A4F"], [1090, 480, "#46D66E"]]); gluehwuermchen(L, [[150, 500], [520, 700], [960, 150], [1300, 640]], "#FFE07A"); },
+  },
+  wueste: {
+    male: maleWuestenstrasse, tor: WESTERNTOR, deko: ["luftschiffwrack"],
+    boden: (L) => { wolkenschatten(L, "#5A2A0A", 0.13); wasserringe(L, 1056, 585, 80, 50, "#D6FFF2", 1); glitzer(L, [[1000, 560], [1090, 620], [1120, 555], [190, 670], [230, 700]], "#EFFFFA"); },
+    oben: (L) => { steppenlaeufer(L, 640); falter(L, [[1180, 560, "#FFE07A"]]); },
+  },
+  tempel: {
+    male: maleTempel, tor: DSCHUNGELTOR, deko: ["tempel"],
+    boden: (L) => { const t = dekoOrt(L.def, "tempel"); wolkenschatten(L, "#0C2A18", 0.14); if (t) atem(L, TEMPELLICHT.map(([a, b], i) => [t[0] + a, t[1] + b, i < 2 ? 90 : 46, RUNE] as [number, number, number, string])); },
+    oben: (L) => { falter(L, [[560, 400, "#4FC3FF"], [1080, 560, "#FF8FC0"], [240, 260, "#FFD23F"]]); gluehwuermchen(L, [[700, 330], [900, 320], [800, 200], [1000, 420]], RUNE); },
+  },
+  schnee: {
+    male: maleGipfel, tor: GIPFELTOR, deko: ["sternwarte", "berghuette"],
+    boden: (L) => { const s = dekoOrt(L.def, "sternwarte"); wolkenschatten(L, "#2C5688", 0.12); if (s) blinken(L, [[s[0] + STERNLICHT[0], s[1] + STERNLICHT[1], "#8FE0FF", 34]], 2.6); },
+    oben: (L) => { const h = dekoOrt(L.def, "berghuette"); if (h) rauch(L, h[0] + HUETTENRAUCH[0], h[1] + HUETTENRAUCH[1], "#FFFFFF"); schneefall(L); },
+  },
+  klippe: {
+    male: maleKlippen, tor: KLIPPENTOR, deko: ["leuchtturm", "wrack"],
+    boden: (L) => { wolkenschatten(L, "#0A2448", 0.16); for (const [x, y] of [[1445, 735], [1040, 860], [420, 852], [700, 850]] as const) wasserringe(L, x, y, 120, 46, "#F2FBFF"); glitzer(L, [[1530, 520], [1330, 800], [1550, 640], [840, 850], [260, 860], [1240, 860], [690, 480], [1070, 510]]); },
+    oben: (L) => moewen(L, 4),
   },
   western: {
     male: maleWestern, tor: WESTERNTOR, deko: ["laden", "bank", "hotel", "stall", "sheriff", "saloon", "windrad", "unterstand", "wasserturm", "tank"],

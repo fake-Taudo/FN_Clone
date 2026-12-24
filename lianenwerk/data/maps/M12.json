@@ -1,13 +1,14 @@
 {
   "id": "M12",
-  "name": "Wüstenrelikt",
+  "fassung": 2,
+  "name": "Wüstenstraße",
   "thema": "Wüste",
   "stil": "wueste",
   "schwierigkeit": "fortgeschritten",
   "level": 24,
-  "beschreibung": "Alte Ankermasten von Grauwerk versinken im Sand, dazwischen liegen Oasen. Zwei Wege führen durch Dünen und Treibsand.",
+  "beschreibung": "Eine alte Landstraße führt über einen Hügel und in weitem Bogen um das Wasserloch. Am Rand versinkt ein Luftschiff von Grauwerk im Sand.",
   "rankaSatz": "Im Treibsand stecken die Ballons fest. Und bei Hitze machen meine Affen Pause!",
-  "besonderheit": "Treibsand: Auf 3 Abschnitten sind Ballons 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Oasen für Wasser-Türme.",
+  "besonderheit": "Treibsand: Auf 3 Abschnitten ist die Straße verweht, dort sind Ballons 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Zwei Wasserlöcher für Wasser-Türme.",
   "palette": {
     "boden": "#E8C98F",
     "bodenDunkel": "#D2A86A",
@@ -20,52 +21,59 @@
     "wasserTief": "#1F78C8",
     "himmel": "#FFE8B0"
   },
-  "herzbaum": [17.4, 3.8],
+  "herzbaum": [15.4, 3.9],
   "wege": [
     {
       "id": "w1",
       "punkte": [
-        [-1.2, 8.6],
-        [3.6, 9],
-        [6, 11.6],
-        [9.6, 12.8],
-        [12.8, 11.4],
-        [14.2, 8.4],
-        [16.8, 6.8],
-        [20.4, 6.8],
-        [22.4, 8.6],
-        [21.8, 11.8],
-        [24.4, 14.2],
-        [27.6, 13.2],
-        [28.4, 10],
-        [29, 6.6],
-        [27.6, 3.4],
-        [24, 2.6],
-        [20.6, 3],
-        [17.4, 3.8]
+        [-1.2, 9.4],
+        [3.4, 9.4],
+        [5.3, 8.6],
+        [5.8, 6.2],
+        [7, 4.3],
+        [9, 3.7],
+        [11, 4.4],
+        [11.8, 6.6],
+        [12.4, 8.7],
+        [14, 9.5],
+        [16.2, 9.7],
+        [17.4, 11.4],
+        [18.4, 13.8],
+        [20.2, 14.8],
+        [22, 14.8],
+        [23.8, 13.8],
+        [24.7, 11.6],
+        [25.1, 9.4],
+        [27.4, 8.5],
+        [28.6, 6.2],
+        [27.4, 3.7],
+        [23.8, 3],
+        [20.4, 3.6],
+        [17.8, 4.3],
+        [15.4, 3.9]
       ],
       "weichen": [
         {
-          "bei": 28.7,
+          "bei": 24.35,
           "ziele": ["w1", "w2"]
         }
       ],
       "abschnitte": [
         {
-          "von": 8.4,
-          "bis": 12.25,
+          "von": 11.45,
+          "bis": 15.75,
           "art": "treibsand",
           "tempo": -0.3
         },
         {
-          "von": 35.65,
-          "bis": 39.1,
+          "von": 29.1,
+          "bis": 33,
           "art": "treibsand",
           "tempo": -0.3
         },
         {
-          "von": 49.5,
-          "bis": 53.25,
+          "von": 47.75,
+          "bis": 51.45,
           "art": "treibsand",
           "tempo": -0.3
         }
@@ -74,89 +82,111 @@
     {
       "id": "w2",
       "punkte": [
-        [22.4, 8.6],
-        [24.8, 8.2],
-        [27, 9],
-        [28.4, 10]
+        [16.2, 9.7],
+        [18.8, 8.5],
+        [22, 8.4],
+        [25.1, 9.4]
       ],
       "muendetIn": {
         "weg": "w1",
-        "bei": 42.45
+        "bei": 39.75
       }
     },
     {
       "id": "w3",
       "punkte": [
-        [15.4, 19.2],
-        [16, 16],
-        [17.4, 13],
-        [16.6, 10.2],
-        [14.2, 8.4]
+        [7.8, 19.2],
+        [8, 16.2],
+        [9.2, 13.4],
+        [11.6, 11.2],
+        [14, 9.5]
       ],
       "muendetIn": {
         "weg": "w1",
-        "bei": 19.15
+        "bei": 22.15
       }
     }
   ],
   "wasser": [
     [
-      [8.77, 6.6],
-      [8.08, 7.12],
-      [7.56, 7.55],
-      [6.78, 7.7],
-      [5.92, 7.97],
-      [4.83, 7.88],
-      [4.86, 7.08],
-      [4.77, 6.6],
-      [4.47, 6],
-      [5.07, 5.52],
-      [5.89, 5.16],
-      [6.81, 5.43],
-      [7.33, 5.84],
-      [8.46, 5.95]
+      [23.7, 12.02],
+      [23.45, 12.23],
+      [23.22, 12.43],
+      [22.99, 12.61],
+      [22.78, 12.78],
+      [22.57, 12.94],
+      [22.34, 13.07],
+      [22.09, 13.17],
+      [21.82, 13.25],
+      [21.53, 13.31],
+      [21.22, 13.37],
+      [20.87, 13.44],
+      [20.5, 13.52],
+      [20.11, 13.6],
+      [19.78, 13.59],
+      [19.53, 13.49],
+      [19.35, 13.29],
+      [19.25, 13],
+      [19.17, 12.73],
+      [19.11, 12.47],
+      [19.08, 12.24],
+      [19.07, 12.02],
+      [19.05, 11.8],
+      [19.01, 11.57],
+      [18.95, 11.33],
+      [18.87, 11.08],
+      [18.88, 10.84],
+      [18.96, 10.63],
+      [19.13, 10.43],
+      [19.38, 10.24],
+      [19.65, 10.09],
+      [19.94, 9.96],
+      [20.26, 9.87],
+      [20.59, 9.8],
+      [20.9, 9.8],
+      [21.19, 9.87],
+      [21.44, 10.01],
+      [21.67, 10.21],
+      [21.93, 10.38],
+      [22.22, 10.51],
+      [22.54, 10.6],
+      [22.89, 10.64],
+      [23.2, 10.74],
+      [23.45, 10.88],
+      [23.66, 11.08],
+      [23.82, 11.33],
+      [23.88, 11.57],
+      [23.84, 11.8]
     ],
     [
-      [12.2, 15.4],
-      [11.86, 15.93],
-      [11.3, 16.39],
-      [10.4, 16.94],
-      [9.58, 16.3],
-      [8.97, 15.92],
-      [8.4, 15.4],
-      [8.57, 14.73],
-      [9.4, 14.31],
-      [10.4, 14.54],
-      [11.48, 14.22],
-      [12.26, 14.72]
-    ],
-    [
-      [26.07, 11.2],
-      [26.1, 11.75],
-      [25.75, 12.41],
-      [24.8, 12.11],
-      [24.11, 12.08],
-      [23.47, 11.76],
-      [23.07, 11.2],
-      [23.5, 10.65],
-      [24.25, 10.5],
-      [24.8, 9.91],
-      [25.61, 10.17],
-      [26.07, 10.66]
-    ],
-    [
-      [20.69, 9.8],
-      [20.67, 10.35],
-      [19.89, 10.43],
-      [19.4, 10.66],
-      [18.8, 10.58],
-      [18.16, 10.34],
-      [18.29, 9.8],
-      [18.59, 9.45],
-      [18.69, 8.87],
-      [19.4, 8.86],
-      [20, 9.02],
-      [20.24, 9.44]
+      [7.6, 13.14],
+      [7.24, 13.43],
+      [6.85, 13.68],
+      [6.42, 13.89],
+      [5.96, 14.06],
+      [5.46, 14.19],
+      [5.01, 14.22],
+      [4.61, 14.14],
+      [4.24, 13.97],
+      [3.93, 13.7],
+      [3.66, 13.41],
+      [3.44, 13.11],
+      [3.28, 12.79],
+      [3.16, 12.46],
+      [3.18, 12.15],
+      [3.34, 11.85],
+      [3.63, 11.57],
+      [4.05, 11.32],
+      [4.48, 11.18],
+      [4.91, 11.15],
+      [5.34, 11.25],
+      [5.77, 11.46],
+      [6.2, 11.67],
+      [6.63, 11.89],
+      [7.06, 12.12],
+      [7.49, 12.35],
+      [7.73, 12.6],
+      [7.76, 12.86]
     ]
   ],
   "hindernisse": [
@@ -164,7 +194,7 @@
       "id": "h1",
       "typ": "wrack",
       "name": "Wüstenwrack",
-      "position": [18.5, 9.5],
+      "position": [25, 6],
       "radius": 0.85,
       "preis": 1000
     },
@@ -172,7 +202,7 @@
       "id": "h2",
       "typ": "wrack",
       "name": "Wüstenwrack",
-      "position": [26, 10.5],
+      "position": [15.5, 7.5],
       "radius": 0.85,
       "preis": 800
     },
@@ -180,7 +210,7 @@
       "id": "h3",
       "typ": "sandstein",
       "name": "Sandsteinblock",
-      "position": [5.3, 8.3],
+      "position": [8.1, 7.6],
       "radius": 0.75,
       "preis": 600
     },
@@ -188,7 +218,7 @@
       "id": "h4",
       "typ": "sandstein",
       "name": "Sandsteinblock",
-      "position": [30.8, 12.7],
+      "position": [7.9, 9.9],
       "radius": 0.75,
       "preis": 500
     },
@@ -196,7 +226,7 @@
       "id": "h5",
       "typ": "sandstein",
       "name": "Sandsteinblock",
-      "position": [7.9, 9.9],
+      "position": [22.8, 5.9],
       "radius": 0.75,
       "preis": 400
     },
@@ -204,7 +234,7 @@
       "id": "h6",
       "typ": "kaktus",
       "name": "Kaktus",
-      "position": [22.8, 5.9],
+      "position": [12.9, 14],
       "radius": 0.55,
       "preis": 300
     },
@@ -212,7 +242,7 @@
       "id": "h7",
       "typ": "kaktus",
       "name": "Kaktus",
-      "position": [12.9, 14],
+      "position": [26.4, 7.3],
       "radius": 0.55,
       "preis": 300
     },
@@ -220,172 +250,16 @@
       "id": "h8",
       "typ": "kaktus",
       "name": "Kaktus",
-      "position": [26.4, 7.3],
+      "position": [29.4, 9.5],
       "radius": 0.55,
       "preis": 250
     }
   ],
   "deko": [
     {
-      "typ": "palme",
-      "position": [17, 8.4],
-      "groesse": 1.04,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [25.4, 0.7],
-      "groesse": 1.2,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [7.6, 14.7],
-      "groesse": 1.19,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [25.9, 4.4],
-      "groesse": 1.21,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [0.3, 13.2],
-      "groesse": 1.07,
-      "kollision": true
-    },
-    {
-      "typ": "palme",
-      "position": [10.5, 2.3],
-      "groesse": 1.19,
-      "kollision": true
-    },
-    {
-      "typ": "duene",
-      "position": [1.9, 14.7],
-      "groesse": 1.51,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [9, 8.2],
-      "groesse": 1.3,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [11.8, 3.4],
-      "groesse": 1.72,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [6, 2.9],
-      "groesse": 1.35,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [20, 14.1],
-      "groesse": 1.52,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [28.8, 16.8],
-      "groesse": 1.65,
-      "kollision": false
-    },
-    {
-      "typ": "duene",
-      "position": [7.8, 3.9],
-      "groesse": 1.44,
-      "kollision": false
-    },
-    {
-      "typ": "ruine",
-      "position": [4.4, 4],
-      "groesse": 1.16,
-      "kollision": true
-    },
-    {
-      "typ": "ruine",
-      "position": [12.7, 16.8],
-      "groesse": 0.94,
-      "kollision": true
-    },
-    {
-      "typ": "ruine",
-      "position": [4.1, 15],
-      "groesse": 1.15,
-      "kollision": true
-    },
-    {
-      "typ": "ruine",
-      "position": [19.5, 16.5],
-      "groesse": 1.19,
-      "kollision": true
-    },
-    {
-      "typ": "ruine",
-      "position": [30.8, 3.1],
-      "groesse": 1.01,
-      "kollision": true
-    },
-    {
-      "typ": "tonkrug",
-      "position": [26.6, 1.2],
-      "groesse": 0.45,
-      "kollision": false
-    },
-    {
-      "typ": "tonkrug",
-      "position": [15.4, 14.1],
-      "groesse": 0.43,
-      "kollision": false
-    },
-    {
-      "typ": "tonkrug",
-      "position": [27.6, 5.8],
-      "groesse": 0.51,
-      "kollision": false
-    },
-    {
-      "typ": "tonkrug",
-      "position": [16.8, 16.9],
-      "groesse": 0.45,
-      "kollision": false
-    },
-    {
-      "typ": "tonkrug",
-      "position": [16.2, 12.5],
-      "groesse": 0.44,
-      "kollision": false
-    },
-    {
-      "typ": "knochenrad",
-      "position": [2.2, 2.4],
-      "groesse": 0.68,
-      "kollision": false
-    },
-    {
-      "typ": "knochenrad",
-      "position": [31.3, 9.7],
-      "groesse": 0.9,
-      "kollision": false
-    },
-    {
-      "typ": "knochenrad",
-      "position": [2.9, 6.2],
-      "groesse": 0.88,
-      "kollision": false
-    },
-    {
-      "typ": "knochenrad",
-      "position": [13.6, 17.5],
-      "groesse": 0.82,
+      "typ": "luftschiffwrack",
+      "position": [28.7, 13.6],
+      "groesse": 5.4,
       "kollision": false
     }
   ],
@@ -404,5 +278,57 @@
     "akkorde": ["Dm", "Eb", "Dm", "A"],
     "instrumente": ["oud", "darbuka", "floete"],
     "stimmung": "warm, tänzerisch"
-  }
+  },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [26.2, 11.4],
+        [31.8, 11.4],
+        [31.8, 15.6],
+        [26.2, 15.6]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, -1],
+        [5.4, -1],
+        [4.6, 1.2],
+        [3, 3],
+        [1.4, 4.4],
+        [-1, 5]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 16.4],
+        [2.4, 16.6],
+        [4.6, 17.6],
+        [5, 19],
+        [-1, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [11.8, 19],
+        [12.6, 17],
+        [15.6, 16.5],
+        [18.4, 17.3],
+        [19, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [30, -1],
+        [30.4, 1],
+        [31.4, 2.6],
+        [33, 3],
+        [33, -1]
+      ]
+    }
+  ]
 }

@@ -1,29 +1,30 @@
 // Karten im neuen Look, Gruppe „trocken“. Sand, Stein, Schnee: Wüstenstraße, Tempel, Schneegipfel, Sturmklippen.
 import type { MapSpec } from "./lib";
-import { bach, band, blob, glatt, rect, strasse, wave } from "./shapes";
+import { blob, glatt, rect } from "./shapes";
 
 export const SPECS_TROCKEN: MapSpec[] = [
   // ---------------------------------------------------------------- M12
   {
-    id: "M12", fassung: 2, name: "Wüstenrelikt", thema: "Wüste", stil: "wueste", schwierigkeit: "fortgeschritten", level: 24,
-    beschreibung: "Alte Ankermasten von Grauwerk versinken im Sand, dazwischen liegen Oasen. Zwei Wege führen durch Dünen und Treibsand.",
+    id: "M12", fassung: 2, name: "Wüstenstraße", thema: "Wüste", stil: "wueste", schwierigkeit: "fortgeschritten", level: 24,
+    beschreibung: "Eine alte Landstraße führt über einen Hügel und in weitem Bogen um das Wasserloch. Am Rand versinkt ein Luftschiff von Grauwerk im Sand.",
     rankaSatz: "Im Treibsand stecken die Ballons fest. Und bei Hitze machen meine Affen Pause!",
-    besonderheit: "Treibsand: Auf 3 Abschnitten sind Ballons 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Oasen für Wasser-Türme.",
+    besonderheit: "Treibsand: Auf 3 Abschnitten ist die Straße verweht, dort sind Ballons 30 % langsamer. Hitzewelle: Alle 80 s feuern alle Türme 8 s lang 10 % langsamer (Warnung vorher). Zwei Wasserlöcher für Wasser-Türme.",
     palette: { boden: "#E8C98F", bodenDunkel: "#D2A86A", moos: "#F3DCA6", weg: "#F6E2B4", wegRand: "#C08A4E", akzent: "#D9703C", erde: "#B07A45", wasser: "#3DA9FC", wasserTief: "#1F78C8", himmel: "#FFE8B0" },
-    herzbaum: [17.4, 3.8],
+    herzbaum: [15.4, 3.9],
     wege: [
-      { id: "w1", weichen: [{ ziele: ["w1", "w2"] }], abschnitte: [{ von: [6, 11.6], bis: [9.6, 12.8], art: "treibsand", tempo: -0.3 }, { von: [24.4, 14.2], bis: [27.6, 13.2], art: "treibsand", tempo: -0.3 }, { von: [27.6, 3.4], bis: [24, 2.6], art: "treibsand", tempo: -0.3 }], punkte: [[-1.2, 8.6], [3.6, 9], [6, 11.6], [9.6, 12.8], [12.8, 11.4], [14.2, 8.4], [16.8, 6.8], [20.4, 6.8], [22.4, 8.6], [21.8, 11.8], [24.4, 14.2], [27.6, 13.2], [28.4, 10], [29, 6.6], [27.6, 3.4], [24, 2.6], [20.6, 3], [17.4, 3.8]] },
-      { id: "w2", muendetIn: { weg: "w1" }, punkte: [[22.4, 8.6], [24.8, 8.2], [27, 9], [28.4, 10]] },
-      { id: "w3", muendetIn: { weg: "w1" }, punkte: [[15.4, 19.2], [16, 16], [17.4, 13], [16.6, 10.2], [14.2, 8.4]] },
+      { id: "w1", weichen: [{ ziele: ["w1", "w2"] }], abschnitte: [{ von: [7, 4.3], bis: [11, 4.4], art: "treibsand", tempo: -0.3 }, { von: [18.4, 13.8], bis: [22, 14.8], art: "treibsand", tempo: -0.3 }, { von: [27.4, 3.7], bis: [23.8, 3], art: "treibsand", tempo: -0.3 }], punkte: [[-1.2, 9.4], [3.4, 9.4], [5.3, 8.6], [5.8, 6.2], [7, 4.3], [9, 3.7], [11, 4.4], [11.8, 6.6], [12.4, 8.7], [14, 9.5], [16.2, 9.7], [17.4, 11.4], [18.4, 13.8], [20.2, 14.8], [22, 14.8], [23.8, 13.8], [24.7, 11.6], [25.1, 9.4], [27.4, 8.5], [28.6, 6.2], [27.4, 3.7], [23.8, 3], [20.4, 3.6], [17.8, 4.3], [15.4, 3.9]] },
+      { id: "w2", muendetIn: { weg: "w1" }, punkte: [[16.2, 9.7], [18.8, 8.5], [22, 8.4], [25.1, 9.4]] },
+      { id: "w3", muendetIn: { weg: "w1" }, punkte: [[7.8, 19.2], [8, 16.2], [9.2, 13.4], [11.6, 11.2], [14, 9.5]] },
     ],
-    wasser: [
-      [[8.77, 6.6], [8.08, 7.12], [7.56, 7.55], [6.78, 7.7], [5.92, 7.97], [4.83, 7.88], [4.86, 7.08], [4.77, 6.6], [4.47, 6], [5.07, 5.52], [5.89, 5.16], [6.81, 5.43], [7.33, 5.84], [8.46, 5.95]],
-      [[12.2, 15.4], [11.86, 15.93], [11.3, 16.39], [10.4, 16.94], [9.58, 16.3], [8.97, 15.92], [8.4, 15.4], [8.57, 14.73], [9.4, 14.31], [10.4, 14.54], [11.48, 14.22], [12.26, 14.72]],
-      [[26.07, 11.2], [26.1, 11.75], [25.75, 12.41], [24.8, 12.11], [24.11, 12.08], [23.47, 11.76], [23.07, 11.2], [23.5, 10.65], [24.25, 10.5], [24.8, 9.91], [25.61, 10.17], [26.07, 10.66]],
-      [[20.69, 9.8], [20.67, 10.35], [19.89, 10.43], [19.4, 10.66], [18.8, 10.58], [18.16, 10.34], [18.29, 9.8], [18.59, 9.45], [18.69, 8.87], [19.4, 8.86], [20, 9.02], [20.24, 9.44]],
-    ],
+    wasser: [glatt(blob(21.1, 11.7, 2.5, 1.85, 12)), glatt(blob(5.3, 12.7, 2.4, 1.6, 7))],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(26.2, 11.4, 31.8, 15.6) },
+      { art: "dickicht", punkte: [[-1, -1], [5.4, -1], [4.6, 1.2], [3, 3], [1.4, 4.4], [-1, 5]] },
+      { art: "dickicht", punkte: [[-1, 16.4], [2.4, 16.6], [4.6, 17.6], [5, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[11.8, 19], [12.6, 17], [15.6, 16.5], [18.4, 17.3], [19, 19]] },
+      { art: "dickicht", punkte: [[30, -1], [30.4, 1], [31.4, 2.6], [33, 3], [33, -1]] },
     ],
+    dekoFix: [{ typ: "luftschiffwrack", position: [28.7, 13.6], groesse: 5.4, kollision: false }],
     hindernisse: [
       { typ: "wrack", name: "Wüstenwrack", preis: [800, 1000], radius: 0.85, anzahl: 2 },
       { typ: "sandstein", name: "Sandsteinblock", preis: [400, 600], radius: 0.75, anzahl: 3 },
@@ -41,15 +42,20 @@ export const SPECS_TROCKEN: MapSpec[] = [
     rankaSatz: "Stell Türme auf die türkisen Platten. Die alten Kabel geben ordentlich Saft!",
     besonderheit: "6 Leuchtplatten: Türme darauf feuern 10 % schneller. Zwei Weichen schicken jeden zweiten Ballon auf eine Abkürzung.",
     palette: { boden: "#7E8C78", bodenDunkel: "#5E6B5A", moos: "#7DBA5A", weg: "#B8BEC8", wegRand: "#8D99AE", akzent: "#19D3C5", erde: "#6B6455", gold: "#F2C14E", stein: "#8D99AE" },
-    herzbaum: [16, 9.6],
+    herzbaum: [16, 11.2],
     wege: [
-      { id: "w1", weichen: [{ ziele: ["w1", "w2"] }, { ziele: ["w1", "w3"] }], punkte: [[-1.2, 3.4], [5, 3], [12, 2.8], [19, 2.8], [23.6, 3], [27.4, 4], [28.8, 7.4], [28.8, 11], [27.4, 14], [23.6, 15], [17, 15.3], [10.6, 15], [6.2, 14.4], [4.2, 11.6], [4.4, 8], [6.8, 6.2], [10, 6.8], [12.6, 9], [16, 9.6]] },
+      { id: "w1", weichen: [{ ziele: ["w1", "w2"] }, { ziele: ["w1", "w3"] }], punkte: [[-1.2, 3.4], [5, 3], [12, 2.8], [19, 2.8], [23.6, 3], [27.4, 4], [28.8, 7.4], [28.8, 11], [27.4, 14], [23.6, 15], [17, 15.3], [10.6, 15], [6.2, 14.4], [4.2, 11.6], [4.4, 8], [6.8, 6.2], [10, 6.8], [12.4, 9], [14, 10.8], [16, 11.2]] },
       { id: "w2", muendetIn: { weg: "w1" }, punkte: [[23.6, 3], [24.8, 6.6], [24.8, 11.4], [23.6, 15]] },
-      { id: "w3", muendetIn: { weg: "w1" }, punkte: [[10.6, 15], [11.4, 12.4], [12.6, 9]] },
+      { id: "w3", muendetIn: { weg: "w1" }, punkte: [[10.6, 15], [11.2, 12.2], [12.4, 9]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(12.7, 4, 19.3, 7.5) },
+      { art: "dickicht", punkte: [[-1, -1], [4, -1], [2.8, 0.8], [1, 1.6], [-1, 1.8]] },
+      { art: "dickicht", punkte: [[-1, 12.4], [1, 12.8], [2.2, 14.8], [4, 16.6], [6.4, 17.4], [7, 19], [-1, 19]] },
+      { art: "dickicht", punkte: [[33, 13.4], [30.8, 14], [29.6, 16], [27, 17.2], [26.4, 19], [33, 19]] },
+      { art: "dickicht", punkte: [[28.6, -1], [29.4, 1.4], [31, 3], [33, 3.6], [33, -1]] },
     ],
-    dekoFix: [{ typ: "tempel", position: [16, 6.6], groesse: 2.6, kollision: true }],
+    dekoFix: [{ typ: "tempel", position: [16, 5.7], groesse: 5, kollision: false }],
     hindernisse: [
       { typ: "steinkopf", name: "Steinkopf", preis: [700, 900], radius: 0.85, anzahl: 2 },
       { typ: "saeule", name: "Umgestürzte Säule", preis: [350, 500], radius: 0.75, anzahl: 4 },
@@ -74,8 +80,13 @@ export const SPECS_TROCKEN: MapSpec[] = [
       { id: "w2", muendetIn: { weg: "w1" }, abschnitte: [{ von: [18, 3], bis: [22, 2.9], art: "eis", tempo: 0.15 }], punkte: [[14.6, 5], [18, 3], [22, 2.9], [24.6, 6.8]] },
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(26.8, 0.4, 31.7, 4.9) },
+      { art: "bauwerk", punkte: rect(28.2, 13.6, 31.8, 16.7) },
+      { art: "dickicht", punkte: [[-1, -1], [4.4, -1], [3.4, 1], [1.4, 2.2], [0.8, 4.6], [-1, 5]] },
+      { art: "dickicht", punkte: [[8.6, 19], [9.6, 17], [12.4, 16.6], [15.6, 17.4], [16.4, 19]] },
+      { art: "dickicht", punkte: [[-1, 9.6], [0.8, 10], [1.4, 11.8], [0.6, 12.6], [-1, 12.8]] },
     ],
-    dekoFix: [{ typ: "kuppel", position: [29.4, 2.6], groesse: 2.4, kollision: true }],
+    dekoFix: [{ typ: "sternwarte", position: [29.2, 3], groesse: 5, kollision: false }, { typ: "berghuette", position: [30, 15.3], groesse: 3.6, kollision: false }],
     hindernisse: [
       { typ: "teleskop", name: "Altes Teleskop", preis: [800, 1000], radius: 0.8, anzahl: 2 },
       { typ: "eisblock", name: "Eisblock", preis: [400, 600], radius: 0.7, anzahl: 3 },
@@ -106,8 +117,12 @@ export const SPECS_TROCKEN: MapSpec[] = [
       [[30.18, 14.4], [30.04, 14.95], [29.41, 15.14], [28.9, 15.41], [28.27, 15.31], [27.8, 14.93], [27.78, 14.4], [27.96, 13.95], [28.21, 13.41], [28.9, 13.41], [29.47, 13.57], [29.87, 13.93]],
     ],
     sperrflaechen: [
+      { art: "bauwerk", punkte: rect(18.6, 15.9, 22.8, 18) },
+      { art: "dickicht", punkte: [[-1, -1], [5, -1], [4, 0.8], [1.6, 1.8], [-1, 2]] },
+      { art: "dickicht", punkte: [[-1, 6.4], [0.6, 6.8], [1, 9.6], [0.4, 12], [-1, 12.6]] },
+      { art: "dickicht", punkte: [[7.4, -1], [8.2, 0.8], [10.8, 1.6], [13.2, 0.8], [13.8, -1]] },
     ],
-    dekoFix: [{ typ: "leuchtturm", position: [28.9, 14.4], groesse: 1.6, kollision: true }],
+    dekoFix: [{ typ: "leuchtturm", position: [28.9, 14.4], groesse: 1.6, kollision: true }, { typ: "wrack", position: [20.6, 16.8], groesse: 4, kollision: false }],
     hindernisse: [
       { typ: "felsen", name: "Klippenfels", preis: [1200, 1600], radius: 0.85, anzahl: 2 },
       { typ: "fischernetz", name: "Fischernetz", preis: [500, 800], radius: 0.65, anzahl: 4 },

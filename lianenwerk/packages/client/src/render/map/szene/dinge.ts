@@ -3,11 +3,14 @@ import type { Ctx } from "../../art";
 import { K, bretter, fuell, kasten, kreis, linie, niete, senk, walze, zylinder } from "./bau";
 import { gewaechs, type Rinde, type Rohr } from "./holz";
 import { blattrose, graesBueschel, stein, GRUEN2 } from "./laub";
+import { eiskristalle, haube, schneehaufen } from "./gipfel";
 import { muschel, seestern } from "./lagune";
+import { waechter } from "./tempel";
+import { kaktus } from "./western";
 import { alpha, bodenSchatten, halm, klecks, oval, rrundeck, rund, shade, zug, type Pkt } from "./malkasten";
 
 type Gras = [string, string, string];
-const DG: Gras = ["#1F8A3A", "#46AE3E", "#8FDC55"], MG: Gras = ["#4C8A2C", "#86B53C", "#D2DE6A"];
+const DG: Gras = ["#1F8A3A", "#46AE3E", "#8FDC55"], MG: Gras = ["#4C8A2C", "#86B53C", "#D2DE6A"], TG: Gras = ["#A07A24", "#CFA63A", "#F0D56C"];
 
 /** Bogenwurzeln, die sich um eine Mitte schlingen. */
 export function wurzeln(c: Ctx, x: number, y: number, r: number, rnd: () => number, f: Rinde, gras: Gras, n = 7): void {
@@ -52,5 +55,38 @@ export function maleDing(c: Ctx, typ: string, x: number, y: number, r: number, r
     default: return maleTrocken(c, typ, x, y, r, rnd);
   }
 }
-function maleTrocken(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean { void c; void typ; void x; void y; void r; void rnd; return false; }
+/** Sand, Tempel, Schnee, Küste. */
+function maleTrocken(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean {
+  switch (typ) {
+    case "wrack": {
+      bodenSchatten(c, x + r * 0.3, y + r * 0.5, r * 1.7, r * 0.7, 0.55, "#5A2A0A"); c.save(); c.translate(x, y); c.scale(r / 42, r / 42); c.rotate(-0.1);
+      fuell(c, [[-50, 12], [-46, -8], [-26, -12], [-14, -32], [18, -32], [28, -12], [50, -8], [54, 14], [44, 22], [-44, 22]], senk(c, -32, 22, "#B4673C", 0.3, 0.36), 3); fuell(c, [[-20, -12], [-11, -27], [2, -27], [2, -12]], "#3A2A24", 2); fuell(c, [[7, -12], [7, -27], [16, -27], [23, -12]], "#6FA9B4", 2); linie(c, [[10, -14], [16, -24]], "rgba(255,255,255,0.7)", 2.4);
+      linie(c, [[-46, 0], [50, 0]], "rgba(40,18,8,0.7)", 2); linie(c, [[-44, -6], [-24, -9]], "rgba(255,220,170,0.7)", 2.4); for (const [X, Y, q] of [[-28, 6, 9], [30, 10, 10], [6, 8, 7]] as const) { rund(c, klecks(X, Y, q, q * 0.6, rnd, 9, 0.6), 2); c.fillStyle = "#6E3216"; c.fill(); }
+      kreis(c, 34, 19, 12, "#2E2826", 2.4); kreis(c, 34, 19, 5.6, "#9A8F86", 2); kreis(c, -32, 22, 11, "#2E2826", 2.4); kreis(c, -32, 22, 5, "#7A6E66", 2); kreis(c, 49, 3, 4.6, "#FFE9A8", 2); fuell(c, [[-48, -8], [-26, -13], [-40, -30], [-56, -24]], "#C8794A", 2.4);
+      c.restore(); rund(c, klecks(x - r * 0.6, y + r * 0.66, r * 0.8, r * 0.24, rnd, 12, 0.2), 6); c.fillStyle = "#E0A04A"; c.fill(); rund(c, klecks(x + r * 0.5, y + r * 0.74, r * 0.7, r * 0.18, rnd, 12, 0.2), 6); c.fillStyle = "#EDB860"; c.fill(); return true;
+    }
+    case "sandstein": {
+      bodenSchatten(c, x + r * 0.3, y + r * 0.5, r * 1.6, r * 0.8, 0.5, "#5A2A0A");
+      for (const [dx, dy, s] of [[-0.12, 0, 1], [0.66, 0.42, 0.46]] as const) for (let i = 0; i < 3; i++) { const q = 1 - i * 0.2, R = r * s, X = x + dx * r + (rnd() - 0.5) * R * 0.14, Y = y + dy * r + R * 0.34 - i * R * 0.42, P = klecks(X, Y, R * q * 0.94, R * q * 0.54, rnd, 11, 0.2); rund(c, P.map(([a, b]) => [a, b + R * 0.3] as Pkt), 4); c.fillStyle = shade("#A2572A", i * 0.05 - 0.1); c.fill(); c.strokeStyle = "#4A220C"; c.lineWidth = 2.4; c.stroke(); rund(c, P, 4); const g = c.createLinearGradient(X - R, Y - R * 0.5, X + R, Y + R * 0.5); g.addColorStop(0, "#FFCB88"); g.addColorStop(0.5, "#E29A55"); g.addColorStop(1, "#B86C34"); c.fillStyle = g; c.fill(); c.strokeStyle = "rgba(107,52,18,0.8)"; c.lineWidth = 1.5; c.stroke(); c.save(); c.clip(); for (let k = 0; k < 5; k++) { const a = X + (rnd() - 0.5) * R * 1.6, b = Y + (rnd() - 0.5) * R * 0.7; linie(c, [[a, b], [a + R * 0.3, b - 2]], k % 2 ? "rgba(255,232,186,0.6)" : "rgba(122,62,22,0.5)", 1.6); } c.restore(); }
+      graesBueschel(c, x - r * 0.8, y + r * 0.9, r * 0.5, TG, rnd, 7); return true;
+    }
+    case "kaktus": kaktus(c, x, y + r * 0.5, r * 1.9, rnd); stein(c, x + r * 0.7, y + r * 0.62, r * 0.24, "#C27E40", rnd); graesBueschel(c, x - r * 0.6, y + r * 0.66, r * 0.46, TG, rnd, 7); return true;
+    case "steinkopf": waechter(c, x, y - r * 0.12, r * 0.92, rnd); graesBueschel(c, x - r * 0.8, y + r * 0.92, r * 0.42, DG, rnd, 7); graesBueschel(c, x + r * 0.74, y + r * 0.94, r * 0.4, DG, rnd, 7); return true;
+    case "saeule": {
+      const F = "#A9B4AC"; bodenSchatten(c, x + r * 0.2, y + r * 0.46, r * 1.6, r * 0.7, 0.5); c.save(); c.translate(x, y); c.rotate(-0.28);
+      for (const [a, b, h] of [[-1.02, -0.3, 0.4], [-0.22, 0.42, 0.36], [0.52, 1.0, 0.34]] as const) { const x0 = a * r, x1 = b * r, H = h * r; c.beginPath(); c.moveTo(x0, -H); c.lineTo(x1, -H); c.ellipse(x1, 0, H * 0.36, H, 0, -1.57, 1.57); c.lineTo(x0, H); c.ellipse(x0, 0, H * 0.36, H, 0, 1.57, 4.71); c.closePath(); c.fillStyle = senk(c, -H, H, F, 0.28, 0.42); c.fill(); c.strokeStyle = K; c.lineWidth = 2.6; c.stroke(); for (let i = -2; i <= 2; i++) linie(c, [[x0, i * H * 0.36], [x1, i * H * 0.36]], "rgba(52,68,62,0.55)", 1.8); oval(c, x1, 0, H * 0.36, H); c.fillStyle = shade(F, 0.2); c.fill(); c.strokeStyle = K; c.lineWidth = 2.4; c.stroke(); oval(c, x1, 0, H * 0.18, H * 0.55); c.strokeStyle = "rgba(52,68,62,0.6)"; c.lineWidth = 1.6; c.stroke(); }
+      c.restore(); for (const [a, b] of [[-0.6, -0.12], [0.1, -0.36], [0.7, -0.44]] as const) { rund(c, klecks(x + a * r, y + b * r, r * 0.26, r * 0.1, rnd, 10, 0.5), 2); c.fillStyle = "#5FAE3C"; c.fill(); } stein(c, x + r * 0.5, y + r * 0.56, r * 0.2, F, rnd); graesBueschel(c, x - r * 0.7, y + r * 0.8, r * 0.44, DG, rnd, 7); return true;
+    }
+    case "teleskop": {
+      bodenSchatten(c, x + r * 0.2, y + r * 0.6, r * 1.4, r * 0.6, 0.45, "#2C5688"); for (const [a, b] of [[-0.6, 0.8], [0.6, 0.8], [0.04, 0.92]] as const) { linie(c, [[x, y - r * 0.1], [x + a * r, y + b * r]], K, 7); linie(c, [[x, y - r * 0.1], [x + a * r, y + b * r]], "#9A6A3E", 3.8); }
+      c.save(); c.translate(x, y - r * 0.24); c.rotate(-0.6); const L = r * 0.95; kasten(c, -L, -r * 0.2, L * 1.2, r * 0.4, senk(c, -r * 0.2, r * 0.2, "#D9A94C", 0.36, 0.36), 2.6); kasten(c, L * 0.2, -r * 0.29, L * 0.8, r * 0.58, senk(c, -r * 0.29, r * 0.29, "#E9C063", 0.36, 0.36), 2.6); for (const q of [-0.7, -0.2, 0.28, 0.86]) kasten(c, q * L, -r * (q > 0.2 ? 0.32 : 0.23), r * 0.11, r * (q > 0.2 ? 0.64 : 0.46), senk(c, -r * 0.3, r * 0.3, "#8E5A2C", 0.3, 0.3), 1.8); oval(c, L, 0, r * 0.1, r * 0.28); c.fillStyle = "#8FE0FF"; c.fill(); c.strokeStyle = K; c.lineWidth = 2.2; c.stroke(); c.restore();
+      haube(c, x - r * 0.3, y - r * 0.24, r * 0.36, rnd); schneehaufen(c, x - r * 0.5, y + r * 0.86, r * 0.34, rnd); schneehaufen(c, x + r * 0.62, y + r * 0.86, r * 0.3, rnd); return true;
+    }
+    case "eisblock": eiskristalle(c, x + r * 0.5, y + r * 0.5, r * 0.5, rnd, 4); eiskristalle(c, x - r * 0.16, y + r * 0.3, r * 0.92, rnd, 5); schneehaufen(c, x - r * 0.56, y + r * 0.74, r * 0.3, rnd); return true;
+    case "schneehaufen": schneehaufen(c, x, y, r * 0.98, rnd); linie(c, [[x + r * 0.3, y - r * 0.2], [x + r * 0.62, y - r * 1.1]], K, 6); linie(c, [[x + r * 0.3, y - r * 0.2], [x + r * 0.62, y - r * 1.1]], "#B97B3F", 3.2); linie(c, [[x + r * 0.5, y - r * 1.12], [x + r * 0.78, y - r * 1.06]], K, 6); linie(c, [[x + r * 0.5, y - r * 1.12], [x + r * 0.78, y - r * 1.06]], "#E2452F", 3); return true;
+    case "felsen": stein(c, x - r * 0.12, y, r * 0.92, "#8C95A0", rnd, "#86B24E"); stein(c, x + r * 0.7, y + r * 0.5, r * 0.4, "#7F8894", rnd, "#86B24E"); graesBueschel(c, x - r * 0.8, y + r * 0.86, r * 0.5, ["#4F8A3E", "#86B24E", "#CFDD84"], rnd, 8); return true;
+    default: return maleTechnik(c, typ, x, y, r, rnd);
+  }
+}
+function maleTechnik(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean { void c; void typ; void x; void y; void r; void rnd; return false; }
 export { GRUEN2, bretter, halm, kasten, niete, rrundeck, walze, zug };

@@ -76,7 +76,7 @@ export function pfaehle(m: Maler, p: Parameters<typeof bohlen>[1], von: number, 
 }
 
 /** Halb versunkenes Segelschiff mit gebrochenem Mast. */
-function wrack(m: Maler, x: number, y: number): void {
+export function wrack(m: Maler, x: number, y: number): void {
   const c = m.c, r = wuerfel(88), H = "#8C5A34";
   c.save(); c.translate(x, y); c.rotate(-0.12);
   c.fillStyle = alpha("#0A5E7E", 0.42); oval(c, 6, 34, 128, 44); c.fill();

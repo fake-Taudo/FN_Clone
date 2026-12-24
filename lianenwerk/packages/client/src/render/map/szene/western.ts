@@ -15,7 +15,7 @@ const SCHATTEN = "#5A2E0C";
 const K = "#2E1A10";
 
 /** Großer Sandsteinblock in Schichten. */
-function felsblock(c: Ctx, r: number, v: number): void {
+export function felsblock(c: Ctx, r: number, v: number): void {
   const rnd = wuerfel(v * 91 + 3);
   bodenSchatten(c, r * 0.3, r * 0.34, r * 1.5, r * 0.8, 0.5, SCHATTEN);
   for (let i = 0; i < 4; i++) {
@@ -97,7 +97,7 @@ export function kaktus(c: Ctx, x: number, y: number, h: number, rnd: () => numbe
 }
 
 /** Gruppe runder Kakteen mit Rippen und Blüte. */
-function kugelkaktus(c: Ctx, x: number, y: number, r: number, rnd: () => number): void {
+export function kugelkaktus(c: Ctx, x: number, y: number, r: number, rnd: () => number): void {
   bodenSchatten(c, x + r * 0.8, y + r * 0.4, r * 2.4, r * 0.8, 0.42, SCHATTEN);
   for (const [dx, dy, q] of [[-r * 1.1, -r * 0.1, 0.72], [r * 1.15, r * 0.1, 0.82], [0, r * 0.25, 1.1]]) {
     const R = r * q, X = x + dx, Y = y + dy - R * 0.5, g = c.createRadialGradient(X - R * 0.35, Y - R * 0.45, 1, X, Y, R * 1.1); g.addColorStop(0, "#B9DC62"); g.addColorStop(0.5, "#6FA534"); g.addColorStop(1, "#33591A");
@@ -109,7 +109,7 @@ function kugelkaktus(c: Ctx, x: number, y: number, r: number, rnd: () => number)
 }
 
 /** Trockener Dornbusch aus vielen dünnen Zweigen. */
-function dornbusch(c: Ctx, x: number, y: number, r: number, rnd: () => number): void {
+export function dornbusch(c: Ctx, x: number, y: number, r: number, rnd: () => number): void {
   bodenSchatten(c, x + r * 0.3, y + 3, r * 1.2, r * 0.4, 0.42, SCHATTEN);
   for (const [n, w, f] of [[24, 3.6, "#4F3214"], [24, 1.8, "#A47A3A"], [16, 1.2, "#DDBB6E"]] as const) for (let i = 0; i < n; i++) {
     const a = -1.5708 + (rnd() - 0.5) * 2.7, l = r * (0.55 + rnd() * 0.5), b = a + (rnd() - 0.5) * 1.1; let X = x + Math.cos(a) * l * 0.55, Y = y + Math.sin(a) * l * 0.55;
@@ -119,7 +119,7 @@ function dornbusch(c: Ctx, x: number, y: number, r: number, rnd: () => number): 
 }
 
 /** Alter Rinderschädel mit Rippenbögen im Sand. */
-function knochen(c: Ctx, x: number, y: number, rnd: () => number): void {
+export function knochen(c: Ctx, x: number, y: number, rnd: () => number): void {
   bodenSchatten(c, x + 10, y + 12, 44, 14, 0.36, SCHATTEN);
   for (let i = 0; i < 4; i++) { const X = x + 26 + i * 11; for (const [w, f] of [[6, "#6B4A2A"], [3.4, "#F1E4C4"]] as const) { c.beginPath(); c.moveTo(X, y + 12); c.quadraticCurveTo(X - 9, y - 12 + i * 2, X + 6, y - 15 + i * 3); c.lineWidth = w; c.strokeStyle = f; c.stroke(); } }
   c.save(); c.translate(x, y); c.rotate(-0.25); zeichen(c, "schaedel", 0, 0, 15); c.restore(); graesBueschel(c, x - 22, y + 14, 16, TROCKEN, rnd, 6);

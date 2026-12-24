@@ -1,5 +1,6 @@
 {
   "id": "M07",
+  "fassung": 2,
   "name": "Tempel der Kabel",
   "thema": "Ruine + Technik",
   "stil": "tempel",
@@ -19,7 +20,7 @@
     "gold": "#F2C14E",
     "stein": "#8D99AE"
   },
-  "herzbaum": [16, 9.6],
+  "herzbaum": [16, 11.2],
   "wege": [
     {
       "id": "w1",
@@ -41,8 +42,9 @@
         [4.4, 8],
         [6.8, 6.2],
         [10, 6.8],
-        [12.6, 9],
-        [16, 9.6]
+        [12.4, 9],
+        [14, 10.8],
+        [16, 11.2]
       ],
       "weichen": [
         {
@@ -72,12 +74,12 @@
       "id": "w3",
       "punkte": [
         [10.6, 15],
-        [11.4, 12.4],
-        [12.6, 9]
+        [11.2, 12.2],
+        [12.4, 9]
       ],
       "muendetIn": {
         "weg": "w1",
-        "bei": 78
+        "bei": 77.85
       }
     }
   ],
@@ -87,7 +89,7 @@
       "id": "h1",
       "typ": "steinkopf",
       "name": "Steinkopf",
-      "position": [26, 11.5],
+      "position": [13, 13],
       "radius": 0.85,
       "preis": 900
     },
@@ -95,7 +97,7 @@
       "id": "h2",
       "typ": "steinkopf",
       "name": "Steinkopf",
-      "position": [13.5, 12.5],
+      "position": [26.5, 11.5],
       "radius": 0.85,
       "preis": 700
     },
@@ -103,7 +105,7 @@
       "id": "h3",
       "typ": "saeule",
       "name": "Umgestürzte Säule",
-      "position": [26, 6.5],
+      "position": [26.5, 6],
       "radius": 0.75,
       "preis": 500
     },
@@ -119,7 +121,7 @@
       "id": "h5",
       "typ": "saeule",
       "name": "Umgestürzte Säule",
-      "position": [11.7, 4.2],
+      "position": [8.7, 7.9],
       "radius": 0.75,
       "preis": 400
     },
@@ -127,7 +129,7 @@
       "id": "h6",
       "typ": "saeule",
       "name": "Umgestürzte Säule",
-      "position": [8.7, 7.9],
+      "position": [19, 12.3],
       "radius": 0.75,
       "preis": 350
     },
@@ -135,7 +137,7 @@
       "id": "h7",
       "typ": "wurzelgeflecht",
       "name": "Wurzelgeflecht",
-      "position": [19, 12.3],
+      "position": [22.4, 4.7],
       "radius": 0.65,
       "preis": 300
     },
@@ -143,7 +145,7 @@
       "id": "h8",
       "typ": "wurzelgeflecht",
       "name": "Wurzelgeflecht",
-      "position": [15.5, 12.2],
+      "position": [7.7, 13],
       "radius": 0.65,
       "preis": 250
     },
@@ -151,7 +153,7 @@
       "id": "h9",
       "typ": "wurzelgeflecht",
       "name": "Wurzelgeflecht",
-      "position": [28.6, 14.6],
+      "position": [30.5, 9.8],
       "radius": 0.65,
       "preis": 250
     },
@@ -159,7 +161,7 @@
       "id": "h10",
       "typ": "wurzelgeflecht",
       "name": "Wurzelgeflecht",
-      "position": [22.4, 4.7],
+      "position": [27, 8.5],
       "radius": 0.65,
       "preis": 200
     }
@@ -167,183 +169,9 @@
   "deko": [
     {
       "typ": "tempel",
-      "position": [16, 6.6],
-      "groesse": 2.6,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [19.6, 9.8],
-      "groesse": 0.93,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [19.6, 5.8],
-      "groesse": 0.84,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [2.3, 6.1],
-      "groesse": 0.87,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [0.8, 14.5],
-      "groesse": 0.99,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [3, 16.9],
-      "groesse": 0.91,
-      "kollision": true
-    },
-    {
-      "typ": "saeulenrest",
-      "position": [4.1, 17.5],
-      "groesse": 0.78,
-      "kollision": true
-    },
-    {
-      "typ": "statue",
-      "position": [27.8, 17],
-      "groesse": 1.03,
-      "kollision": true
-    },
-    {
-      "typ": "statue",
-      "position": [5, 1.6],
-      "groesse": 1.18,
-      "kollision": true
-    },
-    {
-      "typ": "statue",
-      "position": [19.2, 7.8],
-      "groesse": 1.05,
-      "kollision": true
-    },
-    {
-      "typ": "farn",
-      "position": [31.4, 6.6],
-      "groesse": 0.63,
+      "position": [16, 5.7],
+      "groesse": 5,
       "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [12, 1.4],
-      "groesse": 0.55,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [7, 10.6],
-      "groesse": 0.68,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [2.7, 10.5],
-      "groesse": 0.58,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [12.5, 7.4],
-      "groesse": 0.54,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [2.4, 1.8],
-      "groesse": 0.71,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [1.9, 0.6],
-      "groesse": 0.75,
-      "kollision": false
-    },
-    {
-      "typ": "farn",
-      "position": [6, 4.3],
-      "groesse": 0.5,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [17.4, 0.6],
-      "groesse": 0.97,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [29.7, 15.6],
-      "groesse": 1.27,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [8.5, 1],
-      "groesse": 1.1,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [17.6, 13.3],
-      "groesse": 1.03,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [2.6, 9],
-      "groesse": 1.05,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [0.6, 6.3],
-      "groesse": 1.2,
-      "kollision": false
-    },
-    {
-      "typ": "kabel",
-      "position": [1.5, 10.7],
-      "groesse": 1.03,
-      "kollision": false
-    },
-    {
-      "typ": "baum",
-      "position": [28.3, 0.4],
-      "groesse": 1.05,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [9.7, 16.3],
-      "groesse": 1.18,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [29.3, 1.6],
-      "groesse": 1.13,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [21.4, 12.4],
-      "groesse": 1.05,
-      "kollision": true
-    },
-    {
-      "typ": "baum",
-      "position": [14.4, 17.6],
-      "groesse": 1.09,
-      "kollision": true
     }
   ],
   "karteneffekte": [],
@@ -354,15 +182,69 @@
     "instrumente": ["synth-bass", "marimba", "taiko"],
     "stimmung": "geheimnisvoll, treibend"
   },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [12.7, 4],
+        [19.3, 4],
+        [19.3, 7.5],
+        [12.7, 7.5]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, -1],
+        [4, -1],
+        [2.8, 0.8],
+        [1, 1.6],
+        [-1, 1.8]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 12.4],
+        [1, 12.8],
+        [2.2, 14.8],
+        [4, 16.6],
+        [6.4, 17.4],
+        [7, 19],
+        [-1, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [33, 13.4],
+        [30.8, 14],
+        [29.6, 16],
+        [27, 17.2],
+        [26.4, 19],
+        [33, 19]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [28.6, -1],
+        [29.4, 1.4],
+        [31, 3],
+        [33, 3.6],
+        [33, -1]
+      ]
+    }
+  ],
   "sonderplatten": [
     {
       "art": "leuchtplatte",
-      "position": [26.5, 9],
+      "position": [7.5, 4.5],
       "radius": 0.65
     },
     {
       "art": "leuchtplatte",
-      "position": [7.5, 4.5],
+      "position": [11, 5.5],
       "radius": 0.65
     },
     {
@@ -372,17 +254,17 @@
     },
     {
       "art": "leuchtplatte",
-      "position": [10, 13],
-      "radius": 0.65
-    },
-    {
-      "art": "leuchtplatte",
-      "position": [13.5, 6],
-      "radius": 0.65
-    },
-    {
-      "art": "leuchtplatte",
       "position": [4, 5],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [7.5, 10],
+      "radius": 0.65
+    },
+    {
+      "art": "leuchtplatte",
+      "position": [13.5, 8.5],
       "radius": 0.65
     }
   ]

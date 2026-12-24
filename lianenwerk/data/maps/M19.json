@@ -1,5 +1,6 @@
 {
   "id": "M19",
+  "fassung": 2,
   "name": "Sturmklippen-Leuchtturm",
   "thema": "Küste",
   "stil": "klippe",
@@ -170,7 +171,7 @@
       "id": "h2",
       "typ": "felsen",
       "name": "Klippenfels",
-      "position": [25.5, 6.5],
+      "position": [26, 6],
       "radius": 0.85,
       "preis": 1200
     },
@@ -194,7 +195,7 @@
       "id": "h5",
       "typ": "fischernetz",
       "name": "Fischernetz",
-      "position": [12, 6.7],
+      "position": [12.8, 12.7],
       "radius": 0.65,
       "preis": 600
     },
@@ -202,7 +203,7 @@
       "id": "h6",
       "typ": "fischernetz",
       "name": "Fischernetz",
-      "position": [19.9, 1.5],
+      "position": [19.5, 11.9],
       "radius": 0.65,
       "preis": 500
     },
@@ -210,7 +211,7 @@
       "id": "h7",
       "typ": "fass",
       "name": "Treibgutfass",
-      "position": [23, 14.7],
+      "position": [12.1, 2.3],
       "radius": 0.55,
       "preis": 400
     },
@@ -218,7 +219,7 @@
       "id": "h8",
       "typ": "fass",
       "name": "Treibgutfass",
-      "position": [12.8, 12.7],
+      "position": [22.3, 7.8],
       "radius": 0.55,
       "preis": 400
     },
@@ -226,7 +227,7 @@
       "id": "h9",
       "typ": "fass",
       "name": "Treibgutfass",
-      "position": [29.3, 9.5],
+      "position": [9.8, 7.1],
       "radius": 0.55,
       "preis": 350
     },
@@ -234,7 +235,7 @@
       "id": "h10",
       "typ": "fass",
       "name": "Treibgutfass",
-      "position": [19.5, 11.9],
+      "position": [3.7, 2.1],
       "radius": 0.55,
       "preis": 350
     },
@@ -242,7 +243,7 @@
       "id": "h11",
       "typ": "fass",
       "name": "Treibgutfass",
-      "position": [12.1, 2.3],
+      "position": [29, 2.9],
       "radius": 0.55,
       "preis": 300
     }
@@ -255,195 +256,9 @@
       "kollision": true
     },
     {
-      "typ": "gischt",
-      "position": [21, 10],
-      "groesse": 0.69,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [28.1, 11.5],
-      "groesse": 0.84,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [18.2, 17.1],
-      "groesse": 0.89,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [10.6, 16.9],
-      "groesse": 0.61,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [28.7, 12.8],
-      "groesse": 0.86,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [23.7, 16.3],
-      "groesse": 1.06,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [20.1, 15.9],
-      "groesse": 1.1,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [31.5, 12.2],
-      "groesse": 0.93,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [16.3, 16.5],
-      "groesse": 0.85,
-      "kollision": false
-    },
-    {
-      "typ": "gischt",
-      "position": [22, 9.8],
-      "groesse": 1.02,
-      "kollision": false
-    },
-    {
-      "typ": "klippe",
-      "position": [0.6, 11.3],
-      "groesse": 1.42,
-      "kollision": true
-    },
-    {
-      "typ": "klippe",
-      "position": [4.7, 0.6],
-      "groesse": 1.41,
-      "kollision": true
-    },
-    {
-      "typ": "klippe",
-      "position": [23.4, 0.4],
-      "groesse": 1.14,
-      "kollision": true
-    },
-    {
-      "typ": "klippe",
-      "position": [9.6, 7.7],
-      "groesse": 1.14,
-      "kollision": true
-    },
-    {
-      "typ": "klippe",
-      "position": [1.1, 13.4],
-      "groesse": 1.28,
-      "kollision": true
-    },
-    {
-      "typ": "klippe",
-      "position": [18.5, 0.3],
-      "groesse": 1.17,
-      "kollision": true
-    },
-    {
-      "typ": "gras",
-      "position": [2.5, 1.9],
-      "groesse": 0.64,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [5.9, 12.2],
-      "groesse": 0.69,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [17, 6.7],
-      "groesse": 0.54,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [9.8, 15.5],
-      "groesse": 0.57,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [14.9, 15.7],
-      "groesse": 0.6,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [21.4, 7.2],
-      "groesse": 0.69,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [1.3, 8.9],
-      "groesse": 0.75,
-      "kollision": false
-    },
-    {
-      "typ": "gras",
-      "position": [2.8, 14.8],
-      "groesse": 0.75,
-      "kollision": false
-    },
-    {
-      "typ": "moewe",
-      "position": [27.9, 0.8],
-      "groesse": 0.44,
-      "kollision": false
-    },
-    {
-      "typ": "moewe",
-      "position": [6.4, 0.7],
-      "groesse": 0.46,
-      "kollision": false
-    },
-    {
-      "typ": "moewe",
-      "position": [8.9, 10.9],
-      "groesse": 0.46,
-      "kollision": false
-    },
-    {
-      "typ": "moewe",
-      "position": [9.4, 11.5],
-      "groesse": 0.44,
-      "kollision": false
-    },
-    {
-      "typ": "boje",
-      "position": [22.3, 17.1],
-      "groesse": 0.42,
-      "kollision": false
-    },
-    {
-      "typ": "boje",
-      "position": [21.1, 11.1],
-      "groesse": 0.44,
-      "kollision": false
-    },
-    {
-      "typ": "boje",
-      "position": [20.3, 16.6],
-      "groesse": 0.5,
-      "kollision": false
-    },
-    {
-      "typ": "boje",
-      "position": [7.5, 17],
-      "groesse": 0.45,
+      "typ": "wrack",
+      "position": [20.6, 16.8],
+      "groesse": 4,
       "kollision": false
     }
   ],
@@ -468,5 +283,46 @@
     "akkorde": ["Dm", "G", "Bb", "C"],
     "instrumente": ["akkordeon", "pauke", "bass"],
     "stimmung": "seefahrerisch, dramatisch"
-  }
+  },
+  "sperrflaechen": [
+    {
+      "art": "bauwerk",
+      "punkte": [
+        [18.6, 15.9],
+        [22.8, 15.9],
+        [22.8, 18],
+        [18.6, 18]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, -1],
+        [5, -1],
+        [4, 0.8],
+        [1.6, 1.8],
+        [-1, 2]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [-1, 6.4],
+        [0.6, 6.8],
+        [1, 9.6],
+        [0.4, 12],
+        [-1, 12.6]
+      ]
+    },
+    {
+      "art": "dickicht",
+      "punkte": [
+        [7.4, -1],
+        [8.2, 0.8],
+        [10.8, 1.6],
+        [13.2, 0.8],
+        [13.8, -1]
+      ]
+    }
+  ]
 }

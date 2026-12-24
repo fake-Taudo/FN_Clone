@@ -7,6 +7,7 @@ import type { PathRuntime } from "@sim/path";
 import { CELL, INK, WORLD_H, WORLD_W, alpha, ellipse, hash2, inkFill, rrect, shade, type Ctx } from "../art";
 import { glow } from "./decoArt";
 import { pal } from "./look";
+import { LAMPENHOEHE } from "./szene/klippen";
 import { CABLE_H, PATH_W, drawCable, polyRange, portalPairs } from "./paths";
 
 const tmp = [0, 0, 0];
@@ -128,7 +129,7 @@ export class MapFxView {
     const lt = def.karteneffekte.find((e) => e.typ === "leuchtturm");
     if (lt && lt.typ === "leuchtturm") {
       const st = this.state("leuchtturm", mapT)!;
-      const x = lt.position[0] * CELL, y = lt.position[1] * CELL - 1.6 * 0.8 * CELL * 1.6 * 0.62;
+      const x = lt.position[0] * CELL, y = lt.position[1] * CELL - LAMPENHOEHE;
       glow(c, x, y, 40, "#FFE066", 0.55 + 0.2 * Math.sin(now * 3));
       if (st.state === 2) {
         const a = Math.PI + st.k * Math.PI * 2.2;
