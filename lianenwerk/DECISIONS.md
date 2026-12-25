@@ -357,7 +357,7 @@ Außerdem:
   - ein Raum ohne verbundene Spieler verschwindet nach 30 Minuten.
 - Wer die Verbindung verliert, hat 120 Sekunden Zeit, um mit seinem Token zurückzukommen. Danach werden seine Türme herrenlos und der Host kann sie übernehmen.
 - Einladungscodes: 6 Zeichen aus 32 Zeichen ohne I, O, 0 und 1. Der Link `?raum=CODE` wird nach dem Lesen aus der Adresszeile entfernt, damit ein Neuladen nicht erneut beitritt.
-- Render: Der Web Service `lianenwerk-koop` ist in `render.yaml` beschrieben. Anlegen ging nicht, weil das Konto das Limit von 25 Diensten erreicht hat. Fremde Dienste werden nicht gelöscht.
+- Render: Der Web Service `lianenwerk-koop` ist in `render.yaml` beschrieben. Anlegen ging damals nicht, weil das Konto das Limit von 25 Diensten erreicht hatte. Fremde Dienste werden nicht gelöscht. Seit 2026-12-25 läuft er: Free-Instanz in Frankfurt, automatischer Neustart bei jedem Push auf den Live-Branch, damit Spiel und Server dasselbe Protokoll sprechen. Gemessen mit zwei Spielern in Runde 31 (über 200 Ballons auf dem Feld): 1 bis 4 ms je Server-Schritt, rund 125 ms Antwortzeit aus der Testumgebung. Free-Instanzen schlafen nach 15 Minuten ohne Verbindung ein; das Spiel weckt sie und zeigt so lange „Server wird geweckt …“.
 - Wecken: Der Browser ruft `/health` mit `no-cors` auf. Die Antwort wird nicht gelesen, nur die Erreichbarkeit zählt. Dauert es länger als 1,5 Sekunden, erscheint „Server wird geweckt …“ mit Fortschrittsbalken; nach 90 Sekunden kommt eine Fehlermeldung. Solo bleibt davon unberührt.
 
 ## 2026-12-16 · Phase 7: Koop im Spiel

@@ -221,7 +221,7 @@ Grenzen: Weg 45–110 Zellen · bebaubar ≥ 18 % · ≥ 25 getrennte Bauplätze
   - Räume mit Einladungscode und Link, Lobby mit Host-Rechten (Karte, Modus, Beute, Entfernen, Start).
   - Befehle mit laufender Nummer, Wiederverbinden mit Token, Host-Wechsel, Grenzen für Befehle, ungültige Nachrichten und Räume.
   - Namensfilter mit Blockliste, `/health`, `render.yaml`.
-  - Der Render-Dienst konnte noch nicht angelegt werden: Das Konto hat das Limit von 25 Diensten erreicht.
+  - Der Render-Dienst konnte noch nicht angelegt werden: Das Konto hat das Limit von 25 Diensten erreicht. (Nachgeholt am 2026-12-25: `lianenwerk-koop` läuft.)
 - 2026-12-16: Koop im Spiel (Phase 7d):
   - Einstieg „Zusammen spielen“ mit Raum erstellen und beitreten; Code-Feld mit Einfügen; „Server wird geweckt …“ mit Ranka und Fortschrittsbalken.
   - Lobby mit vier Plätzen (Farbe und Form), Bereit-Haken, Ping, Code kopieren, Link teilen, Einstellungen für den Host.

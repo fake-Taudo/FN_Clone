@@ -110,6 +110,8 @@ Render → **New → Static Site** → Repository verbinden, dann:
 
 ### 2. Koop-Server (Web Service)
 
+Läuft seit 2026-12-25 als `lianenwerk-koop` (Free, Frankfurt) unter `wss://lianenwerk-koop.onrender.com/ws`, baut vom Branch `claude/keen-davinci-svrfqe`. Diese Adresse ist im Spiel voreingestellt. Jeder Push, der den Ordner `lianenwerk` ändert, startet den Server neu und beendet laufende Partien. So legt man ihn neu an:
+
 Am einfachsten als Blueprint: Render → **New → Blueprint** → dieses Repository, Blueprint-Pfad `lianenwerk/render.yaml`. Von Hand:
 
 | Einstellung | Wert |

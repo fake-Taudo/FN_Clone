@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-25T12:59:47.531Z",
+  "aktualisiert": "2026-12-25T16:29:44.151Z",
   "phasen": [
     {
       "id": 1,
@@ -610,7 +610,7 @@
     {
       "text": "Koop für bis zu 4 Spieler per Einladungscode",
       "erledigt": true,
-      "hinweis": "Lokal getestet: vier Spieler im Mehrclient-Test, zwei Browser im UI-Test. Online fehlt noch der Koop-Server, weil das Render-Konto keinen freien Dienstplatz hat (Anleitung im README)."
+      "hinweis": "Online über lianenwerk-koop auf Render, geprüft mit zwei Browsern auf der Live-Seite. Vier Spieler bisher nur im Mehrclient-Test."
     },
     {
       "text": "Touch und Maus/Tastatur, Querformat, Barrierefreiheit",
@@ -844,6 +844,10 @@
       "zeit": "2026-12-25T12:59:47.531Z",
       "text": "Kartenwahl wie in den Vorlagen, 17 Spielarten mit eigenen Regeln, Karten nach Siegen, Affengeld und Heldenkauf",
       "commit": "e720ca8"
+    },
+    {
+      "zeit": "2026-12-25T16:29:44.151Z",
+      "text": "Koop-Server läuft online: Räume per Einladungscode auf der Live-Seite"
     }
   ]
 }
