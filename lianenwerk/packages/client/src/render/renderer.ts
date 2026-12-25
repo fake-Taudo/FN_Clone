@@ -254,7 +254,7 @@ export class Renderer {
     s.left = flaeche.left + "px"; s.top = flaeche.top + "px"; s.width = flaeche.width + "px"; s.height = flaeche.height + "px";
     const ox = rect.left - flaeche.left, oy = rect.top - flaeche.top;
     // Gemalte Szenen: Das feste Bild füllt die ganze Fläche, die bewegte Ebene ragt ein Stück über das Feld hinaus.
-    const u = UEBERSTAND * this.ppu, ganz = (v: number) => Math.floor(Math.max(0, Math.min(v, u)) * dpr) / dpr;
+    const u = UEBERSTAND * this.ppu, ganz = (v: number) => Math.floor(Math.min(v, u) * dpr) / dpr; // negativ: Das herangeholte Feld ragt dort aus der Fläche
     const l = ganz(ox), o = ganz(oy), r = ganz(flaeche.width - ox - rect.width), un = ganz(flaeche.height - oy - rect.height);
     this.mx = l * dpr; this.my = o * dpr;
     this.main.dataset.feld = [l, o, rect.width, rect.height].join(" "); // Lage des Spielfelds auf der Ebene (für die Prüfwerkzeuge)
@@ -328,6 +328,12 @@ export class Renderer {
       }
     }
     if (removed.length) this.treeSprites = this.treeSprites.filter((t) => !t.id || !removed.includes(t.id));
+  }
+
+  /** Sichtbarer Teil des Spielfelds in Zellen (herangeholt fällt ringsum ein Streifen weg). */
+  get sichtfeld(): { x0: number; y0: number; x1: number; y1: number } {
+    const s = this.sicht;
+    return { x0: Math.max(0, s.x0) / CELL, y0: Math.max(0, s.y0) / CELL, x1: Math.min(WORLD_W, s.x1) / CELL, y1: Math.min(WORLD_H, s.y1) / CELL };
   }
 
   /** Kamera (Teil 4, 6.3): hebt das Feld um `px` an, damit das Sheet den gewählten Turm nicht verdeckt. */
@@ -1202,8 +1208,8 @@ export class Renderer {
     const tw = c.measureText(label).width;
     const w = tw + fs * 1.9;
     let lx = x - w / 2;
-    lx = Math.max(6, Math.min(WORLD_W - w - 6, lx));
-    const ly = Math.max(6, by - 40 - fs * 1.7);
+    lx = Math.max(this.sicht.x0 + 6, Math.min(this.sicht.x1 - w - 6, lx));
+    const ly = Math.max(Math.max(0, this.sicht.y0) + 6, by - 40 - fs * 1.7);
     rrect(c, lx, ly, w, fs * 1.6, fs * 0.5);
     c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
     drawShape(c, m.form, lx + fs * 0.7, ly + fs * 0.8, fs * 0.3, m.farbe);
@@ -1338,8 +1344,9 @@ export class Renderer {
       c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
       const w = c.measureText(g.reason).width + fs * 1.2;
       let bx = g.x * CELL - w / 2, by = g.y * CELL - r - fs * 4.2;
-      bx = Math.max(6, Math.min(WORLD_W - w - 6, bx));
-      by = Math.max(6, Math.min(WORLD_H - fs * 2 - 6, by));
+      const S = this.sichtfeld;
+      bx = Math.max(S.x0 * CELL + 6, Math.min(S.x1 * CELL - w - 6, bx));
+      by = Math.max(S.y0 * CELL + 6, Math.min(S.y1 * CELL - fs * 2 - 6, by));
       rrect(c, bx, by, w, fs * 1.9, fs * 0.6);
       c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
       c.fillStyle = "#C03A3C"; c.textAlign = "center"; c.textBaseline = "middle";

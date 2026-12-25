@@ -11,13 +11,10 @@
 .bb-tab.gruppe.on { background: none; box-shadow: none; } .bb-tab.gruppe.on img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #FFE27A); transform: scale(1.06); } .bb-tab.gruppe:not(.on) img { opacity: .86; }
 .bb-tab.gruppe span, .bb-tab.gruppe.on span { display: none; } .bb-tabs { align-items: center; justify-content: space-between; }
 .dock .bb-tabs { gap: 10px; } .dock .bb-tab.gruppe { width: auto; gap: 4px; padding-right: 6px; } .dock .bb-tab.gruppe span { display: inline; font: 400 18px/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; } .dock .bb-tab.gruppe.on span { color: #FFE27A; }
-/* Seitenleiste: „Alle“ steht oben neben dem Namensschild, darunter passen alle vier Gruppen nebeneinander */
-:is(.lay-L, .lay-D) .bb-kopf { grid-template-columns: repeat(4, minmax(48px, 1fr)); gap: 6px 2px; align-items: center; justify-items: center; } :is(.lay-L, .lay-D) .bb-tabs { display: contents; }
-:is(.lay-L, .lay-D) .bb-schild { grid-column: 1 / 4; justify-self: stretch; min-height: 48px; margin-right: 6px; padding: 2px 4px; font-size: 17px; line-height: 1.05; white-space: normal; } :is(.lay-L, .lay-D) .bb-tab:not(.gruppe) { grid-row: 1; grid-column: 4; width: 48px; padding: 0; justify-content: center; } :is(.lay-L, .lay-D) .bb-tab:not(.gruppe) span { display: none; }
-/* Handy quer: Der vierte Knopf schaut hervor, damit man das Wischen sieht */
-.lay-K .bb-tabs { gap: 0; } .lay-K .bb-tab { width: 48px; } .lay-K .bb-tab.gruppe { height: 48px; } .lay-K .bb-tab.gruppe img { width: 48px; height: 48px; } .lay-K .bb-tab:not(.gruppe) { padding: 0 6px; margin-right: 2px; } .lay-K .bb-tab:first-child span { display: none; }
+/* Seitenleiste: keine Reiter, die Farbe der Kachel zeigt die Gruppe */
+.game:not(.dock) .bb-tabs { display: none; }
 /* Hochformat: Die Namen stehen an den Gruppen, das Schild darüber entfällt */
-.dock .bb-kopf { grid-template-columns: minmax(0, 1fr); } .dock .bb-schild { display: none; } .dock .bb-tabs { justify-content: space-between; }
+.dock .bb-kopf { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .dock .bb-upgrades { padding: 0 18px; } .dock .bb-schild { display: none; } .dock .bb-tabs { justify-content: space-between; }
 
 /* Werkbuch: Überschrift je Gruppe, Kacheln in Gruppenfarbe */
 .wb-gruppe { grid-column: 1 / -1; display: flex; align-items: center; gap: .4rem; padding-top: .35rem; } .wb-gruppe img { width: 2.6rem; height: 2.6rem; display: block; } .wb-gruppe b { font: 400 max(17px, 1.1rem)/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }

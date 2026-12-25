@@ -27,35 +27,22 @@
 .tf-balken { grid-column: 1 / -1; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(40,18,4,.6); border: 2px solid var(--c-outline); } .tf-balken i { display: block; height: 100%; background: linear-gradient(#FFE27A, #F0A91E); transform-origin: left; transition: transform .3s; }
 .tf-sack[aria-disabled="true"] { opacity: .6; }
 
-/* Rundenband: Rinde-Schild in Blattform (zwei runde, zwei spitze Ecken) */
-.hud-mitte { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
-.hud-mitte > * { pointer-events: auto; }
+/* Rechts oben: Runde als freie Schrift, daneben Menü und Info, darunter die Vorschau */
+.hud-tr { position: absolute; right: 12px; top: calc(var(--sat) + 10px); display: flex; flex-direction: column; align-items: flex-end; gap: 9px; z-index: 2; pointer-events: none; } .hud-tr > * > * { pointer-events: auto; }
+.hud-band { display: flex; align-items: center; gap: 10px; }
+.hud-band > .round-btn { flex: none; width: var(--tap); height: var(--tap); }
+.rundenband { position: relative; display: grid; justify-items: end; gap: 1px; color: #fff; white-space: nowrap; }
+.rb-wort { display: flex; align-items: center; gap: 4px; line-height: 1; } .rb-ic { display: none; } .rb-ic .ic { display: block; width: 22px; height: 22px; } :is(.ist-boss, .ist-waechter) .rb-ic { display: block; }
+.rb-text { display: flex; align-items: baseline; line-height: 1; font-variant-numeric: tabular-nums; }
+.rb-balken { position: relative; justify-self: stretch; min-width: 66px; height: 9px; margin-top: 2px; border: 2px solid var(--c-outline); border-radius: 999px; background: rgba(40,18,4,.6); overflow: hidden; }
+.rb-balken i { position: absolute; inset: 0; background: linear-gradient(#B9F27A, var(--c-leaf)); transform: scaleX(0); transform-origin: left center; transition: transform .15s linear; } .ruhig .rb-balken i { transition: none; }
+/* Mitteilungen stehen mittig unter der Anzeige; ein offenes Seitenpanel lässt ihnen den freien Teil des Feldes */
+.hud-mitte { position: absolute; left: 0; right: 0; margin-inline: auto; top: calc(var(--sat) + 72px); display: flex; flex-direction: column; align-items: center; gap: 7px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+.hud-mitte > * { pointer-events: auto; } .hud-mitte > .meldungen { pointer-events: none; }
+.panel-links :is(.hud-tl, .hud-mitte) { left: calc(var(--panel-w) + var(--sal) + 18px); } .panel-rechts :is(.hud-tr, .hud-mitte) { right: calc(var(--panel-w) + 16px); }
+:is(.panel-links, .panel-rechts) .hud-mitte { width: min(560px, calc(100% - var(--panel-w) - var(--sal) - 36px)); }
 /* Beim Platzieren machen Hinweise und auf dem Handy auch die Vorschau dem Geist Platz */
 .setzt .ranka-say, .setzt .hint-card { display: none; } .lay-K.setzt .chip-wrap { opacity: 0; pointer-events: none; } .setzt .toast { pointer-events: none !important; }
-/* Offenes Seitenpanel: Rundenband, Vorschau und Meldungen rücken in den freien Teil des Feldes */
-.game { --feldbreite: calc(100vw - var(--flaeche-r, 0px)); --frei: calc(var(--feldbreite) - var(--panel-w, 0px) - 24px); --schub: max(0px, calc(var(--panel-w, 0px) + 172px - var(--feldbreite) / 2)); }
-.hud-mitte { transition: margin-left .2s ease-out; }
-.panel-rechts .hud-mitte { margin-left: calc(-1 * var(--schub)); } .panel-links .hud-mitte { margin-left: var(--schub); }
-.panel-rechts .hud-mitte > *, .panel-links .hud-mitte > * { max-width: calc(var(--frei) - 12px); }
-/* Breite Teile (Ranka, Hinweise, Meldungen) sitzen mittig im freien Streifen, damit das Panel sie nicht anschneidet */
-.game { --versatz: calc(var(--feldbreite) / 2 - var(--schub) - var(--frei) / 2 - 6px); }
-.hud-mitte > .ranka-say, .hud-mitte > .hint-card, .hud-mitte > .meldungen, .hud-mitte > .boss-bar { position: relative; }
-.panel-rechts:not(.lay-K) .hud-mitte > :is(.ranka-say, .hint-card, .meldungen, .boss-bar) { left: calc(-1 * var(--versatz)); }
-.panel-links:not(.lay-K) .hud-mitte > :is(.ranka-say, .hint-card, .meldungen, .boss-bar) { left: var(--versatz); }
-.hud-band { position: relative; display: flex; align-items: center; }
-.rundenband { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 4px 22px 14px 16px; color: #fff; background: linear-gradient(var(--c-bark-hell), var(--c-bark) 45%, var(--c-bark-2)); border: var(--linie); border-radius: 30px 10px 30px 10px; box-shadow: var(--schatten), inset 0 2px 0 rgba(255,255,255,.28); overflow: hidden; white-space: nowrap; }
-.rb-ic .ic { width: 30px; height: 30px; }
-.rb-text { display: flex; align-items: baseline; gap: 6px; text-shadow: var(--kontur); font-weight: 700; }
-.rb-wort { font-size: var(--t-l); } .rb-von { font-size: var(--t-l); }
-.rundenband .num { font-size: max(28px, 1.75rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.rb-balken { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: rgba(0,0,0,.45); border-top: 2px solid var(--c-outline); overflow: hidden; }
-.rb-balken i { position: absolute; inset: 0; background: linear-gradient(#B9F27A, var(--c-leaf)); transform: scaleX(0); transform-origin: left center; transition: transform .15s linear; } .ruhig .rb-balken i { transition: none; }
-.rundenband.ist-waechter { background: linear-gradient(#FFD65C, #E09A00 60%, #A86E00); }
-.rundenband.ist-boss { background: linear-gradient(#FF7B73, #D92C22 60%, #97170F); }
-.ist-waechter .rb-balken i, .ist-boss .rb-balken i { background: linear-gradient(#FFF6D8, #FFE28A); }
-.hud-band > .round-btn { position: absolute; top: 50%; margin-top: calc(var(--tap) / -2); width: var(--tap); height: var(--tap); }
-.hud-band > .menue-btn { left: calc(100% + 10px); }
-.hud-band > .info-btn { left: calc(100% + 18px + var(--tap)); }
 
 /* Rundenvorschau: beschriftete Pille, aufklappbar */
 .chip-wrap { position: relative; }
@@ -68,9 +55,9 @@
 .chip.warn { background: #FFD9D6; }
 .vs-pfeil { width: 0; height: 0; border: 7px solid transparent; border-top: 9px solid currentColor; border-bottom: 0; margin-left: 2px; transition: transform .15s; }
 .chips[aria-expanded="true"] .vs-pfeil { transform: rotate(180deg); }
-.chip-list { position: absolute; left: 50%; top: calc(100% + 8px); width: max-content; min-width: 250px; max-width: min(360px, 86vw); max-height: min(56vh, 420px); overflow: auto; padding: 10px 14px 12px; transform: translateX(-50%); z-index: 5; display: none; touch-action: pan-y; }
+.chip-list { position: absolute; right: 0; top: calc(100% + 8px); width: max-content; min-width: 250px; max-width: min(360px, 86vw); max-height: min(56vh, 420px); overflow: auto; padding: 10px 14px 12px; z-index: 5; display: none; touch-action: pan-y; }
 .chip-list.open { display: grid; gap: 4px; animation: liste .18s ease-out; }
-@keyframes liste { from { opacity: 0; transform: translate(-50%, -8px); } }
+@keyframes liste { from { opacity: 0; transform: translateY(-8px); } }
 .cl-head { font-weight: 700; font-size: var(--t-m); margin-bottom: 2px; }
 .cl-row { display: flex; align-items: center; gap: 9px; font-size: var(--t-m); }
 .cl-row img { width: 30px; height: 30px; } .cl-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -220,18 +207,14 @@
 .dock .start-gruppe { flex: 0 0 auto; margin-left: auto; } .dock .go-btn { width: 190px; }
 
 /* ---------- Handy quer ---------- */
-.lay-K .hud-pillen { flex-direction: column; gap: 7px; }
-.lay-K .hud-tl { top: calc(var(--sat) + 7px); left: calc(var(--sal) + 8px); }
-.lay-K .pill { min-height: 40px; padding: 1px 12px 1px 5px; } .lay-K .pill .ic { width: 28px; height: 28px; }
-.lay-K .hud-mitte { top: calc(var(--sat) + 5px); gap: 5px; width: min(430px, calc(100% - 270px)); }
-.lay-K .rundenband { min-height: 48px; padding: 1px 16px 10px 12px; } .lay-K .rb-ic { display: none; } .lay-K .rb-balken { height: 8px; } .lay-K .rundenband .num { font-size: 24px; }
-.lay-K .rb-wort, .lay-K .rb-von { font-size: 16px; }
+.lay-K .hud-pillen { gap: 12px; }
+.lay-K .hud-tl { top: calc(var(--sat) + 7px); } .lay-K:not(.panel-links) .hud-tl { left: calc(var(--sal) + 8px); } .lay-K .hud-tr { top: calc(var(--sat) + 5px); gap: 5px; } .lay-K:not(.panel-rechts) .hud-tr { right: 8px; } .lay-K .hud-band { gap: 7px; }
+.lay-K .hud-mitte { top: calc(var(--sat) + 56px); gap: 5px; width: min(430px, calc(100% - 40px)); }
 .lay-K .chips { min-height: 48px; padding: 1px 10px 1px 5px; }
 .lay-K .vs-ballon, .lay-K .chip { width: 26px; height: 26px; } .lay-K .chip .ic { width: 19px; height: 19px; }
 .lay-K .buildbar { gap: 5px; padding-top: calc(var(--sat) + 5px); padding-bottom: calc(var(--sab) + 7px); }
-.lay-K .bb-schild { display: none; }
 .lay-K .bb-list { gap: 11px 8px; padding: 8px 10px 10px; } .lay-K .bb-item, .lay-K .bb-locked, .lay-K .bb-mehr { min-height: 88px; } .lay-K .bb-item canvas, .lay-K .bb-locked canvas { width: 62px; }
-.lay-K .go-btn { min-height: 52px; } .lay-K .auto-btn { min-height: 52px; min-width: 54px; } .lay-K .go-label { font-size: 22px; } .lay-K .go-btn .go-ic .ic { width: 24px; height: 24px; }
+.lay-K .go-btn { min-height: 52px; } .lay-K .auto-btn { min-height: 52px; } .lay-K .go-label { font-size: 22px; } .lay-K .go-btn .go-ic .ic { width: 24px; height: 24px; }
 .lay-K .abil { width: 56px; height: 56px; } .lay-K .abil-bar { bottom: calc(var(--sab) + 6px); }
 .lay-K .hint-card { padding: 7px 10px; grid-template-columns: auto 1fr auto; } .lay-K .hint-card .hc-face, .lay-K .rs-face { width: 40px; height: 40px; } .lay-K .hint-card .hc-body p, .lay-K .rs-bubble p { font-size: 15px; }
 
@@ -306,9 +289,6 @@
 /* Handy quer: Panel nutzt die volle Höhe und scrollt; Anzeige rückt daneben, die Vorschau macht so lange Platz */
 .lay-K.panel-offen .chip-wrap, .lay-K.panel-offen .ranka-say, .lay-K.panel-offen .hint-card { display: none; }
 .lay-K.panel-offen .info-btn { display: none; }
-.lay-K.panel-links .hud-tl { left: calc(var(--panel-w) + var(--sal) + 14px); }
-.lay-K.panel-offen .hud-mitte { width: 200px; margin-left: 0; transform: none; align-items: flex-start; left: calc(var(--sal) + 152px); } .lay-K.panel-links .hud-mitte { left: calc(var(--panel-w) + var(--sal) + 158px); }
-.lay-K.panel-offen .rundenband { padding: 1px 12px 10px 10px; } .lay-K.panel-offen .hud-band > .menue-btn { left: calc(100% + 5px); }
 .lay-K .tpanel { top: calc(var(--sat) + 4px); bottom: calc(var(--sab) + 4px); } .lay-K .tp-body { padding: 5px 7px 8px; gap: 6px; } .lay-K .tp-karte { flex: none !important; height: 116px; min-height: 0; } .lay-K .tp-head h2 { font-size: 20px; } .lay-K .tp-path { min-height: 100px; }
 
 /* Bottom-Sheet (Hochformat): zwei Spalten, über der letzten Dock-Zeile (Fähigkeiten und Start bleiben sichtbar) */

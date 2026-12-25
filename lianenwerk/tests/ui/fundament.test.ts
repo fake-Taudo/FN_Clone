@@ -6,7 +6,7 @@ import { leistenAnsicht, VORFREUDE } from "../../packages/client/src/ui/buildBar
 import { GRUPPEN, nachGruppen } from "../../packages/client/src/ui/gruppen";
 import { nochUebrig } from "../../packages/client/src/ui/hud";
 import { ICON_NAMES } from "../../packages/client/src/ui/icons";
-import { kameraHub, layoutKlasse, teileAuf } from "../../packages/client/src/ui/layout";
+import { kameraHub, kartenKern, layoutKlasse, teileAuf } from "../../packages/client/src/ui/layout";
 import { sperrGrund } from "../../packages/client/src/ui/towerPanel";
 import { TEXTS } from "../../packages/sim/src/texts";
 import { content } from "../helpers";
@@ -34,6 +34,31 @@ describe("Bildschirmklassen (6.1)", () => {
     expect(a.feld.top + a.feld.height).toBeLessThanOrEqual(a.flaeche.height + 0.01);
     if (a.dock) { expect(a.leiste).toBeLessThanOrEqual(h * 0.4 + 1); expect(a.flaeche.height + a.leiste).toBeCloseTo(h, 0); expect(a.sheet).toBeLessThanOrEqual(h * 0.52 + 1); }
     else expect(a.flaeche.width + a.leiste).toBeCloseTo(w, 0);
+  });
+  it.each(VIEWPORTS.filter((v) => v[4] !== "hoch"))("%s: Karte herangeholt, alle Wege, Herzbäume und Hindernisse bleiben sichtbar", (_n, w, h, hover) => {
+    const ganz = teileAuf(w, h, hover);
+    for (const m of content.maps) {
+      const a = teileAuf(w, h, hover, "auto", { t: 0, r: 0, b: 0, l: 0 }, kartenKern(m)), z = a.feld.width / 32;
+      expect(a.feld.width / a.feld.height).toBeCloseTo(16 / 9, 5);
+      expect(a.feld.width / ganz.feld.width, m.id).toBeGreaterThan(1.02);
+      const da = (x: number, y: number, r: number) => {
+        const [px, py] = [a.feld.left + x * z, a.feld.top + y * z];
+        expect(px - r * z, `${m.id} ${x}/${y}`).toBeGreaterThanOrEqual(-1); expect(px + r * z, `${m.id} ${x}/${y}`).toBeLessThanOrEqual(a.flaeche.width + 1);
+        expect(py - r * z, `${m.id} ${x}/${y}`).toBeGreaterThanOrEqual(-1); expect(py + r * z, `${m.id} ${x}/${y}`).toBeLessThanOrEqual(a.flaeche.height + 1);
+      };
+      da(m.herzbaum[0], m.herzbaum[1], 0.8);
+      for (const o of m.hindernisse) da(o.position[0], o.position[1], o.radius);
+      // Kurven: jeder Punkt, an dem der Weg nicht geradewegs aus dem Bild läuft (die ersten zwei Zellen hinter einem Tor am Rand zählen nicht)
+      for (const weg of m.wege) weg.punkte.forEach(([x, y], i, p) => { if (Math.min(x, y, 32 - x, 18 - y) < 2 && [p[0], p[p.length - 1]].some(([gx, gy]) => (gx < 0 || gy < 0 || gx > 32 || gy > 18) && Math.hypot(gx - x, gy - y) < 3.4)) return; const v = p[i - 1], n = p[i + 1]; if (v && n && x > 0 && x < 32 && y > 0 && y < 18 && Math.abs((n[0] - x) * (y - v[1]) - (n[1] - y) * (x - v[0])) > 0.02) da(x, y, 0.7); });
+    }
+  });
+  it("Türme am Kartenrand holen den Rand zurück ins Bild", () => {
+    const m = content.maps[0], k = kartenKern(m, [{ x: 0.9, y: 0.9, r: 0.8 }]);
+    expect(k.x0).toBeLessThanOrEqual(0.11); expect(k.y0).toBeLessThanOrEqual(0.11);
+    expect(kartenKern(m).x0).toBeGreaterThan(1);
+  });
+  it("Leiste nimmt im Querformat höchstens ein Sechstel der Breite", () => {
+    for (const [, w, h, hover, kl] of VIEWPORTS) if (kl !== "hoch" && kl !== "P") expect(teileAuf(w, h, hover).leiste / w).toBeLessThan(0.17);
   });
   it("Kamera hebt nur, wenn das Sheet den Turm verdeckt", () => {
     expect(kameraHub(300, 500, 18, 400)).toBe(0);

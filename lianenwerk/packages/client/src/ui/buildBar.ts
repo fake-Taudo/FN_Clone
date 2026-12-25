@@ -1,4 +1,5 @@
-// Bauleiste bzw. Dock (Teil 4, 7.4): Namensschild, „Alle“ und die vier Affengruppen, Turm-Kacheln, unten die Start-Gruppe.
+// Bauleiste bzw. Dock (Teil 4, 7.4): Upgrades-Knopf, Namensschild, Turm-Kacheln nach Gruppen, unten die Start-Gruppe.
+// Die schmale Leiste rechts zeigt alle Affen untereinander, die Farbe der Kachel verrät die Gruppe; nur das Dock hat Reiter je Gruppe.
 // Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Werkbuch).
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
@@ -26,6 +27,8 @@ export interface BuildActions {
   locked?(def: TowerDef, level: number): void;
   /** „+N weitere“: Werkbuch bei den Türmen öffnen. */
   mehr?(): void;
+  /** „Upgrades“: den Upgrade-Baum öffnen. */
+  upgrades?(): void;
   /** Kachel wurde angesehen: „Neu“ darf verschwinden. */
   gesehen?(id: string): void;
 }
@@ -64,8 +67,14 @@ export class BuildBar {
   private blase = new Blase("bb-tip");
   private lastKerne = -1;
   private cats: Gruppe[];
+  private imDock = false;
   /** Dock (Hochformat): Kacheln in zwei Reihen, seitlich scrollend; die Kurzinfo steht dann über der Kachel. */
-  dock = false;
+  get dock(): boolean { return this.imDock; }
+  set dock(an: boolean) {
+    if (an === this.imDock) return;
+    this.imDock = an;
+    if (!an && this.cat !== null) this.setCategory(null); // Die Leiste hat keine Reiter, also auch keinen Filter
+  }
   active: string | null = null;
   /** Eigene Türme je Art, nur für Türme mit Höchstzahl (Plantage: „2 / 3“). */
   private counts = new Map<string, number>();
@@ -79,7 +88,7 @@ export class BuildBar {
     this.list = h("div", { class: "bb-list", attrs: { "data-scroll": "" } });
     this.fuss = h("div", { class: "bb-fuss" });
     this.abbruch = h("div", { class: "bb-abbruch", attrs: { hidden: "" } }, h("span", { html: icon("schliessen") }), h("b", { text: T.abbrechen }));
-    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": T.leiste } }, h("div", { class: "bb-kopf" }, this.schild, this.tabs), this.list, this.fuss, this.abbruch);
+    this.el = h("aside", { class: "buildbar", attrs: { "aria-label": T.leiste } }, h("div", { class: "bb-kopf" }, act.upgrades ? button("bb-upgrades", `<span>${T.upgrades}</span>`, () => act.upgrades!(), T.upgradesAria) : null, this.schild, this.tabs), this.list, this.fuss, this.abbruch);
     // Mausrad scrollt das Dock seitlich
     this.list.addEventListener("wheel", (e) => { if (this.dock && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     this.tabs.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });

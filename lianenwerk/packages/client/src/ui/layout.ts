@@ -1,5 +1,7 @@
 // Bildschirmklassen und Aufteilung der Partie (Teil 4, Kapitel 6). Reine Rechnung ohne DOM, damit sie testbar bleibt;
 // `LayoutWaechter` beobachtet das Fenster per ResizeObserver und meldet jede Änderung ohne Neuladen.
+import { FIELD_H, FIELD_W } from "@sim/map";
+import type { MapDef } from "@sim/types";
 
 /** L Querformat · D Desktop · K Handy quer · P Tablet hoch · hoch: Handy hoch (nur Hinweis „Bitte Gerät drehen“). */
 export type LayoutKlasse = "L" | "D" | "K" | "P" | "hoch";
@@ -15,7 +17,7 @@ export interface Aufteilung {
   dock: boolean;
   /** Fläche des Feldes mit weitergezeichneter Landschaft: alles außer Leiste oder Dock. */
   flaeche: Rechteck;
-  /** Das Spielfeld selbst, immer 16:9 und nie beschnitten. */
+  /** Das Spielfeld selbst, immer 16:9. Herangeholt ragt es über die Fläche hinaus; der Kern der Karte bleibt immer sichtbar. */
   feld: Rechteck;
   /** Leiste (Breite) bzw. Dock (Höhe) einschließlich Sicherheitsrand. */
   leiste: number;
@@ -26,6 +28,38 @@ export interface Aufteilung {
 }
 
 const FELD = 16 / 9;
+
+/** Ausschnitt des Feldes in Zellen, der immer sichtbar bleibt. */
+export interface Kern { x0: number; y0: number; x1: number; y1: number }
+export const GANZES_FELD: Kern = { x0: 0, y0: 0, x1: FIELD_W, y1: FIELD_H };
+/** So weit darf die Karte herangeholt werden: Der Kern ist mindestens so groß (Zellen). */
+const KERN_W = 28.8, KERN_H = 16;
+
+/** Kern einer Karte: alle Wege, der Herzbaum und die Hindernisse; dazu bereits gebaute Türme (alte Spielstände, Mitspieler). */
+export function kartenKern(def: Pick<MapDef, "wege" | "herzbaum" | "hindernisse">, tuerme: Iterable<{ x: number; y: number; r: number }> = []): Kern {
+  const k = { x0: FIELD_W / 2, y0: FIELD_H / 2, x1: FIELD_W / 2, y1: FIELD_H / 2 };
+  const nimm = (x: number, y: number, l: number, o = l, r = l, u = l) => {
+    if (x < 0 || y < 0 || x > FIELD_W || y > FIELD_H) return; // Tore liegen außerhalb, der Weg läuft einfach aus dem Bild
+    k.x0 = Math.min(k.x0, x - l); k.x1 = Math.max(k.x1, x + r); k.y0 = Math.min(k.y0, y - o); k.y1 = Math.max(k.y1, y + u);
+  };
+  for (const w of def.wege) w.punkte.forEach(([x, y], i, p) => {
+    // Läuft der Weg hier geradewegs zum Rand hinaus, darf dieses Stück beschnitten werden
+    const quer = [p[i - 1], p[i + 1]].some((q) => q && Math.abs(q[1] - y) > 0.6 * Math.abs(q[0] - x)), laengs = [p[i - 1], p[i + 1]].some((q) => q && Math.abs(q[0] - x) > 0.6 * Math.abs(q[1] - y));
+    nimm(quer ? x : FIELD_W / 2, laengs ? y : FIELD_H / 2, 0.85);
+  });
+  nimm(def.herzbaum[0], def.herzbaum[1], 1.4, 2.2, 1.4, 0.8);
+  for (const h of def.hindernisse) nimm(h.position[0], h.position[1], h.radius);
+  for (const t of tuerme) nimm(t.x, t.y, t.r);
+  // Auf die Mindestgröße aufziehen, möglichst mittig, und im Feld halten
+  const achse = (a: number, b: number, min: number, max: number): [number, number] => {
+    a = Math.max(0, a); b = Math.min(max, b);
+    if (b - a >= min) return [a, b];
+    const s = Math.max(Math.max(0, b - min), Math.min(Math.min(a, max - min), (max - min) / 2));
+    return [s, s + min];
+  };
+  const [x0, x1] = achse(k.x0, k.x1, KERN_W, FIELD_W), [y0, y1] = achse(k.y0, k.y1, KERN_H, FIELD_H);
+  return { x0, y0, x1, y1 };
+}
 const clamp = (min: number, v: number, max: number) => Math.max(min, Math.min(max, v));
 
 /** Klasse nach 6.1. Fenster zwischen den Klassen (z. B. 700 × 600) bekommen die näher liegende. */
@@ -38,10 +72,10 @@ export function layoutKlasse(w: number, h: number, hover: boolean, wahl: LayoutW
 }
 
 /**
- * Teilt das Fenster auf. Reicht der Platz, liegt das Feld unter Pillen und Rundenband und über den Fähigkeiten,
- * sodass nichts das Feld verdeckt; sonst schwebt die Anzeige über dem Feld.
+ * Teilt das Fenster auf. Die Karte wird so weit herangeholt, wie ihr Kern noch ganz auf die Fläche passt; ringsum fällt dann
+ * höchstens ein schmaler Streifen weg. Bleibt Höhe übrig, liegt das Feld unter der Anzeige und über den Fähigkeiten.
  */
-export function teileAuf(w: number, h: number, hover: boolean, wahl: LayoutWahl = "auto", rand: Rand = { t: 0, r: 0, b: 0, l: 0 }): Aufteilung {
+export function teileAuf(w: number, h: number, hover: boolean, wahl: LayoutWahl = "auto", rand: Rand = { t: 0, r: 0, b: 0, l: 0 }, kern: Kern = GANZES_FELD): Aufteilung {
   const klasse = layoutKlasse(w, h, hover, wahl);
   const dock = klasse === "P";
   let leiste: number, flaeche: Rechteck;
@@ -50,18 +84,22 @@ export function teileAuf(w: number, h: number, hover: boolean, wahl: LayoutWahl 
     leiste = Math.round(clamp(Math.min(260, h * 0.4), h - w / FELD - rand.t, h * 0.4));
     flaeche = { left: 0, top: 0, width: w, height: h - leiste };
   } else {
-    leiste = Math.round((klasse === "K" ? clamp(180, w * 0.22, 220) : clamp(220, w * 0.22, 320)) + rand.r);
+    // Leiste und Feld wie 1 zu 5: zwei schmale Spalten
+    const netto = w - rand.l - rand.r;
+    leiste = Math.round((klasse === "K" ? clamp(126, netto * 0.16, 170) : clamp(168, netto * 0.16, 260)) + rand.r);
     flaeche = { left: 0, top: 0, width: w - leiste, height: h };
   }
   const l = dock ? Math.max(rand.l, rand.r) : rand.l;
   const breit = flaeche.width - l - (dock ? l : 0);
-  const fw = Math.min(breit, flaeche.height * FELD), fh = fw / FELD;
-  // Freie Höhe: erst oben für Pillen, Rundenband und Vorschau, dann unten für die Fähigkeiten, der Rest mittig
-  const frei = flaeche.height - fh, oben = rand.t + (klasse === "K" ? 0 : 116), unten = dock ? 0 : rand.b + 84;
-  const top = frei >= oben + unten ? oben + (frei - oben - unten) / 2 : frei * (oben / Math.max(1, oben + unten));
+  const kw = kern.x1 - kern.x0, kh = kern.y1 - kern.y0;
+  const zelle = Math.min(breit / kw, flaeche.height / kh), fw = zelle * FIELD_W, fh = fw / FELD;
+  // Freie Höhe: erst oben für die Anzeige, dann unten für die Fähigkeiten, der Rest mittig. Fehlt Höhe, bleibt der Kern in der Mitte.
+  const frei = flaeche.height - fh, oben = rand.t + (klasse === "K" ? 0 : 74), unten = dock ? 0 : rand.b + 84;
+  const top = frei < 0 ? clamp(frei, (flaeche.height - kh * zelle) / 2 - kern.y0 * zelle, 0) : frei >= oben + unten ? oben + (frei - oben - unten) / 2 : frei * (oben / Math.max(1, oben + unten));
+  const left = breit >= fw ? l + (breit - fw) / 2 : l + clamp(breit - fw, (breit - kw * zelle) / 2 - kern.x0 * zelle, 0);
   return {
     klasse, dock, leiste, flaeche,
-    feld: { left: l + (breit - fw) / 2, top, width: fw, height: fh },
+    feld: { left, top, width: fw, height: fh },
     panel: Math.round(Math.min(clamp(300, w * 0.3, 380), flaeche.width - 16)),
     sheet: Math.round(h * 0.52),
   };

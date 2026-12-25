@@ -1,4 +1,5 @@
-// HUD in der Partie (Teil 4, 7.4): Pillen links, Rundenband und Vorschau in der Mitte, Menü und Info daneben.
+// HUD in der Partie (Teil 4, 7.4): Leben und Bananen links, Runde, Menü, Info und Vorschau rechts; Mitteilungen in der Mitte.
+// Alles steht ohne Tafel direkt auf dem Feld, damit möglichst viel Karte frei bleibt.
 // Die Start-Gruppe (Los!/Vorlauf und Auto) gehört ebenfalls hierher, sitzt aber unten in der Leiste (`startGruppe`).
 import type { Content } from "@sim/content";
 import { fill, tooltip, TEXTS } from "@sim/texts";
@@ -33,7 +34,9 @@ export class HudView {
   readonly startGruppe: HTMLElement;
   /** Linke Spalte unter den Pillen (Koop-Spielerleiste). */
   readonly links: HTMLElement;
-  /** Mittlere Spalte: hierunter hängen Boss-Leiste, Ranka-Hinweise und Meldungen. */
+  /** Rechte Spalte: Runde, Menü, Info und darunter die Vorschau. */
+  readonly rechts: HTMLElement;
+  /** Mittlere Spalte unter der Anzeige: Boss-Leiste, Ranka-Hinweise und Meldungen. */
   readonly mitte: HTMLElement;
   private livesEl: HTMLElement;
   private livesBox: HTMLElement;
@@ -87,10 +90,10 @@ export class HudView {
 
     this.roundEl = h("b", { class: "num" });
     this.roundsEl = h("span", { class: "rb-von" });
-    this.bandIcon = h("span", { class: "rb-ic", html: icon("runde") });
+    this.bandIcon = h("span", { class: "rb-ic", html: icon("krone") });
     this.bandFill = h("i");
     this.band = h("div", { class: "rundenband pill-round", title: tooltip("runde"), attrs: { role: "status" } },
-      this.bandIcon, h("span", { class: "rb-text" }, h("span", { class: "rb-wort", text: T.runde }), this.roundEl, this.roundsEl),
+      h("span", { class: "rb-wort" }, this.bandIcon, T.runde), h("span", { class: "rb-text" }, this.roundEl, this.roundsEl),
       h("span", { class: "rb-balken", attrs: { "aria-hidden": "true" } }, this.bandFill));
     this.pauseBtn = button("round-btn menue-btn", icon("zahnradgrau"), () => act.pause(), tooltip("pause"));
     this.infoBtn = button("round-btn info-btn", icon("info"), () => act.info(this.infoBtn), tooltip("karteninfo"));
@@ -109,10 +112,11 @@ export class HudView {
     this.bossEl = h("div", { class: "boss-bar", attrs: { hidden: "", role: "status", "aria-live": "polite" } },
       h("div", { class: "boss-head" }, h("span", { class: "boss-ic" }), this.bossName, this.bossPhase, this.bossImmun),
       h("div", { class: "boss-track" }, this.bossLag, this.bossFill, this.bossMarks));
-    this.mitte = h("div", { class: "hud-mitte" },
+    this.rechts = h("div", { class: "hud-tr" },
       h("div", { class: "hud-band" }, this.band, this.pauseBtn, this.infoBtn),
-      h("div", { class: "chip-wrap" }, this.chips, this.chipList), this.bossEl);
-    this.el = h("div", { class: "hud" }, this.links, this.mitte);
+      h("div", { class: "chip-wrap" }, this.chips, this.chipList));
+    this.mitte = h("div", { class: "hud-mitte" }, this.bossEl);
+    this.el = h("div", { class: "hud" }, this.links, this.rechts, this.mitte);
 
     this.goLabel = h("span", { class: "go-label", text: T.los });
     this.goRing = h("i", { class: "go-ring" });
@@ -187,7 +191,7 @@ export class HudView {
     if (L.round !== d.round || L.rounds !== d.rounds) {
       this.roundEl.textContent = String(d.round);
       // Freispiel und Sandkasten haben keine letzte Runde
-      this.roundsEl.textContent = d.rounds ? "/ " + d.rounds : "";
+      this.roundsEl.textContent = d.rounds ? "/" + d.rounds : "";
       this.band.setAttribute("aria-label", fill(d.rounds ? T.rundeAria : T.rundeFreiAria, { n: d.round, max: d.rounds }));
       L.round = d.round; L.rounds = d.rounds;
     }
@@ -208,7 +212,6 @@ export class HudView {
       L.art = art;
       this.band.classList.toggle("ist-boss", art === "boss");
       this.band.classList.toggle("ist-waechter", art === "waechter");
-      this.bandIcon.innerHTML = icon(art ? "krone" : "runde");
       this.band.title = art === "boss" ? T.boss : art === "waechter" ? T.waechter : tooltip("runde");
     }
     if (pv && fight) {
@@ -232,6 +235,7 @@ export class HudView {
       k.toggle("guest", guest);
       k.toggle("is-ready", guest && this.ready && !fight);
       k.toggle("pausiert", paused && fight);
+      k.toggle("ruht", !fight);
       this.goLabel.textContent = fight ? "×" + speed : idle;
       b.querySelector(".go-ic")!.innerHTML = icon(fight ? "vorlauf" : guest ? "haken" : "weiter");
       const t = guest ? tooltip(fight ? "vorlaufHost" : "losGast") : tooltip(fight ? "vorlaufWechseln" : "los");
@@ -244,7 +248,11 @@ export class HudView {
       L.autoT = autoT;
       this.goRing.style.setProperty("--k", String(autoT > 0 ? autoT / 4 : 0));
       this.goRing.classList.toggle("on", autoT > 0);
-      if (d.phase === "bau") this.goLabel.textContent = autoT > 0 && !guest ? `${T.los} ${Math.ceil(autoT)}` : idle;
+      if (d.phase === "bau") {
+        const zaehlt = autoT > 0 && !guest;
+        this.goBtn.classList.toggle("zaehlt", zaehlt);
+        this.goLabel.textContent = zaehlt ? String(Math.ceil(autoT)) : idle;
+      }
     }
   }
 
@@ -269,9 +277,9 @@ export class HudView {
     this.chipList.innerHTML = "";
     if (!pv) { this.chips.hidden = true; this.closePreview(); return; }
     this.chips.hidden = false;
-    const kopf = running ? "" : fill(T.naechste, { n: pv.count });
-    this.chipText.textContent = kopf;
-    if (kopf) this.chips.setAttribute("aria-label", kopf);
+    this.chipText.innerHTML = running ? "" : fill(T.naechsteKurz, { n: `${fmtInt(pv.count)}<span class="vs-wort">` }) + "</span>";
+    this.band.classList.toggle("laeuft", running);
+    if (!running) this.chips.setAttribute("aria-label", fill(T.naechste, { n: pv.count }));
     // Außenfarbe des häufigsten Ballons (Teil 2, 5.2 Punkt 5), dann der beschriftete Text, dann die Eigenschaften
     const top = pv.typen.slice().sort((a, b) => b.anzahl - a.anzahl)[0];
     if (top) this.chips.append(h("img", { class: "vs-ballon", attrs: { alt: "", src: balloonChipUrl(this.c, top.id, 48, this.colorblind) } }));

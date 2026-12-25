@@ -36,7 +36,8 @@ import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { haptik } from "../ui/haptik";
-import { LayoutWaechter, kameraHub, teileAuf, type Aufteilung } from "../ui/layout";
+import { LayoutWaechter, kameraHub, kartenKern, teileAuf, type Aufteilung, type Kern } from "../ui/layout";
+import { BaumScreen } from "../screens/baum";
 import { Blase, blasenText } from "../ui/komponenten";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
@@ -260,6 +261,7 @@ export class GameSession implements SceneState {
       },
       locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_gesperrt"); },
       mehr: () => this.openBookDirect(),
+      upgrades: () => this.openUpgrades(),
       gesehen: (id) => { profile.markUsed(id); this.bar.refreshBadges(); },
     }, (def) => (hasWater || def.platzierung !== "wasser") && turmErlaubt(this.mode, def), {
       unlocked: (id) => profile.isUnlocked(id),
@@ -429,6 +431,8 @@ export class GameSession implements SceneState {
     this.ranka.tempo = this.link.speed;
     for (const ev of s.ev) { this.onEvent(ev, old, now); this.sound.event(ev, old, this.towerById); this.ranka.event(ev, this.snap); }
     if (this.sackSumme > 0) { this.ov.toast(meldung("bankBereit", { n: fmtInt(this.sackSumme) }), 2600); this.sackSumme = 0; }
+    // Bananen am Kartenrand bleiben im Bild, sonst wären sie nicht zu greifen
+    if (s.pickups.length) { const F = this.renderer.sichtfeld; for (const p of s.pickups) { p.x = Math.max(F.x0 + 0.4, Math.min(F.x1 - 0.4, p.x)); p.y = Math.max(F.y0 + 0.4, Math.min(F.y1 - 0.4, p.y)); } }
     this.snap = s;
     this.alpha = alpha;
     this.recvAt = now;
@@ -436,6 +440,7 @@ export class GameSession implements SceneState {
     if (s.towers) {
       this.towers = s.towers;
       this.towerById = new Map(s.towers.map((t) => [t.id, t]));
+      this.pruefeKern(s.towers);
       this.bar.setCounts(s.towers.filter((t) => t.owner === this.me));
       this.rabatt = this.besterRabatt(this.doerfer());
       if (this.selected !== null) {
@@ -930,16 +935,29 @@ export class GameSession implements SceneState {
     }
   }
 
-  /** Fenster aufteilen: Feld immer 16:9 und nie beschnitten, Leiste rechts oder Dock unten. `weich`: Wechsel beim Drehen einblenden. */
+  /** Immer sichtbarer Kern der Karte. Türme am Rand (alte Spielstände, Mitspieler) weiten ihn. */
+  private kern: Kern | null = null;
+  private pruefeKern(tuerme: readonly TowerView[]): void {
+    const k = this.kern;
+    if (!k || !tuerme.some((t) => t.x < k.x0 + 0.2 || t.x > k.x1 - 0.2 || t.y < k.y0 + 0.2 || t.y > k.y1 - 0.2)) return;
+    const neu = kartenKern(this.map.def, tuerme);
+    if (neu.x0 === k.x0 && neu.x1 === k.x1 && neu.y0 === k.y0 && neu.y1 === k.y1) return;
+    this.kern = neu;
+    this.layout();
+  }
+
+  /** Fenster aufteilen: Feld immer 16:9 und so weit herangeholt, wie der Kern der Karte passt; Leiste rechts oder Dock unten. `weich`: Wechsel beim Drehen einblenden. */
   layout(weich = false): void {
     const W = window.innerWidth, H = window.innerHeight;
     applyFontScale();
     const alt = this.auf?.klasse;
-    const a = this.auf = teileAuf(W, H, this.waechter.hover, settings.value.steuerung.layout, this.safeRand());
+    const a = this.auf = teileAuf(W, H, this.waechter.hover, settings.value.steuerung.layout, this.safeRand(), (this.kern ??= kartenKern(this.map.def)));
     this.renderer.layout(a.feld, Math.min(window.devicePixelRatio || 1, this.dprCap), a.flaeche);
     const st = this.root.style, px = (k: string, v: number) => st.setProperty(k, v.toFixed(1) + "px");
-    px("--field-l", a.feld.left); px("--field-t", a.feld.top);
-    px("--field-r", W - a.feld.left - a.feld.width); px("--field-b", H - a.feld.top - a.feld.height);
+    // Ränder des sichtbaren Feldes: Was herangeholt über die Fläche ragt, zählt nicht mit
+    const fr = a.flaeche.left + a.flaeche.width, fu = a.flaeche.top + a.flaeche.height;
+    px("--field-l", Math.max(0, a.feld.left)); px("--field-t", Math.max(0, a.feld.top));
+    px("--field-r", W - Math.min(fr, a.feld.left + a.feld.width)); px("--field-b", H - Math.min(fu, a.feld.top + a.feld.height));
     px("--leiste", a.leiste); px("--flaeche-b", a.dock ? a.leiste : 0); px("--flaeche-r", a.dock ? 0 : a.leiste);
     px("--panel-w", a.panel); px("--sheet-h", a.sheet);
     if (alt !== a.klasse) {
@@ -1552,6 +1570,8 @@ export class GameSession implements SceneState {
     for (const w of this.wishes) if (!w.until) blockers.push({ x: w.x, y: w.y, r: FOOTPRINT[w.def.fussabdruck] });
     let reason: PlaceReason | null = this.map.checkPlacement(p.def, x, y, blockers, new Set(this.snap?.hud.removed || []));
     if (this.bar.isFull(p.def)) reason = "max";
+    const F = this.renderer.sichtfeld;
+    if (!reason && (x < F.x0 + 0.3 || x > F.x1 - 0.3 || y < F.y0 + 0.3 || y > F.y1 - 0.3)) reason = "rand";
     if (!reason && this.kerne < this.preis(p.def, x, y)) reason = "kerne";
     this.ghost = { def: p.def, x, y, ok: !reason, reason: reason ? GHOST_TEXT[reason] : null };
   }
@@ -1982,6 +2002,18 @@ export class GameSession implements SceneState {
     this.setPaused(true);
     const back = () => this.resume();
     this.ov.custom(new Werkbuch(this.c, back, { inGame: true, focus, backLabel: "Zurück zum Spiel" }).el, back);
+  }
+
+  /** „Upgrades“ in der Leiste: Upgrade-Baum des gewählten Affen über der ruhenden Partie; Freigeschaltetes gilt sofort. */
+  private openUpgrades(): void {
+    if (this.ended || this.ov.modalOpen) return;
+    const typ = this.place?.def.id ?? (this.selected !== null ? this.towerById.get(this.selected)?.typ : undefined) ?? this.bar.active ?? undefined;
+    this.cancelPlace();
+    this.userPaused = !this.coop;
+    this.setPaused(true);
+    const back = () => { baum.dispose(); this.resume(); const v = this.selected !== null ? this.towerById.get(this.selected) : undefined; if (v) this.panel.refresh(v, this.kerne); };
+    const baum = new BaumScreen(this.ov.el, this.c, back, typ);
+    this.ov.custom(baum.el, () => {}); // ESC behandelt der Baum selbst
   }
 
   /** Spielstand ließ sich nicht laden: löschen und neu anbieten. */
