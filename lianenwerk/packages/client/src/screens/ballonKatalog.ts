@@ -10,7 +10,7 @@ import { CELL } from "../render/art";
 import { MOD, balloonBox } from "../render/balloonArt";
 import { zeppelinBox, zeppelinOverlay } from "../render/zeppelinArt";
 import { drawEnemy, lookFor, type DrawOpts } from "../render/enemyArt";
-import { ENEMY_VIS, Renderer, type SceneState } from "../render/renderer";
+import { Renderer, type SceneState } from "../render/renderer";
 import { button, h } from "../ui/dom";
 import { MOD_NAME } from "../ui/names";
 
@@ -83,7 +83,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
   const bosses = units.filter((u) => u.kind === "boss");
 
   function figure(u: UnitDef, opts: DrawOpts, label?: string, sub?: string): HTMLElement {
-    const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
+    const L = lookFor(c, u);
     const box = L.kind === "rostling" ? balloonBox(L) : zeppelinBox(L);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cv = document.createElement("canvas");

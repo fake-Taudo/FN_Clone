@@ -33,9 +33,9 @@ export function visibleStatuses(flags: number): { shown: StatusKey[]; more: numb
 /** Säure-Stapel 0–3 aus dem Kartenfeld des Snapshots. */
 export function acidStacks(ex: number): number { return (ex >> EX_ACID_SHIFT) & 3; }
 
-// ---------- Ballons und Zeppeline (Teil 2, 5.6, 5.7): Effekte an Körper, Knoten, Auge und Ballast ausgerichtet ----------
+// ---------- Ballons und Zeppeline (Teil 2, 5.6, 5.7): Effekte an Körper, Knoten und Auge ausgerichtet ----------
 
-/** Maße des Ballons relativ zum Sprite-Ursprung (Bodenpunkt), wie balloonGeom sie liefert. */
+/** Maße des Ballons relativ zum Sprite-Ursprung (Wegmitte), wie balloonGeom sie liefert. */
 export interface BalloonG { s: number; rx: number; ry: number; knot: number; cy: number }
 
 type BDraw = (c: Ctx, x: number, y: number, G: BalloonG, F: number, fly: boolean, now: number, id: number, ex: number) => void;
@@ -76,7 +76,7 @@ function flame(c: Ctx, fx: number, fy: number, h: number): void {
 const BDRAW: Record<StatusKey, BDraw> = {
   // Eisblock um den Ballon, Raureif auf der Schicht, wandernder Glanz
   frozen: (c, x, y, G, _F, _fly, now, id) => {
-    const { rx, ry, cy, knot, s } = G, top = y + cy - ry - s * 0.18, h = knot - cy + ry + s * 0.5, w = rx * 2.3;
+    const { rx, ry, cy, knot, s } = G, top = y + cy - ry - s * 0.18, h = knot - cy + ry + s * 0.36, w = rx * 2.3;
     rrect(c, x - w / 2, top, w, h, 6); c.fillStyle = rgba("#BDE8FF", 0.5); c.fill(); c.strokeStyle = "#8ECAE6"; c.lineWidth = 2; c.stroke();
     c.save(); rrect(c, x - w / 2, top, w, h, 6); c.clip();
     const k = (now * 0.6 + id * 0.37) % 1.6 - 0.3, sx = x - w / 2 + k * w * 1.2;
@@ -90,24 +90,23 @@ const BDRAW: Record<StatusKey, BDraw> = {
       c.beginPath(); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); c.moveTo(px - r * 0.7, py - r * 0.7); c.lineTo(px + r * 0.7, py + r * 0.7); c.stroke();
     }
   },
-  // Stillstand: goldener Bremsring am Boden unter dem Ballast
-  halt: (c, x, y, G) => { c.strokeStyle = "#FFC93C"; c.lineWidth = 3; ellipse(c, x, y, G.s * 1.1, G.s * 0.35); c.stroke(); },
-  // Ranken um die Ballastleine (Flieger: um den Knoten)
-  rooted: (c, x, y, G, F, fly, now) => {
-    const { s, knot } = G;
-    const x0 = fly ? x : x - F * s * 0.32, y0 = fly ? y + knot + s * 0.4 : y - s * 0.08, x1 = x, y1 = y + knot + s * 0.25;
-    c.strokeStyle = "#1B7F4C"; c.lineWidth = 2.6; c.lineCap = "round";
-    for (const ph of [0, Math.PI]) {
-      c.beginPath();
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12, px = x0 + (x1 - x0) * t + Math.sin(t * Math.PI * 4 + ph) * s * 0.13, py = y0 + (y1 - y0) * t;
-        if (i) c.lineTo(px, py); else c.moveTo(px, py);
+  // Stillstand: goldener Bremsring am Boden unter dem Ballon
+  halt: (c, x, y, G, _F, fly) => { c.strokeStyle = "#FFC93C"; c.lineWidth = 3; ellipse(c, x, y + (fly ? 6 : G.knot + G.s * 0.06), G.s * 0.95, G.s * 0.3); c.stroke(); },
+  // Ranken wachsen aus dem Boden und umschlingen die untere Hälfte des Ballons
+  rooted: (c, x, y, G, _F, fly, now) => {
+    const { rx, ry, cy, knot, s } = G, fuss = y + (fly ? knot + s * 0.3 : knot + s * 0.12);
+    c.lineCap = "round";
+    for (const [b, w] of [[4.6, "#12492F"], [2.6, "#2FA35E"]] as const) {
+      c.strokeStyle = w; c.lineWidth = b;
+      for (const k of [-1, 1]) {
+        c.beginPath(); c.moveTo(x + k * rx * 0.75, fuss);
+        c.bezierCurveTo(x + k * rx * 1.35, y + cy + ry * 0.55, x + k * rx * 0.7, y + cy + ry * 0.2, x - k * rx * 0.5, y + cy + ry * (k > 0 ? 0.34 : 0.56));
+        c.stroke();
       }
-      c.stroke();
     }
-    for (const t of [0.3, 0.7]) {
-      const px = x0 + (x1 - x0) * t + s * 0.15, py = y0 + (y1 - y0) * t + Math.sin(now * 3 + t * 5);
-      c.beginPath(); c.ellipse(px, py, s * 0.12, s * 0.06, -0.5, 0, Math.PI * 2); c.fillStyle = "#8BD450"; c.fill();
+    for (const [px, py] of [[-0.95, 0.5], [0.95, 0.42], [-0.3, 0.36], [0.35, 0.6]]) {
+      c.beginPath(); c.ellipse(x + px * rx, y + cy + py * ry + Math.sin(now * 3 + px * 5), s * 0.15, s * 0.08, -0.5, 0, Math.PI * 2);
+      c.fillStyle = "#8BD450"; c.fill(); c.strokeStyle = "#12492F"; c.lineWidth = 1.2; c.stroke();
     }
   },
   // Glitch-Streifen und Binärzahlen am Sensorauge
@@ -146,12 +145,12 @@ const BDRAW: Record<StatusKey, BDraw> = {
     }
     void s;
   },
-  // Honig am Ballast: Klecks, Tropfen, Fäden zum Boden
-  sticky: (c, x, y, G, F, fly, now, id) => {
+  // Honig unten am Ballon: Klecks, Tropfen, Fäden zum Boden
+  sticky: (c, x, y, G, _F, fly, now, id) => {
     const { s, knot } = G;
-    const hx = fly ? x : x - F * s * 0.32, hy = fly ? y + knot + s * 0.2 : y - s * 0.14;
-    ellipse(c, hx, hy - s * 0.05, s * 0.22, s * 0.14); c.fillStyle = rgba("#F2C14E", 0.9); c.fill();
-    if (!fly) { ellipse(c, hx, y + s * 0.08, s * 0.45, s * 0.14); c.fillStyle = rgba("#F2C14E", 0.55); c.fill(); }
+    const hx = x, hy = y + knot;
+    ellipse(c, hx, hy - s * 0.05, s * 0.34, s * 0.17); c.fillStyle = rgba("#F2C14E", 0.9); c.fill();
+    if (!fly) { ellipse(c, hx, hy + s * 0.14, s * 0.62, s * 0.17); c.fillStyle = rgba("#F2C14E", 0.55); c.fill(); }
     c.strokeStyle = rgba("#F2C14E", 0.9); c.lineWidth = 1.4;
     const sway = Math.sin(now * 2 + id) * 1.5;
     c.beginPath(); c.moveTo(hx - s * 0.1, hy); c.quadraticCurveTo(hx - s * 0.1 + sway, hy + s * 0.12, hx - s * 0.14, hy + s * 0.22); c.stroke();

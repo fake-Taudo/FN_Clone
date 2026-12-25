@@ -61,7 +61,6 @@ const SPRITE_PX_CAP = 24_000_000;
 const SPRITE_NEW_PER_FRAME = 6;
 
 /** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
-export const ENEMY_VIS = 1.45;
 export const TOWER_VIS = 1.25;
 
 export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean; reason: string | null }
@@ -165,7 +164,7 @@ export class Renderer {
   private seenNow = new Set<number>();
   /** Nur Katalog-Szene: Boss-Phase je Id, wenn das HUD keinen Boss meldet. */
   phaseOf: ((id: number) => number) | null = null;
-  /** Staub vom Ballast nur in den Qualitätsstufen Hoch/Mittel. */
+  /** Staub, Rauch und Funken nur in den Qualitätsstufen Hoch/Mittel. */
   dustOn = true;
   /** Pendeln der Ballons (gedrehte Sprites); in Qualität Niedrig aus. */
   swing = true;
@@ -224,7 +223,7 @@ export class Renderer {
     this.szene = szeneVon(map.def);
     this.dark = !!this.szene.nacht;
     for (const u of c.unitList) {
-      const L = lookFor(c, u, u.radius * CELL * ENEMY_VIS);
+      const L = lookFor(c, u);
       this.looks[u.index] = L;
       const zg = L.kind === "rostling" ? null : zeppelinGeom(L);
       this.zgeo[u.index] = zg;
@@ -428,7 +427,7 @@ export class Renderer {
       if (tilt) { const m = Math.ceil(h * Math.abs(tilt) * TILT_STEP * 1.1); w += 2 * m; ox += m; }
       pivot = L.flying ? -bodyLift(L) : -bodyLift(L) * 0.35;
     } else ({ w, h, ox, oy } = zeppelinBox(L));
-    // Körbchen und Feinheiten nur, wenn der Ballon auf dem Bildschirm groß genug ist (5.1)
+    // Feinheiten nur, wenn der Ballon auf dem Bildschirm groß genug ist (5.1)
     const detail = L.size * this.k >= 26;
     sp = this.makeSprite(w, h, ox, oy, (cc) => {
       if (tilt) { cc.translate(0, pivot); cc.rotate(tilt * TILT_STEP); cc.translate(0, -pivot); }
@@ -611,8 +610,9 @@ export class Renderer {
         const zg = this.zgeo[u];
         c.fillStyle = fly ? "rgba(0,0,0,0.15)" : zg ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.2)";
         // Zeppeline werfen einen langen, flachen Schatten in Rumpflänge
-        if (zg) ellipse(c, x, y + 2, zg.len * (fly ? 0.34 : 0.42), zg.hh * (fly ? 0.32 : 0.45));
-        else ellipse(c, x, y + 2, L.size * (fly ? 0.62 : 0.8) * zk, L.size * (fly ? 0.24 : 0.3) * zk);
+        const G = this.geoms[u];
+        if (zg) ellipse(c, x, y + (fly ? 8 : G.knot + zg.hh * 0.1), zg.len * (fly ? 0.34 : 0.42), zg.hh * (fly ? 0.32 : 0.45));
+        else ellipse(c, x, y + (fly ? 6 : G.knot + L.size * 0.06), G.rx * (fly ? 0.75 : 0.9) * zk, L.size * (fly ? 0.2 : 0.22) * zk);
         c.fill();
       }
       this.figuren.boden(c, S.towers, this.map.def.wasser);
@@ -876,7 +876,7 @@ export class Renderer {
       if (!this.popAt.has(id)) this.popAt.set(id, now);
       if (this.bursts.length) this.flingFrom(id, x0, y0, now);
     }
-    // Schweben mit zufälliger Phase (5.1): Flieger weiter und langsamer, Boden-Ballons knapp über dem Ballast
+    // Schweben mit zufälliger Phase (5.1): Flieger weiter und langsamer, Boden-Ballons kaum merklich
     // Zeppeline schweben träge (ihre Flughöhe steckt schon in der Geometrie)
     const bob = frozen || cable ? 0 : ball ? Math.sin(now * (fly ? 1.7 : 2.4) + seed) * (fly ? 2.6 : 1.3) : Math.sin(now * 1.1 + seed) * (fly ? 3 : 1.8);
     let y = y0 + bob - snap.en[o + 8] * JUMP_PX;
@@ -892,8 +892,9 @@ export class Renderer {
     if (cable) {
       // Ballon hängt in einer Gondel unter dem Seil; leichtes Pendeln
       yCable = y0 - this.mapFx.cableHeight(x0, y0);
-      y = yCable + 18 + L.size * 0.9 + Math.sin(now * 2.2 + id) * 1.5;
-      gondolaBasket(c, x, yCable, y, L.size, this.map.def, true);
+      const G = this.geoms[u];
+      y = yCable + 22 - G.cy + G.ry + Math.sin(now * 2.2 + id) * 1.5;
+      gondolaBasket(c, x, yCable, y + G.knot, L.size * 0.8, this.map.def, true);
     }
     const flash = (f & EF.flash) !== 0 && this.darfBlitzen(snap.en[o], now, !!this.zgeo[u]);
     const hidden = (f & EF.hidden) !== 0;
@@ -910,10 +911,10 @@ export class Renderer {
       const blink = !frozen && (now * 0.31 + seed * 0.7) % 1 < 0.035;
       // Selbstflickend und Blinklicht (Köder, Kommando) wechseln das Sprite im Takt
       const frame = f & EF.regen ? Math.floor(now * 3) & 1 : this.blinker[u] && !frozen ? Math.floor(now * 2.5 + seed) & 1 : 0;
-      // Pendeln um den Knoten (Ballast hält ihn am Boden), eingefroren steht er still
+      // Pendeln um den Knoten, eingefroren steht er still
       let tilt = 0;
       if (this.swing && !frozen && !cable) {
-        // Wind (Schneesturm, Sturmwellen) drückt sie nach rechts; Hochballons ohne Ballast etwas stärker
+        // Wind (Schneesturm, Sturmwellen) drückt sie nach rechts; Hochballons etwas stärker
         const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025 + this.wind * (fly ? 0.05 : 0.035);
         tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
       }
@@ -947,16 +948,14 @@ export class Renderer {
         c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + lift + sp.dy, sp.dw, sp.dh);
         c.restore();
       } else this.blit(c, sp, x, y, false, 1, 1, alpha);
-      // Ballast schleift über den Boden und wirbelt ab und zu Staub auf
-      if (!fly && !cable && !frozen && spd > 0.2 && this.dustOn && Math.random() < 0.006) this.fx.dust(x - Math.cos(dir) * 4, y0 + 1, 1, "#E9DCC0", 8);
       // Sprungballon in der Luft: Düsenstoß unten, Funkenspur (5.5)
       if (L.form === "sprung" && snap.en[o + 8] > 0.02) this.drawJet(c, x, y + this.geoms[u].knot, L.size, now, id, dir);
     } else {
       const live: ZepLive = { now, spd, phase: bossPh, id, still: frozen || (f & EF.hacked) !== 0, immun: bossHud?.immun[0] ?? this.immunNow.get(id), blink: !frozen && (now * 0.23 + seed * 0.7) % 1 < 0.03 };
       this.drawZeppelinAt(c, this.zgeo[u]!, L, sp, x, y, face, sq, sy, alpha, live, hp);
     }
-    if (cable) gondolaBasket(c, x, yCable, y, L.size, this.map.def, false);
-    // Statusbilder sitzen am Ballon (5.6): Körper, Knoten, Auge, Ballast
+    if (cable) gondolaBasket(c, x, yCable, y + this.geoms[u].knot, L.size * 0.8, this.map.def, false);
+    // Statusbilder sitzen am Ballon (5.6): Körper, Knoten, Auge
     if (f & ANY_STATUS) {
       drawBalloonStatus(c, f, ex, x, y, this.geoms[u], face, fly, now, id);
     }
@@ -1036,7 +1035,7 @@ export class Renderer {
 
   /** Düsenstoß unter dem Sprungballon (Flamme aus der Düse, Funken hinterher). */
   private drawJet(c: Ctx, x: number, knotY: number, s: number, now: number, id: number, dir: number): void {
-    const y = knotY + s * 0.36, h = s * (0.55 + 0.15 * Math.sin(now * 40 + id));
+    const y = knotY + s * 0.2, h = s * (0.55 + 0.15 * Math.sin(now * 40 + id));
     c.beginPath(); c.moveTo(x - s * 0.15, y); c.quadraticCurveTo(x, y + h * 1.4, x + s * 0.15, y); c.closePath();
     c.fillStyle = "rgba(255,201,60,0.85)"; c.fill();
     c.beginPath(); c.moveTo(x - s * 0.07, y); c.quadraticCurveTo(x, y + h * 0.8, x + s * 0.07, y); c.closePath();

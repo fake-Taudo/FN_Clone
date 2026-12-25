@@ -1,13 +1,23 @@
 // Gegner-Grafik: Ballons (balloonArt.ts), Wächter-Zeppeline und Luftschiffe (zeppelinArt.ts).
 import type { Content, UnitDef } from "@sim/content";
-import { INK, type Ctx } from "./art";
+import { CELL, INK, type Ctx } from "./art";
 import { balloonIconBox, bodyLift, drawBalloon, type DrawOpts, type EnemyLook } from "./balloonArt";
 import { drawZeppelin, zeppelinGeom, zeppelinLift } from "./zeppelinArt";
 
 export type { EnemyLook, DrawOpts } from "./balloonArt";
 
-/** Aussehen eines Gegners aus den Daten (Name egal, nur optik). size = Kollisionsradius × Darstellungsfaktor in Welt-Pixeln. */
-export function lookFor(c: Content, u: UnitDef, size: number): EnemyLook {
+/**
+ * Gezeichnete Größe eines Gegners in Welt-Pixeln (Kollisionsradius × Darstellungsfaktor). Kleine Ballons füllen etwa zwei
+ * Drittel der Wegbreite, damit man sie auch auf dem Handy erkennt; dicke wachsen etwas weniger, sie sind ohnehin groß.
+ * Die Treffer rechnet die Simulation unverändert mit dem Kollisionsradius.
+ */
+export function gegnerGroesse(u: UnitDef): number {
+  const k = u.kind !== "rostling" ? 2.1 : u.radius < 0.3 ? 2.35 : u.radius < 0.4 ? 2.2 : 2.0;
+  return u.radius * CELL * k;
+}
+
+/** Aussehen eines Gegners aus den Daten (Name egal, nur optik). */
+export function lookFor(c: Content, u: UnitDef, size = gegnerGroesse(u)): EnemyLook {
   const optik: { form: string; farbe: string; muster?: string; material?: string; groesse?: number; laenge?: number } =
     u.kind === "rostling" ? c.enemy.get(u.id)!.optik : u.kind === "waechter" ? c.guardians.find((g) => g.id === u.id)!.optik : c.bosses.find((b) => b.id === u.id)!.optik;
   const kid = u.kind === "rostling" && u.kinder.length ? c.enemy.get(u.kinder[0].id) : undefined;

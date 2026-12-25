@@ -33,7 +33,7 @@ const has = (k: string): k is HintKey => k in HINTS;
 
 /**
  * Türme, die nur Boden-Ballons erwischen (Nagelhaufen auf dem Weg): Wer einen davon baut, bekommt den
- * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Nägel auf den Ballast wirken und Hochballons drüberfliegen.
+ * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Nägel sie erwischen und Hochballons drüberfliegen.
  */
 export const BALLAST_TOWERS = new Set(["T12"]);
 

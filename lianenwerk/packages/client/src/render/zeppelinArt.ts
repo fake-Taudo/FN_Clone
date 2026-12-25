@@ -6,7 +6,6 @@
 import { CELL, INK, alpha, ellipse, mix, polygon, rrect, shade, type Ctx } from "./art";
 import type { DrawOpts, EnemyLook } from "./balloonArt";
 import { grauwerkTag, sensorEye } from "./balloonArt";
-import { anchor, chain } from "./balloonSpecial";
 import { drawIcon } from "./svgIcon";
 
 /** Maße eines Zeppelins (Welt-Pixel, Ursprung Bodenpunkt, Nase rechts). */
@@ -26,8 +25,8 @@ export function zeppelinGeom(L: EnemyLook): ZepG {
   const s = L.size, len = (L.laenge ?? 2) * CELL;
   const hh = len * (HULL_K[L.form] ?? 0.17);
   const gw = len * (L.kind === "boss" ? 0.15 : 0.14), gh = hh * 0.5;
-  // Boden-Zeppeline hängen tief über dem Weg (Ankerkette), Flieger schweben deutlich höher (5.4)
-  const bottom = -s * 0.55 - (L.flying ? CELL * 0.75 : 0);
+  // Boden-Zeppeline liegen mit dem Rumpf über dem Weg, Flieger schweben deutlich höher
+  const bottom = L.flying ? -CELL * 0.9 : hh * 0.6;
   const cy = bottom - gh - hh * 0.82;
   return { len, hh, cy, gy: cy + hh * 0.82, gw, gh, s };
 }
@@ -37,7 +36,7 @@ export function zeppelinBox(L: EnemyLook): { w: number; h: number; ox: number; o
   const G = zeppelinGeom(L);
   const w = Math.ceil(G.len * 1.55 + G.s * 1.2);
   const top = Math.ceil(-G.cy + G.hh * 1.7 + G.s * 1.3);
-  return { w, h: Math.ceil(top + G.s * 0.6), ox: w / 2, oy: top };
+  return { w, h: Math.ceil(top + Math.max(0, G.gy + G.gh) + G.hh * 0.9 + G.s * 0.6), ox: w / 2, oy: top };
 }
 
 /** Körpermitte über dem Bodenpunkt (Info-Blase, Treffer, Fetzen). */
@@ -128,15 +127,6 @@ export function drawZeppelin(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
   c.lineJoin = "round"; c.lineCap = "round";
   c.save();
   c.scale(F, 1);
-  // Ankerketten der Boden-Zeppeline (hängen bis knapp über den Weg)
-  if (!L.flying && !o.icon) {
-    const two = L.kind === "boss";
-    for (const k of two ? [-0.6, 0.55] : [0]) {
-      const ax = k * gw - s * 0.25, ay = -s * 0.05;
-      chain(c, k * gw * 0.8, gy + gh * 0.9, ax, ay - s * 0.16, s * 0.85, "#8D99AE");
-      anchor(c, ax, ay, s * 0.85);
-    }
-  }
   behind(c, L, G, ph, lw);
   fins(c, L.form, G, col, accent, lw);
   // Rumpf: matter Verlauf von oben, Segmente leicht abgestuft
@@ -174,7 +164,7 @@ export function drawZeppelin(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
   c.restore();
   // Schrift und Logo nicht spiegeln
   if (L.form === "aufseher") logo(c, F * -len * 0.12, cy + hh * 0.05, hh * 0.62);
-  else grauwerkTag(c, F * -len * 0.36, cy + hh * 0.18, Math.max(16, s * 0.75), false);
+  else grauwerkTag(c, F * -len * 0.36, cy + hh * 0.18, Math.max(16, s * 0.75));
 }
 
 /** Lage des Sensorauges (Nase rechts). */

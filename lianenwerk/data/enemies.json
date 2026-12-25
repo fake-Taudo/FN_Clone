@@ -494,7 +494,7 @@
    "klang": {
     "klasse": 5
    },
-   "text": "Schlank, mit vier kleinen Auftriebsflügeln und ohne Ballast. Er fliegt hoch über Nägel und Pfützen. Innen: ein Sonnengelb.",
+   "text": "Schlank, mit vier kleinen Auftriebsflügeln. Er fliegt hoch über Nägel und Pfützen. Innen: ein Sonnengelb.",
    "konter": "Fliegt: Nur Türme, die Flieger treffen, erreichen ihn."
   },
   {
@@ -690,7 +690,7 @@
    "klang": {
     "klasse": 6
    },
-   "text": "Unten eine Druckluftdüse, am Ballast ein Federbein. Alle 5 Sekunden hüpft er zwei Zellen weit. Innen: eine Mandarine.",
+   "text": "Unten sitzt eine Druckluftdüse. Alle 5 Sekunden hüpft er zwei Zellen weit. Innen: eine Mandarine.",
    "konter": "Setz auf Reichweite statt auf Fallen."
   },
   {
@@ -756,7 +756,7 @@
     "klasse": 8,
     "material": "panzer"
    },
-   "text": "Überlappende Stahlplatten und eine Ankerkette. Langsam, aber zäh: Stich prallt ab, Wucht wirkt nur halb. Platzt in zwei Käfigballons.",
+   "text": "Überlappende Stahlplatten rundherum. Langsam, aber zäh: Stich prallt ab, Wucht wirkt nur halb. Platzt in zwei Käfigballons.",
    "konter": "Energie, Hitze und Explosionen."
   },
   {
@@ -790,7 +790,7 @@
     "klasse": 8,
     "material": "panzer"
    },
-   "text": "Doppelt so groß wie der Panzerballon, mit goldenen Nieten und zwei Ankerketten. Stich und Explosionen prallen ab. Platzt in zwei Panzerballons.",
+   "text": "Doppelt so groß wie der Panzerballon, mit goldenen Nieten. Stich und Explosionen prallen ab. Platzt in zwei Panzerballons.",
    "konter": "Hitze, Frost, Säure und Wucht. Energie wirkt schwächer."
   },
   {
@@ -869,7 +869,7 @@
    "gpAufschlag": 0.3,
    "hpBonus": 1,
    "tempoFaktor": 1.08,
-   "text": "Dickere Schichten, etwas schneller. Goldene Kontur und ein Stern am Etikett."
+   "text": "Dickere Schichten, etwas schneller. Goldene Kontur und ein goldener Stern."
   }
  ],
  "waechter": [
@@ -896,7 +896,7 @@
    "optik": {
     "form": "zeppelin-tor",
     "farbe": "#B08968",
-    "laenge": 1.6
+    "laenge": 2.4
    },
    "klang": {
     "klasse": 3
@@ -930,7 +930,7 @@
    "optik": {
     "form": "zeppelin-seil",
     "farbe": "#7F5539",
-    "laenge": 1.8
+    "laenge": 2.7
    },
    "klang": {
     "klasse": 3
@@ -966,7 +966,7 @@
    "optik": {
     "form": "zeppelin-werft",
     "farbe": "#F4A261",
-    "laenge": 2
+    "laenge": 3
    },
    "klang": {
     "klasse": 3
@@ -1016,7 +1016,7 @@
    "optik": {
     "form": "zeppelin-schalt",
     "farbe": "#2F5D62",
-    "laenge": 2.2
+    "laenge": 3.3
    },
    "klang": {
     "klasse": 3
@@ -1105,12 +1105,12 @@
    "optik": {
     "form": "eisenwal",
     "farbe": "#5A6E85",
-    "laenge": 3.2
+    "laenge": 4.7
    },
    "klang": {
     "klasse": 1
    },
-   "text": "Ein gepanzerter Walfisch-Rumpf mit Ankerketten, das Flaggschiff der Bodenflotte. Er wirft Ballast ab, heizt seine Brenner an und wird zum Schluss richtig wild.",
+   "text": "Ein gepanzerter Walfisch-Rumpf, das Flaggschiff der Bodenflotte. Er wirft Ballast ab, heizt seine Brenner an und wird zum Schluss richtig wild.",
    "konter": "Anfangs Energie und Explosionen, später Frost meiden und auf Stich wechseln."
   },
   {
@@ -1194,7 +1194,7 @@
    "optik": {
     "form": "netzweber",
     "farbe": "#5E548E",
-    "laenge": 3
+    "laenge": 4.4
    },
    "klang": {
     "klasse": 1
@@ -1296,7 +1296,7 @@
    "optik": {
     "form": "schmelzer",
     "farbe": "#E85D04",
-    "laenge": 3.4
+    "laenge": 4.9
    },
    "klang": {
     "klasse": 1
@@ -1436,7 +1436,7 @@
    "optik": {
     "form": "aufseher",
     "farbe": "#46506A",
-    "laenge": 3.8
+    "laenge": 5.4
    },
    "klang": {
     "klasse": 1

@@ -1,7 +1,7 @@
 // Spezial-Ballons (Teil 2, 4.2 bis 4.5): eigene Materialien je Immunität, Anbauten der Flieger, Unterstützer und
 // Schwergewichte, Immunitäts-Abzeichen mit den UI-Icons. Alles prozedural; gezeichnet einmal je Sprite.
 // Aufrufe aus balloonArt.ts: inside (im Körper-Clip), outside (nach der Kontur), behind (vor dem Körper),
-// front (nach dem Körper, vor dem Auge) und die Anhänger am Knoten (Gondel, Werkzeugtasche, Düse, Ketten).
+// front (nach dem Körper, vor dem Auge) und die Bauteile am Knoten (Gondel, Düse).
 import { INK, alpha, ellipse, mix, polygon, rrect, shade, type Ctx } from "./art";
 import { drawIcon } from "./svgIcon";
 
@@ -485,10 +485,10 @@ export function formFront(c: Ctx, form: string, g: BodyG): void {
 
 // ---------- Anhänger am Knoten ----------
 
-/** Gondel mit zwei Propellern (Gondelballon). Gibt die Unterkante zurück. */
-export function gondola(c: Ctx, g: BodyG, knotY: number): number {
+/** Gondel mit zwei Propellern (Gondelballon), dicht unter dem Körper. */
+export function gondola(c: Ctx, g: BodyG, knotY: number): void {
   const { x, cy, rx, ry, s, lw } = g;
-  const gy = knotY + s * 0.38, gw = rx * 0.78, gh = s * 0.3;
+  const gy = knotY + s * 0.2, gw = rx * 0.78, gh = s * 0.3;
   // Seile vom Gurt zur Gondel
   for (const side of [-1, 1]) { c.beginPath(); c.moveTo(x + side * rx * 0.72, cy + ry * 0.44); c.lineTo(x + side * gw * 0.88, gy); line(c, INK, Math.max(0.9, s * 0.05)); }
   c.beginPath(); c.moveTo(x, knotY + s * 0.1); c.lineTo(x, gy); line(c, INK, Math.max(0.9, s * 0.05));
@@ -504,65 +504,13 @@ export function gondola(c: Ctx, g: BodyG, knotY: number): number {
     c.beginPath(); c.moveTo(x + side * gw * 0.95, py); c.lineTo(px, py); line(c, INK, Math.max(1, s * 0.07));
     propDisc(c, px, py, s * 0.08, s * 0.3, s);
   }
-  return gy + gh;
 }
 
-/** Werkzeugtasche mit Schraubenschlüssel (Flickballon). */
-export function toolBag(c: Ctx, g: BodyG, knotY: number): number {
+/** Druckluftdüse unter dem Knoten (Sprungballon). */
+export function nozzle(c: Ctx, g: BodyG, knotY: number): void {
   const { x, s } = g;
-  const ty = knotY + s * 0.3, w = s * 0.46, h = s * 0.32;
-  c.beginPath(); c.moveTo(x, knotY + s * 0.12); c.lineTo(x, ty); line(c, INK, Math.max(0.9, s * 0.05));
-  // Schlüssel ragt heraus
-  c.save(); c.translate(x + w * 0.22, ty); c.rotate(0.5);
-  c.fillStyle = "#B8C0CC"; c.fillRect(-s * 0.04, -s * 0.3, s * 0.08, s * 0.32); c.lineWidth = 0.9; c.strokeStyle = INK; c.strokeRect(-s * 0.04, -s * 0.3, s * 0.08, s * 0.32);
-  c.beginPath(); c.arc(0, -s * 0.32, s * 0.09, 0.6, Math.PI * 2 - 0.6 + Math.PI); c.fillStyle = "#B8C0CC"; c.fill(); c.stroke();
-  c.restore();
-  rrect(c, x - w / 2, ty, w, h, s * 0.07); c.fillStyle = "#8A5A3C"; c.fill(); line(c, INK, Math.max(1, s * 0.06));
-  c.beginPath(); c.moveTo(x - w / 2, ty + h * 0.38); c.quadraticCurveTo(x, ty + h * 0.6, x + w / 2, ty + h * 0.38); line(c, INK, Math.max(0.8, s * 0.04));
-  ellipse(c, x, ty + h * 0.5, s * 0.04, s * 0.04); c.fillStyle = "#FFC93C"; c.fill();
-  return ty + h;
-}
-
-/** Druckluftdüse unter dem Knoten (Sprungballon). Gibt die Unterkante zurück. */
-export function nozzle(c: Ctx, g: BodyG, knotY: number): number {
-  const { x, s } = g;
-  const y0 = knotY + s * 0.12, y1 = y0 + s * 0.24;
+  const y0 = knotY - s * 0.02, y1 = y0 + s * 0.24;
   polygon(c, [x - s * 0.08, y0, x + s * 0.08, y0, x + s * 0.17, y1, x - s * 0.17, y1]);
   c.fillStyle = "#8D99AE"; c.fill(); line(c, INK, Math.max(1, s * 0.06));
   ellipse(c, x, y1, s * 0.17, s * 0.05); c.fillStyle = "#4A5068"; c.fill(); line(c, INK, 0.9);
-  return y1;
-}
-
-/** Ankerkette aus Gliedern von (x0, y0) nach (x1, y1). */
-export function chain(c: Ctx, x0: number, y0: number, x1: number, y1: number, s: number, col = "#8D99AE"): void {
-  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(3, Math.round(L / (s * 0.13)));
-  const a = Math.atan2(y1 - y0, x1 - x0);
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t;
-    c.save(); c.translate(px, py); c.rotate(a);
-    if (i % 2) { c.beginPath(); c.moveTo(-s * 0.08, 0); c.lineTo(s * 0.08, 0); line(c, INK, Math.max(1.4, s * 0.075)); line(c, col, Math.max(0.6, s * 0.03)); }
-    else { ellipse(c, 0, 0, s * 0.085, s * 0.055); c.strokeStyle = INK; c.lineWidth = Math.max(1.2, s * 0.06); c.stroke(); c.strokeStyle = col; c.lineWidth = Math.max(0.5, s * 0.025); c.stroke(); }
-    c.restore();
-  }
-}
-
-/** Anker am Ende der Kette. */
-export function anchor(c: Ctx, x: number, y: number, s: number, gold = false): void {
-  c.beginPath(); c.moveTo(x, y - s * 0.12); c.lineTo(x, y + s * 0.12);
-  c.moveTo(x - s * 0.17, y + s * 0.01); c.quadraticCurveTo(x, y + s * 0.26, x + s * 0.17, y + s * 0.01);
-  c.moveTo(x - s * 0.09, y - s * 0.05); c.lineTo(x + s * 0.09, y - s * 0.05);
-  line(c, INK, Math.max(2, s * 0.13)); line(c, gold ? "#C9A66B" : "#8D99AE", Math.max(0.8, s * 0.05));
-  ellipse(c, x, y - s * 0.15, s * 0.05, s * 0.05); c.lineWidth = Math.max(1, s * 0.04); c.strokeStyle = INK; c.stroke();
-}
-
-/** Federbein in der Ballastleine (Sprungballon). */
-export function spring(c: Ctx, x0: number, y0: number, x1: number, y1: number, s: number): void {
-  const n = 6;
-  c.beginPath(); c.moveTo(x0, y0);
-  for (let i = 1; i < n; i++) {
-    const t = i / n, px = x0 + (x1 - x0) * t + (i % 2 ? 1 : -1) * s * 0.1, py = y0 + (y1 - y0) * t;
-    c.lineTo(px, py);
-  }
-  c.lineTo(x1, y1);
-  line(c, INK, Math.max(1.6, s * 0.09)); line(c, "#DDE3EE", Math.max(0.6, s * 0.035));
 }

@@ -77,7 +77,7 @@
    "Luft raus! Wer zuerst die Außenschicht knackt, spart sich viel Arbeit.",
    "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
    "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
-   "Hochballons haben keinen Ballast. Nägel und Pfützen erwischen nur Boden-Ballons.",
+   "Hochballons schweben weit über dem Weg. Nägel und Pfützen erwischen nur Boden-Ballons.",
    "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen.",
    "Bei Vorlauf ×3 faulen Bananen dreimal so schnell. Der Markt-Pfad sammelt für dich."
   ],
@@ -327,7 +327,7 @@
    {
     "id": "rostling",
     "titel": "Ballons verstehen",
-    "text": "Tipp einen Ballon an. Die Info-Blase zeigt seine Schichten von außen nach innen. Darunter steht, ob er immun ist, getarnt oder ohne Ballast fliegt. Dann brauchst du passende Türme."
+    "text": "Tipp einen Ballon an. Die Info-Blase zeigt seine Schichten von außen nach innen. Darunter steht, ob er immun ist, getarnt oder ein Hochballon ist. Dann brauchst du passende Türme."
    },
    {
     "id": "faehigkeit",
@@ -354,12 +354,12 @@
   "flieger": {
    "titel": "Hochballons",
    "icon": "flieger",
-   "text": "Hochballons! Ohne Ballast. Nägel und Pfützen erwischen sie nicht. Der Wurfpfeilaffe trifft sie."
+   "text": "Hochballons! Sie schweben weit über dem Weg. Nägel und Pfützen erwischen sie nicht. Der Wurfpfeilaffe trifft sie."
   },
   "ballast": {
    "titel": "Boden-Ballons",
    "icon": "land",
-   "text": "Der Ballast schleift am Boden. Nägel und Pfützen wirken darauf. Hochballons ohne Ballast fliegen drüber."
+   "text": "Boden-Ballons bleiben dicht am Weg. Nägel und Pfützen erwischen sie. Hochballons fliegen drüber."
   },
   "aura_reparatur": {
    "titel": "Flick-Aura",
@@ -1356,7 +1356,7 @@
    },
    "wurzel": {
     "name": "Verwurzelt",
-    "text": "Ranken packen die Ballastleine und halten den Ballon fest. Danach 2 s nicht wieder verwurzelbar."
+    "text": "Ranken wickeln sich um den Ballon und halten ihn fest. Danach 2 s nicht wieder verwurzelbar."
    },
    "hack": {
     "name": "Gehackt",
@@ -1376,7 +1376,7 @@
    },
    "halt": {
     "name": "Angehalten",
-    "text": "Bleibt kurz in der Luft stehen, als hätte jemand die Leine festgehalten."
+    "text": "Bleibt kurz in der Luft stehen, als hätte ihn jemand festgehalten."
    },
    "rueckstoss": {
     "name": "Rückstoß",
@@ -1774,8 +1774,8 @@
    "bewegung": "Bewegung",
    "boden": "Boden-Ballon",
    "luft": "Hochballon",
-   "bodenText": "Mit Ballast: Der Ballast schleift am Boden. Nägel und Pfützen wirken darauf.",
-   "luftText": "Ohne Ballast: Er schwebt hoch über dem Weg. Nägel und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
+   "bodenText": "Er bleibt dicht am Weg. Nägel und Pfützen erwischen ihn.",
+   "luftText": "Er schwebt hoch über dem Weg. Nägel und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
    "immun": "Immun",
    "immunNichts": "gegen nichts",
    "halberSchaden": "Halber Schaden",
@@ -1835,7 +1835,7 @@
    "neu": "NEU"
   },
   "gegnerTipp": {
-   "fliegt": "Fliegt ohne Ballast: nur Türme mit Luftangriff treffen",
+   "fliegt": "Fliegt hoch: nur Türme mit Luftangriff treffen",
    "getarnt": "Getarnt: nur mit Erkennung anvisierbar",
    "selbstflickend": "Selbstflickend: klebt alle 4 s ein Pflaster auf die Schicht",
    "gepolstert": "Gepolstert: jeder Treffer macht 1 Schaden weniger",

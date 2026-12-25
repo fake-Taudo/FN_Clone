@@ -19,7 +19,8 @@ import type { CoopClient, CoopState } from "../net/coopClient";
 import { CoopBar, lookOf } from "../ui/coopBar";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
-import { ENEMY_VIS, Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
+import { gegnerGroesse } from "../render/enemyArt";
+import { Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
 import { balloonChipUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { hatFigur } from "../kunst/figuren";
 import { EnemyTip } from "../ui/enemyTip";
@@ -1576,7 +1577,7 @@ export class GameSession implements SceneState {
       const o = i * EN_STRIDE;
       const u = this.c.unitList[s.en[o + 1]];
       if (!u) continue;
-      const size = u.radius * CELL * ENEMY_VIS;
+      const size = gegnerGroesse(u);
       const ex = s.en[o + 2], ey = s.en[o + 3] - this.renderer.liftOf(u.index) / CELL;
       const d = Math.hypot(x - ex, y - ey);
       if (d < Math.max(0.5, (size * 1.05) / CELL) && d < bd) { bd = d; best = s.en[o]; }
@@ -1598,7 +1599,7 @@ export class GameSession implements SceneState {
       const o = i * EN_STRIDE;
       if (s.en[o] !== this.tipId) continue;
       const u = this.c.unitList[s.en[o + 1]];
-      const size = u.radius * CELL * ENEMY_VIS;
+      const size = gegnerGroesse(u);
       const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (this.renderer.liftOf(u.index) + size * 0.95) / CELL);
       const hpMax = hullHpOf(u, this.c.mapDifficulty.get(this.map.def.schwierigkeit)!, (s.en[o + 5] & EF.elite) !== 0);
       this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5] }, cx, cy);

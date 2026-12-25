@@ -1,11 +1,11 @@
-// Ballons von Grauwerk (Teil 2 Kapitel 5): birnenförmig, matt, ein kleiner Glanzfleck, Sensorauge mit Lid,
-// Grauwerk-Etikett am Knoten, Frachtkörbchen, Ballastleine (nur Boden-Ballons). Alles prozedural, keine Bilddateien.
-// Ursprung = Bodenpunkt auf dem Weg; der Ballon schwebt darüber (Boden etwa 0,4 Zellen, Flieger etwa 0,7 Zellen).
+// Ballons von Grauwerk: birnenförmig, matt, ein kleiner Glanzfleck, Sensorauge mit Lid und ein kurzer Knoten. Unter dem
+// Knoten hängt nichts (keine Leine, kein Gewicht, kein Etikett). Alles prozedural, keine Bilddateien.
+// Ursprung = Punkt auf der Wegmitte. Boden-Ballons liegen mit dem Körper auf dem Weg, Flieger schweben darüber.
 // Gezeichnet wird einmal je Sprite (Typ, Blickrichtung, Schadensstufe, Modifikatoren); Schweben und Pendeln macht der
 // Renderer per Transformation.
 import { INK, alpha, ellipse, mix, polygon, rrect, shade, type Ctx } from "./art";
 import {
-  anchor, chain, formBehind, formFront, formInside, gondola, immunBadges, materialInside, materialLook, materialOutside, nozzle, spring, toolBag,
+  formBehind, formFront, formInside, gondola, immunBadges, materialInside, materialLook, materialOutside, nozzle,
   type BodyG,
 } from "./balloonSpecial";
 
@@ -43,7 +43,7 @@ export interface DrawOpts {
   dmg?: number;
   /** Bitmaske aus MOD. */
   mods?: number;
-  /** Frachtkörbchen und feine Details (nur bei ausreichender Bildschirmgröße). */
+  /** Feine Details (nur bei ausreichender Bildschirmgröße). */
   detail?: boolean;
   /** Blickrichtung: 1 rechts, −1 links (das Etikett bleibt lesbar, deshalb kein Spiegeln). */
   face?: number;
@@ -51,7 +51,7 @@ export interface DrawOpts {
   cb?: boolean;
   /** Boss-Phase 0–3. */
   phase?: number;
-  /** Symbol (HUD, Werkbuch): ohne Ballast und Körbchen, damit der Körper das Bild füllt. */
+  /** Symbol (HUD, Werkbuch): der Körper füllt das Bild. */
   icon?: boolean;
 }
 
@@ -60,8 +60,8 @@ export function balloonGeom(L: EnemyLook): { s: number; rx: number; ry: number; 
   const s = L.size, g = L.groesse ?? 1;
   const tall = L.form === "hoehen" ? 1.12 : 1;
   const rx = 0.74 * s * g * (L.form === "hoehen" ? 0.82 : 1), ry = 0.88 * s * g * tall;
-  // Schwergewichte hängen tief (4.5)
-  const knot = L.flying ? -1.75 * s : L.form === "panzer" || L.form === "titan" ? -0.74 * s : -0.92 * s;
+  // Der Knoten liegt knapp unter der Wegmitte, damit der Körper den Weg füllt; Flieger schweben deutlich darüber
+  const knot = L.flying ? -0.95 * s : 0.3 * s;
   return { s, rx, ry, knot, cy: knot - ry };
 }
 
@@ -70,24 +70,24 @@ export function bodyLift(L: EnemyLook): number {
   return -balloonGeom(L).cy;
 }
 
-/** Rahmen eines Symbols: Körper, Knoten und Etikett, ohne Leine und Ballast (Ursprung wie beim Sprite). */
+/** Rahmen eines Symbols: Körper und Knoten (Ursprung wie beim Sprite). */
 export function balloonIconBox(L: EnemyLook): { w: number; h: number; ox: number; oy: number } {
   const b = balloonBox(L), { s, knot } = balloonGeom(L);
   // die Gondel gehört zum Bild des Gondelballons
-  const h = Math.ceil(b.oy + knot + s * (L.form === "gondel" ? 0.74 : 0.42));
+  const h = Math.ceil(b.oy + knot + s * (L.form === "gondel" ? 0.62 : L.form === "sprung" ? 0.42 : 0.24));
   return { w: b.w, h, ox: b.ox, oy: b.oy };
 }
 
 /** Breitenfaktor je Form (Anbauten ragen seitlich heraus). */
 const WIDE: Record<string, number> = { schirm: 1.7, gondel: 1.9, traube: 1.75, titan: 1.7, zwilling: 1.7, hoehen: 1.9, flick: 1.7, koeder: 1.4, nebel: 1.95, panzer: 1.4 };
 
-/** Sprite-Rahmen (Breite, Höhe, Ursprung) groß genug für Körper, Anbauten und Ballast. */
+/** Sprite-Rahmen (Breite, Höhe, Ursprung) groß genug für Körper und Anbauten. */
 export function balloonBox(L: EnemyLook): { w: number; h: number; ox: number; oy: number } {
   const { s, rx, ry, knot } = balloonGeom(L);
   const wide = WIDE[L.form] ?? 1.25;
   const w = Math.ceil(2 * rx * wide + s * 1.4);
-  const top = -knot + 2 * ry + s * (L.form === "schirm" ? 1.0 : L.form === "kommando" ? 1.15 : 0.55);
-  const h = Math.ceil(top + s * 0.5);
+  const top = -knot + 2 * ry + s * (L.form === "schirm" ? 1.45 : L.form === "kommando" ? 1.15 : 0.55);
+  const h = Math.ceil(top + knot + s * 0.8);
   return { w, h, ox: w / 2, oy: Math.ceil(top) };
 }
 
@@ -118,7 +118,7 @@ function stroke(c: Ctx, col: string, w: number): void {
   c.strokeStyle = col; c.lineWidth = w; c.lineJoin = "round"; c.lineCap = "round"; c.stroke();
 }
 
-/** Ein ganzer Ballonkörper (ohne Leine): Fläche, Muster, Dicke, Schäden, Modifikatoren, Kontur, Glanzfleck. */
+/** Ein ganzer Ballonkörper: Fläche, Muster, Dicke, Schäden, Modifikatoren, Kontur, Glanzfleck. */
 function body(c: Ctx, L: EnemyLook, x: number, cy: number, rx: number, ry: number, col: string, o: DrawOpts, lw: number, decorate?: () => void): void {
   const mods = o.mods ?? 0;
   const look = materialLook(L.material);
@@ -342,12 +342,12 @@ export function sensorEye(c: Ctx, x: number, y: number, r: number, col: string, 
   stroke(c, INK, Math.max(1, r * 0.18));
 }
 
-/** Grauwerk-Etikett: graues Schildchen mit „G“ im Zahnrad (bei Elite zusätzlich ein Stern). */
-export function grauwerkTag(c: Ctx, x: number, y: number, s: number, elite: boolean): void {
+/** Grauwerk-Schildchen mit „G“ im Zahnrad (am Rumpf der Zeppeline). */
+export function grauwerkTag(c: Ctx, x: number, y: number, s: number): void {
   const w = s * 0.38, h = s * 0.3;
   rrect(c, x - w / 2, y, w, h, s * 0.06);
   c.fillStyle = "#AEB6C4"; c.fill(); c.lineWidth = Math.max(0.9, s * 0.05); c.strokeStyle = INK; c.stroke();
-  const gx = x - (elite ? w * 0.18 : 0), gy = y + h / 2, gr = h * 0.34;
+  const gx = x, gy = y + h / 2, gr = h * 0.34;
   // Zahnrad
   c.beginPath();
   for (let i = 0; i < 16; i++) {
@@ -359,75 +359,23 @@ export function grauwerkTag(c: Ctx, x: number, y: number, s: number, elite: bool
   c.beginPath(); c.arc(gx, gy, gr * 0.55, -0.4, Math.PI * 1.75); c.moveTo(gx + gr * 0.55 * Math.cos(-0.4), gy + gr * 0.55 * Math.sin(-0.4) + gr * 0.4);
   c.lineTo(gx + gr * 0.1, gy + gr * 0.08);
   c.strokeStyle = "#E9ECEF"; c.lineWidth = Math.max(0.6, gr * 0.28); c.lineCap = "round"; c.stroke();
-  if (elite) {
-    star(c, x + w * 0.24, gy, h * 0.36);
-    c.fillStyle = "#FFC93C"; c.fill(); c.lineWidth = 0.8; c.strokeStyle = INK; c.stroke();
-  }
 }
 
-/** Frachtkörbchen mit Banane (nur bei ausreichender Größe). */
-function basket(c: Ctx, x: number, top: number, s: number, knotY: number): number {
-  const w = s * 0.42, h = s * 0.22;
-  c.strokeStyle = INK; c.lineWidth = Math.max(0.8, s * 0.04);
-  c.beginPath(); c.moveTo(x, knotY); c.lineTo(x - w * 0.42, top); c.moveTo(x, knotY); c.lineTo(x + w * 0.42, top); c.stroke();
-  // Banane schaut heraus
-  c.beginPath(); c.moveTo(x - w * 0.3, top + h * 0.2); c.quadraticCurveTo(x - w * 0.05, top - h * 1.1, x + w * 0.32, top - h * 0.5);
-  c.quadraticCurveTo(x, top - h * 0.35, x - w * 0.12, top + h * 0.2); c.closePath();
-  c.fillStyle = "#FFD60A"; c.fill(); c.lineWidth = Math.max(0.8, s * 0.045); c.stroke();
-  polygon(c, [x - w / 2, top, x + w / 2, top, x + w * 0.38, top + h, x - w * 0.38, top + h]);
-  c.fillStyle = "#C9A66B"; c.fill(); c.stroke();
-  c.strokeStyle = alpha(INK, 0.5); c.lineWidth = 0.8;
-  c.beginPath(); c.moveTo(x - w * 0.44, top + h * 0.5); c.lineTo(x + w * 0.44, top + h * 0.5); c.stroke();
-  return top + h;
+/** Elite: goldener Stern hinten oben auf der Kontur. */
+function eliteStern(c: Ctx, x: number, cy: number, rx: number, ry: number, s: number, F: number): void {
+  star(c, x - F * rx * 0.62, cy - ry * 0.7, s * 0.27);
+  c.lineJoin = "round"; c.lineWidth = Math.max(2, s * 0.15); c.strokeStyle = INK; c.stroke();
+  c.fillStyle = "#FFC93C"; c.fill();
 }
 
-/** Ballastleine mit Sandsack, schleift knapp über dem Weg (5.4). */
-function ballast(c: Ctx, fromX: number, fromY: number, s: number, F: number, heavy: boolean, form = ""): void {
-  if (heavy) {
-    // Ankerkette mit Anker (Titanballon: zwei, mit goldenen Ankern)
-    const two = form === "titan";
-    for (const k of two ? [-0.55, 0.55] : [0]) {
-      const ax = fromX - F * s * 0.32 + k * s * 0.5, ay = -s * 0.1;
-      chain(c, fromX + k * s * 0.12, fromY, ax, ay - s * 0.15, s);
-      anchor(c, ax, ay, s, two);
-    }
-    return;
-  }
-  const bx = fromX - F * s * 0.32, by = -s * 0.14;
-  if (form === "sprung") {
-    // Federbein in der Leine
-    const mx = (fromX + bx) / 2, my = (fromY + by) / 2;
-    c.beginPath(); c.moveTo(fromX, fromY); c.lineTo(fromX - F * s * 0.06, fromY + (my - fromY) * 0.35);
-    stroke(c, "#8A6A44", Math.max(1, s * 0.06));
-    spring(c, fromX - F * s * 0.06, fromY + (my - fromY) * 0.35, mx, my + (by - my) * 0.6, s);
-    c.beginPath(); c.moveTo(mx, my + (by - my) * 0.6); c.lineTo(bx, by - s * 0.08);
-    stroke(c, "#8A6A44", Math.max(1, s * 0.06));
-  } else {
-    c.beginPath(); c.moveTo(fromX, fromY); c.quadraticCurveTo(fromX - F * s * 0.05, (fromY + by) / 2, bx, by - s * 0.08);
-    c.strokeStyle = "#8A6A44"; c.lineWidth = Math.max(1, s * 0.06); c.stroke();
-  }
-  rrect(c, bx - s * 0.15, by - s * 0.09, s * 0.3, s * 0.21, s * 0.08);
-  c.fillStyle = "#B08968"; c.fill(); c.lineWidth = Math.max(0.9, s * 0.05); c.strokeStyle = INK; c.stroke();
-  c.beginPath(); c.moveTo(bx - s * 0.06, by - s * 0.09); c.lineTo(bx + s * 0.06, by - s * 0.09); stroke(c, INK, Math.max(0.9, s * 0.05));
-}
-
-/** Knoten und hängendes Zubehör (Etikett, Körbchen, Ballast). */
+/** Kurzer Knoten; nur Gondel- und Sprungballon tragen darunter ihr Bauteil, das sie ausmacht, dicht am Körper. */
 function rigging(c: Ctx, L: EnemyLook, x: number, bot: number, s: number, o: DrawOpts, lw: number, col: string): void {
-  const F = o.face ?? 1;
-  polygon(c, [x - s * 0.1, bot + s * 0.15, x + s * 0.1, bot + s * 0.15, x, bot - s * 0.03]);
+  const F = o.face ?? 1, B = balloonGeom(L);
+  polygon(c, [x - s * 0.12, bot + s * 0.13, x + s * 0.12, bot + s * 0.13, x, bot - s * 0.05]);
   c.fillStyle = shade(col, -0.2); c.fill(); c.lineWidth = Math.max(1, lw * 0.6); c.strokeStyle = INK; c.stroke();
-  let hang = bot + s * 0.15;
-  const g: BodyG = { x, cy: bot - balloonGeom(L).ry, rx: balloonGeom(L).rx, ry: balloonGeom(L).ry, s, F, lw, col, frame: o.frame ?? 0 };
-  // Anhänger: Gondel (Gondelballon), Werkzeugtasche (Flickballon), Düse (Sprungballon), sonst Frachtkörbchen
-  if (L.form === "gondel") hang = gondola(c, g, bot);
-  else if (L.form === "flick") { if (!o.icon) hang = toolBag(c, g, bot); }
-  else if (L.form === "sprung") hang = nozzle(c, g, bot);
-  else if (o.detail !== false && !o.icon) hang = basket(c, x, bot + s * 0.32, s, bot + s * 0.14);
-  if (!L.flying && !o.icon) ballast(c, x, hang, s, F, L.form === "panzer" || L.form === "titan", L.form);
-  // Etikett an kurzem Faden, hinter dem Ballon (gegen die Laufrichtung)
-  const tx = x - F * s * 0.34, ty = bot + s * 0.12;
-  c.beginPath(); c.moveTo(x, bot + s * 0.08); c.lineTo(tx, ty + s * 0.02); stroke(c, INK, Math.max(0.7, s * 0.035));
-  grauwerkTag(c, tx, ty, s, ((o.mods ?? 0) & MOD.elite) !== 0);
+  const g: BodyG = { x, cy: bot - B.ry, rx: B.rx, ry: B.ry, s, F, lw, col, frame: o.frame ?? 0 };
+  if (L.form === "gondel") gondola(c, g, bot);
+  else if (L.form === "sprung") nozzle(c, g, bot);
 }
 
 /**
@@ -448,6 +396,7 @@ export function drawBalloon(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
     body(c, L, F * rx * 0.28, cy + ry * 0.04, rx * 0.92, ry * 0.92, col, o, lw);
     if (mods & MOD.damped) foamRing(c, F * rx * 0.28, cy + ry * 0.04, rx * 0.92, ry * 0.92, s);
     sensorEye(c, F * rx * 0.28 + F * rx * 0.3, cy, s * 0.24 * (L.groesse ?? 1), col, F, !!o.blink);
+    if (mods & MOD.elite) eliteStern(c, F * rx * 0.28, cy, rx, ry, s, F);
     return;
   }
   if (L.form === "flosse") {
@@ -461,6 +410,7 @@ export function drawBalloon(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
     c.restore();
     if (mods & MOD.damped) foamRing(c, 0, cy, rx, ry, s);
     sensorEye(c, F * rx * 0.38, cy - ry * 0.02, s * 0.25 * (L.groesse ?? 1), col, F, !!o.blink);
+    if (mods & MOD.elite) eliteStern(c, 0, cy, rx, ry, s, F);
     return;
   }
   const g: BodyG = { x: 0, cy, rx, ry, s, F, lw, col, frame: o.frame ?? 0 };
@@ -469,9 +419,10 @@ export function drawBalloon(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
   formFront(c, L.form, g);
   sensorEye(c, F * rx * 0.32, cy - ry * 0.02, s * 0.26 * (L.groesse ?? 1), col, F, !!o.blink);
   if (L.immun?.length && (!o.icon || o.detail)) immunBadges(c, L.immun, g);
+  if (mods & MOD.elite) eliteStern(c, 0, cy, rx, ry, s, F);
 }
 
-/** Größter gemeinsamer Nenner für Farbe und Muster (Rundenvorschau, Schichtenleiter): kleiner Ballon ohne Leine. */
+/** Größter gemeinsamer Nenner für Farbe und Muster (Rundenvorschau, Schichtenleiter): kleiner Ballon. */
 export function drawBalloonChip(c: Ctx, x: number, y: number, r: number, col: string, muster: string | undefined, cb = false): void {
   pear(c, x, y, r * 0.84, r);
   c.fillStyle = silk(c, x, y, r * 0.84, r, col); c.fill();

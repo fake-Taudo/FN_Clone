@@ -874,3 +874,11 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Eingänge:** Ballons kommen auf jeder Karte hinter etwas hervor: Blattwerk, Felsen, Häuser, Schrott oder Technik.
 - **Große Deko** darf bis Größe 8 gehen (vorher 4), weil Blickfänge wie Wrack oder Pagode sonst nicht in die Kartendaten passen.
 - **Schwierigkeit nachgemessen** (Bot A, 240 Partien): Leicht gewinnt er fast immer, Mittel 65 %, 60 % und 30 % auf den Klassen Mittel, Fortgeschritten und Experte (Ziel 65, 50 und 30). M11 und M13 gewinnt er auf Mittel seltener als vorher. Der Grund ist seine Bauweise: Er eröffnet anders, weil mehr Plätze frei sind. Alle 378 Bauzüge aus vier Partien der alten Karten (zwei je Karte, drei davon gewonnen) sind auf den neuen genauso möglich. Deshalb wurde nichts nachgeregelt.
+
+## Größere Ballons ohne Anhängsel (2026-12-25)
+
+- **Nichts hängt mehr unter dem Knoten.** Leine, Sandsack, Anker, Körbchen, Werkzeugtasche und Etikett sind weg; übrig bleiben der Ballon und sein kurzer Knoten. Zwei Bauteile bleiben dicht am Körper, weil sie die Art ausmachen: die Gondel des Gondelballons und die Düse des Sprungballons. Der Elite-Stern sitzt jetzt hinten oben auf der Kontur.
+- **Größe an einer Stelle.** `gegnerGroesse()` in `enemyArt.ts` ersetzt den festen Faktor 1,45: kleine Ballons 2,35, mittlere 2,2, dicke 2,0, Zeppeline 2,1. Maßstab waren Bilder des Vorbilds: Dort ist ein kleiner Ballon etwa 2,9 % der Feldbreite breit, hier waren es 1,5 %.
+- **Zeppeline rund 1,45-mal so lang** (`optik.laenge`: Wächter 2,4–3,3 Zellen, Luftschiffe 4,4–5,4) und ohne Ankerketten.
+- **Mitten auf dem Weg.** Boden-Ballons liegen mit dem Körper auf dem Weg statt darüber, der Schatten direkt darunter. Hochballons schweben weiter mit abgesetztem Schatten, so bleibt der Unterschied sichtbar.
+- **Nur Optik.** Kollisionsradius, Tempo und Leben sind unverändert, die Simulation ist bit-identisch. Texte, die den Ballast erklärten, sprechen jetzt von „dicht am Weg“ und „hoch über dem Weg“. Die Boss-Phase „Ballastabwurf“ bleibt.

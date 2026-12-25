@@ -105,11 +105,11 @@ describe("Ranka", () => {
     expect(coach.pending[0]).toBe("ballast");
     coach.update(4, null, false);
     expect(hints[0]).toBe("ballast");
-    expect(TEXTS.hinweise.ballast.text).toContain("Ballast");
+    expect(TEXTS.hinweise.ballast.text).toMatch(/dicht am Weg\. Nägel und Pfützen erwischen sie\./);
   });
 
   it("Hinweis-Texte aus Anhang B: Hochballons, Tarnung, Wächter-Zeppelin", () => {
-    expect(TEXTS.hinweise.flieger.text).toMatch(/^Hochballons! Ohne Ballast\. Nägel und Pfützen erwischen sie nicht\./);
+    expect(TEXTS.hinweise.flieger.text).toMatch(/^Hochballons! Sie schweben weit über dem Weg\. Nägel und Pfützen erwischen sie nicht\./);
     expect(TEXTS.hinweise.tarnung.text).toMatch(/^Getarnte Ballons! Der Wurfpfeilaffe sieht sie mit „Verbesserte Sicht“/);
     expect(TEXTS.hinweise.waechter.text).toMatch(/^Ein Wächter-Zeppelin! Der hält mehr aus\. Alle Türme ran!/);
     expect(TEXTS.hinweise.immun_energie.text).toBe("Gummiballon: immun gegen Energie. Probier Stich oder Hitze!");
