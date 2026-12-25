@@ -34,7 +34,7 @@ async function eins(vp) {
   if (will("baum")) { await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-affen").click(); await page.locator(".af-karte:not(.zu)").first().click(); await page.waitForTimeout(900); await bild(page, vp, "baum"); }
   if (will("helden")) {
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.locator(".mm-helden").click(); await page.waitForTimeout(900); await bild(page, vp, "helden");
-    await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300); await page.locator(".hd-stufen .bm-knoten").nth(6).click(); await page.waitForTimeout(500); await bild(page, vp, "helden-3");
+    await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300); await page.locator(".hd-auf").click(); await page.waitForTimeout(400); await page.locator(".hd-stufen .bm-knoten").nth(6).click(); await page.waitForTimeout(500); await bild(page, vp, "helden-3");
     if (await page.locator(".bm-frei").count()) await page.locator(".bm-frei").click();
     await partie(page, base, { frei: !opt.lernen }); await dbg(page, "1000", 5).catch(() => {});
     const da = await setze(page, "g", M01_SPOTS);

@@ -8,7 +8,7 @@ import { img, kopfBild, tastenbild } from "./kartenteile";
 
 const T = TEXTS.ui.freunde;
 
-export const bildnis = (held: string): HTMLElement => h("span", { class: "fr-bild " + held, html: img(kopfBild(held)) });
+export const bildnis = (held: string): HTMLElement => h("span", { class: "fr-bild " + held, attrs: { "aria-hidden": "true" }, html: img(kopfBild(held)) });
 
 const DATUM = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", timeZone: "UTC" });
 /** „heute“, „gestern“ oder „3. Dezember“. */

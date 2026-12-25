@@ -1615,7 +1615,7 @@
    "abbrechen": "Abbrechen",
    "keinWs": "Koop geht in diesem Browser nicht",
    "keinWsText": "Dein Browser kann keine WebSocket-Verbindung aufbauen. Solo kannst du ganz normal spielen.",
-   "privat": "Ohne Konto: Der Server kennt nur deinen Spielernamen und deine Befehle im Raum und speichert nichts.",
+   "privat": "Ohne Konto: Der Server vermittelt nur, solange ihr verbunden seid, und merkt sich nichts auf Dauer.",
    "raumVon": "{name} lädt dich ein"
   },
   "profil": {
@@ -1771,6 +1771,7 @@
    },
    "glueckwunsch": "Glückwunsch! Du hast {karte} auf {modus} geschafft.",
    "glueckwunschTeam": "Glückwunsch! Ihr habt {karte} auf {modus} geschafft.",
+   "glueckwunschTag": "Glückwunsch! Ihr habt die Tagesaufgabe auf der Karte {karte} geschafft.",
    "ort": "{karte} · {modus}",
    "erreichtFrei": "Du bist bis Runde {n} gekommen.",
    "rekord": "Rekord",
@@ -2171,11 +2172,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-tuerme",
+   "stand": "2026-12-freunde",
    "titel": "Neu in dieser Version",
-   "p1": "Alle Türme sind neu: 27 Affen und Türme, jeder mit drei Pfaden und eigenen Schüssen.",
-   "p2": "Ab Stufe 3 sehen sie ganz anders aus. Mörseraffe und Pfeilschussschütze bekommen ihr Ziel von dir.",
-   "p3": "Deine Turm-XP und Stufen bleiben. Neue Türme kommen in einer neuen Reihenfolge dazu.",
+   "p1": "Freunde! Tausche unter „Zusammen“ Codes aus, spielt gemeinsam oder löst die Koop-Tagesaufgabe.",
+   "p2": "Nach dem Sieg geht es im freien Spiel weiter. Deine beste Runde wird zum Rekord der Karte.",
+   "p3": "Das Spielfeld ist größer, die Leiste schmaler, und Sieg und Pause sehen ganz neu aus.",
    "los": "Los geht’s"
   },
   "karten": {

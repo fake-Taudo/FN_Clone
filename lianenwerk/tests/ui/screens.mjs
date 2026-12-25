@@ -85,7 +85,8 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".af-gruppe >> nth=0"); await page.waitForTimeout(500);
     await druck(page, v, ".af-karte"); await page.waitForSelector(".baum-screen"); await page.waitForTimeout(400); await shot(page, "01d-upgrade-baum");
     await los(); await druck(page, v, ".mm-helden"); await page.waitForSelector(".helden-screen"); await page.waitForTimeout(400); await shot(page, "01e-helden");
-    await druck(page, v, ".bm-pfeil.links"); await page.waitForTimeout(300); await shot(page, "01f-held-gesperrt");
+    await druck(page, v, ".hd-bildnis.H03"); await page.waitForTimeout(300); await shot(page, "01f-held-gesperrt");
+    await druck(page, v, ".hd-auf"); await page.waitForTimeout(500); await shot(page, "01k-helden-stufen");
     await partie(page, base, { frei: false }); await dbg(page, "1000", 6);
     await waehle(page, await setze(page, "g")); await page.waitForTimeout(400); await shot(page, "06h-held");
     for (let i = 0; i < 6; i++) { await page.keyboard.press("z"); await page.waitForTimeout(120); }
@@ -189,6 +190,22 @@ async function viewport(browser, base, vp) {
     await shot(page, "18b-profil-siegel");
     await ctx.close();
   });
+  await block("freunde", async () => {
+    // Freunde und die Fenster der Koop-Seite; die Liste liegt fertig im Speicher, Online-Zustände prüft tests/ui/freunde.mjs
+    const { ctx, page, v } = await neueSeite(browser, vp, "freunde", log, testprofil(), SCALE);
+    const f = (code, name, bild) => ({ code, name, bild, stufe: 21, medaillen: 14, siege: 33, seit: "2026-12-01", zuletzt: "2026-12-20" });
+    await ctx.addInitScript((l) => { if (!localStorage.getItem("lianenwerk.freunde")) localStorage.setItem("lianenwerk.freunde", JSON.stringify(l)); }, { schemaVersion: 1, geheim: "b".repeat(32), anfragen: true, sichtbar: true, freunde: [f("ABCDEFGH23", "Papaya-Paul", "H02"), f("ABCDEFGH24", "Drachenfrucht", "H03")], eingang: [f("ABCDEFGH25", "Mirabellchen", "H01")], offen: [{ code: "ABCDEFGH26", seit: "2026-12-24" }], zu: [] });
+    const zu = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(300); };
+    await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
+    await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(300);
+    await druck(page, v, ".co-schnell"); await page.waitForSelector(".co-wahlen"); await shot(page, "22-schnelles-spiel"); await zu();
+    await druck(page, v, ".co-beitreten"); await page.waitForSelector(".co-code"); await shot(page, "23-raum-beitreten"); await zu();
+    await druck(page, v, ".kw-koop .ecktaste"); await page.waitForSelector(".freunde-screen .fr-zeile"); await page.waitForTimeout(200); await shot(page, "25-anfragen"); // wartet eine Anfrage, öffnet sich dieser Reiter
+    await druck(page, v, ".sz-tab >> nth=0"); await page.waitForTimeout(200); await shot(page, "24-freunde");
+    await druck(page, v, '[data-fokus^="info-"]'); await page.waitForSelector(".fr-karte"); await shot(page, "24b-freund-info"); await zu();
+    await druck(page, v, ".fr-neu"); await page.waitForSelector(".co-fenster"); await shot(page, "26-freund-hinzufuegen");
+    await ctx.close();
+  });
   await block("koop", async () => {
     const { ctx, page, v } = await neueSeite(browser, vp, "koop", log, testprofil(), SCALE);
     const g = await neueSeite(browser, "desktop-1440", "koop-gast-" + vp, log, testprofil({ name: "Kiwi" }), 1);
@@ -210,7 +227,7 @@ async function viewport(browser, base, vp) {
 
 const t0 = Date.now();
 const base = await startGame({ url: opt.url, build: !!opt.build, port: Number(opt.port ?? 4191) });
-if (want("koop")) await startKoop();
+if (want("koop") || want("freunde")) await startKoop();
 const browser = await launch();
 try {
   const queue = [...VPS];

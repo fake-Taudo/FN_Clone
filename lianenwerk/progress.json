@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-25T16:29:44.151Z",
+  "aktualisiert": "2026-12-25T18:59:42.530Z",
   "phasen": [
     {
       "id": 1,
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 742,
-    "gesamt": 742,
-    "stand": "2026-12-25T12:59:47.503Z"
+    "gruen": 779,
+    "gesamt": 779,
+    "stand": "2026-12-25T18:59:42.510Z"
   },
   "ziellinie": [
     {
@@ -848,6 +848,10 @@
     {
       "zeit": "2026-12-25T16:29:44.151Z",
       "text": "Koop-Server läuft online: Räume per Einladungscode auf der Live-Seite"
+    },
+    {
+      "zeit": "2026-12-25T18:59:42.530Z",
+      "text": "Entwurf fertig: größeres Spielfeld, Sieg in zwei Teilen, freies Spiel, Freunde ohne Konto, Schnelles Spiel und Koop-Tagesaufgabe. Wartet auf Freigabe."
     }
   ]
 }

@@ -288,6 +288,43 @@ Bot A mit dem Helden Ambra und Level der Karte + 15. In Klammern: niedrigste und
 
 Damit jede Spielart zu gewinnen ist, kommen in den schweren weniger Ballons, von denen jeder etwas mehr einbringt. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.
 
+## Freies Spiel
+
+Bot A mit Ambra gewinnt die Karte und spielt weiter, bis der Herzbaum fällt. Gezählt sind die Runden nach dem Sieg.
+
+| Schwierigkeit | Karten | Siege | Runden danach |
+|---|---|---:|---|
+| Leicht | Anfänger | 4 von 4 | 59, 65, 84, 85 |
+| Leicht | Mittel | 4 von 4 | 80, 94, 97, 100 |
+| Mittel | Anfänger | 4 von 4 | 29, 39, 46, 56 |
+| Mittel | Mittel | 3 von 4 | 29, 39, 72 |
+| Schwer | Anfänger | 4 von 4 | 3, 27, 42, 44 |
+| Schwer | Mittel | 2 von 4 | 36, 55 |
+
+Die Formel steht in `data/spielarten.json` (`freispiel`). Neu messen: `npm run balance:frei`.
+
+## Koop-Tagesaufgabe
+
+Jede Tagesregel auf vier Karten, gespielt von Bot A allein. Das zeigt, ob eine Regel zu schaffen ist; Partien zu zweit sind nicht gemessen.
+
+| Regel | Siege | Niederlagen |
+|---|---:|---|
+| Dünnes Eis | 4 von 4 | – |
+| Zeppelinwetter | 4 von 4 | – |
+| Funken und Fanfaren | 4 von 4 | – |
+| Dauerlauf | 4 von 4 | – |
+| Schmale Kost | 4 von 4 | – |
+| Frühe Vögel | 4 von 4 | – |
+| Zauberwerkstatt | 4 von 4 | – |
+| Fünf Herzen | 4 von 4 | – |
+| Kein Zurück | 4 von 4 | – |
+| Rückenwind | 3 von 4 | M13 in Runde 30 |
+| Handwerkertag | 4 von 4 | – |
+| Bananenregen | 4 von 4 | – |
+| Verkehrte Welt | 3 von 4 | M13 in Runde 30 |
+
+Neu messen: `npm run balance:tag`.
+
 ## Datenanpassungen für die 27 neuen Türme
 
 - **Rundenbudget** (`balance.json`): 30 + 12·R + 0,85·R^1,95 → 20 + 7·R + 0,8·R^2,05. Die ersten 25 Runden sind leichter, ab Runde 35 kommen mehr Ballons. Die neuen Türme sind in den ersten beiden Stufen schwächer und ab Stufe 3 bis 4 viel stärker als die alten.

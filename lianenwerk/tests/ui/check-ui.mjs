@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Abnahme der Oberfläche ohne Mensch (Teil 4, Kapitel 12): die acht automatischen Prüfungen und der Funktionsdurchlauf.
 //
-//   node tests/ui/check-ui.mjs [--build] [--nur messung,farben,ablauf,neues,zugang,leistung,git,tests] [--basis bananen-system]
+//   node tests/ui/check-ui.mjs [--build] [--nur messung,farben,ablauf,neues,freunde,zugang,leistung,git,tests] [--basis bananen-system]
 //
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
 //   git       7 Werte der Ballons unverändert seit Beginn von Teil 4, Türme und Wirtschaft seit den 27 neuen Türmen, Modi seit den Spielarten, Karten seit dem gemalten Look
 //   neues     Laden, Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
+//   freunde   Freunde, Koop-Seite, Schnelles Spiel und Koop-Tagesaufgabe mit echtem Server und drei Browsern auf vier Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
 //   zugang    Tastatur, Drehen, Ziehen, Anzeigehilfen (Kapitel 9)
@@ -16,9 +17,10 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { args, launch, ROOT, startGame, stopAll } from "../../tools/ui/lib.mjs";
+import { args, launch, ROOT, startGame, startKoop, stopAll } from "../../tools/ui/lib.mjs";
 import { ablauf } from "./ablauf.mjs";
 import { neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
+import { freunde } from "./freunde.mjs";
 import { leistung } from "./leistung.mjs";
 import { affen, anzeige, neues } from "./neues.mjs";
 import { spielarten, spielende } from "./spielarten.mjs";
@@ -80,7 +82,7 @@ const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", vo
 
 /** Stand, auf dem die 27 neuen Türme und ihre Balance festgelegt wurden (siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen. */
 const STAND_TUERME = "a910560";
-/** Stand, auf dem die Regeln und Werte aller Spielarten festgelegt wurden. */
+/** Stand, auf dem die Regeln und Werte aller Spielarten festgelegt wurden (freies Spiel und Tagesaufgabe kamen später als eigene Blöcke dazu). */
 const STAND_ARTEN = "ebed005";
 /** Stand, auf dem alle 20 gemalten Karten und ihre Strecken festgelegt wurden. */
 const STAND_KARTEN = "bdbf868";
@@ -92,9 +94,11 @@ function gitVergleich(pruefe) {
   pruefe(ohneText(git("show", `${b0}:lianenwerk/data/enemies.json`)) === ohneText(readFileSync(join(ROOT, "data/enemies.json"), "utf8")), `7 · Ballons: alle Werte wie in ${b0.slice(0, 7)}, nur Beschreibungen und die gezeichnete Länge der Zeppeline dürfen anders sein`);
   const ohneTitel = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "titel" ? undefined : v));
   pruefe(ohneTitel(git("show", `${b0}:lianenwerk/data/music.json`)) === ohneTitel(readFileSync(join(ROOT, "data/music.json"), "utf8")), `7 · Musik: alle Stücke wie in ${b0.slice(0, 7)}, nur Titel dürfen anders sein`);
+  const arten = (json) => { const { freispiel, tagesaufgabe, ...rest } = JSON.parse(json); return JSON.stringify(rest); };
+  pruefe(arten(git("show", `${STAND_ARTEN}:lianenwerk/data/spielarten.json`)) === arten(readFileSync(join(ROOT, "data/spielarten.json"), "utf8")), `7 · Spielarten: Regeln und Werte wie in ${STAND_ARTEN}`);
   for (const [b, text, pfade] of [
     [STAND_TUERME, "Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
-    [STAND_ARTEN, "Modi und Spielarten", ["data/modes.json", "data/spielarten.json"]],
+    [STAND_ARTEN, "Modi", ["data/modes.json"]],
     [STAND_KARTEN, "Karten", ["data/maps"]],
     [STAND_TUERME, "Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
   ]) {
@@ -114,6 +118,7 @@ async function tests(pruefe) {
 }
 
 const base = await startGame({ build: !!opt.build, port: 4199 });
+if (want("freunde") || want("zugang")) await startKoop(); // auch „Hilfen“ öffnet die Freunde-Seite
 const browser = await launch();
 try {
   if (want("git")) await sicher("git", "git", async (p) => gitVergleich(p));
@@ -124,6 +129,7 @@ try {
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
         ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, affen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
+        ...(want("freunde") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844", "handy-hoch"].map((vp) => () => sicher("freunde", vp, (p) => freunde(browser, base, vp, log, p))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),
       ];
@@ -135,7 +141,7 @@ try {
   gruppe("konsole")(log.errors.length === 0, "5 · keine Konsolenfehler im Funktionsdurchlauf" + (log.errors.length ? ": " + log.errors.slice(0, 5).join(" · ") : ""));
 } finally { await browser.close(); stopAll(); }
 
-const TITEL = { messung: "Messung aller Bildschirme", farben: "Pfadfarben", git: "Unberührte Teile", tests: "Vorhandene Tests", ablauf: "Funktionsdurchlauf", neues: "Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP und Leistungsanzeige", zugang: "Eingabe und Barrierefreiheit", leistung: "Leistung", konsole: "Konsole" };
+const TITEL = { messung: "Messung aller Bildschirme", farben: "Pfadfarben", git: "Unberührte Teile", tests: "Vorhandene Tests", ablauf: "Funktionsdurchlauf", neues: "Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP und Leistungsanzeige", freunde: "Freunde, Koop-Seite und Tagesaufgabe", zugang: "Eingabe und Barrierefreiheit", leistung: "Leistung", konsole: "Konsole" };
 for (const [k, titel] of Object.entries(TITEL)) if (ergebnis[k]) drucke(k, titel);
 const alle = Object.values(ergebnis).flat(), rot = alle.filter((x) => !x.ok).length, sek = Math.round((Date.now() - t0) / 1000);
 if (typeof opt.nur !== "string") writeFileSync(join(ROOT, "docs/ui-screens/check-ui.json"), JSON.stringify({ stand: git("rev-parse", "--short", "HEAD"), sekunden: sek, gruen: alle.length - rot, rot, ergebnis }, null, 1) + "\n");

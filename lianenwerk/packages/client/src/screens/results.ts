@@ -183,7 +183,7 @@ export class ResultsView {
 
   private baueFenster(titel: string, farbe: BandFarbe, froh: boolean, runde: number): HTMLElement {
     const { report: r, coop, end, mapName, modeName } = this.o, sieg = end === "sieg";
-    const text = sieg ? fill(coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${fill(T.erreicht, { n: runde, max: r.runden })}`;
+    const text = sieg ? fill(r.art.startsWith("tag-") ? T.glueckwunschTag : coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${fill(T.erreicht, { n: runde, max: r.runden })}`;
     const satz = end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
     return h("div", { class: "es-teil2" }, h("section", { class: "es-fenster" },
       h("div", { class: "es-ranka-bild", attrs: { "aria-hidden": "true" }, html: rankaSvg(froh ? "jubel" : "trost") }),

@@ -52,7 +52,7 @@ export class HeldenScreen {
     // Bildnisse links
     const galerie = h("nav", { class: "hd-galerie", attrs: { "aria-label": T.auswahl } }, h("b", { class: "hd-zahl", text: `${da}/${this.c.helden.length}`, title: fill(T.zahl, { n: da, max: this.c.helden.length }) }), ...this.c.helden.map((d, n) => {
       const offen = profile.hatHeld(d.id), an = n === this.i, preis = fmtInt(profile.heldPreis(d.id));
-      const b = button(`hd-bildnis ${d.id}` + (an ? " an" : "") + (offen ? "" : " locked"), `<span class="hd-rahmen"><img src="${towerIconUrl(d)}" alt="" draggable="false"></span>${offen ? "" : `<span class="hd-preis">${img(geld(false))}<b>${preis}</b></span>`}`, () => { this.zeige(n); this.el.querySelector<HTMLElement>(".hd-bildnis.an")?.focus({ preventScroll: true }); }, offen ? d.name : fill(T.kaufenAria, { name: d.name, n: preis }));
+      const b = button(`hd-bildnis ${d.id}` + (an ? " an" : "") + (offen ? "" : " locked"), `<span class="hd-rahmen" aria-hidden="true"><img src="${towerIconUrl(d)}" alt="" draggable="false"></span>${offen ? "" : `<span class="hd-preis">${img(geld(false))}<b>${preis}</b></span>`}`, () => { this.zeige(n); this.el.querySelector<HTMLElement>(".hd-bildnis.an")?.focus({ preventScroll: true }); }, offen ? d.name : fill(T.kaufenAria, { name: d.name, n: preis }));
       if (an) b.setAttribute("aria-current", "true");
       if (profile.held === d.id) b.append(h("span", { class: "hd-dabei", html: icon("haken") }));
       return b;

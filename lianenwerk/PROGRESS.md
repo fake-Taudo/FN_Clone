@@ -454,3 +454,12 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Geprüft am 2026-12-24: 617 Unit-Tests, Abnahme der Oberfläche 293 von 293 und Leistung 5 von 5, Bedienung 27 von 27, Spieltest 16 von 16. Alle 20 Karten bestehen `validate:maps`. Mit den alten Kartendateien ist die Simulation bitgleich.
 - Leistung im Testbrowser mit vierfach gebremstem Prozessor: 3 bis 6 ms Skript je Bild auf M05, M07, M15 und M18 in der Bauphase. Das Malen einer Karte beim Laden blockiert dort 1,6 bis 5,3 s. Auf echtem iPad und iPhone ist das noch nicht gemessen.
 - 2026-12-24: Freigegeben und auf Render veröffentlicht (Stand `1d9e438`). Auf der echten Seite sind alle 20 Karten geöffnet und eine Runde auf iPad- und iPhone-Größe gestartet, ohne Konsolenfehler.
+
+## Freunde, freies Spiel und neue Seiten (Entwurf auf `ui-overhaul`, noch nicht veröffentlicht)
+
+- 2026-12-25: Spielfeld größer: Leiste nur noch ein Sechstel der Breite, Karte bis zu ein Fünftel näher.
+- Sieg in zwei Teilen (Zahlen, dann Belohnungen), neues Pausenfenster, neue Heldenseite.
+- Freies Spiel nach dem Sieg mit eigener Formel, Hinweisfenster, XP, kleinem Affengeld und Rekord je Karte.
+- Seite „Zusammen spielen“ neu: Schnelles Spiel, Raum erstellen, Raum beitreten, Koop-Tagesaufgabe (13 Regeln).
+- Freunde ohne Konto: Code, Anfragen, Online-Status, Einladung in den eigenen Raum.
+- Datenschutztext im Spiel erklärt, was die Freundesfunktion überträgt.

@@ -908,3 +908,24 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Koop:** Die Spielart steht in den Raum-Einstellungen, deshalb Protokoll-Version 5. Medaillen aus dem Koop zählen getrennt und nicht für die Kartenfreischaltung. In „Luftablassen“ sind die Startbananen geteilt und das Senden ist aus.
 - **Sprungfehler behoben:** An Weichen und Einmündungen (M14, M15, M19) landeten Sprungballons manchmal auf dem falschen Wegstück.
 - **Vergleichsstand der Simulation neu geschrieben** (`tests/ballon/baseline-sim.json`). Vorher geprüft: Alle Partien auf Mittel sind bitgleich geblieben. Anders sind nur Leicht und Schwer (neue Werte) und M15 (Sprungfehler).
+
+## Größeres Spielfeld, freies Spiel, neue End-, Pausen- und Heldenseite (2026-12-25)
+
+- **Vorlage:** elf Bilder des Auftraggebers. Aufbau und Verhältnisse lehnen sich daran an, alle Zeichnungen, Namen und Texte sind eigene.
+- **Leiste und Feld:** Der Auftraggeber hat „schmal und näher heran“ gewählt. Die Leiste nimmt nur noch rund ein Sechstel der Breite ein (zwei schmale Spalten), und die Karte rückt um bis zu ein Fünftel näher. Der Kern jeder Karte bleibt sichtbar, Bauplätze und Strecken ändern sich nicht.
+- **Sieg in zwei Teilen:** zuerst eine Karte mit Zahlen, Auszeichnung und „Star der Partie“, nach „Weiter“ das Fenster mit Belohnungen und großen Tasten. Eine Niederlage zeigt nur den zweiten Teil.
+- **Freies Spiel** ersetzt das alte Freispiel und geht nach jedem Sieg auf Leicht, Mittel und Schwer (und in den Spielarten) weiter, nur solo. Formel in `data/spielarten.json` (`freispiel`): Je Runde nach dem Sieg fliegen Ballons 1,5 % schneller (höchstens 2,5-fach) und halten 3 % mehr aus, dazu ein Anteil, der mit dem Quadrat wächst. Kleine Ballons werden erst nach zehn Runden zäher. Ein Hinweisfenster erklärt das vor dem Start.
+- **Lohn im freien Spiel:** XP laufen weiter (Wunsch des Auftraggebers), dazu alle zehn Runden 10 bis 25 Affengeld je nach Kartenstufe. Die beste Runde steht als Rekord auf der Karte. Eine Niederlage nimmt den Sieg nicht zurück.
+
+## Freunde, Schnelles Spiel und Koop-Tagesaufgabe (2026-12-25)
+
+- **Ohne Konto:** Der Auftraggeber hat die kostenlose Lösung gewählt. Die Freundesliste liegt nur auf dem Gerät (`freunde` im lokalen Speicher, Teil der Sicherungsdatei), der Koop-Server vermittelt nur. Er kennt, wer gerade verbunden ist, und vergisst alles beim Trennen. Folge: Eine Anfrage kommt an, sobald beide gleichzeitig im Spiel sind, und wer die Browserdaten löscht, verliert die Liste.
+- **Freundschaftscode** aus zehn Zeichen, berechnet aus einem Geheimnis auf dem Gerät (SHA-256). Niemand kann sich mit einem fremden Code anmelden. Der Code entsteht erst beim ersten Öffnen der Freunde-Seite; vorher gibt es keine Verbindung.
+- **Freunde sind zwei Geräte, die sich gegenseitig auf der Liste haben.** Wer jemanden entfernt, verschwindet beim nächsten Kontakt auch dort. Abgelehnte Codes stellen keine neue Anfrage zu.
+- **Zwei Schalter:** Anfragen annehmen und Online-Status zeigen. Freien Text gibt es weiterhin nirgends, Namen laufen durch den Namensfilter.
+- **Schnelles Spiel:** Wer sucht, kommt in einen offenen Raum mit derselben Schwierigkeit oder öffnet einen neuen. Ab zwei Spielern startet die Partie nach 25 Sekunden, sind alle bereit, nach 5.
+- **Koop-Tagesaufgabe:** Karte und Regel folgen aus dem Datum (13 Regeln, 16 Karten), alle bekommen dieselbe. Zu gewinnen gibt es einmal am Tag 150 bis 300 Affengeld, aber keine Medaille. Allein startet sie nicht. Ein zurückgestelltes Datum bringt nichts.
+- **Protokoll-Version 6**, weil Spiel und Server neue Nachrichten kennen. Spiel und Server werden zusammen veröffentlicht; wer noch eine ältere Seite offen hat, wird beim Verbinden gebeten, sie neu zu laden.
+- **Nicht gebaut**, weil nicht gewählt: eigene Aufgaben und Team-Ereignisse.
+- **Heldenseite auf dem iPad quer:** Das Feld um die Figur lag über „Auswählen“ und „Kaufen“, beide Tasten waren dort nicht zu treffen. Behoben, und die Messung aller Bildschirme prüft jetzt, dass keine Taste unter etwas anderem liegt.
+- **Lange Namen auf dem Schild der Leiste** brechen an ihrer Fuge um („Scharfschützen-affe“), statt abgeschnitten zu werden.

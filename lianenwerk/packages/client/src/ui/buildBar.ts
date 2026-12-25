@@ -103,7 +103,7 @@ export class BuildBar {
   setCategory(k: Gruppe | null): void {
     if (k !== null && !this.cats.includes(k)) return;
     this.cat = k;
-    this.schild.textContent = k ?? T.leisteLeer;
+    this.zeige(k ?? T.leisteLeer);
     this.renderTabs();
     this.renderList();
     this.list.scrollTop = 0; this.list.scrollLeft = 0;
@@ -152,7 +152,7 @@ export class BuildBar {
         if (ev.button !== 0) return;
         if (ev.pointerType === "mouse") ev.preventDefault();
         this.hideTip();
-        this.schild.textContent = def.name;
+        this.zeige(def.name);
         if (this.isFull(def)) { this.act.blocked?.(def); return; }
         this.act.pick(def, ev);
       });
@@ -160,7 +160,7 @@ export class BuildBar {
       el.addEventListener("click", (ev) => { if (ev.detail === 0) this.act.pick(def, new PointerEvent("pointerdown", { pointerId: -1, pointerType: "mouse" })); });
       el.addEventListener("contextmenu", (e) => e.preventDefault());
       // Kurzinfo: Hover (Maus) oder Gedrückthalten (Touch, über pick → Sitzung)
-      el.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") { this.schild.textContent = def.name; this.showTip(def, el); } });
+      el.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") { this.zeige(def.name); this.showTip(def, el); } });
       el.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") { this.hideTip(); this.schildZurueck(); } });
       this.list.append(el);
       this.items.push({ def, el, price });
@@ -169,7 +169,7 @@ export class BuildBar {
       const text = fill(T.abLevelText, { n: level });
       const el = h("button", { class: "bb-locked", title: `${def.name}. ${text}`, attrs: { type: "button", "aria-label": `${def.name}. ${text}` } },
         this.bild(def), h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: fill(T.abLevel, { n: level }) }));
-      el.addEventListener("click", () => { this.schild.textContent = def.name; this.act.locked?.(def, level); });
+      el.addEventListener("click", () => { this.zeige(def.name); this.act.locked?.(def, level); });
       this.list.append(el);
     }
     if (a.rest) this.list.append(button("bb-mehr", icon("buch") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
@@ -195,7 +195,12 @@ export class BuildBar {
     }
   }
 
-  private schildZurueck(): void { this.schild.textContent = (this.active && this.c.tower.get(this.active)?.name) || this.schild.textContent; }
+  private schildZurueck(): void { const n = this.active && this.c.tower.get(this.active)?.name; if (n) this.zeige(n); }
+  /** Name auf dem Schild. Lange Wörter („Scharfschützenaffe“) dürfen in der schmalen Leiste an ihrer Fuge umbrechen. */
+  private zeige(name: string): void {
+    this.schild.classList.toggle("lang", name.length > 11);
+    this.schild.textContent = name.replace(/(?<=\p{L}{4})(?=(?:werfer|schützen?|affe|plantage|pionier|zähmer|verschrotter|pilot|flieger|wächter)(?:\P{L}|$|affe|ass))/giu, "\u00AD");
+  }
 
   private hasNew(k: Gruppe): boolean {
     return this.c.towers.some((t) => t.kategorie === k && this.allowed(t) && this.access.unlocked(t.id) && this.access.isNew(t.id));

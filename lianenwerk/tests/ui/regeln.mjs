@@ -1,4 +1,5 @@
 // Messungen im Browser für die automatischen UI-Prüfungen (Teil 4, Kapitel 12, Punkte 1 bis 4).
+// Zu Punkt 2 gehört auch: Kein Knopf liegt unter etwas anderem.
 // `messen(page)` liefert je Regel die Verstöße des gerade sichtbaren Bildschirms.
 //
 // Ausgenommen sind: das Entwicklermenü, Links im Fließtext (WCAG 2.5.8 „inline“), deaktivierte Elemente beim Kontrast
@@ -52,6 +53,8 @@ export async function messen(page) {
       if (!sichtbar(el, r)) continue;
       // Reiner Hintergrund ohne Inhalt (z. B. die Sonnenstrahlen am Endbildschirm) wird mit Absicht beschnitten.
       if (el.getAttribute("aria-hidden") === "true" && !el.querySelector("button, a") && !el.textContent.trim()) continue;
+      // Siegkarte: Die Banderolen stehen mit Absicht über den Rand, und das Affenbild ist größer als sein Rahmen.
+      if (el.matches(".stk, .stk-bild")) continue;
       // Zierrat (Abzeichen, Schein, Ranken) darf absichtlich über den Rand stehen; Text und Bilder im Fluss nicht.
       if (cs.overflowX === "visible") {
         const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !absolut(k, el) && k.getClientRects().length);
@@ -65,12 +68,19 @@ export async function messen(page) {
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen
+    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat");
+    const weggerollt = (el, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.overflowY === "visible" && cs.overflowX === "visible") continue; const k = e.getBoundingClientRect(); if (x < k.left || x > k.right || y < k.top || y > k.bottom) return true; } return false; };
     for (const el of document.querySelectorAll("button, summary, [role=button], a[href], input, select, [tabindex]:not([tabindex='-1'])")) {
       const r = el.getBoundingClientRect();
       if (el.closest(".dbg") || el.matches(".wb-detail, [data-scroll], canvas") || (el.tagName === "A" && el.closest("p, li")) || !sichtbar(el, r)) continue;
       const bb = el.closest("label")?.getBoundingClientRect();
       const w = Math.max(r.width, bb?.width ?? 0), h = Math.max(r.height, bb?.height ?? 0);
       if (Math.min(w, h) < 47.5) aus.tippflaeche.push(`${kurz(el)} ${Math.round(w)}×${Math.round(h)}`);
+      // Kein Knopf darf unter etwas anderem derselben Ebene liegen (Fenster und kurze Meldungen verdecken mit Absicht).
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > W || y > H || el.disabled || getComputedStyle(el).pointerEvents === "none" || weggerollt(el, x, y)) continue;
+      const da = document.elementFromPoint(x, y), feld = el.closest("label") ?? el;
+      if (da && !feld.contains(da) && !da.contains(el) && !da.closest(".toast, .meldungen, .dbg") && ebene(da) === ebene(el)) aus.tippflaeche.push(`${kurz(el)} ist verdeckt von ${kurz(da)}`);
     }
     // 3. Schrift und 4. Kontrast: je Textknoten
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

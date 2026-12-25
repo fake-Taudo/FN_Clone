@@ -606,7 +606,7 @@ async function koop(browser, base) {
 
 const t0 = Date.now();
 ensureShots();
-const base = await startGame({ url: opt.url, build: !!opt.build });
+const base = await startGame({ url: opt.url, build: !!opt.build, ...(opt.port ? { port: Number(opt.port) } : {}) }); // --port: Teile (--nur …) gleichzeitig laufen lassen
 const browser = await launch();
 try {
   if (want("desktop")) await desktop(browser, base);

@@ -1,55 +1,65 @@
 [
  {
   "wo": "leicht · anfaenger",
-  "partien": 2,
-  "siege": 2,
+  "partien": 4,
+  "siege": 4,
   "runden": [
    59,
+   65,
+   84,
    85
   ]
  },
  {
   "wo": "leicht · mittel",
-  "partien": 2,
-  "siege": 2,
+  "partien": 4,
+  "siege": 4,
   "runden": [
    80,
+   94,
+   97,
    100
   ]
  },
  {
   "wo": "mittel · anfaenger",
-  "partien": 2,
-  "siege": 2,
+  "partien": 4,
+  "siege": 4,
   "runden": [
    29,
-   39
+   39,
+   46,
+   56
   ]
  },
  {
   "wo": "mittel · mittel",
-  "partien": 2,
-  "siege": 2,
+  "partien": 4,
+  "siege": 3,
   "runden": [
    29,
+   39,
    72
   ]
  },
  {
   "wo": "schwer · anfaenger",
-  "partien": 2,
-  "siege": 2,
+  "partien": 4,
+  "siege": 4,
   "runden": [
    3,
+   27,
+   42,
    44
   ]
  },
  {
   "wo": "schwer · mittel",
-  "partien": 2,
-  "siege": 1,
+  "partien": 4,
+  "siege": 2,
   "runden": [
-   36
+   36,
+   55
   ]
  }
 ]

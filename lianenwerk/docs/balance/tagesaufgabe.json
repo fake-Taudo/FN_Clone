@@ -1,5 +1,30 @@
 [
  {
+  "regel": "Dünnes Eis",
+  "partien": [
+   {
+    "karte": "M06",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M12",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M01",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M11",
+    "sieg": true,
+    "runde": 40
+   }
+  ]
+ },
+ {
   "regel": "Zeppelinwetter",
   "partien": [
    {
@@ -150,6 +175,31 @@
   ]
  },
  {
+  "regel": "Fünf Herzen",
+  "partien": [
+   {
+    "karte": "M11",
+    "sieg": true,
+    "runde": 30
+   },
+   {
+    "karte": "M07",
+    "sieg": true,
+    "runde": 30
+   },
+   {
+    "karte": "M14",
+    "sieg": true,
+    "runde": 30
+   },
+   {
+    "karte": "M03",
+    "sieg": true,
+    "runde": 30
+   }
+  ]
+ },
+ {
   "regel": "Kein Zurück",
   "partien": [
    {
@@ -271,96 +321,6 @@
     "karte": "M10",
     "sieg": true,
     "runde": 40
-   }
-  ]
- },
- {
-  "regel": "Dünnes Eis",
-  "partien": [
-   {
-    "karte": "M06",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M12",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M01",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M11",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M07",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M14",
-    "sieg": false,
-    "runde": 20
-   },
-   {
-    "karte": "M03",
-    "sieg": true,
-    "runde": 40
-   },
-   {
-    "karte": "M09",
-    "sieg": true,
-    "runde": 40
-   }
-  ]
- },
- {
-  "regel": "Fünf Herzen",
-  "partien": [
-   {
-    "karte": "M11",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M07",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M14",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M03",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M09",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M15",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M16",
-    "sieg": true,
-    "runde": 30
-   },
-   {
-    "karte": "M02",
-    "sieg": true,
-    "runde": 30
    }
   ]
  }

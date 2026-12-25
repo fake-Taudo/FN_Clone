@@ -361,7 +361,7 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   for (const n of assessment(c, results)) md.push(`- ${n}`);
   md.push("");
 
-  md.push(...plantageKapitel(c, alle, docs), ...spielartenKapitel());
+  md.push(...plantageKapitel(c, alle, docs), ...spielartenKapitel(), ...freiUndTagKapitel());
 
   // Datenanpassungen
   md.push("## Datenanpassungen für die 27 neuen Türme", "");
@@ -387,4 +387,22 @@ function spielartenKapitel(): string[] {
     ...arten.map((id) => { const a = spielart(id)!; return `| ${{ leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" }[a.stufe]} | ${a.name} | ${a.runden[0]}–${a.runden[1]} | ${zelle(id, "anfaenger")} | ${zelle(id, "mittel")} |`; }), "",
     "Damit jede Spielart zu gewinnen ist, kommen in den schweren weniger Ballons, von denen jeder etwas mehr einbringt. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.", "",
   ];
+}
+
+/** Freies Spiel und Koop-Tagesaufgabe aus docs/balance (`npm run balance:frei`, `npm run balance:tag`). */
+function freiUndTagKapitel(): string[] {
+  const lies = <T>(name: string): T[] => { const d = `${ROOT}/docs/balance/${name}.json`; return existsSync(d) ? (JSON.parse(readFileSync(d, "utf8")) as T[]) : []; };
+  const frei = lies<{ wo: string; partien: number; siege: number; runden: number[] }>("freispiel"), tag = lies<{ regel: string; partien: { karte: string; sieg: boolean; runde: number }[] }>("tagesaufgabe"), md: string[] = [];
+  const WORT: Record<string, string> = { leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" };
+  if (frei.length) md.push("## Freies Spiel", "",
+    "Bot A mit Ambra gewinnt die Karte und spielt weiter, bis der Herzbaum fällt. Gezählt sind die Runden nach dem Sieg.", "",
+    "| Schwierigkeit | Karten | Siege | Runden danach |", "|---|---|---:|---|",
+    ...frei.map((z) => { const [m, k] = z.wo.split(" · "); return `| ${WORT[m]} | ${k === "anfaenger" ? "Anfänger" : "Mittel"} | ${z.siege} von ${z.partien} | ${z.runden.join(", ")} |`; }), "",
+    "Die Formel steht in `data/spielarten.json` (`freispiel`). Neu messen: `npm run balance:frei`.", "");
+  if (tag.length) md.push("## Koop-Tagesaufgabe", "",
+    "Jede Tagesregel auf vier Karten, gespielt von Bot A allein. Das zeigt, ob eine Regel zu schaffen ist; Partien zu zweit sind nicht gemessen.", "",
+    "| Regel | Siege | Niederlagen |", "|---|---:|---|",
+    ...tag.map((z) => `| ${z.regel} | ${z.partien.filter((x) => x.sieg).length} von ${z.partien.length} | ${z.partien.filter((x) => !x.sieg).map((x) => `${x.karte} in Runde ${x.runde}`).join(", ") || "–"} |`), "",
+    "Neu messen: `npm run balance:tag`.", "");
+  return md;
 }
