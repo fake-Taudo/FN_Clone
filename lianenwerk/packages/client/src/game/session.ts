@@ -2142,13 +2142,13 @@ export class GameSession implements SceneState {
     const body = h("div", { class: "rules" },
       h("div", { class: "rules-tags" }, h("span", { class: "ms-diff " + ({ anfaenger: "d1", mittel: "d2", fortgeschritten: "d3", experte: "d4" } as const)[m.schwierigkeit], text: diff?.name || "" }), h("span", { class: "ms-theme", text: m.thema })),
       h("p", { class: "rules-desc", text: m.beschreibung }),
-      art ? h("div", { class: "rules-box rules-art" }, h("img", { attrs: { src: modusBild(art.bild), alt: "" } }), h("div", {}, h("b", { text: this.name }), h("p", { text: art.text }))) : null,
-      h("div", { class: "rules-box" }, h("b", { html: icon("info") + "<span>Besonderheit</span>" }), h("p", { text: m.besonderheit })),
+      h("div", { class: "rules-paar" }, art ? h("div", { class: "rules-box rules-art" }, h("img", { attrs: { src: modusBild(art.bild), alt: "" } }), h("div", {}, h("b", { text: this.name }), h("p", { text: art.text }))) : null,
+      h("div", { class: "rules-box" }, h("b", { html: icon("info") + "<span>Besonderheit</span>" }), h("p", { text: m.besonderheit }))),
     );
     this.ov.menu(m.name, body, [
       { label: first ? "Los geht's" : "Weiter", icon: "weiter", cls: "primary", on: () => this.resume() },
       ...(first || this.coop ? [] : [{ label: "Kartenwahl", icon: "menue", on: () => this.exit("maps") }]),
-    ], "rules-card");
+    ], "rules-card" + (art ? " mit-art" : ""));
   }
 
   private endScreen(win: boolean, gaveUp = false): void {

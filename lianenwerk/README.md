@@ -5,7 +5,7 @@
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Modi (Leicht 40, Mittel 60, Schwer 80 Runden), 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Schwierigkeiten (Leicht 40, Mittel 60, Schwer 80 Runden) mit zusammen 17 Spielarten, Medaillen und Affengeld, 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
 ## Steuerung
 
@@ -20,7 +20,7 @@ Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ball
 
 Im Koop zusätzlich: Bananen senden, Schnell-Chat und Emotes über die Spielerleiste, Alt+Klick (Touch: langes Drücken aufs freie Feld) setzt einen Marker.
 
-Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?startwert=7` fester Zufallswert der Partie (nur mit `?debug=1`), `?perf=1` Leistungsanzeige, auch unter Einstellungen → Grafik (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
+Adress-Zusätze für Entwicklung und Prüfung: `?debug=1` Entwicklermenü (Level, Freischaltungen, Bananen, Runde überspringen, Boss), `?unlockall=1` alles frei für diese Sitzung, `?karte=M01&modus=schwer&art=halb` startet direkt eine Spielart, `?startwert=7` fester Zufallswert der Partie (nur mit `?debug=1`), `?perf=1` Leistungsanzeige, auch unter Einstellungen → Grafik (FPS, Frame-Zeit Ø/P95, Tick-Zeit, Entitäten, Speicher), `?server=wss://…/ws` anderer Koop-Server.
 
 ## Lokal starten
 

@@ -5,7 +5,7 @@
 //
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
-//   git       7 Werte der Ballons unverändert seit Beginn von Teil 4, Türme, Modi und Wirtschaft seit den 27 neuen Türmen, Karten seit dem gemalten Look
+//   git       7 Werte der Ballons unverändert seit Beginn von Teil 4, Türme und Wirtschaft seit den 27 neuen Türmen, Modi seit den Spielarten, Karten seit dem gemalten Look
 //   neues     Laden, Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
@@ -80,6 +80,8 @@ const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", vo
 
 /** Stand, auf dem die 27 neuen Türme und ihre Balance festgelegt wurden (siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen. */
 const STAND_TUERME = "a910560";
+/** Stand, auf dem die Regeln und Werte aller Spielarten festgelegt wurden. */
+const STAND_ARTEN = "ebed005";
 /** Stand, auf dem alle 20 gemalten Karten und ihre Strecken festgelegt wurden. */
 const STAND_KARTEN = "bdbf868";
 
@@ -92,7 +94,7 @@ function gitVergleich(pruefe) {
   pruefe(ohneTitel(git("show", `${b0}:lianenwerk/data/music.json`)) === ohneTitel(readFileSync(join(ROOT, "data/music.json"), "utf8")), `7 · Musik: alle Stücke wie in ${b0.slice(0, 7)}, nur Titel dürfen anders sein`);
   for (const [b, text, pfade] of [
     [STAND_TUERME, "Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
-    [STAND_TUERME, "Modi", ["data/modes.json"]],
+    [STAND_ARTEN, "Modi und Spielarten", ["data/modes.json", "data/spielarten.json"]],
     [STAND_KARTEN, "Karten", ["data/maps"]],
     [STAND_TUERME, "Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
   ]) {

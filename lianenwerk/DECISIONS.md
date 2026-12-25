@@ -890,4 +890,20 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Spielarten:** 17 Stück in `data/spielarten.json`, Kette und Medaillen in `sim/spielarten.ts`. Die drei Standard-Spielarten behalten die Ids `leicht`, `mittel`, `schwer`, damit alte Medaillen gültig bleiben.
 - **Knöpfe der Vorlage:** Freunde → Koop, Community → Werkbuch, Mod-Manager → Einstellungen.
 - **Namen:** „Halbe Bananen“, „Doppel-HP-Zeppeline“, „Alternative Ballonrunden“ und „Nur Zauberer“, passend zu den Begriffen im Spiel und zur Sperrliste.
-- **Noch offen, bis der Entwurf freigegeben ist:** die Regeln der Spielarten, das Affengeld und der Heldenkauf. Bis dahin startet jede Spielart eine normale Partie ihrer Schwierigkeit. Dieser Stand wird nicht veröffentlicht.
+
+## Spielarten mit eigenen Regeln, Affengeld und Heldenkauf (2026-12-25)
+
+- **Regeln** stehen als Daten in `data/spielarten.json` (`regeln`) und wirken nur in der Simulation: erlaubte Gruppen, Startwerte, Wege rückwärts, Runden ohne Pause, ein Leben, kein Verkaufen, geteilte Bananen. `partieModus()` baut daraus die Werte einer Partie. „Standard“ hat keine Sonderregeln.
+- **Werte aus der Liste des Auftraggebers:** Leicht, Mittel und Schwer starten mit 650 Bananen, Schwer beginnt in Runde 3, Affen kosten dort 8 % mehr, Ballons sind 13 % schneller (Leicht 9 % langsamer).
+- **Gibt es im Spiel nicht** und fehlt deshalb auch in den Regeln: Continues, Powers und Affenwissen.
+- **Schwierigkeit der Sonderarten nachgestellt:** Unsere Runden sind dichter als die des Vorbilds. Damit jede Art zu gewinnen ist, kommen in den schweren Arten weniger Ballons, und jeder bringt etwas mehr (`budgetFaktor`, `platzFaktor`). In „Halbe Bananen“ ergibt beides zusammen genau die Hälfte der Einnahmen von Schwer (Test in `spielregeln.test.ts`). Zeppeline kommen teils später (`zeppelinAb`) und halten weniger aus (`zeppelinFaktor`).
+- **Gemessen** mit Bot A, Held und Level der Karte + 15, je sechs Partien, Anfängerkarten / mittlere Karten: Nur Militär 100 / 67 %, Aplatzolypse 83 / 50 %, Nur Zauberer 67 %, Doppel-HP-Zeppeline 33 %, Halbe Bananen 67 / 33 %, Alternative Ballonrunden 67 / 67 %, Unplatzbar 67 / 17 %, Schimpansen 33 / 17 %. Sechs Partien sind ein grober Wert: Er zeigt, dass eine Art zu schaffen ist, mehr nicht.
+- **Bot mit Vorausschau:** Mit Held (`held` in der Partie-Angabe) kauft Bot A rechtzeitig Affen gegen getarnte und immune Ballons. Ohne Held spielt er wie bisher, damit alte Messungen vergleichbar bleiben.
+- **Affengeld** ist eine dauerhafte Währung im Profil. Den Namen hat der Auftraggeber gewählt, er steht deshalb nicht mehr auf der Sperrliste des Originalitätstests. Der erste Sieg je Karte und Spielart zahlt voll, jeder weitere 20 %. Sandkasten zahlt nichts, ein Sieg im Koop immer den kleinen Betrag.
+- **Helden kauft man:** Ambra ist frei, die zweite kostet 500 und die dritte 1.000 Affengeld. Wer einen Helden schon über das Level hatte, behält ihn; frühere Siege zahlen ihr Affengeld nach (Profil-Version 3).
+- **Schwarze Medaille:** Schimpansen ohne Unterbrechung. Wer die Partie verlässt oder eine Runde wiederholt, bekommt die rote.
+- **Freispiel** geht nach jedem Sieg, ohne XP und Affengeld. **Letzte Runde wiederholen** gibt es nach einer Niederlage, nur solo; bereits bezahlte Runden zahlen nicht noch einmal.
+- **Spielstände je Karte und Spielart** (`spielstand:M01:halb`). Alte Stände gelten als „Standard“.
+- **Koop:** Die Spielart steht in den Raum-Einstellungen, deshalb Protokoll-Version 5. Medaillen aus dem Koop zählen getrennt und nicht für die Kartenfreischaltung. In „Luftablassen“ sind die Startbananen geteilt und das Senden ist aus.
+- **Sprungfehler behoben:** An Weichen und Einmündungen (M14, M15, M19) landeten Sprungballons manchmal auf dem falschen Wegstück.
+- **Vergleichsstand der Simulation neu geschrieben** (`tests/ballon/baseline-sim.json`). Vorher geprüft: Alle Partien auf Mittel sind bitgleich geblieben. Anders sind nur Leicht und Schwer (neue Werte) und M15 (Sprungfehler).
