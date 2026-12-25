@@ -3,7 +3,7 @@
 import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
 import { ALL_MAPS } from "@sim/maps";
-import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
+import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
@@ -70,6 +70,8 @@ export interface Profile {
   held: string;
   /** Tagesgeschenk: wie viele schon abgeholt, wann zuletzt (Ortsdatum), Startbananen für die nächste Solo-Partie. */
   geschenk: { nr: number; letztes: string; bananen: number };
+  /** Koop-Tagesaufgabe: Datum des letzten belohnten Siegs und wie viele Tage es schon waren. */
+  tagesaufgabe: { letzte: string; tage: number };
   /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
   gesehen: { buch: number; frei: string[]; neuigkeiten: string };
 }
@@ -92,7 +94,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
-    turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 },
+    turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 }, tagesaufgabe: { letzte: "", tage: 0 },
     gesehen: { buch: 0, frei: [], neuigkeiten: "" },
   };
 }
@@ -165,6 +167,8 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   }
   if (typeof raw.held === "string" && /^H\d\d$/.test(raw.held)) out.held = raw.held;
   const gs = (raw.geschenk && typeof raw.geschenk === "object" ? raw.geschenk : {}) as Record<string, unknown>;
+  const ta = (raw.tagesaufgabe && typeof raw.tagesaufgabe === "object" ? raw.tagesaufgabe : {}) as Record<string, unknown>;
+  out.tagesaufgabe = { letzte: typeof ta.letzte === "string" && /^\d{4}-\d\d-\d\d$/.test(ta.letzte) ? ta.letzte : "", tage: int(ta.tage) ?? 0 };
   out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "", bananen: int(gs.bananen, 0, 9999) ?? 0 };
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
@@ -243,6 +247,8 @@ export interface MatchReward {
   schwarz?: boolean;
   /** Affengeld für den Sieg. */
   affengeld: number;
+  /** Tagesaufgabe: Es war der erste Sieg des Tages. */
+  tagesziel?: boolean;
   /** Spielarten, die auf dieser Karte jetzt offen sind. */
   neueArten: SpielartDef[];
   /** Kartenstufe, die mit diesem Sieg aufgeht. */
@@ -476,6 +482,14 @@ export class ProfileStore {
       }
       p.affengeld += affengeld;
     }
+    // Tagesaufgabe: volle Belohnung einmal am Tag, danach wie ein wiederholter Koop-Sieg
+    let tagesziel: boolean | undefined;
+    if (sieg && koop && art.tag) {
+      tagesziel = this.tagOffen(art.tag);
+      affengeld = tagesziel ? tagesLohn(m.kartenSchwierigkeit) : affengeldFuer(spielart(art.stufe)!, m.kartenSchwierigkeit, true);
+      if (tagesziel) p.tagesaufgabe = { letzte: art.tag, tage: p.tagesaufgabe.tage + 1 };
+      p.affengeld += affengeld;
+    }
     const st = p.stats;
     st.partien++;
     if (sieg) st.siege++; else if (m.ergebnis === "aufgegeben") st.aufgegeben++; else st.niederlagen++;
@@ -490,7 +504,7 @@ export class ProfileStore {
     p.werkbuch.bosse.sort();
     this.p = p;
     this.save();
-    return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe };
+    return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe, ...(tagesziel === undefined ? {} : { tagesziel }) };
   }
 
   /** Freies Spiel, Runde geschafft: Rekord und das kleine Affengeld zählen sofort, damit nichts verloren geht. Liefert, ob der Rekord gefallen ist. */
@@ -516,6 +530,9 @@ export class ProfileStore {
     this.save();
     return { ...leereBelohnung(this.levelState), xp, stufen, affengeld: m.affengeld, rekord: { runde: p.rekorde[m.mapId], neu: m.rekordNeu || jetzt } };
   }
+
+  /** Ist die Belohnung dieser Tagesaufgabe (Datum) noch zu holen? Ein älteres Datum zählt nicht mehr. */
+  tagOffen(tag: string): boolean { return tag > this.p.tagesaufgabe.letzte; }
 
   // ---------- Tagesgeschenk ----------
 

@@ -48,6 +48,9 @@ export function validMessage(raw: unknown): ClientMsg | null {
     return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt") && (s.art === undefined || str(s.art, 24));
   };
   switch (m.t) {
+    case "quick": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) && (m.egal === undefined || typeof m.egal === "boolean") ? (m as ClientMsg) : null;
+    case "fr-stand": return int(m.v) && !!m.stand && typeof m.stand === "object" && !Array.isArray(m.stand) ? (m as ClientMsg) : null;
+    case "fr-laden": return str(m.an, 16) && str(m.raum, 8) ? (m as ClientMsg) : null;
     case "create": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) ? (m as ClientMsg) : null;
     case "join": return int(m.v) && str(m.code, 200) && str(m.name, 64) && towers(m.towers) ? (m as ClientMsg) : null;
     case "rejoin": return int(m.v) && str(m.code, 200) && str(m.token, 64) ? (m as ClientMsg) : null;

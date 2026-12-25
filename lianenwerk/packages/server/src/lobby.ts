@@ -1,12 +1,13 @@
 // Verwaltet alle Räume und Verbindungen: Einladungscodes, Beitreten, Wiederverbinden, Grenzen (12.1, 12.4).
 import { randomInt } from "node:crypto";
 import type { Content } from "@sim/content";
-import { koopArt } from "@sim/spielarten";
+import { koopArt, spielart, tagesId } from "@sim/spielarten";
 import { cleanName } from "@sim/net/names";
 import {
   CODE_CHARS, CODE_LENGTH, FAIL_TEXT, INVALID_LIMIT, PROTOCOL_VERSION, isRoomCode, normalizeCode,
-  type ClientMsg, type FailReason, type ServerMsg,
+  type ClientMsg, type FailReason, type RoomSettings, type ServerMsg,
 } from "@sim/net/protocol";
+import { Freunde } from "./freunde";
 import { Room, type Conn, type Member } from "./room";
 import { validMessage } from "./validate";
 
@@ -16,6 +17,8 @@ export interface LobbyConfig {
   clock: () => number;
   /** Startwert einer neuen Partie (Zufall; der Last-Test gibt feste Werte vor). */
   seed: () => number;
+  /** Uhrzeit für das Datum der Tagesaufgabe (Tests geben eine feste vor). */
+  datum: () => number;
 }
 
 /** Eine Verbindung vor und nach dem Beitritt. */
@@ -29,9 +32,10 @@ export class Lobby {
   readonly cfg: LobbyConfig;
   /** Dauer der letzten Schritte (ms), für /health und den Last-Test. */
   tickMs: number[] = [];
+  readonly freunde = new Freunde((code) => { const r = this.rooms.get(code); return r?.frei ? { karte: r.settings.map, art: r.settings.art ?? r.settings.mode } : null; });
 
   constructor(readonly c: Content, cfg: Partial<LobbyConfig> = {}) {
-    this.cfg = { maxRooms: 200, clock: Date.now, seed: () => randomInt(1, 2 ** 31 - 1), ...cfg };
+    this.cfg = { maxRooms: 200, clock: Date.now, seed: () => randomInt(1, 2 ** 31 - 1), datum: Date.now, ...cfg };
   }
 
   private newCode(): string {
@@ -42,7 +46,22 @@ export class Lobby {
     }
   }
 
+  /** Einstellungen eines neuen Raums. Die Tagesaufgabe legt der Server selbst fest (sein Datum zählt), alles andere wird geprüft. */
+  private einstellungen(s: RoomSettings): RoomSettings | null {
+    if (s.art?.startsWith("tag-")) { const a = spielart(tagesId(this.cfg.datum()))!; return { map: a.karte!, mode: a.stufe, beute: s.beute, art: a.id }; }
+    if (!this.c.map.has(s.map) || !this.c.mode.has(s.mode)) return null;
+    return { map: s.map, mode: s.mode, beute: s.beute, art: koopArt(s.mode, s.art) };
+  }
+
+  /** Schnelles Spiel: der offene Raum mit den meisten Wartenden, der passt. */
+  private offener(s: RoomSettings, egal: boolean): Room | undefined {
+    const tag = !!spielart(s.art ?? "")?.tag;
+    return [...this.rooms.values()].filter((r) => r.offen && r.frei && r.connected.length > 0 && (tag || r.tag ? r.settings.art === s.art : egal || r.settings.mode === s.mode))
+      .sort((a, b) => b.connected.length - a.connected.length)[0];
+  }
+
   connect(conn: Conn): Client {
+    let freund: ReturnType<Freunde["verbinden"]> | null = null;
     let room: Room | null = null;
     let member: Member | null = null;
     let invalid = 0;
@@ -50,14 +69,21 @@ export class Lobby {
     const bad = () => { if (++invalid >= INVALID_LIMIT) conn.close(1008, "Zu viele ungültige Nachrichten"); };
 
     const enter = (msg: ClientMsg, now: number) => {
-      if (msg.t !== "create" && msg.t !== "join" && msg.t !== "rejoin") { bad(); fail("format"); return; }
+      if (msg.t !== "create" && msg.t !== "join" && msg.t !== "rejoin" && msg.t !== "quick") { bad(); fail("format"); return; }
       if (msg.v !== PROTOCOL_VERSION) { fail("version"); return; }
-      if (msg.t === "create") {
+      if (msg.t === "create" || msg.t === "quick") {
+        const s = this.einstellungen(msg.settings), quick = msg.t === "quick";
+        if (!s) { fail("format"); return; }
+        const da = quick ? this.offener(s, !!msg.egal) : undefined;
+        if (da) {
+          const m = da.add(conn, cleanName(msg.name), msg.towers, now);
+          if (typeof m === "string") { fail(m); return; }
+          room = da; member = m;
+          return;
+        }
         if (this.rooms.size >= this.cfg.maxRooms) { fail("limit"); return; }
-        const s = msg.settings;
-        if (!this.c.map.has(s.map) || !this.c.mode.has(s.mode)) { fail("format"); return; }
         const code = this.newCode();
-        const r = new Room(code, this.c, { map: s.map, mode: s.mode, beute: s.beute, art: koopArt(s.mode, s.art) }, now, this.cfg.seed);
+        const r = new Room(code, this.c, s, now, this.cfg.seed, quick);
         this.rooms.set(code, r);
         const m = r.add(conn, cleanName(msg.name), msg.towers, now);
         if (typeof m === "string") { fail(m); return; }
@@ -85,11 +111,20 @@ export class Lobby {
         let msg: ClientMsg | null = null;
         if (typeof data === "string") { try { msg = validMessage(JSON.parse(data)); } catch { msg = null; } }
         if (!msg) { if (room && member) room.invalid(member); else bad(); return; }
+        if (msg.t === "fr-stand" || msg.t === "fr-laden") {
+          if (room) { bad(); return; }
+          if (msg.t === "fr-stand" && msg.v !== PROTOCOL_VERSION) { fail("version"); return; }
+          freund ??= this.freunde.verbinden(conn, this.cfg.clock);
+          if (!freund.message(msg)) bad();
+          return;
+        }
+        if (freund) { bad(); return; }
         if (!room || !member) { enter(msg, now); return; }
         if (room.closed || member.conn !== conn) return;
         room.onMessage(member, msg, now);
       },
       close: () => {
+        freund?.close();
         if (room && member) room.disconnected(member, conn, this.cfg.clock());
       },
     };
@@ -116,10 +151,10 @@ export class Lobby {
     return ms;
   }
 
-  stats(): { rooms: number; players: number; tickMs: number } {
+  stats(): { rooms: number; players: number; freunde: number; tickMs: number } {
     let players = 0;
     for (const r of this.rooms.values()) players += r.connected.length;
     const avg = this.tickMs.length ? this.tickMs.reduce((a, b) => a + b, 0) / this.tickMs.length : 0;
-    return { rooms: this.rooms.size, players, tickMs: Math.round(avg * 100) / 100 };
+    return { rooms: this.rooms.size, players, freunde: this.freunde.anzahl, tickMs: Math.round(avg * 100) / 100 };
   }
 }

@@ -2,7 +2,26 @@
  "siegeFuerKarten": {"anfaenger": 0, "mittel": 3, "fortgeschritten": 5, "experte": 10},
  "affengeld": {"wiederholung": 0.2, "bronze": [75, 150, 225, 300], "silber": [125, 250, 375, 500], "gold": [200, 400, 600, 800], "schaedel": [300, 600, 900, 1200], "rot": [300, 600, 900, 1200]},
  "freispiel": {"tempoJeRunde": 0.015, "tempoHoechstens": 2.5, "huelleJeRunde": 0.03, "huelleQuadrat": 0.0008, "kleineAb": 10, "affengeldAlle": 10, "affengeld": [10, 15, 20, 25]},
- "arten": [
+  "tagesaufgabe": {
+    "affengeld": [150, 200, 250, 300],
+    "karten": ["M01", "M09", "M05", "M12", "M03", "M08", "M06", "M14", "M02", "M10", "M07", "M16", "M04", "M11", "M15", "M13"],
+    "regeln": [
+      { "name": "Kein Zurück", "stufe": "leicht", "runden": [1, 40], "text": "Was steht, das steht: Verkaufen geht heute nicht.", "regeln": { "keinVerkauf": true } },
+      { "name": "Rückenwind", "stufe": "leicht", "runden": [1, 40], "text": "Alle Ballons fliegen ein Viertel schneller als sonst.", "regeln": { "tempoFaktor": 1.14 } },
+      { "name": "Handwerkertag", "stufe": "leicht", "runden": [1, 40], "text": "Heute bauen nur Primäraffen und Unterstützer, dazu eure Helden.", "regeln": { "gruppen": ["Primär", "Unterstützung"] } },
+      { "name": "Bananenregen", "stufe": "mittel", "runden": [26, 50], "text": "Ihr startet mit je 9.000 Bananen, dafür geht es sofort in Runde 26 los.", "regeln": { "startKerne": 9000 } },
+      { "name": "Verkehrte Welt", "stufe": "leicht", "runden": [1, 40], "text": "Die Ballons starten am Ausgang und fliegen zum Eingang.", "regeln": { "umgekehrt": true } },
+      { "name": "Dünnes Eis", "stufe": "leicht", "runden": [1, 40], "text": "Der Herzbaum hat heute nur 25 Leben.", "regeln": { "leben": 25, "zeppelinFaktor": 0.8, "zeppelinAb": 20 } },
+      { "name": "Zeppelinwetter", "stufe": "leicht", "runden": [1, 40], "text": "Große Zeppeline und Luftschiffe halten anderthalbmal so viel aus.", "regeln": { "zeppelinFaktor": 1.5 } },
+      { "name": "Funken und Fanfaren", "stufe": "leicht", "runden": [1, 40], "text": "Heute bauen nur Militäraffen und Zauberer, dazu eure Helden.", "regeln": { "gruppen": ["Militär", "Zauberer"] } },
+      { "name": "Dauerlauf", "stufe": "leicht", "runden": [1, 40], "text": "Keine Pause: Sind alle Ballons einer Runde da, kommt sofort die nächste.", "regeln": { "ohnePause": true, "budgetFaktor": 0.75, "kerneFaktor": 1.25 } },
+      { "name": "Schmale Kost", "stufe": "leicht", "runden": [1, 40], "text": "Nur 450 Startbananen, und jeder Affe kostet mehr als sonst.", "regeln": { "startKerne": 450, "kostenFaktor": 1 } },
+      { "name": "Frühe Vögel", "stufe": "leicht", "runden": [1, 40], "text": "Getarnte, fliegende und harte Ballons kommen acht Runden früher.", "regeln": { "vorsprung": 8 } },
+      { "name": "Zauberwerkstatt", "stufe": "leicht", "runden": [1, 40], "text": "Heute bauen nur Zauberer und Unterstützer, dazu eure Helden.", "regeln": { "gruppen": ["Zauberer", "Unterstützung"] } },
+      { "name": "Fünf Herzen", "stufe": "leicht", "runden": [1, 30], "text": "Nur fünf Leben, dafür startet ihr mit 1.500 Bananen und nach Runde 30 ist Schluss.", "regeln": { "leben": 5, "startKerne": 1500, "budgetFaktor": 0.7, "zeppelinFaktor": 0.4, "zeppelinAb": 20 } }
+    ]
+  },
+  "arten": [
   {"id": "leicht", "stufe": "leicht", "name": "Standard", "bild": "standard", "braucht": null, "runden": [1, 40], "medaille": "bronze", "text": "Alle Affen, keine Sonderregeln."},
   {"id": "primaer", "stufe": "leicht", "name": "Nur Primär", "bild": "primaer", "braucht": "leicht", "runden": [1, 40], "medaille": "bronze", "text": "Du darfst nur Primäraffen und einen Helden bauen.", "regeln": {"gruppen": ["Primär"]}},
   {"id": "luftablassen", "stufe": "leicht", "name": "Luftablassen", "bild": "luftablassen", "braucht": "primaer", "runden": [31, 60], "medaille": "bronze", "text": "Du startest mit 20.000 Bananen in Runde 31. Danach kommt nichts mehr dazu: weder fürs Platzen noch von Plantagen.", "regeln": {"startKerne": 20000, "platzFaktor": 0, "extraFaktor": 0, "gesperrt": ["T28"], "keineHilfen": true, "geteilt": true}},

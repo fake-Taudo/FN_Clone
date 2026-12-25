@@ -2,13 +2,13 @@
 // Die Klasse kennt keine WebSockets, nur `Conn`. So laufen dieselben Abläufe im Server und in den Tests.
 import { randomBytes } from "node:crypto";
 import type { Content } from "@sim/content";
-import { koopArt } from "@sim/spielarten";
+import { TAG_SPIELER, koopArt, spielart } from "@sim/spielarten";
 import type { CommandResult } from "@sim/game";
 import { SimHost } from "@sim/host";
 import { matchReport, type MatchReport } from "@sim/report";
 import { SnapEncoder } from "@sim/net/snapcodec";
 import {
-  CMD_PER_SECOND, EMOTES, HOLD_SECONDS, HOST_COMMANDS, INVALID_LIMIT, MAX_PLAYERS, PLAYER_LOOKS, QUICK_CHAT, ROOM_IDLE_SECONDS,
+  CMD_PER_SECOND, EMOTES, HOLD_SECONDS, HOST_COMMANDS, INVALID_LIMIT, MAX_PLAYERS, OFFEN_KURZ, OFFEN_START, PLAYER_LOOKS, QUICK_CHAT, ROOM_IDLE_SECONDS,
   type ClientMsg, type LobbyPlayer, type PlayerStatus, type RoomSettings, type RoomView, type ServerMsg, type StartInfo,
 } from "@sim/net/protocol";
 import { validCommand } from "./validate";
@@ -77,12 +77,15 @@ export class Room {
   private idleSince = 0;
   private lastPhase = "bau";
   closed = false;
+  /** Offener Raum: Zeitpunkt des Starts (0 = es fehlen noch Mitspieler). */
+  private startUm = 0;
+  private startZeigt = -1;
   /** Gesendete Snapshot-Bytes (für Messungen). */
   bytesOut = 0;
   /** Zeit des letzten Aufrufs (Server-Uhr oder Test-Uhr). */
   private t: number;
 
-  constructor(readonly code: string, readonly c: Content, settings: RoomSettings, now: number, private seed: () => number) {
+  constructor(readonly code: string, readonly c: Content, settings: RoomSettings, now: number, private seed: () => number, readonly offen = false) {
     this.settings = { ...settings };
     this.lastStep = now;
     this.t = now;
@@ -93,6 +96,11 @@ export class Room {
   get connected(): Member[] { return this.members.filter((m) => m.conn && m.status === "da"); }
   member(id: string): Member | undefined { return this.members.find((m) => m.id === id); }
   byToken(token: string): Member | undefined { return this.members.find((m) => m.token === token && !m.kicked); }
+
+  /** Raum mit der Tagesaufgabe. */
+  get tag(): boolean { return !!spielart(this.settings.art ?? "")?.tag; }
+  /** Kann hier noch jemand dazukommen? */
+  get frei(): boolean { return !this.closed && this.phase === "lobby" && this.members.length < MAX_PLAYERS; }
 
   /** Neuer Spieler (nur in der Lobby). Gibt das Mitglied oder einen Grund zurück. */
   add(conn: Conn, name: string, towers: string[], now: number): Member | "voll" | "laeuft" {
@@ -109,6 +117,7 @@ export class Room {
     this.members.sort((a, b) => a.slot - b.slot);
     if (!this.hostId || !this.member(this.hostId)) this.hostId = m.id;
     this.idleSince = 0;
+    this.uhr(now, true);
     this.send(m, { t: "welcome", code: this.code, id: m.id, token: m.token });
     this.broadcastRoom();
     return m;
@@ -209,6 +218,8 @@ export class Room {
       case "settings": {
         if (this.phase !== "lobby") return;
         const s = msg.settings;
+        // Offene Räume und die Tagesaufgabe: Karte und Regeln stehen fest
+        if (this.offen || this.tag) return;
         if (s.map !== undefined && this.c.map.has(s.map)) this.settings.map = s.map;
         if (s.mode !== undefined && this.c.mode.has(s.mode)) this.settings.mode = s.mode;
         if (s.mode !== undefined || s.art !== undefined) this.settings.art = koopArt(this.settings.mode, s.art);
@@ -225,11 +236,11 @@ export class Room {
         return;
       }
       case "begin": if (this.phase === "lobby") this.begin(now); return;
-      case "again": if (this.phase === "ende") { this.prune(); this.begin(now); } return;
+      case "again": if (this.phase === "ende") { if (this.zuWenige()) return; this.prune(); this.begin(now); } return;
       case "lobby":
         if (this.phase === "ende") {
           this.prune();
-          this.phase = "lobby"; this.sim = null; this.enc = null; this.report = null; this.start = null;
+          this.phase = "lobby"; this.startUm = 0; this.sim = null; this.enc = null; this.report = null; this.start = null;
           for (const x of this.members) { x.ready = false; x.synced = false; }
           this.broadcastRoom();
         }
@@ -291,7 +302,28 @@ export class Room {
 
   // ---------------- Partie ----------------
 
+  /** Die Tagesaufgabe ist eine Aufgabe für mehrere. */
+  private zuWenige(): boolean {
+    if (!this.tag || this.connected.length >= TAG_SPIELER) return false;
+    this.notice("Die Tagesaufgabe spielt man gemeinsam: Es fehlt noch ein Mitspieler.");
+    return true;
+  }
+
+  /** Offener Raum: Ab zwei Spielern läuft die Uhr. Kommt jemand dazu, bleiben noch ein paar Sekunden zum Ankommen. */
+  private uhr(now: number, neu = false): void {
+    if (!this.offen || this.phase !== "lobby") return;
+    const da = this.connected;
+    if (da.length < 2) { this.startUm = 0; return; }
+    if (!this.startUm) this.startUm = now + OFFEN_START * 1000;
+    if (neu) this.startUm = Math.max(this.startUm, now + OFFEN_KURZ * 2000);
+    if (da.length >= MAX_PLAYERS || da.every((m) => m.ready)) this.startUm = Math.min(this.startUm, now + OFFEN_KURZ * 1000);
+    if (now >= this.startUm) { this.begin(now); return; }
+    const s = Math.ceil((this.startUm - now) / 1000);
+    if (s !== this.startZeigt) { this.startZeigt = s; if (!neu) this.broadcastRoom(); }
+  }
+
   private begin(now: number): void {
+    if (this.zuWenige()) return;
     const players = this.members.filter((m) => m.status !== "weg").map((m) => ({ id: m.id, name: m.name, farbe: PLAYER_LOOKS[m.slot].farbe, towers: m.towers }));
     if (!players.length) return;
     const info: StartInfo = { mapId: this.settings.map, modeId: this.settings.mode, artId: this.settings.art, runSeed: this.seed(), beute: this.settings.beute, players: players.map(({ id, name, farbe }) => ({ id, name, farbe })) };
@@ -317,6 +349,7 @@ export class Room {
     this.lastStep = now;
     // Haltezeit abgelaufen: Türme werden herrenlos (bzw. Platz in der Lobby frei)
     for (const m of [...this.members]) if (m.status === "getrennt" && now - m.goneAt >= HOLD_SECONDS * 1000) this.drop(m, "hold");
+    this.uhr(now);
     if (this.phase === "spiel" && this.sim && this.enc) {
       this.sim.advance(dt);
       const g = this.sim.game;
@@ -364,6 +397,8 @@ export class Room {
       settings: { ...this.settings },
       paused: this.sim?.paused ?? false,
       speed: this.sim?.speed ?? 1,
+      ...(this.offen ? { offen: true } : {}),
+      ...(this.offen && this.phase === "lobby" && this.startUm ? { startIn: Math.max(0, Math.ceil((this.startUm - now) / 1000)) } : {}),
       players: this.members.map((m): LobbyPlayer => ({
         id: m.id, name: m.name, slot: m.slot, host: m.id === this.hostId, ready: m.ready, ping: m.ping, status: m.status,
         ...(m.status === "getrennt" ? { hold: Math.max(0, Math.ceil(HOLD_SECONDS - (now - m.goneAt) / 1000)) } : {}),

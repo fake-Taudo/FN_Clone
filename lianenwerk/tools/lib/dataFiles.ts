@@ -23,7 +23,7 @@ export interface RawData {
   enemies: EnemiesFile;
   modes: ModesFile;
   /** Spielarten je Karte und Schwierigkeit. */
-  spielarten: { arten: SpielartDef[] };
+  spielarten: { arten: SpielartDef[]; tagesaufgabe: { karten: string[]; regeln: { name: string; runden: [number, number] }[] } };
   balance: BalanceFile;
   /** Regeln für Bananen am Boden (Teil 3). */
   bananen: BananenFile;

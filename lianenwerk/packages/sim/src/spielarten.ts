@@ -19,17 +19,58 @@ export interface SpielartDef {
   text: string;
   /** Sonderregeln, dazu abweichende Werte der Schwierigkeit (Startbananen, Leben, Preise …). */
   regeln?: Spielregeln & Partial<Pick<ModeDef, "startKerne" | "leben" | "kostenFaktor" | "budgetFaktor" | "tempoFaktor" | "kerneFaktor">>;
+  /** Nur Tagesaufgabe: das Datum (JJJJ-MM-TT), die Karte des Tages und der Name der Regel. */
+  tag?: string;
+  karte?: string;
+  motto?: string;
 }
+type TagesRegel = Pick<SpielartDef, "name" | "stufe" | "runden" | "text"> & { regeln: NonNullable<SpielartDef["regeln"]> };
 interface Datei {
   siegeFuerKarten: Record<MapDifficultyDef["id"], number>;
   affengeld: { wiederholung: number } & Record<MedaillenStufe, number[]>;
   /** Freies Spiel nach der letzten Runde (n = Runden seit dem Sieg). */
   freispiel: { tempoJeRunde: number; tempoHoechstens: number; huelleJeRunde: number; huelleQuadrat: number; kleineAb: number; affengeldAlle: number; affengeld: number[] };
+  /** Koop-Tagesaufgabe: Karte und Regel ergeben sich aus dem Datum. */
+  tagesaufgabe: { affengeld: number[]; karten: string[]; regeln: TagesRegel[] };
   arten: SpielartDef[];
 }
 const D = datei as unknown as Datei;
 export const SPIELARTEN: readonly SpielartDef[] = D.arten;
-export const spielart = (id: string): SpielartDef | undefined => D.arten.find((a) => a.id === id);
+/** Spielart zur Id, auch die Tagesaufgabe eines Datums („tag-2026-12-25“). */
+export const spielart = (id: string): SpielartDef | undefined => D.arten.find((a) => a.id === id) ?? tagesaufgabe(id);
+
+// ---------- Koop-Tagesaufgabe ----------
+
+const TAG_ID = /^tag-(\d{4})-(\d\d)-(\d\d)$/;
+const tage = new Map<string, SpielartDef>();
+/** Tage seit 1970 zu einer Tagesaufgaben-Id, null bei einem Datum, das es nicht gibt. */
+function tagNr(id: string): number | null {
+  const m = TAG_ID.exec(id);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.toISOString().slice(0, 10) === id.slice(4) ? d.getTime() / 864e5 : null;
+}
+/** Aufgabe eines Tages. Alle Geräte und der Server rechnen aus dem Datum dieselbe Karte und dieselbe Regel aus. */
+export function tagesaufgabe(id: string): SpielartDef | undefined {
+  const alt = tage.get(id);
+  if (alt) return alt;
+  const n = tagNr(id), T = D.tagesaufgabe;
+  if (n === null) return undefined;
+  const r = T.regeln[n % T.regeln.length];
+  const a: SpielartDef = { id, stufe: r.stufe, name: "Tagesaufgabe", bild: "tag", braucht: null, runden: r.runden, medaille: null, text: r.text, regeln: r.regeln, tag: id.slice(4), karte: T.karten[n % T.karten.length], motto: r.name };
+  if (tage.size > 40) tage.clear();
+  tage.set(id, a);
+  return a;
+}
+const BERLIN = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "medium" });
+/** Heutige Aufgabe nach deutscher Zeit; um Mitternacht wechselt sie für alle gleichzeitig. */
+export const tagesId = (ms: number): string => "tag-" + BERLIN.format(ms).slice(0, 10);
+/** Sekunden bis zur nächsten Tagesaufgabe. */
+export function tagRest(ms: number): number { const [h, m, s] = BERLIN.format(ms).slice(11).split(":").map(Number); return 86400 - h * 3600 - m * 60 - s; }
+/** Affengeld für den ersten Sieg des Tages. */
+export const tagesLohn = (stufe: MapDifficultyDef["id"]): number => D.tagesaufgabe.affengeld[KARTENSTUFEN.indexOf(stufe)] ?? 0;
+/** So viele müssen mindestens mitspielen. */
+export const TAG_SPIELER = 2;
 export const KARTENSTUFEN: MapDifficultyDef["id"][] = ["anfaenger", "mittel", "fortgeschritten", "experte"];
 
 /** Gewonnene Spielarten je Karte. */
@@ -118,7 +159,7 @@ export function freiAffengeld(m: ModeDef, r: number, stufe: MapDifficultyDef["id
 /** Gibt es die Spielart zu dieser Schwierigkeit? */
 export const artGueltig = (modeId: string, artId: unknown): artId is string => typeof artId === "string" && spielart(artId)?.stufe === modeId;
 
-/** Spielart eines Koop-Raums: gültig zur Schwierigkeit und kein Sandkasten, sonst Standard. */
+/** Spielart eines Koop-Raums: gültig zur Schwierigkeit, kein Sandkasten und keine Tagesaufgabe (die legt der Server fest), sonst Standard. */
 export const koopArt = (modeId: string, artId: unknown): string => (artGueltig(modeId, artId) && spielart(artId)!.medaille ? artId : modeId);
 
 /** Name für Anzeigen: „Standard“ heißt wie seine Schwierigkeit. */

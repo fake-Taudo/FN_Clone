@@ -1,7 +1,9 @@
 // Bilder der Kartenwahl und der Modus-Seiten: runde Modus-Knöpfe, Medaillen, Kartenstufen, Schloss, Pfeile, Affengeld.
 // Gleiche Regeln wie die übrigen Zeichnungen (stil.ts), aber mit weichen Verläufen, weil sie groß zu sehen sind.
 import { KONTUR, bild, dunkler, funkel, glanz, glied, heller, kennung, kreis, mische, platte, teil, zahnkranz } from "./stil";
-import { bananenform, g, linie, strich, zacken } from "./symboleUpgrades";
+import { affenKopf } from "./affen";
+import { faust, handOffen } from "./figuren/bau";
+import { bananenform, blattform, g, linie, strich, zacken } from "./symboleUpgrades";
 
 const TUERKIS = "#12C4EC", GOLDTON = "#FFC21A";
 
@@ -66,7 +68,29 @@ const pfeilschaft = (): string => // Wurfpfeil um (0,0), Spitze nach rechts, etw
   + guss("M26 -13L70 0L26 13Z", "#F2F6FC", "#9AA9C2", { k: 6, s: 4, h: 0 })
   + guss("M-44 0C-36 -20 -6 -25 30 -14Q36 0 30 14C-6 25 -36 20 -44 0Z", "#5A678A", "#252C44", { k: 6, s: 5, h: 4, innen: `<path d="M-14 -30Q-4 0 -14 30H4Q14 0 4 -30Z" fill="#FFC62B"/><path d="M-30 -11Q-6 -19 24 -11" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>` });
 
+/** Klemmbrett mit Kartenskizze um (0,0), etwa 130 × 170. */
+const klemmbrett = (): string => guss(platte(-64, -80, 128, 164, 14), "#D98F4A", "#8E4E1C", { k: 7, s: 8, h: 5 })
+  + guss(platte(-52, -62, 104, 136, 6), "#FFFDF2", "#E8DCC0", { k: 4.5, s: 4, h: 0, innen: `<path d="M-60 34Q-30 6 0 26T60 14V90H-60Z" fill="#BFE68E"/>` + strich("M-40 58C-10 60 -22 30 4 34S26 60 40 40", 9, "#E9C07A") + strich("M-40 58C-10 60 -22 30 4 34S26 60 40 40", 3, "#A9702E") })
+  + [-42, -18].map((y) => `<path d="M-40 ${y}L-32 ${y + 9}L-19 ${y - 10}" fill="none" stroke="#2E9E2A" stroke-width="8"/><path d="M-6 ${y}H38" stroke="#8C7A5C" stroke-width="7"/>`).join("")
+  + guss("M-30 -72V-86Q-30 -92 -22 -92H-14Q-12 -106 0 -106T14 -92H22Q30 -92 30 -86V-72Z", "#EEF3FB", "#8D9BB5", { k: 6, s: 4, h: 3 }) + `<circle cy="-93" r="5" fill="${KONTUR}"/>`;
+/** Türschloss mit Tasten um (0,0), etwa 140 × 160. */
+const codeschloss = (): string => guss(platte(-68, -80, 136, 162, 18), "#4C8BEB", "#163E92", { k: 7, kontur: "#0A1E4E", s: 9, h: 5 })
+  + `<path d="${platte(-54, -66, 108, 36, 8)}" fill="#0C2A1C" stroke="#0A1E4E" stroke-width="5"/>` + [-38, -19, 0, 19, 38].map((x, i) => `<path d="${zacken(x, -48, 9, 4, 5)}" fill="${i < 3 ? "#8CFF7A" : "#2E6B3E"}"/>`).join("")
+  + [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => guss(platte(-51 + x * 36, -18 + y * 31, 30, 25, 6), ["#FFE36A", "#8BEB62", "#FF9A86"][(x + y) % 3], ["#EFA30C", "#35A02A", "#DB3A2C"][(x + y) % 3], { k: 4.5, kontur: "#0A1E4E", s: 3, h: 2 }))).join("");
+/** Abreißkalender um (0,0), etwa 140 × 150; in der Mitte der Tag oder ein Stern. */
+const kalender = (tag?: string): string => guss("M-62 -44L-54 72Q-52 82 -42 81L58 72Q66 71 66 62L60 -50Z", "#E9DDC4", "#B49A6C", { k: 6, s: 4, h: 0 })
+  + guss("M-66 -50Q-66 -58 -58 -58H52Q60 -58 60 -50V34Q58 58 32 70H-58Q-66 70 -66 62Z", "#FFFFFF", "#EFE7D4", { k: 6, s: 4, h: 0, innen: `<path d="M-70 -62H64V-24H-70Z" fill="#F0452F"/><path d="M-70 -30H64V-24H-70Z" fill="#B71F14"/>` })
+  + guss("M60 34Q58 58 32 70Q36 48 34 40Q48 42 60 34Z", "#FFF9EA", "#CDBB94", { k: 5, s: 0, h: 0 }) + [-36, 30].map((x) => teil(platte(x - 6, -74, 12, 30, 6), "#C9D2E2", { s: 3, h: 2, k: 5 })).join("")
+  + (tag ? `<text x="-4" y="46" text-anchor="middle" font-family="'Lilita One', Fredoka, sans-serif" font-size="74" fill="#5A2A10">${tag}</text>` : guss(zacken(-6, 20, 38, 17, 5), "#FFE66A", "#F2A00E", { k: 5.5, s: 4, h: 3 }));
+/** Kalenderblatt des Tages im Holzring. */
+export const kalenderbild = (tag?: string): string => modus(g("translate(116 122) rotate(-7) scale(1.12)", kalender(tag)) + g("translate(196 186) rotate(24) scale(.86)", blattform()) + faust(172, 196, -18, undefined, 1.7));
+
 export const MODUSBILD = {
+  tag: () => kalenderbild(),
+  schnell: () => modus(schein(120, 120, 96, "#FFF3B0", 0.7) + g("translate(164 104) scale(.66)", affenKopf("T16")) + g("translate(82 128) scale(.76)", affenKopf("T05"))
+    + g("translate(142 188) rotate(10) scale(.92)", guss("M8 -46L-34 8H-8L-18 48L34 -10H8L22 -46Z", "#FFF07A", "#F5A40C", { k: 7, s: 5, h: 4 }))),
+  erstellen: () => modus(g("translate(116 112) rotate(-8) scale(1.08)", klemmbrett()) + glied("M236 236C222 214 206 200 184 190", "#B4662C", 22) + faust(172, 184, -28, undefined, 2)),
+  beitreten: () => modus(g("translate(112 112) rotate(9) scale(1.06)", codeschloss()) + glied("M236 240C222 220 214 206 200 190", "#B4662C", 22) + g("translate(182 170) rotate(-138) scale(1.75)", handOffen(0, 0))),
   leer: () => modus(""),
   standard: () => modus(dreieck(124, 1)),
   rueckwaerts: () => modus(dreieck(88, 0.72, true) + dreieck(152, 0.72, true)),
@@ -208,6 +232,13 @@ export const TASTENBILD = {
   laut: () => bild("0 0 100 100", weiss("M10 38Q10 34 14 34H28L48 17Q54 13 54 20V80Q54 87 48 83L28 66H14Q10 66 10 62Z") + `<path d="M65 37Q74 50 65 63M78 25Q95 50 78 75" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`),
   treffer: () => bild("0 0 100 100", `<circle cx="46" cy="54" r="34" fill="none" stroke="#fff" stroke-width="9"/><circle cx="46" cy="54" r="16" fill="none" stroke="#fff" stroke-width="8"/><path d="M46 54L74 26" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` + weiss("M68 18L82 6L84 16L94 18L82 32L70 30Z")),
   freunde: () => bild("0 0 100 100", weiss("M22 34A17 19 0 0 1 56 34A17 19 0 0 1 22 34ZM8 86C8 64 22 57 39 57S66 64 68 80Q68 88 62 88H14Q8 88 8 86Z") + `<path d="M78 34V62M64 48H92" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
+  person: () => bild("0 0 100 100", weiss("M30 34A20 22 0 0 1 70 34A20 22 0 0 1 30 34ZM14 90C14 66 30 60 50 60S86 66 86 90Z")),
+  personaus: () => bild("0 0 100 100", g("", `<path d="M30 34A20 22 0 0 1 70 34A20 22 0 0 1 30 34ZM14 90C14 66 30 60 50 60S86 66 86 90Z" fill="#fff" opacity=".6"/>`) + `<path d="M14 84L84 14" stroke="#4A0410" stroke-width="22" stroke-linecap="round"/><path d="M14 84L84 14" stroke="#FF4A2E" stroke-width="12" stroke-linecap="round"/>`),
+  auge: () => bild("0 0 100 100", `<path fill-rule="evenodd" d="M6 50Q50 4 94 50Q50 96 6 50ZM50 31A19 19 0 1 0 50 69A19 19 0 1 0 50 31Z" fill="#fff"/><circle cx="50" cy="50" r="9" fill="#fff"/>`),
+  augezu: () => bild("0 0 100 100", `<path d="M8 40Q50 84 92 40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M22 56L12 70M50 64V82M78 56L88 70" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`),
+  teilen: () => bild("0 0 100 100", weiss("M43 26L32 37Q26 42 22 36T24 28L45 8Q50 3 55 8L76 28Q82 32 78 36T68 37L57 26V62Q57 68 50 68T43 62Z") + `<path d="M24 50H20Q14 50 14 56V84Q14 91 21 91H79Q86 91 86 84V56Q86 50 80 50H76" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
+  neuladen: () => bild("0 0 100 100", `<path d="M20 44A31 31 0 0 1 74 28M80 56A31 31 0 0 1 26 72" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>` + weiss("M86 10V38Q86 42 82 42H56Q50 42 54 37L78 10Q86 3 86 10ZM14 90V62Q14 58 18 58H44Q50 58 46 63L22 90Q14 97 14 90Z")),
+  einladen: () => bild("0 0 100 100", weiss("M8 30Q8 22 16 22H84Q92 22 92 30V32L54 58Q50 61 46 58L8 32ZM8 42L42 65Q50 70 58 65L92 42V74Q92 82 84 82H16Q8 82 8 74Z")),
   /** Großer gelber Blätterpfeil, zeigt nach rechts. */
   blaettern: () => bild("0 0 80 110", `<path d="M14 14Q12 2 24 8L70 48Q78 55 70 62L24 102Q12 108 14 96Z" fill="#fff" stroke="#2C1407" stroke-width="13" opacity=".35" transform="translate(0 3)"/>` + `<path d="M14 14Q12 2 24 8L70 48Q78 55 70 62L24 102Q12 108 14 96Z" fill="#fff" stroke="#fff" stroke-width="11"/>` + guss("M14 14Q12 2 24 8L70 48Q78 55 70 62L24 102Q12 108 14 96Z", "#FFD738", "#F78A0A", { k: 0, s: 5, h: 5 })),
 } as const;

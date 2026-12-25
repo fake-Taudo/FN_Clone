@@ -121,6 +121,8 @@ export function validateData(d: RawData = readAll()): Report {
     if (m && ((m.startRunde ?? 1) !== a.runden[0] || m.runden !== a.runden[1])) errors.push(`Spielart ${a.id}: Runden passen nicht zu modes.json`);
     for (const t of a.regeln?.gesperrt ?? []) if (!d.towers.tuerme.some((x) => x.id === t)) errors.push(`Spielart ${a.id}: Turm ${t} unbekannt`);
   }
+  for (const id of d.spielarten.tagesaufgabe.karten) if (!d.maps.some((x) => x.id === id)) errors.push(`Tagesaufgabe: Karte ${id} unbekannt`);
+  for (const r of d.spielarten.tagesaufgabe.regeln) if (r.runden[0] >= r.runden[1]) errors.push(`Tagesaufgabe „${r.name}“: Runden ${r.runden.join(" bis ")}`);
   // Helden: Stufen 2 bis 10, zwei Fähigkeiten, die zweite kommt später
   for (const x of d.heroes.helden) {
     unique(x.id, "Held");

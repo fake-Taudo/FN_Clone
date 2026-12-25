@@ -3,9 +3,10 @@
 // Der Server kennt nur den Spielernamen, die freigeschalteten Türme und die Befehle im Raum.
 import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
+import type { Einladung, FreundBild, FreundStand } from "./freunde";
 
-/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). */
-export const PROTOCOL_VERSION = 5;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. */
+export const PROTOCOL_VERSION = 6;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
@@ -16,6 +17,8 @@ export const HOLD_SECONDS = 120;
 /** 3.2: Raum ohne verbundene Spieler wird nach 30 Minuten gelöscht. */
 export const ROOM_IDLE_SECONDS = 30 * 60;
 export const SNAPSHOT_HZ = 20;
+/** Offene Räume (Schnelles Spiel): So viele Sekunden nach dem zweiten Spieler geht es los; sind alle bereit oder der Raum voll, geht es schneller. */
+export const OFFEN_START = 25, OFFEN_KURZ = 5;
 /** Ab dieser Latenz zeigt das HUD ein Warnsymbol (12.4). */
 export const PING_WARN_MS = 250;
 export const NAME_MAX = 12;
@@ -114,6 +117,10 @@ export interface RoomView {
   settings: RoomSettings;
   paused: boolean;
   speed: number;
+  /** Raum aus „Schnelles Spiel“ oder „Mitspieler suchen“: Andere können ohne Code dazukommen, Karte und Modus stehen fest. */
+  offen?: boolean;
+  /** Offener Raum: Sekunden bis zum Start. */
+  startIn?: number;
 }
 
 /** Was der Client zum Start braucht (ohne Freischaltlisten der Mitspieler). */
@@ -124,9 +131,17 @@ export type FailReason = "code" | "voll" | "laeuft" | "version" | "limit" | "rau
 /** Befehle, die nur der Host geben darf (12.2). */
 export const HOST_COMMANDS: ReadonlySet<Command["c"]> = new Set(["start", "auto", "adopt"]);
 
+/** Nachrichten der Freunde-Verbindung (eigene Verbindung neben der des Raums). */
+export type FreundMsg =
+  | { t: "fr-stand"; v: number; stand: FreundStand }
+  | { t: "fr-laden"; an: string; raum: string };
+
 export type ClientMsg =
+  | FreundMsg
   | { t: "create"; v: number; name: string; towers: string[]; settings: RoomSettings }
   | { t: "join"; v: number; code: string; name: string; towers: string[] }
+  /** Offenen Raum suchen, sonst einen eröffnen. `egal`: jede Schwierigkeit ist recht. */
+  | { t: "quick"; v: number; name: string; towers: string[]; settings: RoomSettings; egal?: boolean }
   | { t: "rejoin"; v: number; code: string; token: string }
   | { t: "cmd"; s: number; cmd: Command }
   | { t: "settings"; settings: Partial<RoomSettings> }
@@ -157,7 +172,10 @@ export type ServerMsg =
   | { t: "ping"; ts: number }
   | { t: "end"; report: MatchReport }
   | { t: "notice"; text: string }
-  | { t: "kicked"; text: string };
+  | { t: "kicked"; text: string }
+  | { t: "fr-bild"; bild: FreundBild }
+  | { t: "fr-einladung"; einladung: Einladung }
+  | { t: "fr-geladen"; an: string; ok: boolean };
 
 export const FAIL_TEXT: Record<FailReason, string> = {
   code: "Diesen Raum gibt es nicht. Prüfe den Code.",
