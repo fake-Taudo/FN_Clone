@@ -2,8 +2,9 @@
 import { spielart, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 import { Dorf } from "../kunst/dorfszene";
-import { MODUSBILD, STUFENBILD, TASTENBILD, affengeld, kettenpfeil, medaillenbild, medaillenplatz, schlossbild, spielstandbild, type ModusBild } from "../kunst/modusbilder";
-import { bildAdresse } from "../kunst/stil";
+import { affenKopf } from "../kunst/affen";
+import { MODUSBILD, STUFENBILD, TASTENBILD, affengeld, kalenderbild, kettenpfeil, medaillenbild, medaillenplatz, schlossbild, spielstandbild, type ModusBild } from "../kunst/modusbilder";
+import { bild, bildAdresse } from "../kunst/stil";
 import { heldKnopf } from "../kunst/teile";
 import { profile } from "../store/app";
 import { settingsView } from "../screens/settingsView";
@@ -14,6 +15,10 @@ const T = TEXTS.ui.karten;
 export const img = (src: string, cls = ""): string => `<img src="${src}" class="${cls}" alt="" draggable="false">`;
 export const modusBild = (b: string): string => bildAdresse("modus:" + b, MODUSBILD[b as ModusBild]);
 export const stufenBild = (s: keyof typeof STUFENBILD): string => bildAdresse("stufe:" + s, STUFENBILD[s]);
+/** Kalenderblatt mit dem Tag der Koop-Tagesaufgabe („2026-12-25“). */
+export const kalender = (tag: string): string => { const n = String(Number(tag.slice(-2)) || ""); return bildAdresse("kalender:" + n, () => kalenderbild(n)); };
+/** Kopf eines Helden (Bild einer Person in der Freundesliste). */
+export const kopfBild = (id: string): string => bildAdresse("kopf:" + id, () => bild("-128 -124 256 250", affenKopf(id)));
 export const schloss = (): string => bildAdresse("schloss", schlossbild);
 export const kette = (an: boolean): string => bildAdresse("kette:" + an, () => kettenpfeil(an));
 export const geld = (viel: boolean): string => bildAdresse("affengeld:" + viel, () => affengeld(viel));

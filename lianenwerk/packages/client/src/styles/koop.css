@@ -1,24 +1,8 @@
-/* Koop: Einstieg und Lobby (Teil 4, 7.11). Die Spielerleiste in der Partie steht in style.css. */
-.coop-screen, .lobby-screen { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
-.coop-screen > *, .lobby-screen > * { flex: none; }
-.co-top { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .7rem 1.6rem; width: 100%; max-width: 68rem; min-height: var(--tap-m); padding: 0 calc(var(--tap-m) + .6rem); }
-.co-top > .round-btn { position: absolute; left: 0; top: 0; }
-.co-top .blattband { max-width: 100%; }
-.co-name { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .3rem .9rem .3rem .4rem; min-height: 44px; border: var(--linie); border-radius: 999px; background: var(--c-panel); font-size: var(--t-m); }
-.co-name .ic { width: 1.7rem; height: 1.7rem; display: block; }
-.co-sub { margin: 0; max-width: 46rem; text-align: center; color: #fff; font-size: var(--t-l); line-height: 1.35; }
-.co-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; width: 100%; max-width: 68rem; }
-.co-card { display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: 1.3rem 1.3rem 1.5rem; text-align: center; background: var(--c-panel); color: var(--c-tinte); border: 4px solid var(--c-outline); border-radius: var(--r-l); box-shadow: 0 7px 0 var(--c-outline); }
-.co-bild { display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; background: radial-gradient(circle at 50% 35%, var(--c-core-hell), var(--c-core)); border: 4px solid var(--c-outline); box-shadow: var(--glanz); }
-.co-bild.zwei { background: radial-gradient(circle at 50% 35%, #BFF3EE, #3CC4B8); }
-.co-bild .ic { width: 4.4rem; height: 4.4rem; display: block; }
-.co-card h2 { margin: 0; font-size: var(--t-titel); line-height: 1.1; }
-.co-card p { margin: 0; flex: 1; font-size: var(--t-m); line-height: 1.4; max-width: 28rem; }
-.co-card .big-btn { width: 100%; min-height: var(--tap-l); font-size: var(--t-xl); }
+/* Koop: Codefeld, Verbindungsanzeige und Lobby (Teil 4, 7.11); Koop-Seite und Freunde stehen in sozial.css. Die Spielerleiste in der Partie steht in style.css. */
 /* Passt „Einfügen“ nicht daneben, rückt es unter die sechs Felder */
 .co-code-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: .6rem; width: 100%; }
 .co-feld { position: relative; flex: 1 1 17rem; min-width: min(17rem, 100%); height: max(68px, 4.4rem); }
-.co-kaestchen { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; pointer-events: none; }
+.co-kaestchen { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: .35rem; pointer-events: none; }
 .co-kaestchen span { display: grid; place-items: center; border: var(--linie); border-radius: var(--r-s); background: var(--c-karte); box-shadow: inset 0 4px 0 rgba(8,24,52,.12); font-size: clamp(24px, 2.2rem, 44px); font-weight: 700; line-height: 1; }
 .co-kaestchen .dran { background: #3E86DE; }
 .co-code { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; color: transparent; caret-color: transparent; font: inherit; font-size: 16px; text-align: center; text-transform: uppercase; }
@@ -35,8 +19,6 @@
 .co-ranka svg { width: 100%; height: 100%; }
 .co-wake { display: grid; gap: .45rem; flex: 1; }
 .co-wake .boot-bar { width: 100%; }
-.co-privacy { margin: 0; max-width: 42rem; text-align: center; color: #fff; font-size: var(--t-s); }
-.co-nows { max-width: 40rem; }
 
 /* Lobby */
 .lb-code { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; padding: .4rem .6rem .5rem 1.1rem; background: var(--c-panel); color: var(--c-tinte); border: 4px solid var(--c-outline); border-radius: var(--r-m); box-shadow: 0 5px 0 var(--c-outline); }
@@ -69,7 +51,8 @@
 .lb-ping.warn { color: #FFD9A0; font-weight: 700; }
 .lb-kick { width: var(--tap); height: var(--tap); border-radius: 50%; }
 .lb-kick .ic { width: 1.4rem; height: 1.4rem; }
-.lb-settings { display: grid; gap: .65rem; }
+.lb-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.lb-settings label { min-width: 0; grid-template-columns: minmax(0, 1fr); } .lb-settings .lb-select { width: 100%; min-width: 0; }
 .lb-map-img { width: 100%; aspect-ratio: 16 / 9; max-height: min(15rem, 21vh); object-fit: cover; border: var(--linie); border-radius: var(--r-m); background: #2A6B45; }
 .lb-field { display: grid; gap: .3rem; font-weight: 600; }
 .lb-field > span { font-size: var(--t-s); color: var(--c-text-leise); }
@@ -96,29 +79,14 @@
 .lb-rules ul { margin: .3rem 0 .6rem; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .lobby-screen .toast, .coop-screen .toast { position: fixed; margin-left: 0; }
 
-@media (max-width: 860px) and (min-height: 521px) { .lb-body { grid-template-columns: minmax(0, 1fr); } .co-top { padding-inline: calc(var(--tap) + .4rem); } .lb-code { order: 3; } }
+@media (max-width: 860px) and (min-height: 521px) { .lb-body { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 620px) {
-  .co-cards { grid-template-columns: minmax(0, 1fr); }
-  .co-bild { width: 5rem; height: 5rem; } .co-bild .ic { width: 3.2rem; height: 3.2rem; }
-  .co-top { padding: 0; } .co-top .blattband { margin-left: calc(var(--tap) + 1.4rem); margin-right: 1.2rem; max-width: calc(100% - var(--tap) - 2.6rem); } .co-top .blattband { --t-titel: clamp(20px, 6.2vw, 28px); }
   .lb-p { grid-template-columns: auto minmax(0, 1fr) auto; border-radius: var(--r-m); } .lb-tags { grid-column: 2; grid-row: 2; justify-content: flex-start; } .lb-ping { grid-column: 3; grid-row: 1; } .lb-kick { grid-column: 3; grid-row: 1 / 3; } .lb-kick ~ .lb-ping, .lb-p:has(.lb-kick) .lb-ping { grid-column: 2; grid-row: 2; justify-self: end; }
   .lb-start, .lb-ready { min-width: 0; width: 100%; }
 }
-/* Viel Höhe: Inhalt in die Mitte */
-@media (min-height: 700px) and (min-width: 621px) {
-  .coop-screen .co-top { position: static; margin-top: auto; } .coop-screen .co-top > .round-btn { left: calc(var(--sal) + 14px); top: calc(var(--sat) + 14px); }
-  .co-privacy { margin-bottom: auto; }
-}
-/* Handy quer: Bild neben den Text, damit beide Karten ohne Rollen passen */
+/* Handy quer */
 @media (max-height: 520px) {
-  .coop-screen, .lobby-screen { gap: .55rem; }
-  .co-sub { display: none; }
-  .co-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .7rem; padding: .7rem .8rem .9rem; text-align: left; }
-  .co-bild { width: 3.6rem; height: 3.6rem; grid-row: 1 / 3; } .co-bild .ic { width: 2.3rem; height: 2.3rem; }
-  .co-card h2 { font-size: var(--t-xl); align-self: end; } .co-card p { font-size: var(--t-s); line-height: 1.25; }
-  .co-code-row, .co-card .big-btn { grid-column: 1 / -1; align-self: end; } .co-code-row { flex-wrap: nowrap; } .co-feld { height: 56px; flex: 1; min-width: 0; } .co-paste { flex: none; padding: 0 .7rem; } .co-card .big-btn { min-height: 56px; }
   .lb-start, .lb-ready { min-width: 13rem; min-height: 60px; font-size: var(--t-xl); }
   .lb-p { min-height: 52px; } .lb-av { width: 40px; height: 40px; border-width: 4px; } .lb-col { padding: .5rem .7rem .7rem; } .lb-actions { padding: .5rem 0 calc(.5rem + var(--sab)); }
-  .lobby-screen .co-top { gap: .5rem 1.2rem; padding-right: 0; } .lobby-screen .blattband { --t-titel: 24px; }
   .lb-code { padding: .1rem .3rem .2rem .8rem; border-width: 3px; } .lb-code small { display: none; } .lb-code-txt { font-size: 28px; } .lb-map-img { max-height: 7rem; }
 }

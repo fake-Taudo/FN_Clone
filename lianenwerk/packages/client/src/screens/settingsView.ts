@@ -4,6 +4,7 @@ import { button, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { deviceDefaults, profile, settings, store } from "../store/app";
 import { exportAll, importAll } from "../store/storage";
+import { freunde } from "../store/freundeApp";
 import type { Settings } from "../store/settings";
 import { knownVersion } from "../store/known";
 import { audio } from "../audio";
@@ -238,6 +239,7 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     if (!r.ok) { say(r.text); return; }
     settings.reload(deviceDefaults());
     profile.reload();
+    freunde.neuLaden();
     rerender();
     say(`Import fertig: ${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} übernommen.`);
   });
@@ -249,6 +251,7 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     store.clearAll();
     settings.reload(deviceDefaults());
     profile.reload();
+    freunde.neuLaden();
     // Wer neu anfängt, braucht kein „Neu in dieser Version“
     profile.markNeuigkeiten(TEXTS.ui.neuigkeiten.stand, true);
     rerender();

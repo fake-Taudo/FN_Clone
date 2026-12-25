@@ -15,11 +15,16 @@ import "./styles/ende.css";
 import "./styles/fenster.css";
 import "./styles/buch.css";
 import "./styles/koop.css";
+import "./styles/sozial.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
+import { FreundeScreen } from "./screens/freunde";
+import { freunde } from "./store/freundeApp";
+import { installFreundHinweis } from "./ui/freundHinweis";
+import { freundCode } from "@sim/net/freunde";
 import { normalizeCode } from "@sim/net/protocol";
 import { StartScreen } from "./screens/start";
 import { MapSelect } from "./screens/mapSelect";
@@ -123,6 +128,7 @@ function show(next: () => { dispose(): void }): void {
     const done = (e: Event) => { if (e.target !== el) return; el.classList.remove("screen-in"); el.removeEventListener("animationend", done); };
     el.addEventListener("animationend", done);
   }
+  if (hub) hub.meldeOrt(); else freunde.wo(session ? "spiel" : "menue");
 }
 
 function showMenu(): void {
@@ -142,8 +148,15 @@ function showMenu(): void {
   }));
 }
 
-/** „Zusammen spielen“ (12.1); mit Code direkt beitreten (Einladungslink ?raum=…). */
-function openCoop(code?: string): void {
+/** Freunde; „Zurück“ führt zur Koop-Seite. Mit Code (Link ?freund=…) ist „Freund hinzufügen“ schon offen. */
+function showFreunde(tab: "freunde" | "anfragen" = "freunde", hinzu?: string): void {
+  if (hub) { const h = hub; hub = null; h.dispose(); }
+  music.play(MENU_SONG);
+  show(() => new FreundeScreen(app, content, { zurueck: () => openCoop(), beitreten: (code) => openCoop({ code }), einladen: (laden) => openCoop({ laden }) }, tab, hinzu));
+}
+
+/** „Zusammen spielen“ (12.1); mit Code direkt beitreten (Einladungslink ?raum=…), mit `laden` einen Raum für diese Person öffnen. */
+function openCoop(o: { code?: string; laden?: string } = {}): void {
   if (hub) hub.dispose();
   music.play(MENU_SONG);
   const h: CoopHub = new CoopHub({
@@ -151,9 +164,10 @@ function openCoop(code?: string): void {
     home: () => { if (hub === h) hub = null; showMenu(); },
     setSession: (s) => { session = s; },
     lastMap: () => lastMap,
+    freunde: () => showFreunde(freunde.liste.value.eingang.length ? "anfragen" : "freunde"),
   });
   hub = h;
-  h.open(code);
+  h.open(o);
 }
 
 /** Startbildschirm: steht bei jedem Öffnen vor dem Hauptmenü; START schaltet zugleich den Ton frei. */
@@ -284,12 +298,17 @@ async function boot(): Promise<void> {
   // Einladungslink (12.1): ?raum=K7M2QD öffnet „Raum beitreten“ mit dem Code; der Parameter verschwindet aus der Adresse
   const invite = query.get("raum") ? normalizeCode(query.get("raum") || "") : "";
   if (invite) { query.delete("raum"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
+  // Freundschaftslink: ?freund=ABCDEFGH23 öffnet „Freund hinzufügen“ mit dem Code
+  const freund = !invite && query.get("freund") ? freundCode(query.get("freund")!) : "";
+  if (freund) { query.delete("freund"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
+  installFreundHinweis(content, { imSpiel: () => !!session, beitreten: (code) => openCoop({ code }), ansehen: () => showFreunde("anfragen") });
   // Der Startbildschirm entsteht unter der Münze; sie bleibt mindestens eine Sekunde stehen und bis alle Bilder da sind
-  if (!invite && !direct) {
+  if (!invite && !direct && !freund) {
     await Promise.race([showStart().fertig, new Promise((r) => setTimeout(r, 4000))]);
     await new Promise((r) => setTimeout(r, Math.max(0, LADEZEIT_MIN - performance.now())));
   }
-  if (invite) openCoop(invite);
+  if (invite) openCoop({ code: invite });
+  else if (freund) showFreunde("freunde", freund);
   else if (direct) play(direct.map, direct.mode, direct.art);
   if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
   if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 400); }

@@ -58,6 +58,9 @@ export class FreundeDienst {
   /** Aktualisieren-Taste und Rückkehr aus einem anderen Fenster. */
   neuVerbinden(): void { this.versuch = 0; if (this.verbindung === "an") this.sende(); else { if (this.verbindung !== "alt") this.verbindung = "aus"; clearTimeout(this.timer); this.timer = 0; if (!this.ws) this.verbinde(); } }
 
+  /** Nach Import oder Löschen der Daten: Liste neu lesen und mit der neuen Kennung verbinden. */
+  neuLaden(): void { this.trenne("aus"); this.verbindung = "aus"; this.laden.clear(); this.liste.lade(); this.versuch = 0; this.verbinde(); this.melde({ art: "stand" }); }
+
   hinzufuegen(eingabe: string): HinzuErgebnis { const r = this.liste.hinzufuegen(eingabe); this.sende(); return r; }
   annehmen(code: string): void { this.liste.annehmen(code); this.sende(); }
   ablehnen(code: string): void { this.liste.ablehnen(code); this.sende(); }

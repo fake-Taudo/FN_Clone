@@ -194,9 +194,9 @@ async function viewport(browser, base, vp) {
     const g = await neueSeite(browser, "desktop-1440", "koop-gast-" + vp, log, testprofil({ name: "Kiwi" }), 1);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
     await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(400); await shot(page, "19-koop-start");
-    await druck(page, v, ".co-card .big-btn.primary"); await page.waitForSelector(".lobby-screen", { timeout: 20000 });
+    await druck(page, v, ".co-erstellen"); await page.waitForSelector(".lobby-screen", { timeout: 20000 });
     const code = (await page.textContent(".lb-code-txt")).trim().replace(/\s/g, "");
-    await g.page.goto(base); await g.page.waitForSelector(".main-menu"); await g.page.click(".mm-coop"); await g.page.waitForSelector(".co-code");
+    await g.page.goto(base); await g.page.waitForSelector(".main-menu"); await g.page.click(".mm-coop"); await g.page.click(".co-beitreten"); await g.page.waitForSelector(".co-code");
     await g.page.fill(".co-code", code); await g.page.press(".co-code", "Enter"); await g.page.waitForSelector(".lobby-screen", { timeout: 20000 });
     await g.page.click(".lb-ready"); await page.waitForTimeout(700); await shot(page, "20-koop-lobby");
     await druck(page, v, ".lb-start"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);

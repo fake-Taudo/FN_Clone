@@ -27,7 +27,7 @@ const WAKE_LIMIT_MS = 90_000;
 /** Antwortet der Server so lange nicht auf einen Befehl, gilt er als verloren. */
 const COMMAND_TIMEOUT_MS = 8000;
 
-type Hello = Extract<ClientMsg, { t: "create" | "join" }>;
+type Hello = Extract<ClientMsg, { t: "create" | "join" | "quick" }>;
 type Pending = { msg: ClientMsg; res: (r: CommandResult) => void; at: number };
 
 /** Hat der Browser WebSockets? (17: sonst ist Koop mit Meldung abgeschaltet.) */
@@ -83,6 +83,11 @@ export class CoopClient {
 
   create(name: string, towers: string[], settings: RoomSettings): void {
     this.enter({ t: "create", v: PROTOCOL_VERSION, name, towers, settings });
+  }
+
+  /** Schnelles Spiel: in einen offenen Raum oder, wenn keiner wartet, einen neuen aufmachen. */
+  quick(name: string, towers: string[], settings: RoomSettings, egal = false): void {
+    this.enter({ t: "quick", v: PROTOCOL_VERSION, name, towers, settings, egal });
   }
 
   join(code: string, name: string, towers: string[]): void {

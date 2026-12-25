@@ -41,6 +41,7 @@ function whereAmI(page) {
     if (vis(".results")) return "statistik";
     if (vis(".game")) return document.querySelector(".modal") ? "partie-dialog" : "partie";
     if (vis(".lobby-screen")) return "lobby";
+    if (vis(".freunde-screen")) return "freunde";
     if (vis(".coop-screen")) return "koop";
     if (vis(".map-select")) return "kartenwahl";
     if (vis(".mode-screen")) return "modus";

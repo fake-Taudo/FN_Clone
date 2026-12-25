@@ -13,6 +13,7 @@ import { affenbild } from "../kunst/affen";
 import { bildAdresse } from "../kunst/stil";
 import { mapPreview } from "../render/preview";
 import { profile, settings, store } from "../store/app";
+import { freunde } from "../store/freundeApp";
 import { listSaves, type SaveFile } from "../store/saves";
 import { artName, partieModus } from "@sim/spielarten";
 import { geldChip } from "../ui/kartenteile";
@@ -113,6 +114,7 @@ export class MainMenu {
   private overlay: HTMLElement | null = null;
   private ro: ResizeObserver;
   private unsub: () => void;
+  private offFreunde: () => void;
   private onKey = (e: KeyboardEvent) => {
     if (e.key === "F11") { e.preventDefault(); void toggleFullscreen(); }
   };
@@ -141,7 +143,7 @@ export class MainMenu {
       rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked(t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
       rund("mm-kapsel mm-helden", "helden", T.helden, () => this.act.helden(), profile.heldBezahlbar ? T.heldNeu : ""),
       play,
-      rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), "", T.zusammenAria),
+      rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), freunde.wartet ? T.freundeWarten : "", T.zusammenAria),
       rund("mm-kapsel mm-buch", "werkbuch", T.buch, () => this.act.book(), profile.buchNeu ? T.neuImBuch : ""),
     );
     this.el = h("div", { class: "main-menu" },
@@ -186,6 +188,11 @@ export class MainMenu {
       this.layout();
       cancelAnimationFrame(this.raf);
       if (!this.still) this.raf = requestAnimationFrame(this.tick);
+    });
+    this.offFreunde = freunde.on(() => {
+      const b = this.el.querySelector(".mm-coop")!, da = b.querySelector(".badge");
+      if (!freunde.wartet) da?.remove(); else if (!da) b.firstElementChild!.append(badge());
+      b.setAttribute("aria-label", freunde.wartet ? `${T.zusammenAria} (${T.freundeWarten})` : T.zusammenAria);
     });
     setTimeout(() => { if (!this.neuigkeiten()) play.focus({ preventScroll: true }); }, 0);
   }
@@ -282,6 +289,7 @@ export class MainMenu {
     cancelAnimationFrame(this.raf);
     this.ranka.dispose();
     this.unsub();
+    this.offFreunde();
     this.ro.disconnect();
     this.dorf.dispose();
     window.removeEventListener("keydown", this.onKey);

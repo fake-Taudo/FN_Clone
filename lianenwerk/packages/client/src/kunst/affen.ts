@@ -26,7 +26,7 @@ function rankaKopf(miene: Miene): string {
     return kopf({ fell: f, miene, iris: "#2C9C8C", dreh: 3, hinten: zopf(-1) + zopf(1), vorn: stirnbrille("#4FE3D2", "#8A5328") });
 }
 /** Kopf um (0,0), etwa 190 breit: Helden und Ranka von hier, Türme aus ihrer Grundfigur. */
-export const affenKopf = (id: string): string => koepfe[id]?.() ?? `<g transform="translate(-157 -116)">${FIGUREN_NEU[id]({ A: 0, B: 0, C: 0 }).teile.find((t) => t.id === "kopf")!.svg}</g>`;
+export const affenKopf = (id: string): string => koepfe[id]?.() ?? (!FIGUREN_NEU[id] ? koepfe.H01() : `<g transform="translate(-157 -116)">${FIGUREN_NEU[id]({ A: 0, B: 0, C: 0 }).teile.find((t) => t.id === "kopf")!.svg}</g>`);
 
 /** Held 1, Entwurf: Löwenäffchen mit goldener Mähne, rotem Tuch und Bernsteinstab. */
 function heldLoewe(): string {

@@ -209,7 +209,7 @@ try {
     await p2.waitForSelector(".main-menu", { timeout: 20000 });
     await p2.click(".mm-coop");
     await p2.waitForSelector(".coop-screen");
-    await p2.click(".co-card .big-btn.primary");
+    await p2.click(".co-erstellen");
     await p2.waitForSelector(".lobby-screen", { timeout: 25000 });
     const code = (await p2.textContent(".lb-code-txt")).trim();
     check(/^[A-Z0-9]{6}$/.test(code), `Raum mit Code ${code}`);

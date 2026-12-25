@@ -213,6 +213,10 @@ export function affengeld(viel = false): string {
 export const spielstandbild = (): string => bild("0 0 120 120", guss(kreis(60, 60, 53), "#F3D9A8", "#E0A038", { k: 5, kontur: "#6B4416", s: 3, h: 3 }) + guss(kreis(60, 60, 43), "#59E04A", "#1C9A1E", { k: 4, kontur: "#0C4A10", s: 5, h: 0 })
   + g("rotate(-7 60 60)", guss("M36 34H78L86 42V86Q86 88 84 88H36Q34 88 34 86V36Q34 34 36 34Z", "#FFFFFF", "#DDF2DA", { k: 5, kontur: "#0C4A10", s: 0, h: 0 }) + `<path d="M44 34H70V52H44Z" fill="#1C9A1E"/><path d="M60 37H66V49H60Z" fill="#fff"/><path d="M42 62H78V88H42Z" fill="#1C9A1E" opacity=".9"/><path d="M48 70H72M48 78H72" stroke="#fff" stroke-width="4"/>`));
 const weiss = (d: string): string => `<path d="${d}" fill="#fff"/>`;
+const PERSONFORM = "M30 34A20 22 0 0 1 70 34A20 22 0 0 1 30 34ZM14 90C14 66 30 60 50 60S86 66 86 90Z";
+const PERSON = (farbe: string): string => g("translate(26 15) scale(.52)", `<path d="${PERSONFORM}" fill="${farbe}"/>`);
+const SPRECHBLASE = weiss("M52 6C80 6 96 22 96 44S80 82 52 82C44 82 36 81 30 78L10 92Q6 94 7 89L13 68C9 61 8 53 8 44C8 22 24 6 52 6Z");
+const STRICH = `<path d="M14 86L86 14" stroke="#4A0410" stroke-width="22" stroke-linecap="round"/><path d="M14 86L86 14" stroke="#FF4A2E" stroke-width="12" stroke-linecap="round"/>`;
 export const TASTENBILD = {
   zurueck: () => bild("0 0 100 100", `<path d="M44 16L14 42L44 68V52H62Q74 53 74 65Q74 78 60 78H40V92H62Q88 90 89 65Q88 38 62 34H44Z" fill="#0B5E8E" opacity=".5" transform="translate(0 4)"/>` + weiss("M44 14Q48 10 48 18V32H62Q88 36 89 63Q88 88 62 90H42Q36 90 36 83Q36 76 42 76H60Q74 76 74 63Q74 51 62 50H48V64Q48 72 42 68L14 45Q10 41 14 37Z")),
   suche: () => bild("0 0 100 100", `<circle cx="42" cy="42" r="24" fill="none" stroke="#fff" stroke-width="13"/><path d="M61 61L82 82" stroke="#fff" stroke-width="17"/>`),
@@ -232,8 +236,15 @@ export const TASTENBILD = {
   laut: () => bild("0 0 100 100", weiss("M10 38Q10 34 14 34H28L48 17Q54 13 54 20V80Q54 87 48 83L28 66H14Q10 66 10 62Z") + `<path d="M65 37Q74 50 65 63M78 25Q95 50 78 75" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`),
   treffer: () => bild("0 0 100 100", `<circle cx="46" cy="54" r="34" fill="none" stroke="#fff" stroke-width="9"/><circle cx="46" cy="54" r="16" fill="none" stroke="#fff" stroke-width="8"/><path d="M46 54L74 26" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` + weiss("M68 18L82 6L84 16L94 18L82 32L70 30Z")),
   freunde: () => bild("0 0 100 100", weiss("M22 34A17 19 0 0 1 56 34A17 19 0 0 1 22 34ZM8 86C8 64 22 57 39 57S66 64 68 80Q68 88 62 88H14Q8 88 8 86Z") + `<path d="M78 34V62M64 48H92" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
-  person: () => bild("0 0 100 100", weiss("M30 34A20 22 0 0 1 70 34A20 22 0 0 1 30 34ZM14 90C14 66 30 60 50 60S86 66 86 90Z")),
-  personaus: () => bild("0 0 100 100", g("", `<path d="M30 34A20 22 0 0 1 70 34A20 22 0 0 1 30 34ZM14 90C14 66 30 60 50 60S86 66 86 90Z" fill="#fff" opacity=".6"/>`) + `<path d="M14 84L84 14" stroke="#4A0410" stroke-width="22" stroke-linecap="round"/><path d="M14 84L84 14" stroke="#FF4A2E" stroke-width="12" stroke-linecap="round"/>`),
+  /** Taschenuhr für die Restzeit der Tagesaufgabe. */
+  uhr: () => bild("0 0 100 100", guss("M42 4H58Q64 4 64 10V20H36V10Q36 4 42 4Z", "#FFE66A", "#F2A00E", { k: 5, s: 2, h: 2 }) + guss(kreis(50, 56, 39), "#FFE66A", "#F2A00E", { k: 5.5, s: 4, h: 3 }) + `<circle cx="50" cy="56" r="27" fill="#fff" stroke="${KONTUR}" stroke-width="5"/><path d="M50 38V57L63 63" fill="none" stroke="#2F6FD0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`),
+  anfrage: () => bild("0 0 100 100", SPRECHBLASE + PERSON("#1295DA")),
+  anfrageaus: () => bild("0 0 100 100", `<g opacity=".55">${SPRECHBLASE}${PERSON("#1295DA")}</g>` + STRICH),
+  online: () => bild("0 0 100 100", g("translate(-6 0)", weiss(PERSONFORM)) + `<circle cx="80" cy="76" r="17" fill="#0B4A78"/><circle cx="80" cy="76" r="12" fill="#6BFF4A"/>`),
+  onlineaus: () => bild("0 0 100 100", `<g opacity=".55">${g("translate(-6 0)", weiss(PERSONFORM))}</g><circle cx="80" cy="76" r="17" fill="#fff"/><circle cx="80" cy="76" r="12" fill="#1C2A3E"/>` + STRICH),
+  minus: () => bild("0 0 100 100", weiss("M24 38H76Q82 38 82 44V56Q82 62 76 62H24Q18 62 18 56V44Q18 38 24 38Z")),
+  haken: () => bild("0 0 100 100", `<path d="M20 54L42 76L82 28" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`),
+  info: () => bild("0 0 100 100", weiss("M50 10A12 12 0 1 1 49.900 10ZM36 42H58Q62 42 62 46V76H68Q72 76 72 80V86Q72 90 68 90H34Q30 90 30 86V80Q30 76 34 76H40V56H36Q32 56 32 52V46Q32 42 36 42Z")),
   auge: () => bild("0 0 100 100", `<path fill-rule="evenodd" d="M6 50Q50 4 94 50Q50 96 6 50ZM50 31A19 19 0 1 0 50 69A19 19 0 1 0 50 31Z" fill="#fff"/><circle cx="50" cy="50" r="9" fill="#fff"/>`),
   augezu: () => bild("0 0 100 100", `<path d="M8 40Q50 84 92 40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M22 56L12 70M50 64V82M78 56L88 70" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`),
   teilen: () => bild("0 0 100 100", weiss("M43 26L32 37Q26 42 22 36T24 28L45 8Q50 3 55 8L76 28Q82 32 78 36T68 37L57 26V62Q57 68 50 68T43 62Z") + `<path d="M24 50H20Q14 50 14 56V84Q14 91 21 91H79Q86 91 86 84V56Q86 50 80 50H76" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),

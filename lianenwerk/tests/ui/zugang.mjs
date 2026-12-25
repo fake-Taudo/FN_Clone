@@ -46,7 +46,7 @@ async function rundgang(page, v, base, an) {
   await page.locator('.wb-path-A .wt-up[data-stufe="1"]').click(); await page.waitForTimeout(80); await an("Werkbuch Blase"); await zurueck();
   if (await page.locator(".wb-screen").count()) await zurueck();
   await page.click(".mm-profil"); await page.waitForSelector(".pf-screen"); await an("Profil"); await zurueck();
-  await page.click(".mm-coop"); await page.waitForSelector(".coop-screen"); await an("Koop-Einstieg"); await zurueck();
+  await page.click(".mm-coop"); await page.waitForSelector(".coop-screen"); await an("Koop-Einstieg"); await page.click(".kw-koop .ecktaste"); await page.waitForSelector(".freunde-screen"); await page.waitForTimeout(200); await an("Freunde"); await page.click(".fr-neu"); await page.waitForSelector(".co-fenster"); await an("Freund hinzufügen"); await zurueck(); await zurueck(); await page.waitForSelector(".coop-screen"); await zurueck();
   await page.click(".mm-play"); await page.waitForSelector(".map-select"); await an("Kartenwahl");
   await druck(page, v, ".ms-card >> nth=0"); await page.waitForSelector(".mode-screen"); await an("Schwierigkeit");
   await druck(page, v, ".md-stufe >> nth=2"); await page.waitForTimeout(300); await an("Spielarten Schwer"); await druck(page, v, ".ecktaste");

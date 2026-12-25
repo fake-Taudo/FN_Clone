@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { captureState } from "@sim/save";
 import { loadContent } from "@sim/data";
-import { affengeldFuer, freiAffengeld, freiStaerke, freispielModus, koopArt, partieModus, spielart } from "@sim/spielarten";
+import { affengeldFuer, freiAffengeld, freiStaerke, freispielModus, koopArt, partieModus, spielart, tagesLohn } from "@sim/spielarten";
 import { MemoryKV, Store } from "../packages/client/src/store/storage";
 import { PROFILE_KEY, ProfileStore, defaultProfile, migrateProfile, type MatchSummary } from "../packages/client/src/store/profile";
 import { artVon, isSaveKey, listSaves, readSave, saveKey, writeSave } from "../packages/client/src/store/saves";
@@ -13,6 +13,30 @@ const basis = () => defaultProfile(() => 0.5);
 const neu = (store = new Store(new MemoryKV())) => new ProfileStore(store, basis, PROGRESSION, loadUnlocks());
 const sieg = (mapId: string, art: string, o: Partial<MatchSummary> = {}): MatchSummary => ({
   mapId, modus: spielart(art)!.stufe, art, makellos: true, kartenSchwierigkeit: "anfaenger", ergebnis: "sieg", runden: 40, erreicht: 40, dauer: 600, huellen: 100, gebaut: {}, bosseBesiegt: [], spieler: 1, ...o,
+});
+
+describe("Koop-Tagesaufgabe", () => {
+  const tag = (d: string, o: Partial<MatchSummary> = {}) => { const a = spielart("tag-" + d)!; return { ...sieg(a.karte!, a.id, { spieler: 2, ...o }), modus: a.stufe }; };
+  it("zahlt einmal am Tag voll, danach wie ein wiederholter Koop-Sieg; allein oder verloren gibt es nichts", () => {
+    const p = neu(), voll = tagesLohn("anfaenger");
+    expect(p.recordMatch(tag("2026-12-25", { spieler: 1 }))).toMatchObject({ affengeld: 0 });
+    expect(p.recordMatch(tag("2026-12-25", { ergebnis: "niederlage" }))).toMatchObject({ affengeld: 0 });
+    expect(p.tagOffen("2026-12-25")).toBe(true);
+    expect(p.recordMatch(tag("2026-12-25"))).toMatchObject({ affengeld: voll, tagesziel: true, neuesSiegel: false, neueArten: [] });
+    expect(p.tagOffen("2026-12-25")).toBe(false);
+    const w = p.recordMatch(tag("2026-12-25"));
+    expect(w).toMatchObject({ tagesziel: false, affengeld: affengeldFuer(spielart(spielart("tag-2026-12-25")!.stufe)!, "anfaenger", true) });
+    expect(p.recordMatch(tag("2026-12-26"))).toMatchObject({ affengeld: voll, tagesziel: true });
+    // Ein zurückgestelltes Datum bringt nichts
+    expect(p.tagOffen("2026-12-24")).toBe(false);
+    expect([p.value.affengeld, p.value.tagesaufgabe]).toEqual([2 * voll + w.affengeld, { letzte: "2026-12-26", tage: 2 }]);
+    expect(migrateProfile({ ...p.value, tagesaufgabe: { letzte: "bald", tage: "x" } }, basis(), PROGRESSION.maxLevel, loadUnlocks()).profile.tagesaufgabe).toEqual({ letzte: "", tage: 0 });
+  });
+  it("gibt keine Medaille", () => {
+    const p = neu();
+    p.recordMatch(tag("2026-12-25"));
+    expect([p.value.siegel, p.value.koopSiegel]).toEqual([{}, {}]);
+  });
 });
 
 describe("Medaillen und Affengeld", () => {

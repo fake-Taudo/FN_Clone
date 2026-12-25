@@ -60,10 +60,9 @@ export interface Aenderung { angenommen: Freund[]; anfragen: Anfrage[]; geaender
 export class FreundeListe {
   private a: FreundeAblage;
   private eigener = "";
-  constructor(private store: Store, private heute: () => string = () => ortsdatum(new Date())) {
-    this.a = liesFreunde(store.read(FREUNDE_KEY));
-    if (this.a.geheim) this.eigener = codeZu(this.a.geheim);
-  }
+  constructor(private store: Store, private heute: () => string = () => ortsdatum(new Date())) { this.a = leer(); this.lade(); }
+  /** Neu aus dem Speicher lesen (Start, Import, alles gelöscht). */
+  lade(): void { this.a = liesFreunde(this.store.read(FREUNDE_KEY)); this.eigener = this.a.geheim ? codeZu(this.a.geheim) : ""; }
   get value(): Readonly<FreundeAblage> { return this.a; }
   /** Eigener Freundschaftscode; leer, solange die Freunde-Seite nie offen war. */
   get code(): string { return this.eigener; }

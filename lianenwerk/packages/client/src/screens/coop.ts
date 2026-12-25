@@ -1,10 +1,11 @@
-// Koop (12.1): „Zusammen spielen“ → Raum erstellen oder beitreten → Lobby → Partie → Statistik → Nochmal/Lobby/Hauptmenü.
+// Koop (12.1): „Zusammen spielen“ → Schnelles Spiel, Tagesaufgabe, Raum erstellen oder beitreten → Lobby → Partie → Statistik → Nochmal/Lobby/Hauptmenü.
 // Der CoopHub hält die Verbindung über alle Bildschirme hinweg; die Bildschirme selbst schließen sie nie.
 import type { Content } from "@sim/content";
 import {
   FAIL_TEXT, MAX_PLAYERS, PING_WARN_MS, isRoomCode, normalizeCode,
-  type Beute, type LobbyPlayer, type RoomView, type ServerMsg, type StartInfo,
+  type Beute, type LobbyPlayer, type RoomSettings, type RoomView, type ServerMsg, type StartInfo,
 } from "@sim/net/protocol";
+import type { ModeDef } from "@sim/types";
 import { CoopClient, hasWebSocket, type CoopStatus } from "../net/coopClient";
 import { koopServerUrl } from "../appInfo";
 import { GameSession, type SessionExit } from "../game/session";
@@ -13,9 +14,12 @@ import { profile } from "../store/app";
 import { lookOf, shapeSvg } from "../ui/coopBar";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { blattband, fenster } from "../ui/komponenten";
+import { badge, blattband, fenster } from "../ui/komponenten";
+import { DorfHinten, ecktaste, geld, img, kalender, medailleArt, modusBild, tastenbild } from "../ui/kartenteile";
+import { Codefeld, anwesend, bildnis, freundKurz, kopiere, teile } from "../ui/freundTeile";
+import { freunde } from "../store/freundeApp";
 import { rankaSvg } from "../ui/ranka";
-import { SPIELARTEN, affengeldFuer, artName, partieModus, spielart, startBananen } from "@sim/spielarten";
+import { SPIELARTEN, TAG_SPIELER, affengeldFuer, artName, partieModus, spielart, startBananen, tagRest, tagesId, tagesLohn, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 
 export interface CoopHubDeps {
@@ -28,6 +32,8 @@ export interface CoopHubDeps {
   /** Die laufende Partie melden (für Daten-Einstellungen und Entwicklermenü). */
   setSession(s: GameSession | null): void;
   lastMap(): string | null;
+  /** Freunde-Seite; „Zurück“ führt wieder hierher. */
+  freunde(): void;
 }
 
 const T = TEXTS.ui.koop;
@@ -42,18 +48,6 @@ function myTowers(c: Content): string[] { return [...c.towers.filter((t) => prof
 
 export function inviteLink(code: string): string { return `${location.origin}${location.pathname}?raum=${code}`; }
 
-async function copyText(text: string): Promise<boolean> {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* ältere Browser */ }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.append(ta); ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
-  } catch { return false; }
-}
-
 export class CoopHub {
   client: CoopClient | null = null;
   private off: (() => void)[] = [];
@@ -61,13 +55,22 @@ export class CoopHub {
   private sessionSeed = -1;
   private screen: "start" | "lobby" | "spiel" = "start";
   private closed = false;
+  /** Freund, der eine Einladung bekommt, sobald der Raum steht. */
+  private laden: string | null = null;
 
   constructor(private d: CoopHubDeps) {}
 
   /** Einstieg; mit Code (Einladungslink) wird sofort beigetreten. */
-  open(code?: string): void {
+  open(o: { code?: string; laden?: string } = {}): void {
     this.screen = "start";
-    this.d.show(() => new CoopStart(this.d.app, this, code));
+    this.d.show(() => new CoopStart(this.d.app, this, o));
+  }
+  freunde(): void { this.d.freunde(); }
+
+  /** Meldet den Freunden, wo dieses Gerät ist; ein Raum mit Platz ist für sie offen. */
+  meldeOrt(): void {
+    const r = this.client?.room, frei = this.screen === "lobby" && r?.phase === "lobby" && r.players.length < MAX_PLAYERS;
+    freunde.wo(this.screen === "start" ? "menue" : "koop", frei ? r!.code : null);
   }
 
   get content(): Content { return this.d.content; }
@@ -82,20 +85,40 @@ export class CoopHub {
     return cc;
   }
 
-  create(): void {
+  /** Karte und Regeln der Tagesaufgabe; der Server setzt sie noch einmal selbst. */
+  private tagesraum(): RoomSettings { const a = spielart(tagesId(Date.now()))!; return { map: a.karte!, mode: a.stufe, beute: "verursacher", art: a.id }; }
+
+  /** Schnelles Spiel oder „Mitspieler suchen“. Wartet niemand, entsteht ein offener Raum auf einer leichten freien Karte. */
+  quick(wunsch: "egal" | "tag" | ModeDef["id"]): void {
+    const c = this.d.content, karten = c.maps.filter((m) => profile.karteOffen(m.id) && m.schwierigkeit === "anfaenger");
+    const map = (karten[Math.floor(Math.random() * karten.length)] ?? c.maps[0]).id;
+    this.laden = null;
+    this.ensure().quick(profile.value.name, myTowers(c), wunsch === "tag" ? this.tagesraum() : { map, mode: wunsch === "egal" ? "leicht" : wunsch, beute: "verursacher" }, wunsch === "egal");
+  }
+
+  create(o: { tag?: boolean; laden?: string } = {}): void {
     const c = this.d.content;
+    this.laden = o.laden ?? null;
+    if (o.tag) { this.ensure().create(profile.value.name, myTowers(c), this.tagesraum()); return; }
     const maps = c.maps.filter((m) => profile.karteOffen(m.id));
     const last = this.d.lastMap();
     const map = maps.find((m) => m.id === last)?.id || maps[0]?.id || c.maps[0].id;
     this.ensure().create(profile.value.name, myTowers(c), { map, mode: "leicht", beute: "verursacher" });
   }
 
-  join(code: string): void { this.ensure().join(code, profile.value.name, myTowers(this.d.content)); }
+  /** Warten abbrechen: Die nächste Wahl beginnt mit einer frischen Verbindung. */
+  abbrechen(): void { this.client?.leave(); this.client = null; }
+
+  join(code: string): void { this.laden = null; this.ensure().join(code, profile.value.name, myTowers(this.d.content)); }
 
   private onMsg(m: ServerMsg): void {
     if (this.closed) return;
-    if (m.t === "welcome" && this.screen === "start") this.showLobby();
-    else if (m.t === "start") this.startGame(m.info);
+    if (m.t === "welcome" && this.screen === "start") {
+      this.showLobby();
+      if (this.laden) freunde.einladen(this.laden, m.code);
+      this.laden = null;
+    } else if (m.t === "start") this.startGame(m.info);
+    else if (m.t === "room") this.meldeOrt();
   }
 
   showLobby(): void {
@@ -150,109 +173,131 @@ export class CoopHub {
 }
 
 // ---------------------------------------------------------------------------
-// Einstieg: Raum erstellen oder beitreten (12.1 Nr. 1–3)
+// Einstieg: links Schnelles Spiel, Raum erstellen, Raum beitreten und die Tagesaufgabe, rechts die Freunde, die gerade da sind
 // ---------------------------------------------------------------------------
+
+/** „noch 14 Std.“ bis Mitternacht (deutsche Zeit). */
+function restText(): string { const s = tagRest(Date.now()); return s >= 3600 ? fill(T.tagStd, { n: Math.floor(s / 3600) }) : fill(T.tagMin, { n: Math.max(1, Math.ceil(s / 60)) }); }
 
 class CoopStart {
   readonly el: HTMLElement;
-  private input: HTMLInputElement;
-  private joinBtn: HTMLButtonElement;
-  private createBtn: HTMLButtonElement;
+  private hinten: DorfHinten;
   private statusEl: HTMLElement;
-  /** Sechs Kästchen hinter dem Eingabefeld: Sie zeigen die Zeichen, das Feld selbst bleibt ein normales Textfeld. */
-  private felder: HTMLElement[] = Array.from({ length: 6 }, () => h("span"));
+  private freundeEl = h("section", { class: "sz-feld sz-freunde" });
+  private tagEl = h("article", { class: "sz-tag" });
+  private oben: HTMLElement;
+  private tag = "";
+  private uhr: number;
   private off: (() => void)[] = [];
+  private offFreunde: () => void;
   private busy = false;
-  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("input")) { e.preventDefault(); this.hub.leave(); } };
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !this.el.querySelector(".modal")) { e.preventDefault(); this.hub.leave(); } };
 
-  constructor(parent: HTMLElement, private hub: CoopHub, code?: string) {
-    const ws = hasWebSocket();
-    this.input = h("input", {
-      class: "co-code",
-      attrs: { type: "text", inputmode: "text", autocapitalize: "characters", autocomplete: "off", spellcheck: "false", maxlength: "64", "aria-label": "Einladungscode (6 Zeichen)" },
-    }) as HTMLInputElement;
-    this.input.addEventListener("input", () => this.cleanInput());
-    this.input.addEventListener("keydown", (e) => { if (e.key === "Enter") this.doJoin(); });
-    const paste = button("co-paste", icon("einfuegen") + `<span>${T.einfuegen}</span>`, () => void this.paste(), "Code aus der Zwischenablage einfügen");
-    if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") paste.hidden = true;
-    this.joinBtn = button("big-btn primary", icon("weiter") + `<span>${T.beitretenTaste}</span>`, () => this.doJoin());
-    this.createBtn = button("big-btn primary", icon("krone") + `<span>${T.erstellen}</span>`, () => this.doCreate());
+  constructor(parent: HTMLElement, private hub: CoopHub, o: { code?: string; laden?: string }) {
+    const kachel = (cls: string, bild: string, wort: string, on: () => void) => button("co-kachel " + cls, `${img(modusBild(bild))}<b>${wort}</b>`, () => { if (!this.busy) on(); });
     this.statusEl = h("div", { class: "co-status", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
-    const name = profile.value.name;
-    this.el = h("div", { class: "screen coop-screen" },
-      h("div", { class: "co-top" },
-        button("round-btn", icon("zurueck"), () => this.hub.leave(), "Zurück zum Hauptmenü"),
-        blattband(T.titel, "band", "h1"),
-        h("p", { class: "co-name" }, h("span", { html: icon("profil") }), h("span", {}, `${T.spielstAls} `, h("b", { text: name })))),
-      h("p", { class: "co-sub", text: T.untertitel }),
-      ws ? h("div", { class: "co-cards" },
-        h("section", { class: "co-card" },
-          h("div", { class: "co-bild", html: icon("krone") }),
-          h("h2", { text: T.erstellen }),
-          h("p", { text: T.erstellenText }),
-          this.createBtn),
-        h("section", { class: "co-card" },
-          h("div", { class: "co-bild zwei", html: icon("zusammen") }),
-          h("h2", { text: T.beitreten }),
-          h("p", { text: T.beitretenText }),
-          h("div", { class: "co-code-row" }, h("div", { class: "co-feld" }, h("div", { class: "co-kaestchen", attrs: { "aria-hidden": "true" } }, ...this.felder), this.input), paste),
-          this.joinBtn),
-      ) : h("div", { class: "co-card co-nows" }, h("h2", { text: "Koop geht in diesem Browser nicht" }), h("p", { text: "Dein Browser kann keine WebSocket-Verbindung aufbauen. Solo kannst du ganz normal spielen." })),
-      this.statusEl,
-      h("p", { class: "co-privacy", text: "Ohne Konto: Der Server kennt nur deinen Spielernamen und deine Befehle im Raum und speichert nichts." }),
-    );
+    const freundeTaste = ecktaste("koop", "", () => this.hub.freunde(), TEXTS.ui.freunde.titel);
+    this.oben = h("div", { class: "kw-koop" }, freundeTaste, h("b", { text: TEXTS.ui.freunde.titel, attrs: { "aria-hidden": "true" } }));
+    this.el = h("div", { class: "karten-screen sozial-screen coop-screen" });
+    this.hinten = new DorfHinten(this.el);
+    this.el.append(this.hinten.el, ecktaste("zurueck", "oben-links", () => this.hub.leave(), TEXTS.ui.freunde.zurueck), this.oben,
+      h("header", { class: "sz-kopf" }, blattband(T.titel, "band", "h1")),
+      h("main", { class: "sz-seiten" },
+        h("section", { class: "sz-feld sz-koop" }, h("h2", { text: T.kopfKoop }), ...(hasWebSocket() ? [
+          h("div", { class: "sz-kacheln" }, kachel("co-schnell", "schnell", T.schnell, () => this.schnell()), kachel("co-erstellen", "erstellen", T.erstellen, () => this.los(() => this.hub.create())), kachel("co-beitreten", "beitreten", T.beitreten, () => this.beitreten())),
+          this.tagEl] : [h("div", { class: "co-nows" }, h("h3", { text: T.keinWs }), h("p", { text: T.keinWsText }))])),
+        this.freundeEl),
+      h("p", { class: "fr-fuss", text: T.privat }), this.statusEl);
     parent.append(this.el);
     window.addEventListener("keydown", this.onKey);
-    this.cleanInput();
-    if (code) { this.input.value = code; this.cleanInput(); if (isRoomCode(this.input.value)) setTimeout(() => this.doJoin(), 0); }
-    else setTimeout(() => this.createBtn.focus({ preventScroll: true }), 0);
+    this.zeichneTag();
+    this.zeichneFreunde();
+    this.offFreunde = freunde.on(() => this.zeichneFreunde());
+    this.uhr = window.setInterval(() => this.zeichneTag(), 20_000);
+    const { code, laden } = o;
+    if (code && isRoomCode(code)) setTimeout(() => this.los(() => this.hub.join(code), code), 0);
+    else if (code) this.beitreten(code, FAIL_TEXT.code);
+    else if (laden) setTimeout(() => this.los(() => this.hub.create({ laden })), 0);
+    else setTimeout(() => this.el.querySelector<HTMLElement>(".co-schnell")?.focus({ preventScroll: true }), 0);
   }
 
-  private cleanInput(): void {
-    const v = normalizeCode(this.input.value);
-    if (v !== this.input.value) this.input.value = v;
-    this.joinBtn.disabled = !isRoomCode(v) || this.busy;
-    this.input.classList.toggle("ok", isRoomCode(v));
-    this.felder.forEach((f, i) => { f.textContent = v[i] ?? ""; f.classList.toggle("voll", i < v.length); f.classList.toggle("dran", i === Math.min(v.length, 5) && v.length < 6); });
+  // ---------- Koop-Tagesaufgabe ----------
+
+  private zeichneTag(): void {
+    const id = tagesId(Date.now()), art = spielart(id)!, c = this.hub.content, map = c.map.get(art.karte!)!, mode = partieModus(c, art.stufe, id)!;
+    const rest = this.tagEl.querySelector(".sz-rest b");
+    if (this.tag === id && rest) { rest.textContent = restText(); return; }
+    this.tag = id;
+    const offen = profile.tagOffen(art.tag!), wieder = affengeldFuer(spielart(art.stufe)!, map.schwierigkeit, true);
+    const suchen = button("big-btn primary co-tag-suchen", `<span>${T.tagSuchen}</span>`, () => this.los(() => this.hub.quick("tag")));
+    const mit = button("big-btn co-tag-freunde", `<span>${T.tagFreunde}</span>`, () => this.los(() => this.hub.create({ tag: true })));
+    this.tagEl.replaceChildren(
+      h("div", { class: "sz-rest" }, h("span", { html: tastenbild("uhr") }), h("b", { text: restText() })),
+      h("div", { class: "sz-tag-bild" }, h("img", { class: "sz-tag-karte", attrs: { src: mapPreview(map, 320), alt: "" } }), h("img", { class: "sz-tag-blatt", attrs: { src: kalender(art.tag!), alt: "" } })),
+      h("div", { class: "sz-tag-text" }, h("small", { text: T.tagKopf }), h("h3", { text: art.motto! }), h("p", { text: art.text }),
+        h("p", { class: "sz-tag-ort", text: fill(T.tagOrt, { karte: map.name, modus: c.mode.get(art.stufe)!.name, von: mode.startRunde ?? 1, bis: mode.runden }) }),
+        h("p", { class: "sz-tag-lohn" + (offen ? "" : " da"), html: `${img(geld(offen))}<b></b>` })),
+      h("div", { class: "sz-tag-tasten" }, suchen, mit));
+    this.tagEl.querySelector(".sz-tag-lohn b")!.textContent = offen ? fill(T.tagLohn, { n: fmtInt(tagesLohn(map.schwierigkeit)) }) : `${T.tagErledigt}. ${fill(T.tagErledigtText, { n: fmtInt(wieder) })}`;
   }
 
-  private async paste(): Promise<void> {
-    try { this.input.value = await navigator.clipboard.readText(); this.cleanInput(); this.input.focus(); }
-    catch { this.say("error", "Einfügen ging nicht. Tippe den Code einfach ein."); }
+  // ---------- Freunde ----------
+
+  private zeichneFreunde(): void {
+    const F = TEXTS.ui.freunde, n = freunde.wartet, alt = this.oben.querySelector(".badge");
+    alt?.remove();
+    if (n) this.oben.append(badge(String(n)));
+    const wege = { beitreten: (raum: string) => this.los(() => this.hub.join(raum), raum), einladen: (code: string) => this.los(() => this.hub.create({ laden: code })) };
+    const laden = freunde.einladungen.map((e) => h("div", { class: "fr-kurz laedt", attrs: { role: "listitem" } }, bildnis(e.bild), h("div", {}, h("b", { text: fill(T.raumVon, { name: e.name }) }), h("small", { text: this.hub.content.map.get(e.karte)?.name ?? "" })),
+      button("fr-tat gruen", `<span>${F.beitreten}</span>`, () => { freunde.erledigt(e.von); wege.beitreten(e.raum); }, `${F.beitreten}: ${e.name}`)));
+    const da = anwesend(), hat = !!freunde.liste.code;
+    const leer = !hat ? F.keinCode : freunde.verbindung === "verbinden" ? F.verbinden : freunde.verbindung !== "an" ? F[freunde.verbindung] : F.niemand;
+    this.freundeEl.replaceChildren(h("h2", { text: T.kopfFreunde }),
+      laden.length + da.length ? h("div", { class: "sz-liste", attrs: { role: "list" } }, ...laden, ...da.map((f) => freundKurz(f, wege))) : h("p", { class: "fr-leer", text: leer }),
+      button("big-btn co-freunde", `<span>${hat ? F.alle : F.codeHolen}</span>`, () => this.hub.freunde()));
   }
 
-  private watch(): void {
+  // ---------- Fenster ----------
+
+  /** „Schnelles Spiel“: Wunsch wählen, dann sucht der Server einen offenen Raum oder macht einen auf. */
+  private schnell(): void {
+    const c = this.hub.content;
+    const wahl = (id: "egal" | ModeDef["id"], bild: string, wort: string, text: string) => button("co-wahl", `${img(bild)}<b>${wort}</b><small>${text}</small>`, () => { f.schliessen(); this.los(() => this.hub.quick(id)); });
+    const f = fenster({ titel: T.schnellTitel, inhalt: [T.schnellText, h("div", { class: "co-wahlen" }, wahl("egal", modusBild("schnell"), T.egal, T.egalText), ...c.modes.map((m) => wahl(m.id, medailleArt(m.id), m.name, fill(T.modusText, { von: m.startRunde ?? 1, bis: m.runden }))))], tasten: [], cls: "co-fenster breit" });
+    this.el.append(f.el);
+    setTimeout(() => f.el.querySelector<HTMLElement>(".co-wahl")?.focus({ preventScroll: true }), 30);
+  }
+
+  /** „Raum beitreten“: Code mit sechs Zeichen eintippen oder einfügen. */
+  private beitreten(vorher = "", fehler = ""): void {
+    const sag = h("p", { class: "fr-sag fehler", text: fehler, attrs: { role: "status", ...(fehler ? {} : { hidden: "" }) } });
+    const taste = button("big-btn primary co-los", `<span>${T.beitretenTaste}</span>`, () => los());
+    const feld = new Codefeld({ laenge: 6, label: T.beitreten, sauber: normalizeCode, gueltig: isRoomCode, einfuegen: T.einfuegen, aendert: (ok) => { taste.disabled = !ok; }, enter: () => los(), einfuegenGeht: (ok) => { sag.hidden = ok; if (!ok) sag.textContent = FAIL_TEXT.code; } });
+    const los = (): void => { if (!feld.ok) { sag.hidden = false; sag.textContent = FAIL_TEXT.code; return; } const code = feld.wert; f.schliessen(); this.los(() => this.hub.join(code), code); };
+    const f = fenster({ titel: T.beitreten, inhalt: [T.beitretenText, feld.el, sag, taste], tasten: [], cls: "co-fenster" });
+    this.el.append(f.el);
+    if (vorher) feld.setze(vorher);
+    setTimeout(() => feld.input.focus({ preventScroll: true }), 30);
+  }
+
+  // ---------- Verbinden ----------
+
+  /** Startet einen Weg in einen Raum und zeigt unten, wie weit es ist. `code`: Bei einem Fehler geht das Fenster damit wieder auf. */
+  private los(weg: () => void, code?: string): void {
+    if (this.busy) return;
+    this.setBusy(true);
+    weg();
     for (const f of this.off) f();
     const cc = this.hub.client;
     if (!cc) return;
     this.off = [
       cc.onStatus((s) => this.onStatus(s)),
-      cc.on((m) => { if (m.t === "fail") { this.setBusy(false); this.say("error", m.text || FAIL_TEXT[m.grund]); } }),
+      cc.on((m) => { if (m.t !== "fail") return; this.setBusy(false); const text = m.text || FAIL_TEXT[m.grund]; if (code && m.grund !== "version") { this.statusEl.hidden = true; this.beitreten(code, text); } else this.say("error", text); }),
     ];
     this.onStatus(cc.status);
   }
 
-  private doCreate(): void {
-    if (this.busy) return;
-    this.setBusy(true);
-    this.hub.create();
-    this.watch();
-  }
-
-  private doJoin(): void {
-    const code = normalizeCode(this.input.value);
-    if (!isRoomCode(code)) { this.say("error", FAIL_TEXT.code); return; }
-    if (this.busy) return;
-    this.setBusy(true);
-    this.hub.join(code);
-    this.watch();
-  }
-
-  private setBusy(on: boolean): void {
-    this.busy = on;
-    this.createBtn.disabled = on;
-    this.cleanInput();
-  }
+  private setBusy(on: boolean): void { this.busy = on; this.el.classList.toggle("wartet", on); }
 
   private onStatus(s: CoopStatus): void {
     if (s.state === "wecken") this.say("wake", s.text, s.progress);
@@ -263,25 +308,25 @@ class CoopStart {
   }
 
   private say(kind: "info" | "wake" | "error", text: string, progress?: number): void {
-    const el = this.statusEl;
+    const el = this.statusEl, da = el.classList.contains("wake") && !el.hidden ? el.querySelector(".boot-bar i") as HTMLElement | null : null;
     el.hidden = false;
     el.className = "co-status " + kind;
     if (kind === "wake") {
-      let fill = el.querySelector(".boot-bar i") as HTMLElement | null;
-      if (!fill || !el.classList.contains("wake")) {
-        el.innerHTML = "";
-        fill = h("i");
-        el.append(h("div", { class: "co-ranka", html: rankaSvg() }), h("div", { class: "co-wake" }, h("p", { text }), h("div", { class: "boot-bar" }, fill)));
-      }
-      fill.style.width = Math.round((progress ?? 0) * 100) + "%";
+      const balken = da ?? h("i");
+      if (!da) el.replaceChildren(h("div", { class: "co-ranka", html: rankaSvg() }), h("div", { class: "co-wake" }, h("p", { text }), h("div", { class: "boot-bar" }, balken)),
+        button("fr-tat co-abbrechen", `<span>${T.abbrechen}</span>`, () => { this.hub.abbrechen(); this.setBusy(false); el.hidden = true; }));
+      balken.style.width = Math.round((progress ?? 0) * 100) + "%";
       return;
     }
-    el.innerHTML = "";
-    el.append(h("span", { html: icon(kind === "error" ? "achtung" : "signal") }), h("p", { text }));
+    el.replaceChildren(h("span", { html: icon(kind === "error" ? "achtung" : "signal") }), h("p", { text }), ...(kind === "error" ? [button("fr-tat", `<span>${T.abbrechen}</span>`, () => { el.hidden = true; })] : []));
+    if (kind === "error") el.querySelector("button")!.querySelector("span")!.textContent = "Okay";
   }
 
   dispose(): void {
     for (const f of this.off) f();
+    this.offFreunde();
+    clearInterval(this.uhr);
+    this.hinten.dispose();
     window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }
@@ -300,8 +345,11 @@ class LobbyScreen {
   private codeEl: HTMLElement;
   private off: (() => void)[] = [];
   private key = "";
+  private fest = "";
   private toastEl: HTMLElement;
-  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("select")) { e.preventDefault(); this.askLeave(); } };
+  private offenEl = h("div", { class: "lb-offen", attrs: { role: "status", hidden: "" } });
+  private hinten: DorfHinten;
+  private onKey = (e: KeyboardEvent) => { if (this.el.querySelector(".modal") && !this.modal) return; if (e.key === "Escape" && !(e.target as HTMLElement).closest("select")) { e.preventDefault(); this.askLeave(); } };
   /** Schließt das offene Bestätigungs-Fenster. */
   private modal: (() => void) | null = null;
 
@@ -314,19 +362,21 @@ class LobbyScreen {
     this.statusEl = h("div", { class: "lb-status", attrs: { role: "status", "aria-live": "polite", hidden: "" } });
     this.toastEl = h("div", { class: "meldungen lb-meldung", attrs: { role: "status", "aria-live": "polite" } });
     const share = button("lb-btn", icon("teilen") + `<span>${T.linkTeilen}</span>`, () => void this.share(), "Einladungslink teilen");
-    this.el = h("div", { class: "screen lobby-screen" },
-      h("div", { class: "co-top" },
-        button("round-btn", icon("zurueck"), () => this.askLeave(), "Raum verlassen"),
-        blattband(T.titel, "band", "h1"),
+    const laden = button("lb-btn lb-laden", tastenbild("freunde") + `<span>${T.einladen}</span>`, () => this.ladeFenster());
+    this.el = h("div", { class: "karten-screen sozial-screen lobby-screen" });
+    this.hinten = new DorfHinten(this.el);
+    this.el.append(this.hinten.el, ecktaste("zurueck", "oben-links", () => this.askLeave(), "Raum verlassen"),
+      h("div", { class: "lb-rolle" },
+      h("header", { class: "sz-kopf" }, blattband(T.titel, "band", "h1"),
         h("div", { class: "lb-code" }, h("small", { text: T.code }), this.codeEl,
-          h("div", { class: "lb-code-tasten" }, button("lb-btn", icon("kopieren") + `<span>${T.codeKopieren}</span>`, () => void this.copyCode(), "Code in die Zwischenablage kopieren"), share)),
+          h("div", { class: "lb-code-tasten" }, button("lb-btn", icon("kopieren") + `<span>${T.codeKopieren}</span>`, () => void this.copyCode(), "Code in die Zwischenablage kopieren"), share, laden)),
       ),
+      this.offenEl,
       h("div", { class: "lb-body" },
         h("section", { class: "lb-col" }, h("h2", { text: T.spieler }), this.players),
         h("section", { class: "lb-col" }, h("h2", { text: T.partie }), this.settingsEl),
       ),
       this.statusEl,
-      this.actions,
       h("details", { class: "lb-rules" },
         h("summary", { text: "So funktioniert Koop" }),
         h("ul", {},
@@ -335,11 +385,11 @@ class LobbyScreen {
           h("li", { text: "Nur der Host startet Runden und bestimmt Vorlauf, Pause und Auto-Start. Alle anderen zeigen mit „Bereit“, dass sie so weit sind." }),
           h("li", { text: TEXTS.ui.koop.mehrSpieler }),
           h("li", { text: "Verbindung weg? Deine Türme sind 2 Minuten geschützt, dann werden sie herrenlos und der Host kann sie übernehmen." }),
-        )),
-      this.toastEl,
-    );
+        ))),
+      this.actions, this.toastEl);
     parent.append(this.el);
-    this.off.push(cc.on((m) => this.onMsg(m)), cc.onStatus((s) => this.onStatus(s)));
+    this.off.push(freunde.on((e) => { if (e.art !== "geladen") return; const f = freunde.liste.freund(e.code); if (f) this.toast(fill(e.ok ? TEXTS.ui.freunde.geladenOk : TEXTS.ui.freunde.geladenNein, { name: f.name })); }),
+      cc.on((m) => this.onMsg(m)), cc.onStatus((s) => this.onStatus(s)));
     window.addEventListener("keydown", this.onKey);
     this.render();
     this.onStatus(cc.status);
@@ -377,9 +427,39 @@ class LobbyScreen {
     if (key === this.key) return;
     this.key = key;
     this.codeEl.textContent = room.code;
+    this.renderOffen(room);
     this.renderPlayers(room);
-    this.renderSettings(room);
+    // Der Countdown kommt jede Sekunde: Die Einstellungen bleiben stehen, solange sich an ihnen nichts ändert
+    const fest = JSON.stringify([room.settings, room.phase, room.players.length, this.host, room.offen]);
+    if (fest !== this.fest) { this.fest = fest; this.renderSettings(room); }
     this.renderActions(room);
+  }
+
+  private tag(room: RoomView): SpielartDef | undefined { const a = spielart(room.settings.art ?? ""); return a?.tag ? a : undefined; }
+
+  /** Offener Raum: Suche und Countdown; Tagesaufgabe: Motto und Belohnung. */
+  private renderOffen(room: RoomView): void {
+    const el = this.offenEl, art = this.tag(room), map = this.c.map.get(room.settings.map);
+    el.hidden = !(room.offen || art) || room.phase !== "lobby";
+    if (el.hidden) return;
+    const allein = room.players.filter((p) => p.status === "da").length < 2;
+    const text = room.offen ? (room.startIn !== undefined ? fill(T.offenStart, { n: room.startIn }) : T.offenSucht) : allein ? T.tagZuZweit : fill(T.tagLohn, { n: fmtInt(map ? tagesLohn(map.schwierigkeit) : 0) });
+    el.replaceChildren(h("img", { attrs: { src: art ? kalender(art.tag!) : modusBild("schnell"), alt: "" } }),
+      h("div", {}, h("b", { text: art ? `${T.tagKopf}: ${art.motto}` : T.offenTitel }), h("p", { text: art ? art.text : T.offenText })), h("strong", { class: room.startIn !== undefined ? "laeuft" : "", text }));
+  }
+
+  /** Wer von den Freunden gerade da ist, mit „Einladen“. */
+  private ladeFenster(): void {
+    const F = TEXTS.ui.freunde, liste = h("div", { class: "sz-liste", attrs: { role: "list" } });
+    freunde.oeffnen();
+    const male = (): void => {
+      const l = anwesend().filter((x) => freunde.statusVon(x.code).raum !== this.room?.code);
+      liste.replaceChildren(...(l.length ? l.map((x) => freundKurz(x, { beitreten: () => {}, einladen: (code) => { if (this.room) freunde.einladen(code, this.room.code); } }, true)) : [h("p", { class: "fr-leer", text: freunde.verbindung === "an" ? F.niemand : freunde.verbindung === "verbinden" ? F.verbinden : F[freunde.verbindung as "aus"] })]));
+    };
+    const ab = freunde.on(male), f = fenster({ titel: F.ladeTitel, inhalt: [F.ladeText, liste], tasten: [{ text: T.linkTeilen, icon: "teilen", art: "primary", on: () => { ab(); void this.share(); } }], cls: "co-fenster", zu: ab });
+    male();
+    this.off.push(ab);
+    this.el.append(f.el);
   }
 
   private renderPlayers(room: RoomView): void {
@@ -421,7 +501,7 @@ class LobbyScreen {
     const map = this.c.map.get(room.settings.map);
     const art = room.settings.art ?? room.settings.mode, mode = partieModus(this.c, room.settings.mode, art);
     const lohn = map && spielart(art) ? affengeldFuer(spielart(art)!, map.schwierigkeit, true) : 0;
-    const editable = this.host && room.phase === "lobby";
+    const fix = !!room.offen || !!this.tag(room), editable = this.host && room.phase === "lobby" && !fix;
     const img = map ? h("img", { class: "lb-map-img", attrs: { alt: "", src: mapPreview(map, 360) } }) : h("span");
     if (!editable) {
       el.append(img,
@@ -429,7 +509,7 @@ class LobbyScreen {
           h("dt", { text: "Karte" }), h("dd", { text: map?.name || room.settings.map }),
           h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(T.modusZeile, { modus: artName(this.c, mode.id, art), von: mode.startRunde ?? 1, bis: mode.runden, n: fmtInt(startBananen(mode, room.players.length)) }) : room.settings.mode }),
           h("dt", { text: "Beute" }), h("dd", { text: BEUTE_TEXT[room.settings.beute].name + ": " + BEUTE_TEXT[room.settings.beute].text })),
-        h("p", { class: "lb-note", text: T.gastHinweis }));
+        h("p", { class: "lb-note", text: this.tag(room) ? T.tagFest : room.offen ? T.offenText : T.gastHinweis }));
       return;
     }
     const send = (patch: Partial<RoomView["settings"]>) => this.hub.client?.msg({ t: "settings", settings: patch });
@@ -489,7 +569,9 @@ class LobbyScreen {
     if (room.phase === "spiel") { el.append(h("p", { class: "lb-wait", text: "Die Partie läuft gerade …" })); return; }
     if (this.host) {
       const start = button("big-btn primary lb-start", icon("spielen") + `<span>${T.losgehts}</span>`, () => this.hub.client?.msg({ t: "begin" }), "Partie für alle starten");
-      el.append(start, h("p", { class: "lb-wait", text: others.length ? `${ready} von ${others.length} Mitspielern bereit. Du kannst jederzeit starten.` : "Du kannst auch allein starten – oder teile den Code und warte auf Freunde." }));
+      const zuWenig = !!this.tag(room) && others.length + 1 < TAG_SPIELER;
+      start.disabled = zuWenig;
+      el.append(start, h("p", { class: "lb-wait", text: zuWenig ? T.tagZuZweit : others.length ? `${ready} von ${others.length} Mitspielern bereit. Du kannst jederzeit starten.` : "Du kannst auch allein starten – oder teile den Code und warte auf Freunde." }));
       setTimeout(() => start.focus({ preventScroll: true }), 0);
     } else {
       const meP = room.players.find((p) => p.id === this.me);
@@ -503,7 +585,7 @@ class LobbyScreen {
   private async copyCode(): Promise<void> {
     const code = this.room?.code;
     if (!code) return;
-    this.toast((await copyText(code)) ? `Code ${code} kopiert.` : `Der Code ist ${code}.`);
+    this.toast((await kopiere(code)) ? `Code ${code} kopiert.` : `Der Code ist ${code}.`);
   }
 
   /** Web Share API, sonst den Link kopieren (12.1 Nr. 2). */
@@ -511,12 +593,8 @@ class LobbyScreen {
     const code = this.room?.code;
     if (!code) return;
     const url = inviteLink(code);
-    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
-    if (typeof nav.share === "function") {
-      try { await nav.share({ title: "Lianenwerk", text: `Komm in meinen Lianenwerk-Raum! Code: ${code}`, url }); return; }
-      catch (err) { if ((err as Error).name === "AbortError") return; }
-    }
-    this.toast((await copyText(url)) ? "Einladungslink kopiert." : url);
+    const r = await teile(`Komm in meinen Lianenwerk-Raum! Code: ${code}`, url);
+    if (r !== "geteilt") this.toast(r ? "Einladungslink kopiert." : url);
   }
 
   private askKick(p: LobbyPlayer): void {
@@ -547,6 +625,7 @@ class LobbyScreen {
 
   dispose(): void {
     for (const f of this.off) f();
+    this.hinten.dispose();
     window.removeEventListener("keydown", this.onKey);
     this.el.remove();
   }
