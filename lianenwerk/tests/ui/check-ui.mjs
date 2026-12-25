@@ -83,10 +83,10 @@ const STAND_TUERME = "a910560";
 const STAND_KARTEN = "bdbf868";
 
 function gitVergleich(pruefe) {
-  // Ballons und Musik sind seit Teil 3 unverändert (Musik bis auf Titel). Türme, Fähigkeiten, Modi, Wirtschaft und später
+  // Ballons und Musik sind seit Teil 3 unverändert (Ballons bis auf Texte und gezeichnete Länge, Musik bis auf Titel). Türme, Fähigkeiten, Modi, Wirtschaft und später
   // die Karten wurden auf Wunsch neu gemacht; sie werden mit dem Stand verglichen, der dabei festgelegt wurde.
-  const b0 = basis(), ohneText = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "text" ? undefined : v));
-  pruefe(ohneText(git("show", `${b0}:lianenwerk/data/enemies.json`)) === ohneText(readFileSync(join(ROOT, "data/enemies.json"), "utf8")), `7 · Ballons: alle Werte wie in ${b0.slice(0, 7)}, nur Beschreibungen dürfen anders sein`);
+  const b0 = basis(), ohneText = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "text" || k === "laenge" ? undefined : v));
+  pruefe(ohneText(git("show", `${b0}:lianenwerk/data/enemies.json`)) === ohneText(readFileSync(join(ROOT, "data/enemies.json"), "utf8")), `7 · Ballons: alle Werte wie in ${b0.slice(0, 7)}, nur Beschreibungen und die gezeichnete Länge der Zeppeline dürfen anders sein`);
   const ohneTitel = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "titel" ? undefined : v));
   pruefe(ohneTitel(git("show", `${b0}:lianenwerk/data/music.json`)) === ohneTitel(readFileSync(join(ROOT, "data/music.json"), "utf8")), `7 · Musik: alle Stücke wie in ${b0.slice(0, 7)}, nur Titel dürfen anders sein`);
   for (const [b, text, pfade] of [

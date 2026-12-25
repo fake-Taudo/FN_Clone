@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-24T22:02:02.844Z",
+  "aktualisiert": "2026-12-25T00:30:26.662Z",
   "phasen": [
     {
       "id": 1,
@@ -834,6 +834,11 @@
       "zeit": "2026-12-24T22:02:02.844Z",
       "text": "Neuer Karten-Look für alle 20 Karten freigegeben und veröffentlicht",
       "commit": "1d9e438"
+    },
+    {
+      "zeit": "2026-12-25T00:30:26.662Z",
+      "text": "Ballons und Zeppeline sind größer und haben nichts mehr unten dranhängen",
+      "commit": "5b54f38"
     }
   ]
 }
