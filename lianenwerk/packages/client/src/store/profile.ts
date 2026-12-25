@@ -51,6 +51,8 @@ export interface Profile {
   makellos: string[];
   /** Im Koop gewonnene Spielarten je Karte (eigene Medaillen). */
   koopSiegel: Record<string, string[]>;
+  /** Freies Spiel: höchste erreichte Runde je Karte. Fehlt in älteren Profilen. */
+  rekorde: Record<string, number>;
   /** Affengeld: gibt es für Siege, bleibt für immer und kauft Helden. */
   affengeld: number;
   /** Gekaufte Helden (der erste ist immer dabei). */
@@ -86,7 +88,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     tutorialErledigt: false,
     hinweise: [],
     neu: [],
-    siegel: {}, makellos: [], koopSiegel: {}, affengeld: 0, helden: [],
+    siegel: {}, makellos: [], koopSiegel: {}, rekorde: {}, affengeld: 0, helden: [],
     kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
@@ -143,6 +145,7 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
     }
   }
   out.makellos = strList(raw.makellos, (s) => !!out.siegel[s]?.includes(MAKELLOS));
+  out.rekorde = countMap(raw.rekorde, (s) => /^M\d\d$/.test(s));
   out.affengeld = int(raw.affengeld) ?? 0;
   out.helden = strList(raw.helden, (s) => /^H\d\d$/.test(s));
   out.kartenFrei = strList(raw.kartenFrei, (s) => /^M\d\d$/.test(s));
@@ -244,6 +247,24 @@ export interface MatchReward {
   neueArten: SpielartDef[];
   /** Kartenstufe, die mit diesem Sieg aufgeht. */
   neueStufe: MapDifficultyDef["id"] | null;
+  /** Freies Spiel: Rekord dieser Karte nach der Partie und ob er in dieser Partie gefallen ist. */
+  rekord?: { runde: number; neu: boolean };
+}
+
+/** Ende eines freien Spiels. */
+export interface FreiSummary {
+  mapId: string;
+  modus: ModeDef["id"];
+  kartenSchwierigkeit: MapDifficultyDef["id"];
+  spieler: number;
+  /** Geschaffte Runden, für die es noch keine XP gab. */
+  runden: number;
+  erreicht: number;
+  dauer: number;
+  huellen: number;
+  /** In dieser Partie schon ausgezahltes Affengeld und ob der Rekord gefallen ist (für die Anzeige). */
+  affengeld: number;
+  rekordNeu: boolean;
 }
 
 /** Belohnung ohne alles (Freispiel, Sandkasten). */
@@ -472,15 +493,28 @@ export class ProfileStore {
     return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe };
   }
 
-  /** Ende des Freispiels: Belohnungen gab es schon beim Sieg, nur die Rekorde zählen noch. */
-  recordFreispiel(erreicht: number, dauer: number, huellen: number): MatchReward {
-    const p = structuredClone(this.p), st = p.stats;
-    st.besteRunde = Math.max(st.besteRunde, Math.floor(erreicht));
-    st.spielzeit += Math.max(0, Math.round(dauer));
-    st.huellen += Math.max(0, Math.floor(huellen));
+  /** Freies Spiel, Runde geschafft: Rekord und das kleine Affengeld zählen sofort, damit nichts verloren geht. Liefert, ob der Rekord gefallen ist. */
+  freiRunde(mapId: string, erreicht: number, affengeld: number): boolean {
+    const neu = erreicht > (this.p.rekorde[mapId] ?? 0);
+    if (!neu && !affengeld) return false;
+    this.p = { ...this.p, affengeld: this.p.affengeld + affengeld, ...(neu ? { rekorde: { ...this.p.rekorde, [mapId]: erreicht } } : {}) };
+    this.save();
+    return neu;
+  }
+
+  /** Ende des freien Spiels: XP für die zusätzlichen Runden, dazu Bestmarke und Gesamtstatistik. Medaille und Sieg gab es schon. */
+  recordFreispiel(m: FreiSummary): MatchReward {
+    const xp = matchXp(this.pr, { runden: m.runden, sieg: false, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler });
+    const stufen = this.buche(xp.gesamt), p = structuredClone(this.p), st = p.stats;
+    st.besteRunde = Math.max(st.besteRunde, Math.floor(m.erreicht));
+    st.spielzeit += Math.max(0, Math.round(m.dauer));
+    st.huellen += Math.max(0, Math.floor(m.huellen));
+    // Wer schon in der ersten freien Runde verliert, hat noch keine geschafft, steht aber trotzdem in der Bestenliste
+    const jetzt = m.erreicht > (p.rekorde[m.mapId] ?? 0);
+    if (jetzt) p.rekorde[m.mapId] = m.erreicht;
     this.p = p;
     this.save();
-    return leereBelohnung(this.levelState);
+    return { ...leereBelohnung(this.levelState), xp, stufen, affengeld: m.affengeld, rekord: { runde: p.rekorde[m.mapId], neu: m.rekordNeu || jetzt } };
   }
 
   // ---------- Tagesgeschenk ----------

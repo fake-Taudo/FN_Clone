@@ -67,7 +67,7 @@ async function skipTutorial(page, tapping = false) {
   await click(".tut-card .tut-skip"); await page.waitForTimeout(200);
   await click(".tut-card .tut-go"); await page.waitForTimeout(500);
   await page.keyboard.press("Escape"); await page.waitForTimeout(400);
-  await click('.pause-card button:has-text("Hauptmenü")'); await page.waitForTimeout(300);
+  await click('.pause-card button:has-text("Hauptseite")'); await page.waitForTimeout(300);
   await click('button:has-text("Zum Hauptmenü")');
   await page.waitForSelector(".main-menu", { timeout: 8000 });
   await page.waitForTimeout(400);
@@ -295,7 +295,7 @@ async function desktop(browser, base) {
     await page.keyboard.press("Escape");
     await page.waitForSelector(".pause-card");
     await shot(page, "desktop-08-pause", "Pause-Menü");
-    await page.click('.pause-card button:has-text("Hauptmenü")'); await page.waitForTimeout(300);
+    await page.click('.pause-card button:has-text("Hauptseite")'); await page.waitForTimeout(300);
     await page.click('button:has-text("Zum Hauptmenü")');
     await page.waitForSelector(".main-menu", { timeout: 8000 });
     check(true, "Tutorial übersprungen, über Pause zurück ins Menü");
@@ -350,7 +350,7 @@ async function desktop(browser, base) {
     check((await page.textContent(".rs-title")).includes("Runde"), "Niederlage nennt die erreichte Runde");
     const tipp = ((await page.textContent(".es-tipp p").catch(() => "")) || "").trim();
     check(tipp.length > 20 && !tipp.includes("{"), `„So klappt es besser“: ${tipp}`);
-    check((await page.$$(".es-chip")).length === 6, "Sechs Kennzahlen");
+    check((await page.$$(".es-schale .es-ding")).length >= 1, "Belohnungen liegen in der Schale");
     const skip = await page.$(".rs-skip:not([hidden])");
     // Geht die Bühne in diesem Moment von selbst auf, ist die Taste schon weg: dann ist nichts zu überspringen
     if (skip) await skip.click({ timeout: 1500 }).catch(() => {});
@@ -368,7 +368,7 @@ async function desktop(browser, base) {
     check((await page.$$(".rs-stat .rs-card.in")).length >= 5, "Ausführliche Statistik öffnet sich");
     await page.keyboard.press("Escape");
     check(!(await page.$(".rs-stat")), "Escape schließt nur die Statistik");
-    await page.click('.results button:has-text("Hauptmenü")');
+    await page.click('.results button:has-text("Hauptseite")');
     await page.waitForSelector(".main-menu", { timeout: 8000 });
     await page.waitForTimeout(800);
     check(await page.isVisible(".mm-profile"), "zurück im Hauptmenü");
@@ -404,8 +404,14 @@ async function desktop(browser, base) {
     const won = await page.waitForSelector(".results", { timeout: 15000 }).catch(() => null);
     if (!check(won !== null, "Statistik nach der letzten Runde")) return;
     await page.waitForTimeout(1500);
-    check((await page.textContent(".rs-title")).includes("Geschafft!"), "Überschrift „Geschafft!“ (Sieg)");
-    await shot(page, "desktop-19-sieg", "Sieg-Bildschirm mit Statistik");
+    check((await page.textContent(".es-teil1 .bl-text")).includes("Sieg!") && (await page.$$(".stk-werte dd")).length >= 8, "Sieg, Teil 1: Statistikkarte");
+    await page.waitForTimeout(2200);
+    await shot(page, "desktop-19-sieg", "Sieg-Bildschirm, Teil 1: Statistikkarte");
+    await page.click(".es-weiter"); await page.waitForSelector(".es-fenster", { timeout: 4000 }); await page.waitForTimeout(400);
+    await page.locator(".rs-skip").click({ timeout: 1500 }).catch(() => {});
+    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(150); }
+    check((await page.textContent(".rs-title")).includes("Glückwunsch") && (await page.locator('.rs-actions button:has-text("Freies Spiel")').count()) === 1, "Sieg, Teil 2: Glückwunsch, Belohnungen und „Freies Spiel“");
+    await page.waitForTimeout(900); await shot(page, "desktop-19b-sieg", "Sieg-Bildschirm, Teil 2: Belohnungen");
   });
   await page.context().close();
 }

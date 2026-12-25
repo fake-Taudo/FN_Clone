@@ -18,7 +18,6 @@ import "./styles/koop.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
-import type { Unlock } from "@sim/progression";
 import { GameSession, type SessionExit } from "./game/session";
 import { CoopHub } from "./screens/coop";
 import { normalizeCode } from "@sim/net/protocol";
@@ -222,7 +221,7 @@ function playTutorial(): void {
   });
 }
 
-function onExit(action: SessionExit, ziel?: Unlock): void {
+function onExit(action: SessionExit): void {
   // Neustart aus dem Tutorial: wieder das Tutorial (ein echter Spielstand auf M01 Leicht bleibt unberührt)
   if (action === "restart" && lastTutorial) playTutorial();
   else if (action === "restart" && lastMap) play(lastMap, lastMode, lastArt);
@@ -232,7 +231,6 @@ function onExit(action: SessionExit, ziel?: Unlock): void {
     play(f.karte, f.modus, artVon(f), f);
   }
   // Vom Endbildschirm aus: erst den gemerkten Turm ansehen, danach zur Kartenwahl
-  else if (action === "maps" && ziel) show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
   else if (action === "maps") showMapSelect();
   else showMenu();
 }

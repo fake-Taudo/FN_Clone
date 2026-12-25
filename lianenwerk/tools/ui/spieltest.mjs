@@ -89,7 +89,7 @@ try {
       await page.click(".tut-card .tut-skip"); await page.waitForTimeout(200);
       await page.click(".tut-card .tut-go"); await page.waitForTimeout(500);
       await page.keyboard.press("Escape"); await page.waitForTimeout(400);
-      await page.click('.pause-card button:has-text("Hauptmenü")'); await page.waitForTimeout(300);
+      await page.click('.pause-card button:has-text("Hauptseite")'); await page.waitForTimeout(300);
       await page.click('button:has-text("Zum Hauptmenü")');
       await page.waitForSelector(".main-menu", { timeout: 8000 });
       await page.click(".mm-play");

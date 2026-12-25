@@ -20,6 +20,8 @@ export interface MatchSpec {
   plantage?: boolean;
   /** Held, den der Bot als zweiten Kauf setzt (fehlt = ohne Held, wie in den alten Vergleichen). */
   held?: string;
+  /** Nach dem Sieg im freien Spiel weiter, höchstens so viele Runden. */
+  frei?: number;
 }
 
 export interface MatchResult extends MatchSpec {
@@ -36,6 +38,9 @@ export interface MatchResult extends MatchSpec {
   sek: number[];
   /** Plantagen des Bots (nur mit `plantage`): Bau-Runden, Ausbau am Ende, geerntete, verdorbene und Bank-Bananen, Ertrag je Runde. */
   farm?: { gebaut: number[]; ausbau: string[]; geerntet: number; verdorben: number; ertrag: number; bank: number; jeRunde: number[] };
+  /** Freies Spiel: geschaffte Runden nach dem Sieg und Bananen am Ende. */
+  freiRunden?: number;
+  freiKerne?: number;
   /** Runde 1–5 ohne Lebensverlust? */
   cleanStart: boolean;
   /** Ausgaben je Turmtyp. */
@@ -117,14 +122,25 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
     }
     if (roundTicks > MAX_ROUND_TICKS) break;
   }
-  const win = g.phase === "sieg";
+  const win = g.phase === "sieg", ziel = g.mode.runden;
+  if (win && spec.frei) {
+    g.command({ c: "freispiel", p: "bot" });
+    let t = 0;
+    while (over() === false && g.round <= ziel + spec.frei && t < MAX_ROUND_TICKS) {
+      if (g.phase === "bau") { act(false); g.command({ c: "start", p: "bot" }); t = 0; }
+      g.tick();
+      g.events.length = 0;
+      if (g.phase === "kampf" && ++t % ACT_EVERY === 0) act(true);
+    }
+  }
   const spent: Record<string, number> = {};
   for (const [k, v] of bot.spent) spent[k] = v;
   return {
     ...spec,
     win,
-    round: win ? g.mode.runden : g.round,
-    rounds: g.mode.runden,
+    round: win ? ziel : g.round,
+    rounds: ziel,
+    ...(spec.frei ? { freiRunden: win ? g.round - 1 - ziel : 0, freiKerne: g.players[0].kerne } : {}),
     lives, kerne, earned, sek,
     ...(spec.plantage ? { farm: { gebaut, ausbau: farmen().map((t) => `${t.levels.A}${t.levels.B}${t.levels.C}`), geerntet: g.stats.bananen?.bot?.geerntet ?? 0, verdorben: g.stats.bananen?.bot?.verdorben ?? 0, ertrag: g.stats.bananen?.bot?.ertrag ?? 0, bank: g.stats.bananen?.bot?.bank ?? 0, jeRunde } } : {}),
     cleanStart: lives.length >= 5 && lives[4] >= g.baseLives,

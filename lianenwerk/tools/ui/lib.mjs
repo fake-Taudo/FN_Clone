@@ -149,7 +149,9 @@ export function rng(seed) {
 
 /** Filter der Bauleiste öffnen (seitlich scrollende Chips, in jeder Bildschirmklasse gleich). */
 export async function reiter(page, name) {
-  await page.locator(`.bb-tab[aria-label^="${name}"]`).click();
+  // In der schmalen Leiste gibt es keine Reiter: dort stehen alle Affen untereinander
+  const tab = page.locator(`.bb-tab[aria-label^="${name}"]`);
+  if (await tab.isVisible().catch(() => false)) await tab.click();
 }
 
 /** Was eine Banane und der Festbetrag der Affenbank im Modus wert sind, aus den Daten gerechnet (das Balancing darf die Zahlen ändern). */

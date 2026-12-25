@@ -26,11 +26,13 @@ export async function neues(browser, base, vp, log, pruefe) {
 
   // Helden: gesperrte bleiben zu, ein freier lässt sich auswählen
   await druck(page, v, ".mm-helden"); await page.waitForSelector(".helden-screen"); await warte(300);
-  ok((await text(".bm-schild h1")) === "Ambra" && (await page.locator(".bm-hat").count()) === 1, "Ambra ist von Anfang an dabei");
-  await druck(page, v, ".bm-pfeil.links"); await warte(200);
+  ok((await text(".hd-banner h1")) === "Ambra" && (await page.locator(".hd-gewaehlt").count()) === 1, "Ambra ist von Anfang an dabei");
+  await druck(page, v, ".hd-bildnis.H03"); await warte(200);
   ok(/1\.000/.test(await text(".hd-kauf")) && (await page.locator(".bm-frei:not(.hd-kauf)").count()) === 0 && (await page.locator(".hd-fehlt").count()) === 1, "Lunis kostet 1.000 Affengeld und lässt sich ohne nicht wählen");
-  await druck(page, v, ".bm-pfeil.links"); await warte(200); await druck(page, v, ".bm-frei"); await warte(300);
-  ok((await text(".bm-schild h1")) === "Bronja" && (await profil()).held === "H02", "Bronja ausgewählt");
+  await druck(page, v, ".hd-bildnis.H02"); await warte(200); await druck(page, v, ".hd-auf"); await warte(400);
+  ok((await page.locator(".hd-blatt .bm-knoten").count()) === 10 && (await page.locator(".hd-blatt .hd-kann").count()) === 2, "Blatt mit zehn Stufen und zwei Fähigkeiten");
+  await druck(page, v, ".hd-zuklappen"); await warte(200); await druck(page, v, ".bm-frei"); await warte(300);
+  ok((await text(".hd-banner h1")) === "Bronja" && (await profil()).held === "H02", "Bronja ausgewählt");
 
   // Partie: Startbananen, Held in der Leiste, höchstens einer, Stufen und Fähigkeiten
   await partie(page, base, { frei: false });

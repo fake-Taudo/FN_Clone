@@ -1,4 +1,4 @@
-// Spielarten im Browser: Held kaufen, Sandkasten, Sieg mit Affengeld und Freispiel, Niederlage mit „Letzte Runde wiederholen“, Sonderregeln.
+// Spielarten im Browser: Held kaufen, Sandkasten, Sieg mit Affengeld und freiem Spiel, Niederlage mit „Letzte Runde“, Sonderregeln.
 import { dbg, druck, neueSeite, partie, schliesse, setze, testprofil, waehle } from "./gemeinsam.mjs";
 
 /** Seite mit einem Profil, das die Karte 1 auf Leicht gewonnen hat und 600 Affengeld besitzt, dazu kurze Helfer. */
@@ -47,28 +47,32 @@ export async function spielarten(browser, base, vp, log, pruefe, bilder = null) 
   await ctx.close();
 }
 
-/** Sieg mit Medaille und Freispiel, Niederlage mit „Letzte Runde wiederholen“. */
+/** Sieg mit Medaille und freiem Spiel, Niederlage mit „Letzte Runde“. */
 export async function spielende(browser, base, vp, log, pruefe, bilder = null) {
   const { ctx, page, ok, warte, stand, text, runde, bild, start } = await werkzeug(browser, base, vp, "spielende", log, pruefe, bilder);
   let p;
   /** Runde starten, auf dreifaches Tempo stellen und einen Boss schicken, den niemand aufhält. */
   const schnellKampf = async (boss) => { for (let i = 0; i < 3; i++) { await page.keyboard.press("Space"); await warte(300); } await dbg(page, "Boss sofort", boss); };
-  // Sieg auf „Nur Primär“: Medaille, Affengeld, Freispiel
+  // Sieg auf „Nur Primär“: Medaille, Affengeld, freies Spiel
   await start("M01", "primaer"); await schliesse(page);
   await dbg(page, "Runde überspringen", 39); await page.keyboard.press("Space"); await warte(500); await dbg(page, "Runde überspringen");
-  await page.waitForSelector(".results", { timeout: 15000 }); await warte(2600);
+  await page.waitForSelector(".results", { timeout: 15000 }); await warte(3000); await bild("5a-sieg-karte");
+  ok(/Star der Partie|Affen gebaut/.test(await text(".es-teil1")), "Sieg, Teil 1: Statistikkarte");
+  await page.locator(".es-weiter").click(); await page.waitForSelector(".es-fenster"); await warte(2600);
   for (let i = 0; i < 4 && await page.locator(".lu-weiter, .levelup button").count(); i++) { await page.locator(".lu-weiter, .levelup button").first().click(); await warte(500); }
   p = await stand();
   ok(p.siegel.M01.includes("primaer") && p.affengeld === 675, `Sieg: Medaille für die Spielart und 75 Affengeld (${p.affengeld})`); await bild("5-sieg");
-  await page.locator('.rs-actions button:has-text("Freispiel")').click(); await warte(1200);
-  ok(!(await page.locator(".results").count()) && (await runde()) === 41 && !/\//.test(await text(".rundenband")), "Freispiel: weiter mit Runde 41, ohne letzte Runde"); await bild("6-freispiel");
+  await page.locator('.rs-actions button:has-text("Freies Spiel")').click(); await page.waitForSelector(".frei-card", { timeout: 8000 }).catch(() => null); await warte(500);
+  ok(/FREIES SPIEL|Freies Spiel/i.test(await text(".frei-card")), "Hinweisfenster zum freien Spiel"); await bild("5b-freies-spiel");
+  await page.locator(".frei-card .btn").first().click(); await warte(900);
+  ok(!(await page.locator(".results").count()) && (await runde()) === 41 && !/\//.test(await text(".rundenband")), "freies Spiel: weiter mit Runde 41, ohne letzte Runde"); await bild("6-freispiel");
   await warte(400); const frei = await page.evaluate(() => JSON.parse(localStorage.getItem("lianenwerk.spielstand:M01:primaer") ?? "null"));
-  ok(frei?.frei === true && frei.runde === 41, "Freispiel wird gespeichert");
+  ok(frei?.frei === true && frei.runde === 41, "freies Spiel wird gespeichert");
   await schnellKampf(4);
   await page.waitForSelector(".results", { timeout: 60000 }).catch(() => null); await warte(1500);
   p = await stand();
-  if (await page.locator(".results").count()) ok(p.stats.partien === 1 && p.affengeld === 675 && /Freispiel vorbei/.test(await text(".results")), "Ende des Freispiels zahlt nichts doppelt");
-  else ok(false, "Freispiel endet nicht");
+  if (await page.locator(".results").count()) ok(p.stats.partien === 1 && p.affengeld === 675 && /Freies Spiel vorbei/.test(await text(".results")) && p.rekorde?.M01 >= 41, `Ende des freien Spiels: nichts doppelt, Rekord Runde ${p.rekorde?.M01}`);
+  else ok(false, "freies Spiel endet nicht");
 
   // Ein Leben: Niederlage, letzte Runde wiederholen, kein Verkaufen
   await start("M02", "schimpansen"); await schliesse(page);
@@ -77,7 +81,7 @@ export async function spielende(browser, base, vp, log, pruefe, bilder = null) {
   else ok(false, "Schimpansen: Turm ließ sich nicht setzen");
   await schnellKampf(3);
   await page.waitForSelector(".results", { timeout: 60000 }); await warte(1800); await bild("8-niederlage");
-  await page.locator('.rs-actions button:has-text("Letzte Runde wiederholen")').click(); await page.waitForSelector(".results", { state: "detached" }); await page.waitForSelector(".stage canvas"); await warte(1500); await schliesse(page);
+  await page.locator('.rs-actions button:has-text("Letzte Runde")').click(); await page.waitForSelector(".results", { state: "detached" }); await page.waitForSelector(".stage canvas"); await warte(1500); await schliesse(page);
   ok((await runde()) === 6 && (await page.locator(".go-btn:not(.fight)").count()) === 1, "Letzte Runde wiederholen: zurück am Anfang von Runde 6");
   await ctx.close();
 }

@@ -4,7 +4,7 @@ import { loadContent } from "@sim/data";
 import type { MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
 import { TEXTS } from "@sim/texts";
-import { besserTipp, erkennungBei, lieblingsTurm, type TippArt } from "../../packages/client/src/game/matchFacts";
+import { auszeichnungen, besserTipp, erkennungBei, lieblingsTurm, spielerWerte, starTurm, zeppeline, type TippArt } from "../../packages/client/src/game/matchFacts";
 
 const c = loadContent();
 type Leak = MatchReport["stats"]["leaks"][number];
@@ -87,5 +87,53 @@ describe("Sprüche auf dem Endbildschirm", () => {
       expect(new Set(p).size, k).toBeGreaterThanOrEqual(8);
       for (const s of p) expect(s.length, s).toBeLessThanOrEqual(90);
     }
+  });
+});
+
+describe("Statistikkarte (erster Teil des Endbildschirms)", () => {
+  /** Koop zu dritt: Mango baut am meisten Schaden, Kiwi hilft aus, Papaya verschenkt Bananen. */
+  const koop = (): MatchReport => {
+    const r = bericht([["T01", [2, 0, 0]], ["T03"], ["T05", [0, 1, 0]]]);
+    r.ergebnis = "sieg";
+    r.spieler = [["a", "Mango"], ["b", "Kiwi"], ["c", "Papaya"]].map(([id, name]) => ({ id, name, farbe: "#fff", kerne: 0, verdient: 1000, ausgegeben: 900 }));
+    r.tuerme.forEach((t, i) => { t.owner = t.placer = "abc"[i]; });
+    r.stats.beitrag = { b: { geholfen: 12, gesendet: 0 }, c: { geholfen: 0, gesendet: 700 } } as unknown as typeof r.stats.beitrag;
+    return r;
+  };
+  it("zählt allein die ganze Partie und im Koop nur die eigenen Türme", () => {
+    const allein = bericht(drei, [], { upgrades: 5 });
+    allein.stats.huellen = 321; allein.stats.schaden = { stich: 700, feuer: 50 } as typeof allein.stats.schaden;
+    expect(spielerWerte(allein, "p")).toEqual({ tuerme: 3, schichten: 321, schaden: 750, upgrades: 5, verdient: 1000, ausgegeben: 900 });
+    expect(spielerWerte(koop(), "a")).toMatchObject({ tuerme: 1, schichten: 100, schaden: 1000, upgrades: 2 });
+  });
+  it("Star der Partie ist der eigene Turm mit dem meisten Schaden, sonst der teuerste", () => {
+    expect(starTurm(koop(), "b")!.typ).toBe("T03");
+    const hilfe = bericht([["T28"], ["T01"]]);
+    hilfe.tuerme.forEach((t, i) => { t.schaden = t.huellen = 0; t.kerne = i ? 170 : 900; });
+    expect(starTurm(hilfe, "p")!.typ).toBe("T28");
+    expect(starTurm(bericht([]), "p")).toBeNull();
+  });
+  it("zählt Wächter und Bosse als Zeppeline", () => {
+    const r = bericht(drei);
+    r.stats.getoetet = { R01: 50, [c.guardians[0].id]: 3, B01: 1 };
+    expect(zeppeline(r)).toBe(4);
+  });
+  it("gibt jeder Person im Koop eine andere Auszeichnung", () => {
+    const o = auszeichnungen(koop()), arten = [...o.values()].map((x) => x.art);
+    expect(o.size).toBe(3);
+    expect(new Set(arten).size).toBe(3);
+    expect(o.get("b")!.art).toBe("hilfe");
+    expect(o.get("c")!.art).toBe("spende");
+  });
+  it("lobt allein, was herausstach: ohne Durchbruch, mit wenigen Affen, im freien Spiel die Dauer", () => {
+    const r = bericht([...drei, ...drei, ...drei], [], { upgrades: 4 }); r.ergebnis = "sieg"; r.stats.durchbrueche = 0;
+    expect(auszeichnungen(r).get("p")!.art).toBe("heil");
+    const klein = bericht(drei); klein.ergebnis = "sieg"; klein.stats.durchbrueche = 5;
+    expect(auszeichnungen(klein).get("p")).toEqual({ art: "sparsam", n: 3 });
+    const frei = bericht(drei); frei.frei = true; frei.runde = 63;
+    expect(auszeichnungen(frei).get("p")).toEqual({ art: "dauer", n: 63 });
+  });
+  it("jede Auszeichnung hat Namen und Zeile", () => {
+    expect(Object.keys(TEXTS.ui.ergebnis.ordenZeile).sort()).toEqual(Object.keys(TEXTS.ui.ergebnis.orden).sort());
   });
 });

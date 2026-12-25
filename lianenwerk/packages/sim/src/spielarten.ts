@@ -23,6 +23,8 @@ export interface SpielartDef {
 interface Datei {
   siegeFuerKarten: Record<MapDifficultyDef["id"], number>;
   affengeld: { wiederholung: number } & Record<MedaillenStufe, number[]>;
+  /** Freies Spiel nach der letzten Runde (n = Runden seit dem Sieg). */
+  freispiel: { tempoJeRunde: number; tempoHoechstens: number; huelleJeRunde: number; huelleQuadrat: number; kleineAb: number; affengeldAlle: number; affengeld: number[] };
   arten: SpielartDef[];
 }
 const D = datei as unknown as Datei;
@@ -95,8 +97,23 @@ export function partieModus(c: Content, modeId: string, artId?: string | null): 
   }
   return m;
 }
-/** Dieselbe Partie nach dem Sieg im Freispiel. */
-export const freispielModus = (m: ModeDef): ModeDef => mitRunden(m, FREISPIEL_RUNDEN);
+/** Dieselbe Partie nach dem Sieg im Freispiel. `freiAb` merkt sich die reguläre letzte Runde. */
+export const freispielModus = (m: ModeDef): ModeDef => ({ ...mitRunden(m, FREISPIEL_RUNDEN), freiAb: m.freiAb ?? m.runden });
+
+export interface FreiStaerke { tempo: number; gross: number; klein: number }
+const NORMAL: FreiStaerke = { tempo: 1, gross: 1, klein: 1 };
+/** Freies Spiel: So viel schneller und zäher sind die Ballons in Runde r. Vor der regulären letzten Runde bleibt alles beim Alten. */
+export function freiStaerke(m: ModeDef, r: number): FreiStaerke {
+  const n = m.freiAb === undefined ? 0 : r - m.freiAb, F = D.freispiel;
+  if (n <= 0) return NORMAL;
+  const huelle = (k: number): number => 1 + F.huelleJeRunde * k + F.huelleQuadrat * k * k;
+  return { tempo: Math.min(F.tempoHoechstens, 1 + F.tempoJeRunde * n), gross: huelle(n), klein: huelle(Math.max(0, n - F.kleineAb)) };
+}
+/** Affengeld für die geschaffte Runde r im freien Spiel (0 = diese Runde zahlt nichts). */
+export function freiAffengeld(m: ModeDef, r: number, stufe: MapDifficultyDef["id"]): number {
+  const n = m.freiAb === undefined ? 0 : r - m.freiAb;
+  return n > 0 && n % D.freispiel.affengeldAlle === 0 ? D.freispiel.affengeld[KARTENSTUFEN.indexOf(stufe)] ?? 0 : 0;
+}
 
 /** Gibt es die Spielart zu dieser Schwierigkeit? */
 export const artGueltig = (modeId: string, artId: unknown): artId is string => typeof artId === "string" && spielart(artId)?.stufe === modeId;

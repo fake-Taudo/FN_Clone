@@ -20,6 +20,8 @@ export interface SaveFile {
   frei?: boolean;
   /** Für so viele Runden gab es schon XP (eine verlorene Runde wird wiederholt). */
   bezahlt?: number;
+  /** Freies Spiel: So viel Spielzeit und so viele Schichten stehen schon in der Gesamtstatistik. */
+  gezaehlt?: { dauer: number; huellen: number };
   runde: number;
   leben: number;
   /** Echte Spielzeit in Sekunden (ohne Pausen). */
@@ -34,7 +36,7 @@ export const isSaveKey = (name: string): boolean => !!spielart(KEY_RE.exec(name)
 /** Spielart eines Spielstands. */
 export const artVon = (f: Pick<SaveFile, "modus" | "art">): string => f.art ?? f.modus;
 
-export function writeSave(store: Store, state: SaveState, dauer: number, now = new Date(), bezahlt = 0): SaveResult {
+export function writeSave(store: Store, state: SaveState, dauer: number, now = new Date(), bezahlt = 0, gezaehlt?: SaveFile["gezaehlt"]): SaveResult {
   const art = state.opts.artId ?? state.opts.modeId, f: SaveFile = {
     schemaVersion: SAVE_VERSION,
     datum: now.toISOString(),
@@ -43,6 +45,7 @@ export function writeSave(store: Store, state: SaveState, dauer: number, now = n
     ...(art === state.opts.modeId ? {} : { art }),
     ...(state.opts.frei ? { frei: true } : {}),
     ...(bezahlt ? { bezahlt } : {}),
+    ...(gezaehlt ? { gezaehlt } : {}),
     runde: state.round,
     leben: state.lives,
     dauer: Math.max(0, Math.round(dauer)),

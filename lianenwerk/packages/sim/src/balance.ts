@@ -67,10 +67,10 @@ export function kerneForHull(c: Content, id: string, mods: readonly ModId[], mod
 /** Faktor auf alle Einnahmen, die nicht vom Platzen kommen (Plantagen, Handel, Schrott …). */
 export const geldFaktor = (mode: ModeDef): number => mode.kerneFaktor * (mode.extraFaktor ?? 1);
 
-/** Hülle eines Typs auf einer Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
-export function hullHpOf(def: { kind: string; huelleHp: number }, mapDiff: MapDifficultyDef, elite = false): number {
-  if (def.kind === "rostling") return def.huelleHp + (elite ? 1 : 0);
-  return Math.max(1, Math.round(def.huelleHp * mapDiff.bossHpFaktor));
+/** Hülle eines Typs auf einer Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. Im freien Spiel wächst sie mit jeder Runde. */
+export function hullHpOf(def: { kind: string; huelleHp: number }, mapDiff: MapDifficultyDef, elite = false, frei?: { gross: number; klein: number }): number {
+  if (def.kind === "rostling") return Math.round((def.huelleHp + (elite ? 1 : 0)) * (frei?.klein ?? 1));
+  return Math.max(1, Math.round(def.huelleHp * mapDiff.bossHpFaktor * (frei?.gross ?? 1)));
 }
 
 /** Summe aller Hüllen-HP eines Typs inklusive Kinder (für Durchbruch und Zielmodus „Stärkster“). */

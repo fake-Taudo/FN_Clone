@@ -61,6 +61,31 @@ function get(s: Settings, path: string): unknown {
   return (s as unknown as Record<string, Record<string, unknown>>)[g][k];
 }
 
+/** Schalter mit grünem Feld; ohne sichtbares Wort trägt er seinen Namen als aria-label. */
+export function schalter(an: boolean, setze: (an: boolean) => void, name = ""): HTMLButtonElement {
+  const sw = h("button", { class: "st-switch" + (an ? " on" : ""), attrs: { type: "button", role: "switch", "aria-checked": String(an), ...(name ? { "aria-label": name } : {}) } }, h("i"));
+  sw.addEventListener("click", () => { an = !an; sw.classList.toggle("on", an); sw.setAttribute("aria-checked", String(an)); setze(an); });
+  return sw;
+}
+
+/** Lautstärkeregler 0 bis 100 mit Prozentzahl; `probe` ist der Klang beim Loslassen. */
+export function schieber(path: string, name: string, probe?: string, id = ""): HTMLElement {
+  const val = Number(get(settings.value, path));
+  const out = h("output", { class: "st-val", text: `${val} %` });
+  const inp = h("input", { class: "st-range", attrs: { type: "range", min: "0", max: "100", step: "5", value: String(val), ...(id ? { "aria-labelledby": id } : { "aria-label": name }), "aria-valuetext": `${val} Prozent` } });
+  inp.style.setProperty("--k", String(val / 100));
+  inp.addEventListener("input", () => {
+    const n = Number(inp.value);
+    out.textContent = `${n} %`;
+    inp.setAttribute("aria-valuetext", `${n} Prozent`);
+    inp.style.setProperty("--k", String(n / 100));
+    settings.set(path, n);
+  });
+  // Probeklang beim Loslassen, damit man die neue Lautstärke hört
+  inp.addEventListener("change", () => { if (probe) audio.play(probe); });
+  return h("div", { class: "st-range-wrap" }, inp, out);
+}
+
 /** Baut den Einstellungs-Dialog. `onClose` schließt ihn. `inGame`: Import ist in der Partie gesperrt. `tab`: Start-Reiter.
  *  `tutorial`: startet das Tutorial neu (nur außerhalb einer Partie). */
 export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?: string; tutorial?: () => void } = {}): HTMLElement {
@@ -90,22 +115,7 @@ export function settingsView(onClose: () => void, opts: { inGame?: boolean; tab?
     const v = get(s, r.path);
     const id = "st-" + r.path.replace(".", "-");
     const head = h("div", { class: "st-label" }, h("b", { text: r.label, attrs: { id } }), r.hint ? h("span", { text: r.hint }) : null);
-    if (r.regler) {
-      const val = Number(v);
-      const out = h("output", { class: "st-val", text: `${val} %` });
-      const inp = h("input", { class: "st-range", attrs: { type: "range", min: "0", max: "100", step: "5", value: String(val), "aria-labelledby": id, "aria-valuetext": `${val} Prozent` } });
-      inp.style.setProperty("--k", String(val / 100));
-      inp.addEventListener("input", () => {
-        const n = Number(inp.value);
-        out.textContent = `${n} %`;
-        inp.setAttribute("aria-valuetext", `${n} Prozent`);
-        inp.style.setProperty("--k", String(n / 100));
-        settings.set(r.path, n);
-      });
-      // Probeklang beim Loslassen, damit man die neue Lautstärke hört
-      inp.addEventListener("change", () => { if (r.probe) audio.play(r.probe); });
-      return h("div", { class: "st-row st-row-range" }, head, h("div", { class: "st-range-wrap" }, inp, out));
-    }
+    if (r.regler) return h("div", { class: "st-row st-row-range" }, head, schieber(r.path, r.label, r.probe, id));
     if (r.opts) {
       const seg = h("div", { class: "st-seg", attrs: { role: "radiogroup", "aria-labelledby": id } });
       for (const [val, label] of r.opts) {

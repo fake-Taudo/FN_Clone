@@ -1,0 +1,55 @@
+[
+ {
+  "wo": "leicht · anfaenger",
+  "partien": 2,
+  "siege": 2,
+  "runden": [
+   59,
+   85
+  ]
+ },
+ {
+  "wo": "leicht · mittel",
+  "partien": 2,
+  "siege": 2,
+  "runden": [
+   80,
+   100
+  ]
+ },
+ {
+  "wo": "mittel · anfaenger",
+  "partien": 2,
+  "siege": 2,
+  "runden": [
+   29,
+   39
+  ]
+ },
+ {
+  "wo": "mittel · mittel",
+  "partien": 2,
+  "siege": 2,
+  "runden": [
+   29,
+   72
+  ]
+ },
+ {
+  "wo": "schwer · anfaenger",
+  "partien": 2,
+  "siege": 2,
+  "runden": [
+   3,
+   44
+  ]
+ },
+ {
+  "wo": "schwer · mittel",
+  "partien": 2,
+  "siege": 1,
+  "runden": [
+   36
+  ]
+ }
+]

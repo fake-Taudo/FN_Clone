@@ -1,6 +1,7 @@
 {
  "siegeFuerKarten": {"anfaenger": 0, "mittel": 3, "fortgeschritten": 5, "experte": 10},
  "affengeld": {"wiederholung": 0.2, "bronze": [75, 150, 225, 300], "silber": [125, 250, 375, 500], "gold": [200, 400, 600, 800], "schaedel": [300, 600, 900, 1200], "rot": [300, 600, 900, 1200]},
+ "freispiel": {"tempoJeRunde": 0.015, "tempoHoechstens": 2.5, "huelleJeRunde": 0.03, "huelleQuadrat": 0.0008, "kleineAb": 10, "affengeldAlle": 10, "affengeld": [10, 15, 20, 25]},
  "arten": [
   {"id": "leicht", "stufe": "leicht", "name": "Standard", "bild": "standard", "braucht": null, "runden": [1, 40], "medaille": "bronze", "text": "Alle Affen, keine Sonderregeln."},
   {"id": "primaer", "stufe": "leicht", "name": "Nur Primär", "bild": "primaer", "braucht": "leicht", "runden": [1, 40], "medaille": "bronze", "text": "Du darfst nur Primäraffen und einen Helden bauen.", "regeln": {"gruppen": ["Primär"]}},

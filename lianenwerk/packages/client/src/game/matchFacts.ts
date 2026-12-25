@@ -87,6 +87,72 @@ export function lieblingsTurm(r: MatchReport): string | null {
     .sort(([a, x], [b, y]) => y - x || schaden(b) - schaden(a) || a.localeCompare(b))[0]?.[0] ?? null;
 }
 
+// ---------- Statistikkarte und Auszeichnung (erster Teil des Endbildschirms) ----------
+
+/** Geplatzte Zeppeline: Wächter und Bosse. */
+export const zeppeline = (r: MatchReport): number => Object.entries(r.stats.getoetet).reduce((a, [id, n]) => a + (/^[WB]\d/.test(id) ? n : 0), 0);
+
+export interface SpielerWerte { tuerme: number; schichten: number; schaden: number; verdient: number; ausgegeben: number; upgrades: number }
+/** Was ein Spieler beigetragen hat. Allein zählt die ganze Partie, im Koop zählen die eigenen Türme. */
+export function spielerWerte(r: MatchReport, id: string): SpielerWerte {
+  const p = r.spieler.find((x) => x.id === id), allein = r.spieler.length < 2, eigene = r.tuerme.filter((t) => allein || (t.owner || t.placer) === id);
+  const summe = (f: (t: TowerRecord) => number) => eigene.reduce((a, t) => a + f(t), 0);
+  return {
+    tuerme: eigene.length,
+    schichten: allein ? r.stats.huellen : summe((t) => t.huellen),
+    schaden: allein ? Object.values(r.stats.schaden).reduce((a, n) => a + (n || 0), 0) : summe((t) => t.schaden),
+    upgrades: allein ? r.stats.upgrades : summe((t) => t.stufen.reduce((a, n) => a + n, 0)),
+    verdient: p?.verdient ?? 0, ausgegeben: p?.ausgegeben ?? 0,
+  };
+}
+
+/** Bester Turm eines Spielers nach Schaden, sonst der teuerste Unterstützer. */
+export function starTurm(r: MatchReport, id: string): TowerRecord | null {
+  const eigene = r.tuerme.filter((t) => r.spieler.length < 2 || (t.owner || t.placer) === id);
+  return rankTowers({ ...r, tuerme: eigene }, 1)[0] ?? eigene.slice().sort((a, b) => b.kerne - a.kerne || a.id - b.id)[0] ?? null;
+}
+
+export type OrdenArt = keyof typeof TEXTS.ui.ergebnis.orden;
+export interface Orden { art: OrdenArt; n: number }
+/**
+ * Auszeichnung je Spieler: Es zählt, was in dieser Partie am weitesten über dem Üblichen lag. Im Koop bekommt jede Person eine andere.
+ */
+export function auszeichnungen(r: MatchReport): Map<string, Orden> {
+  const runden = Math.max(1, r.runde - r.startRunde + 1), koop = r.spieler.length > 1, out = new Map<string, Orden>(), vergeben = new Set<OrdenArt>();
+  const werte = new Map(r.spieler.map((p) => [p.id, spielerWerte(r, p.id)]));
+  const anteil = (n: number, f: (w: SpielerWerte) => number) => { const s = [...werte.values()].reduce((a, w) => a + f(w), 0); return s > 0 ? (n / s) * r.spieler.length : 0; };
+  for (const p of r.spieler) {
+    const w = werte.get(p.id)!, st = r.stats, b = st.beitrag[p.id], ernte = st.bananen?.[p.id];
+    const wahl: [OrdenArt, number, number][] = [];
+    const dazu = (art: OrdenArt, n: number, punkte: number) => { if (n > 0) wahl.push([art, Math.round(n), punkte]); };
+    if (r.frei) dazu("dauer", r.runde, 9);
+    if (koop) {
+      dazu("hilfe", b?.geholfen ?? 0, 1 + (b?.geholfen ?? 0) * 0.25);
+      dazu("spende", b?.gesendet ?? 0, 0.8 + (b?.gesendet ?? 0) / Math.max(1, p.verdient) * 4);
+      dazu("schaden", w.schaden, anteil(w.schaden, (x) => x.schaden));
+      dazu("schichten", w.schichten, anteil(w.schichten, (x) => x.schichten) * 0.98);
+      dazu("upgrades", w.upgrades, anteil(w.upgrades, (x) => x.upgrades) * 0.96);
+      dazu("ernte", (ernte?.ertrag ?? 0) + (ernte?.bank ?? 0), 0.7 + ((ernte?.ertrag ?? 0) + (ernte?.bank ?? 0)) / Math.max(1, p.verdient) * 3);
+      dazu("tuerme", w.tuerme, anteil(w.tuerme, (x) => x.tuerme) * 0.9);
+    } else {
+      if (r.ergebnis === "sieg" && st.durchbrueche === 0) dazu("heil", 1, 3);
+      if (r.ergebnis === "sieg" && w.tuerme <= 6) dazu("sparsam", w.tuerme, 4 - w.tuerme * 0.2);
+      // Was sich über viele Runden sammelt, sticht „ohne Durchbruch“ und „mit wenigen Affen“ nie aus
+      const oft = (x: number) => Math.min(2.8, x);
+      dazu("zeppeline", zeppeline(r), oft(zeppeline(r) / (runden / 11)));
+      dazu("faehigkeiten", st.faehigkeiten, oft(st.faehigkeiten / (runden * 0.3)));
+      dazu("upgrades", w.upgrades, oft(w.upgrades / (runden * 0.8)));
+      dazu("ernte", (ernte?.ertrag ?? 0) + (ernte?.bank ?? 0), ((ernte?.ertrag ?? 0) + (ernte?.bank ?? 0)) / Math.max(1, p.verdient) * 3);
+      dazu("schaden", w.schaden, 0.9);
+    }
+    const best = wahl.sort((a, z) => z[2] - a[2]).find((x) => !vergeben.has(x[0])) ?? wahl[0];
+    if (!best) continue;
+    vergeben.add(best[0]);
+    out.set(p.id, { art: best[0], n: best[1] });
+  }
+  return out;
+}
+
 // ---------- „So klappt es besser“ (Teil 4, 7.9) ----------
 
 const PFADE: PathId[] = ["A", "B", "C"];

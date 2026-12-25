@@ -2,7 +2,7 @@
 // Intensität und Spielphase, spielt Fills, Boss-Variante, Quintfall und die Sieg-/Niederlagen-Stinger.
 import songsFile from "@data/music.json";
 import {
-  BED_SPECIALS, LAYERS, STEPS, bpmOf, composeLoop, fillBar, keyOf, stingerNotes, type LayerId, type NoteEv, type SongDef, type Variant,
+  BARS, BED_SPECIALS, LAYERS, STEPS, bpmOf, composeLoop, fillBar, keyOf, stingerNotes, type LayerId, type NoteEv, type SongDef, type Variant,
 } from "./compose";
 import { BEDS, INSTRUMENTS } from "./instruments";
 import { dbToGain, layerLevels, smoothIntensity, type MusicMode } from "./mix";
@@ -131,6 +131,11 @@ export class MusicPlayer {
 
   get current(): string | null { return this.track?.song.id ?? null; }
   get variant(): Variant | null { return this.track ? { ...(this.track.pending ?? this.track.variant) } : null; }
+  /** Laufendes (oder bestelltes) Stück mit Titel und Weg durch seine 32 Takte, für das Pausenfenster. */
+  get jetzt(): { titel: string; teil: number } | null {
+    const s = this.track?.song ?? (this.wanted ? this.byId.get(this.wanted) : undefined);
+    return s ? { titel: s.titel, teil: this.track ? this.track.bar / BARS : 0 } : null;
+  }
   get modeNow(): MusicMode { return this.mode; }
   get intensityNow(): number { return this.intensity; }
 

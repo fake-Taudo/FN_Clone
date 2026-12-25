@@ -1,6 +1,6 @@
 // Szenen der Bananenplantage im echten Spiel (Teil 3, Kapitel 8), aufgerufen von screens.mjs:
 // Bauleiste 1 / 3 und gesperrt, Ausbaustufen auf der Karte, Bananen frisch/überreif/faul, Geldsack, Turm-Panel, Markt.
-import { cellToClient, kerne, startKoop } from "../../tools/ui/lib.mjs";
+import { cellToClient, kerne, reiter, startKoop } from "../../tools/ui/lib.mjs";
 
 const ernte = (page) => page.evaluate(() => window.__lwErnte());
 
@@ -34,7 +34,7 @@ export async function kaufe(page, ort, stufen) {
 
 /** Plantage auf den ersten freien Platz der Liste. Gesetzt wird in der Bauphase, da liegt keine Banane im Weg. */
 export async function setze(page, spots) {
-  await page.click('.bb-tab[aria-label^="Unterstützung"]').catch(() => {});
+  await reiter(page, "Unterstützung");
   for (const s of spots) {
     const k0 = Number((await page.textContent(".pill-kerne")).replace(/[^\d]/g, ""));
     const [x, y] = await cellToClient(page, s[0], s[1]);
@@ -78,7 +78,8 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
   await closeDbg(page);
   await page.waitForSelector(".results", { timeout: 20000 });
   await page.waitForTimeout(600);
-  await page.locator(".rs-skip").click().catch(() => {});
+  await page.click(".es-weiter"); await page.waitForTimeout(500);
+  await page.locator(".rs-skip").click({ timeout: 2000 }).catch(() => {});
   await page.waitForTimeout(800);
   await zurStatistik(page);
   await page.locator(".rs-farm").evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -91,7 +92,8 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
 /** Level-Up-Bühne wegtippen und die ausführliche Statistik öffnen (Teil 4, 7.9). */
 async function zurStatistik(page) {
   for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter").catch(() => {}); await page.waitForTimeout(250); }
-  await page.click(".es-stat"); await page.waitForSelector(".rs-stat .rs-farm"); await page.waitForTimeout(1500);
+  // Nach einem Sieg liegt die Statistik auf der ersten Seite; der Klick zählt auch, wenn die zweite schon offen ist
+  await page.evaluate(() => document.querySelector(".es-stat")?.click()); await page.waitForSelector(".rs-stat .rs-farm"); await page.waitForTimeout(1500);
 }
 
 /** Koop mit zwei Spielern: Der Gast hilft mit Bananen aus und erntet mit, gutgeschrieben wird dem Besitzer; danach die Tabelle je Spieler. */
@@ -116,7 +118,7 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   // Der Gast schickt alles, der Host baut davon eine Plantage
   await B.click("button.pl-item"); await B.waitForSelector(".send-pop");
   await B.locator(".sd-q").last().click(); await B.click(".sd-ok"); await A.waitForTimeout(1200);
-  await A.click('.bb-tab[aria-label^="Unterstützung"]'); // legt die Leiste auf T28
+  await reiter(A, "Unterstützung"); // legt die Leiste auf T28
   if (!(await setze(A, FREI))) throw new Error("Koop: Plantage nicht gebaut");
   for (const p of [A, B]) await p.click(".go-btn").catch(() => {});
   const vorher = await kerne(A);
@@ -130,6 +132,7 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   await A.waitForTimeout(6000);
   await A.keyboard.press("Escape"); await A.click('.pause-card button:has-text("Aufgeben")'); await A.click('button:has-text("Ja, aufgeben")');
   await A.waitForSelector(".results", { timeout: 15000 });
+  await A.click(".es-weiter"); await A.waitForTimeout(500);
   await A.locator(".rs-skip, .results button:has-text('Überspringen')").first().click({ timeout: 2000 }).catch(() => {});
   await A.waitForTimeout(800); await zurStatistik(A);
   await A.locator(".rs-farm").scrollIntoViewIfNeeded(); await A.waitForTimeout(400);

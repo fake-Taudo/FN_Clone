@@ -145,6 +145,8 @@ export interface ModeDef extends Spielregeln {
   /** Erste Runde (fehlt = 1). */
   startRunde?: number;
   runden: number;
+  /** Freies Spiel: die reguläre letzte Runde; ab da werden die Ballons schneller und zäher. */
+  freiAb?: number;
   leben: number;
   startKerne: number;
   kostenFaktor: number;

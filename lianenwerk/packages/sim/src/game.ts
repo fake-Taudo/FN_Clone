@@ -18,7 +18,7 @@ import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initF
 import { stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { partieKarte } from "./rueckwaerts";
-import { ENDLOS, freispielModus, partieModus, startBananen, turmErlaubt } from "./spielarten";
+import { ENDLOS, freiStaerke, freispielModus, partieModus, startBananen, turmErlaubt } from "./spielarten";
 import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } from "./towerAI";
 import { handelRundenende, standardZiel } from "./militaer";
@@ -873,7 +873,7 @@ export class Game {
     e.statusF = def.kind === "boss" ? this.c.balance.statusFaktor.boss : def.kind === "waechter" ? this.c.balance.statusFaktor.waechter : 1;
     e.path = path;
     e.dist = dist;
-    e.baseSpeed = def.tempo * this.mode.tempoFaktor * (e.elite ? 1.08 : 1);
+    e.baseSpeed = def.tempo * this.mode.tempoFaktor * (e.elite ? 1.08 : 1) * freiStaerke(this.mode, this.round).tempo;
     e.regenT = 4;
     const jump = def.abilities.find((a) => a.typ === "sprung");
     if (jump) e.jumpT = Number(jump.intervall);
@@ -893,11 +893,11 @@ export class Game {
   }
 
   /** Hülle eines Typs auf dieser Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
-  hullHp(def: UnitDef, elite = false): number { return hullHpOf(def, this.mapDiff, elite); }
+  hullHp(def: UnitDef, elite = false): number { return hullHpOf(def, this.mapDiff, elite, freiStaerke(this.mode, this.round)); }
 
   private totalCache = new Map<string, number>();
   private totalHp(def: UnitDef, elite: boolean): number {
-    const key = def.id + (elite ? "+" : "");
+    const key = def.id + (elite ? "+" : "") + (this.frei ? this.round : "");
     let v = this.totalCache.get(key);
     if (v === undefined) {
       v = this.hullHp(def, elite);

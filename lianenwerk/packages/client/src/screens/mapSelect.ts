@@ -12,6 +12,7 @@ import { KNOPF } from "../kunst/teile";
 import { mapPreview } from "../render/preview";
 import { profile, store } from "../store/app";
 import { listSaves } from "../store/saves";
+import { icon } from "../ui/icons";
 import { button, h, neuStarten } from "../ui/dom";
 import { DorfHinten, ecktaste, img, linksUnten, medailleArt, medailleSchwarz, platz, schloss, stand, stufenBild } from "../ui/kartenteile";
 import { badge, wischen } from "../ui/komponenten";
@@ -133,7 +134,7 @@ export class MapSelect {
       if (st === "bereit") { this.freischalten(b, m); return; }
       neuStarten(b, "schuettel");
       this.sag(fill(T.zuHinweis, { n: siegeNoetig(m.schwierigkeit), stufe: this.c.mapDifficulty.get(m.schwierigkeit)?.name ?? "", da }));
-    }, st === "offen" ? `${m.name}${worte ? `, gewonnen: ${worte}` : ""}` : `${m.name}, ${hinweis}`);
+    }, st === "offen" ? `${m.name}${worte ? `, gewonnen: ${worte}` : ""}${p.rekorde[m.id] ? `, ${fill(T.rekordAria, { n: p.rekorde[m.id] })}` : ""}` : `${m.name}, ${hinweis}`);
     b.dataset.karte = m.id;
     if (st === "bereit") b.dataset.sfx = "none";
     b.append(h("span", { class: "kk-bild" }, h("img", { attrs: { alt: "", draggable: "false", decoding: "async" } })), h("b", { class: "kk-name", text: m.name }));
@@ -143,6 +144,7 @@ export class MapSelect {
         return h("span", {}, h("img", { class: "gross", attrs: { src: gewonnen.includes(pl.haupt) ? medailleArt(pl.haupt) : platz(), alt: "" } }),
           h("span", { class: "klein" }, ...klein.map((a) => (gewonnen.includes(a.id) ? h("img", { attrs: { src: a.id === MAKELLOS && p.makellos.includes(m.id) ? medailleSchwarz() : medailleArt(a.id), alt: "" } }) : h("i")))));
       })));
+      if (p.rekorde[m.id]) b.append(h("span", { class: "kk-rekord", html: icon("stern") + `<span>${fill(T.rekord, { n: p.rekorde[m.id] })}</span>` }));
       if (gespeichert) b.append(h("img", { class: "kk-stand", attrs: { src: stand(), alt: "" } }));
       if (!gewonnen.length && p.kartenFrei.includes(m.id)) b.append(h("span", { class: "kk-neu", text: T.neu }));
     } else b.append(h("span", { class: "kk-zu", html: img(schloss()) }), h("span", { class: "kk-tipp", text: hinweis }));

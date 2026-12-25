@@ -115,7 +115,7 @@ async function main() {
       const tabs = page.locator(".bb-tab");
       for (let i = 0; i < (await tabs.count()); i++) {
         if (await page.locator('.bb-item[data-turm="T12"]').isVisible().catch(() => false)) break;
-        await tabs.nth(i).click(); await page.waitForTimeout(150);
+        if (await tabs.nth(i).isVisible()) await tabs.nth(i).click(); await page.waitForTimeout(150);
       }
       await page.locator('.bb-item[data-turm="T12"]').click();
       const [x, y] = await cellToClient(page, 18.3, 6.4);

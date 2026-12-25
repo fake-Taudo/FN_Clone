@@ -1,5 +1,5 @@
-// Endbildschirm (Teil 4, 7.9): Blattband, Ranka mit Spruch, Medaille oder „So klappt es besser“, sechs Kennzahlen,
-// Belohnungen mit XP-Balken (füllt sich Level für Level, dazwischen die Level-Up-Bühne) und Freischaltungen.
+// Endbildschirm in zwei Teilen: zuerst die Statistikkarte (Zahlen, Auszeichnung, Star der Partie), nach „Weiter“ das Fenster mit den
+// Belohnungen (XP-Balken Level für Level, dazwischen die Level-Up-Bühne) und den Tasten. Eine Niederlage zeigt gleich das Fenster mit einem Tipp.
 // Die ausführliche Statistik (16.3) liegt dahinter (statistik.ts). Alle Werte kommen aus dem Partiebericht und dem Profil.
 import type { Content } from "@sim/content";
 import type { MatchReport } from "@sim/report";
@@ -12,14 +12,17 @@ import type { MatchReward } from "../store/profile";
 import { shapeSvg } from "../ui/coopBar";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { geld, img, medailleSchwarz, medailleVon } from "../ui/kartenteile";
-import { badge, balken, blattband, levelBluete } from "../ui/komponenten";
+import { geld, medailleSchwarz, medailleVon, quadrat } from "../ui/kartenteile";
+import { badge, balken, blattband, levelBluete, type BandFarbe } from "../ui/komponenten";
+import { bildAdresse } from "../kunst/stil";
+import { stern } from "../kunst/teile";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
-import { towerIconUrl } from "../ui/sprites";
-import { besserTipp, lieblingsTurm } from "../game/matchFacts";
+import { towerIconUrl, turmFigur } from "../ui/sprites";
+import { auszeichnungen, besserTipp, spielerWerte, starTurm, zeppeline, type Orden } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
 import { StatistikView, calm } from "./statistik";
+import { Werkbuch } from "./werkbuch";
 
 export type ResultEnd = "sieg" | "niederlage" | "aufgegeben";
 
@@ -39,8 +42,8 @@ export interface ResultsOptions {
   freispiel?(): void;
   /** Nach der Niederlage zurück zum Anfang der verlorenen Runde. */
   wiederholen?(): void;
-  /** Zur Kartenwahl; mit Ziel erst ins Werkbuch (Turm). */
-  maps(ziel?: Unlock): void;
+  /** Zur Kartenwahl. */
+  maps(): void;
   home(): void;
   /** Koop (12.1 Nr. 6, 16.3): Beiträge je Spieler; Knöpfe Nochmal (Host), Lobby, Hauptmenü. */
   coop?: { me: string; host: boolean; look(id: string): { name: string; farbe: string; form: PlayerShape } | undefined; lobby(): void } | null;
@@ -49,7 +52,11 @@ export interface ResultsOptions {
 const T = TEXTS.ui.ergebnis;
 /** „17 / 40“; im Freispiel gibt es keine letzte Runde. */
 export const rundeVon = (r: MatchReport, runde: number): string => (r.frei ? String(runde) : `${runde} / ${r.runden}`);
+const sternbild = (): string => `<svg viewBox="0 0 100 100"><path d="M50 4C54 4 62 27 66 32C71 36 95 36 96 41C97 46 79 58 76 64C74 70 82 92 78 95C73 98 56 83 50 83C44 83 27 98 22 95C18 92 26 70 24 64C21 58 3 46 4 41C5 36 29 36 34 32C38 27 46 4 50 4Z" fill="#fff" stroke="#FFD738" stroke-width="7" stroke-linejoin="round"/></svg>`;
 const SIEG_SPRUCH: Record<string, SpruchKey> = { leicht: "siegLeicht", mittel: "siegMittel", schwer: "siegSchwer" };
+
+/** Sterne hinter der Statistikkarte: links, oben (in %), Größe (px), Verzögerung (s). */
+const STERNE: [number, number, number, number][] = [[16, 14, 62, 0.25], [27, 24, 22, 0.55], [21, 44, 34, 0.7], [70, 9, 24, 0.5], [82, 17, 60, 0.35], [77, 40, 40, 0.6], [12, 68, 26, 0.85], [86, 66, 30, 0.8]];
 
 export class ResultsView {
   readonly el: HTMLElement;
@@ -60,17 +67,20 @@ export class ResultsView {
   private bluete: HTMLElement;
   private stand: { el: HTMLElement; i: HTMLElement; text: HTMLElement };
   private kacheln = new Map<Unlock, HTMLElement>();
-  private ziel: Unlock | null = null;
+  /** Teil 1 (Statistikkarte), solange er offen ist. */
+  private teil1: HTMLElement | null = null;
+  private fenster: HTMLElement;
   /** Schluss mit Warten: Balken springt ans Ende, übrige Aufstiege kommen zusammen. */
   private eilig = false;
   private fertig = false;
   private disposed = false;
   private raf = 0;
+  private zaehler = 0;
   private los: (() => void) | null = null;
   private nachStat: (() => void) | null = null;
   private onKey = (e: KeyboardEvent) => {
-    if (this.stat || this.buehne.offen || this.fertig) return;
-    if (e.key === "Escape" || (e.key === " " && !(e.target as HTMLElement).closest?.("button"))) { e.preventDefault(); this.ueberspringen(); }
+    if (this.stat || this.buehne.offen || this.fertig || !this.el.isConnected || this.el.classList.contains("weg")) return;
+    if (e.key === "Escape" || (e.key === " " && !(e.target as HTMLElement).closest?.("button"))) { e.preventDefault(); if (this.teil1) this.zumFenster(); else this.ueberspringen(); }
   };
 
   /** Koop: Der Host ist schon in der Lobby, Gäste kommen nach, sobald sie die Statistik gesehen haben. */
@@ -79,97 +89,135 @@ export class ResultsView {
   }
 
   constructor(private c: Content, private o: ResultsOptions) {
-    const r = o.report, sieg = o.end === "sieg", co = o.coop;
-    const runde = sieg ? r.runden : r.runde;
-    const titel = r.frei ? T.titel.freispiel : T.titel[o.end];
+    const r = o.report, sieg = o.end === "sieg", co = o.coop, froh = sieg || !!r.frei;
+    const runde = sieg ? r.runden : r.runde, titel = r.frei ? T.titel.freispiel : T.titel[o.end];
     const vorher = o.reward.stufen.vorher;
     this.bluete = levelBluete(vorher.level, "es-bluete");
     const bar = balken(0, " ", "es-balken");
     this.stand = { el: bar, i: bar.querySelector("i")!, text: bar.querySelector("span")! };
     this.skipBtn = button("rs-skip", icon("vorlauf") + `<span>${T.ueberspringen}</span>`, () => this.ueberspringen());
-
-    const kopf = h("header", { class: "rs-title es-kopf" }, blattband(titel, sieg ? "gold" : "grau"),
-      h("p", { class: "es-ort", text: fill(T.ort, { karte: o.mapName, modus: o.modeName }) }),
-      sieg ? null : h("p", { class: "es-runde", text: fill(r.frei ? T.erreichtFrei : T.erreicht, { n: runde, max: r.runden }) }));
-    const text = o.end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
-    const ranka = h("div", { class: "es-ranka" }, h("div", { class: "es-ranka-bild", html: rankaSvg(sieg ? "jubel" : "trost") }), h("p", { class: "rs-bubble", text }));
-
-    const strahlen = h("div", { class: "es-strahlen", attrs: { "aria-hidden": "true" } });
+    this.skipBtn.hidden = true;
+    const farbe = froh ? "band" : "grau";
+    this.fenster = this.baueFenster(titel, farbe, froh, runde);
     const cv = h("canvas", { class: "lu-konfetti", attrs: { "aria-hidden": "true" } });
-    this.el = h("div", { class: "results " + o.end, attrs: { role: "dialog", "aria-modal": "true", "aria-label": T.aria } },
-      sieg ? strahlen : null,
-      h("div", { class: "rs-scroll es-scroll" }, h("div", { class: "es" + (co ? " koop" : "") }, kopf, ranka, this.mitte(runde), this.lohn(), co ? this.team() : null)),
-      sieg ? cv : null, this.skipBtn, this.tasten(sieg), h("p", { class: "rs-status sr-only", attrs: { role: "status" }, text: [
+    this.el = h("div", { class: `results ${o.end}${froh ? " froh" : ""}`, attrs: { role: "dialog", "aria-modal": "true", "aria-label": T.aria } },
+      froh ? h("div", { class: "es-strahlen", attrs: { "aria-hidden": "true" } }, ...STERNE.map(([x, y, g, t]) => h("i", { html: sternbild(), style: { left: x + "%", top: y + "%", width: g + "px", height: g + "px", animationDelay: t + "s" } }))) : null,
+      sieg ? cv : null, this.skipBtn, h("p", { class: "rs-status sr-only", attrs: { role: "status" }, text: [
         titel, `${o.mapName}, ${o.modeName}.`, fill(r.frei ? T.erreichtFreiAria : T.erreichtAria, { n: runde, max: r.runden }), fill(T.xpAria, { xp: fmtInt(o.reward.xp.gesamt) }), o.reward.affengeld ? fill(T.affengeldAria, { n: fmtInt(o.reward.affengeld) }) : ""].join(" ") }));
     this.male(vorher, vorher.xp);
     this.el.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if (!this.fertig && !this.buehne.offen && !(e.target as HTMLElement).closest("button")) this.ueberspringen();
+      if ((e.target as HTMLElement).closest("button")) return;
+      if (this.teil1) this.zahlenFertig();
+      else if (!this.fertig && !this.buehne.offen) this.ueberspringen();
     });
     this.buehne = new LevelUpBuehne(c, this.el, calm);
     window.addEventListener("keydown", this.onKey);
-    setTimeout(() => {
-      if (this.disposed) return;
-      (this.el.querySelector(".rs-actions .primary") as HTMLElement | null)?.focus({ preventScroll: true });
-      if (sieg && !calm()) konfetti(cv);
-    }, 0);
-    void this.ablauf();
+    // Ohne Sieg gibt es allein nichts vorzuzeigen: gleich zum Fenster. Im Koop sehen alle, was jede Person beigetragen hat.
+    if (froh || co) this.zeigeKarten(titel, farbe); else this.zumFenster();
+    setTimeout(() => { if (!this.disposed && sieg && !calm()) konfetti(cv); }, 0);
   }
 
-  // ---------- Mitte: Medaille oder Tipp, dazu sechs Kennzahlen ----------
+  // ---------- Teil 1: Statistikkarte je Spieler ----------
 
-  private mitte(runde: number): HTMLElement {
-    const { report: r, coop, end, reward } = this.o, C = T.chips;
-    const me = (coop && r.spieler.find((p) => p.id === coop.me)) || r.spieler[0];
-    const typ = lieblingsTurm(r), turm = typ ? this.c.tower.get(typ) : undefined;
-    const chip = (bild: HTMLElement, wort: string, wert: string, cls = "") => h("li", { class: "es-chip " + cls }, bild, h("small", { text: wort }), h("b", { text: wert }));
-    const ic = (n: string) => h("span", { class: "es-chip-ic", html: icon(n) });
-    const chips = h("ul", { class: "es-chips" },
-      chip(ic("runde"), C.runde, rundeVon(r, runde)),
-      chip(ic("herz"), C.leben, `${fmtInt(r.leben)} / ${fmtInt(r.startLeben)}`),
-      chip(ic("platzer"), C.schichten, fmtInt(r.stats.huellen)),
-      chip(ic("banane"), C.bananen, fmtInt(me?.verdient || 0)),
-      chip(turm ? h("img", { class: "es-chip-ic", attrs: { src: towerIconUrl(turm), alt: "" } }) : ic("zahnrad"), C.turm, turm?.name ?? C.keinTurm, "wort"),
-      chip(ic("uhr"), C.dauer, fmtDuration(this.o.playTime)));
-    const oben = end === "sieg"
-      ? h("div", { class: "es-siegel" }, h("span", { class: "es-medaille" }, h("img", { class: "es-orden", attrs: { src: reward.schwarz ? medailleSchwarz() : medailleVon(spielart(r.art) ?? spielart(r.modus)!), alt: fill(T.siegel, { modus: this.o.modeName }) } })),
-        h("p", {}, reward.neuesSiegel ? h("b", { text: T.siegelNeu }) : null, h("span", { text: reward.schwarz ? T.siegelSchwarz : fill(T.siegel, { modus: this.o.modeName }) })))
-      : h("div", { class: "es-tipp" }, h("span", { class: "es-tipp-ic", html: icon("info") }),
-        h("div", {}, h("h3", { text: T.tippKopf }), h("p", { text: besserTipp(this.c, r, (id) => profile.isUnlocked(id)).text })));
-    return h("section", { class: "es-mitte" }, oben, chips);
+  private zeigeKarten(titel: string, farbe: BandFarbe): void {
+    const r = this.o.report, orden = auszeichnungen(r), k = T.tasten;
+    this.teil1 = h("div", { class: "es-teil1" + (r.spieler.length > 1 ? " team" : "") }, blattband(titel, farbe),
+      h("div", { class: "stk-reihe" }, ...r.spieler.map((p) => this.karte(p, orden.get(p.id)))),
+      h("div", { class: "rs-actions" }, button("big-btn es-stat", icon("runde") + `<span>${k.statistik}</span>`, () => this.statistik()), button("big-btn primary es-weiter", `<span>${k.weiter}</span>`, () => this.zumFenster())));
+    this.el.append(this.teil1);
+    this.zaehle();
+    setTimeout(() => (this.teil1?.querySelector(".es-weiter") as HTMLElement | null)?.focus({ preventScroll: true }), 0);
   }
 
-  // ---------- Belohnungen ----------
+  private karte(p: MatchReport["spieler"][number], orden?: Orden): HTMLElement {
+    const r = this.o.report, co = this.o.coop, w = spielerWerte(r, p.id), star = starTurm(r, p.id), def = star ? this.c.tower.get(star.typ) : undefined, W = T.werte;
+    const look = co?.look(p.id), held = !!def?.held;
+    const zeilen: [string, number | string][] = [[W.tuerme, w.tuerme], [W.schichten, w.schichten], [W.schaden, w.schaden],
+      ...(co ? [] : [[W.zeppeline, zeppeline(r)]] as [string, number][]), [W.verdient, w.verdient], [W.ausgegeben, w.ausgegeben], [W.upgrades, w.upgrades],
+      ...(co ? [] : [[W.faehigkeiten, r.stats.faehigkeiten], [W.leben, r.leben], [W.dauer, fmtDuration(this.o.playTime)]] as [string, number | string][])];
+    const stufen = star ? { A: star.stufen[0], B: star.stufen[1], C: star.stufen[2] } : undefined;
+    return h("article", { class: "stk" + (p.id === co?.me ? " ich" : ""), style: look ? { "--pc": look.farbe } as Record<string, string> : {} },
+      h("div", { class: "stk-bild" }, def ? turmFigur(def, held ? undefined : stufen) : h("span", { class: "affe", html: icon("profil") }), h("b", { class: "stk-name" }, look ? h("span", { class: "pl-av", html: shapeSvg(look.form, look.farbe) }) : null, h("span", { text: p.name }))),
+      orden ? h("div", { class: "stk-orden" }, h("b", { text: T.orden[orden.art] }), h("span", { text: fill(T.ordenZeile[orden.art], { n: fmtInt(orden.n) }) })) : null,
+      h("dl", { class: "stk-werte" }, ...zeilen.map(([wort, wert], i) => h("div", { style: { "--i": String(i) } as Record<string, string> }, h("dt", { text: wort }), h("dd", { text: typeof wert === "number" ? fmtInt(wert) : wert, attrs: typeof wert === "number" ? { "data-n": String(wert) } : {} })))),
+      def && star ? h("div", { class: "stk-star" }, h("img", { attrs: { src: towerIconUrl(def, held ? undefined : stufen), alt: "" } }), h("span", {}, h("b", { text: T.star }), h("small", { text: `${def.name}${held ? "" : ` ${star.stufen.join("-")}`}` })), h("em", { text: star.schaden ? fill(T.starSchaden, { n: fmtInt(star.schaden) }) : T.starHilfe })) : null);
+  }
 
-  private lohn(): HTMLElement {
-    const { reward } = this.o, stufen = reward.stufen;
-    const frei = stufen.schritte.flatMap((s) => s.unlocks);
-    const reihe = h("div", { class: "es-frei" + (frei.length > 2 ? " viele" : "") });
-    for (const u of frei) {
-      const innen = [h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("span", { class: "es-frei-wort" }, h("small", { text: T.neuArt[u.kind] }), h("b", { text: unlockName(this.c, u) }), this.o.coop ? null : h("i", { text: T.merken }))];
-      let el: HTMLElement;
-      if (this.o.coop) el = h("div", { class: "es-kachel" }, ...innen);
-      else {
-        const b = button("es-kachel", "", () => this.merke(u));
-        b.setAttribute("aria-pressed", "false");
-        b.title = T.oeffnetWerkbuch;
-        b.append(...innen);
-        el = b;
+  /** Zahlen zählen Zeile für Zeile hoch. */
+  private zaehle(): void {
+    const dd = [...this.teil1!.querySelectorAll<HTMLElement>("dd[data-n]")];
+    if (calm()) { this.zahlenFertig(); return; }
+    const t0 = performance.now(), zeile = (el: HTMLElement) => Number((el.parentElement as HTMLElement).style.getPropertyValue("--i"));
+    const tick = (now: number) => {
+      let rest = false;
+      for (const el of dd) {
+        const k = Math.max(0, Math.min(1, (now - t0 - 650 - zeile(el) * 110) / 520)), n = Number(el.dataset.n);
+        el.textContent = fmtInt(Math.round(n * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) rest = true;
       }
-      this.kacheln.set(u, el);
-      reihe.append(el);
+      this.zaehler = rest && this.teil1 && !this.disposed ? requestAnimationFrame(tick) : 0;
+    };
+    tick(t0);
+  }
+  private zahlenFertig(): void {
+    if (!this.teil1) return;
+    cancelAnimationFrame(this.zaehler);
+    this.teil1.classList.add("fertig");
+    for (const el of this.teil1.querySelectorAll<HTMLElement>("dd[data-n]")) el.textContent = fmtInt(Number(el.dataset.n));
+  }
+
+  // ---------- Teil 2: Fenster mit Belohnungen ----------
+
+  private zumFenster(): void {
+    if (this.fenster.isConnected) return;
+    cancelAnimationFrame(this.zaehler);
+    const alt = this.teil1;
+    this.teil1 = null;
+    if (alt) { alt.classList.add("raus"); setTimeout(() => alt.remove(), calm() ? 0 : 260); }
+    this.el.append(this.fenster);
+    this.skipBtn.hidden = false;
+    setTimeout(() => { if (!this.disposed) (this.fenster.querySelector(".rs-actions .gruen") as HTMLElement | null)?.focus({ preventScroll: true }); }, 0);
+    void this.ablauf(alt ? 700 : 600);
+  }
+
+  private baueFenster(titel: string, farbe: BandFarbe, froh: boolean, runde: number): HTMLElement {
+    const { report: r, coop, end, mapName, modeName } = this.o, sieg = end === "sieg";
+    const text = sieg ? fill(coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${fill(T.erreicht, { n: runde, max: r.runden })}`;
+    const satz = end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
+    return h("div", { class: "es-teil2" }, h("section", { class: "es-fenster" },
+      h("div", { class: "es-ranka-bild", attrs: { "aria-hidden": "true" }, html: rankaSvg(froh ? "jubel" : "trost") }),
+      blattband(titel, farbe),
+      h("div", { class: "es-innen" }, h("p", { class: "rs-title es-ort", text }), froh ? h("p", { class: "es-satz", text: satz }) : null, froh ? null : this.tipp(), this.lohn())),
+    this.tasten(froh));
+  }
+
+  private tipp(): HTMLElement {
+    return h("div", { class: "es-tipp" }, h("span", { class: "es-tipp-ic", html: icon("info") }),
+      h("div", {}, h("h3", { text: T.tippKopf }), h("p", { text: besserTipp(this.c, this.o.report, (id) => profile.isUnlocked(id)).text })));
+  }
+
+  /** Belohnungen: Medaille, Rekord, Affengeld, XP und neue Affen nebeneinander, darunter der XP-Balken. */
+  private lohn(): HTMLElement {
+    const { reward, end, report: r } = this.o, stufen = reward.stufen, neu = stufen.schritte.flatMap((s) => s.unlocks);
+    let nr = 0;
+    const ding = (cls: string, bild: HTMLElement, wert: string, wort: string, frisch = false) => h("div", { class: "es-ding " + cls, style: { "--i": String(nr++) } as Record<string, string> }, frisch ? h("span", { class: "neu-schild", text: T.neu }) : null, bild, h("b", { text: wert }), h("small", { text: wort }));
+    const bild = (src: string) => h("img", { attrs: { src, alt: "", draggable: "false" } });
+    const schale = h("div", { class: "es-schale" });
+    if (end === "sieg") schale.append(ding("es-medaille", bild(reward.schwarz ? medailleSchwarz() : medailleVon(spielart(r.art) ?? spielart(r.modus)!)), this.o.modeName, reward.schwarz ? T.medailleSchwarz : reward.neuesSiegel ? T.medailleNeu : T.medaille, reward.neuesSiegel));
+    if (reward.rekord) schale.append(ding("es-rekord", h("span", { class: "es-ding-ic", html: icon("runde") }), fill(T.rekordRunde, { n: reward.rekord.runde }), reward.rekord.neu ? T.rekordNeu : T.rekord, reward.rekord.neu));
+    if (reward.affengeld) schale.append(ding("es-geld", bild(geld(reward.neuesSiegel)), "+" + fmtInt(reward.affengeld), T.geldWort));
+    schale.append(ding("es-xp", bild(bildAdresse("stern", stern)), "+" + fmtInt(reward.xp.gesamt), T.xpWort));
+    for (const u of neu) {
+      const b = button("es-ding es-kachel", "", () => this.buch(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
+      b.append(h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("b", { text: unlockName(this.c, u) }), h("small", { text: T.neuerTurm }));
+      this.kacheln.set(u, b);
+      schale.append(b);
     }
-    if (!frei.length) {
-      const nx = nextUnlock(profile.table, stufen.nachher.level);
-      if (nx) reihe.append(h("div", { class: "es-naechste" }, unlockBild(this.c, nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })));
-    }
-    return h("section", { class: "es-lohn" },
-      h("h3", {}, h("span", { text: T.belohnungen }), h("span", { class: "es-gewinn" }, reward.affengeld ? h("b", { class: "es-geld", html: img(geld(reward.neuesSiegel)) + `<span>${fill(T.affengeld, { n: fmtInt(reward.affengeld) })}</span>` }) : null, h("b", { class: "es-xp", text: fill(T.xp, { xp: fmtInt(reward.xp.gesamt) }) }))),
-      h("div", { class: "es-stand" }, this.bluete, this.stand.el),
-      reihe.childElementCount ? reihe : null,
-      this.neueKarten(),
-      this.turmXpZeile(),
-      profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
+    const nx = neu.length ? null : nextUnlock(profile.table, stufen.nachher.level);
+    return h("section", { class: "es-lohn" }, h("h3", { text: T.belohnungen }), schale,
+      h("div", { class: "es-stand" }, this.bluete, this.stand.el, nx ? h("div", { class: "es-naechste", title: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) }, unlockBild(this.c, nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })) : null),
+      h("div", { class: "es-dazu" }, this.neueKarten(), this.turmXpZeile()), profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
   }
 
   /** Was dieser Sieg geöffnet hat: Spielarten auf der Karte und eine neue Kartenstufe. */
@@ -193,15 +241,10 @@ export class ResultsView {
     }));
   }
 
-  /** Kachel angetippt: „Weiter“ führt danach ins Werkbuch bzw. zur Karte. Nochmal tippen nimmt es zurück. */
-  private merke(u: Unlock): void {
-    this.ziel = this.ziel === u ? null : u;
-    for (const [k, el] of this.kacheln) {
-      const an = k === this.ziel;
-      el.classList.toggle("gemerkt", an);
-      el.setAttribute("aria-pressed", String(an));
-      el.querySelector("i")!.textContent = an ? T.gemerkt : T.merken;
-    }
+  /** Neuer Affe angetippt: sein Blatt im Werkbuch, danach zurück zum Ergebnis. */
+  private buch(u: Unlock): void {
+    const w = new Werkbuch(this.c, () => w.el.remove(), { inGame: true, focus: { kind: "turm", id: u.id }, backLabel: T.tasten.zurueck });
+    this.el.append(w.el);
   }
 
   private zielXp(st: LevelState): number {
@@ -222,11 +265,11 @@ export class ResultsView {
 
   // ---------- Ablauf: Balken füllen, Aufstieg zeigen, weiter füllen ----------
 
-  private async ablauf(): Promise<void> {
+  private async ablauf(warten: number): Promise<void> {
     const { vorher, schritte, nachher } = this.o.reward.stufen;
     const max = profile.pr.maxLevel;
     if (calm()) this.eilig = true;
-    else await this.warte(this.o.end === "sieg" ? 1100 : 600);
+    else await this.warte(warten);
     let st: LevelState = { ...vorher }, von = vorher.xp;
     let i = 0;
     while (i < schritte.length && !this.disposed) {
@@ -294,42 +337,32 @@ export class ResultsView {
     this.los?.();
   }
 
-  // ---------- Koop: Ergebnis je Spieler ----------
-
-  private team(): HTMLElement {
-    const r = this.o.report, co = this.o.coop!, xp = fill(T.xp, { xp: fmtInt(this.o.reward.xp.gesamt) });
-    return h("section", { class: "es-team" }, h("h3", { text: T.team }),
-      h("ul", {}, ...r.spieler.map((p) => {
-        const look = co.look(p.id), farbe = look?.farbe || "#B8C0CC";
-        const schichten = r.tuerme.reduce((a, t) => a + ((t.owner || t.placer) === p.id ? t.huellen : 0), 0);
-        return h("li", { class: "es-spieler" + (p.id === co.me ? " ich" : ""), style: { "--pc": farbe } as Record<string, string> },
-          h("span", { class: "pl-av", html: look ? shapeSvg(look.form, look.farbe) : icon("profil") }),
-          h("b", { text: p.id === co.me ? fill(T.du, { name: p.name }) : p.name }),
-          h("span", { class: "es-wert", html: icon("platzer") + `<span class="sr-only">${T.chips.schichten}: </span>` }, fmtInt(schichten)),
-          h("span", { class: "es-wert", html: icon("banane") + `<span class="sr-only">${T.chips.bananen}: </span>` }, fmtInt(p.verdient)),
-          h("span", { class: "es-wert xp", text: xp }));
-      })));
-  }
-
   // ---------- Tasten ----------
 
-  private tasten(sieg: boolean): HTMLElement {
-    const o = this.o, co = o.coop;
-    const taste = (cls: string, ic: string, wort: string, on: () => void, hinweis?: string) => button("big-btn " + cls, icon(ic) + `<span>${wort}</span>`, on, hinweis);
-    const statistik = () => taste("es-stat", "runde", T.statistik, () => this.statistik());
-    const el = h("div", { class: "rs-actions" });
+  private tasten(froh: boolean): HTMLElement {
+    const o = this.o, co = o.coop, k = T.tasten, el = h("div", { class: "rs-actions" }), gruen = (an: boolean) => (an ? "gruen" : "");
+    el.append(quadrat("haus", k.haupt, "", () => o.home()));
+    if (!co) el.append(quadrat("karte", k.andere, gruen(!!froh && !o.freispiel && !o.wiederholen), () => o.maps()));
+    el.append(quadrat("suche", k.ansehen, "", () => this.ansehen()));
+    if (!froh) el.append(quadrat("zahlen", k.statistik, "es-stat", () => this.statistik()));
     if (co) {
-      if (co.host) el.append(taste("primary", "neustart", T.nochmal, () => o.restart(), T.nochmalKoop));
-      el.append(taste(co.host ? "" : "primary", "zusammen", T.lobby, () => co.lobby()), statistik(), taste("", "haus", T.hauptmenue, () => o.home()));
+      if (co.host) el.append(quadrat("neustart", k.nochmal, "gruen", () => o.restart(), T.nochmalKoop));
+      el.append(quadrat("koop", k.lobby, gruen(!co.host), () => co.lobby()));
       if (!co.host) el.append(this.waitEl = h("p", { class: "rs-wait", attrs: { "aria-live": "polite" }, text: T.wartenHost }));
-    } else if (sieg) {
-      el.append(taste("primary", "weiter", T.weiter, () => o.maps(this.ziel ?? undefined)), ...(o.freispiel ? [taste("", "fortsetzen", T.freispiel, () => o.freispiel!(), T.freispielHinweis)] : []), taste("", "neustart", T.nochmal, () => o.restart()), statistik());
-      el.prepend(button("round-btn es-haus", icon("haus"), () => o.home(), T.hauptmenue));
-    } else {
-      if (o.wiederholen) el.append(taste("primary es-wieder", "neustart", T.wiederholen, () => o.wiederholen!(), T.wiederholenHinweis));
-      el.append(taste(o.wiederholen ? "" : "primary", "neustart", T.nochmal, () => o.restart()), taste("", "karte", T.karteWechseln, () => o.maps(this.ziel ?? undefined)), statistik(), taste("", "haus", T.hauptmenue, () => o.home()));
+      return el;
     }
+    el.append(quadrat("neustart", k.nochmal, gruen(!froh && !o.wiederholen), () => o.restart()));
+    if (o.freispiel) el.append(quadrat("vorlauf", k.frei, "gruen es-weiterspielen", () => o.freispiel!(), k.freiHinweis));
+    if (o.wiederholen) el.append(quadrat("wiederholen", k.wiederholen, "gruen es-wieder", () => o.wiederholen!(), T.wiederholenHinweis));
     return el;
+  }
+
+  /** „Karte ansehen“: Das Fenster verschwindet, das Feld bleibt stehen; ein Tipp auf „Zurück“ holt es wieder. */
+  private ansehen(): void {
+    this.el.classList.add("weg");
+    const b = button("big-btn primary es-zurueck", icon("zurueck") + `<span>${T.tasten.zurueck}</span>`, () => { b.remove(); this.el.classList.remove("weg"); });
+    this.el.append(b);
+    b.focus({ preventScroll: true });
   }
 
   private statistik(): void {
@@ -346,6 +379,7 @@ export class ResultsView {
 
   dispose(): void {
     this.disposed = true;
+    cancelAnimationFrame(this.zaehler);
     this.los?.();
     this.nachStat?.();
     cancelAnimationFrame(this.raf);

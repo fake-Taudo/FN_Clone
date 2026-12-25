@@ -12,6 +12,7 @@ import { EF, EN_STRIDE, TW_STRIDE, type PickupView, type Snapshot, type TowerVie
 import { ERNTE } from "@sim/plantage";
 import { DT } from "@sim/game";
 import type { AbilityDef, MapEffectType, ModeDef, PathId, TowerDef } from "@sim/types";
+import type { UnitDef } from "@sim/content";
 import { turmFaehigkeit } from "@sim/helden";
 import { WorkerLink, type SimLink } from "../simClient";
 import { NetLink } from "../net/netLink";
@@ -43,29 +44,29 @@ import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 import { TEXTS, fehler, fill, meldung } from "@sim/texts";
 import { guardianForRound } from "@sim/waves";
-import { ENDLOS, artName, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
+import { ENDLOS, artName, freiAffengeld, freiStaerke, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
 import { partieKarte } from "@sim/rueckwaerts";
 import { applyFontScale, profile, settings, store } from "../store/app";
 import { deleteSave, readSave, writeSave, type SaveFile } from "../store/saves";
 import type { MatchSummary } from "../store/profile";
 import type { MatchReport } from "@sim/report";
 import type { Settings } from "../store/settings";
+import { pausenfenster, type PauseOpts } from "../screens/pause";
 import { settingsView, toggleFullscreen } from "../screens/settingsView";
 import { ResultsView } from "../screens/results";
 import { Werkbuch } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
-import { rundenTurmXp, type Unlock } from "@sim/progression";
+import { rundenTurmXp } from "@sim/progression";
 import { unlockName, levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME } from "../ui/names";
-import { modusBild } from "../ui/kartenteile";
+import { geld, modusBild } from "../ui/kartenteile";
 import { audio } from "../audio";
 
 export const ME = "p1";
 /** Anteil der Turm-XP im Freispiel. */
-const FREISPIEL_XP = 0.3;
 
 /** Kurzgründe für den Geist-Turm (5.5). */
 const GHOST_TEXT: Record<PlaceReason, string> = TEXTS.platzieren.kurz;
@@ -231,7 +232,7 @@ export class GameSession implements SceneState {
   /** Tutorial (17.1), nur in der Tutorial-Partie. */
   private tut: TutorialView | null = null;
 
-  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit, ziel?: Unlock) => void) {
+  constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit) => void) {
     this.artId = opts.artId ?? opts.modeId;
     this.mode = partieModus(c, opts.modeId, opts.artId);
     this.frei = !!opts.save?.state.opts.frei;
@@ -291,7 +292,7 @@ export class GameSession implements SceneState {
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
     this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id), (id) => balloonChipUrl(c, id, 48, settings.value.zugang.farbenblind),
-      (u, elite) => hullHpOf(u, c.mapDifficulty.get(this.map.def.schwierigkeit)!, elite));
+      (u, elite) => this.huelle(u, elite));
     this.ranka = new RankaCoach(c, this.map.def, {
       say: (t) => this.bubble.show(t),
       hint: (k) => {
@@ -360,11 +361,13 @@ export class GameSession implements SceneState {
     this.startBonus = co || opts.tutorial || opts.save || this.mode.keineHilfen || this.mode.sandkasten ? 0 : profile.startBananen;
     if (!co && !opts.tutorial) this.link.onSave = (st) => {
       if (this.ended || this.disposed) return;
-      writeSave(store, st, this.playTime, new Date(), this.bezahlt);
+      writeSave(store, st, this.playTime, new Date(), this.bezahlt, this.frei ? { dauer: this.vorher, huellen: this.schichtenVorher } : undefined);
       // Mit dem ersten Spielstand gehören die Startbananen zu dieser Partie
       if (this.startBonus && !this.bonusVerbucht) { this.bonusVerbucht = true; profile.aendereStartBananen(-this.startBonus); }
     };
-    this.playTime = this.vorher = opts.save?.dauer ?? 0;
+    this.playTime = opts.save?.dauer ?? 0;
+    this.vorher = opts.save?.gezaehlt?.dauer ?? this.playTime;
+    this.schichtenVorher = this.frei ? opts.save?.gezaehlt?.huellen ?? opts.save?.state.stats.huellen ?? 0 : 0;
     this.bezahlt = opts.save?.bezahlt ?? 0;
     if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, artId: this.mode.art, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
@@ -747,6 +750,7 @@ export class GameSession implements SceneState {
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
         this.verteileTurmXp(ev.round);
+        if (this.frei) this.freiRunde(ev.round);
         if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), "", "small good"); this.ansagen(ev.round); }
         break;
       case "ernte": {
@@ -794,13 +798,29 @@ export class GameSession implements SceneState {
   private schichtenVorher = 0;
   /** Turm-XP dieser Partie je Turmart (für den Endbildschirm). */
   private turmXp: Record<string, number> = {};
+  /** Freies Spiel: in dieser Partie verdientes Affengeld und ob der Rekord der Karte gefallen ist. */
+  private freiGeld = 0;
+  private rekordNeu = false;
+  /** Freies Spiel, Runde geschafft: Rekord der Karte und alle zehn Runden ein wenig Affengeld. */
+  private freiRunde(runde: number): void {
+    const n = freiAffengeld(this.mode, runde, this.map.def.schwierigkeit);
+    // Der erste Eintrag einer Karte ist kein gefallener Rekord, den man feiern müsste
+    const alt = profile.value.rekorde[this.opts.mapId] ?? 0, neu = profile.freiRunde(this.opts.mapId, runde + 1, n);
+    if (neu && alt && !this.rekordNeu) this.ov.toast(fill(TP.rekordNeu, { n: runde + 1 }), 3500, { icon: "stern", info: true });
+    this.rekordNeu ||= neu;
+    this.freiGeld += n;
+    if (n) this.ov.toast(fill(TP.freiGeld, { n }), 3500, { bild: geld(false) });
+  }
+  /** Volle Hülle eines Ballons in dieser Partie (Kartenstufe, Spielart, freies Spiel). */
+  private huelle(u: UnitDef, elite: boolean): number {
+    const d = this.c.mapDifficulty.get(this.map.def.schwierigkeit)!;
+    return hullHpOf(u, { ...d, bossHpFaktor: d.bossHpFaktor * (this.mode.zeppelinFaktor ?? 1) }, elite, freiStaerke(this.mode, this.snap?.hud.round ?? 1));
+  }
   /** Nach jeder geschafften Runde: XP für die eigenen Türme auf dem Feld. Reicht sie neu für eine Stufe, sagt es eine Meldung. */
   private verteileTurmXp(runde: number): void {
     const eigene = this.towers.filter((t) => t.owner === this.me && !t.held);
     if (!eigene.length || this.mode.sandkasten) return;
     const plus = rundenTurmXp(profile.pr, { runde, modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
-    // Im Freispiel wird die Runde immer länger, deshalb gibt es nur noch einen Teil
-    if (this.frei) for (const id of Object.keys(plus)) plus[id] = Math.ceil(plus[id] * FREISPIEL_XP);
     const defs = Object.keys(plus).map((id) => this.c.tower.get(id)!), vorher = new Set(defs.filter((d) => profile.kannAufwerten(d)));
     profile.gibTurmXp(plus);
     for (const [id, n] of Object.entries(plus)) this.turmXp[id] = (this.turmXp[id] || 0) + n;
@@ -1665,7 +1685,7 @@ export class GameSession implements SceneState {
       const u = this.c.unitList[s.en[o + 1]];
       const size = gegnerGroesse(u);
       const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (this.renderer.liftOf(u.index) + size * 0.95) / CELL);
-      const hpMax = hullHpOf(u, this.c.mapDifficulty.get(this.map.def.schwierigkeit)!, (s.en[o + 5] & EF.elite) !== 0);
+      const hpMax = Math.max(s.en[o + 6], this.huelle(u, (s.en[o + 5] & EF.elite) !== 0));
       this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5] }, cx, cy);
       return;
     }
@@ -1903,13 +1923,13 @@ export class GameSession implements SceneState {
     const n = Math.max(1, r?.round ?? 1), text = this.mode.sandkasten ? fill(P.sandkasten, { modus: this.map.def.name }) : !r ? this.name : r.rounds ? fill(P.zeile, { n, max: r.rounds, modus: this.name }) : fill(P.zeileFrei, { n, modus: this.name });
     if (this.coop) {
       const host = this.coop.isHost;
-      this.ov.menu(host ? P.titel : P.menue, `${text}. ${host ? P.ruht : P.laeuft}`, [
-        { label: P.weiter, icon: "weiter", cls: "primary", on: () => this.resume() },
-        { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
-        { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
-        { label: P.verlassen, icon: "tuer", cls: host ? "" : "danger pause-quit", on: () => this.confirm("Raum verlassen?", "Deine Türme bleiben stehen und werden herrenlos; der Host kann sie übernehmen. Zurück geht es nur mit einem neuen Raum.", "Ja, verlassen", "tuer", () => this.exit("home")) },
-        ...(host ? [{ label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Für alle aufgeben?", "Die Partie endet sofort für alle Mitspieler und zählt als verloren. Danach geht es zur Statistik.", "Ja, aufgeben", "flagge", () => { this.ov.closeModal(); this.coop?.msg({ t: "giveup" }); }) }] : []),
-      ], "pause-card");
+      this.zeigePause({
+        titel: host ? P.titel : P.menue, zeile: text, satz: host ? P.ruht : P.laeuft,
+        seite: [
+          ...(host ? [{ art: "flagge", wort: P.aufgeben, rot: true, on: () => this.confirm("Für alle aufgeben?", "Die Partie endet sofort für alle Mitspieler und zählt als verloren. Danach geht es zur Statistik.", "Ja, aufgeben", "flagge", () => { this.ov.closeModal(); this.coop?.msg({ t: "giveup" }); }) } as const] : []),
+        ],
+        unten: [{ art: "tuer", wort: P.verlassen, on: () => this.confirm("Raum verlassen?", "Deine Türme bleiben stehen und werden herrenlos; der Host kann sie übernehmen. Zurück geht es nur mit einem neuen Raum.", "Ja, verlassen", "tuer", () => this.exit("home")) }],
+      });
       return;
     }
     // 16.2: Gespeichert wird nur in der Bauphase. Wer mitten in der Runde geht, fängt diese Runde neu an.
@@ -1921,21 +1941,32 @@ export class GameSession implements SceneState {
     // Tutorial: kein Spielstand, also auch keiner zum Löschen; „Neu starten“ beginnt das Tutorial von vorn (main.ts)
     const restart = tut ? TEXTS.tutorial.pauseNeustart : "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.";
     const quit = tut ? TEXTS.tutorial.pauseAufgeben : "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.";
-    const stand = tut ? P.ohneStand : P.gespeichert;
-    this.ov.menu(P.titel, text, [
-      { label: P.weiter, icon: "weiter", cls: "primary", on: () => this.resume() },
-      { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
-      { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
-      { label: P.neustart, icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => {
-        if (!tut) deleteSave(store, this.opts.mapId, this.artId);
-        // Noch keine Runde gespielt: Die Startbananen gelten auch für den neuen Anlauf
-        if (this.bonusVerbucht && !this.rundeLief) profile.aendereStartBananen(this.startBonus);
-        this.exit("restart");
-      }) },
-      { label: P.karten, icon: "karte", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "karte", () => this.exit("maps")) },
-      { label: P.hauptmenue, icon: "haus", cls: "breit", hinweis: stand, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
-      ...(this.mode.sandkasten ? [] : [{ label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) }]),
-    ], "pause-card");
+    this.zeigePause({
+      titel: P.titel, zeile: text, satz: tut ? P.ohneStand : "",
+      seite: [
+        { art: "karte", wort: P.karten, on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "karte", () => this.exit("maps")) },
+        ...(this.mode.sandkasten ? [] : [{ art: "flagge", wort: P.aufgeben, rot: true, on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) } as const]),
+      ],
+      unten: [
+        { art: "haus", wort: P.hauptseite, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
+        { art: "neustart", wort: P.neustart, on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => {
+          if (!tut) deleteSave(store, this.opts.mapId, this.artId);
+          // Noch keine Runde gespielt: Die Startbananen gelten auch für den neuen Anlauf
+          if (this.bonusVerbucht && !this.rundeLief) profile.aendereStartBananen(this.startBonus);
+          this.exit("restart");
+        }) },
+      ],
+    });
+  }
+
+  /** Gemeinsamer Teil des Pausenfensters: Einstellungen und Werkbuch, Auto-Start der Partie, „Weiter“. */
+  private zeigePause(o: Pick<PauseOpts, "titel" | "zeile" | "satz" | "seite" | "unten">): void {
+    const P = TEXTS.ui.pause, weiter = () => this.resume(), gast = !!this.coop && !this.coop.isHost;
+    const setze = (an: boolean) => { settings.set("spiel.autoStart", an); this.send({ c: "auto", p: this.me, on: an }); };
+    this.ov.custom(pausenfenster({
+      ...o, weiter, auto: gast || this.opts.tutorial ? null : { an: !!this.snap?.hud.autoStart, setze },
+      seite: [{ art: "zahnrad", wort: P.einstellungen, on: () => this.openSettings() }, { art: "buch", wort: P.werkbuch, on: () => this.openBook() }, ...o.seite],
+    }), weiter);
   }
 
   private confirm(title: string, text: string, yes: string, ic: string, act: () => void): void {
@@ -2060,15 +2091,17 @@ export class GameSession implements SceneState {
       bosseBesiegt: rep.stats.bossZeiten.slice(alt?.bossZeiten.length ?? 0).map((b) => b.unit).filter((u) => u.startsWith("B")),
       spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
-    const reward = this.frei ? profile.recordFreispiel(rep.runde, this.playTime - this.vorher, rep.stats.huellen - this.schichtenVorher) : profile.recordMatch(summary);
-    if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft) };
+    const reward = this.frei
+      ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
+      : profile.recordMatch(summary);
+    if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft), ...(this.frei ? { gezaehlt: { dauer: this.letzter.dauer, huellen: this.letzter.state.stats.huellen } } : {}) };
     this.ov.closeModal();
     const view = new ResultsView(this.c, {
       report: rep, end, reward, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
       ...(solo && end === "sieg" ? { freispiel: () => void this.freispiel(rep) } : {}),
       ...(this.letzter ? { wiederholen: () => this.exit("wiederholen") } : {}),
-      restart: () => this.exit("restart"), maps: (ziel) => this.exit("maps", ziel), home: () => this.exit("home"),
+      restart: () => this.exit("restart"), maps: () => this.exit("maps"), home: () => this.exit("home"),
       coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,
     });
     this.root.append(view.el);
@@ -2083,21 +2116,29 @@ export class GameSession implements SceneState {
   private async freispiel(rep: MatchReport): Promise<void> {
     if (!this.finishing || this.frei) return;
     this.frei = true;
+    this.vorher = this.playTime;
+    this.schichtenVorher = rep.stats.huellen;
+    this.bezahlt = 0;
     // Zuerst der Zustand, dann der Befehl: Der Worker speichert den neuen Stand sofort
     this.ended = this.finishing = false;
     const r = await this.link.send({ c: "freispiel", p: this.me });
     if (this.disposed) return;
     if (!r.ok) { this.ended = this.finishing = true; this.frei = false; this.ov.toast(r.text); return; }
     this.mode = freispielModus(this.mode);
-    this.vorher = this.playTime;
-    this.schichtenVorher = rep.stats.huellen;
     this.turmXp = {};
     this.results?.dispose();
     this.results = null;
     this.ov.ueberAllem = false;
     this.sound.weiter();
-    this.resume();
-    this.ov.toast(TP.freispielLos, 4000, { icon: "fortsetzen" });
+    this.freiInfo();
+  }
+
+  /** Beginn des freien Spiels: Hinweis auf die neuen Regeln, erst danach geht es weiter. */
+  private freiInfo(): void {
+    const F = TP.frei, los = () => this.resume();
+    this.userPaused = true;
+    const karte = this.ov.menu(F.titel, F.text, [{ label: F.okay, cls: "primary", on: los }], "frei-card", los);
+    karte.prepend(h("div", { class: "frei-bild", attrs: { "aria-hidden": "true" }, html: ["R03", "R02", "R01"].map((id) => `<img src="${this.hud.enemyIcon(id)}" alt="">`).join("") }));
   }
 
   resume(): void {

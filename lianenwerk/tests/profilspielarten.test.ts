@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { captureState } from "@sim/save";
-import { koopArt, spielart } from "@sim/spielarten";
+import { loadContent } from "@sim/data";
+import { affengeldFuer, freiAffengeld, freiStaerke, freispielModus, koopArt, partieModus, spielart } from "@sim/spielarten";
 import { MemoryKV, Store } from "../packages/client/src/store/storage";
 import { PROFILE_KEY, ProfileStore, defaultProfile, migrateProfile, type MatchSummary } from "../packages/client/src/store/profile";
 import { artVon, isSaveKey, listSaves, readSave, saveKey, writeSave } from "../packages/client/src/store/saves";
@@ -57,14 +58,44 @@ describe("Medaillen und Affengeld", () => {
     expect(p.artOffenKoop("M01", spielart("militaer")!)).toBe(true);
     expect([koopArt("mittel", "militaer"), koopArt("mittel", "zauber"), koopArt("leicht", "sandkastenLeicht"), koopArt("leicht", undefined)]).toEqual(["militaer", "mittel", "leicht", "leicht"]);
   });
-  it("Freispiel: neue Bestmarke und Spielzeit, aber weder XP noch Affengeld", () => {
+  it("Freies Spiel: XP für die zusätzlichen Runden, Bestmarke, aber keine zweite Medaille", () => {
     const p = neu();
     p.recordMatch(sieg("M01", "leicht"));
-    const vorher = p.value, r = p.recordFreispiel(63, 120, 50);
-    expect(r).toMatchObject({ neuesSiegel: false, affengeld: 0 });
-    expect(r.xp.gesamt).toBe(0);
+    const vorher = p.value, vorXp = p.levelState;
+    const r = p.recordFreispiel({ mapId: "M01", modus: "leicht", kartenSchwierigkeit: "anfaenger", spieler: 1, runden: 22, erreicht: 63, dauer: 120, huellen: 50, affengeld: 20, rekordNeu: true });
+    expect(r).toMatchObject({ neuesSiegel: false, affengeld: 20, rekord: { runde: 63, neu: true } });
+    expect(r.xp.gesamt).toBe(Math.round(22 * PROGRESSION.xp.proRunde * PROGRESSION.modusFaktor.leicht * PROGRESSION.kartenFaktor.anfaenger));
+    expect(r.stufen.vorher).toEqual(vorXp);
+    expect(p.levelState).toEqual(r.stufen.nachher);
     expect(p.value.stats).toMatchObject({ besteRunde: 63, partien: 1, siege: 1, spielzeit: 720, huellen: 150 });
-    expect([p.value.affengeld, p.value.level, p.value.xp]).toEqual([vorher.affengeld, vorher.level, vorher.xp]);
+    // Affengeld zahlt schon die Runde selbst aus, nicht noch einmal das Ende
+    expect([p.value.affengeld, p.value.siegel]).toEqual([vorher.affengeld, vorher.siegel]);
+  });
+  it("Freies Spiel: Rekord je Karte und Affengeld alle zehn Runden, sofort gespeichert", () => {
+    const p = neu(), vorher = p.value.affengeld;
+    expect(p.freiRunde("M01", 42, 0)).toBe(true);
+    expect(p.freiRunde("M01", 51, 10)).toBe(true);
+    expect(p.freiRunde("M01", 45, 0)).toBe(false);
+    expect(p.freiRunde("M02", 45, 15)).toBe(true);
+    expect([p.value.rekorde, p.value.affengeld]).toEqual([{ M01: 51, M02: 45 }, vorher + 25]);
+    // Gleich in der ersten freien Runde verloren: Der Rekord zählt trotzdem
+    const ende = (mapId: string, erreicht: number) => p.recordFreispiel({ mapId, modus: "leicht", kartenSchwierigkeit: "anfaenger", spieler: 1, runden: 0, erreicht, dauer: 5, huellen: 0, affengeld: 0, rekordNeu: false }).rekord;
+    expect(ende("M03", 41)).toEqual({ runde: 41, neu: true });
+    expect(ende("M01", 41)).toEqual({ runde: 51, neu: false });
+  });
+  it("Formel: vor der letzten Runde wie immer, danach stetig schneller und zäher, Affengeld bleibt klein", () => {
+    const frei = freispielModus(partieModus(loadContent(), "mittel"));
+    expect(frei.freiAb).toBe(60);
+    expect(freispielModus(frei).freiAb).toBe(60);
+    expect(freiStaerke(partieModus(loadContent(), "mittel"), 999)).toEqual({ tempo: 1, gross: 1, klein: 1 });
+    expect(freiStaerke(frei, 60)).toEqual({ tempo: 1, gross: 1, klein: 1 });
+    let alt = freiStaerke(frei, 60);
+    for (let r = 61; r < 400; r++) { const n = freiStaerke(frei, r); expect(n.gross).toBeGreaterThan(alt.gross); expect(n.tempo).toBeGreaterThanOrEqual(alt.tempo); expect(n.klein).toBeGreaterThanOrEqual(alt.klein); alt = n; }
+    expect(alt.tempo).toBeLessThanOrEqual(2.5);
+    const summe = Array.from({ length: 30 }, (_, i) => freiAffengeld(frei, 61 + i, "anfaenger")).reduce((a, b) => a + b, 0);
+    expect(summe).toBe(30);
+    expect(summe).toBeLessThan(affengeldFuer(spielart("leicht")!, "anfaenger", false));
+    expect(freiAffengeld(partieModus(loadContent(), "mittel"), 70, "anfaenger")).toBe(0);
   });
 });
 

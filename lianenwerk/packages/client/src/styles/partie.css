@@ -341,12 +341,8 @@
 /* Affengeld-Schild (Menü, Helden, Modus-Seiten, Profil) */
 .geld-chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--schrift-titel); font-size: 24px; line-height: 1; color: #B6F04A; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; } .geld-chip img { width: 44px; height: 38px; object-fit: contain; -webkit-text-stroke: 0; } .geld-chip b { font-weight: 400; }
 .main-menu .mm-geld { min-height: 48px; margin-left: 8px; padding: 0 12px 0 5px; border: 3px solid var(--k-kontur); border-radius: 14px; background: var(--k-holz-nacht); box-shadow: 0 4px 0 var(--k-kontur); cursor: pointer; } .mm-geld:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
-.hd-geld { position: absolute; right: calc(var(--sar) + 20px); top: calc(var(--sat) + 20px); z-index: 3; } .helden-screen .bm-kopf { width: min(760px, 100% - 300px); }
-@media (max-width: 699px) and (orientation: portrait) { .helden-screen .bm-kopf { width: calc(100% - 60px); order: -1; } .hd-geld { position: static; align-self: flex-end; } }
- .hd-kauf .hd-preis { display: inline-flex; align-items: center; gap: 6px; } .hd-kauf img { width: 38px; height: 32px; object-fit: contain; } .hd-kauf.zu { background: linear-gradient(#A9B6C2, #7F8E9C); } .hd-fehlt { margin: 0; font-size: var(--t-m); text-align: center; line-height: 1.25; }
-.hd-leiste .bm-kopfbild.locked b { display: inline-flex; align-items: center; gap: 3px; } .hd-leiste .bm-kopfbild.locked b img { width: 24px; height: 20px; filter: none; } .hd-frage .af-figur, .hd-frage svg, .hd-frage .fenster-inhalt > img { max-height: 130px; margin: 0 auto; display: block; }
+.helden-screen > .hd-geld { position: absolute; right: calc(var(--sar) + 18px); top: calc(var(--sat) + 14px); z-index: 3; }
+.hd-frage .af-figur, .hd-frage svg, .hd-frage .fenster-inhalt > img { max-height: 130px; margin: 0 auto; display: block; }
 
-/* Endbildschirm und Profil */
-.es-orden { width: 100%; height: 100%; object-fit: contain; } .es-gewinn { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; } .es-geld { display: inline-flex; align-items: center; gap: 4px; color: #CBFB72; font-size: var(--t-l); } .es-geld img { width: 34px; height: 29px; object-fit: contain; }
-.es-offen { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; font-size: var(--t-m); font-weight: 600; } .es-offen li { display: flex; align-items: center; gap: 8px; } .es-offen .ic { width: 22px; height: 22px; display: block; }
+/* Profil */
 .pf-orden { display: grid; justify-items: center; } .pf-orden img { width: 34px; height: 40px; object-fit: contain; } .pf-orden small { font-size: 14px; font-weight: 700; } .pf-koop { margin: 10px 0 0; font-weight: 600; } .pf-geld { margin-top: 6px; }

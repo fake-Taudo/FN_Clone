@@ -70,15 +70,17 @@ describe("Einstellungen", () => {
 });
 
 describe("Pause", () => {
-  it("nennt Runde und Modus, sagt beim Hauptmenü, dass gespeichert wird, und hat Aufgeben ganz unten", () => {
+  it("nennt Runde und Modus; unten Hauptseite, Neu starten und Weiter, links der Rest mit Aufgeben in Rot", () => {
     const P = TEXTS.ui.pause;
     expect(P.zeile).toBe("Runde {n} von {max} · {modus}");
     const src = lies("game/session.ts");
-    const solo = src.slice(src.indexOf("const stand = tut"), src.indexOf("private confirm(title"));
-    const reihe = [...solo.matchAll(/label: P\.(\w+)/g)].map((m) => m[1]);
-    expect(reihe).toEqual(["weiter", "einstellungen", "werkbuch", "neustart", "karten", "hauptmenue", "aufgeben"]);
-    expect(solo).toContain("hinweis: stand");
-    expect(solo).toMatch(/P\.aufgeben.*danger/);
+    const solo = src.slice(src.indexOf("titel: P.titel, zeile: text, satz: tut"), src.indexOf("private zeigePause("));
+    const reihe = [...solo.matchAll(/wort: P\.(\w+)/g)].map((m) => m[1]);
+    expect(reihe).toEqual(["karten", "aufgeben", "hauptseite", "neustart"]);
+    expect(solo).toMatch(/P\.aufgeben, rot: true/);
+    expect(src).toContain("Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.");
+    const fenster = lies("screens/pause.ts");
+    for (const w of ["P.ziehen", "P.auto", "P.tipps", "P.zahlen", "ton.musik", "ton.oberflaeche", "ton.effekte", "music.jetzt"]) expect(fenster, w).toContain(w);
   });
 });
 

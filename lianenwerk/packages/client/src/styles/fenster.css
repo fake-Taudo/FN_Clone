@@ -30,16 +30,31 @@
 .st-hold span { position: relative; }
 .st-hold.haelt { transform: translateY(3px); }
 
-/* Pause: Weiter groß, dann paarweise, Aufgeben ganz unten in Rot */
-.pause-card { width: min(34rem, 100%); max-width: none; padding: calc(var(--t-titel) * 1.25) 1.4rem 1.5rem; }
-.pause-card > p { margin: 0 0 .8rem; font-size: var(--t-l); font-weight: 600; }
-.pause-card .card-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem .7rem; }
-.pause-card .btn { width: 100%; min-height: max(58px, 3.6rem); justify-content: flex-start; }
-.pause-card .btn.primary { grid-column: 1 / -1; justify-content: center; min-height: max(72px, 4.5rem); font-size: var(--t-zahl); }
-.pause-card .btn.breit, .pause-card .btn.pause-quit { grid-column: 1 / -1; justify-content: center; }
-.pause-card .btn.pause-quit { margin-top: .35rem; }
-.pause-card .btn small { display: block; font-size: var(--t-s); font-weight: 500; line-height: 1.15; }
-.pause-card .btn.danger + .btn.danger { margin-top: 0; }
+/* Pause: Holzbrett mit Schaltern, Reglern und laufendem Stück; schmales Brett links, große Tasten unten */
+.pause-fenster { display: grid; grid-template: "seite brett" auto ". unten" auto / auto minmax(0, 47rem); justify-content: center; width: 100%; padding-top: calc(var(--t-titel) * .8); color: #fff; }
+.pz-brett, .pz-seite { border: 4px solid var(--k-kontur); background: var(--holzmaser), linear-gradient(var(--k-holz-hell), var(--k-holz) 30%, var(--k-holz-tief)); box-shadow: inset 0 0 0 4px rgba(255,236,196,.5), 0 8px 0 rgba(24,10,3,.55), 0 20px 46px rgba(0,0,0,.35); }
+.pz-brett { grid-area: brett; position: relative; border-radius: 26px; padding: calc(var(--t-titel) * 1.05) 20px 58px; text-align: center; }
+.pz-brett > .blattband { position: absolute; left: 50%; top: 0; transform: translate(-50%, -52%); }
+.pz-seite { grid-area: seite; align-self: center; display: grid; gap: 13px; padding: 18px 30px 14px 14px; margin-right: -20px; border-radius: 24px 0 0 24px; }
+.pz-runde, .pz-zeile b { font-family: var(--schrift-titel); font-weight: 400; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; } .pz-runde { margin: 0 0 8px; font-size: 25px; line-height: 1.1; } .pz-satz { margin: -4px 0 8px; font-weight: 700; font-size: var(--t-m); color: var(--k-kontur); }
+.pz-feld { border-radius: 14px; background: rgba(84,44,16,.78); box-shadow: inset 0 3px 0 rgba(40,18,6,.45), 0 2px 0 rgba(255,236,196,.45); }
+.pz-schalter { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 22px; padding: 7px 18px; } .pz-zeile { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 56px; } .pz-zeile b { font-size: 20px; line-height: 1.05; text-align: right; } .pz-zeile.zu b { opacity: .6; }
+.pause-modal .st-switch { width: 80px; min-width: 80px; height: 52px; } .pause-modal .st-switch::before { height: 28px; margin-top: -14px; background: #371B08; box-shadow: inset 0 3px 0 rgba(0,0,0,.35); } .pause-modal .st-switch.on::before { background: linear-gradient(#A6EE3A, #62C814); }
+.pause-modal .st-switch i { left: 0; width: 42px; height: 42px; margin-top: -21px; background: radial-gradient(circle at 36% 30%, #7FE3FF, #1FB0F2 62%, #1490D6); border: 4px solid #fff; box-shadow: 0 0 0 3px var(--c-outline); } .pause-modal .st-switch.on i { transform: translateX(38px); }
+.pz-ton { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; } .pz-reglerfeld { display: grid; gap: 8px; }
+.pz-regler { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 12px; padding: 5px 12px 5px 6px; } .pz-ic { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 11px; background: rgba(44,20,7,.62); } .pz-ic img { width: 36px; height: 36px; display: block; }
+.pause-modal .st-range-wrap { min-width: 0; flex: none; gap: 10px; } .pause-modal .st-range { min-width: 0; height: 50px; } .pause-modal .st-val { min-width: 3.4em; font-weight: 700; font-size: var(--t-m); color: #fff; text-align: right; }
+.pause-modal .st-range::-webkit-slider-runnable-track { height: 20px; background: linear-gradient(90deg, #7ED321 calc(var(--k, .5) * 100%), #371B08 calc(var(--k, .5) * 100%)); } .pause-modal .st-range::-webkit-slider-thumb { width: 38px; height: 38px; margin-top: -12px; background: radial-gradient(circle at 36% 30%, #7FE3FF, #1FB0F2 62%, #1490D6); border: 4px solid #fff; box-shadow: 0 0 0 3px var(--c-outline); }
+.pause-modal .st-range::-moz-range-track { height: 14px; background: #371B08; } .pause-modal .st-range::-moz-range-progress { height: 14px; background: #7ED321; } .pause-modal .st-range::-moz-range-thumb { width: 30px; height: 30px; background: #1FB0F2; border: 4px solid #fff; box-shadow: 0 0 0 3px var(--c-outline); }
+.pz-stueck { display: grid; align-content: center; gap: 8px; padding: 12px 14px; text-align: left; } .pz-lauf { font-size: 14px; font-weight: 600; color: #FFE3B4; } .pz-titel { display: flex; align-items: center; gap: 9px; font-size: var(--t-l); line-height: 1.15; } .pz-titel img { width: 30px; height: 30px; display: block; } .pz-titel b { min-width: 0; }
+.pz-weg { display: flex; align-items: flex-end; gap: 12px; } .pz-spur { flex: 1; height: 7px; margin-bottom: 3px; border-radius: 4px; background: #371B08; overflow: hidden; } .pz-spur i { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform .4s linear; }
+.pz-balken { display: flex; align-items: flex-end; gap: 3px; height: 30px; } .pz-balken i { width: 7px; height: 100%; border-radius: 2px 2px 0 0; background: #fff; transform-origin: bottom; animation: pz-huepf .9s ease-in-out infinite alternate; } .pz-balken i:nth-child(2) { animation-duration: .62s; } .pz-balken i:nth-child(3) { animation-duration: .78s; animation-delay: -.3s; } .pz-balken i:nth-child(4) { animation-duration: .55s; animation-delay: -.2s; } .pz-balken i:nth-child(5) { animation-duration: .84s; animation-delay: -.5s; }
+@keyframes pz-huepf { from { transform: scaleY(.16); } to { transform: scaleY(1); } } .still .pz-balken i, .ruhig .pz-balken i { animation: none; transform: scaleY(.16); } @media (prefers-reduced-motion: reduce) { .pz-balken i { animation: none; transform: scaleY(.4); } }
+.pz-unten { grid-area: unten; position: relative; display: flex; justify-content: center; gap: 12px 34px; margin-top: -46px; }
+.btn.quadrat.klein { width: 104px; } .klein .qd-feld { width: 60px; height: 60px; border-width: 3px; border-radius: 17px; } .klein .qd-feld img { width: 44px; height: 44px; } .quadrat.klein b { font-size: 15px; } .quadrat.rot .qd-feld { background: linear-gradient(#FF8A6B, #EE4527 52%, #C92D12); box-shadow: 0 0 0 3px var(--c-outline), inset 0 -6px 0 rgba(90,10,2,.35), 0 7px 0 3px rgba(20,8,3,.45); }
+
+/* Freies Spiel: Hinweisfenster mit drei Ballons über dem Band */
+.frei-card { max-width: 34rem; } .frei-card > p { font-size: var(--t-l); font-weight: 600; margin: 6px 0 14px; } .frei-bild { display: flex; justify-content: center; align-items: flex-end; margin-bottom: 4px; } .frei-bild img { width: 92px; height: 100px; object-fit: contain; } .frei-bild img:nth-child(2) { width: 124px; height: 132px; margin: 0 -12px; z-index: 1; }
 
 @media (max-width: 700px) {
   .settings-card { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-inline: .8rem; }
@@ -50,16 +65,19 @@
   .settings-card { padding: calc(var(--t-titel) * .75) .8rem .5rem; height: calc(100% - var(--t-titel) * .6); margin-top: calc(var(--t-titel) * .6); }
   .settings-card .st-tab { min-height: 48px; padding: .1rem .7rem; }
   .st-switch { height: var(--tap); }
-  .pause-card { width: min(46rem, 100%); padding: calc(var(--t-titel) * .8) 1rem 1.1rem; margin-top: calc(var(--t-titel) * .7); }
-  .pause-card > p { margin-bottom: .45rem; font-size: var(--t-m); }
-  .pause-card .card-btns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .pause-card .btn { min-height: 56px; }
-  .pause-card .btn.primary { min-height: 58px; font-size: var(--t-xl); }
-  .pause-card .btn.breit { grid-column: span 2; }
-  .pause-card .btn.pause-quit { margin-top: 0; }
+  .pause-fenster { grid-template-columns: auto minmax(0, 43rem); padding-top: 20px; } .pz-brett { padding: 31px 12px 44px; } .pz-brett > .blattband { --t-titel: 27px; } .pz-runde { font-size: 18px; margin-bottom: 5px; } .pz-satz { font-size: 14px; margin: -4px 0 4px; }
+  .pz-brett:has(.pz-ton) { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 0 8px; } .pz-runde, .pz-satz { grid-column: 1 / -1; } .pz-schalter { grid-template-columns: minmax(0, 1fr); padding: 2px 8px; align-content: space-evenly; gap: 0; } .pz-zeile { min-height: 48px; gap: 8px; justify-content: space-between; } .pz-zeile b { font-size: 16px; text-align: left; } .pause-modal .st-switch { height: 48px; width: 68px; min-width: 68px; } .pause-modal .st-switch i { width: 36px; height: 36px; margin-top: -18px; } .pause-modal .st-switch.on i { transform: translateX(32px); }
+  .pz-ton { grid-template-columns: minmax(0, 1fr); gap: 5px; margin: 0; } .pz-reglerfeld { gap: 5px; } .pz-regler { grid-template-columns: 34px minmax(0, 1fr); padding: 0 8px 0 5px; gap: 8px; } .pz-ic { width: 34px; height: 34px; } .pz-ic img { width: 25px; height: 25px; } .pause-modal .st-range { height: 48px; } .pause-modal .st-val { font-size: 14px; }
+  .pz-stueck { grid-template-columns: minmax(0, 1fr) 84px; gap: 0 8px; padding: 6px 10px; } .pz-lauf { display: none; } .pz-titel { font-size: 14px; } .pz-titel img { width: 20px; height: 20px; } .pz-balken { height: 18px; } .pz-balken i { width: 4px; } .pz-weg { gap: 6px; }
+  .pz-seite { gap: 5px; padding: 9px 24px 7px 7px; } .btn.quadrat.klein { width: 84px; } .klein .qd-feld { width: 46px; height: 46px; border-radius: 13px; } .klein .qd-feld img { width: 33px; height: 33px; } .quadrat.klein b { font-size: 14px; margin-top: 1px; }
+  .pz-unten { margin-top: -36px; gap: 8px 20px; } .frei-bild img { width: 60px; height: 64px; } .frei-bild img:nth-child(2) { width: 78px; height: 82px; } .frei-card > p { font-size: var(--t-m); margin: 2px 0 8px; }
 }
 
 /* Info, Datenschutz, Impressum: gleiche Karte wie die Einstellungen, Reiter immer oben */
 .info-screen { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .info-card.settings-card { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
 .info-card .st-tabs { flex-direction: row; overflow: auto hidden; }
+@media (max-width: 760px) and (min-height: 521px) {
+  .pause-fenster { grid-template: "brett" auto "unten" auto "seite" auto / minmax(0, 1fr); } .pz-seite { display: flex; justify-content: center; gap: 6px; margin: 16px 0 0; padding: 12px 6px 8px; border-radius: 22px; } .btn.quadrat.klein { width: 80px; } .quadrat.klein b { font-size: 14px; }
+  .pz-brett { padding-inline: 12px; } .pz-schalter { grid-template-columns: minmax(0, 1fr); padding: 6px 12px; } .pz-zeile { justify-content: space-between; } .pz-zeile b { text-align: left; } .pz-ton { grid-template-columns: minmax(0, 1fr); } .pz-unten { gap: 12px; }
+}

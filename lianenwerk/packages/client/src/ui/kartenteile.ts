@@ -49,6 +49,15 @@ export class DorfHinten {
 export const ecktaste = (art: keyof typeof TASTENBILD, cls: string, on: () => void, label: string): HTMLButtonElement =>
   button("ecktaste " + cls, img(bildAdresse("taste:" + art, TASTENBILD[art])), on, label);
 
+export type Taste = keyof typeof TASTENBILD;
+export const tastenbild = (art: Taste): string => img(bildAdresse("taste:" + art, TASTENBILD[art]));
+
+/** Große Bildtaste mit Wort darunter (Endbildschirm, Pause). `cls` „gruen“ hebt die Hauptaktion hervor. */
+export const quadrat = (art: Taste, wort: string, cls: string, on: () => void, hinweis = ""): HTMLButtonElement => {
+  const b = button("quadrat " + cls, `<span class="qd-feld">${tastenbild(art)}</span><b>${wort}</b>`, on, hinweis || undefined);
+  return b;
+};
+
 /** Unten links: das Holzbrett „Einstellungen“ und der runde Knopf „Held wechseln“. */
 export function linksUnten(ziel: () => HTMLElement, zuHeld: () => void): HTMLElement {
   const brett = button("kw-brett", icon("zahnradgrau") + `<b>${T.einstellungen}</b>`, () => { const el = settingsView(() => { el.remove(); brett.focus(); }); ziel().append(el); });

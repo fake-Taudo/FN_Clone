@@ -119,7 +119,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   await dbg(page, "Runde überspringen", 2); await warte(900);
   const r0 = await runde(), geld = await kerne(page);
   await druck(page, v, ".menue-btn"); await page.waitForSelector(".pause-card"); await warte(300);
-  await fensterTaste("Hauptmenü"); await fensterTaste("Zum Hauptmenü");
+  await fensterTaste("Hauptseite"); await fensterTaste("Zum Hauptmenü");
   await page.waitForSelector(".main-menu", { timeout: 8000 }); await warte(700);
   await druck(page, v, ".mm-resume"); await page.waitForSelector(".rundenband", { timeout: 15000 }); await warte(1800); await schliesse(page);
   ok((await runde()) === r0 && Math.abs((await kerne(page)) - geld) < 1, `Fortsetzen lädt den Stand (Runde ${r0}, ${geld} Bananen)`);
@@ -143,6 +143,8 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   await partie(page, base); await setze(page, "q");
   await dbg(page, "Runde überspringen", 39); await druck(page, v, ".go-btn"); await warte(1000); await dbg(page, "Runde überspringen", 1);
   const sieg = await page.waitForSelector(".results", { timeout: 20000 }).then(() => true, () => false); await warte(900);
-  ok(sieg && /Geschafft!/.test(await text(".results")), "Sieg: „Geschafft!“");
+  ok(sieg && /Sieg!/.test(await text(".es-teil1")) && /Star der Partie/.test(await text(".es-teil1")), "Sieg, Teil 1: Karte mit Zahlen und Star der Partie");
+  await druck(page, v, ".es-weiter"); await page.waitForSelector(".es-fenster", { timeout: 4000 }).catch(() => null); await warte(500);
+  ok(/Glückwunsch/.test(await text(".es-fenster")) && (await page.locator('.rs-actions button:has-text("Freies Spiel")').count()) === 1, "Sieg, Teil 2: Glückwunsch, Belohnungen und Tasten");
   await ctx.close();
 }

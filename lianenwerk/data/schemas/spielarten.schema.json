@@ -3,7 +3,7 @@
   "$id": "spielarten.schema.json",
   "title": "Lianenwerk – Spielarten je Karte und Schwierigkeit",
   "type": "object",
-  "required": ["siegeFuerKarten", "affengeld", "arten"],
+  "required": ["siegeFuerKarten", "affengeld", "freispiel", "arten"],
   "additionalProperties": false,
   "definitions": {
     "stufen": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer", "minimum": 1 } },
@@ -20,6 +20,19 @@
         "wiederholung": { "type": "number", "minimum": 0, "maximum": 1, "description": "Anteil für einen Sieg, den es auf der Karte schon gibt." },
         "bronze": { "$ref": "#/definitions/stufen" }, "silber": { "$ref": "#/definitions/stufen" }, "gold": { "$ref": "#/definitions/stufen" },
         "schaedel": { "$ref": "#/definitions/stufen" }, "rot": { "$ref": "#/definitions/stufen" }
+      }
+    },
+    "freispiel": {
+      "type": "object", "required": ["tempoJeRunde", "tempoHoechstens", "huelleJeRunde", "huelleQuadrat", "kleineAb", "affengeldAlle", "affengeld"], "additionalProperties": false,
+      "description": "Freies Spiel nach der letzten Runde. n = Runden seit dem Sieg.",
+      "properties": {
+        "tempoJeRunde": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "Tempo = 1 + tempoJeRunde · n, höchstens tempoHoechstens." },
+        "tempoHoechstens": { "type": "number", "minimum": 1, "maximum": 5 },
+        "huelleJeRunde": { "type": "number", "minimum": 0, "maximum": 1, "description": "Hülle = 1 + huelleJeRunde · n + huelleQuadrat · n²." },
+        "huelleQuadrat": { "type": "number", "minimum": 0, "maximum": 0.1 },
+        "kleineAb": { "type": "integer", "minimum": 0, "maximum": 100, "description": "So viele Runden bleiben die Hüllen einfacher Ballons noch gleich (Zeppeline und Luftschiffe wachsen sofort)." },
+        "affengeldAlle": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Alle so viele Runden gibt es ein wenig Affengeld, je nach Kartenstufe." },
+        "affengeld": { "$ref": "#/definitions/stufen" }
       }
     },
     "arten": {
