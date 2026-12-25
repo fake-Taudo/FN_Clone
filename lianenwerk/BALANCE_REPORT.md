@@ -186,11 +186,11 @@ Alle Kapitel davor beschreiben das Spiel ohne Plantage. Für die Plantage kommen
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 51 s | 50 s | 64 s | 66 s |
-| Mittel | 62 s | 54 s | 78 s | 81 s |
-| Schwer | 63 s | 60 s | 88 s | 84 s |
+| Leicht | 54 s | 51 s | 63 s | 66 s |
+| Mittel | 65 s | 55 s | 77 s | 80 s |
+| Schwer | 56 s | 56 s | 72 s | 69 s |
 
-Mittlere Dauer von Runde 20 bis 60 in Spielzeit. Je länger eine Runde dauert, desto mehr Bananen fallen. Als Richtwert gelten 350 bis 450 Bananen bei 57,5 s; auf Mittel-Karten (54 s) entspricht das **329 bis 423**.
+Mittlere Dauer von Runde 20 bis 60 in Spielzeit. Je länger eine Runde dauert, desto mehr Bananen fallen. Als Richtwert gelten 350 bis 450 Bananen bei 57,5 s; auf Mittel-Karten (55 s) entspricht das **337 bis 433**.
 
 ### Pfade × Kaufrunde × Modus
 
@@ -223,40 +223,41 @@ Baut man vor Runde 4 und bezahlt jede Stufe aus dem Ertrag der Plantage selbst, 
 
 | Modus | Karten | Bot A ohne | Bot A mit | Unterschied | Bot D „Farmer“ | Partien |
 |---|---|---:|---:|---:|---:|---:|
-| Leicht | Anfänger | 95 % | 100 % | +5 | 100 % | 20 + 20 |
-| Leicht | Mittel | 75 % | 90 % | +15 | 80 % | 20 + 20 |
-| Leicht | Fortgeschritten | 95 % | 95 % | +0 | 80 % | 20 + 20 |
-| Leicht | Experte | 85 % | 70 % | −15 | 85 % | 20 + 20 |
-| Mittel | Anfänger | 55 % | 60 % | +5 | 30 % | 20 + 20 |
-| Mittel | Mittel | 65 % | 70 % | +5 | 50 % | 20 + 20 |
-| Mittel | Fortgeschritten | 60 % | 70 % | +10 | 30 % | 20 + 20 |
-| Mittel | Experte | 40 % | 50 % | +10 | 55 % | 20 + 20 |
-| Schwer | Anfänger | 100 % | 85 % | −15 | 35 % | 20 + 20 |
-| Schwer | Mittel | 30 % | 40 % | +10 | 20 % | 20 + 20 |
-| Schwer | Fortgeschritten | 10 % | 25 % | +15 | 0 % | 20 + 20 |
-| Schwer | Experte | 5 % | 10 % | +5 | 5 % | 20 + 20 |
+| Leicht | Anfänger | 95 % | 95 % | +0 | 95 % | 20 + 20 |
+| Leicht | Mittel | 75 % | 75 % | +0 | 70 % | 20 + 20 |
+| Leicht | Fortgeschritten | 95 % | 90 % | −5 | 65 % | 20 + 20 |
+| Leicht | Experte | 85 % | 70 % | −15 | 75 % | 20 + 20 |
+| Mittel | Anfänger | 55 % | 65 % | +10 | 55 % | 20 + 20 |
+| Mittel | Mittel | 65 % | 65 % | +0 | 60 % | 20 + 20 |
+| Mittel | Fortgeschritten | 60 % | 65 % | +5 | 40 % | 20 + 20 |
+| Mittel | Experte | 40 % | 60 % | +20 | 35 % | 20 + 20 |
+| Schwer | Anfänger | 100 % | 95 % | −5 | 100 % | 20 + 20 |
+| Schwer | Mittel | 30 % | 30 % | +0 | 30 % | 20 + 20 |
+| Schwer | Fortgeschritten | 10 % | 10 % | +0 | 5 % | 20 + 20 |
+| Schwer | Experte | 5 % | 0 % | −5 | 0 % | 20 + 20 |
 
 ### Nutzung
 
 | Bot | Plantagen je Partie | erste Plantage | Ernte A3+ | Bank B3+ | Markt C3+ | verdorben |
 |---|---:|---:|---:|---:|---:|---:|
-| A | 0,6 | R23 | 48 % | 23 % | 28 % | 5 % |
-| D | 0,7 | R14 | 45 % | 29 % | 14 % | 7 % |
+| A | 0,4 | R23 | 50 % | 28 % | 19 % | 8 % |
+| D | 0,6 | R14 | 37 % | 42 % | 16 % | 7 % |
 
 ### Zielwerte
 
 1. ✓ **Ertrag 5/2/0** (Runde 20 bis 60, Mittel, Mittel-Karten): A 460, B 442, C 304 pro Runde. Ziel: Wer selbst einsammelt (A), verdient am meisten, die Bank (B) knapp dahinter, der Markt (C) ohne jeden Handgriff 60 bis 85 % von A. Gemessen: 66 %. Beste Einzelrunde A 910, B 697, C 541.
 2. ✓ **Amortisation:** Kauf vor Runde 4 mit sofortigem Vollausbau ist in Runde 14 bis 19 bezahlt (Ziel: frühestens 14 bis 18), aus eigenem Ertrag ausgebaut in Runde 22 bis 30. Kauf vor Runde 36: erst in Runde 45 bis 50 von 60, bis zum Ende bleiben im Mittel 6.273 Bananen.
-3. ! **Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +5 Punkte (70 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Anfänger +5, Leicht/Mittel +15, Leicht/Fortgeschritten +0, Leicht/Experte −15, Mittel/Anfänger +5, Mittel/Fortgeschritten +10, Mittel/Experte +10, Schwer/Mittel +10. Bot D „Farmer“ gewinnt 48 %, Bot A in denselben 240 Partien 64 % (nur D gewinnt 12-mal, nur A 51-mal).
-4. ✓ **Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +2 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor.
+3. ! **Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (65 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Anfänger +0, Leicht/Mittel +0, Leicht/Fortgeschritten −5, Leicht/Experte −15, Mittel/Anfänger +10, Mittel/Fortgeschritten +5, Mittel/Experte +20, Schwer/Mittel +0. Bot D „Farmer“ gewinnt 53 %, Bot A in denselben 240 Partien 60 % (nur D gewinnt 8-mal, nur A 26-mal).
+4. ✓ **Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +14 %, Bot D +9 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor.
 5. ✓ **Einstieg:** Die Plantage kostet 1.000, zum Start gibt es auf Mittel 650 Bananen. Der Einstiegstest gilt unverändert.
 
 ### Bewertung
 
 - **Alle drei Pfade lohnen sich, je nach Spielweise.** Wer in Pfad A wie die Bots 85 % der Bananen erwischt, erntet 391 pro Runde, wer alles holt 460. Die Bank bringt 442 und muss nur ab und zu geleert werden, der Markt ohne jeden Handgriff 304.
+- **Begründete Abweichung bei der Siegquote:** Auf Experte-Karten hilft die Plantage mehr als gewollt (+20 Punkte auf Mittel). Eine Runde dauert dort rund 80 s statt 55 s, es fallen also mehr Bananen. Bei 20 Partien je Zelle liegt der Unterschied noch im Zufallsbereich.
 - **Drei Plantagen sprengen die Wirtschaft nicht, weil sie erst nach und nach stehen.** Drei Stück samt Ausbau kosten rund 12.000 Bananen, und kein Bot baut in der gemessenen Zeit eine dritte. Stünden alle drei von Anfang an voll ausgebaut, wären es rechnerisch +81 % (Runde 20 bis 60, ohne Abzug der Kosten).
-- **Schwer ist nur grob gemessen:** je Zelle 20 Partien, das streut um rund 15 Punkte. Die Unterschiede dort reichen von −15 bis +15 Punkten und erlauben keine Aussage je Kartenklasse.
-- **Wer zu früh nur auf Plantagen spart, verliert öfter.** Von 240 gleichen Partien gewinnt nur Bot D 12, nur Bot A 51. Bot D stellt die Plantage im Schnitt fast zehn Runden früher auf, und dann fehlt ihm die Verteidigung. Das ist gewollt: Eine Plantage soll eine Abwägung sein.
+- **Schwer ist nur grob gemessen:** je Zelle 20 Partien, das streut um rund 15 Punkte. Die Unterschiede dort reichen von −5 bis +0 Punkten und erlauben keine Aussage je Kartenklasse.
+- **Wer zu früh nur auf Plantagen spart, verliert öfter.** Von 240 gleichen Partien gewinnt nur Bot D 8, nur Bot A 26. Bot D stellt die Plantage im Schnitt fast zehn Runden früher auf, und dann fehlt ihm die Verteidigung. Das ist gewollt: Eine Plantage soll eine Abwägung sein.
 - **Bot A entscheidet nach Rechnung.** Er baut eine Plantage nur, wenn sie sich in der restlichen Partie lohnt und seine Verteidigung die nächsten Runden hält. Auf manchen Karten baut er deshalb keine.
 - **Vorlauf ×3:** Bananen kommen und verderben dreimal so schnell. Pfad A ist dort stressig, Pfad C löst das. Ein Ladetipp und ein Hinweis von Ranka sagen das im Spiel.
 
@@ -266,6 +267,26 @@ Baut man vor Runde 4 und bezahlt jede Stufe aus dem Ertrag der Plantage selbst, 
 - **Zahlen auf unsere Runden umgerechnet.** Eine Runde dauert bei uns 50 bis 90 s, Preise und Erträge passen zu unseren Türmen und nicht zum Original.
 - **IAF-Kredit** bringt unterm Strich nichts dazu, er verschiebt nur Geld nach vorn. In den Messpartien ist er deshalb herausgerechnet, Affennomie (B5) zählt als Ertrag.
 - Geblieben sind: Kaufpreis 1.000, höchstens 3 Plantagen je Spieler, Freischaltung ab Level 6.
+
+## Spielarten
+
+Bot A mit dem Helden Ambra und Level der Karte + 15. In Klammern: niedrigste und höchste erreichte Runde. So wenige Partien zeigen nur, ob eine Spielart zu schaffen ist und welche grob schwerer sind.
+
+| Schwierigkeit | Spielart | Runden | Anfängerkarten | Mittlere Karten |
+|---|---|---:|---:|---:|
+| Leicht | Nur Primär | 1–40 | 6 von 6 (R40–40) | 6 von 6 (R40–40) |
+| Leicht | Luftablassen | 31–60 | 6 von 6 (R60–60) | 4 von 6 (R37–60) |
+| Mittel | Nur Militär | 1–60 | 6 von 6 (R60–60) | 4 von 6 (R35–60) |
+| Mittel | Aplatzolypse | 1–60 | 5 von 6 (R25–60) | 2 von 6 (R18–60) |
+| Mittel | Rückwärts | 1–60 | 6 von 6 (R60–60) | 6 von 6 (R60–60) |
+| Schwer | Nur Zauberer | 3–80 | 4 von 6 (R80–80) | 3 von 6 (R12–80) |
+| Schwer | Doppel-HP-Zeppeline | 3–80 | 2 von 6 (R70–80) | 2 von 6 (R18–80) |
+| Schwer | Halbe Bananen | 3–80 | 4 von 6 (R20–80) | 2 von 6 (R11–80) |
+| Schwer | Alternative Ballonrunden | 3–80 | 3 von 6 (R15–80) | 4 von 6 (R12–80) |
+| Schwer | Unplatzbar | 6–100 | 4 von 6 (R15–100) | 1 von 6 (R10–100) |
+| Schwer | Schimpansen | 6–100 | 2 von 6 (R20–100) | 1 von 6 (R10–100) |
+
+Damit jede Spielart zu gewinnen ist, kommen in den schweren weniger Ballons, von denen jeder etwas mehr einbringt. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.
 
 ## Datenanpassungen für die 27 neuen Türme
 

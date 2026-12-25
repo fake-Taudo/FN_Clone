@@ -1,10 +1,10 @@
 {
  "daten": "2fd1f2368d5f",
  "werte": {
-  "sek": 54.040634920634915,
+  "sek": 55.356829679595265,
   "spanne": [
-   328.94299516908205,
-   422.9267080745341
+   336.9546154410147,
+   433.227362709876
   ],
   "pfade": {
    "A": {
@@ -39,9 +39,9 @@
     "cls": "anfaenger",
     "basis": 95,
     "ohne": 95,
-    "a": 100,
-    "d": 100,
-    "aD": 100,
+    "a": 95,
+    "d": 95,
+    "aD": 95,
     "n": 20,
     "nD": 20
    },
@@ -50,9 +50,9 @@
     "cls": "mittel",
     "basis": 75,
     "ohne": 75,
-    "a": 90,
-    "d": 80,
-    "aD": 90,
+    "a": 75,
+    "d": 70,
+    "aD": 75,
     "n": 20,
     "nD": 20
    },
@@ -61,9 +61,9 @@
     "cls": "fortgeschritten",
     "basis": 95,
     "ohne": 95,
-    "a": 95,
-    "d": 80,
-    "aD": 95,
+    "a": 90,
+    "d": 65,
+    "aD": 90,
     "n": 20,
     "nD": 20
    },
@@ -73,7 +73,7 @@
     "basis": 85,
     "ohne": 85,
     "a": 70,
-    "d": 85,
+    "d": 75,
     "aD": 70,
     "n": 20,
     "nD": 20
@@ -83,9 +83,9 @@
     "cls": "anfaenger",
     "basis": 55,
     "ohne": 55,
-    "a": 60,
-    "d": 30,
-    "aD": 60,
+    "a": 65,
+    "d": 55,
+    "aD": 65,
     "n": 20,
     "nD": 20
    },
@@ -94,9 +94,9 @@
     "cls": "mittel",
     "basis": 65,
     "ohne": 65,
-    "a": 70,
-    "d": 50,
-    "aD": 70,
+    "a": 65,
+    "d": 60,
+    "aD": 65,
     "n": 20,
     "nD": 20
    },
@@ -105,9 +105,9 @@
     "cls": "fortgeschritten",
     "basis": 60,
     "ohne": 60,
-    "a": 70,
-    "d": 30,
-    "aD": 70,
+    "a": 65,
+    "d": 40,
+    "aD": 65,
     "n": 20,
     "nD": 20
    },
@@ -116,9 +116,9 @@
     "cls": "experte",
     "basis": 40,
     "ohne": 40,
-    "a": 50,
-    "d": 55,
-    "aD": 50,
+    "a": 60,
+    "d": 35,
+    "aD": 60,
     "n": 20,
     "nD": 20
    },
@@ -127,9 +127,9 @@
     "cls": "anfaenger",
     "basis": 100,
     "ohne": 100,
-    "a": 85,
-    "d": 35,
-    "aD": 85,
+    "a": 95,
+    "d": 100,
+    "aD": 95,
     "n": 20,
     "nD": 20
    },
@@ -138,9 +138,9 @@
     "cls": "mittel",
     "basis": 30,
     "ohne": 30,
-    "a": 40,
-    "d": 20,
-    "aD": 40,
+    "a": 30,
+    "d": 30,
+    "aD": 30,
     "n": 20,
     "nD": 20
    },
@@ -149,9 +149,9 @@
     "cls": "fortgeschritten",
     "basis": 10,
     "ohne": 10,
-    "a": 25,
-    "d": 0,
-    "aD": 25,
+    "a": 10,
+    "d": 5,
+    "aD": 10,
     "n": 20,
     "nD": 20
    },
@@ -160,21 +160,21 @@
     "cls": "experte",
     "basis": 5,
     "ohne": 5,
-    "a": 10,
-    "d": 5,
-    "aD": 10,
+    "a": 0,
+    "d": 0,
+    "aD": 0,
     "n": 20,
     "nD": 20
    }
   ],
-  "plusA": 9.221974134642718,
-  "plusD": 1.7518619356550413,
+  "plusA": 14.198735158275277,
+  "plusD": 9.492000470476203,
   "drei": [],
   "dritteAb": 99,
   "dGegenA": {
    "n": 240,
-   "nurD": 12,
-   "nurA": 51
+   "nurD": 8,
+   "nurA": 26
   },
   "dreiAnteil": 81.18672744953655
  },
@@ -192,12 +192,12 @@
   {
    "nr": 3,
    "stand": "begründet",
-   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +5 Punkte (70 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Anfänger +5, Leicht/Mittel +15, Leicht/Fortgeschritten +0, Leicht/Experte −15, Mittel/Anfänger +5, Mittel/Fortgeschritten +10, Mittel/Experte +10, Schwer/Mittel +10. Bot D „Farmer“ gewinnt 48 %, Bot A in denselben 240 Partien 64 % (nur D gewinnt 12-mal, nur A 51-mal)."
+   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (65 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Anfänger +0, Leicht/Mittel +0, Leicht/Fortgeschritten −5, Leicht/Experte −15, Mittel/Anfänger +10, Mittel/Fortgeschritten +5, Mittel/Experte +20, Schwer/Mittel +0. Bot D „Farmer“ gewinnt 53 %, Bot A in denselben 240 Partien 60 % (nur D gewinnt 8-mal, nur A 26-mal)."
   },
   {
    "nr": 4,
    "stand": "erfüllt",
-   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +9 %, Bot D +2 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
+   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +14 %, Bot D +9 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
   },
   {
    "nr": 5,

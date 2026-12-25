@@ -1,0 +1,310 @@
+[
+ {
+  "art": "primaer",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   40,
+   40,
+   40,
+   40,
+   40,
+   40
+  ]
+ },
+ {
+  "art": "primaer",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   40,
+   40,
+   40,
+   40,
+   40,
+   40
+  ]
+ },
+ {
+  "art": "luftablassen",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   60,
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "luftablassen",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   37,
+   39,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "militaer",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   60,
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "militaer",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   35,
+   50,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "aplatzolypse",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 5,
+  "runden": [
+   25,
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "aplatzolypse",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 2,
+  "runden": [
+   18,
+   20,
+   20,
+   25,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "rueckwaerts",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   60,
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "rueckwaerts",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 6,
+  "runden": [
+   60,
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ {
+  "art": "zauber",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   80,
+   80,
+   80,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "zauber",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 3,
+  "runden": [
+   12,
+   30,
+   80,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "doppelhp",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 2,
+  "runden": [
+   70,
+   70,
+   70,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "doppelhp",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 2,
+  "runden": [
+   18,
+   19,
+   60,
+   70,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "halb",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   20,
+   20,
+   80,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "halb",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 2,
+  "runden": [
+   11,
+   15,
+   20,
+   30,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "alternativ",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 3,
+  "runden": [
+   15,
+   20,
+   20,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "alternativ",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   12,
+   13,
+   80,
+   80,
+   80,
+   80
+  ]
+ },
+ {
+  "art": "unplatzbar",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 4,
+  "runden": [
+   15,
+   18,
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ {
+  "art": "unplatzbar",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 1,
+  "runden": [
+   10,
+   11,
+   19,
+   19,
+   20,
+   100
+  ]
+ },
+ {
+  "art": "schimpansen",
+  "klasse": "anfaenger",
+  "partien": 6,
+  "siege": 2,
+  "runden": [
+   20,
+   30,
+   30,
+   70,
+   100,
+   100
+  ]
+ },
+ {
+  "art": "schimpansen",
+  "klasse": "mittel",
+  "partien": 6,
+  "siege": 1,
+  "runden": [
+   10,
+   10,
+   10,
+   15,
+   30,
+   100
+  ]
+ }
+]

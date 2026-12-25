@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-25T00:30:26.662Z",
+  "aktualisiert": "2026-12-25T12:59:47.531Z",
   "phasen": [
     {
       "id": 1,
@@ -582,9 +582,9 @@
     }
   ],
   "tests": {
-    "gruen": 617,
-    "gesamt": 617,
-    "stand": "2026-12-24T21:57:49.801Z"
+    "gruen": 742,
+    "gesamt": 742,
+    "stand": "2026-12-25T12:59:47.503Z"
   },
   "ziellinie": [
     {
@@ -839,6 +839,11 @@
       "zeit": "2026-12-25T00:30:26.662Z",
       "text": "Ballons und Zeppeline sind größer und haben nichts mehr unten dranhängen",
       "commit": "5b54f38"
+    },
+    {
+      "zeit": "2026-12-25T12:59:47.531Z",
+      "text": "Kartenwahl wie in den Vorlagen, 17 Spielarten mit eigenen Regeln, Karten nach Siegen, Affengeld und Heldenkauf",
+      "commit": "e720ca8"
     }
   ]
 }

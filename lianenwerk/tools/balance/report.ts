@@ -1,5 +1,5 @@
 // Schreibt BALANCE_REPORT.md und die Verlaufskurven (docs/balance/*.svg) aus den Simulator-Ergebnissen (8.6).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { Content } from "../../packages/sim/src/content";
 import { BOT_NAMES, type BotKind } from "./bots";
 import { entryTest, earnableKerne, fullBuildCosts, matrixTest } from "./checks";
@@ -7,6 +7,8 @@ import { towersForLevel, type MatchResult } from "./match";
 import { ROOT } from "./powerTable";
 import { currentOverride } from "./content";
 import { plantageKapitel } from "./plantageReport";
+import { spielart } from "../../packages/sim/src/spielarten";
+import type { ArtMessung } from "./spielarten";
 
 export const CLASSES = ["anfaenger", "mittel", "fortgeschritten", "experte"] as const;
 export const MODES = ["leicht", "mittel", "schwer"] as const;
@@ -359,7 +361,7 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   for (const n of assessment(c, results)) md.push(`- ${n}`);
   md.push("");
 
-  md.push(...plantageKapitel(c, alle, docs));
+  md.push(...plantageKapitel(c, alle, docs), ...spielartenKapitel());
 
   // Datenanpassungen
   md.push("## Datenanpassungen für die 27 neuen Türme", "");
@@ -370,4 +372,19 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   md.push("", "Begründungen stehen in DECISIONS.md. Neu erzeugen: `npm run balance` (alle Zellen) oder `npm run balance -- --report-only`.", "");
 
   writeFileSync(ROOT + "/BALANCE_REPORT.md", md.join("\n"));
+}
+
+/** Tabelle der Sonderarten aus docs/balance/spielarten.json (`npm run balance:arten`). */
+function spielartenKapitel(): string[] {
+  const datei = ROOT + "/docs/balance/spielarten.json";
+  if (!existsSync(datei)) return [];
+  const l = JSON.parse(readFileSync(datei, "utf8")) as ArtMessung[], arten = [...new Set(l.map((x) => x.art))];
+  const zelle = (art: string, klasse: string) => { const x = l.find((y) => y.art === art && y.klasse === klasse); return x ? `${x.siege} von ${x.partien} (R${Math.min(...x.runden)}–${Math.max(...x.runden)})` : "–"; };
+  return [
+    "## Spielarten", "",
+    "Bot A mit dem Helden Ambra und Level der Karte + 15. In Klammern: niedrigste und höchste erreichte Runde. So wenige Partien zeigen nur, ob eine Spielart zu schaffen ist und welche grob schwerer sind.", "",
+    "| Schwierigkeit | Spielart | Runden | Anfängerkarten | Mittlere Karten |", "|---|---|---:|---:|---:|",
+    ...arten.map((id) => { const a = spielart(id)!; return `| ${{ leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" }[a.stufe]} | ${a.name} | ${a.runden[0]}–${a.runden[1]} | ${zelle(id, "anfaenger")} | ${zelle(id, "mittel")} |`; }), "",
+    "Damit jede Spielart zu gewinnen ist, kommen in den schweren weniger Ballons, von denen jeder etwas mehr einbringt. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.", "",
+  ];
 }

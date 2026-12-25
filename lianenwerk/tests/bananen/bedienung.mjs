@@ -138,12 +138,19 @@ try {
   const zwei = await warte(page, (e) => (e.bananen.filter((b) => b.reife < 2).length >= 3 ? e.bananen.filter((b) => b.reife < 2) : null), 16000, "drei Bananen zugleich");
   if (zwei) {
     const k0 = await kerne(page);
-    const pts = [[zwei[0].x - 60, zwei[0].y - 4], ...zwei.map((b) => [b.x + 6, b.y - 6])];
+    // Der Wisch beginnt auf der schwebenden Rundenvorschau: Auch dort muss er zählen
+    const chip = await page.locator(".chips").boundingBox();
+    const pts = [[chip.x + chip.width / 2, chip.y + chip.height / 2], ...zwei.map((b) => [b.x + 6, b.y - 6])];
     await f.wisch(pts);
     await page.waitForTimeout(300);
     const rest = (await ernte(page)).bananen.filter((b) => zwei.some((z) => z.id === b.id));
     check(rest.length === 0, `ein Wisch holt ${zwei.length} Bananen`);
     check((await stand(page)) >= k0 + W.banane * zwei.length, `+${W.banane * zwei.length} gutgeschrieben`);
+    check(!(await page.isVisible(".chip-list")), "Wisch über die Rundenvorschau klappt sie nicht auf");
+    await page.locator(".chips").tap();
+    check(await page.waitForSelector(".chip-list", { state: "visible", timeout: 2000 }).then(() => true, () => false), "Tipp auf die Rundenvorschau klappt sie auf");
+    await page.locator(".chips").tap();
+    await page.waitForTimeout(300);
   }
 
   console.log("• Turm-Panel und Bank");

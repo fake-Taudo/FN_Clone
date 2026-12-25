@@ -29,6 +29,7 @@
     "test:soak": "node tools/ui/soak.mjs",
     "test:perf": "vitest run tests/perf.test.ts",
     "balance": "tsx tools/balance/run.ts",
+    "balance:arten": "tsx tools/balance/spielarten.ts",
     "test:fps": "node tools/ui/fps.mjs"
   },
   "devDependencies": {

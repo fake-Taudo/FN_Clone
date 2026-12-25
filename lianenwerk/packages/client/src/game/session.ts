@@ -146,7 +146,7 @@ export class GameSession implements SceneState {
   private obstacleTip: HTMLElement;
   private place: Placing | null = null;
   /** Finger auf dem Feld. `lx`/`ly`: letzter Punkt (Wischweg), `ernte`: hat Bananen geholt und wählt darum keinen Turm; `n`: so viele. */
-  private fieldDown: { id: number; x: number; y: number; t: number; moved?: boolean; lx?: number; ly?: number; ernte?: boolean; n?: number } | null = null;
+  private fieldDown: { id: number; x: number; y: number; t: number; moved?: boolean; lx?: number; ly?: number; ernte?: boolean; n?: number ; schwebt?: boolean } | null = null;
   // Bananenplantage (Teil 3): schon geholt, aber vom Zustandsbild noch nicht bestätigt (id → Zeit)
   geholt = new Map<number, number>();
   saeckeGeholt = new Map<number, number>();
@@ -1150,7 +1150,11 @@ export class GameSession implements SceneState {
   private sammelVorrang(e: PointerEvent): void {
     this.tippVerbraucht = false;
     if (this.place || !(e.target as Element).closest?.(".chips, .ranka-say, .pill, .toast")) return;
-    if (!this.sammelTipp(e.clientX, e.clientY)) return;
+    if (!this.sammelTipp(e.clientX, e.clientY)) {
+      // Ein Wisch darf auch auf einer schwebenden Anzeige beginnen; ein Tipp bedient sie wie immer
+      if (!this.aiming && !this.ov.modalOpen) this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), schwebt: true };
+      return;
+    }
     this.tippVerbraucht = true;
     e.stopPropagation();
   }
@@ -1168,12 +1172,17 @@ export class GameSession implements SceneState {
     return true;
   }
 
-  /** Wischen: alles auf dem Weg vom letzten zum neuen Punkt. */
+  /** Wischen: alles auf dem Weg vom letzten zum neuen Punkt. Ruckelt das Bild, fasst der Browser mehrere Bewegungen zu einem Ereignis zusammen; die Zwischenpunkte zählen mit. */
+  private wischWeg(fd: NonNullable<GameSession["fieldDown"]>, e: PointerEvent): void {
+    for (const p of e.getCoalescedEvents?.() ?? []) this.sammelWisch(fd, p.clientX, p.clientY);
+    this.sammelWisch(fd, e.clientX, e.clientY);
+  }
   private sammelWisch(fd: NonNullable<GameSession["fieldDown"]>, clientX: number, clientY: number): void {
     const s = this.snap;
     const [x0, y0] = this.renderer.toCells(fd.lx ?? fd.x, fd.ly ?? fd.y), [x1, y1] = this.renderer.toCells(clientX, clientY);
     fd.lx = clientX; fd.ly = clientY;
-    if (!s || this.ended || !s.pickups.length || this.pressUsed === fd.id) return;
+    // Offenes Ping-Menü sperrt das Wischen, die Ballon-Info nicht: Der Finger lag dann nur zufällig auf einem Ballon
+    if (!s || this.ended || !s.pickups.length || (this.pressUsed === fd.id && this.tipId === null)) return;
     const l = bananenAufWeg(s.pickups, x0, y0, x1, y1, this.mass(), this.uhr(), this.geholt, this.kreis);
     if (l.length) { fd.ernte = true; fd.n = (fd.n ?? 0) + l.length; if (fd.n > 1) this.ranka.gewischt(); this.hole(l); }
   }
@@ -1666,7 +1675,7 @@ export class GameSession implements SceneState {
     this.mouse.x = e.clientX; this.mouse.y = e.clientY;
     const fd = this.fieldDown;
     if (fd && fd.id === e.pointerId && Math.hypot(e.clientX - fd.x, e.clientY - fd.y) > 12) fd.moved = true;
-    if (fd && fd.id === e.pointerId && !this.place && !this.aiming) this.sammelWisch(fd, e.clientX, e.clientY);
+    if (fd && fd.id === e.pointerId && !this.place && !this.aiming) this.wischWeg(fd, e);
     // Eigenes Ziel: Die Marke folgt dem Finger nur, solange er auf dem Feld liegt
     if (this.aiming) { if (this.aiming.kind === "ability" || (fd && fd.id === e.pointerId)) this.moveAim(e.clientX, e.clientY); return; }
     const p = this.place;
@@ -1726,6 +1735,7 @@ export class GameSession implements SceneState {
     }
     if (d && d.id === e.pointerId) {
       this.fieldDown = null;
+      if (d.schwebt) { if (d.ernte) this.tippVerbraucht = true; return; }
       if (this.tipId !== null && !this.tipHover) { this.tipId = null; this.enemyTip.hide(); }
       if (this.aiming?.kind === "manuell") { this.moveAim(e.clientX, e.clientY); return; }
       if (d.ernte || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
