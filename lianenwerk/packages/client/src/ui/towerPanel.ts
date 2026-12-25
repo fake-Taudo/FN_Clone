@@ -9,7 +9,7 @@ import { turmFaehigkeit } from "@sim/helden";
 import { ertragProRunde, farmWerte } from "@sim/plantage";
 import { farmRows, rundErtrag } from "./farmInfo";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
-import { TEXTS, fill, meldung, tooltip } from "@sim/texts";
+import { TEXTS, fehler, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
 import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
 import { Blase, balken, blasenText, levelStern, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips } from "./komponenten";
@@ -268,7 +268,8 @@ export class TowerPanel {
 
     // Fuß: Verkaufswert und Verkaufen, Koop-Tasten
     const foot = h("div", { class: "tp-foot" });
-    if (mine) {
+    if (mine && this.mode.keinVerkauf) foot.append(h("span", { class: "tp-ohne", html: icon("schloss") + `<b>${TEXTS.ui.partie.keinVerkauf}</b>` }));
+    else if (mine) {
       const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C), sellArmed = armedKey === "sell";
       foot.append(h("span", { class: "tp-wert", html: icon("banane") + `<b>${fmtInt(v.sell)}</b>` }), button("tp-sell" + (sellArmed ? " armed" : ""), `<span>${sellArmed ? T.sicher : T.verkaufen}</span>`, () => {
         if (maxTier >= 4 && !(this.armed?.what === "sell" && this.armed.until > performance.now())) { this.arm("sell"); return; }
@@ -503,6 +504,7 @@ export class TowerPanel {
     const v = this.view;
     if (!v) return;
     if (!this.mine(v)) { this.act.toast(this.notYours(v)); return; }
+    if (this.mode.keinVerkauf) { this.act.toast(fehler("keinVerkauf")); return; }
     const maxTier = Math.max(v.levels.A, v.levels.B, v.levels.C);
     const armedHere = this.armed && this.armed.until > performance.now() && this.armed.what === "sell";
     if (maxTier >= 4 && !armedHere) { this.arm("sell"); this.act.toast(meldung("verkaufBestaetigen")); return; }

@@ -64,6 +64,9 @@ export function kerneForHull(c: Content, id: string, mods: readonly ModId[], mod
   return Math.max(1, Math.round(gpOwnHull(c, id) * modGpFactor(c, mods) * c.balance.kerneProGp * mode.kerneFaktor));
 }
 
+/** Faktor auf alle Einnahmen, die nicht vom Platzen kommen (Plantagen, Handel, Schrott …). */
+export const geldFaktor = (mode: ModeDef): number => mode.kerneFaktor * (mode.extraFaktor ?? 1);
+
 /** Hülle eines Typs auf einer Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
 export function hullHpOf(def: { kind: string; huelleHp: number }, mapDiff: MapDifficultyDef, elite = false): number {
   if (def.kind === "rostling") return def.huelleHp + (elite ? 1 : 0);

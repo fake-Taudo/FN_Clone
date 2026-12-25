@@ -17,6 +17,8 @@ import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
 import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
 import { stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
+import { partieKarte } from "./rueckwaerts";
+import { ENDLOS, freispielModus, partieModus, startBananen, turmErlaubt } from "./spielarten";
 import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } from "./towerAI";
 import { handelRundenende, standardZiel } from "./militaer";
@@ -81,6 +83,10 @@ export type Command =
   | { c: "debug"; p: string; op: "kerne" | "runde" | "boss"; n?: number }
   /** Tutorial (17.1, Schritt 9): Fähigkeit dieses Turms vorab freischalten. */
   | { c: "geschenk"; p: string; id: number }
+  /** Nach dem Sieg ohne letzte Runde weiterspielen. */
+  | { c: "freispiel"; p: string }
+  /** Sandkasten: n Ballons einer Art schicken, Runde n wählen oder das Feld leeren. */
+  | { c: "sandkasten"; p: string; op: "ballon" | "runde" | "leeren"; unit?: string; n?: number; mods?: ModId[] }
   /** Bananen einsammeln (Teil 3), auch mehrere beim Wischen. Ungültige Ids werden still übergangen. */
   | { c: "collectPickups"; p: string; ids: number[] }
   /** Geldsack der Bank antippen; id = Plantage. */
@@ -203,6 +209,10 @@ export type GameEvent =
 export interface GameOptions {
   mapId: string;
   modeId: string;
+  /** Spielart (data/spielarten.json); fehlt = Standard der Schwierigkeit. */
+  artId?: string;
+  /** Freispiel: Der Sieg ist schon da, es geht ohne Ende weiter (nur aus einem Spielstand). */
+  frei?: boolean;
   runSeed: number;
   players: PlayerInfo[];
   /** Koop: Kerne an den Verursacher (Standard) oder gleichmäßig geteilt (5.4). */
@@ -215,6 +225,9 @@ export interface GameOptions {
   tutorial?: boolean;
 }
 
+/** Sandkasten: höchstens so viele Ballons auf einen Schlag. */
+export const SAND_MENGE = 100;
+
 const GRID = 2; // Zellgröße des Raumrasters (2 × 2 Zellen)
 const GX0 = -2, GY0 = -2, GCOLS = 18, GROWS = 11;
 
@@ -226,7 +239,15 @@ export interface ZoneSpec {
 export class Game {
   readonly c: Content;
   readonly map: MapRuntime;
-  readonly mode: ModeDef;
+  /** Werte und Sonderregeln der Partie. Im Freispiel nach dem Sieg läuft sie ohne letzte Runde weiter. */
+  mode: ModeDef;
+  frei = false;
+  /** Sandkasten: Die laufende „Runde“ sind nur Ballons auf Knopfdruck, sie zählt nicht. */
+  private nurBallons = false;
+  /** Aplatzolypse: wird zwischen zwei Runden aufgerufen, solange kein Ballon der neuen Runde da ist (Zwischenstand sichern). */
+  onWechsel: (() => void) | null = null;
+  /** Halbe Bananen: noch nicht ausgezahlter Bruchteil. */
+  bananenRest = 0;
   readonly mapDiff: MapDifficultyDef;
   readonly runSeed: number;
   readonly players: PlayerState[];
@@ -285,18 +306,20 @@ export class Game {
 
   constructor(c: Content, o: GameOptions) {
     this.c = c;
-    const mapDef = c.map.get(o.mapId);
-    if (!mapDef) throw new Error("Unbekannte Karte " + o.mapId);
+    if (!c.map.has(o.mapId)) throw new Error("Unbekannte Karte " + o.mapId);
+    this.mode = partieModus(c, o.modeId, o.artId);
+    const mapDef = partieKarte(c, o.mapId, this.mode), sand = this.mode.sandkasten;
     this.map = new MapRuntime(mapDef);
-    this.mode = c.mode.get(o.modeId)!;
-    this.mapDiff = c.mapDifficulty.get(mapDef.schwierigkeit)!;
+    const diff = c.mapDifficulty.get(mapDef.schwierigkeit)!, zep = this.mode.zeppelinFaktor ?? 1;
+    this.mapDiff = zep === 1 ? diff : { ...diff, bossHpFaktor: diff.bossHpFaktor * zep };
+    if (o.frei) { this.frei = true; this.mode = freispielModus(this.mode); }
+    this.round = this.mode.startRunde ?? 1;
     this.runSeed = o.runSeed >>> 0;
-    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: this.mode.startKerne + Math.max(0, Math.floor(o.startBonus ?? 0)), verdient: 0, ausgegeben: 0, aktiv: true }));
+    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length, o.startBonus ?? 0), verdient: 0, ausgegeben: 0, aktiv: true }));
     this.beute = o.beute || "verursacher";
     this.debug = !!o.debug;
     this.tutorial = !!o.tutorial;
-    this.lives = this.mode.leben;
-    this.baseLives = this.mode.leben;
+    this.lives = this.baseLives = sand ? ENDLOS : this.mode.leben;
     this.rng = new Rng(hashSeed(mapDef.id, this.mode.id, this.runSeed, "kampf", 0));
   }
 
@@ -358,12 +381,14 @@ export class Game {
     if (!p) return fail("spieler", fehler("spieler"));
     // Einsammeln schlägt nie fehl: Zu spät oder doppelt getippt ist kein Fehler (Kapitel 5)
     if ((cmd.c === "collectPickups" || cmd.c === "collectBankSack") && (this.phase === "sieg" || this.phase === "niederlage")) return { ok: true };
+    if (cmd.c === "freispiel") return this.freispiel();
     if (this.phase === "sieg" || this.phase === "niederlage") return fail("ende", fehler("ende"));
     switch (cmd.c) {
       case "place": {
         const def = this.c.tower.get(cmd.tower);
         if (!def) return fail("turm", fehler("turmUnbekannt"));
         if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
+        if (!turmErlaubt(this.mode, def)) return fail("modus", fehler("turmModus"));
         if (def.maxProSpieler && anzahlVon(this, def.id, p.id) >= def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
         if (def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
@@ -440,10 +465,11 @@ export class Game {
         if (i < 0) return fail("turm", fehler("turmWeg"));
         const t = this.towers[i];
         if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
+        if (this.mode.keinVerkauf) return fail("modus", fehler("keinVerkauf"));
         const value = this.sellFor(t);
         if (t.def.held) p.heldXp = t.heldXp;
         this.entferne(t);
-        p.kerne += value;
+        if (!this.mode.sandkasten) p.kerne += value;
         this.stats.verkauft++;
         this.towersChanged();
         this.events.push({ k: "sell", tower: t.id, typ: t.def.id, x: t.x, y: t.y, kerne: value, owner: p.id });
@@ -507,6 +533,10 @@ export class Game {
         this.startRound();
         return { ok: true };
       }
+      case "sandkasten": {
+        if (!this.mode.sandkasten) return fail("modus", fehler("nichtErlaubt"));
+        return this.sandkasten(cmd);
+      }
       case "auto": {
         this.autoStart = !!cmd.on;
         this.autoStartT = this.autoStart && this.phase === "bau" && this.round > 1 ? this.c.balance.autoStartCountdown : 0;
@@ -523,6 +553,7 @@ export class Game {
       case "transfer": {
         const to = this.player(cmd.to);
         if (!to || to.id === p.id) return fail("empfaenger", fehler("empfaenger"));
+        if (this.mode.geteilt || this.mode.sandkasten) return fail("modus", fehler("keinSenden"));
         const n = Math.floor(Number(cmd.n));
         if (!Number.isFinite(n) || n <= 0) return fail("betrag", fehler("betrag"));
         if (n > p.kerne) return fail("kerne", fehler("kerneZuWenig"));
@@ -587,7 +618,46 @@ export class Game {
     }
   }
 
-  private spend(p: PlayerState, n: number): void { p.kerne -= n; p.ausgegeben += n; }
+  private spend(p: PlayerState, n: number): void { if (!this.mode.sandkasten) p.kerne -= n; p.ausgegeben += n; }
+
+  /** Nach dem Sieg ohne Ziel weiterspielen. Der Sieg bleibt gewonnen. */
+  private freispiel(): CommandResult {
+    if (this.phase !== "sieg") return fail("phase", fehler("nichtErlaubt"));
+    this.frei = true;
+    this.mode = freispielModus(this.mode);
+    this.naechsteRunde();
+    return { ok: true };
+  }
+
+  /** Sandkasten: Ballons auf Knopfdruck, Runde wählen, Feld leeren. */
+  private sandkasten(cmd: Extract<Command, { c: "sandkasten" }>): CommandResult {
+    if (cmd.op === "leeren") {
+      for (const e of this.enemies) { e.alive = false; this.enemyMap.delete(e.id); }
+      this.enemies.length = 0;
+      if (this.plan) this.spawnIdx = this.plan.spawns.length;
+      return { ok: true };
+    }
+    if (cmd.op === "runde") {
+      if (this.phase !== "bau") return fail("laeuft", fehler("rundeLaeuft"));
+      const n = Math.floor(Number(cmd.n));
+      if (!(n >= 1 && n <= this.mode.runden)) return fail("runde", fehler("nichtErlaubt"));
+      this.round = n;
+      return { ok: true };
+    }
+    const def = this.c.units.get(cmd.unit ?? ""), n = Math.max(1, Math.min(SAND_MENGE, Math.floor(Number(cmd.n ?? 1)) || 1));
+    if (!def) return fail("ballon", fehler("nichtErlaubt"));
+    const mods = def.kind === "rostling" ? (cmd.mods ?? []).filter((m, i, l) => this.c.modifiers.some((x) => x.id === m) && l.indexOf(m) === i).slice(0, 2) : [];
+    if (this.phase === "bau") {
+      this.nurBallons = true;
+      this.beginne({ round: this.round, budget: 0, duration: 0, spawns: [], preview: this.previewFor(this.round)! });
+    }
+    const plan = this.plan!, rest = plan.spawns.slice(this.spawnIdx), wege = spawnPaths(this.map.def), schritt = Math.max(0.12, 0.35 / def.tempo);
+    // Neue Ballons hängen sich an die wartenden an, damit sie nicht übereinander liegen
+    const ab = this.nurBallons && rest.length ? rest[rest.length - 1].t + schritt : this.roundTime;
+    for (let i = 0; i < n; i++) rest.push({ t: ab + i * schritt, unit: def.id, kind: def.kind, mods: mods.slice(), path: wege[(this.spawnIdx + rest.length) % wege.length] });
+    plan.spawns.splice(this.spawnIdx, plan.spawns.length, ...rest.sort((a, b) => a.t - b.t));
+    return { ok: true };
+  }
 
   /** Beiträge eines Spielers für die Koop-Statistik (16.3). */
   contrib(id: string): { geholfen: number; gesendet: number; erhalten: number } {
@@ -630,8 +700,16 @@ export class Game {
     return { ok: true };
   }
 
+  /** Bananen fürs Platzen; mit halben Bananen sammeln sich die Bruchteile. */
+  payPlatzen(owner: string, n: number, tower: Tower | null): void {
+    const f = this.mode.platzFaktor ?? 1;
+    if (f !== 1) { this.bananenRest += n * f; n = Math.floor(this.bananenRest); this.bananenRest -= n; }
+    if (n > 0) this.pay(owner, n, tower);
+  }
+
   /** Zahlt Kerne aus: an den Verursacher oder gleichmäßig geteilt (Koop-Option). */
   pay(owner: string, n: number, tower: Tower | null): void {
+    if (this.mode.sandkasten) return;
     if (tower) tower.counters.kerne += n;
     if (this.beute === "geteilt" && this.players.length > 1) {
       const each = Math.floor(n / this.players.length);
@@ -656,6 +734,7 @@ export class Game {
 
   /** Einnahme eines Spielers; läuft ein Kredit, geht die Hälfte an die Bank zurück. */
   einnahme(p: PlayerState, n: number): void {
+    if (this.mode.sandkasten) return;
     p.verdient += n;
     if (p.schulden) {
       const ab = Math.min(p.schulden, Math.ceil(n / 2));
@@ -685,13 +764,18 @@ export class Game {
 
   private startRound(): void {
     dorfRundenstart(this);
-    this.plan = generateRound(this.c, this.waveCtx(), this.round);
+    this.nurBallons = false;
+    this.beginne(generateRound(this.c, this.waveCtx(), this.round));
+    this.events.push({ k: "roundStart", round: this.round });
+  }
+
+  private beginne(plan: RoundPlan): void {
+    this.plan = plan;
     this.spawnIdx = 0;
     this.roundTime = 0;
     this.phase = "kampf";
     this.autoStartT = 0;
     this.rng = new Rng(hashSeed(this.map.def.id, this.mode.id, this.runSeed, "kampf", this.round));
-    this.events.push({ k: "roundStart", round: this.round });
   }
 
   /** Plant eine Wirkung in `delay` Sekunden Spielzeit. */
@@ -853,7 +937,7 @@ export class Game {
     if (e.def.kind === "boss") dmg = Math.min(dmg, this.c.balance.durchbruchMax.boss);
     if (e.def.kind === "waechter") dmg = Math.min(dmg, this.c.balance.durchbruchMax.waechter);
     dmg = verlust(this, e, dmg);
-    this.lives -= dmg;
+    if (!this.mode.sandkasten) this.lives -= dmg;
     this.stats.durchbrueche += dmg;
     if (dmg > 0) addLeak(this.stats, this.round, e.def.id, dmg, e.camo || e.hidden, e.flying);
     e.alive = false;
@@ -870,30 +954,56 @@ export class Game {
   private checkRoundEnd(): void {
     if (this.phase !== "kampf") return;
     if (this.spawnIdx < this.plan!.spawns.length) return;
+    const letzte = this.round >= this.mode.runden;
+    if (this.mode.ohnePause && !letzte) { this.wechsleRunde(); return; }
     if (this.enemies.length > 0) return;
     // liegende Flächen (außer Minen) verschwinden
     for (const z of this.zones) if (!z.mine) z.alive = false;
     haufenRundenende(this);
     this.scheduled.length = 0;
-    farmsRoundEnd(this, this.round >= this.mode.runden);
-    handelRundenende(this);
-    dorfRundenende(this);
-    schrottRundenende(this);
-    for (const t of this.towers) t.geblasen.clear();
-    heldenRundenende(this, this.round);
-    this.stats.lebenProRunde.push(this.lives);
-    this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
-    this.events.push({ k: "roundEnd", round: this.round });
-    if (this.round >= this.mode.runden) {
+    if (this.nurBallons) { this.pause(); return; }
+    this.rundeGeschafft(letzte);
+    if (letzte && !this.mode.sandkasten) {
       this.phase = "sieg";
       this.events.push({ k: "sieg" });
       return;
     }
-    this.round++;
+    this.naechsteRunde();
+  }
+
+  /** Einnahmen, Helden-XP und Statistik am Ende einer Runde. */
+  private rundeGeschafft(letzte: boolean): void {
+    farmsRoundEnd(this, letzte);
+    handelRundenende(this);
+    dorfRundenende(this);
+    schrottRundenende(this);
+    for (const t of this.towers) t.geblasen.clear();
+    if (!this.mode.sandkasten) heldenRundenende(this, this.round);
+    this.stats.lebenProRunde.push(this.lives);
+    this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
+    this.events.push({ k: "roundEnd", round: this.round });
+  }
+
+  private naechsteRunde(): void {
+    if (this.round < this.mode.runden) this.round++;
+    this.pause();
+    if (this.autoStart) this.autoStartT = this.c.balance.autoStartCountdown;
+  }
+
+  /** Zurück in die Bauphase. */
+  private pause(): void {
     this.phase = "bau";
     this.plan = null;
     calmMapFx(this);
-    if (this.autoStart) this.autoStartT = this.c.balance.autoStartCountdown;
+  }
+
+  /** Aplatzolypse: Alle Ballons der Runde sind unterwegs, die nächste beginnt sofort. Was noch fliegt, bleibt auf dem Feld. */
+  private wechsleRunde(): void {
+    this.rundeGeschafft(false);
+    this.round++;
+    this.phase = "bau";
+    this.onWechsel?.();
+    this.startRound();
   }
 
   // ---------------- Geschosse und Zonen ----------------

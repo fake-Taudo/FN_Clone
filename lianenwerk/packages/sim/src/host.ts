@@ -1,7 +1,7 @@
 // Zeitsteuerung: fester Zeitschritt mit Akkumulator (3.2). Wird im Worker und auf dem Server benutzt.
 import type { Content } from "./content";
 import { DT, Game, type Command, type CommandResult, type GameOptions } from "./game";
-import { restoreGame, type SaveState } from "./save";
+import { captureState, restoreGame, type SaveState } from "./save";
 import { makeSnapshot, type SnapPuffer, type Snapshot } from "./snapshot";
 
 export const MAX_TICKS_PER_STEP = 6;
@@ -25,7 +25,13 @@ export class SimHost {
   /** Mit Spielstand: die Partie geht in dessen Bauphase weiter (16.2). */
   constructor(c: Content, o: GameOptions, save?: SaveState | null) {
     this.game = save ? restoreGame(c, save, { debug: o.debug }) : new Game(c, o);
+    if (this.game.mode.ohnePause) this.game.onWechsel = () => { this.wechsel = captureState(this.game); };
   }
+
+  /** Aplatzolypse kennt keine Bauphase: Hier liegt der Stand vom Beginn der laufenden Runde. */
+  private wechsel: SaveState | null = null;
+  /** Spielstand der Bauphase (in der Aplatzolypse: vom letzten Rundenwechsel), sonst null. */
+  stand(): SaveState | null { return captureState(this.game) ?? (this.game.phase === "kampf" ? this.wechsel : null); }
 
   command(cmd: Command): CommandResult { return this.game.command(cmd); }
 

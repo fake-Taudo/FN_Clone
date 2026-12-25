@@ -14,6 +14,8 @@ import { bildAdresse } from "../kunst/stil";
 import { mapPreview } from "../render/preview";
 import { profile, settings, store } from "../store/app";
 import { listSaves, type SaveFile } from "../store/saves";
+import { artName, partieModus } from "@sim/spielarten";
+import { geldChip } from "../ui/kartenteile";
 import { masterTitle } from "@sim/progression";
 import { settingsView, toggleFullscreen } from "./settingsView";
 import { APP_VERSION } from "../appInfo";
@@ -44,7 +46,7 @@ const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric"
 /** „Regenwald-Terrassen · Schwer · Runde 12 · 16.12., 14:30“ */
 export function saveLabel(c: Content, f: SaveFile): string {
   const map = c.map.get(f.karte)?.name || f.karte;
-  const mode = c.mode.get(f.modus)?.name || f.modus;
+  const mode = artName(c, f.modus, f.art);
   return `${map} · ${mode} · Runde ${f.runde} · ${DATE.format(new Date(f.datum))}`;
 }
 
@@ -136,8 +138,8 @@ export class MainMenu {
     const klein = (cls: string, bild: KnopfName, wort: string, on: () => void) => button("mm-klein " + cls, `${knopfBild(bild)}<span class="sr-only">${wort}</span>`, on, wort);
     const play = rund("mm-play", "spielen", T.spielen, () => this.act.play(), profile.freiNeu ? T.neuFrei : "");
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
-      rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked("turm", t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
-      rund("mm-kapsel mm-helden", "helden", T.helden, () => this.act.helden(), c.helden.some((d) => profile.isNew("held", d.id)) ? T.heldNeu : ""),
+      rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked(t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
+      rund("mm-kapsel mm-helden", "helden", T.helden, () => this.act.helden(), profile.heldBezahlbar ? T.heldNeu : ""),
       play,
       rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), "", T.zusammenAria),
       rund("mm-kapsel mm-buch", "werkbuch", T.buch, () => this.act.book(), profile.buchNeu ? T.neuImBuch : ""),
@@ -149,6 +151,7 @@ export class MainMenu {
       this.ranka.el,
       h("div", { class: "mm-oben" },
         levelGruppe("mm-profile", () => this.act.profile()),
+        this.geldTaste(),
         h("div", { class: "mm-seite" },
           klein("mm-einst", "einstellungen", T.einstellungen, () => this.openSettings()),
           klein("mm-profil", "profil", T.profil, () => this.act.profile()),
@@ -187,6 +190,13 @@ export class MainMenu {
     setTimeout(() => { if (!this.neuigkeiten()) play.focus({ preventScroll: true }); }, 0);
   }
 
+  /** Affengeld unter dem Level; Antippen führt zu den Helden. */
+  private geldTaste(): HTMLButtonElement {
+    const n = profile.value.affengeld, b = button("mm-geld", "", () => this.act.helden(), fill(T.geld, { n: fmtInt(n) }));
+    b.append(geldChip(n));
+    return b;
+  }
+
   /** Abzeichen an der Truhe, solange heute ein Geschenk wartet. */
   private truheZeichen(): void {
     const da = profile.geschenkBereit();
@@ -204,7 +214,7 @@ export class MainMenu {
   private fortsetzen(f: SaveFile): HTMLButtonElement {
     const tage = Math.floor((Date.now() - Date.parse(f.datum)) / 864e5);
     const los = () => this.act.resume(f);
-    const b = button("mm-resume", `<span class="mm-bild"><img alt=""></span><span class="mm-schild"><b class="mm-wort">${T.fortsetzen}</b><small class="mm-runde">${fill(T.runde, { n: f.runde, von: this.c.mode.get(f.modus)?.runden ?? "?" })}</small></span>`, () => {
+    const b = button("mm-resume", `<span class="mm-bild"><img alt=""></span><span class="mm-schild"><b class="mm-wort">${T.fortsetzen}</b><small class="mm-runde">${fill(f.frei ? T.freispiel : T.runde, { n: f.runde, von: partieModus(this.c, f.modus, f.art)?.runden ?? "?" })}</small></span>`, () => {
       if (!(tage > ALT_TAGE)) { los(); return; }
       this.el.append(fenster({ titel: T.altTitel, inhalt: [fill(T.altText, { tage, stand: saveLabel(this.c, f) })], tasten: [{ text: T.altWeiter, icon: "fortsetzen", art: "primary", on: los }, { text: T.altZurueck, icon: "zurueck" }], zu: () => b.focus() }).el);
     }, `${T.fortsetzen}: ${saveLabel(this.c, f)}`);

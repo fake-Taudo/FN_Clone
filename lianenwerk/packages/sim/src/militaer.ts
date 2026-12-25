@@ -1,4 +1,5 @@
 // Militär: fest eingestellter Zielpunkt (Mörser, Pfeilschussschütze), Handelsschiffe, Nachschub und Harpunen.
+import { geldFaktor } from "./balance";
 import { strike } from "./combat";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
@@ -73,9 +74,9 @@ export function handelRundenende(g: Game): void {
   };
   for (const t of flotte) {
     const w = t.stats.spezial.get("handel")!, mehr = Math.min(zahl(w.hoechstens, 20), flotte.filter((o) => o !== t && o.owner === t.owner).length);
-    const n = Math.round((zahl(w.geld, 100) + zahl(w.jeWeiteres, 0) * mehr) * bonus(t.owner) * g.mode.kerneFaktor);
+    const n = Math.round((zahl(w.geld, 100) + zahl(w.jeWeiteres, 0) * mehr) * bonus(t.owner) * geldFaktor(g.mode));
     g.pay(t.owner, n, t);
-    g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
+    if (n) g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
   }
 }
 
@@ -83,10 +84,10 @@ export function handelRundenende(g: Game): void {
 export function nachschub(g: Game, t: Tower, w: W): void {
   // Dschungelbeute: mehr für jede Bananenplantage in der Nähe
   const farmen = w.jePlantage ? g.towers.filter((o) => o.farm && o.owner === t.owner && Math.hypot(o.x - t.x, o.y - t.y) <= zahl(w.umkreis, 6)).length : 0;
-  const n = Math.round((zahl(w.geld, 0) + zahl(w.jePlantage, 0) * farmen) * g.mode.kerneFaktor), leben = zahl(w.leben, 0);
+  const n = Math.round((zahl(w.geld, 0) + zahl(w.jePlantage, 0) * farmen) * geldFaktor(g.mode)), leben = zahl(w.leben, 0);
   if (n) g.pay(t.owner, n, t);
   if (leben) g.heal(leben);
-  if (w.ohneKiste) { g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n }); return; }
+  if (w.ohneKiste) { if (n) g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n }); return; }
   g.events.push({ k: "kiste", tower: t.id, x: t.flug?.x ?? t.x, y: t.flug?.y ?? t.y, n, leben });
 }
 
@@ -104,7 +105,7 @@ export function harpune(g: Game, t: Tower, w: W): void {
       if (!z?.alive || !tt || g.phase !== "kampf") return;
       const boss = z.def.kind === "boss";
       strike(g, z, zahl(w.schaden, 2000), "wucht", srcFor(tt), { alles: true, noStatus: true, area: true, cap: boss ? Math.max(1, Math.floor(z.hpMax * zahl(w.boss, 0.08))) : undefined });
-      if (w.geld && z.isBossLike) { const n = Math.round(Number(w.geld) * g.mode.kerneFaktor); g.pay(tt.owner, n, tt); g.events.push({ k: "geld", tower: tt.id, x: z.x, y: z.y, n }); }
+      if (w.geld && z.isBossLike) { const n = Math.round(Number(w.geld) * geldFaktor(g.mode)); g.pay(tt.owner, n, tt); if (n) g.events.push({ k: "geld", tower: tt.id, x: z.x, y: z.y, n }); }
     });
   });
 }

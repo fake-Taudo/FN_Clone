@@ -2,9 +2,9 @@
 // gelben Pfeilen, durch Wischen oder mit den Pfeiltasten. Höhere Stufen gehen nach Siegen auf 3, 5 und 10 verschiedenen
 // Karten auf; danach schaltet ein Tipp jede Karte einzeln frei.
 import type { Content } from "@sim/content";
-import { KARTENSTUFEN, SPIELARTEN, kartenRahmen, kartenStand, siegeKarten, siegeNoetig, type MedaillenStufe } from "@sim/spielarten";
+import { KARTENSTUFEN, MAKELLOS, SPIELARTEN, kartenRahmen, kartenStand, siegeKarten, siegeNoetig, type MedaillenStufe } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
-import type { MapDef, ModeDef } from "@sim/types";
+import type { MapDef } from "@sim/types";
 import { audio } from "../audio";
 import { TASTENBILD } from "../kunst/modusbilder";
 import { bildAdresse } from "../kunst/stil";
@@ -13,13 +13,11 @@ import { mapPreview } from "../render/preview";
 import { profile, store } from "../store/app";
 import { listSaves } from "../store/saves";
 import { button, h, neuStarten } from "../ui/dom";
-import { DorfHinten, ecktaste, img, linksUnten, medailleArt, platz, schloss, stand, stufenBild } from "../ui/kartenteile";
-import { badge, wischen, type MedailleArt } from "../ui/komponenten";
+import { DorfHinten, ecktaste, img, linksUnten, medailleArt, medailleSchwarz, platz, schloss, stand, stufenBild } from "../ui/kartenteile";
+import { badge, wischen } from "../ui/komponenten";
 
 const T = TEXTS.ui.karten;
 export const DIFF_CLASS: Record<MapDef["schwierigkeit"], string> = { anfaenger: "d1", mittel: "d2", fortgeschritten: "d3", experte: "d4" };
-/** Einfache Medaille je Schwierigkeit (Profil, Endbildschirm). */
-export const MEDAILLE: Record<ModeDef["id"], MedailleArt> = { leicht: "bronze", mittel: "silber", schwer: "gold" };
 const JE_SEITE = 6;
 /** Die vier Plätze unter dem Kartenbild: groß die Hauptmedaille, darunter klein die übrigen dieser Stufe. */
 const PLAETZE: { haupt: string; stufen: MedaillenStufe[] }[] = [
@@ -80,8 +78,6 @@ export class MapSelect {
     this.baueSeiten();
     this.zeige(Math.max(0, this.seiten.findIndex((s) => s.karten.some((m) => m.id === focusMap))), 0);
     if (focusMap) this.gitter.querySelector<HTMLElement>(`[data-karte="${focusMap}"]`)?.focus({ preventScroll: true });
-    profile.markGezeigt("karte");
-    profile.markGezeigt("modus");
   }
 
   private baueSeiten(): void {
@@ -132,7 +128,7 @@ export class MapSelect {
     const p = profile.value, gewonnen = p.siegel[m.id] ?? [], st = profile.unlockAll ? "offen" : kartenStand(m, p.siegel, p.kartenFrei), da = siegeKarten(p.siegel), noch = siegeNoetig(m.schwierigkeit) - da;
     const hinweis = st === "bereit" ? T.tippen : noch === 1 ? T.nochSieg : fill(T.nochSiege, { n: noch });
     const worte = SPIELARTEN.filter((a) => gewonnen.includes(a.id)).map((a) => `${this.c.mode.get(a.stufe)?.name} ${a.name}`).join(", ");
-    const b = button(`ms-card kk rahmen-${st === "offen" ? kartenRahmen(gewonnen) : "holz"} ${st === "zu" ? "locked" : st}`, "", () => {
+    const b = button(`ms-card kk rahmen-${st === "offen" ? kartenRahmen(gewonnen, p.makellos.includes(m.id)) : "holz"} ${st === "zu" ? "locked" : st}`, "", () => {
       if (st === "offen") { this.weg.karte(m.id); return; }
       if (st === "bereit") { this.freischalten(b, m); return; }
       neuStarten(b, "schuettel");
@@ -145,7 +141,7 @@ export class MapSelect {
       b.append(h("span", { class: "kk-medaillen", attrs: { "aria-hidden": "true" } }, ...PLAETZE.map((pl) => {
         const klein = SPIELARTEN.filter((a) => a.medaille && pl.stufen.includes(a.medaille) && a.id !== pl.haupt);
         return h("span", {}, h("img", { class: "gross", attrs: { src: gewonnen.includes(pl.haupt) ? medailleArt(pl.haupt) : platz(), alt: "" } }),
-          h("span", { class: "klein" }, ...klein.map((a) => (gewonnen.includes(a.id) ? h("img", { attrs: { src: medailleArt(a.id), alt: "" } }) : h("i")))));
+          h("span", { class: "klein" }, ...klein.map((a) => (gewonnen.includes(a.id) ? h("img", { attrs: { src: a.id === MAKELLOS && p.makellos.includes(m.id) ? medailleSchwarz() : medailleArt(a.id), alt: "" } }) : h("i")))));
       })));
       if (gespeichert) b.append(h("img", { class: "kk-stand", attrs: { src: stand(), alt: "" } }));
       if (!gewonnen.length && p.kartenFrei.includes(m.id)) b.append(h("span", { class: "kk-neu", text: T.neu }));

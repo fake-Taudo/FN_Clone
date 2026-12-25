@@ -4,6 +4,7 @@ import type { Content } from "@sim/content";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { addXp, matchXp } from "@sim/progression";
 import type { MatchReport } from "@sim/report";
+import { neuOffen } from "@sim/spielarten";
 import { newStats } from "@sim/stats";
 import type { PlayerShape } from "@sim/net/protocol";
 import { ResultsView, type ResultEnd } from "./results";
@@ -23,7 +24,7 @@ function bericht(c: Content, modus: string, end: ResultEnd, spieler: number): Ma
   s.bossZeiten = end === "sieg" ? [{ unit: "W1", runde: 20, sek: 14 }, { unit: "B1", runde: 40, sek: 38 }] : [];
   const pl = Array.from({ length: spieler }, (_, i) => ({ id: "p" + i, name: NAMEN[i], farbe: FARBEN[i], kerne: 210, verdient: 6480 - i * 900, ausgegeben: 6270 - i * 900 }));
   return {
-    mapId: "M04", modus, ergebnis: end === "sieg" ? "sieg" : "niederlage", runde, runden: m.runden, geschafft: end === "sieg" ? runde : runde - 1, leben: end === "sieg" ? 186 : 0, startLeben: 200, spielzeit: 1510, spieler: pl, stats: s,
+    mapId: "M04", modus, art: modus, startRunde: m.startRunde ?? 1, ergebnis: end === "sieg" ? "sieg" : "niederlage", runde, runden: m.runden, geschafft: end === "sieg" ? runde : runde - 1, leben: end === "sieg" ? 186 : 0, startLeben: 200, spielzeit: 1510, spieler: pl, stats: s,
     tuerme: typen.map((typ, i) => ({ id: i + 1, typ, owner: pl[i % spieler].id, placer: pl[i % spieler].id, schaden: 5200 - i * 620, huellen: 1300 - i * 150, kerne: 900, stufen: i === 0 ? [3, 0, 1] : [1, i % 3, 0], verkauft: i === 5 })),
   };
 }
@@ -34,10 +35,10 @@ export function showEndKatalog(parent: HTMLElement, c: Content, art: string): vo
   const rep = bericht(c, modus, end, spieler), map = c.map.get(rep.mapId)!;
   const xp = matchXp(PROGRESSION, { runden: rep.geschafft, sieg: end === "sieg", modus: modus as "leicht", kartenSchwierigkeit: map.schwierigkeit, spieler });
   const start = art === "sieg-klein" ? { level: 14, xp: 200, meister: 0 } : { level: 2, xp: 90, meister: 0 };
-  const reward = { xp, stufen: addXp(PROGRESSION, loadUnlocks(), start, xp.gesamt), neuesSiegel: art !== "sieg-klein" };
+  const reward = { xp, stufen: addXp(PROGRESSION, loadUnlocks(), start, xp.gesamt), neuesSiegel: art !== "sieg-klein", affengeld: end === "sieg" ? 75 : 0, neueArten: end === "sieg" && art !== "sieg-klein" ? neuOffen(modus, []) : [], neueStufe: art === "sieg" ? ("mittel" as const) : null };
   const neu = () => { view.dispose(); showEndKatalog(parent, c, art); };
   const view = new ResultsView(c, {
-    report: rep, end, reward, mapName: map.name, modeName: c.mode.get(modus)!.name, playTime: 1320, enemyIcon: () => "", restart: neu, maps: neu, home: neu,
+    report: rep, end, reward, mapName: map.name, modeName: c.mode.get(modus)!.name, playTime: 1320, enemyIcon: () => "", restart: neu, maps: neu, home: neu, ...(spieler > 1 ? {} : end === "sieg" ? { freispiel: neu } : end === "niederlage" ? { wiederholen: neu } : {}),
     coop: spieler > 1 ? { me: "p0", host: true, look: (id) => { const i = Number(id.slice(1)); return { name: NAMEN[i], farbe: FARBEN[i], form: FORMEN[i] }; }, lobby: neu } : null,
   });
   parent.append(view.el);

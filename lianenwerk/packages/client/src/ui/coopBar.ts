@@ -48,7 +48,8 @@ export class CoopBar {
   reduceMotion = false;
   private onDoc = (e: PointerEvent) => { if (this.pop && !this.pop.contains(e.target as Node) && !(e.target as HTMLElement).closest(".cb-btn, .pl-item")) this.closePop(); };
 
-  constructor(private me: string, private act: CoopBarActions) {
+  /** @param kannSenden In „Luftablassen“ und im Sandkasten gibt es nichts zu verschicken: Die Mitspieler sind dann nur Anzeigen. */
+  constructor(private me: string, private act: CoopBarActions, private kannSenden = true) {
     this.list = h("div", { class: "cb-list", attrs: { role: "group", "aria-label": "Mitspieler" } });
     this.chatBtn = button("cb-btn", icon("chat") + "<span>Chat</span>", () => this.toggle("chat"), "Schnell-Chat und Emotes");
     this.logEl = h("div", { class: "cb-log", attrs: { "aria-live": "polite" } });
@@ -89,12 +90,13 @@ export class CoopBar {
     const state = h("span", { class: "pl-state" });
     const bubble = h("div", { class: "pl-bubble", attrs: { hidden: "" } });
     const ich = p.id === this.me;
-    const el = h(ich ? "div" : "button", { class: "pl-item" + (ich ? " me" : ""), title: ich ? p.name : `${p.name}: ${TEXTS.ui.koop.senden}`, attrs: ich ? { role: "group" } : { type: "button" }, style: { "--pc": look.farbe } as Record<string, string> },
+    const fest = ich || !this.kannSenden;
+    const el = h(fest ? "div" : "button", { class: "pl-item" + (ich ? " me" : ""), title: fest ? p.name : `${p.name}: ${TEXTS.ui.koop.senden}`, attrs: fest ? { role: "group" } : { type: "button" }, style: { "--pc": look.farbe } as Record<string, string> },
       h("span", { class: "pl-av", html: shapeSvg(look.form, look.farbe) }),
       h("span", { class: "pl-main" }, h("span", { class: "pl-name", text: p.name }, p.id === this.me ? h("span", { class: "sr-only", text: " (du)" }) : null), h("span", { class: "pl-sub" }, h("span", { class: "pl-k", html: icon("banane") }), kerne, ping)),
-      ich ? null : h("span", { class: "pl-geben", html: icon("senden"), attrs: { "aria-hidden": "true" } }),
+      fest ? null : h("span", { class: "pl-geben", html: icon("senden"), attrs: { "aria-hidden": "true" } }),
       state, bubble);
-    if (!ich) el.addEventListener("click", () => this.schicken(p.id));
+    if (!fest) el.addEventListener("click", () => this.schicken(p.id));
     return { el, kerne, ping, state, bubble, key: "", bubbleTimer: 0 };
   }
 

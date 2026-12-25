@@ -266,7 +266,7 @@ export function verlust(g: Game, e: Enemy, dmg: number): number {
   for (const t of g.towers) {
     const w = t.s.spezial.get("lagetempo"), s = t.s.spezial.get("schonung");
     if (s) { if (t.schonT > 0 && e.def.kind === "rostling") schont = true; else if (t.schonCd <= 0) { t.schonT = zahl(s.dauer, 5); t.schonCd = zahl(s.sperre, 20); if (e.def.kind === "rostling") schont = true; } }
-    if (w?.panikRate && t.panikT <= 0) { t.panikT = zahl(w.panikDauer, 6); if (w.panikGeld) g.pay(t.owner, Number(w.panikGeld), t); }
+    if (w?.panikRate && t.panikT <= 0) { t.panikT = zahl(w.panikDauer, 6); if (w.panikGeld) g.pay(t.owner, Math.round(Number(w.panikGeld) * (g.mode.extraFaktor ?? 1)), t); }
   }
   return schont ? Math.min(1, dmg) : dmg;
 }

@@ -22,7 +22,8 @@ const FREMD = [
   "wizard monkey", "zauberaffe", "super monkey", "superaffe", "ninja monkey", "ninja", "druid monkey", "druidenaffe",
   // „Bananenplantage“ (T28) ist seit Teil 3 erlaubt: Der Auftrag gibt den Namen vor (DECISIONS.md)
   "banana farm", "bananenfarm", "spike factory", "stachelfabrik", "monkey village", "affendorf",
-  "engineer monkey", "ingenieuraffe", "beast handler", "monkey money", "affengeld", "monkey knowledge", "affenwissen",
+  // „Affengeld“ steht hier nicht: Den Namen hat der Auftraggeber für die Spielarten selbst gewählt (DECISIONS.md)
+  "engineer monkey", "ingenieuraffe", "beast handler", "monkey money", "monkey knowledge", "affenwissen",
   "monkey meadow", "affenwiese", "peashooter", "erbsenkanone", "erbsenschütze", "wall-nut", "walnuss wall",
   // Figuren anderer Spiele
   "quincy", "gwendolin", "striker jones", "obyn", "ezili", "pat fusty", "adora", "sauda", "geraldo", "corvus", "rosalia",

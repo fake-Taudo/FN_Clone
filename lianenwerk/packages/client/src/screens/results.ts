@@ -5,18 +5,19 @@ import type { Content } from "@sim/content";
 import type { MatchReport } from "@sim/report";
 import { masterTitle, nextUnlock, xpForLevel, xpPerMaster, type LevelState, type Unlock } from "@sim/progression";
 import type { PlayerShape } from "@sim/net/protocol";
+import { spielart } from "@sim/spielarten";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { profile } from "../store/app";
 import type { MatchReward } from "../store/profile";
 import { shapeSvg } from "../ui/coopBar";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { badge, balken, blattband, levelBluete, medaille } from "../ui/komponenten";
+import { geld, img, medailleSchwarz, medailleVon } from "../ui/kartenteile";
+import { badge, balken, blattband, levelBluete } from "../ui/komponenten";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
 import { towerIconUrl } from "../ui/sprites";
 import { besserTipp, lieblingsTurm } from "../game/matchFacts";
-import { MEDAILLE } from "./mapSelect";
 import { fmtDuration, unlockLabel } from "./profileScreen";
 import { StatistikView, calm } from "./statistik";
 
@@ -34,7 +35,11 @@ export interface ResultsOptions {
   playTime: number;
   enemyIcon(id: string): string;
   restart(): void;
-  /** Zur Kartenwahl; mit Ziel erst ins Werkbuch (Turm) oder gleich zur neuen Karte. */
+  /** Nach dem Sieg ohne letzte Runde weiterspielen. */
+  freispiel?(): void;
+  /** Nach der Niederlage zurück zum Anfang der verlorenen Runde. */
+  wiederholen?(): void;
+  /** Zur Kartenwahl; mit Ziel erst ins Werkbuch (Turm). */
   maps(ziel?: Unlock): void;
   home(): void;
   /** Koop (12.1 Nr. 6, 16.3): Beiträge je Spieler; Knöpfe Nochmal (Host), Lobby, Hauptmenü. */
@@ -42,6 +47,8 @@ export interface ResultsOptions {
 }
 
 const T = TEXTS.ui.ergebnis;
+/** „17 / 40“; im Freispiel gibt es keine letzte Runde. */
+export const rundeVon = (r: MatchReport, runde: number): string => (r.frei ? String(runde) : `${runde} / ${r.runden}`);
 const SIEG_SPRUCH: Record<string, SpruchKey> = { leicht: "siegLeicht", mittel: "siegMittel", schwer: "siegSchwer" };
 
 export class ResultsView {
@@ -74,7 +81,7 @@ export class ResultsView {
   constructor(private c: Content, private o: ResultsOptions) {
     const r = o.report, sieg = o.end === "sieg", co = o.coop;
     const runde = sieg ? r.runden : r.runde;
-    const titel = T.titel[o.end];
+    const titel = r.frei ? T.titel.freispiel : T.titel[o.end];
     const vorher = o.reward.stufen.vorher;
     this.bluete = levelBluete(vorher.level, "es-bluete");
     const bar = balken(0, " ", "es-balken");
@@ -83,8 +90,8 @@ export class ResultsView {
 
     const kopf = h("header", { class: "rs-title es-kopf" }, blattband(titel, sieg ? "gold" : "grau"),
       h("p", { class: "es-ort", text: fill(T.ort, { karte: o.mapName, modus: o.modeName }) }),
-      sieg ? null : h("p", { class: "es-runde", text: fill(T.erreicht, { n: runde, max: r.runden }) }));
-    const text = o.end === "aufgegeben" ? TEXTS.ranka.aufgegeben : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
+      sieg ? null : h("p", { class: "es-runde", text: fill(r.frei ? T.erreichtFrei : T.erreicht, { n: runde, max: r.runden }) }));
+    const text = o.end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
     const ranka = h("div", { class: "es-ranka" }, h("div", { class: "es-ranka-bild", html: rankaSvg(sieg ? "jubel" : "trost") }), h("p", { class: "rs-bubble", text }));
 
     const strahlen = h("div", { class: "es-strahlen", attrs: { "aria-hidden": "true" } });
@@ -93,7 +100,7 @@ export class ResultsView {
       sieg ? strahlen : null,
       h("div", { class: "rs-scroll es-scroll" }, h("div", { class: "es" + (co ? " koop" : "") }, kopf, ranka, this.mitte(runde), this.lohn(), co ? this.team() : null)),
       sieg ? cv : null, this.skipBtn, this.tasten(sieg), h("p", { class: "rs-status sr-only", attrs: { role: "status" }, text: [
-        titel, `${o.mapName}, ${o.modeName}.`, fill(T.erreichtAria, { n: runde, max: r.runden }), fill(T.xpAria, { xp: fmtInt(o.reward.xp.gesamt) })].join(" ") }));
+        titel, `${o.mapName}, ${o.modeName}.`, fill(r.frei ? T.erreichtFreiAria : T.erreichtAria, { n: runde, max: r.runden }), fill(T.xpAria, { xp: fmtInt(o.reward.xp.gesamt) }), o.reward.affengeld ? fill(T.affengeldAria, { n: fmtInt(o.reward.affengeld) }) : ""].join(" ") }));
     this.male(vorher, vorher.xp);
     this.el.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -118,17 +125,17 @@ export class ResultsView {
     const chip = (bild: HTMLElement, wort: string, wert: string, cls = "") => h("li", { class: "es-chip " + cls }, bild, h("small", { text: wort }), h("b", { text: wert }));
     const ic = (n: string) => h("span", { class: "es-chip-ic", html: icon(n) });
     const chips = h("ul", { class: "es-chips" },
-      chip(ic("runde"), C.runde, `${runde} / ${r.runden}`),
+      chip(ic("runde"), C.runde, rundeVon(r, runde)),
       chip(ic("herz"), C.leben, `${fmtInt(r.leben)} / ${fmtInt(r.startLeben)}`),
       chip(ic("platzer"), C.schichten, fmtInt(r.stats.huellen)),
       chip(ic("banane"), C.bananen, fmtInt(me?.verdient || 0)),
       chip(turm ? h("img", { class: "es-chip-ic", attrs: { src: towerIconUrl(turm), alt: "" } }) : ic("zahnrad"), C.turm, turm?.name ?? C.keinTurm, "wort"),
       chip(ic("uhr"), C.dauer, fmtDuration(this.o.playTime)));
     const oben = end === "sieg"
-      ? h("div", { class: "es-siegel" }, h("span", { class: "es-medaille" }, medaille(MEDAILLE[r.modus as keyof typeof MEDAILLE] ?? "gold", fill(T.siegel, { modus: this.o.modeName }))),
-        h("p", {}, reward.neuesSiegel ? h("b", { text: T.siegelNeu }) : null, h("span", { text: fill(T.siegel, { modus: this.o.modeName }) })))
+      ? h("div", { class: "es-siegel" }, h("span", { class: "es-medaille" }, h("img", { class: "es-orden", attrs: { src: reward.schwarz ? medailleSchwarz() : medailleVon(spielart(r.art) ?? spielart(r.modus)!), alt: fill(T.siegel, { modus: this.o.modeName }) } })),
+        h("p", {}, reward.neuesSiegel ? h("b", { text: T.siegelNeu }) : null, h("span", { text: reward.schwarz ? T.siegelSchwarz : fill(T.siegel, { modus: this.o.modeName }) })))
       : h("div", { class: "es-tipp" }, h("span", { class: "es-tipp-ic", html: icon("info") }),
-        h("div", {}, h("h3", { text: T.tippKopf }), h("p", { text: besserTipp(this.c, r, (id) => profile.isUnlocked("turm", id)).text })));
+        h("div", {}, h("h3", { text: T.tippKopf }), h("p", { text: besserTipp(this.c, r, (id) => profile.isUnlocked(id)).text })));
     return h("section", { class: "es-mitte" }, oben, chips);
   }
 
@@ -145,7 +152,7 @@ export class ResultsView {
       else {
         const b = button("es-kachel", "", () => this.merke(u));
         b.setAttribute("aria-pressed", "false");
-        b.title = u.kind === "turm" ? T.oeffnetWerkbuch : u.kind === "held" ? T.oeffnetHelden : T.oeffnetKarten;
+        b.title = T.oeffnetWerkbuch;
         b.append(...innen);
         el = b;
       }
@@ -157,11 +164,22 @@ export class ResultsView {
       if (nx) reihe.append(h("div", { class: "es-naechste" }, unlockBild(this.c, nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })));
     }
     return h("section", { class: "es-lohn" },
-      h("h3", {}, h("span", { text: T.belohnungen }), h("b", { class: "es-xp", text: fill(T.xp, { xp: fmtInt(reward.xp.gesamt) }) })),
+      h("h3", {}, h("span", { text: T.belohnungen }), h("span", { class: "es-gewinn" }, reward.affengeld ? h("b", { class: "es-geld", html: img(geld(reward.neuesSiegel)) + `<span>${fill(T.affengeld, { n: fmtInt(reward.affengeld) })}</span>` }) : null, h("b", { class: "es-xp", text: fill(T.xp, { xp: fmtInt(reward.xp.gesamt) }) }))),
       h("div", { class: "es-stand" }, this.bluete, this.stand.el),
       reihe.childElementCount ? reihe : null,
+      this.neueKarten(),
       this.turmXpZeile(),
       profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
+  }
+
+  /** Was dieser Sieg geöffnet hat: Spielarten auf der Karte und eine neue Kartenstufe. */
+  private neueKarten(): HTMLElement | null {
+    const { neueArten, neueStufe } = this.o.reward;
+    const zeilen = [
+      neueStufe ? fill(T.neueStufe, { stufe: this.c.mapDifficulty.get(neueStufe)?.name ?? "" }) : "",
+      neueArten.length ? fill(T.neueArten, { arten: neueArten.map((a) => a.name).join(", ") }) : "",
+    ].filter(Boolean);
+    return zeilen.length ? h("ul", { class: "es-offen" }, ...zeilen.map((t) => h("li", {}, h("span", { html: icon("haken") }), t))) : null;
   }
 
   /** Welche Affen wie viel gelernt haben (die vier fleißigsten); das Ausrufezeichen heißt: Eine Stufe ist freischaltbar. */
@@ -305,10 +323,11 @@ export class ResultsView {
       el.append(taste(co.host ? "" : "primary", "zusammen", T.lobby, () => co.lobby()), statistik(), taste("", "haus", T.hauptmenue, () => o.home()));
       if (!co.host) el.append(this.waitEl = h("p", { class: "rs-wait", attrs: { "aria-live": "polite" }, text: T.wartenHost }));
     } else if (sieg) {
-      el.append(taste("primary", "weiter", T.weiter, () => o.maps(this.ziel ?? undefined)), taste("", "neustart", T.nochmal, () => o.restart()), statistik());
+      el.append(taste("primary", "weiter", T.weiter, () => o.maps(this.ziel ?? undefined)), ...(o.freispiel ? [taste("", "fortsetzen", T.freispiel, () => o.freispiel!(), T.freispielHinweis)] : []), taste("", "neustart", T.nochmal, () => o.restart()), statistik());
       el.prepend(button("round-btn es-haus", icon("haus"), () => o.home(), T.hauptmenue));
     } else {
-      el.append(taste("primary", "neustart", T.nochmal, () => o.restart()), taste("", "karte", T.karteWechseln, () => o.maps(this.ziel ?? undefined)), statistik(), taste("", "haus", T.hauptmenue, () => o.home()));
+      if (o.wiederholen) el.append(taste("primary es-wieder", "neustart", T.wiederholen, () => o.wiederholen!(), T.wiederholenHinweis));
+      el.append(taste(o.wiederholen ? "" : "primary", "neustart", T.nochmal, () => o.restart()), taste("", "karte", T.karteWechseln, () => o.maps(this.ziel ?? undefined)), statistik(), taste("", "haus", T.hauptmenue, () => o.home()));
     }
     return el;
   }

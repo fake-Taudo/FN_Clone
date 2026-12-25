@@ -27,16 +27,13 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
     expect(new ProfileStore(store, () => defaultProfile(), PROGRESSION, loadUnlocks()).buchNeu).toBe(false);
   });
 
-  it("Spielen: „!“, bis der neue Turm in der Leiste und die neue Karte in der Kartenwahl zu sehen war", () => {
-    const p = laden({ level: 5, neu: ["turm:T05", "karte:M04"] });
+  it("Spielen: „!“, bis der neue Turm in der Leiste zu sehen war", () => {
+    const p = laden({ level: 5, neu: ["turm:T05"] });
     expect(p.freiNeu).toBe(true);
-    p.markGezeigt("karte");
-    expect(p.freiNeu).toBe(true);
-    p.markGezeigt("turm");
+    p.markGezeigt();
     expect(p.freiNeu).toBe(false);
-    // Das „NEU“ an Kachel und Karte bleibt bis zum ersten Gebrauch
-    expect(p.isNew("turm", "T05")).toBe(true);
-    expect(p.isNew("karte", "M04")).toBe(true);
+    // Das „NEU“ an der Kachel bleibt bis zum ersten Gebrauch
+    expect(p.isNew("T05")).toBe(true);
   });
 
   it("alte Profile ohne das Feld: Bekanntes gilt als gesehen, nichts blinkt auf einmal", () => {

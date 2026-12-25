@@ -87,3 +87,5 @@
   .md-stufen { flex-direction: column; gap: 18px; padding: 14px 0; --gr: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .kw-gitter.kommt .kk, .kk.springt { animation: fade-in .12s backwards; } } .ruhig .kw-gitter.kommt .kk, .ruhig .kk.springt { animation: fade-in .12s backwards; }
+/* Kontostand oben rechts auf den Modus-Seiten */
+.md-geld { position: absolute; right: calc(var(--sar) + var(--rand)); top: calc(var(--sat) + max(8px, var(--u) * 20)); z-index: 3; font-size: max(22px, calc(var(--u) * 40)); }

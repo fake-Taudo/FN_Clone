@@ -2,17 +2,24 @@
 import { Game } from "../../packages/sim/src/game";
 import type { Content } from "../../packages/sim/src/content";
 import { PROGRESSION } from "../../packages/sim/src/data";
+import { spielart, turmErlaubt } from "../../packages/sim/src/spielarten";
 import { makeBot, type BotKind } from "./bots";
 
 export interface MatchSpec {
   mapId: string;
   modeId: string;
+  /** Spielart (fehlt = Standard). */
+  artId?: string;
+  /** Abweichende Werte der Spielart, um Einstellungen zu vergleichen. */
+  regeln?: Record<string, unknown>;
   bot: BotKind;
   seed: number;
   /** Werkbank-Level des Bots (bestimmt die verfügbaren Türme). */
   level: number;
   /** Teil 3: true = Bot darf Bananenplantagen (T28) bauen. Fehlt sie, spielt er wie vor Teil 3 (Regressionstest). */
   plantage?: boolean;
+  /** Held, den der Bot als zweiten Kauf setzt (fehlt = ohne Held, wie in den alten Vergleichen). */
+  held?: string;
 }
 
 export interface MatchResult extends MatchSpec {
@@ -43,10 +50,10 @@ export function towersForLevel(level: number): string[] {
   return Object.entries(PROGRESSION.turmLevel).filter(([, l]) => l <= level).map(([id]) => id).sort();
 }
 
-/** Spielerlevel für eine Karte: Kartenlevel (mindestens Modus-Level) plus ein paar Partien Vorsprung. */
+/** Angenommenes Spielerlevel für eine Karte: Richtwert der Karte (Schwer: mindestens 5) plus ein paar Partien Vorsprung. */
 export function botLevel(c: Content, mapId: string, modeId: string, plus = 4): number {
   const m = c.map.get(mapId)!;
-  return Math.min(PROGRESSION.maxLevel, Math.max(m.level, (PROGRESSION.modusLevel as Record<string, number>)[modeId] ?? 1) + plus);
+  return Math.min(PROGRESSION.maxLevel, Math.max(m.level, modeId === "schwer" ? 5 : 1) + plus);
 }
 
 /** Wie oft der Bot während einer Runde handelt (in Ticks). Zwischen den Runden handelt er immer. */
@@ -57,14 +64,20 @@ const SAMMELN_ALLE = 30;
 const MAX_ROUND_TICKS = 60 * 60 * 8;
 
 export function runMatch(c: Content, spec: MatchSpec): MatchResult {
-  const t0 = performance.now();
-  const g = new Game(c, { mapId: spec.mapId, modeId: spec.modeId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot " + spec.bot, farbe: "#2FBF71" }] });
-  const allowed = towersForLevel(spec.level).filter((id) => spec.plantage === true || id !== "T28");
+  const t0 = performance.now(), art = spec.regeln && spec.artId ? spielart(spec.artId) : undefined, vorher = art?.regeln;
+  if (art) art.regeln = { ...art.regeln, ...spec.regeln };
+  // Die Regeln einer Spielart merkt sich das Spiel je Inhalt: für eine Variante braucht es deshalb einen eigenen
+  const g = new Game(art ? { ...c } : c, { mapId: spec.mapId, modeId: spec.modeId, artId: spec.artId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot " + spec.bot, farbe: "#2FBF71" }] });
+  if (art) art.regeln = vorher;
+  const allowed = towersForLevel(spec.level).filter((id) => (spec.plantage === true || id !== "T28") && turmErlaubt(g.mode, c.tower.get(id)!));
   const bot = makeBot(spec.bot, g, "bot", allowed, spec.seed ^ 0x5bd1e995);
+  bot.vorausschauend = !!spec.held;
   const lives: number[] = [], kerne: number[] = [], earned: number[] = [], sek: number[] = [];
   const jeRunde: number[] = [], gebaut: number[] = [];
   let roundTicks = 0;
   let lastRound = g.round;
+  // Partien ab Runde 3, 6 oder 31: Die Listen beginnen trotzdem bei Runde 1
+  for (let r = 1; r < g.round; r++) { lives.push(g.lives); kerne.push(g.players[0].kerne); earned.push(0); sek.push(0); jeRunde.push(0); }
   const over = () => (g.phase as string) === "sieg" || (g.phase as string) === "niederlage";
   const record = () => {
     lives.push(g.lives);
@@ -79,7 +92,8 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
   const act = (inCombat: boolean) => {
     const t = performance.now();
     if (spec.plantage) bot.sammeln();
-    bot.act(inCombat);
+    // Erst ein Turm, dann der Held; bis er steht, wird darauf gespart
+    if (!spec.held || !g.towers.length || !bot.spartAufHeld(spec.held)) bot.act(inCombat);
     if (spec.plantage) while (gebaut.length < farmen().length) gebaut.push(g.round);
     msBot += performance.now() - t;
   };
@@ -97,6 +111,8 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
     if (g.round !== lastRound || over()) {
       // Runde beendet (oder Partie vorbei)
       while (lives.length < Math.min(g.round, g.mode.runden) - (over() ? 0 : 1)) record();
+      // Ohne Pause kommt nie eine Bauphase, dann zählt die Zeit ab dem Rundenwechsel
+      if (g.mode.ohnePause && !over()) roundTicks = 0;
       lastRound = g.round;
     }
     if (roundTicks > MAX_ROUND_TICKS) break;

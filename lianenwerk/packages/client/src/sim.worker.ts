@@ -4,7 +4,7 @@ import { loadContent } from "@sim/data";
 import { SimHost } from "@sim/host";
 import type { Command, GameOptions } from "@sim/game";
 import { matchReport } from "@sim/report";
-import { captureState, type SaveState } from "@sim/save";
+import type { SaveState } from "@sim/save";
 
 type In =
   | { t: "init"; opts: GameOptions; save?: SaveState | null }
@@ -27,11 +27,12 @@ function stateKey(): string {
 
 function checkSave(): void {
   const g = host!.game;
-  if (g.phase !== "bau") { if (g.phase === "kampf") saveKey = ""; return; }
-  const key = stateKey();
+  if (g.phase !== "bau" && !(g.phase === "kampf" && g.mode.ohnePause)) { if (g.phase === "kampf") saveKey = ""; return; }
+  // Aplatzolypse: ein Stand je Runde, vom Augenblick des Wechsels
+  const key = g.phase === "kampf" ? "runde" + g.round : stateKey();
   if (key === saveKey) return;
   saveKey = key;
-  const state = captureState(g);
+  const state = host!.stand();
   if (state) out.postMessage({ t: "save", state });
 }
 

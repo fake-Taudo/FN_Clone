@@ -9,7 +9,9 @@ import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { balken, blattband, levelBluete, medaille } from "../ui/komponenten";
 import { mapPreview } from "../render/preview";
-import { MEDAILLE, previewWidth } from "./mapSelect";
+import { SPIELARTEN, artName, spielart } from "@sim/spielarten";
+import { geldChip, medailleArt, platz } from "../ui/kartenteile";
+import { previewWidth } from "./mapSelect";
 import { towerIconUrl } from "../ui/sprites";
 import { TEXTS, fill } from "@sim/texts";
 
@@ -24,12 +26,10 @@ export function fmtDuration(sec: number): string {
 }
 
 /** Text zu einer Freischaltung („Turm Wurzel-Orang-Utan“). */
-export function unlockLabel(c: Content, u: Unlock): string {
-  if (u.kind === "turm") return "Turm " + (c.tower.get(u.id)?.name || u.id);
-  if (u.kind === "held") return "Held " + (c.tower.get(u.id)?.name || u.id);
-  if (u.kind === "karte") return "Karte " + (c.map.get(u.id)?.name || u.id);
-  return "Modus " + (c.mode.get(u.id)?.name || u.id);
-}
+export const unlockLabel = (c: Content, u: Unlock): string => "Turm " + (c.tower.get(u.id)?.name || u.id);
+
+/** Medaillen, die es insgesamt gibt: je Karte und Spielart eine. */
+const MEDAILLEN = SPIELARTEN.filter((a) => a.medaille);
 
 export class ProfileScreen {
   readonly el: HTMLElement;
@@ -82,13 +82,13 @@ export class ProfileScreen {
     b.append(h("section", { class: "pf-top" }, avatar, levelBluete(p.level, "pf-bluete"),
       h("div", { class: "pf-id" }, this.editing ? this.nameEditor(p.name) : h("h3", { text: p.name }),
         titel ? h("p", { class: "pf-title", text: fill(T.meister, { n: p.meister, titel }) }) : null,
-        bar, h("p", { class: "pf-xp", text }))));
+        bar, h("p", { class: "pf-xp", text }), geldChip(p.affengeld, "pf-geld"))));
 
     // Nächste Freischaltung
     const nx = nextUnlock(profile.table, p.level);
     if (nx) {
       const alle = profile.table.filter((u) => u.level === nx.level);
-      const pic = nx.kind === "turm" || nx.kind === "held" ? h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } }) : h("span", { class: "frei-glyph", html: icon(nx.kind === "karte" ? "karte" : "flagge") });
+      const pic = h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } });
       b.append(h("section", { class: "pf-next" }, pic, h("div", {}, h("small", { text: T.naechste }), h("p", {}, h("b", { text: fill(T.aufLevel, { n: nx.level }) + ": " }), alle.map((u) => unlockLabel(this.c, u)).join(", ")))));
     } else b.append(h("section", { class: "pf-next" }, h("p", { text: T.alles })));
 
@@ -110,20 +110,24 @@ export class ProfileScreen {
     b.append(h("h4", { class: "wb-sub", text: T.statistik }));
     b.append(h("div", { class: "pf-stats" }, ...cells.map(([ic, l, v, dazu]) => h("div", { class: "pf-stat" + (/^[\d.–]+$/.test(v) ? "" : " wort") }, h("span", { html: icon(ic) }), h("b", { text: v }), h("small", { text: l + (dazu ? ` (${dazu})` : "") })))));
 
-    // Siegel: Kartenbild und drei Medaillen je Karte
-    const anzahl = Object.values(p.siegel).reduce((n, l) => n + l.length, 0);
+    // Medaillen: Kartenbild und je Schwierigkeit die Hauptmedaille mit der Zahl der gewonnenen Spielarten
+    const zaehle = (x: Record<string, string[]>) => Object.values(x).reduce((n, l) => n + l.length, 0), koop = zaehle(p.koopSiegel);
     const warten: { m: MapDef; img: HTMLImageElement }[] = [];
-    b.append(h("h4", { class: "wb-sub", html: icon("siegel") }, h("span", { text: fill(T.siegel, { n: anzahl, max: this.c.maps.length * this.c.modes.length }) })));
+    b.append(h("h4", { class: "wb-sub", html: icon("siegel") }, h("span", { text: fill(T.siegel, { n: zaehle(p.siegel), max: this.c.maps.length * MEDAILLEN.length }) })));
     b.append(h("div", { class: "pf-seals" }, ...this.c.maps.map((m) => {
-      const offen = profile.isUnlocked("karte", m.id), won = p.siegel[m.id] || [];
-      const label = `${m.name}: ${offen ? (won.length ? "gewonnen auf " + this.c.modes.filter((x) => won.includes(x.id)).map((x) => x.name).join(", ") : "noch kein Sieg") : fill(T.abLevel, { n: m.level })}`;
+      const offen = profile.karteOffen(m.id), won = p.siegel[m.id] || [];
+      const label = `${m.name}: ${offen ? (won.length ? "gewonnen: " + won.map((id) => artName(this.c, spielart(id)!.stufe, id)).join(", ") : "noch kein Sieg") : T.karteZu}`;
       const img = h("img", { attrs: { alt: "", width: "160", height: "90", decoding: "async" } });
       warten.push({ m, img });
       return h("div", { class: "pf-seal" + (offen ? "" : " locked"), attrs: { role: "img", "aria-label": label }, title: label, style: { "--mc": m.palette.boden } as Record<string, string> },
         h("span", { class: "pf-seal-bild" }, img, offen ? null : h("span", { class: "pf-seal-lock", html: icon("schloss") })),
-        h("span", { class: "pf-seal-map", text: offen ? m.name : fill(T.abLevel, { n: m.level }) }),
-        h("span", { class: "pf-med", attrs: { "aria-hidden": "true" } }, ...this.c.modes.map((x) => medaille(won.includes(x.id) ? MEDAILLE[x.id] : "leer"))));
+        h("span", { class: "pf-seal-map", text: m.name }),
+        h("span", { class: "pf-med", attrs: { "aria-hidden": "true" } }, ...this.c.modes.map((x) => {
+          const alle = MEDAILLEN.filter((a) => a.stufe === x.id), n = alle.filter((a) => won.includes(a.id)).length;
+          return h("span", { class: "pf-orden" }, h("img", { attrs: { src: won.includes(x.id) ? medailleArt(x.id) : platz(), alt: "" } }), h("small", { text: `${n}/${alle.length}` }));
+        })));
     })));
+    if (koop) b.append(h("p", { class: "pf-koop", text: fill(T.koopSiegel, { n: koop }) }));
 
     // Werkbuch
     const wb = p.werkbuch;

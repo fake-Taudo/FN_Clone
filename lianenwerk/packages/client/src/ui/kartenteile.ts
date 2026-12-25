@@ -1,13 +1,13 @@
 // Gemeinsame Teile von Kartenwahl und Modus-Seiten: Hintergrund, blaue Ecktasten, „Einstellungen“ und „Held wechseln“, Medaillen.
 import { spielart, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
-import { TEXTS } from "@sim/texts";
+import { TEXTS, fill } from "@sim/texts";
 import { Dorf } from "../kunst/dorfszene";
 import { MODUSBILD, STUFENBILD, TASTENBILD, affengeld, kettenpfeil, medaillenbild, medaillenplatz, schlossbild, spielstandbild, type ModusBild } from "../kunst/modusbilder";
 import { bildAdresse } from "../kunst/stil";
 import { heldKnopf } from "../kunst/teile";
 import { profile } from "../store/app";
 import { settingsView } from "../screens/settingsView";
-import { button, h } from "./dom";
+import { button, fmtInt, h } from "./dom";
 import { icon } from "./icons";
 
 const T = TEXTS.ui.karten;
@@ -17,6 +17,8 @@ export const stufenBild = (s: keyof typeof STUFENBILD): string => bildAdresse("s
 export const schloss = (): string => bildAdresse("schloss", schlossbild);
 export const kette = (an: boolean): string => bildAdresse("kette:" + an, () => kettenpfeil(an));
 export const geld = (viel: boolean): string => bildAdresse("affengeld:" + viel, () => affengeld(viel));
+/** Kontostand an Affengeld. */
+export const geldChip = (n: number, cls = ""): HTMLElement => h("span", { class: "geld-chip " + cls, attrs: { role: "img", "aria-label": fill(T.geldAria, { n: fmtInt(n) }) }, html: img(geld(false)) + `<b>${fmtInt(n)}</b>` });
 export const stand = (): string => bildAdresse("spielstand", spielstandbild);
 export const platz = (): string => bildAdresse("medaillenplatz", medaillenplatz);
 
@@ -26,6 +28,8 @@ const MITTE: Record<string, [string, string]> = {
   zauber: ["#FF9ADC", "#C81C92"], doppelhp: ["#7FA8FF", "#2447C8"], halb: ["#FFE98A", "#E09A0C"], alternativ: ["#C98AFF", "#7A12D0"],
 };
 export const medailleVon = (a: SpielartDef): string => bildAdresse("medaille:" + a.id, () => medaillenbild(a.medaille as MedaillenStufe, MITTE[a.id]));
+/** Schimpansen ohne Unterbrechung: schwarze Medaille. */
+export const medailleSchwarz = (): string => bildAdresse("medaille:schwarz", () => medaillenbild("schwarz"));
 export const medailleArt = (id: string): string => medailleVon(spielart(id)!);
 
 /** Verschwommenes, abgedunkeltes Dorf hinter den Karten. */

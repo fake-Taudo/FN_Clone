@@ -45,7 +45,7 @@ export function validMessage(raw: unknown): ClientMsg | null {
     if (!v || typeof v !== "object") return false;
     const s = v as Record<string, unknown>;
     const ok = (k: string, f: (x: unknown) => boolean) => (partial && s[k] === undefined) || f(s[k]);
-    return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt");
+    return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt") && (s.art === undefined || str(s.art, 24));
   };
   switch (m.t) {
     case "create": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) ? (m as ClientMsg) : null;

@@ -1,7 +1,8 @@
 // Werkbank-Level, XP und Freischaltungen (Kapitel 11). Reine Funktionen: Client (Solo) und Server (Koop) rechnen gleich.
-import type { MapDef, ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } from "./types";
+import type { ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } from "./types";
 
-export type UnlockKind = "turm" | "karte" | "modus" | "held";
+/** Mit Levels kommen nur noch Türme dazu. Karten öffnen sich durch Siege, Helden kosten Affengeld (spielarten.ts). */
+export type UnlockKind = "turm";
 export interface Unlock { kind: UnlockKind; id: string; level: number }
 
 /** XP für den Schritt von Level L auf L+1: round(250 + 90·L + 4·L²). */
@@ -97,20 +98,14 @@ export function addXp(pr: ProgressionFile, table: Unlock[], s: LevelState, gain:
   return { vorher, nachher: { level, xp, meister }, schritte };
 }
 
-/** Alle Freischaltungen, nach Level sortiert (Türme, Helden, Karten, Modi). */
-export function unlockTable(pr: ProgressionFile, maps: readonly MapDef[]): Unlock[] {
-  const out: Unlock[] = [];
-  for (const [id, level] of Object.entries(pr.turmLevel)) out.push({ kind: "turm", id, level });
-  for (const m of maps) out.push({ kind: "karte", id: m.id, level: m.level });
-  for (const [id, level] of Object.entries(pr.modusLevel)) out.push({ kind: "modus", id, level });
-  for (const [id, level] of Object.entries(pr.heldenLevel)) out.push({ kind: "held", id, level });
-  const order: Record<UnlockKind, number> = { turm: 0, held: 1, karte: 2, modus: 3 };
-  return out.sort((a, b) => a.level - b.level || order[a.kind] - order[b.kind] || a.id.localeCompare(b.id));
+/** Alle Freischaltungen, nach Level sortiert. */
+export function unlockTable(pr: ProgressionFile): Unlock[] {
+  return Object.entries(pr.turmLevel).map(([id, level]): Unlock => ({ kind: "turm", id, level })).sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
 }
 
 /** Nächste Freischaltung über dem aktuellen Level (für „Gesperrt“-Slot und Profil). */
-export function nextUnlock(table: Unlock[], level: number, kind?: UnlockKind): Unlock | null {
-  return table.find((u) => u.level > level && (!kind || u.kind === kind)) || null;
+export function nextUnlock(table: Unlock[], level: number): Unlock | null {
+  return table.find((u) => u.level > level) || null;
 }
 
 /** Ehrentitel einer Meisterstufe (rein kosmetisch). Nach der Liste geht es mit Zahl weiter. */

@@ -24,7 +24,7 @@ export class BaumScreen {
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.zurueck(this.def); else if (e.key === "ArrowLeft") this.weiter(-1); else if (e.key === "ArrowRight") this.weiter(1); };
 
   constructor(parent: HTMLElement, private c: Content, private zurueck: (def: TowerDef) => void, start?: string) {
-    this.tuerme = nachGruppen(c.towers, (id) => profile.unlockLevel("turm", id)).filter((t) => profile.isUnlocked("turm", t.id));
+    this.tuerme = nachGruppen(c.towers, (id) => profile.unlockLevel(id)).filter((t) => profile.isUnlocked(t.id));
     this.el = h("div", { class: "baum-screen" });
     parent.append(this.el);
     this.i = Math.max(0, this.tuerme.findIndex((t) => t.id === start));

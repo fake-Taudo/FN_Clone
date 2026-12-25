@@ -31,6 +31,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["heroes.json", d.heroes, "heroes.schema.json"],
     ["enemies.json", d.enemies, "enemies.schema.json"],
     ["modes.json", d.modes, "modes.schema.json"],
+    ["spielarten.json", d.spielarten, "spielarten.schema.json"],
     ["balance.json", d.balance, "balance.schema.json"],
     ["bananen.json", d.bananen, "bananen.schema.json"],
     ["texts.de.json", d.texts, "texts.schema.json"],
@@ -109,6 +110,16 @@ export function validateData(d: RawData = readAll()): Report {
     });
     for (const f of t.faehigkeiten) checkAbility(t.id, f);
     checkAttack(t.id, t.angriff);
+  }
+  // Spielarten: Die Kette bleibt in ihrer Schwierigkeit, gesperrte Türme gibt es wirklich
+  for (const a of d.spielarten.arten) {
+    unique("art:" + a.id, "Spielart");
+    const vor = a.braucht ? d.spielarten.arten.find((x) => x.id === a.braucht) : null;
+    if (a.braucht && vor?.stufe !== a.stufe) errors.push(`Spielart ${a.id}: „${a.braucht}“ gibt es in „${a.stufe}“ nicht`);
+    if (a.runden[0] >= a.runden[1]) errors.push(`Spielart ${a.id}: Runden ${a.runden.join(" bis ")}`);
+    const m = d.modes.modi.find((x) => x.id === a.id);
+    if (m && ((m.startRunde ?? 1) !== a.runden[0] || m.runden !== a.runden[1])) errors.push(`Spielart ${a.id}: Runden passen nicht zu modes.json`);
+    for (const t of a.regeln?.gesperrt ?? []) if (!d.towers.tuerme.some((x) => x.id === t)) errors.push(`Spielart ${a.id}: Turm ${t} unbekannt`);
   }
   // Helden: Stufen 2 bis 10, zwei Fähigkeiten, die zweite kommt später
   for (const x of d.heroes.helden) {
@@ -193,14 +204,13 @@ export function validateData(d: RawData = readAll()): Report {
     if (!d.towers.tuerme.some((t) => t.id === id)) errors.push(`progression.json: Turm ${id} gibt es nicht`);
     if (lv > pr.maxLevel) errors.push(`progression.json: ${id} erst ab Level ${lv}, höchstes Level ist ${pr.maxLevel}`);
   }
-  for (const h of d.heroes.helden) if (!(h.id in pr.heldenLevel)) errors.push(`progression.json: Held ${h.id} hat kein Freischalt-Level`);
-  for (const [id, lv] of Object.entries(pr.heldenLevel)) if (!d.heroes.helden.some((h) => h.id === id) || lv > pr.maxLevel) errors.push(`progression.json: Held ${id} fehlt oder kommt zu spät`);
+  for (const h of d.heroes.helden) if (!(h.id in pr.heldenPreis)) errors.push(`progression.json: Held ${h.id} hat keinen Preis`);
+  for (const id of Object.keys(pr.heldenPreis)) if (!d.heroes.helden.some((h) => h.id === id)) errors.push(`progression.json: Held ${id} gibt es nicht`);
   pr.tagesgeschenk.tage.forEach((t, i, l) => { if (i && (t.xp <= l[i - 1].xp || t.bananen <= l[i - 1].bananen)) errors.push(`progression.json: Tagesgeschenk Tag ${i + 1} muss mehr enthalten als der Tag davor`); });
   if (pr.tagesgeschenk.hoechstens < pr.tagesgeschenk.tage[4].bananen) errors.push("progression.json: Tagesgeschenk: Höchstmenge liegt unter dem fünften Tag");
-  if (pr.heldenLevel.H01 !== 1) errors.push("progression.json: Held H01 muss ab Level 1 verfügbar sein");
+  if (pr.heldenPreis.H01 !== 0) errors.push("progression.json: Held H01 muss von Anfang an dabei sein");
   if (pr.turmLevel.T01 !== 1) errors.push("progression.json: T01 muss ab Level 1 verfügbar sein");
   if (Object.values(pr.turmLevel).filter((l) => l === 1).length < 3) errors.push("progression.json: mindestens drei Türme ab Level 1");
-  if (pr.modusLevel.leicht !== 1) errors.push("progression.json: Leicht muss ab Level 1 spielbar sein");
   for (const m of d.maps) if (m.level > pr.maxLevel) errors.push(`${m.id}: Level ${m.level} liegt über dem höchsten Level ${pr.maxLevel}`);
   if (!d.maps.some((m) => m.level === 1)) errors.push("Mindestens eine Karte muss ab Level 1 spielbar sein");
   // Musik (14.4): ein Stück je Karte plus Menü, passend zur Karte, nur bekannte Instrumente

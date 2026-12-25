@@ -5,6 +5,12 @@ import type { MatchStats, TowerRecord } from "./stats";
 export interface MatchReport {
   mapId: string;
   modus: string;
+  /** Spielart (bei „Standard“ gleich dem Modus). */
+  art: string;
+  /** Nach dem Sieg im Freispiel weitergespielt. */
+  frei?: boolean;
+  /** Erste Runde der Partie. */
+  startRunde: number;
   ergebnis: "sieg" | "niederlage" | "laufend";
   /** Runde, in der die Partie endete (bzw. gerade läuft). */
   runde: number;
@@ -26,10 +32,13 @@ export interface MatchReport {
 export function matchReport(g: Game): MatchReport {
   const ergebnis = g.phase === "sieg" ? "sieg" : g.phase === "niederlage" ? "niederlage" : "laufend";
   // In der Bauphase von Runde r sind r − 1 Runden geschafft, im Kampf ebenso; nach dem Sieg alle.
-  const geschafft = ergebnis === "sieg" ? g.mode.runden : Math.max(0, g.round - 1);
+  const geschafft = ergebnis === "sieg" ? g.mode.runden : Math.max(0, g.round - 1), start = g.mode.startRunde ?? 1;
   return {
     mapId: g.map.def.id,
     modus: g.mode.id,
+    art: g.mode.art ?? g.mode.id,
+    ...(g.frei ? { frei: true } : {}),
+    startRunde: start,
     ergebnis,
     runde: g.round,
     runden: g.mode.runden,

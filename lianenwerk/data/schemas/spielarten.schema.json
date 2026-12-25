@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "spielarten.schema.json",
+  "title": "Lianenwerk – Spielarten je Karte und Schwierigkeit",
+  "type": "object",
+  "required": ["siegeFuerKarten", "affengeld", "arten"],
+  "additionalProperties": false,
+  "definitions": {
+    "stufen": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer", "minimum": 1 } },
+    "faktor": { "type": "number", "minimum": 0, "maximum": 10 }
+  },
+  "properties": {
+    "siegeFuerKarten": {
+      "type": "object", "required": ["anfaenger", "mittel", "fortgeschritten", "experte"], "additionalProperties": false,
+      "patternProperties": { "^(anfaenger|mittel|fortgeschritten|experte)$": { "type": "integer", "minimum": 0 } }
+    },
+    "affengeld": {
+      "type": "object", "required": ["wiederholung", "bronze", "silber", "gold", "schaedel", "rot"], "additionalProperties": false,
+      "properties": {
+        "wiederholung": { "type": "number", "minimum": 0, "maximum": 1, "description": "Anteil für einen Sieg, den es auf der Karte schon gibt." },
+        "bronze": { "$ref": "#/definitions/stufen" }, "silber": { "$ref": "#/definitions/stufen" }, "gold": { "$ref": "#/definitions/stufen" },
+        "schaedel": { "$ref": "#/definitions/stufen" }, "rot": { "$ref": "#/definitions/stufen" }
+      }
+    },
+    "arten": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "stufe", "name", "bild", "braucht", "runden", "medaille", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z]+$" },
+          "stufe": { "enum": ["leicht", "mittel", "schwer"] },
+          "name": { "type": "string", "minLength": 3 },
+          "bild": { "type": "string", "minLength": 3 },
+          "braucht": { "type": ["string", "null"], "description": "Diese Spielart muss auf derselben Karte gewonnen sein." },
+          "runden": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 200 } },
+          "medaille": { "enum": ["bronze", "silber", "gold", "schaedel", "rot", null] },
+          "text": { "type": "string", "minLength": 10 },
+          "regeln": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "startKerne": { "type": "integer", "minimum": 0 },
+              "leben": { "type": "integer", "minimum": 1 },
+              "kostenFaktor": { "$ref": "#/definitions/faktor" },
+              "budgetFaktor": { "$ref": "#/definitions/faktor" },
+              "tempoFaktor": { "$ref": "#/definitions/faktor" },
+              "kerneFaktor": { "$ref": "#/definitions/faktor" },
+              "gruppen": { "type": "array", "items": { "enum": ["Primär", "Militär", "Zauberer", "Unterstützung"] } },
+              "gesperrt": { "type": "array", "items": { "type": "string", "pattern": "^T\\d\\d$" } },
+              "platzFaktor": { "type": "number", "minimum": 0, "maximum": 2 },
+              "extraFaktor": { "type": "number", "minimum": 0, "maximum": 1 },
+              "keinVerkauf": { "type": "boolean" },
+              "keineHilfen": { "type": "boolean" },
+              "geteilt": { "type": "boolean" },
+              "ohnePause": { "type": "boolean" },
+              "zufall": { "type": "boolean" },
+              "umgekehrt": { "type": "boolean" },
+              "vorsprung": { "type": "integer", "minimum": 0, "maximum": 40 },
+              "zeppelinFaktor": { "type": "number", "minimum": 0.2, "maximum": 10 },
+              "zeppelinAb": { "type": "integer", "minimum": 1, "maximum": 100 },
+              "finale": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 4 } },
+              "sandkasten": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

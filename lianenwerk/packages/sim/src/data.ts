@@ -32,8 +32,8 @@ export function loadContent(): Content {
 /** Fortschrittsdaten (Kapitel 11). */
 export const PROGRESSION = progression as unknown as ProgressionFile;
 
-/** Freischaltungen aller Türme, Karten und Modi, nach Level sortiert. */
+/** Freischaltungen aller Türme, nach Level sortiert. */
 export function loadUnlocks(): Unlock[] {
-  if (!unlocks) unlocks = unlockTable(PROGRESSION, ALL_MAPS);
+  if (!unlocks) unlocks = unlockTable(PROGRESSION);
   return unlocks;
 }

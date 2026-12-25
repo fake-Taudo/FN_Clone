@@ -16,7 +16,7 @@ const clean = (t: string) => !/undefined|NaN|null|\[object/.test(t);
 
 function report(over: Partial<MatchReport["stats"]> = {}, tuerme: MatchReport["tuerme"] = []): MatchReport {
   return {
-    mapId: "M01", modus: "mittel", ergebnis: "niederlage", runde: 10, runden: 60, geschafft: 9, leben: 0, startLeben: 150, spielzeit: 600,
+    mapId: "M01", modus: "mittel", art: "mittel", startRunde: 1, ergebnis: "niederlage", runde: 10, runden: 60, geschafft: 9, leben: 0, startLeben: 150, spielzeit: 600,
     spieler: [{ id: "p1", name: "Test", farbe: "#fff", kerne: 0, verdient: 1000, ausgegeben: 900 }],
     stats: { ...newStats(), ...over }, tuerme,
   };

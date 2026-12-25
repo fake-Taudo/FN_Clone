@@ -100,7 +100,7 @@ describe("Koop-Server: Räume und Lobby", () => {
     await until(() => host.room!.players[1].ready, () => t.step());
     host.send({ t: "settings", settings: { map: "M05", mode: "leicht", beute: "geteilt" } });
     await until(() => guest.room!.settings.map === "M05", () => t.step());
-    expect(guest.room!.settings).toEqual({ map: "M05", mode: "leicht", beute: "geteilt" });
+    expect(guest.room!.settings).toEqual({ map: "M05", mode: "leicht", beute: "geteilt", art: "leicht" });
     expect(guest.room!.players[1].ready).toBe(false); // Änderung setzt Bereit zurück
     host.send({ t: "settings", settings: { map: "M99" } });
     await t.step(2);

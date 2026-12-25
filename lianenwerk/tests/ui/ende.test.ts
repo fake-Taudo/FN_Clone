@@ -17,7 +17,7 @@ function bericht(tuerme: Bau[], leaks: Leak[] = [], x: { upgrades?: number; kern
   s.upgrades = x.upgrades ?? 99;
   for (const [t] of tuerme) s.gebaut[t] = (s.gebaut[t] || 0) + 1;
   return {
-    mapId: "M01", modus: "leicht", ergebnis: "niederlage", runde: 17, runden: 40, geschafft: 16, leben: 0, startLeben: 200, spielzeit: 600, stats: s,
+    mapId: "M01", modus: "leicht", art: "leicht", startRunde: 1, ergebnis: "niederlage", runde: 17, runden: 40, geschafft: 16, leben: 0, startLeben: 200, spielzeit: 600, stats: s,
     spieler: [{ id: "p", name: "Mango", farbe: "#fff", kerne: x.kerne ?? 100, verdient: 1000, ausgegeben: 900 }],
     tuerme: tuerme.map(([typ, stufen], i) => ({ id: i + 1, typ, owner: "p", placer: "p", schaden: 1000 - i * 100, huellen: 100, kerne: 200, stufen: stufen ?? [0, 0, 0], verkauft: false })),
   };

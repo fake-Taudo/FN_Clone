@@ -411,6 +411,25 @@ export abstract class Bot {
     return best;
   }
 
+  /** Spielt mit Held und achtet auf die Vorschau: Kommen Getarnte, sorgt er zuerst für Türme, die sie sehen. */
+  vorausschauend = false;
+  protected sehende(): number { return this.g.towers.filter((t) => t.owner === this.pid && !t.def.held && this.detects(t)).length; }
+  /** Ab so vielen Türmen, die Getarnte sehen, spart der Bot nicht mehr dafür: Mit nur einem Leben braucht es zwei. */
+  protected get genugSehende(): number { return this.g.baseLives <= 1 ? 2 : 1; }
+  private lebenBeimHeld = Infinity;
+  /** Setzt den Helden, sobald das Geld reicht. Liefert true, solange der Bot dafür spart (höchstens drei Runden und nur, wenn nichts durchkommt). */
+  spartAufHeld(id: string): boolean {
+    const def = this.g.c.tower.get(id)!, leck = this.g.lives < this.lebenBeimHeld && this.lebenBeimHeld !== Infinity;
+    this.lebenBeimHeld = this.g.lives;
+    if (this.g.towers.some((t) => t.owner === this.pid && t.def.held)) return false;
+    if (this.needs(3).camo && this.sehende() < this.genugSehende) return false;
+    const fehlt = this.price(def, 0, 0) - this.me.kerne, jeRunde = this.me.verdient / Math.max(1, this.g.round - (this.g.mode.startRunde ?? 1)) + 40;
+    if (fehlt > 0) return !leck && fehlt <= 3 * jeRunde;
+    const spot = this.bestSpot(def);
+    if (spot) this.place(def, spot.x, spot.y);
+    return false;
+  }
+
   protected place(def: TowerDef, x: number, y: number): boolean {
     const price = this.price(def, x, y);
     const r = this.g.command({ c: "place", p: this.pid, tower: def.id, x, y });
@@ -713,7 +732,55 @@ class PlannerBot extends Bot {
   protected leck(): boolean {
     if (this.g.lives < this.leben) this.leckRunde = this.g.round;
     this.leben = this.g.lives;
+    if (this.g.baseLives <= 1) return true; // ein Leben: nie auf Teures sparen
     return this.g.round - this.leckRunde <= 1;
+  }
+
+  /** Kommen Ballons, die gegen alles immun sind, was dasteht, kauft der Bot zuerst einen Turm mit anderer Schadensart. False, solange er dafür spart. */
+  private gegenImmune(needs: Needs): boolean {
+    const mine = this.g.towers.filter((t) => t.owner === this.pid && !t.farm && t.stats.schaden > 0);
+    for (const art of needs.immun.keys()) {
+      if (!mine.length || mine.some((t) => t.stats.art !== art)) continue;
+      const neu = this.types().map((id) => this.g.c.tower.get(id)!).filter((d) => { const s = computeStats(d, { A: 0, B: 0, C: 0 }); return s.schaden > 0 && s.art !== art && !needs.immun.has(s.art) && this.bestSpot(d); })
+        .map((d) => ({ d, spot: this.bestSpot(d)!, preis: this.price(d, 0, 0) })).sort((a, b) => a.preis - b.preis)[0];
+      if (!neu) continue;
+      if (neu.preis > this.geld()) return neu.preis > this.geld() + 3 * this.einkommen();
+      this.place(neu.d, neu.spot.x, neu.spot.y);
+    }
+    return true;
+  }
+
+  /** Kommen Getarnte, müssen zuerst zwei Türme sie sehen. Liefert false, solange dafür gespart wird. */
+  private erkennungZuerst(): boolean {
+    for (let guard = 0; guard < 6; guard++) {
+      const sehen = this.sehende(), reicht = sehen >= this.genugSehende;
+      if (sehen > this.genugSehende) return true;
+      let best: { t: Tower; path: PathId; preis: number } | null = null;
+      for (const t of this.g.towers) {
+        if (t.owner !== this.pid || t.def.held || t.farm || this.detects(t)) continue;
+        const det = this.detectPath(t.def);
+        if (!det || !canUpgradePath(t.levels, det.path).ok) continue;
+        let preis = 0;
+        for (let k = t.levels[det.path] + 1; k <= det.level; k++) preis += this.g.upgradeCost(t, det.path, k);
+        if (!best || preis < best.preis) best = { t, path: det.path, preis };
+      }
+      // Oder ein neuer Turm, der sie von Anfang an sieht (Ninja-Affe)
+      const neu = this.types().map((id) => this.g.c.tower.get(id)!).filter((d) => computeStats(d, { A: 0, B: 0, C: 0 }).erkennung && this.bestSpot(d))
+        .map((d) => ({ d, spot: this.bestSpot(d)!, preis: this.price(d, 0, 0) })).sort((a, b) => a.preis - b.preis)[0];
+      // Solange noch keiner sie sieht, zählt nur, was am schnellsten geht; danach ist ein ganzer Turm etwas mehr wert als ein Upgrade
+      const wert = sehen ? 0.7 : 1, preis = Math.min(best?.preis ?? Infinity, neu ? wert * neu.preis : Infinity);
+      if (preis === Infinity) return true;
+      if (neu && wert * neu.preis <= preis) {
+        if (neu.preis <= this.geld()) { if (!this.place(neu.d, neu.spot.x, neu.spot.y)) return true; continue; }
+        return reicht || neu.preis > this.geld() + 3 * this.einkommen();
+      }
+      if (!best) return true;
+      if (best.preis > this.geld()) return reicht || best.preis > this.geld() + 3 * this.einkommen();
+      const plan = this.planOf(best.t);
+      if (best.path !== plan.main && best.path !== plan.second) this.plans.set(best.t.id, { main: plan.main, second: best.path });
+      while (!this.detects(best.t) && this.upgrade(best.t, best.path)) { /* bis er sie sieht */ }
+    }
+    return true;
   }
 
   /** Einkommen je Runde, wie der Bot es bisher erlebt hat. */
@@ -729,6 +796,7 @@ class PlannerBot extends Bot {
     this.updateWeight(needs);
     if (this.farmMax) { this.wirtschaft(needs); if (inCombat && this.geld() < this.waitUntil) return; }
     this.waitUntil = 0;
+    if (this.vorausschauend && ((needs.camo && !this.erkennungZuerst()) || !this.gegenImmune(needs))) return;
     for (let guard = 0; guard < 40; guard++) {
       const totals = this.totals();
       const list = this.candidates(needs, totals);

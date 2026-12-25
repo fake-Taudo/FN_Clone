@@ -35,7 +35,8 @@ import { ProfileScreen } from "./screens/profileScreen";
 import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
 import { applyFontScale, profile, store } from "./store/app";
-import { deleteSave, type SaveFile } from "./store/saves";
+import { artVon, deleteSave, saveKey, type SaveFile } from "./store/saves";
+import { spielart } from "@sim/spielarten";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
 import { installPfeiltasten } from "./ui/pfeiltasten";
@@ -52,6 +53,7 @@ let session: GameSession | null = null;
 let hub: CoopHub | null = null;
 let lastMap: string | null = null;
 let lastMode: ModeDef["id"] = "mittel";
+let lastArt = "mittel";
 /** Letzte Partie war das Tutorial (für „Neu starten“). */
 let lastTutorial = false;
 const query = new URLSearchParams(location.search);
@@ -98,16 +100,15 @@ function guardBack(): void {
   });
 }
 
-/** Karte aus der Adresse (?karte=M07, optional &modus=leicht) startet sofort. */
-function fromUrl(): { map: string; mode: ModeDef["id"] } | null {
+/** Karte aus der Adresse (?karte=M07, optional &modus=leicht oder &art=militaer) startet sofort. */
+function fromUrl(): { map: string; mode: ModeDef["id"]; art: string } | null {
   const q = new URLSearchParams(location.search);
   const id = q.get("karte")?.toUpperCase();
   if (!id || !content.maps.some((m) => m.id === id)) return null;
-  const m = q.get("modus");
-  const mode: ModeDef["id"] = m === "leicht" || m === "schwer" ? m : "mittel";
+  const m = q.get("modus"), a = spielart(q.get("art") ?? (m === "leicht" || m === "schwer" ? m : "mittel"));
   // Gesperrtes bleibt gesperrt (außer mit ?unlockall=1): dann geht es zur Kartenwahl.
-  if (!profile.isUnlocked("karte", id) || !profile.isUnlocked("modus", mode)) return null;
-  return { map: id, mode };
+  if (!a || !profile.karteOffen(id) || !profile.artOffen(id, a)) return null;
+  return { map: id, mode: a.stufe, art: a.id };
 }
 
 function show(next: () => { dispose(): void }): void {
@@ -134,7 +135,7 @@ function showMenu(): void {
     affen: () => showAffen(),
     helden: () => showHelden(showMenu),
     coop: () => openCoop(),
-    resume: (f: SaveFile) => play(f.karte, f.modus, f),
+    resume: (f: SaveFile) => play(f.karte, f.modus, artVon(f), f),
     book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },
     profile: showProfile,
     info: showInfo,
@@ -186,7 +187,7 @@ function showMapSelect(): void {
 
 function showModeSelect(mapId: string, stufe: ModeDef["id"] | null = null): void {
   lastMap = mapId;
-  show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save) => play(mapId, mode, save), zurueck: showMapSelect, held: () => showHelden(() => showModeSelect(mapId)) }, stufe));
+  show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save, art) => play(mapId, mode, art.id, save), zurueck: showMapSelect, held: (st) => showHelden(() => showModeSelect(mapId, st)) }, stufe));
 }
 
 /** Zufälliger Startwert einer Partie; im Entwicklermodus über `?startwert=7` festlegbar (wiederholbare Messungen). */
@@ -195,14 +196,15 @@ function startwert(): number {
   return DEBUG && Number.isInteger(n) ? n : (Math.random() * 2 ** 31) | 0;
 }
 
-function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null): void {
+function play(mapId: string, modeId: ModeDef["id"], artId: string, save: SaveFile | null = null): void {
   lastMap = mapId;
   lastMode = modeId;
+  lastArt = artId;
   lastTutorial = false;
-  // Neubeginn überschreibt den alten Stand dieser Karte und dieses Modus (16.1: höchstens einer je Karte und Modus)
-  if (!save) deleteSave(store, mapId, modeId);
+  // Neubeginn überschreibt den alten Stand dieser Karte und Spielart (16.1: höchstens einer je Karte und Spielart)
+  if (!save) deleteSave(store, mapId, artId);
   show(() => {
-    const s = new GameSession(app, content, { mapId, modeId, seed: startwert(), playerName: profile.value.name, save, debug: DEBUG }, onExit);
+    const s = new GameSession(app, content, { mapId, modeId, artId, seed: startwert(), playerName: profile.value.name, save, debug: DEBUG }, onExit);
     session = s;
     return s;
   });
@@ -211,7 +213,7 @@ function play(mapId: string, modeId: ModeDef["id"], save: SaveFile | null = null
 /** Tutorial-Partie (17.1): M01 Leicht, fester Seed, ohne Speichern; „Neu starten“ beginnt das Tutorial von vorn. */
 function playTutorial(): void {
   lastMap = TUTORIAL_MAP;
-  lastMode = "leicht";
+  lastMode = lastArt = "leicht";
   lastTutorial = true;
   show(() => {
     const s = new GameSession(app, content, { mapId: TUTORIAL_MAP, modeId: "leicht", seed: TUTORIAL_SEED, playerName: profile.value.name, tutorial: true }, onExit);
@@ -223,11 +225,15 @@ function playTutorial(): void {
 function onExit(action: SessionExit, ziel?: Unlock): void {
   // Neustart aus dem Tutorial: wieder das Tutorial (ein echter Spielstand auf M01 Leicht bleibt unberührt)
   if (action === "restart" && lastTutorial) playTutorial();
-  else if (action === "restart" && lastMap) play(lastMap, lastMode);
-  // Vom Endbildschirm aus: erst die gemerkte Freischaltung ansehen, danach zur Kartenwahl
-  else if (action === "maps" && ziel?.kind === "turm") show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
-  else if (action === "maps" && ziel?.kind === "held") showHelden(showMapSelect, ziel.id);
-  else if (action === "maps") { if (ziel?.kind === "karte") lastMap = ziel.id; showMapSelect(); }
+  else if (action === "restart" && lastMap) play(lastMap, lastMode, lastArt);
+  else if (action === "wiederholen" && session?.letzter) {
+    const f = session.letzter;
+    store.write(saveKey(f.karte, artVon(f)), f);
+    play(f.karte, f.modus, artVon(f), f);
+  }
+  // Vom Endbildschirm aus: erst den gemerkten Turm ansehen, danach zur Kartenwahl
+  else if (action === "maps" && ziel) show(() => new WerkbuchScreen(app, content, showMapSelect, { kind: "turm", id: ziel.id }));
+  else if (action === "maps") showMapSelect();
   else showMenu();
 }
 
@@ -286,7 +292,7 @@ async function boot(): Promise<void> {
     await new Promise((r) => setTimeout(r, Math.max(0, LADEZEIT_MIN - performance.now())));
   }
   if (invite) openCoop(invite);
-  else if (direct) play(direct.map, direct.mode);
+  else if (direct) play(direct.map, direct.mode, direct.art);
   if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
   if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 400); }
 }

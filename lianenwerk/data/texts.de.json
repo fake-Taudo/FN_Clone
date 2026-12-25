@@ -273,10 +273,7 @@
   },
   "aufstieg": {
    "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
-   "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste.",
-   "karte": "Eine neue Karte ist frei: {name}. Ich hab die Lianen schon gespannt.",
-   "modus": "Schwer ist jetzt offen. Nur für Affen mit Mut!",
-   "held": "{name} packt schon den Rucksack! Schau im Hauptmenü bei den Helden vorbei."
+   "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste."
   },
   "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan."
  },
@@ -691,6 +688,9 @@
   "turmUnbekannt": "Diesen Turm gibt es nicht.",
   "turmWeg": "Diesen Turm gibt es nicht mehr.",
   "turmGesperrt": "Diesen Turm hast du noch nicht freigeschaltet.",
+  "turmModus": "In dieser Spielart darfst du diesen Affen nicht bauen.",
+  "keinVerkauf": "In dieser Spielart kannst du nichts verkaufen.",
+  "keinSenden": "In dieser Spielart kannst du keine Bananen senden.",
   "ort": "Ungültiger Ort.",
   "kerneFehlen": "Noch {n} Bananen fehlen.",
   "kerneZuWenig": "So viele Bananen hast du nicht.",
@@ -1500,8 +1500,10 @@
    "altText": "Dieser Spielstand ist {tage} Tage alt: {stand}.",
    "altWeiter": "Weiterspielen",
    "altZurueck": "Zurück",
-   "heldNeu": "Neuer Held",
-   "geschenkDa": "Geschenk wartet"
+   "heldNeu": "ein Held ist bezahlbar",
+   "geschenkDa": "Geschenk wartet",
+   "freispiel": "Freispiel, Runde {n}",
+   "geld": "Affengeld: {n}. Damit kaufst du Helden."
   },
   "baum": {
    "titel": "Affen und Upgrades",
@@ -1555,11 +1557,11 @@
   "koop": {
    "verursacher": "Bananen gehen an den Besitzer des Turms, der die Schicht platzen lässt.",
    "mehrSpieler": "Mehr Spieler, mehr Ballons. Der Herzbaum gehört allen: Fällt er, verlieren alle.",
-   "lobbyNotiz": "{runden} Runden · {leben} Leben · {start} Start-Bananen je Spieler. Mehr Spieler bringen mehr Ballons.",
+   "lobbyNotiz": "Runde {von} bis {bis} · {leben} Leben · {start} Start-Bananen je Spieler. Mehr Spieler bringen mehr Ballons.",
    "geteilt": "Bananen werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher.",
    "untertitel": "Bis zu vier Affen-Techniker an einer Karte, ein gemeinsamer Herzbaum. Jeder hat eigene Bananen und kann sie verschenken.",
    "eigene": "Jeder hat eigene Bananen. Tippe einen Mitspieler an, um ihm welche zu schicken.",
-   "modusZeile": "{modus} · {runden} Runden · {n} Bananen je Spieler",
+   "modusZeile": "{modus} · Runde {von} bis {bis} · {n} Bananen je Spieler",
    "senden": "Bananen schicken",
    "sendenNotiz": "Kein Rückgängig: Die Bananen gehören danach dem Empfänger.",
    "spielerAria": "{name}{host}, {n} Bananen{status}",
@@ -1582,7 +1584,10 @@
    "spieler": "Spieler",
    "partie": "Partie",
    "frei": "Freier Platz",
-   "gastHinweis": "Karte, Modus und Beute wählt der Host."
+   "gastHinweis": "Karte, Modus und Beute wählt der Host.",
+   "art": "Spielart",
+   "artZu": "erst {modus} gewinnen",
+   "lohn": "Ein Sieg bringt jedem {n} Affengeld."
   },
   "profil": {
    "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe",
@@ -1593,10 +1598,9 @@
    "meister": "Meisterstufe {n}: {titel}",
    "naechste": "Nächste Freischaltung",
    "aufLevel": "Auf Level {n}",
-   "alles": "Alles freigeschaltet. Jetzt zählen nur noch Siegel und Meisterstufen.",
+   "alles": "Alles freigeschaltet. Jetzt zählen nur noch Medaillen und Meisterstufen.",
    "statistik": "Statistik",
-   "siegel": "Siegel {n} / {max}",
-   "abLevel": "Ab Level {n}",
+   "siegel": "Medaillen {n} / {max}",
    "werkbuchTitel": "Im Werkbuch entdeckt",
    "nameAendern": "Namen ändern",
    "zahlen": {
@@ -1613,7 +1617,10 @@
     "zeit": "Spielzeit",
     "erstes": "Erstes Spiel",
     "keinSpiel": "noch nicht"
-   }
+   },
+   "karteZu": "Noch zu",
+   "koopSiegel": "Im Koop gewonnen: {n}",
+   "affengeld": "Affengeld"
   },
   "einstellungen": {
    "effekteHinweis": "Türme, Ballons, Umwelt.",
@@ -1679,14 +1686,15 @@
    "titel": {
     "sieg": "Geschafft!",
     "niederlage": "Der Herzbaum ist gefallen",
-    "aufgegeben": "Aufgegeben"
+    "aufgegeben": "Aufgegeben",
+    "freispiel": "Freispiel vorbei"
    },
    "ort": "{karte} · {modus}",
    "erreicht": "Erreichte Runde {n} / {max}",
    "erreichtAria": "Erreicht: Runde {n} von {max}.",
    "xpAria": "Plus {xp} XP.",
-   "siegel": "Siegel {modus}",
-   "siegelNeu": "Neues Siegel!",
+   "siegel": "Medaille: {modus}",
+   "siegelNeu": "Neue Medaille!",
    "chips": {
     "runde": "Erreichte Runde",
     "leben": "Leben übrig",
@@ -1700,21 +1708,14 @@
    "xp": "+{xp} XP",
    "xpStand": "{xp} / {ziel} XP",
    "neuArt": {
-    "turm": "Neuer Turm",
-    "karte": "Neue Karte",
-    "modus": "Neuer Modus",
-    "held": "Neuer Held"
+    "turm": "Neuer Turm"
    },
    "neuTitel": {
     "turm": "Neuer Turm!",
-    "karte": "Neue Karte!",
-    "modus": "Neuer Modus!",
-    "mehrere": "Neu freigeschaltet!",
-    "held": "Neuer Held!"
+    "mehrere": "Neu freigeschaltet!"
    },
    "neu": "Neu",
    "oeffnetWerkbuch": "Öffnet nach „Weiter“ das Werkbuch",
-   "oeffnetKarten": "Öffnet nach „Weiter“ die Kartenwahl",
    "turmXp": "Turm-XP",
    "turmXpZeile": "+{n}",
    "merken": "Nach „Weiter“ ansehen",
@@ -1752,7 +1753,18 @@
     "wenig": "Bau schon in den ersten Runden zwei oder drei Türme. Jede geplatzte Schicht bringt Bananen für mehr.",
     "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm in der Nähe des Herzbaums aus."
    },
-   "oeffnetHelden": "Öffnet danach die Helden"
+   "siegelSchwarz": "Ohne Unterbrechung geschafft: Deine Medaille ist schwarz!",
+   "affengeld": "+{n} Affengeld",
+   "affengeldAria": "Plus {n} Affengeld.",
+   "freispiel": "Freispiel",
+   "freispielHinweis": "Ohne letzte Runde weiterspielen. Die Medaille hast du schon.",
+   "freispielText": "Im Freispiel zählt nur, wie weit du kommst.",
+   "wiederholen": "Letzte Runde wiederholen",
+   "wiederholenHinweis": "Zurück zum Anfang der verlorenen Runde",
+   "neueArten": "Neu auf dieser Karte: {arten}",
+   "neueStufe": "Jetzt kannst du Karten der Stufe {stufe} freischalten.",
+   "erreichtFrei": "Erreichte Runde {n}",
+   "erreichtFreiAria": "Erreicht: Runde {n}."
   },
   "werkbuch": {
    "reiterBallons": "Ballons",
@@ -2009,7 +2021,11 @@
    "karteNeu": "Diese Karte hat neue Wege. Deine Türme haben wir abgebaut: {n} Bananen sind zurück bei dir.",
    "tuermeNeu": "Alle Türme sind neu. Deine alten haben wir abgebaut: {n} Bananen sind zurück bei dir.",
    "kreditFertig": "Kredit abbezahlt. Ab jetzt gehört wieder alles dir!",
-   "turmWaehlen": "{name}: Tippe auf den Turm, der schneller werden soll"
+   "turmWaehlen": "{name}: Tippe auf den Turm, der schneller werden soll",
+   "rundeFreiAria": "Runde {n}, ohne letzte Runde",
+   "modusStart": "{modus}: {text}",
+   "freispielLos": "Freispiel: Ab jetzt gibt es keine letzte Runde mehr.",
+   "keinVerkauf": "Kein Verkauf"
   },
   "opfer": {
    "einer": "Ein Turm im Kreis wird geopfert. Er verschwindet für immer.",
@@ -2073,23 +2089,11 @@
   },
   "karten": {
    "titel": "Wähle eine Karte",
-   "alle": "Alle",
-   "filter": "Karten nach Schwierigkeit",
    "zurueck": "Zurück zum Hauptmenü",
-   "sperre": "Ab Level {n}",
-   "nochLevel": "Noch {n} Level",
    "leer": "noch offen",
    "gewonnen": "gewonnen",
-   "sperreHinweis": "{karte} gibt es ab Level {level}. Du bist Level {du}: Jede Partie bringt XP, auch eine verlorene.",
    "modusTitel": "Wie schwer soll es werden?",
    "modusZurueck": "Zurück zur Kartenwahl",
-   "runden": "Runden",
-   "leben": "Leben",
-   "bosse": "Bosse",
-   "bossRunden": "Boss in Runde {liste}",
-   "keineBosse": "kein Boss",
-   "duBist": "Du bist Level {n}.",
-   "standZeile": "Spielstand: Runde {n} · {datum}",
    "weiterTitel": "Weiterspielen?",
    "weiterText": "{modus} auf {karte}: Runde {n}, {leben} Leben, gespeichert am {datum}.",
    "weiter": "Fortsetzen (Runde {n})",
@@ -2122,7 +2126,9 @@
    },
    "artZu": "Gewinne zuerst „{art}“ auf dieser Karte.",
    "artRunden": "Runde {von} bis {bis}",
-   "start": "Los geht’s"
+   "start": "Los geht’s",
+   "geldAria": "{n} Affengeld",
+   "weiterFrei": "{modus} auf {karte}: gewonnen, dein Freispiel steht in Runde {n}. Gespeichert am {datum}."
   },
   "pause": {
    "titel": "Pause",
@@ -2139,7 +2145,9 @@
    "aufgeben": "Aufgeben",
    "verlassen": "Raum verlassen",
    "gespeichert": "Spielstand wird gespeichert",
-   "ohneStand": "Das Tutorial speichert nicht"
+   "ohneStand": "Das Tutorial speichert nicht",
+   "zeileFrei": "Runde {n} · {modus} · Freispiel",
+   "sandkasten": "Sandkasten · {modus}"
   },
   "helden": {
    "titel": "Helden",
@@ -2150,14 +2158,20 @@
    "waehlen": "Auswählen",
    "waehlenAria": "{name} mitnehmen",
    "dabei": "Kommt mit",
-   "abLevel": "Kommt mit Level {n} dazu",
-   "abLevelKurz": "Level {n}",
    "kosten": "Im Spiel",
    "start": "Grundangriff",
    "stufen": "Alle Stufen",
    "stufe": "Stufe {n}",
    "abStufe": "ab Stufe {n}",
-   "verstaerkt": "Ab Stufe {n}: {text}"
+   "verstaerkt": "Ab Stufe {n}: {text}",
+   "kaufen": "Kaufen",
+   "kaufenAria": "{name} für {n} Affengeld kaufen",
+   "fehlt": "Noch {n} Affengeld",
+   "woher": "Affengeld bekommst du für jeden Sieg. Neue Medaillen bringen am meisten.",
+   "gekauft": "{name} gehört jetzt dir!",
+   "fragTitel": "{name} kaufen?",
+   "fragText": "{name} kostet {n} Affengeld und bleibt dann für immer bei dir. Danach hast du noch {rest}.",
+   "fragZurueck": "Zurück"
   },
   "geschenk": {
    "titel": "Tagesgeschenk",
@@ -2173,6 +2187,21 @@
    "geholt": "Abgeholt",
    "heute": "Heute",
    "aria": "{tag}: {bananen} Startbananen und {xp} XP"
+  },
+  "sandkasten": {
+   "titel": "Sandkasten",
+   "oeffnen": "Sandkasten öffnen",
+   "zu": "Sandkasten schließen",
+   "ballon": "Ballon",
+   "menge": "Menge",
+   "runde": "Runde",
+   "leeren": "Feld leeren",
+   "mods": "Eigenschaften",
+   "leer": "Hier erscheinen Ballons, die du schon einmal getroffen hast.",
+   "laeuft": "Erst wenn das Feld leer ist, kannst du die Runde wählen.",
+   "minus": "Weniger",
+   "plus": "Mehr",
+   "aria": "{name}, {n} Stück"
   }
  }
 }

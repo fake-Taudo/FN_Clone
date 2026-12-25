@@ -16,7 +16,7 @@ import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, t
 import { fmtDuration } from "./profileScreen";
 import { blattband } from "../ui/komponenten";
 import { shapeSvg } from "../ui/coopBar";
-import type { ResultsOptions } from "./results";
+import { rundeVon, type ResultsOptions } from "./results";
 
 /** Farben je Schadensart für den Kreis (geprüft auf Farbsehschwäche, Reihenfolge fest wie DAMAGE_TYPES). */
 export const ART_CHART: Record<DamageType, string> = {
@@ -109,8 +109,8 @@ export class StatistikView {
   // ---------- XP: so kommen sie zustande (11.2) ----------
 
   private xpCard(): HTMLElement {
-    const x = this.o.reward.xp, pr = profile.pr;
-    const lines: [string, string][] = [[`${fmtInt(this.o.report.geschafft)} ${this.o.report.geschafft === 1 ? "Runde" : "Runden"} × ${pr.xp.proRunde}`, `${fmtInt(x.rundenXp)} XP`]];
+    const x = this.o.reward.xp, pr = profile.pr, runden = Math.round(x.rundenXp / pr.xp.proRunde);
+    const lines: [string, string][] = [[`${fmtInt(runden)} ${runden === 1 ? "Runde" : "Runden"} × ${pr.xp.proRunde}`, `${fmtInt(x.rundenXp)} XP`]];
     if (x.siegXp) lines.push(["Sieg", `+${fmtInt(x.siegXp)} XP`]);
     if (x.modusFaktor !== 1) lines.push([`Modus ${this.o.modeName}`, `× ${String(x.modusFaktor).replace(".", ",")}`]);
     if (x.kartenFaktor !== 1) lines.push(["Kartenschwierigkeit", `× ${String(x.kartenFaktor).replace(".", ",")}`]);
@@ -406,7 +406,7 @@ export class StatistikView {
     g.fillStyle = this.o.end === "sieg" ? "#137a45" : "#b3261e"; g.font = F(700, 88); g.fillText(RS.titel[this.o.end], W / 2, 230);
     g.fillStyle = sub; g.font = F(500, 40); g.fillText(`${this.o.mapName} · ${this.o.modeName}`, W / 2, 292);
     const tiles: [string, string][] = [
-      ["Runde", `${r.ergebnis === "sieg" ? r.runden : r.runde} / ${r.runden}`],
+      ["Runde", rundeVon(r, r.ergebnis === "sieg" ? r.runden : r.runde)],
       ["Dauer", fmtDuration(this.o.playTime)],
       ["Leben", `${r.leben} / ${r.startLeben}`],
       [BG.schichten, fmtInt(r.stats.huellen)],

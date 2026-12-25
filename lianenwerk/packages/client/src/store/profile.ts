@@ -1,13 +1,14 @@
-// Profil (11.5, 16.1): Name, Werkbank-Level, XP, Freischaltungen, Siegel, Gesamtstatistik, Werkbuch-Fortschritt.
+// Profil (11.5, 16.1): Name, Werkbank-Level, XP, Türme, Affengeld und Helden, Medaillen, Gesamtstatistik, Werkbuch-Fortschritt.
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
 import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
-import { SPIELARTEN, spielart } from "@sim/spielarten";
+import { ALL_MAPS } from "@sim/maps";
+import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
-/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. */
-export const PROFILE_VERSION = 2;
+/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. 3: Affengeld, gekaufte Helden, Karten durch Siege. */
+export const PROFILE_VERSION = 3;
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = "Affenfreund";
 
@@ -42,10 +43,18 @@ export interface Profile {
   tutorialErledigt: boolean;
   /** Kontext-Hinweise (17.2), die schon gezeigt wurden – jeder erscheint nur einmal. */
   hinweise: string[];
-  /** Freischaltungen mit „NEU“-Badge bis zum ersten Gebrauch, z. B. „turm:T05“. */
+  /** Türme mit „NEU“-Badge bis zum ersten Gebrauch, z. B. „turm:T05“. */
   neu: string[];
   /** Gewonnene Spielarten je Karte (Medaillen in der Kartenwahl). Die Standard-Spielart heißt wie ihre Schwierigkeit. */
   siegel: Record<string, string[]>;
+  /** Karten, auf denen Schimpansen ohne Unterbrechung geschafft ist (schwarze Medaille). */
+  makellos: string[];
+  /** Im Koop gewonnene Spielarten je Karte (eigene Medaillen). */
+  koopSiegel: Record<string, string[]>;
+  /** Affengeld: gibt es für Siege, bleibt für immer und kauft Helden. */
+  affengeld: number;
+  /** Gekaufte Helden (der erste ist immer dabei). */
+  helden: string[];
   /** Selbst freigeschaltete Karten (Anfängerkarten sind immer offen). */
   kartenFrei: string[];
   stats: ProfileStats;
@@ -77,7 +86,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     tutorialErledigt: false,
     hinweise: [],
     neu: [],
-    siegel: {},
+    siegel: {}, makellos: [], koopSiegel: {}, affengeld: 0, helden: [],
     kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
@@ -125,13 +134,17 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.erstesSpiel = typeof raw.erstesSpiel === "string" && !Number.isNaN(Date.parse(raw.erstesSpiel)) ? raw.erstesSpiel : null;
   out.tutorialErledigt = raw.tutorialErledigt === true;
   out.hinweise = strList(raw.hinweise, (s) => /^[a-z][A-Za-z0-9_]{1,40}$/.test(s)).slice(0, 200);
-  out.neu = strList(raw.neu, (s) => /^(turm|karte|modus|held):[A-Za-z0-9]+$/.test(s));
-  if (raw.siegel && typeof raw.siegel === "object") {
-    for (const [map, list] of Object.entries(raw.siegel as Record<string, unknown>)) {
+  out.neu = strList(raw.neu, (s) => /^turm:T\d\d$/.test(s));
+  for (const k of ["siegel", "koopSiegel"] as const) {
+    if (!raw[k] || typeof raw[k] !== "object") continue;
+    for (const [map, list] of Object.entries(raw[k] as Record<string, unknown>)) {
       const modes = strList(list, (s) => !!spielart(s)?.medaille);
-      if (/^M\d\d$/.test(map) && modes.length) out.siegel[map] = modes;
+      if (/^M\d\d$/.test(map) && modes.length) out[k][map] = modes;
     }
   }
+  out.makellos = strList(raw.makellos, (s) => !!out.siegel[s]?.includes(MAKELLOS));
+  out.affengeld = int(raw.affengeld) ?? 0;
+  out.helden = strList(raw.helden, (s) => /^H\d\d$/.test(s));
   out.kartenFrei = strList(raw.kartenFrei, (s) => /^M\d\d$/.test(s));
   const st = (raw.stats && typeof raw.stats === "object" ? raw.stats : {}) as Record<string, unknown>;
   for (const k of ["partien", "siege", "niederlagen", "aufgegeben", "huellen", "spielzeit", "bosseBesiegt", "besteRunde"] as const) out.stats[k] = int(st[k]) ?? 0;
@@ -153,7 +166,7 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
   out.gesehen.buch = ge ? int(ge.buch) ?? 0 : buchEintraege(out);
-  out.gesehen.frei = strList(ge?.frei, (s) => /^(turm|karte|modus|held):[A-Za-z0-9]+$/.test(s)).filter((k) => out.neu.includes(k));
+  out.gesehen.frei = strList(ge?.frei, (s) => /^turm:T\d\d$/.test(s)).filter((k) => out.neu.includes(k));
   out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;
 }
@@ -164,7 +177,17 @@ const MIGRATIONS: Record<number, (raw: Record<string, unknown>, table: readonly 
   1: (raw, table) => {
     const stats = raw.stats as Record<string, unknown> | undefined, level = int(raw.level, 1) ?? 1;
     const gespielt = level > 1 || (int(raw.xp) ?? 0) > 0 || (int(stats?.partien) ?? 0) > 0;
-    return gespielt ? { ...raw, turmStufen: Object.fromEntries(table.filter((u) => u.kind === "turm" && u.level <= level).map((u) => [u.id, [5, 5, 5]])) } : raw;
+    return gespielt ? { ...raw, turmStufen: Object.fromEntries(table.filter((u) => u.level <= level).map((u) => [u.id, [5, 5, 5]])) } : raw;
+  },
+  // Bestandsschutz: Helden kamen früher mit Level 8 und 18, Karten mit dem Level. Wer sie hatte, behält sie; Siege von früher zahlen ihr Affengeld nach.
+  2: (raw) => {
+    const level = int(raw.level, 1) ?? 1, siege = (raw.siegel ?? {}) as Record<string, unknown>, st = raw.stats as Record<string, unknown> | undefined;
+    const gewonnen = ALL_MAPS.flatMap((m) => strList(siege[m.id], (s) => !!spielart(s)?.medaille).map((s) => affengeldFuer(spielart(s)!, m.schwierigkeit, false)));
+    const gespielt = Object.keys(countMap(st?.kartenNutzung, (s) => /^M\d\d$/.test(s)));
+    return {
+      ...raw, affengeld: gewonnen.reduce((a, b) => a + b, 0), helden: [...(level >= 8 ? ["H02"] : []), ...(level >= 18 ? ["H03"] : [])],
+      kartenFrei: [...strList(raw.kartenFrei, () => true), ...gespielt, ...Object.keys(siege)],
+    };
   },
 };
 
@@ -190,9 +213,13 @@ export function migrateProfile(raw: unknown, base: Profile, maxLevel: number, ta
 export interface MatchSummary {
   mapId: string;
   modus: ModeDef["id"];
+  /** Spielart; fehlt = Standard der Schwierigkeit. */
+  art?: string;
+  /** Ohne Unterbrechung gespielt, also weder fortgesetzt noch eine Runde wiederholt. */
+  makellos?: boolean;
   kartenSchwierigkeit: MapDifficultyDef["id"];
   ergebnis: "sieg" | "niederlage" | "aufgegeben";
-  /** Vollständig geschaffte Runden. */
+  /** Vollständig geschaffte Runden, für die es noch keine XP gab. */
   runden: number;
   /** Erreichte Runde (für „beste Runde“). */
   erreicht: number;
@@ -207,9 +234,23 @@ export interface MatchSummary {
 export interface MatchReward {
   xp: MatchXp;
   stufen: XpResult;
-  /** Siegel neu gewonnen (Karte + Modus). */
+  /** Medaille neu gewonnen (Karte + Spielart). */
   neuesSiegel: boolean;
+  /** Schimpansen ohne Unterbrechung: schwarze Medaille. */
+  schwarz?: boolean;
+  /** Affengeld für den Sieg. */
+  affengeld: number;
+  /** Spielarten, die auf dieser Karte jetzt offen sind. */
+  neueArten: SpielartDef[];
+  /** Kartenstufe, die mit diesem Sieg aufgeht. */
+  neueStufe: MapDifficultyDef["id"] | null;
 }
+
+/** Belohnung ohne alles (Freispiel, Sandkasten). */
+export const leereBelohnung = (s: LevelState): MatchReward => ({
+  xp: { basis: 0, rundenXp: 0, siegXp: 0, modusFaktor: 1, kartenFaktor: 1, koopFaktor: 1, gesamt: 0 },
+  stufen: { vorher: s, nachher: s, schritte: [] }, neuesSiegel: false, affengeld: 0, neueArten: [], neueStufe: null,
+});
 
 export const unlockKey = (kind: UnlockKind, id: string): string => `${kind}:${id}`;
 
@@ -234,13 +275,17 @@ export class ProfileStore {
 
   subscribe(fn: (p: Profile) => void): () => void { this.subs.add(fn); return () => this.subs.delete(fn); }
 
-  unlockLevel(kind: UnlockKind, id: string): number {
-    return this.table.find((u) => u.kind === kind && u.id === id)?.level ?? 1;
-  }
+  unlockLevel(id: string): number { return this.table.find((u) => u.id === id)?.level ?? 1; }
+  /** Ist dieser Turm freigeschaltet? */
+  isUnlocked(id: string): boolean { return this.unlockAll || this.p.level >= this.unlockLevel(id); }
 
-  isUnlocked(kind: UnlockKind, id: string): boolean {
-    return this.unlockAll || this.p.level >= this.unlockLevel(kind, id);
-  }
+  /** Ist die Karte offen (Anfängerkarte oder selbst freigeschaltet)? */
+  karteOffen(id: string): boolean { const m = ALL_MAPS.find((x) => x.id === id); return !!m && (this.unlockAll || kartenStand(m, this.p.siegel, this.p.kartenFrei) === "offen"); }
+  /** Wartet eine Karte darauf, mit einem Tipp freigeschaltet zu werden? */
+  get karteWartet(): boolean { return !this.unlockAll && ALL_MAPS.some((m) => kartenStand(m, this.p.siegel, this.p.kartenFrei) === "bereit"); }
+  /** Im Koop öffnen auch gemeinsame Siege die nächste Spielart. */
+  artOffenKoop(mapId: string, a: SpielartDef): boolean { return this.artOffen(mapId, a) || !!this.p.koopSiegel[mapId]?.includes(a.braucht!); }
+  artOffen(mapId: string, a: SpielartDef): boolean { return this.unlockAll || !a.braucht || !!this.p.siegel[mapId]?.includes(a.braucht); }
 
   /** Schaltet eine Karte mit genug Siegen dauerhaft frei. */
   karteFreischalten(id: string): void {
@@ -249,14 +294,27 @@ export class ProfileStore {
     this.save();
   }
 
-  isNew(kind: UnlockKind, id: string): boolean { return this.p.neu.includes(unlockKey(kind, id)); }
+  isNew(id: string): boolean { return this.p.neu.includes(unlockKey("turm", id)); }
+
+  heldPreis(id: string): number { return this.pr.heldenPreis[id] ?? 0; }
+  hatHeld(id: string): boolean { return id in this.pr.heldenPreis && (this.unlockAll || !this.heldPreis(id) || this.p.helden.includes(id)); }
+  /** Reicht das Affengeld für einen Helden, der noch fehlt? */
+  get heldBezahlbar(): boolean { return Object.keys(this.pr.heldenPreis).some((id) => !this.hatHeld(id) && this.p.affengeld >= this.heldPreis(id)); }
+  /** Held für immer kaufen. False, wenn das Affengeld nicht reicht oder er schon da ist. */
+  kaufeHeld(id: string): boolean {
+    if (!(id in this.pr.heldenPreis) || this.hatHeld(id) || this.p.affengeld < this.heldPreis(id)) return false;
+    this.p = { ...this.p, affengeld: this.p.affengeld - this.heldPreis(id), helden: [...this.p.helden, id].sort() };
+    this.save();
+    return true;
+  }
+  /** Entwicklermenü: Affengeld gutschreiben. */
+  gibAffengeld(n: number): void { this.p = { ...this.p, affengeld: Math.max(0, this.p.affengeld + Math.round(n)) }; this.save(); }
 
   /** Held für die nächste Partie. Ein noch gesperrter (z. B. nach einem Import) fällt auf den ersten zurück. */
-  get held(): string { return this.table.some((u) => u.kind === "held" && u.id === this.p.held) && this.isUnlocked("held", this.p.held) ? this.p.held : "H01"; }
+  get held(): string { return this.hatHeld(this.p.held) ? this.p.held : "H01"; }
   waehleHeld(id: string): boolean {
-    if (!this.table.some((u) => u.kind === "held" && u.id === id) || !this.isUnlocked("held", id)) return false;
+    if (!this.hatHeld(id)) return false;
     if (this.p.held !== id) { this.p = { ...this.p, held: id }; this.save(); }
-    this.markUsed("held", id);
     return true;
   }
 
@@ -313,17 +371,17 @@ export class ProfileStore {
   /** Neue Einträge in der Ballonkunde seit dem letzten Besuch? */
   get buchNeu(): boolean { return buchEintraege(this.p) > this.p.gesehen.buch; }
 
-  /** Neuer Turm, neue Karte oder neuer Modus, den der Spieler noch nicht in Leiste oder Kartenwahl gesehen hat? */
-  get freiNeu(): boolean { return this.p.neu.some((k) => !k.startsWith("held:") && !this.p.gesehen.frei.includes(k)); }
+  /** Neuer Turm, den der Spieler noch nicht in der Leiste gesehen hat, oder eine Karte zum Freischalten? */
+  get freiNeu(): boolean { return this.karteWartet || this.p.neu.some((k) => !this.p.gesehen.frei.includes(k)); }
 
   private merkeGesehen(teil: Partial<Profile["gesehen"]>): void {
     this.p = { ...this.p, gesehen: { ...this.p.gesehen, ...teil } };
     this.save();
   }
   markBuch(): void { const n = buchEintraege(this.p); if (this.p.gesehen.buch !== n) this.merkeGesehen({ buch: n }); }
-  /** Neue Freischaltungen dieser Art waren zu sehen (Kartenwahl: Karten; Partie: Türme). „NEU“ bleibt bis zum ersten Gebrauch. */
-  markGezeigt(kind: UnlockKind): void {
-    const offen = this.p.neu.filter((k) => k.startsWith(kind + ":") && !this.p.gesehen.frei.includes(k));
+  /** Neue Türme waren in der Bauleiste zu sehen. „NEU“ bleibt bis zum ersten Gebrauch. */
+  markGezeigt(): void {
+    const offen = this.p.neu.filter((k) => !this.p.gesehen.frei.includes(k));
     if (offen.length) this.merkeGesehen({ frei: [...this.p.gesehen.frei.filter((k) => this.p.neu.includes(k)), ...offen] });
   }
   /** „Neu in dieser Version“ ist gezeigt. Für neue Spieler ist es überflüssig: `still` merkt es ohne eigenes Speichern beim Start. */
@@ -334,8 +392,8 @@ export class ProfileStore {
   }
 
   /** Erster Gebrauch: „NEU“ verschwindet. */
-  markUsed(kind: UnlockKind, id: string): void {
-    const k = unlockKey(kind, id);
+  markUsed(id: string): void {
+    const k = unlockKey("turm", id);
     if (!this.p.neu.includes(k)) return;
     this.p = { ...this.p, neu: this.p.neu.filter((x) => x !== k) };
     this.save();
@@ -374,18 +432,28 @@ export class ProfileStore {
     this.save();
   }
 
-  /** Partie verbuchen: XP, Level-Ups mit Freischaltungen, Siegel, Gesamtstatistik. */
+  /** Partie verbuchen: XP, Level-Ups mit neuen Türmen, Medaille, Affengeld, Gesamtstatistik. Im Koop zählen eigene Medaillen, und es gibt nur den kleinen Teil des Affengelds. */
   recordMatch(m: MatchSummary, now = new Date()): MatchReward {
-    const sieg = m.ergebnis === "sieg";
+    const sieg = m.ergebnis === "sieg", koop = m.spieler > 1, art = spielart(m.art ?? m.modus) ?? spielart(m.modus)!;
     const xp = matchXp(this.pr, { runden: m.runden, sieg, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler });
     const stufen = addXp(this.pr, this.table, this.levelState, xp.gesamt);
     const p = structuredClone(this.p);
     p.level = stufen.nachher.level; p.xp = stufen.nachher.xp; p.meister = stufen.nachher.meister;
     for (const s of stufen.schritte) for (const u of s.unlocks) { const k = unlockKey(u.kind, u.id); if (!p.neu.includes(k)) p.neu.push(k); }
-    let neuesSiegel = false;
-    if (sieg) {
-      const list = p.siegel[m.mapId] || [];
-      if (!list.includes(m.modus)) { p.siegel[m.mapId] = [...list, m.modus].sort((a, b) => ARTEN.indexOf(a) - ARTEN.indexOf(b)); neuesSiegel = true; }
+    let neuesSiegel = false, affengeld = 0, schwarz = false, neueArten: SpielartDef[] = [], neueStufe: MatchReward["neueStufe"] = null;
+    if (sieg && art.medaille) {
+      const wo = koop ? p.koopSiegel : p.siegel, list = wo[m.mapId] || [], vorher = siegeKarten(p.siegel);
+      neuesSiegel = !list.includes(art.id);
+      affengeld = affengeldFuer(art, m.kartenSchwierigkeit, koop || !neuesSiegel);
+      if (neuesSiegel) wo[m.mapId] = [...list, art.id].sort((a, b) => ARTEN.indexOf(a) - ARTEN.indexOf(b));
+      if (!koop) {
+        neueArten = neuOffen(art.id, list);
+        const nachher = siegeKarten(p.siegel);
+        if (nachher > vorher) neueStufe = KARTENSTUFEN.find((s) => siegeNoetig(s) === nachher) ?? null;
+        schwarz = art.id === MAKELLOS && !!m.makellos;
+        if (schwarz && !p.makellos.includes(m.mapId)) { p.makellos.push(m.mapId); neuesSiegel = true; }
+      }
+      p.affengeld += affengeld;
     }
     const st = p.stats;
     st.partien++;
@@ -401,7 +469,18 @@ export class ProfileStore {
     p.werkbuch.bosse.sort();
     this.p = p;
     this.save();
-    return { xp, stufen, neuesSiegel };
+    return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe };
+  }
+
+  /** Ende des Freispiels: Belohnungen gab es schon beim Sieg, nur die Rekorde zählen noch. */
+  recordFreispiel(erreicht: number, dauer: number, huellen: number): MatchReward {
+    const p = structuredClone(this.p), st = p.stats;
+    st.besteRunde = Math.max(st.besteRunde, Math.floor(erreicht));
+    st.spielzeit += Math.max(0, Math.round(dauer));
+    st.huellen += Math.max(0, Math.floor(huellen));
+    this.p = p;
+    this.save();
+    return leereBelohnung(this.levelState);
   }
 
   // ---------- Tagesgeschenk ----------

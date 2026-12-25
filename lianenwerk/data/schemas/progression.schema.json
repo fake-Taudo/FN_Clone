@@ -3,7 +3,7 @@
   "$id": "progression.schema.json",
   "title": "Lianenwerk – Werkbank-Level, XP und Freischaltungen (Kapitel 11)",
   "type": "object",
-  "required": ["maxLevel", "xp", "turmXp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "modusLevel", "turmLevel", "heldenLevel", "tagesgeschenk", "meisterTitel"],
+  "required": ["maxLevel", "xp", "turmXp", "modusFaktor", "kartenFaktor", "koopFaktorProSpieler", "turmLevel", "heldenPreis", "tagesgeschenk", "meisterTitel"],
   "additionalProperties": false,
   "properties": {
     "maxLevel": { "type": "integer", "minimum": 2, "maximum": 200 },
@@ -39,12 +39,8 @@
       "properties": { "anfaenger": { "type": "number", "exclusiveMinimum": 0 }, "mittel": { "type": "number", "exclusiveMinimum": 0 }, "fortgeschritten": { "type": "number", "exclusiveMinimum": 0 }, "experte": { "type": "number", "exclusiveMinimum": 0 } }
     },
     "koopFaktorProSpieler": { "type": "number", "minimum": 0 },
-    "modusLevel": {
-      "type": "object", "required": ["leicht", "mittel", "schwer"], "additionalProperties": false,
-      "properties": { "leicht": { "type": "integer", "minimum": 1 }, "mittel": { "type": "integer", "minimum": 1 }, "schwer": { "type": "integer", "minimum": 1 } }
-    },
-    "heldenLevel": {
-      "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^H\\d\\d$" }, "additionalProperties": { "type": "integer", "minimum": 1 }
+    "heldenPreis": {
+      "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^H\\d\\d$" }, "additionalProperties": { "type": "integer", "minimum": 0 }
     },
     "turmLevel": {
       "type": "object",

@@ -84,7 +84,7 @@ describe("Tutorial", () => {
     expect(r.nachher.level).toBe(2);
     expect(p.value.level).toBe(2);
     expect(p.value.tutorialErledigt).toBe(true);
-    for (const u of r.schritte.flatMap((s) => s.unlocks)) expect(p.isNew(u.kind, u.id)).toBe(true);
+    for (const u of r.schritte.flatMap((s) => s.unlocks)) expect(p.isNew(u.id)).toBe(true);
     expect(p.finishTutorial()).toBeNull();
     expect(p.value.level).toBe(2);
   });

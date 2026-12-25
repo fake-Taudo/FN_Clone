@@ -104,9 +104,46 @@ export interface EnemiesFile {
   bosse: BossDef[];
 }
 
-export interface ModeDef {
+/** Sonderregeln einer Spielart (data/spielarten.json, `regeln`). Fehlt ein Feld, gilt die normale Regel. */
+export interface Spielregeln {
+  /** Nur diese Gruppen dürfen gebaut werden (Helden immer). */
+  gruppen?: TowerDef["kategorie"][];
+  /** Diese Türme bringen in der Spielart nichts und sind gesperrt. */
+  gesperrt?: string[];
+  /** Anteil der Bananen fürs Platzen. */
+  platzFaktor?: number;
+  /** Anteil aller übrigen Einnahmen (Plantagen, Handel, Schrott, Zuschläge aufs Platzen …). */
+  extraFaktor?: number;
+  keinVerkauf?: boolean;
+  /** Keine Startbananen aus dem Tagesgeschenk. */
+  keineHilfen?: boolean;
+  /** Koop: Startbananen werden geteilt, Senden ist gesperrt. */
+  geteilt?: boolean;
+  /** Sind alle Ballons einer Runde da, beginnt sofort die nächste. */
+  ohnePause?: boolean;
+  /** Zufällige Runden: mal leichter, mal schwerer, starke Ballons auch früher. */
+  zufall?: boolean;
+  /** Ballons starten am Ausgang und fliegen zum Eingang, die Reihenfolge jeder Runde ist umgedreht. */
+  umgekehrt?: boolean;
+  /** Eigener Rundensatz: Arten und Eigenschaften kommen bis zu so viele Runden früher. */
+  vorsprung?: number;
+  /** Faktor auf die Hülle aller Zeppeline und Luftschiffe. */
+  zeppelinFaktor?: number;
+  /** Erste Runde, in der große Zeppeline und Luftschiffe kommen (fehlt = wie immer ab Runde 10). */
+  zeppelinAb?: number;
+  /** Weitere Luftschiffe in der letzten Runde (Nummern). */
+  finale?: number[];
+  /** Endlos Bananen und Leben, Ballons auf Knopfdruck, kein Sieg und keine Belohnung. */
+  sandkasten?: boolean;
+}
+
+export interface ModeDef extends Spielregeln {
   id: "leicht" | "mittel" | "schwer";
+  /** Spielart, falls es nicht die Standard-Spielart ist. */
+  art?: string;
   name: string;
+  /** Erste Runde (fehlt = 1). */
+  startRunde?: number;
   runden: number;
   leben: number;
   startKerne: number;
@@ -139,10 +176,9 @@ export interface ProgressionFile {
   modusFaktor: Record<ModeDef["id"], number>;
   kartenFaktor: Record<MapDifficultyDef["id"], number>;
   koopFaktorProSpieler: number;
-  modusLevel: Record<ModeDef["id"], number>;
   turmLevel: Record<string, number>;
-  /** Helden: frei ab diesem Level. */
-  heldenLevel: Record<string, number>;
+  /** Helden kosten Affengeld; 0 = von Anfang an dabei. */
+  heldenPreis: Record<string, number>;
   /** Truhe im Dorf: fünf Tage mit steigendem Inhalt; `hoechstens` so viele Startbananen lassen sich ansparen. */
   tagesgeschenk: { tage: { xp: number; bananen: number }[]; hoechstens: number };
   meisterTitel: string[];

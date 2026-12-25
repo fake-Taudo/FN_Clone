@@ -48,7 +48,7 @@ export class Werkbuch {
 
   constructor(private c: Content, private onClose: () => void, private opts: { inGame?: boolean; focus?: BookFocus; backLabel?: string } = {}) {
     this.mittel = c.mode.get("mittel")!;
-    this.sources = statusSources(c, (id) => profile.unlockLevel("turm", id));
+    this.sources = statusSources(c, (id) => profile.unlockLevel(id));
     this.tabsEl = h("div", { class: "st-tabs wb-tabs", attrs: { role: "tablist", "aria-label": "Bereiche" } });
     this.listEl = h("div", { class: "wb-list", attrs: { role: "listbox", "aria-label": "Einträge" } });
     this.detailEl = h("div", { class: "wb-detail", attrs: { tabindex: "0", "aria-live": "polite" } });
@@ -79,9 +79,9 @@ export class Werkbuch {
     const wb = profile.value.werkbuch;
     switch (tab) {
       case "tuerme":
-        return nachGruppen(this.c.towers, (id) => profile.unlockLevel("turm", id)).map((d) => {
-            const known = profile.isUnlocked("turm", d.id);
-            return { id: d.id, name: d.name, known, gruppe: d.kategorie, img: towerIconUrl(d), fresh: known && profile.isNew("turm", d.id), badge: known ? undefined : "Level " + profile.unlockLevel("turm", d.id) };
+        return nachGruppen(this.c.towers, (id) => profile.unlockLevel(id)).map((d) => {
+            const known = profile.isUnlocked(d.id);
+            return { id: d.id, name: d.name, known, gruppe: d.kategorie, img: towerIconUrl(d), fresh: known && profile.isNew(d.id), badge: known ? undefined : "Level " + profile.unlockLevel(d.id) };
           });
       case "rostlinge":
         return this.c.enemies.map((e) => ({ id: e.id, name: e.name, known: wb.rostlinge.includes(e.id), img: enemyIconUrl(this.c, e.id, 72) }));
@@ -98,7 +98,7 @@ export class Werkbuch {
   }
 
   private statusKnown(id: StatusId): boolean {
-    return (this.sources.get(id) || []).some((s) => profile.isUnlocked("turm", s.tower));
+    return (this.sources.get(id) || []).some((s) => profile.isUnlocked(s.tower));
   }
 
   /** Fortschritt: geöffnete Einträge über alle Reiter (Schadensarten zählen nicht, die sind immer offen). */
@@ -167,7 +167,7 @@ export class Werkbuch {
   // ---------- Türme ----------
 
   private towerDetail(def: TowerDef, known: boolean): HTMLElement[] {
-    const lv = profile.unlockLevel("turm", def.id);
+    const lv = profile.unlockLevel(def.id);
     if (!known) {
       return [
         turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie, "gruppe " + gruppenKlasse(def))]),
@@ -177,7 +177,7 @@ export class Werkbuch {
       ];
     }
     const farm = computeStats(def, this.preview).spezial.has("plantage");
-    const neu = profile.isNew("turm", def.id);
+    const neu = profile.isNew(def.id);
     return [
       turmKopf(def.name, (d) => this.blaettern(d), [chip(def.kategorie, "gruppe " + gruppenKlasse(def)), neu ? chip(W.neu, "neu") : chip(lv > 1 ? fill(W.abLevel, { n: lv }) : W.vonAnfang, "level")]),
       ...turmSeite({ c: this.c, def, mittel: this.mittel, vorschau: this.preview, level: lv, neu }, {
@@ -353,7 +353,7 @@ export class Werkbuch {
     }
     const list = h("div", { class: "wb-kids" }, ...src.map((s) => {
       const d = this.c.tower.get(s.tower)!;
-      const open = profile.isUnlocked("turm", s.tower);
+      const open = profile.isUnlocked(s.tower);
       const b = h("button", { class: "wb-kid" + (open ? "" : " unknown"), attrs: { type: "button" } },
         h("img", { attrs: { src: towerIconUrl(d), alt: "" } }),
         h("span", { text: open ? `${d.name} · ${s.where}` : `??? · ab Level ${s.level}` }));
@@ -374,7 +374,7 @@ export class Werkbuch {
     const wb = profile.value.werkbuch.rostlinge;
     const immune = this.c.enemies.filter((e) => e.immun.includes(a));
     const resist = this.c.enemies.filter((e) => e.resistent.includes(a));
-    const towers = this.c.towers.filter((t) => t.angriff.art === a && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner" && profile.isUnlocked("turm", t.id));
+    const towers = this.c.towers.filter((t) => t.angriff.art === a && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner" && profile.isUnlocked(t.id));
     const names = (xs: { id: string; name: string }[]) => joinDe(xs.map((e) => (wb.includes(e.id) ? e.name : "???")));
     const out = [
       head(glyph, DMG_NAME[a], "Schadensart"),

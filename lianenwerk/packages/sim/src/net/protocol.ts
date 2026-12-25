@@ -5,7 +5,7 @@ import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
 
 /** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
@@ -88,7 +88,8 @@ export const MARK_SECONDS = 3;
 
 export type Beute = "verursacher" | "geteilt";
 
-export interface RoomSettings { map: string; mode: string; beute: Beute }
+/** `art` = Spielart (fehlt = Standard der Schwierigkeit). */
+export interface RoomSettings { map: string; mode: string; beute: Beute; art?: string }
 
 export type PlayerStatus = "da" | "getrennt" | "weg";
 
@@ -116,7 +117,7 @@ export interface RoomView {
 }
 
 /** Was der Client zum Start braucht (ohne Freischaltlisten der Mitspieler). */
-export interface StartInfo { mapId: string; modeId: string; runSeed: number; beute: Beute; players: PlayerInfo[] }
+export interface StartInfo { mapId: string; modeId: string; artId?: string; runSeed: number; beute: Beute; players: PlayerInfo[] }
 
 export type FailReason = "code" | "voll" | "laeuft" | "version" | "limit" | "raum" | "token" | "format";
 

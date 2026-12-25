@@ -49,8 +49,8 @@ export class AffenScreen {
     this.zeige(this.gruppe, 0);
   }
 
-  private von(g: Gruppe): TowerDef[] { return nachGruppen(this.c.towers, (id) => profile.unlockLevel("turm", id)).filter((t) => t.kategorie === g); }
-  private reif(t: TowerDef): boolean { return profile.isUnlocked("turm", t.id) && profile.kannAufwerten(t); }
+  private von(g: Gruppe): TowerDef[] { return nachGruppen(this.c.towers, (id) => profile.unlockLevel(id)).filter((t) => t.kategorie === g); }
+  private reif(t: TowerDef): boolean { return profile.isUnlocked(t.id) && profile.kannAufwerten(t); }
   private weiter(d: number): void { this.zeige(GRUPPEN[(GRUPPEN.indexOf(this.gruppe) + d + GRUPPEN.length) % GRUPPEN.length], d); }
 
   /** `d`: Richtung, aus der die Karten hereinkommen (0 = von unten). */
@@ -73,14 +73,14 @@ export class AffenScreen {
   }
 
   private karte(def: TowerDef, i: number): HTMLElement {
-    const frei = profile.isUnlocked("turm", def.id), lv = profile.unlockLevel("turm", def.id), stufen = profile.stufen(def.id), fertig = PATHS.every((p) => stufen[p] >= 5), reif = this.reif(def);
+    const frei = profile.isUnlocked(def.id), lv = profile.unlockLevel(def.id), stufen = profile.stufen(def.id), fertig = PATHS.every((p) => stufen[p] >= 5), reif = this.reif(def);
     const fuss = !frei ? h("span", { class: "af-fuss", html: icon("schloss") + `<b>${fill(T.level, { n: lv })}</b>` })
       : h("span", { class: "af-fuss", html: `<b>${fertig ? T.fertig : fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) })}</b>` });
     const b = button("af-karte " + gruppenKlasse(def) + (frei ? "" : " zu"), "", () => (frei ? this.oeffne(def) : this.gesperrt(b, def, lv)), frei ? def.name + (reif ? `, ${T.bereit}` : "") : fill(T.zuAria, { name: def.name, n: lv }));
     b.style.setProperty("--i", String(i));
     b.dataset.turm = def.id;
     b.append(h("span", { class: "af-bild" }, turmFigur(def), fuss), h("b", { class: "af-name", text: def.name }));
-    if (reif) b.append(badge()); else if (frei && profile.isNew("turm", def.id)) b.append(h("span", { class: "new-badge", text: T.neu }));
+    if (reif) b.append(badge()); else if (frei && profile.isNew(def.id)) b.append(h("span", { class: "new-badge", text: T.neu }));
     return b;
   }
 

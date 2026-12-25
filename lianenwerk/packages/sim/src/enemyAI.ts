@@ -60,7 +60,11 @@ export function advance(g: Game, e: Enemy, d: number): boolean {
           g.events.push({ k: "portal", id: e.id, x: ex, y: ey, x2: tmp[0], y2: tmp[1] });
           continue;
         }
-        e.dist = w.muendetIn.bei + (e.dist - p.length); e.path = w.muendetIn.weg; continue;
+        const bei = w.muendetIn.bei;
+        e.dist = bei + (e.dist - p.length); e.path = w.muendetIn.weg;
+        // Weichen vor der Mündung liegen schon hinter dem Ballon, sonst spränge er dorthin zurück
+        for (const x of g.map.wayById.get(e.path)!.weichen ?? []) { const key = e.path + "@" + x.bei; if (x.bei < bei && !e.passed.includes(key)) e.passed.push(key); }
+        continue;
       }
       return true;
     }

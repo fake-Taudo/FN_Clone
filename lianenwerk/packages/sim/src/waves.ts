@@ -56,13 +56,13 @@ const MOD_ORDER: ModId[] = ["getarnt", "regenerierend", "gedaempft", "elite"];
 
 export function guardianForRound(mode: ModeDef, r: number): number {
   const i = mode.waechter.indexOf(r);
-  return i < 0 ? 0 : [10, 30, 50, 70].indexOf(r) + 1;
+  return i < 0 ? 0 : Math.min(4, Math.floor((r + 10) / 20));
 }
 
 export function bossForRound(mode: ModeDef, r: number): number {
   if (r === mode.runden) return mode.letzterBoss;
   const i = mode.bosse.indexOf(r);
-  return i < 0 ? 0 : [20, 40, 60, 80].indexOf(r) + 1;
+  return i < 0 ? 0 : Math.min(4, Math.floor(r / 20));
 }
 
 export function isSpecialRound(c: Content, mode: ModeDef, r: number): boolean {
@@ -84,6 +84,9 @@ function familyMembers(c: Content, fam: FamilyId, r: number): EnemyDef[] {
   }
 }
 
+/** Alternative Runden: Arten und Eigenschaften kommen, als wäre die Partie schon weiter (Runde 10 wie sonst Runde 28). */
+export const wirksameRunde = (mode: ModeDef, r: number): number => (mode.vorsprung ? r + Math.min(mode.vorsprung, Math.round(r * 1.8)) : r);
+
 /** Welche Familie hat die Spezialrunde r? (rotierend, nur verfügbare Familien) */
 export function specialFamily(c: Content, mode: ModeDef, r: number): FamilyId {
   const fams = c.balance.spezialrunde.familien as FamilyId[];
@@ -94,7 +97,7 @@ export function specialFamily(c: Content, mode: ModeDef, r: number): FamilyId {
     let chosen: FamilyId = "neu";
     for (let i = 0; i < fams.length; i++) {
       const f = fams[(k + i) % fams.length];
-      if (familyMembers(c, f, q).length > 0) { chosen = f; k = (k + i + 1) % fams.length; break; }
+      if (familyMembers(c, f, wirksameRunde(mode, q)).length > 0) { chosen = f; k = (k + i + 1) % fams.length; break; }
     }
     last = chosen;
   }
@@ -117,14 +120,18 @@ export function generateRound(c: Content, ctx: WaveContext, r: number): RoundPla
   const b = c.balance;
   const guardian = guardianForRound(ctx.mode, r);
   const boss = bossForRound(ctx.mode, r);
-  const special = isSpecialRound(c, ctx.mode, r) ? specialFamily(c, ctx.mode, r) : null;
+  // Runde, nach der sich Arten und Eigenschaften richten: in zufälligen Runden bis zu 14 weiter
+  const zufall = !!ctx.mode.zufall, q = wirksameRunde(ctx.mode, r) + (zufall ? rng.int(0, Math.min(14, r)) : 0);
+  const special = !isSpecialRound(c, ctx.mode, r) ? null : zufall ? rng.pick((b.spezialrunde.familien as FamilyId[]).concat("neu").filter((f) => familyMembers(c, f, q).length > 0)) : specialFamily(c, ctx.mode, r);
   const isLast = r === ctx.mode.runden;
 
   let budget = roundBudget(c, r, ctx.mode, ctx.mapDiff, ctx.players);
   if (boss || guardian) budget *= isLast ? 1 : b.bossRunde.budgetAnteil;
   else if (special) budget *= b.spezialrunde.budgetFaktor;
 
-  const pool = c.enemies.filter((e) => poolWeight(c, e, r) > 0);
+  if (zufall && !boss && !guardian) budget *= rng.range(0.75, 1.3);
+
+  const pool = c.enemies.filter((e) => poolWeight(c, e, q) > 0);
   const groupCount = Math.min(b.gruppen.max, Math.max(b.gruppen.min, 2 + Math.floor(r / b.gruppen.rundenProGruppe)));
 
   // Budget auf Gruppen verteilen
@@ -141,10 +148,10 @@ export function generateRound(c: Content, ctx: WaveContext, r: number): RoundPla
     famGroups = Math.max(1, Math.round(groupCount * b.spezialrunde.anteil));
     if (special === "getarnt") { famPool = pool; forceCamo = true; }
     else if (special === "immun") {
-      const members = familyMembers(c, "immun", r);
+      const members = familyMembers(c, "immun", q);
       const art = rng.pick(members.flatMap((e) => e.immun));
       famPool = members.filter((e) => e.immun.includes(art));
-    } else famPool = familyMembers(c, special, r);
+    } else famPool = familyMembers(c, special, q);
     const famShare = b.spezialrunde.anteil / famGroups;
     const restShare = (1 - b.spezialrunde.anteil) / Math.max(1, groupCount - famGroups);
     for (let i = 0; i < groupCount; i++) shares[i] = i < famGroups ? famShare : restShare;
@@ -160,7 +167,7 @@ export function generateRound(c: Content, ctx: WaveContext, r: number): RoundPla
     for (const m of MOD_ORDER) {
       if (mods.length >= 2) break;
       if (mods.includes(m)) continue;
-      if (rng.chance(modifierChance(c, m, r))) mods.push(m);
+      if (rng.chance(modifierChance(c, m, q))) mods.push(m);
     }
     return mods;
   };
@@ -188,20 +195,20 @@ export function generateRound(c: Content, ctx: WaveContext, r: number): RoundPla
       left -= gp;
     };
     if (kind.id === "strom" || kind.id === "stoss") {
-      const e = rng.weighted(list, (x) => poolWeight(c, x, r))!;
+      const e = rng.weighted(list, (x) => poolWeight(c, x, q))!;
       do add(e); while (left > gpOfUnit(c, e.id) * 0.5);
     } else if (kind.id === "truppe") {
       while (left > 0) {
         const fit = list.filter((x) => gpOfUnit(c, x.id) <= left * 1.25);
         const pickFrom = fit.length ? fit : [list.reduce((a, e) => (gpOfUnit(c, e.id) < gpOfUnit(c, a.id) ? e : a))];
-        add(rng.weighted(pickFrom, (x) => poolWeight(c, x, r) * gpOfUnit(c, x.id))!);
+        add(rng.weighted(pickFrom, (x) => poolWeight(c, x, q) * gpOfUnit(c, x.id))!);
         if (!fit.length) break;
       }
     } else {
       while (left > 0) {
         const fit = list.filter((x) => gpOfUnit(c, x.id) <= left * 1.25);
         if (!fit.length) { if (!units.length) add(list[0]); break; }
-        add(rng.weighted(fit, (x) => poolWeight(c, x, r))!);
+        add(rng.weighted(fit, (x) => poolWeight(c, x, q))!);
       }
     }
 
@@ -258,7 +265,9 @@ export function generateRound(c: Content, ctx: WaveContext, r: number): RoundPla
   if (boss) {
     const bd = c.bosses.find((x) => x.nummer === boss)!;
     spawns.push({ t: duration * b.bossRunde.start, unit: bd.id, kind: "boss", mods: [], path: paths[0] });
+    if (isLast) for (const nr of ctx.mode.finale ?? []) spawns.push({ t: duration * (b.bossRunde.start + 0.2), unit: c.bosses.find((x) => x.nummer === nr)!.id, kind: "boss", mods: [], path: paths[paths.length - 1] });
   }
+  if (ctx.mode.umgekehrt) { const ende = Math.max(0, ...spawns.map((s) => s.t)); for (const s of spawns) s.t = ende - s.t; }
   spawns.sort((x, y) => x.t - y.t);
 
   // Vorschau aus der echten Runde

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent, type Content } from "../../packages/sim/src/content";
+import type { SpielartDef } from "../../packages/sim/src/spielarten";
 import type { BalanceFile, BananenFile, EnemiesFile, HeroesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
 
 export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
@@ -21,6 +22,8 @@ export interface RawData {
   heroes: HeroesFile;
   enemies: EnemiesFile;
   modes: ModesFile;
+  /** Spielarten je Karte und Schwierigkeit. */
+  spielarten: { arten: SpielartDef[] };
   balance: BalanceFile;
   /** Regeln für Bananen am Boden (Teil 3). */
   bananen: BananenFile;
@@ -41,6 +44,7 @@ export function readAll(): RawData {
     heroes: readJson("heroes.json"),
     enemies: readJson("enemies.json"),
     modes: readJson("modes.json"),
+    spielarten: readJson("spielarten.json"),
     balance: readJson("balance.json"),
     bananen: readJson("bananen.json"),
     texts: readJson("texts.de.json"),

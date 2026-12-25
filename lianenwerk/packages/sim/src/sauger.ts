@@ -1,5 +1,6 @@
 // Ballonverschrotter: saugt Ballons in seinen Trichter, zerlegt sie dort Schicht für Schicht und pustet Reste wieder aus.
 // Mit Pfad C fährt er selbst über den Weg. Schrott (Pfad B) sammelt sich je zerlegter Schicht.
+import { geldFaktor } from "./balance";
 import { reinige, strike } from "./combat";
 import { Begleiter, ZK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
@@ -122,7 +123,7 @@ export function schrottPlatzen(g: Game, e: Enemy, t: Tower | null): void {
   if (s) t.schrott = Math.min(zahl(s.hoechstens, 400), t.schrott + (e.immun.length ? 4 : 1));
   if (w && e.def.id === "R01") t.wut = Math.min(zahl(w.hoechstens, 1), t.wut + zahl(w.je, 0.03));
 }
-const erloes = (g: Game, t: Tower, n: number): number => Math.round(n * zahl(t.stats.spezial.get("schrott")?.wert, 0) * g.mode.kerneFaktor);
+const erloes = (g: Game, t: Tower, n: number): number => Math.round(n * zahl(t.stats.spezial.get("schrott")?.wert, 0) * geldFaktor(g.mode));
 /** Rundenende: Schrott wird zu Bananen. */
 export function schrottRundenende(g: Game): void {
   for (const t of g.towers) {
@@ -131,7 +132,7 @@ export function schrottRundenende(g: Game): void {
     t.schrott = 0;
     if (!n) continue;
     g.pay(t.owner, n, t);
-    g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
+    if (n) g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
   }
 }
 

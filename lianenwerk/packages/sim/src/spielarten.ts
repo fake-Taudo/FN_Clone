@@ -1,7 +1,8 @@
 // Spielarten (BTD6-Modi) je Karte und Schwierigkeit: Freischalt-Kette, Medaillen, Affengeld und die Freischaltung der Karten.
 // Reine Funktionen auf der Liste der gewonnenen Spielarten je Karte; Daten in data/spielarten.json.
 import datei from "@data/spielarten.json";
-import type { MapDef, MapDifficultyDef, ModeDef } from "./types";
+import type { Content } from "./content";
+import type { MapDef, MapDifficultyDef, ModeDef, Spielregeln, TowerDef } from "./types";
 
 export type MedaillenStufe = "bronze" | "silber" | "gold" | "schaedel" | "rot";
 export interface SpielartDef {
@@ -16,6 +17,8 @@ export interface SpielartDef {
   /** Fehlt beim Sandkasten. */
   medaille: MedaillenStufe | null;
   text: string;
+  /** Sonderregeln, dazu abweichende Werte der Schwierigkeit (Startbananen, Leben, Preise …). */
+  regeln?: Spielregeln & Partial<Pick<ModeDef, "startKerne" | "leben" | "kostenFaktor" | "budgetFaktor" | "tempoFaktor" | "kerneFaktor">>;
 }
 interface Datei {
   siegeFuerKarten: Record<MapDifficultyDef["id"], number>;
@@ -38,6 +41,9 @@ export const siegeKarten = (s: Siege): number => Object.values(s).filter((l) => 
 /** Siege auf verschiedenen Karten, ab denen eine Kartenstufe aufgeht. */
 export const siegeNoetig = (stufe: MapDifficultyDef["id"]): number => D.siegeFuerKarten[stufe];
 
+/** Spielarten, die dieser Sieg auf der Karte neu öffnet. */
+export const neuOffen = (artId: string, vorher: readonly string[]): SpielartDef[] => (vorher.includes(artId) ? [] : D.arten.filter((a) => a.braucht === artId));
+
 export type KartenStand = "offen" | "bereit" | "zu";
 /** „bereit“: genug Siege, die Karte wird mit einem Tipp freigeschaltet. */
 export function kartenStand(m: MapDef, s: Siege, frei: readonly string[]): KartenStand {
@@ -53,11 +59,64 @@ export function affengeldFuer(a: SpielartDef, stufe: MapDifficultyDef["id"], sch
 }
 
 export type Rahmen = "holz" | "bronze" | "silber" | "gold" | "schwarz";
-/** Rahmen des Kartenbilds: alle Medaillen von Leicht, von Leicht und Mittel, alle bis Unplatzbar, wirklich alle. */
-export function kartenRahmen(gewonnen: readonly string[]): Rahmen {
+/** Schimpansen ohne Unterbrechung gewonnen: Dann ist die Medaille schwarz statt rot. */
+export const MAKELLOS = "schimpansen";
+/** Rahmen des Kartenbilds: alle Medaillen von Leicht, von Leicht und Mittel, alle bis Unplatzbar, wirklich alle (Schimpansen in Schwarz). */
+export function kartenRahmen(gewonnen: readonly string[], makellos = false): Rahmen {
   const alle = (...st: MedaillenStufe[]) => D.arten.every((a) => !a.medaille || !st.includes(a.medaille) || gewonnen.includes(a.id));
   if (!alle("bronze")) return "holz";
   if (!alle("silber")) return "bronze";
   if (!alle("gold", "schaedel")) return "silber";
-  return alle("rot") ? "schwarz" : "gold";
+  return alle("rot") && makellos ? "schwarz" : "gold";
 }
+
+// ---------- Regeln einer Partie ----------
+
+/** Freispiel nach dem Sieg: Es geht weiter, bis die Leben ausgehen. */
+export const FREISPIEL_RUNDEN = 1000;
+/** Wächter-Zeppeline kommen in Runde 10, 30, 50 …, Luftschiffe in Runde 20, 40, 60 … */
+function besondere(erste: number, bis: number): number[] { const l: number[] = []; for (let r = erste; r <= bis; r += 20) l.push(r); return l; }
+const mitRunden = (m: ModeDef, bis: number): ModeDef => ({ ...m, runden: bis, waechter: besondere(10, bis), bosse: besondere(20, bis), letzterBoss: Math.min(4, Math.floor(bis / 20)) });
+
+const modi = new WeakMap<Content, Map<string, ModeDef>>();
+/** Werte und Regeln einer Partie: die Schwierigkeit, angepasst an die Spielart. Fehlt sie oder ist es „Standard“, gelten die Werte der Schwierigkeit. */
+export function partieModus(c: Content, modeId: string, artId?: string | null): ModeDef {
+  const basis = c.mode.get(modeId), a = artId && artId !== modeId ? spielart(artId) : undefined;
+  if (!basis || !a || a.stufe !== modeId) return basis!;
+  let je = modi.get(c);
+  if (!je) modi.set(c, (je = new Map()));
+  let m = je.get(a.id);
+  if (!m) {
+    const [von, bis] = a.runden;
+    m = { ...(bis === basis.runden ? basis : mitRunden(basis, bis)), startRunde: von, ...a.regeln, art: a.id };
+    const ab = a.regeln?.zeppelinAb;
+    if (ab) m = { ...m, waechter: m.waechter.filter((r) => r >= ab), bosse: m.bosse.filter((r) => r >= ab) };
+    je.set(a.id, m);
+  }
+  return m;
+}
+/** Dieselbe Partie nach dem Sieg im Freispiel. */
+export const freispielModus = (m: ModeDef): ModeDef => mitRunden(m, FREISPIEL_RUNDEN);
+
+/** Gibt es die Spielart zu dieser Schwierigkeit? */
+export const artGueltig = (modeId: string, artId: unknown): artId is string => typeof artId === "string" && spielart(artId)?.stufe === modeId;
+
+/** Spielart eines Koop-Raums: gültig zur Schwierigkeit und kein Sandkasten, sonst Standard. */
+export const koopArt = (modeId: string, artId: unknown): string => (artGueltig(modeId, artId) && spielart(artId)!.medaille ? artId : modeId);
+
+/** Name für Anzeigen: „Standard“ heißt wie seine Schwierigkeit. */
+export function artName(c: Content, modeId: string, artId?: string | null): string {
+  const m = c.mode.get(modeId)?.name ?? modeId, a = artId && artId !== modeId ? spielart(artId) : undefined;
+  return !a ? m : a.medaille ? a.name : `${a.name} (${m})`;
+}
+
+/** Darf dieser Turm in der Partie gebaut werden? Helden immer. */
+export const turmErlaubt = (m: ModeDef, t: TowerDef): boolean => !!t.held || ((!m.gruppen || m.gruppen.includes(t.kategorie)) && !m.gesperrt?.includes(t.id));
+
+/** Startbananen je Spieler (Luftablassen: im Koop geteilt). `bonus` = Tagesgeschenk. */
+export function startBananen(m: ModeDef, spieler = 1, bonus = 0): number {
+  const extra = m.keineHilfen ? 0 : Math.floor(Math.max(0, bonus) * Math.min(1, m.extraFaktor ?? 1));
+  return Math.floor(m.startKerne / (m.geteilt ? Math.max(1, spieler) : 1)) + extra;
+}
+/** Bananen und Leben im Sandkasten: so viele, dass sie nie ausgehen. */
+export const ENDLOS = 9_999_999;

@@ -10,3 +10,5 @@ export * from "./towerStats";
 export * from "./game";
 export * from "./snapshot";
 export * from "./host";
+export * from "./rueckwaerts";
+export * from "./spielarten";

@@ -231,7 +231,7 @@ export function makeHud(g: Game): Hud {
     lives: g.lives,
     maxLives: g.maxLives,
     round: g.round,
-    rounds: g.mode.runden,
+    rounds: g.frei ? 0 : g.mode.runden,
     phase: g.phase,
     players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
     autoStart: g.autoStart,

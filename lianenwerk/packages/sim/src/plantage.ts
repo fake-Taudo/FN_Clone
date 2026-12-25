@@ -3,6 +3,7 @@
 // deshalb ändert eine Plantage nichts am Zufall der übrigen Partie. Ohne Plantage tut dieses Modul nichts.
 //
 // Erträge gehen am normalen Weg (Game.pay) vorbei: Auren, Boni und „Beute geteilt“ wirken nicht (4.3, 4.5).
+import { geldFaktor } from "./balance";
 import type { Farm, Pickup, Tower } from "./entities";
 import type { Game } from "./game";
 import { FIELD_H, FIELD_W, HEART_RADIUS, PATH_HALF_WIDTH } from "./map";
@@ -43,7 +44,7 @@ export function farmWerte(s: TowerStats): FarmWerte {
 
 /** Durchschnittlicher Ertrag je Runde von `sek` Sekunden, wenn der Anteil `quote` der Bananen eingesammelt wird. */
 export function ertragProRunde(w: FarmWerte, mode: ModeDef, sek: number, quote = 1): number {
-  const alle = (sek / w.intervall) * w.wert, k = mode.kerneFaktor;
+  const alle = (sek / w.intervall) * w.wert, k = geldFaktor(mode);
   if (w.markt) return alle * w.markt.faktor * k;
   if (w.bank) {
     // Wer die Bank immer erst leert, wenn sie voll ist, bekommt im Mittel Einzahlung und Zinsen dieser Zeitspanne
@@ -142,7 +143,7 @@ function zuschlag(g: Game, t: Tower, w: FarmWerte): number {
 function abwurf(g: Game, t: Tower, f: Farm, w: FarmWerte): void {
   f.abwuerfe++;
   t.lastShot = g.tickCount;
-  const wert = w.wert * zuschlag(g, t, w) * g.mode.kerneFaktor * (w.markt?.faktor ?? 1);
+  const wert = w.wert * zuschlag(g, t, w) * geldFaktor(g.mode) * (w.markt?.faktor ?? 1);
   if (w.bank) { einzahlen(g, t, wert); return; }
   const [x, y] = platz(g, t, f.rng, g.c.bananen);
   const p: Pickup = {
@@ -258,7 +259,7 @@ export function farmsRoundEnd(g: Game, letzte: boolean): void {
     const leben = Number(t.stats.spezial.get("boerse")?.leben ?? 0), w = bankVon(t);
     if (leben > 0) g.heal(leben);
     if (!w) continue;
-    einzahlen(g, t, t.farm.sack * w.zins + w.grund * g.mode.kerneFaktor);
+    einzahlen(g, t, t.farm.sack * w.zins + w.grund * geldFaktor(g.mode));
     g.markTowersChanged();
   }
 }
@@ -302,7 +303,7 @@ export function farmSold(g: Game, t: Tower): void {
 
 /** Kredit: Bananen sofort. Danach geht die Hälfte jeder Einnahme an die Bank zurück, bis alles beglichen ist. */
 export function kredit(g: Game, t: Tower, w: Record<string, unknown>): void {
-  const p = g.player(t.owner), n = Math.round(Number(w.geld ?? 0) * g.mode.kerneFaktor);
+  const p = g.player(t.owner), n = Math.round(Number(w.geld ?? 0) * geldFaktor(g.mode));
   if (!p || n <= 0) return;
   if (w.rueckzahlung) { p.kerne += n; p.schulden = (p.schulden ?? 0) + Math.round(n * Number(w.rueckzahlung)); }
   else { t.counters.kerne += n; g.einnahme(p, n); }

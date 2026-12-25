@@ -40,7 +40,8 @@ export class DebugMenu {
     const parts: (HTMLElement | null)[] = [
       h("b", { text: "Entwicklermenü" }),
       h("div", { class: "dbg-row" }, lvl, button("dbg-btn", "Level setzen", () => { profile.setLevel(Number(lvl.value)); say(`Level ${profile.value.level}`); if (!s) this.refresh(); })),
-      h("div", { class: "dbg-row" }, button("dbg-btn", profile.unlockAll ? "Freischaltung normal" : "Alles freischalten", () => { profile.unlockAll = !profile.unlockAll; this.render(); if (!s) this.refresh(); })),
+      h("div", { class: "dbg-row" }, button("dbg-btn", profile.unlockAll ? "Freischaltung normal" : "Alles freischalten", () => { profile.unlockAll = !profile.unlockAll; this.render(); if (!s) this.refresh(); }),
+        button("dbg-btn", "+500 " + TEXTS.ui.profil.affengeld, () => { profile.gibAffengeld(500); say(`${profile.value.affengeld} ${TEXTS.ui.profil.affengeld}`); if (!s) this.refresh(); })),
       s ? h("div", { class: "dbg-row" },
         button("dbg-btn", TEXTS.ui.waehrung.debugPlus, () => void s.debug("kerne", 1000).then(say)),
         button("dbg-btn", "Runde überspringen", () => void s.debug("runde").then(say))) : null,

@@ -63,6 +63,8 @@ export class Counter {
   private to = 0;
   private t0 = 0;
   constructor(private el: HTMLElement, private dur = 0.3) {}
+  /** Ab diesem Wert steht nur „∞“ da (Sandkasten). */
+  private text(v: number): string { return v >= 9_999_999 ? "∞" : fmtInt(v); }
   set(v: number, now: number): void {
     if (v === this.to) return;
     this.from = this.shown;
@@ -70,12 +72,12 @@ export class Counter {
     this.t0 = now;
     neuStarten(this.el, "hop");
   }
-  jump(v: number): void { this.shown = this.from = this.to = v; this.el.textContent = fmtInt(v); }
+  jump(v: number): void { this.shown = this.from = this.to = v; this.el.textContent = this.text(v); }
   update(now: number): void {
     if (this.shown === this.to) return;
     const k = Math.min(1, (now - this.t0) / this.dur);
     const e = 1 - Math.pow(1 - k, 3);
     this.shown = k >= 1 ? this.to : this.from + (this.to - this.from) * e;
-    this.el.textContent = fmtInt(this.shown);
+    this.el.textContent = this.text(this.shown);
   }
 }

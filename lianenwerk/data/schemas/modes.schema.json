@@ -15,6 +15,7 @@
         "properties": {
           "id": { "enum": ["leicht", "mittel", "schwer"] },
           "name": { "type": "string", "minLength": 3 },
+          "startRunde": { "type": "integer", "minimum": 1, "maximum": 40, "description": "Erste Runde (fehlt = 1)." },
           "runden": { "type": "integer", "minimum": 10, "maximum": 200 },
           "leben": { "type": "integer", "minimum": 1 },
           "startKerne": { "type": "integer", "minimum": 0 },

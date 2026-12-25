@@ -2,6 +2,7 @@
 // Die Klasse kennt keine WebSockets, nur `Conn`. So laufen dieselben Abläufe im Server und in den Tests.
 import { randomBytes } from "node:crypto";
 import type { Content } from "@sim/content";
+import { koopArt } from "@sim/spielarten";
 import type { CommandResult } from "@sim/game";
 import { SimHost } from "@sim/host";
 import { matchReport, type MatchReport } from "@sim/report";
@@ -210,6 +211,7 @@ export class Room {
         const s = msg.settings;
         if (s.map !== undefined && this.c.map.has(s.map)) this.settings.map = s.map;
         if (s.mode !== undefined && this.c.mode.has(s.mode)) this.settings.mode = s.mode;
+        if (s.mode !== undefined || s.art !== undefined) this.settings.art = koopArt(this.settings.mode, s.art);
         if (s.beute === "verursacher" || s.beute === "geteilt") this.settings.beute = s.beute;
         for (const x of this.members) x.ready = false;
         this.broadcastRoom();
@@ -292,8 +294,8 @@ export class Room {
   private begin(now: number): void {
     const players = this.members.filter((m) => m.status !== "weg").map((m) => ({ id: m.id, name: m.name, farbe: PLAYER_LOOKS[m.slot].farbe, towers: m.towers }));
     if (!players.length) return;
-    const info: StartInfo = { mapId: this.settings.map, modeId: this.settings.mode, runSeed: this.seed(), beute: this.settings.beute, players: players.map(({ id, name, farbe }) => ({ id, name, farbe })) };
-    this.sim = new SimHost(this.c, { mapId: info.mapId, modeId: info.modeId, runSeed: info.runSeed, beute: info.beute, players });
+    const info: StartInfo = { mapId: this.settings.map, modeId: this.settings.mode, artId: this.settings.art, runSeed: this.seed(), beute: this.settings.beute, players: players.map(({ id, name, farbe }) => ({ id, name, farbe })) };
+    this.sim = new SimHost(this.c, { mapId: info.mapId, modeId: info.modeId, artId: info.artId, runSeed: info.runSeed, beute: info.beute, players });
     this.sim.puffer = {}; // jedes Bild wird sofort kodiert
     for (const m of this.members) if (m.status !== "da") this.sim.game.setActive(m.id, false);
     this.enc = new SnapEncoder(this.c);

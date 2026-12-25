@@ -186,8 +186,9 @@ export class HudView {
     }
     if (L.round !== d.round || L.rounds !== d.rounds) {
       this.roundEl.textContent = String(d.round);
-      this.roundsEl.textContent = "/ " + d.rounds;
-      this.band.setAttribute("aria-label", fill(T.rundeAria, { n: d.round, max: d.rounds }));
+      // Freispiel und Sandkasten haben keine letzte Runde
+      this.roundsEl.textContent = d.rounds ? "/ " + d.rounds : "";
+      this.band.setAttribute("aria-label", fill(d.rounds ? T.rundeAria : T.rundeFreiAria, { n: d.round, max: d.rounds }));
       L.round = d.round; L.rounds = d.rounds;
     }
     if (this.kerneLast >= 0 && kerne > this.kerneLast && now - this.gainAt > 0.35) { this.gainAt = now; this.blink("gain"); }

@@ -15,6 +15,7 @@ import { newStats, type MatchStats } from "./stats";
 import { targetModesFor } from "./towerAI";
 import { computeStats } from "./towerStats";
 import { heldVon, setzeHeldXp } from "./helden";
+import { artGueltig } from "./spielarten";
 import type { DamageType } from "./types";
 
 export const SAVE_VERSION = 3;
@@ -51,7 +52,7 @@ export interface SaveMine {
 
 export interface SaveState {
   schemaVersion: number;
-  opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt" };
+  opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt"; /** Spielart (fehlt = Standard). */ artId?: string; /** Freispiel nach dem Sieg. */ frei?: true };
   /** Fassung der Karte (fehlt = 1). Passt sie nicht mehr zur Karte, sind Wege und Hindernisse neu (siehe restoreGame). */
   karte?: number;
   players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number; schulden?: number; gutscheine?: number }[];
@@ -69,6 +70,8 @@ export interface SaveState {
   /** Liegende Bananen (ab Version 2). */
   pickups: SavePickup[];
   nextPickupId: number;
+  /** Halbe Bananen: angesparter Bruchteil. */
+  rest?: number;
   /** Nur frisch angehobene Stände: So viele Bananen kamen für die alten Türme zurück. */
   erstattet?: number;
   /** Nur frisch angepasste Stände: Die Karte hat inzwischen neue Wege. */
@@ -127,7 +130,7 @@ export function captureState(g: Game): SaveState | null {
   const removed = [...g.removed, ...g.clearing.map((c) => c.id)];
   return {
     schemaVersion: SAVE_VERSION,
-    opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute },
+    opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute, ...(g.mode.art ? { artId: g.mode.art } : {}), ...(g.frei ? { frei: true as const } : {}) },
     ...(g.map.def.fassung ? { karte: g.map.def.fassung } : {}),
     players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}), ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
     round: g.round,
@@ -154,6 +157,7 @@ export function captureState(g: Game): SaveState | null {
     stats: structuredClone(g.stats),
     pickups: g.pickups.map((p) => ({ id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, kiste: p.kiste, alter: p.alter, haltbar: p.haltbar, abholT: p.abholT })),
     nextPickupId: g.nextPickupId,
+    ...(g.bananenRest ? { rest: g.bananenRest } : {}),
   };
 }
 
@@ -168,13 +172,15 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   if (s.schemaVersion !== SAVE_VERSION) throw new SaveError("Spielstand aus einer anderen Version.");
   const o = s.opts;
   if (!o || !c.map.has(o.mapId) || !c.mode.has(o.modeId) || !num(o.runSeed)) throw new SaveError("Karte oder Modus unbekannt.");
+  if (o.artId !== undefined && !artGueltig(o.modeId, o.artId)) throw new SaveError("Spielart unbekannt.");
   if (!Array.isArray(s.players) || !s.players.length) throw new SaveError("Keine Spieler.");
   s = passeKarteAn(s, c.map.get(o.mapId)!.fassung ?? 1);
-  const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe) })), ...extra });
+  const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, artId: o.artId, frei: o.frei === true, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe) })), ...extra });
   if (!num(s.round) || s.round < 1 || s.round > g.mode.runden) throw new SaveError("Ungültige Runde.");
   if (!num(s.lives) || s.lives <= 0) throw new SaveError("Ungültige Leben.");
   g.round = Math.floor(s.round);
-  g.lives = Math.min(Math.floor(s.lives), 100000);
+  if (!g.mode.sandkasten) g.lives = Math.min(Math.floor(s.lives), 100000);
+  if (num(s.rest)) g.bananenRest = Math.min(1, Math.max(0, s.rest));
   g.tickCount = num(s.tick) ? Math.max(0, Math.floor(s.tick)) : 0;
   g.autoStart = !!s.autoStart;
   g.players.forEach((p, i) => {

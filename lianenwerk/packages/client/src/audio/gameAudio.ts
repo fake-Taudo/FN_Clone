@@ -363,6 +363,9 @@ export class GameAudio {
     this.stopLoops();
   }
 
+  /** Freispiel nach dem Sieg: wieder die Kartenmusik. */
+  weiter(): void { music.play(this.o.map.id); }
+
   private stopLoops(): void {
     for (const l of this.loops.values()) l.stop();
     this.loops.clear();

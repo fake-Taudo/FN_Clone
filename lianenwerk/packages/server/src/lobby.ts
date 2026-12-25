@@ -1,6 +1,7 @@
 // Verwaltet alle Räume und Verbindungen: Einladungscodes, Beitreten, Wiederverbinden, Grenzen (12.1, 12.4).
 import { randomInt } from "node:crypto";
 import type { Content } from "@sim/content";
+import { koopArt } from "@sim/spielarten";
 import { cleanName } from "@sim/net/names";
 import {
   CODE_CHARS, CODE_LENGTH, FAIL_TEXT, INVALID_LIMIT, PROTOCOL_VERSION, isRoomCode, normalizeCode,
@@ -56,7 +57,7 @@ export class Lobby {
         const s = msg.settings;
         if (!this.c.map.has(s.map) || !this.c.mode.has(s.mode)) { fail("format"); return; }
         const code = this.newCode();
-        const r = new Room(code, this.c, { map: s.map, mode: s.mode, beute: s.beute }, now, this.cfg.seed);
+        const r = new Room(code, this.c, { map: s.map, mode: s.mode, beute: s.beute, art: koopArt(s.mode, s.art) }, now, this.cfg.seed);
         this.rooms.set(code, r);
         const m = r.add(conn, cleanName(msg.name), msg.towers, now);
         if (typeof m === "string") { fail(m); return; }

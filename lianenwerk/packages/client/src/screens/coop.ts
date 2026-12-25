@@ -11,10 +11,11 @@ import { GameSession, type SessionExit } from "../game/session";
 import { mapPreview } from "../render/preview";
 import { profile } from "../store/app";
 import { lookOf, shapeSvg } from "../ui/coopBar";
-import { button, h } from "../ui/dom";
+import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { blattband, fenster } from "../ui/komponenten";
 import { rankaSvg } from "../ui/ranka";
+import { SPIELARTEN, affengeldFuer, artName, partieModus, spielart, startBananen } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 
 export interface CoopHubDeps {
@@ -37,7 +38,7 @@ const BEUTE_TEXT: Record<Beute, { name: string; text: string }> = {
 };
 
 /** Türme, die dieser Spieler selbst freigeschaltet hat (12.2: jeder baut nur seine eigenen). */
-function myTowers(c: Content): string[] { return [...c.towers.filter((t) => profile.isUnlocked("turm", t.id)).map((t) => t.id), profile.held]; }
+function myTowers(c: Content): string[] { return [...c.towers.filter((t) => profile.isUnlocked(t.id)).map((t) => t.id), profile.held]; }
 
 export function inviteLink(code: string): string { return `${location.origin}${location.pathname}?raum=${code}`; }
 
@@ -83,11 +84,10 @@ export class CoopHub {
 
   create(): void {
     const c = this.d.content;
-    const maps = c.maps.filter((m) => profile.isUnlocked("karte", m.id));
+    const maps = c.maps.filter((m) => profile.karteOffen(m.id));
     const last = this.d.lastMap();
     const map = maps.find((m) => m.id === last)?.id || maps[0]?.id || c.maps[0].id;
-    const mode = profile.isUnlocked("modus", "mittel") ? "mittel" : "leicht";
-    this.ensure().create(profile.value.name, myTowers(c), { map, mode, beute: "verursacher" });
+    this.ensure().create(profile.value.name, myTowers(c), { map, mode: "leicht", beute: "verursacher" });
   }
 
   join(code: string): void { this.ensure().join(code, profile.value.name, myTowers(this.d.content)); }
@@ -115,7 +115,7 @@ export class CoopHub {
     this.sessionSeed = info.runSeed;
     this.d.show(() => {
       const s = new GameSession(this.d.app, this.d.content, {
-        mapId: info.mapId, modeId: info.modeId, seed: info.runSeed, playerName: profile.value.name, coop: { client: cc, info },
+        mapId: info.mapId, modeId: info.modeId, artId: info.artId, seed: info.runSeed, playerName: profile.value.name, coop: { client: cc, info },
       }, (a) => this.onExit(a));
       this.session = s;
       this.d.setSession(s);
@@ -419,14 +419,15 @@ class LobbyScreen {
     const el = this.settingsEl;
     el.innerHTML = "";
     const map = this.c.map.get(room.settings.map);
-    const mode = this.c.mode.get(room.settings.mode);
+    const art = room.settings.art ?? room.settings.mode, mode = partieModus(this.c, room.settings.mode, art);
+    const lohn = map && spielart(art) ? affengeldFuer(spielart(art)!, map.schwierigkeit, true) : 0;
     const editable = this.host && room.phase === "lobby";
     const img = map ? h("img", { class: "lb-map-img", attrs: { alt: "", src: mapPreview(map, 360) } }) : h("span");
     if (!editable) {
       el.append(img,
         h("dl", { class: "lb-dl" },
           h("dt", { text: "Karte" }), h("dd", { text: map?.name || room.settings.map }),
-          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(TEXTS.ui.koop.modusZeile, { modus: mode.name, runden: mode.runden, n: mode.startKerne }) : room.settings.mode }),
+          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(T.modusZeile, { modus: artName(this.c, mode.id, art), von: mode.startRunde ?? 1, bis: mode.runden, n: fmtInt(startBananen(mode, room.players.length)) }) : room.settings.mode }),
           h("dt", { text: "Beute" }), h("dd", { text: BEUTE_TEXT[room.settings.beute].name + ": " + BEUTE_TEXT[room.settings.beute].text })),
         h("p", { class: "lb-note", text: T.gastHinweis }));
       return;
@@ -434,7 +435,7 @@ class LobbyScreen {
     const send = (patch: Partial<RoomView["settings"]>) => this.hub.client?.msg({ t: "settings", settings: patch });
     const mapSel = h("select", { class: "lb-select", attrs: { "aria-label": "Karte" } }) as HTMLSelectElement;
     for (const m of this.c.maps) {
-      if (!profile.isUnlocked("karte", m.id)) continue;
+      if (!profile.karteOffen(m.id)) continue;
       const o = h("option", { attrs: { value: m.id }, text: `${m.name}` }) as HTMLOptionElement;
       if (m.id === room.settings.map) o.selected = true;
       mapSel.append(o);
@@ -442,13 +443,20 @@ class LobbyScreen {
     mapSel.addEventListener("change", () => send({ map: mapSel.value }));
     const modeRow = h("div", { class: "lb-seg", attrs: { role: "radiogroup", "aria-label": "Modus" } });
     for (const m of this.c.modes) {
-      const open = profile.isUnlocked("modus", m.id);
-      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), (open ? "" : icon("schloss")) + `<span>${m.name}</span>`, () => { if (open) send({ mode: m.id }); }, open ? fill(TEXTS.ui.koop.modusAria, { modus: m.name, runden: m.runden, n: m.startKerne }) : `${m.name}: ab Level ${profile.unlockLevel("modus", m.id)}`);
+      const b = button("lb-segb" + (m.id === room.settings.mode ? " on" : ""), `<span>${m.name}</span>`, () => send({ mode: m.id, art: m.id }), fill(T.modusAria, { modus: m.name, runden: m.runden, n: m.startKerne }));
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(m.id === room.settings.mode));
-      if (!open) b.setAttribute("aria-disabled", "true");
       modeRow.append(b);
     }
+    const artSel = h("select", { class: "lb-select", attrs: { "aria-label": T.art } }) as HTMLSelectElement;
+    for (const a of SPIELARTEN) {
+      if (a.stufe !== room.settings.mode || !a.medaille) continue;
+      const o = h("option", { attrs: { value: a.id }, text: a.name }) as HTMLOptionElement;
+      if (!profile.artOffenKoop(room.settings.map, a)) { o.disabled = true; o.text = `${a.name} (${fill(T.artZu, { modus: spielart(a.braucht!)!.name })})`; }
+      if (a.id === art) o.selected = true;
+      artSel.append(o);
+    }
+    artSel.addEventListener("change", () => send({ art: artSel.value }));
     const beuteRow = h("div", { class: "lb-seg", attrs: { role: "radiogroup", "aria-label": "Beute" } });
     for (const k of ["verursacher", "geteilt"] as Beute[]) {
       const b = button("lb-segb" + (k === room.settings.beute ? " on" : ""), `<span>${BEUTE_TEXT[k].name}</span>`, () => send({ beute: k }), BEUTE_TEXT[k].text);
@@ -459,8 +467,9 @@ class LobbyScreen {
     el.append(img,
       h("label", { class: "lb-field" }, h("span", { text: "Karte" }), mapSel),
       h("div", { class: "lb-field" }, h("span", { text: "Modus" }), modeRow),
+      h("label", { class: "lb-field" }, h("span", { text: T.art }), artSel, h("small", { text: spielart(art)?.text ?? "" })),
       h("div", { class: "lb-field" }, h("span", { text: "Beute" }), beuteRow, h("small", { text: BEUTE_TEXT[room.settings.beute].text })),
-      h("p", { class: "lb-note", text: mode ? fill(TEXTS.ui.koop.lobbyNotiz, { runden: mode.runden, leben: mode.leben, start: mode.startKerne }) : "" }));
+      h("p", { class: "lb-note", text: mode ? `${fill(T.lobbyNotiz, { von: mode.startRunde ?? 1, bis: mode.runden, leben: mode.leben, start: fmtInt(startBananen(mode, room.players.length)) })} ${lohn ? fill(T.lohn, { n: fmtInt(lohn) }) : ""}` : "" }));
   }
 
   private renderActions(room: RoomView): void {

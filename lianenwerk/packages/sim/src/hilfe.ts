@@ -1,4 +1,5 @@
 // Unterstützung: Affendorf (Rabatt, Gratis-Stufen, Großstadt, Monkeyopolis) und Affenpionier (Wachkanonen, Schaum, Fallen, Übertakten).
+import { geldFaktor } from "./balance";
 import { rufe } from "./begleiter";
 import { strike } from "./combat";
 import { ZK, type Begleiter, type Enemy, type Tower, type Zone } from "./entities";
@@ -51,9 +52,9 @@ export function dorfRundenende(g: Game): void {
   for (const t of g.towers) {
     const w = t.stats.spezial.get("metropole");
     if (!w) continue;
-    const n = Math.round((zahl(w.grund, 300) + zahl(w.anteil, 0.1) * t.metropole) * g.mode.kerneFaktor);
+    const n = Math.round((zahl(w.grund, 300) + zahl(w.anteil, 0.1) * t.metropole) * geldFaktor(g.mode));
     g.pay(t.owner, n, t);
-    g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
+    if (n) g.events.push({ k: "geld", tower: t.id, x: t.x, y: t.y, n });
   }
 }
 
@@ -139,9 +140,9 @@ function stepFalle(g: Game, t: Tower, w: W, dt: number): void {
   if (z.naegel > z.naegelMax * 0.06) return;
   z.alive = false; t.falle = 0;
   t.uhren.falle = zahl(w.intervall, 3) / (t.buffRate * t.debuffRate);
-  const n = Math.round(zahl(w.geld, 20) * g.mode.kerneFaktor);
+  const n = Math.round(zahl(w.geld, 20) * geldFaktor(g.mode));
   g.pay(t.owner, n, t);
-  g.events.push({ k: "geld", tower: t.id, x: z.x, y: z.y, n });
+  if (n) g.events.push({ k: "geld", tower: t.id, x: z.x, y: z.y, n });
 }
 const passt = (e: Enemy, w: W, z: Zone): boolean => e.alive && !e.offGround && e.portalT <= 0 && !e.sog && e.def.kind !== "boss" && (!e.isBossLike || !!w.zeppelin) && (e.totalHp <= z.naegel || e.totalHp > z.naegelMax);
 function schnapp(g: Game, t: Tower, z: Zone, e: Enemy): void {

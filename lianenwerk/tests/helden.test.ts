@@ -142,17 +142,24 @@ describe("Helden", () => {
     expect(validCommand({ c: "ability", id: 3, nr: 7 })).not.toHaveProperty("nr");
   });
 
-  it("Profil: ein Held ist sofort frei, die anderen kommen mit Leveln", () => {
-    const s = new ProfileStore(new Store(new MemoryKV()), () => defaultProfile(() => 0), PROGRESSION, loadUnlocks());
+  it("Profil: ein Held ist geschenkt, die anderen kosten Affengeld und bleiben für immer", () => {
+    const store = new Store(new MemoryKV()), neu = () => new ProfileStore(store, () => defaultProfile(() => 0), PROGRESSION, loadUnlocks());
+    const s = neu(), preis = PROGRESSION.heldenPreis.H02;
     expect(s.held).toBe("H01");
+    s.setLevel(50);
     expect(s.waehleHeld("H02")).toBe(false);
-    s.setLevel(PROGRESSION.heldenLevel.H02);
-    expect(s.isNew("held", "H02")).toBe(true);
+    s.gibAffengeld(preis - 1);
+    expect(s.kaufeHeld("H02")).toBe(false);
+    expect(s.heldBezahlbar).toBe(false);
+    s.gibAffengeld(1);
+    expect(s.heldBezahlbar).toBe(true);
+    expect(s.kaufeHeld("H02")).toBe(true);
+    expect(s.value.affengeld).toBe(0);
+    expect(s.kaufeHeld("H02")).toBe(false);
     expect(s.waehleHeld("H02")).toBe(true);
-    expect(s.held).toBe("H02");
-    expect(s.isNew("held", "H02")).toBe(false);
+    expect(neu().held).toBe("H02");
     s.setLevel(1);
-    expect(s.held).toBe("H01");
+    expect(s.held).toBe("H02");
     expect(s.waehleHeld("H99")).toBe(false);
   });
 });

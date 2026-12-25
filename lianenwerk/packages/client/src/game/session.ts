@@ -17,6 +17,7 @@ import { WorkerLink, type SimLink } from "../simClient";
 import { NetLink } from "../net/netLink";
 import type { CoopClient, CoopState } from "../net/coopClient";
 import { CoopBar, lookOf } from "../ui/coopBar";
+import { SandkastenLeiste } from "../ui/sandkasten";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { gegnerGroesse } from "../render/enemyArt";
@@ -41,8 +42,10 @@ import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 import { TEXTS, fehler, fill, meldung } from "@sim/texts";
 import { guardianForRound } from "@sim/waves";
+import { ENDLOS, artName, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
+import { partieKarte } from "@sim/rueckwaerts";
 import { applyFontScale, profile, settings, store } from "../store/app";
-import { deleteSave, writeSave, type SaveFile } from "../store/saves";
+import { deleteSave, readSave, writeSave, type SaveFile } from "../store/saves";
 import type { MatchSummary } from "../store/profile";
 import type { MatchReport } from "@sim/report";
 import type { Settings } from "../store/settings";
@@ -56,9 +59,12 @@ import { unlockName, levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME } from "../ui/names";
+import { modusBild } from "../ui/kartenteile";
 import { audio } from "../audio";
 
 export const ME = "p1";
+/** Anteil der Turm-XP im Freispiel. */
+const FREISPIEL_XP = 0.3;
 
 /** Kurzgründe für den Geist-Turm (5.5). */
 const GHOST_TEXT: Record<PlaceReason, string> = TEXTS.platzieren.kurz;
@@ -69,6 +75,8 @@ const UEBER_DEM_FELD = ".btn, .buildbar, .chips, .chip-list, .abil-bar, .tpanel,
 export interface SessionOptions {
   mapId: string;
   modeId: string;
+  /** Spielart (data/spielarten.json); fehlt = Standard der Schwierigkeit. */
+  artId?: string;
   seed: number;
   playerName: string;
   /** Fortsetzen (16.2): Partie aus diesem Spielstand. */
@@ -83,8 +91,8 @@ export interface SessionOptions {
 
 /** Ende einer Partie: Sieg, Niederlage oder Aufgeben (zählt als Niederlage). */
 export type MatchEnd = "sieg" | "niederlage" | "aufgegeben";
-/** Wohin die Partie verlassen wird: neu starten, zur Kartenwahl, ins Hauptmenü oder (Koop) zurück in die Lobby. */
-export type SessionExit = "restart" | "maps" | "home" | "lobby";
+/** Wohin die Partie verlassen wird: neu starten, die verlorene Runde wiederholen, zur Kartenwahl, ins Hauptmenü oder (Koop) zurück in die Lobby. */
+export type SessionExit = "restart" | "wiederholen" | "maps" | "home" | "lobby";
 
 interface Placing {
   def: TowerDef;
@@ -205,6 +213,7 @@ export class GameSession implements SceneState {
   private me = ME;
   private coop: CoopClient | null = null;
   private coopBar: CoopBar | null = null;
+  private sand: SandkastenLeiste | null = null;
   private pingMenu: PingMenu | null = null;
   private coopOff: (() => void)[] = [];
   private connEl: HTMLElement | null = null;
@@ -222,8 +231,12 @@ export class GameSession implements SceneState {
   private tut: TutorialView | null = null;
 
   constructor(parent: HTMLElement, private c: Content, private opts: SessionOptions, private exit: (action: SessionExit, ziel?: Unlock) => void) {
-    this.map = new MapRuntime(c.map.get(opts.mapId)!);
-    this.mode = c.mode.get(opts.modeId)!;
+    this.artId = opts.artId ?? opts.modeId;
+    this.mode = partieModus(c, opts.modeId, opts.artId);
+    this.frei = !!opts.save?.state.opts.frei;
+    if (this.frei) this.mode = freispielModus(this.mode);
+    this.name = artName(c, opts.modeId, opts.artId);
+    this.map = new MapRuntime(partieKarte(c, opts.mapId, this.mode));
     const co = opts.coop || null;
     if (co) { this.coop = co.client; this.me = co.client.id; }
     this.stage = h("div", { class: "stage" });
@@ -236,7 +249,7 @@ export class GameSession implements SceneState {
     });
     // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
     const hasWater = this.map.def.wasser.length > 0;
-    profile.markGezeigt("turm");
+    profile.markGezeigt();
     this.bar = new BuildBar(c, this.mode, {
       pick: (def, ev) => this.beginPlace(def, ev),
       blocked: (def) => {
@@ -247,11 +260,11 @@ export class GameSession implements SceneState {
       },
       locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_gesperrt"); },
       mehr: () => this.openBookDirect(),
-      gesehen: (id) => { profile.markUsed(this.c.tower.get(id)?.held ? "held" : "turm", id); this.bar.refreshBadges(); },
-    }, (def) => hasWater || def.platzierung !== "wasser", {
-      unlocked: (id) => profile.isUnlocked("turm", id),
-      isNew: (id) => profile.isNew(this.c.tower.get(id)?.held ? "held" : "turm", id),
-      level: (id) => profile.unlockLevel("turm", id),
+      gesehen: (id) => { profile.markUsed(id); this.bar.refreshBadges(); },
+    }, (def) => (hasWater || def.platzierung !== "wasser") && turmErlaubt(this.mode, def), {
+      unlocked: (id) => profile.isUnlocked(id),
+      isNew: (id) => profile.isNew(id),
+      level: (id) => profile.unlockLevel(id),
     }, this.meinHeld());
     this.panel = new TowerPanel(c, {
       upgrade: (id, p) => this.upgrade(id, p),
@@ -295,12 +308,21 @@ export class GameSession implements SceneState {
         send: (to, n) => { void this.send({ c: "transfer", p: this.me, to, n }); },
         chat: (i) => co.client.msg({ t: "chat", i }),
         emote: (i) => co.client.msg({ t: "emote", i }),
-      });
+      }, !this.mode.geteilt);
       this.pingMenu = new PingMenu();
       this.connEl = h("div", { class: "conn-lost", attrs: { hidden: "", role: "alert" } });
       this.pausedEl = h("div", { class: "coop-paused", attrs: { hidden: "", role: "status" } }, h("span", { html: icon("pause") }), h("b", { text: "Pausiert vom Host" }));
     }
     if (this.coopBar) this.hud.links.append(this.coopBar.el);
+    if (this.mode.sandkasten) {
+      const w = profile.value.werkbuch, bekannt = new Set([...w.rostlinge, ...w.waechter, ...w.bosse]);
+      this.sand = new SandkastenLeiste(c, (id) => profile.unlockAll || bekannt.has(id), this.mode.runden, settings.value.zugang.farbenblind, {
+        ballon: (unit, n, mods) => { void this.send({ c: "sandkasten", p: this.me, op: "ballon", unit, n, mods }); },
+        runde: (n) => { void this.send({ c: "sandkasten", p: this.me, op: "runde", n }); },
+        leeren: () => { void this.send({ c: "sandkasten", p: this.me, op: "leeren" }); },
+      });
+      this.hud.links.append(this.sand.el);
+    }
     this.hud.mitte.append(this.bubble.el, this.hintCard.el, this.aimHint);
     this.zielMenue = h("div", { class: "ziel-menue", attrs: { hidden: "" } },
       button("zm-ab", icon("schliessen") + `<span>${TP.zielAbbrechen}</span>`, () => this.stopAim(), TP.zielAbbrechen),
@@ -333,26 +355,25 @@ export class GameSession implements SceneState {
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
     // Koop hat kein Speichern, nur Wiederverbinden (16.2).
-    this.startBonus = co || opts.tutorial || opts.save ? 0 : profile.startBananen;
+    this.startBonus = co || opts.tutorial || opts.save || this.mode.keineHilfen || this.mode.sandkasten ? 0 : profile.startBananen;
     if (!co && !opts.tutorial) this.link.onSave = (st) => {
       if (this.ended || this.disposed) return;
-      writeSave(store, st, this.playTime);
+      writeSave(store, st, this.playTime, new Date(), this.bezahlt);
       // Mit dem ersten Spielstand gehören die Startbananen zu dieser Partie
       if (this.startBonus && !this.bonusVerbucht) { this.bonusVerbucht = true; profile.aendereStartBananen(-this.startBonus); }
     };
-    this.playTime = opts.save?.dauer ?? 0;
-    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
+    this.playTime = this.vorher = opts.save?.dauer ?? 0;
+    this.bezahlt = opts.save?.bezahlt ?? 0;
+    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, artId: this.mode.art, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
-    profile.markUsed("karte", opts.mapId);
-    profile.markUsed("modus", opts.modeId);
     this.applySettings(settings.value);
     this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
     const sp = settings.value.spiel;
     if (sp.autoStart && !opts.tutorial && (!co || co.client.isHost)) this.send({ c: "auto", p: this.me, on: true });
     if (!co && !opts.tutorial && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
-    this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.mode.startKerne + this.startBonus);
-    if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startBonus) }), 4000, { icon: "banane" });
+    this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.startGeld);
+    if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startGeld - startBananen(this.mode)) }), 4000, { icon: "banane" });
     if (opts.save?.state.neueKarte) this.ov.toast(fill(TP.karteNeu, { n: fmtInt(opts.save.state.erstattet ?? 0) }), 8000, { icon: "banane" });
     else if (opts.save?.state.erstattet) this.ov.toast(fill(TP.tuermeNeu, { n: fmtInt(opts.save.state.erstattet) }), 7000, { icon: "banane" });
     this.raf = requestAnimationFrame(this.loop);
@@ -432,7 +453,8 @@ export class GameSession implements SceneState {
     this.lastSnapAt = now;
   }
 
-  get kerne(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.kerne ?? this.mode.startKerne; }
+  get kerne(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.kerne ?? this.startGeld; }
+  private get startGeld(): number { return this.mode.sandkasten ? ENDLOS : startBananen(this.mode, this.opts.coop?.info.players.length ?? 1, this.startBonus); }
 
   private onEvent(ev: GameEvent, old: Map<number, TowerView>, now: number): void {
     const R = this.renderer, fx = R.fx;
@@ -656,7 +678,7 @@ export class GameSession implements SceneState {
         break;
       case "place":
         R.onPlace(ev.tower, ev.x, ev.y, now, false);
-        if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; haptik("setzen"); this.tut?.signal("place"); if (profile.isNew("turm", ev.typ)) { profile.markUsed("turm", ev.typ); this.bar.refreshBadges(); } }
+        if (ev.owner === this.me) { if (settings.value.steuerung.panelNachBau) this.neuGebaut = ev.tower; haptik("setzen"); this.tut?.signal("place"); if (profile.isNew(ev.typ)) { profile.markUsed(ev.typ); this.bar.refreshBadges(); } }
         break;
       case "upgrade": {
         const t = old.get(ev.tower);
@@ -755,13 +777,25 @@ export class GameSession implements SceneState {
     }
   }
 
+  /** Kennung der Spielart („Standard“ = Schwierigkeit) und ihr Name für Anzeigen. */
+  private readonly artId: string;
+  private readonly name: string;
+  /** Nach dem Sieg ohne letzte Runde weitergespielt: Medaille und XP sind schon verbucht. */
+  private frei: boolean;
+  /** Für so viele Runden gab es schon XP (die verlorene Runde wird wiederholt). */
+  private bezahlt = 0;
+  /** Spielzeit und Schichten, die schon in der Gesamtstatistik stehen (fortgesetzt bzw. Freispiel). */
+  private vorher = 0;
+  private schichtenVorher = 0;
   /** Turm-XP dieser Partie je Turmart (für den Endbildschirm). */
   private turmXp: Record<string, number> = {};
   /** Nach jeder geschafften Runde: XP für die eigenen Türme auf dem Feld. Reicht sie neu für eine Stufe, sagt es eine Meldung. */
   private verteileTurmXp(runde: number): void {
     const eigene = this.towers.filter((t) => t.owner === this.me && !t.held);
-    if (!eigene.length) return;
+    if (!eigene.length || this.mode.sandkasten) return;
     const plus = rundenTurmXp(profile.pr, { runde, modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
+    // Im Freispiel wird die Runde immer länger, deshalb gibt es nur noch einen Teil
+    if (this.frei) for (const id of Object.keys(plus)) plus[id] = Math.ceil(plus[id] * FREISPIEL_XP);
     const defs = Object.keys(plus).map((id) => this.c.tower.get(id)!), vorher = new Set(defs.filter((d) => profile.kannAufwerten(d)));
     profile.gibTurmXp(plus);
     for (const [id, n] of Object.entries(plus)) this.turmXp[id] = (this.turmXp[id] || 0) + n;
@@ -806,6 +840,7 @@ export class GameSession implements SceneState {
     const kerne = this.kerne;
     if (this.coop) this.frameCoop(s, now);
     this.hud.update(s.hud, kerne, this.link.speed, this.paused, now);
+    this.sand?.update(s.hud.round, s.hud.phase === "bau");
     const ich = s.hud.players.find((p) => p.id === this.me);
     this.hud.setSchulden(ich?.schulden ?? 0);
     this.bar.setRabatt(this.rabatt, GRATIS_TURM, ich?.gutscheine ?? 0);
@@ -1751,6 +1786,7 @@ export class GameSession implements SceneState {
       return;
     }
     if (k === "Enter" && this.hintCard.visible) { e.preventDefault(); this.hintCard.close(); return; }
+    if (k === "Escape" && this.sand?.offen) { e.preventDefault(); this.sand.zeige(false); return; }
     if (k === "Escape" && (this.pingMenu?.open || this.coopBar?.popOpen)) { e.preventDefault(); this.pingMenu?.close(); this.coopBar?.closePop(); return; }
     const sel = this.selected !== null ? this.towerById.get(this.selected) : undefined;
     if (k === "Enter" && this.aiming?.kind === "manuell") { e.preventDefault(); this.setzeZiel(); return; }
@@ -1834,7 +1870,7 @@ export class GameSession implements SceneState {
   private pauseMenu(): void {
     const r = this.snap?.hud;
     const P = TEXTS.ui.pause;
-    const text = r ? fill(P.zeile, { n: Math.max(1, r.round), max: r.rounds, modus: this.mode.name }) : this.mode.name;
+    const n = Math.max(1, r?.round ?? 1), text = this.mode.sandkasten ? fill(P.sandkasten, { modus: this.map.def.name }) : !r ? this.name : r.rounds ? fill(P.zeile, { n, max: r.rounds, modus: this.name }) : fill(P.zeileFrei, { n, modus: this.name });
     if (this.coop) {
       const host = this.coop.isHost;
       this.ov.menu(host ? P.titel : P.menue, `${text}. ${host ? P.ruht : P.laeuft}`, [
@@ -1861,14 +1897,14 @@ export class GameSession implements SceneState {
       { label: P.einstellungen, icon: "zahnrad", on: () => this.openSettings() },
       { label: P.werkbuch, icon: "buch", on: () => this.openBook() },
       { label: P.neustart, icon: "neustart", on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => {
-        if (!tut) deleteSave(store, this.opts.mapId, this.opts.modeId);
+        if (!tut) deleteSave(store, this.opts.mapId, this.artId);
         // Noch keine Runde gespielt: Die Startbananen gelten auch für den neuen Anlauf
         if (this.bonusVerbucht && !this.rundeLief) profile.aendereStartBananen(this.startBonus);
         this.exit("restart");
       }) },
       { label: P.karten, icon: "karte", on: () => this.confirm("Zur Kartenwahl?", leave, "Zur Kartenwahl", "karte", () => this.exit("maps")) },
       { label: P.hauptmenue, icon: "haus", cls: "breit", hinweis: stand, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
-      { label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) },
+      ...(this.mode.sandkasten ? [] : [{ label: P.aufgeben, icon: "flagge", cls: "danger pause-quit", on: () => this.confirm("Aufgeben?", quit, "Ja, aufgeben", "flagge", () => this.giveUp()) }]),
     ], "pause-card");
   }
 
@@ -1940,7 +1976,7 @@ export class GameSession implements SceneState {
 
   /** Spielstand ließ sich nicht laden: löschen und neu anbieten. */
   private restoreFailed(): void {
-    deleteSave(store, this.opts.mapId, this.opts.modeId);
+    deleteSave(store, this.opts.mapId, this.artId);
     this.ended = true;
     this.ov.closeModal();
     this.ov.menu("Spielstand beschädigt", "Dieser Spielstand ließ sich nicht laden und wurde gelöscht. Starte die Karte neu, dann geht es sofort weiter.", [
@@ -1955,37 +1991,71 @@ export class GameSession implements SceneState {
     this.finishing = true;
     this.setPaused(true);
     this.sound.finish(end === "sieg" ? "sieg" : "niederlage");
-    if (!this.coop && !this.opts.tutorial) deleteSave(store, this.opts.mapId, this.opts.modeId);
+    const solo = !this.coop && !this.opts.tutorial;
+    // Der Stand vom Anfang der verlorenen Runde bleibt im Speicher, falls sie wiederholt wird
+    this.letzter = solo && end === "niederlage" ? readSave(store, this.opts.mapId, this.artId) : null;
+    if (solo) deleteSave(store, this.opts.mapId, this.artId);
     let rep: MatchReport;
     try { rep = await this.link.report(); } catch { rep = null as never; }
     if (this.disposed) return;
     if (!rep) { this.endScreen(end === "sieg", end === "aufgegeben"); return; }
     for (const id of Object.keys(rep.stats.begegnet)) this.seen.add(id);
+    // Wiederholte Runde: Was bis dahin geschah, steht schon in der Gesamtstatistik
+    const alt = this.bezahlt ? this.opts.save?.state.stats : null;
     profile.see(this.seen);
     const summary: MatchSummary = {
       mapId: this.opts.mapId,
       modus: this.mode.id,
+      art: this.artId,
+      makellos: !this.opts.save,
       kartenSchwierigkeit: this.map.def.schwierigkeit,
       ergebnis: end,
-      runden: rep.geschafft,
+      runden: Math.max(0, rep.geschafft - Math.max(rep.startRunde - 1, this.bezahlt)),
       erreicht: end === "sieg" ? rep.runden : rep.runde,
-      dauer: this.playTime,
-      huellen: rep.stats.huellen,
-      gebaut: rep.stats.gebaut,
-      bosseBesiegt: rep.stats.bossZeiten.map((b) => b.unit).filter((u) => u.startsWith("B")),
+      dauer: this.playTime - (alt ? this.vorher : 0),
+      huellen: rep.stats.huellen - (alt?.huellen ?? 0),
+      gebaut: Object.fromEntries(Object.entries(rep.stats.gebaut).map(([id, n]) => [id, n - (alt?.gebaut[id] ?? 0)])),
+      bosseBesiegt: rep.stats.bossZeiten.slice(alt?.bossZeiten.length ?? 0).map((b) => b.unit).filter((u) => u.startsWith("B")),
       spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
-    const reward = profile.recordMatch(summary);
+    const reward = this.frei ? profile.recordFreispiel(rep.runde, this.playTime - this.vorher, rep.stats.huellen - this.schichtenVorher) : profile.recordMatch(summary);
+    if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft) };
     this.ov.closeModal();
     const view = new ResultsView(this.c, {
-      report: rep, end, reward, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.mode.name, playTime: this.playTime,
+      report: rep, end, reward, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
+      ...(solo && end === "sieg" ? { freispiel: () => void this.freispiel(rep) } : {}),
+      ...(this.letzter ? { wiederholen: () => this.exit("wiederholen") } : {}),
       restart: () => this.exit("restart"), maps: (ziel) => this.exit("maps", ziel), home: () => this.exit("home"),
       coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,
     });
     this.root.append(view.el);
     this.results = view;
     this.ov.ueberAllem = true;
+  }
+
+  /** Stand vom Anfang der verlorenen Runde („Letzte Runde wiederholen“). */
+  letzter: SaveFile | null = null;
+
+  /** Nach dem Sieg ohne letzte Runde weiterspielen. Medaille, XP und Affengeld sind schon verbucht. */
+  private async freispiel(rep: MatchReport): Promise<void> {
+    if (!this.finishing || this.frei) return;
+    this.frei = true;
+    // Zuerst der Zustand, dann der Befehl: Der Worker speichert den neuen Stand sofort
+    this.ended = this.finishing = false;
+    const r = await this.link.send({ c: "freispiel", p: this.me });
+    if (this.disposed) return;
+    if (!r.ok) { this.ended = this.finishing = true; this.frei = false; this.ov.toast(r.text); return; }
+    this.mode = freispielModus(this.mode);
+    this.vorher = this.playTime;
+    this.schichtenVorher = rep.stats.huellen;
+    this.turmXp = {};
+    this.results?.dispose();
+    this.results = null;
+    this.ov.ueberAllem = false;
+    this.sound.weiter();
+    this.resume();
+    this.ov.toast(TP.freispielLos, 4000, { icon: "fortsetzen" });
   }
 
   resume(): void {
@@ -2067,11 +2137,12 @@ export class GameSession implements SceneState {
   }
 
   private showRules(first: boolean): void {
-    const m = this.map.def;
+    const m = this.map.def, art = this.artId === this.mode.id ? undefined : spielart(this.artId);
     const diff = this.c.mapDifficulty.get(m.schwierigkeit);
     const body = h("div", { class: "rules" },
       h("div", { class: "rules-tags" }, h("span", { class: "ms-diff " + ({ anfaenger: "d1", mittel: "d2", fortgeschritten: "d3", experte: "d4" } as const)[m.schwierigkeit], text: diff?.name || "" }), h("span", { class: "ms-theme", text: m.thema })),
       h("p", { class: "rules-desc", text: m.beschreibung }),
+      art ? h("div", { class: "rules-box rules-art" }, h("img", { attrs: { src: modusBild(art.bild), alt: "" } }), h("div", {}, h("b", { text: this.name }), h("p", { text: art.text }))) : null,
       h("div", { class: "rules-box" }, h("b", { html: icon("info") + "<span>Besonderheit</span>" }), h("p", { text: m.besonderheit })),
     );
     this.ov.menu(m.name, body, [

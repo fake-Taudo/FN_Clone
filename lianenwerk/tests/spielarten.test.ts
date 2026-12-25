@@ -44,6 +44,7 @@ describe("Spielarten je Karte", () => {
     expect(kartenRahmen(von("leicht"))).toBe("bronze");
     expect(kartenRahmen(von("leicht", "mittel"))).toBe("silber");
     expect(kartenRahmen(von("leicht", "mittel", "schwer").filter((x) => x !== "schimpansen"))).toBe("gold");
-    expect(kartenRahmen(von("leicht", "mittel", "schwer"))).toBe("schwarz");
+    expect(kartenRahmen(von("leicht", "mittel", "schwer"))).toBe("gold");
+    expect(kartenRahmen(von("leicht", "mittel", "schwer"), true)).toBe("schwarz");
   });
 });
