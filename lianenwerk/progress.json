@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-25T18:59:42.530Z",
+  "aktualisiert": "2026-12-25T19:42:04.042Z",
   "phasen": [
     {
       "id": 1,
@@ -852,6 +852,11 @@
     {
       "zeit": "2026-12-25T18:59:42.530Z",
       "text": "Entwurf fertig: größeres Spielfeld, Sieg in zwei Teilen, freies Spiel, Freunde ohne Konto, Schnelles Spiel und Koop-Tagesaufgabe. Wartet auf Freigabe."
+    },
+    {
+      "zeit": "2026-12-25T19:42:04.042Z",
+      "text": "Veröffentlicht: größeres Spielfeld, Sieg in zwei Teilen, freies Spiel, Freunde ohne Konto, Schnelles Spiel und Koop-Tagesaufgabe.",
+      "commit": "3789b92"
     }
   ]
 }

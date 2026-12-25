@@ -41,7 +41,7 @@ async function viewport(browser, base, vp) {
   };
   const block = async (name, fn) => {
     if (!want(name)) return;
-    try { await fn(); } catch (e) { fehlt.push(`${vp}/${name}: ${e.message.split("\n")[0]}`); console.log(`  ✗ ${vp}/${name}: ${e.message.split("\n")[0]}`); }
+    try { await fn(); } catch (e) { const z = e.message.replace(/\u001b\[\d+m/g, "").split("\n"), grund = [z[0], ...z.filter((x) => /waiting for|intercepts/.test(x)).map((x) => x.trim()).filter((x, i, l) => l.indexOf(x) === i).slice(0, 2)].join(" · "); fehlt.push(`${vp}/${name}: ${grund}`); console.log(`  ✗ ${vp}/${name}: ${grund}`); }
   };
   if (klasse === "hoch") {
     await block("menue", async () => {
@@ -208,7 +208,7 @@ async function viewport(browser, base, vp) {
   });
   await block("koop", async () => {
     const { ctx, page, v } = await neueSeite(browser, vp, "koop", log, testprofil(), SCALE);
-    const g = await neueSeite(browser, "desktop-1440", "koop-gast-" + vp, log, testprofil({ name: "Kiwi" }), 1);
+    const g = await neueSeite(browser, vp, "koop-gast", log, testprofil({ name: "Kiwi" }), SCALE);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
     await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(400); await shot(page, "19-koop-start");
     await druck(page, v, ".co-erstellen"); await page.waitForSelector(".lobby-screen", { timeout: 20000 });
@@ -219,6 +219,7 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".lb-start"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);
     await page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await page.waitForTimeout(700);
     await shot(page, "21-koop-partie");
+    await g.page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await g.page.waitForTimeout(500); await shot(g.page, "21c-koop-gast"); // der Gast sieht andere Knöpfe als der Host
     if (OUT_NEU && !(await gesperrt(page))) { await druck(page, v, "button.pl-item"); await page.waitForSelector(".send-pop", { timeout: 4000 }).then(() => page.waitForTimeout(400)).then(() => shot(page, "21b-koop-schicken"), () => fehlt.push(`${vp}/koop: kein Bananen-Fenster`)); }
     await ctx.close(); await g.ctx.close();
   });

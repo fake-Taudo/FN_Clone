@@ -78,6 +78,8 @@ export async function messen(page) {
       if (Math.min(w, h) < 47.5) aus.tippflaeche.push(`${kurz(el)} ${Math.round(w)}×${Math.round(h)}`);
       // Kein Knopf darf unter etwas anderem derselben Ebene liegen (Fenster und kurze Meldungen verdecken mit Absicht).
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      // Und keiner darf leer sein: Zeichen, Bild oder Wort muss zu sehen sein (Schalter und Pfeile zeichnet das CSS).
+      if (el.tagName === "BUTTON" && !el.matches(".st-switch, .mm-ort, .bm-pfeil, .pw-pfeil") && ![el, ...el.querySelectorAll("*")].some((k) => { const b = k.getBoundingClientRect(); return b.width > 6 && b.height > 6 && getComputedStyle(k).visibility !== "hidden" && +getComputedStyle(k).opacity > 0 && (/^(svg|img|canvas)$/i.test(k.tagName) || getComputedStyle(k).backgroundImage.includes("url(") || [...k.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); })) aus.tippflaeche.push(`${kurz(el)} ist leer`);
       if (x < 0 || y < 0 || x > W || y > H || el.disabled || getComputedStyle(el).pointerEvents === "none" || weggerollt(el, x, y)) continue;
       const da = document.elementFromPoint(x, y), feld = el.closest("label") ?? el;
       if (da && !feld.contains(da) && !da.contains(el) && !da.closest(".toast, .meldungen, .dbg") && ebene(da) === ebene(el)) aus.tippflaeche.push(`${kurz(el)} ist verdeckt von ${kurz(da)}`);
