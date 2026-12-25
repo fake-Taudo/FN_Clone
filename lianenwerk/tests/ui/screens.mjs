@@ -99,7 +99,8 @@ async function viewport(browser, base, vp) {
     await shot(page, "02-kartenwahl");
     await druck(page, v, ".ms-card >> nth=0"); await page.waitForSelector(".mode-screen"); await page.waitForTimeout(500);
     await shot(page, "03-schwierigkeit");
-    await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rules-card", { timeout: 20000 }); await page.waitForTimeout(1900);
+    await druck(page, v, ".md-stufe >> nth=2"); await page.waitForTimeout(500); await shot(page, "03-spielarten"); await druck(page, v, ".ecktaste");
+    await druck(page, v, ".md-stufe >> nth=0"); await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rules-card", { timeout: 20000 }); await page.waitForTimeout(1900);
     await shot(page, "04-karten-intro");
     await ctx.close();
   });

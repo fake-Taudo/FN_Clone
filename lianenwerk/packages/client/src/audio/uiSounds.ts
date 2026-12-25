@@ -14,7 +14,7 @@ export function uiSoundFor(el: Element): string | null {
   // Kaufen, Verkaufen und Upgraden klingen über das Spielereignis (oder den Fehler)
   if (cls.contains("tp-up") || cls.contains("bb-item") || cls.contains("bb-locked")) return null;
   // Gesperrte Karte oder gesperrter Modus: dumpfes „Tock“
-  if (cls.contains("locked") && (cls.contains("ms-card") || cls.contains("mode-card"))) return "ui_gesperrt";
+  if (cls.contains("locked") && (cls.contains("ms-card") || cls.contains("mode-card") || cls.contains("md-stufe"))) return "ui_gesperrt";
   if (cls.contains("primary") || cls.contains("go-btn") || cls.contains("pf-ok") || cls.contains("sd-ok")) return "ui_bestaetigen";
   const label = (el.getAttribute("aria-label") || "").toLowerCase();
   if (cls.contains("mode-back") || cls.contains("ms-back") || cls.contains("st-close") || cls.contains("tp-close") || cls.contains("pf-cancel")

@@ -86,10 +86,9 @@ kbd { font-family: inherit; }
 
 /* ---------- Kartenwahl ---------- */
 .screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--sat) + 1rem) calc(var(--sar) + 1.2rem) calc(var(--sab) + 1.5rem) calc(var(--sal) + 1.2rem); }
-.ms-diff, .ms-theme { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .55rem; border-radius: 999px; border: 2px solid var(--c-outline); background: var(--c-karte-2); color: #fff; }
+.ms-diff { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .55rem; border-radius: 999px; border: 2px solid var(--c-outline); background: var(--c-karte-2); color: #fff; }
 .ms-diff { color: var(--c-tinte-dunkel); } .ms-diff.d1 { background: #B4EE7E; } .ms-diff.d2 { background: #FFD65C; } .ms-diff.d3 { background: #FFA873; } .ms-diff.d4 { background: #FF9A9B; }
 .mode-back { flex: none; } .mode-back .ic { width: 50%; height: 50%; }
-.ms-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ma); border: 2px solid var(--c-outline); }
 
 /* ---------- Kartenregeln ---------- */
 .rules-card { max-width: min(34rem, 92vw); }

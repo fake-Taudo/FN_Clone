@@ -26,6 +26,8 @@ export const KNOPF = {
   profil: () => rundknopf(g("translate(100 96) scale(1.3) translate(-50 -50)", symbolInhalt("pokal")), "#2F97EA"),
   info: () => rundknopf(`<path d="M100 92V144" stroke="${KONTUR}" stroke-width="38"/><circle cx="100" cy="56" r="19" fill="${KONTUR}"/><path d="M100 92V144" stroke="#fff" stroke-width="23"/><circle cx="100" cy="56" r="12" fill="#fff"/>`, "#2F97EA", { frei: false }),
 };
+/** „Held wechseln“ mit dem Gesicht des gewählten Helden. */
+export const heldKnopf = (id: string): string => rundknopf(g("translate(100 100) scale(.8)", affenKopf(id)), "#2F97EA");
 export type KnopfName = keyof typeof KNOPF;
 
 /** Level-Stern: rundliche Zacken, blaue Mitte für die Zahl. 140 × 136. */

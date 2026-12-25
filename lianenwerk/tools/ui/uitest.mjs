@@ -82,6 +82,7 @@ async function startM01(page, mode = "mittel", tapping = false, onScreens) {
   await click(".ms-card:nth-child(1)");
   await page.waitForSelector(".mode-screen");
   if (onScreens) await onScreens("modus");
+  await click(`.md-stufe[data-stufe="${mode}"]`);
   await click(`.mode-${mode}`);
   await page.waitForSelector(".rules-card .btn.primary", { timeout: 15000 });
   await page.waitForTimeout(2600);

@@ -1,0 +1,23 @@
+{
+ "siegeFuerKarten": {"anfaenger": 0, "mittel": 3, "fortgeschritten": 5, "experte": 10},
+ "affengeld": {"wiederholung": 0.2, "bronze": [75, 150, 225, 300], "silber": [125, 250, 375, 500], "gold": [200, 400, 600, 800], "schaedel": [300, 600, 900, 1200], "rot": [300, 600, 900, 1200]},
+ "arten": [
+  {"id": "leicht", "stufe": "leicht", "name": "Standard", "bild": "standard", "braucht": null, "runden": [1, 40], "medaille": "bronze", "text": "Alle Affen, keine Sonderregeln."},
+  {"id": "primaer", "stufe": "leicht", "name": "Nur Primär", "bild": "primaer", "braucht": "leicht", "runden": [1, 40], "medaille": "bronze", "text": "Du darfst nur Primäraffen und einen Helden bauen."},
+  {"id": "luftablassen", "stufe": "leicht", "name": "Luftablassen", "bild": "luftablassen", "braucht": "primaer", "runden": [31, 60], "medaille": "bronze", "text": "Du startest mit 20.000 Bananen in Runde 31. Danach kommt nichts mehr dazu: weder fürs Platzen noch von Plantagen."},
+  {"id": "sandkastenLeicht", "stufe": "leicht", "name": "Sandkasten", "bild": "sandkasten", "braucht": "leicht", "runden": [1, 40], "medaille": null, "text": "Zum Ausprobieren: fast endlos Bananen und Leben, jeder Ballon auf Knopfdruck. Es gibt keine Medaille."},
+  {"id": "mittel", "stufe": "mittel", "name": "Standard", "bild": "standard", "braucht": null, "runden": [1, 60], "medaille": "silber", "text": "Alle Affen, keine Sonderregeln."},
+  {"id": "militaer", "stufe": "mittel", "name": "Nur Militär", "bild": "militaer", "braucht": "mittel", "runden": [1, 60], "medaille": "silber", "text": "Du darfst nur Militäraffen und einen Helden bauen."},
+  {"id": "aplatzolypse", "stufe": "mittel", "name": "Aplatzolypse", "bild": "aplatz", "braucht": "militaer", "runden": [1, 60], "medaille": "silber", "text": "Zufällige Runden ohne Pause: Sind alle Ballons einer Runde da, kommt sofort die nächste."},
+  {"id": "rueckwaerts", "stufe": "mittel", "name": "Rückwärts", "bild": "rueckwaerts", "braucht": "mittel", "runden": [1, 60], "medaille": "silber", "text": "Die Ballons starten am Ausgang und fliegen zum Eingang."},
+  {"id": "sandkastenMittel", "stufe": "mittel", "name": "Sandkasten", "bild": "sandkasten", "braucht": "rueckwaerts", "runden": [1, 60], "medaille": null, "text": "Zum Ausprobieren: fast endlos Bananen und Leben, jeder Ballon auf Knopfdruck. Es gibt keine Medaille."},
+  {"id": "schwer", "stufe": "schwer", "name": "Standard", "bild": "standard", "braucht": null, "runden": [3, 80], "medaille": "gold", "text": "Alle Affen, keine Sonderregeln."},
+  {"id": "zauber", "stufe": "schwer", "name": "Nur Zauberer", "bild": "zauber", "braucht": "schwer", "runden": [3, 80], "medaille": "gold", "text": "Du darfst nur Zauberer und einen Helden bauen."},
+  {"id": "doppelhp", "stufe": "schwer", "name": "Doppel-HP-Zeppeline", "bild": "doppelhp", "braucht": "zauber", "runden": [3, 80], "medaille": "gold", "text": "Alle Zeppeline und Luftschiffe halten doppelt so viel aus."},
+  {"id": "halb", "stufe": "schwer", "name": "Halbe Bananen", "bild": "halb", "braucht": "doppelhp", "runden": [3, 80], "medaille": "gold", "text": "Startbananen und alles, was du verdienst, gibt es nur zur Hälfte."},
+  {"id": "alternativ", "stufe": "schwer", "name": "Alternative Ballonrunden", "bild": "alternativ", "braucht": "schwer", "runden": [3, 80], "medaille": "gold", "text": "Andere, viel härtere Runden: Getarnte und immune Ballons kommen deutlich früher."},
+  {"id": "unplatzbar", "stufe": "schwer", "name": "Unplatzbar", "bild": "unplatzbar", "braucht": "alternativ", "runden": [6, 100], "medaille": "schaedel", "text": "Du hast nur ein Leben, die Affen kosten 20 % mehr und es geht bis Runde 100."},
+  {"id": "schimpansen", "stufe": "schwer", "name": "Schimpansen", "bild": "schimpansen", "braucht": "unplatzbar", "runden": [6, 100], "medaille": "rot", "text": "Ein Leben, kein Verkaufen, keine Bananen außer fürs Platzen und für geschaffte Runden, keine Hilfen. Bis Runde 100."},
+  {"id": "sandkastenSchwer", "stufe": "schwer", "name": "Sandkasten", "bild": "sandkasten", "braucht": "schwer", "runden": [3, 80], "medaille": null, "text": "Zum Ausprobieren: fast endlos Bananen und Leben, jeder Ballon auf Knopfdruck. Es gibt keine Medaille."}
+ ]
+}

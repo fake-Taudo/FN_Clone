@@ -97,6 +97,7 @@ try {
     }
     await page.click(".ms-card:nth-child(1)");
     await page.waitForSelector(".mode-screen");
+    await page.click('.md-stufe[data-stufe="leicht"]');
     await page.click(".mode-leicht");
     await page.waitForSelector(".rules-card .btn.primary", { timeout: 15000 });
     await page.waitForTimeout(2600);

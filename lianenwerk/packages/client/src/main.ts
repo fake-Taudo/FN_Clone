@@ -10,6 +10,7 @@ import "./styles/start.css";
 import "./styles/menue.css";
 import "./styles/baum.css";
 import "./styles/gruppen.css";
+import "./styles/karten.css";
 import "./styles/ende.css";
 import "./styles/fenster.css";
 import "./styles/buch.css";
@@ -177,12 +178,15 @@ function showInfo(): void {
 
 function showMapSelect(): void {
   music.play(MENU_SONG);
-  show(() => new MapSelect(app, content, showModeSelect, showMenu, lastMap, showProfile));
+  show(() => new MapSelect(app, content, {
+    karte: (id) => showModeSelect(id), zurueck: showMenu, held: () => showHelden(showMapSelect), koop: () => openCoop(),
+    buch: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMapSelect)); },
+  }, lastMap));
 }
 
-function showModeSelect(mapId: string): void {
+function showModeSelect(mapId: string, stufe: ModeDef["id"] | null = null): void {
   lastMap = mapId;
-  show(() => new ModeSelect(app, content, mapId, (mode, save) => play(mapId, mode, save), showMapSelect));
+  show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save) => play(mapId, mode, save), zurueck: showMapSelect, held: () => showHelden(() => showModeSelect(mapId)) }, stufe));
 }
 
 /** Zufälliger Startwert einer Partie; im Entwicklermodus über `?startwert=7` festlegbar (wiederholbare Messungen). */

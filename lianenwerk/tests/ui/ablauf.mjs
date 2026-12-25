@@ -127,7 +127,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   await fensterTaste("Kartenwahl"); await fensterTaste("Zur Kartenwahl");
   ok(await bis(async () => (await page.locator(".map-select").count()) > 0), "„Kartenwahl“ aus der Pause");
   await warte(700); await druck(page, v, ".ms-card >> nth=1"); await page.waitForSelector(".mode-screen"); await warte(400);
-  await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rundenband", { timeout: 15000 }); await warte(1900); await schliesse(page);
+  await druck(page, v, ".md-stufe >> nth=0"); await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rundenband", { timeout: 15000 }); await warte(1900); await schliesse(page);
   ok((await runde()) === 1, "andere Karte gestartet");
 
   // Aufgeben, Niederlage, Sieg

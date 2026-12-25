@@ -882,3 +882,12 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Zeppeline rund 1,45-mal so lang** (`optik.laenge`: Wächter 2,4–3,3 Zellen, Luftschiffe 4,4–5,4) und ohne Ankerketten.
 - **Mitten auf dem Weg.** Boden-Ballons liegen mit dem Körper auf dem Weg statt darüber, der Schatten direkt darunter. Hochballons schweben weiter mit abgesetztem Schatten, so bleibt der Unterschied sichtbar.
 - **Nur Optik.** Kollisionsradius, Tempo und Leben sind unverändert, die Simulation ist bit-identisch. Texte, die den Ballast erklärten, sprechen jetzt von „dicht am Weg“ und „hoch über dem Weg“. Die Boss-Phase „Ballastabwurf“ bleibt.
+
+## Kartenwahl und Spielarten – Entwurf (2026-12-25)
+
+- **Vorlage:** sieben Bilder und die Modus-Liste des Auftraggebers. Aufbau, Überlappungen und Symbole lehnen sich eng daran an; alle Bilder sind eigene Vektorzeichnungen (`kunst/modusbilder.ts`).
+- **Karten:** 3, 5 und 10 Siege auf verschiedenen Karten öffnen Mittel, Fortgeschritten und Experte. Danach schaltet ein Tipp jede Karte einzeln frei (`profil.kartenFrei`). Das Spielerlevel zählt für Karten nicht mehr.
+- **Spielarten:** 17 Stück in `data/spielarten.json`, Kette und Medaillen in `sim/spielarten.ts`. Die drei Standard-Spielarten behalten die Ids `leicht`, `mittel`, `schwer`, damit alte Medaillen gültig bleiben.
+- **Knöpfe der Vorlage:** Freunde → Koop, Community → Werkbuch, Mod-Manager → Einstellungen.
+- **Namen:** „Halbe Bananen“, „Doppel-HP-Zeppeline“, „Alternative Ballonrunden“ und „Nur Zauberer“, passend zu den Begriffen im Spiel und zur Sperrliste.
+- **Noch offen, bis der Entwurf freigegeben ist:** die Regeln der Spielarten, das Affengeld und der Heldenkauf. Bis dahin startet jede Spielart eine normale Partie ihrer Schwierigkeit. Dieser Stand wird nicht veröffentlicht.

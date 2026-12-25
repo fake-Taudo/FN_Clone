@@ -1,94 +1,140 @@
-// Modus-Wahl (Teil 4, 7.3): drei große Karten mit Runden, Leben, Start-Bananen und Bossen als Chips und der Medaille des Modus.
-// „Schwer“ erst ab Level 5 (11.3, sonst Schloss). Gibt es einen Spielstand, fragt die Karte: fortsetzen oder neu?
+// Modus-Wahl: zuerst die Schwierigkeit (drei große Knöpfe), dann die Seite mit den Spielarten dieser Schwierigkeit. Pfeile zeigen
+// die Freischalt-Kette: Wer eine Spielart auf der Karte gewinnt, öffnet die nächste. Liegt ein Spielstand da, fragt das Fenster nach.
 import type { Content } from "@sim/content";
-import type { ModeDef } from "@sim/types";
-import { button, fmtInt, h, neuStarten } from "../ui/dom";
-import { icon } from "../ui/icons";
-import { blattband, fenster, medaille } from "../ui/komponenten";
-import { mapPreview } from "../render/preview";
-import { DIFF_CLASS, MEDAILLE, previewWidth } from "./mapSelect";
+import { matchXp } from "@sim/progression";
+import { SPIELARTEN, affengeldFuer, artOffen, type SpielartDef } from "@sim/spielarten";
+import { TEXTS, fill } from "@sim/texts";
+import type { MapDef, ModeDef } from "@sim/types";
 import { profile, store } from "../store/app";
 import { readSave, type SaveFile } from "../store/saves";
-import { TEXTS, fill } from "@sim/texts";
+import { button, fmtInt, h, neuStarten } from "../ui/dom";
+import { icon } from "../ui/icons";
+import { DorfHinten, ecktaste, geld, img, kette, linksUnten, medailleArt, medailleVon, modusBild, schloss, stand } from "../ui/kartenteile";
+import { fenster } from "../ui/komponenten";
 
 const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-
-const FLAVOR: Record<ModeDef["id"], string> = TEXTS.ui.modi;
 const T = TEXTS.ui.karten;
+/** Lage der Knöpfe (Mitte des Rings) und der Pfeile auf einer 2000 breiten Fläche; Pfeile mit Drehung, `zu`: Spielart, auf die er zeigt. */
+const PLAN: Record<ModeDef["id"], { arten: [string, number, number][]; pfeile: [string, number, number, number][] }> = {
+  leicht: { arten: [["leicht", 665, 455], ["primaer", 1000, 305], ["luftablassen", 1335, 305], ["sandkastenLeicht", 1000, 600]], pfeile: [["primaer", 830, 340, -28], ["sandkastenLeicht", 830, 572, 28], ["luftablassen", 1167, 305, 0]] },
+  mittel: { arten: [["mittel", 665, 455], ["militaer", 1000, 305], ["aplatzolypse", 1335, 305], ["rueckwaerts", 1000, 600], ["sandkastenMittel", 1335, 600]], pfeile: [["militaer", 830, 340, -28], ["rueckwaerts", 830, 572, 28], ["aplatzolypse", 1167, 305, 0], ["sandkastenMittel", 1167, 600, 0]] },
+  schwer: { arten: [["sandkastenSchwer", 333, 305], ["schwer", 665, 455], ["zauber", 1000, 305], ["doppelhp", 1335, 305], ["halb", 1668, 305], ["alternativ", 1000, 600], ["unplatzbar", 1335, 600], ["schimpansen", 1668, 600]],
+    pfeile: [["sandkastenSchwer", 502, 340, 208], ["zauber", 830, 340, -28], ["alternativ", 830, 572, 28], ["doppelhp", 1167, 305, 0], ["halb", 1501, 305, 0], ["unplatzbar", 1167, 600, 0], ["schimpansen", 1501, 600, 0]] },
+};
+
+export interface ModusWege { spiel: (modus: ModeDef["id"], save: SaveFile | null, art: SpielartDef) => void; zurueck: () => void; held: () => void }
 
 export class ModeSelect {
   readonly el: HTMLElement;
-  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); this.back(); } };
+  private map: MapDef;
+  private stufe: ModeDef["id"] | null = null;
+  private hinten: DorfHinten;
+  private inhalt = h("div", { class: "md-inhalt" });
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !this.el.querySelector(".modal")) { e.preventDefault(); this.zurueck(); } };
 
-  constructor(parent: HTMLElement, c: Content, mapId: string, private onPick: (modeId: ModeDef["id"], save: SaveFile | null) => void, private back: () => void) {
-    const map = c.map.get(mapId)!;
-    const diff = c.mapDifficulty.get(map.schwierigkeit);
-    const won = profile.value.siegel[mapId] || [];
-    const grid = h("div", { class: "mode-grid", attrs: { role: "list" } });
-    for (const m of c.modes) {
-      const bosses = m.bosse.length ? "Runde " + m.bosse.join(", ") : "keine";
-      const open = profile.isUnlocked("modus", m.id);
-      const need = profile.unlockLevel("modus", m.id);
-      const save = open ? readSave(store, mapId, m.id) : null;
-      const siegel = won.includes(m.id);
-      const label = open
-        ? fill(TEXTS.ui.waehrung.modusAria, { modus: m.name, runden: m.runden, leben: m.leben, n: m.startKerne, bosse: bosses }) + (siegel ? `, ${T.gewonnen}` : "") + (save ? `, Spielstand in Runde ${save.runde}` : "")
-        : `${m.name}: gesperrt, ab Level ${need}`;
-      const card = h("button", { class: "mode-card mode-" + m.id + (open ? "" : " locked"), attrs: { type: "button", role: "listitem", "aria-label": label, ...(open ? {} : { "aria-disabled": "true" }) } },
-        h("span", { class: "mode-head" }, h("b", { text: m.name }), medaille(siegel ? MEDAILLE[m.id] : "leer", `${m.name}: ${siegel ? T.gewonnen : T.leer}`),
-          open && profile.isNew("modus", m.id) ? h("span", { class: "new-badge", text: "NEU" }) : null),
-        h("span", { class: "mode-stats" },
-          chip("runde", fmtInt(m.runden), T.runden),
-          chip("herz", fmtInt(m.leben), T.leben),
-          chip("banane", fmtInt(m.startKerne), TEXTS.begriffe.startWaehrung, "breit"),
-          chip("boss", m.bosse.length ? fill(T.bossRunden, { liste: m.bosse.join(", ") }) : T.keineBosse, "", "breit"),
-        ),
-        h("span", { class: "mode-text", text: FLAVOR[m.id] }),
-        save ? h("span", { class: "mode-save", html: icon("fortsetzen") + `<span>${fill(T.standZeile, { n: save.runde, datum: DATE.format(new Date(save.datum)) })}</span>` }) : null,
-        open ? null : h("span", { class: "mode-lock" }, h("span", { html: icon("schloss") }), h("b", { text: fill(T.sperre, { n: need }) }), h("small", { text: fill(T.duBist, { n: profile.value.level }) })),
-      );
-      card.addEventListener("click", () => {
-        if (!open) { neuStarten(card, "nope"); return; }
-        if (save) this.askResume(m, save, map.name, card); else onPick(m.id, null);
-      });
-      grid.append(card);
-    }
-    const shot = h("img", { class: "mode-map-img", attrs: { alt: "", src: mapPreview(map, previewWidth()) } });
-    this.el = h("div", { class: "screen mode-screen" },
-      h("div", { class: "mode-top" },
-        button("round-btn mode-back", icon("zurueck"), () => this.back(), T.modusZurueck),
-        blattband(T.modusTitel, "band", "h1"),
-        h("div", { class: "mode-map" }, shot, h("div", {},
-          h("h2", { text: map.name }),
-          h("p", {}, h("span", { class: "ms-diff " + DIFF_CLASS[map.schwierigkeit], text: diff?.name || "" }), " ", h("span", { class: "ms-theme", text: map.thema })),
-        )),
-      ),
-      grid,
-    );
+  constructor(parent: HTMLElement, private c: Content, mapId: string, private weg: ModusWege, stufe: ModeDef["id"] | null = null) {
+    this.map = c.map.get(mapId)!;
+    this.el = h("div", { class: "karten-screen mode-screen" });
+    this.hinten = new DorfHinten(this.el);
+    this.el.append(this.hinten.el, ecktaste("zurueck", "oben-links", () => this.zurueck(), T.modusZurueck), this.inhalt, linksUnten(() => this.el, weg.held));
     parent.append(this.el);
     window.addEventListener("keydown", this.onKey);
-    setTimeout(() => (grid.children[1] as HTMLElement | undefined)?.focus({ preventScroll: true }), 0);
+    this.zeige(stufe);
   }
 
-  /** Spielstand vorhanden: fortsetzen oder neu beginnen (der alte Stand wird dann überschrieben). */
-  private askResume(m: ModeDef, save: SaveFile, karte: string, from: HTMLElement): void {
-    this.el.append(fenster({
-      titel: T.weiterTitel, cls: "mode-ask", zu: () => from.focus(),
-      inhalt: [fill(T.weiterText, { modus: m.name, karte, n: save.runde, leben: save.leben, datum: DATE.format(new Date(save.datum)) })],
-      tasten: [
-        { text: fill(T.weiter, { n: save.runde }), icon: "fortsetzen", art: "primary", on: () => this.onPick(m.id, save) },
-        { text: T.neuBeginnen, icon: "neustart", hinweis: T.ueberschreibt, on: () => this.onPick(m.id, null) },
-      ],
+  private get gewonnen(): readonly string[] { return profile.value.siegel[this.map.id] ?? []; }
+  private zurueck(): void { if (this.stufe) this.zeige(null); else this.weg.zurueck(); }
+
+  private zeige(stufe: ModeDef["id"] | null): void {
+    const vorher = this.stufe;
+    this.stufe = stufe;
+    this.inhalt.replaceChildren(...(stufe ? this.arten(this.c.mode.get(stufe)!) : this.schwierigkeiten()));
+    neuStarten(this.inhalt, "kommt");
+    const ziel = stufe ? this.inhalt.querySelector<HTMLElement>(".mode-card") : this.inhalt.querySelector<HTMLElement>(`[data-stufe="${vorher ?? "leicht"}"]`);
+    setTimeout(() => ziel?.focus({ preventScroll: true }), 0);
+  }
+
+  private tafel(titel: string, unter: string, bild = ""): HTMLElement {
+    return h("header", { class: "md-tafel" }, bild ? h("img", { attrs: { src: bild, alt: "" } }) : null, h("h1", { text: titel }), unter ? h("p", { text: unter }) : null);
+  }
+
+  /** Erste Seite: Leicht, Mittel oder Schwer. */
+  private schwierigkeiten(): HTMLElement[] {
+    const reihe = h("div", { class: "md-stufen", attrs: { role: "list" } });
+    for (const m of this.c.modes) {
+      const alle = SPIELARTEN.filter((a) => a.stufe === m.id && a.medaille), n = alle.filter((a) => this.gewonnen.includes(a.id)).length, frei = profile.isUnlocked("modus", m.id);
+      const b = button("md-stufe" + (frei ? "" : " locked"), `<span class="md-ring">${img(modusBild("leer"))}${img(medailleArt(m.id), "md-orden")}${frei ? "" : img(schloss(), "md-schloss")}</span><b>${m.name}</b><small>${frei ? fill(T.medaillen, { n, max: alle.length }) : fill(T.sperre, { n: profile.unlockLevel("modus", m.id) })}</small>`,
+        () => { if (frei) this.zeige(m.id); else neuStarten(b, "schuettel"); });
+      b.dataset.stufe = m.id;
+      reihe.append(b);
+    }
+    return [this.tafel(this.map.name, this.c.mapDifficulty.get(this.map.schwierigkeit)?.name ?? ""), h("h2", { class: "md-frage", text: T.modusTitel }), reihe];
+  }
+
+  /** Zweite Seite: die Spielarten einer Schwierigkeit mit ihrer Freischalt-Kette. */
+  private arten(m: ModeDef): HTMLElement[] {
+    const plan = PLAN[m.id], flaeche = h("div", { class: `mode-grid md-flaeche md-${m.id}`, attrs: { role: "list" } });
+    for (const [zu, x, y, dreh] of plan.pfeile) flaeche.append(h("img", { class: "md-kette", attrs: { src: kette(this.offen(this.art(zu))), alt: "" }, style: { "--x": String(x), "--y": String(y), "--dreh": dreh + "deg" } }));
+    for (const [id, x, y] of plan.arten) {
+      const el = this.knopf(this.art(id), m);
+      el.style.setProperty("--x", String(x));
+      el.style.setProperty("--y", String(y));
+      flaeche.append(el);
+    }
+    return [this.tafel(m.name, "", medailleArt(m.id)), h("p", { class: "md-text", text: T.stufeText[m.id] }), flaeche];
+  }
+
+  private art(id: string): SpielartDef { return SPIELARTEN.find((a) => a.id === id)!; }
+  private offen(a: SpielartDef): boolean { return profile.unlockAll || artOffen(a, this.gewonnen); }
+
+  private knopf(a: SpielartDef, m: ModeDef): HTMLElement {
+    const offen = this.offen(a), hat = this.gewonnen.includes(a.id), save = offen && a.id === a.stufe ? readSave(store, this.map.id, m.id) : null;
+    const xp = matchXp(profile.pr, { runden: a.runden[1] - a.runden[0] + 1, sieg: true, modus: m.id, kartenSchwierigkeit: this.map.schwierigkeit, spieler: 1 }).gesamt, lohn = affengeldFuer(a, this.map.schwierigkeit, hat);
+    const label = `${a.name}, ${offen ? (hat ? T.gewonnen : T.leer) : fill(T.artZu, { art: this.art(a.braucht!).name })}${save ? `, Spielstand in Runde ${save.runde}` : ""}`;
+    const b = button(`mode-card mode-${a.id}${offen ? "" : " locked"}`, `<span class="md-ring">${img(modusBild(a.bild))}</span><b>${a.name}</b>`, () => (offen ? this.fragen(a, m, save, b) : this.gesperrt(b)), label);
+    b.dataset.art = a.id;
+    if (!offen) b.append(h("img", { class: "md-schloss", attrs: { src: schloss(), alt: "" } }));
+    else if (hat) b.append(h("img", { class: "md-orden", attrs: { src: medailleVon(a), alt: "" } }));
+    if (save) b.append(h("img", { class: "md-stand", attrs: { src: stand(), alt: "" } }));
+    if (offen && a.medaille) b.append(h("span", { class: "md-lohn" }, h("small", { text: T.belohnungen }), h("span", { html: icon("stern") + `<i>${fmtInt(xp)}</i>` + img(geld(!hat), hat ? "" : "viel") + `<i>${fmtInt(lohn)}</i>` })));
+    return b;
+  }
+
+  private gesperrt(b: HTMLElement): void { neuStarten(b, "schuettel"); this.sag(b.getAttribute("aria-label")!.split(", ").slice(1).join(", ")); }
+
+  private noteT = 0;
+  private sag(text: string): void {
+    let n = this.el.querySelector<HTMLElement>(".ms-note");
+    if (!n) this.el.append((n = h("div", { class: "ms-note", attrs: { role: "status", "aria-live": "polite" } })));
+    n.textContent = text;
+    n.classList.add("show");
+    clearTimeout(this.noteT);
+    this.noteT = window.setTimeout(() => n!.classList.remove("show"), 3600);
+  }
+
+  /** Spielstand vorhanden: fortsetzen oder neu. Besondere Spielart: erst die Regel zeigen. Sonst geht es sofort los. */
+  private fragen(a: SpielartDef, m: ModeDef, save: SaveFile | null, von: HTMLElement): void {
+    if (save) {
+      this.el.append(fenster({
+        titel: T.weiterTitel, cls: "mode-ask", zu: () => von.focus(),
+        inhalt: [fill(T.weiterText, { modus: m.name, karte: this.map.name, n: save.runde, leben: save.leben, datum: DATE.format(new Date(save.datum)) })],
+        tasten: [
+          { text: fill(T.weiter, { n: save.runde }), icon: "fortsetzen", art: "primary", on: () => this.weg.spiel(m.id, save, a) },
+          { text: T.neuBeginnen, icon: "neustart", hinweis: T.ueberschreibt, on: () => this.weg.spiel(m.id, null, a) },
+        ],
+      }).el);
+    } else if (a.id === a.stufe) this.weg.spiel(m.id, null, a);
+    else this.el.append(fenster({
+      titel: a.name, cls: "mode-ask mode-regel", zu: () => von.focus(),
+      inhalt: [h("img", { class: "md-regelbild", attrs: { src: modusBild(a.bild), alt: "" } }), a.text, ...(a.medaille ? [h("p", { class: "md-regelrunden", text: fill(T.artRunden, { von: a.runden[0], bis: a.runden[1] }) })] : [])],
+      tasten: [{ text: T.start, icon: "spielen", art: "primary", on: () => this.weg.spiel(m.id, null, a) }],
     }).el);
   }
 
   dispose(): void {
+    clearTimeout(this.noteT);
     window.removeEventListener("keydown", this.onKey);
+    this.hinten.dispose();
     this.el.remove();
   }
-}
-
-/** Stat-Chip: Icon, Zahl und kurzes Wort. */
-function chip(ic: string, wert: string, wort: string, cls = ""): HTMLElement {
-  return h("span", { class: "stat-chip " + cls }, h("span", { html: icon(ic) }), h("b", { text: wert }), wort ? h("small", { text: wort }) : null);
 }

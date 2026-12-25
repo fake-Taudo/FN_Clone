@@ -2,6 +2,7 @@
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
 import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
+import { SPIELARTEN, spielart } from "@sim/spielarten";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
@@ -43,8 +44,10 @@ export interface Profile {
   hinweise: string[];
   /** Freischaltungen mit „NEU“-Badge bis zum ersten Gebrauch, z. B. „turm:T05“. */
   neu: string[];
-  /** Gewonnene Modi je Karte (Siegel in der Kartenwahl). */
-  siegel: Record<string, ModeDef["id"][]>;
+  /** Gewonnene Spielarten je Karte (Medaillen in der Kartenwahl). Die Standard-Spielart heißt wie ihre Schwierigkeit. */
+  siegel: Record<string, string[]>;
+  /** Selbst freigeschaltete Karten (Anfängerkarten sind immer offen). */
+  kartenFrei: string[];
   stats: ProfileStats;
   /** Werkbuch: Rostlinge und Wächter nach erster Begegnung, Bosse nach dem Besiegen. */
   werkbuch: { rostlinge: string[]; waechter: string[]; bosse: string[] };
@@ -61,7 +64,7 @@ export interface Profile {
 }
 
 const PFADE: PathId[] = ["A", "B", "C"];
-const MODES: ModeDef["id"][] = ["leicht", "mittel", "schwer"];
+const ARTEN = SPIELARTEN.map((a) => a.id);
 
 export function defaultProfile(rand: () => number = Math.random): Profile {
   // „Affenfreund“ hat 11 Zeichen: eine Ziffer passt noch in die 12 Zeichen des Namens.
@@ -75,6 +78,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     hinweise: [],
     neu: [],
     siegel: {},
+    kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
     werkbuch: { rostlinge: [], waechter: [], bosse: [] },
     turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 },
@@ -124,10 +128,11 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.neu = strList(raw.neu, (s) => /^(turm|karte|modus|held):[A-Za-z0-9]+$/.test(s));
   if (raw.siegel && typeof raw.siegel === "object") {
     for (const [map, list] of Object.entries(raw.siegel as Record<string, unknown>)) {
-      const modes = strList(list, (s) => (MODES as string[]).includes(s)) as ModeDef["id"][];
+      const modes = strList(list, (s) => !!spielart(s)?.medaille);
       if (/^M\d\d$/.test(map) && modes.length) out.siegel[map] = modes;
     }
   }
+  out.kartenFrei = strList(raw.kartenFrei, (s) => /^M\d\d$/.test(s));
   const st = (raw.stats && typeof raw.stats === "object" ? raw.stats : {}) as Record<string, unknown>;
   for (const k of ["partien", "siege", "niederlagen", "aufgegeben", "huellen", "spielzeit", "bosseBesiegt", "besteRunde"] as const) out.stats[k] = int(st[k]) ?? 0;
   out.stats.turmNutzung = countMap(st.turmNutzung, (s) => /^T\d\d$/.test(s));
@@ -235,6 +240,13 @@ export class ProfileStore {
 
   isUnlocked(kind: UnlockKind, id: string): boolean {
     return this.unlockAll || this.p.level >= this.unlockLevel(kind, id);
+  }
+
+  /** Schaltet eine Karte mit genug Siegen dauerhaft frei. */
+  karteFreischalten(id: string): void {
+    if (this.p.kartenFrei.includes(id)) return;
+    this.p = { ...this.p, kartenFrei: [...this.p.kartenFrei, id] };
+    this.save();
   }
 
   isNew(kind: UnlockKind, id: string): boolean { return this.p.neu.includes(unlockKey(kind, id)); }
@@ -373,7 +385,7 @@ export class ProfileStore {
     let neuesSiegel = false;
     if (sieg) {
       const list = p.siegel[m.mapId] || [];
-      if (!list.includes(m.modus)) { p.siegel[m.mapId] = [...list, m.modus].sort((a, b) => MODES.indexOf(a) - MODES.indexOf(b)); neuesSiegel = true; }
+      if (!list.includes(m.modus)) { p.siegel[m.mapId] = [...list, m.modus].sort((a, b) => ARTEN.indexOf(a) - ARTEN.indexOf(b)); neuesSiegel = true; }
     }
     const st = p.stats;
     st.partien++;

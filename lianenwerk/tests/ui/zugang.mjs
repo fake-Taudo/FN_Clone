@@ -49,7 +49,8 @@ async function rundgang(page, v, base, an) {
   await page.click(".mm-coop"); await page.waitForSelector(".coop-screen"); await an("Koop-Einstieg"); await zurueck();
   await page.click(".mm-play"); await page.waitForSelector(".map-select"); await an("Kartenwahl");
   await druck(page, v, ".ms-card >> nth=0"); await page.waitForSelector(".mode-screen"); await an("Schwierigkeit");
-  await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rules-card", { timeout: 20000 }); await page.waitForTimeout(900); await an("Karten-Intro");
+  await druck(page, v, ".md-stufe >> nth=2"); await page.waitForTimeout(300); await an("Spielarten Schwer"); await druck(page, v, ".ecktaste");
+  await druck(page, v, ".md-stufe >> nth=0"); await druck(page, v, ".mode-leicht"); await page.waitForSelector(".rules-card", { timeout: 20000 }); await page.waitForTimeout(900); await an("Karten-Intro");
   await partie(page, base); await an("Partie");
   await setze(page, "q");
   const z = await setze(page, "w");

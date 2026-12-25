@@ -1,6 +1,6 @@
 // Kartendarstellung (10.1): jede Deko und jedes Hindernis aus den Karten hat eine eigene Zeichnung, und der
 // Hintergrund samt bewegter Kartenebene lässt sich für alle 20 Karten ohne Fehler und ohne kaputte Zahlen zeichnen.
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ALL_MAPS } from "@sim/maps";
 import { MapRuntime, effectTiming } from "@sim/map";
 import { MapFxView, gondolaBasket } from "../packages/client/src/render/map/mapFx";
@@ -53,7 +53,12 @@ beforeAll(() => {
   }
 });
 
+/** Ein Test je Karte, damit keine lange Prüfung den Testlauf blockiert. */
+const JE_KARTE = ALL_MAPS.map((m) => [m.id, m] as const);
+
 describe("Kartengrafik", () => {
+  // Kurz Luft holen, damit der Testlauf zwischendurch seinen Stand melden kann
+  afterEach(() => new Promise<void>((r) => { setTimeout(r, 0); }));
   it("jede Deko und jedes Hindernis der 20 Karten hat eine eigene Zeichnung", () => {
     for (const m of ALL_MAPS) {
       for (const d of m.deko) expect(szeneVon(m).deko, `${m.id}: Deko „${d.typ}“`).toContain(d.typ);
@@ -61,19 +66,17 @@ describe("Kartengrafik", () => {
     }
   });
 
-  it("Feld und Landschaft daneben werden gleich gemalt, egal wie groß der Ausschnitt ist", () => {
+  it.each(JE_KARTE)("%s: Feld und Landschaft daneben werden gleich gemalt, egal wie groß der Ausschnitt ist", (_id, m) => {
     // Aufgezeichnet wird, was im Feld gestempelt und gefüllt wird. Hängt der Zufall am Ausschnitt, verschiebt sich etwas.
-    const spur = (id: string, A: { x0: number; y0: number; x1: number; y1: number }) => {
-      const orte = new Set<string>(), m = ALL_MAPS.find((x) => x.id === id)!, c = mockCtx([]) as unknown as Record<string, unknown>;
+    const spur = (A: { x0: number; y0: number; x1: number; y1: number }) => {
+      const orte = new Set<string>(), c = mockCtx([]) as unknown as Record<string, unknown>;
       const p = new Proxy(c, { get: (t, k) => (k === "translate" || k === "ellipse" ? (x: number, y: number) => { if (x > 100 && x < 1500 && y > 100 && y < 800) orte.add(`${x.toFixed(2)}/${y.toFixed(2)}`); } : t[k as string]), set: (t, k, v) => { t[k as string] = v; return true; } });
       drawSzene(p as unknown as Ctx, new MapRuntime(m), 0.7, A);
       return orte;
     };
-    for (const m of ALL_MAPS) {
-      const feld = spur(m.id, { x0: 0, y0: 0, x1: 1600, y1: 900 }), weit = spur(m.id, { x0: -400, y0: -300, x1: 2000, y1: 1200 });
-      expect(feld.size, m.id).toBeGreaterThan(200);
-      expect([...feld].filter((o) => !weit.has(o)), m.id).toEqual([]);
-    }
+    const feld = spur({ x0: 0, y0: 0, x1: 1600, y1: 900 }), weit = spur({ x0: -400, y0: -300, x1: 2000, y1: 1200 });
+    expect(feld.size, m.id).toBeGreaterThan(200);
+    expect([...feld].filter((o) => !weit.has(o)), m.id).toEqual([]);
   });
 
   it("jede Karte hat ihre eigene Szene mit Bewegung und etwas über den Eingängen", () => {
@@ -88,35 +91,33 @@ describe("Kartengrafik", () => {
     }
   });
 
-  it("Hintergrund und Kartenebene zeichnen auf allen Karten ohne kaputte Werte", () => {
-    for (const m of ALL_MAPS) {
-      const log: string[] = [];
-      const c = mockCtx(log);
-      const rt = new MapRuntime(m);
-      const sz = szeneVon(m);
-      // fein (Spiel) und grob (Vorschaubild), dazu Bewegung, Figuren, Blattwerk, Pfeile
-      const A = { x0: -300, y0: -200, x1: 1900, y1: 1100 };
-      for (const k of [0.7, 0.2]) { drawSzene(c, rt, k, A); maleVorne(neuerMaler(c, k, A), m, rt); }
-      for (const f of szenenFiguren(m)) f.male(c, neuerMaler(c, 0.7, A));
-      for (let t = 0; t < 40; t += 0.37) { const L = { c, t, def: m, A }; sz.boden?.(L); sz.oben?.(L); malePfeile(c, rt, t, 1); }
-      maleHerzbaum(c, 300, 300, 1.3, 0.5, 0.4);
-      const fx = new MapFxView(m, rt);
-      // jede Phase jeder zyklischen Regel einmal treffen
-      const times = [0, 1, 30];
-      for (const e of m.karteneffekte) {
-        const tm = effectTiming(e);
-        if (!tm) continue;
-        const aEnd = tm.zyklus - tm.nach, aStart = aEnd - tm.dauer;
-        times.push(aStart - tm.vor / 2, aStart + 0.01, (aStart + aEnd) / 2, aEnd - 0.01, aEnd + tm.nach / 2, tm.zyklus * 3 + aStart + 1);
-      }
-      for (const t of times) {
-        fx.drawLow(c, t, t * 1.3);
-        fx.drawHigh(c, t, t % 7 < 3 ? 2 : 0, t * 1.3);
-      }
-      expect(fx.cableHeight(300, 300)).toBeGreaterThan(0);
-      gondolaBasket(c, 300, 200, 260, 20, m, true);
-      gondolaBasket(c, 300, 200, 260, 20, m, false);
-      expect(log.slice(0, 5), m.id).toEqual([]);
+  it.each(JE_KARTE)("%s: Hintergrund und Kartenebene zeichnen ohne kaputte Werte", (_id, m) => {
+    const log: string[] = [];
+    const c = mockCtx(log);
+    const rt = new MapRuntime(m);
+    const sz = szeneVon(m);
+    // fein (Spiel) und grob (Vorschaubild), dazu Bewegung, Figuren, Blattwerk, Pfeile
+    const A = { x0: -300, y0: -200, x1: 1900, y1: 1100 };
+    for (const k of [0.7, 0.2]) { drawSzene(c, rt, k, A); maleVorne(neuerMaler(c, k, A), m, rt); }
+    for (const f of szenenFiguren(m)) f.male(c, neuerMaler(c, 0.7, A));
+    for (let t = 0; t < 40; t += 0.37) { const L = { c, t, def: m, A }; sz.boden?.(L); sz.oben?.(L); malePfeile(c, rt, t, 1); }
+    maleHerzbaum(c, 300, 300, 1.3, 0.5, 0.4);
+    const fx = new MapFxView(m, rt);
+    // jede Phase jeder zyklischen Regel einmal treffen
+    const times = [0, 1, 30];
+    for (const e of m.karteneffekte) {
+      const tm = effectTiming(e);
+      if (!tm) continue;
+      const aEnd = tm.zyklus - tm.nach, aStart = aEnd - tm.dauer;
+      times.push(aStart - tm.vor / 2, aStart + 0.01, (aStart + aEnd) / 2, aEnd - 0.01, aEnd + tm.nach / 2, tm.zyklus * 3 + aStart + 1);
     }
+    for (const t of times) {
+      fx.drawLow(c, t, t * 1.3);
+      fx.drawHigh(c, t, t % 7 < 3 ? 2 : 0, t * 1.3);
+    }
+    expect(fx.cableHeight(300, 300)).toBeGreaterThan(0);
+    gondolaBasket(c, 300, 200, 260, 20, m, true);
+    gondolaBasket(c, 300, 200, 260, 20, m, false);
+    expect(log.slice(0, 5), m.id).toEqual([]);
   });
 });

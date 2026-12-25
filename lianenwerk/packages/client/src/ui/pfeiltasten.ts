@@ -7,7 +7,7 @@ export type Richtung = "links" | "rechts" | "hoch" | "runter";
 const TASTE: Record<string, Richtung> = { ArrowLeft: "links", ArrowRight: "rechts", ArrowUp: "hoch", ArrowDown: "runter" };
 const ZIELE = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [role=button][tabindex], [tabindex='0']";
 /** Oberste Ebene zuerst: Fenster, dann Bildschirme, dann das Hauptmenü. */
-const EBENEN = [".modal, .app-modal, .lu-buehne, [aria-modal=true]", ".screen, .results", ".main-menu"];
+const EBENEN = [".modal, .app-modal, .lu-buehne, [aria-modal=true]", ".screen, .karten-screen, .results", ".main-menu"];
 
 /** Nächstes Ziel in einer Richtung: Abstand zählt einfach, seitlicher Versatz dreifach. -1 = keins. */
 export function naechstes(von: Kasten, ziele: readonly Kasten[], r: Richtung): number {
