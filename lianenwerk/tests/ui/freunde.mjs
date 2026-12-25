@@ -78,6 +78,8 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
     await gaeste[1].click('[data-fokus="sichtbar"]');
     await tippe(".mm-coop"); await tippe(".co-erstellen"); await page.waitForSelector(".lb-start"); await page.waitForTimeout(300); await bild(page, "9-lobby"); await passt(page, "Lobby");
     await tippe(".lb-laden"); await page.waitForSelector('.fenster [aria-label="Einladen: Papaya-Paul"]'); await bild(page, "10-einladen"); await tippe('.fenster [aria-label="Einladen: Papaya-Paul"]');
+    await page.waitForSelector(".lb-meldung .toast", { timeout: 5000 });
+    ok(await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), m = r(".lb-meldung .toast"), k = r(".lb-code"); return m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && m.top >= k.bottom; }), "Meldung „Einladung ist raus“ steht ganz im Bild und verdeckt den Raumcode nicht");
     ok(await gaeste[1].waitForSelector(".fr-hinweis .gruen").then(() => true, () => false), "die Einladung erscheint oben beim Freund"); await bild(gaeste[1], "11-einladung-gast");
     await gaeste[1].click(".fr-hinweis .gruen"); await gaeste[1].waitForSelector(".lobby-screen .lb-ready");
     await page.keyboard.press("Escape"); ok((await page.locator(".lb-p:not(.empty)").count()) === 2, "und „Beitreten“ bringt ihn in den Raum");

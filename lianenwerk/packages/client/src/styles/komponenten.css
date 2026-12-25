@@ -138,4 +138,3 @@
 .ruhig *, .ruhig *::before, .ruhig *::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; }
 @keyframes atmen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .ruhig .toast, .ruhig .blase.auf, .ruhig .badge { animation: fade-in .15s; }
-.lb-meldung { position: absolute; left: 50%; top: calc(var(--sat) + 14px); transform: translateX(-50%); z-index: var(--z-toast, 60); width: min(480px, 92vw); }
