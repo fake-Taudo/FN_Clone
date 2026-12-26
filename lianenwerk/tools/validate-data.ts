@@ -30,6 +30,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["towers.json", d.towers, "towers.schema.json"],
     ["heroes.json", d.heroes, "heroes.schema.json"],
     ["enemies.json", d.enemies, "enemies.schema.json"],
+    ["runden.json", d.runden, "runden.schema.json"],
     ["modes.json", d.modes, "modes.schema.json"],
     ["spielarten.json", d.spielarten, "spielarten.schema.json"],
     ["balance.json", d.balance, "balance.schema.json"],
@@ -143,51 +144,40 @@ export function validateData(d: RawData = readAll()): Report {
   const nums = d.towers.tuerme.map((t) => t.id);
   if (nums.join() !== [...nums].sort().join()) errors.push("Türme sind nicht nach ID sortiert");
 
-  const enemyIds = new Set(d.enemies.rostlinge.map((r) => r.id));
-  for (const r of d.enemies.rostlinge) unique(r.id, "Rostling");
-  for (const w of d.enemies.waechter) unique(w.id, "Wächter");
+  const byId = new Map(d.enemies.ballons.map((r) => [r.id, r]));
+  for (const r of d.enemies.ballons) unique(r.id, "Ballon");
   for (const b of d.enemies.bosse) unique(b.id, "Boss");
-  for (const m of d.enemies.modifikatoren) unique(m.id, "Modifikator");
+  for (const m of d.enemies.zusaetze) unique(m.id, "Zusatz");
   for (const m of d.maps) unique(m.id, "Karte");
-  for (const m of d.modes.modi) unique(m.id, "Modus");
+  for (const m of d.modes.modi) unique("modus:" + m.id, "Modus");
 
-  // ---------- Referenzen ----------
-  const kidsOk = (owner: string, kids: { id: string }[]) => {
-    for (const k of kids) if (!enemyIds.has(k.id)) errors.push(`${owner}: Kind ${k.id} gibt es nicht`);
+  // ---------- Ballons: Kinder gibt es wirklich, Ketten enden, Fortified nur mit eigener Hülle ----------
+  const depth = (id: string, path: string[]): void => {
+    if (path.includes(id)) { errors.push(`Zyklus in Kinder-Kette: ${[...path, id].join(" → ")}`); return; }
+    for (const k of byId.get(id)?.kinder ?? []) depth(k.id, [...path, id]);
   };
-  for (const r of d.enemies.rostlinge) {
-    kidsOk(r.id, r.kinder);
-    for (const art of r.immun) if (r.resistent.includes(art)) errors.push(`${r.id}: ${art} ist zugleich immun und resistent`);
+  for (const r of d.enemies.ballons) {
+    for (const k of r.kinder) if (!byId.has(k.id)) errors.push(`${r.id}: Kind ${k.id} gibt es nicht`);
+    if (r.varianten.includes("fortified") !== (r.fortHp !== undefined)) { if (r.klasse !== "sonder") errors.push(`${r.id}: Fortified und fortHp passen nicht zusammen`); }
+    if ((r.klasse === "luftschiff") !== (r.nummer !== undefined)) errors.push(`${r.id}: nur Luftschiffe haben eine Nummer`);
+    depth(r.id, []);
   }
-  for (const w of d.enemies.waechter) kidsOk(w.id, w.kinder);
   for (const b of d.enemies.bosse) {
-    kidsOk(b.id, b.kinder);
-    const ab = b.phasen.map((p) => p.ab);
-    if (ab[0] !== 1) errors.push(`${b.id}: erste Phase muss bei 1 (volle Hülle) beginnen`);
-    for (let i = 1; i < ab.length; i++) if (!(ab[i] < ab[i - 1])) errors.push(`${b.id}: Phasen müssen absteigend sortiert sein`);
-    for (const p of b.phasen) for (const e of p.effekte) {
-      if (typeof e.id === "string" && !enemyIds.has(e.id)) errors.push(`${b.id}/${p.name}: Rostling ${e.id} gibt es nicht`);
-    }
+    for (const [k, l] of Object.entries({ huelle: b.huelle, huelleElite: b.huelleElite })) for (let i = 1; i < l.length; i++) if (l[i] <= l[i - 1]) errors.push(`${b.id}: ${k} muss mit jeder Stufe wachsen`);
+    if (b.huelle.some((x, i) => b.huelleElite[i] <= x)) errors.push(`${b.id}: Elite muss mehr aushalten als normal`);
   }
-  // Kinder-Ketten müssen enden (keine Zyklen)
-  const byId = new Map(d.enemies.rostlinge.map((r) => [r.id, r]));
-  const depth = (id: string, path: string[]): number => {
-    if (path.includes(id)) { errors.push(`Zyklus in Kinder-Kette: ${[...path, id].join(" → ")}`); return 0; }
-    const r = byId.get(id);
-    if (!r) return 0;
-    return 1 + Math.max(0, ...r.kinder.map((k) => depth(k.id, [...path, id])));
-  };
-  for (const r of d.enemies.rostlinge) depth(r.id, []);
-
-  // Modi: Wächter- und Bossrunden innerhalb der Rundenzahl, letzter Boss vorhanden
-  const bossNums = new Set(d.enemies.bosse.map((b) => b.nummer));
-  const guardNums = new Set(d.enemies.waechter.map((w) => w.nummer));
-  for (const m of d.modes.modi) {
-    for (const r of [...m.waechter, ...m.bosse]) if (r > m.runden) errors.push(`Modus ${m.id}: Runde ${r} liegt nach der letzten Runde ${m.runden}`);
-    if (!bossNums.has(m.letzterBoss)) errors.push(`Modus ${m.id}: Boss ${m.letzterBoss} gibt es nicht`);
-    if (m.bosse.length > bossNums.size) errors.push(`Modus ${m.id}: mehr Bossrunden als Bosse`);
-    if (m.waechter.length > guardNums.size) errors.push(`Modus ${m.id}: mehr Wächterrunden als Wächter`);
-    if (!m.bosse.includes(m.runden)) errors.push(`Modus ${m.id}: die letzte Runde muss eine Bossrunde sein`);
+  // ---------- Feste Runden: nur bekannte Ballons, Zusätze nur, wo es sie gibt; erste Runde wie im Werkbuch ----------
+  const MOD: Record<string, "camo" | "regrow" | "fortified"> = { c: "camo", r: "regrow", f: "fortified" };
+  for (const [satz, feld] of [["normal", "abRunde"], ["alternativ", "abRundeAlt"]] as const) {
+    const zuerst = new Map<string, number>();
+    d.runden[satz].forEach((gruppen, i) => gruppen.forEach(([id, n, von, bis, mods]) => {
+      const wo = `runden.json ${satz} ${i + 1}: ${id}`, b = byId.get(String(id));
+      if (!b || b.klasse === "sonder") { errors.push(`${wo}: kein Ballon für Runden`); return; }
+      if (!(Number(n) >= 1) || Number(bis) < Number(von)) errors.push(`${wo}: Anzahl oder Zeiten stimmen nicht`);
+      for (const m of String(mods ?? "")) if (!b.varianten.includes(MOD[m]) && !(m === "c" && b.immerCamo)) errors.push(`${wo}: Zusatz „${m}“ gibt es nicht`);
+      if (!zuerst.has(b.id)) zuerst.set(b.id, i + 1);
+    }));
+    for (const b of d.enemies.ballons) if (b.klasse !== "sonder" && (zuerst.get(b.id) ?? null) !== b[feld]) errors.push(`${b.id}: ${feld} ist ${b[feld]}, kommt aber zuerst in Runde ${zuerst.get(b.id)}`);
   }
   // Karten: Weg-Referenzen
   for (const m of d.maps) {

@@ -5,15 +5,16 @@ import type { MatchReport } from "@sim/report";
 import { leaksPerRound, type TowerRecord } from "@sim/stats";
 import { TEXTS, fill } from "@sim/texts";
 import type { DamageType, PathId, TowerDef } from "@sim/types";
-import { DMG_NAME } from "../ui/names";
+import { BUCH } from "../store/profile";
+import { DMG_NAME, MOD_NAME } from "../ui/names";
 
 export interface LeakCause {
   runde: number;
   /** Verlorene Leben in dieser Runde. */
   leben: number;
-  /** Rostling, der am meisten Leben gekostet hat. */
+  /** Ballon, der am meisten Leben gekostet hat. */
   unit: string;
-  /** Eigenschaft, die das Problem war („Tarnung“, „Flieger“, „Stich-Immunität“) oder null. */
+  /** Eigenschaft, die das Problem war („Camo“, „Stich-Immunität“) oder null. */
   grund: string | null;
 }
 
@@ -29,7 +30,7 @@ export function mvpTower(r: MatchReport): TowerRecord | null {
   return rankTowers(r, 1)[0] || null;
 }
 
-/** Zerstörte Hüllen je Rostling-Typ, absteigend. */
+/** Zerstörte Hüllen je Ballon-Typ, absteigend. */
 export function topKills(r: MatchReport, n = 5): { unit: string; n: number }[] {
   return Object.entries(r.stats.getoetet).filter(([, v]) => v > 0)
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
@@ -44,7 +45,7 @@ export function damageShares(r: MatchReport, order: readonly DamageType[]): { ar
 
 /**
  * Je Runde mit Durchbrüchen: wer am meisten Leben gekostet hat und warum.
- * Tarnung und Flieger stehen im Durchbruch selbst; sonst zählt eine Immunität gegen die Schadensart,
+ * Tarnung steht im Durchbruch selbst; sonst zählt eine Immunität gegen die Schadensart,
  * mit der in dieser Partie am meisten Schaden gemacht wurde.
  */
 export function leakCauses(c: Content, r: MatchReport): LeakCause[] {
@@ -57,8 +58,7 @@ export function leakCauses(c: Content, r: MatchReport): LeakCause[] {
     const recs = r.stats.leaks.filter((l) => l.r === runde).sort((a, b) => b.leben - a.leben || a.unit.localeCompare(b.unit));
     const top = recs[0];
     let grund: string | null = null;
-    if (top.tarn) grund = "Tarnung";
-    else if (top.flug) grund = "Flieger";
+    if (top.tarn) grund = MOD_NAME.camo;
     else {
       const imm = c.units.get(top.unit)?.immun || [];
       const hit = used.find((a) => imm.includes(a));
@@ -69,7 +69,7 @@ export function leakCauses(c: Content, r: MatchReport): LeakCause[] {
   return out;
 }
 
-/** Klartext „Verloren durch: Stahlkäfer (Stich-Immunität)“. */
+/** Klartext „Verloren durch: Blei-Ballon (Stich-Immunität)“. */
 export function causeText(c: Content, l: LeakCause): string {
   const name = c.units.get(l.unit)?.name || l.unit;
   return `Verloren durch: ${name}${l.grund ? ` (${l.grund})` : ""}`;
@@ -89,8 +89,8 @@ export function lieblingsTurm(r: MatchReport): string | null {
 
 // ---------- Statistikkarte und Auszeichnung (erster Teil des Endbildschirms) ----------
 
-/** Geplatzte Zeppeline: Wächter und Bosse. */
-export const zeppeline = (r: MatchReport): number => Object.entries(r.stats.getoetet).reduce((a, [id, n]) => a + (/^[WB]\d/.test(id) ? n : 0), 0);
+/** Geplatzte Luftschiffe und Bosse. */
+export const luftschiffe = (r: MatchReport): number => Object.entries(r.stats.getoetet).reduce((a, [id, n]) => a + (["luftschiffe", "bosse"].includes(BUCH.get(id) ?? "") ? n : 0), 0);
 
 export interface SpielerWerte { tuerme: number; schichten: number; schaden: number; verdient: number; ausgegeben: number; upgrades: number }
 /** Was ein Spieler beigetragen hat. Allein zählt die ganze Partie, im Koop zählen die eigenen Türme. */
@@ -139,7 +139,7 @@ export function auszeichnungen(r: MatchReport): Map<string, Orden> {
       if (r.ergebnis === "sieg" && w.tuerme <= 6) dazu("sparsam", w.tuerme, 4 - w.tuerme * 0.2);
       // Was sich über viele Runden sammelt, sticht „ohne Durchbruch“ und „mit wenigen Affen“ nie aus
       const oft = (x: number) => Math.min(2.8, x);
-      dazu("zeppeline", zeppeline(r), oft(zeppeline(r) / (runden / 11)));
+      dazu("luftschiffe", luftschiffe(r), oft(luftschiffe(r) / (runden / 11)));
       dazu("faehigkeiten", st.faehigkeiten, oft(st.faehigkeiten / (runden * 0.3)));
       dazu("upgrades", w.upgrades, oft(w.upgrades / (runden * 0.8)));
       dazu("ernte", (ernte?.ertrag ?? 0) + (ernte?.bank ?? 0), ((ernte?.ertrag ?? 0) + (ernte?.bank ?? 0)) / Math.max(1, p.verdient) * 3);
@@ -183,21 +183,14 @@ export function besserTipp(c: Content, r: MatchReport, frei: (turm: string) => b
   const andere = c.towers.filter((t) => !genutzt.has(t.id) && frei(t.id) && t.platzierung !== "wasser").sort((a, b) => a.kosten - b.kosten);
   const main = mainCause(leakCauses(c, r));
   const unit = main ? c.units.get(main.unit) : undefined;
-  if (main?.grund === "Tarnung") {
+  if (main?.grund === MOD_NAME.camo) {
     const sieht = r.tuerme.some((t) => { const e = erkennungBei(c.tower.get(t.typ)!); return !!e && (e.pfad === null || t.stufen[PFADE.indexOf(e.pfad)] >= e.stufe); });
     if (sieht) return tipp("tarnungMehr");
     const t = [...eigene, ...andere].find((x) => erkennungBei(x));
     const e = t && erkennungBei(t);
     if (t && e) return e.pfad ? tipp("tarnung", { pfad: e.pfad, stufe: e.stufe, turm: t.name }) : tipp("tarnungBasis", { turm: t.name });
   }
-  if (main?.grund === "Flieger") {
-    const luft = (x: TowerDef) => x.angriff.trifft.includes("luft");
-    const alt = eigene.find(luft);
-    if (alt) return tipp("fliegerMehr", { turm: alt.name });
-    const neu = andere.find(luft);
-    if (neu) return tipp("flieger", { turm: neu.name });
-  }
-  if (unit && unit.kind !== "rostling") return tipp("boss", { ballon: unit.name });
+  if (unit && unit.kind !== "ballon") return tipp("boss", { ballon: unit.name });
   if (main?.grund && unit) {
     const art = unit.immun.find((a) => DMG_NAME[a] + "-Immunität" === main.grund);
     const t = [...andere, ...eigene].find((x) => x.angriff.trifft.length && !unit.immun.includes(x.angriff.art) && x.angriff.trifft.includes("boden"));

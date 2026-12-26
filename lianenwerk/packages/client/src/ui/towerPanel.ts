@@ -13,7 +13,7 @@ import { TEXTS, fehler, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
 import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
 import { Blase, balken, blasenText, levelStern, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips } from "./komponenten";
-import { DMG_NAME } from "./names";
+import { DMG_NAME, MOD_NAME } from "./names";
 import { PATH_VAR } from "../tokens";
 import { turmFigur } from "./sprites";
 import { audio } from "../audio";
@@ -531,8 +531,7 @@ function infoBlock(def: TowerDef, v: TowerView): HTMLElement[] {
   if (s.projektile > 1) rows.push(["verstreut", "Geschosse", num(s.projektile)]);
   if (s.flaeche > 0) rows.push(["explosion", "Fläche", num(s.flaeche)]);
   if (s.sprunge > 0) rows.push(["energie", "Sprünge", num(s.sprunge)]);
-  rows.push(["flieger", "Flieger", s.trifftLuft ? "trifft" : "trifft nicht"]);
-  rows.push(["getarnt", "Getarnte", v.detects ? "sieht" : "sieht nicht"]);
+  rows.push(["getarnt", MOD_NAME.camo, v.detects ? "sieht" : "sieht nicht"]);
   rows.push(["schaden", T.schadenTitel, fmtInt(v.counters.schaden)], ["banane", T.bananenTitel, fmtInt(v.counters.kerne)]);
   return kopf(infoGrid(rows));
 }

@@ -3,6 +3,7 @@
 import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
 import { ALL_MAPS } from "@sim/maps";
+import gegner from "@data/enemies.json";
 import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
 import type { Store } from "./storage";
 
@@ -60,8 +61,10 @@ export interface Profile {
   /** Selbst freigeschaltete Karten (Anfängerkarten sind immer offen). */
   kartenFrei: string[];
   stats: ProfileStats;
-  /** Werkbuch: Rostlinge und Wächter nach erster Begegnung, Bosse nach dem Besiegen. */
-  werkbuch: { rostlinge: string[]; waechter: string[]; bosse: string[] };
+  /** Werkbuch: Ballons, Luftschiffe und Bosse nach der ersten Begegnung. Kennungen aus älteren Fassungen gibt es nicht mehr, sie fallen beim Laden weg. */
+  werkbuch: Record<BuchTeil, string[]>;
+  /** Boss-Kämpfe: höchste besiegte Stufe (1–5) je Kampf („boss-lych“, „boss-lych-elite“). */
+  bossStufen: Record<string, number>;
   /** Turm-XP, die noch nicht ausgegeben ist, je Turmart. */
   turmXp: Record<string, number>;
   /** Freigeschaltete Stufen je Turmart (Pfad A, B, C). Fehlt ein Turm, gelten die Gratis-Stufen. */
@@ -77,6 +80,9 @@ export interface Profile {
 }
 
 const PFADE: PathId[] = ["A", "B", "C"];
+/** Teil des Werkbuchs, in den ein Gegner gehört (das Glied der Schlange hat keinen eigenen Eintrag). */
+export type BuchTeil = "ballons" | "luftschiffe" | "bosse";
+export const BUCH: ReadonlyMap<string, BuchTeil> = new Map([...gegner.ballons.filter((b) => b.id !== "glied").map((b): [string, BuchTeil] => [b.id, b.klasse === "luftschiff" ? "luftschiffe" : "ballons"]), ...gegner.bosse.map((b): [string, BuchTeil] => [b.id, "bosse"])]);
 const ARTEN = SPIELARTEN.map((a) => a.id);
 
 export function defaultProfile(rand: () => number = Math.random): Profile {
@@ -93,7 +99,7 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     siegel: {}, makellos: [], koopSiegel: {}, rekorde: {}, affengeld: 0, helden: [],
     kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
-    werkbuch: { rostlinge: [], waechter: [], bosse: [] },
+    werkbuch: { ballons: [], luftschiffe: [], bosse: [] }, bossStufen: {},
     turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 }, tagesaufgabe: { letzte: "", tage: 0 },
     gesehen: { buch: 0, frei: [], neuigkeiten: "" },
   };
@@ -124,8 +130,8 @@ const countMap = (v: unknown, ok: (s: string) => boolean): Record<string, number
 /** Kalendertag am Ort des Spielers, z. B. „2026-12-23“. */
 export function ortsdatum(d: Date): string { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 
-/** Offene Einträge der Ballonkunde (Ballons, Wächter, Bosse). */
-export function buchEintraege(p: Pick<Profile, "werkbuch">): number { return p.werkbuch.rostlinge.length + p.werkbuch.waechter.length + p.werkbuch.bosse.length; }
+/** Offene Einträge im Werkbuch (Ballons, Luftschiffe, Bosse). */
+export function buchEintraege(p: Pick<Profile, "werkbuch">): number { return p.werkbuch.ballons.length + p.werkbuch.luftschiffe.length + p.werkbuch.bosse.length; }
 
 /** Übernimmt jeden gültigen Wert; Unbrauchbares bleibt beim Standard. */
 function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): Profile {
@@ -156,9 +162,9 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.stats.turmNutzung = countMap(st.turmNutzung, (s) => /^T\d\d$/.test(s));
   out.stats.kartenNutzung = countMap(st.kartenNutzung, (s) => /^M\d\d$/.test(s));
   const wb = (raw.werkbuch && typeof raw.werkbuch === "object" ? raw.werkbuch : {}) as Record<string, unknown>;
-  out.werkbuch.rostlinge = strList(wb.rostlinge, (s) => /^R\d\d$/.test(s));
-  out.werkbuch.waechter = strList(wb.waechter, (s) => /^W\d$/.test(s));
-  out.werkbuch.bosse = strList(wb.bosse, (s) => /^B\d$/.test(s));
+  for (const t of ["ballons", "luftschiffe", "bosse"] as const) out.werkbuch[t] = strList(wb[t], (s) => BUCH.get(s) === t);
+  out.bossStufen = countMap(raw.bossStufen, (s) => !!spielart(s)?.regeln?.boss);
+  for (const k of Object.keys(out.bossStufen)) out.bossStufen[k] = Math.min(5, out.bossStufen[k]);
   out.turmXp = countMap(raw.turmXp, (s) => /^T\d\d$/.test(s));
   if (raw.turmStufen && typeof raw.turmStufen === "object") {
     for (const [id, v] of Object.entries(raw.turmStufen as Record<string, unknown>)) {
@@ -435,28 +441,29 @@ export class ProfileStore {
   }
 
   /** Schon einmal begegnet (Eintrag im Werkbuch offen)? */
-  hasSeen(id: string): boolean { return this.p.werkbuch.rostlinge.includes(id) || this.p.werkbuch.waechter.includes(id); }
+  hasSeen(id: string): boolean { const t = BUCH.get(id); return !!t && this.p.werkbuch[t].includes(id); }
 
-  /** Begegnungen der laufenden Partie ins Werkbuch übernehmen (Rostlinge, Wächter). */
+  /** Begegnungen der laufenden Partie ins Werkbuch übernehmen. */
   see(unitIds: Iterable<string>): boolean {
-    const wb = this.p.werkbuch;
-    const r = new Set(wb.rostlinge), w = new Set(wb.waechter);
+    const wb = structuredClone(this.p.werkbuch);
     let changed = false;
     for (const id of unitIds) {
-      if (/^R\d\d$/.test(id) && !r.has(id)) { r.add(id); changed = true; }
-      else if (/^W\d$/.test(id) && !w.has(id)) { w.add(id); changed = true; }
+      const t = BUCH.get(id);
+      if (t && !wb[t].includes(id)) { wb[t].push(id); changed = true; }
     }
     if (!changed) return false;
-    this.p = { ...this.p, werkbuch: { ...wb, rostlinge: [...r].sort(), waechter: [...w].sort() } };
+    for (const t of Object.values(wb)) t.sort();
+    this.p = { ...this.p, werkbuch: wb };
     this.save();
     return true;
   }
 
-  /** Besiegter Boss: sofort ins Werkbuch (auch wenn die Partie danach verloren geht). */
-  defeat(bossId: string): void {
-    if (!/^B\d$/.test(bossId) || this.p.werkbuch.bosse.includes(bossId)) return;
-    this.p = { ...this.p, werkbuch: { ...this.p.werkbuch, bosse: [...this.p.werkbuch.bosse, bossId].sort() } };
+  /** Boss-Kampf, Stufe geschafft: höchste Stufe je Kampf sofort merken (auch wenn die Partie danach verloren geht). */
+  bossGeschafft(artId: string, stufe: number): boolean {
+    if (stufe <= (this.p.bossStufen[artId] ?? 0)) return false;
+    this.p = { ...this.p, bossStufen: { ...this.p.bossStufen, [artId]: stufe } };
     this.save();
+    return true;
   }
 
   /** Partie verbuchen: XP, Level-Ups mit neuen Türmen, Medaille, Affengeld, Gesamtstatistik. Im Koop zählen eigene Medaillen, und es gibt nur den kleinen Teil des Affengelds. */
@@ -500,8 +507,6 @@ export class ProfileStore {
     for (const [id, n] of Object.entries(m.gebaut)) if (n > 0 && /^T/.test(id)) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
     st.kartenNutzung[m.mapId] = (st.kartenNutzung[m.mapId] || 0) + 1;
     if (!p.erstesSpiel) p.erstesSpiel = now.toISOString();
-    for (const b of m.bosseBesiegt) if (/^B\d$/.test(b) && !p.werkbuch.bosse.includes(b)) p.werkbuch.bosse.push(b);
-    p.werkbuch.bosse.sort();
     this.p = p;
     this.save();
     return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe, ...(tagesziel === undefined ? {} : { tagesziel }) };

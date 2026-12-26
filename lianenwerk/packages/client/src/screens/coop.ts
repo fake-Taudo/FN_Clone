@@ -19,7 +19,7 @@ import { DorfHinten, ecktaste, geld, img, kalender, medailleArt, modusBild, tast
 import { Codefeld, anwesend, bildnis, freundKurz, kopiere, teile } from "../ui/freundTeile";
 import { freunde } from "../store/freundeApp";
 import { rankaSvg } from "../ui/ranka";
-import { SPIELARTEN, TAG_SPIELER, affengeldFuer, artName, partieModus, spielart, startBananen, tagRest, tagesId, tagesLohn, type SpielartDef } from "@sim/spielarten";
+import { BOSS_ARTEN, SPIELARTEN, TAG_SPIELER, affengeldFuer, artName, partieModus, spielart, startBananen, tagRest, tagesId, tagesLohn, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 
 export interface CoopHubDeps {
@@ -536,6 +536,9 @@ class LobbyScreen {
       if (a.id === art) o.selected = true;
       artSel.append(o);
     }
+    // Boss-Kämpfe gehören zur Schwierigkeit Mittel
+    const bosse = BOSS_ARTEN.filter((a) => a.stufe === room.settings.mode);
+    if (bosse.length) artSel.append(h("optgroup", { attrs: { label: TEXTS.ui.karten.boss } }, ...bosse.map((a) => { const o = h("option", { attrs: { value: a.id }, text: a.name }) as HTMLOptionElement; o.selected = a.id === art; return o; })));
     artSel.addEventListener("change", () => send({ art: artSel.value }));
     const beuteRow = h("div", { class: "lb-seg", attrs: { role: "radiogroup", "aria-label": "Beute" } });
     for (const k of ["verursacher", "geteilt"] as Beute[]) {

@@ -121,7 +121,7 @@ export function ball(c: Ctx, x: number, y: number, r: number, color: string, lw 
   gloss(c, x - r * 0.55, y - r * 0.7, r * 0.7, r * 0.28, 0.55);
 }
 
-/** Zwei Linsen-Augen eines Rostlings. look: −1 … 1 (Blickrichtung). */
+/** Zwei Linsen-Augen eines Ballons. look: −1 … 1 (Blickrichtung). */
 export function lensEyes(c: Ctx, x: number, y: number, gap: number, r: number, glow = "#19D3C5", look = 0.3): void {
   for (const s of [-1, 1]) {
     const ex = x + s * gap;

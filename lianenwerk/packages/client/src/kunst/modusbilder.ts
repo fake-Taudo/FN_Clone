@@ -93,6 +93,10 @@ export const MODUSBILD = {
   beitreten: () => modus(g("translate(112 112) rotate(9) scale(1.06)", codeschloss()) + glied("M236 240C222 220 214 206 200 190", "#B4662C", 22) + g("translate(182 170) rotate(-138) scale(1.75)", handOffen(0, 0))),
   leer: () => modus(""),
   standard: () => modus(dreieck(124, 1)),
+  boss: () => modus(schein(121, 122, 92, "#FFB02E", 0.95)
+    + [1, -1].map((s) => g(`translate(121 96) scale(${s} 1)`, guss("M38 6C62 2 78 -18 82 -56C104 -26 104 18 74 44C62 54 48 52 40 42Z", "#FFF3D2", "#C98E3E", { k: 7, kontur: "#3A0508", s: 6, h: 4, innen: strich("M60 0L78 14M74 -20L92 -8", 5, "#A66A22", 0.8) }))).join("")
+    + g("translate(121 132) scale(1.62)", schaedel("#FF6A5A", "#A00F1E", "#3A0508", "#1A0204")) + [[92, 128], [150, 128]].map(([x, y]) => schein(x, y, 26, "#FFD23A", 1) + `<circle cx="${x}" cy="${y}" r="8" fill="#FFF3A8"/>`).join("")
+    + `<path d="M70 98L108 114M172 98L134 114" stroke="#3A0508" stroke-width="13"/>`, "#D8322E"),
   rueckwaerts: () => modus(dreieck(88, 0.72, true) + dreieck(152, 0.72, true)),
   primaer: () => modus(
     g("translate(-4 0)", linie("M76 60Q68 42 54 44", "#F0CF97", 6, KONTUR, 5) + guss("M70 72L82 48L106 60L96 86Z", "#7D8BA8", "#424E6B", { k: 6, s: 4, h: 3 })

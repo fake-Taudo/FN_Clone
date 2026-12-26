@@ -1,7 +1,7 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
 import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, type PlaceReason } from "@sim/map";
-import { hullHpOf, round5, towerPrice } from "@sim/balance";
+import { huelleVon, round5, towerPrice } from "@sim/balance";
 import { GRATIS_TURM } from "@sim/game";
 import { rabattVon, type Rabatt } from "@sim/hilfe";
 import type { TargetMode } from "@sim/entities";
@@ -43,25 +43,26 @@ import { Blase, blasenText } from "../ui/komponenten";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 import { TEXTS, fehler, fill, meldung } from "@sim/texts";
-import { guardianForRound } from "@sim/waves";
-import { ENDLOS, artName, freiAffengeld, freiStaerke, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
+import { bossStufe, neuInRunde } from "@sim/waves";
+import { ENDLOS, artName, bossArtId, freiAffengeld, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
+import { stufeInRunde } from "@sim/bosse";
 import { partieKarte } from "@sim/rueckwaerts";
 import { applyFontScale, profile, settings, store } from "../store/app";
 import { deleteSave, readSave, writeSave, type SaveFile } from "../store/saves";
-import type { MatchSummary } from "../store/profile";
+import { BUCH, type MatchSummary } from "../store/profile";
 import type { MatchReport } from "@sim/report";
 import type { Settings } from "../store/settings";
 import { pausenfenster, type PauseOpts } from "../screens/pause";
 import { settingsView, toggleFullscreen } from "../screens/settingsView";
 import { ResultsView } from "../screens/results";
-import { Werkbuch } from "../screens/werkbuch";
+import { Werkbuch, type BookFocus } from "../screens/werkbuch";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
 import { rundenTurmXp } from "@sim/progression";
 import { unlockName, levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
-import { DMG_NAME } from "../ui/names";
+import { DMG_NAME, MOD_NAME } from "../ui/names";
 import { geld, kalender, modusBild } from "../ui/kartenteile";
 import { audio } from "../audio";
 
@@ -190,7 +191,7 @@ export class GameSession implements SceneState {
   private autoDensity = 1;
   private dmgAcc = new Map<number, { amt: number; x: number; y: number; art: string; t: number }>();
   private unsubSettings: () => void = () => {};
-  // Rostling-Info (13.2): Blase am Rostling; Hover am PC, langes Drücken auf Touch
+  // Ballon-Info (13.2): Blase am Ballon; Hover am PC, langes Drücken auf Touch
   private enemyTip: EnemyTip;
   private tipId: number | null = null;
   private tipUntil = 0;
@@ -207,8 +208,10 @@ export class GameSession implements SceneState {
   private onVis = () => { if (document.hidden && !this.ended && !this.coop) this.openPause(); };
   /** Echte Spielzeit ohne Pausen (für Statistik und Spielstand). */
   private playTime = 0;
-  /** In dieser Partie begegnete Rostlinge (für das Werkbuch, je Runde gespeichert). */
+  /** In dieser Partie begegnete Ballons (für das Werkbuch, je Runde gespeichert). */
   private seen = new Set<string>();
+  /** Schon vorgestellte Zusätze dieser Partie (Camo, Regrow, Fortified). */
+  private zusaetze = new Set<string>();
   private finishing = false;
   private results: ResultsView | null = null;
   /** Eigene Spieler-Id (Solo „p1“, im Koop vom Server). */
@@ -304,7 +307,7 @@ export class GameSession implements SceneState {
       markHint: (k) => profile.markHint(k),
       enabled: () => settings.value.spiel.rankaTipps && !this.tut?.active,
       rand: Math.random,
-    }, { coop: !!co, me: this.me, dmgName: DMG_NAME, ownerOf: (id) => this.towerById.get(id)?.owner, hatMarkt: (id) => { const f = this.towerById.get(id)?.farm; return !f || f.markt || f.grenze > 0; } });
+    }, { coop: !!co, me: this.me, mode: this.mode, ownerOf: (id) => this.towerById.get(id)?.owner, hatMarkt: (id) => { const f = this.towerById.get(id)?.farm; return !f || f.markt || f.grenze > 0; } });
     if (opts.tutorial && !co) this.tut = this.makeTutorial();
     if (co) {
       this.coopBar = new CoopBar(this.me, {
@@ -318,7 +321,7 @@ export class GameSession implements SceneState {
     }
     if (this.coopBar) this.hud.links.append(this.coopBar.el);
     if (this.mode.sandkasten) {
-      const w = profile.value.werkbuch, bekannt = new Set([...w.rostlinge, ...w.waechter, ...w.bosse]);
+      const w = profile.value.werkbuch, bekannt = new Set([...w.ballons, ...w.luftschiffe, ...w.bosse]);
       this.sand = new SandkastenLeiste(c, (id) => profile.unlockAll || bekannt.has(id), this.mode.runden, settings.value.zugang.farbenblind, {
         ballon: (unit, n, mods) => { void this.send({ c: "sandkasten", p: this.me, op: "ballon", unit, n, mods }); },
         runde: (n) => { void this.send({ c: "sandkasten", p: this.me, op: "runde", n }); },
@@ -477,14 +480,14 @@ export class GameSession implements SceneState {
       }
       case "pop": {
         const u = this.c.units.get(ev.unit);
-        const col = !u ? "#8D99AE" : u.kind === "rostling" ? this.c.enemy.get(ev.unit)!.optik.farbe : (u.kind === "waechter" ? this.c.guardians.find((g) => g.id === ev.unit) : this.c.bosses.find((b) => b.id === ev.unit))?.optik.farbe ?? "#8D99AE";
+        const col = u?.optik.farbe ?? "#8D99AE";
         if (ev.next) this.seen.add(ev.next);
         if (u) {
           // Platzen: Fetzen in Schichtfarbe aus der Körpermitte, Kind ploppt auf (5.2 Punkt 2)
-          fx.fetzen(ev.x * CELL, ev.y * CELL - R.liftOf(u.index), col, u.kind === "rostling" ? 1 : 1.6);
+          fx.fetzen(ev.x * CELL, ev.y * CELL - R.liftOf(u.index), col, u.kind === "ballon" ? 1 : 1.6);
           R.onPop(ev.id, now);
-          // Zeppelinhülle platzt: Kinder fliegen aus dem Rumpf (5.7)
-          if (u.kind !== "rostling") R.onBurst(ev.x * CELL, ev.y * CELL, u.index, now);
+          // Luftschiff platzt: Die Ballons an Bord fliegen aus dem Rumpf
+          if (u.kind !== "ballon") R.onBurst(ev.x * CELL, ev.y * CELL, u.index, now);
         }
         if (ev.owner === this.me && ev.kerne > 0) fx.coins(ev.x * CELL, ev.y * CELL - 12, ev.kerne);
         break;
@@ -494,33 +497,32 @@ export class GameSession implements SceneState {
       case "leak":
         if (ev.leben > 0) { R.onLeak(now, ev.leben); if (settings.value.grafik.wackeln) this.ov.hurt(); haptik("treffer"); }
         break;
-      case "shield": fx.ring(ev.x * CELL, ev.y * CELL - 12, "#8ECAE6", 40, 0.3, 4); break;
       case "heal": {
-        // Pflaster fliegt vom Flickballon zum geheilten Ballon (5.5); Selbstflicken: kurz über dem Ballon
-        const to = R.enemyWorld(ev.id), from = ev.from !== undefined ? R.enemyWorld(ev.from) : null;
-        const tx = to ? to[0] : ev.x * CELL, ty = to ? to[1] - to[2] : ev.y * CELL - 20;
-        if (from) fx.pflaster(from[0], from[1] - from[2], tx, ty);
-        else fx.pflaster(tx, ty - 8, tx, ty - 8);
+        const w = R.enemyWorld(ev.id), boss = ev.id === this.snap?.hud.boss?.id && this.snap.hud.boss.kind === "boss";
+        const x = w ? w[0] : ev.x * CELL, y = w ? w[1] - w[2] : ev.y * CELL - 20;
+        if (boss) { for (const dx of [-34, 0, 34]) fx.herz(x + dx, y - 20, "#7BE04A"); } else fx.herz(x, y - 12);
         break;
       }
+      case "schildBruch": fx.important(() => { fx.ring(ev.x * CELL, ev.y * CELL - 20, "#8ECAE6", 150, 0.5, 8); fx.shatter(ev.x * CELL, ev.y * CELL - 24); }); fx.text(ev.x * CELL, ev.y * CELL - 80, meldung("schildWeg"), "#BDE8FF", true); R.shake(4, 0.3); break;
+      case "bossPuls": {
+        R.bossFx.puls(ev.x, ev.y, ev.r, ev.unit);
+        if (ev.unit === "blastapopoulos") { this.ov.banner(meldung("ueberhitzt"), "", "warn"); R.shake(6, 0.4); }
+        break;
+      }
+      case "affengeld":
+        profile.gibAffengeld(ev.n);
+        this.extraGeld += ev.n;
+        this.ov.toast(meldung("affengeld", { n: fmtInt(ev.n) }), 3500, { bild: geld(ev.n >= 100) });
+        break;
       case "freeze": fx.ring(ev.x * CELL, ev.y * CELL, "#BDE8FF", 46, 0.3, 4); break;
       case "shatter": fx.shatter(ev.x * CELL, ev.y * CELL - 12); break;
       case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("rostfrass"), "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
       case "push": fx.dust(ev.x * CELL, ev.y * CELL, 3); break;
-      case "jump": {
-        // Düsenstoß: Staub am Boden, heller Druckring unter dem Knoten
-        fx.dust(ev.x * CELL, ev.y * CELL, 4, "#E8C98F", 18);
-        const w = R.enemyWorld(ev.id);
-        fx.ring(ev.x * CELL, ev.y * CELL - (w ? w[2] * 0.45 : 10), "#FFF6E5", 22, 0.22, 3);
-        break;
-      }
-      case "deflect": fx.ring(ev.x * CELL, ev.y * CELL - 14, "#FFC93C", 36, 0.25, 4); fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("abgelenkt"), "#FFC93C"); break;
-      case "immunWechsel": R.onImmun(ev.id, ev.art); fx.ring(ev.x * CELL, ev.y * CELL - 16, ART_COLOR[ev.art] || "#fff", 70, 0.45, 6); fx.text(ev.x * CELL, ev.y * CELL - 60, meldung("panzerWechsel"), ART_COLOR[ev.art] || "#fff"); break;
-      case "kokon": fx.text(ev.x * CELL, ev.y * CELL - 70, meldung("kokon"), "#E9ECEF", true); fx.ring(ev.x * CELL, ev.y * CELL - 16, "#E9ECEF", 80, 0.5, 6); break;
       case "drop": fx.dust(ev.x * CELL, ev.y * CELL, 6, "#8D99AE", 30); break;
       case "phase": {
-        this.ov.banner(ev.name, meldung("phase", { n: ev.phase + 1 }), "warn");
-        // Phasenwechsel-Ring (15.3): doppelter Ring, Funken; hat Vorrang vor dem Partikel-Budget
+        const [n, max] = ev.name.split("/");
+        this.ov.banner(this.c.units.get(ev.unit)?.name ?? "", meldung("totenkopf", { n, max }), "warn");
+        // Totenkopf erreicht: doppelter Ring, Funken; hat Vorrang vor dem Partikel-Budget
         fx.important(() => {
           fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FF4D4F", 160, 0.6, 9);
           fx.ring(ev.x * CELL, ev.y * CELL - 20, "#FFE066", 100, 0.45, 5);
@@ -530,23 +532,26 @@ export class GameSession implements SceneState {
         haptik("phase");
         break;
       }
-      case "spawn": if (!this.seen.has(ev.unit)) { this.neuerBallon(ev.unit); this.seen.add(ev.unit); } break;
+      case "spawn":
+        if (!this.seen.has(ev.unit)) { this.neuerBallon(ev.unit); this.seen.add(ev.unit); }
+        break;
       case "bossIn": {
         const u = this.c.units.get(ev.unit);
-        if (u?.kind === "boss") this.ov.bossIntro(u.name, "Boss!");
-        else if (u) this.ov.banner(u.name, "Wächter", "warn");
+        if (u?.kind === "boss") {
+          const b = this.snap?.hud.boss, stufe = b?.kind === "boss" ? b.stufe : bossStufe(this.mode, this.snap?.hud.round ?? 1);
+          this.ov.bossIntro(u.name, stufe ? fill(this.mode.boss?.elite ? TP.bossElite : TP.bossStufe, { n: stufe }) : TEXTS.begriffe.boss);
+        } else if (u) this.ov.banner(u.name, TEXTS.begriffe.luftschiff, "warn");
         R.shake(3, 0.3);
         break;
       }
       case "bossDown": {
-        const boss = this.c.units.get(ev.unit)?.kind === "boss";
-        if (boss) profile.defeat(ev.unit);
-        const du = this.c.units.get(ev.unit);
+        const du = this.c.units.get(ev.unit), boss = du?.kind === "boss";
+        if (boss && this.mode.boss) profile.bossGeschafft(bossArtId(this.mode.boss.id, this.mode.boss.elite), stufeInRunde(this.snap?.hud.round ?? 1));
         fx.important(() => {
           // Rumpf zerfällt in Segmente (5.7), danach Explosion und Konfetti
           if (du) {
-            const G = R.zepGeom(du.index), farbe = (boss ? this.c.bosses.find((b) => b.id === ev.unit) : this.c.guardians.find((g) => g.id === ev.unit))?.optik.farbe;
-            if (G && farbe) fx.segmente(ev.x * CELL, ev.y * CELL, -G.cy, G.len, G.hh, farbe, boss ? 7 : 4);
+            const G = R.zepGeom(du.index);
+            if (G) fx.segmente(ev.x * CELL, ev.y * CELL, -G.cy, G.len, G.hh, du.optik.farbe, boss ? 7 : 4);
           }
           fx.explosion(ev.x * CELL, ev.y * CELL, 2.6, "#FFC93C");
           fx.confetti(ev.x * CELL, ev.y * CELL - 40, "#FFC93C", 30);
@@ -554,11 +559,11 @@ export class GameSession implements SceneState {
         });
         // Zeitlupe (15.3): 0,6 s auf ×0,4 – nur Solo, im Koop läuft die Zeit für alle gleich
         if (boss && !this.coop) R.slowmo(0.4, 0.6);
-        this.ov.banner(meldung("bossBesiegt"), meldung("bossBesiegtSub", { name: this.c.units.get(ev.unit)?.name || "" }), "good");
-        R.shake(6, 0.4);
+        // Kleine Luftschiffe platzen in späten Runden zu Dutzenden: Nur der Boss bekommt ein Banner
+        if (boss) this.ov.banner(meldung("bossBesiegt"), meldung("bossBesiegtSub", { name: du?.name || "" }), "good");
+        R.shake(boss ? 6 : 3, 0.4);
         break;
       }
-      case "kernschmelze": fx.important(() => { fx.explosion(ev.x * CELL, ev.y * CELL, ev.r, "#FF7A3D"); fx.ring(ev.x * CELL, ev.y * CELL, "#FF4D4F", ev.r * CELL * 2, 0.6, 8); }); R.shake(6, 0.4); break;
       case "bossWarn": R.bossFx.warn(ev.towers, ev.typ, ev.t, ev.id); break;
       case "stun": {
         R.bossFx.resolve(ev.tower);
@@ -740,8 +745,10 @@ export class GameSession implements SceneState {
         this.rundeLief = true;
         this.announced.clear();
         const pv = this.snap?.hud.preview;
-        const sub = pv?.boss ? meldung("bossKommt") : pv?.waechter ? meldung("waechterKommt") : pv?.spezial ? meldung("spezialrunde") : "";
-        this.ov.banner(meldung("runde", { n: ev.round }), sub, pv?.boss || pv?.waechter ? "warn" : "");
+        const neu = pv?.luftschiff && neuInRunde(this.c, this.mode, ev.round).includes(pv.luftschiff) ? pv.luftschiff : "", name = (id: string) => this.c.units.get(id)?.name ?? id;
+        const sub = pv?.boss ? meldung("bossKommt", { name: name(pv.boss.id) }) : neu ? meldung("luftschiffKommt", { name: name(neu) }) : "";
+        this.ov.banner(meldung("runde", { n: ev.round }), sub, sub ? "warn" : "");
+        if (pv) for (const m of pv.modifikatoren) this.neuerZusatz(m);
         this.hud.closePreview();
         this.tut?.signal("roundStart");
         break;
@@ -811,10 +818,11 @@ export class GameSession implements SceneState {
     this.freiGeld += n;
     if (n) this.ov.toast(fill(TP.freiGeld, { n }), 3500, { bild: geld(false) });
   }
-  /** Volle Hülle eines Ballons in dieser Partie (Kartenstufe, Spielart, freies Spiel). */
-  private huelle(u: UnitDef, elite: boolean): number {
-    const d = this.c.mapDifficulty.get(this.map.def.schwierigkeit)!;
-    return hullHpOf(u, { ...d, bossHpFaktor: d.bossHpFaktor * (this.mode.zeppelinFaktor ?? 1) }, elite, freiStaerke(this.mode, this.snap?.hud.round ?? 1));
+  /** Affengeld aus goldenen Ballons und besiegten Bossen dieser Partie; es ist schon gutgeschrieben. */
+  private extraGeld = 0;
+  /** Volle Hülle eines Ballons in dieser Runde (Fortified, doppelte Luftschiffe, ab Runde 81 stärker). */
+  private huelle(u: UnitDef, fort: boolean): number {
+    return huelleVon(u, fort, this.snap?.hud.round ?? 1, this.mode.luftschiffFaktor ?? 1);
   }
   /** Nach jeder geschafften Runde: XP für die eigenen Türme auf dem Feld. Reicht sie neu für eine Stufe, sagt es eine Meldung. */
   private verteileTurmXp(runde: number): void {
@@ -831,14 +839,28 @@ export class GameSession implements SceneState {
   /** Erste Begegnung mit einem Ballon überhaupt: Meldung mit Bild, Tippen öffnet seine Werkbuch-Karte. */
   private neuerBallon(id: string): void {
     const u = this.c.units.get(id);
-    if (!u || u.kind !== "rostling" || this.tut?.active || profile.hasSeen(id)) return;
+    if (!u || u.kind !== "ballon" || this.tut?.active || !BUCH.has(id) || profile.hasSeen(id)) return;
     const arten = u.immun.map((a) => DMG_NAME[a] || a).join(", ");
-    this.ov.toast(fill(arten ? TP.neuerBallonImmun : TP.neuerBallon, { name: u.name, arten }), 3500, { bild: this.hud.enemyIcon(id), info: true, on: () => this.openBookDirect({ kind: "rostling", id }) });
+    this.ov.toast(fill(arten ? TP.neuerBallonImmun : TP.neuerBallon, { name: u.name, arten }), 3500, { bild: this.hud.enemyIcon(id), info: true, on: () => this.openBookDirect({ kind: "ballon", id }) });
   }
 
-  /** Nach der Runde: Wächter ankündigen, beim ersten Mal auf das Autospeichern hinweisen. */
+  /** Erste Runde mit Camo, Regrow oder Fortified in dieser Partie: kurz ansagen, solange der Hinweis dazu nicht schon da war. */
+  private neuerZusatz(m: string): void {
+    if (this.zusaetze.has(m) || this.tut?.active) return;
+    this.zusaetze.add(m);
+    if (profile.value.hinweise.includes(m)) return;
+    const z = this.c.modifiers.find((x) => x.id === m)!;
+    this.ov.toast(fill(TP.neuerZusatz, { name: MOD_NAME[m], text: z.deutsch }), 3500, { icon: m === "camo" ? "getarnt" : m, info: true });
+  }
+
+  /** Nach der Runde: Boss oder ein neues Luftschiff ankündigen, beim ersten Mal auf das Autospeichern hinweisen. */
   private ansagen(runde: number): void {
-    for (const k of [1, 2]) if (guardianForRound(this.mode, runde + k)) { this.ov.toast(k === 1 ? TP.waechterNaechste : fill(TP.waechterIn, { n: k }), 3000, { icon: "waechter" }); return; }
+    const sagen = (id: string, k: number, naechste: string, in2: string) => this.ov.toast(fill(k === 1 ? naechste : in2, { n: k, name: this.c.units.get(id)?.name ?? id }), 3000, { bild: this.hud.enemyIcon(id) });
+    for (const k of [1, 2]) {
+      if (bossStufe(this.mode, runde + k)) { sagen(this.mode.boss!.id, k, TP.bossNaechste, TP.bossIn); return; }
+      const neu = this.mode.freiAb ? undefined : neuInRunde(this.c, this.mode, runde + k).find((id) => this.c.units.get(id)?.kind === "luftschiff");
+      if (neu) { sagen(neu, k, TP.luftschiffNaechste, TP.luftschiffIn); return; }
+    }
     if (!this.coop && !this.opts.tutorial && !this.gespeichertGemeldet) { this.gespeichertGemeldet = true; this.ov.toast(TP.gespeichert, 2000, { icon: "haken" }); }
   }
 
@@ -1337,7 +1359,7 @@ export class GameSession implements SceneState {
     if (this.raf) this.layout();
   }
 
-  /** Schadenszahlen: je Rostling 0,3 s zusammengefasst, damit es nicht flimmert. */
+  /** Schadenszahlen: je Ballon 0,3 s zusammengefasst, damit es nicht flimmert. */
   private flushDamage(now: number): void {
     for (const [id, d] of this.dmgAcc) {
       if (now - d.t < 0.3) continue;
@@ -1634,7 +1656,7 @@ export class GameSession implements SceneState {
           this.openPing(d.x, d.y);
         }, 600);
       }
-      // Langes Drücken (ab 0,35 s) auf einen Rostling zeigt seine Info
+      // Langes Drücken (ab 0,35 s) auf einen Ballon zeigt seine Info
       clearTimeout(this.pressTimer);
       const id = e.pointerId;
       this.pressTimer = window.setTimeout(() => {
@@ -1651,7 +1673,7 @@ export class GameSession implements SceneState {
     }
   }
 
-  /** Rostling unter einem Bildschirmpunkt (Id) oder null. Großzügige Trefferfläche um den Körper. */
+  /** Ballon unter einem Bildschirmpunkt (Id) oder null. Großzügige Trefferfläche um den Körper. */
   private enemyAt(clientX: number, clientY: number): number | null {
     const s = this.snap;
     if (!s) return null;
@@ -1669,12 +1691,12 @@ export class GameSession implements SceneState {
     return best;
   }
 
-  /** Blase zum gewählten Rostling nachführen; verschwindet, wenn er weg ist oder die Zeit abläuft. */
+  /** Blase zum gewählten Ballon nachführen; verschwindet, wenn er weg ist oder die Zeit abläuft. */
   private updateEnemyTip(s: Snapshot): void {
     if (this.tipId === null) { if (this.enemyTip.visible) this.enemyTip.hide(); return; }
     if (this.ov.modalOpen || performance.now() > this.tipUntil) { this.tipId = null; this.enemyTip.hide(); return; }
     if (this.tipHover) {
-      // Maus steht still, Rostling rollt weiter: Blase nur, solange er unter dem Zeiger ist
+      // Maus steht still, Ballon schwebt weiter: Blase nur, solange er unter dem Zeiger ist
       const hit = this.enemyAt(this.mouse.x, this.mouse.y);
       if (hit === null) { this.tipId = null; this.tipHover = false; this.enemyTip.hide(); return; }
       this.tipId = hit;
@@ -1685,8 +1707,8 @@ export class GameSession implements SceneState {
       const u = this.c.unitList[s.en[o + 1]];
       const size = gegnerGroesse(u);
       const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (this.renderer.liftOf(u.index) + size * 0.95) / CELL);
-      const hpMax = Math.max(s.en[o + 6], this.huelle(u, (s.en[o + 5] & EF.elite) !== 0));
-      this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5] }, cx, cy);
+      const hpMax = Math.max(s.en[o + 6], this.huelle(u, (s.en[o + 5] & EF.fort) !== 0));
+      this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5], runde: s.hud.round }, cx, cy);
       return;
     }
     this.tipId = null;
@@ -1767,7 +1789,7 @@ export class GameSession implements SceneState {
     const d = this.fieldDown;
     if (d && d.id === e.pointerId) { clearTimeout(this.pressTimer); clearTimeout(this.pingTimer); }
     if (this.pressUsed === e.pointerId) {
-      // Langes Drücken hat die Rostling-Info geöffnet: kein Antippen, Blase bleibt noch kurz stehen
+      // Langes Drücken hat die Ballon-Info geöffnet: kein Antippen, Blase bleibt noch kurz stehen
       this.pressUsed = -1;
       this.fieldDown = null;
       this.tipUntil = performance.now() + 2500;
@@ -2021,13 +2043,13 @@ export class GameSession implements SceneState {
   }
 
   /** Werkbuch über der Pause (11.4); zurück führt ins Pause-Menü. */
-  private openBook(focus?: { kind: "turm" | "rostling"; id: string }): void {
+  private openBook(focus?: BookFocus): void {
     const back = () => this.pauseMenu();
     this.ov.custom(new Werkbuch(this.c, back, { inGame: true, focus }).el, back);
   }
 
   /** Werkbuch direkt aus der Partie (Taste H, „Im Werkbuch“ im Turm-Panel); das Spiel ruht so lange. */
-  private openBookDirect(focus?: { kind: "turm" | "rostling"; id: string }): void {
+  private openBookDirect(focus?: BookFocus): void {
     if (this.ended || this.ov.modalOpen) return;
     this.userPaused = !this.coop;
     this.setPaused(true);
@@ -2088,7 +2110,7 @@ export class GameSession implements SceneState {
       dauer: this.playTime - (alt ? this.vorher : 0),
       huellen: rep.stats.huellen - (alt?.huellen ?? 0),
       gebaut: Object.fromEntries(Object.entries(rep.stats.gebaut).map(([id, n]) => [id, n - (alt?.gebaut[id] ?? 0)])),
-      bosseBesiegt: rep.stats.bossZeiten.slice(alt?.bossZeiten.length ?? 0).map((b) => b.unit).filter((u) => u.startsWith("B")),
+      bosseBesiegt: rep.stats.bossZeiten.slice(alt?.bossZeiten.length ?? 0).map((b) => b.unit).filter((u) => this.c.boss.has(u)),
       spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
     const reward = this.frei

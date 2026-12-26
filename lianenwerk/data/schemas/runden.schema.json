@@ -1,0 +1,59 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "runden.schema.json",
+ "title": "Lianenwerk – Feste Runden",
+ "description": "Je Runde Gruppen [Ballon, Anzahl, erste Sekunde, letzte Sekunde, Zusätze c/r/f].",
+ "type": "object",
+ "required": [
+  "hinweis",
+  "normal",
+  "alternativ"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "hinweis": {
+   "type": "string",
+   "minLength": 3
+  },
+  "normal": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "minItems": 4,
+     "maxItems": 5
+    },
+    "minItems": 1
+   },
+   "minItems": 140,
+   "maxItems": 140
+  },
+  "alternativ": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "minItems": 4,
+     "maxItems": 5
+    },
+    "minItems": 1
+   },
+   "minItems": 100,
+   "maxItems": 140
+  }
+ }
+}

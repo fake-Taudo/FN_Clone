@@ -3,7 +3,7 @@
 import type { Content } from "@sim/content";
 import type { MapDef } from "@sim/types";
 import { masterTitle, nextUnlock, type Unlock } from "@sim/progression";
-import { NAME_MAX, topOf } from "../store/profile";
+import { BUCH, NAME_MAX, topOf, type BuchTeil } from "../store/profile";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
@@ -130,8 +130,8 @@ export class ProfileScreen {
     if (koop) b.append(h("p", { class: "pf-koop", text: fill(T.koopSiegel, { n: koop }) }));
 
     // Werkbuch
-    const wb = p.werkbuch;
-    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(T.werkbuch, { ballons: wb.rostlinge.length, ballonsMax: this.c.enemies.length, waechter: wb.waechter.length, waechterMax: this.c.guardians.length, bosse: wb.bosse.length, bosseMax: this.c.bosses.length })}</span>` }));
+    const wb = p.werkbuch, max = (t: BuchTeil) => [...BUCH.values()].filter((x) => x === t).length;
+    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(T.werkbuch, { ballons: wb.ballons.length, ballonsMax: max("ballons"), luftschiffe: wb.luftschiffe.length, luftschiffeMax: max("luftschiffe"), bosse: wb.bosse.length, bosseMax: max("bosse") })}</span>` }));
     b.scrollTop = alt;
     this.bilder(warten);
   }

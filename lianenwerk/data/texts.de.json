@@ -7,18 +7,18 @@
    "Jede geplatzte Schicht zahlt Bananen. Platzen lassen lohnt sich, Sparen nicht.",
    "Ein Turm nah an einer Kurve sieht die Ballons doppelt so lange.",
    "Höchstens ein Pfad über Stufe 2. So bleibt jeder Turm einzigartig.",
-   "Getarnte Ballons sieht nur, wer Erkennung hat. Augen auf!",
-   "Hochballons schweben über Nägel hinweg. Da hilft nur ein Affe, der wirft oder schießt.",
+   "Camo-Ballons sind getarnt. Nur wer Erkennung hat, sieht sie. Augen auf!",
+   "Blei-Ballons lachen über Pfeile. Explosionen, Feuer und Plasma knacken sie.",
    "Immun heißt: Diese Schadensart prallt ab. Misch deine Türme!",
    "Ein Baumstumpf im Weg? Wegräumen kostet Bananen, schafft aber Platz.",
    "Leertaste startet die Runde. F macht alles schneller.",
    "Der Herzbaum spürt jeden Ballon, der landet. Pass gut auf ihn auf.",
    "Viele Pfade bringen ab Stufe 4 eine Fähigkeit. Drück sie im richtigen Moment!",
    "Lieber drei gute Türme als zehn halbe.",
-   "Grauwerk schickt die dicken Brocken später. Plan voraus!",
+   "Je später die Runde, desto dicker die Brocken. Plan voraus!",
    "Ein markierter Ballon bekommt mehr Schaden. Präzision zahlt sich aus.",
    "Verkaufen bringt nur einen Teil zurück. Überleg dir den Platz gut.",
-   "Wächter-Zeppeline und Luftschiffe zahlen eine fette Prämie. Halt durch!",
+   "Luftschiffe zahlen beim Platzen richtig viele Bananen. Halt durch!",
    "Wenn es eng wird: Pause drücken. Bauen geht auch in der Pause.",
    "Ich hab mal einen Ballon geflickt. Er hat sich bedankt und ist weitergeschwebt.",
    "Bananen sind mehr als Futter: Die Affen tauschen und bauen damit.",
@@ -26,12 +26,12 @@
    "Aufs Wasser gehören Affen-U-Boot, Freibeuteraffe und Meeraffe. Der Eisaffe kann beides.",
    "Tipp einen Ballon an, dann siehst du seine Stärken und Schwächen.",
    "Die Vorschau oben verrät, wer als Nächstes kommt. Ein Blick lohnt sich.",
-   "Jede fünfte Runde ist eine Spezialrunde: Dann kommt eine Familie besonders oft.",
-   "Wächter-Zeppeline kommen in Runde 10, 30 und 50, Luftschiffe in 20, 40 und 60.",
+   "Jede Runde ist immer gleich. Merk dir, wo es eng wurde!",
+   "In Runde 40 kommt die erste MOAB, in Runde 60 die erste BFB. Bereite dich vor!",
    "Ein Affendorf mit Radar-Scanner zeigt allen Türmen in der Nähe getarnte Ballons.",
    "Explosionen treffen viele auf einmal. Gut gegen dichte Gruppen.",
-   "Käfigballons lachen über Stich. Gegen sie helfen Energie und Explosionen.",
-   "Gummiballons schlucken Energie. Da müssen Pfeile, Bomben und Feuer ran.",
+   "Schwarze Ballons schlucken Explosionen, weiße mögen Kälte. Ein Zebra kann beides.",
+   "Lila Ballons pfeifen auf Energie und Feuer. Da müssen Pfeile und Bomben ran.",
    "Eine Bananenplantage lohnt sich früh. Aber nur, wenn genug Affen den Weg bewachen.",
    "Mit Dschungel-Trommeln im Affendorf schießen alle Türme drumherum schneller. Bau eng!",
    "Gleiche Unterstützer wirken nicht doppelt, es zählt der stärkste. Misch verschiedene!",
@@ -43,7 +43,7 @@
    "Der Pfeilschussschütze feuert auf sein festes Ziel. Leg es dorthin, wo sich alles staut.",
    "Leim macht Ballons langsam. Dann haben alle anderen länger Zeit zum Zielen.",
    "Die Ranken des Druiden halten Ballons fest. Je länger sie hängen, desto besser.",
-   "Zielmodus „Stärkster“ ist gut gegen Bosse, „Erster“ gegen schnelle Ballons.",
+   "Zielmodus „Stärkster“ ist gut gegen Luftschiffe, „Erster“ gegen schnelle Ballons.",
    "Mit Tab wechselst du den Zielmodus. Mit Z, X und C kaufst du Upgrades.",
    "Taste H öffnet das Werkbuch. Da steht alles über Türme und Ballons.",
    "A schaltet den Auto-Start um. Dann geht die nächste Runde von allein los.",
@@ -57,13 +57,13 @@
    "Bei Nebel und Schneesturm sehen Türme weniger weit. Nah am Weg bauen hilft.",
    "Regen löscht Feuer. Auf nassen Karten lohnen sich andere Schadensarten.",
    "In der Hitzewelle feuern alle Türme langsamer. Halte etwas Reserve bereit.",
-   "Flickballons kleben Pflaster auf andere Ballons. Hol sie zuerst runter!",
-   "Schirmballons spannen Schirmkuppeln auf. Ein schneller Turm knackt sie am besten.",
-   "Köderballons locken Geschosse mit ihrem Blinklicht an. Flächenschaden hilft dagegen.",
-   "Sprungballons hüpfen per Düse über Nägel und Pfützen. Gut gezielte Türme erwischen sie.",
-   "Ein Traubenballon steckt voller Türkis-Ballons. Wenn er platzt, wird der Himmel bunt.",
-   "Elite-Ballons tragen einen goldenen Ring: dickere Schichten, etwas schneller.",
-   "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Bosse auf.",
+   "Herzförmige Ballons wachsen nach. Triff sie schnell und oft hintereinander!",
+   "Metallbänder heißen Fortified: doppelt so viele Leben. Bei Blei sogar viermal so viele!",
+   "Keramik-Ballons halten zehn Treffer aus. Siehst du Risse, sind sie fast geschafft.",
+   "Pinke Ballons sind die schnellsten normalen Ballons. Bremsen hilft!",
+   "In einem Regenbogen-Ballon stecken zwei Zebras. Wenn er platzt, wird es bunt.",
+   "Ein goldener Ballon! Triff ihn oft genug, dann schenkt er dir Affengeld.",
+   "Fähigkeiten laden nach dem Einsatz wieder auf. Heb sie dir für Luftschiffe auf.",
    "In der Pause kannst du in Ruhe bauen und verbessern. Niemand hetzt dich.",
    "Im Koop kannst du Mitspielern Bananen schicken. Teilen macht stark!",
    "Ein Turm mit Hand-Zeichen darf von Mitspielern verbessert werden.",
@@ -77,7 +77,7 @@
    "Luft raus! Wer zuerst die Außenschicht knackt, spart sich viel Arbeit.",
    "Ballons stecken ineinander. Platzt außen einer, schwebt der nächste weiter.",
    "Die Farbe verrät die Güteklasse: Je mehr drinsteckt, desto wertvoller die Fracht.",
-   "Hochballons schweben weit über dem Weg. Nägel und Pfützen erwischen nur Boden-Ballons.",
+   "DDTs sind schnell und getarnt. Und weder Pfeile noch Bomben kratzen sie.",
    "In der Info-Blase stehen alle Schichten eines Ballons, von außen nach innen.",
    "Bei Vorlauf ×3 faulen Bananen dreimal so schnell. Der Markt-Pfad sammelt für dich."
   ],
@@ -94,7 +94,7 @@
     "Da kommen sie. Ruhig bleiben, die Türme machen das schon.",
     "Ohren auf, Lianen gespannt!",
     "Ballons im Anflug. Ich hör schon das Gummi quietschen.",
-    "Nächste Welle! Hast du an Flieger gedacht?",
+    "Nächste Welle! Hast du an Camo-Ballons gedacht?",
     "Und wieder schweben sie heran. Grauwerk gibt wirklich nie auf.",
     "Achtung, Achtung: Gummi auf dem Weg!"
    ],
@@ -119,30 +119,17 @@
     "Ruhig atmen. Pause drücken, umbauen, weitermachen.",
     "Wir brauchen jetzt jeden Ast und jedes Zahnrad!"
    ],
-   "waechter": [
-    "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran!",
-    "Ein Wächter-Zeppelin schwebt heran. Wer ihn platzen lässt, kriegt eine fette Prämie.",
-    "Der Zeppelin hat Tricks. Tipp ihn an und schau, welche.",
-    "Grauwerk schickt einen Aufpasser. Zeigen wir ihm den Dschungel!"
-   ],
    "bossBesiegt": [
-    "Dem Luftschiff ist die Luft ausgegangen! Der ganze Dschungel jubelt.",
+    "Dem Boss ist die Luft ausgegangen! Der ganze Dschungel jubelt.",
     "Geschafft! Daraus bau ich mir einen neuen Werkzeugkasten.",
-    "Luftschiff geplatzt! Das war Ingenieurskunst vom Feinsten.",
-    "Pfffft! Und weg. Grauwerk muss jetzt neu planen.",
-    "Ich hab's gewusst. Du hast das Zeug zur Meister-Tüftlerin oder zum Meister-Tüftler."
-   ],
-   "waechterBesiegt": [
-    "Der Wächter-Zeppelin ist geplatzt. Gute Prämie, gute Arbeit!",
-    "Wächter geknackt! Die Bananen kannst du gut gebrauchen.",
-    "Der hat lange gehalten. Aber nicht lange genug.",
-    "Ein Zeppelin weniger am Himmel. Weiter so!"
+    "Boss geplatzt! Das war Ingenieurskunst vom Feinsten.",
+    "Pfffft! Und weg. Beim nächsten Mal kommt er stärker zurück."
    ],
    "phasenwechsel": [
-    "Er ändert seine Taktik! Pass deine Türme an.",
-    "Neue Phase, neue Tricks. Schau in die Info, was jetzt hilft.",
+    "Ein Totenkopf ist weg! Pass auf, jetzt zeigt er einen Trick.",
+    "Totenkopf geknackt. Schau in die Info, was jetzt hilft.",
     "Jetzt wird er wütend. Bleib dran!",
-    "Achtung, er schaltet um!"
+    "Achtung, er holt sich Verstärkung!"
    ],
    "stufe5": [
     "Stufe 5! Der Turm sieht ja aus wie neu gebaut.",
@@ -242,40 +229,48 @@
    "koop": [
     "Zusammen spielen? Wunderbar! Vier Köpfe denken mehr als einer.",
     "Teilt die Bananen klug. Wer gerade baut, braucht sie am meisten.",
-    "Absprechen hilft: Einer baut vorn, einer hinten, einer kümmert sich um Flieger.",
+    "Absprechen hilft: Einer baut vorn, einer hinten, einer kümmert sich um Camo.",
     "Mit dem Ping-Marker zeigt ihr euch, wo es brennt."
+   ],
+   "luftschiff": [
+    "Ein Luftschiff! Das hält viel mehr aus. Alle Türme ran!",
+    "Luftschiff in Sicht. Wer es platzen lässt, kriegt viele Bananen.",
+    "Da kommt was Großes. Heb dir deine Fähigkeiten dafür auf!",
+    "Grauwerk schickt ein Luftschiff. Zeigen wir ihm den Dschungel!"
+   ],
+   "luftschiffBesiegt": [
+    "Das Luftschiff ist geplatzt. Achtung, an Bord war noch was!",
+    "Luftschiff geknackt! Die Bananen kannst du gut gebrauchen.",
+    "Lange hat es gehalten. Aber nicht lange genug.",
+    "Ein Luftschiff weniger am Himmel. Weiter so!"
    ]
   },
-  "spezialrunde": {
-   "flieger": "Spezialrunde: Heute fliegen viele! Bodentürme reichen nicht.",
-   "getarnt": "Spezialrunde: Getarnte Ballons! Radar und Erkennung helfen.",
-   "immun": "Spezialrunde: Viele sind gegen {art} immun. Misch deine Schadensarten!",
-   "unterstuetzer": "Spezialrunde: Unterstützer heilen und schützen. Schalt sie zuerst aus!",
-   "schwer": "Spezialrunde: Schwergewichte schweben heran. Jetzt zählt roher Schaden."
-  },
-  "bossVorwarnung": {
-   "B1": "Nächste Runde kommt der Eisenwal. Gepanzert gegen Stich und Wucht: Setz auf Energie!",
-   "B2": "Der Netzweber kommt bald. Er fesselt Türme mit Netzen. Verteil deine Türme gut.",
-   "B3": "Der Schmelzer naht. Hitze macht ihm nichts, aber Frost tut ihm richtig weh.",
-   "B4": "Der Aufseher kommt. Er wechselt seine Immunität. Bau Türme mit vielen Schadensarten."
-  },
   "bossAuftritt": {
-   "B1": "Der Eisenwal ist da! Gepanzert gegen Stich und Wucht. Zeit für Funken und Feuer.",
-   "B2": "Der Netzweber ist da! Pass auf deine stärksten Türme auf, die nimmt er zuerst.",
-   "B3": "Der Schmelzer kommt! Frost ist seine Schwäche. Und Abstand, wenn er platzt.",
-   "B4": "Der Aufseher ist da! Er sperrt Türme und ruft Verstärkung. Bleib flexibel!"
-  },
-  "waechterAuftritt": {
-   "W1": "Der Torwächter-Zeppelin! Sein Schildring schluckt Treffer. Schnelle Türme knacken ihn.",
-   "W2": "Der Seilwächter-Zeppelin ist getarnt und springt. Ohne Erkennung siehst du ihn nicht.",
-   "W3": "Der Bauwächter-Zeppelin flickt andere. Hol ihn vom Himmel, bevor er alles heil macht.",
-   "W4": "Der Schaltwächter-Zeppelin kann alles ein bisschen. Viele Schadensarten helfen."
+   "bloonarius": "Bloonarius! Er ist langsam, verliert aber dauernd Ballons. Bau auch weiter vorn.",
+   "lych": "Lych! Mach Grabsteine und Seelen schnell kaputt, sonst heilt er sich.",
+   "vortex": "Vortex! Er betäubt Türme in seiner Nähe. Triff ihn aus der Ferne.",
+   "dreadbloon": "Dreadbloon! Erst den Panzer knacken. Misch deine Turmgruppen!",
+   "phayze": "Phayze! Getarnt und mit Schild. Du brauchst Türme mit eigener Erkennung.",
+   "blastapopoulos": "Blastapopoulos! Zu viele Treffer machen ihn heiß. Kälte kühlt ihn ab.",
+   "diamondback": "Diamondback! Der Kopf stoppt jedes Geschoss. Schieß von der Seite."
   },
   "aufstieg": {
    "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
    "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste."
   },
-  "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan."
+  "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan.",
+  "bossRunde": {
+   "vorher": "Nächste Runde kommt {name}. Mach deine Türme bereit!",
+   "stufe": "{name} ist zurück, stärker als vorher. Stufe {n}!",
+   "letzte": "Das ist der letzte Kampf. {name} gibt alles!"
+  },
+  "luftschiffAuftritt": {
+   "moab": "Eine MOAB! Das kleinste Luftschiff, aber mit vier Keramik-Ballons an Bord.",
+   "bfb": "Eine BFB! Langsam und riesig, mit vier MOABs an Bord.",
+   "zomg": "Eine ZOMG! Der Totenkopf meint es ernst. An Bord: vier BFBs.",
+   "ddt": "Ein DDT! Schnell und getarnt. Pfeile, Kälte und Bomben prallen ab.",
+   "bad": "Das BAD! Nichts bremst es. Jetzt zählt jeder Punkt Schaden."
+  }
  },
  "tutorial": {
   "titel": "Tutorial",
@@ -322,9 +317,9 @@
     "text": "Mit dem Vorlauf läuft alles schneller (×1, ×2, ×3). Mit Auto-Start beginnt die nächste Runde von allein."
    },
    {
-    "id": "rostling",
+    "id": "ballon",
     "titel": "Ballons verstehen",
-    "text": "Tipp einen Ballon an. Die Info-Blase zeigt seine Schichten von außen nach innen. Darunter steht, ob er immun ist, getarnt oder ein Hochballon ist. Dann brauchst du passende Türme."
+    "text": "Tipp einen Ballon an. Die Info-Blase zeigt, was alles in ihm steckt. Darunter steht, ob er getarnt ist oder nachwächst und welche Treffer an ihm abprallen. Dann brauchst du passende Türme."
    },
    {
     "id": "faehigkeit",
@@ -343,50 +338,81 @@
   "pauseAufgeben": "Die Partie endet sofort und zählt als verloren. Im Tutorial wird nichts gespeichert."
  },
  "hinweise": {
-  "tarnung": {
-   "titel": "Getarnte Ballons",
+  "camo": {
+   "titel": "Camo: getarnte Ballons",
    "icon": "getarnt",
-   "text": "Getarnte Ballons! Der Wurfpfeilaffe sieht sie mit „Verbesserte Sicht“, Ninja-Affen sehen sie immer."
+   "text": "Tarnflecken! Der Wurfpfeilaffe sieht sie mit „Verbesserte Sicht“, Ninja-Affen sehen sie immer."
   },
-  "flieger": {
-   "titel": "Hochballons",
-   "icon": "flieger",
-   "text": "Hochballons! Sie schweben weit über dem Weg. Nägel und Pfützen erwischen sie nicht. Der Wurfpfeilaffe trifft sie."
+  "regrow": {
+   "titel": "Regrow: sie wachsen nach",
+   "icon": "regrow",
+   "text": "Herzförmige Ballons bekommen alle 3 Sekunden eine Schicht zurück. Triff sie schnell hintereinander!"
   },
-  "ballast": {
-   "titel": "Boden-Ballons",
-   "icon": "land",
-   "text": "Boden-Ballons bleiben dicht am Weg. Nägel und Pfützen erwischen sie. Hochballons fliegen drüber."
+  "fortified": {
+   "titel": "Fortified: verstärkt",
+   "icon": "fortified",
+   "text": "Metallbänder verdoppeln die Leben, bei Blei sind es sogar viermal so viele. Bau deine stärksten Türme aus."
   },
-  "aura_reparatur": {
-   "titel": "Flick-Aura",
-   "icon": "aura",
-   "text": "Der Flickballon klebt Pflaster auf alle in seiner Nähe. Hol ihn zuerst runter!"
+  "schwarz": {
+   "titel": "Schwarzer Ballon",
+   "icon": "immun",
+   "text": "Explosionen machen ihm nichts aus. Nimm Pfeile, Energie oder Eis.",
+   "art": "explosion"
   },
-  "aura_schild": {
-   "titel": "Schirm-Aura",
-   "icon": "aura",
-   "text": "Der Schirmballon spannt Schirmkuppeln über seine Nachbarn. Schnelle Treffer knacken sie."
+  "weiss": {
+   "titel": "Weißer Ballon",
+   "icon": "immun",
+   "text": "Kälte macht ihm nichts aus. Nimm Pfeile, Explosionen oder Energie.",
+   "art": "frost"
   },
-  "aura_tarnung": {
-   "titel": "Nebel-Aura",
-   "icon": "aura",
-   "text": "Der Nebelballon tarnt alle um sich herum mit Nebel. Mit Erkennung siehst du sie trotzdem."
+  "lila": {
+   "titel": "Lila Ballon",
+   "icon": "immun",
+   "text": "Energie, Plasma und Feuer prallen ab. Nimm Pfeile oder Explosionen.",
+   "art": "energie"
   },
-  "aura_magnet": {
-   "titel": "Köder-Blinklicht",
-   "icon": "aura",
-   "text": "Der Köderballon lockt Geschosse mit seinem Blinklicht an. Flächenschaden und Strahlen helfen."
+  "zebra": {
+   "titel": "Zebra-Ballon",
+   "icon": "immun",
+   "text": "Er hat den Schutz von Schwarz und Weiß: Explosionen und Kälte prallen ab.",
+   "art": "explosion"
   },
-  "waechter": {
-   "titel": "Ein Wächter-Zeppelin!",
-   "icon": "waechter",
-   "text": "Ein Wächter-Zeppelin! Der hält mehr aus. Alle Türme ran! Tipp ihn an, dann siehst du seine Tricks."
+  "blei": {
+   "titel": "Blei-Ballon",
+   "icon": "immun",
+   "text": "Pfeile, Kälte und Energie prallen ab. Explosionen, Feuer und Plasma knacken ihn.",
+   "art": "stich"
+  },
+  "keramik": {
+   "titel": "Keramik-Ballon",
+   "icon": "herz",
+   "text": "Seine Tonhülle hält zehn Treffer aus. Türme mit viel Schaden je Treffer sind hier richtig."
+  },
+  "gold": {
+   "titel": "Goldener Ballon",
+   "icon": "stern",
+   "text": "Jeder Treffer nimmt ihm nur 1 Leben, dann flitzt er davon. Halte ihn fest! Er bringt Affengeld."
+  },
+  "luftschiff": {
+   "titel": "Ein Luftschiff!",
+   "icon": "luftschiff",
+   "text": "Luftschiffe halten sehr viel aus und haben Ballons an Bord. Tipp es an, dann siehst du seine Leben."
+  },
+  "ddt": {
+   "titel": "DDT",
+   "icon": "immun",
+   "text": "Schnell, getarnt und geschützt gegen Pfeile, Kälte, Energie und Explosionen. Feuer und Plasma helfen.",
+   "art": "stich"
   },
   "boss": {
-   "titel": "Ein Luftschiff!",
+   "titel": "Boss-Kampf",
    "icon": "boss",
-   "text": "Luftschiffe haben vier Phasen und wechseln dabei ihre Taktik. Heb dir Fähigkeiten für sie auf!"
+   "text": "Die Totenköpfe am Balken zeigen, wann der Boss einen Trick macht. Besieg ihn, bevor die Zeit um ist!"
+  },
+  "nagelhaufen": {
+   "titel": "Nägel auf dem Weg",
+   "icon": "land",
+   "text": "Nägel liegen auf dem Weg und warten auf Ballons. Am besten liegen sie kurz vor dem Herzbaum."
   },
   "wasserplatz": {
    "titel": "Wasserplätze",
@@ -397,11 +423,6 @@
    "titel": "Hindernisse",
    "icon": "hindernis",
    "text": "Tipp ein Hindernis an. Für ein paar Bananen räumst du es weg und bekommst einen guten Bauplatz."
-  },
-  "spezialrunde": {
-   "titel": "Spezialrunde",
-   "icon": "stern",
-   "text": "Jede fünfte Runde kommt eine Familie Ballons besonders zahlreich. Die Vorschau zeigt welche."
   },
   "koopStart": {
    "titel": "Zusammen spielen",
@@ -451,7 +472,7 @@
   "karte_leuchtturm": {
    "titel": "Leuchtturm",
    "icon": "lampe",
-   "text": "Wenn der Leuchtturm strahlt, werden getarnte Ballons sichtbar."
+   "text": "Wenn der Leuchtturm strahlt, werden getarnte Ballons (Camo) sichtbar."
   },
   "karte_laternen": {
    "titel": "Laternen",
@@ -486,7 +507,7 @@
   "karte_seilbahn": {
    "titel": "Seilbahn",
    "icon": "seil",
-   "text": "Auf der Seilbahn schweben Ballons in Gondeln. Nur Türme, die in die Luft treffen, erreichen sie."
+   "text": "Auf der Seilbahn schweben Ballons in Gondeln. Nägel auf dem Weg erreichen sie dort nicht."
   },
   "karte_weiche": {
    "titel": "Weichen",
@@ -502,54 +523,6 @@
    "titel": "Kristallplatten",
    "icon": "kristall",
    "text": "Kristallplatten verstärken Türme, die darauf stehen. Gute Plätze!"
-  },
-  "immun_stich": {
-   "titel": "Immun gegen Stich",
-   "icon": "immun",
-   "text": "Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.",
-   "art": "stich"
-  },
-  "immun_wucht": {
-   "titel": "Immun gegen Wucht",
-   "icon": "immun",
-   "text": "Polsterballon: Wucht federt im Polster ab. Stich, Energie und Hitze kommen durch.",
-   "art": "wucht"
-  },
-  "immun_energie": {
-   "titel": "Immun gegen Energie",
-   "icon": "immun",
-   "text": "Gummiballon: immun gegen Energie. Probier Stich oder Hitze!",
-   "art": "energie"
-  },
-  "immun_hitze": {
-   "titel": "Immun gegen Hitze",
-   "icon": "immun",
-   "text": "Kachelballon: Hitze prallt an den Kacheln ab. Frost, Stich und Wucht kommen durch.",
-   "art": "hitze"
-  },
-  "immun_frost": {
-   "titel": "Immun gegen Frost",
-   "icon": "immun",
-   "text": "Glühballon: Sein Glühdraht taut jeden Frost weg. Stich und Blitze wirken.",
-   "art": "frost"
-  },
-  "immun_saeure": {
-   "titel": "Immun gegen Säure",
-   "icon": "immun",
-   "text": "Glasurballon: Säure perlt an der Glasur ab. Pfeile und Wucht helfen.",
-   "art": "saeure"
-  },
-  "immun_explosion": {
-   "titel": "Immun gegen Explosion",
-   "icon": "immun",
-   "text": "Schlackeballon: Explosionen verpuffen an der Schlacke. Laser, Flammen und Säure kommen durch.",
-   "art": "explosion"
-  },
-  "immun_natur": {
-   "titel": "Immun gegen Natur",
-   "icon": "immun",
-   "text": "Flechtballon: Ranken rutschen am Geflecht ab. Alle anderen Schadensarten wirken.",
-   "art": "natur"
   },
   "plantage": {
    "titel": "Deine erste Plantage",
@@ -727,24 +700,21 @@
   "adoptAndere": "{name} hat einen herrenlosen Turm übernommen.",
   "rundeGeschafft": "Runde geschafft!",
   "runde": "Runde {n}",
-  "bossKommt": "Boss im Anmarsch!",
-  "waechterKommt": "Ein Wächter kommt!",
-  "spezialrunde": "Spezialrunde",
+  "bossKommt": "{name} kommt!",
   "bossBesiegt": "Geschafft!",
   "bossBesiegtSub": "{name} ist hinüber.",
-  "phase": "Phase {n}",
   "immun": "Immun!",
-  "abgelenkt": "Abgelenkt",
-  "panzerWechsel": "Panzer wechselt!",
-  "kokon": "Kokon!",
   "rostfrass": "Lochfraß!",
   "betaeubt": "Betäubt!",
   "geschuetzt": "Geschützt",
-  "warnungNetz": "Netz!",
-  "warnungZuendung": "Zündung!",
-  "warnungSperre": "Sperre!",
-  "kernschmelzeDroht": "Kernschmelze droht",
-  "bankBereit": "Bank voll: {n} Bananen zum Abheben"
+  "bankBereit": "Bank voll: {n} Bananen zum Abheben",
+  "luftschiffKommt": "{name} im Anflug!",
+  "totenkopf": "Totenkopf {n} von {max}",
+  "schildWeg": "Schild kaputt!",
+  "feuerball": "Feuerball!",
+  "affengeld": "+{n} Affengeld",
+  "ueberhitzt": "Überhitzt!",
+  "bossStufe": "Stufe {n} von {max}"
  },
  "tooltips": {
   "leben": "Leben des Herzbaums",
@@ -777,7 +747,7 @@
   "karteninfo": "Karteninfo",
   "losGast": "Dem Host zeigen, dass du bereit bist (Leertaste)",
   "lebenDetail": "Leben des Herzbaums: {n} von höchstens {max}",
-  "immunGegen": "Immun gegen {art}",
+  "immunGegen": "{art} prallt ab",
   "zielModus": "Ziel: {name} (Tab). {text}",
   "kredit": "Kredit: noch {n} Bananen. Die Hälfte jeder Einnahme geht an die Bank."
  },
@@ -827,8 +797,8 @@
    "zweitArt": "Zusatzart",
    "zoneArt": "Zonenart",
    "erkennung": "Erkennung",
-   "trifftLuft": "Trifft Flieger",
-   "typ": "Angriff"
+   "typ": "Angriff",
+   "trifftLuft": "Trifft Gondeln"
   },
   "status": {
    "langsam": "Bremsen",
@@ -846,10 +816,8 @@
    "rueckwaerts": "Rückwärtsgang",
    "schock": "Laserschock",
    "enthuellen": "Enttarnen",
-   "aurasperre": "Aurensperre",
-   "sprungsperre": "Sprungsperre",
    "spore": "Sporen",
-   "reinigen": "Verstärkung entfernen",
+   "reinigen": "Zusätze entfernen",
    "vergolden": "Vergolden"
   },
   "param": {
@@ -866,13 +834,13 @@
    "max": "Höchststapel",
    "stapel": "Stapel",
    "zerfall": "Zerfall",
-   "zerfallBoss": "Zerfall bei Bossen",
-   "bossVoll": "volle Wirkung auf Bosse",
-   "bossMax": "Höchstwert bei Bossen",
-   "bossFaktor": "Faktor bei Bossen",
-   "bossDauer": "Dauer bei Bossen",
-   "fliegerStaerke": "Stärke bei Fliegern",
-   "fliegerDauer": "Dauer bei Fliegern",
+   "zerfallBoss": "Zerfall bei Luftschiffen",
+   "bossVoll": "volle Wirkung auf Luftschiffe",
+   "bossMax": "Höchstwert bei Luftschiffen",
+   "bossFaktor": "Faktor bei Luftschiffen",
+   "bossDauer": "Dauer bei Luftschiffen",
+   "fliegerStaerke": "Stärke in Gondeln",
+   "fliegerDauer": "Dauer in Gondeln",
    "ansteckend": "Ansteckung",
    "weite": "Weite",
    "sperre": "Sperre",
@@ -884,7 +852,7 @@
    "bruchNach": "Bruch nach",
    "rueckwaerts": "Rückwärts",
    "schock": "Schock",
-   "rueckwaertsBoss": "Rückwärts bei Bossen",
+   "rueckwaertsBoss": "Rückwärts bei Luftschiffen",
    "fernsteuerung": "Fernsteuerung",
    "fernRadius": "Fernradius",
    "art": "Art",
@@ -928,10 +896,9 @@
    "naegel": "Nägel",
    "wahl": "Ort wählbar",
    "weit": "ganze Karte",
-   "boss": "gegen Bosse",
-   "waechter": "gegen Wächter",
+   "boss": "gegen Luftschiffe",
    "neben": "Schaden ringsum",
-   "zweitwaffe_boss": "Raketen gegen Zeppeline",
+   "zweitwaffe_boss": "Raketen gegen Luftschiffe",
    "haufen_haltbar": "Nägel halten",
    "haufen_runden": "Weitere Runden",
    "haufen_wahl": "Ort wählbar",
@@ -943,16 +910,15 @@
    "alles": "auch Geschützte",
    "breite": "Breite",
    "takt": "Takt",
-   "nurBoss": "nur Zeppeline",
+   "nurBoss": "nur Luftschiffe",
    "nachStaerke": "danach langsamer",
    "nachDauer": "danach für",
-   "tarnung": "Tarnung",
-   "nachwuchs": "Nachwachsen",
-   "polster": "Polster",
-   "schutz": "Schutz",
+   "tarnung": "Camo",
+   "nachwuchs": "Regrow",
+   "schutz": "Immunität",
    "plus": "Zusatzschaden",
    "erneut": "sofort wieder",
-   "ohneBoss": "ohne Zeppeline",
+   "ohneBoss": "ohne Luftschiffe",
    "unbeklebt": "erst Unbeklebte",
    "tief": "durch alle Schichten",
    "fern": "bei weiten Zielen",
@@ -997,12 +963,12 @@
    "ladung": "Ladung",
    "spruenge": "Blitzsprünge",
    "betaeubt": "lähmt für",
-   "bossBetaeubt": "lähmt Zeppeline für",
+   "bossBetaeubt": "lähmt Luftschiffe für",
    "wucht": "Schlagkraft",
    "jeder": "jeder n-te Schuss",
    "sprungweite": "Sprungweite",
    "frost": "friert ein für",
-   "bossFrost": "friert Zeppeline ein für",
+   "bossFrost": "friert Luftschiffe ein für",
    "knall": "Splitterschaden",
    "berst": "Radius beim Zerbersten",
    "berstSchaden": "Schaden beim Zerbersten",
@@ -1026,13 +992,12 @@
    "bremse": "bremst um",
    "zug": "zieht zurück",
    "zuendet": "Brand und Säure",
-   "zeppeline": "auch Zeppeline",
    "lagetempo_leben": "Tempo je verlorenem Leben",
    "lagetempo_zorn": "Tempo beim Kämpfen",
    "trank_rate": "Trank: Tempo",
    "trank_reichweite": "Trank: Reichweite",
    "trank_schaden": "Trank: Schaden",
-   "trank_boss": "Trank: Schaden an Zeppelinen",
+   "trank_boss": "Trank: Schaden an Luftschiffen",
    "trank_schuesse": "Trank: Schüsse",
    "trank_dauer": "Trank: Dauer",
    "trank_intervall": "Trank: neuer Trank alle",
@@ -1051,7 +1016,6 @@
    "mehr": "je weiterem Dorf",
    "typen": "Kanonen",
    "fasst": "fasst",
-   "zeppelin": "auch Zeppeline",
    "nr": "Tier",
    "lauf": "Tempo",
    "halten": "hält fest",
@@ -1060,7 +1024,7 @@
    "stampfen": "Stampfen",
    "platz": "Platz",
    "sog": "bremst um",
-   "metall": "auch Panzer",
+   "metall": "auch Blei",
    "reinigt": "putzt blank",
    "wirft": "wirft zurück",
    "je": "je rotem Ballon",
@@ -1089,15 +1053,15 @@
    "falle_geld": "Bananen je voller Falle",
    "falle_radius": "Größe der Falle",
    "falle_intervall": "Neue Falle nach",
-   "falle_zeppelin": "Auch Zeppeline",
+   "falle_luftschiff": "Auch Luftschiffe",
    "tierA_schaden": "Schaden je Biss",
    "tierA_anzahl": "Beute auf einmal",
    "tierA_intervall": "Jagt alle",
    "tierA_flaeche": "Fläche",
    "tierA_lauf": "Tempo",
    "tierA_alles": "Auch Geschützte",
-   "tierA_zeppelin": "Auch Zeppeline",
-   "tierA_boss": "Gegen Bosse",
+   "tierA_luftschiff": "Auch Luftschiffe",
+   "tierA_boss": "Gegen Luftschiffe",
    "tierA_halten": "Hält fest",
    "tierA_zieht": "Zieht zurück",
    "tierA_nachbiss": "Schaden beim Festhalten",
@@ -1108,8 +1072,8 @@
    "tierB_flaeche": "Fläche",
    "tierB_lauf": "Tempo",
    "tierB_alles": "Auch Geschützte",
-   "tierB_zeppelin": "Auch Zeppeline",
-   "tierB_boss": "Gegen Bosse",
+   "tierB_luftschiff": "Auch Luftschiffe",
+   "tierB_boss": "Gegen Luftschiffe",
    "tierB_halten": "Hält fest",
    "tierB_zieht": "Zieht zurück",
    "tierB_nachbiss": "Schaden beim Festhalten",
@@ -1120,8 +1084,8 @@
    "tierC_flaeche": "Fläche",
    "tierC_lauf": "Tempo",
    "tierC_alles": "Auch Geschützte",
-   "tierC_zeppelin": "Auch Zeppeline",
-   "tierC_boss": "Gegen Bosse",
+   "tierC_luftschiff": "Auch Luftschiffe",
+   "tierC_boss": "Gegen Luftschiffe",
    "tierC_halten": "Hält fest",
    "tierC_zieht": "Zieht zurück",
    "tierC_nachbiss": "Schaden beim Festhalten",
@@ -1132,11 +1096,11 @@
    "sauger_sog": "Bremst um",
    "sauger_takt": "Nächster Ballon nach",
    "sauger_halten": "Hält fest",
-   "sauger_metall": "Auch Panzer",
+   "sauger_metall": "Auch Blei",
    "sauger_reinigt": "Putzt blank",
-   "warp_schaden": "Schaden an Zeppelinen",
-   "warp_anzahl": "Zeppeline zugleich",
-   "warp_bis": "Größe der Zeppeline",
+   "warp_schaden": "Schaden an Luftschiffen",
+   "warp_anzahl": "Luftschiffe zugleich",
+   "warp_bis": "Größe der Luftschiffe",
    "fernzug_schaden": "Fetzen aus der Ferne",
    "schrott_wert": "Bananen je Schrott",
    "schrott_hoechstens": "Schrott höchstens",
@@ -1145,7 +1109,10 @@
    "faehrt_weit": "Ganzer Weg",
    "faehrt_lauf": "Fahrtempo",
    "saege_schaden": "Schaden der Säge",
-   "saege_radius": "Größe der Säge"
+   "saege_radius": "Größe der Säge",
+   "luftschiff": "auch Luftschiffe",
+   "luftschiffe": "auch Luftschiffe",
+   "verstaerkt": "Fortified"
   },
   "spezial": {
    "volltreffer": "Volltreffer",
@@ -1200,12 +1167,12 @@
    "deck": "Deck auf dem Wasser",
    "wegzone": "Feuerwand",
    "armee": "Geisterarmee",
-   "saboteur": "Sabotierte Zeppeline",
+   "saboteur": "Sabotierte Luftschiffe",
    "kraehenfuesse": "Krähenfüße",
    "klebebombe": "Haftbombe",
    "trank": "Trank für Affen",
    "trankdauer": "Tränke halten länger",
-   "instabil": "Explosion verätzter Zeppeline",
+   "instabil": "Explosion verätzter Luftschiffe",
    "goldtrank": "Goldtrank",
    "schrumpfen": "Schrumpftrank",
    "ranke": "Ranken",
@@ -1247,7 +1214,6 @@
    "schaden": "Schaden für Nachbarn",
    "schadenPct": "Schaden für Nachbarn",
    "erkennung": "Erkennung für Nachbarn",
-   "ignoriertAblenker": "Köder-Schutz für Nachbarn",
    "siehtMarkierte": "Sieht Markierte",
    "markBonus": "Bonus auf Markierte",
    "jederN": "Starker Schuss für Nachbarn",
@@ -1285,30 +1251,26 @@
    "keinNachwuchs": "Nachwachsen gestoppt"
   },
   "bonus": {
-   "flieger": "gegen Flieger",
-   "boss": "gegen Bosse",
+   "boss": "gegen Luftschiffe",
    "huelle3": "gegen dicke Schichten",
-   "gedaempft": "gegen Gepolsterte",
    "gefroren": "gegen Eingefrorene",
    "verwurzelt": "gegen Verwurzelte",
    "markiert": "gegen Markierte",
-   "aura": "gegen Aura-Ballons",
    "klebrig": "gegen Klebrige",
    "betaeubt": "gegen Betäubte",
-   "getarnt": "gegen Getarnte"
+   "getarnt": "gegen Camo",
+   "verstaerkt": "gegen Fortified"
   },
   "flag": {
    "erkennung": "Erkennung",
-   "trifftLuft": "Trifft Flieger",
+   "trifftLuft": "Trifft Gondeln",
    "nurBoden": "Nur Boden",
-   "ignoriertDaempfung": "Ignoriert Polsterung",
-   "ignoriertAblenker": "Ignoriert Köder",
    "ignoriertSchild": "Ignoriert Schilde",
    "ignoriertResistenz": "Ignoriert Resistenz",
    "manuell": "Fester Zielpunkt",
    "auto": "Zielt auch selbst",
    "rueckkehr": "Rückkehr",
-   "zoneLuft": "Zone trifft Flieger"
+   "zoneLuft": "Zone trifft Gondeln"
   }
  },
  "begriffe": {
@@ -1317,15 +1279,11 @@
   "ballons": "Ballons",
   "schicht": "Schicht",
   "schichten": "Schichten",
-  "schichtHp": "Schicht-HP",
+  "schichtHp": "Leben je Schicht",
   "schichtenGeplatzt": "Schichten geplatzt",
   "geplatzteSchichten": "Geplatzte Schichten",
   "landung": "Landung",
   "landungen": "Landungen",
-  "waechter": "Wächter",
-  "waechterZeppelin": "Wächter-Zeppelin",
-  "waechterZeppeline": "Wächter-Zeppeline",
-  "zeppeline": "Zeppeline",
   "boss": "Boss",
   "luftschiff": "Luftschiff",
   "luftschiffe": "Luftschiffe",
@@ -1340,7 +1298,7 @@
   "status": {
    "langsam": {
     "name": "Verlangsamt",
-    "text": "Das Tempo sinkt. Es gilt der stärkste Wert, höchstens −80 %. Luftschiffe spüren nur die halbe Wirkung."
+    "text": "Das Tempo sinkt. Es gilt der stärkste Wert, höchstens −80 %. Luftschiffe spüren nur die halbe Wirkung, das BAD gar keine."
    },
    "frost": {
     "name": "Eingefroren",
@@ -1352,7 +1310,7 @@
    },
    "saeure": {
     "name": "Verätzt",
-    "text": "Je Stapel +10 % Schaden, bis zu 3 Stapel. Bei 3 Stapeln kommt Lochfraß: Immunitäten gegen Stich, Wucht, Explosion und Energie fallen 4 s weg."
+    "text": "Je Stapel +10 % Schaden, bis zu 3 Stapel. Bei 3 Stapeln kommt Lochfraß: Schutz gegen Stich, Wucht, Explosion und Energie fällt 4 s weg."
    },
    "wurzel": {
     "name": "Verwurzelt",
@@ -1360,7 +1318,7 @@
    },
    "hack": {
     "name": "Gehackt",
-    "text": "Das Sensorauge ist gehackt: Tarnung und alle Immunitäten sind aufgehoben, solange der Hack wirkt."
+    "text": "Der Ballon ist gehackt: Tarnung und jeder Schutz sind aufgehoben, solange der Hack wirkt."
    },
    "mark": {
     "name": "Markiert",
@@ -1396,23 +1354,15 @@
    },
    "enthuellen": {
     "name": "Enthüllt",
-    "text": "Die Tarnung ist für kurze Zeit weg."
-   },
-   "aurasperre": {
-    "name": "Aura gestört",
-    "text": "Die Aura des Ballons wirkt kurz nicht."
-   },
-   "sprungsperre": {
-    "name": "Sprung gesperrt",
-    "text": "Die Sprung-Düse zündet eine Weile nicht."
+    "text": "Die Tarnung (Camo) ist für kurze Zeit weg."
    },
    "spore": {
     "name": "In Sporen",
-    "text": "Wer lange in der Sporenwolke steckt, verliert Immunitäten und wird angefressen."
+    "text": "Wer lange in der Sporenwolke steckt, verliert seinen Schutz und wird angefressen."
    },
    "reinigen": {
     "name": "Gereinigt",
-    "text": "Der Ballon verliert Tarnung, Nachwachsen oder Panzer, und seine Kinder auch."
+    "text": "Der Ballon verliert Camo, Regrow und Fortified, und seine Kinder auch."
    },
    "vergolden": {
     "name": "Vergoldet",
@@ -1424,50 +1374,19 @@
    "wucht": "Schläge und Wellen. Zerbricht Eis.",
    "energie": "Zauberkugeln, Laser, Plasma und Blitze.",
    "hitze": "Flammen und Feuerbälle. Setzt Ballons in Brand.",
-   "frost": "Kälte bremst und friert ein. Frost-Immune bleiben unbeeindruckt.",
+   "frost": "Kälte bremst und friert ein. An weißen, Zebra- und Blei-Ballons prallt sie ab.",
    "saeure": "Ätzt Schichten an und stapelt sich bis zum Lochfraß.",
    "explosion": "Bomben, Raketen und Mörser. Trifft eine ganze Fläche und zerbricht Eis.",
    "natur": "Ranken und die Kraft des Herzbaums."
   },
-  "faehigkeit": {
-   "abwurf": "Wirft alle {intervall} s {anzahl} × {name} ab.",
-   "hitzeAura": "Hitze-Aura ({radius} Zellen): Türme in der Nähe feuern nur mit {feuerrate} Rate.",
-   "tempo": "Wird {faktor}-mal so schnell.",
-   "netz": "Fängt alle {intervall} s die {anzahl} am weitesten ausgebauten Türme im Umkreis von {radius} Zellen für {dauer} s im Netz.",
-   "kokon": "Spinnt sich alle {intervall} s für {dauer} s in einen Kokon. Dann wirken nur {arten}.",
-   "tarnAura": "Tarnt Ballons im Umkreis von {radius} Zellen.",
-   "schwaeche": "{art}-Schaden wirkt {faktor}-fach.",
-   "schmelzspur": "Zieht eine Glutspur und schmilzt Pfützen, Leim und Nägel auf seinem Weg weg.",
-   "zuendung": "Betäubt alle {intervall} s den nächsten Turm im Umkreis von {radius} Zellen für {dauer} s.",
-   "kernschmelze": "Kernschmelze beim Platzen: Türme im Umkreis von {radius} Zellen sind {dauer} s betäubt.",
-   "rotation": "Wechselt alle {intervall} s seine Immunität ({arten}).",
-   "ruf": "Ruft alle {intervall} s {anzahl} Helfer: {namen}.",
-   "sperre": "Sperrt alle {intervall} s {anzahl} zufällige Türme für {dauer} s.",
-   "schildring": "Schildring: schluckt alle {intervall} s {treffer}.",
-   "schildringEiner": "den ersten Treffer",
-   "schildringMehr": "die nächsten {n} Treffer",
-   "getarnt": "Getarnt: nur Türme mit Erkennung können ihn anvisieren.",
-   "sprung": "Zündet alle {intervall} s die Sprung-Düse und hüpft {weite} Zellen weit, über Nägel und Pfützen hinweg.",
-   "reparaturAura": "Flickt Ballons im Umkreis von {radius} Zellen ({menge} {schichten} pro Sekunde).",
-   "schildAura": "Spannt eine Schirmkuppel auf ({radius} Zellen), die alle {erneuerung} s einen Treffer abfängt.",
-   "wechselImmunitaet": "Wechselt alle {intervall} s eine Immunität ({arten}).",
-   "reparatur": "Klebt alle {intervall} s Pflaster auf Ballons im Umkreis von {radius} Zellen: {menge} {schichten} zurück.",
-   "schild": "Schirmkuppel ({radius} Zellen): Der erste Treffer prallt ab, alle {erneuerung} s neu.",
-   "tarnung": "Tarnt Nachbarn im Umkreis von {radius} Zellen mit Nebel (wirkt {nachwirkung} s nach).",
-   "magnet": "Köder-Blinklicht ({radius} Zellen): lockt {anteil} der Geschosse auf sich.",
-   "faecher": "Seine Kinder schweben im Fächer auseinander.",
-   "kinderElite": "Seine Kinder sind Elite-Ballons."
-  },
   "tipps": {
-   "luftBasis": "Trifft Flieger von Anfang an.",
-   "luftAb": "Trifft Flieger ab „{upgrade}“ ({pfad} {stufe}).",
-   "luftNie": "Trifft keine Flieger: Stell ihm einen Turm mit Luftangriff zur Seite.",
-   "tarnBasis": "Sieht Getarnte von Anfang an.",
-   "tarnAb": "Sieht Getarnte ab „{upgrade}“ ({pfad} {stufe}).",
-   "tarnFlaeche": "Flächen ohne Zielwahl treffen auch Getarnte.",
-   "tarnNie": "Sieht keine Getarnten: Ein Affendorf mit Radar-Scanner in der Nähe hilft.",
+   "nurBoden": "Wartet auf dem Weg. Ballons in Gondeln erwischt er nicht.",
+   "tarnBasis": "Sieht Camo-Ballons von Anfang an.",
+   "tarnAb": "Sieht Camo-Ballons ab „{upgrade}“ ({pfad} {stufe}).",
+   "tarnFlaeche": "Flächen ohne Zielwahl treffen auch Camo-Ballons.",
+   "tarnNie": "Sieht keine Camo-Ballons: Ein Affendorf mit Radar-Scanner in der Nähe hilft.",
    "immunAn": "{art} prallt ab an: {namen}.",
-   "immunKein": "Gegen {art} ist kein gewöhnlicher Ballon immun.",
+   "immunKein": "An {art} prallt kein gewöhnlicher Ballon ab.",
    "aura": "Unterstützt Türme in seinem Kreis. Stell ihn mitten in deine Verteidigung."
   }
  },
@@ -1551,14 +1470,14 @@
    "geschichte2": "Grauwerk schickt ganze Ballonflotten, die am Herzbaum landen und seine Kraft ernten wollen. Baue Türme, rüste sie auf und lass die Ballons platzen."
   },
   "modi": {
-   "leicht": "Viel Startkapital, ein dickes Herzbaum-Polster und günstigere Türme. Ideal zum Kennenlernen.",
-   "mittel": "Die ausgewogene Werkstatt-Probe: normale Preise, mehr Runden, drei Luftschiffe.",
-   "schwer": "Teurere Türme, flinkere Ballons, nur 100 Leben und vier Luftschiffe bis Runde 80."
+   "leicht": "Viel Startkapital, ein gesunder Herzbaum und günstigere Türme. Ideal zum Kennenlernen.",
+   "mittel": "Die ausgewogene Werkstatt-Probe: normale Preise und 60 Runden bis zur BFB.",
+   "schwer": "Teurere Türme, flinkere Ballons, nur 100 Leben und am Ende eine ZOMG in Runde 80."
   },
   "koop": {
    "verursacher": "Bananen gehen an den Besitzer des Turms, der die Schicht platzen lässt.",
-   "mehrSpieler": "Mehr Spieler, mehr Ballons. Der Herzbaum gehört allen: Fällt er, verlieren alle.",
-   "lobbyNotiz": "Runde {von} bis {bis} · {leben} Leben · {start} Start-Bananen je Spieler. Mehr Spieler bringen mehr Ballons.",
+   "mehrSpieler": "Mehr Spieler, mehr Türme. Der Herzbaum gehört allen: Fällt er, verlieren alle.",
+   "lobbyNotiz": "Runde {von} bis {bis} · {leben} Leben · {start} Start-Bananen je Spieler.",
    "geteilt": "Bananen werden durch die Spielerzahl geteilt, der Rest geht an den Verursacher.",
    "eigene": "Jeder hat eigene Bananen. Tippe einen Mitspieler an, um ihm welche zu schicken.",
    "modusZeile": "{modus} · Runde {von} bis {bis} · {n} Bananen je Spieler",
@@ -1619,7 +1538,7 @@
    "raumVon": "{name} lädt dich ein"
   },
   "profil": {
-   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {waechter}/{waechterMax} Wächter-Zeppeline, {bosse}/{bosseMax} Luftschiffe",
+   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {luftschiffe}/{luftschiffeMax} Luftschiffe, {bosse}/{bosseMax} Bosse",
    "titel": "Profil",
    "xpText": "{xp} / {ziel} XP · noch {rest} bis {was}",
    "bisLevel": "Level {n}",
@@ -1743,11 +1662,9 @@
    "meister": "Meisterstufe {n}!",
    "tippKopf": "So klappt es besser",
    "tipps": {
-    "tarnung": "Getarnte Ballons sind durchgekommen. Erkennung liegt in Pfad {pfad}, Stufe {stufe}: {turm}.",
-    "tarnungBasis": "Getarnte Ballons sind durchgekommen. Diesen Turm stört Tarnung nicht: {turm}.",
-    "tarnungMehr": "Getarnte Ballons sind durchgekommen. Ein Turm mit Erkennung reicht nicht: Stell einen zweiten weiter vorn auf.",
-    "flieger": "Hochballons sind durchgekommen. Nägel und Pfützen treffen sie nicht. Das hier trifft Boden und Luft: {turm}.",
-    "fliegerMehr": "Hochballons sind durchgekommen. Bau die Türme aus, die auch Luft treffen, zum Beispiel: {turm}.",
+    "tarnung": "Camo-Ballons sind durchgekommen. Erkennung liegt in Pfad {pfad}, Stufe {stufe}: {turm}.",
+    "tarnungBasis": "Camo-Ballons sind durchgekommen. Diesen Turm stört Tarnung nicht: {turm}.",
+    "tarnungMehr": "Camo-Ballons sind durchgekommen. Ein Turm mit Erkennung reicht nicht: Stell einen zweiten weiter vorn auf.",
     "immun": "{ballon} ist immun gegen {art}. Dagegen hilft eine zweite Schadensart, zum Beispiel {zweite}: {turm}.",
     "boss": "{ballon} war zu stark. Stell deine besten Türme an eine Kurve, dort bleibt er länger in Reichweite.",
     "upgrades": "Du hast {tuerme} Türme gebaut, aber nur {upgrades} Upgrades gekauft. Ein Turm auf Stufe 3 schafft mehr als drei neue.",
@@ -1797,7 +1714,7 @@
     "tuerme": "Affen gebaut",
     "schichten": "Schichten geplatzt",
     "schaden": "Schaden gesamt",
-    "zeppeline": "Zeppeline geplatzt",
+    "luftschiffe": "Luftschiffe geplatzt",
     "verdient": "Bananen verdient",
     "ausgegeben": "Davon ausgegeben",
     "upgrades": "Upgrades gekauft",
@@ -1809,7 +1726,7 @@
     "dauer": "Langer Atem",
     "heil": "Nichts durchgelassen",
     "sparsam": "Kleine Truppe",
-    "zeppeline": "Zeppelinschreck",
+    "luftschiffe": "Luftschiffschreck",
     "faehigkeiten": "Auf Knopfdruck",
     "upgrades": "Voll ausgebaut",
     "ernte": "Volle Körbe",
@@ -1823,7 +1740,7 @@
     "dauer": "bis Runde {n}",
     "heil": "kein einziges Leben verloren",
     "sparsam": "nur {n} Affen gebraucht",
-    "zeppeline": "{n} Zeppeline geplatzt",
+    "luftschiffe": "{n} Luftschiffe geplatzt",
     "faehigkeiten": "{n} Fähigkeiten genutzt",
     "upgrades": "{n} Upgrades gekauft",
     "ernte": "{n} Bananen geerntet",
@@ -1851,42 +1768,18 @@
   },
   "werkbuch": {
    "reiterBallons": "Ballons",
-   "reiterZeppeline": "Zeppeline & Luftschiffe",
    "artBallon": "Ballon",
-   "artWaechter": "Wächter-Zeppelin {n}",
-   "artBoss": "Luftschiff {n}",
-   "bossGesperrt": "Hol dieses Luftschiff vom Himmel, um seinen Eintrag zu öffnen.",
    "ungesehen": "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht.",
-   "keinImmun": "Kein gewöhnlicher Ballon ist immun.",
-   "gueteklasse": "Güteklasse {n}",
-   "farbe": "Farbe {farbe}",
    "schichtenfolge": "Schichtenfolge",
    "schichtenfolgeHinweis": "Von außen nach innen. Platzt außen einer, schwebt der nächste weiter.",
-   "folgeSchritt": "{anzahl} × {name}, Schicht-HP {hp}",
-   "innenLeer": "Innen ist nichts mehr.",
+   "folgeSchritt": "{anzahl} × {name}, {hp} Leben",
    "tempo": "Tempo",
    "tempoWert": "{v} Zellen/s",
-   "bewegung": "Bewegung",
-   "boden": "Boden-Ballon",
-   "luft": "Hochballon",
-   "bodenText": "Er bleibt dicht am Weg. Nägel und Pfützen erwischen ihn.",
-   "luftText": "Er schwebt hoch über dem Weg. Nägel und Pfützen erwischen ihn nicht, nur Türme mit Luftangriff.",
-   "immun": "Immun",
+   "immun": "Schutz gegen",
    "immunNichts": "gegen nichts",
-   "halberSchaden": "Halber Schaden",
    "ersteRunde": "Erste Runde",
-   "rundeModi": "Runde {r} ({modi})",
-   "alleModi": "alle Modi",
    "konterTipp": "Konter-Tipp",
    "platztIn": "Platzt in",
-   "eigenschaften": "Eigenschaften",
-   "aura": "Aura",
-   "phasen": "Vier Phasen",
-   "phaseVoll": "volle Schicht",
-   "phaseUnter": "unter {p} %",
-   "phaseImmun": "Immun: {arten}.",
-   "phaseOhneImmun": "Keine feste Immunität.",
-   "phaseHalb": "Halber Schaden durch {arten}.",
    "warnung": "Ranka warnt",
    "titel": "Werkbuch",
    "entdeckt": "{n} / {max} entdeckt",
@@ -1899,10 +1792,7 @@
    "geschosse": "Geschosse",
    "flaeche": "Fläche",
    "spruenge": "Sprünge",
-   "flieger": "Flieger",
-   "trifft": "trifft",
-   "trifftNicht": "trifft nicht",
-   "getarnte": "Getarnte",
+   "getarnte": "Camo",
    "sieht": "sieht",
    "siehtNicht": "sieht nicht",
    "platz": "Platz",
@@ -1927,22 +1817,55 @@
    "regelZu": "bleibt zu",
    "vonAnfang": "von Anfang an",
    "abLevel": "ab Level {n}",
-   "neu": "NEU"
+   "neu": "NEU",
+   "reiterLuftschiffe": "Luftschiffe",
+   "reiterBosse": "Bosse",
+   "artLuftschiff": "Luftschiff",
+   "artSonder": "Besonderer Ballon",
+   "artBoss": "Boss",
+   "bossGesperrt": "Noch nicht begegnet. Wähle ihn im Boss-Kampf, dann öffnet sich sein Eintrag.",
+   "keinImmun": "An dieser Art prallt kein gewöhnlicher Ballon ab.",
+   "leben": "Leben",
+   "lebenFort": "{n} (Fortified {f})",
+   "zusaetze": "Zusätze",
+   "keineZusaetze": "Ihn gibt es nur ohne Zusätze.",
+   "superTitel": "Ab Runde 81",
+   "superText": "Dann hat er 60 Leben, und in jedem Ballon steckt nur noch einer.",
+   "staerker": "Ab Runde 81 halten Luftschiffe in jeder Runde mehr aus.",
+   "faehigkeiten": "Das kann er",
+   "stufen": "Fünf Stufen",
+   "stufeNormal": "Normal",
+   "stufeElite": "Elite",
+   "koepfe": "Totenköpfe",
+   "stufe": "Stufe",
+   "rundeAlternativ": "{r} (alternativ {a})",
+   "koepfeWert": "{n} (Elite {e})",
+   "immerCamo": "immer getarnt",
+   "wirkkreis": "Wirkkreis",
+   "runde": "Runde"
   },
   "gegnerTipp": {
-   "fliegt": "Fliegt hoch: nur Türme mit Luftangriff treffen",
-   "getarnt": "Getarnt: nur mit Erkennung anvisierbar",
-   "selbstflickend": "Selbstflickend: klebt alle 4 s ein Pflaster auf die Schicht",
-   "gepolstert": "Gepolstert: jeder Treffer macht 1 Schaden weniger",
-   "elite": "Elite: dickere Schichten, etwas schneller",
-   "schildring": "Schildring: schluckt den nächsten Treffer",
-   "aura": "Aura: hilft Ballons in der Nähe",
-   "platztIn": "Platzt in",
+   "camo": "Camo: nur Türme mit Erkennung können ihn anvisieren",
+   "regrow": "Regrow: bekommt alle 3 s eine Schicht zurück",
+   "fortified": "Fortified: doppelte Leben",
+   "fortifiedBlei": "Fortified: viermal so viele Leben",
+   "zombie": "Zombie: aus einem Grabstein, bringt keine Bananen",
+   "platztIn": "An Bord",
+   "platztInBallon": "Darin steckt",
    "nichtsMehr": "nichts mehr",
-   "zeppelin": "Zeppelin",
    "luftschiff": "Luftschiff",
+   "boss": "Boss",
+   "sonder": "Besonderer Ballon",
    "schichtenleiter": "Schichten von außen nach innen",
-   "leiterSchritt": "{name}: Schicht-HP {hp}"
+   "leiterSchritt": "{name}: {hp} Leben",
+   "unverwundbar": "Gerade unverwundbar",
+   "klasse": "Geschützt gegen {gruppe}",
+   "superKeramik": "Super-Keramik: 60 Leben, darin nur noch ein Ballon",
+   "leben": "Leben",
+   "schild": "Schild",
+   "panzer": "Panzer",
+   "prallt": "{arten} prallt ab.",
+   "probier": "Nimm {arten}!"
   },
   "katalog": {
    "titel": "Ballon-Katalog",
@@ -2050,15 +1973,10 @@
    "naechsteKurz": "{n} Ballons",
    "noch": "Noch {n}",
    "nochAria": "Noch {n} Ballons in dieser Runde",
-   "waechter": "Wächter-Runde",
    "boss": "Boss-Runde",
-   "flieger": "Flieger dabei",
-   "getarnt": "Getarnte dabei: Erkennung nötig",
-   "immun": "Immun gegen {arten}",
-   "bossZeile": "Boss: {name}",
-   "waechterZeile": "Wächter: {name}",
-   "modifikatoren": "Mit dabei: {arten}",
-   "spezial": "Spezialrunde: {art}",
+   "getarnt": "Camo dabei: Erkennung nötig",
+   "immun": "Es prallt ab: {arten}",
+   "bossZeile": "Boss: {name}, Stufe {n}",
    "los": "Los!",
    "bereit": "Bereit?",
    "bereitJa": "Bereit",
@@ -2077,23 +1995,19 @@
    "abbrechen": "Abbrechen",
    "zuWenig": "Zu wenig Bananen",
    "fehlen": "Noch {n} Bananen fehlen.",
-   "neuerBallon": "Neuer Ballon: {name}",
+   "neuerBallon": "Neu: {name}",
    "turmXpReicht": "{name} hat genug XP für eine neue Stufe.",
-   "neuerBallonImmun": "Neuer Ballon: {name} (immun gegen {arten})",
-   "waechterIn": "Wächter in {n} Runden",
-   "waechterNaechste": "Wächter in der nächsten Runde",
+   "neuerBallonImmun": "Neu: {name}. {arten} prallt ab.",
    "gespeichert": "Spielstand gespeichert",
    "rundeGeschafft": "Runde {n} geschafft",
    "reichweite": "Reichweite",
-   "trifftFlieger": "Trifft Flieger",
-   "trifftKeineFlieger": "Trifft keine Flieger",
-   "siehtGetarnte": "Sieht Getarnte",
-   "siehtKeineGetarnten": "Sieht keine Getarnten",
+   "siehtGetarnte": "Sieht Camo",
+   "siehtKeineGetarnten": "Sieht kein Camo",
    "nurLand": "Nur an Land",
    "nurWasser": "Nur auf Wasser",
    "landUndWasser": "An Land und auf Wasser",
    "proSekunde": "{n}/s",
-   "trifftGetarnte": "Trifft auch Getarnte",
+   "trifftGetarnte": "Trifft auch Camo",
    "heldKommt": "{name} kann jetzt „{was}“ einsetzen.",
    "heldSteht": "{name} steht schon auf dem Feld",
    "zielpunkt": "{name}: Zielpunkt auf dem Feld wählen",
@@ -2109,12 +2023,33 @@
    "modusStart": "{modus}: {text}",
    "frei": {
     "titel": "Freies Spiel!",
-    "text": "Ab hier gibt es keine letzte Runde mehr. Mit jeder Runde fliegen die Ballons schneller und halten mehr aus. Wie weit kommst du?",
+    "text": "Ab hier gibt es keine letzte Runde mehr. Ab Runde 81 fliegen die Ballons schneller, Luftschiffe halten immer mehr aus. Wie weit kommst du?",
     "okay": "Okay"
    },
    "rekordNeu": "Neuer Rekord auf dieser Karte: Runde {n}!",
    "freiGeld": "+{n} Affengeld fürs Durchhalten",
-   "keinVerkauf": "Kein Verkauf"
+   "keinVerkauf": "Kein Verkauf",
+   "luftschiff": "Luftschiff-Runde",
+   "regrow": "Regrow dabei: wachsen nach",
+   "fortified": "Fortified dabei: doppelte Leben",
+   "luftschiffZeile": "Mit dabei: {name}",
+   "luftschiffIn": "{name} kommt in {n} Runden",
+   "luftschiffNaechste": "{name} kommt in der nächsten Runde",
+   "bossIn": "{name} kommt in {n} Runden",
+   "bossNaechste": "{name} kommt in der nächsten Runde",
+   "bossStufe": "Stufe {n}",
+   "bossElite": "Elite, Stufe {n}",
+   "bossFrist": "Noch {n} Runden",
+   "bossFristLetzte": "Letzte Runde!",
+   "bossFristAria": "Noch {n} Runden Zeit, den Boss zu besiegen",
+   "bossKoepfe": "Noch {n} Totenköpfe",
+   "bossSchild": "Schild",
+   "bossHitze": "Hitze",
+   "bossSicher": "Unverwundbar",
+   "bossOffen": "Doppelter Schaden!",
+   "bossKlasse": "Geschützt gegen {gruppe}",
+   "neuerZusatz": "Neu: {name}. {text}",
+   "mitZusatz": "{name} mit {zusatz}"
   },
   "opfer": {
    "einer": "Ein Turm im Kreis wird geopfert. Er verschwindet für immer.",
@@ -2169,11 +2104,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-freunde",
+   "stand": "2026-12-ballons",
    "titel": "Neu in dieser Version",
-   "p1": "Freunde! Tausche unter „Zusammen“ Codes aus, spielt gemeinsam oder löst die Koop-Tagesaufgabe.",
-   "p2": "Nach dem Sieg geht es im freien Spiel weiter. Deine beste Runde wird zum Rekord der Karte.",
-   "p3": "Das Spielfeld ist größer, die Leiste schmaler, und Sieg und Pause sehen ganz neu aus.",
+   "p1": "Alle Ballons sind neu: 17 Arten, dazu Camo, Regrow und Fortified. Jede Runde ist jetzt immer gleich.",
+   "p2": "Fünf Luftschiffe von MOAB bis BAD fliegen mit. Sie halten viel aus und haben Ballons an Bord.",
+   "p3": "Neu ist der Boss-Kampf: Such dir einen von sieben Bossen aus und besieg ihn fünfmal.",
    "los": "Los geht’s"
   },
   "karten": {
@@ -2219,7 +2154,14 @@
    "geldAria": "{n} Affengeld",
    "weiterFrei": "{modus} auf {karte}: gewonnen, dein freies Spiel steht in Runde {n}. Gespeichert am {datum}.",
    "rekord": "Rekord {n}",
-   "rekordAria": "Rekord im freien Spiel: Runde {n}"
+   "rekordAria": "Rekord im freien Spiel: Runde {n}",
+   "boss": "Boss-Kampf",
+   "bossStufen": "{n} von {max} Stufen",
+   "bossWahl": "Normal oder Elite",
+   "bossNormal": "Normal",
+   "bossElite": "Elite",
+   "bossRunde": "Runde {n}",
+   "bossText": "Wähle einen Boss. Er kommt in den Runden 40, 60, 80, 100 und 120 und wird jedes Mal stärker. Besieg ihn, bevor er zum nächsten Mal auftaucht!"
   },
   "pause": {
    "titel": "Pause",
@@ -2298,7 +2240,7 @@
    "menge": "Menge",
    "runde": "Runde",
    "leeren": "Feld leeren",
-   "mods": "Eigenschaften",
+   "mods": "Zusätze",
    "leer": "Hier erscheinen Ballons, die du schon einmal getroffen hast.",
    "laeuft": "Erst wenn das Feld leer ist, kannst du die Runde wählen.",
    "minus": "Weniger",

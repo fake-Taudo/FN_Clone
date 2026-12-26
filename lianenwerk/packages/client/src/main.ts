@@ -28,7 +28,7 @@ import { freundCode } from "@sim/net/freunde";
 import { normalizeCode } from "@sim/net/protocol";
 import { StartScreen } from "./screens/start";
 import { MapSelect } from "./screens/mapSelect";
-import { ModeSelect } from "./screens/modeSelect";
+import { ModeSelect, type ModusSeite } from "./screens/modeSelect";
 import { AffenScreen } from "./screens/affen";
 import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
@@ -198,7 +198,7 @@ function showMapSelect(): void {
   }, lastMap));
 }
 
-function showModeSelect(mapId: string, stufe: ModeDef["id"] | null = null): void {
+function showModeSelect(mapId: string, stufe: ModusSeite = null): void {
   lastMap = mapId;
   show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save, art) => play(mapId, mode, art.id, save), zurueck: showMapSelect, held: (st) => showHelden(() => showModeSelect(mapId, st)) }, stufe));
 }

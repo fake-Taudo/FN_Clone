@@ -8,7 +8,7 @@
   "level": 48,
   "beschreibung": "Die Ballonwerft von Grauwerk: Füllhallen, Gasleitungen, Ankermasten und rote Warnlichter. Hier startet die größte Flotte.",
   "rankaSatz": "Das Hauptwerk! Wird ein Boss wütend, heulen die Sirenen. Gemeinsam schaffen wir das!",
-  "besonderheit": "Förderbänder: markierte Abschnitte machen Ballons 30 % schneller oder langsamer. Ein Portalpaar wirft Ballons quer durch die Halle. Alarm: Bei jedem Boss-Phasenwechsel sind alle Ballons 6 s lang 10 % schneller.",
+  "besonderheit": "Förderbänder: markierte Abschnitte machen Ballons 30 % schneller oder langsamer. Ein Portalpaar wirft Ballons quer durch die Halle. Alarm im Boss-Kampf: Verliert der Boss einen Totenkopf, sind alle Ballons 6 s lang 10 % schneller.",
   "palette": {
     "boden": "#5E6678",
     "bodenDunkel": "#3B4152",

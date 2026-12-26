@@ -1,32 +1,34 @@
-// Werkbuch (11.4): Türme, Ballons, Wächter-Zeppeline und Luftschiffe, Statuseffekte, Schadensarten.
+// Werkbuch (11.4): Türme, Ballons, Luftschiffe, Bosse, Statuseffekte, Schadensarten.
 // Einträge öffnen sich erst nach Freischaltung bzw. Begegnung; Unbekanntes zeigt Silhouette und „???“.
 // Im Hauptmenü als eigener Bildschirm, in der Partie als Fenster über der Pause.
 import type { Content, UnitDef } from "@sim/content";
-import { hullHpOf } from "@sim/balance";
+import type { ModId } from "@sim/balance";
+import { BOSS_RUNDEN } from "@sim/waves";
 import { computeStats, type Levels } from "@sim/towerStats";
-import { type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
+import { type BossDef, type DamageType, type ModeDef, type StatusId, type TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
 import { profile } from "../store/app";
+import { BUCH, type BuchTeil } from "../store/profile";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { farmRechenText, farmRechnung, farmVerderbenText } from "../ui/farmInfo";
 import { Blase, blattband } from "../ui/komponenten";
 import { gruppenBild, gruppenKlasse, gruppenKlasseVon, nachGruppen, type Gruppe } from "../ui/gruppen";
-import { DMG_NAME } from "../ui/names";
+import { DMG_NAME, MOD_NAME } from "../ui/names";
 import { enemyIconUrl, towerIconUrl } from "../ui/sprites";
-import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, joinDe, layerChain, statusSources, towerTips, unitAbilities } from "../ui/lexicon";
+import { DMG_INFO, DMG_TYPES, STATUS_ICON, STATUS_IDS, STATUS_INFO, joinDe, layerChain, statusSources, towerTips } from "../ui/lexicon";
 import { ART_COLOR } from "../render/effects";
 import { chip, turmKopf, turmSeite } from "./turmseite";
 
-export type BookFocus = { kind: "turm" | "rostling"; id: string };
-type Tab = "tuerme" | "rostlinge" | "gegner" | "status" | "arten";
+export type BookFocus = { kind: "turm" | "ballon"; id: string };
+type Tab = "tuerme" | BuchTeil | "status" | "arten";
 
 interface Entry { id: string; name: string; known: boolean; img?: string; glyph?: string; color?: string; fresh?: boolean; badge?: string; gruppe?: Gruppe }
 
 const W = TEXTS.ui.werkbuch, BG = TEXTS.begriffe;
 
 const TABS: [Tab, string, string][] = [
-  ["tuerme", "Türme", "zahnrad"], ["rostlinge", W.reiterBallons, "ballon"], ["gegner", W.reiterZeppeline, "boss"],
+  ["tuerme", "Türme", "zahnrad"], ["ballons", W.reiterBallons, "ballon"], ["luftschiffe", W.reiterLuftschiffe, "luftschiff"], ["bosse", W.reiterBosse, "boss"],
   ["status", "Status", "spezial"], ["arten", "Schadensarten", "explosion"],
 ];
 
@@ -66,7 +68,7 @@ export class Werkbuch {
     this.blase = new Blase("wb-blase", this.el);
     this.detailEl.addEventListener("scroll", () => this.blase.zu(), { passive: true });
     if (opts.focus) {
-      this.tab = opts.focus.kind === "turm" ? "tuerme" : this.c.units.get(opts.focus.id)?.kind === "rostling" ? "rostlinge" : "gegner";
+      this.tab = opts.focus.kind === "turm" ? "tuerme" : BUCH.get(opts.focus.id) ?? "ballons";
       this.sel[this.tab] = opts.focus.id;
     }
     this.render();
@@ -83,13 +85,9 @@ export class Werkbuch {
             const known = profile.isUnlocked(d.id);
             return { id: d.id, name: d.name, known, gruppe: d.kategorie, img: towerIconUrl(d), fresh: known && profile.isNew(d.id), badge: known ? undefined : "Level " + profile.unlockLevel(d.id) };
           });
-      case "rostlinge":
-        return this.c.enemies.map((e) => ({ id: e.id, name: e.name, known: wb.rostlinge.includes(e.id), img: enemyIconUrl(this.c, e.id, 72) }));
-      case "gegner":
-        return [
-          ...this.c.guardians.map((g) => ({ id: g.id, name: g.name, known: wb.waechter.includes(g.id), img: enemyIconUrl(this.c, g.id, 72) })),
-          ...this.c.bosses.map((b) => ({ id: b.id, name: b.name, known: wb.bosse.includes(b.id), img: enemyIconUrl(this.c, b.id, 72) })),
-        ];
+      case "ballons": case "luftschiffe": case "bosse":
+        return [...this.c.enemies, ...this.c.bosses].filter((e) => BUCH.get(e.id) === tab)
+          .map((e) => ({ id: e.id, name: e.name, known: wb[tab].includes(e.id), img: enemyIconUrl(this.c, e.id, 72) }));
       case "status":
         return STATUS_IDS.filter((id) => this.sources.get(id)?.length).map((id) => ({ id, name: STATUS_INFO[id].name, known: this.statusKnown(id), glyph: STATUS_ICON[id][0], color: STATUS_ICON[id][1] }));
       case "arten":
@@ -159,7 +157,7 @@ export class Werkbuch {
     d.classList.toggle("wt", this.tab === "tuerme");
     const known = this.entries(this.tab).find((e) => e.id === id)?.known;
     if (this.tab === "tuerme") d.append(...this.towerDetail(this.c.tower.get(id)!, !!known));
-    else if (this.tab === "rostlinge" || this.tab === "gegner") d.append(...this.unitDetail(this.c.units.get(id)!, !!known));
+    else if (this.tab === "ballons" || this.tab === "luftschiffe" || this.tab === "bosse") d.append(...this.unitDetail(this.c.units.get(id)!, !!known));
     else if (this.tab === "status") d.append(...this.statusDetail(id as StatusId, !!known));
     else d.append(...this.artDetail(id as DamageType));
   }
@@ -220,33 +218,16 @@ export class Werkbuch {
     ];
   }
 
-  // ---------- Ballons, Wächter-Zeppeline, Luftschiffe ----------
+  // ---------- Ballons, Luftschiffe, Bosse ----------
 
-  /** Schicht-HP; bei Wächtern und Bossen zusätzlich die Werte der Kartenklassen mit eigenem Faktor. */
-  private hullText(u: UnitDef): string {
-    if (u.kind === "rostling") return fmtInt(u.huelleHp);
-    const extra = [...this.c.mapDifficulty.values()].filter((d) => d.bossHpFaktor !== 1).map((d) => `${d.name} ${fmtInt(hullHpOf(u, d))}`);
-    return fmtInt(u.huelleHp) + (extra.length ? ` (${extra.join(", ")})` : "");
-  }
-
-  /** Rohdaten eines Gegners (Beschreibung, Konter-Tipp, Farbe, Güteklasse). */
-  private unitData(u: UnitDef): { text: string; konter: string; farbe: string; klasse: number; warnung?: string } {
-    const d = u.kind === "rostling" ? this.c.enemy.get(u.id)! : u.kind === "waechter" ? this.c.guardians.find((g) => g.id === u.id)! : this.c.bosses.find((b) => b.id === u.id)!;
-    return { text: d.text, konter: d.konter, farbe: d.optik.farbe, klasse: d.klang?.klasse ?? 1, warnung: "warnung" in d ? d.warnung : undefined };
-  }
-
-  /** Erste Runde: bei Ballons aus den Daten, bei Zeppelinen und Luftschiffen je Modus aus der Wellen-Regel. */
-  private firstRound(u: UnitDef): string {
-    if (u.kind === "rostling") return String(this.c.enemy.get(u.id)!.abRunde);
-    const parts = firstRounds(this.c, u).map(({ runde, modi }) => fill(W.rundeModi, { r: runde, modi: modi.length === this.c.modes.length ? W.alleModi : joinDe(modi) }));
-    return parts.join(" · ") || "–";
-  }
+  private begegnet(id: string): boolean { const teil = BUCH.get(id); return !teil || profile.value.werkbuch[teil].includes(id); }
+  private zeige(id: string): void { const teil = BUCH.get(id); if (!teil) return; this.tab = teil; this.sel[teil] = id; this.render(); this.detailEl.scrollTop = 0; }
 
   /** Schichtenfolge als Kette von außen nach innen (erstes Kind je Stufe, Anzahl je Stufe). */
   private layerChain(u: UnitDef): HTMLElement {
     const row = h("ol", { class: "wb-chain", attrs: { "aria-label": W.schichtenfolge } });
     layerChain(this.c, u).forEach(({ unit: cur, anzahl }, n) => {
-      const seen = cur === u || cur.kind !== "rostling" || profile.value.werkbuch.rostlinge.includes(cur.id);
+      const seen = cur === u || this.begegnet(cur.id);
       const name = seen ? cur.name : "???";
       if (n > 0) row.append(h("li", { class: "wb-arrow", attrs: { "aria-hidden": "true" }, text: "→" }));
       const step = h("li", { class: "wb-link" + (n === 0 ? " now" : "") + (seen ? "" : " unknown"), title: fill(W.folgeSchritt, { anzahl, name, hp: fmtInt(cur.huelleHp) }) },
@@ -257,85 +238,86 @@ export class Werkbuch {
       );
       if (n > 0 && seen) {
         step.classList.add("go");
-        step.addEventListener("click", () => { this.tab = "rostlinge"; this.sel.rostlinge = cur.id; this.render(); });
+        step.addEventListener("click", () => this.zeige(cur.id));
       }
       row.append(step);
     });
     return row;
   }
 
-  /**
-   * Ballonkunde-Karte (Teil 2 Kapitel 9): Name, Güteklassenfarbe, Schichtenfolge, Schicht-HP, Tempo, Boden oder Luft
-   * (Ballast), Immunitäten mit Konter-Tipp, erste Runde, Beschreibung, Eigenschaften; bei Luftschiffen alle vier Phasen.
-   */
+  private werte(rows: [string, string, string, boolean?][]): HTMLElement {
+    return h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v, bad]) => h("span", { class: "wb-stat" + (bad ? " bad" : "") + (v.length > 18 ? " wide" : "") }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v }))));
+  }
+
+  /** Karte eines Ballons, Luftschiffs oder Bosses: Beschreibung, Schichten, Leben, Tempo, Schutz, Zusätze, bei Bossen Fähigkeiten und Stufen. */
   private unitDetail(u: UnitDef, known: boolean): HTMLElement[] {
-    const kindName = u.kind === "rostling" ? W.artBallon : fill(u.kind === "waechter" ? W.artWaechter : W.artBoss, { n: u.nummer });
+    const kindName = u.kind === "boss" ? W.artBoss : u.kind === "luftschiff" ? W.artLuftschiff : u.sonder ? W.artSonder : W.artBallon;
     if (!known) {
       return [
         head(h("img", { class: "wb-pic silhouette", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: "" } }), "???", kindName),
         h("p", { class: "wb-locked", html: icon("schloss") + `<span>${u.kind === "boss" ? W.bossGesperrt : W.ungesehen}</span>` }),
       ];
     }
-    const d = this.unitData(u);
-    const chip = h("span", { class: "wb-klasse", style: { "--kc": d.farbe } },
-      h("i", { attrs: { "aria-hidden": "true" } }),
-      u.kind === "rostling" ? fill(W.gueteklasse, { n: d.klasse }) : kindName);
+    if (u.boss) return this.bossDetail(u, u.boss, kindName);
+    const d = this.c.enemy.get(u.id)!;
     const out: HTMLElement[] = [
-      head(h("img", { class: "wb-pic", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: u.name } }), u.name, u.kind === "rostling" ? kindName : ""),
-      chip,
+      head(h("img", { class: "wb-pic", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: u.name } }), u.name, kindName),
       h("p", { text: d.text }),
     ];
-    if (d.warnung) out.push(h("p", { class: "wb-warn", html: icon("achtung") + `<span><b>${W.warnung}:</b> ${d.warnung}</span>` }));
-
-    out.push(h("h4", { class: "wb-sub", html: icon("naechster") + `<span>${W.schichtenfolge}</span>` }));
-    out.push(this.layerChain(u));
-    out.push(h("p", { class: "wb-note", text: u.kinder.length ? W.schichtenfolgeHinweis : W.innenLeer }));
-
-    const rows: [string, string, string, boolean?][] = [
-      ["herz", BG.schichtHp, this.hullText(u)],
-      ["vorlauf", W.tempo, fill(W.tempoWert, { v: num(u.tempo) })],
-      [u.fliegend ? "flieger" : "land", W.bewegung, u.fliegend ? W.luft : W.boden],
-    ];
-    if (u.kind === "rostling") {
-      rows.push(["immun", W.immun, u.immun.length ? joinDe(u.immun.map((a) => DMG_NAME[a])) : W.immunNichts, u.immun.length > 0]);
-      if (u.resistent.length) rows.push(["gedaempft", W.halberSchaden, joinDe(u.resistent.map((a) => DMG_NAME[a]))]);
-    }
-    rows.push(["runde", W.ersteRunde, this.firstRound(u)]);
-    out.push(h("div", { class: "wb-stats" }, ...rows.map(([ic, l, v, bad]) => h("span", { class: "wb-stat" + (bad ? " bad" : "") + (v.length > 18 ? " wide" : "") }, h("span", { html: icon(ic) }), h("span", { text: l }), h("b", { text: v })))));
-    out.push(h("p", { class: "wb-ballast " + (u.fliegend ? "luft" : "boden"), html: icon(u.fliegend ? "flieger" : "land") + `<span>${u.fliegend ? W.luftText : W.bodenText}</span>` }));
-    out.push(h("p", { class: "wb-konter", html: icon("haken") + `<span><b>${W.konterTipp}:</b> ${d.konter}</span>` }));
-
     if (u.kinder.length) {
-      out.push(h("h4", { class: "wb-sub", text: W.platztIn }));
-      out.push(h("div", { class: "wb-kids" }, ...u.kinder.map((k) => {
-        const kid = this.c.units.get(k.id);
-        const seen = profile.value.werkbuch.rostlinge.includes(k.id);
-        const b = h("button", { class: "wb-kid" + (seen ? "" : " unknown"), attrs: { type: "button" } },
-          h("img", { attrs: { src: enemyIconUrl(this.c, k.id, 48), alt: "" } }),
-          h("span", { text: `${k.anzahl} × ${seen ? kid?.name || k.id : "???"}` }));
-        b.addEventListener("click", () => { this.tab = "rostlinge"; this.sel.rostlinge = k.id; this.render(); });
+      out.push(h("h4", { class: "wb-sub", html: icon("naechster") + `<span>${W.schichtenfolge}</span>` }), this.layerChain(u), h("p", { class: "wb-note", text: W.schichtenfolgeHinweis }));
+    }
+    const rows: [string, string, string, boolean?][] = [
+      ["herz", W.leben, u.fortHp ? fill(W.lebenFort, { n: fmtInt(u.huelleHp), f: fmtInt(u.fortHp) }) : fmtInt(u.huelleHp)],
+      ["vorlauf", W.tempo, fill(W.tempoWert, { v: num(u.tempo * this.c.balance.grundTempo) })],
+      ["immun", W.immun, u.immun.length ? joinDe(u.immun.map((a) => DMG_NAME[a])) : W.immunNichts, u.immun.length > 0],
+    ];
+    if (!u.sonder || u.id === "gold") rows.push(["runde", W.ersteRunde, d.abRundeAlt && d.abRundeAlt !== d.abRunde ? fill(W.rundeAlternativ, { r: d.abRunde, a: d.abRundeAlt }) : String(d.abRunde)]);
+    out.push(this.werte(rows), h("p", { class: "wb-konter", html: icon("haken") + `<span><b>${W.konterTipp}:</b> ${d.konter}</span>` }));
+    // Kinder: beim Luftschiff alle Arten an Bord, die Kette darüber zeigt nur die erste
+    if (u.kinder.length > 1 || u.kind === "luftschiff") {
+      out.push(h("h4", { class: "wb-sub", text: W.platztIn }), h("div", { class: "wb-kids" }, ...u.kinder.map((k) => {
+        const seen = this.begegnet(k.id), b = h("button", { class: "wb-kid" + (seen ? "" : " unknown"), attrs: { type: "button" } },
+          h("img", { attrs: { src: enemyIconUrl(this.c, k.id, 48, k.mods ?? []), alt: "" } }),
+          h("span", { text: `${k.anzahl} × ${seen ? this.c.units.get(k.id)?.name || k.id : "???"}` }));
+        b.addEventListener("click", () => this.zeige(k.id));
         return b;
       })));
     }
-    const abil = unitAbilities(this.c, u);
-    if (abil.length) {
-      out.push(h("h4", { class: "wb-sub", html: icon(u.aura ? "aura" : "spezial") + `<span>${u.aura ? W.aura : W.eigenschaften}</span>` }));
-      out.push(h("ul", { class: "wb-tips" }, ...abil.map((t) => h("li", { text: t }))));
+    if (!u.sonder) {
+      out.push(h("h4", { class: "wb-sub", html: icon("spezial") + `<span>${W.zusaetze}</span>` }));
+      out.push(d.varianten.length ? h("div", { class: "wb-zusaetze" }, ...this.c.modifiers.filter((m) => d.varianten.includes(m.id)).map((m) => this.zusatz(u, m.id, m.text))) : h("p", { text: W.keineZusaetze }));
     }
-    if (u.kind === "boss") {
-      out.push(h("h4", { class: "wb-sub", html: icon("boss") + `<span>${W.phasen}</span>` }));
-      u.phasen.forEach((p, i) => {
-        const fx = p.effekte.map((x) => abilityText(this.c, x)).filter(Boolean);
-        const imm = p.immun.length ? fill(W.phaseImmun, { arten: joinDe(p.immun.map((a) => DMG_NAME[a])) }) : W.phaseOhneImmun;
-        const res = p.resistent.length ? " " + fill(W.phaseHalb, { arten: joinDe(p.resistent.map((a) => DMG_NAME[a])) }) : "";
-        out.push(h("section", { class: "wb-phase" },
-          h("h5", {}, h("span", { class: "wb-phase-n", text: String(i + 1) }), p.name, h("small", { text: i === 0 ? W.phaseVoll : fill(W.phaseUnter, { p: Math.round(p.ab * 100) }) })),
-          h("p", { text: imm + res }),
-          fx.length ? h("ul", { class: "wb-tips" }, ...fx.map((t) => h("li", { text: t }))) : null,
-        ));
-      });
-    }
+    if (u.super) out.push(h("p", { class: "wb-warn", html: icon("achtung") + `<span><b>${W.superTitel}:</b> ${W.superText}</span>` }));
+    else if (u.kind === "luftschiff") out.push(h("p", { class: "wb-note", text: W.staerker }));
     return out;
+  }
+
+  /** Eine Karte je Zusatz: der Ballon damit im Bild, Name und Wirkung. */
+  private zusatz(u: UnitDef, id: ModId, text: string): HTMLElement {
+    return h("section", { class: "wb-zusatz" }, h("img", { attrs: { src: enemyIconUrl(this.c, u.id, 72, [id]), alt: "" } }), h("div", {}, h("h5", { text: MOD_NAME[id] }), h("p", { text })));
+  }
+
+  private bossDetail(u: UnitDef, b: BossDef, kindName: string): HTMLElement[] {
+    const zeile = (cls: string, ...z: string[]) => h("tr", { class: cls }, h("th", { attrs: { scope: "row" }, text: z[0] }), ...z.slice(1).map((t) => h("td", { text: t })));
+    return [
+      head(h("img", { class: "wb-pic", attrs: { src: enemyIconUrl(this.c, u.id, 128), alt: u.name } }), u.name, `${kindName} · ${b.titel}`),
+      h("p", { text: b.text }),
+      h("p", { class: "wb-warn", html: icon("achtung") + `<span><b>${W.warnung}:</b> ${b.warnung}</span>` }),
+      this.werte([
+        ["totenkopf", W.koepfe, fill(W.koepfeWert, { n: b.totenkoepfe[0], e: b.totenkoepfe[1] })],
+        ["vorlauf", W.tempo, fill(W.tempoWert, { v: num(b.tempo[0] * this.c.balance.grundTempo) })],
+        ["immun", W.immun, b.immun.length ? joinDe(b.immun.map((a) => DMG_NAME[a])) : W.immunNichts, b.immun.length > 0],
+        ...(b.camo ? [["getarnt", MOD_NAME.camo, W.immerCamo, true] as [string, string, string, boolean]] : []),
+      ]),
+      h("p", { class: "wb-konter", html: icon("haken") + `<span><b>${W.konterTipp}:</b> ${b.konter}</span>` }),
+      h("h4", { class: "wb-sub", html: icon("spezial") + `<span>${W.faehigkeiten}</span>` }),
+      h("ul", { class: "wb-tips" }, ...b.faehigkeiten.map((t) => h("li", { text: t }))),
+      h("h4", { class: "wb-sub", html: icon("boss") + `<span>${W.stufen}</span>` }),
+      h("table", { class: "wb-stufen" },
+        h("thead", {}, h("tr", {}, h("th", { attrs: { scope: "col" }, text: W.stufe }), h("th", { attrs: { scope: "col" }, text: W.runde }), h("th", { attrs: { scope: "col" }, text: W.stufeNormal }), h("th", { attrs: { scope: "col" }, text: W.stufeElite }))),
+        h("tbody", {}, ...BOSS_RUNDEN.map((r, i) => zeile("", String(i + 1), String(r), fmtInt(b.huelle[i]), fmtInt(b.huelleElite[i]))))),
+    ];
   }
 
   // ---------- Status, Schadensarten ----------
@@ -371,18 +353,15 @@ export class Werkbuch {
 
   private artDetail(a: DamageType): HTMLElement[] {
     const glyph = h("span", { class: "wb-glyph big", html: icon(a), style: { "--gc": ART_COLOR[a] } });
-    const wb = profile.value.werkbuch.rostlinge;
-    const immune = this.c.enemies.filter((e) => e.immun.includes(a));
-    const resist = this.c.enemies.filter((e) => e.resistent.includes(a));
+    const immune = [...this.c.enemies, ...this.c.bosses].filter((e) => BUCH.has(e.id) && e.immun.includes(a));
     const towers = this.c.towers.filter((t) => t.angriff.art === a && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner" && profile.isUnlocked(t.id));
-    const names = (xs: { id: string; name: string }[]) => joinDe(xs.map((e) => (wb.includes(e.id) ? e.name : "???")));
+    const names = (xs: { id: string; name: string }[]) => joinDe(xs.map((e) => (this.begegnet(e.id) ? e.name : "???")));
     const out = [
       head(glyph, DMG_NAME[a], "Schadensart"),
       h("p", { text: DMG_INFO[a] }),
       h("h4", { class: "wb-sub", html: icon("immun") + "<span>Prallt ab an</span>" }),
       h("p", { text: immune.length ? names(immune) : W.keinImmun }),
     ];
-    if (resist.length) out.push(h("h4", { class: "wb-sub", text: "Halber Schaden bei" }), h("p", { text: names(resist) }));
     out.push(h("h4", { class: "wb-sub", text: "Deine Türme mit dieser Art" }), h("p", { text: towers.length ? joinDe(towers.map((t) => t.name)) : "Noch keiner freigeschaltet." }));
     out.push(h("p", { class: "wb-hint", text: "Viele Upgrades ändern oder ergänzen die Schadensart." }));
     return out;

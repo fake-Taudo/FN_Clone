@@ -58,8 +58,6 @@
 .wb-kid.unknown img { filter: brightness(0) opacity(.45); }
 .wb-kid:disabled { cursor: default; color: var(--c-text-leise); background: #f3ecdd; }
 /* Ballonkunde (Teil 2 Kapitel 9): Güteklassenfarbe, Schichtenfolge, Ballast, Konter-Tipp */
-.wb-klasse { display: inline-flex; align-items: center; gap: .4rem; margin: .1rem 0 .2rem; padding: .15rem .7rem .15rem .25rem; border: 2px solid var(--c-outline); border-radius: 999px; background: var(--c-karte); font-weight: 700; font-size: var(--t-s); }
-.wb-klasse i { width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--kc); border: 2px solid var(--c-outline); box-shadow: inset -3px -3px 0 rgba(0,0,0,.18); }
 .wb-chain { list-style: none; margin: .1rem 0 .2rem; padding: .35rem .4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .25rem; border-radius: var(--r-s); background: rgba(8,24,52,.28); border: 2px dashed rgba(8,24,52,.35); }
 .wb-link { position: relative; display: grid; justify-items: center; gap: 0; min-width: 3.6rem; padding: .15rem .3rem .2rem; border-radius: .7rem; border: 2px solid var(--c-outline); background: var(--c-karte); font-size: var(--t-s); font-weight: 700; line-height: 1.1; text-align: center; }
 .wb-link.now { background: #1F62AE; box-shadow: inset 0 0 0 2px var(--c-core); }
@@ -71,16 +69,14 @@
 .wb-n { position: absolute; top: -.45rem; right: -.4rem; padding: 0 .3rem; border-radius: .5rem; background: var(--c-outline); color: #fff; font-style: normal; font-size: var(--t-s); line-height: 1.35; }
 .wb-arrow { font-weight: 800; color: var(--c-text-leise); font-size: var(--t-m); }
 .wb-note { margin: 0 0 .3rem !important; color: var(--c-text-leise); font-size: var(--t-s); }
-.wb-ballast, .wb-konter, .wb-warn { display: flex; align-items: flex-start; gap: .45rem; margin: .45rem 0 .1rem !important; padding: .4rem .6rem; border-radius: .8rem; border: 2px solid var(--c-outline); background: var(--c-karte); line-height: 1.3; }
-.wb-ballast .ic, .wb-konter .ic, .wb-warn .ic { width: 1.3rem; height: 1.3rem; flex: none; margin-top: .05rem; }
-.wb-ballast.boden { background: #6A431C; }
+.wb-konter, .wb-warn { display: flex; align-items: flex-start; gap: .45rem; margin: .45rem 0 .1rem !important; padding: .4rem .6rem; border-radius: .8rem; border: 2px solid var(--c-outline); background: var(--c-karte); line-height: 1.3; }
+.wb-konter .ic, .wb-warn .ic { width: 1.3rem; height: 1.3rem; flex: none; margin-top: .05rem; }
 .wb-konter { background: #2E6B1C; }
 .wb-warn { background: #7A3A1C; }
-.wb-phase { margin: .35rem 0; padding: .45rem .6rem; border-radius: .8rem; background: var(--c-karte); border: 2px solid var(--c-outline); }
-.wb-phase h5 { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: var(--t-m); }
-.wb-phase h5 small { margin-left: auto; color: var(--c-text-leise); font-weight: 600; }
-.wb-phase-n { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 50%; background: var(--c-danger); color: #fff; border: 2px solid var(--c-outline); font-size: var(--t-s); }
-.wb-phase p { margin: .25rem 0 .1rem !important; }
+/* Zusätze (Camo, Regrow, Fortified) und die fünf Stufen eines Bosses */
+.wb-zusaetze { display: grid; gap: .4rem; } .wb-zusatz { display: flex; align-items: center; gap: .6rem; padding: .35rem .6rem .35rem .4rem; border-radius: .8rem; background: var(--c-karte); border: 2px solid var(--c-outline); }
+.wb-zusatz img { width: 3.4rem; height: 3.4rem; object-fit: contain; flex: none; } .wb-zusatz h5 { margin: 0; font-size: var(--t-m); } .wb-zusatz p { margin: .1rem 0 0 !important; line-height: 1.3; }
+.wb-stufen { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .wb-stufen :is(th, td) { padding: .3rem .4rem; text-align: right; border-bottom: 1px solid var(--viz-grid); } .wb-stufen :is(th, td):first-child { text-align: left; } .wb-stufen thead th { color: var(--c-text-leise); font-size: var(--t-s); font-weight: 600; }
 
 /* ---------- Turmseite ---------- */
 .wt-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; }

@@ -5,10 +5,11 @@ import type { Content } from "@sim/content";
 import { fill, tooltip, TEXTS } from "@sim/texts";
 import type { BossHud, Hud as HudData } from "@sim/snapshot";
 import type { RoundPreview } from "@sim/waves";
-import { FAMILY_NAME } from "@sim/waves";
+import type { ModId } from "@sim/balance";
 import { balloonChipUrl, enemyIconUrl } from "./sprites";
 import { Counter, button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
+import { joinDe } from "./lexicon";
 import { DMG_NAME, MOD_NAME } from "./names";
 
 const T = TEXTS.ui.partie;
@@ -25,6 +26,10 @@ export interface HudActions {
 export function nochUebrig(count: number, progress: number, aufDemFeld: number): number {
   return Math.max(0, aufDemFeld) + Math.round(Math.max(0, count) * (1 - Math.max(0, Math.min(1, progress))));
 }
+
+/** Zusätze in der Vorschau: Symbol und Erklärung. */
+const ZUSATZ_ICON: Record<ModId, string> = { camo: "getarnt", regrow: "regrow", fortified: "fortified" };
+const ZUSATZ_TEXT: Record<ModId, string> = { camo: T.getarnt, regrow: T.regrow, fortified: T.fortified };
 
 export class HudView {
   /** Farbenblind-Modus: Muster der Ballon-Chips kräftiger. */
@@ -63,7 +68,11 @@ export class HudView {
   private lives: Counter;
   private bossEl: HTMLElement;
   private bossName: HTMLElement;
-  private bossPhase: HTMLElement;
+  private bossStufe: HTMLElement;
+  private bossFrist: HTMLElement;
+  private bossLage: HTMLElement;
+  private bossSchild: HTMLElement;
+  private bossHitze: HTMLElement;
   private bossFill: HTMLElement;
   private bossLag: HTMLElement;
   private bossMarks: HTMLElement;
@@ -104,14 +113,19 @@ export class HudView {
     this.chipList = h("div", { class: "chip-list", attrs: { "data-scroll": "" } });
 
     this.bossName = h("b", { class: "boss-name" });
-    this.bossPhase = h("span", { class: "boss-phase" });
+    this.bossStufe = h("span", { class: "boss-stufe" });
+    this.bossFrist = h("span", { class: "boss-frist" });
+    this.bossLage = h("div", { class: "boss-lage" });
+    this.bossSchild = h("i", { class: "boss-extra schild", title: T.bossSchild });
+    this.bossHitze = h("i", { class: "boss-extra hitze", title: T.bossHitze });
     this.bossFill = h("i", { class: "boss-fill" });
     this.bossLag = h("i", { class: "boss-lag" });
     this.bossMarks = h("span", { class: "boss-marks" });
     this.bossImmun = h("span", { class: "boss-immun" });
     this.bossEl = h("div", { class: "boss-bar", attrs: { hidden: "", role: "status", "aria-live": "polite" } },
-      h("div", { class: "boss-head" }, h("span", { class: "boss-ic" }), this.bossName, this.bossPhase, this.bossImmun),
-      h("div", { class: "boss-track" }, this.bossLag, this.bossFill, this.bossMarks));
+      h("div", { class: "boss-head" }, h("span", { class: "boss-ic" }), this.bossName, this.bossStufe, this.bossImmun, this.bossFrist),
+      h("div", { class: "boss-balken" }, h("div", { class: "boss-track" }, this.bossLag, this.bossFill), this.bossMarks),
+      this.bossSchild, this.bossHitze, this.bossLage);
     this.rechts = h("div", { class: "hud-tr" },
       h("div", { class: "hud-band" }, this.band, this.pauseBtn, this.infoBtn),
       h("div", { class: "chip-wrap" }, this.chips, this.chipList));
@@ -127,26 +141,39 @@ export class HudView {
     this.startGruppe = h("div", { class: "start-gruppe" }, this.goBtn, this.autoBtn);
   }
 
-  private updateBoss(b: BossHud | null): void {
+  private updateBoss(b: BossHud | null, runde: number): void {
     if (!b) { if (!this.bossEl.hidden) { this.bossEl.hidden = true; this.bossKey = ""; } return; }
     this.bossEl.hidden = false;
-    const key = b.id + ":" + b.phase + ":" + b.immun.join(",");
+    const rest = b.frist ? b.frist - runde : -1, boss = b.kind === "boss";
+    const key = [b.id, b.phase, b.immun.join(","), rest, b.klasse, b.unverwundbar, b.offen > 0].join(":");
     if (key !== this.bossKey) {
-      const fresh = !this.bossKey.startsWith(b.id + ":");
+      const fresh = !this.bossKey.startsWith(b.id + ":"), kopf = !fresh && !this.bossKey.startsWith(`${b.id}:${b.phase}:`);
       this.bossKey = key;
-      this.bossEl.classList.toggle("is-boss", b.kind === "boss");
-      this.bossEl.querySelector(".boss-ic")!.innerHTML = icon(b.kind === "boss" ? "boss" : "waechter");
+      this.bossEl.classList.toggle("is-boss", boss);
+      this.bossEl.classList.toggle("sicher", b.unverwundbar);
+      this.bossEl.querySelector(".boss-ic")!.innerHTML = icon(boss ? "boss" : "luftschiff");
       this.bossName.textContent = b.name;
-      this.bossPhase.textContent = b.phaseName ? `Phase ${b.phase + 1}: ${b.phaseName}` : "";
+      this.bossStufe.textContent = b.stufe ? fill(b.elite ? T.bossElite : T.bossStufe, { n: b.stufe }) : "";
+      this.bossFrist.textContent = rest < 0 ? "" : rest === 0 ? T.bossFristLetzte : fill(T.bossFrist, { n: rest });
+      this.bossFrist.title = rest > 0 ? fill(T.bossFristAria, { n: rest }) : "";
+      this.bossFrist.classList.toggle("knapp", rest >= 0 && rest <= 3);
+      const lage = b.unverwundbar ? T.bossSicher : b.offen > 0 ? T.bossOffen : b.klasse ? fill(T.bossKlasse, { gruppe: b.klasse }) : "";
+      this.bossLage.textContent = lage;
+      this.bossLage.hidden = !lage;
+      this.bossLage.classList.toggle("gut", !b.unverwundbar && b.offen > 0);
       this.bossImmun.innerHTML = b.immun.map((a) => `<span title="${fill(tooltip("immunGegen"), { art: DMG_NAME[a] || a })}">${icon(a)}</span>`).join("");
-      this.bossMarks.innerHTML = b.marks.map((m) => `<i style="left:${(m * 100).toFixed(1)}%"></i>`).join("");
+      this.bossMarks.innerHTML = b.marks.map((m, i) => `<i class="${i < b.phase ? "weg" : ""}" style="left:${(m * 100).toFixed(1)}%">${icon("totenkopf")}</i>`).join("");
       if (fresh) this.bossLagK = 1;
-      else { neuStarten(this.bossEl, "phase-hit"); }
+      else if (kopf) { neuStarten(this.bossEl, "phase-hit"); }
     }
     const k = Math.max(0, Math.min(1, b.hp / Math.max(1, b.hpMax)));
     this.bossLagK = Math.max(k, this.bossLagK - 0.006);
     this.bossFill.style.transform = `scaleX(${k})`;
     this.bossLag.style.transform = `scaleX(${this.bossLagK})`;
+    for (const [el, v] of [[this.bossSchild, b.schild], [this.bossHitze, b.hitze]] as const) {
+      el.hidden = v < 0;
+      if (v >= 0) el.style.setProperty("--k", String(v));
+    }
   }
 
   setRole(role: "solo" | "host" | "gast"): void {
@@ -177,7 +204,7 @@ export class HudView {
     const L = this.last;
     this.kerne.update(now);
     this.lives.update(now);
-    this.updateBoss(d.boss);
+    this.updateBoss(d.boss, d.round);
     // Zahlen höchstens zehnmal je Sekunde aus dem Spielzustand lesen (5.6); Bewegungen laufen unabhängig weiter
     if (now - this.zahlenAt < 0.1 && now >= this.zahlenAt && L.phase !== "") return;
     this.zahlenAt = now;
@@ -204,15 +231,16 @@ export class HudView {
     const pv = d.preview, fight = d.phase === "kampf";
     const key = pv ? `${d.round}:${d.phase}` : "";
     if (L.previewKey !== key) { L.previewKey = key; L.noch = -1; this.renderPreview(pv, d.round, fight); }
-    // Rundenband: Balken = erschienener Anteil der Runde; Wächter gold, Boss rot, beide mit Krone
+    // Rundenband: Balken = erschienener Anteil der Runde; Boss rot, Luftschiff gold, beide mit Zeichen
     const fort = fight ? Math.max(0, Math.min(1, d.roundProgress)) : 0;
     if (Math.abs(fort - L.fort) > 0.004) { L.fort = fort; this.bandFill.style.transform = `scaleX(${fort})`; }
-    const art = pv?.boss ? "boss" : pv?.waechter ? "waechter" : "";
+    const art = pv?.boss ? "boss" : pv?.luftschiff ? "luftschiff" : "";
     if (L.art !== art) {
       L.art = art;
       this.band.classList.toggle("ist-boss", art === "boss");
-      this.band.classList.toggle("ist-waechter", art === "waechter");
-      this.band.title = art === "boss" ? T.boss : art === "waechter" ? T.waechter : tooltip("runde");
+      this.band.classList.toggle("ist-luftschiff", art === "luftschiff");
+      if (art) this.bandIcon.innerHTML = icon(art);
+      this.band.title = art === "boss" ? T.boss : art === "luftschiff" ? T.luftschiff : tooltip("runde");
     }
     if (pv && fight) {
       const n = nochUebrig(pv.count, d.roundProgress, d.enemies);
@@ -270,7 +298,7 @@ export class HudView {
   }
 
   /** Kleines Bild eines Gegners (Daten-URL, zwischengespeichert). */
-  enemyIcon(id: string): string { return enemyIconUrl(this.c, id); }
+  enemyIcon(id: string, mods: ModId[] = []): string { return enemyIconUrl(this.c, id, 72, mods); }
 
   private renderPreview(pv: RoundPreview | null, round: number, running: boolean): void {
     this.chips.innerHTML = "";
@@ -282,30 +310,25 @@ export class HudView {
     if (!running) this.chips.setAttribute("aria-label", fill(T.naechste, { n: pv.count }));
     // Außenfarbe des häufigsten Ballons (Teil 2, 5.2 Punkt 5), dann der beschriftete Text, dann die Eigenschaften
     const top = pv.typen.slice().sort((a, b) => b.anzahl - a.anzahl)[0];
-    if (top) this.chips.append(h("img", { class: "vs-ballon", attrs: { alt: "", src: balloonChipUrl(this.c, top.id, 48, this.colorblind) } }));
+    if (top) this.chips.append(h("img", { class: "vs-ballon", attrs: { alt: "", src: balloonChipUrl(this.c, top.id, 48, this.colorblind, top.mods) } }));
     this.chips.append(this.chipText);
     const add = (ic: string, title: string, cls = "") => this.chips.append(h("span", { class: "chip " + cls, html: icon(ic), title }));
     const arten = pv.immun.map((x) => DMG_NAME[x]).join(", ");
-    if (pv.boss) add("boss", T.boss, "warn"); else if (pv.waechter) add("waechter", T.waechter, "warn");
-    if (pv.getarnt) add("getarnt", T.getarnt);
-    if (pv.flieger) add("flieger", T.flieger);
-    if (pv.immun.length) add("immun", fill(T.immun, { arten }), "warn");
-    if (pv.spezial) add("spezial", fill(T.spezial, { art: FAMILY_NAME[pv.spezial] }));
+    if (pv.boss) add("boss", T.boss, "warn"); else if (pv.luftschiff) add("luftschiff", T.luftschiff, "warn");
+    for (const m of pv.modifikatoren) add(ZUSATZ_ICON[m], ZUSATZ_TEXT[m]);
+    if (pv.immun.length) add("immun", fill(T.immun, { arten }));
     this.chips.append(h("i", { class: "vs-pfeil", attrs: { "aria-hidden": "true" } }));
-
-    // Aufgeklappte Liste: Typ, Anzahl, Eigenschaften
-    this.chipList.append(h("div", { class: "cl-head", text: fill(running ? TEXTS.ui.hud.vorschauDiese : TEXTS.ui.hud.vorschauNaechste, { runde: round, n: pv.count }) }));
+    this.chipList.append(h("div", { class: "cl-head", text: `${T.runde} ${round}` }));
     for (const t of pv.typen) {
-      this.chipList.append(h("div", { class: "cl-row" }, h("img", { attrs: { src: balloonChipUrl(this.c, t.id, 48, this.colorblind), alt: "" } }), h("span", { text: this.c.units.get(t.id)?.name || t.id }), h("b", { text: "×" + t.anzahl })));
+      const name = this.c.units.get(t.id)?.name || t.id;
+      this.chipList.append(h("div", { class: "cl-row" }, h("img", { attrs: { src: balloonChipUrl(this.c, t.id, 48, this.colorblind, t.mods), alt: "" } }),
+        h("span", { text: t.mods.length ? fill(T.mitZusatz, { name, zusatz: joinDe(t.mods.map((m) => MOD_NAME[m])) }) : name }), h("b", { text: fmtInt(t.anzahl) + " ×" })));
     }
     const notes: [string, string][] = [];
-    if (pv.boss) notes.push(["boss", fill(T.bossZeile, { name: this.c.units.get(pv.boss)?.name || pv.boss })]);
-    if (pv.waechter) notes.push(["waechter", fill(T.waechterZeile, { name: this.c.units.get(pv.waechter)?.name || pv.waechter })]);
-    if (pv.flieger) notes.push(["flieger", T.flieger]);
-    if (pv.getarnt) notes.push(["getarnt", T.getarnt]);
+    if (pv.boss) notes.push(["boss", fill(T.bossZeile, { name: this.c.units.get(pv.boss.id)?.name || pv.boss.id, n: pv.boss.stufe })]);
+    if (pv.luftschiff) notes.push(["luftschiff", fill(T.luftschiffZeile, { name: this.c.units.get(pv.luftschiff)?.name || pv.luftschiff })]);
+    for (const m of pv.modifikatoren) notes.push([ZUSATZ_ICON[m], ZUSATZ_TEXT[m]]);
     if (pv.immun.length) notes.push(["immun", fill(T.immun, { arten })]);
-    if (pv.modifikatoren.length) notes.push(["elite", fill(T.modifikatoren, { arten: pv.modifikatoren.map((m) => MOD_NAME[m]).join(", ") })]);
-    if (pv.spezial) notes.push(["spezial", fill(T.spezial, { art: FAMILY_NAME[pv.spezial] })]);
     for (const [ic, n] of notes) this.chipList.append(h("div", { class: "cl-note" }, h("span", { html: icon(ic) }), h("span", { text: n })));
   }
 

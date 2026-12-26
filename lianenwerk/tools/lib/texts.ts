@@ -19,10 +19,9 @@ export function allSprueche(t: TextsFile): string[] {
   const r = t.ranka;
   return [
     ...Object.values(r.sprueche).flat(),
-    ...Object.values(r.spezialrunde),
-    ...Object.values(r.bossVorwarnung),
+    ...Object.values(r.bossRunde),
     ...Object.values(r.bossAuftritt),
-    ...Object.values(r.waechterAuftritt),
+    ...Object.values(r.luftschiffAuftritt),
   ];
 }
 
@@ -37,7 +36,8 @@ export function checkTexts(d: RawData): string[] {
   need(n >= MIN_SPRUECHE, `nur ${n} Ranka-Sprüche, mindestens ${MIN_SPRUECHE}`);
   need(new Set(allSprueche(t)).size === n, "Ranka-Sprüche doppelt");
 
-  for (const a of DAMAGE_TYPES) need(`immun_${a}` in hints, `Hinweis immun_${a} fehlt`);
+  for (const k of ["camo", "regrow", "fortified", "luftschiff", "boss", "gold", "nagelhaufen"]) need(k in hints, `Hinweis ${k} fehlt`);
+  for (const b of d.enemies.ballons) if (b.klasse === "ballon" && b.immun.length) need(b.id in hints, `Hinweis für ${b.id} fehlt (Schadensart prallt ab)`);
   for (const e of KNOWN_MAP_EFFECTS) need(`karte_${e}` in hints, `Hinweis karte_${e} fehlt`);
   for (const p of ["", "_wischen", "_ueberreif", "_faul", "_bank", "_tempo"]) need(`plantage${p}` in hints, `Hinweis plantage${p} fehlt`);
   const maps = d.maps as MapDef[];
@@ -51,17 +51,13 @@ export function checkTexts(d: RawData): string[] {
     if (h.art) need((DAMAGE_TYPES as readonly string[]).includes(h.art), `Hinweis ${k}: unbekannte Schadensart „${h.art}“`);
   }
 
-  for (const b of d.enemies.bosse) {
-    need(b.id in t.ranka.bossVorwarnung, `Boss-Vorwarnung für ${b.id} fehlt`);
-    need(b.id in t.ranka.bossAuftritt, `Boss-Auftritt für ${b.id} fehlt`);
-  }
-  for (const w of d.enemies.waechter) need(w.id in t.ranka.waechterAuftritt, `Wächter-Auftritt für ${w.id} fehlt`);
+  for (const b of d.enemies.bosse) need(b.id in t.ranka.bossAuftritt, `Boss-Auftritt für ${b.id} fehlt`);
+  for (const b of d.enemies.ballons) if (b.klasse === "luftschiff") need(b.id in t.ranka.luftschiffAuftritt, `Luftschiff-Auftritt für ${b.id} fehlt`);
   for (const r of PLACE_REASONS) {
     need(r in t.platzieren.kurz, `platzieren.kurz.${r} fehlt`);
     need(r in t.platzieren.lang, `platzieren.lang.${r} fehlt`);
   }
   for (const m of Object.keys(TARGET_NAME)) need(`ziel_${m}` in t.tooltips, `Tooltip ziel_${m} fehlt`);
-  need(t.ranka.spezialrunde.immun.includes("{art}"), "ranka.spezialrunde.immun braucht {art}");
 
   // Werte-Beschriftungen: alles, was die Upgrade-Klammern und die Vorschau anzeigen können
   const W = t.werte as unknown as Record<string, Record<string, string>>;

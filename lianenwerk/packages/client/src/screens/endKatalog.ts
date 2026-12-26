@@ -17,11 +17,11 @@ function bericht(c: Content, modus: string, end: ResultEnd, spieler: number): Ma
   s.huellen = 4128; s.upgrades = 21; s.faehigkeiten = 6; s.verkauft = 2; s.hindernisse = 1;
   s.gebaut = { T01: 4, T03: 2, T05: 2, T04: 1, T12: 1, T02: 1 };
   s.schaden = { stich: 5200, wucht: 2900, energie: 3300, explosion: 1200 };
-  s.getoetet = { R01: 1400, R02: 900, R03: 640, R06: 320, R21: 120 };
+  s.getoetet = { rot: 1400, blau: 900, gruen: 640, schwarz: 320, moab: 12 };
   for (let i = 0; i < runde; i++) { s.lebenProRunde.push(Math.max(end === "sieg" ? 150 : 0, 200 - i * (end === "sieg" ? 1 : 11))); s.kerneProRunde.push(300 + ((i * 137) % 700)); }
-  s.leaks = end === "sieg" ? [{ r: 21, unit: "R08", leben: 14, n: 4, tarn: false, flug: false }] : [{ r: 15, unit: "R21", leben: 60, n: 20, tarn: true, flug: false }, { r: 17, unit: "R21", leben: 90, n: 30, tarn: true, flug: false }];
+  s.leaks = end === "sieg" ? [{ r: 21, unit: "blei", leben: 14, n: 4, tarn: false, flug: false }] : [{ r: 15, unit: "gruen", leben: 60, n: 20, tarn: true, flug: false }, { r: 17, unit: "gruen", leben: 90, n: 30, tarn: true, flug: false }];
   s.durchbrueche = s.leaks.reduce((a, l) => a + l.leben, 0);
-  s.bossZeiten = end === "sieg" ? [{ unit: "W1", runde: 20, sek: 14 }, { unit: "B1", runde: 40, sek: 38 }] : [];
+  s.bossZeiten = end === "sieg" ? [{ unit: "moab", runde: 40, sek: 14 }, { unit: "bfb", runde: 60, sek: 38 }] : [];
   const pl = Array.from({ length: spieler }, (_, i) => ({ id: "p" + i, name: NAMEN[i], farbe: FARBEN[i], kerne: 210, verdient: 6480 - i * 900, ausgegeben: 6270 - i * 900 }));
   return {
     mapId: "M04", modus, art: modus, startRunde: m.startRunde ?? 1, ergebnis: end === "sieg" ? "sieg" : "niederlage", runde, runden: m.runden, geschafft: end === "sieg" ? runde : runde - 1, leben: end === "sieg" ? 186 : 0, startLeben: 200, spielzeit: 1510, spieler: pl, stats: s,

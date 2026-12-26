@@ -1,7 +1,7 @@
 // Effektkatalog (14.3): Oberfläche, Türme, Gegner, Umwelt, Meta. Jeder Klang ist eine kleine Rechenvorschrift.
 import { PRIO } from "./mix";
 import type { Synth } from "./synth";
-import { BALLON_SFX, zeppelinLoop } from "./ballonSfx";
+import { BALLON_SFX, luftschiffLoop } from "./ballonSfx";
 import { BANANEN_SFX, PENTA, marimba } from "./bananenSfx";
 
 export interface SfxParams {
@@ -417,7 +417,7 @@ const ENEMY: Record<string, SfxDef> = {
     s.tone(o, t, { wave: "triangle", f: 330 * p.pitch, f2: 440 * p.pitch, glide: 0.3, dur: 0.5, a: 0.02, d: 0.48, peak: 0.12 });
     return s.tone(o, t, { wave: "triangle", f: 466 * p.pitch, f2: 622 * p.pitch, glide: 0.3, dur: 0.5, a: 0.02, d: 0.48, peak: 0.1 });
   }, { prio: PRIO.wichtig, group: "panzerwechsel" }),
-  kokon: fx(0.7, (s, o, t, p) => {
+  seelensog: fx(0.7, (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 900, f2: 300, q: 2, dur: 0.6, a: 0.3, d: 0.3, peak: 0.14 });
     return s.tone(o, t + 0.5, { f: 110 * p.pitch, f2: 60, glide: 0.1, dur: 0.15, a: 0.002, d: 0.14, peak: 0.3 });
   }, { prio: PRIO.wichtig }),
@@ -589,8 +589,8 @@ export const LOOPS: Record<string, LoopDef> = {
       return () => { const t = s.ctx.currentTime + 0.3; o.stop(t); o2.stop(t); l.stop(t); };
     },
   },
-  // Wächter-Zeppeline und Luftschiffe: Brummen mit Propellerschlag, solange einer fliegt
-  zeppelin: { gain: 0.09, make: zeppelinLoop },
+  // Luftschiffe und Bosse: Brummen mit Propellerschlag, solange einer fliegt
+  luftschiff: { gain: 0.09, make: luftschiffLoop },
   // Flugzeuge und Hubschrauber: Motorsummen
   drohnen: {
     gain: 0.035,

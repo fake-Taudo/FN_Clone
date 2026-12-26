@@ -132,7 +132,7 @@ export class Renderer {
   private geoms: BalloonG[] = [];
   /** Luftschiff-Maße je Typ (auch Bosse), sonst null. */
   private zgeo: (ZepG | null)[] = [];
-  /** Zuletzt geplatzte Zeppeline: ihre Kinder fliegen aus dem Rumpf (5.7). */
+  /** Zuletzt geplatzte Luftschiffe: ihre Kinder fliegen aus dem Rumpf (5.7). */
   private bursts: { x: number; y: number; t: number; len: number; lift: number }[] = [];
   private fling = new Map<number, { t0: number; dx: number; dy: number }>();
   private hpOf: number[] = [];
@@ -390,7 +390,7 @@ export class Renderer {
     const kx = sp.w / W, ky = sp.h / H;
     sp.sx = x0; sp.sy = y0; sp.sw = x1 - x0 + 1; sp.sh = y1 - y0 + 1;
     sp.dx = x0 * kx; sp.dy = y0 * ky; sp.dw = sp.sw * kx; sp.dh = sp.sh * ky;
-    // Große Sprites (Zeppeline) auf die sichtbare Fläche umkopieren: spart Speicher im Cache
+    // Große Sprites (Luftschiffe) auf die sichtbare Fläche umkopieren: spart Speicher im Cache
     if (sp.sw * sp.sh < W * H * 0.7 && W * H > 60000) {
       const cv = document.createElement("canvas");
       cv.width = sp.sw; cv.height = sp.sh;
@@ -602,7 +602,7 @@ export class Renderer {
         const L = this.looks[u];
         const [x, y] = this.extrap(snap.en, o, ext);
         const fly = (f & EF.flying) !== 0;
-        // Ballons schweben: weicher Schatten unter dem Körper, Flieger kleiner und blasser (5.1)
+        // Ballons schweben: weicher Schatten unter dem Körper, in der Gondel kleiner und blasser (5.1)
         const zg = this.zgeo[u];
         c.fillStyle = fly ? "rgba(0,0,0,0.15)" : zg ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.2)";
         // Luftschiffe werfen einen langen Schatten in Flugrichtung, etwas nach unten versetzt

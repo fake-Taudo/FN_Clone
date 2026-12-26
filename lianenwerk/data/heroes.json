@@ -69,7 +69,7 @@
         },
         {
           "name": "Klarer Blick",
-          "text": "Im Sonnenlicht versteckt sich niemand mehr: Sie sieht Getarnte.",
+          "text": "Im Sonnenlicht versteckt sich niemand mehr: Sie sieht Camo-Ballons.",
           "icon": "auge",
           "effekte": [
             {
@@ -240,7 +240,7 @@
       "name": "Bronja",
       "titel": "Die Faustschmiedin",
       "kategorie": "Militär",
-      "rolle": "Nahkämpferin mit Stahlfäusten, stark gegen Bosse und dicke Ballons.",
+      "rolle": "Nahkämpferin mit Stahlfäusten, stark gegen Luftschiffe und dicke Ballons.",
       "beschreibung": "Sie hat ihre Fäuste selbst geschmiedet. Jeder Schlag auf den Boden trifft alles um sie herum.",
       "kosten": 780,
       "reichweite": 2.8,
@@ -462,7 +462,7 @@
       "name": "Lunis",
       "titel": "Der Laternenwächter",
       "kategorie": "Zauberer",
-      "rolle": "Sieht Getarnte von Anfang an und bremst alles, was sein Mondlicht trifft.",
+      "rolle": "Sieht Camo-Ballons von Anfang an und bremst alles, was sein Mondlicht trifft.",
       "beschreibung": "In seiner Laterne wohnt ein Stück Mond. Sein Licht findet jeden Ballon und macht ihn müde.",
       "kosten": 680,
       "reichweite": 5.0,
@@ -567,7 +567,7 @@
         },
         {
           "name": "Schlaflied",
-          "text": "Neue Fähigkeit. Affen in seiner Nähe sehen Getarnte.",
+          "text": "Neue Fähigkeit. Affen in seiner Nähe sehen Camo-Ballons.",
           "icon": "traum",
           "effekte": [
             {
@@ -630,7 +630,7 @@
         {
           "id": "H03_vollmond",
           "name": "Vollmond",
-          "text": "6 Sekunden lang sind alle Getarnten sichtbar, und Ballons in seiner Nähe werden halb so schnell.",
+          "text": "6 Sekunden lang sind alle Camo-Ballons sichtbar, und Ballons in seiner Nähe werden halb so schnell.",
           "ab": 3,
           "dauer": 6,
           "abklingzeit": 45,

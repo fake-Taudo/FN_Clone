@@ -9,7 +9,7 @@
 .lay-K .pill { min-height: 40px; padding: 0; } .lay-K .pill .ic { width: 34px; height: 34px; } .lay-K .pill .num { font-size: 25px; }
 
 /* Runde: freie Schrift wie Leben und Bananen */
-.rb-wort { font-size: 19px; text-transform: uppercase; } .rundenband .rb-text :is(.num, .rb-von) { font-size: 32px; line-height: 1; } .ist-boss .rb-text > * { color: #FF9A8A; } .ist-waechter .rb-text > * { color: #FFD75A; }
+.rb-wort { font-size: 19px; text-transform: uppercase; } .rundenband .rb-text :is(.num, .rb-von) { font-size: 32px; line-height: 1; } .ist-boss .rb-text > * { color: #FF9A8A; } .ist-luftschiff .rb-text > * { color: #FFD75A; }
 .lay-K .rb-wort { font-size: 15px; } .lay-K .rundenband .rb-text :is(.num, .rb-von) { font-size: 24px; } .lay-K .rb-balken { height: 7px; margin-top: 0; }
 .rb-balken { opacity: 0; transition: opacity .2s; } .laeuft .rb-balken { opacity: 1; }
 .hud-band > .round-btn { border: 4px solid var(--k-kontur); border-radius: 15px; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(30,12,4,.4); } .hud-band > .round-btn .ic { width: 62%; height: 62%; }

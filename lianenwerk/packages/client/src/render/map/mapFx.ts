@@ -27,7 +27,7 @@ export class MapFxView {
   private secs: SecRef[] = [];
   private portals: { ax: number; ay: number; bx: number; by: number }[];
   private drops: { x: number; y: number; s: number }[] = [];
-  /** Seilpunkte (Welt-Einheiten) mit Höhe über dem Boden, für Rostlinge in Gondeln. */
+  /** Seilpunkte (Welt-Einheiten) mit Höhe über dem Boden, für Ballons in Gondeln. */
   private cablePts: { x: number; y: number; h: number }[] = [];
   /** Zier-Seilbahn zwischen Masten-Deko (M04): Seilspannen von Mastspitze zu Mastspitze. */
   private spans: { ax: number; ay: number; bx: number; by: number }[] = [];
@@ -120,7 +120,7 @@ export class MapFxView {
   /** Über den Figuren: Seil, Kran, Leuchtturm-Strahl, Wetter, Alarm. */
   drawHigh(c: Ctx, mapT: number, alarmT: number, now: number): void {
     const def = this.def;
-    // Seilbahn: das Seil (Rostlinge hängen in Gondeln darunter, siehe Renderer)
+    // Seilbahn: das Seil (Ballons hängen in Gondeln darunter, siehe Renderer)
     for (const { p, s } of this.secs) if (s.art === "seilbahn") drawCable(c, p, s);
     // Zier-Seilbahn: fährt immer, auch in der Bauphase
     if (this.spans.length) this.drawSpans(c, now);
@@ -393,7 +393,7 @@ export class MapFxView {
   }
 }
 
-/** Besetzte Gondel: Bügel vom Seil (yCable) und Korb, in dem der Rostling (Füße bei yFeet) steht. back = hinter dem Rostling. */
+/** Besetzte Gondel: Bügel vom Seil (yCable) und Korb, in dem der Ballon (unten bei yFeet) sitzt. back = hinter dem Ballon. */
 export function gondolaBasket(c: Ctx, x: number, yCable: number, yFeet: number, size: number, def: MapDef, back: boolean): void {
   const w = Math.max(30, size * 2.1);
   if (back) {

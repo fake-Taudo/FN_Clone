@@ -7,8 +7,8 @@
   "schwierigkeit": "experte",
   "level": 45,
   "beschreibung": "Klippen über der tosenden See und ein Leuchtturm mit rotierendem Licht. Die Wege laufen auf Stegen an der Felskante entlang.",
-  "rankaSatz": "Der Leuchtturm-Strahl findet jeden getarnten Ballon. Aber Achtung bei Brandung!",
-  "besonderheit": "Leuchtturm: Alle 20 s deckt der Strahl 3 s lang alle getarnten Ballons auf. Sturmwellen: Alle 60 s feuern Wasser-Türme 6 s lang 15 % langsamer (Warnung vorher).",
+  "rankaSatz": "Der Leuchtturm-Strahl findet jeden Camo-Ballon. Aber Achtung bei Brandung!",
+  "besonderheit": "Leuchtturm: Alle 20 s deckt der Strahl 3 s lang alle Camo-Ballons auf. Sturmwellen: Alle 60 s feuern Wasser-Türme 6 s lang 15 % langsamer (Warnung vorher).",
   "palette": {
     "boden": "#7A8796",
     "bodenDunkel": "#5C6B8A",

@@ -15,16 +15,16 @@ export interface TutCtx {
   phase: Phase;
   /** Eigener Turm ausgewählt (Panel offen)? */
   selected: boolean;
-  /** Rostlinge auf dem Feld. */
+  /** Ballons auf dem Feld. */
   enemies: number;
   /** Fähigkeit des eigenen Turms bereit (nach dem Geschenk). */
   abilityReady: boolean;
 }
 
-export const STEP_IDS = ["begruessung", "platzieren", "los", "kerne", "upgrade", "ziel", "vorlauf", "rostling", "faehigkeit"] as const;
+export const STEP_IDS = ["begruessung", "platzieren", "los", "kerne", "upgrade", "ziel", "vorlauf", "ballon", "faehigkeit"] as const;
 export type StepId = (typeof STEP_IDS)[number];
 /** Nach so vielen Sekunden darf man bei Warte-Schritten trotzdem weiter (nie festhängen). */
-const WEITER_NACH: Partial<Record<StepId, number>> = { kerne: 1.2, ziel: 0, vorlauf: 0, rostling: 10 };
+const WEITER_NACH: Partial<Record<StepId, number>> = { kerne: 1.2, ziel: 0, vorlauf: 0, ballon: 10 };
 
 export class TutorialFlow {
   /** 0–8: Schritte, 9: Abschluss, 10: beendet. */
@@ -58,7 +58,7 @@ export class TutorialFlow {
       (id === "los" && s === "roundStart") ||
       (id === "upgrade" && s === "upgrade") ||
       (id === "ziel" && s === "target") ||
-      (id === "rostling" && s === "enemyTip") ||
+      (id === "ballon" && s === "enemyTip") ||
       (id === "faehigkeit" && s === "ability");
     if (!done) return false;
     this.advance();
@@ -84,7 +84,7 @@ export class TutorialFlow {
       case "upgrade": return ctx.selected ? "paths" : "tower";
       case "ziel": return ctx.selected ? "targets" : "tower";
       case "vorlauf": return "speed";
-      case "rostling": return ctx.phase === "kampf" && ctx.enemies > 0 ? null : "go";
+      case "ballon": return ctx.phase === "kampf" && ctx.enemies > 0 ? null : "go";
       case "faehigkeit": return ctx.abilityReady ? "abil" : null;
       default: return null;
     }

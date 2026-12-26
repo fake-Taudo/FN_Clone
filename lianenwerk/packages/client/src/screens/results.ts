@@ -19,7 +19,7 @@ import { stern } from "../kunst/teile";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
 import { towerIconUrl, turmFigur } from "../ui/sprites";
-import { auszeichnungen, besserTipp, spielerWerte, starTurm, zeppeline, type Orden } from "../game/matchFacts";
+import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
 import { StatistikView, calm } from "./statistik";
 import { Werkbuch } from "./werkbuch";
@@ -134,7 +134,7 @@ export class ResultsView {
     const r = this.o.report, co = this.o.coop, w = spielerWerte(r, p.id), star = starTurm(r, p.id), def = star ? this.c.tower.get(star.typ) : undefined, W = T.werte;
     const look = co?.look(p.id), held = !!def?.held;
     const zeilen: [string, number | string][] = [[W.tuerme, w.tuerme], [W.schichten, w.schichten], [W.schaden, w.schaden],
-      ...(co ? [] : [[W.zeppeline, zeppeline(r)]] as [string, number][]), [W.verdient, w.verdient], [W.ausgegeben, w.ausgegeben], [W.upgrades, w.upgrades],
+      ...(co ? [] : [[W.luftschiffe, luftschiffe(r)]] as [string, number][]), [W.verdient, w.verdient], [W.ausgegeben, w.ausgegeben], [W.upgrades, w.upgrades],
       ...(co ? [] : [[W.faehigkeiten, r.stats.faehigkeiten], [W.leben, r.leben], [W.dauer, fmtDuration(this.o.playTime)]] as [string, number | string][])];
     const stufen = star ? { A: star.stufen[0], B: star.stufen[1], C: star.stufen[2] } : undefined;
     return h("article", { class: "stk" + (p.id === co?.me ? " ich" : ""), style: look ? { "--pc": look.farbe } as Record<string, string> : {} },

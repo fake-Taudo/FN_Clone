@@ -21,6 +21,7 @@ export interface RawData {
   /** Helden mit Stufen und Fähigkeiten. */
   heroes: HeroesFile;
   enemies: EnemiesFile;
+  runden: Record<"normal" | "alternativ", (string | number)[][][]>;
   modes: ModesFile;
   /** Spielarten je Karte und Schwierigkeit. */
   spielarten: { arten: SpielartDef[]; tagesaufgabe: { karten: string[]; regeln: { name: string; runden: [number, number] }[] } };
@@ -43,6 +44,7 @@ export function readAll(): RawData {
     towers: readJson("towers.json"),
     heroes: readJson("heroes.json"),
     enemies: readJson("enemies.json"),
+    runden: readJson("runden.json"),
     modes: readJson("modes.json"),
     spielarten: readJson("spielarten.json"),
     balance: readJson("balance.json"),

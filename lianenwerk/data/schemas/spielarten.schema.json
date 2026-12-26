@@ -1,105 +1,380 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "spielarten.schema.json",
-  "title": "Lianenwerk – Spielarten je Karte und Schwierigkeit",
-  "type": "object",
-  "required": ["siegeFuerKarten", "affengeld", "freispiel", "tagesaufgabe", "arten"],
-  "additionalProperties": false,
-  "definitions": {
-    "stufen": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer", "minimum": 1 } },
-    "faktor": { "type": "number", "minimum": 0, "maximum": 10 },
-    "regeln": {
-      "type": "object", "additionalProperties": false,
-      "properties": {
-        "startKerne": { "type": "integer", "minimum": 0 },
-        "leben": { "type": "integer", "minimum": 1 },
-        "kostenFaktor": { "$ref": "#/definitions/faktor" },
-        "budgetFaktor": { "$ref": "#/definitions/faktor" },
-        "tempoFaktor": { "$ref": "#/definitions/faktor" },
-        "kerneFaktor": { "$ref": "#/definitions/faktor" },
-        "gruppen": { "type": "array", "items": { "enum": ["Primär", "Militär", "Zauberer", "Unterstützung"] } },
-        "gesperrt": { "type": "array", "items": { "type": "string", "pattern": "^T\\d\\d$" } },
-        "platzFaktor": { "type": "number", "minimum": 0, "maximum": 2 },
-        "extraFaktor": { "type": "number", "minimum": 0, "maximum": 1 },
-        "keinVerkauf": { "type": "boolean" },
-        "keineHilfen": { "type": "boolean" },
-        "geteilt": { "type": "boolean" },
-        "ohnePause": { "type": "boolean" },
-        "zufall": { "type": "boolean" },
-        "umgekehrt": { "type": "boolean" },
-        "vorsprung": { "type": "integer", "minimum": 0, "maximum": 40 },
-        "zeppelinFaktor": { "type": "number", "minimum": 0.2, "maximum": 10 },
-        "zeppelinAb": { "type": "integer", "minimum": 1, "maximum": 100 },
-        "finale": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 4 } },
-        "sandkasten": { "type": "boolean" }
-      }
-    }
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "spielarten.schema.json",
+ "title": "Lianenwerk – Spielarten je Karte und Schwierigkeit",
+ "type": "object",
+ "required": [
+  "siegeFuerKarten",
+  "affengeld",
+  "freispiel",
+  "bosse",
+  "tagesaufgabe",
+  "arten"
+ ],
+ "additionalProperties": false,
+ "definitions": {
+  "stufen": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 4,
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   }
   },
-  "properties": {
-    "siegeFuerKarten": {
-      "type": "object", "required": ["anfaenger", "mittel", "fortgeschritten", "experte"], "additionalProperties": false,
-      "patternProperties": { "^(anfaenger|mittel|fortgeschritten|experte)$": { "type": "integer", "minimum": 0 } }
+  "faktor": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 10
+  },
+  "regeln": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "startKerne": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leben": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "kostenFaktor": {
+     "$ref": "#/definitions/faktor"
+    },
+    "tempoFaktor": {
+     "$ref": "#/definitions/faktor"
+    },
+    "kerneFaktor": {
+     "$ref": "#/definitions/faktor"
+    },
+    "gruppen": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "Primär",
+       "Militär",
+       "Zauberer",
+       "Unterstützung"
+      ]
+     }
+    },
+    "gesperrt": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^T\\d\\d$"
+     }
+    },
+    "platzFaktor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 2
+    },
+    "extraFaktor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "keinVerkauf": {
+     "type": "boolean"
+    },
+    "keineHilfen": {
+     "type": "boolean"
+    },
+    "geteilt": {
+     "type": "boolean"
+    },
+    "ohnePause": {
+     "type": "boolean"
+    },
+    "umgekehrt": {
+     "type": "boolean"
+    },
+    "sandkasten": {
+     "type": "boolean"
+    },
+    "alternativ": {
+     "type": "boolean",
+     "description": "Zweiter Rundensatz."
+    },
+    "luftschiffFaktor": {
+     "type": "number",
+     "minimum": 0.2,
+     "maximum": 10,
+     "description": "Faktor auf die Hülle aller Luftschiffe."
+    }
+   }
+  }
+ },
+ "properties": {
+  "siegeFuerKarten": {
+   "type": "object",
+   "required": [
+    "anfaenger",
+    "mittel",
+    "fortgeschritten",
+    "experte"
+   ],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^(anfaenger|mittel|fortgeschritten|experte)$": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "affengeld": {
+   "type": "object",
+   "required": [
+    "wiederholung",
+    "bronze",
+    "silber",
+    "gold",
+    "schaedel",
+    "rot"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "wiederholung": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Anteil für einen Sieg, den es auf der Karte schon gibt."
+    },
+    "bronze": {
+     "$ref": "#/definitions/stufen"
+    },
+    "silber": {
+     "$ref": "#/definitions/stufen"
+    },
+    "gold": {
+     "$ref": "#/definitions/stufen"
+    },
+    "schaedel": {
+     "$ref": "#/definitions/stufen"
+    },
+    "rot": {
+     "$ref": "#/definitions/stufen"
+    }
+   }
+  },
+  "freispiel": {
+   "type": "object",
+   "required": [
+    "affengeldAlle",
+    "affengeld"
+   ],
+   "additionalProperties": false,
+   "description": "Freies Spiel nach der letzten Runde.",
+   "properties": {
+    "affengeldAlle": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Alle so viele Runden gibt es ein wenig Affengeld, je nach Kartenstufe."
     },
     "affengeld": {
-      "type": "object", "required": ["wiederholung", "bronze", "silber", "gold", "schaedel", "rot"], "additionalProperties": false,
-      "properties": {
-        "wiederholung": { "type": "number", "minimum": 0, "maximum": 1, "description": "Anteil für einen Sieg, den es auf der Karte schon gibt." },
-        "bronze": { "$ref": "#/definitions/stufen" }, "silber": { "$ref": "#/definitions/stufen" }, "gold": { "$ref": "#/definitions/stufen" },
-        "schaedel": { "$ref": "#/definitions/stufen" }, "rot": { "$ref": "#/definitions/stufen" }
-      }
-    },
-    "freispiel": {
-      "type": "object", "required": ["tempoJeRunde", "tempoHoechstens", "huelleJeRunde", "huelleQuadrat", "kleineAb", "affengeldAlle", "affengeld"], "additionalProperties": false,
-      "description": "Freies Spiel nach der letzten Runde. n = Runden seit dem Sieg.",
-      "properties": {
-        "tempoJeRunde": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "Tempo = 1 + tempoJeRunde · n, höchstens tempoHoechstens." },
-        "tempoHoechstens": { "type": "number", "minimum": 1, "maximum": 5 },
-        "huelleJeRunde": { "type": "number", "minimum": 0, "maximum": 1, "description": "Hülle = 1 + huelleJeRunde · n + huelleQuadrat · n²." },
-        "huelleQuadrat": { "type": "number", "minimum": 0, "maximum": 0.1 },
-        "kleineAb": { "type": "integer", "minimum": 0, "maximum": 100, "description": "So viele Runden bleiben die Hüllen einfacher Ballons noch gleich (Zeppeline und Luftschiffe wachsen sofort)." },
-        "affengeldAlle": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Alle so viele Runden gibt es ein wenig Affengeld, je nach Kartenstufe." },
-        "affengeld": { "$ref": "#/definitions/stufen" }
-      }
-    },
-    "tagesaufgabe": {
-      "type": "object", "required": ["affengeld", "karten", "regeln"], "additionalProperties": false,
-      "description": "Koop-Tagesaufgabe: Aus dem Datum ergeben sich Karte und Regel. Beide Listen laufen unabhängig voneinander durch.",
-      "properties": {
-        "affengeld": { "$ref": "#/definitions/stufen", "description": "Einmal am Tag für den ersten Sieg, je nach Kartenstufe." },
-        "karten": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "pattern": "^M\\d\\d$" } },
-        "regeln": {
-          "type": "array", "minItems": 2,
-          "items": {
-            "type": "object", "required": ["name", "stufe", "runden", "text", "regeln"], "additionalProperties": false,
-            "properties": {
-              "name": { "type": "string", "minLength": 3 },
-              "stufe": { "enum": ["leicht", "mittel", "schwer"] },
-              "runden": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 200 } },
-              "text": { "type": "string", "minLength": 10 },
-              "regeln": { "$ref": "#/definitions/regeln" }
-            }
-          }
-        }
-      }
-    },
-    "arten": {
-      "type": "array", "minItems": 3,
-      "items": {
-        "type": "object",
-        "required": ["id", "stufe", "name", "bild", "braucht", "runden", "medaille", "text"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "type": "string", "pattern": "^[a-zA-Z]+$" },
-          "stufe": { "enum": ["leicht", "mittel", "schwer"] },
-          "name": { "type": "string", "minLength": 3 },
-          "bild": { "type": "string", "minLength": 3 },
-          "braucht": { "type": ["string", "null"], "description": "Diese Spielart muss auf derselben Karte gewonnen sein." },
-          "runden": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 200 } },
-          "medaille": { "enum": ["bronze", "silber", "gold", "schaedel", "rot", null] },
-          "text": { "type": "string", "minLength": 10 },
-          "regeln": { "$ref": "#/definitions/regeln" }
-        }
-      }
+     "$ref": "#/definitions/stufen"
     }
+   }
+  },
+  "tagesaufgabe": {
+   "type": "object",
+   "required": [
+    "affengeld",
+    "karten",
+    "regeln"
+   ],
+   "additionalProperties": false,
+   "description": "Koop-Tagesaufgabe: Aus dem Datum ergeben sich Karte und Regel. Beide Listen laufen unabhängig voneinander durch.",
+   "properties": {
+    "affengeld": {
+     "$ref": "#/definitions/stufen",
+     "description": "Einmal am Tag für den ersten Sieg, je nach Kartenstufe."
+    },
+    "karten": {
+     "type": "array",
+     "minItems": 2,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^M\\d\\d$"
+     }
+    },
+    "regeln": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "stufe",
+       "runden",
+       "text",
+       "regeln"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 3
+       },
+       "stufe": {
+        "enum": [
+         "leicht",
+         "mittel",
+         "schwer"
+        ]
+       },
+       "runden": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 200
+        }
+       },
+       "text": {
+        "type": "string",
+        "minLength": 10
+       },
+       "regeln": {
+        "$ref": "#/definitions/regeln"
+       }
+      }
+     }
+    }
+   }
+  },
+  "arten": {
+   "type": "array",
+   "minItems": 3,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "stufe",
+     "name",
+     "bild",
+     "braucht",
+     "runden",
+     "medaille",
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z]+$"
+     },
+     "stufe": {
+      "enum": [
+       "leicht",
+       "mittel",
+       "schwer"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 3
+     },
+     "bild": {
+      "type": "string",
+      "minLength": 3
+     },
+     "braucht": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Diese Spielart muss auf derselben Karte gewonnen sein."
+     },
+     "runden": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200
+      }
+     },
+     "medaille": {
+      "enum": [
+       "bronze",
+       "silber",
+       "gold",
+       "schaedel",
+       "rot",
+       null
+      ]
+     },
+     "text": {
+      "type": "string",
+      "minLength": 10
+     },
+     "regeln": {
+      "$ref": "#/definitions/regeln"
+     }
+    }
+   }
+  },
+  "bosse": {
+   "type": "object",
+   "required": [
+    "runden",
+    "text",
+    "affengeld"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "runden": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "text": {
+     "type": "string",
+     "pattern": "\\{boss\\}"
+    },
+    "affengeld": {
+     "type": "object",
+     "required": [
+      "normal",
+      "elite"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "normal": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "minItems": 5,
+       "maxItems": 5
+      },
+      "elite": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "minItems": 5,
+       "maxItems": 5
+      }
+     },
+     "description": "Affengeld je besiegter Stufe."
+    }
+   },
+   "description": "Boss-Kampf"
   }
+ }
 }

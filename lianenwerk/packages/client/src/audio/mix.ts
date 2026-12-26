@@ -30,12 +30,12 @@ export const SFX_PEAK_TARGET_DB: Record<number, number> = { [PRIO.leise]: -15, [
 export const SFX_PEAK_OVERRIDE_DB: Record<string, number> = {
   ui_hover: -24, ui_klick: -15, ui_tab: -15, ui_auf: -16, ui_zu: -16, ui_fehler: -11, ui_levelup: -4, ui_freischaltung: -8,
   laterne_knistern: -20, countdown: -9, windboe: -13, welle: -13, zone_weg: -18, tarn: -18,
-  // Platzer sind sehr häufig: leise, das Knattern noch etwas darunter; das Windpfeifen ist nur ein Hauch
-  platzen_1: -17, platzen_2: -17, platzen_3: -17, knattern: -19, flieger_wind: -22, abprallen: -16, koeder: -17,
+  // Platzer sind sehr häufig: leise, das Knattern noch etwas darunter
+  platzen_1: -17, platzen_2: -17, platzen_3: -17, knattern: -19, abprallen: -16,
 };
 /** Schleifen und Musik: Kurzzeit-Effektivwert (größtes 400-ms-Fenster). */
 export const LOOP_RMS_TARGET_DB = -28;
-export const LOOP_RMS_OVERRIDE_DB: Record<string, number> = { laterne: -32, drohnen: -31, laser: -30, sturm: -26, zeppelin: -31 };
+export const LOOP_RMS_OVERRIDE_DB: Record<string, number> = { laterne: -32, drohnen: -31, laser: -30, sturm: -26, luftschiff: -31 };
 export const SONG_RMS_TARGET_DB = -14;
 export const SONG_RMS_OVERRIDE_DB: Record<string, number> = { MENU: -15 };
 /** Grenzen für eine einzelne Korrektur, damit ein Messfehler nie zu extremen Pegeln führt. */
@@ -131,7 +131,7 @@ export class VoicePool {
 
 export interface IntensityInput { round: number; rounds: number; alive: number; phase: string; boss: boolean }
 
-/** Intensität 0–1 aus Rundenfortschritt und lebenden Rostlingen (14.4). Boss: mindestens 0,85. */
+/** Intensität 0–1 aus Rundenfortschritt und lebenden Ballons (14.4). Boss: mindestens 0,85. */
 export function intensityTarget(o: IntensityInput): number {
   const p = o.rounds > 0 ? clamp01(o.round / o.rounds) : 0;
   const a = o.phase === "kampf" ? clamp01(o.alive / (6 + o.round * 0.5)) : 0;

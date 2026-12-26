@@ -1,16 +1,18 @@
 // Modus-Wahl: zuerst die Schwierigkeit (drei große Knöpfe), dann die Seite mit den Spielarten dieser Schwierigkeit. Pfeile zeigen
 // die Freischalt-Kette: Wer eine Spielart auf der Karte gewinnt, öffnet die nächste. Liegt ein Spielstand da, fragt das Fenster nach.
+// Der vierte Knopf führt zum Boss-Kampf: ein Boss, normal oder als Elite, fünf Stufen.
 import type { Content } from "@sim/content";
 import { matchXp } from "@sim/progression";
-import { MAKELLOS, SPIELARTEN, affengeldFuer, artName, type SpielartDef } from "@sim/spielarten";
+import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, bossLohn, spielart, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
-import type { MapDef, ModeDef } from "@sim/types";
+import type { BossDef, MapDef, ModeDef } from "@sim/types";
 import { profile, store } from "../store/app";
 import { readSave, type SaveFile } from "../store/saves";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { DorfHinten, ecktaste, geld, geldChip, img, kette, linksUnten, medailleArt, medailleSchwarz, medailleVon, modusBild, schloss, stand } from "../ui/kartenteile";
 import { fenster } from "../ui/komponenten";
+import { enemyIconUrl } from "../ui/sprites";
 
 const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 const T = TEXTS.ui.karten;
@@ -22,17 +24,21 @@ const PLAN: Record<ModeDef["id"], { arten: [string, number, number][]; pfeile: [
     pfeile: [["sandkastenSchwer", 502, 340, 208], ["zauber", 830, 340, -28], ["alternativ", 830, 572, 28], ["doppelhp", 1167, 305, 0], ["halb", 1501, 305, 0], ["unplatzbar", 1167, 600, 0], ["schimpansen", 1501, 600, 0]] },
 };
 
-export interface ModusWege { spiel: (modus: ModeDef["id"], save: SaveFile | null, art: SpielartDef) => void; zurueck: () => void; held: (stufe: ModeDef["id"] | null) => void }
+/** Aufgeschlagene Seite: eine Schwierigkeit oder der Boss-Kampf, null = die Auswahl davor. */
+export type ModusSeite = ModeDef["id"] | "boss" | null;
+export interface ModusWege { spiel: (modus: ModeDef["id"], save: SaveFile | null, art: SpielartDef) => void; zurueck: () => void; held: (seite: ModusSeite) => void }
+/** Zuletzt gewählt: Bosse als Elite. */
+let elite = false;
 
 export class ModeSelect {
   readonly el: HTMLElement;
   private map: MapDef;
-  private stufe: ModeDef["id"] | null = null;
+  private stufe: ModusSeite = null;
   private hinten: DorfHinten;
   private inhalt = h("div", { class: "md-inhalt" });
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !this.el.querySelector(".modal")) { e.preventDefault(); this.zurueck(); } };
 
-  constructor(parent: HTMLElement, private c: Content, mapId: string, private weg: ModusWege, stufe: ModeDef["id"] | null = null) {
+  constructor(parent: HTMLElement, private c: Content, mapId: string, private weg: ModusWege, stufe: ModusSeite = null) {
     this.map = c.map.get(mapId)!;
     this.el = h("div", { class: "karten-screen mode-screen" });
     this.hinten = new DorfHinten(this.el);
@@ -45,10 +51,10 @@ export class ModeSelect {
   private get gewonnen(): readonly string[] { return profile.value.siegel[this.map.id] ?? []; }
   private zurueck(): void { if (this.stufe) this.zeige(null); else this.weg.zurueck(); }
 
-  private zeige(stufe: ModeDef["id"] | null): void {
+  private zeige(stufe: ModusSeite): void {
     const vorher = this.stufe;
     this.stufe = stufe;
-    this.inhalt.replaceChildren(...(stufe ? this.arten(this.c.mode.get(stufe)!) : this.schwierigkeiten()));
+    this.inhalt.replaceChildren(...(stufe === "boss" ? this.bosse() : stufe ? this.arten(this.c.mode.get(stufe)!) : this.schwierigkeiten()));
     neuStarten(this.inhalt, "kommt");
     const ziel = stufe ? this.inhalt.querySelector<HTMLElement>(".mode-card") : this.inhalt.querySelector<HTMLElement>(`[data-stufe="${vorher ?? "leicht"}"]`);
     setTimeout(() => ziel?.focus({ preventScroll: true }), 0);
@@ -68,6 +74,10 @@ export class ModeSelect {
       b.dataset.stufe = m.id;
       reihe.append(b);
     }
+    const max = this.c.bosses.length * 2 * BOSS_RUNDEN.length, da = this.c.bosses.reduce((a, b) => a + this.geschafft(b, false) + this.geschafft(b, true), 0);
+    const boss = button("md-stufe md-boss", `<span class="md-ring">${img(modusBild("boss"))}</span><b>${T.boss}</b><small>${fill(T.bossStufen, { n: da, max })}</small>`, () => this.zeige("boss"));
+    boss.dataset.stufe = "boss";
+    reihe.append(boss);
     return [this.tafel(this.map.name, this.c.mapDifficulty.get(this.map.schwierigkeit)?.name ?? ""), h("h2", { class: "md-frage", text: T.modusTitel }), reihe];
   }
 
@@ -82,6 +92,42 @@ export class ModeSelect {
       flaeche.append(el);
     }
     return [this.tafel(m.name, "", medailleArt(m.id)), h("p", { class: "md-text", text: T.stufeText[m.id] }), flaeche];
+  }
+
+  private geschafft(b: BossDef, el: boolean): number { return profile.value.bossStufen[bossArtId(b.id, el)] ?? 0; }
+
+  /** Boss-Kampf: sieben Bosse, oben der Schalter für die Elite. Totenköpfe zeigen, wie viele Stufen schon geschafft sind. */
+  private bosse(): HTMLElement[] {
+    const wahl = h("div", { class: "md-elite", attrs: { role: "radiogroup", "aria-label": T.bossWahl } }, ...[false, true].map((el) => {
+      const b = button(el === elite ? "an" : "", `<span>${el ? T.bossElite : T.bossNormal}</span>`, () => { if (elite !== el) { elite = el; this.zeige("boss"); this.inhalt.querySelector<HTMLElement>(".md-elite .an")?.focus({ preventScroll: true }); } });
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(el === elite));
+      return b;
+    }));
+    const flaeche = h("div", { class: "mode-grid md-bosse" + (elite ? " elite" : ""), attrs: { role: "list" } });
+    for (const d of this.c.bosses) {
+      const a = spielart(bossArtId(d.id, elite))!, n = this.geschafft(d, elite), save = readSave(store, this.map.id, a.id);
+      const b = button("mode-card md-bosskarte", `<span class="md-ring">${img(modusBild("leer"))}${img(enemyIconUrl(this.c, d.id, 220, elite ? ["fortified"] : []), "md-bossbild")}</span><b>${d.name}</b><span class="md-koepfe">${BOSS_RUNDEN.map((_, i) => `<i class="${i < n ? "da" : ""}">${icon("totenkopf")}</i>`).join("")}</span>`,
+        () => (save ? this.fragen(a, this.c.mode.get(a.stufe)!, save, b) : this.bossFrage(d, a, b)), `${a.name}, ${fill(T.bossStufen, { n, max: BOSS_RUNDEN.length })}${save ? `, Spielstand in Runde ${save.runde}` : ""}`);
+      b.dataset.art = a.id;
+      if (save) b.append(h("img", { class: "md-stand", attrs: { src: stand(), alt: "" } }));
+      flaeche.append(b);
+    }
+    return [this.tafel(T.boss, ""), wahl, h("p", { class: "md-text", text: T.bossText }), flaeche];
+  }
+
+  /** Vor dem Kampf: was der Boss kann, in welchen Runden er kommt und was jede Stufe einbringt. */
+  private bossFrage(d: BossDef, a: SpielartDef, von: HTMLElement): void {
+    const n = this.geschafft(d, elite);
+    this.el.append(fenster({
+      titel: a.name, cls: "mode-ask mode-regel md-bossfrage", zu: () => von.focus(),
+      inhalt: [
+        h("div", { class: "md-bosskopf" }, h("img", { attrs: { src: enemyIconUrl(this.c, d.id, 220, elite ? ["fortified"] : []), alt: "" } }), h("div", {}, h("b", { text: d.titel }), h("p", { text: d.text }))),
+        h("ol", { class: "md-bossstufen" }, ...BOSS_RUNDEN.map((r, i) => h("li", { class: i < n ? "da" : "" }, h("small", { text: fill(T.bossRunde, { n: r }) }), h("span", { html: icon("totenkopf") }), h("span", { class: "md-bossgeld", html: img(geld(false)) + `<b>${fmtInt(bossLohn(elite, i + 1))}</b>` })))),
+        h("p", { text: a.text }),
+      ],
+      tasten: [{ text: T.start, icon: "spielen", art: "primary", on: () => this.weg.spiel(a.stufe, null, a) }],
+    }).el);
   }
 
   private art(id: string): SpielartDef { return SPIELARTEN.find((a) => a.id === id)!; }

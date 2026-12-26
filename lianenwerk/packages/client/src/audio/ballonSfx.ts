@@ -1,7 +1,7 @@
-// Klang der Ballons, Wächter-Zeppeline und Luftschiffe (Ballon-Umbau Kapitel 6). Alles aus eigener Synthese:
+// Klang der Ballons, Luftschiffe und Bosse. Alles aus eigener Synthese:
 // Platzer in drei Teilen auf der D-Moll-Pentatonik, Knattern statt Stimmenflut, Abprallen mit Materialfarbe,
-// Sonderklänge der Spezial-Ballons, Brummen, Signalhorn und Luftablassen der Zeppeline, Horn, Knarren und
-// Akkord der Luftschiffe, „Flupp“ bei der Landung am Herzbaum.
+// Nachwachsen, Brummen, Signalhorn und Luftablassen der Luftschiffe, Horn, Knarren und
+// Akkord der Bosse, „Flupp“ bei der Landung am Herzbaum.
 import { POP_VOICES, POP_WINDOW, PRIO } from "./mix";
 import type { SfxDef } from "./sfx";
 import type { Synth } from "./synth";
@@ -27,19 +27,16 @@ export function platzTon(klasse: number): number {
 }
 
 /** Abprall-Klänge nach Material (Kapitel 6). Reihenfolge = param des Klangs „abprallen“. */
-export const ABPRALL_ARTEN = ["gummi", "stahl", "polster", "kachel", "glasur", "schlacke"] as const;
+export const ABPRALL_ARTEN = ["gummi", "stahl", "kachel", "glasur", "stein"] as const;
 export type AbprallArt = (typeof ABPRALL_ARTEN)[number];
-/** Material aus enemies.json → Abprall-Klang. Glühdraht und Panzer sind Metall wie der Käfig, Geflecht ist weich wie Polster. */
-export const MATERIAL_KLANG: Record<string, AbprallArt> = {
-  gummi: "gummi", kaefig: "stahl", gluehdraht: "stahl", panzer: "stahl", stahl: "stahl",
-  polster: "polster", flecht: "polster", kachel: "kachel", glasur: "glasur", schlacke: "schlacke",
-};
+/** Material aus enemies.json → Abprall-Klang. */
+export const MATERIAL_KLANG: Record<string, AbprallArt> = { blei: "stahl", gold: "stahl", keramik: "kachel", kristall: "glasur", stein: "stein" };
 /** Höchstens ein Abprallen je Turm in diesem Abstand (s). */
 export const ABPRALL_TURM_SEC = 0.12;
 
-export function abprallParam(material: string | undefined, kind: "rostling" | "waechter" | "boss" = "rostling"): number {
-  // Basis-Ballons sind Gummi; Zeppeline und Luftschiffe haben eine Metallhaut
-  const art = material ? MATERIAL_KLANG[material] : kind === "rostling" ? "gummi" : "stahl";
+export function abprallParam(material: string | undefined, kind: "ballon" | "luftschiff" | "boss" = "ballon"): number {
+  // Ballons sind Gummi; Luftschiffe und Bosse haben eine Metallhaut
+  const art = material ? MATERIAL_KLANG[material] : kind === "ballon" ? "gummi" : "stahl";
   return Math.max(0, ABPRALL_ARTEN.indexOf(art ?? "gummi"));
 }
 
@@ -141,31 +138,25 @@ const ABPRALL: Record<AbprallArt, Fn> = {
     osc.stop(end + 0.02); wob.stop(end + 0.02);
     return end;
   },
-  // Stahl/Käfig „Tink“: heller, kurzer Glockenton
+  // Blei und Gold „Tink“: heller, kurzer Glockenton
   stahl: (s, o, t, p) => {
     s.hiss(o, t, { type: "highpass", f: 5000, q: 0.7, dur: 0.006, a: 0.0005, d: 0.005, peak: 0.08 });
     return s.fm(o, t, { f: 2350 * p.pitch, ratio: 3.53, index: 1.1, index2: 0.05, dur: 0.14, a: 0.001, d: 0.135, peak: 0.16 });
   },
-  // Polster „Fump“: dumpfer, weicher Schlag
-  polster: (s, o, t, p) => {
-    const lp = s.filter("lowpass", 500, 0.7, o);
-    s.hiss(lp, t, { type: "lowpass", f: 700, f2: 220, q: 0.7, dur: 0.1, a: 0.006, d: 0.09, peak: 0.4 });
-    return s.tone(lp, t, { f: 120 * p.pitch, f2: 70 * p.pitch, glide: 0.08, dur: 0.11, a: 0.004, d: 0.1, peak: 0.4 });
-  },
-  // Kachel „Tsch“: trockener, heller Schlag mit Rauschen
+  // Keramik „Tsch“: trockener, heller Schlag mit Rauschen
   kachel: (s, o, t, p) => {
     s.tone(o, t, { wave: "square", f: 1900 * p.pitch, dur: 0.008, a: 0.0005, d: 0.007, peak: 0.05 });
     return s.hiss(o, t, { type: "bandpass", f: 5200 * p.pitch, f2: 3800 * p.pitch, q: 1.1, dur: 0.08, a: 0.001, d: 0.078, peak: 0.24 });
   },
-  // Glasur „Klirr“: mehrere schnelle, glasige Töne
+  // Kristall „Klirr“: mehrere schnelle, glasige Töne
   glasur: (s, o, t, p) => {
     let end = t;
     for (let i = 0; i < 4; i++) end = s.fm(o, t + i * 0.022 + p.r() * 0.008, { f: (3000 + p.r() * 2200) * p.pitch, ratio: 1.41, index: 0.9, dur: 0.11, a: 0.001, d: 0.1, peak: 0.07 });
     s.hiss(o, t, { type: "highpass", f: 6000, q: 0.6, dur: 0.05, a: 0.001, d: 0.048, peak: 0.07 });
     return end;
   },
-  // Schlacke „Klock“: hohler Stein-/Holzton
-  schlacke: (s, o, t, p) => {
+  // Stein „Klock“: hohler, harter Schlag
+  stein: (s, o, t, p) => {
     s.hiss(o, t, { type: "bandpass", f: 820 * p.pitch, q: 6, dur: 0.05, a: 0.0008, d: 0.048, peak: 0.5 });
     return s.tone(o, t, { wave: "triangle", f: 410 * p.pitch, f2: 370 * p.pitch, glide: 0.05, dur: 0.07, a: 0.001, d: 0.068, peak: 0.32 });
   },
@@ -178,46 +169,18 @@ const abprallen: Fn = (s, o, t, p) => {
 
 // ---------------------------------------------------------------- Sonderklänge
 
-/** Schirm aufspannen „Fup“: Stoff schnellt auf. */
-const schirmAuf: Fn = (s, o, t, p) => {
-  s.hiss(o, t, { type: "bandpass", f: 320 * p.pitch, f2: 2200 * p.pitch, q: 1.6, dur: 0.09, a: 0.01, d: 0.08, peak: 0.3 });
-  return s.tone(o, t + 0.06, { f: 160 * p.pitch, f2: 120 * p.pitch, glide: 0.05, dur: 0.06, a: 0.002, d: 0.058, peak: 0.22 });
-};
-
-/** Flicken „Pap“ plus kleines Pling. */
-const flicken: Fn = (s, o, t, p) => {
+/** Regrow: weiches „Pap“ und ein kleines Pling, die Schicht ist wieder da. */
+const nachwachsen: Fn = (s, o, t, p) => {
   const lp = s.filter("lowpass", 1400, 0.8, o);
   s.hiss(lp, t, { type: "lowpass", f: 1600, q: 0.7, dur: 0.03, a: 0.001, d: 0.028, peak: 0.22 });
   s.tone(lp, t, { f: 260 * p.pitch, f2: 200 * p.pitch, glide: 0.03, dur: 0.035, a: 0.001, d: 0.033, peak: 0.22 });
   return s.tone(o, t + 0.055, { f: 1760 * p.pitch, dur: 0.16, a: 0.002, d: 0.155, peak: 0.07 });
 };
 
-/** Sprung: Düsenzischen, 0,25 s. */
-const sprung: Fn = (s, o, t, p) => {
-  s.tone(o, t, { wave: "triangle", f: 160 * p.pitch, f2: 90 * p.pitch, glide: 0.06, dur: 0.06, a: 0.002, d: 0.058, peak: 0.16 });
-  return s.hiss(o, t, { type: "bandpass", f: 1700 * p.pitch, f2: 4200 * p.pitch, q: 1.3, dur: 0.25, a: 0.012, d: 0.236, peak: 0.26 });
-};
+// ---------------------------------------------------------------- Luftschiffe und Bosse
 
-/** Köder: Blinkpiepen. */
-const koeder: Fn = (s, o, t, p) => {
-  const bp = s.filter("bandpass", 1500, 3, o);
-  s.tone(bp, t, { wave: "square", f: 1318.5 * p.pitch, dur: 0.045, a: 0.002, d: 0.01, s: 0.8, r: 0.01, peak: 0.12 });
-  return s.tone(bp, t + 0.09, { wave: "square", f: 1318.5 * p.pitch, dur: 0.045, a: 0.002, d: 0.01, s: 0.8, r: 0.01, peak: 0.12 });
-};
-
-/** Ein Flieger taucht auf: leises Windpfeifen. */
-const fliegerWind: Fn = (s, o, t, p) => {
-  const bp = s.filter("bandpass", 900 * p.pitch, 9, o);
-  bp.frequency.setValueAtTime(800 * p.pitch, t);
-  bp.frequency.exponentialRampToValueAtTime(1450 * p.pitch, t + 0.3);
-  bp.frequency.exponentialRampToValueAtTime(1050 * p.pitch, t + 0.65);
-  return s.hiss(bp, t, { type: "highpass", f: 300, q: 0.5, dur: 0.7, a: 0.25, d: 0.45, peak: 0.6 });
-};
-
-// ---------------------------------------------------------------- Zeppeline und Luftschiffe
-
-/** Signalhorn mit zwei Tönen (Wächter-Zeppelin taucht auf). */
-const zeppelinHorn: Fn = (s, o, t) => {
+/** Signalhorn mit zwei Tönen (ein Luftschiff taucht auf). */
+const luftschiffHorn: Fn = (s, o, t) => {
   let end = t;
   [[293.66, 0, 0.42], [220.0, 0.48, 0.62]].forEach(([f, dt, len]) => {
     const bp = s.filter("bandpass", 850, 1.6, o);
@@ -227,8 +190,8 @@ const zeppelinHorn: Fn = (s, o, t) => {
   return end;
 };
 
-/** Wächter-Zeppelin weg: 1,2 s Luftablassen mit fallendem Filter und ein Glitzern. */
-const zeppelinTod: Fn = (s, o, t, p) => {
+/** Luftschiff weg: 1,2 s Luftablassen mit fallendem Filter und ein Glitzern. */
+const luftschiffTod: Fn = (s, o, t, p) => {
   s.hiss(o, t, { type: "bandpass", f: 3200, f2: 240, q: 1.4, dur: 1.2, a: 0.02, d: 0.12, s: 0.75, r: 0.25, peak: 0.42 });
   s.tone(s.filter("lowpass", 1200, 0.8, o), t, { wave: "triangle", f: 520 * p.pitch, f2: 140 * p.pitch, glide: 1.1, dur: 1.1, a: 0.05, d: 0.2, s: 0.5, r: 0.2, peak: 0.08 });
   s.tone(o, t, { f: 70, f2: 45, glide: 0.4, dur: 0.4, a: 0.003, d: 0.39, peak: 0.3 });
@@ -239,7 +202,7 @@ const zeppelinTod: Fn = (s, o, t, p) => {
 };
 
 /** Luftschiff taucht auf: tiefes Horn (zwei Töne, Filter öffnet sich) und Trommel. */
-const luftschiffIntro: Fn = (s, o, t) => {
+const bossAuftritt: Fn = (s, o, t) => {
   const lp = s.filter("lowpass", 300, 1.2, o);
   lp.frequency.setValueAtTime(220, t);
   lp.frequency.exponentialRampToValueAtTime(1300, t + 1.0);
@@ -258,7 +221,7 @@ const luftschiffIntro: Fn = (s, o, t) => {
 };
 
 /** Phasenwechsel eines Luftschiffs: Metallknarren und Dampfzischen. */
-const luftschiffPhase: Fn = (s, o, t, p) => {
+const bossTotenkopf: Fn = (s, o, t, p) => {
   // Knarren: Sägezahn durch ein enges Bandfilter, dessen Grundton unruhig absinkt
   const bp = s.filter("bandpass", 650, 7, o);
   const osc = s.ctx.createOscillator();
@@ -280,7 +243,7 @@ const luftschiffPhase: Fn = (s, o, t, p) => {
 };
 
 /** Luftschiff besiegt: langes Zischen und ein weiter Akkord (D-Moll mit None, über drei Oktaven). */
-const luftschiffTod: Fn = (s, o, t, p) => {
+const bossTod: Fn = (s, o, t, p) => {
   s.hiss(o, t, { type: "lowpass", f: 5200, f2: 260, q: 0.8, dur: 2.6, a: 0.02, d: 0.3, s: 0.7, r: 0.6, peak: 0.36 });
   s.tone(o, t, { f: 80, f2: 32, glide: 1, dur: 1.1, a: 0.003, d: 1.09, peak: 0.55 });
   let end = t + 2.6;
@@ -307,21 +270,17 @@ export const BALLON_SFX: Record<string, SfxDef> = {
   knattern: fx(0.06, knattern, { prio: PRIO.leise, group: "knattern", rate: { max: 2, window: POP_WINDOW } }),
   letzte_schicht: fx(0.4, letzteSchicht, { group: "letzte_schicht" }),
   abprallen: fx(0.18, abprallen, { prio: PRIO.leise, group: "abprallen", rate: { max: 3, window: 0.12 } }),
-  schirm_auf: fx(0.13, schirmAuf, { prio: PRIO.leise, group: "schirm_auf" }),
-  flicken: fx(0.22, flicken, { prio: PRIO.leise, group: "flicken" }),
-  sprung: fx(0.26, sprung, { group: "sprung" }),
-  koeder: fx(0.15, koeder, { prio: PRIO.leise, group: "koeder" }),
-  flieger_wind: fx(0.7, fliegerWind, { prio: PRIO.leise, group: "flieger_wind", rate: { max: 2, window: 1 } }),
-  zeppelin_horn: fx(1.2, zeppelinHorn, { prio: PRIO.top, center: true, exact: true }),
-  zeppelin_tod: fx(1.6, zeppelinTod, { prio: PRIO.top }),
-  luftschiff_intro: fx(2.7, luftschiffIntro, { prio: PRIO.top, duck: true, center: true, exact: true }),
-  luftschiff_phase: fx(1.3, luftschiffPhase, { prio: PRIO.top, center: true }),
-  luftschiff_tod: fx(3.4, luftschiffTod, { prio: PRIO.top, center: true, exact: true }),
+  nachwachsen: fx(0.22, nachwachsen, { prio: PRIO.leise, group: "nachwachsen", rate: { max: 2, window: 0.3 } }),
+  luftschiff_horn: fx(1.2, luftschiffHorn, { prio: PRIO.top, center: true, exact: true }),
+  luftschiff_tod: fx(1.6, luftschiffTod, { prio: PRIO.top }),
+  boss_auftritt: fx(2.7, bossAuftritt, { prio: PRIO.top, duck: true, center: true, exact: true }),
+  boss_totenkopf: fx(1.3, bossTotenkopf, { prio: PRIO.top, center: true }),
+  boss_tod: fx(3.4, bossTod, { prio: PRIO.top, center: true, exact: true }),
   landung: fx(0.16, landung, { prio: PRIO.wichtig, group: "landung", center: true }),
 };
 
-/** Brummen der Zeppeline: Sägezahn 62 Hz plus Sub-Sinus, Propellerschlag als Amplitudenmodulation mit 10 Hz. */
-export function zeppelinLoop(s: Synth, out: AudioNode): () => void {
+/** Brummen der Luftschiffe: Sägezahn 62 Hz plus Sub-Sinus, Propellerschlag als Amplitudenmodulation mit 10 Hz. */
+export function luftschiffLoop(s: Synth, out: AudioNode): () => void {
   const lp = s.filter("lowpass", 260, 0.9, out);
   const am = s.gain(0.6, lp);
   const lfo = s.ctx.createOscillator();

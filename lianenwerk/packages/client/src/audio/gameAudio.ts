@@ -26,11 +26,13 @@ const EFFECT_BEDS: Record<string, Record<string, number>> = {
   lavafluss: { lava: 1.6 }, magnetkran: { magnetkran: 1 }, laternen: { laterne: 1 }, hitzewelle: { wind: 0.4 }, nebel: {},
 };
 
-/** Klang-Angaben eines Ballon-, Zeppelin- oder Luftschiff-Typs (enemies.json „klang“). */
-interface UnitSound { klasse: number; abprall: number; kind: "rostling" | "waechter" | "boss"; fliegend: boolean }
+/** Klang-Angaben eines Ballons, Luftschiffs oder Bosses (enemies.json „klang“). */
+interface UnitSound { klasse: number; abprall: number }
 
 /** Schleifen, die frame() selbst führt (nicht die Umwelt). */
-const FRAME_LOOPS = new Set(["laser", "drohnen", "zeppelin"]);
+const FRAME_LOOPS = new Set(["laser", "drohnen", "luftschiff"]);
+/** Klang der Boss-Kniffe, die in die Umgebung wirken. */
+const BOSS_PULS: Record<string, string> = { vortex: "windboe", blastapopoulos: "kernschmelze", lych: "seelensog", phayze: "seelensog" };
 
 export interface GameAudioOptions {
   map: MapDef;
@@ -45,7 +47,6 @@ export class GameAudio {
   private effectState = new Map<string, number>();
   private abilT = new Map<number, number>();
   private hidden = new Set<number>();
-  private flyers = new Set<number>();
   private sound = new Map<string, UnitSound>();
   /** Gegner-ID → Typ (aus den Zustandsbildern), damit Abprallen das Material kennt. */
   private idUnit = new Map<number, string>();
@@ -67,11 +68,7 @@ export class GameAudio {
   private ernteBild = 0;
 
   constructor(private o: GameAudioOptions) {
-    const add = (id: string, kind: UnitSound["kind"], fliegend: boolean, k: { klasse?: number; material?: string } | undefined) =>
-      this.sound.set(id, { klasse: k?.klasse ?? 1, abprall: abprallParam(k?.material, kind), kind, fliegend });
-    for (const e of o.content.enemies) add(e.id, "rostling", e.fliegend, e.klang);
-    for (const g of o.content.guardians) add(g.id, "waechter", g.fliegend, g.klang);
-    for (const b of o.content.bosses) add(b.id, "boss", b.fliegend, b.klang);
+    for (const e of [...o.content.enemies, ...o.content.bosses]) this.sound.set(e.id, { klasse: e.klang?.klasse ?? 1, abprall: abprallParam(e.klang?.material, o.content.units.get(e.id)!.kind) });
     music.play(o.map.id);
     audio.onReady(() => { if (!this.disposed) this.updateBeds(); });
   }
@@ -121,31 +118,28 @@ export class GameAudio {
       case "kill": audio.play("letzte_schicht", this.at(ev.x)); this.idUnit.delete(ev.id); break;
       case "leak": audio.play("landung"); audio.play("durchbruch", { delay: 0.06 }); break;
       case "immun": this.bounce(ev.id, ev.x, ev.y, towers); break;
-      case "shield": audio.play("schirm_auf", this.at(ev.x)); break;
-      case "heal": audio.play("flicken", this.at(ev.x)); break;
+      case "schildBruch": audio.play("grosse_explosion", this.at(ev.x)); audio.play("zersplittern", this.at(ev.x, { delay: 0.05 })); break;
+      case "bossPuls": audio.play(BOSS_PULS[ev.unit] ?? "panzerwechsel", this.at(ev.x)); break;
+      case "affengeld": audio.play("banane_gold"); break;
+      case "heal": audio.play("nachwachsen", this.at(ev.x)); break;
       case "freeze": audio.play("frost", this.at(ev.x)); break;
       case "shatter": audio.play("zersplittern", this.at(ev.x)); break;
       case "rust": audio.play("rost", this.at(ev.x)); break;
       case "push": audio.play("stoss", this.at(ev.x)); break;
-      case "jump": audio.play("sprung", this.at(ev.x)); break;
-      case "deflect": audio.play("koeder", this.at(ev.x)); break;
-      case "immunWechsel": audio.play("panzerwechsel", this.at(ev.x)); break;
-      case "kokon": audio.play("kokon", this.at(ev.x)); break;
       case "drop": audio.play("abwurf", this.at(ev.x)); break;
-      case "phase": audio.play("luftschiff_phase"); music.bossPhase(); break;
+      case "phase": audio.play("boss_totenkopf"); music.bossPhase(); break;
       case "bossIn": {
         const u = this.o.content.units.get(ev.unit);
-        if (u?.kind === "boss") { this.bossId = ev.id; audio.play("luftschiff_intro"); }
-        else audio.play("zeppelin_horn");
+        if (u?.kind === "boss") { this.bossId = ev.id; audio.play("boss_auftritt"); }
+        else audio.play("luftschiff_horn");
         break;
       }
       case "bossDown": {
         const u = this.o.content.units.get(ev.unit);
-        audio.play(u?.kind === "boss" ? "luftschiff_tod" : "zeppelin_tod", this.at(ev.x));
+        audio.play(u?.kind === "boss" ? "boss_tod" : "luftschiff_tod", this.at(ev.x));
         if (ev.id === this.bossId) this.bossId = 0;
         break;
       }
-      case "kernschmelze": audio.play("kernschmelze", this.at(ev.x)); break;
       case "bossWarn": audio.play("karte_warnung"); break;
       case "stun": audio.play("turm_betaeubt", this.towerOpts(tw(ev.tower))); break;
       case "stunBlocked": audio.play("turm_schutz", this.towerOpts(tw(ev.tower))); break;
@@ -292,8 +286,8 @@ export class GameAudio {
       if (before > 0 && at <= 0) { const t = towers.get(id); if (t) audio.play(`faehigkeit_ende_${t.typ}`, this.towerOpts(t)); }
       this.abilT.set(id, at);
     }
-    // Tarn-Flimmern: ein getarnter Ballon taucht auf; Windpfeifen: ein Flieger erscheint
-    const seen = new Set<number>(), fly = new Set<number>();
+    // Tarn-Flimmern: ein getarnter Ballon taucht auf
+    const seen = new Set<number>();
     const units = this.o.content.unitList;
     for (let i = 0; i < s.enN; i++) {
       const o = i * EN_STRIDE, id = s.en[o], fl = s.en[o + 5];
@@ -303,16 +297,11 @@ export class GameAudio {
         seen.add(id);
         if (!this.hidden.has(id)) audio.play("tarn", this.at(s.en[o + 2]));
       }
-      if (fl & EF.flying && u?.kind === "rostling") {
-        fly.add(id);
-        if (!this.flyers.has(id)) audio.play("flieger_wind", this.at(s.en[o + 2]));
-      }
     }
     this.hidden = seen;
-    this.flyers = fly;
     if (this.idUnit.size > 4000) this.idUnit.clear();
-    // Zeppeline und Luftschiffe brummen, solange einer fliegt
-    this.setLoop("zeppelin", this.paused || !hud.boss ? 0 : hud.boss.kind === "boss" ? 1 : 0.8, 0.6);
+    // Luftschiffe und Bosse brummen, solange einer fliegt
+    this.setLoop("luftschiff", this.paused || !hud.boss ? 0 : hud.boss.kind === "boss" ? 1 : 0.8, 0.6);
     // Strahlen summen, solange es sie gibt; Flugzeuge und Hubschrauber (Art 1–4) brummen, Tiere und Wachkanonen nicht
     this.setLoop("laser", this.paused ? 0 : Math.min(1, s.bmN * 0.5), 0.12);
     let drones = 0;

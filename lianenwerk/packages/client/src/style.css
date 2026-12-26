@@ -133,7 +133,7 @@ kbd { font-family: inherit; }
 .err-face :is(svg, img) { width: 100%; height: 100%; display: block; }
 .fatal.err-soft { background: rgba(15,40,28,.55); }
 @media (max-height: 430px) { .err-face { width: 4rem; height: 4rem; } .err-card h2 { font-size: 1.5rem; } }
-/* Rostling-Info (13.2) */
+/* Ballon-Info (13.2) */
 .en-tip[hidden] { display: none; }
 .en-tip::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -.7rem; margin-left: -.55rem; border: .55rem solid transparent; border-top: .7rem solid var(--c-outline); border-bottom: 0; }
 .en-tip.below::after { bottom: auto; top: -.7rem; border-top: 0; border-bottom: .7rem solid var(--c-outline); }

@@ -8,7 +8,7 @@ function rgbaHex(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Pflaster, Segment }
+export enum PK { Shard, Spark, Dust, Smoke, Confetti, Ring, Leaf, Gear, Text, Flash, Coin, Puff, Flame, Crystal, Bubble, Petal, Fireball, Glint, Zig, Fetzen, Herz, Segment }
 
 class Particle {
   alive = false;
@@ -55,7 +55,7 @@ export class Effects {
   private bolts: Bolt[] = [];
   /** Gerade wird ein wichtiger Effekt erzeugt (verdrängt bei vollem Pool gewöhnliche Partikel). */
   private prioMode = false;
-  /** Treffer-Drossel: letzter Effekt je Rostling und Anzahl in diesem Frame. */
+  /** Treffer-Drossel: letzter Effekt je Ballon und Anzahl in diesem Frame. */
   private hitSeen = new Map<number, number>();
   private hitsThisFrame = 0;
   /** Platzer in diesem Frame: unter Last nur noch 2 Fetzen je Platzer (5.8). */
@@ -159,7 +159,7 @@ export class Effects {
 
   /**
    * Ballon platzt: 5–8 Gummifetzen in Schichtfarbe fliegen aus der Körpermitte und welken in 0,5 s (5.2 Punkt 2).
-   * Unter Last (viele Platzer im Frame oder voller Pool) nur 2. `big` vergrößert die Fetzen (Zeppeline).
+   * Unter Last (viele Platzer im Frame oder voller Pool) nur 2. `big` vergrößert die Fetzen (Luftschiffe).
    */
   fetzen(x: number, y: number, color: string, big = 1): void {
     this.popsThisFrame++;
@@ -180,7 +180,7 @@ export class Effects {
   }
 
   /**
-   * Zeppelin- oder Luftschiff-Rumpf zerfällt (5.7): n gewölbte Rumpfsegmente mit Rippe fliegen aus der Mitte
+   * Rumpf eines Luftschiffs zerfällt (5.7): n gewölbte Rumpfsegmente mit Rippe fliegen aus der Mitte
    * im Bogen davon, drehen sich, schlagen auf und verblassen. (x, y) = Bodenpunkt, lift = Höhe der Rumpfmitte.
    */
   segmente(x: number, y: number, lift: number, len: number, hh: number, color: string, n = 5): void {
@@ -197,17 +197,11 @@ export class Effects {
     }
   }
 
-  /**
-   * Flickballon heilt (5.5): ein grünes Pflaster mit Pluszeichen fliegt im Bogen vom Heiler zum geheilten Ballon.
-   * Ohne Heiler (Selbstflicken) springt es kurz über dem Ballon auf.
-   */
-  pflaster(x0: number, y0: number, x1: number, y1: number): void {
-    const p = this.spawn(PK.Pflaster, x0, y0);
+  /** Regrow: ein kleines Herz steigt über dem Ballon auf, wenn eine Schicht nachgewachsen ist. */
+  herz(x: number, y: number, color = "#FF6FA5"): void {
+    const p = this.spawn(PK.Herz, x, y);
     if (!p) return;
-    const life = x0 === x1 && y0 === y1 ? 0.45 : 0.55;
-    p.life = life; p.vx = (x1 - x0) / life; p.vy = (y1 - y0) / life;
-    p.g = 420; p.vz = (p.g * life) / 2;
-    p.vr = (Math.random() - 0.5) * 4; p.rot = (Math.random() - 0.5) * 0.6; p.size = 6;
+    p.life = 0.55; p.vy = -46; p.rot = (Math.random() - 0.5) * 0.5; p.size = 7; p.color = color;
   }
 
   sparks(x: number, y: number, n = 4, color = "#FFE066", dx = 0, dy = 0, speed = 140): void {
@@ -377,7 +371,7 @@ export class Effects {
     }
   }
 
-  /** Treffer auf Rostling `id`: höchstens ein Effekt je Rostling alle 0,07 s und 24 je Frame (viele Türme, viele Treffer). */
+  /** Treffer auf Ballon `id`: höchstens ein Effekt je Ballon alle 0,07 s und 24 je Frame (viele Türme, viele Treffer). */
   hitOn(id: number, x: number, y: number, art: string, dx = 0, dy = 0): boolean {
     if (this.hitsThisFrame >= HITS_PER_FRAME) return false;
     const last = this.hitSeen.get(id);
@@ -576,12 +570,11 @@ export class Effects {
           c.restore();
           break;
         }
-        case PK.Pflaster: {
-          // weißes Pflaster mit grünem Plus; erscheint, fliegt, verblasst kurz vor dem Ziel
-          const s = p.size;
-          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
-          rrect(c, -s * 1.3, -s * 0.75, s * 2.6, s * 1.5, s * 0.5); c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
-          c.fillStyle = "#2FBF71"; c.fillRect(-s * 0.18, -s * 0.55, s * 0.36, s * 1.1); c.fillRect(-s * 0.55, -s * 0.18, s * 1.1, s * 0.36);
+        case PK.Herz: {
+          const s = p.size * Math.min(1, k * 5);
+          c.save(); c.translate(p.x, y); c.rotate(p.rot); c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+          c.beginPath(); c.moveTo(0, s); c.bezierCurveTo(-s * 1.7, -s * 0.2, -s * 0.9, -s * 1.3, 0, -s * 0.45); c.bezierCurveTo(s * 0.9, -s * 1.3, s * 1.7, -s * 0.2, 0, s); c.closePath();
+          c.fillStyle = p.color; c.fill(); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke();
           c.restore();
           break;
         }

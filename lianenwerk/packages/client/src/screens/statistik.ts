@@ -294,7 +294,7 @@ export class StatistikView {
     );
   }
 
-  // ---------- Hüllen je Rostling (Top 5) ----------
+  // ---------- Hüllen je Ballon (Top 5) ----------
 
   private killCard(): HTMLElement | null {
     const top = topKills(this.o.report, 5);
@@ -344,7 +344,7 @@ export class StatistikView {
     );
   }
 
-  // ---------- Bosse & Wächter ----------
+  // ---------- Bosse und Luftschiffe ----------
 
   private bossCard(): HTMLElement | null {
     const list = this.o.report.stats.bossZeiten;
@@ -599,7 +599,7 @@ function columnChart(values: number[], label: (i: number) => string, marked: Set
       svg.append(hit);
     }
   });
-  const legend = marked.size ? h("p", { class: "cc-legend" }, h("i", { class: "cc-mark-key" }), "Eine Eigenschaft (Tarnung, Flieger, Immunität) war das Problem") : null;
+  const legend = marked.size ? h("p", { class: "cc-legend" }, h("i", { class: "cc-mark-key" }), "Eine Eigenschaft (Camo oder Immunität) war das Problem") : null;
   const box = h("div", { class: "lc-box" }, svg, tip, legend);
   return withTable(box, "Verlorene Leben je Runde", ["Runde", "Leben"], values.map((v, i) => [String(i + 1), v ? `−${fmtInt(v)}${label(i) ? " · " + label(i) : ""}` : "0"] as [string, string]).filter(([, b]) => b !== "0"));
 }

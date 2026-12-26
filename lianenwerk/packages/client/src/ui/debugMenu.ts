@@ -33,7 +33,7 @@ export class DebugMenu {
   private render(): void {
     const s = this.session();
     const lvl = h("input", { attrs: { type: "number", min: "1", max: String(profile.pr.maxLevel), value: String(profile.value.level), "aria-label": "Level" } }) as HTMLInputElement;
-    const boss = h("select", { attrs: { "aria-label": "Boss" } }, ...this.c.bosses.map((b) => h("option", { attrs: { value: String(b.nummer) }, text: `${b.id} ${b.name}` }))) as HTMLSelectElement;
+    const boss = h("select", { attrs: { "aria-label": "Boss" } }, ...this.c.bosses.map((b, i) => h("option", { attrs: { value: String(i + 1) }, text: b.name }))) as HTMLSelectElement;
     const note = h("p", { class: "dbg-note", attrs: { role: "status" } });
     const say = (t: string) => { note.textContent = t; };
     this.panel.innerHTML = "";

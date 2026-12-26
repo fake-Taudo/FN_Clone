@@ -1,16 +1,17 @@
-// Ranka in der Partie (17.2/Phase 9): situative Sprüche, Boss-Vorwarnung, Auftritte und einmalige Kontext-Hinweise.
+// Ranka in der Partie (17.2/Phase 9): situative Sprüche, Ansage der Boss-Runden, Auftritte und einmalige Kontext-Hinweise.
 // Reine Logik ohne DOM: Die Partie reicht Ereignisse und Snapshots herein, Ranka antwortet über `CoachIO`.
 import type { Content } from "@sim/content";
 import type { GameEvent } from "@sim/game";
+import { BOSS_RUNDEN, bossStufe } from "@sim/waves";
 import { EF, EN_STRIDE, type Snapshot } from "@sim/snapshot";
 import { ERNTE } from "@sim/plantage";
-import type { MapDef } from "@sim/types";
+import type { MapDef, ModeDef } from "@sim/types";
 import { TEXTS, fill, type HinweisKey, type SpruchKey } from "@sim/texts";
 import { LineDeck } from "./lineDeck";
 
 /** Höchstens ein Kontext-Hinweis alle 20 s (17.2). */
 export const HINT_GAP = 20;
-/** Abstand zwischen gewöhnlichen Sprüchen; wichtige (Boss, Spezialrunde) dürfen immer. */
+/** Abstand zwischen gewöhnlichen Sprüchen; wichtige (Boss, Luftschiff) dürfen immer. */
 export const LINE_GAP = 14;
 /** Erster Hinweis frühestens so lange nach dem Start (Ladebildschirm und Regel-Box sind dann weg). */
 const FIRST_HINT_DELAY = 3;
@@ -31,11 +32,12 @@ type HintKey = HinweisKey;
 const HINTS = TEXTS.hinweise as Record<string, { titel: string; text: string; icon: string; art?: string }>;
 const has = (k: string): k is HintKey => k in HINTS;
 
-/**
- * Türme, die nur Boden-Ballons erwischen (Nagelhaufen auf dem Weg): Wer einen davon baut, bekommt den
- * Hinweis „Boden-Ballons“ (Teil 2 Kapitel 9), warum Nägel sie erwischen und Hochballons drüberfliegen.
- */
-export const BALLAST_TOWERS = new Set(["T12"]);
+/** Türme, die Nägel auf den Weg streuen: Wer einen davon baut, bekommt den Hinweis, wo sie am besten liegen. */
+export const NAGEL_TOWERS = new Set(["T12"]);
+/** Ballons mit eigener Hinweis-Karte: Beim ersten Mal erklärt Ranka, was gegen sie hilft. */
+const BALLON_HINTS = new Set(["schwarz", "weiss", "lila", "zebra", "blei", "keramik", "gold", "ddt"]);
+/** So viele Runden vor einer Boss-Runde warnt Ranka. */
+const BOSS_VORLAUF = 3;
 
 /** Nach dem Rundenende wartet ein Hinweis, bis „Runde geschafft!“ wieder weg ist. */
 const RUHE_NACH_RUNDE = 2.4;
@@ -62,10 +64,8 @@ export class RankaCoach {
   /** Vorlauf-Stufe, die gerade läuft. */
   tempo = 1;
   private unitsSeen = new Set<string>();
-  private dmgNames: Record<string, string>;
 
-  constructor(private c: Content, private map: MapDef, private io: CoachIO, private opts: { coop: boolean; me: string; dmgName: Record<string, string>; ownerOf: (tower: number) => string | undefined; hatMarkt?: (tower: number) => boolean }) {
-    this.dmgNames = opts.dmgName;
+  constructor(private c: Content, private map: MapDef, private io: CoachIO, private opts: { coop: boolean; me: string; mode: ModeDef; ownerOf: (tower: number) => string | undefined; hatMarkt?: (tower: number) => boolean }) {
   }
 
   /** Partie läuft (Ladebildschirm und Regel-Box sind zu). */
@@ -87,7 +87,7 @@ export class RankaCoach {
     for (const e of m.karteneffekte) this.want("karte_" + e.typ);
   }
 
-  /** Jeder Frame (bzw. jeder Snapshot): Hinweis-Takt, Tarnung/Flieger auf dem Feld, knappe Leben. */
+  /** Jeder Frame (bzw. jeder Snapshot): Hinweis-Takt, Camo, Regrow und Fortified auf dem Feld, knappe Leben. */
   update(now: number, s: Snapshot | null, blocked: boolean): void {
     this.now = now;
     if (this.started < 0) return;
@@ -116,31 +116,27 @@ export class RankaCoach {
         const u = this.c.units.get(ev.unit);
         if (!u) break;
         if (u.kind === "boss") {
-          this.say((TEXTS.ranka.bossAuftritt as Record<string, string>)[u.id] ?? this.pick("waechter"), true);
+          this.say((TEXTS.ranka.bossAuftritt as Record<string, string>)[u.id] ?? this.pick("luftschiff"), true);
           this.want("boss", true);
         } else {
-          this.say((TEXTS.ranka.waechterAuftritt as Record<string, string>)[u.id] ?? this.pick("waechter"), true);
-          this.want("waechter", true);
+          this.say((TEXTS.ranka.luftschiffAuftritt as Record<string, string>)[u.id] ?? this.pick("luftschiff"), true);
+          if (u.id !== "ddt") this.want("luftschiff", true);
         }
         break;
       }
       case "bossDown": {
-        const u = this.c.units.get(ev.unit);
-        this.line(u?.kind === "boss" ? "bossBesiegt" : "waechterBesiegt", true);
+        const u = this.c.units.get(ev.unit), stufe = this.opts.mode.boss && s ? bossStufe(this.opts.mode, s.hud.round) : 0;
+        if (u?.kind === "boss") this.line("bossBesiegt", true);
+        else if (!stufe) this.line("luftschiffBesiegt");
         break;
       }
       case "phase": this.line("phasenwechsel", true); break;
       case "roundStart": {
         this.leaked = false;
-        // Die Vorschau im letzten Snapshot gehört zur Runde, die gerade beginnt; `nextPreview` zur folgenden.
-        const cur = s?.hud.preview, next = s?.hud.nextPreview;
-        if (next?.boss) this.say((TEXTS.ranka.bossVorwarnung as Record<string, string>)[next.boss] ?? "", true);
-        else if (cur?.spezial) {
-          const sr = TEXTS.ranka.spezialrunde as Record<string, string>;
-          const art = cur.immun[0];
-          this.say(fill(sr[cur.spezial] ?? "", { art: art ? this.dmgNames[art] ?? art : "" }), true);
-          this.want("spezialrunde", true);
-        } else if (!cur?.boss && !cur?.waechter && this.io.rand() < 0.3) this.line("rundeStart");
+        const m = this.opts.mode, stufe = bossStufe(m, ev.round), bald = bossStufe(m, ev.round + BOSS_VORLAUF), T = TEXTS.ranka.bossRunde;
+        if (stufe) this.say(stufe === BOSS_RUNDEN.length ? T.letzte : fill(T.stufe, { name: this.c.units.get(m.boss!.id)?.name ?? "", n: stufe }), true);
+        else if (bald) this.say(fill(T.vorher, { name: this.c.units.get(m.boss!.id)?.name ?? "" }), true);
+        else if (!s?.hud.preview?.luftschiff && this.io.rand() < 0.3) this.line("rundeStart");
         break;
       }
       case "roundEnd":
@@ -156,7 +152,7 @@ export class RankaCoach {
       case "cleared": if (this.io.rand() < 0.6) this.line("hindernisWeg"); break;
       case "place":
         if (ev.owner !== this.opts.me) break;
-        if (BALLAST_TOWERS.has(ev.typ)) this.want("ballast", true);
+        if (NAGEL_TOWERS.has(ev.typ)) this.want("nagelhaufen", true);
         if (ev.typ === "T28") this.want("plantage", true);
         break;
       // Bananenplantage (Teil 3, Kapitel 6): eigene Bananen, jeder Hinweis einmal
@@ -205,19 +201,15 @@ export class RankaCoach {
   private unit(id: string): void {
     if (this.unitsSeen.has(id)) return;
     this.unitsSeen.add(id);
-    const u = this.c.units.get(id);
-    if (!u) return;
-    if (u.fliegend) this.want("flieger", true);
-    for (const a of u.immun) this.want("immun_" + a, true);
-    const e = this.c.enemy.get(id);
-    if (e?.aura) this.want("aura_" + e.aura.typ, true);
+    if (BALLON_HINTS.has(id)) this.want(id, true);
   }
 
   private scan(s: Snapshot): void {
-    for (let i = 0; i < s.enN; i++) {
-      const f = s.en[i * EN_STRIDE + 5];
-      if (f & (EF.hidden | EF.camo)) { this.want("tarnung", true); break; }
-    }
+    let alle = 0;
+    for (let i = 0; i < s.enN; i++) alle |= s.en[i * EN_STRIDE + 5];
+    if (alle & (EF.hidden | EF.camo)) this.want("camo", true);
+    if (alle & EF.regen) this.want("regrow", true);
+    if (alle & EF.fort) this.want("fortified", true);
     const h = s.hud;
     if (!this.knapp && h.maxLives > 0 && h.lives > 0 && h.lives <= h.maxLives * 0.25 && h.phase === "kampf") { this.knapp = true; this.line("knapp", true); }
     if (!this.abilitySaid && s.towers?.some((t) => t.owner === this.opts.me && t.abilityUnlocked)) { this.abilitySaid = true; this.line("faehigkeit"); }

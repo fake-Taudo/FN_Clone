@@ -109,7 +109,7 @@
      {
       "id": "T01A4",
       "name": "Moloch",
-      "text": "Eine Eisenkugel, die alles knackt, auch Panzer- und Käfigballons. (Schaden 2 → 5; Durchschlag 20 → 45; Trefferradius 0,3 → 0,42)",
+      "text": "Eine Eisenkugel, die alles knackt, auch Blei-Ballons. (Schaden 2 → 5; Durchschlag 20 → 45; Trefferradius 0,3 → 0,42)",
       "icon": "t01a4",
       "sound": "up_t01a4",
       "effekte": [
@@ -292,7 +292,7 @@
      {
       "id": "T01C2",
       "name": "Verbesserte Sicht",
-      "text": "Sieht weiter und erkennt getarnte Ballons. (Reichweite 4,7 → 5,3; Erkennung nein → ja)",
+      "text": "Sieht weiter und erkennt Camo-Ballons. (Reichweite 4,7 → 5,3; Erkennung nein → ja)",
       "icon": "t01c2",
       "sound": "up_t01c2",
       "effekte": [
@@ -589,7 +589,7 @@
      {
       "id": "T02A3",
       "name": "Hot-Shots",
-      "text": "Glühende Nägel: mehr Schaden, auch gegen Panzer- und Käfigballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Glühende Nägel: mehr Schaden, auch gegen Blei-Ballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t02a3",
       "sound": "up_t02a3",
       "effekte": [
@@ -783,7 +783,7 @@
      {
       "id": "T02B5",
       "name": "Super-Inferno",
-      "text": "Der Sturm dauert länger und zerschneidet auch Zeppeline. (Schaden 2 → 5; Feuerrate 1,54 → 2,46; Durchschlag 10 → 14)",
+      "text": "Der Sturm dauert länger und zerschneidet auch Luftschiffe. (Schaden 2 → 5; Feuerrate 1,54 → 2,46; Durchschlag 10 → 14)",
       "icon": "t02b5",
       "sound": "up_t02b5",
       "effekte": [
@@ -1236,7 +1236,7 @@
      {
       "id": "T03B3",
       "name": "Bionik-Bumerang",
-      "text": "Ein Arm aus Stahl wirft rasend schnell und trifft Zeppeline härter. (Feuerrate 1,5 → 3,61; Schaden gegen Bosse ×1 → ×2)",
+      "text": "Ein Arm aus Stahl wirft rasend schnell und trifft Luftschiffe härter. (Feuerrate 1,5 → 3,61; Schaden gegen Luftschiffe ×1 → ×2)",
       "icon": "t03b3",
       "sound": "up_t03b3",
       "effekte": [
@@ -1316,7 +1316,7 @@
      {
       "id": "T03C2",
       "name": "Glühend heiße Bumerange",
-      "text": "Glühendes Metall knackt Panzer- und Käfigballons und macht mehr Schaden. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Glühendes Metall knackt Blei-Ballons und macht mehr Schaden. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t03c2",
       "sound": "up_t03c2",
       "effekte": [
@@ -1371,7 +1371,7 @@
      {
       "id": "T03C4",
       "name": "MOAB-Druck",
-      "text": "Trifft Zeppeline viel härter und wirft sie manchmal zurück. (Schaden 3 → 4; Feuerrate 0,85 → 1,11; Zurückwerfen aus → Chance 30 %, Weite 0,45)",
+      "text": "Trifft Luftschiffe viel härter und wirft sie manchmal zurück. (Schaden 3 → 4; Feuerrate 0,85 → 1,11; Zurückwerfen aus → Chance 30 %, Weite 0,45)",
       "icon": "t03c4",
       "sound": "up_t03c4",
       "effekte": [
@@ -1407,7 +1407,7 @@
      {
       "id": "T03C5",
       "name": "MOAB-Beherrschung",
-      "text": "Wirft Zeppeline fast immer zurück und richtet riesigen Schaden an. (Schaden 4 → 11; Feuerrate 1,11 → 1,66; Zurückwerfen: Chance 30 % → 70 %)",
+      "text": "Wirft Luftschiffe fast immer zurück und richtet riesigen Schaden an. (Schaden 4 → 11; Feuerrate 1,11 → 1,66; Zurückwerfen: Chance 30 % → 70 %)",
       "icon": "t03c5",
       "sound": "up_t03c5",
       "effekte": [
@@ -1620,7 +1620,7 @@
      {
       "id": "T04A4",
       "name": "Orca",
-      "text": "Zieht fast alles hinab, was am Tümpel vorbeikommt, sogar kleine Zeppeline. (Jagt alle 1,2 s → 1,1 s; Schaden je Biss 26 → 75; Fläche 0,8 → 1,1)",
+      "text": "Zieht fast alles hinab, was am Tümpel vorbeikommt, sogar kleine Luftschiffe. (Jagt alle 1,2 s → 1,1 s; Schaden je Biss 26 → 75; Fläche 0,8 → 1,1)",
       "icon": "t04a4",
       "sound": "up_t04a4",
       "effekte": [
@@ -1645,7 +1645,7 @@
      {
       "id": "T04A5",
       "name": "Megalodon",
-      "text": "Der größte Hai aller Zeiten verschlingt selbst Zeppeline. (Jagt alle 1,1 s → 1 s; Schaden je Biss 75 → 620; Fläche 1,1 → 1,5)",
+      "text": "Der größte Hai aller Zeiten verschlingt selbst Luftschiffe. (Jagt alle 1,1 s → 1 s; Schaden je Biss 75 → 620; Fläche 1,1 → 1,5)",
       "icon": "t04a5",
       "sound": "up_t04a5",
       "effekte": [
@@ -1693,7 +1693,7 @@
      {
       "id": "T04B2",
       "name": "Adasaurier",
-      "text": "Seine Krallen knacken auch Panzer- und Käfigballons. (Jagt alle 0,75 s → 0,62 s; Schaden je Biss 3 → 5; Beute auf einmal 1 → 2)",
+      "text": "Seine Krallen knacken auch Blei-Ballons. (Jagt alle 0,75 s → 0,62 s; Schaden je Biss 3 → 5; Beute auf einmal 1 → 2)",
       "icon": "t04b2",
       "sound": "up_t04b2",
       "effekte": [
@@ -1817,7 +1817,7 @@
      {
       "id": "T04C2",
       "name": "Uhu",
-      "text": "Sieht im Dunkeln: findet getarnte Ballons und trägt auch schwere. (Erkennung nein → ja; Jagt alle 2 s → 1,6 s; Schaden je Griff 3 → 6)",
+      "text": "Sieht im Dunkeln: findet Camo-Ballons und trägt auch schwere. (Erkennung nein → ja; Jagt alle 2 s → 1,6 s; Schaden je Griff 3 → 6)",
       "icon": "t04c2",
       "sound": "up_t04c2",
       "effekte": [
@@ -1866,7 +1866,7 @@
      {
       "id": "T04C4",
       "name": "Riesenkondor",
-      "text": "Packt auch kleine Zeppeline und trägt sie den Weg zurück. (Schaden je Griff 8 → 24; Beute auf einmal 5 → 7; Fläche 1 → 1,3)",
+      "text": "Packt auch kleine Luftschiffe und trägt sie den Weg zurück. (Schaden je Griff 8 → 24; Beute auf einmal 5 → 7; Fläche 1 → 1,3)",
       "icon": "t04c4",
       "sound": "up_t04c4",
       "effekte": [
@@ -2278,7 +2278,7 @@
      {
       "id": "T05B2",
       "name": "Abbau",
-      "text": "Nägel reißen mehr aus Zeppelinen und aus Ballons mit Polster heraus. (Schaden gegen Bosse ×1 → ×3; Schaden gegen Gepolsterte +0 → +1)",
+      "text": "Nägel reißen mehr aus Luftschiffen und aus Fortified-Ballons heraus. (Schaden gegen Luftschiffe ×1 → ×3; Schaden gegen Fortified +0 → +1)",
       "icon": "t05b2",
       "sound": "up_t05b2",
       "effekte": [
@@ -2301,7 +2301,7 @@
      {
       "id": "T05B3",
       "name": "Reinigungsschaum",
-      "text": "Sprüht Schaum auf den Weg. Er wäscht Tarnung, Nachwachsen und Schutz ab. (Schaum aus → Schaden 1, Radius 1)",
+      "text": "Sprüht Schaum auf den Weg. Er wäscht Camo, Regrow und Fortified ab. (Schaum aus → Schaden 1, Radius 1)",
       "icon": "t05b3",
       "sound": "up_t05b3",
       "effekte": [
@@ -2478,7 +2478,7 @@
      {
       "id": "T05C5",
       "name": "XXXL-Falle",
-      "text": "Eine riesige Falle, in die sogar Zeppeline passen. (Schaden 3 → 7; Feuerrate 2,85 → 4,28; Falle fasst 300 → 9.000)",
+      "text": "Eine riesige Falle, in die sogar Luftschiffe passen. (Schaden 3 → 7; Feuerrate 2,85 → 4,28; Falle fasst 300 → 9.000)",
       "icon": "t05c5",
       "sound": "up_t05c5",
       "effekte": [
@@ -2886,7 +2886,7 @@
      {
       "id": "T06C2",
       "name": "Ultravision",
-      "text": "Sieht im Dunkeln: erkennt getarnte Ballons und trifft weiter. (Reichweite 6 → 6,6; Erkennung nein → ja)",
+      "text": "Sieht im Dunkeln: erkennt Camo-Ballons und trifft weiter. (Reichweite 6 → 6,6; Erkennung nein → ja)",
       "icon": "t06c2",
       "sound": "up_t06c2",
       "effekte": [
@@ -2904,7 +2904,7 @@
      {
       "id": "T06C3",
       "name": "Schwarzer Ritter",
-      "text": "Dunkelklingen: mehr Durchschlag, doppelter Schaden an Zeppelinen. Kann den Ort wechseln. (Schaden 1 → 2; Durchschlag 1 → 4; Rückstoß: Weite 0,12 → 0,18)",
+      "text": "Dunkelklingen: mehr Durchschlag, doppelter Schaden an Luftschiffen. Kann den Ort wechseln. (Schaden 1 → 2; Durchschlag 1 → 4; Rückstoß: Weite 0,12 → 0,18)",
       "icon": "t06c3",
       "sound": "up_t06c3",
       "effekte": [
@@ -2948,7 +2948,7 @@
      {
       "id": "T06C4",
       "name": "Schwarzer Champion",
-      "text": "Schwerere Klingen, die keine Schicht verschont. Wechselt weiter und öfter den Ort. (Schaden 2 → 6; Durchschlag 4 → 9; Schaden gegen Bosse ×2 → ×2,5)",
+      "text": "Schwerere Klingen, die keine Schicht verschont. Wechselt weiter und öfter den Ort. (Schaden 2 → 6; Durchschlag 4 → 9; Schaden gegen Luftschiffe ×2 → ×2,5)",
       "icon": "t06c4",
       "sound": "up_t06c4",
       "effekte": [
@@ -3184,7 +3184,7 @@
      {
       "id": "T07A2",
       "name": "Zephyr-Sinn",
-      "text": "Der Wind verrät getarnte Ballons. Pfeile fliegen schneller und weiter. (Reichweite 7,2 → 8; Geschosstempo 20 → 26; Erkennung nein → ja)",
+      "text": "Der Wind verrät Camo-Ballons. Pfeile fliegen schneller und weiter. (Reichweite 7,2 → 8; Geschosstempo 20 → 26; Erkennung nein → ja)",
       "icon": "t07a2",
       "sound": "up_t07a2",
       "effekte": [
@@ -3409,7 +3409,7 @@
      {
       "id": "T07B4",
       "name": "Erlass des Donners",
-      "text": "Kombos lähmen auch Zeppeline. Auf Knopfdruck lädt der Donner alle Affen in der Nähe auf. (Schaden 1 → 2; Feuerrate 1,28 → 1,66; Zusatzschaden 1 → 2)",
+      "text": "Kombos lähmen auch Luftschiffe. Auf Knopfdruck lädt der Donner alle Affen in der Nähe auf. (Schaden 1 → 2; Feuerrate 1,28 → 1,66; Zusatzschaden 1 → 2)",
       "icon": "t07b4",
       "sound": "up_t07b4",
       "effekte": [
@@ -3606,7 +3606,7 @@
      {
       "id": "T07C5",
       "name": "Barmherzigkeit des Winters",
-      "text": "Je mehr Ballons gefroren sind, desto stärker. Gefrorene Zeppeline zerbersten. (Schaden 2 → 11; Feuerrate 1,54 → 2,31; Pfeil-Kombo: friert ein für 1,8 s → 2,2 s)",
+      "text": "Je mehr Ballons gefroren sind, desto stärker. Gefrorene Luftschiffe zerbersten. (Schaden 2 → 11; Feuerrate 1,54 → 2,31; Pfeil-Kombo: friert ein für 1,8 s → 2,2 s)",
       "icon": "t07c5",
       "sound": "up_t07c5",
       "effekte": [
@@ -3882,7 +3882,7 @@
      {
       "id": "T08A5",
       "name": "Apache-Prime",
-      "text": "Laser, Plasma und ein Rotor, der sogar Zeppeline zersägt. (Schaden 2 → 10; Durchschlag 3 → 8; Schadensart Stich → Energie)",
+      "text": "Laser, Plasma und ein Rotor, der sogar Luftschiffe zersägt. (Schaden 2 → 10; Durchschlag 3 → 8; Schadensart Stich → Energie)",
       "icon": "t08a5",
       "sound": "up_t08a5",
       "effekte": [
@@ -3959,7 +3959,7 @@
      {
       "id": "T08B2",
       "name": "IFR",
-      "text": "Instrumentenflug: sieht getarnte Ballons. (Erkennung nein → ja)",
+      "text": "Instrumentenflug: sieht Camo-Ballons. (Erkennung nein → ja)",
       "icon": "t08b2",
       "sound": "up_t08b2",
       "effekte": [
@@ -4089,7 +4089,7 @@
      {
       "id": "T08C3",
       "name": "MOAB-Schub",
-      "text": "Drückt Zeppeline mit dem Abwind zurück, sie kommen kaum voran. (Schaden 1 → 2; Abwind aus → Radius 2, gegen Wächter 0,7; Schaden gegen Bosse +0 → +2)",
+      "text": "Drückt Luftschiffe mit dem Abwind zurück, sie kommen kaum voran. (Schaden 1 → 2; Abwind aus → Radius 2, auch Luftschiffe 0,7; Schaden gegen Luftschiffe +0 → +2)",
       "icon": "t08c3",
       "sound": "up_t08c3",
       "effekte": [
@@ -4366,7 +4366,7 @@
      {
       "id": "T09A3",
       "name": "Xenoausgerüsteter Ballonhäcksler",
-      "text": "Mehr Platz im Trichter, und aus der Ferne reißt er Fetzen aus Zeppelinen. (Schaden 2 → 4; Platz im Trichter 6 → 10; Schichten je Ballon höchstens 115 → 300)",
+      "text": "Mehr Platz im Trichter, und aus der Ferne reißt er Fetzen aus Luftschiffen. (Schaden 2 → 4; Platz im Trichter 6 → 10; Schichten je Ballon höchstens 115 → 300)",
       "icon": "t09a3",
       "sound": "up_t09a3",
       "effekte": [
@@ -4399,7 +4399,7 @@
      {
       "id": "T09A4",
       "name": "Super-Warp-Trichter",
-      "text": "Saugt sogar Zeppeline ein, zerlegt sie ein Stück und schleudert sie zurück. (Schaden 4 → 11; Platz im Trichter 10 → 14; Schichten je Ballon höchstens 300 → 2.000)",
+      "text": "Saugt sogar Luftschiffe ein, zerlegt sie ein Stück und schleudert sie zurück. (Schaden 4 → 11; Platz im Trichter 10 → 14; Schichten je Ballon höchstens 300 → 2.000)",
       "icon": "t09a4",
       "sound": "up_t09a4",
       "effekte": [
@@ -4441,7 +4441,7 @@
      {
       "id": "T09A5",
       "name": "Omni-Verschrotter",
-      "text": "Zwei Zeppeline zugleich, egal wie groß. Sein Sog reicht über die ganze Karte. (Schaden 11 → 41; Feuerrate 3,45 → 4,48; Platz im Trichter 14 → 24)",
+      "text": "Zwei Luftschiffe zugleich, egal wie groß. Sein Sog reicht über die ganze Karte. (Schaden 11 → 41; Feuerrate 3,45 → 4,48; Platz im Trichter 14 → 24)",
       "icon": "t09a5",
       "sound": "up_t09a5",
       "effekte": [
@@ -4512,7 +4512,7 @@
      {
       "id": "T09B2",
       "name": "Metallfresser",
-      "text": "Frisst auch Panzer- und Käfigballons, und das Sägewerk läuft schneller. (Feuerrate 3 → 4,2; Schichten je Ballon höchstens 12 → 20; Auch Panzer – → ja)",
+      "text": "Frisst auch Blei-Ballons, und das Sägewerk läuft schneller. (Feuerrate 3 → 4,2; Schichten je Ballon höchstens 12 → 20; Auch Blei – → ja)",
       "icon": "t09b2",
       "sound": "up_t09b2",
       "effekte": [
@@ -4534,7 +4534,7 @@
      {
       "id": "T09B3",
       "name": "Schrottfresser",
-      "text": "Findet getarnte Ballons, putzt sie blank und macht aus dem Schrott Bananen. (Schaden 1 → 2; Feuerrate 4,2 → 5,04; Erkennung nein → ja)",
+      "text": "Findet Camo-Ballons, putzt sie blank und macht aus dem Schrott Bananen. (Schaden 1 → 2; Feuerrate 4,2 → 5,04; Erkennung nein → ja)",
       "icon": "t09b3",
       "sound": "up_t09b3",
       "effekte": [
@@ -4968,7 +4968,7 @@
      {
       "id": "T10A3",
       "name": "Kampfflugzeug",
-      "text": "Raketen gegen Zeppeline und noch mehr Tempo beim Feuern. (Schaden 1 → 2; Feuerrate 0,97 → 1,56; Zweite Waffe aus → Schaden 26, Anzahl 2)",
+      "text": "Raketen gegen Luftschiffe und noch mehr Tempo beim Feuern. (Schaden 1 → 2; Feuerrate 0,97 → 1,56; Zweite Waffe aus → Schaden 26, Anzahl 2)",
       "icon": "t10a3",
       "sound": "up_t10a3",
       "effekte": [
@@ -5107,7 +5107,7 @@
      {
       "id": "T10B2",
       "name": "Spionageflugzeug",
-      "text": "Sieht getarnte Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Getarnte +0 → +1)",
+      "text": "Sieht Camo-Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Camo +0 → +1)",
       "icon": "t10b2",
       "sound": "up_t10b2",
       "effekte": [
@@ -5261,7 +5261,7 @@
      {
       "id": "T10C3",
       "name": "Nie-daneben-Zielsystem",
-      "text": "Pfeile lenken selbst zum nächsten Ballon, auch zu getarnten. (Schaden 1 → 2; Erkennung nein → ja; Lenkung aus → an)",
+      "text": "Pfeile lenken selbst zum nächsten Ballon, auch zu Camo-Ballons. (Schaden 1 → 2; Erkennung nein → ja; Lenkung aus → an)",
       "icon": "t10c3",
       "sound": "up_t10c3",
       "effekte": [
@@ -5646,7 +5646,7 @@
      {
       "id": "T11B1",
       "name": "Top-Zielsystem",
-      "text": "Trifft auch getarnte Ballons. (Feuerrate 6 → 6,3; Erkennung nein → ja)",
+      "text": "Trifft auch Camo-Ballons. (Feuerrate 6 → 6,3; Erkennung nein → ja)",
       "icon": "t11b1",
       "sound": "up_t11b1",
       "effekte": [
@@ -5754,7 +5754,7 @@
      {
       "id": "T11B5",
       "name": "M.A.D.",
-      "text": "Langsame Mega-Raketen mit unfassbarem Schaden an Zeppelinen. (Schaden 4 → 18; Feuerrate 9,19 → 3,86; Fläche 0,9 → 1,4)",
+      "text": "Langsame Mega-Raketen mit unfassbarem Schaden an Luftschiffen. (Schaden 4 → 18; Feuerrate 9,19 → 3,86; Fläche 0,9 → 1,4)",
       "icon": "t11b5",
       "sound": "up_t11b5",
       "effekte": [
@@ -5801,7 +5801,7 @@
      {
       "id": "T11C2",
       "name": "Starke Wurfpfeile",
-      "text": "Schwere Pfeile: schneller, 3 Ballons je Pfeil, auch Panzer und Käfige. (Feuerrate 6 → 6,9; Durchschlag 1 → 3; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Schwere Pfeile: schneller, 3 Ballons je Pfeil, auch Blei-Ballons. (Feuerrate 6 → 6,9; Durchschlag 1 → 3; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t11c2",
       "sound": "up_t11c2",
       "effekte": [
@@ -6019,7 +6019,7 @@
    "name": "Nagelfabrik",
    "kategorie": "Unterstützung",
    "rolle": "Letzte Verteidigung: Nägel auf dem Weg.",
-   "beschreibung": "Wirft von selbst Nagelhaufen auf den Weg nebenan. Trifft jeden Ballon am Boden, auch getarnte.",
+   "beschreibung": "Wirft von selbst Nagelhaufen auf den Weg nebenan. Trifft jeden Ballon am Boden, auch Camo-Ballons.",
    "kosten": 600,
    "reichweite": 3.6,
    "fussabdruck": "mittel",
@@ -6071,7 +6071,7 @@
      {
       "id": "T12A2",
       "name": "Heiße Nägel",
-      "text": "Glühende Nägel knacken auch Panzer- und Käfigballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Glühende Nägel knacken auch Blei-Ballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t12a2",
       "sound": "up_t12a2",
       "effekte": [
@@ -6220,7 +6220,7 @@
      {
       "id": "T12B3",
       "name": "MOAB-SCHREDDER",
-      "text": "Klingen statt Nägel: fünffacher Schaden an Zeppelinen. (Schaden 1 → 2; Durchschlag 6 → 8; Schaden gegen Bosse ×1 → ×5)",
+      "text": "Klingen statt Nägel: fünffacher Schaden an Luftschiffen. (Schaden 1 → 2; Durchschlag 6 → 8; Schaden gegen Luftschiffe ×1 → ×5)",
       "icon": "t12b3",
       "sound": "up_t12b3",
       "effekte": [
@@ -6686,7 +6686,7 @@
      {
       "id": "T13B3",
       "name": "Schwere Granaten",
-      "text": "Viel mehr Schaden an Panzern, dicken Schichten, Zeppelinen und Betäubten. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Explosion; Schaden gegen dicke Schichten +0 → +4)",
+      "text": "Viel mehr Schaden an dicken Schichten, Luftschiffen und Betäubten. Knackt auch Schwarze. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Explosion; Schaden gegen dicke Schichten +0 → +4)",
       "icon": "t13b3",
       "sound": "up_t13b3",
       "effekte": [
@@ -6743,7 +6743,7 @@
      {
       "id": "T13B5",
       "name": "Platz-Methode",
-      "text": "Dauer-Schnellfeuer. Auf Knopfdruck prasseln Granaten auf die ganze Karte. (Schaden 4 → 9; Feuerrate 2,37 → 6,16; Schaden gegen Bosse ×1 → ×1,5)",
+      "text": "Dauer-Schnellfeuer. Auf Knopfdruck prasseln Granaten auf die ganze Karte. (Schaden 4 → 9; Feuerrate 2,37 → 6,16; Schaden gegen Luftschiffe ×1 → ×1,5)",
       "icon": "t13b5",
       "sound": "up_t13b5",
       "effekte": [
@@ -6771,7 +6771,7 @@
      {
       "id": "T13C1",
       "name": "Höhere Zielgenauigkeit",
-      "text": "Trifft genau den Zielpunkt, auch getarnte Ballons. (Feuerrate 0,55 → 0,61; Streuung 0,8 → 0,15; Erkennung nein → ja)",
+      "text": "Trifft genau den Zielpunkt, auch Camo-Ballons. (Feuerrate 0,55 → 0,61; Streuung 0,8 → 0,15; Erkennung nein → ja)",
       "icon": "t13c1",
       "sound": "up_t13c1",
       "effekte": [
@@ -6812,7 +6812,7 @@
      {
       "id": "T13C3",
       "name": "Signalgeber",
-      "text": "Leuchtgranaten nehmen Ballons für immer die Tarnung. (Schaden 1 → 2; Feuerrate 0,61 → 0,73; Fläche 1,35 → 1,85)",
+      "text": "Leuchtgranaten nehmen Ballons für immer Camo. (Schaden 1 → 2; Feuerrate 0,61 → 0,73; Fläche 1,35 → 1,85)",
       "icon": "t13c3",
       "sound": "up_t13c3",
       "effekte": [
@@ -7105,7 +7105,7 @@
      {
       "id": "T14A4",
       "name": "Arkannägel",
-      "text": "Zersägt fast alles, am schlimmsten Zeppeline. (Schaden 2 → 5; Feuerrate 1,9 → 3,23; Durchschlag 7 → 9)",
+      "text": "Zersägt fast alles, am schlimmsten Luftschiffe. (Schaden 2 → 5; Feuerrate 1,9 → 3,23; Durchschlag 7 → 9)",
       "icon": "t14a4",
       "sound": "up_t14a4",
       "effekte": [
@@ -7400,7 +7400,7 @@
      {
       "id": "T14C2",
       "name": "Affensinn",
-      "text": "Spürt getarnte Ballons und sieht weiter. (Reichweite 4,3 → 4,9; Erkennung nein → ja)",
+      "text": "Spürt Camo-Ballons und sieht weiter. (Reichweite 4,3 → 4,9; Erkennung nein → ja)",
       "icon": "t14c2",
       "sound": "up_t14c2",
       "effekte": [
@@ -7418,7 +7418,7 @@
      {
       "id": "T14C3",
       "name": "Schimmer",
-      "text": "Ein magisches Funkeln nimmt Ballons in der Nähe für immer die Tarnung. (Schaden 1 → 2; Feuerrate 1,14 → 1,37; Vierte Waffe aus → Schaden 0, Takt 2,2 s)",
+      "text": "Ein magisches Funkeln nimmt Ballons in der Nähe für immer Camo. (Schaden 1 → 2; Feuerrate 1,14 → 1,37; Vierte Waffe aus → Schaden 0, Takt 2,2 s)",
       "icon": "t14c3",
       "sound": "up_t14c3",
       "effekte": [
@@ -7479,7 +7479,7 @@
      {
       "id": "T14C5",
       "name": "Fürst der Finsternis",
-      "text": "Eine Armee aus Geisterzeppelinen. Andere Zaubereraffen in der Nähe werden stärker. (Schaden 3 → 7; Feuerrate 1,37 → 2,05; Geisterarmee: Takt 0,4 s → 0,3 s)",
+      "text": "Eine Armee aus Geister-Luftschiffen. Andere Zaubereraffen in der Nähe werden stärker. (Schaden 3 → 7; Feuerrate 1,37 → 2,05; Geisterarmee: Takt 0,4 s → 0,3 s)",
       "icon": "t14c5",
       "sound": "up_t14c5",
       "effekte": [
@@ -7667,7 +7667,7 @@
      {
       "id": "T15A2",
       "name": "Kältewelle",
-      "text": "Friert auch Ballons ein, die sonst gegen Kälte geschützt sind, und schadet mehr. (Schaden 1 → 2; Einfrieren: auch Geschützte – → ja; Immunbrecher aus → Faktor ×1, Arten Frost)",
+      "text": "Friert auch weiße Ballons und Zebras ein und schadet mehr. (Schaden 1 → 2; Einfrieren: auch Geschützte – → ja; Immunbrecher aus → Faktor ×1, Arten Frost)",
       "icon": "t15a2",
       "sound": "up_t15a2",
       "effekte": [
@@ -7698,7 +7698,7 @@
      {
       "id": "T15A3",
       "name": "Eisbrocken",
-      "text": "Nimmt Tarnung und Nachwachsen. Platzt ein gefrorener Ballon, fliegen Eisscherben. (Feuerrate 0,42 → 0,5; Verstärkung entfernen aus → an; Eisscherben aus → Schaden 1, Anzahl 4)",
+      "text": "Nimmt Camo und Regrow. Platzt ein gefrorener Ballon, fliegen Eisscherben. (Feuerrate 0,42 → 0,5; Zusätze entfernen aus → an; Eisscherben aus → Schaden 1, Anzahl 4)",
       "icon": "t15a3",
       "sound": "up_t15a3",
       "effekte": [
@@ -7764,7 +7764,7 @@
      {
       "id": "T15A5",
       "name": "Superbröckeln",
-      "text": "Alle nehmen viel mehr Schaden, und selbst Zeppeline werden langsam. (Reichweite 2,6 → 3,1; Schaden 2 → 16; Feuerrate 0,5 → 0,81)",
+      "text": "Alle nehmen viel mehr Schaden, und selbst Luftschiffe werden langsam. (Reichweite 2,6 → 3,1; Schaden 2 → 16; Feuerrate 0,5 → 0,81)",
       "icon": "t15a5",
       "sound": "up_t15a5",
       "effekte": [
@@ -8010,7 +8010,7 @@
      {
       "id": "T15C4",
       "name": "Eiszapfen",
-      "text": "An Gefrorenen wachsen spitze Zapfen und stechen andere. Schadet Zeppelinen mehr. (Schaden 1 → 2; Feuerrate 1,06 → 1,38; Eiszapfen aus → Schaden 2, Radius 0,45)",
+      "text": "An Gefrorenen wachsen spitze Zapfen und stechen andere. Schadet Luftschiffen mehr. (Schaden 1 → 2; Feuerrate 1,06 → 1,38; Eiszapfen aus → Schaden 2, Radius 0,45)",
       "icon": "t15c4",
       "sound": "up_t15c4",
       "effekte": [
@@ -8045,7 +8045,7 @@
      {
       "id": "T15C5",
       "name": "Eiszapfenpfahl",
-      "text": "Riesige Eisnägel: viel Schaden, und selbst Zeppeline frieren ein. (Schaden 2 → 14; Feuerrate 1,38 → 2,21; Einfrieren: Dauer bei Bossen 0 s → 0,8 s)",
+      "text": "Riesige Eisnägel: viel Schaden, und selbst Luftschiffe frieren ein. (Schaden 2 → 14; Feuerrate 1,38 → 2,21; Einfrieren: Dauer bei Luftschiffen 0 s → 0,8 s)",
       "icon": "t15c5",
       "sound": "up_t15c5",
       "effekte": [
@@ -8092,7 +8092,7 @@
      "pfad": "B",
      "ab": 4,
      "name": "Schneesturm",
-     "text": "Friert alle Ballons der Karte ein und bremst Zeppeline.",
+     "text": "Friert alle Ballons der Karte ein und bremst Luftschiffe.",
      "dauer": 0,
      "abklingzeit": 30,
      "wirkung": {
@@ -8166,8 +8166,8 @@
    "id": "T16",
    "name": "Ninja-Affe",
    "kategorie": "Zauberer",
-   "rolle": "Schnell, leise und sieht jede Tarnung.",
-   "beschreibung": "Wirft schnelle Shuriken und sieht getarnte Ballons von Anfang an.",
+   "rolle": "Schnell, leise und sieht jedes Camo.",
+   "beschreibung": "Wirft schnelle Shuriken und sieht Camo-Ballons von Anfang an.",
    "kosten": 420,
    "reichweite": 4.2,
    "fussabdruck": "klein",
@@ -8356,7 +8356,7 @@
      {
       "id": "T16B2",
       "name": "Gegenspionage",
-      "text": "Treffer nehmen Ballons die Tarnung, für alle deine Affen. (Durchschlag 2 → 3; Verstärkung entfernen aus → an)",
+      "text": "Treffer nehmen Ballons Camo, für alle deine Affen. (Durchschlag 2 → 3; Zusätze entfernen aus → an)",
       "icon": "t16b2",
       "sound": "up_t16b2",
       "effekte": [
@@ -8421,7 +8421,7 @@
      {
       "id": "T16B5",
       "name": "Groß-Saboteur",
-      "text": "Die Sabotage hält länger. Zeppeline kommen dabei schon beschädigt an. (Schaden 3 → 12; Feuerrate 3,13 → 6,26; Durchschlag 3 → 6)",
+      "text": "Die Sabotage hält länger. Luftschiffe kommen dabei schon beschädigt an. (Schaden 3 → 12; Feuerrate 3,13 → 6,26; Durchschlag 3 → 6)",
       "icon": "t16b5",
       "sound": "up_t16b5",
       "effekte": [
@@ -8542,7 +8542,7 @@
      {
       "id": "T16C4",
       "name": "Klebebombe",
-      "text": "Klebt Bomben an Zeppeline. Zwei Sekunden später knallt es. (Schaden 2 → 4; Feuerrate 1,7 → 2,21; Haftbombe aus → Schaden 450, Takt 4 s)",
+      "text": "Klebt Bomben an Luftschiffe. Zwei Sekunden später knallt es. (Schaden 2 → 4; Feuerrate 1,7 → 2,21; Haftbombe aus → Schaden 450, Takt 4 s)",
       "icon": "t16c4",
       "sound": "up_t16c4",
       "effekte": [
@@ -8572,7 +8572,7 @@
      {
       "id": "T16C5",
       "name": "Meisterbomber",
-      "text": "Riesige Haftbomben, viel öfter. Der Knall betäubt sogar Zeppeline. (Dritte Waffe: Takt 2,6 s → 1,8 s; Dritte Waffe: Schaden 1 → 20; Dritte Waffe: Fläche 1,5 → 1,9)",
+      "text": "Riesige Haftbomben, viel öfter. Der Knall betäubt sogar Luftschiffe. (Dritte Waffe: Takt 2,6 s → 1,8 s; Dritte Waffe: Schaden 1 → 20; Dritte Waffe: Fläche 1,5 → 1,9)",
       "icon": "t16c5",
       "sound": "up_t16c5",
       "effekte": [
@@ -8631,7 +8631,7 @@
      "pfad": "B",
      "ab": 5,
      "name": "Groß-Saboteur",
-     "text": "25 s lang alles halb so schnell. Neue Zeppeline halten ein Viertel weniger aus.",
+     "text": "25 s lang alles halb so schnell. Neue Luftschiffe halten ein Viertel weniger aus.",
      "dauer": 25,
      "abklingzeit": 55,
      "wirkung": {
@@ -8728,7 +8728,7 @@
      {
       "id": "T17A2",
       "name": "Säure-Mix",
-      "text": "Wirft Tränke auf Affen in der Nähe: mehr Schaden an Zeppelinen, auch Panzer platzen. (Trank für Affen aus → Dauer 15 s, Takt 7 s)",
+      "text": "Tränke für Affen in der Nähe: mehr Schaden an Luftschiffen, auch Blei-Ballons platzen. (Trank für Affen aus → Dauer 15 s, Takt 7 s)",
       "icon": "t17a2",
       "sound": "up_t17a2",
       "effekte": [
@@ -8748,7 +8748,7 @@
      {
       "id": "T17A3",
       "name": "Berserker-Gebräu",
-      "text": "Affen mit diesem Trank greifen härter, weiter und schneller an. (Trank: Schüsse 12 → 30; Trank: Schaden an Zeppelinen 1 → 2; Trank: Schaden – → 1)",
+      "text": "Affen mit diesem Trank greifen härter, weiter und schneller an. (Trank: Schüsse 12 → 30; Trank: Schaden an Luftschiffen 1 → 2; Trank: Schaden – → 1)",
       "icon": "t17a3",
       "sound": "up_t17a3",
       "effekte": [
@@ -8844,7 +8844,7 @@
      {
       "id": "T17B2",
       "name": "Kältetränke",
-      "text": "Viel mehr Schaden an Zeppelinen, entfernt Polster und Schutz. Tränke halten länger. (Verstärkung entfernen aus → an; Tränke halten länger aus → Faktor ×1,35; Schaden gegen Bosse +0 → +5)",
+      "text": "Mehr Schaden an Luftschiffen, entfernt Fortified und Immunität. Tränke halten länger. (Zusätze entfernen aus → an; Tränke halten länger aus → Faktor ×1,35; Schaden gegen Luftschiffe +0 → +5)",
       "icon": "t17b2",
       "sound": "up_t17b2",
       "effekte": [
@@ -8875,7 +8875,7 @@
      {
       "id": "T17B3",
       "name": "Instabiles Gebräu",
-      "text": "Verätzte Zeppeline explodieren, wenn sie platzen. (Schaden 1 → 4; Feuerrate 0,55 → 0,66; Explosion verätzter Zeppeline aus → Schaden 80, Fläche 2,2)",
+      "text": "Verätzte Luftschiffe explodieren, wenn sie platzen. (Schaden 1 → 4; Feuerrate 0,55 → 0,66; Explosion verätzter Luftschiffe aus → Schaden 80, Fläche 2,2)",
       "icon": "t17b3",
       "sound": "up_t17b3",
       "effekte": [
@@ -8909,7 +8909,7 @@
      {
       "id": "T17B4",
       "name": "Transformierendes Tonikum",
-      "text": "Auf Knopfdruck wird er zum Monster mit Laserblick. (Schaden 4 → 10; Feuerrate 0,66 → 1,06; Explosion verätzter Zeppeline: Schaden 80 → 250)",
+      "text": "Auf Knopfdruck wird er zum Monster mit Laserblick. (Schaden 4 → 10; Feuerrate 0,66 → 1,06; Explosion verätzter Luftschiffe: Schaden 80 → 250)",
       "icon": "t17b4",
       "sound": "up_t17b4",
       "effekte": [
@@ -8935,7 +8935,7 @@
      {
       "id": "T17B5",
       "name": "Transformationen insgesamt",
-      "text": "Beim Verwandeln werden auch fünf Affen in der Nähe zu Monstern. (Schaden 10 → 36; Feuerrate 1,06 → 1,8; Explosion verätzter Zeppeline: Fläche 2,2 → 2,8)",
+      "text": "Beim Verwandeln werden auch fünf Affen in der Nähe zu Monstern. (Schaden 10 → 36; Feuerrate 1,06 → 1,8; Explosion verätzter Luftschiffe: Fläche 2,2 → 2,8)",
       "icon": "t17b5",
       "sound": "up_t17b5",
       "effekte": [
@@ -9019,7 +9019,7 @@
      {
       "id": "T17C3",
       "name": "Spur zum Gold",
-      "text": "Macht Ballons mit Schutz zu Gold, zerstört sie und bringt Extra-Bananen. (Feuerrate 0,69 → 0,83; Goldtrank aus → Anzahl 1, Takt 3 s)",
+      "text": "Macht Blei-Ballons und andere Immune zu Gold, zerstört sie und bringt Extra-Bananen. (Feuerrate 0,69 → 0,83; Goldtrank aus → Anzahl 1, Takt 3 s)",
       "icon": "t17c3",
       "sound": "up_t17c3",
       "effekte": [
@@ -9045,7 +9045,7 @@
      {
       "id": "T17C4",
       "name": "Gummi zu Gold",
-      "text": "Verwandelt ganze Gruppen in Gold. Ihr Schutz ist weg, und jeder bringt mehr Bananen. (Schaden 1 → 4; Feuerrate 0,83 → 1,07; Zonenschaden 1 → 3)",
+      "text": "Verwandelt ganze Gruppen in Gold. Nichts prallt mehr ab, und jeder bringt mehr Bananen. (Schaden 1 → 4; Feuerrate 0,83 → 1,07; Zonenschaden 1 → 3)",
       "icon": "t17c4",
       "sound": "up_t17c4",
       "effekte": [
@@ -9081,7 +9081,7 @@
      {
       "id": "T17C5",
       "name": "Bloon-Meisteralchemist",
-      "text": "Sein roter Trank schrumpft alles außer Zeppelinen zu roten Ballons. (Schaden 4 → 16; Feuerrate 1,07 → 1,5; Zonenschaden 3 → 12)",
+      "text": "Sein roter Trank schrumpft alles außer Luftschiffen zu roten Ballons. (Schaden 4 → 16; Feuerrate 1,07 → 1,5; Zonenschaden 3 → 12)",
       "icon": "t17c5",
       "sound": "up_t17c5",
       "effekte": [
@@ -9350,7 +9350,7 @@
    "name": "Klebstoffschütze",
    "kategorie": "Primär",
    "rolle": "Klebt Ballons fest, damit andere treffen.",
-   "beschreibung": "Verschießt Klebetropfen, die Ballons auf halbes Tempo bremsen. Zeppeline schüttelt das zunächst nicht.",
+   "beschreibung": "Verschießt Klebetropfen, die Ballons auf halbes Tempo bremsen. Luftschiffe schüttelt das zunächst nicht.",
    "kosten": 220,
    "reichweite": 4.6,
    "fussabdruck": "klein",
@@ -9665,7 +9665,7 @@
      {
       "id": "T18C3",
       "name": "MOAB-Kleber",
-      "text": "Haftet endlich auch an Zeppelinen und bremst sie. (Feuerrate 1 → 1,25; Kleben: Stärke 68 % → 72 %; Kleben: ohne Zeppeline ja → nein)",
+      "text": "Haftet endlich auch an Luftschiffen und bremst sie. (Feuerrate 1 → 1,25; Kleben: Stärke 68 % → 72 %; Kleben: ohne Luftschiffe ja → nein)",
       "icon": "t18c3",
       "sound": "up_t18c3",
       "effekte": [
@@ -9717,7 +9717,7 @@
      {
       "id": "T18C5",
       "name": "Superklebstoff",
-      "text": "Wer getroffen wird, steht still. Große Zeppeline wenigstens kurz. (Feuerrate 1,63 → 2,44; Durchschlag 1 → 3; Kleben: Stärke 78 % → 80 %)",
+      "text": "Wer getroffen wird, steht still. Große Luftschiffe wenigstens kurz. (Feuerrate 1,63 → 2,44; Durchschlag 1 → 3; Kleben: Stärke 78 % → 80 %)",
       "icon": "t18c5",
       "sound": "up_t18c5",
       "effekte": [
@@ -9771,7 +9771,7 @@
      "pfad": "B",
      "ab": 4,
      "name": "Klebstoffangriff",
-     "text": "Beklebt alle Ballons. Panzer verlieren ihren Schutz, alle nehmen mehr Schaden.",
+     "text": "Beklebt alle Ballons. Nichts prallt mehr an ihnen ab, alle nehmen mehr Schaden.",
      "dauer": 0,
      "abklingzeit": 30,
      "wirkung": {
@@ -9880,7 +9880,7 @@
      {
       "id": "T19A1",
       "name": "Vollmantel-Geschoss",
-      "text": "4 Schichten je Schuss. Durchschlägt auch Panzerballons. (Schaden 2 → 4; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "4 Schichten je Schuss. Durchschlägt auch Blei-Ballons. (Schaden 2 → 4; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t19a1",
       "sound": "up_t19a1",
       "effekte": [
@@ -9939,7 +9939,7 @@
      {
       "id": "T19A4",
       "name": "Verstümmel-MOAB",
-      "text": "Ein Treffer betäubt Zeppeline für einen Moment. (Schaden 20 → 34; Anhalten aus → Dauer 0,6 s, Dauer bei Bossen 1,2 s)",
+      "text": "Ein Treffer betäubt Luftschiffe für einen Moment. (Schaden 20 → 34; Anhalten aus → Dauer 0,6 s, Dauer bei Luftschiffen 1,2 s)",
       "icon": "t19a4",
       "sound": "up_t19a4",
       "effekte": [
@@ -9962,7 +9962,7 @@
      {
       "id": "T19A5",
       "name": "MOAB-Lähmung",
-      "text": "Zeppeline bleiben viel länger stehen und nehmen von allen Türmen mehr Schaden. (Schaden 34 → 274; Feuerrate 0,85 → 1,06; Anhalten: Dauer 0,6 s → 1 s)",
+      "text": "Luftschiffe bleiben viel länger stehen und nehmen von allen Türmen mehr Schaden. (Schaden 34 → 274; Feuerrate 0,85 → 1,06; Anhalten: Dauer 0,6 s → 1 s)",
       "icon": "t19a5",
       "sound": "up_t19a5",
       "effekte": [
@@ -10000,7 +10000,7 @@
      {
       "id": "T19B1",
       "name": "Nachtsichtgerät",
-      "text": "Sieht getarnte Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Getarnte +0 → +2)",
+      "text": "Sieht Camo-Ballons und trifft sie härter. (Erkennung nein → ja; Schaden gegen Camo +0 → +2)",
       "icon": "t19b1",
       "sound": "up_t19b1",
       "effekte": [
@@ -10171,7 +10171,7 @@
      {
       "id": "T19C4",
       "name": "Vollautomatisches Gewehr",
-      "text": "Dauerfeuer, das auch Panzerballons und Zeppeline knackt. (Schaden 2 → 3; Feuerrate 5 → 11; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Dauerfeuer, das auch Blei-Ballons und Luftschiffe knackt. (Schaden 2 → 3; Feuerrate 5 → 11; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t19c4",
       "sound": "up_t19c4",
       "effekte": [
@@ -10375,7 +10375,7 @@
      {
       "id": "T20A3",
       "name": "Großes Schießeisen",
-      "text": "Ein schwerer Revolver mit 6 Schuss je Salve, der auch Panzer knackt. (Schaden 1 → 2; Salve 2 → 6; Salventakt: Flugdauer 0,13 s → 0,11 s)",
+      "text": "Ein schwerer Revolver mit 6 Schuss je Salve, der auch Blei-Ballons knackt. (Schaden 1 → 2; Salve 2 → 6; Salventakt: Flugdauer 0,13 s → 0,11 s)",
       "icon": "t20a3",
       "sound": "up_t20a3",
       "effekte": [
@@ -10479,7 +10479,7 @@
      {
       "id": "T20B1",
       "name": "Adlerauge",
-      "text": "Sieht getarnte Ballons. (Erkennung nein → ja)",
+      "text": "Sieht Camo-Ballons. (Erkennung nein → ja)",
       "icon": "t20b1",
       "sound": "up_t20b1",
       "effekte": [
@@ -10686,7 +10686,7 @@
      {
       "id": "T20C4",
       "name": "Rächer",
-      "text": "Sprengschrot stößt auch Zeppeline zurück. Schont nach einem Verlust kurz die Leben. (Schaden 1 → 2; Zweite Waffe: Reichweite 3 → 3,6; Zweite Waffe: Takt 1,1 s → 1 s)",
+      "text": "Sprengschrot stößt auch Luftschiffe zurück. Schont nach einem Verlust kurz die Leben. (Schaden 1 → 2; Zweite Waffe: Reichweite 3 → 3,6; Zweite Waffe: Takt 1,1 s → 1 s)",
       "icon": "t20c4",
       "sound": "up_t20c4",
       "effekte": [
@@ -10768,7 +10768,7 @@
      "pfad": "B",
      "ab": 3,
      "name": "Anvisieren",
-     "text": "15 s lang sehen nahe Affen weiter und getarnte Ballons, und sie schießen durch mehr Ballons.",
+     "text": "15 s lang sehen nahe Affen weiter und Camo-Ballons, und sie schießen durch mehr Ballons.",
      "dauer": 15,
      "abklingzeit": 40,
      "wirkung": {
@@ -10849,7 +10849,7 @@
    "name": "Bombenwerfer",
    "kategorie": "Primär",
    "rolle": "Bomben für ganze Gruppen.",
-   "beschreibung": "Verschießt Bomben, die eine Gruppe von Ballons auf einmal treffen. Langsam, dafür knackt er auch Panzerballons.",
+   "beschreibung": "Verschießt Bomben, die eine Gruppe von Ballons auf einmal treffen. Langsam, dafür knackt er auch Blei-Ballons.",
    "kosten": 380,
    "reichweite": 4.4,
    "fussabdruck": "mittel",
@@ -10947,7 +10947,7 @@
      {
       "id": "T21A4",
       "name": "Bloon-Aufschlag",
-      "text": "Der Knall betäubt Ballons, und der Lauf reicht weiter. (Reichweite 4,4 → 5,2; Schaden 4 → 6; Anhalten aus → Dauer 1,1 s, Dauer bei Bossen 0 s)",
+      "text": "Der Knall betäubt Ballons, und der Lauf reicht weiter. (Reichweite 4,4 → 5,2; Schaden 4 → 6; Anhalten aus → Dauer 1,1 s, Dauer bei Luftschiffen 0 s)",
       "icon": "t21a4",
       "sound": "up_t21a4",
       "effekte": [
@@ -10975,7 +10975,7 @@
      {
       "id": "T21A5",
       "name": "Bloon-Vernichter",
-      "text": "Der schwerste Knall von allen. Er betäubt sogar Zeppeline. (Schaden 6 → 28; Feuerrate 0,72 → 0,9; Fläche 1,8 → 2,3)",
+      "text": "Der schwerste Knall von allen. Er betäubt sogar Luftschiffe. (Schaden 6 → 28; Feuerrate 0,72 → 0,9; Fläche 1,8 → 2,3)",
       "icon": "t21a5",
       "sound": "up_t21a5",
       "effekte": [
@@ -11055,7 +11055,7 @@
      {
       "id": "T21B3",
       "name": "MOAB-Schläger",
-      "text": "Schwere Sprengköpfe für Zeppeline. (Reichweite 5 → 5,4; Schaden 1 → 2; Schaden gegen Bosse +0 → +16)",
+      "text": "Schwere Sprengköpfe für Luftschiffe. (Reichweite 5 → 5,4; Schaden 1 → 2; Schaden gegen Luftschiffe +0 → +16)",
       "icon": "t21b3",
       "sound": "up_t21b3",
       "effekte": [
@@ -11081,7 +11081,7 @@
      {
       "id": "T21B4",
       "name": "MOAB-Killer",
-      "text": "Stärkere Raketen und eine Spezialrakete für den dicksten Zeppelin. (Reichweite 5,4 → 6; Feuerrate 1,13 → 1,41; Schaden gegen Bosse +16 → +32)",
+      "text": "Stärkere Raketen und eine Spezialrakete für das dickste Luftschiff. (Reichweite 5,4 → 6; Feuerrate 1,13 → 1,41; Schaden gegen Luftschiffe +16 → +32)",
       "icon": "t21b4",
       "sound": "up_t21b4",
       "effekte": [
@@ -11107,7 +11107,7 @@
      {
       "id": "T21B5",
       "name": "MOAB-Eliminator",
-      "text": "Die Spezialrakete trifft mit sechsfacher Wucht und ist viel schneller wieder bereit. (Schaden 2 → 6; Feuerrate 1,41 → 1,9; Schaden gegen Bosse +32 → +110)",
+      "text": "Die Spezialrakete trifft mit sechsfacher Wucht und ist viel schneller wieder bereit. (Schaden 2 → 6; Feuerrate 1,41 → 1,9; Schaden gegen Luftschiffe +32 → +110)",
       "icon": "t21b5",
       "sound": "up_t21b5",
       "effekte": [
@@ -11359,7 +11359,7 @@
      {
       "id": "T22A1",
       "name": "Hartdornen",
-      "text": "Jeder Dorn trifft 2 Ballons und knackt jeden Schutz. (Durchschlag 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Jeder Dorn trifft 2 Ballons und knackt jeden Ballon, auch aus Blei. (Durchschlag 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t22a1",
       "sound": "up_t22a1",
       "effekte": [
@@ -11443,7 +11443,7 @@
      {
       "id": "T22A4",
       "name": "Kugelblitz",
-      "text": "Schwebende Blitzkugeln schocken alles ringsum. Er sieht jetzt auch Getarnte. (Erkennung nein → ja; Zweite Waffe: Anzahl 9 → 14; Zweite Waffe: Schaden 2 → 6)",
+      "text": "Schwebende Blitzkugeln schocken alles ringsum. Er sieht jetzt auch Camo-Ballons. (Erkennung nein → ja; Zweite Waffe: Anzahl 9 → 14; Zweite Waffe: Schaden 2 → 6)",
       "icon": "t22a4",
       "sound": "up_t22a4",
       "effekte": [
@@ -11490,7 +11490,7 @@
      {
       "id": "T22A5",
       "name": "Herrscher der Stürme",
-      "text": "Der größte Sturm von allen. Er wirft sogar Zeppeline zurück. (Schaden 1 → 6; Zweite Waffe: Takt 2,2 s → 1,4 s; Zweite Waffe: Anzahl 14 → 20)",
+      "text": "Der größte Sturm von allen. Er wirft sogar Luftschiffe zurück. (Schaden 1 → 6; Zweite Waffe: Takt 2,2 s → 1,4 s; Zweite Waffe: Anzahl 14 → 20)",
       "icon": "t22a5",
       "sound": "up_t22a5",
       "effekte": [
@@ -11561,7 +11561,7 @@
      {
       "id": "T22B2",
       "name": "Eichenherz",
-      "text": "Treffer nehmen Ballons die Kraft zum Nachwachsen. (Feuerrate 0,95 → 1,09; Verstärkung entfernen aus → an)",
+      "text": "Treffer nehmen Ballons Regrow: Sie wachsen nicht mehr nach. (Feuerrate 0,95 → 1,09; Zusätze entfernen aus → an)",
       "icon": "t22b2",
       "sound": "up_t22b2",
       "effekte": [
@@ -12061,7 +12061,7 @@
      {
       "id": "T23B2",
       "name": "Gezeitenkälte",
-      "text": "Große Dreizacke aus Eis, die Ballons kurz einfrieren. (Schaden 1 → 2; Trefferradius 0,2 → 0,28; Einfrieren aus → Dauer 0,7 s, Dauer bei Bossen 0 s)",
+      "text": "Große Dreizacke aus Eis, die Ballons kurz einfrieren. (Schaden 1 → 2; Trefferradius 0,2 → 0,28; Einfrieren aus → Dauer 0,7 s, Dauer bei Luftschiffen 0 s)",
       "icon": "t23b2",
       "sound": "up_t23b2",
       "effekte": [
@@ -12088,7 +12088,7 @@
      {
       "id": "T23B3",
       "name": "Strömungs-Champion",
-      "text": "Der Dreizack wächst im Flug und knackt auch Panzer. (Feuerrate 0,95 → 1,33; Durchschlag 8 → 14; Wächst im Flug aus → je Feld Flug 16 %)",
+      "text": "Der Dreizack wächst im Flug und knackt auch Blei-Ballons. (Feuerrate 0,95 → 1,33; Durchschlag 8 → 14; Wächst im Flug aus → je Feld Flug 16 %)",
       "icon": "t23b3",
       "sound": "up_t23b3",
       "effekte": [
@@ -12186,7 +12186,7 @@
      {
       "id": "T23C1",
       "name": "Echosinn-Präzision",
-      "text": "Hört auch getarnte Ballons, und der Dreizack lenkt nach. (Erkennung nein → ja; Lenkung aus → an)",
+      "text": "Hört auch Camo-Ballons, und der Dreizack lenkt nach. (Erkennung nein → ja; Lenkung aus → an)",
       "icon": "t23c1",
       "sound": "up_t23c1",
       "effekte": [
@@ -12257,7 +12257,7 @@
      {
       "id": "T23C4",
       "name": "Symphonische Resonanz",
-      "text": "Das Lied wirkt auch auf Zeppeline und viel stärker. (Schaden 1 → 3; Melodie: Takt 2,4 s → 2,2 s; Melodie: Schaden 2 → 5)",
+      "text": "Das Lied wirkt auch auf Luftschiffe und viel stärker. (Schaden 1 → 3; Melodie: Takt 2,4 s → 2,2 s; Melodie: Schaden 2 → 5)",
       "icon": "t23c4",
       "sound": "up_t23c4",
       "effekte": [
@@ -12555,7 +12555,7 @@
      {
       "id": "T25B1",
       "name": "Wachstumsblocker",
-      "text": "Ballons im Umkreis wachsen nicht mehr nach. (Nachwachsen gestoppt – → ja)",
+      "text": "Regrow-Ballons im Umkreis wachsen nicht mehr nach. (Nachwachsen gestoppt – → ja)",
       "icon": "t25b1",
       "sound": "up_t25b1",
       "effekte": [
@@ -12570,7 +12570,7 @@
      {
       "id": "T25B2",
       "name": "Radar-Scanner",
-      "text": "Alle Affen im Umkreis sehen getarnte Ballons. (Erkennung nein → ja; Erkennung für Nachbarn – → ja)",
+      "text": "Alle Affen im Umkreis sehen Camo-Ballons. (Erkennung nein → ja; Erkennung für Nachbarn – → ja)",
       "icon": "t25b2",
       "sound": "up_t25b2",
       "effekte": [
@@ -12589,7 +12589,7 @@
      {
       "id": "T25B3",
       "name": "Affen-Nachrichtendienst",
-      "text": "Alle Affen im Umkreis knacken jeden Schutz: Panzer, Käfig und alles andere. (Trifft alle Arten – → ja)",
+      "text": "Alle Affen im Umkreis knacken jeden Ballon: Blei, Schwarz, Weiß, Lila und alles andere. (Trifft alle Arten – → ja)",
       "icon": "t25b3",
       "sound": "up_t25b3",
       "effekte": [
@@ -12954,7 +12954,7 @@
      {
       "id": "T26A5",
       "name": "Träger-Flaggschiff",
-      "text": "Landaffen dürfen rundherum aufs Wasser. Alle Schiffe und Flieger feuern schneller. (Schaden 2 → 5; Feuerrate 3,99 → 5,19; Deck auf dem Wasser aus → Radius 2,6)",
+      "text": "Landaffen dürfen rundherum aufs Wasser. Alles, was schwimmt oder fliegt, feuert schneller. (Schaden 2 → 5; Feuerrate 3,99 → 5,19; Deck auf dem Wasser aus → Radius 2,6)",
       "icon": "t26a5",
       "sound": "up_t26a5",
       "effekte": [
@@ -13054,7 +13054,7 @@
      {
       "id": "T26B2",
       "name": "Hot-Shot",
-      "text": "Glühende Trauben: mehr Schaden, knacken Panzer und setzen in Brand. (Zweite Waffe: Schaden 1 → 2; Zweite Waffe: Art Stich → Hitze; Zweite Waffe: auch Geschützte – → ja)",
+      "text": "Glühende Trauben: mehr Schaden, knacken Blei-Ballons und setzen in Brand. (Zweite Waffe: Schaden 1 → 2; Zweite Waffe: Art Stich → Hitze; Zweite Waffe: auch Geschützte – → ja)",
       "icon": "t26b2",
       "sound": "up_t26b2",
       "effekte": [
@@ -13106,7 +13106,7 @@
      {
       "id": "T26B4",
       "name": "Affenpiraten",
-      "text": "Zwei Kanonen. Auf Knopfdruck zieht eine Harpune einen Zeppelin herunter. (Feuerrate 1 → 1,3; Zweite Waffe: Anzahl 5 → 7; Zweite Waffe: Schaden 2 → 4)",
+      "text": "Zwei Kanonen. Auf Knopfdruck zieht eine Harpune ein Luftschiff herunter. (Feuerrate 1 → 1,3; Zweite Waffe: Anzahl 5 → 7; Zweite Waffe: Schaden 2 → 4)",
       "icon": "t26b4",
       "sound": "up_t26b4",
       "effekte": [
@@ -13138,7 +13138,7 @@
      {
       "id": "T26B5",
       "name": "Piratenfürst",
-      "text": "Mehr Feuerkraft. Viele Enterhaken holen Zeppeline auf einmal und bringen Bananen. (Schaden 1 → 5; Feuerrate 1,3 → 2,08; Zweite Waffe: Anzahl 7 → 9)",
+      "text": "Mehr Feuerkraft. Viele Enterhaken holen Luftschiffe auf einmal und bringen Bananen. (Schaden 1 → 5; Feuerrate 1,3 → 2,08; Zweite Waffe: Anzahl 7 → 9)",
       "icon": "t26b5",
       "sound": "up_t26b5",
       "effekte": [
@@ -13201,7 +13201,7 @@
      {
       "id": "T26C2",
       "name": "Ausguck",
-      "text": "Im Krähennest sieht man getarnte Ballons. (Reichweite 6,2 → 6,6; Erkennung nein → ja)",
+      "text": "Im Krähennest sieht man Camo-Ballons. (Reichweite 6,2 → 6,6; Erkennung nein → ja)",
       "icon": "t26c2",
       "sound": "up_t26c2",
       "effekte": [
@@ -13297,7 +13297,7 @@
      "pfad": "B",
      "ab": 4,
      "name": "Affenpiraten",
-     "text": "Eine Harpune zieht den stärksten Zeppelin herunter.",
+     "text": "Eine Harpune zieht das stärkste Luftschiff herunter.",
      "dauer": 0,
      "abklingzeit": 45,
      "wirkung": {
@@ -13316,7 +13316,7 @@
      "pfad": "B",
      "ab": 5,
      "name": "Piratenfürst",
-     "text": "Zehn Enterhaken holen die stärksten Ballons der Karte. Zeppeline bringen Bananen.",
+     "text": "Zehn Enterhaken holen die stärksten Ballons der Karte. Luftschiffe bringen Bananen.",
      "dauer": 0,
      "abklingzeit": 30,
      "wirkung": {
@@ -13520,7 +13520,7 @@
      {
       "id": "T27B2",
       "name": "Heißspitzenpfeile",
-      "text": "Glühende Spitzen knacken auch Panzer- und Käfigballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
+      "text": "Glühende Spitzen knacken auch Blei-Ballons. (Schaden 1 → 2; Immunbrecher aus → Faktor ×1, Arten Stich)",
       "icon": "t27b2",
       "sound": "up_t27b2",
       "effekte": [
@@ -13544,7 +13544,7 @@
      {
       "id": "T27B3",
       "name": "Ballistische Rakete",
-      "text": "Zusätzlich Raketen mit großer Wucht, dreifach gegen Zeppeline. (Raketen aus → Schaden 12, Anzahl 1)",
+      "text": "Zusätzlich Raketen mit großer Wucht, dreifach gegen Luftschiffe. (Raketen aus → Schaden 12, Anzahl 1)",
       "icon": "t27b3",
       "sound": "up_t27b3",
       "effekte": [
@@ -13584,7 +13584,7 @@
      {
       "id": "T27B5",
       "name": "Präventivschlag",
-      "text": "Jeder Zeppelin bekommt gleich beim Erscheinen von selbst eine Rakete ab. (Raketen: Anzahl 1 → 2; Raketen: Takt 1,6 s → 1,1 s; Raketen: Schaden 26 → 60)",
+      "text": "Jedes Luftschiff bekommt gleich beim Erscheinen von selbst eine Rakete ab. (Raketen: Anzahl 1 → 2; Raketen: Takt 1,6 s → 1,1 s; Raketen: Schaden 26 → 60)",
       "icon": "t27b5",
       "sound": "up_t27b5",
       "effekte": [
@@ -13667,7 +13667,7 @@
      {
       "id": "T27C4",
       "name": "Panzerbrechende Pfeile",
-      "text": "Mehr Schaden, gegen Zeppeline doppelt, und kein Panzer hält stand. (Schaden 1 → 3; Immunbrecher aus → Faktor ×1, Arten Stich; Schaden gegen Bosse ×1 → ×2)",
+      "text": "Mehr Schaden, gegen Luftschiffe doppelt, und kein Blei hält stand. (Schaden 1 → 3; Immunbrecher aus → Faktor ×1, Arten Stich; Schaden gegen Luftschiffe ×1 → ×2)",
       "icon": "t27c4",
       "sound": "up_t27c4",
       "effekte": [

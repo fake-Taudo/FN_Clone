@@ -44,12 +44,12 @@ export function turmWerte(c: Content, def: TowerDef, mittel: ModeDef, stufen: Le
   const rows: [string, string, string][] = [["banane", W.preisMittel, fmtInt(towerPrice(def, mittel))]];
   if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
   if (farm) rows.push(...farmRows(farmWerte(s), s.reichweite), ["banane", TEXTS.ui.plantage.wbErtrag, String(rundErtrag(ertragProRunde(farmWerte(s), mittel, c.bananen.rundenSekunden)))]);
-  else rows.push(["reichweite", hilft ? W.aura : W.reichweite, num(hilft && s.auraRadius ? s.auraRadius : s.reichweite)]);
+  else rows.push(["reichweite", hilft ? W.wirkkreis : W.reichweite, num(hilft && s.auraRadius ? s.auraRadius : s.reichweite)]);
   if (s.durchschlag > 1) rows.push(["stich", W.durchschlag, num(s.durchschlag)]);
   if (s.projektile > 1) rows.push(["verstreut", W.geschosse, num(s.projektile)]);
   if (s.flaeche > 0) rows.push(["explosion", W.flaeche, num(s.flaeche)]);
   if (s.sprunge > 0) rows.push(["energie", W.spruenge, num(s.sprunge)]);
-  if (!hilft) rows.push(["flieger", W.flieger, s.trifftLuft ? W.trifft : W.trifftNicht], ["getarnt", W.getarnte, s.erkennung ? W.sieht : W.siehtNicht]);
+  if (!hilft) rows.push(["getarnt", W.getarnte, s.erkennung ? W.sieht : W.siehtNicht]);
   rows.push([def.platzierung === "land" ? "land" : "wasser", W.platz, `${def.platzierung === "wasser" ? W.wasser : def.platzierung === "beides" ? W.beides : W.land} · ${GROESSE[def.fussabdruck]}`]);
   return rows;
 }
