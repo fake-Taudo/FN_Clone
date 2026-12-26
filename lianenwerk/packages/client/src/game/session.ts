@@ -364,7 +364,7 @@ export class GameSession implements SceneState {
     this.startBonus = co || opts.tutorial || opts.save || this.mode.keineHilfen || this.mode.sandkasten ? 0 : profile.startBananen;
     if (!co && !opts.tutorial) this.link.onSave = (st) => {
       if (this.ended || this.disposed) return;
-      writeSave(store, st, this.playTime, new Date(), this.bezahlt, this.frei ? { dauer: this.vorher, huellen: this.schichtenVorher } : undefined);
+      writeSave(store, st, this.playTime, new Date(), this.bezahlt, this.frei ? { dauer: this.vorher, huellen: this.schichtenVorher } : undefined, st.round <= this.bezahlt + 1 ? this.vorab : 0);
       // Mit dem ersten Spielstand gehören die Startbananen zu dieser Partie
       if (this.startBonus && !this.bonusVerbucht) { this.bonusVerbucht = true; profile.aendereStartBananen(-this.startBonus); }
     };
@@ -372,6 +372,7 @@ export class GameSession implements SceneState {
     this.vorher = opts.save?.gezaehlt?.dauer ?? this.playTime;
     this.schichtenVorher = this.frei ? opts.save?.gezaehlt?.huellen ?? opts.save?.state.stats.huellen ?? 0 : 0;
     this.bezahlt = opts.save?.bezahlt ?? 0;
+    this.vorab = opts.save?.vorab ?? 0;
     if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, artId: this.mode.art, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5" }], debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
     this.applySettings(settings.value);
@@ -509,11 +510,16 @@ export class GameSession implements SceneState {
         if (ev.unit === "blastapopoulos") { this.ov.banner(meldung("ueberhitzt"), "", "warn"); R.shake(6, 0.4); }
         break;
       }
-      case "affengeld":
-        profile.gibAffengeld(ev.n);
-        this.extraGeld += ev.n;
-        this.ov.toast(meldung("affengeld", { n: fmtInt(ev.n) }), 3500, { bild: geld(ev.n >= 100) });
+      case "affengeld": {
+        // Wird eine verlorene Runde wiederholt, zählt nur, was dafür noch nicht gutgeschrieben ist
+        const n = Math.max(0, ev.n - this.vorab);
+        this.vorab -= ev.n - n;
+        if (!n) break;
+        profile.gibAffengeld(n);
+        this.extraGeld += n;
+        this.ov.toast(meldung("affengeld", { n: fmtInt(n) }), 3500, { bild: geld(n >= 100) });
         break;
+      }
       case "freeze": fx.ring(ev.x * CELL, ev.y * CELL, "#BDE8FF", 46, 0.3, 4); break;
       case "shatter": fx.shatter(ev.x * CELL, ev.y * CELL - 12); break;
       case "rust": fx.text(ev.x * CELL, ev.y * CELL - 40, meldung("rostfrass"), "#E0863C"); fx.sparks(ev.x * CELL, ev.y * CELL - 12, 4, "#C1693C"); break;
@@ -546,7 +552,7 @@ export class GameSession implements SceneState {
       }
       case "bossDown": {
         const du = this.c.units.get(ev.unit), boss = du?.kind === "boss";
-        if (boss && this.mode.boss) profile.bossGeschafft(bossArtId(this.mode.boss.id, this.mode.boss.elite), stufeInRunde(this.snap?.hud.round ?? 1));
+        if (boss && this.mode.boss) this.bossNeu = profile.bossGeschafft(bossArtId(this.mode.boss.id, this.mode.boss.elite), stufeInRunde(this.snap?.hud.round ?? 1)) || this.bossNeu;
         fx.important(() => {
           // Rumpf zerfällt in Segmente (5.7), danach Explosion und Konfetti
           if (du) {
@@ -757,6 +763,7 @@ export class GameSession implements SceneState {
       case "roundEnd":
         if (this.seen.size) profile.see(this.seen);
         this.verteileTurmXp(ev.round);
+        if (ev.round > this.bezahlt) this.vorab = 0;
         if (this.frei) this.freiRunde(ev.round);
         if (!this.ended) { this.ov.banner(fill(TP.rundeGeschafft, { n: ev.round }), "", "small good"); this.ansagen(ev.round); }
         break;
@@ -800,6 +807,8 @@ export class GameSession implements SceneState {
   private frei: boolean;
   /** Für so viele Runden gab es schon XP (die verlorene Runde wird wiederholt). */
   private bezahlt = 0;
+  /** Affengeld, das für die wiederholte Runde schon gutgeschrieben ist. */
+  private vorab = 0;
   /** Spielzeit und Schichten, die schon in der Gesamtstatistik stehen (fortgesetzt bzw. Freispiel). */
   private vorher = 0;
   private schichtenVorher = 0;
@@ -820,6 +829,8 @@ export class GameSession implements SceneState {
   }
   /** Affengeld aus goldenen Ballons und besiegten Bossen dieser Partie; es ist schon gutgeschrieben. */
   private extraGeld = 0;
+  /** Boss-Kampf: In dieser Partie ist eine Stufe zum ersten Mal gefallen. */
+  private bossNeu = false;
   /** Volle Hülle eines Ballons in dieser Runde (Fortified, doppelte Luftschiffe, ab Runde 81 stärker). */
   private huelle(u: UnitDef, fort: boolean): number {
     return huelleVon(u, fort, this.snap?.hud.round ?? 1, this.mode.luftschiffFaktor ?? 1);
@@ -1942,7 +1953,7 @@ export class GameSession implements SceneState {
   private pauseMenu(): void {
     const r = this.snap?.hud;
     const P = TEXTS.ui.pause;
-    const n = Math.max(1, r?.round ?? 1), text = this.mode.sandkasten ? fill(P.sandkasten, { modus: this.map.def.name }) : !r ? this.name : r.rounds ? fill(P.zeile, { n, max: r.rounds, modus: this.name }) : fill(P.zeileFrei, { n, modus: this.name });
+    const n = Math.max(1, r?.round ?? 1), text = this.mode.sandkasten ? fill(P.sandkasten, { modus: this.map.def.name }) : !r ? this.name : r.rounds ? fill(P.zeile, { n, max: r.rounds, modus: this.name }) : fill(this.mode.boss ? P.zeileBoss : P.zeileFrei, { n, modus: this.name });
     if (this.coop) {
       const host = this.coop.isHost;
       this.zeigePause({
@@ -2106,7 +2117,7 @@ export class GameSession implements SceneState {
       kartenSchwierigkeit: this.map.def.schwierigkeit,
       ergebnis: end,
       runden: Math.max(0, rep.geschafft - Math.max(rep.startRunde - 1, this.bezahlt)),
-      erreicht: end === "sieg" ? rep.runden : rep.runde,
+      erreicht: end === "sieg" ? rep.geschafft : rep.runde,
       dauer: this.playTime - (alt ? this.vorher : 0),
       huellen: rep.stats.huellen - (alt?.huellen ?? 0),
       gebaut: Object.fromEntries(Object.entries(rep.stats.gebaut).map(([id, n]) => [id, n - (alt?.gebaut[id] ?? 0)])),
@@ -2116,12 +2127,13 @@ export class GameSession implements SceneState {
     const reward = this.frei
       ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
       : profile.recordMatch(summary);
-    if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft), ...(this.frei ? { gezaehlt: { dauer: this.letzter.dauer, huellen: this.letzter.state.stats.huellen } } : {}) };
+    reward.affengeld += this.extraGeld;
+    if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft), vorab: this.vorab + (rep.stats.affengeld ?? 0) - (this.letzter.state.stats.affengeld ?? 0), ...(this.frei ? { gezaehlt: { dauer: this.letzter.dauer, huellen: this.letzter.state.stats.huellen } } : {}) };
     this.ov.closeModal();
     const view = new ResultsView(this.c, {
-      report: rep, end, reward, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.name, playTime: this.playTime,
+      report: rep, end, reward, bossNeu: this.bossNeu, turmXp: this.turmXp, mapName: this.map.def.name, modeName: this.name, playTime: this.playTime,
       enemyIcon: (id) => this.hud.enemyIcon(id),
-      ...(solo && end === "sieg" ? { freispiel: () => void this.freispiel(rep) } : {}),
+      ...(solo && end === "sieg" && !this.mode.boss ? { freispiel: () => void this.freispiel(rep) } : {}),
       ...(this.letzter ? { wiederholen: () => this.exit("wiederholen") } : {}),
       restart: () => this.exit("restart"), maps: () => this.exit("maps"), home: () => this.exit("home"),
       coop: this.coop ? { me: this.me, host: this.coop.isHost, look: (id) => this.owners?.get(id), lobby: () => this.exit("lobby") } : null,
@@ -2140,7 +2152,7 @@ export class GameSession implements SceneState {
     this.frei = true;
     this.vorher = this.playTime;
     this.schichtenVorher = rep.stats.huellen;
-    this.bezahlt = 0;
+    this.bezahlt = this.vorab = this.extraGeld = 0;
     // Zuerst der Zustand, dann der Befehl: Der Worker speichert den neuen Stand sofort
     this.ended = this.finishing = false;
     const r = await this.link.send({ c: "freispiel", p: this.me });
@@ -2258,7 +2270,7 @@ export class GameSession implements SceneState {
 
   private endScreen(win: boolean, gaveUp = false): void {
     const hud = this.snap?.hud;
-    const r = hud ? (win ? hud.rounds : hud.round) : 0;
+    const r = hud?.round ?? 0;
     const title = TEXTS.ui.ergebnis.titel[win ? "sieg" : gaveUp ? "aufgegeben" : "niederlage"];
     const text = win
       ? "Der Herzbaum rauscht vor Freude."

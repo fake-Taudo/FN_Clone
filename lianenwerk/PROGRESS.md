@@ -441,7 +441,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 
 **Originalität und Rechtliches**
 - [x] Keine Namen, Figuren, Grafiken, Töne, Layouts oder Texte aus bestehenden Spielen: Protokoll in `DECISIONS.md`, Test `tests/originality.test.ts`.
-- [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`.
+- [x] Keine Ballons, keine nachempfundenen Affen-Figuren: Protokoll in `DECISIONS.md`. Seit dem 26.12.2026 überholt: Ballons, Luftschiffe und Bosse tragen auf Wunsch des Auftraggebers die Namen der Vorlage.
 - [x] Platz für Impressum und Datenschutz, Betreiber-Variablen wirken: Test (Betreiberfelder), UI (Info-Bildschirm).
 
 ## Neuer Karten-Look (alle 20 Karten, veröffentlicht)
@@ -463,3 +463,10 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Seite „Zusammen spielen“ neu: Schnelles Spiel, Raum erstellen, Raum beitreten, Koop-Tagesaufgabe (13 Regeln).
 - Freunde ohne Konto: Code, Anfragen, Online-Status, Einladung in den eigenen Raum.
 - Datenschutztext im Spiel erklärt, was die Freundesfunktion überträgt.
+
+## Neue Ballons, feste Runden und Boss-Kampf (in Arbeit, noch nicht veröffentlicht)
+
+- 2026-12-26: Alle alten Ballons, Wächter und Bosse ersetzt: 12 Ballons, 5 Luftschiffe, Camo, Regrow und Fortified, goldener Ballon, 7 Bosse. Werte aus der Datei des Auftraggebers.
+- 140 feste Runden (normal und alternativ) statt gewürfelter Wellen, ab Runde 81 mit Super-Keramik und zäheren Luftschiffen.
+- Boss-Kampf als eigener Modus: fünf Stufen in den Runden 40 bis 120, normal und Elite, allein und im Koop.
+- Alle Ballons, Luftschiffe und Bosse neu gezeichnet, neue Klänge, Werkbuch, Rundenvorschau, Tutorial und Rankas Hinweise umgeschrieben.

@@ -220,8 +220,8 @@ export class MainMenu {
   /** „Fortsetzen“: Holzschild mit Kartenbild und „Runde 2/40“. Ältere Spielstände fragen kurz nach. */
   private fortsetzen(f: SaveFile): HTMLButtonElement {
     const tage = Math.floor((Date.now() - Date.parse(f.datum)) / 864e5);
-    const los = () => this.act.resume(f);
-    const b = button("mm-resume", `<span class="mm-bild"><img alt=""></span><span class="mm-schild"><b class="mm-wort">${T.fortsetzen}</b><small class="mm-runde">${fill(f.frei ? T.freispiel : T.runde, { n: f.runde, von: partieModus(this.c, f.modus, f.art)?.runden ?? "?" })}</small></span>`, () => {
+    const los = () => this.act.resume(f), modus = partieModus(this.c, f.modus, f.art);
+    const b = button("mm-resume", `<span class="mm-bild"><img alt=""></span><span class="mm-schild"><b class="mm-wort">${T.fortsetzen}</b><small class="mm-runde">${fill(f.frei ? T.freispiel : modus?.boss ? TEXTS.ui.karten.bossRunde : T.runde, { n: f.runde, von: modus?.runden ?? "?" })}</small></span>`, () => {
       if (!(tage > ALT_TAGE)) { los(); return; }
       this.el.append(fenster({ titel: T.altTitel, inhalt: [fill(T.altText, { tage, stand: saveLabel(this.c, f) })], tasten: [{ text: T.altWeiter, icon: "fortsetzen", art: "primary", on: los }, { text: T.altZurueck, icon: "zurueck" }], zu: () => b.focus() }).el);
     }, `${T.fortsetzen}: ${saveLabel(this.c, f)}`);

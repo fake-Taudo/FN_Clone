@@ -1,7 +1,7 @@
 // Bot-Strategien für den Balance-Simulator (8.6).
 //  A „Allrounder“: Kosten-Nutzen-Heuristik über alle freigeschalteten Türme, Standort nach Wegabdeckung,
 //                  reagiert auf Camo, Luftschiffe und Immunitäten der nächsten Runden, nutzt Fähigkeiten.
-//  B „Spezialist“: wie A, aber pro Lauf nur 3–4 Turmtypen; Radar (oder Erkennung per Upgrade) bei Bedarf.
+//  B „Spezialist“: wie A, aber pro Lauf nur 3–4 Turmtypen; Erkennung per Upgrade oder Affendorf bei Bedarf.
 //  C „Schwach“:    zufällige Türme an zufälligen Plätzen am Weg, Upgrades ohne Plan bis höchstens Stufe 3,
 //                  hält Kerne zurück, ignoriert die Vorschau, nutzt keine Fähigkeiten.
 //  D „Farmer“:     baut vor Runde 8 bis zu 3 Bananenplantagen und steckt danach fast alles in Türme (Teil 3).
@@ -367,7 +367,7 @@ export abstract class Bot {
       v += share * near;
     }
     if (s.buff.erkennung === true && needs.camo) {
-      // Radar-Scanner: macht die Nachbarn zu Erkennern, bis zur Lücke im Team
+      // Affendorf: macht die Nachbarn zu Erkennern, bis zur Lücke im Team
       const gap = this.camoAnteil * Math.max(totals.power, 12) - totals.detect;
       let blind = 0;
       for (const t of this.g.towers) if (t.owner === this.pid && !this.detects(t) && (t.x - x) ** 2 + (t.y - y) ** 2 <= s.auraRadius ** 2) blind += this.effPower(t);
@@ -686,7 +686,7 @@ class PlannerBot extends Bot {
     for (const t of this.g.towers) {
       if (t.owner !== this.pid || t.farm || t.def.held) continue;
       let plan = this.planOf(t);
-      // Tarnung droht und der Nebenpfad ist noch frei: auf den Erkennungspfad umplanen
+      // Camo droht und der Nebenpfad ist noch frei: auf den Erkennungspfad umplanen
       if (wantDetect && !this.detects(t)) {
         const det = this.detectPath(t.def);
         if (det && det.path !== plan.main && det.path !== plan.second && t.levels[plan.second] === 0) {
@@ -900,7 +900,7 @@ export class BotB extends PlannerBot {
     const picks: string[] = [];
     const pool = [...attackers, ...(g.map.def.wasser?.length ? water : [])];
     while (picks.length < want && pool.length) picks.push(pool.splice(Math.floor(this.rng.next() * pool.length), 1)[0]);
-    // mindestens ein Turm gegen Flieger
+    // mindestens ein Turm, der auch Gondeln trifft
     if (!picks.some((id) => g.c.tower.get(id)!.angriff.trifft.includes("luft"))) {
       const air = attackers.filter((id) => g.c.tower.get(id)!.angriff.trifft.includes("luft"));
       if (air.length) picks[picks.length - 1] = this.rng.pick(air);

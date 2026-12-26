@@ -38,6 +38,15 @@ export const DATA_CHANGES: string[] = [
   "Unverändert: Kerne je GP (0,55), TierFaktoren und Preise, alle Turmwerte.",
 ];
 
+/** Dritte Abstimmung: Ballons und feste Runden nach der Vorlage (26. Dezember 2026). */
+export const DATA_CHANGES_BALLONS: string[] = [
+  "**Ballons, Luftschiffe und Bosse** (`enemies.json`) und **Runden** (`runden.json`) stammen aus der Vorlage: Leben, Tempo, Inhalt, Immunitäten und Zusammensetzung jeder Runde sind fest. Es gibt kein Rundenbudget, keinen Gefahrenwert und keinen Faktor je Karte mehr.",
+  "**Bananen** (`balance.json` → `geldJeHuelle`, `rundenBonus`): eine Banane je Schicht, ab Runde 51 stufenweise weniger, dazu 100 + Rundennummer am Ende jeder Runde. Alle drei Schwierigkeiten zahlen gleich viel und beginnen mit 650 Bananen.",
+  "**Turmwerte und Preise:** unverändert. Der Vergleich mit den Zielquoten zeigt keinen Anlass, an Tempo oder Bananen zu drehen.",
+  "**Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB und ZOMG fliegen so langsam, dass ein schneller Turm mit Rückstoß sie sonst dauerhaft festgehalten hätte.",
+  "**Bot A** kauft jetzt vor Blei-, Camo- und Luftschiff-Runden gezielt mehrere Türme, die dagegen wirken.",
+];
+
 /** Zweite Abstimmung: 27 neue Türme (Dezember 2026). */
 export const DATA_CHANGES_TUERME: string[] = [
   "**Rundenbudget** (`balance.json`): 30 + 12·R + 0,85·R^1,95 → 20 + 7·R + 0,8·R^2,05. Die ersten 25 Runden sind leichter, ab Runde 35 kommen mehr Ballons. Die neuen Türme sind in den ersten beiden Stufen schwächer und ab Stufe 3 bis 4 viel stärker als die alten.",
@@ -218,10 +227,10 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   if (ov) md.push("", `> Achtung: Lauf mit probeweise geänderten Daten (BAL_OVERRIDE = \`${JSON.stringify(ov)}\`).`);
   md.push("");
   md.push("## Methode", "");
-  md.push("Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten Spiel-Simulation (60 Ticks/s, gleiche Wellen, gleiche Regeln).");
+  md.push("Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten Spiel-Simulation (60 Ticks/s, gleiche Runden, gleiche Regeln).");
   md.push("");
-  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Banane. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden. Sein erster Turm kostet höchstens die Hälfte der Bananen. Vor Wächtern und Bossen schätzt er seine Bereitschaft Phase für Phase und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Bossen ein.");
-  md.push("- **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen (mindestens einer gegen Flieger) und holt sich Radar oder ein Erkennungs-Upgrade erst, wenn Tarnung droht.");
+  md.push("- **Bot A „Allrounder“** bewertet jeden Kauf nach Nutzen pro Banane. Grundlage ist eine Messtabelle mit dem Schaden je Turm und Ausbaustand in zwei Szenarien: dichter Strom und einzelnes zähes Ziel. Jeder Turm bekommt beim Bau einen Ausbauplan (ein Pfad bis 5, einer bis 2). Den Standort wählt der Bot nach Wegabdeckung. Er reagiert auf Camo und Immunitäten der nächsten Runden. Sein erster Turm kostet höchstens die Hälfte der Bananen. Vor Luftschiffen schätzt er seine Bereitschaft und stärkt gezielt den Einzelschaden. Fähigkeiten setzt er bei großen Pulks und Luftschiffen ein.");
+  md.push("- **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen und holt sich ein Erkennungs-Upgrade erst, wenn Camo-Ballons drohen.");
   md.push("- **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Bananen zurück.");
   md.push("- **Werkbank-Level der Bots:** Level der Karte (mindestens das Modus-Level) plus 4. Ein Bot hat also die Türme, die ein Spieler auf dieser Karte freigeschaltet hätte.");
   md.push(`- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: ${fmt(median(MODES.flatMap((m) => CLASSES.map((k) => by("A", m, k).length)).filter((n) => n > 0)))} Läufe je Zelle.`);
@@ -361,9 +370,12 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
   md.push(...plantageKapitel(c, alle, docs), ...spielartenKapitel(), ...freiUndTagKapitel());
 
   // Datenanpassungen
-  md.push("## Datenanpassungen für die 27 neuen Türme", "");
+  md.push("## Umstellung auf die neuen Ballons und festen Runden", "");
+  for (const d of DATA_CHANGES_BALLONS) md.push(`- ${d}`);
+  md.push("", "## Frühere Anpassungen", "", "Die beiden folgenden Abschnitte beschreiben ältere Stände mit den früheren Ballons und erzeugten Runden. Rundenbudget, Gefahrenwert, Wächter und Boss-Faktoren gibt es nicht mehr.", "");
+  md.push("### Die 27 neuen Türme", "");
   for (const d of DATA_CHANGES_TUERME) md.push(`- ${d}`);
-  md.push("", "## Datenanpassungen in Phase 10 (alte Türme)", "");
+  md.push("", "### Phase 10 (alte Türme)", "");
   if (DATA_CHANGES.length) for (const d of DATA_CHANGES) md.push(`- ${d}`);
   else md.push("Keine.");
   md.push("", "Begründungen stehen in DECISIONS.md. Neu erzeugen: `npm run balance` (alle Zellen) oder `npm run balance -- --report-only`.", "");
@@ -382,7 +394,7 @@ function spielartenKapitel(): string[] {
     "Bot A mit dem Helden Ambra und Level der Karte + 15. In Klammern: niedrigste und höchste erreichte Runde. So wenige Partien zeigen nur, ob eine Spielart zu schaffen ist und welche grob schwerer sind.", "",
     "| Schwierigkeit | Spielart | Runden | Anfängerkarten | Mittlere Karten |", "|---|---|---:|---:|---:|",
     ...arten.map((id) => { const a = spielart(id)!; return `| ${{ leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" }[a.stufe]} | ${a.name} | ${a.runden[0]}–${a.runden[1]} | ${zelle(id, "anfaenger")} | ${zelle(id, "mittel")} |`; }), "",
-    "Damit jede Spielart zu gewinnen ist, kommen in den schweren weniger Ballons, von denen jeder etwas mehr einbringt. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.", "",
+    "Alle Spielarten spielen dieselben festen Runden, „Alternative Ballonrunden“ und der Boss-Kampf haben ihre eigene Liste. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.", "",
   ];
 }
 

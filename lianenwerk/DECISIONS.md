@@ -929,3 +929,22 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Nicht gebaut**, weil nicht gewählt: eigene Aufgaben und Team-Ereignisse.
 - **Heldenseite auf dem iPad quer:** Das Feld um die Figur lag über „Auswählen“ und „Kaufen“, beide Tasten waren dort nicht zu treffen. Behoben, und die Messung aller Bildschirme prüft jetzt, dass keine Taste unter etwas anderem liegt.
 - **Lange Namen auf dem Schild der Leiste** brechen an ihrer Fuge um („Scharfschützen-affe“), statt abgeschnitten zu werden.
+
+## Neue Ballons, feste Runden und Boss-Kampf (2026-12-26)
+
+- **Vorlage:** eine Markdown-Datei des Auftraggebers mit allen Ballons, Luftschiffen, Zusätzen und Bossen. Leben, Tempo, Inhalt, Immunitäten, Totenköpfe und Stufen sind genau übernommen. Die alten 27 Ballons, vier Wächter und vier Bosse sind samt Zeichnungen, Klängen und Texten entfernt.
+- **Drei Antworten des Auftraggebers:** Namen aus der Datei, ein eigener Boss-Modus, feste Runden wie im Original.
+- **Namen:** Die Originalitätsprüfung lässt die Namen aus `data/enemies.json` zu, weil der Auftraggeber sie ausdrücklich gewählt hat. Alle übrigen fremden Begriffe bleiben gesperrt. Zeichnungen und Klänge sind weiterhin selbst gemacht.
+- **Runden** (`data/runden.json`): 140 feste Runden normal und 140 alternativ. Die Datei nennt nur die erste Runde je Ballon; die vollständigen Listen stammen aus dem Runden-Rechner, den sie als Quelle angibt (bloon.games). `tests/ballon/runden.test.ts` prüft Stärke, Bananen und Bonus jeder Runde gegen dieselbe Quelle. Rundenbudget und Gefahrenwert gibt es nicht mehr. Nach Runde 140 wachsen die Runden nach einer Formel weiter.
+- **Alle Karten haben dieselben Runden.** Schwerere Karten sind nur noch über Weg, Bauplätze und Eigenheiten schwerer, nicht mehr über mehr Ballons.
+- **Bananen:** eine je geplatzter Schicht, ab Runde 51 stufenweise weniger, dazu 100 plus Rundennummer am Ende jeder Runde. Im Koop teilen sich den Bonus alle, die noch da sind.
+- **Ab Runde 81** wie in der Datei: Super-Keramik mit 60 Leben, Luftschiffe werden zäher, alles wird schneller, normale Ballons setzen nur noch ein Kind frei. Das freie Spiel nutzt dieselben Regeln, die eigene Formel ist entfallen.
+- **Lange Fähigkeitslisten der Bosse:** Die Datei beschreibt sie knapp. Dauer, Abstände und Reichweiten sind für unsere Kartengröße gewählt (`sim/bosse.ts`). Wo die Datei beim Aussehen „nicht belegt“ schreibt (Lych, Vortex, Diamondback), sind Farben und Form eigene Entwürfe.
+- **Boss-Kampf:** eigene Seite in der Moduswahl, sieben Bosse, normal und Elite. Der Boss kommt in den Runden 40, 60, 80, 100 und 120, für jede Stufe bleiben 20 Runden. Solange er lebt, laufen die Runden ohne Pause weiter. Kommt er durch oder läuft die Zeit ab, ist die Partie verloren. Jede Stufe zahlt Affengeld (50 bis 250, Elite 100 bis 750).
+- **Nach dem Boss-Kampf** zeigt die Ergebnisseite die besiegten Stufen und das Affengeld der Partie. XP gibt es für die wirklich gespielten Runden, ein freies Spiel schließt sich nicht an. Wer eine verlorene Runde wiederholt, bekommt das Affengeld aus ihr (Boss, goldener Ballon) nur einmal.
+- **Ein Schlag reicht höchstens bis zum nächsten Totenkopf**, damit jede Fähigkeit auch wirklich vorkommt.
+- **Goldener Ballon** ab Runde 21, einmal in zehn Runden, nicht auf Schimpansen und im Sandkasten.
+- **Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB (0,25-fach) und ZOMG sind so langsam, dass schnelle Türme sie sonst für immer festgehalten hätten.
+- **Tempo und Bananen nicht nachgestellt:** Bot A erreicht mit den Originalwerten ungefähr die Zielquoten (BALANCE_REPORT.md).
+- **Alte Spielstände** laden weiter und spielen mit den neuen Ballons weiter; Zähler zu alten Ballons fallen weg. Die Ballonkunde im Werkbuch beginnt für alle von vorn, Medaillen, Level, Affengeld und Helden bleiben.
+- **Entfernte Prüfskripte:** `verify-unchanged`, `code-unchanged`, `run-all` und die Bildserien in `tests/ballon` sowie `tools/ballon` prüften und erzeugten nur die alten Ballons. Der Vergleichsstand der Simulation (`baseline-sim.json`) ist neu geschrieben.

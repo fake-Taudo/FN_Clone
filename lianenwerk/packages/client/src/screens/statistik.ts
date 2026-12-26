@@ -327,7 +327,7 @@ export class StatistikView {
     const causes = leakCauses(this.c, r);
     const head = h("h3", { html: icon("herz") + `<span>${fill(RS.landungenKopf, { n: fmtInt(r.stats.durchbrueche) })}</span>` });
     if (!causes.length) return h("section", { class: "rs-leaks clean" }, head, h("p", { class: "rs-none", text: RS.keineLandung }));
-    const n = Math.max(r.ergebnis === "sieg" ? r.runden : r.runde, ...causes.map((x) => x.runde));
+    const n = Math.max(r.ergebnis === "sieg" ? r.geschafft : r.runde, ...causes.map((x) => x.runde));
     const per = leaksPerRound(r.stats, n);
     const chart = columnChart(per, (i) => {
       const c = causes.find((x) => x.runde === i + 1);
@@ -406,7 +406,7 @@ export class StatistikView {
     g.fillStyle = this.o.end === "sieg" ? "#137a45" : "#b3261e"; g.font = F(700, 88); g.fillText(RS.titel[this.o.end], W / 2, 230);
     g.fillStyle = sub; g.font = F(500, 40); g.fillText(`${this.o.mapName} · ${this.o.modeName}`, W / 2, 292);
     const tiles: [string, string][] = [
-      ["Runde", rundeVon(r, r.ergebnis === "sieg" ? r.runden : r.runde)],
+      ["Runde", rundeVon(r, r.ergebnis === "sieg" ? r.geschafft : r.runde)],
       ["Dauer", fmtDuration(this.o.playTime)],
       ["Leben", `${r.leben} / ${r.startLeben}`],
       [BG.schichten, fmtInt(r.stats.huellen)],

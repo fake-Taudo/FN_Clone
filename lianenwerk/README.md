@@ -5,7 +5,7 @@
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 27 Ballon-Typen, 4 Wächter-Zeppeline, 4 Luftschiffe (Bosse) mit Phasen, 20 Karten mit eigenen Regeln und eigener Musik, drei Schwierigkeiten (Leicht 40, Mittel 60, Schwer 80 Runden) mit zusammen 17 Spielarten, Medaillen und Affengeld, freies Spiel nach dem Sieg mit Rekord je Karte, Freunde ohne Konto (Code, Anfragen, Einladungen), Schnelles Spiel und täglich eine Koop-Tagesaufgabe, 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 12 Ballons und 5 Luftschiffe mit den Zusätzen Camo, Regrow und Fortified, 140 feste Runden (normal und alternativ), Boss-Kampf gegen 7 Bosse in fünf Stufen (normal und Elite), 20 Karten mit eigenen Regeln und eigener Musik, drei Schwierigkeiten (Leicht 40, Mittel 60, Schwer 80 Runden) mit zusammen 17 Spielarten, Medaillen und Affengeld, freies Spiel nach dem Sieg mit Rekord je Karte, Freunde ohne Konto (Code, Anfragen, Einladungen), Schnelles Spiel und täglich eine Koop-Tagesaufgabe, 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
 
 ## Steuerung
 
@@ -41,7 +41,7 @@ Produktions-Build: `npm run build:client` (nach `packages/client/dist`), ansehen
 | Befehl | Was er prüft | Dauer |
 |---|---|---|
 | `npm run check` | Typprüfung, Datenvalidierung (JSON-Schemas, Querverweise), Kartenvalidierung, alle Vitest-Tests | ~1 min |
-| `npm test` | Vitest: Sim-Regeln, Wellen, Daten, Turmwerte gegen den Katalog, Karten, Koop (Mehrclient, Chaos, Last), Speichern, Texte, Audio, Balance-Prüfungen, Originalität, Leistung | ~45 s |
+| `npm test` | Vitest: Sim-Regeln, Runden, Bosse, Daten, Turmwerte gegen den Katalog, Karten, Koop (Mehrclient, Chaos, Last), Speichern, Texte, Audio, Balance-Prüfungen, Originalität, Leistung | ~45 s |
 | `npm run test:perf` | 1500 Entitäten unter 8 ms pro Tick; 80 Runden bei ×3 ohne Speicherwachstum über 20 % | ~15 s |
 | `npm run test:ui` | Playwright im echten Browser: alle Bildschirme (auch Sieg und Niederlage), Desktop, iPhone, iPad, Android, Ziehen-und-Ablegen, Tippen, Upgrade-Kauf, Fortsetzen, Drehen, Fehlerbildschirme, Koop mit Bananen senden; Tippflächen ≥ 48 px auf jedem Bildschirm, auch auf dem iPhone SE. Referenz-Screenshots in `tests/screenshots` | ~4 min |
 | `npm run test:soak` | 30 Minuten Zufallsbedienung im Browser (wiederholbar über `--seed`), keine Konsolenfehler erlaubt | 30 min |
@@ -64,24 +64,24 @@ npm run upgrade-texte            # Upgrade-Beschreibungen aus den Werten neu erz
 
 ## Balance-Simulator
 
-`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Banane und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Bot D („Farmer“) baut zuerst Bananenplantagen. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Bananen je Runde, Lebensverlust in Boss- und Wächterrunden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
+`tools/balance` spielt komplette Solo-Partien headless mit der echten Simulation. Bot A („Allrounder“) kauft nach Nutzen pro Banane und plant jeden Turm als 5/2-Ausbau. Bot B („Spezialist“) nutzt 3–4 Turmtypen. Bot C („Schwach“) spielt absichtlich ungeschickt. Bot D („Farmer“) baut zuerst Bananenplantagen. Der Bericht vergleicht die Siegquoten von Bot A mit den Zielwerten aus 8.6. Dazu kommen Kurven für Leben und Bananen je Runde, Lebensverlust in Luftschiff-Runden, Einstiegs-, Wirtschafts-, Vollausbau- und Matrix-Test sowie die Ausgaben je Turm.
 
 ```bash
 npm run balance                              # Bots A, B, C, Läufe wie im Bericht
 npm run balance -- --plantage --bots A,D     # dieselben Partien mit Bananenplantage
 npx tsx tools/balance/farm.ts --kurz         # Ertrag und Rückzahlung je Pfad messen (ohne --kurz: alle Modi)
 npm run balance -- --runs 12 --bots A        # schneller Probelauf
-BAL_OVERRIDE='{"diff":{"experte":{"bossHpFaktor":8}}}' npm run balance -- --runs 12 --bots A --classes experte
+BAL_OVERRIDE='{"hp":{"moab":300}}' npm run balance -- --runs 12 --bots A --modes mittel
 ```
 
-`BAL_OVERRIDE` ändert Daten nur für den Lauf (Felder `hp`, `balance`, `modes`, `diff`, `phases`); der Bericht vermerkt das. Die Messtabelle der Türme liegt in `tools/balance/.cache` und wird neu gemessen, sobald sich Turm- oder Balancedaten ändern.
+`BAL_OVERRIDE` ändert Daten nur für den Lauf (Felder `hp`, `balance`, `modes`, `diff`); der Bericht vermerkt das. Die Messtabelle der Türme liegt in `tools/balance/.cache` und wird neu gemessen, sobald sich Turm- oder Balancedaten ändern.
 
 ## Aufbau
 
 - `packages/sim` – reine Spiellogik ohne DOM (läuft im Browser-Worker und auf dem Koop-Server)
 - `packages/server` – Koop-Server (Node, WebSocket): Räume, Lobby, server-autoritative Partie, binäre Delta-Snapshots
 - `packages/client` – Rendering (Canvas), Oberfläche, Eingabe, Audio
-- `data` – Türme, Ballons (`enemies.json`), Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
+- `data` – Türme, Ballons und Bosse (`enemies.json`), feste Runden (`runden.json`), Modi, Balance, Karten, Musik, Texte als JSON; Schemas in `data/schemas`
 - `tools` – Validatoren, Kartengenerator, Balance-Simulator (`balance`), Leistungsmessung (`perf`), Browser-Tests (`ui`), Fortschrittsseite
 - `tests` – Vitest-Tests; `tests/screenshots` Referenzbilder der UI-Tests
 - `DECISIONS.md` – Entscheidungen mit Begründung und Originalitäts-Prüfprotokoll

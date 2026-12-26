@@ -1,4 +1,4 @@
-// Dev-Ansichten der Endbildschirme (Teil 4, 7.9): ?ui-katalog=sieg | sieg-schwer | sieg-klein | freispiel | niederlage | aufgegeben | koop | tag | statistik.
+// Dev-Ansichten der Endbildschirme (Teil 4, 7.9): ?ui-katalog=sieg | sieg-schwer | sieg-klein | freispiel | niederlage | aufgegeben | koop | tag | boss | niederlage-boss | statistik.
 // Gleiche Bausteine wie im Spiel, mit erfundenem Partiebericht; für Bildprüfung und Messung ohne lange Partie.
 import type { Content } from "@sim/content";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
@@ -34,13 +34,15 @@ export function showEndKatalog(parent: HTMLElement, c: Content, art: string): vo
   const modus = art === "sieg-schwer" ? "schwer" : art === "koop" ? "mittel" : "leicht", spieler = art === "koop" ? 4 : art === "tag" ? 2 : 1;
   const rep = bericht(c, modus, end, spieler), map = c.map.get(rep.mapId)!;
   if (art === "tag") rep.art = "tag-2026-12-25";
+  const boss = art.endsWith("boss");
+  if (boss) { rep.art = end === "sieg" ? "boss-vortex-elite" : "boss-dreadbloon"; rep.stats.bossStufe = end === "sieg" ? 5 : 2; rep.runde = end === "sieg" ? 126 : 83; rep.geschafft = end === "sieg" ? 126 : 82; }
   if (art === "freispiel") { rep.frei = true; rep.runde = 63; rep.geschafft = 62; }
   const xp = matchXp(PROGRESSION, { runden: rep.geschafft, sieg: end === "sieg", modus: modus as "leicht", kartenSchwierigkeit: map.schwierigkeit, spieler });
   const start = art === "sieg-klein" ? { level: 14, xp: 200, meister: 0 } : { level: 2, xp: 90, meister: 0 };
-  const reward = { xp, stufen: addXp(PROGRESSION, loadUnlocks(), start, xp.gesamt), neuesSiegel: art !== "sieg-klein" && art !== "tag", affengeld: art === "tag" ? 150 : art === "freispiel" ? 20 : end === "sieg" ? 75 : 0, neueArten: end === "sieg" && art !== "sieg-klein" && art !== "tag" ? neuOffen(modus, []) : [], neueStufe: art === "sieg" ? ("mittel" as const) : null, ...(art === "tag" ? { tagesziel: true } : art === "freispiel" ? { rekord: { runde: 63, neu: true } } : {}) };
+  const reward = { xp, stufen: addXp(PROGRESSION, loadUnlocks(), start, xp.gesamt), neuesSiegel: art !== "sieg-klein" && art !== "tag" && !boss, affengeld: art === "tag" ? 150 : art === "freispiel" ? 20 : end === "sieg" ? 75 : 0, neueArten: end === "sieg" && art !== "sieg-klein" && art !== "tag" && !boss ? neuOffen(modus, []) : [], neueStufe: art === "sieg" ? ("mittel" as const) : null, ...(art === "tag" ? { tagesziel: true } : art === "freispiel" ? { rekord: { runde: 63, neu: true } } : {}) };
   const neu = () => { view.dispose(); showEndKatalog(parent, c, art); };
   const view = new ResultsView(c, {
-    report: rep, end, reward, turmXp: { T01: 240, T03: 122, T05: 80 }, mapName: map.name, modeName: art === "tag" ? spielart(rep.art)!.name : c.mode.get(modus)!.name, playTime: 1320, enemyIcon: () => "", restart: neu, maps: neu, home: neu, ...(spieler > 1 ? {} : end === "sieg" ? { freispiel: neu } : end === "niederlage" ? { wiederholen: neu } : {}),
+    report: rep, end, reward, bossNeu: art === "boss", turmXp: { T01: 240, T03: 122, T05: 80 }, mapName: map.name, modeName: art === "tag" || boss ? spielart(rep.art)!.name : c.mode.get(modus)!.name, playTime: 1320, enemyIcon: () => "", restart: neu, maps: neu, home: neu, ...(spieler > 1 ? {} : end === "sieg" ? (boss ? {} : { freispiel: neu }) : end === "niederlage" ? { wiederholen: neu } : {}),
     coop: spieler > 1 ? { me: "p0", host: true, look: (id) => { const i = Number(id.slice(1)); return { name: NAMEN[i], farbe: FARBEN[i], form: FORMEN[i] }; }, lobby: neu } : null,
   });
   parent.append(view.el);

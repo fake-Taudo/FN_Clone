@@ -5,7 +5,7 @@ import type { Content } from "@sim/content";
 import type { MatchReport } from "@sim/report";
 import { masterTitle, nextUnlock, xpForLevel, xpPerMaster, type LevelState, type Unlock } from "@sim/progression";
 import type { PlayerShape } from "@sim/net/protocol";
-import { spielart } from "@sim/spielarten";
+import { BOSS_RUNDEN, spielart } from "@sim/spielarten";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { profile } from "../store/app";
 import type { MatchReward } from "../store/profile";
@@ -18,7 +18,7 @@ import { bildAdresse } from "../kunst/stil";
 import { stern } from "../kunst/teile";
 import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
-import { towerIconUrl, turmFigur } from "../ui/sprites";
+import { enemyIconUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
 import { StatistikView, calm } from "./statistik";
@@ -30,6 +30,8 @@ export interface ResultsOptions {
   report: MatchReport;
   end: ResultEnd;
   reward: MatchReward;
+  /** Boss-Kampf: Eine Stufe ist zum ersten Mal gefallen. */
+  bossNeu?: boolean;
   /** In dieser Partie gesammelte Turm-XP je Turmart. */
   turmXp?: Record<string, number>;
   mapName: string;
@@ -50,8 +52,10 @@ export interface ResultsOptions {
 }
 
 const T = TEXTS.ui.ergebnis;
-/** „17 / 40“; im Freispiel gibt es keine letzte Runde. */
-export const rundeVon = (r: MatchReport, runde: number): string => (r.frei ? String(runde) : `${runde} / ${r.runden}`);
+/** Boss-Kampf dieser Partie, sonst undefined. */
+const bossVon = (r: MatchReport) => spielart(r.art)?.regeln?.boss;
+/** „17 / 40“; im Freispiel und im Boss-Kampf gibt es keine letzte Runde. */
+export const rundeVon = (r: MatchReport, runde: number): string => (r.frei || bossVon(r) ? String(runde) : `${runde} / ${r.runden}`);
 const sternbild = (): string => `<svg viewBox="0 0 100 100"><path d="M50 4C54 4 62 27 66 32C71 36 95 36 96 41C97 46 79 58 76 64C74 70 82 92 78 95C73 98 56 83 50 83C44 83 27 98 22 95C18 92 26 70 24 64C21 58 3 46 4 41C5 36 29 36 34 32C38 27 46 4 50 4Z" fill="#fff" stroke="#FFD738" stroke-width="7" stroke-linejoin="round"/></svg>`;
 const SIEG_SPRUCH: Record<string, SpruchKey> = { leicht: "siegLeicht", mittel: "siegMittel", schwer: "siegSchwer" };
 
@@ -90,7 +94,7 @@ export class ResultsView {
 
   constructor(private c: Content, private o: ResultsOptions) {
     const r = o.report, sieg = o.end === "sieg", co = o.coop, froh = sieg || !!r.frei;
-    const runde = sieg ? r.runden : r.runde, titel = r.frei ? T.titel.freispiel : T.titel[o.end];
+    const runde = sieg ? r.geschafft : r.runde, titel = r.frei ? T.titel.freispiel : T.titel[o.end];
     const vorher = o.reward.stufen.vorher;
     this.bluete = levelBluete(vorher.level, "es-bluete");
     const bar = balken(0, " ", "es-balken");
@@ -103,7 +107,7 @@ export class ResultsView {
     this.el = h("div", { class: `results ${o.end}${froh ? " froh" : ""}`, attrs: { role: "dialog", "aria-modal": "true", "aria-label": T.aria } },
       froh ? h("div", { class: "es-strahlen", attrs: { "aria-hidden": "true" } }, ...STERNE.map(([x, y, g, t]) => h("i", { html: sternbild(), style: { left: x + "%", top: y + "%", width: g + "px", height: g + "px", animationDelay: t + "s" } }))) : null,
       sieg ? cv : null, this.skipBtn, h("p", { class: "rs-status sr-only", attrs: { role: "status" }, text: [
-        titel, `${o.mapName}, ${o.modeName}.`, fill(r.frei ? T.erreichtFreiAria : T.erreichtAria, { n: runde, max: r.runden }), fill(T.xpAria, { xp: fmtInt(o.reward.xp.gesamt) }), o.reward.affengeld ? fill(T.affengeldAria, { n: fmtInt(o.reward.affengeld) }) : ""].join(" ") }));
+        titel, `${o.mapName}, ${o.modeName}.`, fill(r.frei || bossVon(r) ? T.erreichtFreiAria : T.erreichtAria, { n: runde, max: r.runden }), fill(T.xpAria, { xp: fmtInt(o.reward.xp.gesamt) }), o.reward.affengeld ? fill(T.affengeldAria, { n: fmtInt(o.reward.affengeld) }) : ""].join(" ") }));
     this.male(vorher, vorher.xp);
     this.el.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -183,7 +187,8 @@ export class ResultsView {
 
   private baueFenster(titel: string, farbe: BandFarbe, froh: boolean, runde: number): HTMLElement {
     const { report: r, coop, end, mapName, modeName } = this.o, sieg = end === "sieg";
-    const text = sieg ? fill(r.art.startsWith("tag-") ? T.glueckwunschTag : coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${fill(T.erreicht, { n: runde, max: r.runden })}`;
+    const boss = bossVon(r), stufen = boss ? fill(TEXTS.ui.karten.bossStufen, { n: r.stats.bossStufe ?? 0, max: BOSS_RUNDEN.length }) : "";
+    const text = sieg ? fill(boss ? T.glueckwunschBoss : r.art.startsWith("tag-") ? T.glueckwunschTag : coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${boss ? stufen : fill(T.erreicht, { n: runde, max: r.runden })}`;
     const satz = end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
     return h("div", { class: "es-teil2" }, h("section", { class: "es-fenster" },
       h("div", { class: "es-ranka-bild", attrs: { "aria-hidden": "true" }, html: rankaSvg(froh ? "jubel" : "trost") }),
@@ -204,8 +209,9 @@ export class ResultsView {
     const ding = (cls: string, bild: HTMLElement, wert: string, wort: string, frisch = false) => h("div", { class: "es-ding " + cls, style: { "--i": String(nr++) } as Record<string, string> }, frisch ? h("span", { class: "neu-schild", text: T.neu }) : null, bild, h("b", { text: wert }), h("small", { text: wort }));
     const bild = (src: string) => h("img", { attrs: { src, alt: "", draggable: "false" } });
     const schale = h("div", { class: "es-schale" });
-    const tag = spielart(r.art)?.tag;
-    if (end === "sieg" && tag) schale.append(ding("es-medaille", bild(kalender(tag)), spielart(r.art)!.motto!, reward.tagesziel ? T.tagNeu : T.tagSchon, reward.tagesziel));
+    const tag = spielart(r.art)?.tag, boss = bossVon(r);
+    if (boss) schale.append(ding("es-boss", bild(enemyIconUrl(this.c, boss.id, 220, boss.elite ? ["fortified"] : [])), fill(TEXTS.ui.karten.bossStufen, { n: r.stats.bossStufe ?? 0, max: BOSS_RUNDEN.length }), this.o.bossNeu ? T.rekordNeu : T.bossBesiegt, !!this.o.bossNeu));
+    else if (end === "sieg" && tag) schale.append(ding("es-medaille", bild(kalender(tag)), spielart(r.art)!.motto!, reward.tagesziel ? T.tagNeu : T.tagSchon, reward.tagesziel));
     else if (end === "sieg") schale.append(ding("es-medaille", bild(reward.schwarz ? medailleSchwarz() : medailleVon(spielart(r.art) ?? spielart(r.modus)!)), this.o.modeName, reward.schwarz ? T.medailleSchwarz : reward.neuesSiegel ? T.medailleNeu : T.medaille, reward.neuesSiegel));
     if (reward.rekord) schale.append(ding("es-rekord", h("span", { class: "es-ding-ic", html: icon("runde") }), fill(T.rekordRunde, { n: reward.rekord.runde }), reward.rekord.neu ? T.rekordNeu : T.rekord, reward.rekord.neu));
     if (reward.affengeld) schale.append(ding("es-geld", bild(geld(reward.neuesSiegel)), "+" + fmtInt(reward.affengeld), T.geldWort));

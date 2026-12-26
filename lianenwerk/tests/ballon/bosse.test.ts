@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bossWerte } from "@sim/bosse";
 import type { Enemy } from "@sim/entities";
 import type { Game } from "@sim/game";
+import { matchReport } from "@sim/report";
 import { makeSnapshot } from "@sim/snapshot";
 import { bossArtId, bossLohn, partieModus } from "@sim/spielarten";
 import { BOSS_RUNDEN, generateRound } from "@sim/waves";
@@ -85,6 +86,9 @@ describe("Boss-Kampf", () => {
     g.enemies.forEach((e) => { e.alive = false; });
     run(g, 5);
     expect([g.phase, g.stats.affengeld]).toEqual(["sieg", bossLohn(true, 5)]);
+    // XP gibt es für die gespielten Runden, und ein freies Spiel schließt sich nicht an
+    expect(matchReport(g)).toMatchObject({ ergebnis: "sieg", geschafft: g.round, runde: g.round });
+    expect(g.command({ c: "freispiel", p: "p1" }).ok).toBe(false);
   });
 });
 

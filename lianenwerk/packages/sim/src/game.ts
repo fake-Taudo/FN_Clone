@@ -627,7 +627,7 @@ export class Game {
 
   /** Nach dem Sieg ohne Ziel weiterspielen. Der Sieg bleibt gewonnen. */
   private freispiel(): CommandResult {
-    if (this.phase !== "sieg") return fail("phase", fehler("nichtErlaubt"));
+    if (this.phase !== "sieg" || this.mode.boss) return fail("phase", fehler("nichtErlaubt"));
     this.frei = true;
     this.mode = freispielModus(this.mode);
     this.naechsteRunde();

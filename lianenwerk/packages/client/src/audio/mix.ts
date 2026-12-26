@@ -133,7 +133,8 @@ export interface IntensityInput { round: number; rounds: number; alive: number; 
 
 /** Intensität 0–1 aus Rundenfortschritt und lebenden Ballons (14.4). Boss: mindestens 0,85. */
 export function intensityTarget(o: IntensityInput): number {
-  const p = o.rounds > 0 ? clamp01(o.round / o.rounds) : 0;
+  // Freies Spiel und Boss-Kampf haben keine letzte Runde (0)
+  const p = clamp01(o.round / (o.rounds || 100));
   const a = o.phase === "kampf" ? clamp01(o.alive / (6 + o.round * 0.5)) : 0;
   let i = 0.15 + 0.4 * p + 0.45 * a;
   if (o.boss) i = Math.max(i, 0.85);

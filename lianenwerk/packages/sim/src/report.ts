@@ -32,7 +32,8 @@ export interface MatchReport {
 export function matchReport(g: Game): MatchReport {
   const ergebnis = g.phase === "sieg" ? "sieg" : g.phase === "niederlage" ? "niederlage" : "laufend";
   // In der Bauphase von Runde r sind r − 1 Runden geschafft, im Kampf ebenso; nach dem Sieg alle.
-  const geschafft = ergebnis === "sieg" ? g.mode.runden : Math.max(0, g.round - 1), start = g.mode.startRunde ?? 1;
+  // Ein Boss-Kampf endet schon in der Runde, in der die fünfte Stufe fällt.
+  const geschafft = ergebnis === "sieg" ? (g.mode.boss ? g.round : g.mode.runden) : Math.max(0, g.round - 1), start = g.mode.startRunde ?? 1;
   return {
     mapId: g.map.def.id,
     modus: g.mode.id,

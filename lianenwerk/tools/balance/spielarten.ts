@@ -3,7 +3,7 @@
 //
 //   npm run balance:arten                          # alle Arten, je 6 Partien (etwa 6 Minuten)
 //   npm run balance:arten -- halb,unplatzbar 12    # nur diese, je 12 Partien; andere Zeilen bleiben stehen
-//   npm run balance:arten -- "halb@budgetFaktor=0.7;platzFaktor=0.9" 6   # Variante ausprobieren, wird nur gedruckt
+//   npm run balance:arten -- "halb@platzFaktor=0.6" 6   # Variante ausprobieren, wird nur gedruckt
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SPIELARTEN, spielart } from "../../packages/sim/src/spielarten";

@@ -158,4 +158,11 @@ describe("Spielstände je Spielart", () => {
     expect(readSave(store, "M01", "aplatzolypse")).toBeNull();
     expect([isSaveKey("spielstand:M01:halb"), isSaveKey("spielstand:M01:quatsch")]).toEqual([true, false]);
   });
+  it("Boss-Kämpfe lassen sich speichern, auflisten und fortsetzen, samt schon gezahltem Affengeld", () => {
+    const store = new Store(new MemoryKV()), art = "boss-lych-elite";
+    writeSave(store, captureState(newGame({ mapId: "M01", modeId: "mittel", artId: art }))!, 10, new Date(), 41, undefined, 100);
+    expect(isSaveKey(saveKey("M01", art))).toBe(true);
+    expect(listSaves(store).map(artVon)).toEqual([art]);
+    expect(readSave(store, "M01", art)).toMatchObject({ art, bezahlt: 41, vorab: 100 });
+  });
 });
