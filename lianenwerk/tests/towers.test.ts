@@ -49,12 +49,12 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
   const third = (["A", "B", "C"] as PathId[]).find((p) => p !== main && p !== side)!;
   expect(g.command({ c: "upgrade", p: "p1", id: t.id, path: third }).ok).toBe(false);
 
-  // Ein unverwüstlicher Rostling ganz hinten hält die Runde offen (globale Türme räumen sonst sofort ab).
-  const anchor = spawn(g, "R01", 28);
+  // Ein unverwüstlicher Ballon ganz hinten hält die Runde offen (globale Türme räumen sonst sofort ab).
+  const anchor = spawn(g, "rot", 28);
   anchor.hp = anchor.hpMax = 1e9;
   anchor.baseSpeed = 0;
   let hits = 0;
-  const units = ["R01", "R05", "R17", "R03", "R12", "R02", "R18", "R13", "R10", "R04"];
+  const units = ["rot", "pink", "weiss", "gruen", "blei", "blau", "keramik", "schwarz", "lila", "gelb"];
   for (let sec = 0; sec < 14; sec++) {
     if (sec % 2 === 0) for (let k = 0; k < 2; k++) {
       const e = spawn(g, units[(sec + k) % units.length], 0.5 + k * 0.6);
@@ -73,7 +73,7 @@ function battle(def: TowerDef, main: PathId, side: PathId): { g: Game; t: Tower;
       for (const ev of g.events) if (ev.k === "hit" || ev.k === "pop") hits++;
       for (const e of g.enemies) if (e.hackT > 0 || e.slowT > 0 || e.freezeT > 0 || e.rootT > 0 || e.haltT > 0 || e.revT > 0) hits++;
       g.events.length = 0;
-      for (const e of g.enemies) if (!Number.isFinite(e.hp) || !Number.isFinite(e.x) || !Number.isFinite(e.y)) throw new Error(`${def.id}: Rostling mit ungültigen Werten`);
+      for (const e of g.enemies) if (!Number.isFinite(e.hp) || !Number.isFinite(e.x) || !Number.isFinite(e.y)) throw new Error(`${def.id}: Ballon mit ungültigen Werten`);
       for (const p of g.projectiles) if (p.alive && (!Number.isFinite(p.x) || !Number.isFinite(p.y))) throw new Error(`${def.id}: Geschoss mit ungültiger Position`);
       expect(g.phase).toBe("kampf");
     }

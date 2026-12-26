@@ -7,8 +7,8 @@ import { arena, fight, pin, place, run, spawn } from "./fixtures";
 describe("Snapshot (Phase 2)", () => {
   it("enthält Zonen, Begleiter und Strahlen mit festen Schrittweiten", () => {
     const g = fight(arena());
-    for (let i = 0; i < 6; i++) pin(spawn(g, "R05", 6 + i * 0.4));
-    pin(spawn(g, "B2", 25)); // hält die Runde offen
+    for (let i = 0; i < 6; i++) pin(spawn(g, "pink", 6 + i * 0.4));
+    pin(spawn(g, "lych", 25)); // hält die Runde offen
     place(g, "X04", 7, 7.5);
     place(g, "X09", 9, 7.5);
     place(g, "X07", 4, 7.5);
@@ -30,7 +30,7 @@ describe("Snapshot (Phase 2)", () => {
 
   it("Wurfgeschosse tragen ihre Höhe", () => {
     const g = fight(arena());
-    const e = spawn(g, "R05", 12);
+    const e = spawn(g, "pink", 12);
     pin(e);
     place(g, "X06", 4, 7.5);
     let lobZ = 0;
@@ -42,34 +42,19 @@ describe("Snapshot (Phase 2)", () => {
     expect(lobZ).toBeGreaterThan(0);
   });
 
-  it("Sprünge tragen ihre Flugphase", () => {
+  it("Boss-Leiste: Name, Stufe, Totenköpfe; Zielmodi je Turm", () => {
     const g = fight(arena());
-    const j = spawn(g, "R23", 3);
-    for (let i = 0; i < 600 && j.airT <= 0; i++) run(g, 1 / 60);
-    run(g, 0.15);
-    const s = makeSnapshot(g, -1);
-    let found = false;
-    for (let k = 0; k < s.enN; k++) {
-      const o = k * EN_STRIDE;
-      if (s.en[o] === j.id) { found = true; expect(s.en[o + 5] & EF.airborne).toBeTruthy(); expect(s.en[o + 8]).toBeGreaterThan(0); }
-    }
-    expect(found).toBe(true);
-  });
-
-  it("Boss-Leiste: Name, Phase, Schwellen; Zielmodi je Turm", () => {
-    const g = fight(arena());
-    const b = spawn(g, "B1", 4);
+    const b = spawn(g, "bloonarius", 4);
     pin(b);
     let s = makeSnapshot(g, -1);
     expect(s.hud.boss).not.toBeNull();
-    expect(s.hud.boss!.unit).toBe("B1");
-    expect(s.hud.boss!.marks.length).toBe(b.def.phasen.length - 1);
-    expect(s.hud.boss!.phase).toBe(0);
-    b.hp = Math.floor(b.hpMax * 0.4);
-    g.hit(b, 1, "explosion");
+    expect(s.hud.boss!.unit).toBe("bloonarius");
+    expect(s.hud.boss!.marks).toEqual([0.75, 0.5, 0.25]);
+    expect(s.hud.boss!).toMatchObject({ kind: "boss", stufe: 1, elite: false, phase: 0 });
+    g.hit(b, 1e9, "wucht"); // ein Schlag reicht nur bis zum nächsten Totenkopf
     run(g, 1 / 60);
     s = makeSnapshot(g, -1);
-    expect(s.hud.boss!.phase).toBeGreaterThan(0);
+    expect(s.hud.boss!.phase).toBe(1);
     const mines = place(g, "X08", 6, 7.5);
     const mortar = place(g, "X06", 9, 7.5);
     mortar.stats.flags.add("manuell");

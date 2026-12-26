@@ -20,7 +20,7 @@ function statusWert(map: Map<StatusId, { dauer?: number; staerke?: number }>): n
   return v;
 }
 
-/** Wie viele Rostlinge ein Angriff im Mittel trifft (Fläche, Ketten, Durchschlag …). */
+/** Wie viele Ballons ein Angriff im Mittel trifft (Fläche, Ketten, Durchschlag …). */
 function trefferJeSchuss(s: TowerStats): number {
   let n = 1 + 0.45 * (Math.min(s.durchschlag, 8) - 1);
   if (s.flaeche > 0) n *= 1 + 1.6 * s.flaeche;

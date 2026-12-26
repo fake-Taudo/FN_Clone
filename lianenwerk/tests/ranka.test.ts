@@ -8,9 +8,10 @@ import { TEXTS } from "@sim/texts";
 import { ERNTE } from "@sim/plantage";
 import { HINT_GAP, LINE_GAP, RankaCoach, WISCH_NACH, type CoachIO } from "../packages/client/src/game/rankaCoach";
 import { LineDeck } from "../packages/client/src/game/lineDeck";
+import { bossArtId, partieModus } from "@sim/spielarten";
 import { fixtureContent } from "./fixtures";
 
-function setup(mapId = "M01", opts: { coop?: boolean; enabled?: boolean } = {}) {
+function setup(mapId = "M01", opts: { coop?: boolean; enabled?: boolean; art?: string } = {}) {
   const c = fixtureContent();
   const seen = new Set<string>();
   const said: string[] = [];
@@ -24,11 +25,11 @@ function setup(mapId = "M01", opts: { coop?: boolean; enabled?: boolean } = {}) 
     enabled: () => on,
     rand: () => 0.1,
   };
-  const coach = new RankaCoach(c, c.map.get(mapId)!, io, { coop: !!opts.coop, me: "p1", dmgName: { frost: "Frost", stich: "Stich" }, ownerOf: () => "p1" });
+  const coach = new RankaCoach(c, c.map.get(mapId)!, io, { coop: !!opts.coop, me: "p1", mode: partieModus(c, "mittel", opts.art), ownerOf: () => "p1" });
   return { c, coach, said, hints, seen, setOn: (v: boolean) => { on = v; } };
 }
 
-const pv = (o: Partial<RoundPreview> = {}): RoundPreview => ({ count: 10, typen: [], flieger: false, getarnt: false, immun: [], modifikatoren: [], waechter: null, boss: null, spezial: null, ...o });
+const pv = (o: Partial<RoundPreview> = {}): RoundPreview => ({ count: 10, typen: [], immun: [], modifikatoren: [], luftschiff: null, boss: null, ...o });
 function snap(o: { preview?: RoundPreview; next?: RoundPreview; flags?: number[]; lives?: number } = {}): Snapshot {
   const flags = o.flags ?? [];
   const en = new Float32Array(Math.max(1, flags.length) * EN_STRIDE);
@@ -78,48 +79,55 @@ describe("Ranka", () => {
     expect(b.hints[0]).not.toBe(first);
   });
 
-  it("meldet Immunitäten, Flieger und Tarnung beim ersten Auftreten vorrangig", () => {
-    const { c, coach, hints } = setup("M01");
+  it("erklärt immune Ballons und die drei Zusätze beim ersten Auftreten vorrangig", () => {
+    const { coach, hints } = setup("M01");
     coach.start(0);
-    const flyer = c.unitList.find((u) => u.kind === "rostling" && u.fliegend)!;
-    coach.event({ k: "spawn", id: 1, unit: flyer.id } as GameEvent, null);
+    coach.event({ k: "spawn", id: 1, unit: "pink" } as GameEvent, null); // ohne Eigenheit: kein Hinweis
+    coach.event({ k: "spawn", id: 2, unit: "blei" } as GameEvent, null);
     coach.update(4, null, false);
-    expect(hints[0]).toBe("flieger");
-    coach.hintClosed();
-    coach.update(4 + HINT_GAP, snap({ flags: [EF.camo] }), false);
-    expect(hints[1]).toBe("tarnung");
-    const imm = c.unitList.find((u) => u.immun.length)!;
-    coach.hintClosed();
-    coach.event({ k: "spawn", id: 2, unit: imm.id } as GameEvent, null);
-    coach.update(4 + 2 * HINT_GAP, null, false);
-    expect(hints[2]).toBe("immun_" + imm.immun[imm.immun.length - 1]);
+    expect(hints).toEqual(["blei"]);
+    [[EF.camo, "camo"], [EF.regen, "regrow"], [EF.fort, "fortified"]].forEach(([f, k], i) => {
+      coach.hintClosed();
+      coach.update(4 + (i + 1) * HINT_GAP, snap({ flags: [f as number] }), false);
+      expect(hints.at(-1)).toBe(k);
+    });
   });
 
-  it("erklärt den Ballast, sobald ein Turm nur Boden-Ballons trifft (Minen, Pfützen, Wurzeln)", () => {
+  it("jeder Hinweis zu einem immunen Ballon nennt nur Schadensarten, die auch wirken", () => {
+    const { c } = setup(), WORT: Record<string, RegExp> = { stich: /Pfeile/, explosion: /Explosionen/, frost: /Eis|Kälte/, energie: /Energie/, hitze: /Feuer/ };
+    for (const id of ["schwarz", "weiss", "lila", "zebra", "blei", "ddt"] as const) {
+      const immun = c.units.get(id)!.immun, [wirkt] = TEXTS.hinweise[id].text.split(/(?<=\.) /).filter((x) => /Nimm|knacken|helfen/.test(x));
+      if (!wirkt) continue;
+      for (const [art, wort] of Object.entries(WORT)) if (immun.includes(art as never)) expect(wirkt, `${id}/${art}`).not.toMatch(wort);
+    }
+  });
+
+  it("erklärt die Nägel, sobald eine eigene Nagelfabrik steht", () => {
     const { coach, hints } = setup("M01");
     coach.start(0);
     coach.event({ k: "place", tower: 1, typ: "T01", x: 3, y: 3, owner: "p1" } as GameEvent, null);
     coach.event({ k: "place", tower: 2, typ: "T12", x: 4, y: 3, owner: "p2" } as GameEvent, null); // fremder Turm zählt nicht
-    expect(coach.pending).not.toContain("ballast");
+    expect(coach.pending).not.toContain("nagelhaufen");
     coach.event({ k: "place", tower: 3, typ: "T12", x: 5, y: 3, owner: "p1" } as GameEvent, null);
-    expect(coach.pending[0]).toBe("ballast");
     coach.update(4, null, false);
-    expect(hints[0]).toBe("ballast");
-    expect(TEXTS.hinweise.ballast.text).toMatch(/dicht am Weg\. Nägel und Pfützen erwischen sie\./);
+    expect(hints[0]).toBe("nagelhaufen");
   });
 
-  it("Hinweis-Texte aus Anhang B: Hochballons, Tarnung, Wächter-Zeppelin", () => {
-    expect(TEXTS.hinweise.flieger.text).toMatch(/^Hochballons! Sie schweben weit über dem Weg\. Nägel und Pfützen erwischen sie nicht\./);
-    expect(TEXTS.hinweise.tarnung.text).toMatch(/^Getarnte Ballons! Der Wurfpfeilaffe sieht sie mit „Verbesserte Sicht“/);
-    expect(TEXTS.hinweise.waechter.text).toMatch(/^Ein Wächter-Zeppelin! Der hält mehr aus\. Alle Türme ran!/);
-    expect(TEXTS.hinweise.immun_energie.text).toBe("Gummiballon: immun gegen Energie. Probier Stich oder Hitze!");
-    expect(TEXTS.hinweise.immun_stich.text).toBe("Käfigballon: Stich prallt ab. Wucht und Explosionen knacken den Käfig.");
+  it("kündigt Luftschiffe an, jedes mit eigenem Spruch, und erklärt sie einmal", () => {
+    const { c, coach, said, hints } = setup();
+    coach.start(0);
+    for (const u of c.unitList.filter((x) => x.kind === "luftschiff")) {
+      coach.event({ k: "bossIn", id: 1, unit: u.id }, null);
+      expect(said.at(-1), u.id).toBe((TEXTS.ranka.luftschiffAuftritt as Record<string, string>)[u.id]);
+    }
+    coach.update(4, null, false);
+    expect(hints[0]).toBe("luftschiff");
   });
 
   it("Bananenplantage: erste Plantage, überreif, faul, Bank und Vorlauf ×3 je einmal, nur für eigene Plantagen", () => {
     const c = fixtureContent(), hints: string[] = [], seen = new Set<string>();
     const coach = new RankaCoach(c, c.map.get("M01")!, { say: () => {}, hint: (k) => hints.push(k), hintSeen: (k) => seen.has(k), markHint: (k) => seen.add(k), enabled: () => true, rand: () => 0.9 },
-      { coop: true, me: "p1", dmgName: {}, ownerOf: (id) => (id === 9 ? "p2" : "p1"), hatMarkt: (id) => id === 3 });
+      { coop: true, me: "p1", mode: c.mode.get("mittel")!, ownerOf: (id) => (id === 9 ? "p2" : "p1"), hatMarkt: (id) => id === 3 });
     coach.start(0);
     for (const k of coach.pending) seen.add(k);
     const ev = (e: object) => coach.event(e as GameEvent, null);
@@ -176,16 +184,22 @@ describe("Ranka", () => {
     expect(a.coach.pending).not.toContain("plantage_wischen");
   });
 
-  it("warnt eine Runde vor dem Boss und sagt Spezialrunden mit Schadensart an", () => {
-    const { coach, said } = setup();
+  it("Boss-Kampf: warnt drei Runden vorher, sagt die Stufe an und stellt jeden Boss vor", () => {
+    const { c, coach, said, hints } = setup("M01", { art: bossArtId("vortex", false) });
     coach.start(0);
-    coach.event({ k: "roundStart", round: 19 }, snap({ next: pv({ boss: "B1" }) }));
-    expect(said.at(-1)).toBe(TEXTS.ranka.bossVorwarnung.B1);
-    coach.event({ k: "roundStart", round: 5 }, snap({ preview: pv({ spezial: "immun", immun: ["frost"] }) }));
-    expect(said.at(-1)).toContain("Frost");
-    expect(said.at(-1)).not.toContain("{art}");
-    coach.event({ k: "bossIn", id: 9, unit: "B1" }, null);
-    expect(said.at(-1)).toBe(TEXTS.ranka.bossAuftritt.B1);
+    const T = TEXTS.ranka.bossRunde;
+    coach.event({ k: "roundStart", round: 37 }, snap());
+    expect(said.at(-1)).toBe(T.vorher.replace("{name}", "Vortex"));
+    coach.event({ k: "roundStart", round: 60 }, snap());
+    expect(said.at(-1)).toBe(T.stufe.replace("{name}", "Vortex").replace("{n}", "2"));
+    coach.event({ k: "roundStart", round: 120 }, snap());
+    expect(said.at(-1)).toBe(T.letzte);
+    for (const b of c.bosses) {
+      coach.event({ k: "bossIn", id: 9, unit: b.id }, null);
+      expect(said.at(-1), b.id).toBe((TEXTS.ranka.bossAuftritt as Record<string, string>)[b.id]);
+    }
+    coach.update(4, null, false);
+    expect(hints[0]).toBe("boss");
   });
 
   it("hält Abstand zwischen gewöhnlichen Sprüchen und schweigt, wenn die Tipps aus sind", () => {
@@ -193,22 +207,22 @@ describe("Ranka", () => {
     coach.start(0);
     const n = said.length;
     coach.update(2, null, false);
-    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    coach.event({ k: "leak", id: 1, unit: "rot", leben: 1 }, null);
     expect(said.length).toBe(n); // zu kurz nach der Begrüßung
     coach.update(2 + LINE_GAP, null, false);
     coach.event({ k: "roundEnd", round: 1 }, null); // Runde hatte einen Durchbruch → kein Lob
     coach.event({ k: "roundStart", round: 2 }, snap());
     expect(TEXTS.ranka.sprueche.rundeStart).toContain(said.at(-1));
-    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    coach.event({ k: "leak", id: 1, unit: "rot", leben: 1 }, null);
     expect(TEXTS.ranka.sprueche.rundeStart).toContain(said.at(-1)); // Abstand: der Durchbruch wartet nicht, er entfällt
     coach.update(2 + 3 * LINE_GAP, null, false);
-    coach.event({ k: "roundStart", round: 3 }, snap({ preview: pv({ waechter: "W1" }) }));
-    coach.event({ k: "leak", id: 1, unit: "R01", leben: 1 }, null);
+    coach.event({ k: "roundStart", round: 3 }, snap({ preview: pv({ luftschiff: "moab" }) }));
+    coach.event({ k: "leak", id: 1, unit: "rot", leben: 1 }, null);
     expect(TEXTS.ranka.sprueche.durchbruch).toContain(said.at(-1));
     setOn(false);
     const m = said.length, hm = hints.length;
     coach.update(100, snap({ lives: 10 }), false);
-    coach.event({ k: "bossIn", id: 9, unit: "B2" }, null);
+    coach.event({ k: "bossIn", id: 9, unit: "lych" }, null);
     expect(said.length).toBe(m);
     coach.hintClosed();
     coach.update(500, null, false);

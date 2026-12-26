@@ -2,6 +2,7 @@
 // und Speichern samt Umzug alter Spielstände.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { rundenBonus } from "@sim/balance";
 import { Game, type GameOptions } from "@sim/game";
 import { SnapDecoder, SnapEncoder, writeKeyframe } from "@sim/net/snapcodec";
 import { SAVE_VERSION, captureState, restoreGame, type SaveState } from "@sim/save";
@@ -49,11 +50,13 @@ describe("Plantage: Koop (4.3, Kapitel 5)", () => {
     const v = g.players[0].kerne;
     g.command({ c: "collectPickups", p: "p1", ids: [g.pickups[0].id] });
     expect(g.players[0].kerne).toBe(v + 20);
+    const vorEnde = g.players[0].kerne;
     beenden(g);
-    const konto = bank.farm!.sack;
+    const bonus = g.players[0].kerne - vorEnde, konto = bank.farm!.sack;
+    expect(bonus).toBe(rundenBonus(g.c, 1, g.mode)); // der ganze Rundenbonus geht an den, der noch da ist
     expect(konto).toBeGreaterThan(30);
     g.command({ c: "collectBankSack", p: "p1", id: bank.id });
-    expect(g.players[0].kerne).toBe(v + 20 + konto);
+    expect(g.players[0].kerne).toBe(v + 20 + bonus + konto);
   });
 
   it("Snapshots tragen Bananen, Säcke und Zähler verlustfrei durch den Codec; ohne Plantage kommt kein Byte dazu", () => {

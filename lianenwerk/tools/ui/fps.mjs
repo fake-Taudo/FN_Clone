@@ -38,7 +38,7 @@ async function overlay() {
     p95: num(/P95 ([\d.,]+)/),
     tick: num(/Tick Ø ([\d.,]+)/),
     ent: num(/Entitäten (\d+)/),
-    rost: num(/(?:Rostlinge|Ballons) (\d+)/), // alte und neue Anzeige (Teil 2)
+    rost: num(/Ballons (\d+)/),
     dpr: num(/Auflösung ≤ ([\d.,]+)/),
   };
 }

@@ -1,4 +1,4 @@
-// Last-Szenario für 19.1: ein voller Kampf mit mindestens 1500 Entitäten (Rostlinge, Geschosse, Türme, Zonen).
+// Last-Szenario für 19.1: ein voller Kampf mit mindestens 1500 Entitäten (Ballons, Geschosse, Türme, Zonen).
 // Genutzt von tests/perf.test.ts; direkt aufrufbar: npx tsx tools/perf/last.ts
 import { Game } from "../../packages/sim/src/game";
 import type { Content } from "../../packages/sim/src/content";
@@ -7,7 +7,7 @@ import { pickSpots } from "../balance/placement";
 
 export interface LoadResult { entities: number; enemies: number; projectiles: number; towers: number; zones: number; avgMs: number; p95Ms: number; maxMs: number; ticks: number }
 
-/** Baut auf M10 (drei Wege) ein dichtes Feld aus Türmen und füllt die Wege mit zähen Rostlingen. */
+/** Baut auf M10 (drei Wege) ein dichtes Feld aus Türmen und füllt die Wege mit zähen Ballons. */
 export function heavyFight(c: Content, ticks = 300, target = 1500): LoadResult {
   const g = new Game(c, { mapId: "M10", modeId: "mittel", runSeed: 77, players: [{ id: "p", name: "Last", farbe: "#fff" }] });
   g.players[0].kerne = 1e9;
@@ -23,7 +23,7 @@ export function heavyFight(c: Content, ticks = 300, target = 1500): LoadResult {
   }
   g.command({ c: "start", p: "p" });
   g.spawnIdx = g.plan!.spawns.length;
-  const units = ["R04", "R05", "R06", "R08", "R10", "R12"].filter((id) => c.units.has(id));
+  const units = ["gelb", "pink", "schwarz", "lila", "blei", "regenbogen"];
   const paths = g.map.paths;
   const count = () => g.enemies.filter((e) => e.alive).length + g.projectiles.filter((p) => p.alive).length + g.towers.length + g.zones.filter((z) => z.alive).length;
   // Wege gleichmäßig füllen; Nachschub hält die Zahl während der Messung oben

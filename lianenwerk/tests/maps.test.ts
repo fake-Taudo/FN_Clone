@@ -1,4 +1,4 @@
-// Kartentests (Phase 4): Jede der 20 Karten ist spielbar. Rostlinge laufen alle Spawnwege und Abzweigungen,
+// Kartentests (Phase 4): Jede der 20 Karten ist spielbar. Ballons laufen alle Spawnwege und Abzweigungen,
 // Kartenregeln feuern, Hindernisse lassen sich räumen, und die Daten passen zu den Vorgaben aus Kapitel 10.
 import { afterEach, describe, expect, it } from "vitest";
 import { Game } from "@sim/game";
@@ -67,7 +67,7 @@ describe("Karten M01–M20", () => {
         if (spec.wasser) expect(analyzeSpots(def).water.length).toBeGreaterThan(0);
       });
 
-      it("Rostlinge laufen jeden Weg (Spawns, Abzweigungen im Wechsel, Portal-Ausgänge)", () => {
+      it("Ballons laufen jeden Weg (Spawns, Abzweigungen im Wechsel, Portal-Ausgänge)", () => {
         const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 5, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
         const used = new Set<string>();
         let portals = 0, ticks = 0, ungueltig = 0;

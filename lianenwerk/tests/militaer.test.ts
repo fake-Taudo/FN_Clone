@@ -8,9 +8,9 @@ import { arena, fight, place, run, spawn, upgrade } from "./fixtures";
 
 const faehig = (g: Game, t: Tower, x?: number, y?: number) => g.command({ c: "ability", p: "p1", id: t.id, x, y });
 const ziel = (g: Game, t: Tower, mode: string, x?: number, y?: number) => g.command({ c: "target", p: "p1", id: t.id, mode: mode as "manuell", x, y });
-const anker = (g: Game) => { const e = spawn(g, "R01", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; return e; };
+const anker = (g: Game) => { const e = spawn(g, "rot", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; return e; };
 /** Zäher, stehender Ballon als Messziel. */
-const klotz = (g: Game, x: number, typ = "R01", hp = 1e6) => { const e = spawn(g, typ, x); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
+const klotz = (g: Game, x: number, typ = "rot", hp = 1e6) => { const e = spawn(g, typ, x); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
 const schaden = (e: { hp: number; hpMax: number }) => e.hpMax - e.hp;
 const geld = (g: Game) => g.player("p1")!.kerne;
 
@@ -37,7 +37,7 @@ describe("Scharfschützenaffe", () => {
     expect(schaden(dahinter)).toBeGreaterThan(0);
     const h = fight(arena()), a = place(h, "T19", 3, 4);
     upgrade(h, a, "A", 4);
-    const w = spawn(h, "W1", 10);
+    const w = spawn(h, "moab", 10);
     run(h, 0.5);
     expect(w.haltT).toBeGreaterThan(0);
   });
@@ -75,7 +75,7 @@ describe("Freibeuteraffe", () => {
   it("Handelsschiffe bringen am Rundenende Bananen", () => {
     const g = fight(arena()), t = boot(g);
     upgrade(g, t, "C", 3);
-    spawn(g, "R01", 5);
+    spawn(g, "rot", 5);
     run(g, 5);
     expect(g.phase).toBe("bau");
     expect(t.counters.kerne ?? g.events.length).toBeGreaterThan(0);
@@ -93,18 +93,19 @@ describe("Freibeuteraffe", () => {
     upgrade(g, t, "A", 1);
     expect(g.command({ c: "place", p: "p1", tower: "T01", x: 6.6, y: 14 }).ok).toBe(true);
   });
-  it("die Harpune reißt einen Zeppelin herunter, Bosse verlieren nur einen Teil", () => {
+  it("die Harpune reißt ein Luftschiff samt den kleineren darin herunter, Bosse verlieren nur einen Teil", () => {
     const g = fight(arena()), t = boot(g);
     anker(g);
     upgrade(g, t, "B", 4);
     t.cooldown = 1e9;
-    const w = spawn(g, "W2", 12);
+    const w = spawn(g, "bfb", 12);
     expect(faehig(g, t).ok).toBe(true);
     run(g, 1.6);
-    expect(w.alive).toBe(false);
+    expect(g.stats.getoetet.bfb).toBe(1);
+    expect(g.stats.getoetet.moab).toBe(4);
     const h = fight(arena()), u = place(h, "T26", 5, 13);
     upgrade(h, u, "B", 4);
-    const b = spawn(h, "B3", 12), voll = b.hp;
+    const b = spawn(h, "vortex", 12), voll = b.hp;
     expect(faehig(h, u).ok).toBe(true);
     run(h, 1.4);
     expect(b.alive).toBe(true);
@@ -166,13 +167,13 @@ describe("Hubschrauberpilot", () => {
   it("Rotor zerfetzt auch Panzer, der Fallwind bläst Ballons zurück", () => {
     const g = fight(arena()), t = place(g, "T08", 12, 6);
     upgrade(g, t, "A", 3);
-    const p = klotz(g, 13, "R25");
+    const p = klotz(g, 13, "keramik");
     run(g, 4);
     expect(schaden(p)).toBeGreaterThan(5);
     const h = fight(arena()), b = place(h, "T08", 12, 6);
     anker(h);
     upgrade(h, b, "B", 3);
-    const e = spawn(h, "R05", 11);
+    const e = spawn(h, "pink", 11);
     e.hp = e.hpMax = 1e6;
     let max = 0, zurueck = 0;
     for (let i = 0; i < 480; i++) { run(h, 1 / 60); max = Math.max(max, e.dist); zurueck = Math.max(zurueck, max - e.dist); }
@@ -184,7 +185,7 @@ describe("Hubschrauberpilot", () => {
     klotz(g, 4);
     run(g, 2);
     expect(t.begleiter.length).toBe(0);
-    spawn(g, "W1", 5);
+    spawn(g, "moab", 5);
     run(g, 0.3);
     expect(t.begleiter.length).toBe(3);
     const h = fight(arena()), c = place(h, "T08", 12, 6);
@@ -223,7 +224,7 @@ describe("Fester Zielpunkt", () => {
     const g = fight(arena()), t = place(g, "T13", 10, 5);
     upgrade(g, t, "C", 5);
     ziel(g, t, "manuell", 14, 9);
-    const e = spawn(g, "R05", 14, ["getarnt", "regenerierend"] as never);
+    const e = spawn(g, "pink", 14, ["camo", "regrow"] as never);
     e.baseSpeed = 0; e.hp = e.hpMax = 1e6;
     run(g, 5);
     expect(e.camo).toBe(false);

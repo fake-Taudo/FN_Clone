@@ -1,8 +1,8 @@
-// VFX-Katalog (15): Boss-Warnmarker mit 3 s Vorlauf, Säure-Stapel im Snapshot, Zeitlupe, Status-Auswahl, Partikel-Vorrang.
+// VFX-Katalog (15): Boss-Warnmarker der Feuerbälle, Säure-Stapel im Snapshot, Zeitlupe, Status-Auswahl, Partikel-Vorrang.
 import { describe, expect, it } from "vitest";
-import { BOSS_WARN } from "@sim/enemyAI";
 import type { GameEvent } from "@sim/game";
 import { SimHost } from "@sim/host";
+import { bossArtId } from "@sim/spielarten";
 import { EF, EN_STRIDE, makeSnapshot } from "@sim/snapshot";
 import { Effects, explosionSize } from "../packages/client/src/render/effects";
 import { MAX_STATUS, acidStacks, visibleStatuses } from "../packages/client/src/render/status";
@@ -13,58 +13,55 @@ type Warn = Extract<GameEvent, { k: "bossWarn" }>;
 const warns = (evs: GameEvent[]): Warn[] => evs.filter((e): e is Warn => e.k === "bossWarn");
 
 describe("Boss-Warnmarker", () => {
-  it("B2 Netzschuss: Ziele werden 3 s vorher angekündigt und genau die trifft es", () => {
-    const g = fight(arena());
-    const b = spawn(g, "B2", 10);
+  /** Blastapopoulos hängt fest und wirft Feuerbälle auf die Türme. */
+  function feuer() {
+    const g = arena({ artId: bossArtId("blastapopoulos", false) });
+    g.round = 40;
+    fight(g);
+    g.lives = 1e9;
+    const b = spawn(g, "blastapopoulos", 10);
     pin(b);
-    const t1 = place(g, "X01", 9, 7.5);
-    const t2 = place(g, "X01", 11, 7.5);
-    const t3 = place(g, "X01", 13, 7.5);
-    upgrade(g, t1, "A", 2);
-    upgrade(g, t3, "B", 1);
-    run(g, 4.9);
-    expect(warns(g.events)).toHaveLength(0);
-    run(g, 0.2);
+    return { g, b };
+  }
+  /** Schlägt den Boss bis zum nächsten Totenkopf: Dann kommen die Feuerbälle. */
+  const totenkopf = (g: ReturnType<typeof arena>, b: ReturnType<typeof spawn>): Warn => {
+    g.events.length = 0;
+    b.invulnT = 0;
+    g.hit(b, 1e9, "wucht");
     const w = warns(g.events);
     expect(w).toHaveLength(1);
-    expect(w[0].typ).toBe("netz");
-    expect(w[0].unit).toBe("B2");
-    expect(w[0].towers.slice().sort()).toEqual([t1.id, t3.id].sort());
-    expect(w[0].t).toBeGreaterThan(BOSS_WARN - 0.2);
-    expect(w[0].t).toBeLessThanOrEqual(BOSS_WARN);
-    // Nach der Warnung wird ein vierter, stärkerer Turm gebaut: das Netz trifft trotzdem die angekündigten
-    const t4 = place(g, "X01", 15, 7.5);
-    upgrade(g, t4, "A", 3);
-    run(g, 3);
-    expect(t1.stunT).toBeGreaterThan(0);
-    expect(t3.stunT).toBeGreaterThan(0);
-    expect(t2.stunT).toBe(0);
-    expect(t4.stunT).toBe(0);
+    return w[0];
+  };
+
+  it("Feuerbälle: nächster, fernster und teuerster Turm werden vorher angekündigt, und genau die trifft es", () => {
+    const { g, b } = feuer();
+    const nah = place(g, "X01", 9, 7.5), mitte = place(g, "X01", 14, 7.5), teuer = place(g, "X01", 18, 7.5), fern = place(g, "X01", 27, 7.5);
+    upgrade(g, teuer, "A", 3);
+    const w = totenkopf(g, b);
+    expect(w).toMatchObject({ typ: "feuerball", unit: "blastapopoulos" });
+    expect(w.towers.slice().sort()).toEqual([nah.id, teuer.id, fern.id].sort());
+    expect(w.t).toBeGreaterThan(1);
+    for (const t of [nah, teuer, fern]) expect(t.stunT).toBe(0); // die Warnung selbst tut noch nichts
+    run(g, w.t + 0.1);
+    for (const t of [nah, teuer, fern]) expect(t.stunT, String(t.id)).toBeGreaterThan(0);
+    expect(mitte.stunT).toBe(0);
   });
 
-  it("Ein entfernter Turm entgeht dem angekündigten Treffer, neue Türme trifft es erst im nächsten Zyklus", () => {
-    const g = fight(arena());
-    const b = spawn(g, "B2", 10);
-    pin(b);
-    const t1 = place(g, "X01", 9, 7.5);
-    run(g, 5.1);
-    expect(warns(g.events)[0]?.towers).toEqual([t1.id]);
-    g.towers.splice(g.towers.indexOf(t1), 1);
-    const t2 = place(g, "X01", 11, 7.5);
-    run(g, 3);
-    expect(t2.stunT).toBe(0);
-    // Nächster Zyklus: jetzt steht t2 im Radius und wird angekündigt
-    run(g, 5);
-    expect(warns(g.events).some((w) => w.towers.includes(t2.id))).toBe(true);
-    run(g, 3);
-    expect(t2.stunT).toBeGreaterThan(0);
+  it("ein verkaufter Turm entgeht dem Feuerball; ein neuer kommt erst beim nächsten Mal dran", () => {
+    const { g, b } = feuer(), alt = place(g, "X01", 9, 7.5), w = totenkopf(g, b);
+    expect(w.towers).toEqual([alt.id]);
+    g.towers.splice(g.towers.indexOf(alt), 1);
+    const neu = place(g, "X01", 16, 7.5);
+    run(g, w.t + 0.1);
+    expect(neu.stunT).toBe(0);
+    expect(totenkopf(g, b).towers).toContain(neu.id);
   });
 });
 
 describe("Snapshot und Zeit", () => {
   it("Säure-Stapel stecken im Kartenfeld (0–3)", () => {
     const g = fight(arena());
-    const e = spawn(g, "R01", 5);
+    const e = spawn(g, "rot", 5);
     pin(e);
     e.acidT[0] = 2; e.acidT[1] = 2;
     const s = makeSnapshot(g, -1);
@@ -96,8 +93,8 @@ describe("Darstellung", () => {
     expect(v.shown[0]).toBe("frozen");
     expect(v.shown).not.toContain("slowed"); // Eingefroren schließt Verlangsamt ein
     expect(v.more).toBe(3); // acid, weak, marked
-    // Eigenschaften (Regeneration, Schild …) zählen nicht als Status
-    expect(visibleStatuses(EF.regen | EF.shield | EF.elite)).toEqual({ shown: [], more: 0 });
+    // Eigenschaften (Regrow, Schild …) zählen nicht als Status
+    expect(visibleStatuses(EF.regen | EF.shield | EF.fort)).toEqual({ shown: [], more: 0 });
   });
 
   it("Explosionen in 3 Größen", () => {
@@ -119,7 +116,7 @@ describe("Darstellung", () => {
     expect(fx.count).toBe(2000); // gleich voll, aber die Boss-Effekte sind drin
     fx.update(1 / 60, 1);
     expect(fx.hitOn(7, 0, 0, "frost")).toBe(true);
-    expect(fx.hitOn(7, 0, 0, "frost")).toBe(false); // derselbe Rostling, zu früh
+    expect(fx.hitOn(7, 0, 0, "frost")).toBe(false); // derselbe Ballon, zu früh
     expect(fx.hitOn(8, 0, 0, "saeure")).toBe(true);
     fx.update(0.1, 1.1);
     expect(fx.hitOn(7, 0, 0, "frost")).toBe(true);

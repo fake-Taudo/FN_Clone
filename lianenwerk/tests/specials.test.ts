@@ -11,14 +11,14 @@ const src = NO_SRC;
 
 /** Robuster Prüfling ohne Immunitäten: R01 mit 60 Hüllenpunkten, festgehalten. */
 function tank(g: Game, x: number): Enemy {
-  const e = spawn(g, "R01", x);
+  const e = spawn(g, "rot", x);
   e.totalHp += 59; e.hp = e.hpMax = 60;
   pin(e);
   return e;
 }
 
 describe("Statuserweiterungen", () => {
-  it("Flächenbrand: brennende Rostlinge zünden Nachbarn an", () => {
+  it("Flächenbrand: brennende Ballons zünden Nachbarn an", () => {
     const g = fight(arena());
     const a = tank(g, 5), b = tank(g, 5.6);
     pin(a); pin(b);
@@ -37,7 +37,7 @@ describe("Statuserweiterungen", () => {
     expect(hp - e.totalHp).toBeGreaterThanOrEqual(3);
   });
 
-  it("Fernsteuerung: gehackte Rostlinge beschädigen ihre Nachbarn", () => {
+  it("Fernsteuerung: gehackte Ballons beschädigen ihre Nachbarn", () => {
     const g = fight(arena());
     const a = tank(g, 5), b = tank(g, 5.8);
     pin(a); pin(b);
@@ -72,7 +72,7 @@ describe("Statuserweiterungen", () => {
 });
 
 describe("Puls, Hitscan und Kegel", () => {
-  it("Durchschuss trifft weitere Rostlinge auf der Linie", () => {
+  it("Durchschuss trifft weitere Ballons auf der Linie", () => {
     const g = fight(arena());
     const t = place(g, "X03", 2, 7.5);
     t.stats.sprunge = 0;

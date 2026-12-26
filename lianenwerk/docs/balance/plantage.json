@@ -37,138 +37,138 @@
    {
     "mode": "leicht",
     "cls": "anfaenger",
-    "basis": 95,
-    "ohne": 95,
-    "a": 95,
-    "d": 95,
-    "aD": 95,
-    "n": 20,
-    "nD": 20
+    "basis": 100,
+    "ohne": 100,
+    "a": 100,
+    "d": 100,
+    "aD": 100,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "leicht",
     "cls": "mittel",
-    "basis": 75,
-    "ohne": 75,
+    "basis": 100,
+    "ohne": 100,
     "a": 75,
-    "d": 70,
+    "d": 87.5,
     "aD": 75,
-    "n": 20,
-    "nD": 20
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "leicht",
     "cls": "fortgeschritten",
-    "basis": 95,
-    "ohne": 95,
-    "a": 90,
-    "d": 65,
-    "aD": 90,
-    "n": 20,
-    "nD": 20
+    "basis": 100,
+    "ohne": 100,
+    "a": 87.5,
+    "d": 75,
+    "aD": 87.5,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "leicht",
     "cls": "experte",
-    "basis": 85,
-    "ohne": 85,
-    "a": 70,
+    "basis": 100,
+    "ohne": 100,
+    "a": 75,
     "d": 75,
-    "aD": 70,
-    "n": 20,
-    "nD": 20
+    "aD": 75,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "mittel",
     "cls": "anfaenger",
-    "basis": 55,
-    "ohne": 55,
-    "a": 65,
-    "d": 55,
-    "aD": 65,
-    "n": 20,
-    "nD": 20
+    "basis": 100,
+    "ohne": 100,
+    "a": 62.5,
+    "d": 62.5,
+    "aD": 62.5,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "mittel",
     "cls": "mittel",
-    "basis": 65,
-    "ohne": 65,
-    "a": 65,
-    "d": 60,
-    "aD": 65,
-    "n": 20,
-    "nD": 20
+    "basis": 62.5,
+    "ohne": 62.5,
+    "a": 62.5,
+    "d": 62.5,
+    "aD": 62.5,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "mittel",
     "cls": "fortgeschritten",
-    "basis": 60,
-    "ohne": 60,
-    "a": 65,
-    "d": 40,
-    "aD": 65,
-    "n": 20,
-    "nD": 20
+    "basis": 100,
+    "ohne": 100,
+    "a": 62.5,
+    "d": 37.5,
+    "aD": 62.5,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "mittel",
     "cls": "experte",
-    "basis": 40,
-    "ohne": 40,
-    "a": 60,
-    "d": 35,
-    "aD": 60,
-    "n": 20,
-    "nD": 20
+    "basis": 87.5,
+    "ohne": 87.5,
+    "a": 50,
+    "d": 25,
+    "aD": 50,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "schwer",
     "cls": "anfaenger",
     "basis": 100,
     "ohne": 100,
-    "a": 95,
+    "a": 100,
     "d": 100,
-    "aD": 95,
-    "n": 20,
-    "nD": 20
+    "aD": 100,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "schwer",
     "cls": "mittel",
-    "basis": 30,
-    "ohne": 30,
-    "a": 30,
-    "d": 30,
-    "aD": 30,
-    "n": 20,
-    "nD": 20
+    "basis": 62.5,
+    "ohne": 62.5,
+    "a": 25,
+    "d": 50,
+    "aD": 25,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "schwer",
     "cls": "fortgeschritten",
-    "basis": 10,
-    "ohne": 10,
-    "a": 10,
-    "d": 5,
-    "aD": 10,
-    "n": 20,
-    "nD": 20
+    "basis": 50,
+    "ohne": 50,
+    "a": 0,
+    "d": 0,
+    "aD": 0,
+    "n": 8,
+    "nD": 8
    },
    {
     "mode": "schwer",
     "cls": "experte",
-    "basis": 5,
-    "ohne": 5,
+    "basis": 12.5,
+    "ohne": 12.5,
     "a": 0,
     "d": 0,
     "aD": 0,
-    "n": 20,
-    "nD": 20
+    "n": 8,
+    "nD": 8
    }
   ],
-  "plusA": 14.198735158275277,
-  "plusD": 9.492000470476203,
+  "plusA": 31.39930988914177,
+  "plusD": 27.510370016885698,
   "drei": [],
   "dritteAb": 99,
   "dGegenA": {
@@ -192,12 +192,12 @@
   {
    "nr": 3,
    "stand": "begründet",
-   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (65 statt 65 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Leicht/Anfänger +0, Leicht/Mittel +0, Leicht/Fortgeschritten −5, Leicht/Experte −15, Mittel/Anfänger +10, Mittel/Fortgeschritten +5, Mittel/Experte +20, Schwer/Mittel +0. Bot D „Farmer“ gewinnt 53 %, Bot A in denselben 240 Partien 60 % (nur D gewinnt 8-mal, nur A 26-mal)."
+   "text": "**Siegquote** Bot A mit gegen ohne Plantage (Ziel: höchstens 10 Punkte Unterschied): Zielzelle +0 Punkte (63 statt 63 %). Weitere Zellen mit Grundquote ab 30 %, in denen noch etwas zu gewinnen ist: Mittel/Experte −37, Schwer/Mittel −37, Schwer/Fortgeschritten −50. Bot D „Farmer“ gewinnt 56 %, Bot A in denselben 96 Partien 58 % (nur D gewinnt 8-mal, nur A 26-mal)."
   },
   {
    "nr": 4,
    "stand": "erfüllt",
-   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +14 %, Bot D +9 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
+   "text": "**Einkommen** bis Runde 60, Grenze +60 %: Bot A mit bis zu 2 Plantagen verdient auf Mittel (Mittel-Karten) +31 %, Bot D +28 %. Drei Plantagen bis zur letzten Runde kamen in keiner Partie vor."
   },
   {
    "nr": 5,

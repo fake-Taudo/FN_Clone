@@ -1004,9 +1004,10 @@ export class Game {
 
   /** Einnahmen, Helden-XP und Statistik am Ende einer Runde. */
   private rundeGeschafft(letzte: boolean): void {
-    // Rundenbonus, im Koop gerecht geteilt
-    const bonus = Math.floor(rundenBonus(this.c, this.round, this.mode) / this.players.length);
-    if (bonus > 0) for (const p of this.players) this.einnahme(p, bonus);
+    // Rundenbonus, im Koop gerecht geteilt; wer die Partie verlassen hat, bekommt wie bei der Beute nichts
+    const da = this.players.filter((p) => p.aktiv), an = da.length ? da : this.players;
+    const bonus = Math.floor(rundenBonus(this.c, this.round, this.mode) / an.length);
+    if (bonus > 0) for (const p of an) this.einnahme(p, bonus);
     this.zahleAffengeld();
     farmsRoundEnd(this, letzte);
     handelRundenende(this);
@@ -1144,7 +1145,7 @@ export class Game {
   }
   private gridN = 0;
 
-  /** Alle lebenden Rostlinge im Kreis (x, y, r). Ergebnis wird in `out` geschrieben. */
+  /** Alle lebenden Ballons im Kreis (x, y, r). Ergebnis wird in `out` geschrieben. */
   queryCircle(x: number, y: number, r: number, out: Enemy[]): Enemy[] {
     out.length = 0;
     const x0 = Math.max(0, Math.floor((x - r - 0.7 - GX0) / GRID)), x1 = Math.min(GCOLS - 1, Math.floor((x + r + 0.7 - GX0) / GRID));

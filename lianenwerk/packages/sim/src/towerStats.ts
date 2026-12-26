@@ -54,7 +54,7 @@ export interface TowerStats {
   zoneStatus: Map<StatusId, StatusParams>;
   /** Wirkung auf andere Türme in auraRadius (Unterstützer). */
   buff: Record<string, number | boolean | string>;
-  /** Wirkung auf Rostlinge in auraRadius (Störung, Bremsen, Markieren). */
+  /** Wirkung auf Ballons in auraRadius (Störung, Bremsen, Markieren). */
   feld: Record<string, number | boolean | string>;
   /** Boni gegen bestimmte Ziele. Schlüssel: flieger, boss, huelle3, gedaempft, gefroren, verwurzelt, markiert, aura. */
   boni: Map<string, BonusDef>;

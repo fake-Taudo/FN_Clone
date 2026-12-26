@@ -12,7 +12,7 @@ import { arena, fight, fixtureContent, place, run, spawn, upgrade } from "./fixt
 const faehig = (g: Game, t: Tower, x?: number, y?: number) => g.command({ c: "ability", p: "p1", id: t.id, x, y });
 const haufen = (g: Game) => g.zones.filter((z) => z.alive && z.naegelMax);
 /** Unverwüstlicher Ballon am Start, der die Runde offen hält. */
-const anker = (g: Game) => { const e = spawn(g, "R01", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; };
+const anker = (g: Game) => { const e = spawn(g, "rot", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; };
 const ereignisse = (g: Game, k: string) => g.events.filter((e) => e.k === k);
 
 describe("Geschoss-Optik", () => {
@@ -51,7 +51,7 @@ describe("Wurfpfeilaffe", () => {
     const g = fight(arena());
     const t = place(g, "T01", 10, 7.8);
     upgrade(g, t, "A", 5);
-    for (let i = 0; i < 60; i++) { const e = spawn(g, "R01", 8 + i * 0.05); e.hp = e.hpMax = 1e6; }
+    for (let i = 0; i < 60; i++) { const e = spawn(g, "rot", 8 + i * 0.05); e.hp = e.hpMax = 1e6; }
     run(g, 0.6);
     const klein = g.projectiles.filter((p) => p.alive && schussTeile(p.look).sorte === SCHUSS.kugel);
     expect(klein.length).toBeGreaterThanOrEqual(6);
@@ -74,7 +74,7 @@ describe("Affen-U-Boot", () => {
     const g = fight(arena());
     const t = boot(g), helfer = place(g, "T01", 24, 7.5);
     helfer.stunT = 1e9;
-    const e = spawn(g, "R05", 24.5);
+    const e = spawn(g, "pink", 24.5);
     e.baseSpeed = 0; e.hp = e.hpMax = 1000;
     run(g, 4);
     expect(e.hp).toBe(1000);
@@ -90,7 +90,7 @@ describe("Affen-U-Boot", () => {
     upgrade(g, t, "A", 3);
     expect(targetModesFor(t)).toContain("tauchen");
     expect(g.command({ c: "target", p: "p1", id: t.id, mode: "tauchen" }).ok).toBe(true);
-    const e = spawn(g, "R05", 6);
+    const e = spawn(g, "pink", 6);
     e.baseSpeed = 0; e.hp = e.hpMax = 1000; e.camo = true;
     run(g, 2);
     expect(e.camo).toBe(false);
@@ -115,18 +115,19 @@ describe("Affen-U-Boot", () => {
     expect(a.abilityCd).toBeCloseTo(6, 1);
   });
 
-  it("Erstschlag trifft das stärkste Ziel der ganzen Karte, Präventivschlag jeden Zeppelin von selbst", () => {
+  it("Erstschlag trifft das stärkste Ziel der ganzen Karte, Präventivschlag jedes Luftschiff von selbst", () => {
     const g = fight(arena());
     const t = boot(g);
     upgrade(g, t, "B", 4);
-    const klein = spawn(g, "R01", 5), gross = spawn(g, "W2", 26);
+    const klein = spawn(g, "rot", 5), gross = spawn(g, "bfb", 26);
     klein.baseSpeed = gross.baseSpeed = 0;
     const hp = gross.hp;
     expect(faehig(g, t).ok).toBe(true);
     run(g, 1.2);
     expect(gross.hp).toBeLessThanOrEqual(hp * 0.55);
     upgrade(g, t, "B", 1);
-    const neu = spawn(g, "W3", 1);
+    g.lives = 1e9;
+    const neu = spawn(g, "zomg", 1);
     neu.baseSpeed = 0;
     const vor = neu.hp;
     run(g, 2.4);
@@ -137,7 +138,7 @@ describe("Affen-U-Boot", () => {
     const g = fight(arena());
     const t = boot(g);
     upgrade(g, t, "C", 2);
-    for (let i = 0; i < 6; i++) { const e = spawn(g, "R01", 5 + i * 0.4); e.baseSpeed = 0; e.hp = e.hpMax = 1e5; }
+    for (let i = 0; i < 6; i++) { const e = spawn(g, "rot", 5 + i * 0.4); e.baseSpeed = 0; e.hp = e.hpMax = 1e5; }
     let gesehen = 0;
     for (let i = 0; i < 180; i++) { g.tick(); gesehen = Math.max(gesehen, g.projectiles.filter((p) => p.alive && schussTeile(p.look).sorte === SCHUSS.splitter).length); }
     expect(gesehen).toBeGreaterThanOrEqual(3);
@@ -173,7 +174,7 @@ describe("Superaffe", () => {
     const g = fight(arena());
     const t = place(g, "T06", 14, 6.5);
     upgrade(g, t, "B", 3);
-    const a = spawn(g, "R05", 10), b = spawn(g, "R05", 19);
+    const a = spawn(g, "pink", 10), b = spawn(g, "pink", 19);
     for (const e of [a, b]) { e.baseSpeed = 0; e.hp = e.hpMax = 1e5; }
     run(g, 2);
     expect(a.hp).toBeLessThan(1e5);
@@ -193,7 +194,7 @@ describe("Superaffe", () => {
     expect(faehig(g, t, 11, 5).ok).toBe(true);
     expect([t.x, t.y]).toEqual([11, 5]);
     expect(ereignisse(g, "wechsel")).toHaveLength(1);
-    const e = spawn(g, "R05", 12);
+    const e = spawn(g, "pink", 12);
     e.baseSpeed = 0; e.hp = e.hpMax = 1e5;
     run(g, 1);
     expect(e.hp).toBeLessThan(1e5);
@@ -206,11 +207,11 @@ describe("Superaffe", () => {
     t.stunT = 1e9;
     const leben = g.lives;
     anker(g);
-    spawn(g, "R05", 30.6); run(g, 1.5);
+    spawn(g, "pink", 30.6); run(g, 1.5);
     expect(g.lives).toBe(leben);
     expect(ereignisse(g, "loch")).toHaveLength(1);
     run(g, 7);
-    spawn(g, "R05", 30.6); run(g, 1.5);
+    spawn(g, "pink", 30.6); run(g, 1.5);
     expect(g.lives).toBeLessThan(leben);
   });
 
@@ -219,11 +220,11 @@ describe("Superaffe", () => {
     const t = place(g, "T06", 14, 6.5);
     upgrade(g, t, "B", 4);
     t.stunT = 0;
-    const a = spawn(g, "R04", 13), w = spawn(g, "W3", 15), fern = spawn(g, "R01", 28);
+    const a = spawn(g, "gelb", 13), w = spawn(g, "zomg", 15), fern = spawn(g, "rot", 28);
     const hp = w.hp;
     t.cooldown = 99;
     expect(faehig(g, t).ok).toBe(true);
-    expect(a.alive && a.def.id === "R04").toBe(false);
+    expect(a.alive && a.def.id === "gelb").toBe(false);
     expect(w.hp).toBeLessThan(hp);
     expect(w.hp).toBeGreaterThanOrEqual(hp * 0.7);
     expect(fern.alive).toBe(true);
@@ -243,7 +244,7 @@ describe("Nagelfabrik", () => {
     t.stunT = 1e9;
     run(g, 0.6);
     const z = haufen(g)[0], vorher = z.naegel;
-    const e = spawn(g, "R05", z.x - 1);
+    const e = spawn(g, "pink", z.x - 1);
     e.hp = e.hpMax = 50;
     run(g, 1.5);
     expect(vorher - z.naegel).toBe(1);
@@ -256,7 +257,7 @@ describe("Nagelfabrik", () => {
     place(g, "T12", 14, 7);
     anker(g);
     run(g, 6);
-    const tarn = spawn(g, "R05", 9);
+    const tarn = spawn(g, "pink", 9);
     tarn.camo = true; tarn.hp = tarn.hpMax = 1000;
     run(g, 5);
     expect(tarn.hp).toBeLessThan(1000);
@@ -323,7 +324,7 @@ describe("Nagelfabrik", () => {
     const z = haufen(g)[0];
     z.naegel = 1;
     g.events.length = 0;
-    const e = spawn(g, "R05", z.x - 0.3);
+    const e = spawn(g, "pink", z.x - 0.3);
     e.hp = e.hpMax = 5000;
     run(g, 0.4);
     expect(z.alive).toBe(false);

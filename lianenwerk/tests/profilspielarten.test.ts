@@ -1,9 +1,10 @@
 // Spielarten im Profil: Medaillen, Affengeld, Karten freischalten, Helden kaufen, Freispiel und Spielstände je Spielart.
 import { describe, expect, it } from "vitest";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
+import { luftschiffStaerke, tempoStaerke } from "@sim/balance";
 import { captureState } from "@sim/save";
 import { loadContent } from "@sim/data";
-import { affengeldFuer, freiAffengeld, freiStaerke, freispielModus, koopArt, partieModus, spielart, tagesLohn } from "@sim/spielarten";
+import { affengeldFuer, freiAffengeld, freispielModus, koopArt, partieModus, spielart, tagesLohn } from "@sim/spielarten";
 import { MemoryKV, Store } from "../packages/client/src/store/storage";
 import { PROFILE_KEY, ProfileStore, defaultProfile, migrateProfile, type MatchSummary } from "../packages/client/src/store/profile";
 import { artVon, isSaveKey, listSaves, readSave, saveKey, writeSave } from "../packages/client/src/store/saves";
@@ -107,15 +108,15 @@ describe("Medaillen und Affengeld", () => {
     expect(ende("M03", 41)).toEqual({ runde: 41, neu: true });
     expect(ende("M01", 41)).toEqual({ runde: 51, neu: false });
   });
-  it("Formel: vor der letzten Runde wie immer, danach stetig schneller und zäher, Affengeld bleibt klein", () => {
+  it("Formel: bis Runde 80 wie immer, danach stetig schneller und zäher, Affengeld bleibt klein", () => {
     const frei = freispielModus(partieModus(loadContent(), "mittel"));
     expect(frei.freiAb).toBe(60);
     expect(freispielModus(frei).freiAb).toBe(60);
-    expect(freiStaerke(partieModus(loadContent(), "mittel"), 999)).toEqual({ tempo: 1, gross: 1, klein: 1 });
-    expect(freiStaerke(frei, 60)).toEqual({ tempo: 1, gross: 1, klein: 1 });
-    let alt = freiStaerke(frei, 60);
-    for (let r = 61; r < 400; r++) { const n = freiStaerke(frei, r); expect(n.gross).toBeGreaterThan(alt.gross); expect(n.tempo).toBeGreaterThanOrEqual(alt.tempo); expect(n.klein).toBeGreaterThanOrEqual(alt.klein); alt = n; }
-    expect(alt.tempo).toBeLessThanOrEqual(2.5);
+    expect([tempoStaerke(80), luftschiffStaerke(80)]).toEqual([1, 1]);
+    for (let r = 81; r < 600; r++) {
+      expect(tempoStaerke(r), `Tempo ${r}`).toBeGreaterThan(tempoStaerke(r - 1));
+      expect(luftschiffStaerke(r), `Luftschiffe ${r}`).toBeGreaterThan(luftschiffStaerke(r - 1));
+    }
     const summe = Array.from({ length: 30 }, (_, i) => freiAffengeld(frei, 61 + i, "anfaenger")).reduce((a, b) => a + b, 0);
     expect(summe).toBe(30);
     expect(summe).toBeLessThan(affengeldFuer(spielart("leicht")!, "anfaenger", false));

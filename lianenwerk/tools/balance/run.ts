@@ -15,7 +15,7 @@ import { runPool, defaultWorkers, type Job } from "./pool";
 import { CACHE_DIR, RESULTS, ensurePowerTable } from "./powerTable";
 import type { BotKind } from "./bots";
 
-import { CLASSES, MODES, writeReport } from "./report";
+import { CLASSES, MODES, luftschiffRunden, writeReport } from "./report";
 
 
 function arg(name: string, def: string): string {
@@ -63,7 +63,7 @@ async function main() {
   jobs.sort((a, b) => (a.t === "match" && b.t === "match" ? MODES.indexOf(b.spec.modeId as never) - MODES.indexOf(a.spec.modeId as never) : 0));
   // Prüfsumme über alle Daten: Nach einer Datenänderung zählen alte Teilergebnisse nicht mehr
   mkdirSync(CACHE_DIR, { recursive: true });
-  const TEIL = `${CACHE_DIR}/teil-${createHash("sha1").update(JSON.stringify([c.towers, c.bananen, c.enemies, c.guardians, c.bosses, c.modes, [...c.mapDifficulty], c.maps, c.balance])).digest("hex").slice(0, 12)}.jsonl`;
+  const TEIL = `${CACHE_DIR}/teil-${createHash("sha1").update(JSON.stringify([c.towers, c.bananen, c.enemies, c.bosses, c.modes, [...c.mapDifficulty], c.maps, c.balance])).digest("hex").slice(0, 12)}.jsonl`;
   const spiel = (r: MatchSpec) => `${r.bot}|${r.plantage ? "P" : "-"}|${r.modeId}|${r.mapId}|${r.seed}|${r.level}`;
   const fertig = new Map<string, MatchResult>();
   if (existsSync(TEIL) && !flag("fresh")) for (const z of readFileSync(TEIL, "utf8").split("\n")) if (z.endsWith("}")) { const r = JSON.parse(z) as MatchResult; fertig.set(spiel(r), r); }
@@ -135,10 +135,10 @@ function printTable(c: ReturnType<typeof loadBalanceContent>, res: MatchResult[]
       });
       console.log(`  ${mode.padEnd(7)} ${cells.join("  ")}`);
     }
-    // Wo gehen die Leben verloren? Boss- und Wächterrunden gegen den Rest (Ø je Partie)
+    // Wo gehen die Leben verloren? Runden mit neuen Luftschiffen gegen den Rest (Ø je Partie)
     for (const mode of MODES) {
       const md = c.mode.get(mode)!;
-      const special = new Set([...md.waechter, ...md.bosse]);
+      const special = new Set(luftschiffRunden(c, md));
       const rs = res.filter((r) => r.bot === bot && r.modeId === mode);
       if (!rs.length) continue;
       const per = new Map<number, number>();

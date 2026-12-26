@@ -38,7 +38,7 @@ export class MapFxState {
   states = new Map<MapEffectType, number>();
 }
 
-/** Ein Tick der Kartenregeln (vor der Bewegung der Rostlinge). */
+/** Ein Tick der Kartenregeln (vor der Bewegung der Ballons). */
 export function stepMapFx(g: Game, dt: number): void {
   const fx = g.fx;
   const map = g.map;

@@ -8,9 +8,9 @@ import { effectiveRate } from "@sim/towerAI";
 import { arena, fight, place, run, spawn, upgrade } from "./fixtures";
 
 const faehig = (g: Game, t: Tower, x?: number, y?: number) => g.command({ c: "ability", p: "p1", id: t.id, x, y });
-const anker = (g: Game) => { const e = spawn(g, "R01", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; return e; };
+const anker = (g: Game) => { const e = spawn(g, "rot", -0.9); e.baseSpeed = 0; e.hp = e.hpMax = 1e9; return e; };
 /** Zäher, stehender Ballon als Messziel. */
-const klotz = (g: Game, x: number, typ = "R01", hp = 1e6) => { const e = spawn(g, typ, x); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
+const klotz = (g: Game, x: number, typ = "rot", hp = 1e6) => { const e = spawn(g, typ, x); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
 const schaden = (e: { hp: number; hpMax: number }) => e.hpMax - e.hp;
 
 describe("Bumerangaffe", () => {
@@ -50,7 +50,7 @@ describe("Bumerangaffe", () => {
     expect(effectiveRate(t)).toBeCloseTo(vorher * 5, 3);
     const h = fight(arena()), c = place(h, "T03", 10, 7.6);
     upgrade(h, c, "C", 5);
-    const r = spawn(h, "R25", 10), w = spawn(h, "W3", 11);
+    const r = spawn(h, "keramik", 10), w = spawn(h, "zomg", 11);
     r.hp = r.hpMax = 1e6;
     run(h, 3);
     const stoss = h.stats && [r.pushCd, w.pushCd];
@@ -83,17 +83,17 @@ describe("Bombenwerfer", () => {
     const g = fight(arena()), t = place(g, "T21", 4, 4);
     upgrade(g, t, "C", 5);
     t.cooldown = 999;
-    const leben = g.lives, boss = spawn(g, "B4", 5);
+    const leben = g.lives, boss = spawn(g, "dreadbloon", 5);
     boss.baseSpeed = 0;
-    for (let i = 0; i < 6; i++) spawn(g, "R11", 20 + i);
-    spawn(g, "R03", 30.9);
+    for (let i = 0; i < 6; i++) spawn(g, "weiss", 20 + i);
+    spawn(g, "gruen", 30.9);
     run(g, 1);
     expect(g.lives).toBe(leben);
     expect(g.enemies.filter((e) => e.alive)).toHaveLength(1);
     expect(boss.alive).toBe(true);
     run(g, 1);
     t.cooldown = 999;
-    spawn(g, "R03", 30.9);
+    spawn(g, "gruen", 30.9);
     run(g, 1);
     expect(g.lives).toBeLessThan(leben);
   });
@@ -118,7 +118,7 @@ describe("Reißnagelwerfer", () => {
     expect(g.projectiles).toHaveLength(0);
     expect(schaden(e)).toBeGreaterThan(4);
     upgrade(g, t, "A", 1);
-    const fern = klotz(g, 25, "R25", 5e6);
+    const fern = klotz(g, 25, "keramik", 5e6);
     run(g, 0.2);
     const m = g.projectiles.find((p) => p.flach);
     expect(m).toBeTruthy();
@@ -148,7 +148,7 @@ describe("Eisaffe", () => {
     anker(g);
     upgrade(g, t, "A", 3);
     const e = klotz(g, 10);
-    e.camo = true; e.mods = ["getarnt"]; e.baseSpeed = 0.2;
+    e.camo = true; e.mods = ["camo"]; e.baseSpeed = 0.2;
     t.cooldown = 0;
     run(g, 0.1);
     expect(e.freezeT).toBeGreaterThan(0);
@@ -157,7 +157,7 @@ describe("Eisaffe", () => {
     run(g, 1.5);
     expect(e.freezeT).toBeLessThanOrEqual(0);
     expect(e.slowT).toBeGreaterThan(0);
-    const kl = spawn(g, "R03", 10.2);
+    const kl = spawn(g, "gruen", 10.2);
     kl.freezeT = 1; kl.frostTower = t.id;
     t.cooldown = 0;
     run(g, 0.05);
@@ -175,7 +175,7 @@ describe("Eisaffe", () => {
     const g = fight(arena()), t = place(g, "T15", 10, 7.6);
     anker(g);
     upgrade(g, t, "B", 4);
-    const e = klotz(g, 28, "R11"), w = klotz(g, 26, "W3");
+    const e = klotz(g, 28, "weiss"), w = klotz(g, 26, "zomg");
     expect(faehig(g, t).ok).toBe(true);
     expect(e.freezeT).toBeGreaterThan(3);
     expect(w.freezeT).toBeLessThanOrEqual(0);
@@ -191,7 +191,7 @@ describe("Eisaffe", () => {
 describe("Klebstoffschütze", () => {
   it("bremst ohne Schaden, lässt Zeppeline aus und nimmt sich erst Unbeklebte vor", () => {
     const g = fight(arena()), t = place(g, "T18", 10, 7);
-    const a = klotz(g, 10), b = klotz(g, 11), w = klotz(g, 9, "W1");
+    const a = klotz(g, 10), b = klotz(g, 11), w = klotz(g, 9, "moab");
     run(g, 5);
     expect(schaden(a) + schaden(b)).toBe(0);
     expect(a.stickyT).toBeGreaterThan(0);
@@ -205,14 +205,14 @@ describe("Klebstoffschütze", () => {
     const g = fight(arena()), t = place(g, "T18", 10, 7);
     anker(g);
     upgrade(g, t, "A", 3);
-    const e = spawn(g, "R05", 10);
+    const e = spawn(g, "pink", 10);
     e.baseSpeed = 0;
     run(g, 0.8);
     t.cooldown = 999;
     const id = e.id;
     run(g, 0.9);
     const jetzt = g.enemyById(id);
-    expect(!jetzt || (jetzt.def.id !== "R05" && jetzt.stickyT > 5)).toBe(true);
+    expect(!jetzt || (jetzt.def.id !== "pink" && jetzt.stickyT > 5)).toBe(true);
     run(g, 4);
     expect(g.enemyById(id)?.alive ?? false).toBe(false);
   });
@@ -222,7 +222,7 @@ describe("Klebstoffschütze", () => {
     upgrade(g, t, "B", 5);
     expect(faehig(g, t).ok).toBe(true);
     run(g, 4.5);
-    const spaet = klotz(g, 28, "R25");
+    const spaet = klotz(g, 28, "keramik");
     run(g, 2);
     expect(spaet.stickyT).toBeGreaterThan(0);
     expect(spaet.immun).toHaveLength(0);
@@ -235,7 +235,7 @@ describe("Klebstoffschütze", () => {
     const e = klotz(g, 10);
     run(g, 0.6);
     expect(e.haltT).toBeGreaterThan(0);
-    for (let i = 0; i < 30; i++) { const k = spawn(g, "R01", 10 + i * 0.05); k.stickyT = 5; k.stickyTower = t.id; g.command; k.hp = 1; }
+    for (let i = 0; i < 30; i++) { const k = spawn(g, "rot", 10 + i * 0.05); k.stickyT = 5; k.stickyTower = t.id; g.command; k.hp = 1; }
     const x = place(g, "T02", 11, 7.6);
     upgrade(g, x, "C", 5);
     run(g, 1.5);
@@ -271,7 +271,7 @@ describe("Desperado", () => {
     const g = fight(arena()), t = place(g, "T20", 10, 6);
     anker(g).totalHp = 1;
     upgrade(g, t, "B", 4);
-    const e = klotz(g, 26, "R25");
+    const e = klotz(g, 26, "keramik");
     expect(faehig(g, t).ok).toBe(true);
     expect(e.markT).toBeGreaterThan(5);
     expect(e.markGeld).toBeGreaterThan(0);
@@ -284,8 +284,8 @@ describe("Desperado", () => {
     upgrade(g, t, "C", 4);
     t.cooldown = 999;
     const leben = g.lives;
-    spawn(g, "R11", 30.8);
-    spawn(g, "R11", 30.6);
+    spawn(g, "weiss", 30.8);
+    spawn(g, "weiss", 30.6);
     run(g, 1);
     expect(leben - g.lives).toBe(2);
   });

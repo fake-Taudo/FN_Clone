@@ -1,6 +1,6 @@
 // Solo-Spielstand (16.2): nur in der Bauphase. Gespeichert wird, was die nächste Runde bestimmt:
 // Seed, Karte, Modus, Runde, Kerne, Leben, Türme, Minen, entfernte Hindernisse, Karten-Uhr, Weichenzähler, Statistik.
-// Die Runde selbst ist deterministisch (Seed je Runde), deshalb braucht es keine Rostlinge oder Geschosse.
+// Die Runde selbst ist deterministisch (Seed je Runde), deshalb braucht es keine Ballons oder Geschosse.
 // Version 2 (Teil 3) enthält zusätzlich liegende Bananen und je Plantage Timer, Zufallsstand, Geldsack und Zähler.
 // Version 3 gehört zu den 27 neuen Türmen: Ältere Stände geben die alten Türme zum vollen Wert zurück.
 import { canUpgradePath } from "./balance";
@@ -282,6 +282,10 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   g.nextPickupId = Math.max(num(s.nextPickupId) ? s.nextPickupId : 1, ...[...bananen].map((i) => i + 1), 1);
   for (const [k, v] of s.branch || []) if (typeof k === "string" && num(v)) g.branchCounter.set(k, v);
   Object.assign(g.stats, newStats(), s.stats && typeof s.stats === "object" ? structuredClone(s.stats) : {});
+  // Spielstände von vor dem Ballon-Tausch zählen Ballons, die es nicht mehr gibt
+  for (const m of [g.stats.getoetet, g.stats.begegnet]) for (const id of Object.keys(m)) if (!c.units.has(id)) delete m[id];
+  g.stats.leaks = g.stats.leaks.filter((l) => c.units.has(l.unit));
+  g.stats.bossZeiten = g.stats.bossZeiten.filter((b) => c.units.has(b.unit));
   g.markTowersChanged();
   g.buffDirty = true;
   return g;

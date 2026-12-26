@@ -46,9 +46,9 @@ function main(): void {
 
   const p = defaultProfile(() => 0.3);
   p.name = "Altaffe4"; p.level = 14; p.xp = 120; p.tutorialErledigt = true;
-  p.werkbuch = { rostlinge: c.enemies.slice(0, 18).map((e) => e.id), waechter: ["W1", "W2"], bosse: ["B1"] };
+  p.werkbuch = { ballons: c.enemies.slice(0, 9).map((e) => e.id), luftschiffe: ["moab"], bosse: ["bloonarius"] };
   p.siegel = { M01: ["leicht", "mittel"], M06: ["leicht"] };
-  p.hinweise = ["tarnung", "flieger", "waechter"];
+  p.hinweise = ["camo", "blei", "luftschiff"];
 
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "save-main.json"), JSON.stringify({ _hinweis: "Spielstand vom Ausgangsstand (vor Teil 2). Nicht von Hand ändern.", save, before, after }, null, 1) + "\n");

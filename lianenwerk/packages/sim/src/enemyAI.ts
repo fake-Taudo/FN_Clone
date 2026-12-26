@@ -12,7 +12,7 @@ export const NACHWACHSEN = 3;
 /** Goldener Ballon: Tempo auf der Flucht. */
 const FLUCHT = 3;
 
-/** Ablageort für Rostlinge im Portal: weit weg von allen Türmen und Flächen. */
+/** Ablageort für Ballons im Portal: weit weg von allen Türmen und Flächen. */
 export const OFF_MAP = -500;
 
 const tmp = [0, 0, 0];
@@ -32,7 +32,7 @@ export function speedOf(e: Enemy): number {
 
 // ---------------- Bewegung ----------------
 
-/** Bewegt einen Rostling um `d` Zellen auf seinem Weg (folgt Weichen und Mündungen). Gibt true zurück, wenn er den Herzbaum erreicht. */
+/** Bewegt einen Ballon um `d` Zellen auf seinem Weg (folgt Weichen und Mündungen). Gibt true zurück, wenn er den Herzbaum erreicht. */
 export function advance(g: Game, e: Enemy, d: number): boolean {
   e.dist += d;
   if (e.dist < 0) e.dist = 0;
@@ -146,7 +146,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
       e.burnTick += e.burnIv;
       const bsrc = srcOf(g, e.burnOwner, e.burnTower, null);
       if (e.burnSpread > 0) {
-        // Flächenbrand: brennende Rostlinge zünden Nachbarn an
+        // Flächenbrand: brennende Ballons zünden Nachbarn an
         for (const o of g.queryCircle(e.x, e.y, e.burnSpread, [])) {
           if (o === e || !o.alive || o.burnT > 0) continue;
           applyStatus(g, o, "brand", { dauer: 3, schaden: e.burnDmg, intervall: e.burnIv, ansteckend: e.burnSpread }, bsrc);
@@ -173,7 +173,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
     }
   }
   if (e.hackRemote > 0 && e.hackT > 0) {
-    // Fernsteuerung: gehackte Rostlinge beschädigen ihre Nachbarn
+    // Fernsteuerung: gehackte Ballons beschädigen ihre Nachbarn
     e.hackRemoteT += dt;
     if (e.hackRemoteT >= 1) {
       e.hackRemoteT -= 1;
@@ -221,7 +221,7 @@ function wachse(g: Game, e: Enemy): void {
 
 // ---------------- Kinder ----------------
 
-/** Erzeugt die Kinder eines geplatzten Rostlings. Das erste Kind übernimmt die Id des Elternteils. */
+/** Erzeugt die Kinder eines geplatzten Ballons. Das erste Kind übernimmt die Id des Elternteils. */
 export function spawnChildren(g: Game, e: Enemy): Enemy[] {
   const def = e.def;
   const children: Enemy[] = [];

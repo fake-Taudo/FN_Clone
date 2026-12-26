@@ -22,7 +22,7 @@ export function joinDe(xs: string[], last = "und"): string {
 export function layerChain(c: Content, u: UnitDef): { unit: UnitDef; anzahl: number }[] {
   const out: { unit: UnitDef; anzahl: number }[] = [];
   let cur: UnitDef | undefined = u, anzahl = 1;
-  while (cur && out.length < 10) {
+  while (cur && out.length < 16) {
     out.push({ unit: cur, anzahl });
     const next: { id: string; anzahl: number } | undefined = cur.kinder[0];
     if (!next) break;

@@ -77,13 +77,20 @@
 .md-stufen:has(> :nth-child(4)) { gap: calc(var(--u) * 26); } .md-stufen > .md-boss > b { white-space: nowrap; font-size: max(20px, calc(var(--u) * 52)); }
 .md-elite { flex: none; display: flex; gap: 6px; margin-top: calc(var(--u) * 14); padding: 5px; background: rgba(20,10,4,.62); border: 3px solid #1E0C03; border-radius: 999px; }
 .md-elite button { min-width: max(112px, calc(var(--u) * 190)); min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: #fff; font: 400 max(17px, calc(var(--u) * 32))/1 var(--schrift-titel); cursor: pointer; }
-.md-elite .an { background: linear-gradient(#FFD85E, #F09A12); color: #3A1B04; box-shadow: inset 0 2px 0 #FFF0B8; } .md-elite button:last-child.an { background: linear-gradient(#FF7A66, #C2182A); color: #fff; box-shadow: inset 0 2px 0 #FFC0B0; text-shadow: 0 2px 0 #4A0410; }
+.md-elite .an { background: linear-gradient(#FFD85E, #F09A12); color: #3A1B04; text-shadow: none; -webkit-text-stroke: 0; box-shadow: inset 0 2px 0 #FFF0B8; } .md-elite button:last-child.an { background: linear-gradient(#FF7A66, #C2182A); color: #fff; box-shadow: inset 0 2px 0 #FFC0B0; text-shadow: 0 2px 0 #4A0410; }
 .md-bosse { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(var(--u) * 18) calc(var(--u) * 60); width: calc(var(--u) * 1480); padding-bottom: calc(var(--u) * 20); }
 .md-bosskarte { margin: 0; width: calc(var(--u) * 310); } .md-bosskarte > .md-ring { position: relative; } .md-bosskarte .md-bossbild { position: absolute; inset: -4% -10%; width: 120%; height: 108%; object-fit: contain; filter: drop-shadow(0 6px 3px rgba(10,20,30,.45)); }
 .md-koepfe { grid-row: 2; display: flex; gap: calc(var(--u) * 6); } .md-koepfe i { width: max(20px, calc(var(--u) * 42)); height: max(20px, calc(var(--u) * 42)); filter: brightness(.34) saturate(.4); opacity: .85; } .md-koepfe .ic { width: 100%; height: 100%; display: block; } .md-koepfe .da { filter: drop-shadow(0 0 4px #FFD23A); opacity: 1; }
 .md-bosskopf { display: flex; align-items: center; gap: 14px; text-align: left; } .md-bosskopf img { flex: none; width: 150px; height: 130px; object-fit: contain; } .md-bosskopf b { font: 400 21px/1.1 var(--schrift-titel); color: #FFE27A; -webkit-text-stroke: .24em #1E0C03; paint-order: stroke fill; } .md-bosskopf p { margin: 4px 0 0; }
 .md-bossstufen { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 10px; padding: 0; } .md-bossstufen li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: var(--linie-s); border-radius: 12px; background: rgba(40,18,4,.16); } .md-bossstufen small { font-size: 14px; font-weight: 600; white-space: nowrap; } .md-bossstufen .ic { width: 30px; height: 30px; filter: brightness(.45) saturate(.4); } .md-bossstufen .da .ic { filter: none; }
 .md-bossgeld { display: flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; } .md-bossgeld img { width: 20px; height: 20px; }
+
+/* iPhone quer: alle sieben Bosse und das Boss-Fenster passen ohne Scrollen */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .md-elite { margin-top: 2px; padding: 2px; } .md-bosse { gap: 4px calc(var(--u) * 70); padding-bottom: 4px; } .md-elite + .md-text { width: auto; margin-top: 4px; }
+  .md-bosskarte .md-ring { width: calc(var(--u) * 236); height: calc(var(--u) * 236); } .md-koepfe { margin-top: -2px; }
+  .md-bossfrage.md-bossfrage { width: min(640px, calc(100vw - 120px)); font-size: 15px; } .md-bossfrage .md-bosskopf img { width: 128px; height: 100px; } .md-bossstufen { margin: 6px 0 4px; } .md-bossstufen li { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 6px; padding: 4px 2px; } .md-bossstufen small { grid-column: 1 / -1; } .md-bossstufen .ic { width: 22px; height: 22px; display: block; } .md-bossstufen + p { display: none; }
+}
 
 /* ==================== Hochformat ==================== */
 @media (max-aspect-ratio: 1/1) {
@@ -99,7 +106,8 @@
   .mode-screen { --u: .42px; } .md-inhalt { overflow-y: auto; padding-bottom: 136px; } .md-tafel { min-width: 0; width: calc(100% - 148px); padding-inline: 38px 20px; } .md-tafel > img { left: 16px; } .md-text { width: calc(100% - 28px); margin-top: 12px; font-size: 15px; }
   .md-flaeche { position: static; width: auto; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; padding-top: 14px; } .md-flaeche > * { position: relative; left: 0; top: 0; margin: 0; } .md-kette { display: none; } .md-lohn small { display: none; }
   .md-stufen, .md-stufen:has(> :nth-child(4)) { flex-direction: row; flex-wrap: wrap; gap: 18px 10px; padding: 14px 0; --gr: 1; }
-  .md-bosse { width: 100%; flex: none; gap: 14px 8px; padding-top: 14px; } .md-bosskarte { width: 156px; } .md-bosskarte .md-ring { width: 124px; height: 124px; }
+  .md-bosse { width: 100%; flex: none; gap: 8px; padding-top: 12px; } .md-bosskarte { width: 156px; } .md-bosskarte .md-ring { width: 94px; height: 94px; }
+  .md-bosskopf { gap: 10px; } .md-bosskopf img { width: 96px; height: 96px; } .md-bossstufen { grid-template-columns: repeat(6, 1fr); } .md-bossstufen li { grid-column: span 2; } .md-bossstufen li:nth-child(n + 4) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: reduce) { .kw-gitter.kommt .kk, .kk.springt { animation: fade-in .12s backwards; } } .ruhig .kw-gitter.kommt .kk, .ruhig .kk.springt { animation: fade-in .12s backwards; }
 /* Kontostand oben rechts auf den Modus-Seiten */

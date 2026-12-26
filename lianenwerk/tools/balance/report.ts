@@ -8,6 +8,7 @@ import { ROOT } from "./powerTable";
 import { currentOverride } from "./content";
 import { plantageKapitel } from "./plantageReport";
 import { spielart } from "../../packages/sim/src/spielarten";
+import type { ModeDef } from "../../packages/sim/src/types";
 import type { ArtMessung } from "./spielarten";
 
 export const CLASSES = ["anfaenger", "mittel", "fortgeschritten", "experte"] as const;
@@ -33,7 +34,7 @@ export const DATA_CHANGES: string[] = [
   "**Budgetfaktor der Kartenschwierigkeit:** Anfänger 0,90 → 0,80, Mittel 1,00 → 0,80, Fortgeschritten 1,10 → 2,20, Experte 1,25 → 2,60.",
   "**Anlauf der Kartenschwierigkeit** (neu, `balance.json` → `budget.schwierigkeitAnlauf` = 20): der Kartenfaktor steigt von ×1 in Runde 0 linear bis Runde 20 auf seinen vollen Wert. Sonst stirbt ein Expertenspieler mit 550 Startkernen in Runde 2.",
   "**Modi:** Leicht Budget ×0,80 → ×1,00 (bleibt durch 200 Leben, ×0,85 Turmkosten und ×1,1 Kerne klar leichter); Schwer Turmkosten ×1,10 → ×1,05 und Kerne ×0,90 → ×0,95 (Budget ×1,15 bleibt).",
-  "**Bewegungssperre** (neu, `balance.json` → `bewegungsSperre`): nach einem Rückstoß ist ein Rostling 0,25 s gesperrt (Wächter/Bosse 1 s), ein neuer Rückwärtslauf frühestens 2 s (3 s) nach dem letzten. Vorher hielt ein schneller Kettenpeitscher mit Schwungrad (T03 A4) jeden Boss dauerhaft fest.",
+  "**Bewegungssperre** (neu, `balance.json` → `bewegungsSperre`): nach einem Rückstoß ist ein Ballon 0,25 s gesperrt (Wächter/Bosse 1 s), ein neuer Rückwärtslauf frühestens 2 s (3 s) nach dem letzten. Vorher hielt ein schneller Kettenpeitscher mit Schwungrad (T03 A4) jeden Boss dauerhaft fest.",
   "Unverändert: Kerne je GP (0,55), TierFaktoren und Preise, alle Turmwerte.",
 ];
 
@@ -47,6 +48,11 @@ export const DATA_CHANGES_TUERME: string[] = [
   "**Türme:** Wurfpfeilaffe Pfad A ×1,15 und Pfad C ×1,20 teurer; Klebstoffschütze Pfad A ×1,25 teurer und in Stufe 4 und 5 schwächer. Beide waren in jeder Partie die beste Wahl.",
   "**Bot A spielt besser als früher:** Er sieht beim Bauen, was ein Turm später kann, plant nur, was in etwa acht Runden bezahlbar ist, und baut sofort nach, wenn Ballons durchkommen. Helden, Startgeschenke und Turm-XP nutzt er nicht.",
 ];
+
+/** Runden bis zum Ende einer Schwierigkeit, in denen eine neue Art Luftschiff auftaucht (MOAB 40, BFB 60, ZOMG 80 …). */
+export function luftschiffRunden(c: Content, m: ModeDef): number[] {
+  return c.unitList.filter((u) => u.kind === "luftschiff").map((u) => c.enemy.get(u.id)!.abRunde).filter((r) => r <= m.runden).sort((a, b) => a - b);
+}
 
 const fmt = (n: number) => Math.round(n).toLocaleString("de-DE");
 
@@ -67,15 +73,6 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
   }
   const cells = MODES.length * CLASSES.length;
   out.push(`**${cells - off.length} von ${cells} Zellen** liegen innerhalb von ${TOLERANCE} Prozentpunkten am Ziel.${off.length ? ` Darüber: ${off.join(", ")}.` : ""}`);
-  // Leicht
-  const m = c.mode.get("leicht")!, cap = c.balance.durchbruchMax;
-  const most = m.waechter.length * cap.waechter + m.bosse.length * cap.boss;
-  const lostA = A.filter((r) => r.modeId === "leicht" && !r.win).length;
-  const lostOther = (["B", "C"] as const).filter((b) => results.some((r) => r.bot === b && r.modeId === "leicht" && !r.win));
-  out.push(`**Leicht ist für einen Spieler, der die normalen Runden hält, kaum zu verlieren:** ${m.leben} Leben, und Wächter und Bosse kosten beim Durchbruch höchstens ${cap.waechter} bzw. ${cap.boss} Leben. ` +
-    `Bei ${m.waechter.length} Wächtern und ${m.bosse.length} Bossen sind das zusammen höchstens ${most} Leben${most < m.leben ? ", also weniger als der Vorrat" : ""}. ` +
-    `Verlieren kann man Leicht nur, wenn auch gewöhnliche Ballons durchkommen. ${lostOther.length ? `Bot ${lostOther.join(" und ")} ${lostOther.length > 1 ? "verlieren" : "verliert"} deshalb Leicht-Partien, ` : ""}Bot A ${lostA ? `nur ${lostA} von ${A.filter((r) => r.modeId === "leicht").length}` : "keine einzige"}. ` +
-    `Die Zielwerte für Fortgeschritten und Experte auf Leicht ließen sich nur mit deutlich mehr Budget erreichen. Das machte Leicht zu einem zweiten Mittel, und über ×2,5 hinaus verlängert mehr Budget ohnehin nur die Runden (siehe Budgetfaktoren). Leicht bleibt deshalb bewusst leicht; 8.6 sagt selbst, dass Menschen besser spielen als Bot A.`);
   // Schwer auf Anfängerkarten: liegt am Level der Bots
   const sa = A.filter((r) => r.modeId === "schwer" && cellOf(c, r) === "anfaenger");
   if (sa.length && winRate(sa) - TARGETS.schwer.anfaenger > TOLERANCE) out.push("**Schwer auf Anfängerkarten wirkt leichter als Mittel, weil der Bot dort mehr Türme hat.** Auf Schwer rechnet er mit Level 9, auf Mittel je nach Karte mit Level 5 bis 8. Ab Level 9 gibt es den Klebstoffschützen, und der macht den Unterschied. Gegenprobe mit je 12 Partien: Mit Level 5 gewinnt er 3 auf Mittel und 2 auf Schwer, mit Level 9 sind es 12 und 11. Wer Schwer mit Level 5 gerade erst freigeschaltet hat, findet es also schwer genug.");
@@ -304,12 +301,12 @@ export function writeReport(c: Content, alle: MatchResult[]): void {
 
   // Wo Leben verloren gehen
   md.push("## Wo die Leben verloren gehen (Bot A)", "");
-  md.push("Durchschnittlicher Lebensverlust je Partie in Wächter- und Bossrunden und in allen übrigen Runden zusammen.", "");
+  md.push("Durchschnittlicher Lebensverlust je Partie in den Runden, in denen eine neue Art Luftschiff auftaucht, und in allen übrigen Runden zusammen.", "");
   for (const mode of MODES) {
     const md0 = c.mode.get(mode)!;
     const rs = results.filter((r) => r.bot === "A" && r.modeId === mode);
     if (!rs.length) continue;
-    const special = [...md0.waechter.map((r) => ({ r, k: "Wächter" })), ...md0.bosse.map((r) => ({ r, k: "Boss" }))].sort((a, b) => a.r - b.r);
+    const special = luftschiffRunden(c, md0).map((r) => ({ r, k: c.units.get(c.unitList.find((u) => u.kind === "luftschiff" && c.enemy.get(u.id)!.abRunde === r)!.id)!.name }));
     const loss = new Map<number, number>();
     let rest = 0;
     for (const m of rs) {

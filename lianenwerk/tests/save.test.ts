@@ -163,7 +163,7 @@ describe("Partiebericht (16.3)", () => {
     expect(rep.stats.hindernisse).toBe(1);
     expect(rep.tuerme).toHaveLength(4);
     expect(rep.tuerme.find((t) => t.id === sold.id)?.verkauft).toBe(true);
-    expect(Object.keys(rep.stats.begegnet)).toContain("R01");
+    expect(Object.keys(rep.stats.begegnet)).toContain("rot");
     expect(rep.stats.lebenProRunde).toHaveLength(3);
     // Durchbrüche: ohne Türme verliert man Leben, je Runde und Typ verbucht
     const h = newGame({ runSeed: 3 });
@@ -171,7 +171,7 @@ describe("Partiebericht (16.3)", () => {
     const per = leaksPerRound(h.stats, 4);
     expect(per.reduce((a, b) => a + b, 0)).toBe(h.stats.durchbrueche);
     expect(per[0]).toBeGreaterThan(0);
-    expect(h.stats.leaks.every((l) => l.unit.startsWith("R"))).toBe(true);
+    expect(h.stats.leaks.every((l) => content.enemy.has(l.unit))).toBe(true);
   });
 
   it("Entwicklermenü: nur mit debug, Kerne, Runde überspringen, Boss sofort, Boss-Zeit", () => {
@@ -191,11 +191,11 @@ describe("Partiebericht (16.3)", () => {
     expect(d.phase).toBe("bau");
     d.command({ c: "debug", p: "p1", op: "boss", n: 1 });
     expect(d.phase).toBe("kampf");
-    const boss = d.enemies.find((e) => e.def.id === "B1")!;
+    const boss = d.enemies.find((e) => e.def.id === "bloonarius")!;
     expect(boss).toBeTruthy();
     for (let i = 0; i < 90; i++) d.tick();
-    d.deal(boss, boss.hp, "wucht", { owner: "p1", tower: null, stats: null });
-    expect(d.stats.bossZeiten[0]).toMatchObject({ unit: "B1", runde: 3 });
+    for (let i = 0; i < 9 && boss.alive; i++) { boss.invulnT = 0; d.deal(boss, boss.hp, "wucht", { owner: "p1", tower: null, stats: null }); }
+    expect(d.stats.bossZeiten[0]).toMatchObject({ unit: "bloonarius", runde: 3 });
     expect(d.stats.bossZeiten[0].sek).toBeGreaterThan(1);
   });
 });

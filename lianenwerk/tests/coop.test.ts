@@ -1,6 +1,5 @@
 // Koop-Regeln in der Simulation (12.2): eigene Kerne, Senden, Helfen, herrenlose Türme, Freischaltungen.
 import { describe, expect, it } from "vitest";
-import { roundBudget } from "@sim/balance";
 import { matchReport } from "@sim/report";
 import { content, goodSpots, newGame, runRound } from "./helpers";
 
@@ -117,14 +116,11 @@ describe("Koop in der Simulation", () => {
     expect(gain[0] - gain[1]).toBeLessThanOrEqual(1);
   });
 
-  it("Gegner-Budget wächst mit dem KoopFaktor (8.1), Leben bleiben wie im Modus", () => {
+  it("Runden und Leben sind im Koop dieselben wie allein", () => {
     const solo = newGame();
     const four = coop(4);
-    const budget = (n: number) => roundBudget(content, 10, solo.mode, solo.mapDiff, n);
     expect(four.lives).toBe(solo.lives);
-    expect(budget(4) / budget(1)).toBeCloseTo(2.65, 1);
-    expect(budget(2) / budget(1)).toBeCloseTo(1.55, 1);
-    expect(four.previewFor(10)!.count).toBeGreaterThan(solo.previewFor(10)!.count);
+    for (const r of [1, 10, 40]) expect(four.previewFor(r)).toEqual(solo.previewFor(r));
     expect(content.mode.get("mittel")!.leben).toBe(four.lives);
   });
 });

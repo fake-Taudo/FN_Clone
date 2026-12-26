@@ -50,7 +50,7 @@ function profileFor() {
   return {
     schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
     hinweise: Object.keys(JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8")).hinweise), neu: [], siegel: {}, stats: {},
-    werkbuch: { rostlinge: Array.from({ length: 27 }, (_, i) => "R" + String(i + 1).padStart(2, "0")), waechter: ["W1", "W2", "W3", "W4"], bosse: ["B1", "B2", "B3", "B4"] },
+    werkbuch: { ballons: ["rot", "blau", "gruen", "gelb", "pink", "schwarz", "weiss", "blei"], luftschiffe: ["moab"], bosse: ["bloonarius"] },
   };
 }
 

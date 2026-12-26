@@ -65,7 +65,7 @@
 .cl-note .ic { width: 24px; height: 24px; }
 
 /* Boss-Leiste unter der Vorschau */
-.boss-bar { width: min(480px, 100%); pointer-events: none; animation: bossIn .5s var(--kurve-pop); }
+.boss-bar { width: min(440px, 100%); pointer-events: none; animation: bossIn .5s var(--kurve-pop); }
 .boss-bar[hidden] { display: none; }
 .boss-head { display: flex; align-items: center; gap: 7px; justify-content: center; color: #fff; text-shadow: var(--kontur); margin-bottom: 3px; }
 .boss-ic .ic { width: 28px; height: 28px; } .boss-name { font-size: var(--t-xl); font-weight: 700; }
@@ -214,7 +214,9 @@
 /* ---------- Handy quer ---------- */
 .lay-K .hud-pillen { gap: 12px; }
 .lay-K .hud-tl { top: calc(var(--sat) + 7px); } .lay-K:not(.panel-links) .hud-tl { left: calc(var(--sal) + 8px); } .lay-K .hud-tr { top: calc(var(--sat) + 5px); gap: 5px; } .lay-K:not(.panel-rechts) .hud-tr { right: 8px; } .lay-K .hud-band { gap: 7px; }
-.lay-K .hud-mitte { top: calc(var(--sat) + 56px); gap: 5px; width: min(430px, calc(100% - 40px)); }
+/* Offenes Turm-Fenster: Mitte unter die Rundenvorschau, sonst liegen beide übereinander */
+@media (max-width: 1500px) { :is(.panel-links, .panel-rechts):not(.lay-K) .hud-mitte { top: calc(var(--sat) + 122px); } }
+.lay-K .hud-mitte { top: calc(var(--sat) + 56px); gap: 5px; width: min(430px, calc(100% - 40px)); } .lay-K:is(.panel-links, .panel-rechts) .hud-mitte { width: min(430px, calc(100% - var(--panel-w) - var(--sal) - 44px)); }
 .lay-K .chips { min-height: 48px; padding: 1px 10px 1px 5px; }
 .lay-K .vs-ballon, .lay-K .chip { width: 26px; height: 26px; } .lay-K .chip .ic { width: 19px; height: 19px; }
 .lay-K .buildbar { gap: 5px; padding-top: calc(var(--sat) + 5px); padding-bottom: calc(var(--sab) + 7px); }

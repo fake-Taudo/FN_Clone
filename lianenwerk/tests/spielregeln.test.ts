@@ -9,8 +9,7 @@ import { matchReport } from "@sim/report";
 import { SimHost } from "@sim/host";
 import { ENDLOS, SPIELARTEN, partieModus } from "@sim/spielarten";
 import { generateRound } from "@sim/waves";
-import { kerneForHull } from "@sim/balance";
-import type { ModId } from "@sim/balance";
+import { bananenGesamt } from "@sim/balance";
 import { bestSpots, content as c, newGame } from "./helpers";
 
 const partie = (artId: string, o: Partial<ConstructorParameters<typeof Game>[1]> = {}) => newGame({ modeId: SPIELARTEN.find((a) => a.id === artId)!.stufe, artId, ...o });
@@ -19,7 +18,7 @@ const erg = (r: CommandResult) => r as { ok: boolean; id?: number; grund?: strin
 const baue = (g: Game, tower: string, p = "p1") => { const s = bestSpots(g, tower, 1)[0]; return erg(g.command({ c: "place", p, tower, x: s.x, y: s.y })); };
 const lauf = (g: Game, sek: number, bis?: () => boolean) => { for (let i = 0; i < sek * 60 && !bis?.(); i++) { g.tick(); g.events.length = 0; } };
 /** Räumt alle Ballons ab, sobald sie da sind. */
-const raeume = (g: Game) => { for (const e of g.enemies.slice()) if (e.alive) g.hit(e, 1e6, "stich", "p1"); };
+const raeume = (g: Game) => { for (const e of g.enemies.slice()) if (e.alive) g.hit(e, 1e7, "wucht", "p1"); };
 
 describe("Startwerte", () => {
   it.each([
@@ -41,13 +40,11 @@ describe("Startwerte", () => {
     for (const m of c.modes) { expect(partieModus(c, m.id)).toBe(m); expect(partieModus(c, m.id, m.id)).toBe(m); }
     expect(partieModus(c, "leicht", "schimpansen")).toBe(c.mode.get("leicht"));
   });
-  it("Runde 100 endet mit zwei Luftschiffen, ab Runde 40 kommt alle 20 Runden eines", () => {
+  it("Runde 100 bringt den BAD, vorher kommen MOAB, BFB und ZOMG; Bosse gibt es nur im Boss-Kampf", () => {
     const m = partieModus(c, "schwer", "unplatzbar"), g = partie("unplatzbar");
-    expect(m.bosse).toEqual([40, 60, 80, 100]);
-    expect(m.waechter).toEqual([50, 70, 90]);
-    const boss = (r: number) => generateRound(c, { map: g.map.def, mode: m, mapDiff: g.mapDiff, players: 1, runSeed: 1 }, r).spawns.filter((s) => s.kind === "boss").map((s) => s.unit).sort();
-    expect(boss(80)).toEqual(["B4"]);
-    expect(boss(100)).toEqual(["B3", "B4"]);
+    const da = (r: number, kind: string) => generateRound(c, { map: g.map.def, mode: m }, r).spawns.filter((s) => s.kind === kind).map((s) => s.unit);
+    expect([40, 60, 80, 100].map((r) => da(r, "luftschiff")[0])).toEqual(["moab", "bfb", "zomg", "bad"]);
+    for (let r = 1; r <= 100; r++) expect(da(r, "boss"), `Runde ${r}`).toEqual([]);
   });
 });
 
@@ -67,7 +64,7 @@ describe("Erlaubte Affen", () => {
 describe("Einnahmen", () => {
   const platzen = (id: string) => {
     const g = partie(id), vor = g.players[0].kerne;
-    const e = g.makeEnemy(c.units.get("R08")!, [], g.map.spawns[0], 4);
+    const e = g.makeEnemy(c.units.get("pink")!, [], g.map.spawns[0], 4);
     for (let i = 0; i < 12 && g.enemies.some((x) => x.alive); i++) raeume(g);
     expect(e.alive).toBe(false);
     return g.players[0].kerne - vor;
@@ -82,15 +79,13 @@ describe("Einnahmen", () => {
     expect(baue(g, "T28").grund).toBe("modus");
   });
   it("Halbe Bananen: über die Partie halb so viel wie auf Schwer, auch das Tagesgeschenk", () => {
-    // Es kommen weniger Ballons, dafür bringt jeder etwas mehr als die Hälfte: Zusammen ist es die Hälfte
     const summe = (art: string) => {
-      const g = partie(art), je = (id: string, mods: ModId[]): number => kerneForHull(c, id, mods, g.mode) + (c.enemy.get(id)?.kinder ?? []).reduce((a, k) => a + k.anzahl * je(k.id, mods), 0);
+      const g = partie(art);
       let n = 0;
-      for (let seed = 1; seed <= 6; seed++) for (let r = 3; r <= 40; r++) if (r % 10) for (const s of generateRound(c, { map: g.map.def, mode: g.mode, mapDiff: g.mapDiff, players: 1, runSeed: seed }, r).spawns) n += je(s.unit, s.mods);
+      for (let r = 3; r <= 40; r++) for (const s of generateRound(c, { map: g.map.def, mode: g.mode }, r).spawns) n += bananenGesamt(c, s.unit, r, g.mode);
       return n * (g.mode.platzFaktor ?? 1);
     };
-    expect(summe("halb") / summe("schwer")).toBeGreaterThan(0.45);
-    expect(summe("halb") / summe("schwer")).toBeLessThan(0.55);
+    expect(summe("halb") / summe("schwer")).toBeCloseTo(0.5, 2);
     expect(partie("halb", { startBonus: 100 }).players[0].kerne).toBe(375);
   });
   it("Schimpansen: Platzen zählt, Plantage, Verkaufen und Startgeschenk nicht", () => {
@@ -120,27 +115,26 @@ describe("Leben", () => {
   });
 });
 
-describe("Doppel-HP-Zeppeline", () => {
-  it("Zeppeline und Luftschiffe halten doppelt so viel aus, Ballons nicht", () => {
+describe("Doppelte Luftschiff-Leben", () => {
+  it("MOAB, BFB, ZOMG, DDT und BAD halten doppelt so viel aus, Ballons nicht", () => {
     const a = partie("schwer"), b = partie("doppelhp");
     for (const u of c.unitList) {
-      const f = b.hullHp(u) / a.hullHp(u);
-      if (u.kind === "rostling") expect(f, u.id).toBe(1); else expect(Math.abs(b.hullHp(u) - 2 * a.hullHp(u)), u.id).toBeLessThanOrEqual(1);
+      const f = b.hullHp(u, false, 80) / a.hullHp(u, false, 80);
+      if (u.kind !== "boss") expect(f, u.id).toBe(u.kind === "luftschiff" ? 2 : 1);
     }
   });
 });
 
 describe("Runden", () => {
-  const runde = (id: string, r: number, seed = 5) => { const g = partie(id, { runSeed: seed }); return generateRound(c, { map: g.map.def, mode: g.mode, mapDiff: g.mapDiff, players: 1, runSeed: seed }, r); };
-  it("Alternative Ballonrunden: immune und getarnte Ballons kommen viel früher", () => {
-    const erste = (id: string, pass: (s: { unit: string; mods: string[] }) => boolean) => { for (let r = 3; r <= 80; r++) for (let s = 1; s <= 6; s++) if (runde(id, r, s).spawns.some(pass)) return r; return 99; };
-    // R14 Schlackeballon ist das Gegenstück zum Blei-Ballon: sonst frühestens in Runde 24
-    expect(erste("alternativ", (s) => s.unit === "R14")).toBeLessThanOrEqual(12);
-    expect(erste("schwer", (s) => s.unit === "R14")).toBeGreaterThanOrEqual(24);
-    expect(erste("alternativ", (s) => s.mods.includes("getarnt"))).toBeLessThan(erste("schwer", (s) => s.mods.includes("getarnt")));
-  }, 20000);
+  it("Alternative Ballonrunden: Blei und Camo kommen viel früher", () => {
+    const erste = (id: string, pass: (s: { unit: string; mods: string[] }) => boolean) => { const g = partie(id); for (let r = 3; r <= 80; r++) if (generateRound(c, { map: g.map.def, mode: g.mode }, r).spawns.some(pass)) return r; return 99; };
+    expect(erste("schwer", (s) => s.unit === "blei")).toBe(28);
+    expect(erste("alternativ", (s) => s.unit === "blei")).toBeLessThan(20);
+    expect(erste("schwer", (s) => s.mods.includes("camo"))).toBe(24);
+    expect(erste("alternativ", (s) => s.mods.includes("camo"))).toBeLessThan(10);
+  });
   it("Rückwärts: Reihenfolge jeder Runde umgedreht", () => {
-    const g = partie("rueckwaerts"), ctx = { map: g.map.def, mode: g.mode, mapDiff: g.mapDiff, players: 1, runSeed: 9 };
+    const g = partie("rueckwaerts"), ctx = { map: g.map.def, mode: g.mode };
     const vor = generateRound(c, { ...ctx, mode: { ...g.mode, umgekehrt: false } }, 17).spawns, zurueck = generateRound(c, ctx, 17).spawns;
     expect(zurueck.map((s) => s.unit)).toEqual(vor.map((s) => s.unit).reverse());
     expect(zurueck[0].t).toBeCloseTo(0, 6);
@@ -174,7 +168,7 @@ describe("Rückwärts auf jeder Karte", () => {
     g.command({ c: "start", p: "p1" });
     g.lives = 1e6;
     g.plan!.spawns.length = 0;
-    for (let i = 0; i < 16; i++) g.plan!.spawns.push({ t: i * 0.2, unit: "R08", kind: "rostling", mods: [], path: g.map.spawns[i % g.map.spawns.length] });
+    for (let i = 0; i < 16; i++) g.plan!.spawns.push({ t: i * 0.2, unit: "pink", kind: "ballon", mods: [], path: g.map.spawns[i % g.map.spawns.length] });
     let sprung = 0;
     for (let i = 0; i < 60 * 150 && g.phase === "kampf"; i++) {
       g.tick(); g.events.length = 0;
@@ -193,7 +187,7 @@ describe("Rückwärts auf jeder Karte", () => {
     const wege = new Set<string>(), ziele: [number, number][] = [];
     g.command({ c: "start", p: "p1" });
     g.plan!.spawns.length = 0;
-    for (let i = 0; i < 24; i++) g.plan!.spawns.push({ t: i * 0.2, unit: "R08", kind: "rostling", mods: [], path: rt.spawns[i % rt.spawns.length] });
+    for (let i = 0; i < 24; i++) g.plan!.spawns.push({ t: i * 0.2, unit: "pink", kind: "ballon", mods: [], path: rt.spawns[i % rt.spawns.length] });
     let sprung = 0;
     const letzte = new Map<number, [number, number]>();
     for (let i = 0; i < 60 * 150 && g.phase === "kampf"; i++) {
@@ -223,13 +217,13 @@ describe("Sandkasten", () => {
     const held = baue(g, "H01");
     baue(g, "T01");
     expect(g.players[0].kerne).toBe(ENDLOS);
-    expect(g.command({ c: "sandkasten", p: "p1", op: "ballon", unit: "R05", n: 10, mods: ["getarnt"] }).ok).toBe(true);
+    expect(g.command({ c: "sandkasten", p: "p1", op: "ballon", unit: "pink", n: 10, mods: ["camo"] }).ok).toBe(true);
     expect(g.phase).toBe("kampf");
     lauf(g, 6);
     expect(g.enemies.length + g.stats.durchbrueche).toBeGreaterThan(0);
-    expect(g.command({ c: "sandkasten", p: "p1", op: "ballon", unit: "B1" }).ok).toBe(true);
+    expect(g.command({ c: "sandkasten", p: "p1", op: "ballon", unit: "lych" }).ok).toBe(true);
     lauf(g, 3);
-    expect(g.enemies.some((e) => e.def.id === "B1")).toBe(true);
+    expect(g.enemies.some((e) => e.def.id === "lych")).toBe(true);
     expect(g.command({ c: "sandkasten", p: "p1", op: "runde", n: 30 }).ok).toBe(false);
     g.command({ c: "sandkasten", p: "p1", op: "leeren" });
     lauf(g, 1);
@@ -252,7 +246,7 @@ describe("Sandkasten", () => {
     const n = restoreGame(c, JSON.parse(JSON.stringify(captureState(g))));
     expect([n.lives, n.mode.art]).toEqual([ENDLOS, "sandkastenSchwer"]);
   });
-  it("nur im Sandkasten", () => { expect(partie("mittel").command({ c: "sandkasten", p: "p1", op: "ballon", unit: "R01" }).ok).toBe(false); });
+  it("nur im Sandkasten", () => { expect(partie("mittel").command({ c: "sandkasten", p: "p1", op: "ballon", unit: "rot" }).ok).toBe(false); });
 });
 
 describe("Freispiel und Spielstand", () => {
@@ -276,7 +270,7 @@ describe("Freispiel und Spielstand", () => {
   it("die Spielart steht im Spielstand; eine unbekannte wird abgelehnt", () => {
     const s = captureState(partie("halb"))!;
     expect(s.opts.artId).toBe("halb");
-    expect(restoreGame(c, structuredClone(s)).mode.platzFaktor).toBe(0.8);
+    expect(restoreGame(c, structuredClone(s)).mode.platzFaktor).toBe(0.5);
     expect(() => restoreGame(c, { ...structuredClone(s), opts: { ...s.opts, artId: "gibtsnicht" } })).toThrow();
     expect(captureState(partie("schwer"))!.opts.artId).toBeUndefined();
   });

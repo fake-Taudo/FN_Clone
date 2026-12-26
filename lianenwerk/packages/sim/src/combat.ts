@@ -34,7 +34,7 @@ export interface HitOpts {
 const RUST_ARTS: DamageType[] = ["stich", "wucht", "explosion", "energie"];
 export const NO_SRC: HitSrc = { owner: "", tower: null, stats: null };
 
-/** Ist der Rostling gegen diese Art gerade immun? */
+/** Ist der Ballon gegen diese Art gerade immun? */
 export function isImmune(e: Enemy, art: DamageType): boolean {
   if (e.hackT > 0) return false;
   if (e.rustT > 0 && RUST_ARTS.includes(art)) return false;
@@ -233,7 +233,7 @@ export function applyStatuses(g: Game, e: Enemy, map: Map<StatusId, StatusParams
 /** Wendet einen Status an (Regeln aus 6.6). Gibt true zurück, wenn er gewirkt hat. */
 /**
  * Rückwärtslauf für d Sekunden. Danach (bzw. ab dem Auslösen für Dauer + Sperre) wirkt kein neuer
- * Rückwärtslauf, damit sich ein Rostling nicht dauerhaft festhalten lässt.
+ * Rückwärtslauf, damit sich ein Ballon nicht dauerhaft festhalten lässt.
  */
 function reverse(g: Game, e: Enemy, d: number): boolean {
   if (d <= 0 || e.revCd > 0) return false;
@@ -385,10 +385,11 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
     case "zurueck": {
       if (e.pushCd > 0) return false;
       let w = p.weite ?? 0.5;
-      if (e.isBossLike) w = Math.min(w, p.bossMax ?? 0.3);
+      const sp = g.c.balance.bewegungsSperre;
+      // Höchstens gut die Hälfte des Wegs bis zum nächsten Stoß: Auch ein langsames BFB kommt voran
+      if (e.isBossLike) w = Math.min(w, p.bossMax ?? 0.3, 0.6 * g.tempoVon(e.def, e.runde) * sp.rueckstossBoss);
       if (w <= 0) return false;
       e.dist = Math.max(0, e.dist - w);
-      const sp = g.c.balance.bewegungsSperre;
       e.pushCd = e.isBossLike ? sp.rueckstossBoss : sp.rueckstoss;
       g.events.push({ k: "push", id: e.id, x: e.x, y: e.y, weite: w });
       return true;

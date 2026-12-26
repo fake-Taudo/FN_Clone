@@ -2,10 +2,10 @@
 // Genutzt vom Balance-Bericht und von tests/balance.test.ts.
 import { Game } from "../../packages/sim/src/game";
 import type { Content } from "../../packages/sim/src/content";
-import { kerneForHull, towerPrice, upgradePrice, type ModId } from "../../packages/sim/src/balance";
+import { bananenGesamt, rundenBonus, towerPrice, upgradePrice } from "../../packages/sim/src/balance";
 import { computeStats } from "../../packages/sim/src/towerStats";
 import { generateRound } from "../../packages/sim/src/waves";
-import type { DamageType, ModeDef, PathId, TowerDef } from "../../packages/sim/src/types";
+import type { DamageType, PathId, TowerDef } from "../../packages/sim/src/types";
 import { pickSpots } from "./placement";
 
 const PATHS: PathId[] = ["A", "B", "C"];
@@ -41,31 +41,13 @@ export function entryTest(c: Content, mapId: string, seed: number): EntryResult 
 
 // ---------------- Wirtschaft ----------------
 
-/** Kerne aller Hüllen eines Rostlings samt Kindern (so wie die Sim sie auszahlt). */
-function hullTreeKerne(c: Content, id: string, mods: readonly ModId[], mode: ModeDef): number {
-  const u = c.units.get(id)!;
-  let k = kerneForHull(c, id, mods, mode);
-  if (u.kind === "waechter") k += c.balance.waechterPraemie * u.nummer;
-  if (u.kind === "boss") k += c.balance.bossPraemie * u.nummer;
-  const eliteKids = u.abilities.some((a) => a.typ === "kinderElite");
-  for (const ch of u.kinder) {
-    const kd = c.units.get(ch.id)!;
-    const base = kd.kind === "rostling" && u.kind !== "rostling" ? [] : mods;
-    const kidMods = [...new Set([...base, ...(eliteKids ? (["elite"] as ModId[]) : [])])].slice(0, 2);
-    k += ch.anzahl * hullTreeKerne(c, ch.id, kidMods, mode);
-  }
-  return k;
-}
-
-/** Verdienbare Kerne bis einschließlich Runde `upTo`: Startkerne plus jede Hülle jeder Runde (8.6 Wirtschaftstest). */
-export function earnableKerne(c: Content, mapId: string, modeId: string, upTo: number, seed = 1): number {
-  const map = c.map.get(mapId)!;
-  const mode = c.mode.get(modeId)!;
-  const mapDiff = c.mapDifficulty.get(map.schwierigkeit)!;
+/** Verdienbare Kerne bis einschließlich Runde `upTo`: Startbananen, jede Hülle jeder Runde und der Bonus am Rundenende (8.6 Wirtschaftstest). */
+export function earnableKerne(c: Content, mapId: string, modeId: string, upTo: number): number {
+  const map = c.map.get(mapId)!, mode = c.mode.get(modeId)!;
   let sum = mode.startKerne;
-  for (let r = 1; r <= upTo; r++) {
-    const plan = generateRound(c, { map, mode, mapDiff, players: 1, runSeed: seed }, r);
-    for (const s of plan.spawns) sum += hullTreeKerne(c, s.unit, s.mods, mode);
+  for (let r = mode.startRunde ?? 1; r <= upTo; r++) {
+    for (const s of generateRound(c, { map, mode }, r).spawns) sum += bananenGesamt(c, s.unit, r, mode);
+    sum += rundenBonus(c, r, mode);
   }
   return Math.round(sum);
 }
@@ -115,9 +97,9 @@ function combos(): Record<PathId, number>[] {
 export interface MatrixRow { gegen: string; tuerme: string[]; ok: boolean }
 
 /**
- * Jede Immunität, Tarnung und Flieger muss von mindestens drei Turmtypen beantwortbar sein:
+ * Jede Immunität und Camo muss von mindestens drei Turmtypen beantwortbar sein:
  * Immunität X — der Turm macht in irgendeinem Ausbaustand Schaden einer anderen Art;
- * Tarnung — Erkennung als Grundwert, per Upgrade oder als Aura; Flieger — trifft Luft.
+ * Camo — Erkennung als Grundwert, per Upgrade oder als Aura.
  */
 export function matrixTest(c: Content, min = 3): MatrixRow[] {
   const all = combos();
@@ -125,18 +107,13 @@ export function matrixTest(c: Content, min = 3): MatrixRow[] {
   for (const def of c.towers) stats.set(def.id, all.map((lv) => computeStats(def, lv)));
   const damaging = (def: TowerDef) => def.angriff.typ !== "aura";
   const immunities = new Set<DamageType>();
-  for (const u of c.units.values()) {
-    for (const a of u.immun) immunities.add(a);
-    for (const ph of u.phasen) for (const a of ph.immun) immunities.add(a);
-  }
+  for (const u of c.units.values()) for (const a of u.immun) immunities.add(a);
   const rows: MatrixRow[] = [];
   for (const art of [...immunities].sort()) {
     const ts = c.towers.filter((d) => damaging(d) && stats.get(d.id)!.some((s) => s.art !== art && (s.schaden > 0 || s.status.size > 0 || s.zoneDauer > 0))).map((d) => d.id);
     rows.push({ gegen: `Immunität ${art}`, tuerme: ts, ok: ts.length >= min });
   }
   const camo = c.towers.filter((d) => stats.get(d.id)!.some((s) => s.erkennung || s.buff.erkennung === true)).map((d) => d.id);
-  rows.push({ gegen: "Tarnung", tuerme: camo, ok: camo.length >= min });
-  const air = c.towers.filter((d) => damaging(d) && stats.get(d.id)!.some((s) => s.trifftLuft)).map((d) => d.id);
-  rows.push({ gegen: "Flieger", tuerme: air, ok: air.length >= min });
+  rows.push({ gegen: "Camo", tuerme: camo, ok: camo.length >= min });
   return rows;
 }

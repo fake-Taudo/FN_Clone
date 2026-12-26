@@ -11,7 +11,7 @@ const fresh = () => new ProfileStore(new Store(new MemoryKV()), () => defaultPro
 
 const match = (o: Partial<MatchSummary> = {}): MatchSummary => ({
   mapId: "M01", modus: "mittel", kartenSchwierigkeit: "anfaenger", ergebnis: "sieg", runden: 60, erreicht: 60,
-  dauer: 1800, huellen: 4000, gebaut: { T01: 4, T11: 2 }, bosseBesiegt: ["B1", "B2", "B3"], spieler: 1, ...o,
+  dauer: 1800, huellen: 4000, gebaut: { T01: 4, T11: 2 }, bosseBesiegt: ["bloonarius", "lych", "vortex"], spieler: 1, ...o,
 });
 
 describe("XP und Level (11.2)", () => {
@@ -77,7 +77,6 @@ describe("Profil (11.5, 16.1)", () => {
     expect(s.isNew("T19")).toBe(false);
     expect(s.value.siegel.M01).toEqual(["mittel"]);
     expect(s.value.stats).toMatchObject({ partien: 1, siege: 1, huellen: 4000, bosseBesiegt: 3, besteRunde: 60 });
-    expect(s.value.werkbuch.bosse).toEqual(["B1", "B2", "B3"]);
     expect(s.value.erstesSpiel).toBe("2026-12-16T10:00:00.000Z");
     // Gleiches Siegel zählt nicht doppelt, Aufgeben zählt als eigene Spalte
     expect(s.recordMatch(match()).neuesSiegel).toBe(false);
@@ -92,8 +91,8 @@ describe("Profil (11.5, 16.1)", () => {
     const store = new Store(kv);
     const s = new ProfileStore(store, () => defaultProfile(() => 0), pr, table);
     s.rename("Kiki");
-    s.see(["R01", "R05", "W1", "B1", "R01"]);
-    expect(s.value.werkbuch).toEqual({ rostlinge: ["R01", "R05"], waechter: ["W1"], bosse: [] });
+    s.see(["rot", "pink", "moab", "bloonarius", "rot"]);
+    expect(s.value.werkbuch).toEqual({ ballons: ["pink", "rot"], luftschiffe: ["moab"], bosse: ["bloonarius"] });
     const saved = store.read<{ name: string; schemaVersion: number }>(PROFILE_KEY)!;
     expect(saved.name).toBe("Kiki");
     expect(saved.schemaVersion).toBe(PROFILE_VERSION);

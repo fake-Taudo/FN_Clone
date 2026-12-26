@@ -4,7 +4,7 @@ import { loadContent } from "@sim/data";
 import type { MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
 import { TEXTS } from "@sim/texts";
-import { auszeichnungen, besserTipp, erkennungBei, lieblingsTurm, spielerWerte, starTurm, zeppeline, type TippArt } from "../../packages/client/src/game/matchFacts";
+import { auszeichnungen, besserTipp, erkennungBei, lieblingsTurm, spielerWerte, starTurm, luftschiffe, type TippArt } from "../../packages/client/src/game/matchFacts";
 
 const c = loadContent();
 type Leak = MatchReport["stats"]["leaks"][number];
@@ -28,7 +28,7 @@ const drei: Bau[] = [["T01"], ["T01"], ["T01"]];
 
 describe("So klappt es besser", () => {
   it("nennt bei Tarnung einen Turm samt Pfad und Stufe, den der Spieler schon hat", () => {
-    const t = besserTipp(c, bericht(drei, [leak("R21", { tarn: true })]), alle);
+    const t = besserTipp(c, bericht(drei, [leak("rot", { tarn: true })]), alle);
     const e = erkennungBei(T01)!;
     expect(t.art).toBe("tarnung");
     expect(t.text).toContain(T01.name);
@@ -38,31 +38,35 @@ describe("So klappt es besser", () => {
     const e = erkennungBei(T01)!;
     const stufen: [number, number, number] = [0, 0, 0];
     stufen[["A", "B", "C"].indexOf(e.pfad!)] = e.stufe;
-    expect(besserTipp(c, bericht([["T01", stufen], ["T01"], ["T01"]], [leak("R21", { tarn: true })]), alle).art).toBe("tarnungMehr");
+    expect(besserTipp(c, bericht([["T01", stufen], ["T01"], ["T01"]], [leak("rot", { tarn: true })]), alle).art).toBe("tarnungMehr");
   });
   it("schlägt nur Türme vor, die frei sind", () => {
-    const boden = c.towers.find((t) => t.angriff.trifft.length > 0 && !t.angriff.trifft.includes("luft"))!;
-    const luft = c.towers.filter((t) => t.angriff.trifft.includes("luft") && t.platzierung === "land").sort((a, b) => b.kosten - a.kosten)[0];
-    const r = bericht([[boden.id], [boden.id], [boden.id]], [leak("R17", { flug: true })]);
-    const t = besserTipp(c, r, (id) => id === luft.id);
-    expect(t.art).toBe("flieger");
-    expect(t.text).toContain(luft.name);
+    const pfeil = c.towers.find((t) => t.angriff.art === "stich" && t.platzierung === "land")!;
+    const bombe = c.towers.find((t) => t.angriff.art === "explosion" && t.angriff.trifft.includes("boden") && t.platzierung === "land")!;
+    const r = bericht([[pfeil.id], [pfeil.id], [pfeil.id]], [leak("blei")]);
+    r.stats.schaden = { stich: 900 } as typeof r.stats.schaden;
+    const t = besserTipp(c, r, (id) => id === bombe.id);
+    expect(t.art).toBe("immun");
+    expect(t.text).toContain(bombe.name);
+    expect(t.text).toContain("Blei");
   });
   it("erkennt starke Gegner, wenige Türme, fehlende Upgrades und liegen gebliebene Bananen", () => {
-    expect(besserTipp(c, bericht(drei, [leak(c.guardians[0].id, { leben: 200, n: 1 })]), alle).art).toBe("boss");
+    expect(besserTipp(c, bericht(drei, [leak("moab", { leben: 200, n: 1 })]), alle).art).toBe("boss");
     expect(besserTipp(c, bericht([["T01"]]), alle).art).toBe("wenig");
-    expect(besserTipp(c, bericht([...drei, ...drei], [leak("R01")], { upgrades: 2 }), alle).art).toBe("upgrades");
-    const sparen = besserTipp(c, bericht(drei, [leak("R01")], { kerne: 2500 }), alle);
+    expect(besserTipp(c, bericht([...drei, ...drei], [leak("rot")], { upgrades: 2 }), alle).art).toBe("upgrades");
+    const sparen = besserTipp(c, bericht(drei, [leak("rot")], { kerne: 2500 }), alle);
     expect(sparen.art).toBe("sparen");
     expect(sparen.text).toContain("2.500");
-    expect(besserTipp(c, bericht(drei, [leak("R01", { r: 23 })]), alle).text).toContain("Runde 23");
+    expect(besserTipp(c, bericht(drei, [leak("rot", { r: 23 })]), alle).text).toContain("Runde 23");
   });
   it("lässt nie einen Platzhalter stehen und kommt ohne Türme zurecht", () => {
     const arten = new Set<TippArt>();
     const bauten: Bau[][] = [[], c.towers.map((x): Bau => [x.id]), [["T05"], ["T05"], ["T05"]]];
-    for (const u of [...c.enemies, ...c.guardians, ...c.bosses]) {
-      for (const tarn of [false, true]) for (const flug of [false, true]) for (const b of bauten) {
-        const x = besserTipp(c, bericht(b, [leak(u.id, { tarn, flug })]), alle);
+    for (const u of [...c.enemies, ...c.bosses]) {
+      for (const tarn of [false, true]) for (const b of bauten) {
+        const r = bericht(b, [leak(u.id, { tarn })]);
+        r.stats.schaden = { stich: 900 } as typeof r.stats.schaden;
+        const x = besserTipp(c, r, alle);
         arten.add(x.art);
         expect(x.text).not.toMatch(/[{}]|undefined|NaN/);
         expect(x.text.length).toBeLessThanOrEqual(190);
@@ -113,10 +117,10 @@ describe("Statistikkarte (erster Teil des Endbildschirms)", () => {
     expect(starTurm(hilfe, "p")!.typ).toBe("T28");
     expect(starTurm(bericht([]), "p")).toBeNull();
   });
-  it("zählt Wächter und Bosse als Zeppeline", () => {
+  it("zählt Luftschiffe und Bosse zusammen", () => {
     const r = bericht(drei);
-    r.stats.getoetet = { R01: 50, [c.guardians[0].id]: 3, B01: 1 };
-    expect(zeppeline(r)).toBe(4);
+    r.stats.getoetet = { rot: 50, moab: 3, bloonarius: 1 };
+    expect(luftschiffe(r)).toBe(4);
   });
   it("gibt jeder Person im Koop eine andere Auszeichnung", () => {
     const o = auszeichnungen(koop()), arten = [...o.values()].map((x) => x.art);

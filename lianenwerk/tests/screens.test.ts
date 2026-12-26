@@ -42,9 +42,9 @@ describe("Oberfläche", () => {
     expect(OPEN_FIELD).toBe("Vom Betreiber auszufüllen");
   });
 
-  it("Modus-Wahl: drei Modi mit Runden 40/60/80 und Bossen bis zur letzten Runde", () => {
+  it("Modus-Wahl: drei Modi mit Runden 40/60/80 und ohne Boss", () => {
     expect(c.modes.map((m) => m.id)).toEqual(["leicht", "mittel", "schwer"]);
     expect(c.modes.map((m) => m.runden)).toEqual([40, 60, 80]);
-    for (const m of c.modes) expect(m.bosse[m.bosse.length - 1]).toBe(m.runden);
+    for (const m of c.modes) expect(m.boss).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 // Koop-Snapshots (3.2): Delta-komprimiert, binär, mit Vorhersage.
 //
 // Server und Clients halten denselben „Spiegel“ des Spiels. Der Server vergleicht jeden Snapshot mit dem Spiegel
-// und schickt nur, was der Client nicht selbst vorhersagen kann: Rostlinge und Geschosse laufen mit Richtung und
+// und schickt nur, was der Client nicht selbst vorhersagen kann: Ballons und Geschosse laufen mit Richtung und
 // Tempo weiter, Abklingzeiten zählen herunter. Erst wenn die Vorhersage mehr als ein paar Hundertstel Zellen
 // danebenliegt, kommt eine Korrektur. Der Server wendet seine eigenen Bytes mit demselben Decoder auf seinen
 // Spiegel an; so sind Server- und Client-Spiegel gleich, solange die Nachrichten in Reihenfolge ankommen
@@ -39,7 +39,7 @@ export interface ProjM { id: number; kind: number; look: number; x: number; y: n
 export interface TowerM { id: number; aim: number; shot: number; cd: number; act: number; stun: number; focus: number; cd2: number; tt0: number }
 export interface ZoneM { id: number; kind: number; art: number; x: number; y: number; r: number; rest: number }
 
-/** Vorhergesagte Position eines Rostlings bzw. Geschosses zum Tick `t`. */
+/** Vorhergesagte Position eines Ballons bzw. Geschosses zum Tick `t`. */
 export function predict(m: { x: number; y: number; dir: number; spd: number; t0: number }, t: number, frozen = false): [number, number] {
   const k = frozen ? 0 : (m.spd * (t - m.t0)) / 60;
   return [m.x + Math.cos(m.dir) * k, m.y + Math.sin(m.dir) * k];
@@ -133,7 +133,7 @@ export class SnapDecoder {
       for (const v of p.u) m.pickups.set(v.id, v);
       m.saecke = new Map(p.s.map((v) => [v.tower, v.n]));
     }
-    // Rostlinge
+    // Ballons
     this.removals(r, m.en);
     for (let n = r.uv(); n > 0; n--) {
       const id = r.uv(), mask = r.uv();
@@ -376,7 +376,7 @@ export class SnapEncoder {
     if (sendMap || sendAlarm) { w.f32(s.mapT); w.f32(s.alarmT); }
     if (pick) w.str(JSON.stringify(pick));
 
-    // Rostlinge
+    // Ballons
     const alive = new Set<number>();
     const enRecs: number[] = [];
     this.tafel.vergleiche(s, enRecs, w);

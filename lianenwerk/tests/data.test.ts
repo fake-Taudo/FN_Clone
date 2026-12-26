@@ -50,11 +50,11 @@ describe("Datenvalidierung", () => {
     expect(validateData(d2).errors.join("\n")).toMatch(/Doppelte ID|steht an Stelle/);
 
     const d3 = clone(readAll());
-    d3.enemies.rostlinge[1].kinder = [{ id: "R99", anzahl: 1 }];
-    expect(validateData(d3).errors.join("\n")).toMatch(/R99/);
+    d3.enemies.ballons[1].kinder = [{ id: "gibtsnicht", anzahl: 1 }];
+    expect(validateData(d3).errors.join("\n")).toMatch(/gibtsnicht/);
 
     const d4 = clone(readAll());
-    d4.enemies.rostlinge[0].kinder = [{ id: "R02", anzahl: 1 }]; // R02 → R01 → R02
+    d4.enemies.ballons[0].kinder = [{ id: "blau", anzahl: 1 }]; // blau → rot → blau
     expect(validateData(d4).errors.join("\n")).toMatch(/Zyklus/);
 
     const d5 = clone(readAll());

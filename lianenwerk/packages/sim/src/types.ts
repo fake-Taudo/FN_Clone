@@ -378,7 +378,7 @@ export interface MapPathDef {
   id: string;
   punkte: Vec[];
   weichen?: { bei: number; ziele: string[] }[];
-  /** Weg mündet in einen anderen Weg; mit `portal` springen Rostlinge dorthin (Teleport). */
+  /** Weg mündet in einen anderen Weg; mit `portal` springen Ballons dorthin (Teleport). */
   muendetIn?: { weg: string; bei: number; portal?: boolean };
   abschnitte?: PathSectionDef[];
 }

@@ -12,7 +12,7 @@ export function kampf(g: Game): Game {
   g.lives = 1e6;
   if (g.phase === "bau") g.command({ c: "start", p: "p1" });
   g.spawnIdx = g.plan!.spawns.length;
-  const e = spawn(g, "R01", 28);
+  const e = spawn(g, "rot", 28);
   e.hp = e.hpMax = 1e9;
   e.baseSpeed = 0;
   return g;

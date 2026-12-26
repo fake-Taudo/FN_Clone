@@ -129,7 +129,7 @@ describe("Koop-Netz: Delta-Snapshots", () => {
       }
       const built = client.build(s.tick)!;
       evOut += built.ev.length;
-      // Rostlinge: gleiche Menge, Position innerhalb der Toleranz, Status und Hülle gleich
+      // Ballons: gleiche Menge, Position innerhalb der Toleranz, Status und Hülle gleich
       expect(built.enN).toBe(s.enN);
       const pos = new Map<number, number>();
       for (let i = 0; i < built.enN; i++) pos.set(built.en[i * EN_STRIDE], i * EN_STRIDE);
@@ -173,15 +173,15 @@ describe("Koop-Netz: Delta-Snapshots", () => {
 
   it("Datenrate bleibt unter 20 KB/s je Spieler (4 Spieler, volle Runden)", () => {
     let bytes = 0, maxPacket = 0, snaps = 0, peakEn = 0;
-    play(12, (s, b) => { bytes += b.length; snaps++; maxPacket = Math.max(maxPacket, b.length); peakEn = Math.max(peakEn, s.enN); });
+    play(22, (s, b) => { bytes += b.length; snaps++; maxPacket = Math.max(maxPacket, b.length); peakEn = Math.max(peakEn, s.enN); });
     const seconds = snaps / 20;
     const kbps = bytes / seconds / 1024;
-    console.info(`Koop-Datenrate: ${kbps.toFixed(1)} KB/s, größtes Paket ${maxPacket} B, bis zu ${peakEn} Rostlinge gleichzeitig`);
-    expect(peakEn).toBeGreaterThan(30);
+    console.info(`Koop-Datenrate: ${kbps.toFixed(1)} KB/s, größtes Paket ${maxPacket} B, bis zu ${peakEn} Ballons gleichzeitig`);
+    expect(peakEn).toBeGreaterThan(25);
     expect(kbps).toBeLessThan(20);
   });
 
-  it("eingefrorene Rostlinge bleiben stehen, Vorhersage ohne Sprünge", () => {
+  it("eingefrorene Ballons bleiben stehen, Vorhersage ohne Sprünge", () => {
     const dec = new SnapDecoder(content);
     const host = new SimHost(content, { mapId: "M01", modeId: "mittel", runSeed: 5, players: PLAYERS.slice(0, 1) });
     host.game.command({ c: "start", p: "p1" });

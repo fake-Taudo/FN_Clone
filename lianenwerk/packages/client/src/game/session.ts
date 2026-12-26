@@ -2160,7 +2160,7 @@ export class GameSession implements SceneState {
     const F = TP.frei, los = () => this.resume();
     this.userPaused = true;
     const karte = this.ov.menu(F.titel, F.text, [{ label: F.okay, cls: "primary", on: los }], "frei-card", los);
-    karte.prepend(h("div", { class: "frei-bild", attrs: { "aria-hidden": "true" }, html: ["R03", "R02", "R01"].map((id) => `<img src="${this.hud.enemyIcon(id)}" alt="">`).join("") }));
+    karte.prepend(h("div", { class: "frei-bild", attrs: { "aria-hidden": "true" }, html: ["gruen", "blau", "rot"].map((id) => `<img src="${this.hud.enemyIcon(id)}" alt="">`).join("") }));
   }
 
   resume(): void {

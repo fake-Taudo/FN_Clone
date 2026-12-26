@@ -178,7 +178,8 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "", bananen: int(gs.bananen, 0, 9999) ?? 0 };
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
-  out.gesehen.buch = ge ? int(ge.buch) ?? 0 : buchEintraege(out);
+  // Mehr gesehen als eingetragen geht nicht (das Werkbuch wurde mit den neuen Ballons geleert)
+  out.gesehen.buch = Math.min(buchEintraege(out), ge ? int(ge.buch) ?? 0 : Infinity);
   out.gesehen.frei = strList(ge?.frei, (s) => /^turm:T\d\d$/.test(s)).filter((k) => out.neu.includes(k));
   out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;

@@ -1,5 +1,5 @@
 // Zentrale Texte (17.3): data/texts.de.json mit stabilen Schlüsseln. Simulation, Server und Browser lesen
-// dieselbe Datei; Texte von Türmen, Rostlingen, Karten und Hindernissen stehen bei ihren Datensätzen.
+// dieselbe Datei; Texte von Türmen, Ballons, Karten und Hindernissen stehen bei ihren Datensätzen.
 import raw from "@data/texts.de.json";
 
 export type TextsFile = typeof raw;

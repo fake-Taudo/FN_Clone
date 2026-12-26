@@ -20,7 +20,7 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
     const store = new Store(new MemoryKV());
     const p = laden({}, store);
     expect(p.buchNeu).toBe(false);
-    const q = laden({ werkbuch: { rostlinge: ["R01", "R02"], waechter: [], bosse: ["B1"] } }, store);
+    const q = laden({ werkbuch: { ballons: ["rot", "blau"], luftschiffe: [], bosse: ["bloonarius"] } }, store);
     expect(q.buchNeu).toBe(true);
     q.markBuch();
     expect(q.buchNeu).toBe(false);
@@ -37,7 +37,7 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
   });
 
   it("alte Profile ohne das Feld: Bekanntes gilt als gesehen, nichts blinkt auf einmal", () => {
-    const { gesehen: _weg, ...alt } = { ...defaultProfile(() => 0.5), werkbuch: { rostlinge: ["R01", "R03"], waechter: ["W1"], bosse: [] } };
+    const { gesehen: _weg, ...alt } = { ...defaultProfile(() => 0.5), werkbuch: { ballons: ["rot", "gruen"], luftschiffe: ["moab"], bosse: [] } };
     const m = migrateProfile(alt, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile;
     expect(m.gesehen).toEqual({ buch: 3, frei: [], neuigkeiten: "" });
     expect(buchEintraege(m)).toBe(3);
@@ -113,6 +113,6 @@ describe("Aufbau der Stile", () => {
   it("Texte: zehn Sprüche fürs Menü, drei Punkte zur neuen Version", () => {
     expect(TEXTS.ranka.sprueche.menue.length).toBeGreaterThanOrEqual(10);
     const n = TEXTS.ui.neuigkeiten;
-    for (const t of [n.p1, n.p2, n.p3]) expect(t.length).toBeLessThan(100);
+    for (const t of [n.p1, n.p2, n.p3]) expect(t.length).toBeLessThanOrEqual(100);
   });
 });

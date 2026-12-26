@@ -1,5 +1,5 @@
 // Altstand-Kompatibilität (Teil 2 Kap. 10.4, Teil 3 Kap. 8.5): Ein auf dem Ausgangsstand erzeugter Spielstand lädt,
-// die alten Türme werden zu Bananen (Spielstand-Version 3) und die Partie läuft weiter; ein altes Profil behält Werkbuch-Entdeckungen und Siegel.
+// die alten Türme werden zu Bananen (Spielstand-Version 3) und die Partie läuft mit den neuen Ballons weiter; ein altes Profil behält Level und Siegel.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ describe("Altstand laden", () => {
     expect(wert).toBeGreaterThan(4000);
     const lade = () => restoreGame(content, structuredClone(f.save));
     const g = lade();
-    expect(JSON.parse(JSON.stringify(outcome(g)))).toEqual({ ...f.before, tuerme: 0, kerne: f.before.kerne + wert });
+    expect(JSON.parse(JSON.stringify(outcome(g)))).toEqual({ ...f.before, getoetet: {}, tuerme: 0, kerne: f.before.kerne + wert });
     // Mit neuen Türmen geht es weiter, zweimal gleich
     const weiter = () => {
       const h = lade();
@@ -33,17 +33,18 @@ describe("Altstand laden", () => {
     const a = weiter();
     expect(a.round).toBe(f.before.round + 3);
     expect(a.tuerme).toBe(4);
+    expect(Object.keys(a.getoetet).length).toBeGreaterThan(0);
+    for (const id of Object.keys(a.getoetet)) expect(content.units.has(id), id).toBe(true);
     expect(weiter()).toEqual(a);
   });
 
-  it("Profil vom Ausgangsstand behält Werkbuch-Entdeckungen, Siegel und Level", () => {
+  it("Profil vom Ausgangsstand behält Siegel und Level; die Ballonkunde fängt mit den neuen Ballons von vorn an", () => {
     const f = fx("profil-main.json");
     const r = migrateProfile(f.profil, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks());
     expect(r.hinweis).toBeUndefined();
     expect(r.profile.level).toBe(14);
-    expect(r.profile.werkbuch).toEqual(f.profil.werkbuch);
+    expect(r.profile.werkbuch).toEqual({ ballons: [], luftschiffe: [], bosse: [] });
+    expect(r.profile.gesehen.buch).toBe(0);
     expect(r.profile.siegel).toEqual(f.profil.siegel);
-    // Alle Entdeckungen zeigen auf vorhandene Einträge (IDs bleiben gleich)
-    for (const id of [...r.profile.werkbuch.rostlinge, ...r.profile.werkbuch.waechter, ...r.profile.werkbuch.bosse]) expect(content.units.has(id)).toBe(true);
   });
 });

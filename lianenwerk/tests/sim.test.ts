@@ -45,61 +45,42 @@ describe("Platzierung (5.5)", () => {
 describe("Schaden und Hüllen (6)", () => {
   it("Immunität: 0 Schaden und Hinweis", () => {
     const g = newGame();
-    const e = spawnAt(g, "R12");
-    expect(g.hit(e, 5, "stich", "p1", null)).toBe(0);
-    expect(e.hp).toBe(3);
+    const e = spawnAt(g, "blei", 10, ["fortified"]);
+    expect(e.hp).toBe(4);
+    for (const art of ["stich", "frost", "energie"] as const) expect(g.hit(e, 5, art, "p1", null), art).toBe(0);
+    expect(e.hp).toBe(4);
     expect(g.events.some((x) => x.k === "immun")).toBe(true);
-    expect(g.hit(e, 1, "energie", "p1", null)).toBe(1);
-    expect(e.hp).toBe(2);
-  });
-  it("Resistenz halbiert (mindestens 1)", () => {
-    const g = newGame();
-    const e = spawnAt(g, "R14");
-    g.hit(e, 1, "wucht", "p1", null);
-    expect(e.hp).toBe(2);
-    g.hit(e, 4, "explosion", "p1", null);
-    expect(e.hp).toBe(2);
+    expect(g.hit(e, 1, "explosion", "p1", null)).toBe(1);
+    expect(e.hp).toBe(3);
   });
   it("Überschuss schält mehrere Hüllen ab und zahlt jede Hülle", () => {
     const g = newGame();
-    const e = spawnAt(g, "R04"); // R04 -> R03 -> R02 -> R01
+    const e = spawnAt(g, "gelb"); // gelb -> gruen -> blau -> rot
     const before = g.players[0].kerne;
     g.hit(e, 3, "stich", "p1", null);
     expect(e.alive).toBe(true);
-    expect(e.def.id).toBe("R01");
+    expect(e.def.id).toBe("rot");
     expect(g.players[0].kerne - before).toBe(3);
   });
   it("mehrere Kinder teilen den Überschuss, Rest an das erste", () => {
     const g = newGame();
-    const e = spawnAt(g, "R07"); // -> 2 × R05
-    g.hit(e, 4, "stich", "p1", null); // 1 für Hülle, 3 Überschuss: 2 an Kind 1, 1 an Kind 2
-    const kids = g.enemies.filter((x) => x.alive);
-    expect(kids.length).toBe(2);
-    expect(kids.map((k) => k.def.id).sort()).toEqual(["R03", "R04"]);
-  });
-  it("Gedämpft: −1 pro Treffer, mindestens 1", () => {
-    const g = newGame();
-    const e = spawnAt(g, "R12", 10, ["gedaempft"]);
-    g.hit(e, 1, "wucht", "p1", null);
-    expect(e.hp).toBe(2);
-    g.hit(e, 2, "wucht", "p1", null);
-    expect(e.hp).toBe(1);
-    g.hit(e, 2, "wucht", "p1", null, { ignoreDamped: true }); // Hülle weg, 1 Überschuss an das erste Kind
-    expect(g.enemies.filter((x) => x.alive).map((x) => x.def.id).sort()).toEqual(["R04", "R05"]);
+    const e = spawnAt(g, "schwarz"); // -> 2 × pink
+    g.hit(e, 4, "stich", "p1", null); // 1 für die Hülle, 3 Überschuss: 2 an Kind 1, 1 an Kind 2
+    expect(g.enemies.filter((x) => x.alive).map((k) => k.def.id)).toEqual(["gruen", "gelb"]);
   });
   it("Markiert: +1 Schaden pro Treffer", () => {
     const g = newGame();
-    const e = spawnAt(g, "R12");
+    const e = spawnAt(g, "keramik");
     e.markT = 3;
     g.hit(e, 1, "wucht", "p1", null);
-    expect(e.hp).toBe(1);
+    expect(e.hp).toBe(8);
   });
   it("Durchbruch kostet die Rest-HP inklusive Kinder", () => {
     const g = newGame();
     g.command({ c: "start", p: "p1" });
     g.spawnIdx = 1e9;
     g.enemies.length = 0;
-    const e = spawnAt(g, "R04", g.map.paths[0].length - 0.01);
+    const e = spawnAt(g, "gelb", g.map.paths[0].length - 0.01);
     expect(e.totalHp).toBe(4);
     g.tick();
     expect(g.lives).toBe(150 - 4);

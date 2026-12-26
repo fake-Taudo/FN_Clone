@@ -39,12 +39,12 @@
 .wb-hint { color: var(--c-text-leise); font-size: var(--t-s); }
 .wb-sub { display: flex; align-items: center; gap: .35rem; margin: .8rem 0 .35rem; font-size: var(--t-m); color: var(--c-leaf-text); }
 .wb-sub .ic { width: 1.25rem; height: 1.25rem; }
-.wb-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .25rem .8rem; }
+.wb-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem 1rem; }
 .wb-stat { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .35rem; padding: .15rem 0; border-bottom: 1px solid var(--viz-grid); }
 .wb-stat .ic { width: 1.2rem; height: 1.2rem; }
-.wb-stat > span:nth-child(2) { color: var(--c-text-leise); }
+.wb-stat > span:nth-child(2) { color: var(--c-text-leise); white-space: nowrap; }
 .wb-stat b { text-align: right; }
-.wb-stat.bad b { color: var(--c-teuer); }
+.wb-stat.bad b { color: #FFEDB8; }
 .wb-stat.wide { grid-column: 1 / -1; }
 .wb-reife { display: flex; align-items: center; gap: .4rem; }
 .wb-reife span { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border: 2px solid var(--c-outline); border-radius: 50%; background: #CDEFA8; }

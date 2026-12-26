@@ -25,13 +25,13 @@ describe("Turmseite im Werkbuch", () => {
       }
     }
   });
-  it("Grundwerte nennen Preis, Reichweite oder Aura, Platz und bei Angreifern Flieger und Getarnte", () => {
+  it("Grundwerte nennen Preis, Reichweite oder Aura, Platz und bei Angreifern Camo-Ballons", () => {
     const W = TEXTS.ui.werkbuch;
     for (const t of c.towers) {
       const namen = turmWerte(c, t, mittel, { A: 0, B: 0, C: 0 }).map((r) => r[1]);
       expect(namen[0]).toBe(W.preisMittel);
       expect(namen).toContain(W.platz);
-      expect(namen.some((n) => n === W.flieger) === namen.some((n) => n === W.getarnte)).toBe(true);
+      if (t.angriff.trifft.length > 0 && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner") expect(namen, t.id).toContain(W.getarnte);
       expect(new Set(namen).size, `${t.id}: doppelte Zeile ${namen}`).toBe(namen.length);
     }
   });

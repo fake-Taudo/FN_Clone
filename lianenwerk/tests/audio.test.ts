@@ -240,7 +240,7 @@ describe("Mischregeln", () => {
     expect(bau.rhythmus).toBeCloseTo(0.5); expect(bau.melodie).toBeCloseTo(0.5); expect(bau.bass).toBe(1);
     for (let i = 0; i <= 10; i++) expect(Object.values(layerLevels(i / 10, "kampf")).filter((g) => g > 0.5).length).toBeLessThanOrEqual(5);
   });
-  it("Intensität aus Rundenfortschritt und lebenden Rostlingen, Boss mindestens 0,85, weich nachgeführt", () => {
+  it("Intensität aus Rundenfortschritt und lebenden Ballons, Boss mindestens 0,85, weich nachgeführt", () => {
     const base = { round: 5, rounds: 40, alive: 0, phase: "bau", boss: false };
     const a = intensityTarget(base);
     const b = intensityTarget({ ...base, phase: "kampf", alive: 12 });
@@ -296,13 +296,13 @@ describe("Effektkatalog", () => {
     const need = [
       "ui_klick", "ui_hover", "ui_bestaetigen", "ui_abbrechen", "ui_fehler", "ui_kauf", "ui_verkauf", "ui_auf", "ui_zu", "ui_tab", "ui_levelup", "ui_freischaltung",
       "turm_setzen", "turm_upgrade", "turm_verkauf",
-      "platzen_1", "platzen_2", "platzen_3", "knattern", "letzte_schicht", "abprallen", "landung", "durchbruch", "tarn", "schirm_auf", "flicken", "sprung", "koeder", "flieger_wind",
-      "zeppelin_horn", "zeppelin_tod", "luftschiff_intro", "luftschiff_phase", "luftschiff_tod",
+      "platzen_1", "platzen_2", "platzen_3", "knattern", "letzte_schicht", "abprallen", "landung", "durchbruch", "tarn", "nachwachsen",
+      "luftschiff_horn", "luftschiff_tod", "boss_auftritt", "boss_totenkopf", "boss_tod",
       "portal", "leuchtturm", "kran", "lava_blubb", "dampf_zisch",
       "runde_start", "runde_ende", "countdown",
     ];
     for (const id of need) expect(SFX[id], id).toBeDefined();
-    for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran", "zeppelin"]) expect(LOOPS[id], id).toBeDefined();
+    for (const id of ["regen", "wind", "lava", "wasser", "dampf", "laterne", "sturm", "gezeiten", "magnetkran", "luftschiff"]) expect(LOOPS[id], id).toBeDefined();
     expect(TOWER_IDS).toEqual(c.towers.map((t) => t.id));
     expect(HELD_IDS).toEqual(c.helden.map((t) => t.id));
     for (const t of [...c.towers, ...c.helden]) for (const k of [`turm_${t.id}`, `faehigkeit_${t.id}`, `faehigkeit_ende_${t.id}`]) expect(SFX[k], k).toBeDefined();
@@ -311,8 +311,8 @@ describe("Effektkatalog", () => {
     for (const t of c.towers) for (const p of ["A", "B", "C"] as const) t.pfade[p].forEach((u, i) => { const r = upgradeSound(u.sound); expect(r?.stage, u.id).toBe(i + 1); n++; });
     expect(n).toBe(405);
     // wichtige Klänge haben Vorrang
-    for (const id of ["luftschiff_intro", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
-    expect(SFX.luftschiff_intro.duck && SFX.ui_levelup.duck).toBe(true);
+    for (const id of ["boss_auftritt", "ui_levelup", "durchbruch"]) expect(SFX[id].prio).toBe(PRIO.top);
+    expect(SFX.boss_auftritt.duck && SFX.ui_levelup.duck).toBe(true);
   });
   it("jeder im Code genannte Klang existiert", () => {
     const SRC = join(__dirname, "../packages/client/src");
@@ -341,7 +341,7 @@ describe("Effektkatalog", () => {
     // Ziele: häufige Klänge leiser als seltene, wichtige
     expect(sfxPeakTarget("platzen_1", SFX.platzen_1.prio)).toBeLessThan(sfxPeakTarget("turm_T01", SFX.turm_T01.prio));
     expect(sfxPeakTarget("knattern", SFX.knattern.prio)).toBeLessThan(sfxPeakTarget("platzen_1", SFX.platzen_1.prio));
-    expect(sfxPeakTarget("turm_T01", SFX.turm_T01.prio)).toBeLessThan(sfxPeakTarget("luftschiff_intro", SFX.luftschiff_intro.prio));
+    expect(sfxPeakTarget("turm_T01", SFX.turm_T01.prio)).toBeLessThan(sfxPeakTarget("boss_auftritt", SFX.boss_auftritt.prio));
     expect(trimFor(-10, -16.3)).toBe(6.5);
     expect(trimFor(-10, -200)).toBe(TRIM_LIMIT_DB.max);
     expect(trimFor(-10, Number.NaN)).toBe(0);
@@ -374,7 +374,7 @@ describe("Audio-Engine", () => {
     expect(ok).toBe(6);
     for (const id of Object.keys(SFX)) e.play(id, { x: 10, width: 32, param: 2 });
     expect(e.voices).toBeLessThanOrEqual(MAX_VOICES);
-    expect(e.play("luftschiff_intro")).toBe(true);
+    expect(e.play("boss_auftritt")).toBe(true);
     expect(e.play("ui_levelup")).toBe(true);
     expect(e.stats.dropped).toBeGreaterThan(0);
   });
@@ -481,11 +481,11 @@ describe("Ton einer Partie", () => {
     const boss = c.bosses[0].id;
     const evs: GameEvent[] = [
       { k: "pop", id: 1, unit, next: null, x: 3, y: 3, kerne: 1, owner: "p1" }, { k: "kill", id: 1, unit, x: 3, y: 3 }, { k: "leak", id: 2, unit, leben: 1 },
-      { k: "immun", id: 3, x: 1, y: 1, art: "frost" }, { k: "shield", id: 3, x: 1, y: 1 }, { k: "heal", id: 3, x: 1, y: 1 }, { k: "freeze", id: 3, x: 1, y: 1 },
-      { k: "shatter", id: 3, x: 1, y: 1, tower: 7 }, { k: "rust", id: 3, x: 1, y: 1 }, { k: "push", id: 3, x: 1, y: 1, weite: 1 }, { k: "jump", id: 3, x: 1, y: 1 },
-      { k: "deflect", id: 3, x: 1, y: 1 }, { k: "immunWechsel", id: 3, x: 1, y: 1, art: "hitze" }, { k: "kokon", id: 3, x: 1, y: 1 }, { k: "drop", id: 3, unit, x: 1, y: 1, n: 2 },
+      { k: "immun", id: 3, x: 1, y: 1, art: "frost" }, { k: "schildBruch", id: 9, unit: boss, x: 1, y: 1 }, { k: "bossPuls", id: 9, unit: boss, x: 1, y: 1, r: 3 }, { k: "affengeld", n: 5 }, { k: "heal", id: 3, x: 1, y: 1 }, { k: "freeze", id: 3, x: 1, y: 1 },
+      { k: "shatter", id: 3, x: 1, y: 1, tower: 7 }, { k: "rust", id: 3, x: 1, y: 1 }, { k: "push", id: 3, x: 1, y: 1, weite: 1 },
+      { k: "drop", id: 3, unit, x: 1, y: 1, n: 2 },
       { k: "phase", id: 9, unit: boss, phase: 2, name: "Zorn", x: 1, y: 1 }, { k: "bossIn", id: 9, unit: boss }, { k: "bossDown", id: 9, unit: boss, x: 1, y: 1 },
-      { k: "kernschmelze", x: 1, y: 1, r: 2 }, { k: "stun", tower: 7, dauer: 1, cause: "x", from: 3 }, { k: "stunBlocked", tower: 7 }, { k: "shot", tower: 7, angle: 0 },
+      { k: "stun", tower: 7, dauer: 1, cause: "x", from: 3 }, { k: "stunBlocked", tower: 7 }, { k: "shot", tower: 7, angle: 0 },
       { k: "arcs", tower: 7, art: "energie", pts: [] }, { k: "pulse", tower: 7, r: 1, art: "frost", x: 2, y: 2 }, { k: "boom", x: 2, y: 2, r: 1.5, art: "explosion" },
       { k: "blast", tower: 7, x: 2, y: 2, r: 3, art: "explosion" }, { k: "kreisel", tower: 7, n: 3, r: 2, dauer: 4 }, { k: "zoneGone", x: 1, y: 1 },
       { k: "place", tower: 8, typ: "T01", x: 1, y: 1, owner: "p1" }, { k: "upgrade", tower: 7, path: "B", stufe: 5 }, { k: "sell", tower: 7, typ: "T05", x: 5, y: 5, kerne: 50, owner: "p1" },
@@ -592,12 +592,12 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
   });
 
   it("Abprallen klingt nach Material, höchstens einmal je 120 ms und Turm", () => {
-    // jedes Material der Daten hat einen Abprall-Klang, die sechs Arten sind verschieden
+    // jedes Material der Daten hat einen Abprall-Klang, die fünf Arten sind verschieden
     for (const e of c.enemies) if (e.klang?.material) expect(MATERIAL_KLANG[e.klang.material], e.id).toBeDefined();
-    expect(new Set(ABPRALL_ARTEN).size).toBe(6);
+    expect(new Set(ABPRALL_ARTEN).size).toBe(5);
     expect(abprallParam(undefined)).toBe(ABPRALL_ARTEN.indexOf("gummi"));
     expect(abprallParam(undefined, "boss")).toBe(ABPRALL_ARTEN.indexOf("stahl"));
-    expect(abprallParam("polster")).toBe(ABPRALL_ARTEN.indexOf("polster"));
+    expect(abprallParam("keramik")).toBe(ABPRALL_ARTEN.indexOf("kachel"));
     const f = new FakeContext();
     audio.attach(asCtx(f), () => 0.3);
     audio.resetLimits();
@@ -607,18 +607,18 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
     const tower = (id: number, x: number) => ({ id, typ: "T01", x, y: 5, owner: "p1", support: false, range: 3, aura: 0 }) as never;
     const towers = new Map([[1, tower(1, 5)], [2, tower(2, 20)]]);
     const spy = vi.spyOn(SFX.abprallen, "fn");
-    // das Zustandsbild verrät Typ und Material: R13 Polster
+    // das Zustandsbild verrät Typ und Material: Blei klingt nach Stahl
     const snap = (rows: number[][], boss: unknown = null) => {
       const en = new Float32Array(rows.length * EN_STRIDE);
       rows.forEach((r, i) => r.forEach((v, j) => (en[i * EN_STRIDE + j] = v)));
       return { tw: new Float32Array(0), twN: 0, en, enN: rows.length, bmN: 0, dr: new Float32Array(0), drN: 0,
         hud: { phase: "kampf", boss, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: rows.length } } as never;
     };
-    ga.frame(snap([[11, c.unitIndex.get("R13")!, 5.5, 5, 0, 0, 1]]), towers, 0.016);
+    ga.frame(snap([[11, c.unitIndex.get("blei")!, 5.5, 5, 0, 0, 1]]), towers, 0.016);
     const hit = (id: number, x: number) => ga.event({ k: "immun", id, x, y: 5, art: "stich" }, towers, towers);
     hit(11, 5.5);
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy.mock.calls[0][3].param).toBe(ABPRALL_ARTEN.indexOf("polster"));
+    expect(spy.mock.calls[0][3].param).toBe(ABPRALL_ARTEN.indexOf("stahl"));
     f.currentTime += ABPRALL_TURM_SEC * 0.5;
     hit(11, 5.5);
     expect(spy).toHaveBeenCalledTimes(1); // derselbe Turm: gedrosselt
@@ -675,7 +675,7 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
     ga.dispose();
   });
 
-  it("Ereignisse: Platzer nach Güteklasse, letzte Schicht, Landung, Sonderklänge, Zeppelin-Brummen und Windpfeifen", () => {
+  it("Ereignisse: Platzer nach Güteklasse, letzte Schicht, Landung, Sonderklänge und Brummen der Luftschiffe", () => {
     const f = new FakeContext();
     audio.attach(asCtx(f), () => 0.3);
     f.currentTime = 1;
@@ -695,47 +695,40 @@ describe("Klang der Ballons (Ballon-Umbau, Kapitel 6)", () => {
       ga.event({ k: "pop", id: 40, unit: e.id, next: null, x: 3, y: 3, kerne: 1, owner: "p1" }, none, none);
     }
     const params = pops.flatMap((sp) => sp.mock.calls.map((a) => a[3].param)).sort((a, b) => a - b);
-    expect(params).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(params).toEqual([1, 2, 3, 4, 5, 6, 6, 6]); // Schwarz, Weiß und Lila liegen gleich tief in der Kette
     // die Variante wechselt mit jeder Schicht einer Kaskade
     expect(pops.filter((sp) => sp.mock.calls.length > 0).length).toBe(3);
     for (const sp of pops) sp.mockRestore();
-    const unit = c.enemies[3].id, guard = c.guardians[0].id, boss = c.bosses[0].id;
+    const unit = c.enemies[3].id, guard = "moab", boss = c.bosses[0].id;
     heard({ k: "kill", id: 1, unit, x: 3, y: 3 }, "letzte_schicht");
     heard({ k: "leak", id: 2, unit, leben: 1 }, "landung");
-    heard({ k: "shield", id: 3, x: 1, y: 1 }, "schirm_auf");
-    heard({ k: "heal", id: 3, x: 1, y: 1 }, "flicken");
-    heard({ k: "jump", id: 3, x: 1, y: 1 }, "sprung");
-    heard({ k: "deflect", id: 3, x: 1, y: 1 }, "koeder");
-    heard({ k: "bossIn", id: 8, unit: guard }, "zeppelin_horn");
-    heard({ k: "bossDown", id: 8, unit: guard, x: 1, y: 1 }, "zeppelin_tod");
-    heard({ k: "bossIn", id: 9, unit: boss }, "luftschiff_intro");
-    heard({ k: "phase", id: 9, unit: boss, phase: 1, name: "Zorn", x: 1, y: 1 }, "luftschiff_phase");
-    heard({ k: "bossDown", id: 9, unit: boss, x: 1, y: 1 }, "luftschiff_tod");
+    heard({ k: "schildBruch", id: 9, unit: boss, x: 1, y: 1 }, "zersplittern");
+    heard({ k: "heal", id: 3, x: 1, y: 1 }, "nachwachsen");
+    heard({ k: "affengeld", n: 5 }, "banane_gold");
+    heard({ k: "bossIn", id: 8, unit: guard }, "luftschiff_horn");
+    heard({ k: "bossDown", id: 8, unit: guard, x: 1, y: 1 }, "luftschiff_tod");
+    heard({ k: "bossIn", id: 9, unit: boss }, "boss_auftritt");
+    heard({ k: "phase", id: 9, unit: boss, phase: 1, name: "Zorn", x: 1, y: 1 }, "boss_totenkopf");
+    heard({ k: "bossDown", id: 9, unit: boss, x: 1, y: 1 }, "boss_tod");
     // Landung: „Flupp“ plus der vorhandene Herzbaum-Schmerz (leicht versetzt)
     audio.resetLimits();
     const pain = vi.spyOn(SFX.durchbruch, "fn");
     ga.event({ k: "leak", id: 2, unit, leben: 1 }, none, none);
     expect(pain).toHaveBeenCalled();
     pain.mockRestore();
-    // Zustandsbilder: ein Flieger taucht auf (einmal Windpfeifen), ein Zeppelin brummt, solange er fliegt
+    // Zustandsbilder: ein Luftschiff brummt, solange es fliegt
     const snap = (rows: number[][], boss: unknown = null) => {
       const en = new Float32Array(rows.length * EN_STRIDE);
       rows.forEach((r, i) => r.forEach((v, j) => (en[i * EN_STRIDE + j] = v)));
       return { tw: new Float32Array(0), twN: 0, en, enN: rows.length, bmN: 0, dr: new Float32Array(0), drN: 0,
         hud: { phase: "kampf", boss, autoStart: false, autoStartT: 0, round: 5, rounds: 40, enemies: rows.length } } as never;
     };
-    const wind = vi.spyOn(SFX.flieger_wind, "fn");
-    const flyer = [21, c.unitIndex.get("R17")!, 4, 4, 0, EF.flying, 1];
-    ga.frame(snap([flyer]), none, 0.016);
-    ga.frame(snap([flyer]), none, 0.016);
-    expect(wind).toHaveBeenCalledTimes(1);
-    wind.mockRestore();
     const priv = ga as never as { loops: Map<string, unknown>; levels: Map<string, number> };
-    ga.frame(snap([[22, c.unitIndex.get(guard)!, 4, 4, 0, EF.flying, 1]], { id: 22, unit: guard, kind: "waechter" }), none, 0.016);
-    expect(priv.loops.has("zeppelin")).toBe(true);
-    expect(priv.levels.get("zeppelin")).toBeGreaterThan(0);
+    ga.frame(snap([[22, c.unitIndex.get(guard)!, 4, 4, 0, EF.flying, 1]], { id: 22, unit: guard, kind: "luftschiff" }), none, 0.016);
+    expect(priv.loops.has("luftschiff")).toBe(true);
+    expect(priv.levels.get("luftschiff")).toBeGreaterThan(0);
     ga.frame(snap([]), none, 0.016);
-    expect(priv.levels.get("zeppelin")).toBe(0);
+    expect(priv.levels.get("luftschiff")).toBe(0);
     ga.dispose();
   });
 });

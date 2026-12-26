@@ -286,7 +286,7 @@ export function ring(g: Game, t: Tower, n: number, kind: number = PK.gerade, wei
   t.lastShot = g.tickCount;
 }
 
-/** Erdbeben: trifft alle Rostlinge auf der Karte (Bodenziele). */
+/** Erdbeben: trifft alle Ballons auf der Karte (Bodenziele). */
 
 /** Legt eine Zone mit den Zonenwerten des Turms an einen Punkt. */
 export function layZone(g: Game, t: Tower, x: number, y: number): void {
@@ -321,7 +321,7 @@ function fireHitscan(g: Game, t: Tower): boolean {
       for (const e of g.queryCircle(first.x, first.y, s.flaeche, [])) if (areaHits(s, e, s.trifftLuft) && e.id !== first.id) { strike(g, e, dmg, s.art, src, { area: true }); hitIds.push(e.id); }
     }
     strike(g, first, dmg, s.art, src, { cap: capped });
-    // Durchschuss: weitere Rostlinge auf der Linie hinter dem Ziel
+    // Durchschuss: weitere Ballons auf der Linie hinter dem Ziel
     const pierce = Math.round(s.durchschlag + t.buffPierce);
     if (pierce > 1) {
       const ang = Math.atan2(first.y - t.y, first.x - t.x);
@@ -497,7 +497,7 @@ function stepBeam(g: Game, t: Tower, dt: number, rate: number): void {
     if (!e) continue;
     const hitIds = [e.id];
     if (s.linie > 1) {
-      // trifft weitere Rostlinge auf der Linie bis zur Reichweite
+      // trifft weitere Ballons auf der Linie bis zur Reichweite
       const ang = Math.atan2(e.y - t.y, e.x - t.x);
       const ex = t.x + Math.cos(ang) * t.range, ey = t.y + Math.sin(ang) * t.range;
       const line = g.queryCircle((t.x + ex) / 2, (t.y + ey) / 2, t.range / 2 + 0.5, []).filter((o) => o !== e && (o.flying ? s.trifftLuft : s.trifftBoden) && segDist(o.x, o.y, t.x, t.y, ex, ey) < 0.3 + o.def.radius);

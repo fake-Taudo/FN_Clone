@@ -342,7 +342,7 @@ async function lastLauf(): Promise<{ gesamt: number[]; rechnen: number[] }> {
     for (let i = 0; i < 600; i++) { versand = 0; const ms = await schritt(); gesamt.push(ms); rechnen.push(ms - versand); }
     expect(games.every((g) => g.phase === "kampf" || g.phase === "bau")).toBe(true);
     expect(games.reduce((n, g) => n + g.towers.length, 0)).toBeGreaterThanOrEqual(50 * 6);
-    // Gemessen wurde im Kampf: Rostlinge laufen, Türme schießen
+    // Gemessen wurde im Kampf: Ballons laufen, Türme schießen
     expect(games.every((g) => g.round >= 1 && g.stats.huellen > 0)).toBe(true);
     // Alle Bots sind im Takt geblieben: ihre Spiegel gleichen dem des Servers Byte für Byte
     expect(t.srv.lobby.stats().players).toBe(200);

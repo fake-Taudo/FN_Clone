@@ -223,7 +223,7 @@ function kranzView(t: Tower): { kranz?: [number, number] } {
   return k ? { kranz: [Number(k.anzahl ?? 6), Number(k.radius ?? t.range * 0.55)] } : {};
 }
 
-/** Wirkradius auf andere Türme bzw. Rostlinge (Unterstützer, Turm-Buffs wie Zentralserver). */
+/** Wirkradius auf andere Türme bzw. Ballons (Unterstützer, Turm-Buffs wie Zentralserver). */
 function auraOf(t: Tower): number {
   const s = t.s;
   if (s.buff && Object.keys(s.buff).length) { const r = Number(s.buff.radius ?? (s.auraRadius || t.range)); return r >= 900 ? 0 : r; }

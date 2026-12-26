@@ -1,6 +1,6 @@
 // Bot-Strategien für den Balance-Simulator (8.6).
 //  A „Allrounder“: Kosten-Nutzen-Heuristik über alle freigeschalteten Türme, Standort nach Wegabdeckung,
-//                  reagiert auf Tarnung, Flieger und Immunitäten der nächsten Runden, nutzt Fähigkeiten.
+//                  reagiert auf Camo, Luftschiffe und Immunitäten der nächsten Runden, nutzt Fähigkeiten.
 //  B „Spezialist“: wie A, aber pro Lauf nur 3–4 Turmtypen; Radar (oder Erkennung per Upgrade) bei Bedarf.
 //  C „Schwach“:    zufällige Türme an zufälligen Plätzen am Weg, Upgrades ohne Plan bis höchstens Stufe 3,
 //                  hält Kerne zurück, ignoriert die Vorschau, nutzt keine Fähigkeiten.
@@ -8,7 +8,8 @@
 // Darf ein Bot Plantagen bauen (T28 in der Turmliste), legt A bis zu 2 an, wenn sie sich rechnen. Ohne T28 ändert sich nichts.
 import type { Game } from "../../packages/sim/src/game";
 import type { Tower } from "../../packages/sim/src/entities";
-import { canUpgradePath, towerPrice, upgradePrice } from "../../packages/sim/src/balance";
+import { canUpgradePath, staerkeVon, tempoStaerke, towerPrice, upgradePrice } from "../../packages/sim/src/balance";
+import { bossWerte } from "../../packages/sim/src/bosse";
 import { computeStats, type TowerStats } from "../../packages/sim/src/towerStats";
 import { Rng, hashSeed } from "../../packages/sim/src/rng";
 import { FOOTPRINT } from "../../packages/sim/src/map";
@@ -28,13 +29,17 @@ interface Action { kind: "place" | "upgrade"; def: TowerDef; x: number; y: numbe
 
 /** Was die nächsten Runden bringen (aus der Rundenvorschau). */
 interface Needs {
-  camo: boolean; air: boolean; immun: Map<DamageType, number>; boss: boolean; bossImmun: Set<DamageType>;
-  /** Nächster Boss oder Wächter in Sicht (ID), sonst null; ist er getarnt? */
-  bossId: string | null; bossCamo: boolean;
+  camo: boolean; immun: Map<DamageType, number>;
+  /** Ballonarten, an denen etwas abprallt, je einmal (Blei, Schwarz, Lila …). */
+  prallt: DamageType[][];
+  /** Nächster großer Gegner in Sicht: Boss oder das zäheste Luftschiff der Runde. */
+  boss: Grosser | null;
   /** In wie vielen Runden er kommt (0 = diese Runde). */
   bossAhead: number;
 }
-interface Totals { power: number; detect: number; air: number; s: number; z: number }
+/** Was ein Boss oder Luftschiff aushält: Leben samt Kindern, Tempo und was an ihm abprallt. */
+interface Grosser { id: string; hp: number; tempo: number; camo: boolean; immun: DamageType[] }
+interface Totals { power: number; detect: number; s: number; z: number }
 interface BossEntry { art: DamageType; z: number; len: number; detect: boolean; tid?: number }
 /** Bereitschaft, ab der ein Boss als sicher gilt. */
 const BOSS_SAFE = 1.3;
@@ -62,7 +67,7 @@ export abstract class Bot {
   /** Gewicht für Einzelziel-Schaden (0 = nur Strom, 1 = nur zähe Ziele); je Zug aus Team und Vorschau. */
   protected wz = 0.4;
   /** Boss in Sicht: Beiträge des Teams und Bereitschaft zu Zugbeginn (für den Grenznutzen eines Kaufs). */
-  protected bossBase: { id: string; entries: BossEntry[]; ready: number } | null = null;
+  protected bossBase: { ziel: Grosser; entries: BossEntry[]; ready: number } | null = null;
   /** Beim Bewerten eines Upgrades: der bisherige Beitrag dieses Turms (wird ersetzt statt addiert). */
   protected bossSkip: BossEntry | null = null;
 
@@ -208,58 +213,63 @@ export abstract class Bot {
   }
 
   protected needs(ahead = 2): Needs {
-    const n: Needs = { camo: false, air: false, immun: new Map(), boss: false, bossImmun: new Set(), bossId: null, bossCamo: false, bossAhead: 99 };
+    const n: Needs = { camo: false, immun: new Map(), prallt: [], boss: null, bossAhead: 99 }, arten = new Set<string>();
     for (let r = this.g.round; r <= this.g.round + ahead; r++) {
       const p = this.preview(r);
       if (!p) continue;
-      if (p.getarnt) n.camo = true;
-      if (p.flieger) n.air = true;
-      if (p.boss || p.waechter) {
-        n.boss = true;
-        const id = p.boss || p.waechter;
-        if (!n.bossId) {
-          n.bossId = id;
-          n.bossAhead = r - this.g.round;
-          n.bossCamo = !!this.g.c.units.get(id!)?.abilities.some((a) => a.typ === "getarnt" || a.typ === "tarnAura");
-          if (n.bossCamo) n.camo = true;
-        }
-        const d = (this.g.c.bosses.find((x) => x.id === id) || this.g.c.guardians.find((x) => x.id === id)) as { phasen?: { immun?: DamageType[] }[]; immun?: DamageType[] } | undefined;
-        for (const a of d?.immun || []) n.bossImmun.add(a);
-        for (const ph of d?.phasen || []) for (const a of ph.immun || []) n.bossImmun.add(a);
-      }
+      if (p.modifikatoren.includes("camo")) n.camo = true;
+      if (!n.boss && (p.boss || p.luftschiff)) { n.boss = this.grosser(p, r); n.bossAhead = r - this.g.round; }
       for (const a of p.immun) n.immun.set(a, (n.immun.get(a) || 0) + 1);
+      for (const t of p.typen) { const im = this.g.c.units.get(t.id)!.immun; if (im.length && !arten.has(t.id)) { arten.add(t.id); n.prallt.push(im); } }
     }
-    for (const e of this.g.enemies) { if (!e.alive) continue; if (e.camo) n.camo = true; if (e.def.fliegend) n.air = true; }
+    for (const e of this.g.enemies) if (e.alive && e.camo) n.camo = true;
     return n;
   }
 
+  /** Der zäheste Gegner einer Runde. Mehrere Luftschiffe kommen nacheinander, deshalb zählt ihre Anzahl nur zum Teil. */
+  private grosser(p: RoundPreview, r: number): Grosser | null {
+    const c = this.g.c, m = this.g.mode;
+    if (p.boss) {
+      const b = c.boss.get(p.boss.id)!, u = c.units.get(b.id)!, w = bossWerte(b, p.boss.stufe, !!m.boss?.elite, 1);
+      return { id: b.id, hp: w.huelle + w.schild + w.schwanz, tempo: (m.boss?.elite ? b.tempoElite : b.tempo)[p.boss.stufe - 1], camo: u.camo, immun: u.immun };
+    }
+    let best: Grosser | null = null;
+    for (const t of p.typen) {
+      const u = c.units.get(t.id)!;
+      if (u.kind !== "luftschiff") continue;
+      const hp = staerkeVon(c, u.id, t.mods, r, m.luftschiffFaktor ?? 1) * Math.sqrt(t.anzahl);
+      if (!best || hp > best.hp) best = { id: u.id, hp, tempo: u.tempo * tempoStaerke(r), camo: u.camo || t.mods.includes("camo"), immun: u.immun };
+    }
+    return best;
+  }
+
+  /** So viel der Kampfkraft soll Camo sehen; ab Runde 42 kommen Regenbogen-, ab Runde 60 Keramik-Ballons mit Camo in Massen. */
+  protected get camoAnteil(): number { return this.g.round < 38 ? 0.35 : this.g.round < 60 ? 0.5 : 0.65; }
   protected detects(t: Tower): boolean { return t.stats.erkennung || t.buffDetect; }
 
   protected bid(def: TowerDef, combo: string, x: number, y: number, s: TowerStats, needs: Needs, totals: Totals): number {
     const len = this.lenInRange(x, y, Math.min(s.reichweite, 40));
     let v = (1 - this.wz) * powerAt(def.id, combo, s, len, 0) + this.wz * powerAt(def.id, combo, s, len, 1);
     if (v > 0) {
-      if (needs.air && !s.trifftLuft) v *= 0.7;
-      if (needs.air && s.trifftLuft && totals.air < 0.6 * totals.power) v *= 1.4;
       const im = needs.immun.get(s.art) || 0;
       if (im) v *= Math.max(0.45, 1 - 0.18 * im);
       else if (needs.immun.size) v *= 1.1;
     }
-    // Boss oder Wächter in Sicht und das Team noch nicht bereit: Grenznutzen für die Bereitschaft
+    // Boss oder Luftschiff in Sicht und das Team noch nicht bereit: Grenznutzen für die Bereitschaft
     const bb = this.bossBase;
     if (bb && bb.ready < BOSS_SAFE) {
       const e = this.bossEntry(def, combo, s, x, y);
       if (e) {
         const list = bb.entries.filter((q) => q !== this.bossSkip);
-        const r = this.bossReadiness(bb.id, [...list, e]);
-        const base = this.bossSkip ? this.bossReadiness(bb.id, list) : bb.ready;
+        const r = this.bossReadiness(bb.ziel, [...list, e]);
+        const base = this.bossSkip ? this.bossReadiness(bb.ziel, list) : bb.ready;
         const gain = Math.max(0, Math.min(BOSS_SAFE, r) - Math.min(BOSS_SAFE, base));
         v += 2.5 * gain * Math.max(totals.power, 20);
       }
     }
     if (needs.camo && s.erkennung) {
       // Erkennung zählt bis zur Lücke im Team, höchstens mit der eigenen Kraft des Turms
-      const gap = 0.35 * Math.max(totals.power, 12) - totals.detect;
+      const gap = this.camoAnteil * Math.max(totals.power, 12) - totals.detect;
       if (gap > 0) v += 1.5 * Math.min(gap, Math.max(v, 2));
     }
     return v;
@@ -289,7 +299,7 @@ export abstract class Bot {
   }
 
   protected totals(): Totals {
-    let power = 0, detect = 0, air = 0, s = 0, z = 0;
+    let power = 0, detect = 0, s = 0, z = 0;
     for (const t of this.g.towers) {
       if (t.owner !== this.pid) continue;
       const p = this.effPower(t);
@@ -297,9 +307,8 @@ export abstract class Bot {
       s += this.effPower(t, 0);
       z += this.effPower(t, 1);
       if (this.detects(t)) detect += p;
-      if (t.stats.trifftLuft) air += p;
     }
-    return { power, detect, air, s, z };
+    return { power, detect, s, z };
   }
 
   /** Ein Beitrag zum Boss-Schaden: Schadensart, Einzelziel-Schaden/s, Weg in Reichweite, Erkennung. */
@@ -321,40 +330,28 @@ export abstract class Bot {
   }
 
   /**
-   * Wie gut ist das Team auf einen Boss oder Wächter vorbereitet? Schätzt, welchen Anteil seines Wegs er für jede
-   * Phase braucht (Hüllen-HP der Phase / Schaden der dort wirksamen Türme über den ganzen Weg); Bereitschaft
-   * = 1 / Summe dieser Anteile. Getarnte zählen nur Erkenner. 1 heißt: fällt knapp vor dem Herzbaum.
+   * Wie gut ist das Team auf einen Boss oder ein Luftschiff vorbereitet? Leben geteilt durch den Schaden der wirksamen
+   * Türme über den ganzen Weg; bei Camo zählen nur Erkenner. 1 heißt: fällt knapp vor dem Herzbaum.
    */
-  protected bossReadiness(id: string, entries: BossEntry[] = this.bossEntries()): number {
-    const u = this.g.c.units.get(id);
-    if (!u) return 9;
-    const camo = u.abilities.some((a) => a.typ === "getarnt" || a.typ === "tarnAura");
-    let speed = Math.max(0.1, u.tempo * this.g.mode.tempoFaktor);
-    // Sprünge überspringen Wegstücke: effektiv schneller
-    for (const a of u.abilities) if (a.typ === "sprung") speed += Number(a.weite ?? 0) / Math.max(1, Number(a.intervall ?? 6));
-    const phases = u.phasen.length ? u.phasen.map((ph, i) => ({ share: ph.ab - (u.phasen[i + 1]?.ab ?? 0), immun: ph.immun })) : [{ share: 1, immun: [] as DamageType[] }];
-    let used = 0;
-    for (const ph of phases) {
-      let d = 0;
-      for (const e of entries) if ((!camo || e.detect) && !ph.immun.includes(e.art)) d += e.z * (e.len / speed);
-      // Abgleich mit Partien: Ziele wechseln, Kinder und Nachbarn lenken ab, im Mittel kommen ~75 % an
-      d *= 0.75;
-      used += (this.g.hullHp(u) * ph.share) / Math.max(1e-3, d);
-    }
-    return 1 / used;
+  protected bossReadiness(u: Grosser, entries: BossEntry[] = this.bossEntries()): number {
+    const speed = Math.max(0.05, u.tempo * this.g.c.balance.grundTempo * this.g.mode.tempoFaktor);
+    let d = 0;
+    for (const e of entries) if ((!u.camo || e.detect) && !u.immun.includes(e.art)) d += e.z * (e.len / speed);
+    // Abgleich mit Partien: Ziele wechseln, Kinder und Nachbarn lenken ab, im Mittel kommen ~75 % an
+    return (d * 0.75) / u.hp;
   }
 
-  /** Einzelziel-Gewicht nach Lage: ein Boss oder Wächter in Sicht, auf den das Team nicht vorbereitet ist, hebt es stark. */
+  /** Einzelziel-Gewicht nach Lage: ein Boss oder Luftschiff in Sicht, auf den das Team nicht vorbereitet ist, hebt es stark. */
   protected updateWeight(needs: Needs): void {
     this.wz = 0.4;
     const t = this.totals();
     const lack = (t.s - t.z) / (t.s + t.z + 1);
     let w = 0.35 + 0.3 * lack;
     this.bossBase = null;
-    if (needs.bossId) {
+    if (needs.boss) {
       const entries = this.bossEntries();
-      const ready = this.bossReadiness(needs.bossId, entries);
-      this.bossBase = { id: needs.bossId, entries, ready };
+      const ready = this.bossReadiness(needs.boss, entries);
+      this.bossBase = { ziel: needs.boss, entries, ready };
       if (ready < BOSS_SAFE) w += 0.2;
     }
     this.wz = Math.min(0.9, Math.max(0.15, w));
@@ -371,7 +368,7 @@ export abstract class Bot {
     }
     if (s.buff.erkennung === true && needs.camo) {
       // Radar-Scanner: macht die Nachbarn zu Erkennern, bis zur Lücke im Team
-      const gap = 0.35 * Math.max(totals.power, 12) - totals.detect;
+      const gap = this.camoAnteil * Math.max(totals.power, 12) - totals.detect;
       let blind = 0;
       for (const t of this.g.towers) if (t.owner === this.pid && !this.detects(t) && (t.x - x) ** 2 + (t.y - y) ** 2 <= s.auraRadius ** 2) blind += this.effPower(t);
       if (gap > 0) v += 1.5 * Math.min(gap, blind);
@@ -411,10 +408,10 @@ export abstract class Bot {
     return best;
   }
 
-  /** Spielt mit Held und achtet auf die Vorschau: Kommen Getarnte, sorgt er zuerst für Türme, die sie sehen. */
+  /** Spielt mit Held und achtet auf die Vorschau: Kommen Camo-Ballons, sorgt er zuerst für Türme, die sie sehen. */
   vorausschauend = false;
   protected sehende(): number { return this.g.towers.filter((t) => t.owner === this.pid && !t.def.held && this.detects(t)).length; }
-  /** Ab so vielen Türmen, die Getarnte sehen, spart der Bot nicht mehr dafür: Mit nur einem Leben braucht es zwei. */
+  /** Ab so vielen Türmen, die Camo sehen, spart der Bot nicht mehr dafür: Mit nur einem Leben braucht es zwei. */
   protected get genugSehende(): number { return this.g.baseLives <= 1 ? 2 : 1; }
   private lebenBeimHeld = Infinity;
   /** Setzt den Helden, sobald das Geld reicht. Liefert true, solange der Bot dafür spart (höchstens drei Runden und nur, wenn nichts durchkommt). */
@@ -448,13 +445,13 @@ export abstract class Bot {
     return r.ok;
   }
 
-  /** Fähigkeiten zünden, wenn viel los ist oder ein Boss/Wächter läuft. */
+  /** Fähigkeiten zünden, wenn viel los ist oder ein Boss oder Luftschiff unterwegs ist. */
   protected useAbilities(): void {
     let alive = 0, lead: { x: number; y: number; d: number } | null = null, big = false;
     for (const e of this.g.enemies) {
       if (!e.alive) continue;
       alive++;
-      if (e.def.kind !== "rostling") big = true;
+      if (e.def.kind !== "ballon") big = true;
       if (!lead || e.dist > lead.d) lead = { x: e.x, y: e.y, d: e.dist };
     }
     if (!lead || (alive < 10 && !big)) return;
@@ -637,7 +634,7 @@ class PlannerBot extends Bot {
     const out: (Action & { ratio: number })[] = [];
     const counts = new Map<string, number>();
     for (const t of this.g.towers) if (t.owner === this.pid) counts.set(t.def.id, (counts.get(t.def.id) || 0) + 1);
-    const wantDetect = needs.camo && totals.detect < 0.35 * totals.power;
+    const wantDetect = needs.camo && totals.detect < this.camoAnteil * totals.power;
     // Geplant wird, was in etwa acht Runden bezahlbar ist.
     const weit = this.me.kerne + 8 * this.einkommen();
     // neue Türme (Wert nach Lage: schon gut abgedeckter Weg zählt weniger)
@@ -736,21 +733,51 @@ class PlannerBot extends Bot {
     return this.g.round - this.leckRunde <= 1;
   }
 
-  /** Kommen Ballons, die gegen alles immun sind, was dasteht, kauft der Bot zuerst einen Turm mit anderer Schadensart. False, solange er dafür spart. */
+  /** Kommt dieser Ausbaustand durch, obwohl die Arten in `immun` abprallen? */
+  private knackt(s: TowerStats, immun: DamageType[]): boolean {
+    const d = s.spezial.get("durchbruch");
+    return s.schaden > 0 && (!immun.includes(s.art) || d?.art === s.art || (Array.isArray(d?.arten) && (d.arten as string[]).includes(s.art)));
+  }
+
+  /**
+   * Prallt an kommenden Ballons fast alles ab, was dasteht (Blei gegen Pfeile), kauft der Bot zuerst, was sie knackt:
+   * einen neuen Turm oder das passende Upgrade, je nachdem, was billiger ist. False, solange er dafür spart.
+   */
   private gegenImmune(needs: Needs): boolean {
-    const mine = this.g.towers.filter((t) => t.owner === this.pid && !t.farm && t.stats.schaden > 0);
-    for (const art of needs.immun.keys()) {
-      if (!mine.length || mine.some((t) => t.stats.art !== art)) continue;
-      const neu = this.types().map((id) => this.g.c.tower.get(id)!).filter((d) => { const s = computeStats(d, { A: 0, B: 0, C: 0 }); return s.schaden > 0 && s.art !== art && !needs.immun.has(s.art) && this.bestSpot(d); })
-        .map((d) => ({ d, spot: this.bestSpot(d)!, preis: this.price(d, 0, 0) })).sort((a, b) => a.preis - b.preis)[0];
-      if (!neu) continue;
-      if (neu.preis > this.geld()) return neu.preis > this.geld() + 3 * this.einkommen();
-      this.place(neu.d, neu.spot.x, neu.spot.y);
+    for (const immun of needs.prallt) for (let guard = 0; guard < 3; guard++) {
+      const mine = this.g.towers.filter((t) => t.owner === this.pid && !t.farm && t.stats.schaden > 0);
+      if (!mine.length) return true;
+      const alle = mine.reduce((n, t) => n + this.effPower(t), 0), gut = mine.filter((t) => this.knackt(t.stats, immun));
+      // Ein einzelner Turm reicht nicht, wenn die Bleikugeln dicht hintereinander kommen
+      if (gut.length >= (this.g.round < 26 ? 1 : this.g.round < 40 ? 2 : 3) && gut.reduce((n, t) => n + this.effPower(t), 0) >= 0.25 * alle) break;
+      let best: { preis: number; kauf: () => boolean } | null = null;
+      for (const id of this.types()) {
+        const d = this.g.c.tower.get(id)!, preis = this.price(d, 0, 0);
+        if ((best && preis >= best.preis) || !this.knackt(computeStats(d, { A: 0, B: 0, C: 0 }), immun)) continue;
+        const spot = this.bestSpot(d);
+        if (spot) best = { preis, kauf: () => this.place(d, spot.x, spot.y) };
+      }
+      for (const t of mine) {
+        if (t.def.held || gut.includes(t)) continue;
+        for (const p of PATHS) {
+          const lv = { ...t.levels };
+          let preis = 0;
+          while (lv[p] < 3 && canUpgradePath(lv, p).ok) {
+            lv[p]++; preis += this.g.upgradeCost(t, p, lv[p]);
+            if (!this.knackt(computeStats(t.def, lv), immun)) continue;
+            if (!best || preis < best.preis) { const ziel = lv[p]; best = { preis, kauf: () => { while (t.levels[p] < ziel) if (!this.upgrade(t, p)) return false; return true; } }; }
+            break;
+          }
+        }
+      }
+      if (!best) break;
+      if (best.preis > this.geld()) return best.preis > this.geld() + 3 * this.einkommen();
+      if (!best.kauf()) break;
     }
     return true;
   }
 
-  /** Kommen Getarnte, müssen zuerst zwei Türme sie sehen. Liefert false, solange dafür gespart wird. */
+  /** Kommen Camo-Ballons, müssen zuerst zwei Türme sie sehen. Liefert false, solange dafür gespart wird. */
   private erkennungZuerst(): boolean {
     for (let guard = 0; guard < 6; guard++) {
       const sehen = this.sehende(), reicht = sehen >= this.genugSehende;
@@ -796,7 +823,7 @@ class PlannerBot extends Bot {
     this.updateWeight(needs);
     if (this.farmMax) { this.wirtschaft(needs); if (inCombat && this.geld() < this.waitUntil) return; }
     this.waitUntil = 0;
-    if (this.vorausschauend && ((needs.camo && !this.erkennungZuerst()) || !this.gegenImmune(needs))) return;
+    if ((this.vorausschauend && needs.camo && !this.erkennungZuerst()) || !this.gegenImmune(needs)) return;
     for (let guard = 0; guard < 40; guard++) {
       const totals = this.totals();
       const list = this.candidates(needs, totals);
@@ -809,7 +836,7 @@ class PlannerBot extends Bot {
       // Ist keins bezahlbar, aber eins in etwa drei Runden erreichbar, darauf sparen statt Schwaches zu kaufen.
       const good = list.filter((x) => x.ratio >= 0.5 * top.ratio);
       let affordable = good.find((x) => x.price <= money);
-      // Boss oder Wächter steht unmittelbar bevor und das Team ist nicht bereit: nicht sparen
+      // Boss oder Luftschiff steht unmittelbar bevor und das Team ist nicht bereit: nicht sparen
       const urgent = !!this.bossBase && this.bossBase.ready < BOSS_SAFE && needs.bossAhead <= 1;
       if (!affordable && urgent) affordable = list.find((x) => x.price <= money);
       // Es kommt etwas durch: das kaufen, was sofort am meisten bringt

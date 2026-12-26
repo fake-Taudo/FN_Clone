@@ -23,7 +23,7 @@ export function testprofil(over = {}) {
   return {
     schemaVersion: 1, name: "Mango", level: 12, xp: 900, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
     hinweise: Object.keys(TEXTE.hinweise), neu: [], siegel: { M01: ["leicht", "mittel", "schwer"], M02: ["leicht", "mittel"], M03: ["leicht"] }, stats: {},
-    werkbuch: { rostlinge: Array.from({ length: 14 }, (_, i) => "R" + String(i + 1).padStart(2, "0")), waechter: ["W1", "W2"], bosse: ["B1"] },
+    werkbuch: { ballons: ["rot", "blau", "gruen", "gelb", "pink", "schwarz", "weiss", "lila", "zebra", "blei", "regenbogen"], luftschiffe: ["moab", "bfb"], bosse: ["bloonarius"] },
     gesehen: { buch: 17, frei: [], neuigkeiten: TEXTE.ui.neuigkeiten.stand },
     ...over,
   };

@@ -4,8 +4,11 @@ import { matchReport, type MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
 import { loadUnlocks, PROGRESSION } from "@sim/data";
 import { DAMAGE_TYPES, type StatusId } from "@sim/types";
-import { DMG_INFO, STATUS_ICON, STATUS_IDS, STATUS_INFO, abilityText, firstRounds, layerChain, statusSources, towerTips, unitAbilities } from "../packages/client/src/ui/lexicon";
+import { DMG_INFO, STATUS_ICON, STATUS_IDS, STATUS_INFO, layerChain, statusSources, towerTips } from "../packages/client/src/ui/lexicon";
 import { TEXTS } from "@sim/texts";
+import { partieModus } from "@sim/spielarten";
+import { BOSS_RUNDEN, neuInRunde } from "@sim/waves";
+import { BUCH } from "../packages/client/src/store/profile";
 import { hasIcon } from "../packages/client/src/ui/icons";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../packages/client/src/game/matchFacts";
 import { content, goodSpots, newGame, runRound } from "./helpers";
@@ -43,10 +46,10 @@ describe("Werkbuch-Texte", () => {
     for (const list of src.values()) for (let i = 1; i < list.length; i++) expect(list[i].level).toBeGreaterThanOrEqual(list[i - 1].level);
   });
 
-  it("Ballonkunde (Teil 2 Kapitel 9): jede Karte hat Beschreibung, Konter-Tipp, Farbe, Schichtenfolge und erste Runde", () => {
-    const units = [...c.enemies, ...c.guardians, ...c.bosses];
-    expect(units.length).toBe(35);
-    const words = /Rostling|Roboter|Maschine|Hülle|abschäl|Durchbruch/;
+  it("Ballonkunde: jede Karte hat Beschreibung, Konter-Tipp, Farbe, Schichtenfolge und erste Runde", () => {
+    const units = [...c.enemies.filter((e) => BUCH.has(e.id)), ...c.bosses];
+    expect(units.length).toBe(29);
+    const words = /Rostling|Roboter|Maschine|Hülle|abschäl|Durchbruch|Wächter|Zeppelin/;
     for (const d of units) {
       const u = c.units.get(d.id)!;
       expect(d.text.length, d.id).toBeGreaterThan(20);
@@ -56,88 +59,88 @@ describe("Werkbuch-Texte", () => {
       const chain = layerChain(c, u);
       expect(chain[0].unit, d.id).toBe(u);
       expect(chain.at(-1)!.unit.kinder.length, d.id).toBe(0); // die Kette endet innen
-      const fr = firstRounds(c, u);
-      expect(fr.length, d.id).toBeGreaterThan(0);
+      expect(d.klang?.klasse, d.id).toBeGreaterThanOrEqual(1);
     }
-    for (const e of c.enemies) expect(e.klang?.klasse, e.id).toBeGreaterThanOrEqual(1);
-    // Basiskette: Güteklasse = Platzer-Tonhöhe, Schichtenfolge von Karmesin nach innen über alle acht Klassen
-    expect(c.enemies.slice(0, 8).map((e) => e.klang?.klasse)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(layerChain(c, c.units.get("R08")!).map((s) => s.unit.id)).toEqual(["R08", "R06", "R05", "R04", "R03", "R02", "R01"]);
-    expect(layerChain(c, c.units.get("R07")!).map((s) => `${s.anzahl}×${s.unit.id}`)).toEqual(["1×R07", "2×R05", "1×R04", "1×R03", "1×R02", "1×R01"]);
-    // Zeppeline und Luftschiffe: Runde je Modus aus der Wellen-Regel
-    expect(firstRounds(c, c.units.get("W1")!)).toEqual([{ runde: 10, modi: c.modes.map((m) => m.name) }]);
-    expect(firstRounds(c, c.units.get("W4")!).map((r) => r.runde)).toEqual([70]);
-    expect(firstRounds(c, c.units.get("B4")!).map((r) => r.runde)).toEqual([80]);
-    for (const b of c.bosses) expect(b.phasen.length, b.id).toBe(4);
+    for (const e of c.enemies) expect(e.abRunde, e.id).toBeGreaterThanOrEqual(1);
+    const kette = (id: string) => layerChain(c, c.units.get(id)!).map((s) => `${s.anzahl}×${s.unit.id}`);
+    expect(kette("schwarz")).toEqual(["1×schwarz", "2×pink", "1×gelb", "1×gruen", "1×blau", "1×rot"]);
+    expect(kette("bfb").slice(0, 4)).toEqual(["1×bfb", "4×moab", "4×keramik", "2×regenbogen"]);
     expect(TEXTS.ui.werkbuch.konterTipp).toBe("Konter-Tipp");
+  });
+
+  it("die erste Runde im Buch ist die, in der der Ballon wirklich zum ersten Mal fliegt", () => {
+    const erste = (modus: string) => {
+      const mode = partieModus(c, modus), out: Record<string, number> = {};
+      for (let r = 1; r <= 100; r++) for (const id of neuInRunde(c, mode, r)) out[id] ??= r;
+      return out;
+    };
+    const normal = erste("mittel");
+    for (const e of c.enemies.filter((x) => x.klasse !== "sonder")) expect(normal[e.id], e.id).toBe(e.abRunde);
+  });
+
+  it("jeder Boss nennt Totenköpfe, fünf Stufen und mindestens zwei Kniffe", () => {
+    for (const b of c.bosses) {
+      expect(b.huelle.length, b.id).toBe(BOSS_RUNDEN.length);
+      expect(b.huelleElite.length, b.id).toBe(BOSS_RUNDEN.length);
+      for (let i = 0; i < 5; i++) { expect(b.huelleElite[i], b.id).toBeGreaterThan(b.huelle[i]); if (i) expect(b.huelle[i], b.id).toBeGreaterThan(b.huelle[i - 1]); }
+      expect(b.totenkoepfe[1], b.id).toBeGreaterThanOrEqual(b.totenkoepfe[0]);
+      expect(b.faehigkeiten.length, b.id).toBeGreaterThanOrEqual(2);
+      for (const t of [...b.faehigkeiten, b.warnung]) { expect(t.length, b.id).toBeGreaterThan(8); expect(clean(t), `${b.id}: ${t}`).toBe(true); }
+    }
   });
 
   it("alle Schadensarten sind beschrieben", () => {
     for (const a of DAMAGE_TYPES) { expect(DMG_INFO[a].length).toBeGreaterThan(10); expect(hasIcon(a)).toBe(true); }
   });
 
-  it("jede Fähigkeit, Aura und Boss-Phase hat einen sauberen Text", () => {
-    for (const u of c.unitList) {
-      for (const t of unitAbilities(c, u)) { expect(t.length, u.id).toBeGreaterThan(8); expect(clean(t), `${u.id}: ${t}`).toBe(true); }
-      if (u.aura || u.abilities.length) expect(unitAbilities(c, u).length, u.id).toBeGreaterThan(0);
-      for (const p of u.phasen) for (const fx of p.effekte) {
-        const t = abilityText(c, fx);
-        expect(t.length, `${u.id} ${fx.typ}`).toBeGreaterThan(8);
-        expect(clean(t), `${u.id}: ${t}`).toBe(true);
-      }
-    }
-  });
-
-  it("Turm-Tipps nennen Flieger und Tarnung und bleiben sauber", () => {
+  it("Turm-Tipps nennen Camo und immune Ballons und bleiben sauber", () => {
     for (const d of c.towers) {
       const tips = towerTips(c, d);
       expect(tips.length, d.id).toBeGreaterThan(0);
       for (const t of tips) expect(clean(t), `${d.id}: ${t}`).toBe(true);
     }
     const t01 = towerTips(c, c.tower.get("T01")!);
-    expect(t01.some((t) => t.includes("Flieger"))).toBe(true);
-    expect(t01.some((t) => t.includes("Getarnte"))).toBe(true);
+    expect(t01.some((t) => t.includes("Camo"))).toBe(true);
+    expect(t01.some((t) => t.includes("Blei"))).toBe(true);
   });
 
   it("Fortschritt: alle Türme haben ein Freischalt-Level, das Werkbuch kennt alle Einheiten", () => {
     for (const d of c.towers) expect(PROGRESSION.turmLevel[d.id], d.id).toBeGreaterThanOrEqual(1);
-    expect(c.unitList.filter((u) => u.kind === "rostling").length).toBe(c.enemies.length);
-    expect(c.guardians.length + c.bosses.length).toBeGreaterThan(0);
+    // nur die Glieder des Diamondback haben keine eigene Seite
+    expect(c.unitList.filter((u) => !BUCH.has(u.id)).map((u) => u.id)).toEqual(["glied"]);
   });
 });
 
 describe("Partie-Auswertung", () => {
   const stichImmun = c.enemies.find((e) => e.immun.includes("stich"))!;
 
-  it("Durchbruch-Ursache: Tarnung, Flieger und Immunität gegen die Hauptschadensart", () => {
+  it("Durchbruch-Ursache: Camo und Immunität gegen die Hauptschadensart", () => {
     const r = report({
       schaden: { stich: 500, energie: 20 },
       leaks: [
         { r: 3, unit: stichImmun.id, leben: 6, n: 2, tarn: false, flug: false },
-        { r: 3, unit: "R01", leben: 1, n: 1, tarn: false, flug: false },
-        { r: 5, unit: "R01", leben: 2, n: 2, tarn: true, flug: false },
-        { r: 7, unit: "R01", leben: 3, n: 3, tarn: false, flug: true },
-        { r: 8, unit: "R01", leben: 1, n: 1, tarn: false, flug: false },
+        { r: 3, unit: "rot", leben: 1, n: 1, tarn: false, flug: false },
+        { r: 5, unit: "rot", leben: 2, n: 2, tarn: true, flug: false },
+        { r: 8, unit: "rot", leben: 1, n: 1, tarn: false, flug: false },
       ],
     });
     const cs = leakCauses(c, r);
-    expect(cs.map((x) => x.runde)).toEqual([3, 5, 7, 8]);
+    expect(cs.map((x) => x.runde)).toEqual([3, 5, 8]);
     expect(cs[0]).toMatchObject({ leben: 7, unit: stichImmun.id, grund: "Stich-Immunität" });
-    expect(cs[1].grund).toBe("Tarnung");
-    expect(cs[2].grund).toBe("Flieger");
-    expect(cs[3].grund).toBeNull();
+    expect(cs[1].grund).toBe("Camo");
+    expect(cs[2].grund).toBeNull();
     expect(causeText(c, cs[0])).toBe(`Verloren durch: ${stichImmun.name} (Stich-Immunität)`);
-    expect(causeText(c, cs[3])).toBe(`Verloren durch: ${c.units.get("R01")!.name}`);
+    expect(causeText(c, cs[2])).toBe(`Verloren durch: ${c.units.get("rot")!.name}`);
     expect(mainCause(cs)?.runde).toBe(3);
     expect(leakCauses(c, report())).toEqual([]);
   });
 
   it("Ranglisten: Türme nach Schaden, Hüllen je Typ, Schadensarten in fester Reihenfolge", () => {
     const t = (id: number, schaden: number, huellen = 0) => ({ id, typ: "T01", owner: "p1", placer: "p1", schaden, huellen, kerne: 0, stufen: [0, 0, 0] as [number, number, number], verkauft: false });
-    const r = report({ getoetet: { R02: 5, R01: 9, R03: 5, R04: 0 }, schaden: { natur: 10, stich: 30 } }, [t(1, 10), t(2, 50), t(3, 50, 4), t(4, 0)]);
+    const r = report({ getoetet: { blau: 5, rot: 9, gruen: 5, gelb: 0 }, schaden: { natur: 10, stich: 30 } }, [t(1, 10), t(2, 50), t(3, 50, 4), t(4, 0)]);
     expect(rankTowers(r).map((x) => x.id)).toEqual([3, 2, 1]);
     expect(mvpTower(r)?.id).toBe(3);
-    expect(topKills(r)).toEqual([{ unit: "R01", n: 9 }, { unit: "R02", n: 5 }, { unit: "R03", n: 5 }]);
+    expect(topKills(r)).toEqual([{ unit: "rot", n: 9 }, { unit: "blau", n: 5 }, { unit: "gruen", n: 5 }]);
     const sh = damageShares(r, DAMAGE_TYPES);
     expect(sh.map((x) => x.art)).toEqual(["stich", "natur"]);
     expect(sh[0].anteil).toBeCloseTo(0.75);

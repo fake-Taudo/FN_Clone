@@ -14,7 +14,7 @@ describe("Texte", () => {
   it("enthält die Mindestmengen aus 17.3 (60 Ladetipps, 80 Sprüche, 9 Tutorial-Schritte)", () => {
     expect(TEXTS.ranka.ladetipps.length).toBeGreaterThanOrEqual(60);
     expect(allSprueche(TEXTS).length).toBeGreaterThanOrEqual(MIN_SPRUECHE);
-    expect(TEXTS.tutorial.schritte.map((s) => s.id)).toEqual(["begruessung", "platzieren", "los", "kerne", "upgrade", "ziel", "vorlauf", "rostling", "faehigkeit"]);
+    expect(TEXTS.tutorial.schritte.map((s) => s.id)).toEqual(["begruessung", "platzieren", "los", "kerne", "upgrade", "ziel", "vorlauf", "ballon", "faehigkeit"]);
     for (const s of [...TEXTS.ranka.ladetipps, ...allSprueche(TEXTS)]) expect(s.length).toBeLessThanOrEqual(90);
   });
 
@@ -32,14 +32,16 @@ describe("Texte", () => {
   it("die Prüfung erkennt fehlende Hinweise, Ansagen, Icons und zu wenige Sprüche", () => {
     const d = clone(readAll());
     const t = d.texts as typeof TEXTS;
-    delete (t.hinweise as Record<string, unknown>).immun_frost;
-    delete (t.ranka.bossVorwarnung as Record<string, unknown>).B3;
-    (t.hinweise.flieger as { icon: string }).icon = "gibtsnicht";
+    delete (t.hinweise as Record<string, unknown>).weiss;
+    delete (t.ranka.bossAuftritt as Record<string, unknown>).vortex;
+    delete (t.ranka.luftschiffAuftritt as Record<string, unknown>).zomg;
+    (t.hinweise.luftschiff as { icon: string }).icon = "gibtsnicht";
     const sp = t.ranka.sprueche as Record<string, string[]>;
     for (const k of Object.keys(sp)) sp[k] = sp[k].slice(0, 3);
     const errs = validateData(d).errors.join("\n");
-    expect(errs).toMatch(/immun_frost fehlt/);
-    expect(errs).toMatch(/Boss-Vorwarnung für B3/);
+    expect(errs).toMatch(/Hinweis für weiss fehlt/);
+    expect(errs).toMatch(/Boss-Auftritt für vortex fehlt/);
+    expect(errs).toMatch(/Luftschiff-Auftritt für zomg fehlt/);
     expect(errs).toMatch(/unbekanntes Icon „gibtsnicht“/);
     expect(allSprueche(t).length).toBeLessThan(MIN_SPRUECHE);
     expect(errs).toContain(`Ranka-Sprüche, mindestens ${MIN_SPRUECHE}`);

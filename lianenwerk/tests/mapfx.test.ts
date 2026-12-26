@@ -20,7 +20,7 @@ function lineMap(id: string, o: { abschnitte?: MapPathDef["abschnitte"]; effekte
 /** Kampfphase mit einem festgehaltenen Anker, damit die Runde nicht endet. */
 function battle(g: Game): Game {
   fight(g);
-  const anchor = spawn(g, "R01", 27);
+  const anchor = spawn(g, "rot", 27);
   pin(anchor);
   anchor.hp = anchor.hpMax = anchor.totalHp = 1e9;
   return g;
@@ -54,28 +54,27 @@ describe("Karten-Uhr", () => {
 });
 
 describe("Wegabschnitte", () => {
-  it("Förderband, Eis und Treibsand ändern das Tempo am Boden, Flieger bleiben gleich", () => {
+  it("Förderband, Eis und Treibsand ändern das Tempo", () => {
     const g = mapArena(lineMap("A1", { abschnitte: [
       { von: 2, bis: 6, art: "laufband", tempo: 0.3 },
       { von: 8, bis: 12, art: "treibsand", tempo: -0.3 },
       { von: 14, bis: 18, art: "eis", tempo: 0.15 },
     ] }));
     battle(g);
-    const a = spawn(g, "R01", 3), b = spawn(g, "R01", 9), c = spawn(g, "R01", 15), d = spawn(g, "R01", 20), f = spawn(g, "R17", 3);
+    const a = spawn(g, "rot", 3), b = spawn(g, "rot", 9), c = spawn(g, "rot", 15), d = spawn(g, "rot", 20);
     g.tick();
     expect(a.mapTempo).toBeCloseTo(1.3);
     expect(b.mapTempo).toBeCloseTo(0.7);
     expect(c.mapTempo).toBeCloseTo(1.15);
     expect(d.mapTempo).toBe(1);
-    expect(f.mapTempo).toBe(1);
     expect(g.speedOf(a) / g.speedOf(d)).toBeCloseTo(1.3, 2);
   });
 
-  it("Seilbahn: Rostlinge zählen als fliegend, Boden-Türme treffen sie nicht", () => {
+  it("Seilbahn: Ballons zählen als fliegend, Boden-Türme treffen sie nicht", () => {
     const g = mapArena(lineMap("A2", { abschnitte: [{ von: 9, bis: 14, art: "seilbahn" }] }));
     battle(g);
     const t = place(g, "X06", 11, 11); // Wurf, nur Boden
-    const e = spawn(g, "R01", 10);
+    const e = spawn(g, "rot", 10);
     pin(e);
     g.tick();
     expect(e.cable).toBe(true);
@@ -90,9 +89,9 @@ describe("Wegabschnitte", () => {
 
 describe("Wetter und Ereignisse", () => {
   it("Regen bremst um 5 % und löscht Brennen", () => {
-    const g = mapArena(lineMap("W1", { effekte: [{ typ: "regen", zyklus: 90, dauer: 12, warnung: 3, tempo: -0.05 }] }));
+    const g = mapArena(lineMap("moab", { effekte: [{ typ: "regen", zyklus: 90, dauer: 12, warnung: 3, tempo: -0.05 }] }));
     battle(g);
-    const e = spawn(g, "R01", 5);
+    const e = spawn(g, "rot", 5);
     pin(e);
     e.burnT = 3;
     g.fx.t = 78.2;
@@ -103,7 +102,7 @@ describe("Wetter und Ereignisse", () => {
   });
 
   it("Nebel kürzt die Reichweite, in der Bauphase gilt wieder die volle Reichweite", () => {
-    const g = mapArena(lineMap("W2", { effekte: [{ typ: "nebel", zyklus: 50, dauer: 10, warnung: 3, reichweite: -0.2 }] }));
+    const g = mapArena(lineMap("bfb", { effekte: [{ typ: "nebel", zyklus: 50, dauer: 10, warnung: 3, reichweite: -0.2 }] }));
     const t = place(g, "X01", 10, 11);
     const full = t.range;
     battle(g);
@@ -119,12 +118,12 @@ describe("Wetter und Ereignisse", () => {
     expect(t.range).toBeCloseTo(full);
   });
 
-  it("Schneesturm bremst Rostlinge und kürzt Reichweiten", () => {
-    const g = mapArena(lineMap("W3", { effekte: [{ typ: "schneesturm", zyklus: 70, dauer: 8, warnung: 3, tempo: -0.1, reichweite: -0.1 }] }));
+  it("Schneesturm bremst Ballons und kürzt Reichweiten", () => {
+    const g = mapArena(lineMap("zomg", { effekte: [{ typ: "schneesturm", zyklus: 70, dauer: 8, warnung: 3, tempo: -0.1, reichweite: -0.1 }] }));
     const t = place(g, "X01", 10, 11);
     const full = t.range;
     battle(g);
-    const e = spawn(g, "R01", 5);
+    const e = spawn(g, "rot", 5);
     g.fx.t = 63;
     g.tick();
     expect(e.mapTempo).toBeCloseTo(0.9);
@@ -132,7 +131,7 @@ describe("Wetter und Ereignisse", () => {
   });
 
   it("Hitzewelle senkt die Rate aller Türme, Sturmwellen nur die der Wasser-Türme", () => {
-    const g = mapArena(lineMap("W4", { effekte: [
+    const g = mapArena(lineMap("ddt", { effekte: [
       { typ: "hitzewelle", zyklus: 80, dauer: 8, warnung: 3, rate: -0.1 },
       { typ: "sturmwellen", zyklus: 80, dauer: 8, warnung: 3, rate: -0.15 },
     ] }));
@@ -152,7 +151,7 @@ describe("Wetter und Ereignisse", () => {
       effekte: [{ typ: "lavafluss", zyklus: 60, dauer: 8, warnung: 3, schaden: 1, intervall: 0.5 }],
     }));
     battle(g);
-    const on = spawn(g, "R26", 6), immune = spawn(g, "R10", 7), off = spawn(g, "R26", 14);
+    const on = spawn(g, "keramik", 6), immune = spawn(g, "lila", 7), off = spawn(g, "keramik", 14);
     for (const e of [on, immune, off]) pin(e);
     const hp = on.hp, hpI = immune.hp;
     g.fx.t = 52;
@@ -162,26 +161,25 @@ describe("Wetter und Ereignisse", () => {
     expect(off.hp).toBe(off.hpMax);
   });
 
-  it("Gezeiten: Stege bremsen nur bei Flut, Flieger nicht", () => {
+  it("Gezeiten: Stege bremsen nur bei Flut", () => {
     const g = mapArena(lineMap("W6", {
       abschnitte: [{ von: 2, bis: 20, art: "steg" }],
       effekte: [{ typ: "gezeiten", zyklus: 60, wechsel: 12, flut: 20, tempo: -0.2 }],
     }));
     battle(g);
-    const e = spawn(g, "R01", 5), f = spawn(g, "R17", 5);
+    const e = spawn(g, "rot", 5);
     pin(e);
     g.fx.t = 20; g.tick();
     expect(e.mapTempo).toBe(1);
     g.fx.t = 30; g.tick();
     expect(g.fx.flood).toBe(true);
     expect(e.mapTempo).toBeCloseTo(0.8);
-    expect(f.mapTempo).toBe(1);
   });
 
-  it("Magnetkran zieht Rostlinge im Radius einmal je Aktivierung 1,5 Zellen zurück", () => {
+  it("Magnetkran zieht Ballons im Radius einmal je Aktivierung 1,5 Zellen zurück", () => {
     const g = mapArena(lineMap("W7", { effekte: [{ typ: "magnetkran", zyklus: 70, dauer: 8, warnung: 3, position: [12, 9], radius: 2, zurueck: 1.5 }] }));
     battle(g);
-    const e = spawn(g, "R01", 12), far = spawn(g, "R01", 20);
+    const e = spawn(g, "rot", 12), far = spawn(g, "rot", 20);
     pin(e); pin(far);
     const d0 = e.dist, f0 = far.dist;
     g.fx.t = 62.5;
@@ -198,7 +196,7 @@ describe("Wetter und Ereignisse", () => {
     const g = mapArena(lineMap("W8", { effekte: [{ typ: "leuchtturm", zyklus: 20, dauer: 3, position: [28, 2] }] }));
     battle(g);
     const t = place(g, "X01", 10, 11);
-    const e = spawn(g, "R01", 9, ["getarnt"]);
+    const e = spawn(g, "rot", 9, ["camo"]);
     pin(e);
     g.tick();
     expect(canTarget(g, t, e)).toBe(false);
@@ -207,24 +205,24 @@ describe("Wetter und Ereignisse", () => {
     expect(canTarget(g, t, e)).toBe(true);
   });
 
-  it("Laternen: Türme im Licht erkennen Tarnung, Rostlinge im Licht sind nie getarnt", () => {
+  it("Laternen: Türme im Licht erkennen Tarnung, Ballons im Licht sind nie getarnt", () => {
     const g = mapArena(lineMap("W9", { effekte: [{ typ: "laternen", radius: 2.5, positionen: [[10, 7]] }] }));
     battle(g);
     const lit = place(g, "X01", 10, 6);
     const dark = place(g, "X01", 20, 11);
     expect(lit.detects).toBe(true);
     expect(dark.detects).toBe(false);
-    const e = spawn(g, "R01", 18, ["getarnt"]), inLight = spawn(g, "R01", 10, ["getarnt"]);
+    const e = spawn(g, "rot", 18, ["camo"]), inLight = spawn(g, "rot", 10, ["camo"]);
     pin(e); pin(inLight);
     run(g, 0.05);
     expect(canTarget(g, dark, e)).toBe(false);
     expect(canTarget(g, dark, inLight)).toBe(true);
   });
 
-  it("Alarmphase: Boss-Phasenwechsel beschleunigt alle Rostlinge 6 s um 10 %", () => {
+  it("Alarmphase: Boss-Phasenwechsel beschleunigt alle Ballons 6 s um 10 %", () => {
     const g = mapArena(lineMap("W10", { effekte: [{ typ: "alarm", dauer: 6, tempo: 0.1 }] }));
     battle(g);
-    const boss = spawn(g, "B1", 4), e = spawn(g, "R01", 8);
+    const boss = spawn(g, "bloonarius", 4), e = spawn(g, "rot", 8);
     pin(boss); pin(e);
     g.tick();
     expect(e.mapTempo).toBe(1);
@@ -266,13 +264,13 @@ describe("Portale und Weichen", () => {
     expect(mainPathIds(m)).toEqual(["w1", "w2"]);
   });
 
-  it("Rostlinge verschwinden 0,4 s im Portal und erscheinen am Ausgang", () => {
+  it("Ballons verschwinden 0,4 s im Portal und erscheinen am Ausgang", () => {
     const g = mapArena(portalMap());
     battle(g);
     g.enemies[0].path = "w2"; // Anker auf den zweiten Weg
     g.enemies[0].dist = 6;
     const t = place(g, "X01", 6, 6);
-    const e = spawn(g, "R01", 7.5);
+    const e = spawn(g, "rot", 7.5);
     e.hp = e.hpMax = e.totalHp = 1e6;
     const evs: string[] = [];
     let hiddenTicks = 0;
@@ -298,7 +296,7 @@ describe("Portale und Weichen", () => {
     const g = mapArena(m);
     battle(g);
     g.enemies[0].passed.push("w1@8"); // Anker steht schon hinter der Weiche
-    const a = spawn(g, "R01", 6), b = spawn(g, "R01", 6.2), c = spawn(g, "R01", 6.4);
+    const a = spawn(g, "rot", 6), b = spawn(g, "rot", 6.2), c = spawn(g, "rot", 6.4);
     run(g, 2.5);
     expect([a.path, b.path, c.path].sort()).toEqual(["w1", "w1", "w2"].sort());
   });

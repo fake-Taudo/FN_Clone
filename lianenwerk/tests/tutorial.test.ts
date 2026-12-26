@@ -44,7 +44,7 @@ describe("Tutorial", () => {
     f.signal("target");
     expect(f.id).toBe("vorlauf");
     f.signal("weiter");
-    expect(f.id).toBe("rostling");
+    expect(f.id).toBe("ballon");
     expect(f.target(ctx())).toBe("go");
     expect(f.target(ctx({ phase: "kampf", enemies: 3 }))).toBe(null);
     expect(f.canWeiter()).toBe(false);
@@ -59,7 +59,7 @@ describe("Tutorial", () => {
     expect(f.active).toBe(false);
   });
 
-  it("überspringt „Los!“, wenn die Runde schon läuft, und hängt bei Rostling-Info nie fest", () => {
+  it("überspringt „Los!“, wenn die Runde schon läuft, und hängt bei Ballon-Info nie fest", () => {
     const f = new TutorialFlow();
     f.tick(0);
     f.signal("weiter");

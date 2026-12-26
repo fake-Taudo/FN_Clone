@@ -1,5 +1,5 @@
 // Gemessene Turmkraft (8.6): Jede erlaubte Ausbaustufe eines Turms schießt je 30 s auf zwei feste Ströme
-// von Mess-Rostlingen (dicht mit 100 HP, vereinzelt mit 1.000 HP). Der Schaden pro Sekunde fließt in die Kosten-Nutzen-Rechnung der Bots ein.
+// von Mess-Ballonsn (dicht mit 100 HP, vereinzelt mit 1.000 HP). Der Schaden pro Sekunde fließt in die Kosten-Nutzen-Rechnung der Bots ein.
 // So zählen auch Sonderverhalten (jeder N-te Schuss, Ketten, Zonen …), die eine Formel schlecht schätzt.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -70,7 +70,7 @@ function benchScenario(c: Content, towerId: string, combo: [number, number, numb
   const def = c.tower.get(towerId)!;
   const g = new Game(benchContent(c), { mapId: benchMap(def), modeId: "mittel", runSeed: 99, players: [{ id: "b", name: "Bank", farbe: "#fff" }] });
   g.players[0].kerne = 1e9;
-  g.lives = 1e15; // durchlaufende Mess-Rostlinge dürfen die Partie nicht beenden
+  g.lives = 1e15; // durchlaufende Mess-Ballons dürfen die Partie nicht beenden
   const spot = pickSpots(g, def, 1)[0];
   const r = g.command({ c: "place", p: "b", tower: towerId, x: spot.x, y: spot.y });
   if (!r.ok) throw new Error(`Messplatz für ${towerId} ungültig`);
@@ -86,8 +86,8 @@ function benchScenario(c: Content, towerId: string, combo: [number, number, numb
   if (def.angriff.typ === "aura") return res;
   g.command({ c: "start", p: "b" });
   g.spawnIdx = g.plan!.spawns.length;
-  // R01 hat keine Kinder: Treffer zählen nur, solange etwas zu zerstören ist (Überschaden verfällt)
-  const unit = c.units.get("R01")!;
+  // Der rote Ballon hat keine Kinder: Treffer zählen nur, solange etwas zu zerstören ist (Überschaden verfällt)
+  const unit = c.units.get("rot")!;
   const pr = g.map.paths[0];
   const path = pr.id;
   // Start kurz vor dem ersten Wegstück in Reichweite, damit die Messzeit nicht für die Anreise draufgeht

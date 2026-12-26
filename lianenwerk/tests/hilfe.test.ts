@@ -8,7 +8,7 @@ import type { PathId } from "@sim/types";
 import { arena, fight, fixtureContent, pin, place, run, spawn, upgrade } from "./fixtures";
 import { baue, beenden, kampf } from "./plantageHelfer";
 
-const klotz = (g: Game, x: number, typ = "R01", hp = 1e6, mods: Parameters<typeof spawn>[3] = []) => { const e = spawn(g, typ, x, mods); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
+const klotz = (g: Game, x: number, typ = "rot", hp = 1e6, mods: Parameters<typeof spawn>[3] = []) => { const e = spawn(g, typ, x, mods); e.baseSpeed = 0; e.hp = e.hpMax = e.totalHp = hp; return e; };
 const schaden = (e: { hp: number; hpMax: number }) => e.hpMax - e.hp;
 const geld = (g: Game) => g.player("p1")!.kerne;
 const faehig = (g: Game, t: Tower, x?: number, y?: number) => g.command({ c: "ability", p: "p1", id: t.id, ...(x === undefined ? {} : { x, y }) });
@@ -23,7 +23,7 @@ describe("Affendorf", () => {
     upgrade(g, d, "A", 2);
     run(g, 0.05);
     expect(effectiveRate(a, g)).toBeCloseTo(v0 * 1.15, 5);
-    const h = fight(arena()), b = place(h, "T01", 9, 7), e = klotz(h, 9, "R12", 1e6, ["getarnt"]);
+    const h = fight(arena()), b = place(h, "T01", 9, 7), e = klotz(h, 9, "blei", 1e6, ["camo"]);
     const s = place(h, "T25", 10, 5);
     run(h, 2);
     expect(schaden(e)).toBe(0);
@@ -56,13 +56,14 @@ describe("Affendorf", () => {
     const heil = (pfad: boolean) => {
       const g = fight(arena());
       if (pfad) upgrade(g, place(g, "T25", 10, 6), "B", 1);
-      const e = spawn(g, "R05", 10, ["regenerierend"]);
+      const e = spawn(g, "pink", 10, ["regrow"]);
+      g.hit(e, 2, "wucht");
       pin(e);
-      run(g, 1.5);
-      return e.regenT;
+      run(g, 3.2);
+      return e.def.id;
     };
-    expect(heil(true)).toBeGreaterThan(3.5);
-    expect(heil(false)).toBeLessThan(3);
+    expect(heil(true)).toBe("gruen");
+    expect(heil(false)).toBe("gelb");
   });
   it("Weckruf und Heimatverteidigung: schneller und mehr Durchschlag, erst im Umkreis, dann überall", () => {
     const { g, t } = bau("T25", 10, 5, "B", 4), nah = place(g, "T01", 9, 7), fern = place(g, "T01", 25, 5);
@@ -103,7 +104,7 @@ describe("Affendorf", () => {
       place(g, "T01", 9, 7);
       klotz(g, 28);
       const v = g.players[0].verdient;
-      for (let i = 0; i < 40; i++) { spawn(g, "R01", 7); run(g, 0.8); }
+      for (let i = 0; i < 40; i++) { spawn(g, "rot", 7); run(g, 0.8); }
       return g.players[0].verdient - v;
     };
     const ohne = verdient(false), mit = verdient(true);
@@ -174,7 +175,7 @@ describe("Affenpionier", () => {
     expect(c.g.events.some((x) => x.k === "boom")).toBe(true);
   });
   it("Reinigungsschaum wäscht Tarnung und Schutz ab", () => {
-    const { g } = bau("T05", 10, 7, "B", 3), e = klotz(g, 10, "R12", 1e6, ["getarnt", "regenerierend"]);
+    const { g } = bau("T05", 10, 7, "B", 3), e = klotz(g, 10, "blei", 1e6, ["camo", "regrow"]);
     klotz(g, 10.2);
     run(g, 5);
     expect(g.zones.some((z) => z.kind === ZK.schaum)).toBe(true);
@@ -215,12 +216,12 @@ describe("Affenpionier", () => {
     const z = g.zones.find((q) => q.kind === ZK.falle)!;
     expect(z).toBeDefined();
     t.stunT = 0;
-    const e = spawn(g, "R07", z.x);
+    const e = spawn(g, "schwarz", z.x);
     const v = z.naegel, hp = e.totalHp;
     run(g, 0.05);
     expect(e.alive).toBe(false);
     expect(v - z.naegel).toBe(hp);
-    const w = klotz(g, z.x, "W1", 1e5);
+    const w = klotz(g, z.x, "moab", 1e5);
     const s = schaden(w);
     z.naegel = z.naegelMax * 0.05;
     const reich = geld(g);
@@ -259,28 +260,28 @@ describe("Biestzähmer", () => {
   });
   it("Hai und Adler schleppen Ballons ein Stück zurück; Bosse bleiben stehen", () => {
     for (const [pfad, n] of [["A", 3], ["C", 3]] as const) {
-      const { g } = bau("T04", 10, 7, pfad, n), e = klotz(g, 11, "R05");
+      const { g } = bau("T04", 10, 7, pfad, n), e = klotz(g, 11, "pink");
       const d = e.dist;
       run(g, 4);
       expect(d - e.dist).toBeGreaterThan(0.6);
-      const h = bau("T04", 10, 7, pfad, 5), b = klotz(h.g, 11, "B1"), bd = b.dist;
+      const h = bau("T04", 10, 7, pfad, 5), b = klotz(h.g, 11, "bloonarius"), bd = b.dist;
       run(h.g, 4);
       expect(b.dist).toBe(bd);
       expect(schaden(b)).toBeGreaterThan(0);
     }
   });
   it("Uhu sieht Getarnte; erst ab Orca und Kondor werden Zeppeline gepackt", () => {
-    const { g } = bau("T04", 10, 7, "C", 2), e = klotz(g, 10, "R05", 1e6, ["getarnt"]);
+    const { g } = bau("T04", 10, 7, "C", 2), e = klotz(g, 10, "pink", 1e6, ["camo"]);
     run(g, 4);
     expect(schaden(e)).toBeGreaterThan(5);
     for (const [n, trifft] of [[3, false], [4, true]] as const) {
-      const h = bau("T04", 10, 7, "C", n), w = klotz(h.g, 11, "W1"), d = w.dist;
+      const h = bau("T04", 10, 7, "C", n), w = klotz(h.g, 11, "moab"), d = w.dist;
       run(h.g, 5);
       expect(d - w.dist > 0.2).toBe(trifft);
     }
   });
   it("Rexbiss trifft den Stärksten und betäubt; Giganotosaurier die ganze Karte", () => {
-    const { g, t } = bau("T04", 10, 7, "B", 4), stark = klotz(g, 11, "R08", 9e4), schwach = klotz(g, 9.5, "R03", 5000);
+    const { g, t } = bau("T04", 10, 7, "B", 4), stark = klotz(g, 11, "pink", 9e4), schwach = klotz(g, 9.5, "gruen", 5000);
     run(g, 0.05);
     const v = schaden(stark);
     expect(faehig(g, t).ok).toBe(true);
@@ -310,18 +311,18 @@ describe("Biestzähmer", () => {
 
 describe("Ballonverschrotter", () => {
   it("saugt kleine Ballons ein, zerlegt sie und lässt große vorbei, die er nur bremst", () => {
-    const { g, t } = bau("T09", 10, 7), e = spawn(g, "R03", 9), dick = spawn(g, "R24", 9);
+    const { g, t } = bau("T09", 10, 7), e = spawn(g, "gruen", 9), dick = spawn(g, "moab", 9);
     run(g, 0.8);
     expect(e.sog).toBe(t.id);
     expect(dick.sog).toBe(0);
-    expect(dick.fieldSlow).toBeGreaterThan(0.2);
+    expect(dick.fieldSlow).toBeGreaterThan(0.1); // ein Luftschiff bremst er schwächer als dicke Ballons
     expect(Math.hypot(e.x - t.x, e.y - t.y)).toBeLessThan(1.3);
     run(g, 2);
     expect(t.counters.huellen).toBeGreaterThanOrEqual(3);
   });
   it("hält höchstens sechs auf einmal und pustet Übriggebliebene nach einer Weile wieder aus", () => {
     const { g, t } = bau("T09", 10, 7);
-    const es = Array.from({ length: 9 }, (_, i) => { const e = spawn(g, "R02", 9 + i * 0.15); e.hp = e.hpMax = 1e6; return e; });
+    const es = Array.from({ length: 9 }, (_, i) => { const e = spawn(g, "blau", 9 + i * 0.15); e.hp = e.hpMax = 1e6; return e; });
     run(g, 2.5);
     expect(es.filter((e) => e.sog === t.id)).toHaveLength(6);
     g.events.length = 0;
@@ -332,7 +333,7 @@ describe("Ballonverschrotter", () => {
   });
   it("Panzer erst mit Metallfresser; Schrottfresser putzt Tarnung ab und verdient am Rundenende", () => {
     for (const [n, geht] of [[1, false], [2, true]] as const) {
-      const { g, t } = bau("T09", 10, 7, "B", n), e = spawn(g, "R12", 9.5);
+      const { g, t } = bau("T09", 10, 7, "B", n), e = spawn(g, "blei", 9.5);
       e.baseSpeed = 0;
       run(g, 1);
       expect(e.sog === t.id || !e.alive).toBe(geht);
@@ -340,7 +341,7 @@ describe("Ballonverschrotter", () => {
     const g = arena(), t = place(g, "T09", 10, 7);
     upgrade(g, t, "B", 3);
     kampf(g);
-    for (let i = 0; i < 6; i++) spawn(g, "R05", 9 + i * 0.1, ["getarnt"]);
+    for (let i = 0; i < 6; i++) spawn(g, "pink", 9 + i * 0.1, ["camo"]);
     run(g, 5);
     expect(t.schrott).toBeGreaterThan(15);
     const n = Math.round(t.schrott * Number(t.stats.spezial.get("schrott")!.wert) * g.mode.kerneFaktor), v = t.counters.kerne;
@@ -349,19 +350,19 @@ describe("Ballonverschrotter", () => {
     expect(t.schrott).toBe(0);
   });
   it("Super-Warp-Trichter saugt einen Zeppelin ein und wirft ihn zurück", () => {
-    const { g, t } = bau("T09", 10, 7, "A", 4), w = klotz(g, 10, "W1", 1e6), d = w.dist;
+    const { g, t } = bau("T09", 10, 7, "A", 4), w = klotz(g, 10, "moab", 1e6), d = w.dist;
     run(g, 1);
     expect(w.sog).toBe(t.id);
     run(g, 2.5);
     expect(w.sog).toBe(0);
     expect(w.dist).toBeCloseTo(d - 4, 1);
     expect(w.sogSperre).toBeGreaterThan(5);
-    const b = klotz(g, 10, "B1");
+    const b = klotz(g, 10, "bloonarius");
     run(g, 2);
     expect(b.sog).toBe(0);
   });
   it("Rülpser und Schmelzkugel verbrauchen den Schrott", () => {
-    const { g, t } = bau("T09", 10, 7, "B", 4), e = klotz(g, 11, "R08", 1e5);
+    const { g, t } = bau("T09", 10, 7, "B", 4), e = klotz(g, 11, "pink", 1e5);
     t.schrott = 200;
     run(g, 0.1);
     const v = geld(g), s = schaden(e);
@@ -370,7 +371,7 @@ describe("Ballonverschrotter", () => {
     expect(t.schrott).toBe(0);
     expect(geld(g)).toBeGreaterThan(v + 10);
     expect(schaden(e) - s).toBeGreaterThan(100);
-    const h = bau("T09", 10, 7, "B", 5), z = klotz(h.g, 24, "R08", 1e6);
+    const h = bau("T09", 10, 7, "B", 5), z = klotz(h.g, 24, "pink", 1e6);
     h.t.schrott = 100;
     faehig(h.g, h.t);
     run(h.g, 1.6);
@@ -378,19 +379,19 @@ describe("Ballonverschrotter", () => {
     expect(h.g.zones.filter((q) => q.kind === ZK.schlacke).length).toBeGreaterThan(3);
   });
   it("Gelände-Sauger fährt den Ballons entgegen und nach der Runde zurück; der Schleifmotor wird wütend", () => {
-    const { g, t } = bau("T09", 10, 7, "C", 3), e = klotz(g, 14, "B1");
+    const { g, t } = bau("T09", 10, 7, "C", 3), e = klotz(g, 14, "bloonarius");
     run(g, 4);
     expect(t.flug!.x).toBeGreaterThan(12.5);
     e.alive = false;
     const w = bau("T09", 10, 7, "C", 4);
     klotz(w.g, 28);
-    for (let i = 0; i < 12; i++) spawn(w.g, "R01", 8 + i * 0.3);
+    for (let i = 0; i < 12; i++) spawn(w.g, "rot", 8 + i * 0.3);
     let wut = 0;
     for (let i = 0; i < 300; i++) { w.g.tick(); wut = Math.max(wut, w.t.wut); }
     expect(wut).toBeGreaterThan(0.15);
   });
   it("Verkauf lässt alle Gefangenen frei", () => {
-    const { g, t } = bau("T09", 10, 7), e = spawn(g, "R02", 9.5);
+    const { g, t } = bau("T09", 10, 7), e = spawn(g, "blau", 9.5);
     e.hp = e.hpMax = 1e6;
     run(g, 1);
     expect(e.sog).toBe(t.id);

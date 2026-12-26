@@ -1,5 +1,5 @@
 // Inhalte für den Simulator. Mit BAL_OVERRIDE (JSON) lassen sich Datenwerte probeweise ändern,
-// ohne die Dateien anzufassen, z. B. BAL_OVERRIDE='{"hp":{"B1":450},"balance":{"kerneProGp":0.6}}'.
+// ohne die Dateien anzufassen, z. B. BAL_OVERRIDE='{"hp":{"moab":150},"balance":{"grundTempo":0.9}}'.
 // Gefundene Werte werden danach in data/*.json übernommen (8.6: Daten anpassen, nicht Code).
 import balance from "../../data/balance.json";
 import bananen from "../../data/bananen.json";
@@ -12,7 +12,7 @@ import { ALL_MAPS } from "../../packages/sim/src/maps";
 import type { BalanceFile, BananenFile, EnemiesFile, HeroesFile, ModesFile, TowersFile } from "../../packages/sim/src/types";
 
 export interface Override {
-  /** Hüllen-HP je Wächter-, Boss- oder Rostling-ID. */
+  /** Hüllen-HP je Ballon oder Luftschiff. */
   hp?: Record<string, number>;
   /** Flache Felder oder Unterobjekte von balance.json (werden zusammengeführt). */
   balance?: Record<string, unknown>;
@@ -20,8 +20,6 @@ export interface Override {
   modes?: Record<string, Record<string, unknown>>;
   /** Felder je Kartenschwierigkeit (anfaenger, mittel, …). */
   diff?: Record<string, Record<string, unknown>>;
-  /** Phasengrenzen („ab“) je Boss, z. B. {"B1": [1, 0.85, 0.4, 0.15]}. */
-  phases?: Record<string, number[]>;
 }
 
 function merge(dst: Record<string, unknown>, src: Record<string, unknown>): void {
@@ -41,8 +39,7 @@ export function loadBalanceContent(o: Override | null = currentOverride()): Cont
   const e = structuredClone(enemies) as unknown as EnemiesFile;
   const m = structuredClone(modes) as unknown as ModesFile;
   if (o?.balance) merge(b, o.balance);
-  if (o?.hp) for (const list of [e.rostlinge, e.waechter, e.bosse] as { id: string; huelleHp: number }[][]) for (const u of list) if (o.hp[u.id] !== undefined) u.huelleHp = o.hp[u.id];
-  if (o?.phases) for (const b of e.bosse) if (o.phases[b.id]) b.phasen.forEach((ph, i) => { if (o.phases![b.id][i] !== undefined) ph.ab = o.phases![b.id][i]; });
+  if (o?.hp) for (const u of e.ballons) if (o.hp[u.id] !== undefined) u.huelleHp = o.hp[u.id];
   if (o?.modes) for (const md of m.modi) if (o.modes[md.id]) Object.assign(md, o.modes[md.id]);
   if (o?.diff) for (const d of m.kartenSchwierigkeit) if (o.diff[d.id]) Object.assign(d, o.diff[d.id]);
   return buildContent({ balance: b as unknown as BalanceFile, bananen: bananen as unknown as BananenFile, enemies: e, modes: m, towers: towers as unknown as TowersFile, helden: heroes as unknown as HeroesFile, maps: ALL_MAPS });

@@ -1,6 +1,6 @@
 // Originalitätsprüfung (1.3, 19.2; Teil 2 Kapitel 1): keine fremden Bild-/Ton-Dateien, keine Namen oder Begriffe aus
-// bekannten Spielen. Ballons sind seit Teil 2 erlaubt (Pauls Wunsch), aber eigene: kein „Bloon“, keine Luftschiff-Klassen,
-// keine Sondertypen und nicht die Farbreihenfolge des Referenzspiels. Die Liste ist bewusst konservativ: Eigennamen von Türmen, Helden, Gegnern, Karten und Währungen
+// bekannten Spielen, außer denen, die der Auftraggeber selbst gewählt hat: Türme und Upgrades (24.12.2026, „Alle Namen wie im
+// Video“) und Ballons, Luftschiffe und Bosse (26.12.2026, „Namen aus der Datei“). Die Bilder dazu sind selbst gezeichnet. Die Liste ist bewusst konservativ: Eigennamen von Türmen, Helden, Gegnern, Karten und Währungen
 // bekannter Tower-Defense-Reihen (englisch und naheliegende deutsche Übertragungen) sowie Titel des Genres.
 // Allgemeine Genre-Begriffe (Turm, Welle, Tarnung, Boss, Upgrade) sind erlaubt und stehen deshalb nicht darin.
 import { describe, expect, it } from "vitest";
@@ -10,11 +10,8 @@ import { join, relative } from "node:path";
 const ROOT = join(__dirname, "..");
 
 const FREMD = [
-  // Gegner-Konzepte anderer Spiele
-  "bloon", "moab", "zomg", "bfb", "ddt", "dreadbloon", "bloonarius", "phayze", "lych",
-  // Sondertypen und Eigenschaften des Ballon-Referenzspiels (Teil 2 Kapitel 1)
-  "bleiballon", "lead balloon", "zebraballon", "zebra balloon", "regenbogenballon", "rainbow balloon", "keramikballon",
-  "ceramic balloon", "glanzballon", "camo balloon", "tarnballon", "regrow", "nachwachsend", "fortified balloon",
+  // Gegner: gewählt sind die Namen aus data/enemies.json, alles andere bleibt fremd
+  "bloon", "lead balloon", "zebra balloon", "rainbow balloon", "ceramic balloon", "camo balloon", "fortified balloon",
   // Türme und Gebäude anderer Spiele
   "dart monkey", "dartaffe", "pfeilaffe", "boomerang monkey", "bumerangaffe", "bumerang affe", "tack shooter", "nagelwerfer",
   "bomb shooter", "ice monkey", "eisaffe", "glue gunner", "kleberschütze", "sniper monkey", "scharfschützenaffe",
@@ -36,15 +33,19 @@ const FREMD = [
 /**
  * Namen der Türme und Upgrades gibt seit dem 24.12.2026 der Auftrag vor („Alle Namen wie im Video“, DECISIONS.md).
  * Erlaubt sind sie in den Turmdaten und dort, wo ein Text einen Turm beim Namen nennt; „MOAB“, „Bloon“ und „Ninja“ allein nur
- * in den Turmdaten. Ballons, Karten, Helden und alle übrigen Texte bleiben eigene.
+ * in den Turmdaten. Karten, Helden und alle übrigen Texte bleiben eigene.
  */
 const TURMDATEN = ["data/towers.json", "data/abilities.json"];
 const NENNT_TUERME = ["data/texts.de.json", "data/maps/"];
 const TURMNAMEN = (JSON.parse(readFileSync(join(ROOT, TURMDATEN[0]), "utf8")).tuerme as { name: string }[]).map((t) => new RegExp(t.name, "gi"));
-const NUR_TURMDATEN = [/MOAB/gi, /Bloon/gi, /Ninja/gi];
+const NUR_TURMDATEN = [/Bloon/gi, /Ninja/gi];
+/** Namen der Ballons, Luftschiffe und Bosse aus der Vorlage; sie dürfen in allen Texten stehen („Dreadbloon“ enthält „Bloon“). */
+const gegner = JSON.parse(readFileSync(join(ROOT, "data", "enemies.json"), "utf8")) as { ballons: { id: string; name: string; optik: { farbe: string } }[]; bosse: { id: string; name: string }[] };
+const GEGNERNAMEN = [...gegner.ballons, ...gegner.bosse].map((e) => new RegExp(e.name, "gi"));
 /** Erlaubte Turmnamen im Text durch „Turm“ ersetzen, bevor geprüft wird. */
 const ohneTurmnamen = (where: string, text: string): string => {
   const daten = TURMDATEN.some((d) => where.startsWith(d));
+  text = GEGNERNAMEN.reduce((x, n) => x.replaceAll(n, "Ballon"), text);
   if (!daten && !NENNT_TUERME.some((d) => where.startsWith(d))) return text;
   return [...TURMNAMEN, ...(daten ? NUR_TURMDATEN : [])].reduce((x, n) => x.replaceAll(n, "Turm"), text);
 };
@@ -89,32 +90,12 @@ describe("Originalität (1.3)", () => {
     expect(hits).toEqual([]);
   });
 
-  it("eigene Ballons: 35 Gegner, kein fremder Name, Basiskette nicht in der Farbreihenfolge des Referenzspiels", () => {
-    const e = JSON.parse(readFileSync(join(ROOT, "data", "enemies.json"), "utf8")) as Record<string, { id: string; name: string; optik: { farbe: string } }[]>;
-    const names = [...e.rostlinge, ...e.waechter, ...e.bosse].map((x) => norm(x.name));
-    expect(names.length).toBe(35);
-    for (const n of names) expect(n).not.toMatch(/bloon|moab|zomg/);
-    // Farbfamilie aus dem Farbton; das Referenzspiel beginnt mit Rot, Blau, Grün, Gelb, Rosa
-    const family = (hex: string): string => {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-      if (d < 0.15) return l > 0.6 ? "weiss" : l < 0.25 ? "schwarz" : "grau";
-      let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      hue = (hue * 60 + 360) % 360;
-      if (hue < 15 || hue >= 345) return "rot";
-      if (hue < 40) return "orange";
-      if (hue < 70) return "gelb";
-      if (hue < 160) return "gruen";
-      if (hue < 200) return "tuerkis";
-      if (hue < 255) return "blau";
-      if (hue < 290) return "violett";
-      return "rosa";
-    };
-    const chain = ["R01", "R02", "R03", "R04", "R05"].map((id) => family(e.rostlinge.find((x) => x.id === id)!.optik.farbe));
-    expect(chain[0]).not.toBe("rot"); // die schwächste Klasse ist bei uns nicht rot
-    expect(chain).not.toEqual(["rot", "blau", "gruen", "gelb", "rosa"]);
-    // keine zwei aufeinanderfolgenden Klassen in derselben Farbfamilie (Unterscheidbarkeit, Teil 2 Kapitel 5.3)
-    for (let i = 1; i < chain.length; i++) expect(chain[i]).not.toBe(chain[i - 1]);
+  it("Ballons, Luftschiffe und Bosse heißen wie in der Vorlage des Auftraggebers, und keiner der alten ist mehr da", () => {
+    const namen = (f: (id: string) => boolean) => [...gegner.ballons, ...gegner.bosse].filter((e) => f(e.id)).map((e) => e.name);
+    expect(namen((id) => ["rot", "blau", "gruen", "gelb", "pink", "zebra", "keramik"].includes(id))).toEqual(["Roter Ballon", "Blauer Ballon", "Grüner Ballon", "Gelber Ballon", "Pinker Ballon", "Zebra-Ballon", "Keramik-Ballon"]);
+    expect(namen((id) => ["moab", "bfb", "zomg", "ddt", "bad"].includes(id))).toEqual(["MOAB", "BFB", "ZOMG", "DDT", "BAD"]);
+    expect(gegner.bosse.map((b) => b.name)).toEqual(["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos", "Diamondback"]);
+    expect([...gegner.ballons, ...gegner.bosse].filter((e) => /^[RWB]\d/.test(e.id))).toEqual([]);
   });
 
   it("keine fremden Bild-, Ton- oder Videodateien; Schrift nur Fredoka und Lilita One, beide mit OFL", () => {

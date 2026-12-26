@@ -12,7 +12,7 @@ export const SNAP = 0.25;
 const UFER = 0.3;
 /** Kartenregeln (Karteneffekte), die die Simulation kennt (10.3). */
 export const KNOWN_MAP_EFFECTS: MapEffectType[] = ["regen", "nebel", "schneesturm", "hitzewelle", "sturmwellen", "lavafluss", "gezeiten", "magnetkran", "leuchtturm", "laternen", "alarm"];
-/** Teleport-Dauer: so lange sind Rostlinge zwischen den Portalen unsichtbar und unangreifbar. */
+/** Teleport-Dauer: so lange sind Ballons zwischen den Portalen unsichtbar und unangreifbar. */
 export const PORTAL_TIME = 0.4;
 
 /** Zustand eines zyklischen Kartenereignisses: 0 Ruhe, 1 Vorlauf (Warnung, steigendes Wasser), 2 aktiv, 3 Nachlauf. */
@@ -185,7 +185,7 @@ export class MapRuntime {
   }
 }
 
-/** Wege, auf denen Rostlinge erscheinen: weder Ziel einer Weiche noch Ausgang eines Portals. */
+/** Wege, auf denen Ballons erscheinen: weder Ziel einer Weiche noch Ausgang eines Portals. */
 export function spawnPathIds(map: MapDef): string[] {
   const targets = new Set<string>();
   for (const w of map.wege) {

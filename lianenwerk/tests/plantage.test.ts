@@ -1,7 +1,7 @@
 // Bananenplantage (Teil 3, Kapitel 3–4 und 8.2–8.3, 8.6): Abwurf, Verderben, Ernten, Bank, Markt, Fähigkeit,
 // Höchstzahl, Preise und gleiches Verhalten bei jedem Tempo. Pfad A: Produktion und Kisten, B: Bank und Kredit, C: Sammeln und Markt.
 import { describe, expect, it } from "vitest";
-import { upgradePrice } from "@sim/balance";
+import { rundenBonus, upgradePrice } from "@sim/balance";
 import { SimHost } from "@sim/host";
 import { farmWerte } from "@sim/plantage";
 import type { PathId } from "@sim/types";
@@ -168,9 +168,9 @@ describe("Plantage: Ernten (4.3)", () => {
     }
   });
 
-  it("Auren und Boni anderer Türme ändern den Ertrag nicht, der Modus-Faktor schon", () => {
-    for (const [modeId, wert] of [["leicht", 22], ["mittel", 20], ["schwer", 18]] as const) {
-      const g = arena({ modeId });
+  it("Auren und Boni anderer Türme ändern den Ertrag nicht, „Halbe Bananen“ schon", () => {
+    for (const [modeId, wert] of [["leicht", 20], ["mittel", 20], ["halb", 10]] as const) {
+      const g = arena(modeId === "halb" ? { modeId: "schwer", artId: "halb" } : { modeId });
       const t = baue(g);
       t.buffKerne = 0.5;
       kampf(g);
@@ -291,7 +291,7 @@ describe("Plantage: Markt (Pfad C ab Stufe 3)", () => {
     expect(g.pickups[0].abholT).toBe(90);
     beenden(g);
     expect(g.pickups).toHaveLength(0);
-    expect(g.players[0].verdient).toBe(20);
+    expect(g.players[0].verdient).toBe(20 + Math.floor(rundenBonus(g.c, 1, g.mode) / g.players.length));
   });
 
   it("Affen-Wall-Street sammelt für andere Plantagen mit und bringt am Rundenende Leben", () => {
