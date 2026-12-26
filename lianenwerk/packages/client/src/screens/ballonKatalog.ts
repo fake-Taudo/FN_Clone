@@ -1,48 +1,20 @@
-// Katalogseite ?ballon-katalog (Teil 2, 5.3): alle Ballons, Modifikatoren, Zeppeline und Luftschiffe in allen Phasen,
-// drei Schadensstufen, Maßstab 1×/2×, Graustufen- und Farbenblind-Schalter. Nicht im Menü verlinkt.
-// Prüfhilfen für die Tests: window.__katalogCheck (Graustufentest) und window.__katalogLast (Lasttest mit dem echten
-// Renderer, ?ballon-katalog=last&n=400 startet ihn sofort).
+// Katalogseite ?ballon-katalog: alle Ballons, Zusätze, Luftschiffe und Bosse in allen Schadensstufen, Maßstab 1×/2×,
+// Graustufen- und Farbenblind-Schalter. Nicht im Menü verlinkt.
+// Prüfhilfen für die Tests: window.__katalogLast (Lasttest mit dem echten Renderer, ?ballon-katalog=last&n=400 startet
+// ihn sofort) und window.__katalogSzene (?ballon-katalog=szene bzw. =luftschiffe).
 import type { Content, UnitDef } from "@sim/content";
 import { MapRuntime } from "@sim/map";
 import { EF, EN_STRIDE, EX_ACID_SHIFT, type Hud, type Snapshot, type TowerView } from "@sim/snapshot";
 import { TEXTS, fill } from "@sim/texts";
 import { CELL } from "../render/art";
 import { MOD, balloonBox } from "../render/balloonArt";
-import { zeppelinBox, zeppelinOverlay } from "../render/zeppelinArt";
+import { luftschiffBox, luftschiffLive } from "../render/luftschiffArt";
 import { drawEnemy, lookFor, type DrawOpts } from "../render/enemyArt";
 import { Renderer, type SceneState } from "../render/renderer";
 import { button, h } from "../ui/dom";
 import { MOD_NAME } from "../ui/names";
 
 const K = TEXTS.ui.katalog;
-
-/** Wahrgenommene Helligkeit (OKLab L × 100). */
-export function lightness(hex: string): number {
-  const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const r = lin(parseInt(hex.slice(1, 3), 16)), g = lin(parseInt(hex.slice(3, 5), 16)), b = lin(parseInt(hex.slice(5, 7), 16));
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return 100 * (0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s);
-}
-
-/** Mindestabstand der Helligkeit zwischen benachbarten Basistypen (Nummer und Kette). */
-export const GRAY_MIN = 6;
-
-interface GrayPair { a: string; b: string; la: number; lb: number; d: number; ok: boolean }
-
-/** Graustufentest: R01–R08 der Reihe nach und jeder Basistyp gegen sein Kind. */
-export function grayPairs(c: Content): GrayPair[] {
-  const base = c.unitList.filter((u) => u.kind === "rostling" && /^R0[1-8]$/.test(u.id));
-  const pairs: [UnitDef, UnitDef][] = [];
-  for (let i = 1; i < base.length; i++) pairs.push([base[i - 1], base[i]]);
-  for (const u of base) for (const k of u.kinder) { const kd = c.units.get(k.id); if (kd && !pairs.some(([a, b]) => (a === kd && b === u) || (a === u && b === kd))) pairs.push([u, kd]); }
-  return pairs.map(([a, b]) => {
-    const la = lightness(c.enemy.get(a.id)!.optik.farbe), lb = lightness(c.enemy.get(b.id)!.optik.farbe);
-    const d = Math.abs(la - lb);
-    return { a: a.id, b: b.id, la, lb, d, ok: d >= GRAY_MIN };
-  });
-}
 
 export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | null, n: number): void {
   document.body.classList.add("katalog-page");
@@ -63,7 +35,6 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     .katalog .grid { display: flex; flex-wrap: wrap; gap: 12px; }
     .katalog .grid.boss { margin-bottom: 18px; }
     .katalog .kcard { background: #7BB662; border: 2px solid #2B2D42; border-radius: 14px; padding: 8px; text-align: center; min-width: 120px; }
-    .katalog .kcard.dark { background: #3C4A3A; color: #F5EFE0; }
     .katalog .kcard canvas { display: block; margin: 0 auto; }
     .katalog .kcard b { display: block; font-size: 14px; } .katalog .kcard small { display: block; font-size: 11px; opacity: .85; }
     .katalog.gray .grid { filter: grayscale(1); }
@@ -75,39 +46,31 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
   `;
   document.head.append(style);
 
-  const units = c.unitList;
-  const ball = units.filter((u) => u.kind === "rostling");
-  const basis = ball.filter((u) => /^R0[1-8]$/.test(u.id));
-  const spezial = ball.filter((u) => !/^R0[1-8]$/.test(u.id));
-  const guards = units.filter((u) => u.kind === "waechter");
-  const bosses = units.filter((u) => u.kind === "boss");
+  const ball = c.unitList.filter((u) => u.kind === "ballon");
+  const normal = ball.filter((u) => c.enemy.get(u.id)!.klasse === "ballon");
+  const sonder = ball.filter((u) => c.enemy.get(u.id)!.klasse === "sonder");
+  const schiffe = c.unitList.filter((u) => u.kind === "luftschiff");
+  const bosse = c.unitList.filter((u) => u.kind === "boss");
 
   function figure(u: UnitDef, opts: DrawOpts, label?: string, sub?: string): HTMLElement {
-    const L = lookFor(c, u);
-    const box = L.kind === "rostling" ? balloonBox(L) : zeppelinBox(L);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const L = lookFor(c, u), ballon = L.kind === "ballon";
+    const box = ballon ? balloonBox(L) : luftschiffBox(L);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), k = scale * dpr;
     const cv = document.createElement("canvas");
-    const k = scale * dpr;
     cv.width = Math.ceil(box.w * k); cv.height = Math.ceil(box.h * k);
     cv.style.width = box.w * scale + "px"; cv.style.height = box.h * scale + "px";
     const cc = cv.getContext("2d")!;
     cc.setTransform(k, 0, 0, k, box.ox * k, box.oy * k);
     cc.lineJoin = "round"; cc.lineCap = "round";
-    drawEnemy(cc, L, opts.frame ?? 0, { detail: true, cb, ...opts });
-    // Zeppeline: Propeller, Lichter, Radar und Immunitäts-Anzeige wie im Spiel (Standbild)
-    if (L.kind !== "rostling") {
-      const ph = opts.phase ?? 0;
-      const immun = L.form === "zeppelin-schalt" ? "energie" : L.form === "aufseher" ? ["stich", "energie", "hitze", "frost"][ph] : undefined;
-      zeppelinOverlay(cc, L, opts.face ?? 1, { now: 0.35 + ph * 0.21, spd: 1, phase: ph, id: 3, still: false, immun });
-    }
-    const card = h("div", { class: "kcard" + (L.flying ? " dark" : ""), attrs: { "data-unit": u.id } }, cv);
+    drawEnemy(cc, L, { detail: true, cb, ...opts });
+    if (!ballon) luftschiffLive(cc, L, { now: 0.35, spd: 1, id: 3, still: false, schild: (opts.mods ?? 0) & MOD.schale ? 0.8 : 0, stufe: opts.stufe ?? 1, hitze: 0 });
+    const card = h("div", { class: "kcard", attrs: { "data-unit": u.id } }, cv);
     if (label) card.append(h("b", { text: label }));
     if (sub) card.append(h("small", { text: sub }));
     return card;
   }
 
-  const layers = (u: UnitDef, seen = 0): number => (seen > 12 ? 0 : 1 + Math.max(0, ...u.kinder.map((k) => { const kd = c.units.get(k.id); return kd ? layers(kd, seen + 1) : 0; })));
-  const desc = (u: UnitDef) => fill(K.schichten, { n: layers(u), hp: u.huelleHp }) + (u.fliegend ? " · " + K.fliegt : "");
+  const desc = (u: UnitDef) => fill(K.leben, { hp: u.huelleHp });
 
   function render(): void {
     root.textContent = "";
@@ -126,28 +89,20 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
         button("", K.szeneLuft, () => runLuftschiffe()),
       ),
     );
-    const section = (title: string, cards: HTMLElement[]) => root.append(h("h2", { text: title }), h("div", { class: "grid" }, ...cards));
-    section(K.basis, basis.map((u) => figure(u, {}, u.name, u.id + " · " + desc(u))));
-    section(K.spezial, spezial.map((u) => figure(u, {}, u.name, u.id + " · " + desc(u))));
-    const r05 = c.units.get("R05")!, r14 = c.units.get("R14")!;
-    const mn = (id: string) => MOD_NAME[id] ?? id;
-    const mods: [string, number][] = [["", 0], [mn("elite"), MOD.elite], [mn("regenerierend"), MOD.regen], [mn("gedaempft"), MOD.damped], [mn("getarnt"), MOD.camo], [mn("elite") + " + " + mn("gedaempft"), MOD.elite | MOD.damped]];
-    section(K.modifikatoren, [...mods.map(([n, m]) => figure(r05, { mods: m }, n || r05.name)), ...mods.slice(1).map(([n, m]) => figure(r14, { mods: m }, n))]);
-    const dmgUnits = [c.units.get("R06")!, c.units.get("R12")!, c.units.get("R25")!, c.units.get("R26")!];
-    section(K.schaden, dmgUnits.flatMap((u) => [0, 1, 2].map((d) => figure(u, { dmg: d }, u.name, [K.stufe0, K.stufe1, K.stufe2][d]))));
-    const stufe = [K.stufe0, K.stufe1, K.stufe2];
-    section(K.zeppeline, guards.flatMap((u) => [0, 1, 2].map((d) => figure(u, { dmg: d }, u.name, u.id + " · " + stufe[d]))));
-    // Luftschiffe: je Boss alle vier Phasen in drei Schadensstufen (eigene Zeile je Boss)
-    root.append(h("h2", { text: K.luftschiffe }));
-    for (const u of bosses) root.append(h("div", { class: "grid boss", attrs: { "data-boss": u.id } },
-      ...[0, 1, 2, 3].flatMap((p) => [0, 1, 2].map((d) => figure(u, { phase: p, dmg: d }, u.name + " · " + fill(K.phase, { n: p + 1 }), (u.phasen[p]?.name ?? "") + " · " + stufe[d])))));
-    // Graustufentest
-    const pairs = grayPairs(c);
-    (window as unknown as { __katalogCheck: unknown }).__katalogCheck = { pairs, ok: pairs.every((p) => p.ok), min: GRAY_MIN };
-    root.append(h("h2", { text: K.grauTest }), h("table", {}, ...pairs.map((p) => h("tr", {},
-      h("td", { text: fill(K.grauPaar, { a: c.units.get(p.a)!.name, b: c.units.get(p.b)!.name, la: p.la.toFixed(1), lb: p.lb.toFixed(1), d: p.d.toFixed(1) }) }),
-      h("td", { class: p.ok ? "good" : "bad", text: p.ok ? K.grauOk : K.grauFehler }),
-    ))));
+    const section = (id: string, title: string, cards: HTMLElement[]) => root.append(h("section", { attrs: { "data-teil": id } }, h("h2", { text: title }), h("div", { class: "grid" }, ...cards)));
+    const stufe = [K.stufe0, K.stufe1, K.stufe2, K.stufe3];
+    section("ballons", K.basis, normal.map((u) => figure(u, {}, u.name, desc(u))));
+    const mods: [string, number][] = [[MOD_NAME.camo, MOD.camo], [MOD_NAME.regrow, MOD.regen], [MOD_NAME.camo + " + " + MOD_NAME.regrow, MOD.camo | MOD.regen]];
+    section("camo", K.zusaetze, normal.flatMap((u) => mods.map(([n, m]) => figure(u, { mods: m }, u.name, n))));
+    section("fortified", MOD_NAME.fortified, ["blei", "keramik"].flatMap((id) => [MOD.fort, MOD.fort | MOD.camo, MOD.fort | MOD.regen].map((m) => figure(c.units.get(id)!, { mods: m }, c.units.get(id)!.name, MOD_NAME.fortified))));
+    section("schaden", K.schaden, [0, 1, 2, 3].map((d) => figure(c.units.get("keramik")!, { dmg: d }, c.units.get("keramik")!.name, stufe[d])));
+    section("sonder", K.spezial, sonder.filter((u) => u.id !== "glied").map((u) => figure(u, {}, u.name, desc(u))));
+    section("luftschiffe", K.luftschiffe, schiffe.flatMap((u) => [...[0, 1, 2, 3].map((d) => figure(u, { dmg: d }, u.name, stufe[d])), figure(u, { mods: MOD.fort }, u.name, MOD_NAME.fortified), figure(u, { mods: MOD.zombie }, u.name, K.zombie)]));
+    root.append(h("h2", { text: K.bosse }));
+    for (const u of bosse) root.append(h("div", { class: "grid boss", attrs: { "data-boss": u.id } },
+      figure(u, { stufe: 1, mods: MOD.schale }, u.name, fill(K.stufe, { n: 1 })), figure(u, { stufe: 3, dmg: 2 }, u.name, fill(K.stufe, { n: 3 }) + " · " + stufe[2]),
+      figure(u, { stufe: 5, mods: MOD.elite, dmg: 1 }, u.name, fill(K.stufe, { n: 5 }) + " · Elite")));
+    root.append(h("div", { class: "grid boss", attrs: { "data-boss": "glied" } }, figure(c.units.get("glied")!, {}, c.units.get("glied")!.name), figure(c.units.get("glied")!, { mods: MOD.schale }, c.units.get("glied")!.name)));
   }
 
   /** Lasttest: n Ballons gemischter Typen laufen über die echte Karte, gezeichnet vom Spiel-Renderer. */
@@ -166,7 +121,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     R.layout({ left: (W - w) / 2, top: (H - hh) / 2, width: w, height: hh }, dpr);
     const q = new URLSearchParams(location.search);
     const only = q.get("typen");
-    const types = ball.filter((u) => u.id !== "R26" && (only !== "basis" || /^R0[1-8]$/.test(u.id)));
+    const types = only === "alle" ? [...normal, ...schiffe] : normal;
     const pops = q.get("platzer") !== "0";
     R.swing = q.get("pendeln") !== "0";
     const en = new Float32Array(count * EN_STRIDE);
@@ -194,7 +149,7 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
         it.path.sample(it.dist, out);
         const o = i * EN_STRIDE;
         en[o] = i + 1; en[o + 1] = it.u.index; en[o + 2] = out[0]; en[o + 3] = out[1]; en[o + 4] = out[2];
-        en[o + 5] = (it.u.fliegend ? EF.flying : 0) | (i % 11 === 0 ? EF.elite : 0); en[o + 6] = 0.2 + ((i * 37) % 80) / 100; en[o + 7] = it.speed; en[o + 8] = 0; en[o + 9] = 0;
+        en[o + 5] = (i % 11 === 0 ? EF.camo : 0) | (i % 7 === 0 ? EF.regen : 0); en[o + 6] = 0.2 + ((i * 37) % 80) / 100; en[o + 7] = it.speed; en[o + 8] = 0; en[o + 9] = 0;
       }
       S.recvAt = now;
       // Platzer wie in einer vollen Runde: Fetzen und Plopp
@@ -223,11 +178,9 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     requestAnimationFrame(tick);
   }
 
-  /**
-   * Feste Szene mit dem echten Renderer (Teil 2, 5.5 und 5.6): Auren mit betroffenen Ballons, jeder Status einzeln,
-   * Schwergewichte, Sprungballon im Sprung, Flieger. Für Sichtprüfung und Screenshots.
-   */
-  function runSzene(): void {
+  interface E { id: string; x: number; y: number; f?: number; ex?: number; hp?: number; dir?: number; spd?: number; schild?: number; boss?: { stufe: number; elite: boolean; hitze: number } }
+  /** Feste Szene auf der echten Karte mit dem Spiel-Renderer. `je` läuft vor jedem Bild. */
+  function buehne(list: E[], towers: TowerView[], je: (R: Renderer, en: Float32Array, dt: number, now: number) => void): void {
     const host = h("div", { class: "katalog-last" });
     const stage = h("div", { class: "stage" });
     host.append(stage);
@@ -238,43 +191,22 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     const W = window.innerWidth, H = window.innerHeight, aspect = 1600 / 900;
     const w = Math.min(W, H * aspect), hh = w / aspect;
     R.layout({ left: (W - w) / 2, top: (H - hh) / 2, width: w, height: hh }, dpr);
-    type E = { id: string; x: number; y: number; f?: number; ex?: number; z?: number; hp?: number; dir?: number };
-    const list: E[] = [
-      { id: "R20", x: 3.5, y: 4.2 }, { id: "R05", x: 5, y: 4.9, f: EF.shield }, { id: "R04", x: 2.3, y: 5.1, f: EF.shield },
-      { id: "R21", x: 10.5, y: 4.2 }, { id: "R05", x: 11.9, y: 4.8, f: EF.hidden | EF.camo }, { id: "R03", x: 9.2, y: 5, f: EF.hidden },
-      { id: "R19", x: 17.5, y: 4.2 }, { id: "R06", x: 18.9, y: 4.9, hp: 0.5 },
-      { id: "R22", x: 24.5, y: 4.2 }, { id: "R04", x: 25.9, y: 4.9 },
-    ];
-    const keys = ["slowed", "frozen", "burning", "acid", "rooted", "hacked", "marked", "sticky", "weak", "reverse", "rust", "halt"] as const;
-    keys.forEach((k, i) => list.push({ id: i % 2 ? "R06" : "R05", x: 2 + i * 2.5, y: 10.2, f: EF[k], ex: k === "acid" ? 3 << EX_ACID_SHIFT : 0 }));
-    list.push(
-      { id: "R23", x: 2, y: 15.8, z: 0.7 }, { id: "R24", x: 4.6, y: 15.8 }, { id: "R25", x: 7.4, y: 15.8, hp: 0.5 }, { id: "R26", x: 11, y: 15.8, hp: 0.25 },
-      { id: "R27", x: 14.6, y: 15.8, f: EF.elite }, { id: "R18", x: 17.6, y: 15.8 }, { id: "R17", x: 20.2, y: 15.8, dir: Math.PI },
-      { id: "R06", x: 22.6, y: 15.8, f: EF.slowed | EF.burning | EF.acid | EF.marked }, { id: "R05", x: 25, y: 15.8, f: EF.kokon }, { id: "R04", x: 27.4, y: 15.8, f: EF.revealed | EF.regen | EF.damped },
-      { id: "R09", x: 30, y: 15.8, f: EF.frozen },
-    );
-    const count = list.length;
-    const en = new Float32Array(count * EN_STRIDE);
+    const en = new Float32Array(list.length * EN_STRIDE);
     list.forEach((e, i) => {
-      const u = c.units.get(e.id)!, o = i * EN_STRIDE;
-      en[o] = i + 1; en[o + 1] = u.index; en[o + 2] = e.x; en[o + 3] = e.y; en[o + 4] = e.dir ?? 0;
-      en[o + 5] = (u.fliegend ? EF.flying : 0) | (e.f ?? 0); en[o + 6] = e.hp ?? 1; en[o + 7] = 0; en[o + 8] = e.z ?? 0; en[o + 9] = e.ex ?? 0;
+      const o = i * EN_STRIDE;
+      en[o] = i + 1; en[o + 1] = c.units.get(e.id)!.index; en[o + 2] = e.x; en[o + 3] = e.y; en[o + 4] = e.dir ?? 0;
+      en[o + 5] = e.f ?? 0; en[o + 6] = e.hp ?? 1; en[o + 7] = e.spd ?? 0; en[o + 8] = e.schild ?? 0; en[o + 9] = e.ex ?? 0;
     });
+    R.bossVon = (id) => list[id - 1]?.boss ?? null;
     const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
-    const snap = { tick: 0, en, enN: count, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0, pickups: [], saecke: [] } as Snapshot;
-    const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers: [], selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
-    let last = performance.now(), frames = 0, healT = 0;
+    const snap = { tick: 0, en, enN: list.length, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, pickups: [], saecke: [], mapT: 0 } as unknown as Snapshot;
+    const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers, selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
+    let last = performance.now(), frames = 0;
     const tick = (ts: number) => {
       const now = ts / 1000, dt = Math.min(0.1, (ts - last) / 1000);
       last = ts; frames++;
       S.recvAt = now;
-      // Flickballon heilt alle 1,5 s den Ballon neben sich
-      healT += dt;
-      if (healT > 1.5) {
-        healT = 0;
-        const a = list.findIndex((e) => e.id === "R19"), b = a + 1;
-        R.fx.pflaster(list[a].x * CELL, list[a].y * CELL - R.liftOf(en[a * EN_STRIDE + 1]), list[b].x * CELL, list[b].y * CELL - R.liftOf(en[b * EN_STRIDE + 1]));
-      }
+      je(R, en, dt, now);
       R.render(S, now, dt);
       if (frames === 40) (window as unknown as { __katalogSzene: boolean }).__katalogSzene = true;
       requestAnimationFrame(tick);
@@ -282,77 +214,35 @@ export function showBallonKatalog(app: HTMLElement, c: Content, mode: string | n
     requestAnimationFrame(tick);
   }
 
-  /**
-   * Zeppelin-Szene mit dem echten Renderer (Teil 2, 4.7, 4.8, 5.7): alle Wächter-Zeppeline in drei Schadensstufen, alle
-   * Luftschiffe in verschiedenen Phasen, Warnmarker mit Netzkegel, Brennerstrahl und Sperr-Blitz; alle 3 s platzt der
-   * Torwächter-Zeppelin und seine Kinder fliegen aus dem Rumpf.
-   */
+  /** Alle Ballons in einer Reihe, dann Zusätze, jeder Status einzeln, Keramik in allen Schadensstufen. */
+  function runSzene(): void {
+    const list: E[] = normal.map((u, i) => ({ id: u.id, x: 2 + i * 2.5, y: 4.2 }));
+    normal.forEach((u, i) => list.push({ id: u.id, x: 2 + i * 2.5, y: 7.2, f: i % 3 === 0 ? EF.camo : i % 3 === 1 ? EF.regen : EF.camo | EF.regen }));
+    const keys = ["slowed", "frozen", "burning", "acid", "rooted", "hacked", "marked", "sticky", "weak", "reverse", "rust", "halt"] as const;
+    keys.forEach((k, i) => list.push({ id: i % 2 ? "gruen" : "pink", x: 2 + i * 2.5, y: 10.6, f: EF[k], ex: k === "acid" ? 3 << EX_ACID_SHIFT : 0 }));
+    ([["keramik", 1, 0], ["keramik", 0.7, 0], ["keramik", 0.45, 0], ["keramik", 0.2, 0], ["blei", 1, EF.fort], ["keramik", 1, EF.fort], ["keramik", 0.4, EF.fort | EF.camo], ["gold", 1, 0], ["gestein", 1, 0], ["diamant", 1, 0], ["seele", 1, 0], ["grabstein", 1, 0]] as const)
+      .forEach(([id, hp, f], i) => list.push({ id, hp, f, x: 2 + i * 2.5, y: 14.4 }));
+    buehne(list, [], () => undefined);
+  }
+
+  /** Alle Luftschiffe und Bosse mit Schild, Hitze, Druckwellen und Feuerball-Warnung. */
   function runLuftschiffe(): void {
-    const host = h("div", { class: "katalog-last" });
-    const stage = h("div", { class: "stage" });
-    host.append(stage);
-    document.body.append(host);
-    const map = new MapRuntime(c.map.get("M01")!);
-    const R = new Renderer(stage, c, map);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = window.innerWidth, H = window.innerHeight, aspect = 1600 / 900;
-    const w = Math.min(W, H * aspect), hh = w / aspect;
-    R.layout({ left: (W - w) / 2, top: (H - hh) / 2, width: w, height: hh }, dpr);
-    type E = { id: string; x: number; y: number; f?: number; hp?: number; dir?: number; ph?: number; spd?: number };
     const list: E[] = [
-      { id: "W1", x: 3.2, y: 4.6, spd: 1 }, { id: "W2", x: 10, y: 4.6, hp: 0.6, f: EF.hidden | EF.camo, spd: 1.2 }, { id: "W3", x: 17.5, y: 4.6, hp: 0.3, spd: 0.8 },
-      { id: "W4", x: 25.5, y: 4.6, f: EF.shield, dir: Math.PI, spd: 1 },
-      { id: "B1", x: 5, y: 10.4, ph: 0, spd: 0.6 }, { id: "B2", x: 16, y: 10.4, ph: 1, hp: 0.6, spd: 0.8 }, { id: "B3", x: 27, y: 10.4, ph: 2, hp: 0.35, dir: Math.PI, spd: 0.6 },
-      { id: "B4", x: 7, y: 16.2, ph: 3, hp: 0.12, f: EF.shield, spd: 1.4 }, { id: "B1", x: 23, y: 16.2, ph: 3, hp: 0.1, f: EF.slowed | EF.burning, spd: 1.6 },
+      { id: "moab", x: 2.6, y: 3, spd: 1 }, { id: "bfb", x: 7, y: 3, spd: 0.4, hp: 0.6 }, { id: "zomg", x: 12.6, y: 3, spd: 0.3, hp: 0.3 }, { id: "ddt", x: 17.8, y: 3, spd: 2, f: EF.camo }, { id: "bad", x: 23.6, y: 3, spd: 0.2 }, { id: "moab", x: 29.4, y: 3, spd: 1, f: EF.fort },
+      { id: "bloonarius", x: 4.4, y: 7.6, spd: 0.3, boss: { stufe: 1, elite: false, hitze: 0 } }, { id: "lych", x: 12, y: 7.6, spd: 0.4, boss: { stufe: 2, elite: false, hitze: 0 } }, { id: "vortex", x: 20, y: 7.6, spd: 0.8, boss: { stufe: 3, elite: false, hitze: 0 } }, { id: "dreadbloon", x: 27.6, y: 7.6, spd: 0.4, schild: 0.7, boss: { stufe: 2, elite: false, hitze: 0 } },
+      { id: "phayze", x: 4.4, y: 12.6, spd: 0.6, schild: 0.8, boss: { stufe: 1, elite: false, hitze: 0 } }, { id: "blastapopoulos", x: 12.4, y: 12.6, spd: 0.4, boss: { stufe: 4, elite: false, hitze: 0.8 } }, { id: "bloonarius", x: 20.6, y: 12.6, spd: 0.3, hp: 0.4, boss: { stufe: 5, elite: true, hitze: 0 } }, { id: "zomg", x: 28, y: 12.4, dir: -0.7, spd: 0.4, f: EF.fort },
+      { id: "diamondback", x: 9, y: 16.4, spd: 0.6, boss: { stufe: 1, elite: false, hitze: 0 } }, { id: "glied", x: 7.2, y: 16.4 }, { id: "glied", x: 5.95, y: 16.4 }, { id: "glied", x: 4.7, y: 16.4 }, { id: "glied", x: 3.45, y: 16.4, schild: 0.9 },
+      { id: "bfb", x: 15, y: 16.3, f: EF.zombie, spd: 0.4 }, { id: "ddt", x: 20, y: 16.3, dir: Math.PI, hp: 0.4, spd: 2 }, { id: "bad", x: 26, y: 16.3, hp: 0.2, f: EF.slowed | EF.burning, spd: 0.2 },
     ];
-    const KIDS = 6, count = list.length + KIDS;
-    const en = new Float32Array(count * EN_STRIDE);
-    const phase = new Map<number, number>();
-    const put = (i: number, id: number, e: E) => {
-      const u = c.units.get(e.id)!, o = i * EN_STRIDE;
-      en[o] = id; en[o + 1] = u.index; en[o + 2] = e.x; en[o + 3] = e.y; en[o + 4] = e.dir ?? 0;
-      en[o + 5] = (u.fliegend ? EF.flying : 0) | (e.f ?? 0); en[o + 6] = e.hp ?? 1; en[o + 7] = e.spd ?? 0; en[o + 8] = 0; en[o + 9] = 0;
-      if (e.ph !== undefined) phase.set(id, e.ph);
-    };
-    list.forEach((e, i) => put(i, i + 1, e));
-    R.phaseOf = (id) => phase.get(id) ?? 0;
-    R.onImmun(4, "hitze");
-    // Türme als Ziele der Warnmarker
-    const tower = (id: number, x: number, y: number) => ({ id, typ: "T01", x, y, r: 0.42, owner: "", shared: false, levels: { a: 0, b: 0, c: 0 }, target: "erster", invested: 0, sell: 0, range: 3, minRange: 0, support: false }) as unknown as TowerView;
-    const towers = [tower(901, 13.2, 14.2), tower(902, 30.2, 14.6), tower(903, 12.6, 17.2)];
-    const hud = { lives: 100, maxLives: 100, phase: "kampf", removed: [], clearing: [], boss: null } as unknown as Hud;
-    const snap = { tick: 0, en, enN: list.length, pr: new Float32Array(0), prN: 0, tw: new Float32Array(0), twN: 0, zn: new Float32Array(0), znN: 0, dr: new Float32Array(0), drN: 0, bm: new Float32Array(0), bmN: 0, ev: [], hud, towers: null, towerVersion: 0, mapT: 0, alarmT: 0, pickups: [], saecke: [] } as Snapshot;
-    const S: SceneState = { snap, recvAt: 0, alpha: 0, speed: 1, paused: false, towers, selected: null, selectedObstacle: null, ghost: null, placing: false, aim: null };
-    let last = performance.now(), frames = 0, warnT = 99, burstT = 0, nextId = 100, w1Back = -1;
-    const w1 = list[0], w1u = c.units.get("W1")!;
-    const tick = (ts: number) => {
-      const now = ts / 1000, dt = Math.min(0.1, (ts - last) / 1000);
-      last = ts; frames++;
-      S.recvAt = now;
-      warnT += dt;
-      if (warnT > 3) { warnT = 0; R.bossFx.warn([901], "netz", 3, 6); R.bossFx.warn([902], "zuendung", 3, 7); R.bossFx.warn([903], "sperre", 3, 8); }
-      // Torwächter platzt: Fetzen, Segmente, Kinder fliegen aus dem Rumpf; nach 1 s kommt ein neuer
-      burstT += dt;
-      if (burstT > 3 && snap.enN === list.length && w1Back < 0) {
-        burstT = 0;
-        const x = w1.x * CELL, y = w1.y * CELL, G = R.zepGeom(w1u.index)!;
-        R.fx.fetzen(x, y + G.cy, c.guardians.find((g) => g.id === "W1")!.optik.farbe, 1.6);
-        R.fx.segmente(x, y, -G.cy, G.len, G.hh, c.guardians.find((g) => g.id === "W1")!.optik.farbe, 4);
-        R.onBurst(x, y, w1u.index, now);
-        en[1] = c.units.get("R06")!.index; // Platz 0 wird kurz frei: der Wächter ist weg
-        en[0] = -1;
-        for (let k = 0; k < KIDS; k++) put(list.length + k, ++nextId, { id: "R06", x: w1.x - 0.75 + k * 0.3, y: w1.y + (k % 2) * 0.25 });
-        // Platz 0 leeren: Kinder belegen die Plätze hinter der Liste, der Wächter fehlt bis w1Back
-        put(0, -1, { id: "R06", x: -50, y: -50 });
-        snap.enN = count;
-        w1Back = now + 1.6;
-      }
-      if (w1Back > 0 && now > w1Back) { w1Back = -1; put(0, ++nextId, w1); snap.enN = list.length; burstT = 0; }
-      R.render(S, now, dt);
-      if (frames === 40) (window as unknown as { __katalogSzene: boolean }).__katalogSzene = true;
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    const tower = (id: number, x: number, y: number) => ({ id, typ: "T01", x, y, r: 0.42, owner: "", shared: false, levels: { A: 0, B: 0, C: 0 }, target: "erster", invested: 0, sell: 0, range: 3, minRange: 0, support: false }) as unknown as TowerView;
+    let t = 99;
+    buehne(list, [tower(901, 16.6, 10.4), tower(902, 8.4, 10.2)], (R, en, dt) => {
+      t += dt;
+      if (t < 3) return;
+      t = 0;
+      R.bossFx.warn([901, 902], "feuerball", 1.6, list.findIndex((e) => e.id === "blastapopoulos") + 1);
+      R.bossFx.puls(en[EN_STRIDE * 8 + 2], en[EN_STRIDE * 8 + 3], 3.6, "vortex");
+    });
   }
 
   render();

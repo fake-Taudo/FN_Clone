@@ -1,9 +1,9 @@
-// Statuseffekte auf Rostlingen (15.2): sichtbar, klein, eindeutig. Höchstens 3 gleichzeitig, der Rest als „+“.
-// Eigenschaften des Rostlings selbst (Regeneration, Dämpfung, Schild, Kokon, Enttarnung) zählen nicht dazu und bleiben immer sichtbar.
+// Statuseffekte auf Ballons (15.2): sichtbar, klein, eindeutig. Höchstens 3 gleichzeitig, der Rest als „+“.
+// Eigenschaften des Ballons selbst (Camo, Regrow, Fortified, Schild, Enttarnung) zählen nicht dazu und bleiben immer sichtbar.
 import { EF, EX_ACID_SHIFT } from "@sim/snapshot";
 import { INK, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
 
-/** Statuseffekte in der Reihenfolge ihrer Wichtigkeit (was den Rostling am stärksten verändert, zuerst). */
+/** Statuseffekte in der Reihenfolge ihrer Wichtigkeit (was den Ballon am stärksten verändert, zuerst). */
 export const STATUS_ORDER = [
   ["frozen", EF.frozen], ["halt", EF.halt], ["rooted", EF.rooted], ["hacked", EF.hacked], ["burning", EF.burning],
   ["acid", EF.acid], ["sticky", EF.sticky], ["slowed", EF.slowed], ["weak", EF.weak], ["marked", EF.marked],
@@ -13,7 +13,7 @@ export type StatusKey = (typeof STATUS_ORDER)[number][0];
 export const MAX_STATUS = 3;
 
 const STATUS_MASK = STATUS_ORDER.reduce((m, [, b]) => m | b, 0);
-const TRAIT_MASK = EF.kokon | EF.revealed | EF.shield | EF.regen | EF.damped;
+const TRAIT_MASK = EF.revealed | EF.shield;
 /** Lohnt sich der Aufruf von {@link drawBalloonStatus} überhaupt? */
 export const ANY_STATUS = STATUS_MASK | TRAIT_MASK;
 
@@ -33,7 +33,7 @@ export function visibleStatuses(flags: number): { shown: StatusKey[]; more: numb
 /** Säure-Stapel 0–3 aus dem Kartenfeld des Snapshots. */
 export function acidStacks(ex: number): number { return (ex >> EX_ACID_SHIFT) & 3; }
 
-// ---------- Ballons und Zeppeline (Teil 2, 5.6, 5.7): Effekte an Körper, Knoten und Auge ausgerichtet ----------
+// ---------- Ballons und Luftschiffe: Effekte an Körper und Knoten ausgerichtet ----------
 
 /** Maße des Ballons relativ zum Sprite-Ursprung (Wegmitte), wie balloonGeom sie liefert. */
 export interface BalloonG { s: number; rx: number; ry: number; knot: number; cy: number }
@@ -42,12 +42,8 @@ type BDraw = (c: Ctx, x: number, y: number, G: BalloonG, F: number, fly: boolean
 
 /** Zeichnet Eigenschaften und Statuseffekte eines Ballons. (x, y) = Sprite-Ursprung inkl. Schweben, F = Blickrichtung. */
 export function drawBalloonStatus(c: Ctx, f: number, ex: number, x: number, y: number, G: BalloonG, F: number, fly: boolean, now: number, id: number): void {
-  const { rx, ry, cy, s } = G, by = y + cy;
-  // Eigenschaften (Selbstflickend und Gepolstert zeigt das Sprite selbst)
-  if (f & EF.kokon) {
-    c.strokeStyle = rgba("#E9ECEF", 0.9); c.lineWidth = 3;
-    for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(x, by - ry * 0.9 + i * ry * 0.6, rx * 1.15, s * 0.26, Math.sin(i + now) * 0.2, 0, Math.PI * 2); c.stroke(); }
-  }
+  const { rx, ry, cy } = G, by = y + cy;
+  // Eigenschaften (Camo, Regrow und Fortified zeigt das Sprite selbst)
   if (f & EF.revealed) { c.strokeStyle = rgba("#FFE066", 0.8); c.lineWidth = 2; c.setLineDash([4, 4]); ellipse(c, x, by, rx * 1.3, ry * 1.25); c.stroke(); c.setLineDash([]); }
   if (f & EF.shield) {
     c.strokeStyle = rgba("#8ECAE6", 0.9); c.lineWidth = 2.5; c.fillStyle = rgba("#8ECAE6", 0.18);
@@ -109,7 +105,7 @@ const BDRAW: Record<StatusKey, BDraw> = {
       c.fillStyle = "#8BD450"; c.fill(); c.strokeStyle = "#12492F"; c.lineWidth = 1.2; c.stroke();
     }
   },
-  // Glitch-Streifen und Binärzahlen am Sensorauge
+  // Glitch-Streifen und Binärzahlen auf der Hülle
   hacked: (c, x, y, G, F, _fly, now, id) => {
     const { rx, ry, cy, s } = G, ex = x + F * rx * 0.32, ey = y + cy - ry * 0.02, r = s * 0.3;
     c.fillStyle = rgba("#19D3C5", 0.85);
@@ -185,7 +181,7 @@ const BDRAW: Record<StatusKey, BDraw> = {
   },
   // Kleine violette Risse in der Schicht
   weak: (c, x, y, G) => {
-    const { rx, ry, cy, s } = G, by = y + cy;
+    const { rx, ry, cy } = G, by = y + cy;
     c.strokeStyle = INK; c.lineWidth = 1.6;
     c.beginPath();
     c.moveTo(x - rx * 0.5, by - ry * 0.5); c.lineTo(x - rx * 0.3, by - ry * 0.25); c.lineTo(x - rx * 0.45, by - ry * 0.05); c.lineTo(x - rx * 0.25, by + ry * 0.2);
@@ -193,7 +189,6 @@ const BDRAW: Record<StatusKey, BDraw> = {
     c.stroke();
     c.strokeStyle = rgba("#9B5DE5", 0.9); c.lineWidth = 1;
     c.beginPath(); c.moveTo(x - rx * 0.3, by - ry * 0.25); c.lineTo(x - rx * 0.1, by - ry * 0.3); c.stroke();
-    void s;
   },
   // Fadenkreuz auf dem Ballon
   marked: (c, x, y, G, _F, _fly, now) => {

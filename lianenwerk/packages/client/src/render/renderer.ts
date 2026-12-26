@@ -11,7 +11,7 @@ import { DT } from "@sim/game";
 import { CELL, INK, WORLD_H, WORLD_W, alpha as rgba, ellipse, rrect, type Ctx } from "./art";
 import { drawEnemy, enemyLift, lookFor, type EnemyLook } from "./enemyArt";
 import { MOD, balloonBox, balloonGeom, bodyLift } from "./balloonArt";
-import { zeppelinBox, zeppelinGeom, zeppelinOverlay, type ZepG, type ZepLive } from "./zeppelinArt";
+import { luftschiffBox, luftschiffGeom, luftschiffLive, type ZepG, type ZepLive } from "./luftschiffArt";
 import { PATH_COLOR } from "../tokens";
 import { feldbild } from "../kunst/feldbild";
 import { drawPips, drawTower, drawShot, turmboden, type TowerPose } from "./towerArt";
@@ -38,7 +38,6 @@ const UEBERSTAND = 180;
 const MALPAUSE = 0.25;
 
 /** Sprunghöhe in Welt-Pixeln (R23, W2). */
-const JUMP_PX = 46;
 const ZONE_COLOR: Record<number, string> = {
   [ZK.pfuetze]: "#8BD450", [ZK.wolke]: "#B5E48C", [ZK.feuer]: "#FF7A3D", [ZK.harz]: "#F2C14E", [ZK.moos]: "#2FBF71",
   [ZK.absperr]: "#FFC93C", [ZK.leucht]: "#FFE066", [ZK.mine]: "#6C757D", [ZK.glut]: "#FF9F1C", [ZK.eis]: "#BDE8FF",
@@ -131,18 +130,12 @@ export class Renderer {
   private looks: EnemyLook[] = [];
   /** Ballon-Maße je Typ (für Status, Düsenstoß). */
   private geoms: BalloonG[] = [];
-  /** Zeppelin-Maße je Typ (Wächter, Bosse), sonst null. */
+  /** Luftschiff-Maße je Typ (auch Bosse), sonst null. */
   private zgeo: (ZepG | null)[] = [];
-  /** Aktuelle Immunität der Wechselpanzer (aus immunWechsel; Bosse zusätzlich aus dem HUD). */
-  private immunNow = new Map<number, string>();
   /** Zuletzt geplatzte Zeppeline: ihre Kinder fliegen aus dem Rumpf (5.7). */
   private bursts: { x: number; y: number; t: number; len: number; lift: number }[] = [];
   private fling = new Map<number, { t0: number; dx: number; dy: number }>();
-  /** Typen mit Blinklicht (Köder, Kommando): Sprite wechselt im Takt. */
-  private blinker: boolean[] = [];
   private hpOf: number[] = [];
-  /** Flieger des laufenden Frames (eigene Ebene über den Türmen, 5.4). */
-  private flyers: { y: number; i: number }[] = [];
   /** Letzter gezeichneter Snapshot (Positionssuche für Heil-Pflaster). */
   private lastSnap: Snapshot | null = null;
   /** Schichten bis zum letzten Kind (für die Schichten-Punkte, 5.2 Punkt 6). */
@@ -162,8 +155,8 @@ export class Renderer {
   /** Ids des letzten und des laufenden Frames (neue Ballons ploppen auf). */
   private seenPrev = new Set<number>();
   private seenNow = new Set<number>();
-  /** Nur Katalog-Szene: Boss-Phase je Id, wenn das HUD keinen Boss meldet. */
-  phaseOf: ((id: number) => number) | null = null;
+  /** Nur Katalog-Szene: Boss-Stufe je Id, wenn das HUD keinen Boss meldet. */
+  bossVon: ((id: number) => { stufe: number; elite: boolean; hitze: number } | null) | null = null;
   /** Staub, Rauch und Funken nur in den Qualitätsstufen Hoch/Mittel. */
   dustOn = true;
   /** Pendeln der Ballons (gedrehte Sprites); in Qualität Niedrig aus. */
@@ -225,11 +218,10 @@ export class Renderer {
     for (const u of c.unitList) {
       const L = lookFor(c, u);
       this.looks[u.index] = L;
-      const zg = L.kind === "rostling" ? null : zeppelinGeom(L);
+      const zg = L.kind === "ballon" ? null : luftschiffGeom(L);
       this.zgeo[u.index] = zg;
-      // Status am Zeppelin: Rumpf als breiter „Körper“, Gondel als Knoten
-      this.geoms[u.index] = zg ? { s: zg.s, rx: zg.len * 0.5, ry: zg.hh * 1.15, knot: zg.gy + zg.gh, cy: zg.cy } : balloonGeom(L);
-      this.blinker[u.index] = L.form === "koeder" || L.form === "kommando";
+      // Statusbilder am Luftschiff sitzen auf der Rumpfmitte (rund, weil es sich mit dem Kurs dreht)
+      this.geoms[u.index] = zg ? { s: zg.hh * 1.1, rx: zg.hh * 1.15, ry: zg.hh * 1.05, knot: zg.cy + zg.hh * 1.05, cy: zg.cy } : balloonGeom(L);
       this.hpOf[u.index] = u.huelleHp;
     }
     const depth = (id: string, seen: number): number => {
@@ -267,7 +259,6 @@ export class Renderer {
     this.szeneFlaeche(rect, flaeche, dpr);
     this.hub(this.hubY, true);
     this.clearSprites();
-    this.bossFx.setScale(this.k);
     this.ernte.setScale(this.k);
     this.treeSprites = [];
     this.vorne = [];
@@ -409,39 +400,39 @@ export class Renderer {
   }
 
   /**
-   * Sprite eines Gegners. Schlüssel: Typ, Frame, Treffer-Blitz, Blickrichtung, Schadensstufe, Modifikatoren, Blinzeln, Phase.
+   * Sprite eines Gegners. Schlüssel: Typ, Treffer-Blitz, Schadensstufe, Zusätze, Boss-Stufe, Neigung.
    * Höchstens SPRITE_CAP Einträge; der am längsten unbenutzte fällt heraus.
    */
-  private enemySprite(unit: number, frame: number, flash: boolean, face = 1, dmg = 0, mods = 0, blink = false, phase = 0, tilt = 0): Sprite {
-    const keyOf = (bl: boolean, ti: number) => (((((((unit * 4 + frame) * 2 + (flash ? 1 : 0)) * 2 + (face < 0 ? 1 : 0)) * 3 + dmg) * 16 + mods) * 2 + (bl ? 1 : 0)) * 4 + phase) * TILT_N + ti + TILT_MID;
-    const key = keyOf(blink, tilt);
+  private enemySprite(unit: number, flash: boolean, dmg = 0, mods = 0, stufe = 0, tilt = 0): Sprite {
+    const keyOf = (ti: number) => (((((unit * 2 + (flash ? 1 : 0)) * 4 + dmg) * 16 + mods) * 6) + stufe) * TILT_N + ti + TILT_MID;
+    const key = keyOf(tilt);
     let sp = this.sprites.get(key);
     if (sp) { this.sprites.delete(key); this.sprites.set(key, sp); return sp; }
-    // Kaltstart mit vielen neuen Arten: Zeichnen auf mehrere Bilder verteilen. Fehlt nur die Neigungs- oder
-    // Blinzel-Variante, reicht für dieses Bild das ungeneigte, offene Sprite.
-    if (this.madeThisFrame >= SPRITE_NEW_PER_FRAME && (tilt || blink)) {
-      const alt = this.sprites.get(keyOf(false, 0));
+    // Kaltstart mit vielen neuen Arten: Zeichnen auf mehrere Bilder verteilen. Fehlt nur die Neigungs-Variante,
+    // reicht für dieses Bild das ungeneigte Sprite.
+    if (this.madeThisFrame >= SPRITE_NEW_PER_FRAME && tilt) {
+      const alt = this.sprites.get(keyOf(0));
       if (alt) return alt;
     }
     this.madeThisFrame++;
     const L = this.looks[unit];
     let w: number, h: number, ox: number, oy: number;
     let pivot = 0;
-    if (L.kind === "rostling") {
+    if (L.kind === "ballon") {
       ({ w, h, ox, oy } = balloonBox(L));
-      // Platz für die vorgerenderte Neigung (Pendeln um den Knoten bzw. die Körpermitte)
+      // Platz für die vorgerenderte Neigung (Pendeln um den Knoten)
       if (tilt) { const m = Math.ceil(h * Math.abs(tilt) * TILT_STEP * 1.1); w += 2 * m; ox += m; }
-      pivot = L.flying ? -bodyLift(L) : -bodyLift(L) * 0.35;
-    } else ({ w, h, ox, oy } = zeppelinBox(L));
+      pivot = -bodyLift(L) * 0.35;
+    } else ({ w, h, ox, oy } = luftschiffBox(L));
     // Feinheiten nur, wenn der Ballon auf dem Bildschirm groß genug ist (5.1)
     const detail = L.size * this.k >= 26;
     sp = this.makeSprite(w, h, ox, oy, (cc) => {
       if (tilt) { cc.translate(0, pivot); cc.rotate(tilt * TILT_STEP); cc.translate(0, -pivot); }
-      drawEnemy(cc, L, frame, { face, dmg, mods, blink, detail, cb: this.colorblind, phase });
+      drawEnemy(cc, L, { dmg, mods, detail, cb: this.colorblind, stufe });
       if (flash) {
         cc.setTransform(1, 0, 0, 1, 0, 0);
         cc.globalCompositeOperation = "source-atop";
-        cc.fillStyle = "rgba(255,255,255,0.82)";
+        cc.fillStyle = L.kind === "ballon" ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.45)";
         cc.fillRect(0, 0, cc.canvas.width, cc.canvas.height);
         cc.globalCompositeOperation = "source-over";
       }
@@ -610,15 +601,14 @@ export class Renderer {
         if (snap.en[o + 9] & EX.portal) continue;
         const L = this.looks[u];
         const [x, y] = this.extrap(snap.en, o, ext);
-        const fly = (f & EF.flying) !== 0 || (f & EF.airborne) !== 0;
-        const zk = 1 - snap.en[o + 8] * 0.35;
+        const fly = (f & EF.flying) !== 0;
         // Ballons schweben: weicher Schatten unter dem Körper, Flieger kleiner und blasser (5.1)
         const zg = this.zgeo[u];
         c.fillStyle = fly ? "rgba(0,0,0,0.15)" : zg ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.2)";
-        // Zeppeline werfen einen langen, flachen Schatten in Rumpflänge
+        // Luftschiffe werfen einen langen Schatten in Flugrichtung, etwas nach unten versetzt
         const G = this.geoms[u];
-        if (zg) ellipse(c, x, y + (fly ? 8 : G.knot + zg.hh * 0.1), zg.len * (fly ? 0.34 : 0.42), zg.hh * (fly ? 0.32 : 0.45));
-        else ellipse(c, x, y + (fly ? 6 : G.knot + L.size * 0.06), G.rx * (fly ? 0.75 : 0.9) * zk, L.size * (fly ? 0.2 : 0.22) * zk);
+        if (zg) { c.beginPath(); c.ellipse(x + zg.hh * 0.18, y + zg.hh * 0.5, zg.len * 0.47, zg.hh * 0.95, this.kursVon(snap.en[o], snap.en[o + 4], now), 0, Math.PI * 2); }
+        else ellipse(c, x, y + (fly ? 6 : G.knot + L.size * 0.06), G.rx * (fly ? 0.75 : 0.9), L.size * (fly ? 0.2 : 0.22));
         c.fill();
       }
       this.figuren.boden(c, S.towers, this.map.def.wasser);
@@ -638,17 +628,14 @@ export class Renderer {
     }
     this.fx.drawLow(c);
 
-    // Sortierte Figuren: 0 = Turm, 1 = Rostling, 2 = Baum, 3 = Herzbaum, 4 = Begleiter am Boden
+    // Sortierte Figuren: 0 = Turm, 1 = Ballon, 2 = Baum, 3 = Herzbaum, 4 = Begleiter am Boden
     const order = this.order;
     order.length = 0;
     for (let i = 0; i < S.towers.length; i++) order.push({ y: S.towers[i].y * CELL, kind: 0, i });
-    // Boden-Ballons sortiert zwischen Türmen und Bäumen, Flieger danach in eigener Ebene (5.4)
-    const flyers = this.flyers;
-    flyers.length = 0;
+    // Ballons sortiert zwischen Türmen und Bäumen, Luftschiffe schweben darüber
     if (snap) for (let i = 0; i < snap.enN; i++) {
       const o = i * EN_STRIDE, yy = snap.en[o + 3] * CELL;
-      if (snap.en[o + 5] & EF.flying && !(snap.en[o + 9] & EX.cable && !this.looks[snap.en[o + 1]].flying)) flyers.push({ y: yy, i });
-      else order.push({ y: yy, kind: 1, i });
+      order.push({ y: this.zgeo[snap.en[o + 1]] ? yy + 34 : yy, kind: 1, i });
     }
     for (let i = 0; i < this.treeSprites.length; i++) order.push({ y: this.treeSprites[i].y, kind: 2, i });
     order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
@@ -674,10 +661,6 @@ export class Renderer {
       this.ernte.ruhig = this.fx.reduceMotion;
       const laeuft = snap.hud.phase === "kampf";
       this.ernte.draw(c, snap.pickups, farmen, S.geholt, snap.mapT + (laeuft ? ext : 0), now, this.c.bananen.ueberreifAb, S.paused ? 0 : dt * S.speed);
-    }
-    if (snap && flyers.length) {
-      flyers.sort((a, b) => a.y - b.y);
-      for (const it of flyers) this.drawEnemyAt(c, snap, it.i, now, ext);
     }
 
     for (const v of this.vorne) this.blit(c, v.sp, v.x, v.y);
@@ -779,6 +762,7 @@ export class Renderer {
       const id = snap.zn[o], kind = snap.zn[o + 1], x = snap.zn[o + 2] * CELL, y = snap.zn[o + 3] * CELL, r = snap.zn[o + 4] * CELL, rest = snap.zn[o + 5];
       if (FigurenFeld.istHaufen(kind)) { this.figuren.haufen(c, snap, o, now); continue; }
       if (kind === ZK.dornen) { this.figuren.zauber.dornen(c, id, x, y, rest); continue; }
+      if (kind === ZK.riss) { this.drawRiss(c, x, y, r, now); continue; }
       if (kind === ZK.feuerwand) { this.figuren.zauber.feuerwand(c, id, x, y, r, rest, now); continue; }
       if (this.figuren.hilfe.zone(c, kind, id, x, y, r, rest, now, this.fx.reduceMotion)) continue;
       const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
@@ -820,6 +804,15 @@ export class Renderer {
       }
       c.globalAlpha = 1;
     }
+  }
+
+  /** Raumriss von Phayze: violetter Wirbel, aus dem er und seine Ballons weiter vorn auftauchen. */
+  private drawRiss(c: Ctx, x: number, y: number, r: number, now: number): void {
+    const g = c.createRadialGradient(x, y, r * 0.1, x, y, r * 1.1);
+    g.addColorStop(0, "#0C0720"); g.addColorStop(0.55, "#4A1FB0"); g.addColorStop(0.85, "rgba(140,92,255,.8)"); g.addColorStop(1, "rgba(140,92,255,0)");
+    ellipse(c, x, y, r * 1.1, r * 0.72); c.fillStyle = g; c.fill();
+    c.lineCap = "round";
+    for (let i = 0; i < 5; i++) { const a = now * 2.4 + i * 1.257, k = 0.35 + 0.13 * i; c.beginPath(); c.ellipse(x, y, r * k, r * k * 0.64, 0, a, a + 1.7); c.strokeStyle = i % 2 ? "rgba(92,242,255,.85)" : "rgba(208,180,255,.85)"; c.lineWidth = 2.6; c.stroke(); }
   }
 
   private drawBeams(c: Ctx, snap: Snapshot, now: number): void {
@@ -865,16 +858,26 @@ export class Renderer {
   /** Körpermitte über dem Bodenpunkt (Pixel) – für Info-Blase, Treffer und Fetzen. */
   liftOf(unit: number): number { const L = this.looks[unit]; return L ? enemyLift(L) : 0; }
 
+  /** Weicher Kurs der Luftschiffe: in Kurven drehen sie sich in etwa 0,3 s mit. */
+  private kurs = new Map<number, { a: number; t: number }>();
+  private kursVon(id: number, dir: number, now: number): number {
+    let k = this.kurs.get(id);
+    if (!k) { if (this.kurs.size > 200) this.kurs.clear(); this.kurs.set(id, (k = { a: dir, t: now })); }
+    let d = (dir - k.a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
+    k.a += d * (1 - Math.exp(-7 * Math.min(0.2, Math.max(0, now - k.t)))); k.t = now;
+    return k.a;
+  }
+
   private drawEnemyAt(c: Ctx, snap: Snapshot, i: number, now: number, ext: number): void {
     const o = i * EN_STRIDE;
     const ex = snap.en[o + 9];
     if (ex & EX.portal) return; // gerade im Portal unterwegs
-    const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7];
+    const id = snap.en[o], u = snap.en[o + 1], dir = snap.en[o + 4], f = snap.en[o + 5], hp = snap.en[o + 6], spd = snap.en[o + 7], schild = snap.en[o + 8];
     const L = this.looks[u];
-    const ball = L.kind === "rostling";
+    const ball = L.kind === "ballon";
     const [x0, y0] = this.extrap(snap.en, o, ext);
-    const cable = (ex & EX.cable) !== 0 && !L.flying;
-    const fly = (f & EF.flying) !== 0 && !cable;
+    const cable = (ex & EX.cable) !== 0;
     const frozen = (f & EF.frozen) !== 0;
     const seed = seedOf(id);
     this.seenNow.add(id);
@@ -882,12 +885,11 @@ export class Renderer {
       if (!this.popAt.has(id)) this.popAt.set(id, now);
       if (this.bursts.length) this.flingFrom(id, x0, y0, now);
     }
-    // Schweben mit zufälliger Phase (5.1): Flieger weiter und langsamer, Boden-Ballons kaum merklich
-    // Zeppeline schweben träge (ihre Flughöhe steckt schon in der Geometrie)
-    const bob = frozen || cable ? 0 : ball ? Math.sin(now * (fly ? 1.7 : 2.4) + seed) * (fly ? 2.6 : 1.3) : Math.sin(now * 1.1 + seed) * (fly ? 3 : 1.8);
-    let y = y0 + bob - snap.en[o + 8] * JUMP_PX;
+    // Schweben mit zufälliger Phase (5.1): Ballons kaum merklich, Luftschiffe träge
+    const bob = frozen || cable ? 0 : ball ? Math.sin(now * 2.4 + seed) * 1.3 : Math.sin(now * 1.1 + seed) * 1.8;
+    let y = y0 + bob;
     let x = x0;
-    // Kinder eines geplatzten Zeppelins fliegen aus dem Rumpf an ihren Platz (0,4 s Bogen)
+    // Kinder eines geplatzten Luftschiffs fliegen aus dem Rumpf an ihren Platz (0,4 s Bogen)
     const fl = this.fling.get(id);
     if (fl) {
       const k = (now - fl.t0) / 0.4;
@@ -907,34 +909,8 @@ export class Renderer {
     const inv = (f & EF.invuln) !== 0 && Math.sin(now * 40) > 0;
     const maxHp = this.hpOf[u];
     const lift = enemyLift(L);
-    let sp: Sprite;
-    const face = Math.cos(dir) < -0.1 ? -1 : 1;
-    const bossHud = !ball && snap.hud.boss && snap.hud.boss.id === id ? snap.hud.boss : null;
-    const bossPh = L.kind !== "boss" ? 0 : bossHud ? Math.max(0, Math.min(3, bossHud.phase)) : this.phaseOf ? this.phaseOf(id) : 0;
-    if (ball) {
-      const dmg = maxHp >= 2 ? (hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2) : 0;
-      const mods = (f & EF.elite ? MOD.elite : 0) | (f & EF.regen ? MOD.regen : 0) | (f & EF.damped ? MOD.damped : 0) | (f & EF.camo ? MOD.camo : 0);
-      const blink = !frozen && (now * 0.31 + seed * 0.7) % 1 < 0.035;
-      // Selbstflickend und Blinklicht (Köder, Kommando) wechseln das Sprite im Takt
-      const frame = f & EF.regen ? Math.floor(now * 3) & 1 : this.blinker[u] && !frozen ? Math.floor(now * 2.5 + seed) & 1 : 0;
-      // Pendeln um den Knoten, eingefroren steht er still
-      let tilt = 0;
-      if (this.swing && !frozen && !cable) {
-        // Wind (Schneesturm, Sturmwellen) drückt sie nach rechts; Hochballons etwas stärker
-        const rot = Math.sin(now * 1.3 + seed * 1.9) * (fly ? 0.035 : 0.05) - Math.cos(dir) * Math.min(1, spd) * 0.025 + this.wind * (fly ? 0.05 : 0.035);
-        tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
-      }
-      // Blinzeln und Treffer-Blitz dauern nur Sekundenbruchteile: dafür das ungeneigte Sprite (die Neigung ist
-      // höchstens ±3°, der Sprung fällt nicht auf). So braucht nicht jede Neigungsstufe eigene Blinzel- und
-      // Blitz-Varianten, und der Sprite-Cache muss sie nicht ständig neu zeichnen. Der Blitz überdeckt das Auge.
-      const hitFx = flash || inv;
-      sp = this.enemySprite(u, frame, hitFx, face, dmg, mods, blink && !hitFx, 0, hitFx || blink ? 0 : tilt);
-    } else {
-      // Zeppelin: Sprite je Blickrichtung, Schadensstufe und Phase; Propeller und Lichter kommen live dazu
-      const dmg = hp > 0.66 ? 0 : hp > 0.33 ? 1 : 2;
-      sp = this.enemySprite(u, 0, flash || inv, face, dmg, 0, false, bossPh);
-    }
-    let sq = flash ? 1.1 : 1, sy = flash ? 0.9 : 1;
+    const dmg = maxHp < 2 ? 0 : hp > 0.75 ? 0 : hp > 0.5 ? 1 : hp > 0.25 ? 2 : 3;
+    let sq = flash ? 1.08 : 1, sy = flash ? 0.93 : 1;
     if (ex & EX.sog) { const k = this.sogKlein(id, now); sq *= k; sy *= k; } else if (this.sogSeit.size) this.sogSeit.delete(id);
     // „Plopp“: neuer Ballon (Kind nach dem Platzen) wächst in 0,12 s von 80 auf 100 % mit Überschwingen
     const pt = this.popAt.get(id);
@@ -943,8 +919,19 @@ export class Renderer {
       if (k >= 1 || k < 0) this.popAt.delete(id);
       else { const q = k - 1, e = 1 + 2.7 * q * q * q + 1.7 * q * q; sq *= 0.8 + 0.2 * e; sy *= 0.8 + 0.2 * e; }
     }
-    const alpha = hidden ? 0.42 + Math.sin(now * 6 + id) * 0.08 : 1;
+    // Camo-Ballons ohne Tarnerkennung in der Nähe bleiben gut sichtbar, wirken aber leicht durchscheinend
+    const alpha = hidden && ball ? 0.8 : 1;
+    let kurs = 0;
     if (ball) {
+      const mods = (f & EF.regen ? MOD.regen : 0) | (f & EF.fort ? MOD.fort : 0) | (f & EF.super ? MOD.super : 0) | (f & EF.camo ? MOD.camo : 0);
+      // Pendeln um den Knoten, eingefroren steht er still
+      let tilt = 0;
+      if (this.swing && !frozen && !cable && !flash && !inv) {
+        // Wind (Schneesturm, Sturmwellen) drückt sie nach rechts
+        const rot = Math.sin(now * 1.3 + seed * 1.9) * 0.05 - Math.cos(dir) * Math.min(1, spd) * 0.025 + this.wind * 0.035;
+        tilt = Math.max(-TILT_MID, Math.min(TILT_MID, Math.round(rot / TILT_STEP)));
+      }
+      const sp = this.enemySprite(u, flash || inv, dmg, mods, 0, tilt);
       if (sq !== 1 || sy !== 1) {
         // Plopp und Treffer: um die Körpermitte skalieren
         c.save();
@@ -954,51 +941,51 @@ export class Renderer {
         c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + lift + sp.dy, sp.dw, sp.dh);
         c.restore();
       } else this.blit(c, sp, x, y, false, 1, 1, alpha);
-      // Sprungballon in der Luft: Düsenstoß unten, Funkenspur (5.5)
-      if (L.form === "sprung" && snap.en[o + 8] > 0.02) this.drawJet(c, x, y + this.geoms[u].knot, L.size, now, id, dir);
     } else {
-      const live: ZepLive = { now, spd, phase: bossPh, id, still: frozen || (f & EF.hacked) !== 0, immun: bossHud?.immun[0] ?? this.immunNow.get(id), blink: !frozen && (now * 0.23 + seed * 0.7) % 1 < 0.03 };
-      this.drawZeppelinAt(c, this.zgeo[u]!, L, sp, x, y, face, sq, sy, alpha, live, hp);
+      // Luftschiff: ein Sprite je Schadensstufe, gedreht mit dem Kurs; Propeller und Flammen kommen live dazu
+      const boss = L.kind === "boss" ? (snap.hud.boss?.id === id ? snap.hud.boss : this.bossVon?.(id) ?? null) : null;
+      const mods = (f & EF.fort ? MOD.fort : 0) | (f & EF.zombie ? MOD.zombie : 0) | (boss?.elite ? MOD.elite : 0) | (schild > 0 ? MOD.schale : 0);
+      kurs = this.kursVon(id, dir, now);
+      const live: ZepLive = { now, spd, id, still: frozen, schild, stufe: boss?.stufe ?? 1, hitze: Math.max(0, boss?.hitze ?? 0) };
+      this.drawLuftschiffAt(c, this.zgeo[u]!, L, this.enemySprite(u, flash || inv, dmg, mods, boss?.stufe ?? 0, 0), x, y, kurs, sq, sy, live, hp);
     }
     if (cable) gondolaBasket(c, x, yCable, y + this.geoms[u].knot, L.size * 0.8, this.map.def, false);
-    // Statusbilder sitzen am Ballon (5.6): Körper, Knoten, Auge
-    if (f & ANY_STATUS) {
-      drawBalloonStatus(c, f, ex, x, y, this.geoms[u], face, fly, now, id);
-    }
+    // Statusbilder sitzen am Ballon (5.6), bei Luftschiffen auf der Rumpfmitte; den Schild zeichnet das Luftschiff selbst
+    const st = ball ? f : f & ~EF.shield;
+    if (st & ANY_STATUS) drawBalloonStatus(c, st, ex, x, y, this.geoms[u], Math.cos(dir) < -0.1 ? -1 : 1, cable, now, id);
     const zg = this.zgeo[u];
-    const top = zg ? y + zg.cy - zg.hh * 1.7 : y - lift - this.geoms[u].ry;
-    // Lebensleiste: Wächter und Bosse immer, dicke Ballons nur angeschlagen
+    const top = zg ? y + zg.cy - Math.abs(Math.sin(kurs)) * zg.len * 0.5 - Math.abs(Math.cos(kurs)) * zg.hh * 1.5 : y - lift - this.geoms[u].ry;
+    // Lebensleiste: Luftschiffe und Bosse immer, dicke Ballons nur angeschlagen
     let barTop = top;
-    if (L.kind !== "rostling" || (maxHp >= 3 && hp < 0.999)) {
-      const w = zg ? Math.max(44, zg.len * 0.55) : Math.max(28, L.size * 1.8), hh = ball ? 5 : 8;
-      const by = top - hh - (ball ? 4 : 0);
+    if ((!ball && L.form !== "glied") || (maxHp >= 3 && hp < 0.999) || (zg && schild > 0)) {
+      const w = zg ? Math.max(44, zg.len * 0.5) : Math.max(28, L.size * 1.6), hh = ball ? 5 : 8;
+      const by = top - hh - 4;
       barTop = by;
-      rrect(c, x - w / 2, by, w, hh, hh / 2); c.fillStyle = INK; c.fill();
-      rrect(c, x - w / 2 + 1.5, by + 1.5, Math.max(0, (w - 3) * hp), hh - 3, (hh - 3) / 2);
-      c.fillStyle = L.kind === "boss" ? "#FF4D4F" : L.kind === "waechter" ? "#F2C14E" : "#8BD450"; c.fill();
+      const leiste = (yy: number, k: number, col: string): void => {
+        rrect(c, x - w / 2, yy, w, hh, hh / 2); c.fillStyle = INK; c.fill();
+        if (k > 0) { rrect(c, x - w / 2 + 1.5, yy + 1.5, Math.max(1, (w - 3) * k), hh - 3, (hh - 3) / 2); c.fillStyle = col; c.fill(); }
+      };
+      leiste(by, hp, L.kind === "boss" ? "#FF4D4F" : zg ? "#F2C14E" : "#8BD450");
+      if (zg && schild > 0) { leiste(by - hh - 1, schild, "#7BD8FF"); barTop -= hh + 1; }
     }
     if (this.layerDots && ball) this.drawLayerDots(c, x, barTop - 5, this.layersOf[u]);
   }
 
-  /** Zeppelin mit langsamem Nicken und Gieren um die Rumpfmitte, darüber die Live-Teile (5.7). */
-  private drawZeppelinAt(c: Ctx, zg: ZepG, L: EnemyLook, sp: Sprite, x: number, y: number, face: number, sq: number, sy: number, a: number, live: ZepLive, hp: number): void {
-    const seed = seedOf(live.id);
-    const pitch = live.still ? 0 : Math.sin(live.now * 0.9 + seed * 2.3) * 0.028 * face;
-    const yaw = live.still ? 1 : 1 - 0.03 * (0.5 + 0.5 * Math.sin(live.now * 0.55 + seed));
+  /** Luftschiff auf Kurs, mit leichtem Schlingern um die Rumpfmitte; darunter bzw. darüber die Live-Teile. */
+  private drawLuftschiffAt(c: Ctx, zg: ZepG, L: EnemyLook, sp: Sprite, x: number, y: number, kurs: number, sq: number, sy: number, live: ZepLive, hp: number): void {
+    const seed = seedOf(live.id), links = Math.cos(kurs) < -0.01;
     c.save();
     c.translate(x, y + zg.cy);
-    c.rotate(pitch);
-    c.scale(yaw * sq, sy);
-    c.translate(0, -zg.cy);
-    if (a !== 1) c.globalAlpha = a;
+    c.rotate(kurs + (live.still ? 0 : Math.sin(live.now * 0.9 + seed * 2.3) * 0.02));
+    c.scale(sq, links ? -sy : sy); // Licht bleibt oben, auch wenn es nach links fliegt
     c.drawImage(sp.cv, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ox + sp.dx, -sp.oy + sp.dy, sp.dw, sp.dh);
-    zeppelinOverlay(c, L, face, live);
+    luftschiffLive(c, L, live);
     c.restore();
     // Schaden: Rauch aus dem Riss, bei starkem Schaden Funken (5.7)
-    if (this.dustOn && !live.still && hp <= 0.66) {
-      const rx = x - face * zg.len * 0.14, ry = y + zg.cy - zg.hh * 0.6;
-      if (Math.random() < (hp > 0.33 ? 0.05 : 0.12)) this.fx.smoke(rx, ry, 1);
-      if (hp <= 0.33 && Math.random() < 0.06) this.fx.sparks(rx, ry + zg.hh * 0.3, 2, "#FFC93C", 0, 30, 90);
+    if (this.dustOn && !live.still && hp <= 0.5) {
+      const rx = x - Math.cos(kurs) * zg.len * 0.12, ry = y + zg.cy - Math.sin(kurs) * zg.len * 0.12 - zg.hh * 0.3;
+      if (Math.random() < (hp > 0.25 ? 0.05 : 0.12)) this.fx.smoke(rx, ry, 1);
+      if (hp <= 0.25 && Math.random() < 0.06) this.fx.sparks(rx, ry + zg.hh * 0.3, 2, "#FFC93C", 0, 30, 90);
     }
   }
 
@@ -1010,10 +997,10 @@ export class Renderer {
     return 1 - 0.45 * Math.min(1, (now - t0) / 0.35) + (this.fx.reduceMotion ? 0 : Math.sin(now * 30 + id) * 0.04);
   }
 
-  /** Zeppelin-Maße eines Typs (null bei Ballons). */
+  /** Luftschiff-Maße eines Typs (null bei Ballons). */
   zepGeom(unit: number): ZepG | null { return this.zgeo[unit] ?? null; }
 
-  /** Ein Zeppelin ist geplatzt: neue Ballons in seiner Nähe kommen aus dem Rumpf geflogen. */
+  /** Ein Luftschiff ist geplatzt: neue Ballons in seiner Nähe kommen aus dem Rumpf geflogen. */
   onBurst(x: number, y: number, unit: number, now: number): void {
     const zg = this.zgeo[unit];
     if (!zg) return;
@@ -1031,22 +1018,6 @@ export class Renderer {
       this.fling.set(id, { t0: now, dx: sx - x, dy: b.y - b.lift - y });
       return;
     }
-  }
-
-  /** Immunität eines Wechselpanzers hat gewechselt. */
-  onImmun(id: number, art: string): void {
-    this.immunNow.set(id, art);
-    if (this.immunNow.size > 64) this.immunNow.delete(this.immunNow.keys().next().value!);
-  }
-
-  /** Düsenstoß unter dem Sprungballon (Flamme aus der Düse, Funken hinterher). */
-  private drawJet(c: Ctx, x: number, knotY: number, s: number, now: number, id: number, dir: number): void {
-    const y = knotY + s * 0.2, h = s * (0.55 + 0.15 * Math.sin(now * 40 + id));
-    c.beginPath(); c.moveTo(x - s * 0.15, y); c.quadraticCurveTo(x, y + h * 1.4, x + s * 0.15, y); c.closePath();
-    c.fillStyle = "rgba(255,201,60,0.85)"; c.fill();
-    c.beginPath(); c.moveTo(x - s * 0.07, y); c.quadraticCurveTo(x, y + h * 0.8, x + s * 0.07, y); c.closePath();
-    c.fillStyle = "#FFFFFF"; c.fill();
-    if (this.dustOn && Math.random() < 0.35) this.fx.sparks(x, y + h * 0.6, 1, "#FFC93C", -Math.cos(dir) * 60, 40, 50);
   }
 
   /** Weltposition (Pixel) und Körperhöhe eines Gegners nach Id im zuletzt gezeichneten Snapshot. */

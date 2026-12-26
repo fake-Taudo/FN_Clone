@@ -1,13 +1,8 @@
-// Ballons von Grauwerk: birnenförmig, matt, ein kleiner Glanzfleck, Sensorauge mit Lid und ein kurzer Knoten. Unter dem
-// Knoten hängt nichts (keine Leine, kein Gewicht, kein Etikett). Alles prozedural, keine Bilddateien.
-// Ursprung = Punkt auf der Wegmitte. Boden-Ballons liegen mit dem Körper auf dem Weg, Flieger schweben darüber.
-// Gezeichnet wird einmal je Sprite (Typ, Blickrichtung, Schadensstufe, Modifikatoren); Schweben und Pendeln macht der
-// Renderer per Transformation.
+// Ballons: glänzende, runde Ballons mit kurzem Knoten. Jede Farbe steht für eine Stärke, Muster und Material machen die
+// besonderen unverwechselbar (Zebrastreifen, Blei, Regenbogen, rissige Tonschale). Drei Zusätze liegen darüber:
+// Camo = Tarnflecken, Regrow = Herzform, Fortified = Metallbänder. Alles prozedural, keine Bilddateien.
+// Ursprung = Punkt auf der Wegmitte. Gezeichnet wird einmal je Sprite; Schweben und Pendeln macht der Renderer.
 import { INK, alpha, ellipse, mix, polygon, rrect, shade, type Ctx } from "./art";
-import {
-  formBehind, formFront, formInside, gondola, immunBadges, materialInside, materialLook, materialOutside, nozzle,
-  type BodyG,
-} from "./balloonSpecial";
 
 export interface EnemyLook {
   id: string;
@@ -15,42 +10,28 @@ export interface EnemyLook {
   color: string;
   /** Kollisionsradius × Darstellungsfaktor, in Welt-Pixeln. */
   size: number;
-  flying: boolean;
-  kind: "rostling" | "waechter" | "boss";
+  kind: "ballon" | "luftschiff" | "boss";
   muster?: string;
-  material?: string;
-  /** Faktor für die gezeichnete Größe (Teil 2 Tabelle 4.1). */
+  /** Faktor für die gezeichnete Größe. */
   groesse?: number;
-  /** Länge in Zellen (Zeppeline, Luftschiffe). */
+  /** Länge in Zellen (Luftschiffe, Bosse). */
   laenge?: number;
-  /** Schicht-HP der äußeren Schicht (bestimmt die sichtbare Dicke, 5.2 Punkt 3). */
-  hp?: number;
-  /** Immunitäten (Abzeichen mit dem UI-Icon, 4.2). */
-  immun?: readonly string[];
-  /** Farbe des ersten Kindes (Traubenballon zeigt seine Kinder). */
-  kidColor?: string;
 }
 
-/** Modifikatoren am Sprite (4.6). */
-export const MOD = { elite: 1, regen: 2, damped: 4, camo: 8 } as const;
+/** Zusätze am Sprite. Für Luftschiffe: fort = Panzerplatten, zombie = untotes Luftschiff, elite = Elite-Boss, schale = Panzer hält noch. */
+export const MOD = { camo: 1, regen: 2, fort: 4, super: 8, zombie: 1, elite: 2, schale: 8 } as const;
 
 export interface DrawOpts {
-  /** 0–3: Propeller, Blinklicht, Funken. */
-  frame?: number;
-  /** Lid geschlossen. */
-  blink?: boolean;
-  /** 0 heil, 1 Risse (≤ 66 %), 2 starke Risse mit Funken (≤ 33 %). */
+  /** 0 heil, 1–3 immer stärker beschädigt. */
   dmg?: number;
   /** Bitmaske aus MOD. */
   mods?: number;
   /** Feine Details (nur bei ausreichender Bildschirmgröße). */
   detail?: boolean;
-  /** Blickrichtung: 1 rechts, −1 links (das Etikett bleibt lesbar, deshalb kein Spiegeln). */
-  face?: number;
-  /** Farbenblind-Modus: Muster dicker und kontrastreicher (5.3). */
+  /** Farbenblind-Modus: zusätzliche Muster auf den einfarbigen Ballons. */
   cb?: boolean;
-  /** Boss-Phase 0–3. */
-  phase?: number;
+  /** Boss-Stufe 1–5 (mehr Anbauten je Stufe). */
+  stufe?: number;
   /** Symbol (HUD, Werkbuch): der Körper füllt das Bild. */
   icon?: boolean;
 }
@@ -58,376 +39,280 @@ export interface DrawOpts {
 /** Maße eines Ballons in Welt-Pixeln (Ursprung Bodenpunkt). */
 export function balloonGeom(L: EnemyLook): { s: number; rx: number; ry: number; knot: number; cy: number } {
   const s = L.size, g = L.groesse ?? 1;
-  const tall = L.form === "hoehen" ? 1.12 : 1;
-  const rx = 0.74 * s * g * (L.form === "hoehen" ? 0.82 : 1), ry = 0.88 * s * g * tall;
-  // Der Knoten liegt knapp unter der Wegmitte, damit der Körper den Weg füllt; Flieger schweben deutlich darüber
-  const knot = L.flying ? -0.95 * s : 0.3 * s;
+  const rx = 0.76 * s * g, ry = 0.88 * s * g, knot = 0.3 * s * g + 0.04 * s;
   return { s, rx, ry, knot, cy: knot - ry };
 }
 
-/** Senkrechter Abstand der Körpermitte über dem Bodenpunkt (für Info-Blase, Treffer, Effekte). Nur Ballons; für alle Gegner enemyLift. */
-export function bodyLift(L: EnemyLook): number {
-  return -balloonGeom(L).cy;
-}
+/** Senkrechter Abstand der Körpermitte über dem Bodenpunkt (für Info-Blase, Treffer, Effekte). */
+export function bodyLift(L: EnemyLook): number { return -balloonGeom(L).cy; }
 
 /** Rahmen eines Symbols: Körper und Knoten (Ursprung wie beim Sprite). */
 export function balloonIconBox(L: EnemyLook): { w: number; h: number; ox: number; oy: number } {
   const b = balloonBox(L), { s, knot } = balloonGeom(L);
-  // die Gondel gehört zum Bild des Gondelballons
-  const h = Math.ceil(b.oy + knot + s * (L.form === "gondel" ? 0.62 : L.form === "sprung" ? 0.42 : 0.24));
-  return { w: b.w, h, ox: b.ox, oy: b.oy };
+  return { w: b.w, h: Math.ceil(b.oy + knot + s * 0.24), ox: b.ox, oy: b.oy };
 }
 
-/** Breitenfaktor je Form (Anbauten ragen seitlich heraus). */
-const WIDE: Record<string, number> = { schirm: 1.7, gondel: 1.9, traube: 1.75, titan: 1.7, zwilling: 1.7, hoehen: 1.9, flick: 1.7, koeder: 1.4, nebel: 1.95, panzer: 1.4 };
-
-/** Sprite-Rahmen (Breite, Höhe, Ursprung) groß genug für Körper und Anbauten. */
+/** Sprite-Rahmen (Breite, Höhe, Ursprung) groß genug für Körper, Herzform und Funkeln. */
 export function balloonBox(L: EnemyLook): { w: number; h: number; ox: number; oy: number } {
   const { s, rx, ry, knot } = balloonGeom(L);
-  const wide = WIDE[L.form] ?? 1.25;
-  const w = Math.ceil(2 * rx * wide + s * 1.4);
-  const top = -knot + 2 * ry + s * (L.form === "schirm" ? 1.45 : L.form === "kommando" ? 1.15 : 0.55);
-  const h = Math.ceil(top + knot + s * 0.8);
-  return { w, h, ox: w / 2, oy: Math.ceil(top) };
-}
-
-const lwOf = (s: number): number => Math.max(1.8, Math.min(4, s * 0.12));
-
-/** Birnenform: oben breit, unten zum Knoten hin schmal. */
-export function pear(c: Ctx, x: number, cy: number, rx: number, ry: number): void {
-  const top = cy - ry, bot = cy + ry;
-  c.beginPath();
-  c.moveTo(x, top);
-  c.bezierCurveTo(x + rx * 0.62, top, x + rx, cy - ry * 0.6, x + rx, cy - ry * 0.1);
-  c.bezierCurveTo(x + rx, cy + ry * 0.42, x + rx * 0.45, bot - ry * 0.12, x, bot);
-  c.bezierCurveTo(x - rx * 0.45, bot - ry * 0.12, x - rx, cy + ry * 0.42, x - rx, cy - ry * 0.1);
-  c.bezierCurveTo(x - rx, cy - ry * 0.6, x - rx * 0.62, top, x, top);
-  c.closePath();
-}
-
-/** Matte Seidenfläche: weicher Verlauf von oben links, keine Rundum-Spiegelung. */
-function silk(c: Ctx, x: number, cy: number, rx: number, ry: number, col: string): CanvasGradient {
-  const g = c.createRadialGradient(x - rx * 0.38, cy - ry * 0.45, rx * 0.08, x, cy, ry * 1.2);
-  g.addColorStop(0, shade(col, 0.26));
-  g.addColorStop(0.5, col);
-  g.addColorStop(1, shade(col, -0.3));
-  return g;
+  const w = Math.ceil(2 * rx * 1.28 + s * 0.6), top = -knot + 2 * ry + s * 0.3;
+  return { w, h: Math.ceil(top + knot + s * 0.4), ox: w / 2, oy: Math.ceil(top) };
 }
 
 function stroke(c: Ctx, col: string, w: number): void {
   c.strokeStyle = col; c.lineWidth = w; c.lineJoin = "round"; c.lineCap = "round"; c.stroke();
 }
 
-/** Ein ganzer Ballonkörper: Fläche, Muster, Dicke, Schäden, Modifikatoren, Kontur, Glanzfleck. */
-function body(c: Ctx, L: EnemyLook, x: number, cy: number, rx: number, ry: number, col: string, o: DrawOpts, lw: number, decorate?: () => void): void {
-  const mods = o.mods ?? 0;
-  const look = materialLook(L.material);
-  const g: BodyG = { x, cy, rx, ry, s: L.size, F: o.face ?? 1, lw, col, frame: o.frame ?? 0 };
-  pear(c, x, cy, rx, ry);
-  c.fillStyle = silk(c, x, cy, rx, ry, col);
-  if (look.fillA < 1) c.globalAlpha = look.fillA;
-  c.fill();
-  c.globalAlpha = 1;
-  c.save();
-  pear(c, x, cy, rx, ry);
-  c.clip();
-  if (L.muster) pattern(c, L.muster, x, cy, rx, ry, col, L.size, !!o.cb, o.face ?? 1);
-  if (L.material) materialInside(c, L.material, g);
-  formInside(c, L.form, g);
-  decorate?.();
-  thickness(c, L.hp ?? 1, x, cy, rx, ry, col, L.size, L.form === "titan" ? "#FFC93C" : "#DDE3EE");
-  if (mods & MOD.camo) {
-    c.strokeStyle = "rgba(220,235,255,0.35)"; c.lineWidth = L.size * 0.18;
-    for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(x + k * rx * 0.55 - rx, cy + ry); c.lineTo(x + k * rx * 0.55 + rx, cy - ry); c.stroke(); }
-  }
-  if (o.dmg) cracks(c, o.dmg, x, cy, rx, ry, L.size);
-  c.restore();
-  pear(c, x, cy, rx, ry);
-  const olw = lw * look.lwK;
-  // Elite und Kommandoballon (Elite-Look, 4.4): goldene Kontur
-  if (mods & MOD.elite || L.form === "kommando") { stroke(c, "#FFC93C", olw + 3.2); pear(c, x, cy, rx, ry); stroke(c, INK, olw * 0.75); }
-  else stroke(c, INK, olw);
-  if (L.material) materialOutside(c, L.material, g);
-  // ein kleiner weicher Glanzfleck (kein Rundumglanz); matte Materialien ohne
-  if (look.gloss) {
-    c.save();
-    c.translate(x - rx * 0.42, cy - ry * 0.5);
-    c.rotate(-0.6);
-    c.fillStyle = "rgba(255,255,255,0.55)";
-    ellipse(c, 0, 0, rx * 0.17, ry * 0.09);
-    c.fill();
-    c.restore();
-  }
-  if (mods & MOD.regen) patches(c, x, cy, rx, ry, L.size, o.frame ?? 0);
-}
-
-/** Zweiter Hinweis neben der Farbe: Muster je Güteklasse (Tabelle 4.1). */
-function pattern(c: Ctx, m: string, x: number, cy: number, rx: number, ry: number, col: string, s: number, cb: boolean, F: number): void {
-  const light = cb ? "#FFFFFF" : mix(col, "#FFFFFF", 0.6);
-  const dark = cb ? INK : shade(col, -0.42);
-  const w = s * (cb ? 0.16 : 0.11);
-  switch (m) {
-    case "band": {
-      const y0 = cy - ry * 0.2, h = ry * 0.3;
-      c.fillStyle = light; c.fillRect(x - rx, y0, rx * 2, h);
-      c.strokeStyle = cb ? INK : shade(col, -0.35); c.lineWidth = cb ? 2 : 1.2;
-      c.beginPath(); c.moveTo(x - rx, y0); c.lineTo(x + rx, y0); c.moveTo(x - rx, y0 + h); c.lineTo(x + rx, y0 + h); c.stroke();
-      break;
-    }
-    case "punkte": {
-      const pts = [[-0.45, -0.5], [0.15, -0.62], [-0.62, 0.02], [0.05, -0.08], [0.6, -0.25], [-0.25, 0.45], [0.42, 0.35]];
-      for (const [px, py] of pts) {
-        ellipse(c, x + px * rx * F, cy + py * ry, s * 0.11, s * 0.11);
-        c.fillStyle = light; c.fill();
-        if (cb) { c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke(); }
-      }
-      break;
-    }
-    case "streifen": {
-      for (const k of [-0.55, 0, 0.55]) {
-        c.beginPath(); c.moveTo(x, cy - ry); c.quadraticCurveTo(x + k * rx * 1.7, cy, x, cy + ry);
-        stroke(c, dark, w);
-      }
-      break;
-    }
-    case "zickzack": {
-      const y = cy - ry * 0.05, a = s * 0.15, step = s * 0.24;
-      c.beginPath();
-      for (let i = 0, px = x - rx; px <= x + rx + step; i++, px += step) { if (i === 0) c.moveTo(px, y + a); else c.lineTo(px, y + (i % 2 ? -a : a)); }
-      stroke(c, dark, w * 1.1);
-      break;
-    }
-    case "wellen": {
-      for (const yy of [cy - ry * 0.38, cy + ry * 0.18]) {
-        c.beginPath();
-        for (let px = x - rx; px <= x + rx; px += 2) { const py = yy + Math.sin((px - x) / (s * 0.18)) * s * 0.08; if (px === x - rx) c.moveTo(px, py); else c.lineTo(px, py); }
-        stroke(c, light, w);
-      }
-      break;
-    }
-    case "sterne": {
-      for (const [px, py, r] of [[-0.4, -0.45, 0.17], [0.35, -0.55, 0.13], [0.05, 0.1, 0.15], [-0.5, 0.25, 0.11], [0.55, 0.15, 0.11]]) {
-        star(c, x + px * rx * F, cy + py * ry, s * r);
-        c.fillStyle = cb ? "#FFFFFF" : "#FFE9A8"; c.fill();
-        c.lineWidth = cb ? 1.4 : 0.9; c.strokeStyle = INK; c.stroke();
-      }
-      break;
-    }
-    case "blitze": {
-      for (const [px, py, k] of [[-0.35, -0.35, 1], [0.35, 0.05, 0.8]]) {
-        const bx = x + px * rx * F, by = cy + py * ry, z = s * 0.3 * k;
-        polygon(c, [bx - z * 0.1, by - z, bx + z * 0.45, by - z, bx + z * 0.1, by - z * 0.1, bx + z * 0.5, by - z * 0.1, bx - z * 0.25, by + z, bx, by + z * 0.15, bx - z * 0.4, by + z * 0.15]);
-        c.fillStyle = cb ? "#FFFFFF" : "#FFE066"; c.fill();
-        c.lineWidth = cb ? 1.6 : 1; c.strokeStyle = INK; c.stroke();
-      }
-      break;
-    }
-  }
-}
-
-/** Sichtbare Dicke der Schicht (5.2 Punkt 3): Naht, doppelte Kontur, Nieten, Panzerplatten. */
-function thickness(c: Ctx, hp: number, x: number, cy: number, rx: number, ry: number, col: string, s: number, rivet = "#DDE3EE"): void {
-  if (hp <= 1) return;
-  const dark = shade(col, -0.45);
-  // doppelte Kontur innen
-  pear(c, x, cy, rx - s * 0.13, ry - s * 0.13);
-  c.strokeStyle = alpha(dark, 0.55); c.lineWidth = 1.3; c.stroke();
-  // Naht mit Stichen
-  c.setLineDash([s * 0.09, s * 0.07]);
-  c.beginPath(); c.moveTo(x - rx * 0.2, cy - ry); c.quadraticCurveTo(x - rx * 0.62, cy, x - rx * 0.18, cy + ry);
-  c.strokeStyle = alpha(dark, 0.75); c.lineWidth = 1.2; c.stroke();
-  c.setLineDash([]);
-  if (hp < 4) return;
-  // Plattenstreifen mit Nieten
-  const y0 = cy + ry * 0.12, h = ry * 0.24;
-  c.fillStyle = alpha(shade(col, -0.25), 0.85); c.fillRect(x - rx, y0, rx * 2, h);
-  c.strokeStyle = alpha(INK, 0.6); c.lineWidth = 1.1; c.strokeRect(x - rx - 2, y0, rx * 2 + 4, h);
-  for (let i = -3; i <= 3; i++) {
-    ellipse(c, x + i * rx * 0.28, y0 + h / 2, s * 0.045, s * 0.045);
-    c.fillStyle = rivet; c.fill(); c.lineWidth = 0.7; c.strokeStyle = INK; c.stroke();
-  }
-  if (hp < 14) return;
-  // Panzerplatten (überlappend)
-  for (let r = 0; r < 2; r++) for (let i = -2; i <= 2; i++) {
-    const px = x + i * rx * 0.42 + (r ? rx * 0.21 : 0), py = cy - ry * (0.55 - r * 0.32);
-    rrect(c, px - s * 0.2, py - s * 0.13, s * 0.4, s * 0.26, s * 0.06);
-    c.fillStyle = alpha(mix(col, "#AEB6C2", 0.5), 0.9); c.fill(); c.lineWidth = 1.1; c.strokeStyle = alpha(INK, 0.7); c.stroke();
-  }
-}
-
-/** Schadensstufen: Risse, bei Stufe 2 mehr Risse und ein angeklebter Flicken. */
-function cracks(c: Ctx, stage: number, x: number, cy: number, rx: number, ry: number, s: number): void {
-  const lines = stage >= 2
-    ? [[-0.5, -0.4, 4], [0.45, -0.1, 3], [-0.1, 0.35, 4], [0.2, -0.6, 3], [-0.55, 0.2, 3]]
-    : [[-0.45, -0.35, 3], [0.4, 0.05, 3]];
-  c.strokeStyle = INK; c.lineWidth = Math.max(1, s * 0.06);
-  for (const [px, py, n] of lines) {
-    let cx = x + px * rx, yy = cy + py * ry;
-    c.beginPath(); c.moveTo(cx, yy);
-    for (let i = 0; i < n; i++) { cx += s * (0.1 + (i % 2) * 0.05) * (px < 0 ? 1 : -1); yy += s * (i % 2 ? -0.08 : 0.1); c.lineTo(cx, yy); }
-    c.stroke();
-  }
-  if (stage >= 2) {
-    // Flicken über einem Loch
-    c.save(); c.translate(x + rx * 0.3, cy + ry * 0.45); c.rotate(0.3);
-    rrect(c, -s * 0.17, -s * 0.1, s * 0.34, s * 0.2, s * 0.04);
-    c.fillStyle = "#F2E3C6"; c.fill(); c.lineWidth = 1; c.strokeStyle = INK; c.stroke();
-    c.beginPath(); c.moveTo(-s * 0.12, 0); c.lineTo(s * 0.12, 0); c.setLineDash([2, 2]); c.stroke(); c.setLineDash([]);
-    c.restore();
-  }
-}
-
-/** Selbstflickend (4.6): kleine grüne Flicken, die im Takt aufblitzen. */
-function patches(c: Ctx, x: number, cy: number, rx: number, ry: number, s: number, frame: number): void {
-  const on = frame % 2 === 0;
-  for (const [px, py, r] of [[-0.48, -0.15, 0.3], [0.4, 0.3, -0.4]]) {
-    c.save(); c.translate(x + px * rx, cy + py * ry); c.rotate(r);
-    rrect(c, -s * 0.16, -s * 0.07, s * 0.32, s * 0.14, s * 0.05);
-    c.fillStyle = on ? "#7CF2A0" : "#2FBF71"; c.fill(); c.lineWidth = 1.1; c.strokeStyle = INK; c.stroke();
-    c.fillStyle = "#FFFFFF"; c.fillRect(-s * 0.02, -s * 0.06, s * 0.04, s * 0.12); c.fillRect(-s * 0.06, -s * 0.02, s * 0.12, s * 0.04);
-    c.restore();
-  }
-}
-
-/** Gepolstert (4.6): Schaumring um die Taille des Ballons (vordere Hälfte, nach dem Körper gezeichnet). */
-function foamRing(c: Ctx, x: number, cy: number, rx: number, ry: number, s: number): void {
-  const y = cy + ry * 0.18;
-  for (let i = 0; i <= 8; i++) {
-    const a = Math.PI * (i / 8);
-    const px = x + Math.cos(a) * rx * 1.08, py = y + Math.sin(a) * ry * 0.28;
-    ellipse(c, px, py, s * 0.16, s * 0.13);
-    c.fillStyle = i % 2 ? "#FFF3C4" : "#FFE9A0"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke();
-  }
-}
-
-function star(c: Ctx, x: number, y: number, r: number): void {
+/** Ballonform: oben rund und breit, unten zum Knoten hin schmal. */
+export function pear(c: Ctx, x: number, cy: number, rx: number, ry: number): void {
+  const top = cy - ry, bot = cy + ry;
   c.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
-    if (i === 0) c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
+  c.moveTo(x, top);
+  c.bezierCurveTo(x + rx * 0.6, top, x + rx, cy - ry * 0.56, x + rx, cy - ry * 0.08);
+  c.bezierCurveTo(x + rx, cy + ry * 0.44, x + rx * 0.42, bot - ry * 0.1, x, bot);
+  c.bezierCurveTo(x - rx * 0.42, bot - ry * 0.1, x - rx, cy + ry * 0.44, x - rx, cy - ry * 0.08);
+  c.bezierCurveTo(x - rx, cy - ry * 0.56, x - rx * 0.6, top, x, top);
   c.closePath();
 }
 
-/** Sensorauge (5.1): runde Linse mit Lid, blickt in Laufrichtung; tollpatschig, nicht bedrohlich. */
-export function sensorEye(c: Ctx, x: number, y: number, r: number, col: string, F: number, blink: boolean): void {
-  ellipse(c, x, y, r * 1.18, r * 1.18);
-  c.fillStyle = "#4A5068"; c.fill(); c.lineWidth = Math.max(1.2, r * 0.22); c.strokeStyle = INK; c.stroke();
-  ellipse(c, x, y, r, r);
-  const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-  g.addColorStop(0, "#FFFFFF"); g.addColorStop(1, "#D7F1EE");
-  c.fillStyle = g; c.fill();
-  if (blink) {
-    ellipse(c, x, y, r, r);
-    c.fillStyle = shade(col, -0.12); c.fill();
-    c.beginPath(); c.moveTo(x - r * 0.75, y + r * 0.1); c.quadraticCurveTo(x, y + r * 0.45, x + r * 0.75, y + r * 0.1);
-    stroke(c, INK, Math.max(1, r * 0.2));
-    return;
-  }
-  const ix = x + F * r * 0.3;
-  ellipse(c, ix, y + r * 0.08, r * 0.55, r * 0.55);
-  c.fillStyle = "#2EC4B6"; c.fill();
-  ellipse(c, ix + F * r * 0.08, y + r * 0.1, r * 0.27, r * 0.27);
-  c.fillStyle = "#16213A"; c.fill();
-  ellipse(c, ix - r * 0.12, y - r * 0.12, r * 0.14, r * 0.14);
-  c.fillStyle = "#FFFFFF"; c.fill();
-  // Lid: deckt das obere Drittel, gibt den verschlafen-freundlichen Blick
-  c.save();
-  ellipse(c, x, y, r, r); c.clip();
-  c.beginPath(); c.moveTo(x - r * 1.1, y - r * 1.1); c.lineTo(x + r * 1.1, y - r * 1.1); c.lineTo(x + r * 1.1, y - r * 0.32);
-  c.quadraticCurveTo(x, y - r * 0.05, x - r * 1.1, y - r * 0.32); c.closePath();
-  c.fillStyle = shade(col, -0.12); c.fill();
-  c.restore();
-  c.beginPath(); c.moveTo(x - r * 0.98, y - r * 0.3); c.quadraticCurveTo(x, y - r * 0.05, x + r * 0.98, y - r * 0.3);
-  stroke(c, INK, Math.max(1, r * 0.18));
-}
-
-/** Grauwerk-Schildchen mit „G“ im Zahnrad (am Rumpf der Zeppeline). */
-export function grauwerkTag(c: Ctx, x: number, y: number, s: number): void {
-  const w = s * 0.38, h = s * 0.3;
-  rrect(c, x - w / 2, y, w, h, s * 0.06);
-  c.fillStyle = "#AEB6C4"; c.fill(); c.lineWidth = Math.max(0.9, s * 0.05); c.strokeStyle = INK; c.stroke();
-  const gx = x, gy = y + h / 2, gr = h * 0.34;
-  // Zahnrad
+/** Herzform (Regrow). */
+export function herz(c: Ctx, x: number, cy: number, rx: number, ry: number): void {
+  const bot = cy + ry;
   c.beginPath();
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2, rr = i % 2 ? gr : gr * 1.28;
-    if (i === 0) c.moveTo(gx + Math.cos(a) * rr, gy + Math.sin(a) * rr); else c.lineTo(gx + Math.cos(a) * rr, gy + Math.sin(a) * rr);
-  }
-  c.closePath(); c.fillStyle = "#5C6378"; c.fill();
-  // „G“ als Strich (Bogen mit Querbalken)
-  c.beginPath(); c.arc(gx, gy, gr * 0.55, -0.4, Math.PI * 1.75); c.moveTo(gx + gr * 0.55 * Math.cos(-0.4), gy + gr * 0.55 * Math.sin(-0.4) + gr * 0.4);
-  c.lineTo(gx + gr * 0.1, gy + gr * 0.08);
-  c.strokeStyle = "#E9ECEF"; c.lineWidth = Math.max(0.6, gr * 0.28); c.lineCap = "round"; c.stroke();
+  c.moveTo(x, bot);
+  c.bezierCurveTo(x - rx * 0.35, bot - ry * 0.42, x - rx * 1.18, cy + ry * 0.22, x - rx * 1.16, cy - ry * 0.34);
+  c.bezierCurveTo(x - rx * 1.14, cy - ry * 1.02, x - rx * 0.28, cy - ry * 1.16, x, cy - ry * 0.56);
+  c.bezierCurveTo(x + rx * 0.28, cy - ry * 1.16, x + rx * 1.14, cy - ry * 1.02, x + rx * 1.16, cy - ry * 0.34);
+  c.bezierCurveTo(x + rx * 1.18, cy + ry * 0.22, x + rx * 0.35, bot - ry * 0.42, x, bot);
+  c.closePath();
 }
 
-/** Elite: goldener Stern hinten oben auf der Kontur. */
-function eliteStern(c: Ctx, x: number, cy: number, rx: number, ry: number, s: number, F: number): void {
-  star(c, x - F * rx * 0.62, cy - ry * 0.7, s * 0.27);
-  c.lineJoin = "round"; c.lineWidth = Math.max(2, s * 0.15); c.strokeStyle = INK; c.stroke();
-  c.fillStyle = "#FFC93C"; c.fill();
+/** Umriss: dunkler Ton der Ballonfarbe, damit der Rand weich und nicht schwarz wirkt. */
+const rand = (col: string): string => mix(shade(col, -0.62), INK, 0.35);
+
+/** Glänzende Gummihaut: heller Schein oben links, sattes Mittelfeld, dunkler Rand unten rechts. */
+function gummi(c: Ctx, x: number, cy: number, rx: number, ry: number, col: string): CanvasGradient {
+  const g = c.createRadialGradient(x - rx * 0.36, cy - ry * 0.42, rx * 0.05, x - rx * 0.05, cy - ry * 0.05, ry * 1.22);
+  g.addColorStop(0, mix(col, "#FFFFFF", 0.62)); g.addColorStop(0.28, mix(col, "#FFFFFF", 0.16)); g.addColorStop(0.6, col); g.addColorStop(1, shade(col, -0.42));
+  return g;
 }
 
-/** Kurzer Knoten; nur Gondel- und Sprungballon tragen darunter ihr Bauteil, das sie ausmacht, dicht am Körper. */
-function rigging(c: Ctx, L: EnemyLook, x: number, bot: number, s: number, o: DrawOpts, lw: number, col: string): void {
-  const F = o.face ?? 1, B = balloonGeom(L);
-  polygon(c, [x - s * 0.12, bot + s * 0.13, x + s * 0.12, bot + s * 0.13, x, bot - s * 0.05]);
-  c.fillStyle = shade(col, -0.2); c.fill(); c.lineWidth = Math.max(1, lw * 0.6); c.strokeStyle = INK; c.stroke();
-  const g: BodyG = { x, cy: bot - B.ry, rx: B.rx, ry: B.ry, s, F, lw, col, frame: o.frame ?? 0 };
-  if (L.form === "gondel") gondola(c, g, bot);
-  else if (L.form === "sprung") nozzle(c, g, bot);
+/** Glanz: großer weicher Fleck, kleiner heller Punkt und ein Lichtsaum unten rechts. */
+function glanz(c: Ctx, x: number, cy: number, rx: number, ry: number, k: number): void {
+  c.save();
+  c.translate(x - rx * 0.4, cy - ry * 0.48); c.rotate(-0.62);
+  ellipse(c, 0, 0, rx * 0.27, ry * 0.145); c.fillStyle = `rgba(255,255,255,${0.78 * k})`; c.fill();
+  c.restore();
+  ellipse(c, x - rx * 0.66, cy - ry * 0.12, rx * 0.07, ry * 0.075); c.fillStyle = `rgba(255,255,255,${0.6 * k})`; c.fill();
+  c.beginPath(); c.ellipse(x, cy - ry * 0.05, rx * 0.84, ry * 0.8, 0, 0.18 * Math.PI, 0.42 * Math.PI);
+  c.strokeStyle = `rgba(255,255,255,${0.3 * k})`; c.lineWidth = Math.max(1, rx * 0.09); c.lineCap = "round"; c.stroke();
 }
 
-/**
- * Zeichnet einen Ballon (Basiskette und alle, deren Form noch keine eigene Zeichnung hat).
- * Spezial-Formen hängen ihre Anbauten über `extras` an.
- */
-export function drawBalloon(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
-  const { s, rx, ry, knot, cy } = balloonGeom(L);
-  const F = o.face ?? 1, lw = lwOf(s), col = L.color, mods = o.mods ?? 0;
-  c.lineJoin = "round"; c.lineCap = "round";
-  formBehind(c, L.form, { x: 0, cy, rx, ry, s, F, lw, col, frame: o.frame ?? 0 }, L.kidColor);
-  rigging(c, L, 0, knot, s, o, lw, col);
-  if (L.form === "zwilling") {
-    // zwei verbundene Ballons an einem Knoten
-    const r2x = rx * 0.82, r2y = ry * 0.82;
-    c.beginPath(); c.moveTo(-F * rx * 0.55, cy + r2y * 0.9); c.quadraticCurveTo(-F * rx * 0.3, knot - s * 0.1, 0, knot); stroke(c, INK, Math.max(1, lw * 0.5));
-    body(c, L, -F * rx * 0.55, cy - ry * 0.12, r2x, r2y, shade(col, -0.1), { ...o, mods: mods & ~MOD.regen, dmg: o.dmg }, lw);
-    body(c, L, F * rx * 0.28, cy + ry * 0.04, rx * 0.92, ry * 0.92, col, o, lw);
-    if (mods & MOD.damped) foamRing(c, F * rx * 0.28, cy + ry * 0.04, rx * 0.92, ry * 0.92, s);
-    sensorEye(c, F * rx * 0.28 + F * rx * 0.3, cy, s * 0.24 * (L.groesse ?? 1), col, F, !!o.blink);
-    if (mods & MOD.elite) eliteStern(c, F * rx * 0.28, cy, rx, ry, s, F);
-    return;
-  }
-  if (L.form === "flosse") {
-    // Stromlinie mit kleinen Flossen hinten
-    for (const sy of [-1, 1]) {
-      polygon(c, [-F * rx * 0.55, cy + sy * ry * 0.35, -F * rx * 1.25, cy + sy * ry * 0.62, -F * rx * 1.05, cy + sy * ry * 0.12]);
-      c.fillStyle = shade(col, -0.22); c.fill(); stroke(c, INK, lw * 0.8);
+// ---------- Muster und Materialien (im Ballon-Clip) ----------
+
+const REGENBOGEN = ["#F0322E", "#FF9620", "#FFE02E", "#4CC93A", "#2C9CF0", "#8A4BE0"];
+
+function muster(c: Ctx, m: string, x: number, cy: number, rx: number, ry: number, s: number, detail: boolean): void {
+  switch (m) {
+    case "zebra":
+      c.fillStyle = "#1D1D24";
+      for (let i = 0; i < 4; i++) {
+        const y = cy - ry * 0.78 + i * ry * 0.45, h = ry * (0.24 - i * 0.02);
+        for (const d of [-1, 1]) { // von beiden Seiten spitz zulaufende, geschwungene Streifen
+          c.beginPath(); c.moveTo(x + d * rx * 1.2, y - h * 0.7);
+          c.quadraticCurveTo(x + d * rx * 0.55, y + h * 0.2, x + d * rx * (i % 2 ? 0.02 : -0.16), y + h * 1.15);
+          c.quadraticCurveTo(x + d * rx * 0.6, y + h * 1.15, x + d * rx * 1.2, y + h * 0.75); c.closePath(); c.fill();
+        }
+      }
+      break;
+    case "regenbogen": {
+      const h = (ry * 2) / REGENBOGEN.length;
+      REGENBOGEN.forEach((f, i) => {
+        const y = cy - ry + i * h;
+        c.beginPath(); c.moveTo(x - rx * 1.3, y + h * 0.35); c.quadraticCurveTo(x, y - h * 0.5, x + rx * 1.3, y + h * 0.35); c.lineTo(x + rx * 1.3, cy + ry * 1.2); c.lineTo(x - rx * 1.3, cy + ry * 1.2); c.closePath();
+        c.fillStyle = f; c.fill();
+      });
+      const g = c.createRadialGradient(x - rx * 0.36, cy - ry * 0.42, rx * 0.05, x, cy, ry * 1.2);
+      g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.35, "rgba(255,255,255,.06)"); g.addColorStop(0.65, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(30,0,40,.42)");
+      c.fillStyle = g; c.fillRect(x - rx * 1.3, cy - ry * 1.3, rx * 2.6, ry * 2.6);
+      break;
     }
-    c.save(); c.translate(0, cy); c.rotate(F * 0.16); c.translate(0, -cy);
-    body(c, L, 0, cy, rx * 1.04, ry * 0.94, col, o, lw);
-    c.restore();
-    if (mods & MOD.damped) foamRing(c, 0, cy, rx, ry, s);
-    sensorEye(c, F * rx * 0.38, cy - ry * 0.02, s * 0.25 * (L.groesse ?? 1), col, F, !!o.blink);
-    if (mods & MOD.elite) eliteStern(c, 0, cy, rx, ry, s, F);
-    return;
+    case "blei": {
+      // gebürstetes Metall: helle und dunkle Bahnen, eine Schweißnaht mit Nieten
+      const g = c.createLinearGradient(x - rx, cy - ry * 0.4, x + rx, cy + ry * 0.4);
+      for (const [k, f] of [[0, "#5C636B"], [0.18, "#9AA2AB"], [0.3, "#D6DCE2"], [0.42, "#8B939C"], [0.62, "#6D757E"], [0.78, "#A7AFB8"], [1, "#474D55"]] as const) g.addColorStop(k, f);
+      c.fillStyle = g; c.fillRect(x - rx * 1.3, cy - ry * 1.3, rx * 2.6, ry * 2.6);
+      c.beginPath(); c.moveTo(x + rx * 0.22, cy - ry); c.quadraticCurveTo(x + rx * 0.72, cy, x + rx * 0.2, cy + ry); stroke(c, "rgba(30,34,42,.55)", Math.max(1, s * 0.06));
+      if (detail) for (let i = 0; i < 5; i++) { const k = -0.7 + i * 0.35; ellipse(c, x + rx * (0.58 - k * k * 0.36), cy + ry * k, s * 0.045, s * 0.045); c.fillStyle = "#E7EBEF"; c.fill(); stroke(c, "rgba(30,34,42,.6)", 0.8); }
+      break;
+    }
+    case "keramik":
+      // Tonringe wie von der Töpferscheibe
+      for (let i = 0; i < 6; i++) { const y = cy - ry * 0.72 + i * ry * 0.3; c.beginPath(); c.moveTo(x - rx * 1.1, y - ry * 0.05); c.quadraticCurveTo(x, y + ry * 0.13, x + rx * 1.1, y - ry * 0.05); stroke(c, i % 2 ? "rgba(255,214,160,.28)" : "rgba(92,38,10,.3)", Math.max(1, s * 0.07)); }
+      break;
   }
-  const g: BodyG = { x: 0, cy, rx, ry, s, F, lw, col, frame: o.frame ?? 0 };
-  body(c, L, 0, cy, rx, ry, col, o, lw);
-  if (mods & MOD.damped) foamRing(c, 0, cy, rx, ry, s);
-  formFront(c, L.form, g);
-  sensorEye(c, F * rx * 0.32, cy - ry * 0.02, s * 0.26 * (L.groesse ?? 1), col, F, !!o.blink);
-  if (L.immun?.length && (!o.icon || o.detail)) immunBadges(c, L.immun, g);
-  if (mods & MOD.elite) eliteStern(c, 0, cy, rx, ry, s, F);
 }
 
-/** Größter gemeinsamer Nenner für Farbe und Muster (Rundenvorschau, Schichtenleiter): kleiner Ballon. */
-export function drawBalloonChip(c: Ctx, x: number, y: number, r: number, col: string, muster: string | undefined, cb = false): void {
-  pear(c, x, y, r * 0.84, r);
-  c.fillStyle = silk(c, x, y, r * 0.84, r, col); c.fill();
-  if (muster) { c.save(); pear(c, x, y, r * 0.84, r); c.clip(); pattern(c, muster, x, y, r * 0.84, r, col, r * 1.15, cb, 1); c.restore(); }
-  pear(c, x, y, r * 0.84, r); stroke(c, INK, Math.max(1.2, r * 0.14));
-  polygon(c, [x - r * 0.12, y + r * 1.18, x + r * 0.12, y + r * 1.18, x, y + r * 0.96]);
-  c.fillStyle = shade(col, -0.2); c.fill(); c.lineWidth = 1; c.strokeStyle = INK; c.stroke();
+/** Farbenblind-Modus: ein Zeichen je einfarbigem Ballon. */
+function zeichen(c: Ctx, id: string, x: number, cy: number, rx: number, ry: number, col: string, s: number): void {
+  const w = s * 0.15, hell = "#FFFFFF";
+  c.strokeStyle = c.fillStyle = hell; c.lineWidth = w; c.lineCap = "round";
+  switch (id) {
+    case "blau": c.beginPath(); c.moveTo(x - rx, cy); c.lineTo(x + rx, cy); c.stroke(); break;
+    case "gruen": for (const [px, py] of [[-0.4, -0.3], [0.4, -0.3], [0, 0.2]]) { ellipse(c, x + px * rx, cy + py * ry, w, w); c.fill(); } break;
+    case "gelb": c.strokeStyle = INK; for (const k of [-0.4, 0.4]) { c.beginPath(); c.moveTo(x + k * rx, cy - ry); c.lineTo(x + k * rx, cy + ry); c.stroke(); } break;
+    case "pink": c.beginPath(); for (let i = 0; i <= 6; i++) c[i ? "lineTo" : "moveTo"](x - rx + (i * rx) / 3, cy + (i % 2 ? -1 : 1) * ry * 0.16); c.stroke(); break;
+    case "lila": c.beginPath(); c.moveTo(x - rx * 0.4, cy - ry * 0.4); c.lineTo(x + rx * 0.4, cy + ry * 0.4); c.moveTo(x + rx * 0.4, cy - ry * 0.4); c.lineTo(x - rx * 0.4, cy + ry * 0.4); c.stroke(); break;
+  }
+  void col;
+}
+
+/** Tarnflecken in dunkleren Tönen der Ballonfarbe. */
+function flecken(c: Ctx, x: number, cy: number, rx: number, ry: number, col: string): void {
+  const dunkel = col === "#2B2B33" ? ["#4E5160", "#15151A"] : [shade(col, -0.34), shade(col, -0.55)];
+  const F: [number, number, number, number, number, number][] = [
+    [-0.55, -0.5, 0.42, 0.24, 0.4, 0], [0.5, -0.62, 0.36, 0.2, -0.5, 1], [0.1, -0.14, 0.4, 0.22, 0.2, 0], [-0.72, 0.16, 0.3, 0.2, -0.3, 1],
+    [0.76, 0.02, 0.28, 0.26, 0.6, 0], [-0.2, 0.42, 0.36, 0.18, 0.5, 1], [0.38, 0.5, 0.26, 0.18, -0.4, 0], [-0.08, -0.86, 0.28, 0.14, 0, 1],
+  ];
+  for (const [px, py, w, h, r, k] of F) {
+    c.save(); c.translate(x + px * rx, cy + py * ry); c.rotate(r); c.scale(w * rx, h * ry);
+    c.beginPath(); c.moveTo(-1, 0);
+    c.bezierCurveTo(-1.1, -0.9, -0.3, -1.1, 0, -0.65); c.bezierCurveTo(0.35, -1.2, 1.15, -0.7, 1, 0); c.bezierCurveTo(1.15, 0.8, 0.45, 1.15, 0.1, 0.7); c.bezierCurveTo(-0.35, 1.2, -1.05, 0.8, -1, 0);
+    c.closePath(); c.fillStyle = alpha(dunkel[k], 0.92); c.fill(); c.restore();
+  }
+}
+
+/** Risse in der Tonschale: Stufe 1 feine, Stufe 2 viele, Stufe 3 mit herausgebrochenen Scherben. */
+function risse(c: Ctx, stufe: number, x: number, cy: number, rx: number, ry: number, s: number): void {
+  const L: [number, number, number, number][] = [[-0.5, -0.55, 0.9, 4], [0.45, -0.3, 2.3, 4], [0.05, 0.3, -0.4, 3], [0.2, -0.78, 1.6, 4], [-0.68, 0.12, 0.2, 4], [0.3, 0.55, 2.9, 3], [-0.1, -0.2, 1.9, 5]];
+  if (stufe >= 3) for (const [px, py, r] of [[0.36, -0.12, 0.34], [-0.42, 0.3, 0.28], [-0.1, -0.68, 0.24]]) {
+    const X = x + px * rx, Y = cy + py * ry, R = r * rx;
+    polygon(c, [X - R, Y - R * 0.2, X - R * 0.2, Y - R * 0.85, X + R * 0.8, Y - R * 0.5, X + R, Y + R * 0.35, X + R * 0.1, Y + R * 0.9, X - R * 0.7, Y + R * 0.6]);
+    c.fillStyle = "#4A1D0B"; c.fill(); stroke(c, "#F0B27A", Math.max(1, s * 0.05));
+  }
+  for (const [px, py, w0, n] of L.slice(0, stufe === 1 ? 3 : stufe === 2 ? 5 : 7)) {
+    let X = x + px * rx, Y = cy + py * ry, w = w0;
+    c.beginPath(); c.moveTo(X, Y);
+    for (let i = 0; i < n; i++) { w += i % 2 ? 0.75 : -0.7; X += Math.cos(w) * s * 0.2; Y += Math.sin(w) * s * 0.2; c.lineTo(X, Y); }
+    stroke(c, "#3E1707", Math.max(1.2, s * 0.075)); stroke(c, "rgba(255,200,140,.25)", Math.max(0.6, s * 0.025));
+  }
+}
+
+/** Fortified: zwei gewölbte Metallbänder und ein Längsband mit Nieten. */
+function baender(c: Ctx, x: number, cy: number, rx: number, ry: number, s: number, detail: boolean): void {
+  const metall = c.createLinearGradient(x - rx, 0, x + rx, 0);
+  for (const [k, f] of [[0, "#59616B"], [0.25, "#E8EDF2"], [0.5, "#A3ACB6"], [0.75, "#C9D0D7"], [1, "#4B525B"]] as const) metall.addColorStop(k, f);
+  const band = (y: number, w: number): void => {
+    c.beginPath(); c.moveTo(x - rx * 1.2, y - ry * 0.06); c.quadraticCurveTo(x, y + ry * 0.16, x + rx * 1.2, y - ry * 0.06); c.lineTo(x + rx * 1.2, y - ry * 0.06 + w); c.quadraticCurveTo(x, y + ry * 0.16 + w, x - rx * 1.2, y - ry * 0.06 + w); c.closePath();
+    c.fillStyle = metall; c.fill(); stroke(c, "#2A2F3A", Math.max(1, s * 0.055));
+  };
+  const w = ry * 0.27;
+  c.fillStyle = "#8F98A3"; c.fillRect(x - rx * 0.13, cy - ry * 1.1, rx * 0.26, ry * 2.2);
+  c.strokeStyle = "#2A2F3A"; c.lineWidth = Math.max(1, s * 0.05); c.strokeRect(x - rx * 0.13, cy - ry * 1.1, rx * 0.26, ry * 2.2);
+  band(cy - ry * 0.52, w); band(cy + ry * 0.2, w);
+  if (detail) for (const y of [cy - ry * 0.52, cy + ry * 0.2]) for (const k of [-0.7, 0, 0.7]) { ellipse(c, x + k * rx, y + w * 0.5 + ry * 0.05 * (1 - k * k), s * 0.05, s * 0.05); c.fillStyle = "#FFFFFF"; c.fill(); stroke(c, "#2A2F3A", 0.8); }
+}
+
+function funkeln(c: Ctx, x: number, y: number, r: number): void {
+  c.beginPath();
+  for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, q = i % 2 ? r * 0.22 : r; c[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  c.closePath(); c.fillStyle = "#FFFFFF"; c.fill();
+}
+
+// ---------- Ein ganzer Ballon ----------
+
+/** Zeichnet einen Ballon. */
+export function drawBalloon(c: Ctx, L: EnemyLook, o: DrawOpts = {}): void {
+  c.lineJoin = "round"; c.lineCap = "round";
+  switch (L.form) {
+    case "gestein": gestein(c, L, o); return;
+    case "diamant": diamant(c, L, o); return;
+    case "seele": seele(c, L); return;
+    case "grabstein": grabstein(c, L, o); return;
+  }
+  const { s, rx, ry, knot, cy } = balloonGeom(L), mods = o.mods ?? 0, detail = o.detail !== false;
+  const col = mods & MOD.super && L.muster === "keramik" ? "#A9471B" : L.color;
+  const form = mods & MOD.regen ? herz : pear, r = rand(col), lw = Math.max(1.8, Math.min(4, s * 0.105));
+  // Knoten
+  polygon(c, [-s * 0.13, knot + s * 0.15, s * 0.13, knot + s * 0.15, 0, knot - s * 0.07]);
+  c.fillStyle = shade(col, -0.16); c.fill(); stroke(c, r, lw * 0.7);
+  form(c, 0, cy, rx, ry); c.fillStyle = gummi(c, 0, cy, rx, ry, col); c.fill();
+  c.save(); form(c, 0, cy, rx, ry); c.clip();
+  if (L.muster) muster(c, L.muster, 0, cy, rx, ry, s, detail);
+  else if (o.cb) zeichen(c, L.id, 0, cy, rx, ry, col, s);
+  if (mods & MOD.camo) flecken(c, 0, cy, rx, ry, L.muster === "zebra" ? "#8E95A3" : L.muster === "regenbogen" ? "#6B4B8E" : col);
+  if (mods & MOD.fort) baender(c, 0, cy, rx, ry, s, detail);
+  if (o.dmg && L.muster === "keramik") risse(c, o.dmg, 0, cy, rx, ry, s);
+  c.restore();
+  form(c, 0, cy, rx, ry); stroke(c, r, lw);
+  glanz(c, 0, cy, rx, ry, L.muster === "keramik" ? 0.62 : 1);
+  if (L.form === "gold") { funkeln(c, rx * 0.5, cy - ry * 0.55, s * 0.24); funkeln(c, -rx * 0.2, cy + ry * 0.4, s * 0.15); }
+}
+
+/** Gesteinsballon: runder Brocken aus kantigen Platten, gelbe Glutadern. */
+function gestein(c: Ctx, L: EnemyLook, o: DrawOpts): void {
+  const { s, rx, ry, cy } = balloonGeom(L), P: number[] = [], n = 11;
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 - 0.3, k = [1, 0.93, 1.04, 0.95, 1.02, 0.9, 1.03, 0.96, 1, 0.92, 1.05][i]; P.push(Math.cos(a) * rx * k, cy + Math.sin(a) * ry * 0.95 * k); }
+  polygon(c, P); c.fillStyle = gummi(c, 0, cy, rx, ry, L.color); c.fill();
+  c.save(); polygon(c, P); c.clip();
+  for (const [a, b, d, e, f] of [[-0.9, -0.5, 0.1, -0.9, 0], [-0.1, -0.5, 0.9, -0.45, 1], [-0.95, 0.1, -0.1, -0.1, 1], [0, 0, 0.9, 0.25, 0], [-0.6, 0.5, 0.35, 0.55, 0]] as const) {
+    polygon(c, [a * rx, cy + b * ry, ((a + d) / 2) * rx, cy + (Math.min(b, e) - 0.2) * ry, d * rx, cy + e * ry, (d - 0.1) * rx, cy + (e + 0.36) * ry, (a + 0.2) * rx, cy + (b + 0.42) * ry]);
+    c.fillStyle = f ? "rgba(255,225,180,.2)" : "rgba(40,20,5,.24)"; c.fill(); stroke(c, "rgba(48,27,12,.7)", Math.max(1, s * 0.05));
+  }
+  if (o.dmg) for (const [px, py] of [[-0.3, -0.3], [0.35, 0.2]]) { c.beginPath(); c.moveTo(px * rx, cy + py * ry); c.lineTo((px + 0.24) * rx, cy + (py + 0.22) * ry); c.lineTo((px + 0.1) * rx, cy + (py + 0.5) * ry); stroke(c, "#FFB03A", Math.max(1.4, s * 0.08)); }
+  c.restore();
+  polygon(c, P); stroke(c, rand(L.color), Math.max(2, s * 0.11));
+}
+
+/** Diamantballon: geschliffener Kristall mit Facetten. */
+function diamant(c: Ctx, L: EnemyLook, o: DrawOpts): void {
+  const { s, rx, ry, cy } = balloonGeom(L), t = cy - ry * 0.92, m = cy - ry * 0.3, b = cy + ry * 0.95;
+  const F: [number[], string][] = [
+    [[-rx * 0.55, t, 0, t, -rx * 0.42, m], "#E9FCFF"], [[0, t, rx * 0.55, t, rx * 0.42, m], "#A9ECF8"], [[0, t, -rx * 0.42, m, rx * 0.42, m], "#CFF7FF"],
+    [[-rx * 0.55, t, -rx, m, -rx * 0.42, m], "#B8F1FB"], [[rx * 0.55, t, rx, m, rx * 0.42, m], "#6FD3EA"],
+    [[-rx, m, -rx * 0.42, m, 0, b], "#7ADCF0"], [[-rx * 0.42, m, rx * 0.42, m, 0, b], "#B4F0FB"], [[rx * 0.42, m, rx, m, 0, b], "#3FB4D6"],
+  ];
+  for (const [p, f] of F) { polygon(c, p); c.fillStyle = f; c.fill(); stroke(c, "rgba(255,255,255,.65)", Math.max(0.8, s * 0.035)); }
+  if (o.dmg) { c.beginPath(); c.moveTo(-rx * 0.2, m - ry * 0.2); c.lineTo(rx * 0.05, cy); c.lineTo(-rx * 0.1, cy + ry * 0.35); c.moveTo(rx * 0.05, cy); c.lineTo(rx * 0.36, cy + ry * 0.08); stroke(c, "#17617A", Math.max(1.2, s * 0.06)); }
+  polygon(c, [-rx * 0.55, t, rx * 0.55, t, rx, m, 0, b, -rx, m]); stroke(c, "#155C78", Math.max(2, s * 0.1));
+  funkeln(c, -rx * 0.5, t + ry * 0.24, s * 0.26); funkeln(c, rx * 0.62, cy + ry * 0.1, s * 0.16);
+}
+
+/** Seele: schwebender Geisterschein mit drei Zipfeln. */
+function seele(c: Ctx, L: EnemyLook): void {
+  const { s, rx, ry, cy } = balloonGeom(L);
+  const schein = c.createRadialGradient(0, cy, rx * 0.2, 0, cy, rx * 1.35);
+  schein.addColorStop(0, "rgba(180,255,214,.65)"); schein.addColorStop(1, "rgba(90,230,160,0)");
+  c.fillStyle = schein; c.fillRect(-rx * 1.4, cy - ry * 1.4, rx * 2.8, ry * 2.8);
+  c.beginPath(); c.moveTo(-rx * 0.8, cy + ry * 0.7);
+  c.bezierCurveTo(-rx * 0.95, cy - ry * 0.4, -rx * 0.6, cy - ry * 0.95, 0, cy - ry * 0.95); c.bezierCurveTo(rx * 0.6, cy - ry * 0.95, rx * 0.95, cy - ry * 0.4, rx * 0.8, cy + ry * 0.7);
+  c.quadraticCurveTo(rx * 0.6, cy + ry * 1.05, rx * 0.42, cy + ry * 0.68); c.quadraticCurveTo(rx * 0.16, cy + ry * 1.15, 0, cy + ry * 0.72); c.quadraticCurveTo(-rx * 0.2, cy + ry * 1.15, -rx * 0.42, cy + ry * 0.68); c.quadraticCurveTo(-rx * 0.62, cy + ry * 1.05, -rx * 0.8, cy + ry * 0.7);
+  c.closePath(); c.fillStyle = gummi(c, 0, cy, rx, ry, L.color); c.globalAlpha = 0.9; c.fill(); c.globalAlpha = 1; stroke(c, "#1D7A54", Math.max(1.6, s * 0.08));
+  for (const d of [-1, 1]) { ellipse(c, d * rx * 0.3, cy - ry * 0.2, rx * 0.15, ry * 0.21); c.fillStyle = "#124D38"; c.fill(); ellipse(c, d * rx * 0.3 - rx * 0.04, cy - ry * 0.28, rx * 0.05, ry * 0.06); c.fillStyle = "#FFFFFF"; c.fill(); }
+}
+
+/** Grabstein von Lych: verwitterte Platte mit Ballonzeichen und grünem Schein. */
+function grabstein(c: Ctx, L: EnemyLook, o: DrawOpts): void {
+  const { s, rx, ry, knot, cy } = balloonGeom(L), u = knot, h = ry * 1.75, w = rx * 0.86;
+  ellipse(c, 0, u, rx * 1.15, ry * 0.26); c.fillStyle = "#5B4632"; c.fill(); stroke(c, "#33251A", Math.max(1.4, s * 0.07));
+  const platte = (): void => { c.beginPath(); c.moveTo(-w, u); c.lineTo(-w, u - h * 0.55); c.bezierCurveTo(-w, u - h * 1.08, w, u - h * 1.08, w, u - h * 0.55); c.lineTo(w, u); c.closePath(); };
+  platte(); const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, shade(L.color, 0.3)); g.addColorStop(0.5, L.color); g.addColorStop(1, shade(L.color, -0.35)); c.fillStyle = g; c.fill(); stroke(c, "#2B2F3D", Math.max(2, s * 0.1));
+  pear(c, 0, cy - ry * 0.08, rx * 0.34, ry * 0.4); c.fillStyle = "#7BFFB4"; c.fill(); stroke(c, "#1D7A54", Math.max(1.2, s * 0.06));
+  c.beginPath(); c.moveTo(-rx * 0.16, cy - ry * 0.18); c.lineTo(rx * 0.16, cy + ry * 0.1); c.moveTo(rx * 0.16, cy - ry * 0.18); c.lineTo(-rx * 0.16, cy + ry * 0.1); stroke(c, "#124D38", Math.max(1.4, s * 0.08));
+  c.beginPath(); c.moveTo(-w * 0.95, u - h * 0.3); c.lineTo(-w * 0.6, u - h * 0.22); c.lineTo(-w * 0.62, u - h * 0.06); if (o.dmg) { c.moveTo(w * 0.9, u - h * 0.62); c.lineTo(w * 0.45, u - h * 0.5); c.lineTo(w * 0.55, u - h * 0.26); c.lineTo(w * 0.2, u - h * 0.1); } stroke(c, "#3A3F50", Math.max(1.2, s * 0.06));
+}
+
+/** Kleiner Ballon in Farbe und Muster mit seinen Zusätzen (Rundenvorschau, Schichtenleiter). */
+export function drawBalloonChip(c: Ctx, L: EnemyLook, px: number, o: DrawOpts = {}): void {
+  const b = balloonIconBox(L), k = (px * 0.94) / Math.max(b.w * (o.mods && o.mods & MOD.regen ? 0.96 : 0.8), b.h);
+  c.setTransform(k, 0, 0, k, px / 2, (px - b.h * k) / 2 + b.oy * k);
+  drawBalloon(c, L, { ...o, icon: true, detail: false });
+}
+
+/** Vernietete Metallplatte (Luftschiffe mit Fortified). */
+export function platte(c: Ctx, x: number, y: number, w: number, h: number, r: number): void {
+  rrect(c, x, y, w, h, r);
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  for (const [k, f] of [[0, "#59616B"], [0.3, "#C3CAD2"], [0.5, "#EEF2F5"], [0.7, "#B7BFC8"], [1, "#4B525B"]] as const) g.addColorStop(k, f);
+  c.fillStyle = g; c.fill(); stroke(c, "#2A2F3A", Math.max(1.2, w * 0.05));
 }

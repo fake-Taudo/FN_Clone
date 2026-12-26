@@ -1,73 +1,46 @@
-// Gegner-Grafik: Ballons (balloonArt.ts), Wächter-Zeppeline und Luftschiffe (zeppelinArt.ts).
+// Gegner-Grafik: Ballons (balloonArt.ts), Luftschiffe und Bosse (luftschiffArt.ts).
 import type { Content, UnitDef } from "@sim/content";
-import { CELL, INK, type Ctx } from "./art";
-import { balloonIconBox, bodyLift, drawBalloon, type DrawOpts, type EnemyLook } from "./balloonArt";
-import { drawZeppelin, zeppelinGeom, zeppelinLift } from "./zeppelinArt";
+import { CELL, type Ctx } from "./art";
+import { MOD, balloonIconBox, bodyLift, drawBalloon, type DrawOpts, type EnemyLook } from "./balloonArt";
+import { drawLuftschiff, luftschiffGeom, luftschiffLift, luftschiffLive } from "./luftschiffArt";
+import type { ModId } from "@sim/types";
 
 export type { EnemyLook, DrawOpts } from "./balloonArt";
 
 /**
- * Gezeichnete Größe eines Gegners in Welt-Pixeln (Kollisionsradius × Darstellungsfaktor). Kleine Ballons füllen etwa zwei
- * Drittel der Wegbreite, damit man sie auch auf dem Handy erkennt; dicke wachsen etwas weniger, sie sind ohnehin groß.
- * Die Treffer rechnet die Simulation unverändert mit dem Kollisionsradius.
+ * Gezeichnete Größe eines Gegners in Welt-Pixeln (Kollisionsradius × Darstellungsfaktor). Ballons füllen etwa zwei Drittel der
+ * Wegbreite, damit man sie auch auf dem Handy erkennt. Die Treffer rechnet die Simulation mit dem Kollisionsradius.
  */
-export function gegnerGroesse(u: UnitDef): number {
-  const k = u.kind !== "rostling" ? 2.1 : u.radius < 0.3 ? 2.35 : u.radius < 0.4 ? 2.2 : 2.0;
-  return u.radius * CELL * k;
+export function gegnerGroesse(u: UnitDef): number { return u.radius * CELL * (u.kind !== "ballon" || u.radius > 0.6 ? 1.6 : u.radius < 0.3 ? 2.35 : 2.2); }
+
+/** Aussehen eines Gegners aus den Daten. */
+export function lookFor(_c: Content, u: UnitDef, size = gegnerGroesse(u)): EnemyLook {
+  const o = u.optik;
+  return { id: u.id, form: o.form, color: o.farbe, size, kind: o.form === "glied" ? "luftschiff" : u.kind, muster: o.muster, groesse: o.groesse, laenge: o.laenge };
 }
 
-/** Aussehen eines Gegners aus den Daten (Name egal, nur optik). */
-export function lookFor(c: Content, u: UnitDef, size = gegnerGroesse(u)): EnemyLook {
-  const optik: { form: string; farbe: string; muster?: string; material?: string; groesse?: number; laenge?: number } =
-    u.kind === "rostling" ? c.enemy.get(u.id)!.optik : u.kind === "waechter" ? c.guardians.find((g) => g.id === u.id)!.optik : c.bosses.find((b) => b.id === u.id)!.optik;
-  const kid = u.kind === "rostling" && u.kinder.length ? c.enemy.get(u.kinder[0].id) : undefined;
-  return {
-    id: u.id, form: optik.form, color: optik.farbe, size, flying: u.fliegend, kind: u.kind, muster: optik.muster, material: optik.material,
-    groesse: optik.groesse, laenge: optik.laenge, hp: u.huelleHp, immun: u.kind === "rostling" ? u.immun : undefined, kidColor: kid?.optik.farbe,
-  };
-}
+/** Zusätze als Sprite-Bits. */
+export const modBits = (mods: readonly ModId[] = []): number => (mods.includes("camo") ? MOD.camo : 0) | (mods.includes("regrow") ? MOD.regen : 0) | (mods.includes("fortified") ? MOD.fort : 0);
 
 /** Körpermitte über dem Bodenpunkt (Welt-Pixel): Info-Blase, Treffer, Fetzen. */
-export function enemyLift(L: EnemyLook): number { return L.kind === "rostling" ? bodyLift(L) : zeppelinLift(L); }
+export function enemyLift(L: EnemyLook): number { return L.kind === "ballon" ? bodyLift(L) : luftschiffLift(L); }
 
 /** Zeichnet einen Gegner eingepasst in ein Quadrat der Kantenlänge px (Symbole in HUD, Werkbuch, Statistik). */
 export function drawEnemyIcon(c: Ctx, L: EnemyLook, px: number, opts: DrawOpts = {}): void {
-  if (L.kind === "rostling") {
-    const b = balloonIconBox(L);
-    const sc = (px * 0.94) / Math.max(b.w * 0.8, b.h);
-    c.setTransform(sc, 0, 0, sc, px / 2 + (b.ox - b.w / 2) * sc, (px - b.h * sc) / 2 + b.oy * sc);
-    drawEnemy(c, L, 0, { ...opts, icon: true });
+  if (L.kind === "ballon") {
+    const b = balloonIconBox(L), k = (px * 0.94) / Math.max(b.w * (opts.mods && opts.mods & MOD.regen ? 0.95 : 0.8), b.h);
+    c.setTransform(k, 0, 0, k, px / 2, (px - b.h * k) / 2 + b.oy * k);
+    drawBalloon(c, L, { ...opts, icon: true });
     return;
   }
-  // Zeppelin: Rumpf (mit Flossen und Gondel) füllt das Quadrat, Masten dürfen oben angeschnitten sein
-  const G = zeppelinGeom(L);
-  const xL = -G.len * 0.62, xR = G.len * 0.56, yT = G.cy - G.hh * 1.35, yB = G.gy + G.gh * 1.15;
-  const sc = (px * 0.96) / Math.max(xR - xL, yB - yT);
-  c.setTransform(sc, 0, 0, sc, px / 2 - ((xL + xR) / 2) * sc, px / 2 - ((yT + yB) / 2) * sc);
-  drawEnemy(c, L, 0, { ...opts, icon: true });
+  // Luftschiff: schräg nach rechts oben, so füllt der lange Rumpf das Quadrat
+  const G = luftschiffGeom(L), w = 0.55, a = G.len * 1.16, b = G.hh * 2.9, k = px / Math.max(a * Math.cos(w) + b * Math.sin(w), a * Math.sin(w) + b * Math.cos(w));
+  c.setTransform(k * Math.cos(w), -k * Math.sin(w), k * Math.sin(w), k * Math.cos(w), px / 2, px / 2);
+  luftschiffLive(c, L, { now: 0.6, spd: 0, id: 1, still: true, schild: 0, stufe: opts.stufe ?? 1, hitze: 0 });
+  drawLuftschiff(c, L, { ...opts, icon: true });
 }
 
-/** Zeichnet einen Gegner am Bodenpunkt, Blick nach rechts (oder nach opts.face). frame 0..3 (nur Ballons). */
-export function drawEnemy(c: Ctx, L: EnemyLook, frame: number, opts: DrawOpts = {}): void {
-  if (L.kind === "rostling") { drawBalloon(c, L, { ...opts, frame }); return; }
-  drawZeppelin(c, L, opts);
-}
-
-export function spark(c: Ctx, x: number, y: number, r: number, frame: number): void {
-  c.save();
-  c.translate(x, y);
-  c.rotate(frame * 0.6);
-  c.fillStyle = frame % 2 ? "#FFE066" : "#FFC93C";
-  c.strokeStyle = INK;
-  c.lineWidth = 1.6;
-  c.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const rr = i % 2 ? r * 0.45 : r;
-    if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.restore();
+/** Zeichnet einen Gegner: Ballon am Bodenpunkt, Luftschiff um seine Rumpfmitte (Nase rechts). */
+export function drawEnemy(c: Ctx, L: EnemyLook, opts: DrawOpts = {}): void {
+  if (L.kind === "ballon") drawBalloon(c, L, opts); else drawLuftschiff(c, L, opts);
 }
