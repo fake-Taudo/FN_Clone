@@ -6,103 +6,105 @@ export const DAMAGE_TYPES: DamageType[] = ["stich", "wucht", "energie", "hitze",
 export type PathId = "A" | "B" | "C";
 export const PATHS: PathId[] = ["A", "B", "C"];
 
-export interface ChildRef { id: string; anzahl: number }
+/** Zusätze eines Ballons: Camo (Tarnung), Regrow (wächst nach), Fortified (verstärkt). */
+export type ModId = "camo" | "regrow" | "fortified";
 
-export interface AuraDef {
-  typ: "reparatur" | "schild" | "tarnung" | "magnet";
-  radius: number;
-  intervall?: number;
-  menge?: number;
-  erneuerung?: number;
-  nachwirkung?: number;
-  anteil?: number;
-}
+export interface ChildRef { id: string; anzahl: number; mods?: ModId[] }
 
-/** Klang (Teil 2, Kapitel 6): Güteklasse 1–8 bestimmt die Platz-Tonhöhe, das Material den Abprall-Klang. */
+/** Klang: Güteklasse 1–8 bestimmt die Platz-Tonhöhe, das Material den Abprall-Klang. */
 export interface UnitKlang { klasse: number; material?: string }
 
+export interface UnitOptik { form: string; farbe: string; muster?: string; groesse?: number; laenge?: number }
+
+/** Ballon, Luftschiff (MOAB-Klasse) oder Sonderballon. */
 export interface EnemyDef {
   id: string;
   name: string;
+  klasse: "ballon" | "luftschiff" | "sonder";
+  /** Luftschiffe: Größe von 1 (MOAB) bis 5 (BAD). */
+  nummer?: number;
   huelleHp: number;
+  /** Lebenspunkte der Hülle mit dem Zusatz Fortified (fehlt: gibt es nicht). */
+  fortHp?: number;
+  /** Ab Runde 81: andere Hülle; `geld` = Bananen für diese Hülle, damit der Ballon gleich viel wert bleibt. */
+  super?: { huelleHp: number; fortHp: number; geld: number };
+  /** Im Vergleich zum roten Ballon. */
   tempo: number;
   kinder: ChildRef[];
   immun: DamageType[];
-  resistent: DamageType[];
-  fliegend: boolean;
+  /** Zusätze, mit denen es diesen Ballon gibt. */
+  varianten: ModId[];
+  /** Erste Runde in den normalen und in den alternativen Runden (null: kommt dort nicht vor). */
   abRunde: number;
-  basisgewicht: number;
-  aura?: AuraDef;
-  faehigkeiten?: { typ: string; [k: string]: unknown }[];
-  /** Darstellung (Teil 2, Tabelle 4.1): Muster der Basiskette, Material der Spezial-Ballons, Größenfaktor. */
-  optik: { form: string; farbe: string; symbol?: string; muster?: string; material?: string; groesse?: number };
+  abRundeAlt: number | null;
+  /** Trefferradius in Zellen. */
+  radius: number;
+  /** Immer getarnt (DDT). */
+  immerCamo?: boolean;
+  /** Bremsen, Zurückstoßen und Wegschleudern wirken nicht. */
+  stur?: boolean;
+  /** Jeder Treffer nimmt höchstens 1 Leben. */
+  einzeln?: boolean;
+  optik: UnitOptik;
   klang?: UnitKlang;
   text: string;
-  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
+  /** Was hilft (nur Anzeige). */
   konter: string;
 }
 
 export interface ModifierDef {
-  id: "getarnt" | "regenerierend" | "gedaempft" | "elite";
+  id: ModId;
   name: string;
+  /** Deutsche Bezeichnung hinter dem Namen. */
+  deutsch: string;
   abRunde: number;
-  proRunde: number;
-  max: number;
-  gpAufschlag: number;
+  abRundeAlt: number;
+  /** Regrow: Sekunden je Schicht. */
   intervall?: number;
-  hpBonus?: number;
-  tempoFaktor?: number;
   text: string;
+  beispiele: string;
 }
 
-export interface GuardianDef {
-  id: string;
-  nummer: number;
-  name: string;
-  huelleHp: number;
-  tempo: number;
-  kinder: ChildRef[];
-  fliegend: boolean;
-  faehigkeiten: { typ: string; [k: string]: unknown }[];
-  optik: { form: string; farbe: string; laenge?: number };
-  klang?: UnitKlang;
-  text: string;
-  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
-  konter: string;
-}
-
-export interface BossPhaseDef {
-  ab: number;
-  name: string;
-  immun: DamageType[];
-  resistent: DamageType[];
-  effekte: { typ: string; [k: string]: unknown }[];
-}
-
+/** Boss-Ballon des Boss-Modus: fünf Stufen (Runde 40, 60, 80, 100, 120), normal und als Elite. */
 export interface BossDef {
   id: string;
-  nummer: number;
   name: string;
-  huelleHp: number;
-  tempo: number;
-  fliegend: boolean;
-  kinder: ChildRef[];
-  warnung: string;
-  /** Beschreibung für die Ballonkunde (nur Anzeige). */
-  text: string;
-  /** Konter-Tipp für die Ballonkunde (nur Anzeige). */
-  konter: string;
-  phasen: BossPhaseDef[];
-  optik: { form: string; farbe: string; laenge?: number };
+  titel: string;
+  /** Leben je Stufe. */
+  huelle: number[];
+  huelleElite: number[];
+  /** Panzer (Dreadbloon) bzw. Schild (Phayze) je Stufe, kommt bei jedem Totenkopf wieder. */
+  schild?: number[];
+  schildElite?: number[];
+  /** Schild am Schwanz (Diamondback). */
+  schwanz?: number[];
+  schwanzElite?: number[];
+  /** Totenköpfe auf dem Lebensbalken: normal, Elite. */
+  totenkoepfe: [number, number];
+  tempo: number[];
+  tempoElite: number[];
+  /** Tempo-Faktor, solange der Panzer hält: normal, Elite. */
+  panzerTempo?: [number, number];
+  /** Tempo-Faktor mit Schild je Stufe: normal, Elite. */
+  schildTempo?: [number[], number[]];
+  /** Glieder der Schlange: normal, Elite. */
+  glieder?: [number, number];
+  camo?: boolean;
+  immun: DamageType[];
+  radius: number;
+  optik: UnitOptik;
   klang?: UnitKlang;
+  warnung: string;
+  text: string;
+  konter: string;
+  /** Was er kann, für die Anzeige. */
+  faehigkeiten: string[];
 }
 
-export interface EnemiesFile {
-  rostlinge: EnemyDef[];
-  modifikatoren: ModifierDef[];
-  waechter: GuardianDef[];
-  bosse: BossDef[];
-}
+export interface EnemiesFile { ballons: EnemyDef[]; zusaetze: ModifierDef[]; bosse: BossDef[] }
+
+/** Boss-Modus: welcher Boss, normal oder Elite. */
+export interface BossWahl { id: string; elite: boolean }
 
 /** Sonderregeln einer Spielart (data/spielarten.json, `regeln`). Fehlt ein Feld, gilt die normale Regel. */
 export interface Spielregeln {
@@ -121,18 +123,14 @@ export interface Spielregeln {
   geteilt?: boolean;
   /** Sind alle Ballons einer Runde da, beginnt sofort die nächste. */
   ohnePause?: boolean;
-  /** Zufällige Runden: mal leichter, mal schwerer, starke Ballons auch früher. */
-  zufall?: boolean;
-  /** Ballons starten am Ausgang und fliegen zum Eingang, die Reihenfolge jeder Runde ist umgedreht. */
+  /** Ballons starten am Ausgang und fliegen zum Eingang. */
   umgekehrt?: boolean;
-  /** Eigener Rundensatz: Arten und Eigenschaften kommen bis zu so viele Runden früher. */
-  vorsprung?: number;
-  /** Faktor auf die Hülle aller Zeppeline und Luftschiffe. */
-  zeppelinFaktor?: number;
-  /** Erste Runde, in der große Zeppeline und Luftschiffe kommen (fehlt = wie immer ab Runde 10). */
-  zeppelinAb?: number;
-  /** Weitere Luftschiffe in der letzten Runde (Nummern). */
-  finale?: number[];
+  /** Alternative Runden: der zweite Rundensatz. */
+  alternativ?: boolean;
+  /** Faktor auf die Hülle aller Luftschiffe. */
+  luftschiffFaktor?: number;
+  /** Boss-Modus. */
+  boss?: BossWahl;
   /** Endlos Bananen und Leben, Ballons auf Knopfdruck, kein Sieg und keine Belohnung. */
   sandkasten?: boolean;
 }
@@ -152,19 +150,12 @@ export interface ModeDef extends Spielregeln {
   kostenFaktor: number;
   verkauf: number;
   tempoFaktor: number;
-  budgetFaktor: number;
   kerneFaktor: number;
-  waechter: number[];
-  bosse: number[];
-  letzterBoss: number;
 }
 
 export interface MapDifficultyDef {
   id: "anfaenger" | "mittel" | "fortgeschritten" | "experte";
   name: string;
-  budgetFaktor: number;
-  /** Faktor auf die Hülle von Wächtern und Bossen. */
-  bossHpFaktor: number;
 }
 
 export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficultyDef[] }
@@ -186,29 +177,16 @@ export interface ProgressionFile {
   meisterTitel: string[];
 }
 
-export interface GroupKindDef { id: "strom" | "mix" | "truppe" | "stoss"; gewicht: number; abstand?: [number, number]; block?: [number, number]; versatz?: number }
-
 export interface BalanceFile {
   tierFaktor: number[];
-  kerneProGp: number;
-  /** schwierigkeitAnlauf: Runden, bis die Kartenschwierigkeit voll aufs Budget wirkt (davor linear von ×1 aus). */
-  budget: { basis: number; linear: number; faktor: number; exponent: number; schwierigkeitAnlauf: number };
-  koopFaktorProSpieler: number;
-  gp: { tempoGewicht: number; immunitaet: number; resistenz: number; fliegend: number; aura: number };
-  gruppen: { min: number; max: number; rundenProGruppe: number; anteilMin: number; anteilMax: number; maxTypAnteil: number };
-  gruppenarten: GroupKindDef[];
-  spawnDauer: { basis: number; proRunde: number; max: number };
-  gruppenPause: [number, number];
-  einblendRunden: number;
-  altTypNachRunden: number;
-  altTypFaktor: number;
-  spezialrunde: { alle: number; budgetFaktor: number; anteil: number; familien: string[] };
-  bossRunde: { start: number; budgetAnteil: number };
-  waechterPraemie: number;
-  bossPraemie: number;
-  durchbruchMax: { boss: number; waechter: number };
-  statusFaktor: { boss: number; waechter: number };
-  /** Sperrzeiten gegen Dauer-Zurückwerfen: nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs (Bosse/Wächter eigene Werte). */
+  /** Bananen je geplatzter Hülle: [bis zu dieser Runde, Bananen]. */
+  geldJeHuelle: [number, number][];
+  /** Bonus am Ende jeder Runde: basis + Runde. */
+  rundenBonus: { basis: number; linear: number };
+  /** Alle Ballons bewegen sich so viele Zellen je Sekunde (× Tempo des Ballons). */
+  grundTempo: number;
+  statusFaktor: { boss: number; luftschiff: number };
+  /** Sperrzeiten gegen Dauer-Zurückwerfen: nach einem Rückstoß bzw. nach dem Ende eines Rückwärtslaufs (Bosse und Luftschiffe eigene Werte). */
   bewegungsSperre: { rueckstoss: number; rueckstossBoss: number; rueckwaerts: number; rueckwaertsBoss: number };
   autoStartCountdown: number;
 }
@@ -236,14 +214,13 @@ export type StatKey =
 /** Statuseffekte, die Türme verursachen können (Kapitel 6.6). */
 export type StatusId =
   | "langsam" | "frost" | "brand" | "saeure" | "wurzel" | "hack" | "mark" | "klebrig" | "schwach"
-  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "schock" | "enthuellen" | "aurasperre" | "sprungsperre" | "spore"
+  | "halt" | "rueckstoss" | "zurueck" | "rueckwaerts" | "schock" | "enthuellen" | "spore"
   | "reinigen" | "vergolden";
 
 export interface StatusParams {
   dauer?: number;
   staerke?: number;
   chance?: number;
-  nurFlieger?: boolean;
   schaden?: number;
   intervall?: number;
   stapel?: number;

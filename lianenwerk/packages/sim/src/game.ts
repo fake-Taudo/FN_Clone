@@ -1,11 +1,12 @@
 // Die Partie: Zustand, Befehle, fester Tick (1/60 s). Läuft im Worker (Solo) und auf dem Server (Koop).
-// Die Regeln stecken in Modulen: combat (Schaden/Status), enemyAI (Rostlinge, Wächter, Bosse), towerAI (Türme),
+// Die Regeln stecken in Modulen: combat (Schaden/Status), enemyAI (Ballons), bosse (Boss-Kämpfe), towerAI (Türme),
 // projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
 import { activate, abilityCooldown } from "./abilities";
-import { canUpgradePath, hullHpOf, round5, sellValue, towerPrice, upgradePrice, type ModId } from "./balance";
+import { canUpgradePath, huelleVon, round5, rundenBonus, sellValue, staerkeVon, tempoStaerke, towerPrice, upgradePrice, type ModId } from "./balance";
+import { bossRuhe, fristRunde, LYCH_VERKAUF, ruesteBoss, ruesteGold, stepBosse, type BossZustand } from "./bosse";
 import { deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
-import { checkBossPhase, clearTickFlags, enterPhase, onBossDeath, placeOnPath, spawnChildren, speedOf, stepAuras, stepEnemies } from "./enemyAI";
+import { clearTickFlags, NACHWACHSEN, placeOnPath, spawnChildren, speedOf, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, ZK, type Pickup, type TargetMode } from "./entities";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
 import { hinterlasse, rettung, verlust } from "./waffen";
@@ -18,7 +19,7 @@ import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initF
 import { stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { partieKarte } from "./rueckwaerts";
-import { ENDLOS, freiStaerke, freispielModus, partieModus, startBananen, turmErlaubt } from "./spielarten";
+import { bossLohn, ENDLOS, freispielModus, partieModus, startBananen, turmErlaubt } from "./spielarten";
 import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } from "./towerAI";
 import { handelRundenende, standardZiel } from "./militaer";
@@ -26,7 +27,7 @@ import { dorfRundenende, dorfRundenstart, plantagenFuer, rabattAn, stepTakt, tur
 import { lassAlle, schrottRundenende } from "./sauger";
 import { computeStats, type TowerStats } from "./towerStats";
 import type { DamageType, MapEffectType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
-import { generateRound, spawnPaths, type RoundPlan, type RoundPreview } from "./waves";
+import { generateRound, goldRunde, spawnPaths, type RoundPlan, type RoundPreview } from "./waves";
 import { addLeak, newStats, type MatchStats, type TowerRecord } from "./stats";
 
 /** Zähler eines Turms für die Statistik (16.3). */
@@ -105,21 +106,21 @@ export type GameEvent =
   | { k: "kill"; id: number; unit: string; x: number; y: number }
   | { k: "leak"; id: number; unit: string; leben: number }
   | { k: "immun"; id: number; x: number; y: number; art: DamageType }
-  | { k: "shield"; id: number; x: number; y: number }
+  /** Panzer oder Schild eines Bosses gebrochen. */
+  | { k: "schildBruch"; id: number; unit: string; x: number; y: number }
+  /** Ein Boss wirkt auf seine Umgebung: Sturmstoß, Saugen, Störung, Überhitzung. */
+  | { k: "bossPuls"; id: number; unit: string; x: number; y: number; r: number }
+  /** Affengeld aus dieser Runde: goldene Ballons und besiegte Boss-Stufen (alle Spieler bekommen es). */
+  | { k: "affengeld"; n: number }
   | { k: "heal"; id: number; x: number; y: number; from?: number }
   | { k: "freeze"; id: number; x: number; y: number }
   | { k: "shatter"; id: number; x: number; y: number; tower: number }
   | { k: "rust"; id: number; x: number; y: number }
   | { k: "push"; id: number; x: number; y: number; weite: number }
-  | { k: "jump"; id: number; x: number; y: number }
-  | { k: "deflect"; id: number; x: number; y: number }
-  | { k: "immunWechsel"; id: number; x: number; y: number; art: DamageType }
-  | { k: "kokon"; id: number; x: number; y: number }
   | { k: "drop"; id: number; unit: string; x: number; y: number; n: number }
   | { k: "phase"; id: number; unit: string; phase: number; name: string; x: number; y: number }
   | { k: "bossIn"; id: number; unit: string }
   | { k: "bossDown"; id: number; unit: string; x: number; y: number }
-  | { k: "kernschmelze"; x: number; y: number; r: number }
   /** Große Boss-Fähigkeit kündigt sich an (15.3): diese Türme trifft es in `t` Sekunden. */
   | { k: "bossWarn"; id: number; unit: string; typ: string; towers: number[]; t: number }
   | { k: "stun"; tower: number; dauer: number; cause: string; from: number }
@@ -249,6 +250,10 @@ export class Game {
   /** Halbe Bananen: noch nicht ausgezahlter Bruchteil. */
   bananenRest = 0;
   readonly mapDiff: MapDifficultyDef;
+  /** Phayze: Portal, aus dem neue Ballons kommen, solange er lebt. */
+  riss: { path: string; dist: number; passed: string[] } | null = null;
+  /** Affengeld dieser Runde, gutgeschrieben an ihrem Ende. */
+  private affengeld = 0;
   readonly runSeed: number;
   readonly players: PlayerState[];
   readonly beute: "verursacher" | "geteilt";
@@ -276,8 +281,6 @@ export class Game {
   /** Erhöht sich bei jeder Turmänderung (für Snapshots). */
   towerVersion = 0;
   rng: Rng;
-  /** Ablenker (R22) mit aktiver Aura, jeden Tick neu gesammelt. */
-  magnets: Enemy[] = [];
   /** Alle Getarnten überall sichtbar (Scan). */
   revealAllT = 0;
   buffDirty = true;
@@ -310,8 +313,7 @@ export class Game {
     this.mode = partieModus(c, o.modeId, o.artId);
     const mapDef = partieKarte(c, o.mapId, this.mode), sand = this.mode.sandkasten;
     this.map = new MapRuntime(mapDef);
-    const diff = c.mapDifficulty.get(mapDef.schwierigkeit)!, zep = this.mode.zeppelinFaktor ?? 1;
-    this.mapDiff = zep === 1 ? diff : { ...diff, bossHpFaktor: diff.bossHpFaktor * zep };
+    this.mapDiff = c.mapDifficulty.get(mapDef.schwierigkeit)!;
     if (o.frei) { this.frei = true; this.mode = freispielModus(this.mode); }
     this.round = this.mode.startRunde ?? 1;
     this.runSeed = o.runSeed >>> 0;
@@ -339,7 +341,7 @@ export class Game {
   }
 
   private waveCtx() {
-    return { map: this.map.def, mode: this.mode, mapDiff: this.mapDiff, players: this.players.length, runSeed: this.runSeed };
+    return { map: this.map.def, mode: this.mode };
   }
 
   /** Preis an einer Stelle: Affendörfer geben Rabatt, eine Großstadt spendiert Wurfpfeilaffen. */
@@ -356,7 +358,10 @@ export class Game {
     return d > 0 ? round5(base * (1 - d)) : base;
   }
 
-  sellFor(t: Tower): number { return Math.floor(sellValue(t.invested, this.mode) * (1 + t.buffSell + Number(t.stats.spezial.get("sammlung")?.verkauf ?? 0))); }
+  sellFor(t: Tower): number { return Math.floor(sellValue(t.invested, this.mode) * (1 + t.buffSell + Number(t.stats.spezial.get("sammlung")?.verkauf ?? 0)) * (this.boss?.def.id === "lych" ? LYCH_VERKAUF : 1)); }
+
+  /** Der lebende Boss des Boss-Kampfs. */
+  get boss(): Enemy | null { for (const e of this.enemies) if (e.alive && e.boss) return e; return null; }
 
   obstaclePrice(base: number): number { return round5(base * this.mode.kostenFaktor); }
 
@@ -646,10 +651,10 @@ export class Game {
     }
     const def = this.c.units.get(cmd.unit ?? ""), n = Math.max(1, Math.min(SAND_MENGE, Math.floor(Number(cmd.n ?? 1)) || 1));
     if (!def) return fail("ballon", fehler("nichtErlaubt"));
-    const mods = def.kind === "rostling" ? (cmd.mods ?? []).filter((m, i, l) => this.c.modifiers.some((x) => x.id === m) && l.indexOf(m) === i).slice(0, 2) : [];
+    const kann = this.c.enemy.get(def.id)?.varianten ?? [], mods = (cmd.mods ?? []).filter((m, i, l) => kann.includes(m) && l.indexOf(m) === i);
     if (this.phase === "bau") {
       this.nurBallons = true;
-      this.beginne({ round: this.round, budget: 0, duration: 0, spawns: [], preview: this.previewFor(this.round)! });
+      this.beginne({ round: this.round, duration: 0, spawns: [], preview: this.previewFor(this.round)! });
     }
     const plan = this.plan!, rest = plan.spawns.slice(this.spawnIdx), wege = spawnPaths(this.map.def), schritt = Math.max(0.12, 0.35 / def.tempo);
     // Neue Ballons hängen sich an die wartenden an, damit sie nicht übereinander liegen
@@ -691,8 +696,7 @@ export class Game {
       if (this.plan) this.spawnIdx = this.plan.spawns.length;
       return { ok: true };
     }
-    const nr = Math.max(1, Math.min(this.c.bosses.length, Math.floor(n ?? (this.mode.bosse.findIndex((r) => r >= this.round) + 1 || 1))));
-    const def = this.c.units.get(this.c.bosses.find((b) => b.nummer === nr)?.id || "");
+    const def = this.c.units.get(this.c.bosses[Math.max(1, Math.min(this.c.bosses.length, Math.floor(n ?? 1))) - 1].id);
     if (!def) return fail("boss", fehler("bossUnbekannt"));
     if (this.phase === "bau") this.startRound();
     const e = this.makeEnemy(def, [], spawnPaths(this.map.def)[0], 0);
@@ -700,11 +704,21 @@ export class Game {
     return { ok: true };
   }
 
-  /** Bananen fürs Platzen; mit halben Bananen sammeln sich die Bruchteile. */
-  payPlatzen(owner: string, n: number, tower: Tower | null): void {
-    const f = this.mode.platzFaktor ?? 1;
-    if (f !== 1) { this.bananenRest += n * f; n = Math.floor(this.bananenRest); this.bananenRest -= n; }
-    if (n > 0) this.pay(owner, n, tower);
+  /** Bananen fürs Platzen. Bruchteile (späte Runden, halbe Bananen) sammeln sich, ausgezahlt werden ganze Bananen. */
+  payPlatzen(owner: string, n: number, tower: Tower | null): number {
+    this.bananenRest += n * (this.mode.platzFaktor ?? 1);
+    n = Math.floor(this.bananenRest + 1e-9);
+    if (n <= 0) return 0;
+    this.bananenRest = Math.max(0, this.bananenRest - n);
+    this.pay(owner, n, tower);
+    return n;
+  }
+
+  verdieneAffengeld(n: number): void { if (!this.mode.sandkasten) this.affengeld += n; }
+  verdieneBoss(b: BossZustand): void { if (this.mode.boss) this.verdieneAffengeld(bossLohn(b.elite, b.stufe)); }
+  private zahleAffengeld(): void {
+    if (this.affengeld) { this.stats.affengeld = (this.stats.affengeld ?? 0) + this.affengeld; this.events.push({ k: "affengeld", n: this.affengeld }); }
+    this.affengeld = 0;
   }
 
   /** Zahlt Kerne aus: an den Verursacher oder gleichmäßig geteilt (Koop-Option). */
@@ -765,7 +779,13 @@ export class Game {
   private startRound(): void {
     dorfRundenstart(this);
     this.nurBallons = false;
-    this.beginne(generateRound(this.c, this.waveCtx(), this.round));
+    const plan = generateRound(this.c, this.waveCtx(), this.round);
+    if (goldRunde(this.mode, this.map.def.id, this.runSeed, this.round)) {
+      const wege = spawnPaths(this.map.def), t = plan.duration * 0.35 + 1;
+      plan.spawns.push({ t, unit: "gold", kind: "ballon", mods: [], path: wege[this.round % wege.length] });
+      plan.spawns.sort((a, b) => a.t - b.t);
+    }
+    this.beginne(plan);
     this.events.push({ k: "roundStart", round: this.round });
   }
 
@@ -831,9 +851,7 @@ export class Game {
     if (this.phase !== "kampf") return;
     this.buildGrid();
     clearTickFlags(this);
-    this.magnets.length = 0;
-    for (const e of this.enemies) if (e.alive && e.def.aura && e.def.aura.typ === "magnet") this.magnets.push(e);
-    stepAuras(this, dt);
+    stepBosse(this, dt);
     stepFields(this, dt);
     if (this.buffDirty) recomputeBuffs(this);
     stepZones(this, dt);
@@ -848,43 +866,44 @@ export class Game {
     while (this.spawnIdx < plan.spawns.length && plan.spawns[this.spawnIdx].t <= this.roundTime) {
       const s = plan.spawns[this.spawnIdx++];
       const def = this.c.units.get(s.unit)!;
-      const e = this.makeEnemy(def, s.mods, s.path, 0);
+      const riss = def.kind === "boss" ? null : this.riss, neu = def.kind === "boss" || (def.kind === "luftschiff" && !this.enemies.some((o) => o.alive && o.def.nummer >= def.nummer));
+      const e = this.makeEnemy(def, s.mods, riss?.path ?? s.path, riss?.dist ?? 0);
+      if (riss) e.passed = riss.passed.slice();
       this.events.push({ k: "spawn", id: e.id, unit: def.id });
-      if (def.kind !== "rostling") this.events.push({ k: "bossIn", id: e.id, unit: def.id });
+      if (neu) this.events.push({ k: "bossIn", id: e.id, unit: def.id });
     }
   }
 
-  makeEnemy(def: UnitDef, mods: readonly ModId[], path: string, dist: number, reuse?: Enemy): Enemy {
+  makeEnemy(def: UnitDef, mods: readonly ModId[], path: string, dist: number, reuse?: Enemy, runde = this.round): Enemy {
     const e = reuse || this.enemyPool.pop() || new Enemy();
     if (!reuse) { e.reset(); e.id = this.nextEnemyId++; this.enemies.push(e); }
     this.enemyMap.set(e.id, e);
     e.alive = true;
     e.def = def;
+    e.runde = runde;
     e.mods = mods.slice();
-    e.camo = mods.includes("getarnt") || def.abilities.some((a) => a.typ === "getarnt");
-    e.regen = mods.includes("regenerierend");
-    e.damped = mods.includes("gedaempft");
-    e.elite = mods.includes("elite");
-    e.hpMax = this.hullHp(def, e.elite);
-    e.hp = e.hpMax;
-    e.totalHp = this.totalHp(def, e.elite);
+    e.camo = def.camo || mods.includes("camo");
+    e.regen = mods.includes("regrow");
+    e.fort = mods.includes("fortified");
+    e.hp = e.hpMax = this.hullHp(def, e.fort, runde);
+    e.totalHp = this.staerke(def, mods, runde);
     e.immun = def.immun.slice();
-    e.resist = def.resistent.slice();
-    e.statusF = def.kind === "boss" ? this.c.balance.statusFaktor.boss : def.kind === "waechter" ? this.c.balance.statusFaktor.waechter : 1;
+    e.statusF = def.kind === "boss" ? this.c.balance.statusFaktor.boss : def.kind === "luftschiff" ? this.c.balance.statusFaktor.luftschiff : 1;
     e.path = path;
     e.dist = dist;
-    e.baseSpeed = def.tempo * this.mode.tempoFaktor * (e.elite ? 1.08 : 1) * freiStaerke(this.mode, this.round).tempo;
-    e.regenT = 4;
-    const jump = def.abilities.find((a) => a.typ === "sprung");
-    if (jump) e.jumpT = Number(jump.intervall);
-    if (def.aura && def.aura.intervall) e.timers[0] = def.aura.intervall;
+    e.baseSpeed = this.tempoVon(def, runde);
+    e.regenT = NACHWACHSEN;
     e.spawnTick = this.tickCount;
-    if (def.kind !== "rostling" && !reuse) sabotiert(this, e);
+    if (def.kind === "luftschiff" && !reuse) sabotiert(this, e);
     this.stats.begegnet[def.id] = (this.stats.begegnet[def.id] || 0) + 1;
-    if (def.kind === "boss") enterPhase(this, e);
     placeOnPath(this, e);
+    if (def.boss) ruesteBoss(this, e);
+    else if (def.id === "gold") ruesteGold(this, e);
     return e;
   }
+
+  /** Tempo eines Ballons in Runde r (Zellen/s). */
+  tempoVon(def: UnitDef, r: number): number { return def.tempo * this.c.balance.grundTempo * this.mode.tempoFaktor * (def.boss ? 1 : tempoStaerke(r)); }
 
   recycleEnemy(e: Enemy): void {
     this.enemyMap.delete(e.id);
@@ -892,30 +911,28 @@ export class Game {
     this.enemyPool.push(e);
   }
 
-  /** Hülle eines Typs auf dieser Karte: Elite +1 (Rostlinge), Wächter und Bosse × Boss-Faktor der Kartenschwierigkeit. */
-  hullHp(def: UnitDef, elite = false): number { return hullHpOf(def, this.mapDiff, elite, freiStaerke(this.mode, this.round)); }
+  /** Äußere Hülle eines Ballons in Runde r. */
+  hullHp(def: UnitDef, fort: boolean, r: number): number { return huelleVon(def, fort, r, this.mode.luftschiffFaktor ?? 1); }
 
-  private totalCache = new Map<string, number>();
-  private totalHp(def: UnitDef, elite: boolean): number {
-    const key = def.id + (elite ? "+" : "") + (this.frei ? this.round : "");
-    let v = this.totalCache.get(key);
+  private staerken = new Map<string, number>();
+  /** Alle Hüllen eines Ballons samt Kindern in Runde r. */
+  staerke(def: UnitDef, mods: readonly ModId[], r: number): number {
+    const key = def.id + (mods.includes("fortified") ? "+" : ":") + (r < 81 ? 0 : r);
+    let v = this.staerken.get(key);
     if (v === undefined) {
-      v = this.hullHp(def, elite);
-      for (const k of def.kinder) v += k.anzahl * this.totalHp(this.c.units.get(k.id)!, elite);
-      this.totalCache.set(key, v);
+      if (this.staerken.size > 400) this.staerken.clear();
+      this.staerken.set(key, (v = staerkeVon(this.c, def.id, mods, r, this.mode.luftschiffFaktor ?? 1)));
     }
     return v;
   }
 
   spawnChildren(e: Enemy): Enemy[] { return spawnChildren(this, e); }
-  checkBossPhase(e: Enemy): void { checkBossPhase(this, e); }
 
   /** Nach dem Platzen einer Hülle (vor dem Erzeugen der Kinder). */
   onPop(e: Enemy, src: HitSrc): void {
-    if (e.def.kind === "boss") onBossDeath(this, e);
     hinterlasse(this, e);
     const x = e.x, y = e.y;
-    // Pilzsturm (T23 B5): Rostlinge, die in der Sporenwolke vergehen, hinterlassen eine kleine Wolke
+    // Pilzsturm: Ballons, die in der Sporenwolke vergehen, hinterlassen eine kleine Wolke
     if (e.cloudStorm && e.cloudSeen < 0.3 && e.cloudTower) {
       const ct = this.towerById(e.cloudTower);
       if (ct && ct.s.zoneDauer > 0) {
@@ -925,36 +942,50 @@ export class Game {
     }
   }
 
-  /** Wächter oder Boss besiegt: Zeit seit dem Auftauchen festhalten (16.3). */
+  /** Boss oder das erste Luftschiff seiner Art besiegt: Zeit seit dem Auftauchen festhalten (16.3). */
   noteBossDown(e: Enemy): void {
+    if (!e.boss && this.stats.bossZeiten.some((b) => b.unit === e.def.id)) return;
     this.stats.bossZeiten.push({ unit: e.def.id, runde: this.round, sek: Math.round(((this.tickCount - e.spawnTick) / TICKS_PER_SECOND) * 10) / 10 });
   }
 
   leak(e: Enemy): void {
-    if (verschluckt(this, e)) return;
-    if (rettung(this)) { if (!e.alive || !e.isBossLike) { e.alive = false; return; } }
-    let dmg = e.totalHp;
-    if (e.def.kind === "boss") dmg = Math.min(dmg, this.c.balance.durchbruchMax.boss);
-    if (e.def.kind === "waechter") dmg = Math.min(dmg, this.c.balance.durchbruchMax.waechter);
-    dmg = verlust(this, e, dmg);
+    // Der goldene Ballon und die Seelen verschwinden einfach
+    if (e.def.id === "gold" || e.def.id === "seele") { e.alive = false; this.events.push({ k: "leak", id: e.id, unit: e.def.id, leben: 0 }); return; }
+    if (!e.boss) {
+      if (verschluckt(this, e)) return;
+      if (rettung(this)) { if (!e.alive || !e.isBossLike) { e.alive = false; return; } }
+    }
+    // Er kostet so viele Leben, wie noch Hüllen übrig sind; ein Boss beendet die Partie
+    const dmg = e.boss && !this.mode.sandkasten ? this.lives : verlust(this, e, e.totalHp);
     if (!this.mode.sandkasten) this.lives -= dmg;
     this.stats.durchbrueche += dmg;
     if (dmg > 0) addLeak(this.stats, this.round, e.def.id, dmg, e.camo || e.hidden, e.flying);
     e.alive = false;
     this.events.push({ k: "leak", id: e.id, unit: e.def.id, leben: dmg });
-    if (this.lives <= 0) {
-      this.lives = 0;
-      this.stats.lebenProRunde.push(0);
-      this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
-      this.phase = "niederlage";
-      this.events.push({ k: "niederlage" });
-    }
+    if (e.boss) bossRuhe(this);
+    if (this.lives <= 0) this.verliere();
+  }
+
+  private verliere(): void {
+    this.lives = 0;
+    this.zahleAffengeld();
+    this.stats.lebenProRunde.push(0);
+    this.stats.kerneProRunde.push(this.players.reduce((a, p) => a + p.kerne, 0));
+    this.phase = "niederlage";
+    this.events.push({ k: "niederlage" });
   }
 
   private checkRoundEnd(): void {
     if (this.phase !== "kampf") return;
     if (this.spawnIdx < this.plan!.spawns.length) return;
-    const letzte = this.round >= this.mode.runden;
+    const letzte = this.mode.boss ? (this.stats.bossStufe ?? 0) >= 5 : this.round >= this.mode.runden, boss = this.boss;
+    if (boss && this.mode.boss) {
+      // Boss-Kampf: Fliegt nur noch der Boss mit seinem Gefolge, kommt die nächste Runde ohne Pause
+      if (this.roundTime < 4 || this.enemies.some((e) => e.alive && !e.gefolge)) return;
+      if (this.round >= fristRunde(boss.boss!.stufe)) { this.verliere(); return; }
+      this.wechsleRunde();
+      return;
+    }
     if (this.mode.ohnePause && !letzte) { this.wechsleRunde(); return; }
     if (this.enemies.length > 0) return;
     // liegende Flächen (außer Minen) verschwinden
@@ -973,6 +1004,10 @@ export class Game {
 
   /** Einnahmen, Helden-XP und Statistik am Ende einer Runde. */
   private rundeGeschafft(letzte: boolean): void {
+    // Rundenbonus, im Koop gerecht geteilt
+    const bonus = Math.floor(rundenBonus(this.c, this.round, this.mode) / this.players.length);
+    if (bonus > 0) for (const p of this.players) this.einnahme(p, bonus);
+    this.zahleAffengeld();
     farmsRoundEnd(this, letzte);
     handelRundenende(this);
     dorfRundenende(this);
@@ -997,12 +1032,13 @@ export class Game {
     calmMapFx(this);
   }
 
-  /** Aplatzolypse: Alle Ballons der Runde sind unterwegs, die nächste beginnt sofort. Was noch fliegt, bleibt auf dem Feld. */
+  /** Aplatzolypse und Boss-Kampf: Die nächste Runde beginnt sofort. Was noch fliegt, bleibt auf dem Feld. */
   private wechsleRunde(): void {
     this.rundeGeschafft(false);
     this.round++;
     this.phase = "bau";
-    this.onWechsel?.();
+    // Mitten im Boss-Kampf wird nicht gesichert: Der Boss stünde nicht im Spielstand
+    if (!this.boss) this.onWechsel?.();
     this.startRound();
   }
 
@@ -1139,7 +1175,7 @@ export class Game {
   // ---------------- Test-Hilfen ----------------
 
   /** Direkter Treffer ohne Turm (Tests, Kartenereignisse). */
-  hit(e: Enemy, amount: number, art: DamageType, owner = "", tower: Tower | null = null, o: { ignoreDamped?: boolean; dot?: boolean } = {}): number {
+  hit(e: Enemy, amount: number, art: DamageType, owner = "", tower: Tower | null = null, o: { dot?: boolean } = {}): number {
     return hit(this, e, amount, art, { owner, tower, stats: tower ? tower.s : null }, o);
   }
   strike(e: Enemy, amount: number, art: DamageType, src: HitSrc): number { return strike(this, e, amount, art, src); }

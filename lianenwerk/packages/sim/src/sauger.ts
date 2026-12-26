@@ -63,7 +63,7 @@ export function stepSauger(g: Game, t: Tower, dt: number, rate: number): void {
     const e = da.find((x) => (x.isBossLike ? gross < zahl(warp?.anzahl, 0) : klein < zahl(w.platz, 6)) && passt(t, x, w));
     if (e) {
       e.sog = t.id; e.sogT = 0;
-      if (w.reinigt) reinige(e, { tarnung: true, nachwuchs: true, polster: true });
+      if (w.reinigt) reinige(g, e, { tarnung: true, nachwuchs: true, verstaerkt: true });
       t.auxT = zahl(w.takt, 0.25) / (t.buffRate * t.debuffRate);
       t.aim = Math.atan2(e.y - o.y, e.x - o.x);
       t.lastShot = g.tickCount; t.shots++;
@@ -121,7 +121,7 @@ export function schrottPlatzen(g: Game, e: Enemy, t: Tower | null): void {
   if (!t || t.s.typ !== "sauger") return;
   const s = t.s.spezial.get("schrott"), w = t.s.spezial.get("wut");
   if (s) t.schrott = Math.min(zahl(s.hoechstens, 400), t.schrott + (e.immun.length ? 4 : 1));
-  if (w && e.def.id === "R01") t.wut = Math.min(zahl(w.hoechstens, 1), t.wut + zahl(w.je, 0.03));
+  if (w && e.def.id === "rot") t.wut = Math.min(zahl(w.hoechstens, 1), t.wut + zahl(w.je, 0.03));
 }
 const erloes = (g: Game, t: Tower, n: number): number => Math.round(n * zahl(t.stats.spezial.get("schrott")?.wert, 0) * geldFaktor(g.mode));
 /** Rundenende: Schrott wird zu Bananen. */

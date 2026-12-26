@@ -95,9 +95,9 @@ export function stepMapFx(g: Game, dt: number): void {
   for (const e of g.enemies.slice()) {
     if (!e.alive) continue;
     const sec = map.sectionAt(e.path, e.dist);
-    e.cable = !!sec && sec.art === "seilbahn" && !e.def.fliegend;
+    e.cable = !!sec && sec.art === "seilbahn";
     let k = tempo;
-    if (sec && !e.def.fliegend && e.airT <= 0) {
+    if (sec) {
       if (sec.tempo) k += sec.tempo;
       if (tide && sec.art === "steg") k += tide;
     }
@@ -105,9 +105,9 @@ export function stepMapFx(g: Game, dt: number): void {
     if (fx.raining && e.burnT > 0) e.burnT = 0;
     if (e.portalT > 0) continue;
     if (lanterns) for (const [lx, ly] of lanterns.positionen) if (Math.hypot(e.x - lx, e.y - ly) <= lanterns.radius) { e.revealT = Math.max(e.revealT, 0.1); break; }
-    if (crane && e.craneN !== fx.crane && Math.hypot(e.x - crane.position[0], e.y - crane.position[1]) <= crane.radius + e.def.radius) {
+    if (crane && !e.def.stur && !e.kopf && e.craneN !== fx.crane && Math.hypot(e.x - crane.position[0], e.y - crane.position[1]) <= crane.radius + e.def.radius) {
       e.craneN = fx.crane;
-      pullBack(g, e, e.def.kind === "boss" ? crane.zurueck * 0.5 : crane.zurueck);
+      pullBack(g, e, crane.zurueck);
     }
     if (lavaTicks && sec && sec.art === "lava" && !e.offGround) {
       const lv = map.effect("lavafluss")!;
@@ -116,13 +116,13 @@ export function stepMapFx(g: Game, dt: number): void {
   }
 }
 
-/** Magnetkran: zieht einen Rostling auf seinem Weg zurück (nicht über den Wegbeginn hinaus). */
+/** Magnetkran: zieht einen Ballon auf seinem Weg zurück (nicht über den Wegbeginn hinaus). */
 function pullBack(g: Game, e: Enemy, d: number): void {
   e.dist = Math.max(0, e.dist - d);
   g.events.push({ k: "kran", id: e.id, x: e.x, y: e.y });
 }
 
-/** Alarmphase (M20): jeder Phasenwechsel eines Bosses beschleunigt alle Rostlinge kurz. */
+/** Alarmphase (M20): jeder Totenkopf eines Bosses beschleunigt alle Ballons kurz. */
 export function onBossPhase(g: Game): void {
   const al = g.map.effect("alarm");
   if (!al) return;

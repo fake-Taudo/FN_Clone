@@ -80,8 +80,7 @@ export const KNOWN_SPEZIAL = [
   "lageschaden", "wasserbonus", "waechst", "melodie", "kombo", "eisreste",
 ];
 export const KNOWN_FLAGS = [
-  "erkennung", "trifftLuft", "nurBoden", "ignoriertDaempfung", "ignoriertAblenker", "ignoriertSchild", "ignoriertResistenz",
-  "manuell", "auto", "rueckkehr", "zoneLuft",
+  "erkennung", "trifftLuft", "nurBoden", "manuell", "auto", "rueckkehr", "zoneLuft",
 ];
 export const KNOWN_ABILITY_EFFECTS = [
   "statsWaehrend", "auraWaehrend", "flaeche", "einschlaege", "zonen", "heilen", "naechsterSchuss", "kranz", "kreisel", "minen",
@@ -90,16 +89,16 @@ export const KNOWN_ABILITY_EFFECTS = [
 ];
 export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
-  "halt", "rueckstoss", "zurueck", "rueckwaerts", "schock", "enthuellen", "aurasperre", "sprungsperre", "spore", "reinigen", "vergolden",
+  "halt", "rueckstoss", "zurueck", "rueckwaerts", "schock", "enthuellen", "spore", "reinigen", "vergolden",
 ];
-export const KNOWN_BONUS = ["flieger", "boss", "huelle3", "gedaempft", "gefroren", "verwurzelt", "markiert", "aura", "klebrig", "betaeubt", "getarnt"];
+export const KNOWN_BONUS = ["boss", "huelle3", "verstaerkt", "gefroren", "verwurzelt", "markiert", "klebrig", "betaeubt", "getarnt"];
 export const KNOWN_BUFF = [
-  "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung", "ignoriertAblenker",
+  "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf",
   "filter", "rateFaktor", "radius", "selbst", "reichweitePlus",
   "abklingzeit", "alleArten", "stapel", "durchschlagPct",
 ];
-export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "aurenSperre", "aurenRadius", "sprungSperre", "enthuellen", "enthuellenGlobal", "keinNachwuchs"];
+export const KNOWN_FELD = ["tempo", "markieren", "markierenNach", "enthuellen", "enthuellenGlobal", "keinNachwuchs"];
 
 export const NUMERIC: StatKey[] = [
   "reichweite", "minReichweite", "schaden", "rate", "durchschlag", "projektile", "faecher", "salve", "streuung",
@@ -223,7 +222,7 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
 }
 
 /** Status-Parameter, bei denen ein späteres Upgrade nie verschlechtert: größer ist stärker bzw. kleiner ist stärker. */
-const STATUS_MAX = ["dauer", "staerke", "chance", "stapel", "max", "bonus", "weite", "schaden", "fliegerStaerke", "fliegerDauer", "rueckwaerts", "fernsteuerung", "fernRadius", "ansteckend", "bossFaktor"];
+const STATUS_MAX = ["dauer", "staerke", "chance", "stapel", "max", "bonus", "weite", "schaden", "rueckwaerts", "fernsteuerung", "fernRadius", "ansteckend", "bossFaktor"];
 const STATUS_MIN = ["intervall", "zerfall", "zerfallBoss", "fressen", "bruchNach"];
 
 /** Führt Status-Parameter zusammen (kumulative Upgrades, 9.1). */

@@ -1,6 +1,8 @@
 // Spielarten (BTD6-Modi) je Karte und Schwierigkeit: Freischalt-Kette, Medaillen, Affengeld und die Freischaltung der Karten.
 // Reine Funktionen auf der Liste der gewonnenen Spielarten je Karte; Daten in data/spielarten.json.
 import datei from "@data/spielarten.json";
+import gegner from "@data/enemies.json";
+import { BOSS_RUNDEN } from "./waves";
 import type { Content } from "./content";
 import type { MapDef, MapDifficultyDef, ModeDef, Spielregeln, TowerDef } from "./types";
 
@@ -18,7 +20,7 @@ export interface SpielartDef {
   medaille: MedaillenStufe | null;
   text: string;
   /** Sonderregeln, dazu abweichende Werte der Schwierigkeit (Startbananen, Leben, Preise …). */
-  regeln?: Spielregeln & Partial<Pick<ModeDef, "startKerne" | "leben" | "kostenFaktor" | "budgetFaktor" | "tempoFaktor" | "kerneFaktor">>;
+  regeln?: Spielregeln & Partial<Pick<ModeDef, "startKerne" | "leben" | "kostenFaktor" | "tempoFaktor" | "kerneFaktor">>;
   /** Nur Tagesaufgabe: das Datum (JJJJ-MM-TT), die Karte des Tages und der Name der Regel. */
   tag?: string;
   karte?: string;
@@ -28,16 +30,30 @@ type TagesRegel = Pick<SpielartDef, "name" | "stufe" | "runden" | "text"> & { re
 interface Datei {
   siegeFuerKarten: Record<MapDifficultyDef["id"], number>;
   affengeld: { wiederholung: number } & Record<MedaillenStufe, number[]>;
-  /** Freies Spiel nach der letzten Runde (n = Runden seit dem Sieg). */
-  freispiel: { tempoJeRunde: number; tempoHoechstens: number; huelleJeRunde: number; huelleQuadrat: number; kleineAb: number; affengeldAlle: number; affengeld: number[] };
+  /** Freies Spiel: alle so viele Runden nach dem Sieg gibt es etwas Affengeld. */
+  freispiel: { affengeldAlle: number; affengeld: number[] };
+  /** Boss-Modus: Affengeld für jede besiegte Stufe. */
+  bosse: { runden: [number, number]; text: string; affengeld: { normal: number[]; elite: number[] } };
   /** Koop-Tagesaufgabe: Karte und Regel ergeben sich aus dem Datum. */
   tagesaufgabe: { affengeld: number[]; karten: string[]; regeln: TagesRegel[] };
   arten: SpielartDef[];
 }
 const D = datei as unknown as Datei;
 export const SPIELARTEN: readonly SpielartDef[] = D.arten;
-/** Spielart zur Id, auch die Tagesaufgabe eines Datums („tag-2026-12-25“). */
-export const spielart = (id: string): SpielartDef | undefined => D.arten.find((a) => a.id === id) ?? tagesaufgabe(id);
+/** Spielart zur Id, auch die Tagesaufgabe eines Datums („tag-2026-12-25“) und ein Boss-Kampf („boss-lych“, „boss-lych-elite“). */
+export const spielart = (id: string): SpielartDef | undefined => D.arten.find((a) => a.id === id) ?? tagesaufgabe(id) ?? BOSS_ARTEN.find((a) => a.id === id);
+
+// ---------- Boss-Modus ----------
+
+/** Alle Boss-Kämpfe: jeder Boss normal und als Elite. */
+export const BOSS_ARTEN: readonly SpielartDef[] = (gegner.bosse as { id: string; name: string }[]).flatMap((b) => [false, true].map((elite): SpielartDef => ({
+  id: "boss-" + b.id + (elite ? "-elite" : ""), stufe: "mittel", name: b.name + (elite ? " (Elite)" : ""), bild: "boss", braucht: null, runden: D.bosse.runden, medaille: null,
+  text: D.bosse.text.replace("{boss}", b.name), regeln: { boss: { id: b.id, elite } },
+})));
+export const bossArtId = (boss: string, elite: boolean): string => "boss-" + boss + (elite ? "-elite" : "");
+/** Affengeld für eine besiegte Stufe (1–5). */
+export const bossLohn = (elite: boolean, stufe: number): number => D.bosse.affengeld[elite ? "elite" : "normal"][stufe - 1] ?? 0;
+export { BOSS_RUNDEN };
 
 // ---------- Koop-Tagesaufgabe ----------
 
@@ -117,10 +133,6 @@ export function kartenRahmen(gewonnen: readonly string[], makellos = false): Rah
 
 /** Freispiel nach dem Sieg: Es geht weiter, bis die Leben ausgehen. */
 export const FREISPIEL_RUNDEN = 1000;
-/** Wächter-Zeppeline kommen in Runde 10, 30, 50 …, Luftschiffe in Runde 20, 40, 60 … */
-function besondere(erste: number, bis: number): number[] { const l: number[] = []; for (let r = erste; r <= bis; r += 20) l.push(r); return l; }
-const mitRunden = (m: ModeDef, bis: number): ModeDef => ({ ...m, runden: bis, waechter: besondere(10, bis), bosse: besondere(20, bis), letzterBoss: Math.min(4, Math.floor(bis / 20)) });
-
 const modi = new WeakMap<Content, Map<string, ModeDef>>();
 /** Werte und Regeln einer Partie: die Schwierigkeit, angepasst an die Spielart. Fehlt sie oder ist es „Standard“, gelten die Werte der Schwierigkeit. */
 export function partieModus(c: Content, modeId: string, artId?: string | null): ModeDef {
@@ -131,25 +143,14 @@ export function partieModus(c: Content, modeId: string, artId?: string | null): 
   let m = je.get(a.id);
   if (!m) {
     const [von, bis] = a.runden;
-    m = { ...(bis === basis.runden ? basis : mitRunden(basis, bis)), startRunde: von, ...a.regeln, art: a.id };
-    const ab = a.regeln?.zeppelinAb;
-    if (ab) m = { ...m, waechter: m.waechter.filter((r) => r >= ab), bosse: m.bosse.filter((r) => r >= ab) };
+    m = { ...basis, runden: bis, startRunde: von, ...a.regeln, art: a.id };
     je.set(a.id, m);
   }
   return m;
 }
 /** Dieselbe Partie nach dem Sieg im Freispiel. `freiAb` merkt sich die reguläre letzte Runde. */
-export const freispielModus = (m: ModeDef): ModeDef => ({ ...mitRunden(m, FREISPIEL_RUNDEN), freiAb: m.freiAb ?? m.runden });
+export const freispielModus = (m: ModeDef): ModeDef => ({ ...m, runden: FREISPIEL_RUNDEN, freiAb: m.freiAb ?? m.runden });
 
-export interface FreiStaerke { tempo: number; gross: number; klein: number }
-const NORMAL: FreiStaerke = { tempo: 1, gross: 1, klein: 1 };
-/** Freies Spiel: So viel schneller und zäher sind die Ballons in Runde r. Vor der regulären letzten Runde bleibt alles beim Alten. */
-export function freiStaerke(m: ModeDef, r: number): FreiStaerke {
-  const n = m.freiAb === undefined ? 0 : r - m.freiAb, F = D.freispiel;
-  if (n <= 0) return NORMAL;
-  const huelle = (k: number): number => 1 + F.huelleJeRunde * k + F.huelleQuadrat * k * k;
-  return { tempo: Math.min(F.tempoHoechstens, 1 + F.tempoJeRunde * n), gross: huelle(n), klein: huelle(Math.max(0, n - F.kleineAb)) };
-}
 /** Affengeld für die geschaffte Runde r im freien Spiel (0 = diese Runde zahlt nichts). */
 export function freiAffengeld(m: ModeDef, r: number, stufe: MapDifficultyDef["id"]): number {
   const n = m.freiAb === undefined ? 0 : r - m.freiAb;
@@ -159,13 +160,13 @@ export function freiAffengeld(m: ModeDef, r: number, stufe: MapDifficultyDef["id
 /** Gibt es die Spielart zu dieser Schwierigkeit? */
 export const artGueltig = (modeId: string, artId: unknown): artId is string => typeof artId === "string" && spielart(artId)?.stufe === modeId;
 
-/** Spielart eines Koop-Raums: gültig zur Schwierigkeit, kein Sandkasten und keine Tagesaufgabe (die legt der Server fest), sonst Standard. */
-export const koopArt = (modeId: string, artId: unknown): string => (artGueltig(modeId, artId) && spielart(artId)!.medaille ? artId : modeId);
+/** Spielart eines Koop-Raums: gültig zur Schwierigkeit, auch ein Boss-Kampf, aber kein Sandkasten und keine Tagesaufgabe (die legt der Server fest), sonst Standard. */
+export const koopArt = (modeId: string, artId: unknown): string => (artGueltig(modeId, artId) && (spielart(artId)!.medaille || spielart(artId)!.regeln?.boss) ? artId : modeId);
 
 /** Name für Anzeigen: „Standard“ heißt wie seine Schwierigkeit. */
 export function artName(c: Content, modeId: string, artId?: string | null): string {
   const m = c.mode.get(modeId)?.name ?? modeId, a = artId && artId !== modeId ? spielart(artId) : undefined;
-  return !a ? m : a.medaille ? a.name : `${a.name} (${m})`;
+  return !a ? m : a.regeln?.boss ? "Boss: " + a.name : a.medaille ? a.name : `${a.name} (${m})`;
 }
 
 /** Darf dieser Turm in der Partie gebaut werden? Helden immer. */

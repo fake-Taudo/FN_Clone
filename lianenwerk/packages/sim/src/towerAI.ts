@@ -1,4 +1,5 @@
 // Türme: Zielwahl (5.7), Angriffsarten (6.7), Unterstützer-Auren und Felder.
+import { NACHWACHSEN } from "./enemyAI";
 import { applyStatuses, strike, type HitSrc } from "./combat";
 import { MINE_MODES, PK, TARGET_MODES, ZK, type Enemy, type TargetMode, type Tower, type Zone } from "./entities";
 import { dorfRadius, stepDorf, stepPionier, ULTRA_JE } from "./hilfe";
@@ -30,12 +31,11 @@ export function targetModesFor(t: Tower): TargetMode[] {
 
 export function srcFor(t: Tower): HitSrc { return { owner: t.owner, tower: t, stats: t.s }; }
 
-/** Darf der Turm diesen Rostling anvisieren? (Luft/Boden, Tarnung) */
+/** Darf der Turm diesen Ballon anvisieren? (Seilbahn, Camo) */
 export function canTarget(g: Game, t: Tower, e: Enemy): boolean {
   if (!e.alive || e.portalT > 0) return false;
   const s = t.s;
   if (e.flying ? !s.trifftLuft : !s.trifftBoden) return false;
-  if (!s.trifftLuft && e.airT > 0) return false;
   if (e.hidden && !t.detects && e.revealT <= 0 && g.revealAllT <= 0 && !(t.buffSeesMarked && (e.markT > 0 || e.fieldMarkT > 0))) return false;
   return true;
 }
@@ -89,22 +89,6 @@ export function pickTargets(g: Game, t: Tower, n: number, out: Enemy[], radius =
 
 export function pickTarget(g: Game, t: Tower): Enemy | null {
   return pickTargets(g, t, 1, cand2)[0] || null;
-}
-
-/** Ablenker (R22): lenkt gerichtete Angriffe mit gewisser Wahrscheinlichkeit auf sich. */
-export function deflect(g: Game, t: Tower, target: Enemy): Enemy {
-  if (!g.magnets.length || t.s.flags.has("ignoriertAblenker") || t.buffIgnoreDeflect) return target;
-  for (const m of g.magnets) {
-    if (m === target || !m.alive || !m.aurasOn) continue;
-    // Die Liste entsteht zu Tickbeginn; ein Objekt aus dem Pool kann inzwischen ein anderer Rostling ohne Aura sein.
-    const a = m.def.aura;
-    if (!a || a.typ !== "magnet") continue;
-    if (Math.hypot(m.x - target.x, m.y - target.y) > a.radius * m.auraRadF) continue;
-    if (!canTarget(g, t, m)) continue;
-    if (g.rng.next() < (a.anteil ?? 0.3)) { g.events.push({ k: "deflect", id: m.id, x: m.x, y: m.y }); return m; }
-    return target;
-  }
-  return target;
 }
 
 export function effectiveRate(t: Tower, g?: Game): number {
@@ -219,7 +203,7 @@ function attack(g: Game, t: Tower, inSalvo: boolean): boolean {
       let target = inSalvo ? g.enemyById(t.targetId) : null;
       if (!target || !canTarget(g, t, target) || Math.hypot(target.x - t.x, target.y - t.y) > t.range + target.def.radius) target = pickTarget(g, t);
       if (!target) return false;
-      target = deflect(g, t, target);
+      target = target;
       t.targetId = target.id;
       fireVolley(g, t, target);
       // Robo-Affe: Der zweite Arm nimmt sich ein eigenes Ziel (oder hilft beim ersten)
@@ -325,7 +309,7 @@ function fireHitscan(g: Game, t: Tower): boolean {
   const mult = volleyMult(t);
   shotEvent(g, t, Math.atan2(targets[0].y - t.y, targets[0].x - t.x));
   for (let i = 0; i < targets.length; i++) {
-    let first = deflect(g, t, targets[i]);
+    let first = targets[i];
     const pts: number[] = [t.x, t.y - 0.2, first.x, first.y];
     let dmg = s.schaden * mult;
     if (t.nextShot > 0) { dmg = t.nextShot; t.nextShot = 0; }
@@ -364,7 +348,6 @@ function fireHitscan(g: Game, t: Tower): boolean {
       let next: Enemy | null = null, bd = Infinity;
       for (const e of g.queryCircle(fx, fy, s.sprungweite, cand)) {
         if (hitIds.includes(e.id) || !canTarget(g, t, e)) continue;
-        if (e.shieldHits > 0 && !s.flags.has("ignoriertSchild")) continue;
         const d = Math.hypot(e.x - fx, e.y - fy);
         if (d < bd) { bd = d; next = e; }
       }
@@ -384,7 +367,7 @@ function fireHitscan(g: Game, t: Tower): boolean {
 
 export function capFor(g: Game, e: Enemy): number {
   const frac = e.def.kind === "boss" ? 0.15 : 0.25;
-  return Math.max(1, Math.floor((e.def.kind === "rostling" ? e.def.huelleHp : e.hpMax) * frac));
+  return Math.max(1, Math.floor(e.hpMax * frac));
 }
 
 // ---------------- Puls (Ketten, Tesla, Frost, Trommel) ----------------
@@ -488,7 +471,7 @@ function stepBeam(g: Game, t: Tower, dt: number, rate: number): void {
   if (t.beam.length < n) {
     for (const e of pickTargets(g, t, n, [])) {
       if (t.beam.length >= n) break;
-      if (!t.beam.includes(e.id)) t.beam.push(deflect(g, t, e).id);
+      if (!t.beam.includes(e.id)) t.beam.push(e.id);
     }
   }
   if (!t.beam.length) { t.focusT = 0; t.focusId = 0; return; }
@@ -595,7 +578,7 @@ export function placeMine(g: Game, t: Tower, x: number, y: number): Zone {
 export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
-    t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffIgnoreDeflect = false; t.buffEveryN = 0; t.buffHull3 = 0;
+    t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffEveryN = 0; t.buffHull3 = 0;
     t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffGratis = 0; t.buffAlles = false; t.buffBoss = 0;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
@@ -651,7 +634,6 @@ export function recomputeBuffs(g: Game): void {
       t.buffMarkBonus = Math.max(t.buffMarkBonus, Number(b.markBonus ?? 0));
       if (b.siehtMarkierte) t.buffSeesMarked = true;
       if (b.erkennung) t.buffDetect = true;
-      if (b.ignoriertAblenker) t.buffIgnoreDeflect = true;
       if (b.alleArten) t.buffAlles = true;
       if (b.jederN) t.buffEveryN = t.buffEveryN ? Math.min(t.buffEveryN, Number(b.jederN)) : Number(b.jederN);
       if (b.betaeubung) t.buffStun = Math.min(t.buffStun, 1 + Number(b.betaeubung));
@@ -685,7 +667,7 @@ function buffOf(t: Tower): Record<string, number | boolean | string> | null {
   return ab ? { ...s.buff, ...ab } : s.buff;
 }
 
-/** Felder der Türme auf Rostlinge (Bremsen, Markieren, Auren stören, Enthüllen). Jeden Tick. */
+/** Felder der Türme auf Ballons (Bremsen, Markieren, Enthüllen). Jeden Tick. */
 export function stepFields(g: Game, dt: number): void {
   for (const t of g.towers) {
     let f = t.s.feld;
@@ -702,11 +684,8 @@ export function stepFields(g: Game, dt: number): void {
       if (f.tempo) e.fieldSlow = Math.max(e.fieldSlow, Number(f.tempo));
       if (f.markieren) e.fieldMarkT = Math.max(e.fieldMarkT, 0.15);
       if (f.markierenNach) { if (e.fieldTime >= Number(f.markierenNach)) e.fieldMarkT = Math.max(e.fieldMarkT, 0.15); }
-      if (f.aurenSperre) e.auraOffT = Math.max(e.auraOffT, 0.1);
-      if (f.aurenRadius) e.auraRadF = Math.min(e.auraRadF, Number(f.aurenRadius));
-      if (f.sprungSperre) e.jumpBlockT = Math.max(e.jumpBlockT, 0.1);
       if (f.enthuellen) e.revealT = Math.max(e.revealT, 0.1);
-      if (f.keinNachwuchs) e.regenT = 4;
+      if (f.keinNachwuchs) e.regenT = NACHWACHSEN;
     }
   }
   for (const e of g.enemies) {

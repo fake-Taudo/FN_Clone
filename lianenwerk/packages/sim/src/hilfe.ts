@@ -144,7 +144,7 @@ function stepFalle(g: Game, t: Tower, w: W, dt: number): void {
   g.pay(t.owner, n, t);
   if (n) g.events.push({ k: "geld", tower: t.id, x: z.x, y: z.y, n });
 }
-const passt = (e: Enemy, w: W, z: Zone): boolean => e.alive && !e.offGround && e.portalT <= 0 && !e.sog && e.def.kind !== "boss" && (!e.isBossLike || !!w.zeppelin) && (e.totalHp <= z.naegel || e.totalHp > z.naegelMax);
+const passt = (e: Enemy, w: W, z: Zone): boolean => e.alive && !e.offGround && e.portalT <= 0 && !e.sog && e.def.kind !== "boss" && (!e.isBossLike || !!w.luftschiff) && (e.totalHp <= z.naegel || e.totalHp > z.naegelMax);
 function schnapp(g: Game, t: Tower, z: Zone, e: Enemy): void {
   g.events.push({ k: "schnapp", tower: t.id, id: e.id, x: z.x, y: z.y });
   // Zu groß für die Falle: Sie reißt ihm nur ab, was sie fassen kann

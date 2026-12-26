@@ -66,8 +66,8 @@ export function stepZweitwaffe(g: Game, t: Tower, dt: number): void {
   });
 }
 
-/** Höchstschaden an Wächtern und Bossen als Anteil ihrer Hülle. */
-const deckel = (e: Enemy, w: W): number | undefined => (e.isBossLike ? Math.max(1, Math.floor(e.hpMax * Number((e.def.kind === "boss" ? w.boss : w.waechter) ?? 0.15))) : undefined);
+/** Höchstschaden an Bossen als Anteil ihrer Hülle; Luftschiffe nehmen den vollen Schaden. */
+const deckel = (e: Enemy, w: W): number | undefined => (e.def.kind === "boss" ? Math.max(1, Math.floor(e.hpMax * Number(w.boss ?? 0.15))) : undefined);
 
 function schlag(g: Game, t: Tower, e: Enemy, w: W): void {
   const T = 0.95, id = e.id;
@@ -86,13 +86,13 @@ export function erstschlag(g: Game, t: Tower, w: W): boolean {
   return !!best;
 }
 
-/** Präventivschlag: Jeder Wächter und Boss wird kurz nach dem Erscheinen beschossen. */
+/** Präventivschlag: Jedes Luftschiff und jeder Boss wird kurz nach dem Erscheinen beschossen. */
 export function stepPraeventiv(g: Game, t: Tower): void {
   const w = t.s.spezial.get("praeventiv");
   if (w) for (const e of g.enemies) if (e.alive && e.isBossLike && g.tickCount - e.spawnTick === 60) schlag(g, t, e, w);
 }
 
-/** Vernichtung: trifft alles im Umkreis, Wächter und Bosse gedeckelt. */
+/** Vernichtung: trifft alles im Umkreis, Bosse gedeckelt. */
 export function vernichtung(g: Game, t: Tower, w: W): void {
   const r = Number(w.radius ?? 5), src = srcFor(t), st = w.status ? new Map(Object.entries(w.status as Record<string, StatusParams>) as [StatusId, StatusParams][]) : null;
   if (w.bombe) { // Große Bombe: fällt auf die Kartenmitte und trifft alles

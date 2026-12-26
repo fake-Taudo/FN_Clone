@@ -1637,7 +1637,7 @@
          "zieht": 1.8,
          "nachbiss": 18,
          "jagd": 2.8,
-         "zeppelin": true
+         "luftschiff": true
         }
        }
       ]
@@ -1748,7 +1748,7 @@
          "schaden": 28,
          "anzahl": 4,
          "flaeche": 1,
-         "zeppelin": true,
+         "luftschiff": true,
          "boss": 1.5,
          "stampfen": {
           "intervall": 5,
@@ -1881,7 +1881,7 @@
          "flaeche": 1.3,
          "zieht": 3.2,
          "nachbiss": 5,
-         "zeppelin": true
+         "luftschiff": true
         }
        }
       ]
@@ -2292,7 +2292,7 @@
        {
         "modus": "bonus",
         "param": {
-         "ziel": "gedaempft",
+         "ziel": "verstaerkt",
          "plus": 1
         }
        }
@@ -2320,7 +2320,7 @@
            "tarnung": true,
            "nachwuchs": true,
            "schutz": true,
-           "polster": true
+           "verstaerkt": true
           }
          }
         }
@@ -2500,7 +2500,7 @@
          "geld": 220,
          "radius": 0.95,
          "intervall": 1.5,
-         "zeppelin": true
+         "luftschiff": true
         }
        }
       ]
@@ -3025,7 +3025,6 @@
       "typ": "vernichtung",
       "schaden": 400,
       "radius": 6,
-      "waechter": 0.25,
       "boss": 0.08,
       "nurInRunde": true
      },
@@ -3044,7 +3043,6 @@
       "typ": "vernichtung",
       "schaden": 2000,
       "radius": 11,
-      "waechter": 0.5,
       "boss": 0.14,
       "nurInRunde": true
      },
@@ -4100,7 +4098,7 @@
         "spezial": "schub",
         "param": {
          "radius": 2,
-         "waechter": 0.7,
+         "luftschiff": 0.7,
          "boss": 0.6
         }
        },
@@ -5382,7 +5380,6 @@
       "typ": "vernichtung",
       "bombe": true,
       "schaden": 700,
-      "waechter": 0.5,
       "boss": 0.05,
       "nurInRunde": true
      },
@@ -5401,7 +5398,6 @@
       "typ": "vernichtung",
       "bombe": true,
       "schaden": 4500,
-      "waechter": 0.8,
       "boss": 0.08,
       "status": {
        "halt": {
@@ -6857,7 +6853,7 @@
         "param": {
          "tarnung": true,
          "nachwuchs": true,
-         "polster": true,
+         "verstaerkt": true,
          "schutz": true
         }
        },
@@ -8863,7 +8859,7 @@
         "modus": "status",
         "status": "reinigen",
         "param": {
-         "polster": true,
+         "verstaerkt": true,
          "schutz": true
         }
        },
@@ -11281,7 +11277,6 @@
       "schaden": 900,
       "neben": 20,
       "radius": 1.4,
-      "waechter": 0.4,
       "boss": 0.08,
       "nurInRunde": true
      },
@@ -11301,7 +11296,6 @@
       "schaden": 5400,
       "neben": 80,
       "radius": 1.8,
-      "waechter": 0.7,
       "boss": 0.1,
       "nurInRunde": true
      },
@@ -12276,7 +12270,7 @@
          "bremse": 0.5,
          "zug": 1.4,
          "zuendet": 6,
-         "zeppeline": true
+         "luftschiffe": true
         }
        },
        {
@@ -13612,7 +13606,6 @@
          "schaden": 2500,
          "neben": 200,
          "radius": 2,
-         "waechter": 0.6,
          "boss": 0.12
         }
        }
@@ -13752,7 +13745,6 @@
       "schaden": 2000,
       "neben": 120,
       "radius": 1.8,
-      "waechter": 0.5,
       "boss": 0.1,
       "nurInRunde": true
      },
@@ -13772,7 +13764,6 @@
       "schaden": 6000,
       "neben": 400,
       "radius": 2.4,
-      "waechter": 0.8,
       "boss": 0.16,
       "nurInRunde": true
      },

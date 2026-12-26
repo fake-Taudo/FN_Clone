@@ -310,13 +310,16 @@
           ]
         },
         {
-          "name": "Durch jede Polsterung",
-          "text": "Kein Polster hält ihre Fäuste mehr auf, und Bosse trifft sie härter.",
+          "name": "Durch jeden Metallreif",
+          "text": "Fortified-Ballons, Luftschiffe und Bosse trifft sie viel härter.",
           "icon": "schild",
           "effekte": [
             {
-              "modus": "flag",
-              "flag": "ignoriertDaempfung"
+              "modus": "bonus",
+              "param": {
+                "ziel": "verstaerkt",
+                "faktor": 1.5
+              }
             },
             {
               "modus": "bonus",

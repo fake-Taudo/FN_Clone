@@ -1,4 +1,6 @@
 // Kompakte Zustandsbilder für das Rendering (Solo-Worker) und das Netz (Koop).
+import { AB_SUPER } from "./balance";
+import { fristRunde } from "./bosse";
 import { canUpgradePath } from "./balance";
 import type { Game, GameEvent, Phase } from "./game";
 import type { TargetMode, Tower } from "./entities";
@@ -11,21 +13,21 @@ import { heldMax, heldStufenPreis, heldXpBis } from "./helden";
 import { speedOf } from "./enemyAI";
 import { farmWerte } from "./plantage";
 
-export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, z (Sprunghöhe 0–1), kartenBits (EX)
+export const EN_STRIDE = 10; // id, unit, x, y, dir, flags, hpFrac, speed, Schild- oder Panzeranteil 0–1, kartenBits (EX)
 export const PR_STRIDE = 8; // id, kind, x, y, angle, speed (Zellen/s), z (Wurfhöhe in Zellen), look
 export const TW_STRIDE = 8; // id, aim, ticksSinceShot, abilityCd, abilityT, stunT, focusT, abilityCd2 (Helden) bzw. 1 mit Trank
 export const ZN_STRIDE = 7; // id, kind, x, y, r, restAnteil, artIndex
 export const DR_STRIDE = 7; // towerId, x, y, Winkel, Art (begleiter.ts), Nummer, Zeit seit dem letzten Schuss (s, höchstens 4)
 export const BM_STRIDE = 6; // towerId, x1, y1, x2, y2, artIndex
 
-/** Statusbits der Rostlinge (Float32 trägt ganze Zahlen bis 2^24 exakt). */
+/** Statusbits der Ballons (Float32 trägt ganze Zahlen bis 2^24 exakt). */
 export const EF = {
-  flying: 1, hidden: 2, regen: 4, damped: 8, elite: 16, marked: 32, slowed: 64, frozen: 128,
+  flying: 1, hidden: 2, regen: 4, fort: 8, super: 16, marked: 32, slowed: 64, frozen: 128,
   burning: 256, acid: 512, rooted: 1024, hacked: 2048, sticky: 4096, weak: 8192, flash: 16384, shield: 32768, camo: 65536,
-  invuln: 1 << 17, kokon: 1 << 18, halt: 1 << 19, reverse: 1 << 20, rust: 1 << 21, revealed: 1 << 22, airborne: 1 << 23,
+  invuln: 1 << 17, zombie: 1 << 18, halt: 1 << 19, reverse: 1 << 20, rust: 1 << 21, revealed: 1 << 22,
 } as const;
 
-/** Kartenbezogene Bits der Rostlinge (zehntes Feld). */
+/** Kartenbezogene Bits der Ballons (zehntes Feld). */
 export const EX = { cable: 1, portal: 2, sog: 16 } as const;
 /** Säure-Stapel (0–3) stecken in den Bits 2–3 des zehnten Felds (15.2: Stapelpunkte über dem Kopf). */
 export const EX_ACID_SHIFT = 2;
@@ -34,14 +36,26 @@ export interface BossHud {
   id: number;
   unit: string;
   name: string;
-  kind: "waechter" | "boss";
+  kind: "luftschiff" | "boss";
   hp: number;
   hpMax: number;
+  /** Bosse: Stufe 1–5 und Elite. */
+  stufe: number;
+  elite: boolean;
+  /** Schon ausgelöste Totenköpfe und ihre Marken (Anteil der Hülle). */
   phase: number;
-  phaseName: string;
-  /** Schwellen (Anteil der Hülle) der Phasen 2–4. */
   marks: number[];
   immun: string[];
+  /** Turmgruppe, die gerade nichts ausrichtet (Dreadbloon). */
+  klasse: string | null;
+  /** Panzer oder Schild (beim Diamondback der am Schwanz) und Hitze, je 0–1; -1: hat keinen. */
+  schild: number;
+  hitze: number;
+  unverwundbar: boolean;
+  /** So lange nimmt er doppelten Schaden (Sekunden). */
+  offen: number;
+  /** Boss-Kampf: letzte Runde, bis zu der diese Stufe besiegt sein muss. */
+  frist: number;
 }
 
 export interface TowerView {
@@ -246,19 +260,24 @@ export function makeHud(g: Game): Hud {
   };
 }
 
-/** Größter lebender Wächter/Boss für die Lebensleiste oben. */
+/** Größtes lebendes Luftschiff oder Boss für die Lebensleiste oben. */
 function bossHud(g: Game): BossHud | null {
   let best = null as Game["enemies"][number] | null;
   for (const e of g.enemies) {
-    if (!e.alive || e.def.kind === "rostling") continue;
+    if (!e.alive || e.def.kind === "ballon" || e.kopf) continue;
     if (!best || (e.def.kind === "boss" && best.def.kind !== "boss") || (e.def.kind === best.def.kind && e.hp > best.hp)) best = e;
   }
   if (!best) return null;
-  const ph = best.def.phasen;
+  const b = best.boss, schwanz = b?.spur ? g.enemies.find((e) => e.alive && e.kopf === best!.id && e.schildMax > 0) : best;
   return {
-    id: best.id, unit: best.def.id, name: best.def.name, kind: best.def.kind as "waechter" | "boss",
-    hp: best.hp, hpMax: best.hpMax, phase: best.phase, phaseName: ph.length ? ph[best.phase].name : "",
-    marks: ph.slice(1).map((p) => p.ab), immun: best.immunOverride ? best.immunOverride.slice() : best.immun.slice(),
+    id: best.id, unit: best.def.id, name: best.def.name, kind: best.def.kind as "luftschiff" | "boss",
+    hp: best.hp, hpMax: best.hpMax, stufe: b?.stufe ?? 0, elite: b?.elite ?? false, phase: b?.weg ?? 0,
+    marks: b ? Array.from({ length: b.koepfe }, (_, i) => (b.koepfe - i) / (b.koepfe + 1)) : [],
+    immun: best.immun.slice(), klasse: best.klasse,
+    schild: schwanz?.schildMax ? Math.ceil((schwanz.schild / schwanz.schildMax) * 100) / 100 : -1,
+    hitze: best.def.id === "blastapopoulos" ? Math.round(b!.hitze * 50) / 50 : -1,
+    unverwundbar: best.invulnT > 0, offen: Math.ceil(Math.max(0, b?.offen ?? 0)),
+    frist: b && g.mode.boss ? fristRunde(b.stufe) : 0,
   };
 }
 
@@ -281,8 +300,8 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     if (e.hidden && e.revealT <= 0 && g.revealAllT <= 0) f |= EF.hidden;
     if (e.camo) f |= EF.camo;
     if (e.regen) f |= EF.regen;
-    if (e.damped) f |= EF.damped;
-    if (e.elite) f |= EF.elite;
+    if (e.fort) f |= EF.fort;
+    if (e.def.super && e.runde >= AB_SUPER) f |= EF.super;
     if (e.markT > 0) f |= EF.marked;
     if (e.slowT > 0) f |= EF.slowed;
     if (e.freezeT > 0) f |= EF.frozen;
@@ -293,14 +312,13 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     if (e.stickyT > 0) f |= EF.sticky;
     if (e.weakT > 0) f |= EF.weak;
     if (e.hitFlash > 0) f |= EF.flash;
-    if (e.shieldHits > 0) f |= EF.shield;
+    if (e.schild > 0) f |= EF.shield;
     if (e.invulnT > 0) f |= EF.invuln;
-    if (e.kokonT > 0) f |= EF.kokon;
+    if (e.zombie) f |= EF.zombie;
     if (e.haltT > 0) f |= EF.halt;
     if (e.revT > 0) f |= EF.reverse;
     if (e.rustT > 0) f |= EF.rust;
     if (e.hidden && (e.revealT > 0 || g.revealAllT > 0)) f |= EF.revealed;
-    if (e.airT > 0) f |= EF.airborne;
     const o = n * EN_STRIDE;
     en[o] = e.id;
     en[o + 1] = e.def.index;
@@ -310,7 +328,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     en[o + 5] = f;
     en[o + 6] = e.hp / Math.max(1, e.hpMax);
     en[o + 7] = speedOf(e);
-    en[o + 8] = e.airT > 0 ? Math.sin(Math.PI * Math.min(1, 1 - e.airT / 0.4)) : 0;
+    en[o + 8] = e.schildMax > 0 ? e.schild / e.schildMax : 0;
     en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (e.sog ? EX.sog : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
     n++;
   }

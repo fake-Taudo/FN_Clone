@@ -1,26 +1,31 @@
 // Bündelt alle Spieldaten mit Nachschlage-Tabellen. Daten kommen aus data/*.json.
-import type { AuraDef, BalanceFile, BananenFile, BossDef, BossPhaseDef, ChildRef, DamageType, EnemiesFile, EnemyDef, GuardianDef, HeldenRegeln, HeldRoh, HeroesFile, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef } from "./types";
+import type { BalanceFile, BananenFile, BossDef, ChildRef, DamageType, EnemiesFile, EnemyDef, HeldenRegeln, HeldRoh, HeroesFile, MapDef, ModeDef, ModesFile, ModifierDef, TowerDef, TowersFile, MapDifficultyDef, UnitOptik } from "./types";
 
-/** Gemeinsame Sicht auf Rostlinge, Wächter und Bosse. */
+/** Gemeinsame Sicht auf Ballons, Luftschiffe und Bosse. */
 export interface UnitDef {
   id: string;
   name: string;
-  kind: "rostling" | "waechter" | "boss";
+  kind: "ballon" | "luftschiff" | "boss";
+  /** Größe der Luftschiffe von 1 (MOAB) bis 5 (BAD), sonst 0. */
   nummer: number;
   huelleHp: number;
+  /** Hülle mit dem Zusatz Fortified (0: gibt es nicht). */
+  fortHp: number;
+  super: EnemyDef["super"] | null;
   tempo: number;
   kinder: ChildRef[];
   immun: DamageType[];
-  resistent: DamageType[];
-  fliegend: boolean;
+  camo: boolean;
+  /** Bremsen, Zurückstoßen und Wegschleudern wirken nicht (Bosse, BAD). */
+  stur: boolean;
+  /** Jeder Treffer nimmt höchstens 1 Leben. */
+  einzeln: boolean;
+  /** Kommt nicht in den Runden vor (goldener Ballon, Begleiter der Bosse). */
+  sonder: boolean;
   radius: number;
   index: number;
-  /** Aura (R19–R22) oder null. */
-  aura: AuraDef | null;
-  /** Fähigkeiten (Sprung, Schildring, Auren der Wächter …). */
-  abilities: { typ: string; [k: string]: unknown }[];
-  /** Boss-Phasen (nur Bosse). */
-  phasen: BossPhaseDef[];
+  optik: UnitOptik;
+  boss: BossDef | null;
 }
 
 export interface Content {
@@ -30,8 +35,8 @@ export interface Content {
   enemies: EnemyDef[];
   enemy: Map<string, EnemyDef>;
   modifiers: ModifierDef[];
-  guardians: GuardianDef[];
   bosses: BossDef[];
+  boss: Map<string, BossDef>;
   modes: ModeDef[];
   mode: Map<string, ModeDef>;
   mapDifficulty: Map<string, MapDifficultyDef>;
@@ -43,7 +48,7 @@ export interface Content {
   heldenRegeln: HeldenRegeln;
   maps: MapDef[];
   map: Map<string, MapDef>;
-  /** Index jedes Rostling-, Wächter- und Boss-Typs für kompakte Snapshots. */
+  /** Index jedes Ballons, Luftschiffs und Bosses für kompakte Snapshots. */
   unitIndex: Map<string, number>;
   unitIds: string[];
   units: Map<string, UnitDef>;
@@ -66,15 +71,16 @@ const OHNE_HELDEN: HeroesFile = { regeln: { xpProRunde: { basis: 0, linear: 0 },
 
 export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; enemies: EnemiesFile; modes: ModesFile; towers: TowersFile; maps: MapDef[]; helden?: HeroesFile }): Content {
   const H = src.helden ?? OHNE_HELDEN, helden = H.helden.map(heldAlsTurm);
-  const unitIds = [
-    ...src.enemies.rostlinge.map((e) => e.id),
-    ...src.enemies.waechter.map((e) => e.id),
-    ...src.enemies.bosse.map((e) => e.id),
-  ];
+  const unitIds = [...src.enemies.ballons.map((e) => e.id), ...src.enemies.bosse.map((e) => e.id)];
   const unitList: UnitDef[] = [
-    ...src.enemies.rostlinge.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "rostling", nummer: 0, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.immun, resistent: e.resistent, fliegend: e.fliegend, radius: e.huelleHp >= 14 ? 0.42 : e.huelleHp >= 5 ? 0.34 : 0.28, index: 0, aura: e.aura || null, abilities: e.faehigkeiten || [], phasen: [] })),
-    ...src.enemies.waechter.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "waechter", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: [], resistent: [], fliegend: e.fliegend, radius: 0.5, index: 0, aura: null, abilities: e.faehigkeiten, phasen: [] })),
-    ...src.enemies.bosse.map((e): UnitDef => ({ id: e.id, name: e.name, kind: "boss", nummer: e.nummer, huelleHp: e.huelleHp, tempo: e.tempo, kinder: e.kinder, immun: e.phasen[0].immun, resistent: e.phasen[0].resistent, fliegend: e.fliegend, radius: 0.62, index: 0, aura: null, abilities: [], phasen: e.phasen })),
+    ...src.enemies.ballons.map((e): UnitDef => ({
+      id: e.id, name: e.name, kind: e.klasse === "luftschiff" ? "luftschiff" : "ballon", nummer: e.nummer ?? 0, huelleHp: e.huelleHp, fortHp: e.fortHp ?? 0, super: e.super ?? null,
+      tempo: e.tempo, kinder: e.kinder, immun: e.immun, camo: !!e.immerCamo, stur: !!e.stur, einzeln: !!e.einzeln, sonder: e.klasse === "sonder", radius: e.radius, index: 0, optik: e.optik, boss: null,
+    })),
+    ...src.enemies.bosse.map((e): UnitDef => ({
+      id: e.id, name: e.name, kind: "boss", nummer: 6, huelleHp: e.huelle[0], fortHp: 0, super: null,
+      tempo: e.tempo[0], kinder: [], immun: e.immun, camo: !!e.camo, stur: true, einzeln: false, sonder: false, radius: e.radius, index: 0, optik: e.optik, boss: e,
+    })),
   ];
   unitList.forEach((u, i) => (u.index = i));
   return {
@@ -82,11 +88,11 @@ export function buildContent(src: { balance: BalanceFile; bananen: BananenFile; 
     unitList,
     balance: src.balance,
     bananen: src.bananen,
-    enemies: src.enemies.rostlinge,
-    enemy: new Map(src.enemies.rostlinge.map((e) => [e.id, e])),
-    modifiers: src.enemies.modifikatoren,
-    guardians: src.enemies.waechter,
+    enemies: src.enemies.ballons,
+    enemy: new Map(src.enemies.ballons.map((e) => [e.id, e])),
+    modifiers: src.enemies.zusaetze,
     bosses: src.enemies.bosse,
+    boss: new Map(src.enemies.bosse.map((e) => [e.id, e])),
     modes: src.modes.modi,
     mode: new Map(src.modes.modi.map((m) => [m.id, m])),
     mapDifficulty: new Map(src.modes.kartenSchwierigkeit.map((m) => [m.id, m])),

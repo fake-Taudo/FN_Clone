@@ -1,9 +1,10 @@
-// Laufzeit-Objekte. Rostlinge, Geschosse und Zonen werden über Pools wiederverwendet.
+// Laufzeit-Objekte. Ballons, Geschosse und Zonen werden über Pools wiederverwendet.
 import type { Trank } from "./zauber";
 import type { Rng } from "./rng";
 import type { ModId } from "./balance";
 import type { HitOpts } from "./combat";
 import type { UnitDef } from "./content";
+import type { BossZustand } from "./bosse";
 import type { TowerStats, Levels } from "./towerStats";
 import type { DamageType, EffectDef, TowerDef } from "./types";
 import { turmFaehigkeit } from "./helden";
@@ -35,20 +36,38 @@ export class Enemy {
   lat = 0;
   baseSpeed = 0;
   mods: ModId[] = [];
+  /** Zusätze: getarnt, wächst nach, verstärkt. */
   camo = false;
   regen = false;
-  damped = false;
-  elite = false;
-  /** Statusdauer-Faktor (Bosse 0,5, Wächter 0,75). */
+  fort = false;
+  /** Runde, mit der er kam: Sie bestimmt Hülle, Kinder und Bananen, auch für seine Kinder. */
+  runde = 1;
+  /** Regrow: aus welchen Ballons er entstanden ist (außen zuerst). Bis dahin wächst er nach. */
+  ahnen: string[] = [];
+  /** So viele seiner Schichten sind nachgewachsen: Sie bringen keine Bananen mehr. */
+  nach = 0;
+  /** Bringt gar keine Bananen (Ballons der Bosse, Geschwister einer nachgewachsenen Schicht). */
+  ohneGeld = false;
+  /** Goldener Ballon: So lange flitzt er nach einem Treffer noch davon. */
+  fluchtT = 0;
+  /** Statusdauer-Faktor (Bosse 0,5, Luftschiffe 0,75). */
   statusF = 1;
-  /** Aktuelle Immunitäten/Resistenzen (Bosse wechseln sie je Phase). */
+  /** Aktuelle Immunitäten. */
   immun: DamageType[] = [];
-  resist: DamageType[] = [];
-  /** Boss-Schwäche: Eingangsschaden dieser Art × Faktor. */
-  weakArt: DamageType | null = null;
-  weakArtF = 1;
-  /** Tempo-Faktor aus Boss-Phasen. */
+  /** Immun gegen alle Türme dieser Gruppe (Dreadbloon und seine Gesteinsballons). */
+  klasse: string | null = null;
+  /** Tempo-Faktor: Boss mit Panzer oder Schild, goldener Ballon auf der Flucht. */
   speedF = 1;
+  /** Rückenwind von Vortex oder Sog von Phayze (jeden Tick neu gesetzt). */
+  wind = 1;
+  /** Panzer oder Schild: Er nimmt den Schaden, bevor die Hülle etwas abbekommt. */
+  schild = 0; schildMax = 0;
+  /** Boss-Kampf: Zustand des Bosses, Begleiter (halten die Runde nicht auf), Zombie-Luftschiff (ohne Kinder). */
+  boss: BossZustand | null = null;
+  gefolge = false;
+  zombie = false;
+  /** Glied einer Schlange: Id des Kopfes und Platz dahinter. */
+  kopf = 0; platz = 0;
   /** Rostfraß (3 Säure-Stapel): Immunitäten gegen Stich/Wucht/Explosion/Energie für einige Sekunden aufgehoben. */
   rustT = 0;
   /** Eingefroren von (für Splitter beim Zerbrechen). */
@@ -65,7 +84,7 @@ export class Enemy {
   markT = 0; markBonus = 1; markGeld = 0;
   /** Zusätzliche Bananen beim Platzen (vergoldet). */
   gold = 0;
-  stickyT = 0; stickySlow = 0; stickyPct = 0; stickyUndamp = false; stickySeal = false;
+  stickyT = 0; stickySlow = 0; stickyPct = 0;
   /** Kleber: Schaden über Zeit; durchtränkt alle Schichten (`stickyTief`). */
   stickyDmg = 0; stickyIv = 1; stickyTick = 0; stickyTief = false; stickyOwner = ""; stickyTower = 0;
   weakT = 0; weakPct = 0.15;
@@ -74,25 +93,11 @@ export class Enemy {
   /** Sperren gegen Dauer-Zurückwerfen (Rückstoß bzw. erneuter Rückwärtslauf erst danach). */
   pushCd = 0; revCd = 0;
   revealT = 0;
-  camoAuraT = 0;
-  auraOffT = 0;
-  jumpBlockT = 0;
-  /** Schild (Aegis-Aura, Schildring): ignoriert die nächsten n Treffer. */
-  shieldHits = 0;
-  shieldRenew = 0;
-  /** Im Schild-Feld eines Aegis-Bots (wird jeden Tick neu gesetzt). */
-  inShieldAura = false;
   /** Feld-Effekte von Türmen (jeden Tick neu gesetzt). */
   fieldSlow = 0;
   fieldMarkT = 0;
-  /** Funkstörung: Faktor auf eigene Aura-Radien (jeden Tick neu gesetzt). */
-  auraRadF = 1;
   /** Zeit in Feldern mit „markiert nach n s“ (Kriegsgesang). */
   fieldTime = 0;
-  /** Sprung: Tempo während der Flugphase. */
-  jumpSpeed = 0;
-  /** Teilbetrag der Reparatur-Aura (Wächter heilen n HP/s). */
-  healAcc = 0;
   /** Bereits passierte Weichen (Weg-Id@Abstand). */
   passed: string[] = [];
   /** In einem Turm-Feld (jeden Tick neu gesetzt). */
@@ -102,20 +107,9 @@ export class Enemy {
   immuneFxT = 0;
   dmgFrac = 0;
   hitFlash = 0;
-  /** Sprung (R23, W2): Restzeit in der Luft und Abklingzeit. */
-  airT = 0;
-  jumpT = 0;
   spawnTick = 0;
-  /** Boss/Wächter: aktuelle Phase (0–3), Unverwundbarkeit, Ersatz-Immunität, Kokon. */
-  phase = 0;
+  /** Unverwundbar für so viele Sekunden. */
   invulnT = 0;
-  /** Kokon: nur diese Arten treffen (sonst null). */
-  immunOverride: DamageType[] | null = null;
-  kokonT = 0;
-  timers: number[] = [0, 0, 0, 0, 0, 0];
-  /** Boss-Vorwarnung (15.3): schon angekündigte Ziel-Türme je Effekt (null = noch nicht gewarnt). */
-  warned: (number[] | null)[] = [null, null, null, null, null, null];
-  rotIdx = 0;
   /** Säure wirkt auch bei Bossen voll (T02 B5). */
   acidFull = false;
   /** Fernsteuerung (T09 B3): Gehackte schaden Nachbarn (Schaden/s, Radius). */
@@ -132,14 +126,15 @@ export class Enemy {
   cable = false;
   /** Restzeit im Portal (unsichtbar, unangreifbar). */
   portalT = 0;
-  /** Letzte Kran-Aktivierung, die diesen Rostling schon zurückgezogen hat. */
+  /** Letzte Kran-Aktivierung, die diesen Ballon schon zurückgezogen hat. */
   craneN = -1;
   /** Im Trichter eines Ballonverschrotters: Turm, Zeit darin und Sperre, bis er wieder angesaugt werden kann. */
   sog = 0; sogT = 0; sogSperre = 0;
 
   reset(): void {
     this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
-    this.camo = this.regen = this.damped = this.elite = false;
+    this.camo = this.regen = this.fort = this.ohneGeld = this.gefolge = this.zombie = false; this.runde = 1; this.ahnen = []; this.klasse = null; this.wind = 1;
+    this.schild = this.schildMax = this.kopf = this.platz = this.nach = this.fluchtT = 0; this.boss = null;
     this.statusF = 1;
     this.slowPct = this.slowT = this.freezeT = this.thawT = this.burnT = this.burnTick = 0;
     this.burnIv = 0.5; this.burnDmg = 1; this.burnOwner = ""; this.burnTower = 0;
@@ -149,18 +144,13 @@ export class Enemy {
     this.frostNach = this.frostNachT = this.markGeld = this.gold = 0;
     this.stickyDmg = this.stickyTick = 0; this.stickyIv = 1; this.stickyTief = false; this.stickyOwner = ""; this.stickyTower = 0;
     this.markT = this.stickyT = this.stickySlow = this.stickyPct = this.weakT = 0;
-    this.stickyUndamp = this.stickySeal = false;
     this.markBonus = 1; this.weakPct = 0.15;
     this.haltT = this.haltCd = this.schockT = this.revT = this.pushCd = this.revCd = 0;
-    this.revealT = this.camoAuraT = this.auraOffT = this.jumpBlockT = this.shieldHits = this.shieldRenew = 0;
-    this.inShieldAura = false;
-    this.fieldSlow = this.fieldMarkT = this.inZoneSlow = 0; this.auraRadF = 1; this.fieldTime = 0; this.jumpSpeed = 0; this.healAcc = 0; this.passed = []; this.inField = false;
+    this.revealT = 0;
+    this.fieldSlow = this.fieldMarkT = this.inZoneSlow = 0; this.fieldTime = 0; this.passed = []; this.inField = false;
     this.regenT = this.immuneFxT = this.dmgFrac = this.hitFlash = 0;
-    this.airT = this.jumpT = 0;
-    this.phase = 0; this.invulnT = 0; this.immunOverride = null; this.kokonT = 0;
-    this.immun = []; this.resist = []; this.weakArt = null; this.weakArtF = 1; this.speedF = 1; this.rustT = 0; this.frostTower = 0;
-    for (let i = 0; i < this.timers.length; i++) { this.timers[i] = 0; this.warned[i] = null; }
-    this.rotIdx = 0;
+    this.invulnT = 0;
+    this.immun = []; this.speedF = 1; this.rustT = 0; this.frostTower = 0;
     this.acidFull = false;
     this.hackRemote = 0; this.hackRemoteR = 1; this.hackRemoteT = 0;
     this.burnSpread = 0;
@@ -169,16 +159,14 @@ export class Enemy {
     this.mapTempo = 1; this.cable = false; this.portalT = 0; this.craneN = -1; this.sog = this.sogT = this.sogSperre = 0;
   }
 
-  /** Fliegend: Flieger-Typen und Rostlinge an der Seilbahn (M18). */
-  get flying(): boolean { return this.def.fliegend || this.cable; }
-  /** Für Boden-Effekte unerreichbar (Flieger, Seilbahn oder gerade im Sprung). */
-  get offGround(): boolean { return this.def.fliegend || this.cable || this.airT > 0; }
+  /** Hängt an der Seilbahn: für alles, was am Boden liegt, unerreichbar. */
+  get flying(): boolean { return this.cable; }
+  get offGround(): boolean { return this.cable; }
   get acidStacks(): number { return (this.acidT[0] > 0 ? 1 : 0) + (this.acidT[1] > 0 ? 1 : 0) + (this.acidT[2] > 0 ? 1 : 0); }
-  /** Ist der Rostling für gerichtete Angriffe getarnt? */
-  get hidden(): boolean { return (this.camo || this.camoAuraT > 0) && this.hackT <= 0 && !(this.stickySeal && this.stickyT > 0); }
-  get isBossLike(): boolean { return this.def.kind !== "rostling"; }
-  /** Darf der Rostling seine Auren/Sprünge nutzen? */
-  get aurasOn(): boolean { return this.auraOffT <= 0 && !(this.stickySeal && this.stickyT > 0); }
+  /** Ist der Ballon für gerichtete Angriffe getarnt? */
+  get hidden(): boolean { return this.camo && this.hackT <= 0; }
+  /** Luftschiff oder Boss. */
+  get isBossLike(): boolean { return this.def.kind !== "ballon"; }
 }
 
 /** Geschossarten (Optik und Flugverhalten). */
@@ -202,7 +190,6 @@ export class Projectile {
   stats: TowerStats | null = null;
   hitAir = true;
   hitGround = true;
-  ignoreDamped = false;
   crit = 0; critMult = 1;
   radius = 0.12;
   /** Verfolgend/prallend: aktuelles Ziel. */
@@ -243,8 +230,7 @@ export class Projectile {
   waechst = 0;
 
   reset(): void {
-    this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.ignoreDamped = false;
-    this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
+    this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
     this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
     this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0; this.weg = ""; this.puls = null; this.pulsT = 0; this.waechst = 0;
@@ -252,7 +238,7 @@ export class Projectile {
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43, schaum: 44, tuempel: 45 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, riss: 46, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43, schaum: 44, tuempel: 45 } as const;
 /** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
 export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
@@ -421,7 +407,6 @@ export class Tower {
   buffPierce = 0;
   buffDamage = 0;
   buffDamagePct = 0;
-  buffIgnoreDeflect = false;
   buffEveryN = 0;
   buffHull3 = 0;
   /** Zeitgeber der Zauber (zauber.ts), Vorrat des Nekromanten, Pfeil-Kombo und Trank des Alchemisten. */
@@ -478,9 +463,10 @@ export class Tower {
   schonCd = 0;
   /** Trifft jede Ballonart, auch gegen Immunität (Nachrichtendienst). */
   buffAlles = false;
-  /** Laufende Schwächung durch Boss-Effekte (Hitze-Aura): Faktor auf die Rate. */
+  /** Bosse in der Partie: Faktor auf die Rate (Phayze, jeden Tick neu), auf die Reichweite (Blastapopoulos), geliehene Tarnerkennung gestört (Phayze). */
   debuffRate = 1;
-  /** Hitze-Aura etc. nur von Bossen: wird jeden Tick neu gesetzt. */
+  bossReich = 1;
+  gestoert = false;
   counters: TowerCounters = { schaden: 0, huellen: 0, kerne: 0 };
   /** Bananenplantage (sonst null). */
   farm: Farm | null = null;
@@ -507,9 +493,9 @@ export class Tower {
   get totalLevel(): number { return this.levels.A + this.levels.B + this.levels.C; }
   /** Aktive Werte (mit Fähigkeit, falls gerade aktiv). */
   get s(): TowerStats { return this.abilityStats && this.abilityT > 0 ? this.abilityStats : this.formStats ?? this.stats; }
-  get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul * (this.panikT > 0 ? Number(this.s.spezial.get("lagetempo")?.panikReichweite ?? 1) : 1); }
+  get range(): number { return (this.s.reichweite + this.buffRangeAdd + this.mapRangeAdd) * (1 + this.buffRange) * this.mapRangeMul * this.bossReich * (this.panikT > 0 ? Number(this.s.spezial.get("lagetempo")?.panikReichweite ?? 1) : 1); }
   /** Gefrorenes Wasser um den Turm trägt Landtürme. */
   get eis(): number { return Number((this.stats.spezial.get("eisflaeche") ?? this.stats.spezial.get("deck"))?.radius ?? 0); }
-  get detects(): boolean { return this.s.erkennung || this.buffDetect || this.mapDetect; }
+  get detects(): boolean { return this.s.erkennung || ((this.buffDetect || this.mapDetect) && !this.gestoert); }
   get isSupport(): boolean { return this.def.angriff.typ === "aura" || this.def.angriff.typ === "keiner"; }
 }

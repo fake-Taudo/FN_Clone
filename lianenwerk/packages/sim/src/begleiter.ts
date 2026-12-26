@@ -138,7 +138,7 @@ function fallwind(g: Game, t: Tower, dt: number): void {
 function schub(g: Game, t: Tower): void {
   const w = t.s.spezial.get("schub");
   if (!w || !t.flug) return;
-  for (const e of g.queryCircle(t.flug.x, t.flug.y, zahl(w.radius, 1.8), [])) if (e.isBossLike && e.alive) e.fieldSlow = Math.max(e.fieldSlow, zahl(e.def.kind === "boss" ? w.boss : w.waechter, 0.3));
+  for (const e of g.queryCircle(t.flug.x, t.flug.y, zahl(w.radius, 1.8), [])) if (e.isBossLike && e.alive) e.fieldSlow = Math.max(e.fieldSlow, zahl(e.def.kind === "boss" ? w.boss : w.luftschiff, 0.3));
 }
 
 // ---------- Weitere Begleiter ----------

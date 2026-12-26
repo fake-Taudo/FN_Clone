@@ -204,7 +204,7 @@ function goldtrank(g: Game, t: Tower, w: W): boolean {
 
 /** Schrumpftrank: Alles außer Zeppelinen wird zu roten Ballons. */
 function schrumpftrank(g: Game, t: Tower, w: W): boolean {
-  const e = pickTargets(g, t, 1, nah)[0], rot = g.c.units.get("R01");
+  const e = pickTargets(g, t, 1, nah)[0], rot = g.c.units.get("rot");
   if (!e || !rot) return false;
   const T = 0.6, [x, y] = vorhalt(g, e, T);
   wirf(g, t, { sorte: "waffe3", flaeche: zahl(w.flaeche, 2), schaden: 0, art: "saeure" }, x, y, T);
@@ -212,7 +212,7 @@ function schrumpftrank(g: Game, t: Tower, w: W): boolean {
   g.schedule(T, () => {
     if (g.phase !== "kampf") return;
     for (const z of g.queryCircle(x, y, zahl(w.flaeche, 2), []).slice(0, zahl(w.anzahl, 60))) {
-      if (!z.alive || z.isBossLike || z.def.id === "R01" || z.portalT > 0) continue;
+      if (!z.alive || z.isBossLike || z.def.id === "rot" || z.portalT > 0) continue;
       const { id, path, dist, lat } = z, passed = z.passed.slice();
       z.reset(); z.id = id;
       const neu = g.makeEnemy(rot, [], path, dist, z);
@@ -290,9 +290,9 @@ function melodie(g: Game, t: Tower, w: W): boolean {
   g.events.push({ k: "lied", tower: t.id, x: t.x, y: t.y, r: Math.min(r, 14) });
   t.lastWaffe = g.tickCount; t.waffeNr = 2;
   for (const e of da) {
-    if (e.isBossLike && !w.zeppeline) continue;
+    if (e.isBossLike && !w.luftschiffe) continue;
     const boss = e.isBossLike ? 0.35 : 1;
-    reinige(e, { tarnung: true });
+    reinige(g, e, { tarnung: true });
     applyStatus(g, e, "langsam", { staerke: zahl(w.bremse, 0.4) * boss, dauer: zahl(w.dauer, 1.6) }, src);
     if (!e.offGround) applyStatus(g, e, "zurueck", { weite: zahl(w.zug, 0.9) * boss, bossMax: 0.3 }, src);
     let dmg = zahl(w.schaden, 1);

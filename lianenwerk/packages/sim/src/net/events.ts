@@ -6,7 +6,7 @@ import { DAMAGE_TYPES, type DamageType, type PathId } from "../types";
 import type { ByteReader, ByteWriter } from "./bytes";
 
 /**
- * Feldtypen: u = ganze Zahl ≥ 0, c = Kommazahl (2 Stellen), s = Text, A = Schadensart, U = Rostling/Boss,
+ * Feldtypen: u = ganze Zahl ≥ 0, c = Kommazahl (2 Stellen), s = Text, A = Schadensart, U = Ballon, Luftschiff oder Boss,
  * T = Turmart, P = Pfad, C = Liste von Kommazahlen. Ein „?“ hinten heißt: optional (oder null bei U).
  */
 type F = "u" | "c" | "s" | "A" | "U" | "T" | "P" | "C" | "u?" | "c?" | "U?";
@@ -22,21 +22,18 @@ export const EVENT_SCHEMA: { [K in Kind]: [string, F][] } = {
   kill: [["id", ID], ["unit", "U"], ...XY],
   leak: [["id", ID], ["unit", "U"], ["leben", "c"]],
   immun: [["id", ID], ...XY, ["art", "A"]],
-  shield: [["id", ID], ...XY],
+  schildBruch: [["id", ID], ["unit", "U"], ...XY],
+  bossPuls: [["id", ID], ["unit", "U"], ...XY, ["r", "c"]],
+  affengeld: [["n", "u"]],
   heal: [["id", ID], ...XY, ["from", "u?"]],
   freeze: [["id", ID], ...XY],
   shatter: [["id", ID], ...XY, ["tower", "u"]],
   rust: [["id", ID], ...XY],
   push: [["id", ID], ...XY, ["weite", "c"]],
-  jump: [["id", ID], ...XY],
-  deflect: [["id", ID], ...XY],
-  immunWechsel: [["id", ID], ...XY, ["art", "A"]],
-  kokon: [["id", ID], ...XY],
   drop: [["id", ID], ["unit", "U"], ...XY, ["n", "u"]],
   phase: [["id", ID], ["unit", "U"], ["phase", "u"], ["name", "s"], ...XY],
   bossIn: [["id", ID], ["unit", "U"]],
   bossDown: [["id", ID], ["unit", "U"], ...XY],
-  kernschmelze: [...XY, ["r", "c"]],
   stun: [["tower", "u"], ["dauer", "c"], ["cause", "s"], ["from", "u"]],
   stunBlocked: [["tower", "u"]],
   shot: [["tower", "u"], ["angle", "c"]],
@@ -108,7 +105,7 @@ export const EVENT_KINDS = Object.keys(EVENT_SCHEMA) as Kind[];
 const KIND_INDEX = new Map(EVENT_KINDS.map((k, i) => [k, i]));
 const PATHS: PathId[] = ["A", "B", "C"];
 
-/** Indizes für Rostlinge und Türme (kurz statt Text). */
+/** Indizes für Ballons und Türme (kurz statt Text). */
 export class EventCodec {
   private unitIdx: Map<string, number>;
   private towerIdx: Map<string, number>;

@@ -9,17 +9,7 @@
    "kostenFaktor": 0.85,
    "verkauf": 0.8,
    "tempoFaktor": 0.91,
-   "budgetFaktor": 1.0,
-   "kerneFaktor": 1.1,
-   "waechter": [
-    10,
-    30
-   ],
-   "bosse": [
-    20,
-    40
-   ],
-   "letzterBoss": 2
+   "kerneFaktor": 1
   },
   {
    "id": "mittel",
@@ -30,19 +20,7 @@
    "kostenFaktor": 1.0,
    "verkauf": 0.7,
    "tempoFaktor": 1.0,
-   "budgetFaktor": 1.0,
-   "kerneFaktor": 1.0,
-   "waechter": [
-    10,
-    30,
-    50
-   ],
-   "bosse": [
-    20,
-    40,
-    60
-   ],
-   "letzterBoss": 3
+   "kerneFaktor": 1
   },
   {
    "id": "schwer",
@@ -54,47 +32,25 @@
    "kostenFaktor": 1.08,
    "verkauf": 0.6,
    "tempoFaktor": 1.13,
-   "budgetFaktor": 1.1,
-   "kerneFaktor": 0.88,
-   "waechter": [
-    10,
-    30,
-    50,
-    70
-   ],
-   "bosse": [
-    20,
-    40,
-    60,
-    80
-   ],
-   "letzterBoss": 4
+   "kerneFaktor": 1
   }
  ],
  "kartenSchwierigkeit": [
   {
    "id": "anfaenger",
-   "name": "Anfänger",
-   "budgetFaktor": 1.15,
-   "bossHpFaktor": 2.2
+   "name": "Anfänger"
   },
   {
    "id": "mittel",
-   "name": "Mittel",
-   "budgetFaktor": 0.9,
-   "bossHpFaktor": 1.1
+   "name": "Mittel"
   },
   {
    "id": "fortgeschritten",
-   "name": "Fortgeschritten",
-   "budgetFaktor": 2.0,
-   "bossHpFaktor": 4.5
+   "name": "Fortgeschritten"
   },
   {
    "id": "experte",
-   "name": "Experte",
-   "budgetFaktor": 2.2,
-   "bossHpFaktor": 3.9
+   "name": "Experte"
   }
  ]
 }

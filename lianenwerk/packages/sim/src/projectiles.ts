@@ -74,12 +74,13 @@ export function stepProjectiles(g: Game, dt: number): void {
 /** Trifft alles, was das Geschoss gerade berührt. */
 function pruefe(g: Game, p: Projectile): void {
   if (g.phase !== "kampf") return;
+  // Der Sturmschild von Vortex weht Geschosse weg
+  for (const b of g.enemies) if (b.alive && b.boss && b.boss.sturm > 0 && Math.hypot(b.x - p.x, b.y - p.y) < 1.7) { p.alive = false; return; }
   g.queryCircle(p.x, p.y, p.radius, cand);
   for (const e of cand) {
     if (!p.alive) break;
     if (!e.alive || p.hits.includes(e.id)) continue;
     if (e.flying ? !p.hitAir : !p.hitGround) continue;
-    if (!e.flying && e.airT > 0 && !p.hitAir) continue;
     impact(g, p, e);
   }
 }
@@ -141,14 +142,24 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
     p.alive = false;
     return;
   }
-  strike(g, e, dmg, p.art, src, { ignoreDamped: p.ignoreDamped, dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus, ...p.mehr });
+  strike(g, e, dmg, p.art, src, { dx: p.vx / p.speed, dy: p.vy / p.speed, noStatus: p.noStatus, ...p.mehr });
   if (s && !p.eigen) {
     afterHit(g, p, s, hx, hy, src);
   }
   if (p.kind === PK.prallend && !p.eigen) { bounce(g, p, hx, hy); return; }
-  p.pierce--;
+  p.pierce -= zaeh(e);
   if (p.pierce <= 0 || (p.pierce <= p.teiltBei && !p.geteilt)) zerfalle(g, p, hx, hy);
   if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
+}
+
+/** So viel Durchschlag kostet ein Treffer: Diamant, Grabsteine und die Glieder der Schlange bremsen Geschosse, ihr Kopf hält sie auf. */
+function zaeh(e: Enemy): number {
+  switch (e.def.id) {
+    case "diamant": return 6;
+    case "glied": case "grabstein": return 3;
+    case "diamondback": return 999;
+    default: return 1;
+  }
 }
 
 /** Folgewirkungen eines Treffers: Zweitschaden, Splitter, Zone beim ersten Treffer. */

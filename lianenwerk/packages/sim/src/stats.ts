@@ -1,10 +1,10 @@
 // Statistik einer Partie (16.3). Nur JSON-fähige Werte, damit sie im Spielstand mitgespeichert werden kann.
 import type { DamageType } from "./types";
 
-/** Durchbrüche, zusammengefasst je Runde, Rostling-Typ und Eigenschaft. */
+/** Durchbrüche, zusammengefasst je Runde, Ballonart und Eigenschaft. */
 export interface LeakRecord { r: number; unit: string; leben: number; n: number; tarn: boolean; flug: boolean }
 
-/** Zeit vom Auftauchen bis zum Besiegen eines Wächters oder Bosses (Spielsekunden). */
+/** Zeit vom Auftauchen bis zum Besiegen eines Luftschiffs oder Bosses (Spielsekunden). */
 export interface BossTime { unit: string; runde: number; sek: number }
 
 /** Turm mit seinen Zählern (auch verkaufte Türme bleiben in der Statistik). */
@@ -24,7 +24,7 @@ export interface MatchStats {
   lebenProRunde: number[];
   kerneProRunde: number[];
   geheilt: number;
-  /** Erschienene Rostlinge je Typ (auch Kinder), für Werkbuch und Statistik. */
+  /** Erschienene Ballons je Typ (auch Kinder), für Werkbuch und Statistik. */
   begegnet: Record<string, number>;
   leaks: LeakRecord[];
   bossZeiten: BossTime[];
@@ -39,6 +39,10 @@ export interface MatchStats {
   beitrag: Record<string, { geholfen: number; gesendet: number; erhalten: number }>;
   /** Bananenplantagen je Spieler; fehlt, solange niemand eine hatte (alte Spielstände bleiben gleich). */
   bananen?: Record<string, BananenStat>;
+  /** Boss-Kampf: höchste besiegte Stufe. */
+  bossStufe?: number;
+  /** Affengeld aus goldenen Ballons und besiegten Boss-Stufen (bekommt jeder Spieler). */
+  affengeld?: number;
 }
 
 export function newStats(): MatchStats {

@@ -28,8 +28,8 @@ function heim(g: Game, t: Tower, b: Begleiter): void {
 /** Darf dieses Tier diesen Ballon packen? */
 function packbar(g: Game, t: Tower, e: Enemy, w: W): boolean {
   if (!canTarget(g, t, e) || e.sog) return false;
-  if (e.def.kind === "boss") return !!w.zeppelin;
-  return e.isBossLike ? !!w.zeppelin : true;
+  if (e.def.kind === "boss") return false;
+  return e.isBossLike ? !!w.luftschiff && !e.def.stur : !e.def.sonder;
 }
 
 function sucheBeute(g: Game, t: Tower, b: Begleiter, w: W): Enemy | null {

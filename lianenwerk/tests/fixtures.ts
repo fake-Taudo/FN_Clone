@@ -79,25 +79,7 @@ export const FIX: TowerDef[] = [
 
 let cache: Content | null = null;
 
-/**
- * Mechanik-Tests rechnen mit den Wächter- und Boss-Hüllen aus dem Prompt (7.8, 7.9), damit sie vom
- * Balance-Feinschliff der Daten (Phase 10) unabhängig bleiben. Phasen und alle übrigen Werte kommen aus den Daten.
- */
-export const PROMPT_HULL: Record<string, number> = { W1: 120, W2: 700, W3: 3200, W4: 11000, B1: 900, B2: 3000, B3: 9000, B4: 25000 };
-function mechanicsEnemies(): EnemiesFile {
-  const en = structuredClone(enemies) as unknown as EnemiesFile;
-  for (const u of [...en.waechter, ...en.bosse]) u.huelleHp = PROMPT_HULL[u.id] ?? u.huelleHp;
-  return en;
-}
-
-/** Ebenso der Boss-Faktor der Karten: Die Testkarten sind „Mittel“, dort gilt fest ×0,9. */
-function mechanicsModes(): ModesFile {
-  const m = structuredClone(modes) as unknown as ModesFile;
-  for (const k of m.kartenSchwierigkeit) if (k.id === "mittel") k.bossHpFaktor = 0.9;
-  return m;
-}
-
-/** Ebenso die Bananenplantage: feste Werte für die Regeltests, unabhängig vom Balancing. */
+/** Die Bananenplantage: feste Werte für die Regeltests, unabhängig vom Balancing. */
 export const PROMPT_T28 = {
   basis: 150, wert: 20, A: [{ intervall: 4 }, { intervall: 3.25 }, { intervall: 2.75 }, { wert: 40, intervall: 4 }, { wert: 60, intervall: 4, zentrale: 0.25 }],
   bank: [{ zins: 0.15, grund: 30, grenze: 700 }, { grund: 60, grenze: 1300 }, { grund: 90, grenze: 2200 }], markt: [1.2, 1.8, 2.8],
@@ -120,8 +102,8 @@ export function fixtureContent(): Content {
   cache = buildContent({
     balance: balance as unknown as BalanceFile,
     bananen: bananen as unknown as BananenFile,
-    enemies: mechanicsEnemies(),
-    modes: mechanicsModes(),
+    enemies: enemies as unknown as EnemiesFile,
+    modes: modes as unknown as ModesFile,
     towers: tw,
     maps: [...ALL_MAPS, LINE, FORK],
   });
@@ -132,7 +114,7 @@ export function fixtureContent(): Content {
 export function contentWith(maps: MapDef[]): Content {
   const base = fixtureContent();
   return buildContent({
-    balance: base.balance, bananen: base.bananen, enemies: mechanicsEnemies(), modes: mechanicsModes(),
+    balance: base.balance, bananen: base.bananen, enemies: enemies as unknown as EnemiesFile, modes: modes as unknown as ModesFile,
     towers: { tuerme: base.towers }, maps: [...base.maps, ...maps],
   });
 }
@@ -180,5 +162,5 @@ export function run(g: Game, seconds: number): void {
   for (let i = 0; i < n; i++) g.tick();
 }
 
-/** Hält einen Rostling auf der Stelle (für gezielte Tests). */
+/** Hält einen Ballon auf der Stelle (für gezielte Tests). */
 export function pin(e: Enemy): void { e.baseSpeed = 0; }
