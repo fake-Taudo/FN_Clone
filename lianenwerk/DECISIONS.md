@@ -943,7 +943,7 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Boss-Kampf:** eigene Seite in der Moduswahl, sieben Bosse, normal und Elite. Der Boss kommt in den Runden 40, 60, 80, 100 und 120, für jede Stufe bleiben 20 Runden. Solange er lebt, laufen die Runden ohne Pause weiter. Kommt er durch oder läuft die Zeit ab, ist die Partie verloren. Jede Stufe zahlt Affengeld (50 bis 250, Elite 100 bis 750).
 - **Nach dem Boss-Kampf** zeigt die Ergebnisseite die besiegten Stufen und das Affengeld der Partie. XP gibt es für die wirklich gespielten Runden, ein freies Spiel schließt sich nicht an. Wer eine verlorene Runde wiederholt, bekommt das Affengeld aus ihr (Boss, goldener Ballon) nur einmal.
 - **Ein Schlag reicht höchstens bis zum nächsten Totenkopf**, damit jede Fähigkeit auch wirklich vorkommt.
-- **Goldener Ballon** ab Runde 21, einmal in zehn Runden, nicht auf Schimpansen und im Sandkasten.
+- **Goldener Ballon** ab Runde 21, einmal in zehn Runden, nicht in Schimpansen, Luftablassen, im Boss-Kampf und im Sandkasten.
 - **Regrow hat eine Grenze.** Wörtlich genommen vermehren sich Regrow-Ballons endlos: Ein Regenbogen platzt in zwei Zebras, aus beiden wird wieder ein Regenbogen. In den Bot-Läufen kamen so in Runde 76 über 700.000 Ballons zusammen, das Spiel wäre eingefroren. Alles, was aus einem Ballon entsteht, wächst deshalb zusammen höchstens das Dreifache seiner Stärke nach. Sind mehr als 1.000 Ballons auf der Karte, ruht das Nachwachsen.
 - **Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB (0,25-fach) und ZOMG sind so langsam, dass schnelle Türme sie sonst für immer festgehalten hätten.
 - **Tempo und Bananen nicht nachgestellt:** Bot A erreicht mit den Originalwerten ungefähr die Zielquoten (BALANCE_REPORT.md).

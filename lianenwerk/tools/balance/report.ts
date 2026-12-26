@@ -46,6 +46,7 @@ export const DATA_CHANGES_BALLONS: string[] = [
   "**Regrow** wächst je Ballon samt allem, was aus ihm entsteht, höchstens das Dreifache seiner Stärke nach. Ohne diese Grenze vermehrten sich Regrow-Regenbögen und -Keramiken in Runde 72 bis 76 endlos.",
   "**Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB und ZOMG fliegen so langsam, dass ein schneller Turm mit Rückstoß sie sonst dauerhaft festgehalten hätte.",
   "**Bot A** kauft jetzt vor Blei-, Camo- und Luftschiff-Runden gezielt mehrere Türme, die dagegen wirken.",
+  "**Regenwald-Terrassen auf Mittel** gewinnt Bot A trotzdem nie: Er hat dort in Runde 28 und 30 nur eine Kanone gegen sechs und neun Blei-Ballons auf zwei Wegen. Die Runden bleiben wie in der Vorlage, Spieler sehen das Blei vorher in der Rundenvorschau.",
 ];
 
 /** Zweite Abstimmung: 27 neue Türme (Dezember 2026). */

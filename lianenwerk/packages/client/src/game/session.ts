@@ -294,7 +294,7 @@ export class GameSession implements SceneState {
     this.obstacleTip.addEventListener("pointerdown", (e) => e.stopPropagation());
     this.aimHint = h("div", { class: "aim-hint", attrs: { hidden: "", role: "status" } });
     const rot = h("div", { class: "rotate-hint" }, h("div", { class: "rh-card" }, h("div", { class: "rh-phone" }), h("b", { text: "Bitte Gerät drehen" }), h("span", { text: "Lianenwerk spielt sich im Querformat." })));
-    this.enemyTip = new EnemyTip(c, (id) => this.hud.enemyIcon(id), (id) => balloonChipUrl(c, id, 48, settings.value.zugang.farbenblind),
+    this.enemyTip = new EnemyTip(c, (id, mods) => this.hud.enemyIcon(id, mods), (id, mods) => balloonChipUrl(c, id, 48, settings.value.zugang.farbenblind, mods),
       (u, elite) => this.huelle(u, elite));
     this.ranka = new RankaCoach(c, this.map.def, {
       say: (t) => this.bubble.show(t),
@@ -1719,7 +1719,8 @@ export class GameSession implements SceneState {
       const size = gegnerGroesse(u);
       const [cx, cy] = this.renderer.toClient(s.en[o + 2], s.en[o + 3] - (this.renderer.liftOf(u.index) + size * 0.95) / CELL);
       const hpMax = Math.max(s.en[o + 6], this.huelle(u, (s.en[o + 5] & EF.fort) !== 0));
-      this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5], runde: s.hud.round }, cx, cy);
+      const [rx, uy] = this.renderer.toClient(s.en[o + 2] + size * (u.kind === "ballon" ? 0.4 : 0.6) / CELL, s.en[o + 3] + (size * 0.5 - this.renderer.liftOf(u.index)) / CELL);
+      this.enemyTip.show({ unit: u, hp: s.en[o + 6], hpMax, flags: s.en[o + 5], runde: s.hud.round }, cx, cy, uy, rx - cx);
       return;
     }
     this.tipId = null;

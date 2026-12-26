@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="Verbleibende Leben je Runde – Leicht">
 <rect width="720" height="320" fill="#ffffff"/>
 <text x="64" y="22" font-size="15" font-weight="600" fill="#191919">Verbleibende Leben je Runde – Leicht</text>
-<text x="64" y="40" font-size="12" fill="#666666">Bot A, Mittel aus 32 Partien, Start 200 Leben</text>
+<text x="64" y="40" font-size="12" fill="#666666">Bot A, Mittel aus 80 Partien, Start 200 Leben</text>
 <circle cx="69" cy="54" r="4" fill="#257de0"/><text x="77" y="58" font-size="12" fill="#191919">Anfänger</text>
 <circle cx="147" cy="54" r="4" fill="#f47230"/><text x="155" y="58" font-size="12" fill="#191919">Mittel</text>
 <circle cx="211" cy="54" r="4" fill="#00b894"/><text x="219" y="58" font-size="12" fill="#191919">Fortgeschritten</text>
@@ -27,8 +27,8 @@
 <text x="317" y="314" font-size="11" fill="#666666" text-anchor="middle">Runde</text>
 <path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,64.0L323.5,64.0L336.5,64.0L349.4,64.0L362.4,64.0L375.4,64.0L388.4,64.0L401.3,64.0L414.3,64.0L427.3,64.0L440.3,64.0L453.2,64.0L466.2,64.0L479.2,64.0L492.2,64.0L505.1,64.0L518.1,64.0L531.1,64.0L544.1,64.0L557.0,64.0L570.0,64.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="570.0" cy="64.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,64.0L323.5,64.0L336.5,64.0L349.4,64.0L362.4,64.0L375.4,64.0L388.4,64.0L401.3,64.0L414.3,96.6L427.3,96.6L440.3,141.8L453.2,141.8L466.2,141.8L479.2,141.8L492.2,141.8L505.1,141.8L518.1,141.8L531.1,141.8L544.1,141.8L557.0,141.8L570.0,141.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570.0" cy="141.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,64.0L323.5,64.0L336.5,64.0L349.4,64.0L362.4,64.0L375.4,64.0L388.4,64.0L401.3,64.0L414.3,86.6L427.3,86.6L440.3,122.8L453.2,122.8L466.2,122.8L479.2,122.8L492.2,122.8L505.1,122.8L518.1,122.8L531.1,122.8L544.1,122.8L557.0,122.8L570.0,122.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="570.0" cy="122.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,64.0L323.5,64.0L336.5,64.0L349.4,64.0L362.4,64.0L375.4,64.0L388.4,64.0L401.3,64.0L414.3,64.0L427.3,64.0L440.3,64.0L453.2,64.0L466.2,64.0L479.2,64.0L492.2,64.0L505.1,64.0L518.1,64.0L531.1,64.0L544.1,64.0L557.0,64.0L570.0,64.0" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="570.0" cy="64.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
 <path d="M64.0,64.0L77.0,64.0L89.9,64.0L102.9,64.0L115.9,64.0L128.9,64.0L141.8,64.0L154.8,64.0L167.8,64.0L180.8,64.0L193.7,64.0L206.7,64.0L219.7,64.0L232.7,64.0L245.6,64.0L258.6,64.0L271.6,64.0L284.6,64.0L297.5,64.0L310.5,64.0L323.5,64.0L336.5,64.0L349.4,64.0L362.4,64.0L375.4,64.0L388.4,64.0L401.3,64.0L414.3,64.0L427.3,64.0L440.3,64.0L453.2,64.0L466.2,64.0L479.2,64.0L492.2,64.0L505.1,64.0L518.1,64.0L531.1,64.0L544.1,64.0L557.0,64.0L570.0,64.0" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -36,5 +36,5 @@
 <text x="582" y="68.0" font-size="12" fill="#191919">Anfänger · 200</text>
 <text x="582" y="83.0" font-size="12" fill="#191919">Fortgeschritten · 200</text>
 <text x="582" y="98.0" font-size="12" fill="#191919">Experte · 200</text>
-<text x="582" y="145.8" font-size="12" fill="#191919">Mittel · 127</text>
+<text x="582" y="126.8" font-size="12" fill="#191919">Mittel · 145</text>
 </svg>

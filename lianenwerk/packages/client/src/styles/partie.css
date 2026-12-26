@@ -108,7 +108,8 @@
 .obst-tip { z-index: var(--z-panel); font-size: var(--t-m); }
 .obst-tip > span { color: var(--c-moss-leise); }
 .obst-btn { color: var(--c-text-on-buy); background: linear-gradient(#8BE69D, var(--c-buy) 60%, var(--c-buy-dark)); }
-.en-tip { z-index: var(--z-blase); }
+.en-tip { position: fixed; z-index: var(--z-blase); display: grid; gap: 5px; width: max-content; max-width: min(19rem, calc(100vw - 16px)); padding: 9px 13px 11px; pointer-events: none; font-size: var(--t-m); }
+.lay-K .en-tip { gap: 3px; max-width: 16.5rem; padding: 7px 11px 8px; } .lay-K .et-text { display: none; }
 
 /* ==================== Leiste (Querformat) und Dock (Hochformat) ==================== */
 .buildbar { position: absolute; right: 0; top: 0; bottom: 0; width: var(--leiste); z-index: var(--z-leiste); display: flex; flex-direction: column; gap: 8px; min-width: 0;

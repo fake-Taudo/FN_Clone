@@ -136,6 +136,7 @@ kbd { font-family: inherit; }
 /* Ballon-Info (13.2) */
 .en-tip[hidden] { display: none; }
 .en-tip::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -.7rem; margin-left: -.55rem; border: .55rem solid transparent; border-top: .7rem solid var(--c-outline); border-bottom: 0; }
+.en-tip.seite::after { display: none; }
 .en-tip.below::after { bottom: auto; top: -.7rem; border-top: 0; border-bottom: .7rem solid var(--c-outline); }
 .et-head { display: flex; align-items: center; gap: .4rem; }
 .et-head img { width: 2.4rem; height: 2.4rem; flex: none; }
@@ -143,19 +144,18 @@ kbd { font-family: inherit; }
 .et-kind { display: inline-block; margin-top: .1rem; font-size: var(--t-s); font-weight: 700; padding: 0 .4rem; border-radius: 999px; border: 2px solid var(--c-outline); background: var(--c-core); }
 .et-kind.boss { background: var(--c-danger); color: #fff; }
 .et-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .3rem; font-size: var(--t-s); }
-.et-row .ic { width: 1.1rem; height: 1.1rem; }
+.et-row .ic { width: 1.25rem; height: 1.25rem; }
 .et-row > span:nth-child(2) { color: var(--c-text-leise); font-weight: 600; }
 .et-row b { text-align: right; font-variant-numeric: tabular-nums; }
-.et-kids b { font-size: var(--t-s); font-weight: 600; }
-/* Schichtenleiter (Teil 2, 5.2): Ballons von außen nach innen */
-.et-ladder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .1rem .15rem; justify-content: flex-end; max-width: 13.5rem; }
-.et-step { position: relative; display: grid; justify-items: center; line-height: 1; padding: 0 .05rem; }
-.et-step img { width: 1.55rem; height: 1.55rem; }
-.et-step.now img { width: 1.9rem; height: 1.9rem; }
-.et-step small { font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
-.et-step + .et-step::before { content: "›"; position: absolute; left: -.32rem; top: .35rem; font-weight: 700; color: var(--c-text-leise); }
-.et-n { position: absolute; top: -.2rem; left: -.15rem; font-style: normal; font-size: var(--t-s); font-weight: 700; background: var(--c-core); border: 1.5px solid var(--c-outline); border-radius: 999px; padding: 0 .18rem; }
-.et-marks { display: flex; gap: 1px; } .et-marks .ic { width: .8rem; height: .8rem; }
+/* Schichtenleiter (Teil 2, 5.2): Ballons von außen nach innen, in einer eigenen Zeile unter der Überschrift */
+.et-ladder { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 12px; padding: 5px 2px 0; }
+.et-step { position: relative; display: grid; justify-items: center; line-height: 1; }
+.et-step img { width: 28px; height: 32px; object-fit: contain; }
+.et-step small { margin-top: 1px; font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+.et-step:not(:last-child)::after { content: "›"; position: absolute; right: -10px; top: 7px; font-size: var(--t-l); font-weight: 700; color: var(--c-text-leise); }
+.et-n { position: absolute; top: -5px; right: -7px; font-style: normal; font-size: var(--t-s); line-height: 1; font-weight: 700; color: #fff; -webkit-text-stroke: 4px var(--c-outline); paint-order: stroke fill; }
+.et-marks { position: absolute; left: -4px; top: 17px; } .et-marks .ic { width: 16px; height: 16px; display: block; }
+.et-zusatz { display: flex; align-items: center; gap: 8px; max-width: 17rem; font-size: var(--t-s); line-height: 1.25; font-weight: 600; } .et-zusatz .et-trait { flex: none; } .et-zusatz .ic { width: 1.5rem; height: 1.5rem; }
 .et-icons { display: flex; flex-wrap: wrap; gap: .25rem; }
 .et-icons .ic { width: 1.5rem; height: 1.5rem; }
 .et-trait, .et-immun, .et-resist { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; border: 2px solid var(--c-outline); background: #fff; }

@@ -49,18 +49,21 @@ export class EnemyTip {
 
   get visible(): boolean { return !this.el.hidden; }
 
-  /** Inhalt (nur bei Änderung neu) und Lage: (cx, cy) = Bildschirmpunkt über dem Ballon. */
-  show(d: EnemyTipData, cx: number, cy: number): void {
+  /** Inhalt (nur bei Änderung neu) und Lage: (cx, cy) = Bildschirmpunkt über dem Ballon, unten = seine Unterkante, breit = seine halbe Breite. */
+  show(d: EnemyTipData, cx: number, cy: number, unten = cy + 36, breit = 20): void {
     const key = d.unit.id + ":" + d.hp + ":" + d.flags;
     if (key !== this.key) { this.key = key; this.fill(d); }
     this.el.hidden = false;
     const r = this.el.getBoundingClientRect();
     const W = window.innerWidth, H = window.innerHeight;
+    // Über dem Ballon, sonst darunter; passt beides nicht (Handy quer), daneben, damit er sichtbar bleibt
     let top = cy - r.height - 10;
-    let below = false;
-    if (top < 8) { top = cy + 46; below = true; }
-    this.el.classList.toggle("below", below);
-    const left = Math.max(8, Math.min(W - r.width - 8, cx - r.width / 2));
+    const below = top < 8 && unten + 12 + r.height <= H - 8, seite = top < 8 && !below;
+    if (below) top = unten + 12;
+    else if (seite) top = (cy + unten - r.height) / 2;
+    this.el.classList.toggle("below", below); this.el.classList.toggle("seite", seite);
+    const rechts = cx + breit + 14 + r.width <= W - 8, mitte = seite ? (rechts ? cx + breit + 14 : cx - breit - 14 - r.width) : cx - r.width / 2;
+    const left = Math.max(8, Math.min(W - r.width - 8, mitte));
     this.el.style.left = left + "px";
     // Spitze zeigt auf den Ballon, auch wenn die Blase am Rand anstößt
     this.el.style.setProperty("--ax", Math.max(18, Math.min(r.width - 18, cx - left)) + "px");
@@ -85,8 +88,7 @@ export class EnemyTip {
       ...(u.kinder.length ? [this.ladder(u, mods, d.runde)] : []),
     );
     if (traits.length) {
-      this.el.append(h("div", { class: "et-icons", attrs: { "aria-label": "Eigenschaften" } },
-        ...traits.map(([ic, label]) => h("span", { class: "et-trait", html: icon(ic), title: label, attrs: { "aria-label": label } }))));
+      this.el.append(...traits.map(([ic, label]) => h("div", { class: "et-zusatz" }, h("span", { class: "et-trait", html: icon(ic) }), h("span", { text: label }))));
     }
     if (u.immun.length) {
       const name = (a: string) => DMG_NAME[a] || a, sagt = (a: string) => fill(tooltip("immunGegen"), { art: name(a) });
@@ -105,12 +107,11 @@ export class EnemyTip {
     while (cur && n < 9) {
       const hp = fmtInt(this.hpOf(cur, m.includes("fortified")));
       const marks: string[] = [];
-      if (n > 0 && m.includes("camo")) marks.push(icon("getarnt"));
       if (cur.immun.length) marks.push(icon("immun"));
       row.append(h("div", { class: "et-step" + (n === 0 ? " now" : ""), attrs: { role: "listitem", "aria-label": fill(T.leiterSchritt, { name: cur.name, hp }) }, title: cur.name },
-        count > 1 ? h("i", { class: "et-n", text: count + "×" }) : null,
+        count > 1 ? h("i", { class: "et-n", text: "×" + count }) : null,
         h("img", { attrs: { src: cur.kind === "ballon" ? this.chipOf(cur.id, m) : this.iconOf(cur.id, m), alt: "" } }),
-        h("small", { text: hp }),
+        hp !== "1" ? h("small", { text: hp }) : null,
         marks.length ? h("span", { class: "et-marks", html: marks.join("") }) : null,
       ));
       const next: ChildRef | undefined = kinderVon(cur, runde)[0], kind: UnitDef | undefined = next && this.c.units.get(next.id);
