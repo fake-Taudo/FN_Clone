@@ -207,9 +207,19 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
   }
 }
 
+/**
+ * Regrow würde sich sonst endlos vermehren: Ein Regenbogen platzt in zwei Zebras, aus beiden wird wieder ein Regenbogen, und so fort.
+ * Alles, was aus einem Ballon entsteht, darf zusammen höchstens das Dreifache seiner Stärke nachwachsen. Sind sehr viele Ballons
+ * auf der Karte, ruht das Nachwachsen.
+ */
+const ZUWACHS = 3, ZU_VIELE = 1000;
+
 /** Regrow: Der Ballon wird wieder zu dem, aus dem er entstanden ist. */
 function wachse(g: Game, e: Enemy): void {
-  const def = g.c.units.get(e.ahnen.pop()!)!;
+  if (g.enemies.length > ZU_VIELE) return;
+  const def = g.c.units.get(e.ahnen[e.ahnen.length - 1])!, mehr = g.staerke(def, e.mods, e.runde) - g.staerke(e.def, e.mods, e.runde);
+  if (e.stamm) { if (e.stamm.rest < mehr) return; e.stamm.rest -= mehr; }
+  e.ahnen.pop();
   e.def = def;
   e.hp = e.hpMax = g.hullHp(def, e.fort, e.runde);
   e.totalHp = g.staerke(def, e.mods, e.runde);
@@ -225,7 +235,7 @@ function wachse(g: Game, e: Enemy): void {
 export function spawnChildren(g: Game, e: Enemy): Enemy[] {
   const def = e.def;
   const children: Enemy[] = [];
-  const parent = { dist: e.dist, path: e.path, mods: e.mods.slice(), lat: e.lat, runde: e.runde, ahnen: e.regen && def.kind === "ballon" ? [...e.ahnen, def.id] : [], nach: e.nach, ohneGeld: e.ohneGeld, gefolge: e.gefolge, passed: e.passed.slice(), sog: e.sog, sogT: e.sogT, sogSperre: e.sogSperre };
+  const parent = { dist: e.dist, path: e.path, mods: e.mods.slice(), lat: e.lat, runde: e.runde, ahnen: e.regen && def.kind === "ballon" ? [...e.ahnen, def.id] : [], stamm: e.regen ? e.stamm ?? { rest: ZUWACHS * g.staerke(def, e.mods, e.runde) } : null, nach: e.nach, ohneGeld: e.ohneGeld, gefolge: e.gefolge, passed: e.passed.slice(), sog: e.sog, sogT: e.sogT, sogSperre: e.sogSperre };
   const inherit = {
     slowPct: e.slowPct, slowT: e.slowT / 2, markT: e.markT / 2, burnT: e.burnT / 2, burnIv: e.burnIv, burnDmg: e.burnDmg, burnOwner: e.burnOwner, burnTower: e.burnTower,
     acid: e.acidT.map((x) => x / 2), acidBonus: e.acidBonus, acidOwner: e.acidOwner, acidTower: e.acidTower, hackT: e.hackT / 2, hackBonus: e.hackBonus,
@@ -244,6 +254,7 @@ export function spawnChildren(g: Game, e: Enemy): Enemy[] {
       const off = rumpf ? rumpf * (n / Math.max(1, total - 1) - 0.5) : 0.15 * n;
       const ch = g.makeEnemy(kd, kindZusaetze(def, parent.mods, kd, k), parent.path, Math.max(0, parent.dist - off), reuse, parent.runde);
       ch.ahnen = ch.regen ? parent.ahnen.slice() : [];
+      ch.stamm = ch.regen ? parent.stamm : null;
       // War die geplatzte Schicht nachgewachsen, ist nur noch das erste Kind etwas wert
       ch.nach = Math.max(0, parent.nach - 1);
       ch.ohneGeld = parent.ohneGeld || (parent.nach > 0 && n > 0);

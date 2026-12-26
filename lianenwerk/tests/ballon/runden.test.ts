@@ -99,6 +99,21 @@ describe("Schichten im Spiel", () => {
     g.hit(e, 9, "stich");
     expect([e.alive, g.players[0].kerne]).toEqual([false, 4]);
   });
+  it("Regrow vermehrt sich nicht endlos: alle Nachkommen zusammen wachsen höchstens das Dreifache nach", () => {
+    const g = fight(arena()), wurzel = spawn(g, "regenbogen", 5, ["regrow"]);
+    let platzt = 0, meiste = 0;
+    // Zwei Minuten lang platzt von jedem Ballon nur die äußerste Schicht, sobald er nachgewachsen ist
+    for (let i = 0; i < 40; i++) {
+      for (const e of g.enemies.filter((x) => x.alive)) { pin(e); if (!e.ahnen.length || e.nach) platzt += g.hit(e, 1, "wucht"); }
+      run(g, 3.1);
+      meiste = Math.max(meiste, g.enemies.length);
+    }
+    expect(meiste).toBeGreaterThan(4);
+    expect(meiste).toBeLessThan(20);
+    expect(platzt).toBeLessThanOrEqual(4 * 47);
+    expect(wurzel.stamm!.rest).toBeLessThan(24);
+    for (const e of [...g.enemies]) for (let i = 0; i < 60 && e.alive; i++) g.hit(e, 1, "wucht");
+  });
   it("Fortified gibt mehr Leben, Zusätze gehen an die Kinder weiter", () => {
     const g = fight(arena());
     const e = spawn(g, "keramik", 10, ["camo", "fortified"]);

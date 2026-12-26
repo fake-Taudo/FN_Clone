@@ -44,6 +44,8 @@ export class Enemy {
   runde = 1;
   /** Regrow: aus welchen Ballons er entstanden ist (außen zuerst). Bis dahin wächst er nach. */
   ahnen: string[] = [];
+  /** Regrow: So viele Schichten dürfen alle Nachkommen desselben Ballons zusammen noch nachwachsen. */
+  stamm: { rest: number } | null = null;
   /** So viele seiner Schichten sind nachgewachsen: Sie bringen keine Bananen mehr. */
   nach = 0;
   /** Bringt gar keine Bananen (Ballons der Bosse, Geschwister einer nachgewachsenen Schicht). */
@@ -133,7 +135,7 @@ export class Enemy {
 
   reset(): void {
     this.alive = false; this.hp = 0; this.hpMax = 0; this.totalHp = 0; this.dist = 0; this.lat = 0; this.mods = [];
-    this.camo = this.regen = this.fort = this.ohneGeld = this.gefolge = this.zombie = false; this.runde = 1; this.ahnen = []; this.klasse = null; this.wind = 1;
+    this.camo = this.regen = this.fort = this.ohneGeld = this.gefolge = this.zombie = false; this.runde = 1; this.ahnen = []; this.stamm = null; this.klasse = null; this.wind = 1;
     this.schild = this.schildMax = this.kopf = this.platz = this.nach = this.fluchtT = 0; this.boss = null;
     this.statusF = 1;
     this.slowPct = this.slowT = this.freezeT = this.thawT = this.burnT = this.burnTick = 0;
