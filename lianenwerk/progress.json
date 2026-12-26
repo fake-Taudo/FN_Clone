@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-26T19:00:40.176Z",
+  "aktualisiert": "2026-12-26T19:05:40.845Z",
   "phasen": [
     {
       "id": 1,
@@ -588,9 +588,9 @@
     }
   ],
   "tests": {
-    "gruen": 789,
-    "gesamt": 789,
-    "stand": "2026-12-26T18:27:27.576Z"
+    "gruen": 790,
+    "gesamt": 790,
+    "stand": "2026-12-26T19:05:40.845Z"
   },
   "ziellinie": [
     {

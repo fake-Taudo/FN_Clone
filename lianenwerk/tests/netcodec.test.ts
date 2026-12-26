@@ -1,10 +1,12 @@
 // Koop-Netz (3.2): Binär-Werkzeuge, Ereignis-Schema, Delta-Snapshots mit Vorhersage, Schlüsselbilder, Datenrate.
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { SimHost } from "@sim/host";
 import type { GameEvent } from "@sim/game";
 import { EN_STRIDE, EF, TW_STRIDE, type Snapshot } from "@sim/snapshot";
 import { ByteReader, ByteWriter, q2 } from "@sim/net/bytes";
 import { EVENT_KINDS, EVENT_SCHEMA, EventCodec } from "@sim/net/events";
+import { PROTOCOL_VERSION } from "@sim/net/protocol";
 import { SnapDecoder, SnapEncoder, writeKeyframe } from "@sim/net/snapcodec";
 import { content, goodSpots } from "./helpers";
 
@@ -16,6 +18,13 @@ const PLAYERS = [
 ];
 
 describe("Koop-Netz: Bytes und Ereignisse", () => {
+  // Gegner, Türme und Ereignisse gehen als Nummer über das Netz. Ändert sich eine der Listen, versteht eine noch offene
+  // alte Seite den neuen Server falsch. Dann PROTOCOL_VERSION erhöhen und den Fingerabdruck hier neu eintragen.
+  it("Protokoll-Version passt zu den Listen, die als Nummer übertragen werden", () => {
+    const listen = [content.unitList.map((u) => u.id), content.towers.map((t) => t.id), EVENT_SCHEMA, EN_STRIDE, TW_STRIDE, EF];
+    expect({ v: PROTOCOL_VERSION, abdruck: createHash("sha256").update(JSON.stringify(listen)).digest("hex").slice(0, 12) }).toEqual({ v: 7, abdruck: "4b4c11eac332" });
+  });
+
   it("Varints, Zickzack, Kommazahlen, Fließkomma und Texte kommen unverändert an", () => {
     const w = new ByteWriter(4);
     const nums = [0, 1, 127, 128, 300, 16383, 16384, 2 ** 31 + 5, 2 ** 40];

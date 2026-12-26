@@ -5,8 +5,8 @@ import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
 import type { Einladung, FreundBild, FreundStand } from "./freunde";
 
-/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. */
-export const PROTOCOL_VERSION = 6;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. */
+export const PROTOCOL_VERSION = 7;
 export const MAX_PLAYERS = 4;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
