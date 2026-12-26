@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-26T18:27:27.576Z",
+  "aktualisiert": "2026-12-26T19:00:40.176Z",
   "phasen": [
     {
       "id": 1,
@@ -866,7 +866,11 @@
     },
     {
       "zeit": "2026-12-26T17:22:45.400Z",
-      "text": "Alle Ballons ersetzt: 12 Ballons, 5 Luftschiffe, Camo, Regrow, Fortified, feste Runden und Boss-Kampf gegen 7 Bosse. In Prüfung, noch nicht veröffentlicht."
+      "text": "Alle Ballons ersetzt: 12 Ballons, 5 Luftschiffe, Camo, Regrow, Fortified, feste Runden und Boss-Kampf gegen 7 Bosse."
+    },
+    {
+      "zeit": "2026-12-26T19:00:40.176Z",
+      "text": "Neue Ballons, feste Runden und Boss-Kampf freigegeben und veröffentlicht."
     }
   ]
 }

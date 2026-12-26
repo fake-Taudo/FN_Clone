@@ -464,7 +464,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Freunde ohne Konto: Code, Anfragen, Online-Status, Einladung in den eigenen Raum.
 - Datenschutztext im Spiel erklärt, was die Freundesfunktion überträgt.
 
-## Neue Ballons, feste Runden und Boss-Kampf (in Arbeit, noch nicht veröffentlicht)
+## Neue Ballons, feste Runden und Boss-Kampf (veröffentlicht am 2026-12-26)
 
 - 2026-12-26: Alle alten Ballons, Wächter und Bosse ersetzt: 12 Ballons, 5 Luftschiffe, Camo, Regrow und Fortified, goldener Ballon, 7 Bosse. Werte aus der Datei des Auftraggebers.
 - 140 feste Runden (normal und alternativ) statt gewürfelter Wellen, ab Runde 81 mit Super-Keramik und zäheren Luftschiffen.
