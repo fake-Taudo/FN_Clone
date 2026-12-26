@@ -89,8 +89,8 @@ export async function anzeige(browser, base, vp, log, pruefe, bilder = null) {
   const da = () => page.locator(".perf-overlay").count(), schalter = page.locator('[role="switch"][aria-labelledby="st-grafik-leistungsanzeige"]');
   const auf = async () => {
     await page.keyboard.press("p"); await page.waitForSelector(".pause-card"); await warte(300);
-    await page.locator('.pause-card button:has-text("Einstellungen")').click(); await page.waitForSelector('[role="tab"]'); await warte(300);
-    await page.locator('[role="tab"]:has-text("Grafik")').click(); await schalter.scrollIntoViewIfNeeded(); await warte(200);
+    await page.locator('.pause-card button:has-text("Einstellungen")').click(); await page.waitForSelector('.st-tab'); await warte(300);
+    await page.locator('.st-tab:has-text("Grafik")').click(); await schalter.scrollIntoViewIfNeeded(); await warte(200);
   };
   const zu = async () => { for (let i = 0; i < 5 && await page.locator(".pause-card, .settings-card").count(); i++) { await page.keyboard.press("Escape"); await warte(350); } };
   await partie(page, base);

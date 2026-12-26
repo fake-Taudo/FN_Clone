@@ -5,7 +5,7 @@
 //
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
-//   git       7 Werte der Ballons unverändert seit Beginn von Teil 4, Türme und Wirtschaft seit den 27 neuen Türmen, Modi seit den Spielarten, Karten seit dem gemalten Look
+//   git       7 Musik unverändert seit Beginn von Teil 4; Ballons, Runden, Türme, Karten, Modi, Spielarten und Wirtschaft seit den neuen Ballons
 //   neues     Laden, Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
 //   freunde   Freunde, Koop-Seite, Schnelles Spiel und Koop-Tagesaufgabe mit echtem Server und drei Browsern auf vier Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
@@ -80,30 +80,26 @@ function basis() {
 }
 const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", von, "--", ...pfade).split("\n").filter(Boolean);
 
-/** Stand, auf dem die 27 neuen Türme und ihre Balance festgelegt wurden (siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen. */
-const STAND_TUERME = "a910560";
-/** Stand, auf dem die Regeln und Werte aller Spielarten festgelegt wurden (freies Spiel und Tagesaufgabe kamen später als eigene Blöcke dazu). */
-const STAND_ARTEN = "ebed005";
-/** Stand, auf dem alle 20 gemalten Karten und ihre Strecken festgelegt wurden. */
-const STAND_KARTEN = "bdbf868";
+/**
+ * Stand, auf dem Ballons, feste Runden, Türme, Karten, Modi, Spielarten und Wirtschaft zuletzt auf Wunsch festgelegt wurden
+ * (neue Ballons und Boss-Kampf, siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen.
+ */
+const STAND_DATEN = "8970270";
 
 function gitVergleich(pruefe) {
-  // Ballons und Musik sind seit Teil 3 unverändert (Ballons bis auf Texte und gezeichnete Länge, Musik bis auf Titel). Türme, Fähigkeiten, Modi, Wirtschaft und später
-  // die Karten wurden auf Wunsch neu gemacht; sie werden mit dem Stand verglichen, der dabei festgelegt wurde.
-  const b0 = basis(), ohneText = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "text" || k === "laenge" ? undefined : v));
-  pruefe(ohneText(git("show", `${b0}:lianenwerk/data/enemies.json`)) === ohneText(readFileSync(join(ROOT, "data/enemies.json"), "utf8")), `7 · Ballons: alle Werte wie in ${b0.slice(0, 7)}, nur Beschreibungen und die gezeichnete Länge der Zeppeline dürfen anders sein`);
-  const ohneTitel = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "titel" ? undefined : v));
+  // Die Musik ist seit Teil 3 unverändert (bis auf Titel). Alle Spieldaten werden mit dem Stand verglichen, auf dem sie festgelegt wurden.
+  const b0 = basis(), ohneTitel = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "titel" ? undefined : v));
   pruefe(ohneTitel(git("show", `${b0}:lianenwerk/data/music.json`)) === ohneTitel(readFileSync(join(ROOT, "data/music.json"), "utf8")), `7 · Musik: alle Stücke wie in ${b0.slice(0, 7)}, nur Titel dürfen anders sein`);
-  const arten = (json) => { const { freispiel, tagesaufgabe, ...rest } = JSON.parse(json); return JSON.stringify(rest); };
-  pruefe(arten(git("show", `${STAND_ARTEN}:lianenwerk/data/spielarten.json`)) === arten(readFileSync(join(ROOT, "data/spielarten.json"), "utf8")), `7 · Spielarten: Regeln und Werte wie in ${STAND_ARTEN}`);
-  for (const [b, text, pfade] of [
-    [STAND_TUERME, "Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
-    [STAND_ARTEN, "Modi", ["data/modes.json"]],
-    [STAND_KARTEN, "Karten", ["data/maps"]],
-    [STAND_TUERME, "Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
+  for (const [text, pfade] of [
+    ["Ballons, Luftschiffe und Bosse", ["data/enemies.json"]],
+    ["Feste Runden", ["data/runden.json"]],
+    ["Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
+    ["Modi und Spielarten", ["data/modes.json", "data/spielarten.json"]],
+    ["Karten", ["data/maps"]],
+    ["Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
   ]) {
-    const l = geaendert(b, ...pfade);
-    pruefe(l.length === 0, `7 · ${text}: keine Änderung seit ${b.slice(0, 7)}` + (l.length ? ` – ${l.length} Dateien: ${l.slice(0, 5).join(", ")}` : ""));
+    const l = geaendert(STAND_DATEN, ...pfade);
+    pruefe(l.length === 0, `7 · ${text}: keine Änderung seit ${STAND_DATEN}` + (l.length ? ` – ${l.length} Dateien: ${l.slice(0, 5).join(", ")}` : ""));
   }
 }
 
