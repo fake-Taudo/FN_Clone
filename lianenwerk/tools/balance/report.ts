@@ -42,11 +42,12 @@ export const DATA_CHANGES: string[] = [
 export const DATA_CHANGES_BALLONS: string[] = [
   "**Ballons, Luftschiffe und Bosse** (`enemies.json`) und **Runden** (`runden.json`) stammen aus der Vorlage: Leben, Tempo, Inhalt, Immunitäten und Zusammensetzung jeder Runde sind fest. Es gibt kein Rundenbudget, keinen Gefahrenwert und keinen Faktor je Karte mehr.",
   "**Bananen** (`balance.json` → `geldJeHuelle`, `rundenBonus`): eine Banane je Schicht, ab Runde 51 stufenweise weniger, dazu 100 + Rundennummer am Ende jeder Runde. Alle drei Schwierigkeiten zahlen gleich viel und beginnen mit 650 Bananen.",
-  "**Turmwerte und Preise:** unverändert. Der Vergleich mit den Zielquoten zeigt keinen Anlass, an Tempo oder Bananen zu drehen.",
+  "**Turmwerte und Preise:** unverändert. Weil die Runden fest sind, wird auch an Tempo und Bananen nicht gedreht. Bot A gewinnt dadurch auf Fortgeschritten- und Experte-Karten öfter als mit der alten Formel.",
   "**Regrow** wächst je Ballon samt allem, was aus ihm entsteht, höchstens das Dreifache seiner Stärke nach. Ohne diese Grenze vermehrten sich Regrow-Regenbögen und -Keramiken in Runde 72 bis 76 endlos.",
   "**Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB und ZOMG fliegen so langsam, dass ein schneller Turm mit Rückstoß sie sonst dauerhaft festgehalten hätte.",
   "**Bot A** kauft jetzt vor Blei-, Camo- und Luftschiff-Runden gezielt mehrere Türme, die dagegen wirken.",
   "**Regenwald-Terrassen auf Mittel** gewinnt Bot A trotzdem nie: Er hat dort in Runde 28 und 30 nur eine Kanone gegen sechs und neun Blei-Ballons auf zwei Wegen. Die Runden bleiben wie in der Vorlage, Spieler sehen das Blei vorher in der Rundenvorschau.",
+  "**Alternative Ballonrunden** verliert der Bot in Runde 30 an neun getarnten Blei-Ballons: Er plant Erkennung und Schaden gegen Blei getrennt. Zu schaffen ist die Runde, sieben Türme lösen beides zusammen für 650 bis 1.750 Bananen (Mörseraffe, Scharfschützenaffe, Biestzähmer, Zaubereraffe, Eisaffe, Himmelswächter, Desperado).",
 ];
 
 /** Zweite Abstimmung: 27 neue Türme (Dezember 2026). */
@@ -84,9 +85,7 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
   }
   const cells = MODES.length * CLASSES.length;
   out.push(`**${cells - off.length} von ${cells} Zellen** liegen innerhalb von ${TOLERANCE} Prozentpunkten am Ziel.${off.length ? ` Darüber: ${off.join(", ")}.` : ""}`);
-  // Schwer auf Anfängerkarten: liegt am Level der Bots
-  const sa = A.filter((r) => r.modeId === "schwer" && cellOf(c, r) === "anfaenger");
-  if (sa.length && winRate(sa) - TARGETS.schwer.anfaenger > TOLERANCE) out.push("**Schwer auf Anfängerkarten wirkt leichter als Mittel, weil der Bot dort mehr Türme hat.** Auf Schwer rechnet er mit Level 9, auf Mittel je nach Karte mit Level 5 bis 8. Ab Level 9 gibt es den Klebstoffschützen, und der macht den Unterschied. Gegenprobe mit je 12 Partien: Mit Level 5 gewinnt er 3 auf Mittel und 2 auf Schwer, mit Level 9 sind es 12 und 11. Wer Schwer mit Level 5 gerade erst freigeschaltet hat, findet es also schwer genug.");
+  if (off.length) out.push("**Die Zielquoten stammen aus der Zeit der Rundenformel** und sind nur noch ein Vergleichswert. Die Runden sind jetzt fest wie in der Vorlage und auf jeder Karte gleich, deshalb wird nichts mehr je Karte nachgeregelt. Schwere Karten unterscheiden sich durch kurze und viele Wege, nicht mehr durch stärkere Ballons.");
   // Streuung je Karte
   const spread: string[] = [];
   for (const mode of ["mittel", "schwer"]) for (const cls of CLASSES) {
@@ -100,7 +99,7 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
     .map((x) => `${x.id} (${x.wege.length} Wege)`);
   if (spread.length) out.push(`**Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: ${spread.join("; ")}.` +
     (neverMittel.length ? ` Auf Mittel gewinnt er so gut wie nie auf ${neverMittel.join(", ")}.` : "") +
-    ` Die Klassenmittel treffen das Ziel. Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.`);
+    ` Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.`);
   // Reihenfolge der Bots
   const bots = (["A", "B", "C"] as const).filter((b) => results.some((r) => r.bot === b));
   if (bots.length === 3) {
@@ -112,10 +111,9 @@ export function assessment(c: Content, results: MatchResult[]): string[] {
       const [a, b, cc] = w.map(winRate);
       if (a >= b && b >= cc) order++;
     }
-    const maxC = Math.max(...MODES.flatMap((mode) => CLASSES.map((cls) => winRate(results.filter((r) => r.bot === "C" && r.modeId === mode && cellOf(c, r) === cls)) || 0)));
-    out.push(`**Die Bots stehen in ${order} von ${n} Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens ${Math.round(maxC)} % (Bot C, auf Leicht).`);
+    const quoteC = MODES.map((mode) => `${MODE_NAME[mode]} ${pct(results.filter((r) => r.bot === "C" && r.modeId === mode))} %`).join(", ");
+    out.push(`**Die Bots stehen in ${order} von ${n} Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also. Wer schwach spielt (Bot C), gewinnt über alle Karten: ${quoteC}.`);
   }
-  out.push("**Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startbananen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Bananen, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).");
   return out;
 }
 

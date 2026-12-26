@@ -4,10 +4,10 @@
   "partien": 4,
   "siege": 4,
   "runden": [
-   59,
-   65,
-   84,
-   85
+   49,
+   49,
+   54,
+   54
   ]
  },
  {
@@ -15,10 +15,10 @@
   "partien": 4,
   "siege": 4,
   "runden": [
-   80,
-   94,
-   97,
-   100
+   52,
+   52,
+   53,
+   53
   ]
  },
  {
@@ -27,39 +27,38 @@
   "siege": 4,
   "runden": [
    29,
-   39,
-   46,
-   56
+   29,
+   34,
+   34
   ]
  },
  {
   "wo": "mittel · mittel",
   "partien": 4,
-  "siege": 3,
+  "siege": 4,
   "runden": [
-   29,
-   39,
-   72
+   17,
+   17,
+   26,
+   32
   ]
  },
  {
   "wo": "schwer · anfaenger",
   "partien": 4,
-  "siege": 4,
+  "siege": 3,
   "runden": [
-   3,
-   27,
-   42,
-   44
+   10,
+   14,
+   14
   ]
  },
  {
   "wo": "schwer · mittel",
   "partien": 4,
-  "siege": 2,
+  "siege": 1,
   "runden": [
-   36,
-   55
+   9
   ]
  }
 ]

@@ -1,5 +1,30 @@
 [
  {
+  "regel": "Zeppelinwetter",
+  "partien": [
+   {
+    "karte": "M14",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M03",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M09",
+    "sieg": true,
+    "runde": 40
+   },
+   {
+    "karte": "M15",
+    "sieg": true,
+    "runde": 40
+   }
+  ]
+ },
+ {
   "regel": "Dünnes Eis",
   "partien": [
    {
@@ -25,27 +50,27 @@
   ]
  },
  {
-  "regel": "Zeppelinwetter",
+  "regel": "Schwere Luftschiffe",
   "partien": [
    {
     "karte": "M14",
     "sieg": true,
-    "runde": 40
+    "runde": 60
    },
    {
     "karte": "M03",
     "sieg": true,
-    "runde": 40
+    "runde": 60
    },
    {
     "karte": "M09",
     "sieg": true,
-    "runde": 40
+    "runde": 60
    },
    {
     "karte": "M15",
     "sieg": true,
-    "runde": 40
+    "runde": 60
    }
   ]
  },
@@ -229,8 +254,8 @@
   "partien": [
    {
     "karte": "M13",
-    "sieg": false,
-    "runde": 30
+    "sieg": true,
+    "runde": 40
    },
    {
     "karte": "M04",
@@ -309,8 +334,8 @@
    },
    {
     "karte": "M13",
-    "sieg": false,
-    "runde": 30
+    "sieg": true,
+    "runde": 40
    },
    {
     "karte": "M04",

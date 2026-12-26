@@ -167,10 +167,9 @@ Durchschnittlicher Lebensverlust je Partie in den Runden, in denen eine neue Art
 ## Bewertung der Abweichungen
 
 - **3 von 12 Zellen** liegen innerhalb von 15 Prozentpunkten am Ziel. Darüber: Leicht auf Fortgeschritten-Karten 100 % statt 75 %, Leicht auf Experte-Karten 100 % statt 55 %, Mittel auf Anfänger-Karten 100 % statt 75 %, Mittel auf Fortgeschritten-Karten 100 % statt 50 %, Mittel auf Experte-Karten 80 % statt 30 %, Schwer auf Anfänger-Karten 100 % statt 45 %, Schwer auf Mittel-Karten 75 % statt 35 %, Schwer auf Fortgeschritten-Karten 60 % statt 25 %, Schwer auf Experte-Karten 35 % statt 10 %.
-- **Schwer auf Anfängerkarten wirkt leichter als Mittel, weil der Bot dort mehr Türme hat.** Auf Schwer rechnet er mit Level 9, auf Mittel je nach Karte mit Level 5 bis 8. Ab Level 9 gibt es den Klebstoffschützen, und der macht den Unterschied. Gegenprobe mit je 12 Partien: Mit Level 5 gewinnt er 3 auf Mittel und 2 auf Schwer, mit Level 9 sind es 12 und 11. Wer Schwer mit Level 5 gerade erst freigeschaltet hat, findet es also schwer genug.
-- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Mittel-Karten M05 0 % bis M07 100 %; Mittel auf Experte-Karten M17 20 % bis M20 100 %; Schwer auf Mittel-Karten M05 29 % bis M07 100 %; Schwer auf Fortgeschritten-Karten M08 0 % bis M16 100 %; Schwer auf Experte-Karten M17 0 % bis M19 100 %. Auf Mittel gewinnt er so gut wie nie auf M05 (2 Wege). Die Klassenmittel treffen das Ziel. Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
-- **Die Bots stehen in 10 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also, und wer schwach spielt, gewinnt höchstens 100 % (Bot C, auf Leicht).
-- **Bot-Korrektur vor dem Endlauf:** Bot A kaufte mit 550 Startbananen (Schwer) manchmal einen einzigen teuren Turm, der Runde 1 nicht hält (M17: jede Partie in Runde 3 verloren). Sein erster Turm kostet jetzt höchstens die Hälfte der Bananen, sofern es einen solchen gibt. Das betrifft nur den Bot, nicht das Spiel (Begründung in DECISIONS.md).
+- **Die Zielquoten stammen aus der Zeit der Rundenformel** und sind nur noch ein Vergleichswert. Die Runden sind jetzt fest wie in der Vorlage und auf jeder Karte gleich, deshalb wird nichts mehr je Karte nachgeregelt. Schwere Karten unterscheiden sich durch kurze und viele Wege, nicht mehr durch stärkere Ballons.
+- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Mittel-Karten M05 0 % bis M07 100 %; Mittel auf Experte-Karten M17 20 % bis M20 100 %; Schwer auf Mittel-Karten M05 29 % bis M07 100 %; Schwer auf Fortgeschritten-Karten M08 0 % bis M16 100 %; Schwer auf Experte-Karten M17 0 % bis M19 100 %. Auf Mittel gewinnt er so gut wie nie auf M05 (2 Wege). Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
+- **Die Bots stehen in 10 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also. Wer schwach spielt (Bot C), gewinnt über alle Karten: Leicht 69 %, Mittel 31 %, Schwer 0 %.
 
 ## Spielarten
 
@@ -179,16 +178,16 @@ Bot A mit dem Helden Ambra und Level der Karte + 15. In Klammern: niedrigste und
 | Schwierigkeit | Spielart | Runden | Anfängerkarten | Mittlere Karten |
 |---|---|---:|---:|---:|
 | Leicht | Nur Primär | 1–40 | 6 von 6 (R40–40) | 6 von 6 (R40–40) |
-| Leicht | Luftablassen | 31–60 | 6 von 6 (R60–60) | 4 von 6 (R37–60) |
-| Mittel | Nur Militär | 1–60 | 6 von 6 (R60–60) | 4 von 6 (R35–60) |
-| Mittel | Aplatzolypse | 1–60 | 5 von 6 (R25–60) | 2 von 6 (R18–60) |
+| Leicht | Luftablassen | 31–60 | 6 von 6 (R60–60) | 3 von 6 (R38–60) |
+| Mittel | Nur Militär | 1–60 | 2 von 6 (R59–60) | 1 von 6 (R59–60) |
+| Mittel | Aplatzolypse | 1–60 | 6 von 6 (R60–60) | 6 von 6 (R60–60) |
 | Mittel | Rückwärts | 1–60 | 6 von 6 (R60–60) | 6 von 6 (R60–60) |
-| Schwer | Nur Zauberer | 3–80 | 4 von 6 (R80–80) | 3 von 6 (R12–80) |
-| Schwer | Doppel-HP-MOABs | 3–80 | 2 von 6 (R70–80) | 2 von 6 (R18–80) |
-| Schwer | Halbe Bananen | 3–80 | 4 von 6 (R20–80) | 2 von 6 (R11–80) |
-| Schwer | Alternative Ballonrunden | 3–80 | 3 von 6 (R15–80) | 4 von 6 (R12–80) |
-| Schwer | Unplatzbar | 6–100 | 4 von 6 (R15–100) | 1 von 6 (R10–100) |
-| Schwer | Schimpansen | 6–100 | 2 von 6 (R20–100) | 1 von 6 (R10–100) |
+| Schwer | Nur Zauberer | 3–80 | 6 von 6 (R80–80) | 6 von 6 (R80–80) |
+| Schwer | Doppel-HP-MOABs | 3–80 | 6 von 6 (R80–80) | 1 von 6 (R71–80) |
+| Schwer | Halbe Bananen | 3–80 | 0 von 6 (R74–76) | 0 von 6 (R18–63) |
+| Schwer | Alternative Ballonrunden | 3–80 | 0 von 6 (R30–30) | 0 von 6 (R27–30) |
+| Schwer | Unplatzbar | 6–100 | 0 von 6 (R59–76) | 0 von 6 (R40–74) |
+| Schwer | Schimpansen | 6–100 | 0 von 6 (R59–89) | 0 von 6 (R59–81) |
 
 Alle Spielarten spielen dieselben festen Runden, „Alternative Ballonrunden“ und der Boss-Kampf haben ihre eigene Liste. Die Werte stehen in `data/spielarten.json`, die Gründe in DECISIONS.md. Neu messen: `npm run balance:arten`.
 
@@ -198,12 +197,12 @@ Bot A mit Ambra gewinnt die Karte und spielt weiter, bis der Herzbaum fällt. Ge
 
 | Schwierigkeit | Karten | Siege | Runden danach |
 |---|---|---:|---|
-| Leicht | Anfänger | 4 von 4 | 59, 65, 84, 85 |
-| Leicht | Mittel | 4 von 4 | 80, 94, 97, 100 |
-| Mittel | Anfänger | 4 von 4 | 29, 39, 46, 56 |
-| Mittel | Mittel | 3 von 4 | 29, 39, 72 |
-| Schwer | Anfänger | 4 von 4 | 3, 27, 42, 44 |
-| Schwer | Mittel | 2 von 4 | 36, 55 |
+| Leicht | Anfänger | 4 von 4 | 49, 49, 54, 54 |
+| Leicht | Mittel | 4 von 4 | 52, 52, 53, 53 |
+| Mittel | Anfänger | 4 von 4 | 29, 29, 34, 34 |
+| Mittel | Mittel | 4 von 4 | 17, 17, 26, 32 |
+| Schwer | Anfänger | 3 von 4 | 10, 14, 14 |
+| Schwer | Mittel | 1 von 4 | 9 |
 
 Die Formel steht in `data/spielarten.json` (`freispiel`). Neu messen: `npm run balance:frei`.
 
@@ -213,8 +212,9 @@ Jede Tagesregel auf vier Karten, gespielt von Bot A allein. Das zeigt, ob eine R
 
 | Regel | Siege | Niederlagen |
 |---|---:|---|
-| Dünnes Eis | 4 von 4 | – |
 | Zeppelinwetter | 4 von 4 | – |
+| Dünnes Eis | 4 von 4 | – |
+| Schwere Luftschiffe | 4 von 4 | – |
 | Funken und Fanfaren | 4 von 4 | – |
 | Dauerlauf | 4 von 4 | – |
 | Schmale Kost | 4 von 4 | – |
@@ -222,10 +222,10 @@ Jede Tagesregel auf vier Karten, gespielt von Bot A allein. Das zeigt, ob eine R
 | Zauberwerkstatt | 4 von 4 | – |
 | Fünf Herzen | 4 von 4 | – |
 | Kein Zurück | 4 von 4 | – |
-| Rückenwind | 3 von 4 | M13 in Runde 30 |
+| Rückenwind | 4 von 4 | – |
 | Handwerkertag | 4 von 4 | – |
 | Bananenregen | 4 von 4 | – |
-| Verkehrte Welt | 3 von 4 | M13 in Runde 30 |
+| Verkehrte Welt | 4 von 4 | – |
 
 Neu messen: `npm run balance:tag`.
 
@@ -233,11 +233,12 @@ Neu messen: `npm run balance:tag`.
 
 - **Ballons, Luftschiffe und Bosse** (`enemies.json`) und **Runden** (`runden.json`) stammen aus der Vorlage: Leben, Tempo, Inhalt, Immunitäten und Zusammensetzung jeder Runde sind fest. Es gibt kein Rundenbudget, keinen Gefahrenwert und keinen Faktor je Karte mehr.
 - **Bananen** (`balance.json` → `geldJeHuelle`, `rundenBonus`): eine Banane je Schicht, ab Runde 51 stufenweise weniger, dazu 100 + Rundennummer am Ende jeder Runde. Alle drei Schwierigkeiten zahlen gleich viel und beginnen mit 650 Bananen.
-- **Turmwerte und Preise:** unverändert. Der Vergleich mit den Zielquoten zeigt keinen Anlass, an Tempo oder Bananen zu drehen.
+- **Turmwerte und Preise:** unverändert. Weil die Runden fest sind, wird auch an Tempo und Bananen nicht gedreht. Bot A gewinnt dadurch auf Fortgeschritten- und Experte-Karten öfter als mit der alten Formel.
 - **Regrow** wächst je Ballon samt allem, was aus ihm entsteht, höchstens das Dreifache seiner Stärke nach. Ohne diese Grenze vermehrten sich Regrow-Regenbögen und -Keramiken in Runde 72 bis 76 endlos.
 - **Rückstoß auf Luftschiffe** ist auf 60 % ihres eigenen Tempos begrenzt. BFB und ZOMG fliegen so langsam, dass ein schneller Turm mit Rückstoß sie sonst dauerhaft festgehalten hätte.
 - **Bot A** kauft jetzt vor Blei-, Camo- und Luftschiff-Runden gezielt mehrere Türme, die dagegen wirken.
 - **Regenwald-Terrassen auf Mittel** gewinnt Bot A trotzdem nie: Er hat dort in Runde 28 und 30 nur eine Kanone gegen sechs und neun Blei-Ballons auf zwei Wegen. Die Runden bleiben wie in der Vorlage, Spieler sehen das Blei vorher in der Rundenvorschau.
+- **Alternative Ballonrunden** verliert der Bot in Runde 30 an neun getarnten Blei-Ballons: Er plant Erkennung und Schaden gegen Blei getrennt. Zu schaffen ist die Runde, sieben Türme lösen beides zusammen für 650 bis 1.750 Bananen (Mörseraffe, Scharfschützenaffe, Biestzähmer, Zaubereraffe, Eisaffe, Himmelswächter, Desperado).
 
 ## Frühere Anpassungen
 
