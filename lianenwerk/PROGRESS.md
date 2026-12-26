@@ -470,3 +470,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 140 feste Runden (normal und alternativ) statt gewürfelter Wellen, ab Runde 81 mit Super-Keramik und zäheren Luftschiffen.
 - Boss-Kampf als eigener Modus: fünf Stufen in den Runden 40 bis 120, normal und Elite, allein und im Koop.
 - Alle Ballons, Luftschiffe und Bosse neu gezeichnet, neue Klänge, Werkbuch, Rundenvorschau, Tutorial und Rankas Hinweise umgeschrieben.
+- Regrow-Ballons vermehrten sich in späten Runden endlos (über 700.000 Ballons in Runde 76). Alle Nachkommen eines Ballons wachsen jetzt zusammen höchstens das Dreifache nach.
+- Info-Blase über Ballons repariert: Sie hatte seit dem Oberflächenumbau keinen sichtbaren Kasten mehr. Zusätze stehen jetzt mit Erklärung darin, auf dem Handy weicht sie zur Seite aus.
+- Boss-Symbole passen ganz ins Bild, die Schwierigkeitswahl hat im Hochformat genug Platz.
+- Balance neu gemessen: 336 Partien, dazu Spielarten, freies Spiel und Tagesaufgabe (BALANCE_REPORT.md). Auf schweren Karten gewinnt der Bot öfter als mit der alten Rundenformel.

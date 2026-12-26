@@ -37,7 +37,9 @@ export function heavyFight(c: Content, ticks = 300, target = 1500): LoadResult {
     }
   };
   refill();
-  for (let i = 0; i < 30; i++) { g.tick(); g.events.length = 0; } // Aufwärmen
+  // Aufwärmen: In den ersten rund 60 Ticks übersetzt die JavaScript-Maschine den Code aller 27 Turmarten zugleich (Spitzen bis 50 ms)
+  for (let i = 0; i < 90; i++) { if (i % 30 === 0) refill(); g.tick(); g.events.length = 0; }
+  refill();
   const ms: number[] = [];
   let peak = 0, en = 0, pr = 0, zn = 0;
   for (let i = 0; i < ticks; i++) {

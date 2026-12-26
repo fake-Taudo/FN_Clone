@@ -4,7 +4,7 @@
 // (iPad, CPU vierfach gedrosselt), 16,7 ms für 60 Bilder/s (Desktop, ohne Drossel),
 // und wie oft je Sekunde der Browser das Layout neu rechnet.
 import { writeFileSync } from "node:fs";
-import { dbg, neueSeite, partie, setze, testprofil } from "./gemeinsam.mjs";
+import { dbg, M01_SPOTS, neueSeite, partie, testprofil } from "./gemeinsam.mjs";
 import { cellToClient } from "../../tools/ui/lib.mjs";
 
 const PANEL = ".tpanel:not([hidden]) .tp-path";
@@ -12,14 +12,14 @@ const EINST = { ton: { gesamt: 0, musik: 0, effekte: 0, oberflaeche: 0, hintergr
 
 export async function leistung(browser, base, log, pruefe, { vp = "ipad-quer", drossel = 4, sekunden = 8, budget = 33.3 } = {}) {
   const { ctx, page } = await neueSeite(browser, vp, "leistung", log, testprofil(), 2, EINST);
-  // Runde 30 auf M01 (Leicht) mit Startwert 7: fast ohne Verteidigung rund 50 s lang mehr als 200 Ballons zugleich
-  await partie(page, base, { karte: "M01", modus: "leicht", extra: "&perf=1&startwert=7" });
-  await dbg(page, "Runde überspringen", 29);
-  await dbg(page, "+1000", 2);
+  // Runde 95 im Sandkasten: 750 Ballons in 30 s, danach MOABs und DDTs; ohne Lebensverlust bleiben weit über 200 zugleich auf dem Feld
+  await partie(page, base, { karte: "M01", modus: "leicht", extra: "&perf=1&art=sandkastenLeicht" });
+  await dbg(page, "Runde überspringen", 94);
   const ballons = async () => Number((/Ballons (\d+)/.exec(await page.textContent(".perf-overlay"))?.[1]) ?? NaN);
-  const platz = await setze(page, "q"); // schießt mit: Treffer, Zahlen und Partikel gehören zur Last
+  // Ein Turm schießt mit: Treffer, Zahlen und Partikel gehören zur Last. Im Sandkasten kostet er nichts, deshalb ohne den Bananen-Vergleich von setze()
+  const [tx, ty] = await cellToClient(page, ...M01_SPOTS[0]);
+  await page.mouse.move(tx, ty); await page.keyboard.press("q"); await page.mouse.move(tx + 1, ty + 1); await page.waitForTimeout(150); await page.mouse.click(tx + 1, ty + 1); await page.waitForTimeout(300);
   await page.locator(".go-btn").first().click();
-  const [tx, ty] = await cellToClient(page, ...platz);
   if (!(await page.locator(PANEL).count())) { await page.mouse.click(tx, ty); await page.waitForTimeout(400); }
   for (let i = 0; i < 100; i++) { if ((await ballons()) >= 212) break; await page.waitForTimeout(250); }
   const offen = (await page.locator(PANEL).count()) > 0;
