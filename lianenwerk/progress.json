@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-27T12:45:35.927Z",
+  "aktualisiert": "2026-12-27T15:16:39.124Z",
   "phasen": [
     {
       "id": 1,
@@ -588,9 +588,9 @@
     }
   ],
   "tests": {
-    "gruen": 792,
-    "gesamt": 792,
-    "stand": "2026-12-27T12:45:35.896Z"
+    "gruen": 802,
+    "gesamt": 802,
+    "stand": "2026-12-27T15:16:39.086Z"
   },
   "ziellinie": [
     {
@@ -875,6 +875,10 @@
     {
       "zeit": "2026-12-27T12:45:35.927Z",
       "text": "Schwerere Modi geben mehr XP: von +10 % (Nur Primär) bis +75 % (Schimpansen), Bosse als Elite +50 %. Der Zuschlag steht vor dem Start, in der Koop-Lobby und in der Statistik."
+    },
+    {
+      "zeit": "2026-12-27T15:16:39.124Z",
+      "text": "Koop neu: Lobby nach Referenz, feste Baubereiche, alle drücken „Bereit!“, eigene Seite „Schnelles Spiel“"
     }
   ]
 }

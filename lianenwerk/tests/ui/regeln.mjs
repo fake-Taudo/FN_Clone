@@ -68,7 +68,7 @@ export async function messen(page) {
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen
-    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat");
+    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat, .aw-liste");
     const weggerollt = (el, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.overflowY === "visible" && cs.overflowX === "visible") continue; const k = e.getBoundingClientRect(); if (x < k.left || x > k.right || y < k.top || y > k.bottom) return true; } return false; };
     for (const el of document.querySelectorAll("button, summary, [role=button], a[href], input, select, [tabindex]:not([tabindex='-1'])")) {
       const r = el.getBoundingClientRect();

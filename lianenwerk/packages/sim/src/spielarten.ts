@@ -36,6 +36,8 @@ interface Datei {
   freispiel: { affengeldAlle: number; affengeld: number[] };
   /** Boss-Modus: Affengeld für jede besiegte Stufe. */
   bosse: { runden: [number, number]; xpBonusElite: number; text: string; affengeld: { normal: number[]; elite: number[] } };
+  /** Schnelles Spiel im Koop: welche Räume zu „Mittellanges Spiel“ und „Langes Spiel“ passen. */
+  schnell: Record<"mittel" | "lang", { karten: MapDef["schwierigkeit"][]; stufen: string[]; arten: string[] }>;
   /** Koop-Tagesaufgabe: Karte und Regel ergeben sich aus dem Datum. */
   tagesaufgabe: { affengeld: number[]; karten: string[]; regeln: TagesRegel[] };
   arten: SpielartDef[];
@@ -59,6 +61,17 @@ export { BOSS_RUNDEN };
 
 /** Faktor auf alle XP einer Partie: Schwerere Regeln geben mehr. Standard, Tagesaufgabe und normale Bosse bleiben bei 1. */
 export const xpFaktor = (id: string | undefined): number => 1 + ((id && spielart(id)?.xpBonus) || 0);
+
+// ---------- Schnelles Spiel (Koop) ----------
+
+export type SchnellWahl = "egal" | "mittel" | "lang";
+export const SCHNELL = D.schnell;
+/** Passt ein öffentlicher Raum mit dieser Karte und Spielart zum Wunsch? Die Tagesaufgabe sucht man nur über ihre eigene Taste. */
+export function passtSchnell(w: SchnellWahl, karte: MapDef["schwierigkeit"], art: string): boolean {
+  const a = spielart(art);
+  if (!a || a.tag) return false;
+  return w === "egal" || (SCHNELL[w].karten.includes(karte) && SCHNELL[w].stufen.includes(a.stufe) && SCHNELL[w].arten.includes(a.id));
+}
 
 // ---------- Koop-Tagesaufgabe ----------
 

@@ -198,7 +198,7 @@ async function viewport(browser, base, vp) {
     const zu = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(300); };
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
     await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(300);
-    await druck(page, v, ".co-schnell"); await page.waitForSelector(".co-wahlen"); await shot(page, "22-schnelles-spiel"); await zu();
+    await druck(page, v, ".co-schnell"); await page.waitForSelector(".schnell-screen"); await druck(page, v, '[data-wahl="lang"]'); await page.waitForTimeout(250); await shot(page, "22-schnelles-spiel"); await zu(); await page.waitForSelector(".coop-screen");
     await druck(page, v, ".co-beitreten"); await page.waitForSelector(".co-code"); await shot(page, "23-raum-beitreten"); await zu();
     await druck(page, v, ".kw-koop .ecktaste"); await page.waitForSelector(".freunde-screen .fr-zeile"); await page.waitForTimeout(200); await shot(page, "25-anfragen"); // wartet eine Anfrage, öffnet sich dieser Reiter
     await druck(page, v, ".sz-tab >> nth=0"); await page.waitForTimeout(200); await shot(page, "24-freunde");
@@ -213,10 +213,12 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".mm-coop"); await page.waitForSelector(".coop-screen"); await page.waitForTimeout(400); await shot(page, "19-koop-start");
     await druck(page, v, ".co-erstellen"); await page.waitForSelector(".lobby-screen", { timeout: 20000 });
     const code = (await page.textContent(".lb-code-txt")).trim().replace(/\s/g, "");
+    await page.waitForTimeout(400); await shot(page, "20a-koop-lobby-allein"); await druck(page, v, '[data-f="art"]'); await page.waitForSelector(".aw-liste"); await page.waitForTimeout(200); await shot(page, "20b-koop-liste"); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+    await druck(page, v, ".lb-regeln"); await page.waitForSelector(".lb-regelfenster"); await page.waitForTimeout(300); await shot(page, "20c-koop-regeln"); await page.keyboard.press("Escape");
     await g.page.goto(base); await g.page.waitForSelector(".main-menu"); await g.page.click(".mm-coop"); await g.page.click(".co-beitreten"); await g.page.waitForSelector(".co-code");
     await g.page.fill(".co-code", code); await g.page.press(".co-code", "Enter"); await g.page.waitForSelector(".lobby-screen", { timeout: 20000 });
-    await g.page.click(".lb-ready"); await page.waitForTimeout(700); await shot(page, "20-koop-lobby");
-    await druck(page, v, ".lb-start"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);
+    await druck(page, v, '[data-f="pfeil1"]'); await page.waitForTimeout(250); await druck(page, v, '[data-f="pfeil1"]'); await page.waitForTimeout(250); await g.page.click(".lb-ready"); await page.waitForTimeout(700); await shot(page, "20-koop-lobby");
+    await druck(page, v, ".lb-ready"); await page.waitForSelector(".game.coop", { timeout: 20000 }); await page.waitForTimeout(2800);
     await page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await page.waitForTimeout(700);
     await shot(page, "21-koop-partie");
     await g.page.evaluate(() => document.querySelector(".rules-card .btn.primary, .rules-card .m-los")?.click()); await g.page.waitForTimeout(500); await shot(g.page, "21c-koop-gast"); // der Gast sieht andere Knöpfe als der Host

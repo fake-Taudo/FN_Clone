@@ -1,10 +1,10 @@
 // Freunde ohne Konto, Schnelles Spiel und Koop-Tagesaufgabe – über echte WebSockets.
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { CODE_CHARS, OFFEN_KURZ, OFFEN_START, PROTOCOL_VERSION, type ServerMsg } from "@sim/net/protocol";
+import { BEREIT_START, CODE_CHARS, OFFEN_KURZ, OFFEN_START, PROTOCOL_VERSION, type ServerMsg } from "@sim/net/protocol";
 import { codeZu, freundCode, istFreundCode, sha256, zeigeFreundCode, type FreundBild, type FreundStand } from "@sim/net/freunde";
-import { SPIELARTEN, koopArt, partieModus, spielart, tagRest, tagesId, tagesLohn } from "@sim/spielarten";
-import { ALL_TOWERS, Bot, testServer, until } from "./netbot";
+import { SCHNELL, SPIELARTEN, koopArt, partieModus, passtSchnell, spielart, tagRest, tagesId, tagesLohn, type SchnellWahl } from "@sim/spielarten";
+import { ALL_TOWERS, Bot, losMitAllen, testServer, until } from "./netbot";
 import { content, newGame } from "./helpers";
 
 type TS = Awaited<ReturnType<typeof testServer>>;
@@ -137,29 +137,42 @@ describe("Freunde auf dem Server", () => {
   });
 });
 
-const quick = (b: Bot, name: string, s: Record<string, unknown> = {}, egal = false) => b.send({ t: "quick", v: PROTOCOL_VERSION, name, towers: ALL_TOWERS, settings: { map: "M02", mode: "leicht", beute: "verursacher", ...s }, egal });
+const quick = (b: Bot, name: string, s: Record<string, unknown> = {}, wunsch: SchnellWahl | "tag" = "egal") => b.send({ t: "quick", v: PROTOCOL_VERSION, name, towers: ALL_TOWERS, settings: { map: "M02", mode: "leicht", beute: "verursacher", ...s }, wunsch });
 
 describe("Schnelles Spiel", () => {
-  it("bringt Suchende zusammen, startet von selbst und lässt Karte und Modus fest", async () => {
+  it("„Mittellang“ und „Lang“ passen zu ihren Karten, Schwierigkeiten und Spielarten; „Jedes“ nimmt alles außer der Tagesaufgabe", () => {
+    expect([passtSchnell("egal", "experte", "schimpansen"), passtSchnell("mittel", "experte", "leicht"), passtSchnell("mittel", "anfaenger", "primaer"), passtSchnell("mittel", "mittel", "schimpansen")]).toEqual([true, false, true, false]);
+    expect([passtSchnell("lang", "anfaenger", "schwer"), passtSchnell("lang", "mittel", "schwer"), passtSchnell("lang", "mittel", "mittel"), passtSchnell("lang", "fortgeschritten", "schimpansen")]).toEqual([false, true, false, true]);
+    expect([passtSchnell("egal", "mittel", "boss-lych"), passtSchnell("mittel", "mittel", "boss-lych"), passtSchnell("egal", "mittel", "tag-2026-12-25")]).toEqual([true, false, false]);
+    // Jede genannte Spielart gibt es, sie gehört zu einer der genannten Schwierigkeiten und ist im Koop spielbar
+    for (const w of [SCHNELL.mittel, SCHNELL.lang]) for (const id of w.arten) { const a = spielart(id)!; expect(w.stufen, id).toContain(a.stufe); expect(koopArt(a.stufe, id), id).toBe(id); }
+  });
+
+  it("bringt Suchende zusammen, startet von selbst; ändert der Host etwas, bleibt Zeit zum Ansehen", async () => {
     const t = await setup();
     const zu = await bot(); zu.create("Privat", { map: "M02", mode: "leicht" });
     await warte(() => !!zu.code);
     const a = await bot(), b = await bot(), c = await bot(), d = await bot();
     quick(a, "Anna"); await warte(() => !!a.id);
     expect([a.code === zu.code, a.room?.offen, a.room?.startIn]).toEqual([false, true, undefined]);
-    quick(b, "Ben", { mode: "schwer", map: "M01" }); await warte(() => !!b.id);
-    expect(b.code).not.toBe(a.code); // andere Schwierigkeit
-    quick(c, "Cleo", { mode: "schwer" }, true); await warte(() => !!c.id);
-    quick(d, "Dino"); await warte(() => !!d.id && (d.room?.players.length ?? 0) >= 2);
+    quick(b, "Ben", { mode: "schwer", map: "M05" }, "lang"); await warte(() => !!b.id);
+    expect(b.code).not.toBe(a.code); // Annas Karte und Schwierigkeit passen nicht zu „Lang“
+    b.send({ t: "leave" }); await warte(() => !b.open);
+    quick(c, "Cleo", { mode: "schwer" }, "lang"); await warte(() => !!c.id);
+    expect(c.code).not.toBe(a.code);
+    quick(d, "Dino", {}, "mittel"); await warte(() => !!d.id && (d.room?.players.length ?? 0) >= 2);
     expect(d.code).toBe(a.code);
-    a.send({ t: "settings", settings: { map: "M05" } });
-    await t.step(3);
-    expect(a.room!.settings).toMatchObject({ map: "M02", mode: "leicht" });
-    expect(d.room!.startIn).toBeGreaterThan(OFFEN_KURZ);
+    expect(d.room!.startIn).toBeGreaterThan(OFFEN_KURZ * 2);
     expect(d.room!.startIn).toBeLessThanOrEqual(OFFEN_START);
-    a.send({ t: "ready", on: true }); d.send({ t: "ready", on: true });
-    await warte(() => (d.room!.startIn ?? 99) <= OFFEN_KURZ);
-    t.clock.now += OFFEN_KURZ * 1000;
+    t.clock.now += (OFFEN_START - 3) * 1000;
+    await warte(() => d.room!.startIn! <= 3);
+    a.send({ t: "settings", settings: { map: "M05" } });
+    await warte(() => d.room!.settings.map === "M05");
+    expect(d.room!.startIn).toBe(OFFEN_KURZ * 2);
+    a.send({ t: "ready", on: true });
+    await warte(() => d.room!.players[0].ready);
+    expect(d.room!.startIn).toBeGreaterThan(BEREIT_START); // Dino lässt sich Zeit
+    t.clock.now += OFFEN_KURZ * 2000;
     await warte(() => !!a.last("start") && !!d.last("start"));
     expect(a.room!.phase).toBe("spiel");
   });
@@ -172,6 +185,73 @@ describe("Schnelles Spiel", () => {
     b.send({ t: "leave" });
     await warte(() => a.room?.startIn === undefined && a.room?.players.length === 1);
     expect(a.room!.phase).toBe("lobby");
+  });
+});
+
+describe("Lobby", () => {
+  it("startet erst, wenn alle bereit sind; allein, nach „Doch nicht“ und nach einem Neuzugang nicht", async () => {
+    const t = await setup();
+    const a = await bot(), b = await bot(), c = await bot();
+    a.create("Anna"); await warte(() => !!a.code);
+    a.send({ t: "ready", on: true });
+    await warte(() => a.room!.players[0].ready);
+    t.clock.now += 60_000;
+    await t.step(3);
+    expect([a.room!.phase, a.room!.startIn]).toEqual(["lobby", undefined]); // allein geht es nicht los
+    b.join(a.code, "Ben"); await warte(() => a.room!.players.length === 2);
+    b.send({ t: "ready", on: true });
+    await warte(() => a.room!.startIn !== undefined);
+    expect(a.room!.startIn).toBeLessThanOrEqual(BEREIT_START);
+    b.send({ t: "ready", on: false });
+    await warte(() => a.room!.startIn === undefined);
+    b.send({ t: "ready", on: true });
+    await warte(() => a.room!.startIn !== undefined);
+    c.join(a.code, "Cleo"); await warte(() => a.room!.players.length === 3);
+    expect(a.room!.startIn).toBeUndefined();
+    t.clock.now += 60_000;
+    await t.step(3);
+    expect(a.room!.phase).toBe("lobby"); // ein privater Raum wartet auf alle
+    c.send({ t: "ready", on: true });
+    await warte(() => a.room!.startIn !== undefined);
+    t.clock.now += BEREIT_START * 1000;
+    await warte(() => !!c.last("start"));
+    expect(a.room!.phase).toBe("spiel");
+  });
+
+  it("der Host schließt Plätze und macht den Raum öffentlich; dann wartet er nicht ewig auf den Letzten", async () => {
+    const t = await setup();
+    const a = await bot(), b = await bot(), c = await bot(), d = await bot();
+    a.create("Anna", { map: "M05", mode: "schwer" }); await warte(() => !!a.code);
+    a.send({ t: "plaetze", n: 1 }); await warte(() => a.room!.plaetze === 2);
+    a.send({ t: "offen", on: true }); await warte(() => !!a.room!.offen);
+    quick(b, "Ben", {}, "lang"); await warte(() => !!b.id);
+    expect(b.code).toBe(a.code);
+    c.join(a.code, "Cleo"); await warte(() => c.fails.length === 1);
+    expect(c.fails).toEqual(["voll"]);
+    a.send({ t: "plaetze", n: 4 }); await warte(() => a.room!.plaetze === 4);
+    a.send({ t: "offen", on: false }); await warte(() => !a.room!.offen);
+    quick(d, "Dino", {}, "egal"); await warte(() => !!d.id);
+    expect(d.code).not.toBe(a.code); // wieder privat
+    a.send({ t: "offen", on: true }); await warte(() => !!a.room!.offen);
+    expect(a.room!.startIn).toBeUndefined(); // noch ist keiner bereit
+    b.send({ t: "ready", on: true }); await warte(() => a.room!.startIn !== undefined);
+    expect(a.room!.startIn).toBe(OFFEN_START);
+    t.clock.now += OFFEN_START * 1000;
+    await warte(() => !!a.last("start") && !!b.last("start"));
+  });
+
+  it("zeigt Stufe, Medaillen und Held; ein Heldenwechsel gilt auch für die Partie", async () => {
+    const t = await setup();
+    const a = await bot(), b = await bot();
+    a.send({ t: "create", v: PROTOCOL_VERSION, name: "Anna", towers: ["T01", "H01"], karte: { bild: "H01", stufe: 84, medaillen: 3, siege: 9 }, settings: { map: "M01", mode: "leicht", beute: "verursacher" } });
+    await warte(() => !!a.code);
+    b.send({ t: "join", v: PROTOCOL_VERSION, code: a.code, name: "Ben", towers: ["T01"], karte: { bild: "../x", stufe: -4, medaillen: "viele" } as never });
+    await warte(() => a.room!.players.length === 2);
+    expect(b.room!.players.map((p) => p.karte)).toEqual([{ bild: "H01", stufe: 84, medaillen: 3, siege: 9 }, { bild: "H01", stufe: 1, medaillen: 0, siege: 0 }]);
+    a.send({ t: "ich", towers: ["T01", "H02"], karte: { bild: "H02", stufe: 84, medaillen: 3, siege: 9 } });
+    await warte(() => b.room!.players[0].karte.bild === "H02");
+    await losMitAllen([a, b], t);
+    expect(t.room(a.code).sim!.game.players[0].towers).toContain("H02");
   });
 });
 
@@ -206,21 +286,19 @@ describe("Koop-Tagesaufgabe", () => {
     const a = await bot(), b = await bot(), c = await bot();
     a.create("Anna", { map: "M20", mode: "schwer", art: "tag-2030-01-01" });
     await warte(() => !!a.room);
-    expect(a.room!.settings).toEqual({ map: heute.karte, mode: heute.stufe, beute: "verursacher", art: heute.id });
-    a.send({ t: "settings", settings: { map: "M20", art: "leicht" } }); a.send({ t: "begin" });
+    expect(a.room!.settings).toEqual({ map: heute.karte, mode: heute.stufe, beute: "verursacher", art: heute.id, teilung: "ganz" });
+    a.send({ t: "settings", settings: { map: "M20", art: "leicht", teilung: "waagerecht" } }); a.send({ t: "ready", on: true });
     await t.step(4);
-    expect([a.room!.phase, a.room!.settings.art]).toEqual(["lobby", heute.id]);
-    expect(a.last("notice")!.text).toMatch(/Mitspieler/);
+    expect(a.room).toMatchObject({ phase: "lobby", settings: { map: heute.karte, art: heute.id, teilung: "waagerecht" } });
     b.join(a.code, "Ben");
     await warte(() => a.room!.players.length === 2);
-    a.send({ t: "begin" });
-    await warte(() => !!b.last("start"));
+    await losMitAllen([a, b], t);
     expect(b.last("start")!.info).toMatchObject({ mapId: heute.karte, artId: heute.id });
     expect(t.room(a.code).sim!.game.mode.art).toBe(heute.id);
-    quick(c, "Cleo", { art: "tag-2026-12-25" });
+    quick(c, "Cleo", { art: "tag-2026-12-25" }, "tag");
     await warte(() => !!c.room);
     expect(c.room).toMatchObject({ offen: true, settings: { art: heute.id, map: heute.karte } });
-    const d = await bot(); quick(d, "Dino", {}, true);
+    const d = await bot(); quick(d, "Dino", {}, "egal");
     await warte(() => !!d.id);
     expect(d.code).not.toBe(c.code); // „Egal“ meint die Schwierigkeit, nicht die Tagesaufgabe
   });

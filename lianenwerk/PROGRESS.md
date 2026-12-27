@@ -475,3 +475,11 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Boss-Symbole passen ganz ins Bild, die Schwierigkeitswahl hat im Hochformat genug Platz.
 - Balance neu gemessen: 336 Partien, dazu Spielarten, freies Spiel und Tagesaufgabe (BALANCE_REPORT.md). Auf schweren Karten gewinnt der Bot öfter als mit der alten Rundenformel.
 - XP-Zuschlag für schwerere Modi: +10 % (Nur Primär, Nur Militär, Nur Zauberer, Rückwärts) bis +75 % (Schimpansen), Bosse als Elite +50 %. Gilt für Level-XP und Turm-XP und steht im Fenster vor dem Start, in der Koop-Lobby und in der Statistik.
+
+## Koop-Lobby, Baubereiche und Schnelles Spiel (gebaut am 2026-12-27, noch nicht veröffentlicht)
+
+- 2026-12-27: Lobby neu nach neun Bildern des Auftraggebers: Band für Standard oder Boss-Kampf, Karte mit Vorschau, Aufklapplisten, Code, Belohnungen und vier Plätze.
+- Feste Baubereiche: längs, quer, schräg oder Viertel, mit eigenen Dritteln und Vierteln. „Geteilte Karte“ bleibt wie bisher.
+- Alle drücken „Bereit!“, danach kurzer Countdown. Räume lassen sich öffentlich oder privat stellen, Plätze schließen.
+- Eigene Seite „Schnelles Spiel“ mit drei Sorten (egal, mittellang, lang).
+- Netzprotokoll 8.

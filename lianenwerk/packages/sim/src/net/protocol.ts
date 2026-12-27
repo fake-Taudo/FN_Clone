@@ -3,11 +3,15 @@
 // Der Server kennt nur den Spielernamen, die freigeschalteten Türme und die Befehle im Raum.
 import type { Command, CommandResult, PlayerInfo } from "../game";
 import type { MatchReport } from "../report";
-import type { Einladung, FreundBild, FreundStand } from "./freunde";
+import type { Teilung } from "../bereiche";
+import type { SchnellWahl } from "../spielarten";
+import type { Einladung, FreundBild, FreundKarte, FreundStand } from "./freunde";
 
-/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. */
-export const PROTOCOL_VERSION = 7;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. 8: Neue Lobby (Baubereiche, Plätze, öffentlich, Start wenn alle bereit sind). */
+export const PROTOCOL_VERSION = 8;
 export const MAX_PLAYERS = 4;
+/** Allein startet keine Koop-Partie; so viele Plätze bleiben auch immer offen. */
+export const MIN_PLAYERS = 2;
 /** 12.4: Befehle pro Sekunde und Spieler, danach wird verworfen. */
 export const CMD_PER_SECOND = 20;
 /** 12.4: Nach so vielen ungültigen Nachrichten wird die Verbindung getrennt. */
@@ -17,7 +21,9 @@ export const HOLD_SECONDS = 120;
 /** 3.2: Raum ohne verbundene Spieler wird nach 30 Minuten gelöscht. */
 export const ROOM_IDLE_SECONDS = 30 * 60;
 export const SNAPSHOT_HZ = 20;
-/** Offene Räume (Schnelles Spiel): So viele Sekunden nach dem zweiten Spieler geht es los; sind alle bereit oder der Raum voll, geht es schneller. */
+/** Sind alle bereit, geht es nach so vielen Sekunden los. */
+export const BEREIT_START = 3;
+/** Öffentliche Räume warten nicht ewig: So viele Sekunden nach dem zweiten Spieler (Schnelles Spiel) oder dem ersten „Bereit!“ geht es los, ist der Raum voll, schneller. */
 export const OFFEN_START = 25, OFFEN_KURZ = 5;
 /** Ab dieser Latenz zeigt das HUD ein Warnsymbol (12.4). */
 export const PING_WARN_MS = 250;
@@ -43,12 +49,12 @@ export function isRoomCode(s: string): boolean {
 
 export type PlayerShape = "kreis" | "quadrat" | "dreieck" | "stern";
 
-/** 12.1: vier Farben plus Formen, bewusst anders als die Pfadfarben Türkis, Orange und Violett. */
+/** Vier Farben plus Formen; in der Lobby und auf der Karte steht dazu P1 bis P4. */
 export const PLAYER_LOOKS: { farbe: string; form: PlayerShape; name: string }[] = [
-  { farbe: "#3D7BFF", form: "kreis", name: "Blau" },
-  { farbe: "#A8E05F", form: "quadrat", name: "Limette" },
-  { farbe: "#FFFFFF", form: "dreieck", name: "Weiß" },
-  { farbe: "#FF6FB5", form: "stern", name: "Pink" },
+  { farbe: "#F2452B", form: "kreis", name: "Rot" },
+  { farbe: "#2B84F5", form: "quadrat", name: "Blau" },
+  { farbe: "#FFC91F", form: "dreieck", name: "Gelb" },
+  { farbe: "#27B824", form: "stern", name: "Grün" },
 ];
 
 /** 12.3: Schnell-Chat statt freiem Text (Schutz für Kinder, keine Moderation nötig). */
@@ -91,8 +97,11 @@ export const MARK_SECONDS = 3;
 
 export type Beute = "verursacher" | "geteilt";
 
-/** `art` = Spielart (fehlt = Standard der Schwierigkeit). */
-export interface RoomSettings { map: string; mode: string; beute: Beute; art?: string }
+/** `art` = Spielart (fehlt = Standard der Schwierigkeit), `teilung` = wer wo bauen darf (fehlt = alle überall). */
+export interface RoomSettings { map: string; mode: string; beute: Beute; art?: string; teilung?: Teilung }
+
+/** Was die anderen in der Lobby von einem Spieler sehen. */
+export type SpielerKarte = Omit<FreundKarte, "name">;
 
 export type PlayerStatus = "da" | "getrennt" | "weg";
 
@@ -108,6 +117,7 @@ export interface LobbyPlayer {
   status: PlayerStatus;
   /** Sekunden bis die Türme herrenlos werden (nur bei „getrennt“). */
   hold?: number;
+  karte: SpielerKarte;
 }
 
 export interface RoomView {
@@ -117,14 +127,16 @@ export interface RoomView {
   settings: RoomSettings;
   paused: boolean;
   speed: number;
-  /** Raum aus „Schnelles Spiel“ oder „Mitspieler suchen“: Andere können ohne Code dazukommen, Karte und Modus stehen fest. */
+  /** Offene Plätze (2–4); der Host kann freie schließen. */
+  plaetze: number;
+  /** Öffentlicher Raum: Andere können über „Schnelles Spiel“ ohne Code dazukommen. */
   offen?: boolean;
-  /** Offener Raum: Sekunden bis zum Start. */
+  /** Sekunden bis zum Start (alle bereit, oder ein öffentlicher Raum hat lange genug gewartet). */
   startIn?: number;
 }
 
 /** Was der Client zum Start braucht (ohne Freischaltlisten der Mitspieler). */
-export interface StartInfo { mapId: string; modeId: string; artId?: string; runSeed: number; beute: Beute; players: PlayerInfo[] }
+export interface StartInfo { mapId: string; modeId: string; artId?: string; runSeed: number; beute: Beute; teilung?: Teilung; players: PlayerInfo[] }
 
 export type FailReason = "code" | "voll" | "laeuft" | "version" | "limit" | "raum" | "token" | "format";
 
@@ -138,16 +150,20 @@ export type FreundMsg =
 
 export type ClientMsg =
   | FreundMsg
-  | { t: "create"; v: number; name: string; towers: string[]; settings: RoomSettings }
-  | { t: "join"; v: number; code: string; name: string; towers: string[] }
-  /** Offenen Raum suchen, sonst einen eröffnen. `egal`: jede Schwierigkeit ist recht. */
-  | { t: "quick"; v: number; name: string; towers: string[]; settings: RoomSettings; egal?: boolean }
+  | { t: "create"; v: number; name: string; towers: string[]; karte?: SpielerKarte; settings: RoomSettings }
+  | { t: "join"; v: number; code: string; name: string; towers: string[]; karte?: SpielerKarte }
+  /** Öffentlichen Raum suchen, der zum Wunsch passt, sonst einen mit diesen Einstellungen eröffnen. */
+  | { t: "quick"; v: number; name: string; towers: string[]; karte?: SpielerKarte; settings: RoomSettings; wunsch: SchnellWahl | "tag" }
+  /** In der Lobby: Held gewechselt (dazu gehört die Liste der eigenen Türme). */
+  | { t: "ich"; towers: string[]; karte: SpielerKarte }
   | { t: "rejoin"; v: number; code: string; token: string }
   | { t: "cmd"; s: number; cmd: Command }
   | { t: "settings"; settings: Partial<RoomSettings> }
   | { t: "kick"; id: string }
   | { t: "ready"; on: boolean }
-  | { t: "begin" }
+  /** Host: Zahl der offenen Plätze, Raum öffentlich oder nur mit Code. */
+  | { t: "plaetze"; n: number }
+  | { t: "offen"; on: boolean }
   | { t: "again" }
   /** Host gibt die Partie für alle auf (zählt als Niederlage). */
   | { t: "giveup" }

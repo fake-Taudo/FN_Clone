@@ -85,12 +85,14 @@ describe("Pause", () => {
 });
 
 describe("Koop", () => {
-  it("Lobby: „Los geht’s“ gibt es nur für den Host, Einstellungen sind für Gäste nur lesbar", () => {
-    const src = lies("screens/coop.ts");
-    const aktionen = src.slice(src.indexOf("private renderActions"), src.indexOf("private async copyCode"));
-    expect(aktionen.indexOf("if (this.host) {\n      const start")).toBeGreaterThan(0);
-    expect(aktionen.slice(aktionen.lastIndexOf("} else {"))).not.toContain("lb-start");
-    expect(TEXTS.ui.koop.losgehts).toBe("Los geht’s");
+  it("Lobby: Alle drücken „Bereit!“, Einstellungen sind für Gäste nur lesbar", () => {
+    const src = lies("screens/lobby.ts");
+    expect(src).toContain('frei = this.host && r.phase === "lobby"');
+    // Aufklapplisten bekommen ihre Aktion nur vom Host, sonst sind sie eine Anzeige
+    expect(src).toContain("waehlt: frei ? waehlt : undefined");
+    expect(src).toContain('this.host ? (r.offen ? this.gross("lb-privat"');
+    expect(src).not.toMatch(/t: "begin"|lb-start/);
+    expect(TEXTS.ui.lobby.bereit).toBe("Bereit!");
     expect(TEXTS.ui.koop.senden).toBe("Bananen schicken");
   });
 });

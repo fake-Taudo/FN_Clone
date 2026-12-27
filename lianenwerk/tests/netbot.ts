@@ -2,7 +2,7 @@
 import WebSocket from "ws";
 import type { Command, CommandResult } from "@sim/game";
 import type { MatchReport } from "@sim/report";
-import { PROTOCOL_VERSION, type ClientMsg, type RoomSettings, type RoomView, type ServerMsg } from "@sim/net/protocol";
+import { BEREIT_START, PROTOCOL_VERSION, type ClientMsg, type RoomSettings, type RoomView, type ServerMsg } from "@sim/net/protocol";
 import { MSG_KEY, SnapDecoder } from "@sim/net/snapcodec";
 import { startServer, type RunningServer } from "../packages/server/src/server";
 import type { LobbyConfig } from "../packages/server/src/lobby";
@@ -21,6 +21,15 @@ export async function testServer(maxRooms = 200, lobby: Partial<LobbyConfig> = {
     async step(n = 1) { for (let i = 0; i < n; i++) { clock.now += 50; srv.lobby.tick(); await flush(); } },
     room(code: string) { return srv.lobby.rooms.get(code)!; },
   };
+}
+
+/** Alle melden „Bereit!“; nach kurzer Zeit startet die Partie. */
+export async function losMitAllen(all: Bot[], t: { clock: { now: number }; step(): Promise<void>; room(code: string): { phase: string; members: { ready: boolean; conn: unknown }[] } }): Promise<void> {
+  const r = t.room(all[0].code);
+  for (const b of all) b.send({ t: "ready", on: true });
+  await until(() => r.phase !== "lobby" || r.members.every((m) => m.ready || !m.conn), () => t.step());
+  if (r.phase === "lobby") t.clock.now += BEREIT_START * 1000;
+  await until(() => all.every((b) => b.dec.ready && !!b.last("start")), () => t.step());
 }
 
 export class Bot {

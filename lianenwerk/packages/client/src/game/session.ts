@@ -22,7 +22,7 @@ import { SandkastenLeiste } from "../ui/sandkasten";
 import { PingMenu } from "../ui/pingMenu";
 import { MARK_SECONDS, type MarkKind, type RoomView, type ServerMsg, type StartInfo } from "@sim/net/protocol";
 import { gegnerGroesse } from "../render/enemyArt";
-import { Renderer, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
+import { Renderer, fremderBereich, type BereichSicht, type Ghost, type MapMark, type OwnerLook, type SceneState, type Wish } from "../render/renderer";
 import { balloonChipUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { hatFigur } from "../kunst/figuren";
 import { EnemyTip } from "../ui/enemyTip";
@@ -37,6 +37,7 @@ import { TowerPanel } from "../ui/towerPanel";
 import { Overlays } from "../ui/overlays";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { haptik } from "../ui/haptik";
+import { teilungFuer } from "@sim/bereiche";
 import { LayoutWaechter, kameraHub, kartenKern, teileAuf, type Aufteilung, type Kern } from "../ui/layout";
 import { BaumScreen } from "../screens/baum";
 import { Blase, blasenText } from "../ui/komponenten";
@@ -125,6 +126,8 @@ export class GameSession implements SceneState {
   aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean; leer?: boolean } | null = null;
   // Koop (12)
   owners: Map<string, OwnerLook> | null = null;
+  /** Koop mit geteilter Karte: wem welcher Teil gehört (null = alle dürfen überall bauen). */
+  bereiche: BereichSicht | null = null;
   marks: MapMark[] = [];
   wishes: (Wish & { until?: number })[] = [];
   /** Zielpunkt-Wahl: Fähigkeit mit Zielpunkt oder manueller Zielpunkt (Mörser). */
@@ -1066,6 +1069,10 @@ export class GameSession implements SceneState {
 
   private setupCoop(cc: CoopClient): void {
     this.owners = new Map();
+    const info = cc.startInfo, n = info?.players.length ?? 0, teilung = teilungFuer(info?.teilung, n);
+    if (info && teilung !== "ganz") {
+      this.bereiche = { teilung, n, ich: info.players.findIndex((p) => p.id === this.me), teile: info.players.map((p) => ({ id: p.id, nr: p.id.toUpperCase(), name: p.name, farbe: p.farbe ?? "#FFFFFF", frei: false })), bis: Infinity };
+    }
     if (cc.room) this.onRoom(cc.room);
     this.panel.coop = { me: this.me, host: cc.isHost, look: (id) => this.owners?.get(id) };
     if (this.coopBar) this.coopBar.reduceMotion = this.ov.reduceMotion;
@@ -1076,6 +1083,7 @@ export class GameSession implements SceneState {
 
   private onRoom(room: RoomView): void {
     for (const p of room.players) { const L = lookOf(p.slot); this.owners!.set(p.id, { farbe: L.farbe, form: L.form, name: p.name }); }
+    if (this.bereiche) for (const t of this.bereiche.teile) t.frei = (room.players.find((p) => p.id === t.id)?.status ?? "weg") === "weg";
     const host = room.players.find((p) => p.id === this.me)?.host ?? false;
     if (this.panel.coop && this.panel.coop.host !== host) {
       this.panel.coop = { ...this.panel.coop, host };
@@ -1140,7 +1148,9 @@ export class GameSession implements SceneState {
     this.speed = this.link.speed;
     this.paused = this.link.paused;
     if (this.pausedEl) this.pausedEl.hidden = !this.paused || this.ended;
-    const t = performance.now() / 1000;
+    const t = performance.now() / 1000, B = this.bereiche;
+    // Geteilte Karte: Sobald die Kartenregeln weg sind, steht ein paar Sekunden lang da, wem was gehört
+    if (B && B.bis === Infinity && !this.ov.modalOpen && !this.ov.introOpen) { B.bis = t + 7; this.ov.toast(TEXTS.ui.koop.bereichStart, 3500); }
     if (this.marks.length && t - this.marks[0].t0 > MARK_SECONDS) this.marks = this.marks.filter((m) => t - m.t0 <= MARK_SECONDS);
     if (this.wishes.length) {
       this.wishes = this.wishes.filter((w) => {
@@ -1623,6 +1633,7 @@ export class GameSession implements SceneState {
     for (const w of this.wishes) if (!w.until) blockers.push({ x: w.x, y: w.y, r: FOOTPRINT[w.def.fussabdruck] });
     let reason: PlaceReason | null = this.map.checkPlacement(p.def, x, y, blockers, new Set(this.snap?.hud.removed || []));
     if (this.bar.isFull(p.def)) reason = "max";
+    if (this.bereiche && fremderBereich(this.bereiche, x, y) >= 0) reason = "bereich";
     const F = this.renderer.sichtfeld;
     if (!reason && (x < F.x0 + 0.3 || x > F.x1 - 0.3 || y < F.y0 + 0.3 || y > F.y1 - 0.3)) reason = "rand";
     if (!reason && this.kerne < this.preis(p.def, x, y)) reason = "kerne";
@@ -1788,7 +1799,7 @@ export class GameSession implements SceneState {
       if (!g.ok) {
         audio.play("ui_fehler");
         if (g.reason === GHOST_TEXT.kerne) this.hud.denied();
-        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: this.preis(p.def, g.x, g.y) - this.kerne }) : g.reason === GHOST_TEXT.max ? TEXTS.platzieren.lang.max : g.reason);
+        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: this.preis(p.def, g.x, g.y) - this.kerne }) : g.reason === GHOST_TEXT.max ? TEXTS.platzieren.lang.max : g.reason === GHOST_TEXT.bereich ? TEXTS.platzieren.lang.bereich : g.reason);
         if (p.state === "drag") this.cancelPlace(); else if (p.touch) this.ghost = null;
         return;
       }

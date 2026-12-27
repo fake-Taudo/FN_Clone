@@ -3,6 +3,10 @@
  "affengeld": {"wiederholung": 0.2, "bronze": [75, 150, 225, 300], "silber": [125, 250, 375, 500], "gold": [200, 400, 600, 800], "schaedel": [300, 600, 900, 1200], "rot": [300, 600, 900, 1200]},
  "freispiel": {"affengeldAlle": 10, "affengeld": [10, 15, 20, 25]},
  "bosse": {"runden": [1, 140], "xpBonusElite": 0.5, "text": "{boss} kommt in den Runden 40, 60, 80, 100 und 120, jedes Mal stärker. Für jede Stufe hast du 20 Runden Zeit.", "affengeld": {"normal": [50, 75, 100, 150, 250], "elite": [100, 150, 250, 400, 750]}},
+ "schnell": {
+  "mittel": {"karten": ["anfaenger", "mittel", "fortgeschritten"], "stufen": ["leicht", "mittel", "schwer"], "arten": ["leicht", "mittel", "schwer", "primaer", "militaer", "rueckwaerts", "zauber", "doppelhp"]},
+  "lang": {"karten": ["mittel", "fortgeschritten"], "stufen": ["schwer"], "arten": ["schwer", "zauber", "doppelhp", "alternativ", "unplatzbar", "schimpansen"]}
+ },
  "tagesaufgabe": {
   "affengeld": [150, 200, 250, 300],
   "karten": ["M01", "M09", "M05", "M12", "M03", "M08", "M06", "M14", "M02", "M10", "M07", "M16", "M04", "M11", "M15", "M13"],

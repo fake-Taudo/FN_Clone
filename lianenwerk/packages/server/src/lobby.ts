@@ -1,7 +1,7 @@
 // Verwaltet alle Räume und Verbindungen: Einladungscodes, Beitreten, Wiederverbinden, Grenzen (12.1, 12.4).
 import { randomInt } from "node:crypto";
 import type { Content } from "@sim/content";
-import { koopArt, spielart, tagesId } from "@sim/spielarten";
+import { koopArt, passtSchnell, spielart, tagesId, type SchnellWahl } from "@sim/spielarten";
 import { cleanName } from "@sim/net/names";
 import {
   CODE_CHARS, CODE_LENGTH, FAIL_TEXT, INVALID_LIMIT, PROTOCOL_VERSION, isRoomCode, normalizeCode,
@@ -9,7 +9,7 @@ import {
 } from "@sim/net/protocol";
 import { Freunde } from "./freunde";
 import { Room, type Conn, type Member } from "./room";
-import { validMessage } from "./validate";
+import { spielerKarte, validMessage } from "./validate";
 
 export interface LobbyConfig {
   /** 12.4: höchstens so viele Räume gleichzeitig. */
@@ -48,15 +48,15 @@ export class Lobby {
 
   /** Einstellungen eines neuen Raums. Die Tagesaufgabe legt der Server selbst fest (sein Datum zählt), alles andere wird geprüft. */
   private einstellungen(s: RoomSettings): RoomSettings | null {
-    if (s.art?.startsWith("tag-")) { const a = spielart(tagesId(this.cfg.datum()))!; return { map: a.karte!, mode: a.stufe, beute: s.beute, art: a.id }; }
+    if (s.art?.startsWith("tag-")) { const a = spielart(tagesId(this.cfg.datum()))!; return { map: a.karte!, mode: a.stufe, beute: s.beute, art: a.id, teilung: s.teilung ?? "ganz" }; }
     if (!this.c.map.has(s.map) || !this.c.mode.has(s.mode)) return null;
-    return { map: s.map, mode: s.mode, beute: s.beute, art: koopArt(s.mode, s.art) };
+    return { map: s.map, mode: s.mode, beute: s.beute, art: koopArt(s.mode, s.art), teilung: s.teilung ?? "ganz" };
   }
 
-  /** Schnelles Spiel: der offene Raum mit den meisten Wartenden, der passt. */
-  private offener(s: RoomSettings, egal: boolean): Room | undefined {
-    const tag = !!spielart(s.art ?? "")?.tag;
-    return [...this.rooms.values()].filter((r) => r.offen && r.frei && r.connected.length > 0 && (tag || r.tag ? r.settings.art === s.art : egal || r.settings.mode === s.mode))
+  /** Schnelles Spiel: der öffentliche Raum mit den meisten Wartenden, der zum Wunsch passt. */
+  private offener(s: RoomSettings, wunsch: SchnellWahl | "tag"): Room | undefined {
+    const passt = (r: Room) => (wunsch === "tag" || r.tag ? wunsch === "tag" && r.settings.art === s.art : passtSchnell(wunsch, this.c.map.get(r.settings.map)!.schwierigkeit, r.settings.art ?? r.settings.mode));
+    return [...this.rooms.values()].filter((r) => r.offen && r.frei && r.connected.length > 0 && passt(r))
       .sort((a, b) => b.connected.length - a.connected.length)[0];
   }
 
@@ -74,9 +74,9 @@ export class Lobby {
       if (msg.t === "create" || msg.t === "quick") {
         const s = this.einstellungen(msg.settings), quick = msg.t === "quick";
         if (!s) { fail("format"); return; }
-        const da = quick ? this.offener(s, !!msg.egal) : undefined;
+        const da = quick ? this.offener(s, msg.wunsch) : undefined;
         if (da) {
-          const m = da.add(conn, cleanName(msg.name), msg.towers, now);
+          const m = da.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
           if (typeof m === "string") { fail(m); return; }
           room = da; member = m;
           return;
@@ -85,7 +85,7 @@ export class Lobby {
         const code = this.newCode();
         const r = new Room(code, this.c, s, now, this.cfg.seed, quick);
         this.rooms.set(code, r);
-        const m = r.add(conn, cleanName(msg.name), msg.towers, now);
+        const m = r.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
         if (typeof m === "string") { fail(m); return; }
         room = r; member = m;
         return;
@@ -94,7 +94,7 @@ export class Lobby {
       const r = isRoomCode(code) ? this.rooms.get(code) : undefined;
       if (!r || r.closed) { fail("code"); return; }
       if (msg.t === "join") {
-        const m = r.add(conn, cleanName(msg.name), msg.towers, now);
+        const m = r.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
         if (typeof m === "string") { fail(m); return; }
         room = r; member = m;
         return;

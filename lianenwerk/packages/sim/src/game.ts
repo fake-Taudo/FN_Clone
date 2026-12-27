@@ -8,6 +8,7 @@ import { deal, hit, strike, type HitSrc } from "./combat";
 import type { Content, UnitDef } from "./content";
 import { clearTickFlags, NACHWACHSEN, placeOnPath, spawnChildren, speedOf, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, ZK, type Pickup, type TargetMode } from "./entities";
+import { bereichVon, teilungFuer, type Teilung } from "./bereiche";
 import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
 import { hinterlasse, rettung, verlust } from "./waffen";
 import { OPFER_GRUPPEN, haufenRundenende, setzeWerte, stepForm, turmWerte, verschluckt } from "./besonderes";
@@ -53,6 +54,8 @@ export interface PlayerState extends PlayerInfo {
   ausgegeben: number;
   /** XP des verkauften Helden: Wird er neu gesetzt, macht er auf seiner Stufe weiter. */
   heldXp?: number;
+  /** Hat die Partie verlassen: Sein Bereich gehört jetzt allen. */
+  weg?: boolean;
   /** Kredit: Die Hälfte jeder Einnahme geht weg, bis er zurückgezahlt ist. */
   schulden?: number;
   /** Affengroßstadt: So viele Wurfpfeilaffen sind frei. */
@@ -218,6 +221,8 @@ export interface GameOptions {
   players: PlayerInfo[];
   /** Koop: Kerne an den Verursacher (Standard) oder gleichmäßig geteilt (5.4). */
   beute?: "verursacher" | "geteilt";
+  /** Koop: Jeder baut nur in seinem Teil der Karte (Reihenfolge wie in `players`). */
+  teilung?: Teilung;
   /** Extra-Bananen zum Start (Tagesgeschenk, nur Solo). */
   startBonus?: number;
   /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
@@ -257,6 +262,7 @@ export class Game {
   readonly runSeed: number;
   readonly players: PlayerState[];
   readonly beute: "verursacher" | "geteilt";
+  readonly teilung: Teilung;
   lives: number;
   readonly baseLives: number;
   round = 1;
@@ -319,6 +325,7 @@ export class Game {
     this.runSeed = o.runSeed >>> 0;
     this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length, o.startBonus ?? 0), verdient: 0, ausgegeben: 0, aktiv: true }));
     this.beute = o.beute || "verursacher";
+    this.teilung = teilungFuer(o.teilung, o.players.length);
     this.debug = !!o.debug;
     this.tutorial = !!o.tutorial;
     this.lives = this.baseLives = sand ? ENDLOS : this.mode.leben;
@@ -365,6 +372,12 @@ export class Game {
 
   obstaclePrice(base: number): number { return round5(base * this.mode.kostenFaktor); }
 
+  /** Geteilte Karte: Darf dieser Spieler hier bauen? */
+  bereichFrei(p: PlayerState, x: number, y: number): boolean {
+    const i = bereichVon(this.teilung, this.players.length, x, y), wem = this.players[i];
+    return !wem || wem === p || !!wem.weg;
+  }
+
   placementReason(towerId: string, x: number, y: number, player?: string): PlaceReason | null {
     const def = this.c.tower.get(towerId);
     if (!def) return "rand";
@@ -374,6 +387,7 @@ export class Game {
       if (def.maxProSpieler && anzahlVon(this, def.id, player) >= def.maxProSpieler) return "max";
       if (def.held && heldVon(this, player)) return "held";
       const p = this.player(player);
+      if (p && !this.bereichFrei(p, x, y)) return "bereich";
       if (!p || p.kerne < this.priceAt(def, x, y, player)) return "kerne";
     }
     return null;
@@ -398,7 +412,7 @@ export class Game {
         if (def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
         const x = snap(cmd.x), y = snap(cmd.y);
-        const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed);
+        const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
         if (reason) return fail(reason, TEXTS.platzieren.lang[reason]);
         const price = this.priceAt(def, x, y, p.id);
         if (!price && p.gutscheine) p.gutscheine--;
@@ -504,7 +518,7 @@ export class Game {
         if (f.wirkung.typ === "wechsel") {
           const x = snap(cmd.x!), y = snap(cmd.y!);
           if (Math.hypot(x - t.x, y - t.y) > Number(f.wirkung.radius ?? 6) + 0.3) return fail("ort", fehler("zuWeit"));
-          const grund = this.map.checkPlacement(t.def, x, y, this.towers.filter((o) => o !== t), this.removed);
+          const grund = this.map.checkPlacement(t.def, x, y, this.towers.filter((o) => o !== t), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
           if (grund) return fail(grund, TEXTS.platzieren.lang[grund]);
           activate(this, t, x, y, nr);
         } else activate(this, t, cmd.x, cmd.y, nr);
@@ -682,6 +696,8 @@ export class Game {
     let n = 0;
     for (const t of this.towers) if (t.owner === id) { t.owner = ""; t.shared = false; n++; }
     this.setActive(id, false);
+    const p = this.player(id);
+    if (p) p.weg = true;
     if (n) { this.towersChanged(); this.events.push({ k: "herrenlos", owner: id, n }); }
     return n;
   }

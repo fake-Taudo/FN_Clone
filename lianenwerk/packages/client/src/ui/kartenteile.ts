@@ -63,11 +63,13 @@ export const quadrat = (art: Taste, wort: string, cls: string, on: () => void, h
   return b;
 };
 
+/** Runder Knopf „Held wechseln“ mit dem Gesicht des gewählten Helden. */
+export const heldTaste = (zuHeld: () => void): HTMLButtonElement => button("kw-rund kw-held", `<span class="kw-bild">${img(bildAdresse("heldknopf:" + profile.held, () => heldKnopf(profile.held)))}</span><b>${T.held}</b>`, zuHeld);
+
 /** Unten links: das Holzbrett „Einstellungen“ und der runde Knopf „Held wechseln“. */
 export function linksUnten(ziel: () => HTMLElement, zuHeld: () => void): HTMLElement {
   const brett = button("kw-brett", icon("zahnradgrau") + `<b>${T.einstellungen}</b>`, () => { const el = settingsView(() => { el.remove(); brett.focus(); }); ziel().append(el); });
-  const held = button("kw-rund kw-held", `<span class="kw-bild">${img(bildAdresse("heldknopf:" + profile.held, () => heldKnopf(profile.held)))}</span><b>${T.held}</b>`, zuHeld);
-  return h("div", { class: "kw-links" }, brett, held);
+  return h("div", { class: "kw-links" }, brett, heldTaste(zuHeld));
 }
 
 /** „+30 % XP“ für Spielarten mit schwereren Regeln, sonst leer. */

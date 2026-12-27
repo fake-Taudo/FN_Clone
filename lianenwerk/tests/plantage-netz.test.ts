@@ -11,7 +11,7 @@ import type { PathId } from "@sim/types";
 import { validCommand } from "../packages/server/src/validate";
 import { arena, fixtureContent, run } from "./fixtures";
 import { content as echt } from "./helpers";
-import { Bot, testServer } from "./netbot";
+import { Bot, losMitAllen, testServer } from "./netbot";
 import { baue, beenden, kampf } from "./plantageHelfer";
 
 // Regeln mit den Startwerten des Auftrags (wie die übrigen Mechanik-Tests), unabhängig vom Balancing
@@ -124,8 +124,7 @@ describe("Plantage: Koop über echte Verbindungen (8.4)", () => {
     await warte(() => !!a.code);
     b.join(a.code, "Ben");
     await warte(() => !!b.id && a.room?.players.length === 2);
-    a.send({ t: "begin" });
-    await warte(() => a.dec.ready && b.dec.ready);
+    await losMitAllen([a, b], ts);
     const g = ts.room(a.code).sim!.game;
     for (const p of g.players) p.kerne = 5000;
     const def = content.tower.get("T28")!;

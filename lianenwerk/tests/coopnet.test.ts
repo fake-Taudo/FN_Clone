@@ -11,11 +11,12 @@ import { build } from "esbuild";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Game } from "@sim/game";
 import { MINE_MODES, TARGET_MODES } from "@sim/entities";
+import { BEREIT_START } from "@sim/net/protocol";
 import { writeKeyframe } from "@sim/net/snapcodec";
 import type { PathId } from "@sim/types";
 import { pickSpots } from "../tools/balance/placement";
 import type { LastAntwort, LastAuftrag } from "./lastbots";
-import { Bot, testServer, until } from "./netbot";
+import { Bot, losMitAllen, testServer, until } from "./netbot";
 import { content } from "./helpers";
 
 type TS = Awaited<ReturnType<typeof testServer>>;
@@ -62,8 +63,7 @@ async function openRoom(t: TS, n: number, mode = "leicht"): Promise<Bot[]> {
     all.push(g);
   }
   await settle(() => all.every((b) => !!b.id) && all.every((b) => b.room?.players.length === n));
-  host.send({ t: "begin" });
-  await settle(() => all.every((b) => b.dec.ready && !!b.last("start")));
+  await losMitAllen(all, t);
   return all;
 }
 
@@ -314,6 +314,10 @@ async function lastLauf(): Promise<{ gesamt: number[]; rechnen: number[] }> {
     const { codes } = await last.warte("offen");
     expect(t.srv.lobby.rooms.size).toBe(50);
     expect(t.srv.lobby.stats().players).toBe(200);
+    // Alle sind bereit: Im selben Schritt starten alle 50 Partien
+    t.clock.now += BEREIT_START * 1000;
+    t.srv.lobby.tick();
+    expect(codes.every((code) => t.room(code).phase === "spiel")).toBe(true);
     // Schritte im festen Abstand, damit die Bots mitkommen (im Betrieb liegen 50 ms dazwischen)
     const schritt = async () => {
       t.clock.now += 50;

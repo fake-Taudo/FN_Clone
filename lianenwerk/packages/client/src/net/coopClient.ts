@@ -6,8 +6,9 @@ import type { Command, CommandResult } from "@sim/game";
 import type { MatchReport } from "@sim/report";
 import {
   FAIL_TEXT, HOLD_SECONDS, PROTOCOL_VERSION,
-  type ClientMsg, type FailReason, type RoomSettings, type RoomView, type ServerMsg, type StartInfo,
+  type ClientMsg, type FailReason, type RoomSettings, type RoomView, type ServerMsg, type SpielerKarte, type StartInfo,
 } from "@sim/net/protocol";
+import type { SchnellWahl } from "@sim/spielarten";
 import { SnapDecoder } from "@sim/net/snapcodec";
 import { healthUrl } from "../appInfo";
 
@@ -26,6 +27,9 @@ export const RETRY_SECONDS = [1, 2, 4, 8];
 const WAKE_LIMIT_MS = 90_000;
 /** Antwortet der Server so lange nicht auf einen Befehl, gilt er als verloren. */
 const COMMAND_TIMEOUT_MS = 8000;
+
+/** Womit ein Spieler in einen Raum kommt. */
+export interface Ausweis { name: string; towers: string[]; karte: SpielerKarte }
 
 type Hello = Extract<ClientMsg, { t: "create" | "join" | "quick" }>;
 type Pending = { msg: ClientMsg; res: (r: CommandResult) => void; at: number };
@@ -81,17 +85,17 @@ export class CoopClient {
 
   // ---------------- Raum ----------------
 
-  create(name: string, towers: string[], settings: RoomSettings): void {
-    this.enter({ t: "create", v: PROTOCOL_VERSION, name, towers, settings });
+  create(wer: Ausweis, settings: RoomSettings): void {
+    this.enter({ t: "create", v: PROTOCOL_VERSION, ...wer, settings });
   }
 
-  /** Schnelles Spiel: in einen offenen Raum oder, wenn keiner wartet, einen neuen aufmachen. */
-  quick(name: string, towers: string[], settings: RoomSettings, egal = false): void {
-    this.enter({ t: "quick", v: PROTOCOL_VERSION, name, towers, settings, egal });
+  /** Schnelles Spiel: in einen passenden öffentlichen Raum oder, wenn keiner wartet, einen neuen aufmachen. */
+  quick(wer: Ausweis, settings: RoomSettings, wunsch: SchnellWahl | "tag"): void {
+    this.enter({ t: "quick", v: PROTOCOL_VERSION, ...wer, settings, wunsch });
   }
 
-  join(code: string, name: string, towers: string[]): void {
-    this.enter({ t: "join", v: PROTOCOL_VERSION, code, name, towers });
+  join(code: string, wer: Ausweis): void {
+    this.enter({ t: "join", v: PROTOCOL_VERSION, code, ...wer });
   }
 
   private enter(hello: Hello): void {

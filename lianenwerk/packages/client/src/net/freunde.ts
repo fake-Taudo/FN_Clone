@@ -30,7 +30,7 @@ export class FreundeDienst {
   private raum: string | null = null;
   private hoerer = new Set<(e: FreundEreignis) => void>();
 
-  constructor(store: Store, private karte: () => FreundKarte) {
+  constructor(store: Store, readonly karte: () => FreundKarte) {
     this.liste = new FreundeListe(store);
     document.addEventListener("visibilitychange", () => {
       clearTimeout(this.wegT);

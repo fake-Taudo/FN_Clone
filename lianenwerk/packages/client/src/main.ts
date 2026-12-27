@@ -16,6 +16,7 @@ import "./styles/fenster.css";
 import "./styles/buch.css";
 import "./styles/koop.css";
 import "./styles/sozial.css";
+import "./styles/lobby.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
@@ -164,6 +165,7 @@ function openCoop(o: { code?: string; laden?: string } = {}): void {
     home: () => { if (hub === h) hub = null; showMenu(); },
     setSession: (s) => { session = s; },
     lastMap: () => lastMap,
+    held: (zurueck) => showHelden(zurueck),
     freunde: () => showFreunde(freunde.liste.value.eingang.length ? "anfragen" : "freunde"),
   });
   hub = h;

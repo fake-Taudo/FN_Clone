@@ -7,6 +7,7 @@ import {
 } from "@sim/net/freunde";
 import type { FreundMsg, ServerMsg } from "@sim/net/protocol";
 import type { Conn } from "./room";
+import { spielerKarte } from "./validate";
 
 /** Nachrichten je Sekunde und Gerät; die Stände sind klein, kommen aber nur bei Änderungen. */
 const JE_SEKUNDE = 4, VORRAT = 12;
@@ -33,7 +34,6 @@ interface Da {
 export type RaumInfo = (code: string) => { karte: string; art: string } | null;
 
 const menge = (l: unknown, max: number, ohne: string): Set<string> => new Set((Array.isArray(l) ? l : []).filter((x): x is string => istFreundCode(x) && x !== ohne).slice(0, max));
-const zahl = (x: unknown, max: number): number => (typeof x === "number" && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 
 export class Freunde {
   private da = new Map<string, Da>();
@@ -77,7 +77,7 @@ export class Freunde {
     if (vorher && vorher !== d) { this.weg(vorher, true); vorher.conn.close(4000, "Neues Fenster"); }
     const betroffen = d.freunde ? this.umfeld(d) : new Set<Da>();
     this.vergessen(d);
-    d.karte = { name: cleanName(k?.name), bild: /^H\d\d$/.test(String(k?.bild)) ? k.bild : "H01", stufe: Math.max(1, zahl(k?.stufe, 999)), medaillen: zahl(k?.medaillen, 9999), siege: zahl(k?.siege, 1e6) };
+    d.karte = { name: cleanName(k?.name), ...spielerKarte(k) };
     d.ort = s.ort === "spiel" || s.ort === "koop" ? s.ort : "menue";
     d.raum = typeof s.raum === "string" ? s.raum : null;
     d.sichtbar = s.sichtbar !== false;

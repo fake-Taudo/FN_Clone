@@ -2,7 +2,7 @@
 // Gleiche Regeln wie die übrigen Zeichnungen (stil.ts), aber mit weichen Verläufen, weil sie groß zu sehen sind.
 import { KONTUR, bild, dunkler, funkel, glanz, glied, heller, kennung, kreis, mische, platte, teil, zahnkranz } from "./stil";
 import { affenKopf } from "./affen";
-import { faust, handOffen } from "./figuren/bau";
+import { faust, handOffen, kopf, stirnband, type KopfOpt } from "./figuren/bau";
 import { bananenform, blattform, g, linie, strich, zacken } from "./symboleUpgrades";
 
 const TUERKIS = "#12C4EC", GOLDTON = "#FFC21A";
@@ -21,6 +21,21 @@ function schein(x: number, y: number, r: number, farbe: string, o = 0.9): string
   const id = kennung();
   return `<radialGradient id="${id}"><stop offset="0" stop-color="${farbe}" stop-opacity="${o}"/><stop offset=".55" stop-color="${farbe}" stop-opacity="${o * 0.45}"/><stop offset="1" stop-color="${farbe}" stop-opacity="0"/></radialGradient><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`;
 }
+
+/** Weißes Stirnband mit rotem Streifen. */
+const fanband = (): { hinten: string; vorn: string } => { const b = stirnband("#F6F8FF"); return { hinten: b.hinten, vorn: b.vorn + strich("M-88-13C-76-46-44-57-2-57C44-57 76-46 88-15", 9, "#E8342A") }; };
+/** Grüne Kappe mit zwei Dosen und Trinkhalmen. */
+const trinkhelm = (): string => {
+  const dose = (x: number, dreh: number) => g(`translate(${x} -58) rotate(${dreh})`, guss("M-17-30H17V30H-17Z", "#FF6A5A", "#C01424", { k: 7, s: 5, h: 3, innen: strich("M-20-8H20M-20 8H20", 6, "#fff") }) + strich("M0-30V-42", 6, "#F6F8FF"));
+  return linie("M-78-84Q-112-20-40 44", "#F6F8FF", 6, KONTUR, 5) + linie("M80-84Q116-20 60 44", "#F6F8FF", 6, KONTUR, 5) + dose(-88, -8) + dose(90, 8)
+    + guss("M-84-26C-84-74-48-104 0-104C50-104 86-74 86-26Q0-52-84-26Z", "#7FD63A", "#2F8A14", { k: 8, s: 8, h: 5, innen: strich("M-2-104V-42", 6, "#1F6A0C", 0.6) }) + guss("M-20-42Q50-60 108-26Q104-10 84-14Q30-28-14-22Z", "#5CB823", "#256E10", { k: 7, s: 4, h: 3 });
+};
+/** Zwei Köpfe, darunter treffen sich die Fäuste. */
+const faustgruss = (l: KopfOpt, r: KopfOpt): string => {
+  const eins = (o: KopfOpt, dreh: number) => g(`translate(-8 -14) rotate(${dreh}) scale(.6)`, kopf(o)) + glied("M-54 120C-34 104-14 90 22 80", o.fell ?? "#8A5330", 30) + faust(32, 77, -14, o.hell, 1.75);
+  return schein(121, 176, 74, "#FFF3B0", 0.95) + g("translate(67 104)", eins(l, -4)) + g("translate(175 104) scale(-1 1)", eins(r, -4))
+    + [[121, 140, 121, 116], [121, 214, 121, 232], [98, 214, 88, 230], [144, 214, 154, 230]].map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}" stroke="${KONTUR}" stroke-width="13"/><path d="M${a} ${b}L${c} ${d}" stroke="#FFE45C" stroke-width="7"/>`).join("");
+};
 
 const RING = "M121 26C178 22 219 66 220 122C223 180 181 221 122 220C64 222 21 181 20 124C18 66 60 28 121 26Z";
 const SCHEIBE = "M121 45C167 43 201 78 202 123C203 169 169 203 122 202C75 203 39 169 38 124C37 78 72 46 121 45Z";
@@ -89,6 +104,10 @@ export const MODUSBILD = {
   tag: () => kalenderbild(),
   schnell: () => modus(schein(120, 120, 96, "#FFF3B0", 0.7) + g("translate(164 104) scale(.66)", affenKopf("T16")) + g("translate(82 128) scale(.76)", affenKopf("T05"))
     + g("translate(142 188) rotate(10) scale(.92)", guss("M8 -46L-34 8H-8L-18 48L34 -10H8L22 -46Z", "#FFF07A", "#F5A40C", { k: 7, s: 5, h: 4 }))),
+  // Schnelles Spiel: zwei Affen, Faust an Faust; je länger das Spiel, desto besser sind sie ausgerüstet
+  jedes: () => modus(faustgruss({ miene: "froh" }, { miene: "froh", fell: "#B9783F", hell: "#F6D9AE" })),
+  mittellang: () => modus(faustgruss({ miene: "keck", ...fanband() }, { miene: "keck", fell: "#B9783F", hell: "#F6D9AE", ...fanband() }), "#2F9BF0"),
+  lang: () => modus(faustgruss({ miene: "zaehne", ...stirnband("#E8342A") }, { miene: "grimmig", fell: "#B9783F", hell: "#F6D9AE", schopf: false, vorn: trinkhelm() }), "#8A56E8"),
   erstellen: () => modus(g("translate(116 112) rotate(-8) scale(1.08)", klemmbrett()) + glied("M236 236C222 214 206 200 184 190", "#B4662C", 22) + faust(172, 184, -28, undefined, 2)),
   beitreten: () => modus(g("translate(112 112) rotate(9) scale(1.06)", codeschloss()) + glied("M236 240C222 220 214 206 200 190", "#B4662C", 22) + g("translate(182 170) rotate(-138) scale(1.75)", handOffen(0, 0))),
   leer: () => modus(""),
@@ -246,6 +265,7 @@ export const TASTENBILD = {
   anfrageaus: () => bild("0 0 100 100", `<g opacity=".55">${SPRECHBLASE}${PERSON("#1295DA")}</g>` + STRICH),
   online: () => bild("0 0 100 100", g("translate(-6 0)", weiss(PERSONFORM)) + `<circle cx="80" cy="76" r="17" fill="#0B4A78"/><circle cx="80" cy="76" r="12" fill="#6BFF4A"/>`),
   onlineaus: () => bild("0 0 100 100", `<g opacity=".55">${g("translate(-6 0)", weiss(PERSONFORM))}</g><circle cx="80" cy="76" r="17" fill="#fff"/><circle cx="80" cy="76" r="12" fill="#1C2A3E"/>` + STRICH),
+  plus: () => bild("0 0 100 100", weiss("M42 18H58Q62 18 62 22V38H78Q82 38 82 42V58Q82 62 78 62H62V78Q62 82 58 82H42Q38 82 38 78V62H22Q18 62 18 58V42Q18 38 22 38H38V22Q38 18 42 18Z")),
   minus: () => bild("0 0 100 100", weiss("M24 38H76Q82 38 82 44V56Q82 62 76 62H24Q18 62 18 56V44Q18 38 24 38Z")),
   haken: () => bild("0 0 100 100", `<path d="M20 54L42 76L82 28" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`),
   info: () => bild("0 0 100 100", weiss("M50 10A12 12 0 1 1 49.900 10ZM36 42H58Q62 42 62 46V76H68Q72 76 72 80V86Q72 90 68 90H34Q30 90 30 86V80Q30 76 34 76H40V56H36Q32 56 32 52V46Q32 42 36 42Z")),

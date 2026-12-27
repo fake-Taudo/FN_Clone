@@ -36,8 +36,8 @@ async function oeffnen(port: number, n: number, spieler: number, mode: string): 
       all.push(g);
     }
     await warte(() => all.every((b) => !!b.id && b.room?.players.length === spieler));
-    host.send({ t: "begin" });
-    await warte(() => all.every((b) => b.dec.ready && !!b.last("start")));
+    for (const b of all) b.send({ t: "ready", on: true });
+    await warte(() => host.room!.players.every((p) => p.ready));
     raeume.push(all);
   }
 }

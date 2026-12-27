@@ -571,7 +571,7 @@ async function koop(browser, base) {
     await B.tap(".lb-ready");
     await A.waitForTimeout(800);
     await shot(A, "koop-03-lobby", "Koop-Lobby (Host)");
-    await A.click(".lb-start");
+    await A.click(".lb-ready");
     for (const p of [A, B]) await p.waitForSelector(".game.coop", { timeout: 15000 });
     await A.waitForTimeout(2600);
     for (const p of [A, B]) { const btn = await p.$(".rules-card .big-btn.primary, .rules-card .btn.primary"); if (btn) await btn.click(); }

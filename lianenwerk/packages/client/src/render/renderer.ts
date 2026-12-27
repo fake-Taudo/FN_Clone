@@ -3,6 +3,8 @@
 // Schweben, Pendeln und das „Plopp“ beim Platzen laufen über Transformationen.
 import type { Content } from "@sim/content";
 import type { MapRuntime } from "@sim/map";
+import { bereichMitte, bereichVon, grenzen, type Teilung } from "@sim/bereiche";
+import { TEXTS } from "@sim/texts";
 import { taktschein } from "./hilfeFx";
 import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
@@ -70,6 +72,20 @@ export interface MapMark { x: number; y: number; kind: MarkKind; farbe: string; 
 /** Koop: gesendeter, vom Server noch nicht bestätigter Turm (12.4). */
 export interface Wish { def: TowerDef; x: number; y: number }
 
+/** Koop mit geteilter Karte: wem welcher Teil gehört, in der Reihenfolge der Bereiche. */
+export interface BereichSicht {
+  teilung: Teilung; n: number; ich: number;
+  /** `frei`: Der Spieler ist weg, dort darf jeder bauen. */
+  teile: { id: string; nr: string; name: string; farbe: string; frei: boolean }[];
+  /** Bis dahin sind die Namen auch ohne Platzieren zu sehen (Beginn der Partie). */
+  bis: number;
+}
+/** Gehört diese Stelle einem anderen Spieler? */
+export function fremderBereich(b: BereichSicht, x: number, y: number): number {
+  const i = bereichVon(b.teilung, b.n, x, y);
+  return i < 0 || i === b.ich || b.teile[i]?.frei ? -1 : i;
+}
+
 /** Was der Renderer pro Frame wissen muss (die Sitzung stellt es bereit). */
 export interface SceneState {
   snap: Snapshot | null;
@@ -87,6 +103,7 @@ export interface SceneState {
   aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean; leer?: boolean } | null;
   /** Koop: Besitzer der Türme (Ring in Spielerfarbe am Sockel). Fehlt im Solo. */
   owners?: Map<string, OwnerLook> | null;
+  bereiche?: BereichSicht | null;
   marks?: MapMark[];
   wishes?: Wish[];
   /** Bananen und Geldsäcke, die der Spieler gerade geholt hat (bis zur Bestätigung ausgeblendet). */
@@ -104,6 +121,14 @@ interface Sprite {
 }
 interface TowerAnim { placedAt: number; upAt: number; upPath: PathId | null; seed: number; blitzAt?: number }
 interface Sold { def: TowerDef; x: number; y: number; r: number; levels: Record<PathId, number>; t0: number }
+
+/** Färbt alles schon Gemalte ein und legt schräge Streifen darüber. */
+function schraffur(z: Ctx, { width: b, height: h }: HTMLCanvasElement, grund: string, strich: string, schritt: number): void {
+  z.globalCompositeOperation = "source-in"; z.fillStyle = grund; z.fillRect(0, 0, b, h);
+  z.globalCompositeOperation = "source-atop"; z.strokeStyle = strich; z.lineWidth = 2.6; z.beginPath();
+  for (let x = -h; x < b; x += schritt) { z.moveTo(x, h); z.lineTo(x + h, 0); }
+  z.stroke(); z.globalCompositeOperation = "source-over";
+}
 
 const LEER_TUERME: ReadonlyMap<number, TowerView> = new Map();
 
@@ -589,9 +614,10 @@ export class Renderer {
       if (o) { c.strokeStyle = "#FFC93C"; c.lineWidth = 4; c.setLineDash([8, 6]); ellipse(c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL + 6, (o.radius * CELL + 6) * 0.8); c.stroke(); c.setLineDash([]); }
     }
     if (S.placing) {
-      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : []);
+      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : [], S.bereiche);
       this.drawFootprints(c, S.towers);
     }
+    if (S.bereiche) this.drawGrenzen(c, S.bereiche, S.placing || now < S.bereiche.bis);
 
     // Schatten
     if (snap) {
@@ -726,6 +752,7 @@ export class Renderer {
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
     if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
+    if (S.bereiche) this.drawBereichMarken(c, S.bereiche, S.placing, now);
     if (S.ghost) this.drawGhost(c, S.ghost, now);
     if (S.marks) for (const m of S.marks) this.drawMark(c, m, now);
     if (S.aim) {
@@ -1249,23 +1276,72 @@ export class Renderer {
 
   private sperre: { key: string; bild: HTMLCanvasElement } | null = null;
   /** Beim Platzieren: Flächen, auf die dieser Turm nicht darf, dezent rot schraffiert (Teil 4, 7.5). Neu berechnet nur bei Änderungen. */
-  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[]): void {
-    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${removed.join(",")}`;
+  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[], teil?: BereichSicht | null): void {
+    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${removed.join(",")}|${teil ? teil.teile.map((t) => +t.frei).join("") : ""}`;
     if (this.sperre?.key !== key) {
       const R = 0.5, w = 32 / R, hh = 18 / R, weg = new Set(removed), block = towers.map((t) => ({ x: t.x, y: t.y, r: t.r }));
+      const bild = this.sperre?.bild ?? document.createElement("canvas"); bild.width = WORLD_W / 2; bild.height = WORLD_H / 2;
+      const b = bild.getContext("2d")!;
       const maske = document.createElement("canvas"); maske.width = w; maske.height = hh;
       const m = maske.getContext("2d")!; m.fillStyle = "#000";
-      for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) if (this.map.checkPlacement(def, (i + 0.5) * R, (j + 0.5) * R, block, weg)) m.fillRect(i, j, 1, 1);
-      const bild = this.sperre?.bild ?? document.createElement("canvas"); bild.width = WORLD_W / 2; bild.height = WORLD_H / 2;
-      const b = bild.getContext("2d")!; b.imageSmoothingEnabled = true; b.drawImage(maske, 0, 0, bild.width, bild.height);
-      b.globalCompositeOperation = "source-in"; b.fillStyle = "rgba(200,30,30,0.3)"; b.fillRect(0, 0, bild.width, bild.height);
-      b.globalCompositeOperation = "source-atop"; b.strokeStyle = "rgba(255,60,50,0.9)"; b.lineWidth = 2.6; b.beginPath();
-      for (let x = -bild.height; x < bild.width; x += 13) { b.moveTo(x, bild.height); b.lineTo(x + bild.height, 0); }
-      b.stroke(); b.globalCompositeOperation = "source-over";
+      for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
+        const x = (i + 0.5) * R, y = (j + 0.5) * R;
+        if (!(teil && fremderBereich(teil, x, y) >= 0) && this.map.checkPlacement(def, x, y, block, weg)) m.fillRect(i, j, 1, 1);
+      }
+      b.imageSmoothingEnabled = true; b.drawImage(maske, 0, 0, bild.width, bild.height);
+      schraffur(b, bild, "rgba(200,30,30,0.3)", "rgba(255,60,50,0.9)", 13);
       this.sperre = { key, bild };
     }
     c.save(); c.globalAlpha = 0.55; c.imageSmoothingEnabled = true; c.drawImage(this.sperre.bild, 0, 0, WORLD_W, WORLD_H); c.restore();
+    if (teil) this.drawFremd(c, teil);
   }
+
+  private fremd: { key: string; bild: HTMLCanvasElement } | null = null;
+  /** Geteilte Karte, beim Bauen: Teile der Mitspieler dunkel, mit Streifen in ihrer Farbe, bis in die Landschaft neben dem Feld. */
+  private drawFremd(c: Ctx, teil: BereichSicht): void {
+    const rand = 7, z = 24, key = teil.teile.map((t) => +t.frei).join("");
+    if (this.fremd?.key !== key) {
+      const bild = this.fremd?.bild ?? document.createElement("canvas"), k = 4; bild.width = (WORLD_W / CELL + rand * 2) * z; bild.height = (WORLD_H / CELL + rand * 2) * z;
+      const b = bild.getContext("2d")!, feld = document.createElement("canvas");
+      for (const [nr, t] of teil.teile.entries()) {
+        if (nr === teil.ich || t.frei) continue;
+        feld.width = bild.width; feld.height = bild.height;
+        const f = feld.getContext("2d")!; f.fillStyle = "#000";
+        for (let j = 0; j < bild.height; j += k) for (let i = 0; i < bild.width; i += k) if (bereichVon(teil.teilung, teil.n, (i + k / 2) / z - rand, (j + k / 2) / z - rand) === nr) f.fillRect(i, j, k, k);
+        schraffur(f, feld, "rgba(8,20,38,0.43)", rgba(t.farbe, 0.42), 26); b.drawImage(feld, 0, 0);
+      }
+      this.fremd = { key, bild };
+    }
+    c.drawImage(this.fremd.bild, -rand * CELL, -rand * CELL, WORLD_W + rand * 2 * CELL, WORLD_H + rand * 2 * CELL);
+  }
+
+  /** Trennlinien der geteilten Karte: beim Bauen und am Anfang kräftig, sonst nur ein Hauch. */
+  private drawGrenzen(c: Ctx, b: BereichSicht, stark: boolean): void {
+    c.save(); c.lineCap = "round"; c.beginPath();
+    // Am Rand des Felds laufen die Linien in die Landschaft weiter
+    const lang = (x: number, y: number, vx: number, vy: number): [number, number] => { const d = Math.hypot(x - vx, y - vy) || 1, k = x % 32 && y % 18 ? 0 : 8 / d; return [(x + (x - vx) * k) * CELL, (y + (y - vy) * k) * CELL]; };
+    for (const [x1, y1, x2, y2] of grenzen(b.teilung, b.n)) { c.moveTo(...lang(x1, y1, x2, y2)); c.lineTo(...lang(x2, y2, x1, y1)); }
+    c.globalAlpha = stark ? 0.95 : 0.62; c.strokeStyle = "rgba(20,30,20,0.55)"; c.lineWidth = stark ? 9 : 6; c.stroke();
+    c.strokeStyle = "#FFFFFF"; c.lineWidth = stark ? 5 : 3; if (!stark) c.setLineDash([14, 12]); c.stroke();
+    c.restore();
+  }
+
+  /** Beim Bauen und am Anfang steht in jedem Teil, wem er gehört. */
+  private drawBereichMarken(c: Ctx, b: BereichSicht, placing: boolean, now: number): void {
+    const k = placing ? 1 : Math.min(1, (b.bis - now) / 0.6);
+    if (k <= 0) return;
+    this.marken ??= b.teile.map((_, i) => bereichMitte(b.teilung, b.n, i));
+    const fs = Math.max(26, 15 / this.ppu);
+    c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.font = `400 ${fs}px "Lilita One", Fredoka, system-ui, sans-serif`;
+    for (const [i, t] of b.teile.entries()) {
+      const [mx, my] = this.marken[i], x = mx * CELL, y = my * CELL - fs * 0.6, r = fs * 0.95, ich = i === b.ich, wort = t.frei ? TEXTS.ui.koop.bereichFrei : ich ? TEXTS.ui.koop.bereichDein : t.name;
+      c.globalAlpha = k * (ich && placing ? 0.62 : 0.96);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = t.frei ? "#8A96A3" : t.farbe; c.fill(); c.lineWidth = fs * 0.14; c.strokeStyle = "#FFFFFF"; c.stroke();
+      for (const [w, wy] of [[t.nr, y], [wort, y + r + fs * 0.75]] as const) { c.lineWidth = fs * 0.24; c.strokeStyle = INK; c.strokeText(w, x, wy); c.fillStyle = "#FFFFFF"; c.fillText(w, x, wy); }
+    }
+    c.restore();
+  }
+  private marken: [number, number][] | null = null;
 
   private tint: HTMLCanvasElement | null = null;
   private drawFootprints(c: Ctx, towers: TowerView[]): void {

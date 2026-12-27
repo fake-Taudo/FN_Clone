@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CODE_CHARS, HOLD_SECONDS, normalizeCode, isRoomCode } from "@sim/net/protocol";
 import { cleanName, isBlockedName } from "@sim/net/names";
 import { originAllowed } from "../packages/server/src/server";
-import { Bot, testServer, until } from "./netbot";
+import { Bot, losMitAllen, testServer, until } from "./netbot";
 import { content, goodSpots } from "./helpers";
 
 type TS = Awaited<ReturnType<typeof testServer>>;
@@ -31,9 +31,7 @@ async function room(n: number, settings = {}) {
 }
 
 async function begin(all: Bot[]) {
-  const t = ts!;
-  all[0].send({ t: "begin" });
-  await until(() => all.every((b) => b.dec.ready && !!b.last("start")), () => t.step());
+  await losMitAllen(all, ts!);
 }
 
 describe("Koop-Server: Räume und Lobby", () => {
@@ -92,15 +90,17 @@ describe("Koop-Server: Räume und Lobby", () => {
     const t = await setup();
     const [host, guest, third] = await room(3);
     guest.send({ t: "settings", settings: { map: "M05" } });
-    guest.send({ t: "begin" });
+    guest.send({ t: "plaetze", n: 3 });
+    guest.send({ t: "offen", on: true });
     await t.step(3);
+    expect([host.room!.plaetze, host.room!.offen]).toEqual([4, undefined]);
     expect(host.room!.settings.map).toBe("M01");
     expect(host.room!.phase).toBe("lobby");
     guest.send({ t: "ready", on: true });
     await until(() => host.room!.players[1].ready, () => t.step());
-    host.send({ t: "settings", settings: { map: "M05", mode: "leicht", beute: "geteilt" } });
+    host.send({ t: "settings", settings: { map: "M05", mode: "leicht", beute: "geteilt", teilung: "schraeg" } });
     await until(() => guest.room!.settings.map === "M05", () => t.step());
-    expect(guest.room!.settings).toEqual({ map: "M05", mode: "leicht", beute: "geteilt", art: "leicht" });
+    expect(guest.room!.settings).toEqual({ map: "M05", mode: "leicht", beute: "geteilt", art: "leicht", teilung: "schraeg" });
     expect(guest.room!.players[1].ready).toBe(false); // Änderung setzt Bereit zurück
     host.send({ t: "settings", settings: { map: "M99" } });
     await t.step(2);
@@ -129,7 +129,7 @@ describe("Koop-Server: Partie", () => {
     const [host, guest] = all;
     await begin(all);
     const info = guest.last("start")!.info;
-    expect(info.players.map((p) => p.farbe)).toEqual(["#3D7BFF", "#A8E05F"]);
+    expect(info.players.map((p) => p.farbe)).toEqual(["#F2452B", "#2B84F5"]);
     expect(guest.dec.m.hud!.players.map((p) => p.kerne)).toEqual([650, 650]);
     const g = t.room(host.code).sim!.game;
     const spot = goodSpots(g, "T01", 1)[0];
@@ -182,7 +182,7 @@ describe("Koop-Server: Partie", () => {
 
   it("doppelte Befehle werden nur einmal ausgeführt", async () => {
     const t = await setup();
-    const all = await room(1);
+    const all = await room(2);
     const [host] = all;
     await begin(all);
     const g = t.room(host.code).sim!.game;

@@ -30,7 +30,8 @@ export function previewWidth(): number {
   return Math.min(640, Math.round(320 * Math.min(2, window.devicePixelRatio || 1)));
 }
 
-export interface KartenWege { karte: (id: string) => void; zurueck: () => void; held: () => void; koop: () => void; buch: () => void }
+/** Ohne `held`, `koop` und `buch` ist es die reine Auswahl für die Koop-Lobby. */
+export interface KartenWege { karte: (id: string) => void; zurueck: () => void; held?: () => void; koop?: () => void; buch?: () => void }
 interface Seite { stufe: MapDef["schwierigkeit"] | null; karten: MapDef[] }
 
 export class MapSelect {
@@ -56,15 +57,16 @@ export class MapSelect {
   constructor(parent: HTMLElement, private c: Content, private weg: KartenWege, focusMap: string | null = null) {
     this.suche = h("input", { class: "kw-suchfeld", attrs: { type: "search", placeholder: T.suche, "aria-label": T.suche, maxlength: "24", autocomplete: "off" } });
     this.suche.addEventListener("input", () => { this.suchwort = this.suche.value.trim().toLowerCase(); this.baueSeiten(); this.zeige(0, 0); });
-    this.el = h("div", { class: "karten-screen map-select" });
+    const { held, koop, buch } = weg;
+    this.el = h("div", { class: "karten-screen map-select" + (koop ? "" : " nur-karte") });
     this.hinten = new DorfHinten(this.el);
     const pfeil = (d: 1 | -1) => button("kw-pfeil " + (d < 0 ? "links" : "rechts"), img(bildAdresse("taste:blaettern", TASTENBILD.blaettern)), () => this.blaettern(d), d < 0 ? T.vorige : T.naechste);
     this.el.append(this.hinten.el, h("h1", { class: "sr-only", text: T.titel }),
-      ecktaste("zurueck", "oben-links", weg.zurueck, T.zurueck), ecktaste("suche", "oben-links zwei", () => this.sucheAuf(!this.el.classList.contains("sucht")), T.suche), this.suche,
-      h("div", { class: "kw-koop" }, ecktaste("koop", "", weg.koop, T.koop), h("b", { text: T.koop, attrs: { "aria-hidden": "true" } })),
+      ecktaste("zurueck", "oben-links", weg.zurueck, koop ? T.zurueck : TEXTS.ui.lobby.zurLobby), ecktaste("suche", "oben-links zwei", () => this.sucheAuf(!this.el.classList.contains("sucht")), T.suche), this.suche,
+      koop ? h("div", { class: "kw-koop" }, ecktaste("koop", "", koop, T.koop), h("b", { text: T.koop, attrs: { "aria-hidden": "true" } })) : "",
       h("main", { class: "kw-mitte" }, pfeil(-1), this.gitter, pfeil(1)), this.punkte,
-      h("footer", { class: "kw-fuss" }, linksUnten(() => this.el, weg.held), this.stufen,
-        button("kw-rund kw-buch", `<span class="kw-bild">${img(bildAdresse("knopf:werkbuch", KNOPF.werkbuch))}</span><b>${T.werkbuch}</b>`, weg.buch)),
+      h("footer", { class: "kw-fuss" }, held ? linksUnten(() => this.el, held) : null, this.stufen,
+        buch ? button("kw-rund kw-buch", `<span class="kw-bild">${img(bildAdresse("knopf:werkbuch", KNOPF.werkbuch))}</span><b>${T.werkbuch}</b>`, buch) : null),
       this.note);
     parent.append(this.el);
     for (const s of KARTENSTUFEN) {

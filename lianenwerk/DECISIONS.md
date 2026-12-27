@@ -962,3 +962,17 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - Ohne Zuschlag: Standard, Luftablassen, Sandkasten (gibt gar keine XP), normale Bosse und die Tagesaufgabe.
 - Bereits verdiente XP ändern sich nicht. Das Netzprotokoll bleibt bei Version 7, denn XP rechnet jedes Gerät für sich.
 - Zu sehen im Fenster vor dem Start, in der Koop-Lobby und in der Statistik nach der Partie. Das Boss-Fenster ist auf dem iPhone quer dafür breiter, vorher war es bei Dreadbloon unten abgeschnitten.
+
+## Koop-Lobby, Baubereiche und Schnelles Spiel nach Referenz (2026-12-27)
+
+- **Vorlage:** neun Bildschirmfotos des Auftraggebers. Aufbau, Reihenfolge und Knöpfe der Lobby und der Seite „Schnelles Spiel“ folgen ihnen, alle Zeichnungen sind eigene.
+- **Drei Antworten des Auftraggebers:** feste Baubereiche, der Knopf „Vorteile“ entfällt, die Partie startet, wenn alle bereit sind.
+- **Baubereiche** (`sim/bereiche.ts`): Der Host wählt „Geteilte Karte“ (alle bauen überall, wie bisher), längs, quer, schräg oder, nur zu viert, Viertel. Zu dritt und zu viert sind es gleich große Drittel und Viertel. Geprüft wird beim Bauen und beim Versetzen auf dem Server, nicht nur auf dem Bildschirm. Wählt jemand Viertel und es spielen am Ende zwei oder drei, werden Streifen daraus.
+- **Wessen Teil welcher ist,** folgt aus dem Platz beim Start (P1 bis P4). Verlässt jemand die Partie, wird sein Teil für alle frei, damit keine Lücke in der Verteidigung bleibt.
+- **In der Partie** liegt ein dunkles Streifenmuster in der Farbe des Besitzers über den fremden Teilen, solange man baut. Zu Beginn zeigen Marken sieben Sekunden lang, wem was gehört. Sonst bleibt nur eine dünne gestrichelte Linie.
+- **Neue Spielerfarben** P1 Rot, P2 Blau, P3 Gelb, P4 Grün wie in der Vorlage.
+- **Start:** Alle drücken „Bereit!“, auch der Host. Sind alle bereit, startet die Partie nach 3 Sekunden. In öffentlichen Räumen startet sie nach 25 Sekunden auch ohne die Letzten, damit niemand einen Raum blockiert. „Los geht’s“ für den Host gibt es nicht mehr.
+- **Plätze** lassen sich schließen und öffnen, der Raum lässt sich jederzeit auf „Öffentlich“ oder „Privat“ stellen. Das alte Feld „Offener Raum“ ist damit ersetzt.
+- **Schnelles Spiel** kennt drei Sorten: egal, mittellanges und langes Spiel. Welche Karten, Schwierigkeiten und Spielarten dazugehören, steht unter `schnell` in `data/spielarten.json`.
+- **Die Beute-Regel** steht jetzt im Fenster hinter dem „i“ oben rechts, weil die Vorlage in der Lobby keinen Platz dafür hat.
+- **Protokoll-Version 8**, weil Lobby und Start neue Nachrichten haben. Spiel und Server werden zusammen veröffentlicht; wer eine ältere Seite offen hat, wird beim Verbinden gebeten, sie neu zu laden.

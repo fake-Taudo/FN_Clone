@@ -108,10 +108,10 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
     return page;
   };
   const A = await seite("Mango"), B = await seite("Kiwi");
-  await A.click(".co-card .big-btn.primary"); await A.waitForSelector(".lobby-screen", { timeout: 25000 });
+  await A.click(".co-erstellen"); await A.waitForSelector(".lobby-screen", { timeout: 25000 });
   const code = (await A.textContent(".lb-code-txt")).trim();
-  await B.fill(".co-code", code); await B.press(".co-code", "Enter"); await B.waitForSelector(".lobby-screen", { timeout: 20000 });
-  await B.click(".lb-ready"); await A.waitForTimeout(600); await A.click(".lb-start");
+  await B.click(".co-beitreten"); await B.waitForSelector(".co-code"); await B.fill(".co-code", code); await B.press(".co-code", "Enter"); await B.waitForSelector(".lobby-screen", { timeout: 20000 });
+  await B.click(".lb-ready"); await A.waitForTimeout(600); await A.click(".lb-ready");
   for (const p of [A, B]) await p.waitForSelector(".game.coop", { timeout: 15000 });
   await A.waitForTimeout(2600);
   for (const p of [A, B]) { const k = p.locator(".rules-card button.primary"); if (await k.count()) await k.click(); }

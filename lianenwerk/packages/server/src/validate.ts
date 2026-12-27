@@ -1,7 +1,8 @@
 // Prüft eingehende Nachrichten auf Form und Typen, bevor sie die Simulation erreichen (12.4).
 // Inhaltliche Regeln (Besitz, Kerne, Bauplatz) prüft die Simulation selbst.
 import type { Command } from "@sim/game";
-import { MARK_KINDS, type ClientMsg } from "@sim/net/protocol";
+import { istTeilung } from "@sim/bereiche";
+import { MARK_KINDS, type ClientMsg, type SpielerKarte } from "@sim/net/protocol";
 
 const TARGETS = new Set(["erster", "letzter", "staerkster", "naechster", "manuell", "vorn", "nah", "verstreut", "tauchen", "kreis", "acht", "mitte", "verfolgen", "elite"]);
 const PATHS = new Set(["A", "B", "C"]);
@@ -36,6 +37,13 @@ export function validCommand(raw: unknown): Command | null {
   }
 }
 
+const zahl = (x: unknown, max: number): number => (num(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
+/** Angaben zu einem Spieler, wie sie die anderen sehen: Held, Stufe, Medaillen, Siege. Unsinn wird durch Anfangswerte ersetzt. */
+export function spielerKarte(raw: unknown): SpielerKarte {
+  const k = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return { bild: /^H\d\d$/.test(String(k.bild)) ? String(k.bild) : "H01", stufe: Math.max(1, zahl(k.stufe, 999)), medaillen: zahl(k.medaillen, 9999), siege: zahl(k.siege, 1e6) };
+}
+
 /** Grobe Formprüfung aller Nachrichten vom Browser. */
 export function validMessage(raw: unknown): ClientMsg | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -45,10 +53,10 @@ export function validMessage(raw: unknown): ClientMsg | null {
     if (!v || typeof v !== "object") return false;
     const s = v as Record<string, unknown>;
     const ok = (k: string, f: (x: unknown) => boolean) => (partial && s[k] === undefined) || f(s[k]);
-    return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt") && (s.art === undefined || str(s.art, 24));
+    return ok("map", (x) => str(x, 8)) && ok("mode", (x) => str(x, 16)) && ok("beute", (x) => x === "verursacher" || x === "geteilt") && (s.art === undefined || str(s.art, 24)) && (s.teilung === undefined || istTeilung(s.teilung));
   };
   switch (m.t) {
-    case "quick": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) && (m.egal === undefined || typeof m.egal === "boolean") ? (m as ClientMsg) : null;
+    case "quick": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) && ["egal", "mittel", "lang", "tag"].includes(m.wunsch as string) ? (m as ClientMsg) : null;
     case "fr-stand": return int(m.v) && !!m.stand && typeof m.stand === "object" && !Array.isArray(m.stand) ? (m as ClientMsg) : null;
     case "fr-laden": return str(m.an, 16) && str(m.raum, 8) ? (m as ClientMsg) : null;
     case "create": return int(m.v) && str(m.name, 64) && towers(m.towers) && settings(m.settings, false) ? (m as ClientMsg) : null;
@@ -57,12 +65,14 @@ export function validMessage(raw: unknown): ClientMsg | null {
     case "cmd": return int(m.s) && m.s >= 0 && !!m.cmd && typeof m.cmd === "object" ? (m as ClientMsg) : null;
     case "settings": return settings(m.settings, true) ? (m as ClientMsg) : null;
     case "kick": return str(m.id, 4) ? (m as ClientMsg) : null;
-    case "ready": case "pause": return typeof m.on === "boolean" ? (m as ClientMsg) : null;
+    case "ich": return towers(m.towers) ? (m as ClientMsg) : null;
+    case "plaetze": return int(m.n) ? (m as ClientMsg) : null;
+    case "ready": case "pause": case "offen": return typeof m.on === "boolean" ? (m as ClientMsg) : null;
     case "speed": return int(m.n) ? (m as ClientMsg) : null;
     case "chat": case "emote": return int(m.i) ? (m as ClientMsg) : null;
     case "mark": return num(m.x) && num(m.y) && MARK_KINDS.includes(m.kind as never) ? (m as ClientMsg) : null;
     case "pong": return num(m.ts) ? (m as ClientMsg) : null;
-    case "begin": case "again": case "lobby": case "giveup": case "leave": return m as ClientMsg;
+    case "again": case "lobby": case "giveup": case "leave": return m as ClientMsg;
     default: return null;
   }
 }

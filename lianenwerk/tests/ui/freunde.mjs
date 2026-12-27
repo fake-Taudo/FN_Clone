@@ -19,7 +19,7 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
       return [...alle.filter((e) => !rollt(e) && (r(e).left < -1 || r(e).top < -1 || r(e).right > W + 1 || r(e).bottom > H + 1)).map((e) => "ragt heraus: " + (e.className || e.textContent.slice(0, 20))),
         ...alle.filter((e) => e.tagName === "BUTTON" && (r(e).width < 47.5 || r(e).height < 47.5)).map((e) => "zu klein: " + e.className),
         ...alle.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14).map((e) => "Schrift: " + e.className),
-        ...[...s.querySelectorAll(".sz-feld, .sz-tag, .sz-tag-text, .lb-col, .lb-rolle")].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => "zu breit: " + e.className)];
+        ...[...s.querySelectorAll(".sz-feld, .sz-tag, .sz-tag-text, .lb-tafel, .lb-felder, .lb-codefeld, .lb-lohn, .lb-p, .lb-name")].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => "zu breit: " + e.className)];
     });
     ok(!funde.length, `${wo} passt auf den Bildschirm${funde.length ? ": " + funde.slice(0, 4).join(" · ") : ""}`);
   };
@@ -68,7 +68,8 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
 
     // Koop-Seite: Freund im Raum, Beitreten, wieder hinaus
     await tippe(".ecktaste.oben-links"); await page.waitForSelector(".coop-screen .fr-kurz"); await page.waitForTimeout(400); await bild(page, "6-koop"); await passt(page, "Koop-Seite");
-    await tippe(".co-schnell"); await page.waitForSelector(".co-wahlen"); await page.waitForTimeout(150); await bild(page, "7-schnell"); ok((await page.locator(".co-wahl").count()) === 4, "Schnelles Spiel fragt: Egal, Leicht, Mittel, Schwer"); await page.keyboard.press("Escape");
+    await tippe(".co-schnell"); await page.waitForSelector(".schnell-screen"); await page.waitForTimeout(300); await bild(page, "7-schnell"); ok((await page.locator(".ss-sorte").count()) === 3 && /Jede Karte.*Jede Schwierigkeit.*Jeder Modus/.test(await text(page, ".ss-tafel")), "Schnelles Spiel zeigt drei Sorten"); await passt(page, "Schnelles Spiel");
+    await tippe('[data-wahl="lang"]'); await page.waitForTimeout(200); ok(/Mittel \/ Fortgeschritten.*Schwer.*Schimpansen/.test(await text(page, ".ss-tafel")), "Langes Spiel nennt seine Karten und Spielarten"); await passt(page, "Langes Spiel"); await tippe('[data-wahl="egal"]'); await page.keyboard.press("Escape"); await page.waitForSelector(".coop-screen");
     await tippe(".co-beitreten"); await page.fill(".co-code", "ZZZZZZ"); await bild(page, "8-beitreten"); await tippe(".co-los");
     ok(await page.waitForSelector(".co-fenster .fr-sag.fehler:not([hidden])").then(() => true, () => false), "ein falscher Raumcode öffnet das Fenster wieder und sagt, was los ist"); await page.keyboard.press("Escape");
     await tippe(".fr-kurz .gruen"); await page.waitForSelector(".lobby-screen .lb-ready"); ok((await page.locator(".lb-p:not(.empty)").count()) === 2, "„Beitreten“ führt in den Raum des Freundes");
@@ -76,22 +77,34 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
 
     // Eigener Raum: einladen, der Gast sieht die Leiste oben und kommt
     await gaeste[1].click('[data-fokus="sichtbar"]');
-    await tippe(".mm-coop"); await tippe(".co-erstellen"); await page.waitForSelector(".lb-start"); await page.waitForTimeout(300); await bild(page, "9-lobby"); await passt(page, "Lobby");
-    await tippe(".lb-laden"); await page.waitForSelector('.fenster [aria-label="Einladen: Papaya-Paul"]'); await bild(page, "10-einladen"); await tippe('.fenster [aria-label="Einladen: Papaya-Paul"]');
+    await tippe(".mm-coop"); await tippe(".co-erstellen"); await page.waitForSelector(".lb-ready"); await page.waitForTimeout(300); await bild(page, "9-lobby"); await passt(page, "Lobby");
+    ok((await page.locator(".lb-ready").getAttribute("aria-disabled")) === "true" && (await page.locator(".lb-p.empty .lb-dazu").count()) === 3, "allein ist „Bereit!“ zu, drei Plätze sind offen");
+    await tippe(".lb-platz"); ok(await bis(page, () => document.querySelectorAll(".lb-p.geschlossen").length === 1 && document.querySelectorAll(".lb-platz").length === 2), "„Slot schließen“ schließt den letzten Platz"); await tippe(".geschlossen .lb-platz"); ok(await bis(page, () => !document.querySelector(".lb-p.geschlossen")), "„Slot öffnen“ macht ihn wieder auf");
+    await tippe('[data-f="stufe"]'); await page.waitForSelector(".aw-liste"); await tippe(".aw-zeile >> nth=2"); ok(await bis(page, () => /Schwer/.test(document.querySelector('[data-f="stufe"]').textContent)), "die Liste stellt die Schwierigkeit um");
+    await tippe('[data-f="band"]'); await page.waitForSelector(".aw-liste"); await tippe(".aw-zeile >> nth=1"); ok(await bis(page, () => /Bloonarius/.test(document.querySelector('[data-f="stufe"]').textContent)), "das Band wechselt zum Boss-Kampf"); await page.waitForTimeout(200); await passt(page, "Lobby mit Boss");
+    await tippe('[data-f="band"]'); await page.waitForSelector(".aw-liste"); await page.keyboard.press("ArrowUp"); await page.keyboard.press("Enter"); ok(await bis(page, () => /Leicht/.test(document.querySelector('[data-f="stufe"]').textContent)), "und mit der Tastatur zurück zu Standard");
+    await tippe(".lb-bild"); await page.waitForSelector(".map-select.nur-karte .kk"); ok((await page.locator(".kw-koop, .kw-buch, .kw-held").count()) === 0, "die Kartenwahl zeigt nur Karten"); await tippe(".map-select .kk >> nth=1"); await page.waitForSelector(".lobby-screen"); ok(await bis(page, () => /Riesenstumpf/.test(document.querySelector(".lb-ort")?.textContent)), "die gewählte Karte steht in der Lobby");
+    await tippe(".kw-held"); await page.waitForSelector(".helden-screen"); await page.keyboard.press("Escape"); await page.waitForSelector(".lobby-screen"); await page.waitForTimeout(200);
+    await tippe(".lb-dazu"); await page.waitForSelector('.fenster [aria-label="Einladen: Papaya-Paul"]'); await bild(page, "10-einladen"); await tippe('.fenster [aria-label="Einladen: Papaya-Paul"]');
     await page.waitForSelector(".lb-meldung .toast", { timeout: 5000 });
     ok(await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), m = r(".lb-meldung .toast"), k = r(".lb-code"); return m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && m.top >= k.bottom; }), "Meldung „Einladung ist raus“ steht ganz im Bild und verdeckt den Raumcode nicht");
     ok(await gaeste[1].waitForSelector(".fr-hinweis .gruen").then(() => true, () => false), "die Einladung erscheint oben beim Freund"); await bild(gaeste[1], "11-einladung-gast");
     await gaeste[1].click(".fr-hinweis .gruen"); await gaeste[1].waitForSelector(".lobby-screen .lb-ready");
     await page.keyboard.press("Escape"); ok((await page.locator(".lb-p:not(.empty)").count()) === 2, "und „Beitreten“ bringt ihn in den Raum");
+    await tippe('[data-f="pfeil1"]'); ok(await bis(gaeste[1], () => /Quer geteilt/.test(document.querySelector(".lb-teilung").textContent) && document.querySelectorAll(".lb-linien circle").length === 2), "die geteilte Karte erscheint bei beiden mit zwei Marken");
+    ok((await gaeste[1].locator('.lb-pfeil, [data-f="pfeil1"], button.aw-feld, .lb-offen, .lb-platz').count()) === 0, "der Gast kann nichts verstellen");
+    await tippe(".lb-ready"); ok(await bis(gaeste[1], () => /Alle warten auf dich/.test(document.querySelector(".lb-lage").textContent)), "der Letzte erfährt, dass alle auf ihn warten"); await tippe(".lb-ready");
+    await tippe(".lb-offen"); ok(await bis(gaeste[1], () => document.querySelector(".lobby-screen.oeffentlich")), "„Öffentlich“ öffnet den Raum"); await tippe(".lb-privat"); ok(await bis(gaeste[1], () => !document.querySelector(".lobby-screen.oeffentlich")), "„Privat“ schließt ihn wieder");
+    await tippe(".lb-info >> nth=1"); await page.waitForSelector(".lb-karteikarte"); ok(/Papaya-Paul/.test(await text(page, ".lb-karteikarte .bl-text")) && (await page.locator(".lb-karteikarte .danger").count()) === 1, "„i“ zeigt den Mitspieler, der Host kann ihn entfernen"); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
     await gaeste[1].keyboard.press("Escape"); await gaeste[1].click(".fenster .danger"); await tippe(".ecktaste.oben-links"); await tippe(".fenster .danger");
 
     // Tagesaufgabe: beide suchen, landen im selben Raum, der Zähler läuft, die Partie startet mit den Regeln des Tages
     const vorher = anstehen; let fertig; anstehen = new Promise((ja) => (fertig = ja)); await vorher; frei = fertig;
-    await page.waitForSelector(".main-menu"); await tippe(".mm-coop"); await tippe(".co-tag-suchen"); await page.waitForSelector(".lb-offen:not([hidden])");
-    ok(await page.locator(".lb-start").isDisabled(), "allein startet die Tagesaufgabe nicht");
+    await page.waitForSelector(".main-menu"); await tippe(".mm-coop"); await tippe(".co-tag-suchen"); await page.waitForSelector(".lobby-screen.oeffentlich .lb-ready");
+    ok((await page.locator(".lb-ready").getAttribute("aria-disabled")) === "true" && /Tagesaufgabe/i.test(await text(page, ".lb-band")), "allein startet die Tagesaufgabe nicht");
     await gaeste[1].click(".mm-coop"); await gaeste[1].click(".co-tag-suchen");
-    ok(await bis(page, () => /noch \d+ Sekunden/.test(document.querySelector(".lb-offen strong")?.textContent)), "zu zweit läuft der Zähler"); await page.waitForTimeout(200); await bild(page, "12-tagesaufgabe"); await passt(page, "Offener Raum");
-    await gaeste[1].click(".lb-ready"); await tippe(".lb-start");
+    ok(await bis(page, () => /in \d+ Sekunden/.test(document.querySelector(".lb-lage")?.textContent)), "zu zweit läuft der Zähler"); await page.waitForTimeout(200); await bild(page, "12-tagesaufgabe"); await passt(page, "Offener Raum");
+    await gaeste[1].click(".lb-ready"); await tippe(".lb-ready"); ok(await bis(page, () => /Alle bereit/.test(document.querySelector(".lb-lage")?.textContent)), "sind alle bereit, zählt es kurz herunter");
     ok(await page.waitForSelector(".game.coop").then(() => true, () => false), "die Partie startet"); frei();
     await page.waitForSelector(".rules-art"); await page.waitForTimeout(400); await bild(page, "13-regeln"); ok(/Tagesaufgabe/.test(await text(page, ".rules-art")), "das Regelfenster nennt die Tagesaufgabe");
   } finally { frei(); for (const c of offen) await c.close().catch(() => {}); }

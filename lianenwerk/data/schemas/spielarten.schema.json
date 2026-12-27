@@ -9,7 +9,8 @@
   "freispiel",
   "bosse",
   "tagesaufgabe",
-  "arten"
+  "arten",
+  "schnell"
  ],
  "additionalProperties": false,
  "definitions": {
@@ -388,6 +389,105 @@
     }
    },
    "description": "Boss-Kampf"
+  },
+  "schnell": {
+   "type": "object",
+   "description": "Schnelles Spiel im Koop: welche Räume zu „Mittellanges Spiel“ und „Langes Spiel“ passen („Jedes Spiel“ nimmt alle).",
+   "additionalProperties": false,
+   "required": [
+    "mittel",
+    "lang"
+   ],
+   "properties": {
+    "mittel": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "karten",
+      "stufen",
+      "arten"
+     ],
+     "properties": {
+      "karten": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "anfaenger",
+         "mittel",
+         "fortgeschritten",
+         "experte"
+        ]
+       }
+      },
+      "stufen": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "leicht",
+         "mittel",
+         "schwer"
+        ]
+       }
+      },
+      "arten": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "lang": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "karten",
+      "stufen",
+      "arten"
+     ],
+     "properties": {
+      "karten": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "anfaenger",
+         "mittel",
+         "fortgeschritten",
+         "experte"
+        ]
+       }
+      },
+      "stufen": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "enum": [
+         "leicht",
+         "mittel",
+         "schwer"
+        ]
+       }
+      },
+      "arten": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
   }
  }
 }
