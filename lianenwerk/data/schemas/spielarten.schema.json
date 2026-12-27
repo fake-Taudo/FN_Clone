@@ -318,6 +318,12 @@
      },
      "regeln": {
       "$ref": "#/definitions/regeln"
+     },
+     "xpBonus": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 2,
+      "description": "Zuschlag auf Level-XP und Turm-XP für schwerere Regeln (0.1 = +10 %)."
      }
     }
    }
@@ -327,7 +333,8 @@
    "required": [
     "runden",
     "text",
-    "affengeld"
+    "affengeld",
+    "xpBonusElite"
    ],
    "additionalProperties": false,
    "properties": {
@@ -372,6 +379,12 @@
       }
      },
      "description": "Affengeld je besiegter Stufe."
+    },
+    "xpBonusElite": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 2,
+     "description": "Zuschlag auf Level-XP und Turm-XP im Elite-Kampf (0.5 = +50 %)."
     }
    },
    "description": "Boss-Kampf"

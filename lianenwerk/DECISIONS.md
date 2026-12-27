@@ -952,3 +952,13 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Leistungsprüfungen an die festen Runden angepasst.** Die Messung der Oberfläche nutzt jetzt Runde 95 im Sandkasten (im Mittel rund 490 Ballons zugleich, vorher rund 200 aus der alten Formel): 13 ms Rechenzeit je Bild auf dem gedrosselten iPad, erlaubt sind 33 ms. Beim Kampf mit 1500 Entitäten sind es 90 statt 30 Aufwärm-Ticks, weil die ersten rund 60 Ticks nur die Übersetzung des Codes messen; die Grenze von 8 ms bleibt. Nach dem Aufwärmen rechnet ein Tick im Mittel 2,5 ms (vorher 1,9 ms).
 - **Symbole der Luftschiffe und Bosse** werden einmal klein gezeichnet, ausgemessen und dann eingepasst. Feste Maße hatten Flossen, Heck und Zunge abgeschnitten.
 - **Protokoll-Version 7**, weil Ballons, Luftschiffe und Ereignisse als Nummer über das Netz gehen und sich diese Listen geändert haben. Ein Fingerabdruck in `tests/netcodec.test.ts` schlägt an, wenn die Listen sich ändern, die Version aber nicht.
+
+## 2026-12-27 · Geben schwerere Modi mehr XP?
+
+**Entscheidung:** Ja. Zusätzlich zur Schwierigkeit (Leicht ×0,8, Mittel ×1, Schwer ×1,3) hat jede Spielart mit schwereren Regeln einen eigenen Zuschlag: Nur Primär, Nur Militär, Nur Zauberer und Rückwärts +10 %, Aplatzolypse und Doppel-HP-MOABs +20 %, Halbe Bananen und Alternative Ballonrunden +30 %, Unplatzbar und jeder Boss als Elite +50 %, Schimpansen +75 %.
+**Begründung:** Vorher gab „Halbe Bananen“ genauso viel wie „Standard“, und nur die Rundenzahl machte einen Unterschied.
+
+- Der Zuschlag steht als `xpBonus` in `data/spielarten.json` (Bosse: `xpBonusElite`) und gilt für Level-XP und Turm-XP, bei Sieg, Niederlage und im freien Spiel danach, allein und im Koop.
+- Ohne Zuschlag: Standard, Luftablassen, Sandkasten (gibt gar keine XP), normale Bosse und die Tagesaufgabe.
+- Bereits verdiente XP ändern sich nicht. Das Netzprotokoll bleibt bei Version 7, denn XP rechnet jedes Gerät für sich.
+- Zu sehen im Fenster vor dem Start, in der Koop-Lobby und in der Statistik nach der Partie. Das Boss-Fenster ist auf dem iPhone quer dafür breiter, vorher war es bei Dreadbloon unten abgeschnitten.

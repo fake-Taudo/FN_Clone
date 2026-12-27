@@ -4,7 +4,7 @@ import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type L
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
 import { ALL_MAPS } from "@sim/maps";
 import gegner from "@data/enemies.json";
-import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
+import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, xpFaktor, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
@@ -268,6 +268,8 @@ export interface MatchReward {
 export interface FreiSummary {
   mapId: string;
   modus: ModeDef["id"];
+  /** Spielart; ihre Regeln und ihr XP-Zuschlag gelten im freien Spiel weiter. */
+  art?: string;
   kartenSchwierigkeit: MapDifficultyDef["id"];
   spieler: number;
   /** Geschaffte Runden, für die es noch keine XP gab. */
@@ -282,7 +284,7 @@ export interface FreiSummary {
 
 /** Belohnung ohne alles (Freispiel, Sandkasten). */
 export const leereBelohnung = (s: LevelState): MatchReward => ({
-  xp: { basis: 0, rundenXp: 0, siegXp: 0, modusFaktor: 1, kartenFaktor: 1, koopFaktor: 1, gesamt: 0 },
+  xp: { basis: 0, rundenXp: 0, siegXp: 0, modusFaktor: 1, kartenFaktor: 1, koopFaktor: 1, artFaktor: 1, gesamt: 0 },
   stufen: { vorher: s, nachher: s, schritte: [] }, neuesSiegel: false, affengeld: 0, neueArten: [], neueStufe: null,
 });
 
@@ -470,7 +472,7 @@ export class ProfileStore {
   /** Partie verbuchen: XP, Level-Ups mit neuen Türmen, Medaille, Affengeld, Gesamtstatistik. Im Koop zählen eigene Medaillen, und es gibt nur den kleinen Teil des Affengelds. */
   recordMatch(m: MatchSummary, now = new Date()): MatchReward {
     const sieg = m.ergebnis === "sieg", koop = m.spieler > 1, art = spielart(m.art ?? m.modus) ?? spielart(m.modus)!;
-    const xp = matchXp(this.pr, { runden: m.runden, sieg, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler });
+    const xp = matchXp(this.pr, { runden: m.runden, sieg, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler, artFaktor: xpFaktor(art.id) });
     const stufen = addXp(this.pr, this.table, this.levelState, xp.gesamt);
     const p = structuredClone(this.p);
     p.level = stufen.nachher.level; p.xp = stufen.nachher.xp; p.meister = stufen.nachher.meister;
@@ -524,7 +526,7 @@ export class ProfileStore {
 
   /** Ende des freien Spiels: XP für die zusätzlichen Runden, dazu Bestmarke und Gesamtstatistik. Medaille und Sieg gab es schon. */
   recordFreispiel(m: FreiSummary): MatchReward {
-    const xp = matchXp(this.pr, { runden: m.runden, sieg: false, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler });
+    const xp = matchXp(this.pr, { runden: m.runden, sieg: false, modus: m.modus, kartenSchwierigkeit: m.kartenSchwierigkeit, spieler: m.spieler, artFaktor: xpFaktor(m.art) });
     const stufen = this.buche(xp.gesamt), p = structuredClone(this.p), st = p.stats;
     st.besteRunde = Math.max(st.besteRunde, Math.floor(m.erreicht));
     st.spielzeit += Math.max(0, Math.round(m.dauer));

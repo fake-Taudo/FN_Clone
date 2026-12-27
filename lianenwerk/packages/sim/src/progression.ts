@@ -21,6 +21,8 @@ export interface MatchXpInput {
   modus: ModeDef["id"];
   kartenSchwierigkeit: MapDifficultyDef["id"];
   spieler: number;
+  /** Faktor der Spielart (xpFaktor in spielarten.ts), ohne Angabe 1. */
+  artFaktor?: number;
 }
 
 export interface MatchXp {
@@ -30,18 +32,19 @@ export interface MatchXp {
   modusFaktor: number;
   kartenFaktor: number;
   koopFaktor: number;
+  artFaktor: number;
   gesamt: number;
 }
 
-/** XP_pro_Partie = (Runden × 25 + Sieg 800) × Modus × Karte × Koop (11.2). */
+/** XP_pro_Partie = (Runden × 25 + Sieg 800) × Modus × Karte × Koop × Spielart (11.2). */
 export function matchXp(pr: ProgressionFile, m: MatchXpInput): MatchXp {
   const rundenXp = Math.max(0, Math.floor(m.runden)) * pr.xp.proRunde;
   const siegXp = m.sieg ? pr.xp.sieg : 0;
   const modusFaktor = pr.modusFaktor[m.modus] ?? 1;
   const kartenFaktor = pr.kartenFaktor[m.kartenSchwierigkeit] ?? 1;
   const koopFaktor = 1 + pr.koopFaktorProSpieler * (Math.max(1, Math.min(4, m.spieler)) - 1);
-  const basis = rundenXp + siegXp;
-  return { basis, rundenXp, siegXp, modusFaktor, kartenFaktor, koopFaktor, gesamt: Math.round(basis * modusFaktor * kartenFaktor * koopFaktor) };
+  const basis = rundenXp + siegXp, artFaktor = m.artFaktor ?? 1;
+  return { basis, rundenXp, siegXp, modusFaktor, kartenFaktor, koopFaktor, artFaktor, gesamt: Math.round(basis * modusFaktor * kartenFaktor * koopFaktor * artFaktor) };
 }
 
 /** Turm-XP, um Stufe `stufe` (1–5) eines Pfads dauerhaft freizuschalten. Teure Türme kosten mehr, aber nur mit der Wurzel des Preises. */
@@ -57,9 +60,9 @@ export function gratisStufen(pr: ProgressionFile): number {
 }
 
 /** Turm-XP für eine geschaffte Runde, verteilt auf die eigenen Turmarten nach investierten Bananen. */
-export function rundenTurmXp(pr: ProgressionFile, m: { runde: number; modus: ModeDef["id"]; kartenSchwierigkeit: MapDifficultyDef["id"]; spieler: number }, tuerme: readonly { typ: string; invested: number }[]): Record<string, number> {
+export function rundenTurmXp(pr: ProgressionFile, m: { runde: number; modus: ModeDef["id"]; kartenSchwierigkeit: MapDifficultyDef["id"]; spieler: number; artFaktor?: number }, tuerme: readonly { typ: string; invested: number }[]): Record<string, number> {
   const koop = 1 + pr.koopFaktorProSpieler * (Math.max(1, Math.min(4, m.spieler)) - 1);
-  const topf = (pr.turmXp.basis + pr.turmXp.linear * m.runde) * (pr.modusFaktor[m.modus] ?? 1) * (pr.kartenFaktor[m.kartenSchwierigkeit] ?? 1) * koop;
+  const topf = (pr.turmXp.basis + pr.turmXp.linear * m.runde) * (pr.modusFaktor[m.modus] ?? 1) * (pr.kartenFaktor[m.kartenSchwierigkeit] ?? 1) * koop * (m.artFaktor ?? 1);
   const je = new Map<string, number>();
   let summe = 0;
   for (const t of tuerme) { const n = Math.max(1, t.invested); je.set(t.typ, (je.get(t.typ) || 0) + n); summe += n; }

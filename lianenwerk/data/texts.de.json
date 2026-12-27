@@ -2152,6 +2152,7 @@
    },
    "artZu": "Gewinne zuerst „{art}“ auf dieser Karte.",
    "artRunden": "Runde {von} bis {bis}",
+   "xpBonus": "+{n} % XP",
    "start": "Los geht’s",
    "geldAria": "{n} Affengeld",
    "weiterFrei": "{modus} auf {karte}: gewonnen, dein freies Spiel steht in Runde {n}. Gespeichert am {datum}.",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@sim/data";
-import { KARTENSTUFEN, SPIELARTEN, affengeldFuer, artOffen, kartenRahmen, kartenStand, siegeKarten, spielart } from "@sim/spielarten";
+import { BOSS_ARTEN, KARTENSTUFEN, SPIELARTEN, affengeldFuer, artOffen, kartenRahmen, kartenStand, siegeKarten, spielart, xpFaktor } from "@sim/spielarten";
 
 const c = loadContent();
 const karte = (s: string) => c.maps.find((m) => m.schwierigkeit === s)!;
@@ -37,6 +37,16 @@ describe("Spielarten je Karte", () => {
     expect(affengeldFuer(spielart("schimpansen")!, "experte", false)).toBe(1200);
     expect(affengeldFuer(spielart("schwer")!, "anfaenger", true)).toBe(40);
     expect(affengeldFuer(spielart("sandkastenLeicht")!, "experte", false)).toBe(0);
+  });
+  it("schwerere Regeln geben mehr XP, Standard, Sandkasten, Tagesaufgabe und normale Bosse nicht", () => {
+    const f = (...ids: string[]) => ids.map((id) => xpFaktor(id));
+    expect(f("primaer", "militaer", "zauber", "rueckwaerts")).toEqual([1.1, 1.1, 1.1, 1.1]);
+    expect(f("aplatzolypse", "doppelhp")).toEqual([1.2, 1.2]);
+    expect(f("halb", "alternativ")).toEqual([1.3, 1.3]);
+    expect(f("unplatzbar", "schimpansen")).toEqual([1.5, 1.75]);
+    expect(f("leicht", "mittel", "schwer", "luftablassen", "sandkastenSchwer", "tag-2026-12-25", "gibtsnicht")).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    for (const a of BOSS_ARTEN) expect(xpFaktor(a.id), a.id).toBe(a.id.endsWith("-elite") ? 1.5 : 1);
+    expect(xpFaktor(undefined)).toBe(1);
   });
   it("Rahmen wachsen mit den Medaillen", () => {
     const von = (...st: string[]) => SPIELARTEN.filter((a) => a.medaille && st.includes(a.stufe)).map((a) => a.id);

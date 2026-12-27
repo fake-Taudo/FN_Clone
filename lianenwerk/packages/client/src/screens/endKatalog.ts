@@ -4,7 +4,7 @@ import type { Content } from "@sim/content";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { addXp, matchXp } from "@sim/progression";
 import type { MatchReport } from "@sim/report";
-import { neuOffen, spielart } from "@sim/spielarten";
+import { neuOffen, spielart, xpFaktor } from "@sim/spielarten";
 import { newStats } from "@sim/stats";
 import type { PlayerShape } from "@sim/net/protocol";
 import { ResultsView, type ResultEnd } from "./results";
@@ -31,13 +31,13 @@ function bericht(c: Content, modus: string, end: ResultEnd, spieler: number): Ma
 
 export function showEndKatalog(parent: HTMLElement, c: Content, art: string): void {
   const end: ResultEnd = art.startsWith("niederlage") || art === "freispiel" ? "niederlage" : art === "aufgegeben" ? "aufgegeben" : "sieg";
-  const modus = art === "sieg-schwer" ? "schwer" : art === "koop" ? "mittel" : "leicht", spieler = art === "koop" ? 4 : art === "tag" ? 2 : 1;
+  const modus = art === "sieg-schwer" ? "schwer" : art === "koop" || art.startsWith("boss") ? "mittel" : "leicht", spieler = art === "koop" ? 4 : art === "tag" ? 2 : 1;
   const rep = bericht(c, modus, end, spieler), map = c.map.get(rep.mapId)!;
   if (art === "tag") rep.art = "tag-2026-12-25";
   const boss = art.endsWith("boss");
   if (boss) { rep.art = end === "sieg" ? "boss-vortex-elite" : "boss-dreadbloon"; rep.stats.bossStufe = end === "sieg" ? 5 : 2; rep.runde = end === "sieg" ? 126 : 83; rep.geschafft = end === "sieg" ? 126 : 82; }
   if (art === "freispiel") { rep.frei = true; rep.runde = 63; rep.geschafft = 62; }
-  const xp = matchXp(PROGRESSION, { runden: rep.geschafft, sieg: end === "sieg", modus: modus as "leicht", kartenSchwierigkeit: map.schwierigkeit, spieler });
+  const xp = matchXp(PROGRESSION, { runden: rep.geschafft, sieg: end === "sieg", modus: modus as "leicht", kartenSchwierigkeit: map.schwierigkeit, spieler, artFaktor: xpFaktor(rep.art) });
   const start = art === "sieg-klein" ? { level: 14, xp: 200, meister: 0 } : { level: 2, xp: 90, meister: 0 };
   const reward = { xp, stufen: addXp(PROGRESSION, loadUnlocks(), start, xp.gesamt), neuesSiegel: art !== "sieg-klein" && art !== "tag" && !boss, affengeld: art === "tag" ? 150 : art === "freispiel" ? 20 : end === "sieg" ? 75 : 0, neueArten: end === "sieg" && art !== "sieg-klein" && art !== "tag" && !boss ? neuOffen(modus, []) : [], neueStufe: art === "sieg" ? ("mittel" as const) : null, ...(art === "tag" ? { tagesziel: true } : art === "freispiel" ? { rekord: { runde: 63, neu: true } } : {}) };
   const neu = () => { view.dispose(); showEndKatalog(parent, c, art); };

@@ -474,3 +474,4 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Info-Blase über Ballons repariert: Sie hatte seit dem Oberflächenumbau keinen sichtbaren Kasten mehr. Zusätze stehen jetzt mit Erklärung darin, auf dem Handy weicht sie zur Seite aus.
 - Boss-Symbole passen ganz ins Bild, die Schwierigkeitswahl hat im Hochformat genug Platz.
 - Balance neu gemessen: 336 Partien, dazu Spielarten, freies Spiel und Tagesaufgabe (BALANCE_REPORT.md). Auf schweren Karten gewinnt der Bot öfter als mit der alten Rundenformel.
+- XP-Zuschlag für schwerere Modi: +10 % (Nur Primär, Nur Militär, Nur Zauberer, Rückwärts) bis +75 % (Schimpansen), Bosse als Elite +50 %. Gilt für Level-XP und Turm-XP und steht im Fenster vor dem Start, in der Koop-Lobby und in der Statistik.

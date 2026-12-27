@@ -40,6 +40,21 @@ describe("Koop-Tagesaufgabe", () => {
   });
 });
 
+describe("XP-Zuschlag für schwerere Regeln", () => {
+  it("gilt für Sieg, Niederlage und freies Spiel, im Koop wie allein", () => {
+    const xp = (art: string, o: Partial<MatchSummary> = {}) => neu().recordMatch(sieg("M01", art, o)).xp;
+    expect(xp("schwer", { runden: 78 }).gesamt).toBe(3575);
+    expect(xp("halb", { runden: 78 })).toMatchObject({ artFaktor: 1.3, gesamt: Math.round(3575 * 1.3) });
+    expect(xp("schimpansen", { runden: 95 }).gesamt).toBe(Math.round((95 * 25 + 800) * 1.3 * 1.75));
+    expect(xp("alternativ", { runden: 20, ergebnis: "niederlage" }).gesamt).toBe(Math.round(20 * 25 * 1.3 * 1.3));
+    expect(xp("boss-lych", { runden: 120 }).gesamt).toBe(3800);
+    expect(xp("boss-lych-elite", { runden: 120 }).gesamt).toBe(5700);
+    expect(xp("boss-lych-elite", { runden: 120, spieler: 3 }).gesamt).toBe(6840);
+    const frei = { mapId: "M01", modus: "leicht" as const, kartenSchwierigkeit: "anfaenger" as const, spieler: 1, runden: 10, erreicht: 50, dauer: 1, huellen: 0, affengeld: 0, rekordNeu: false };
+    expect([neu().recordFreispiel(frei).xp.gesamt, neu().recordFreispiel({ ...frei, art: "primaer" }).xp.gesamt]).toEqual([200, 220]);
+  });
+});
+
 describe("Medaillen und Affengeld", () => {
   it("der erste Sieg zahlt voll und öffnet die nächsten Spielarten, die Wiederholung nur ein Fünftel", () => {
     const p = neu(), r = p.recordMatch(sieg("M01", "leicht"));

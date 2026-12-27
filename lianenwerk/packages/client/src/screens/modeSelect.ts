@@ -3,14 +3,14 @@
 // Der vierte Knopf führt zum Boss-Kampf: ein Boss, normal oder als Elite, fünf Stufen.
 import type { Content } from "@sim/content";
 import { matchXp } from "@sim/progression";
-import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, bossLohn, spielart, type SpielartDef } from "@sim/spielarten";
+import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, bossLohn, spielart, xpFaktor, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 import type { BossDef, MapDef, ModeDef } from "@sim/types";
 import { profile, store } from "../store/app";
 import { readSave, type SaveFile } from "../store/saves";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
-import { DorfHinten, ecktaste, geld, geldChip, img, kette, linksUnten, medailleArt, medailleSchwarz, medailleVon, modusBild, schloss, stand } from "../ui/kartenteile";
+import { DorfHinten, ecktaste, geld, geldChip, img, kette, linksUnten, medailleArt, medailleSchwarz, medailleVon, modusBild, schloss, stand, xpBonus } from "../ui/kartenteile";
 import { fenster } from "../ui/komponenten";
 import { enemyIconUrl } from "../ui/sprites";
 
@@ -122,7 +122,7 @@ export class ModeSelect {
     this.el.append(fenster({
       titel: a.name, cls: "mode-ask mode-regel md-bossfrage", zu: () => von.focus(),
       inhalt: [
-        h("div", { class: "md-bosskopf" }, h("img", { attrs: { src: enemyIconUrl(this.c, d.id, 220, elite ? ["fortified"] : []), alt: "" } }), h("div", {}, h("b", { text: d.titel }), h("p", { text: d.text }))),
+        h("div", { class: "md-bosskopf" }, h("img", { attrs: { src: enemyIconUrl(this.c, d.id, 220, elite ? ["fortified"] : []), alt: "" } }), h("div", {}, h("div", { class: "md-zeile" }, h("b", { text: d.titel }), ...xpBonus(a.id)), h("p", { text: d.text }))),
         h("ol", { class: "md-bossstufen" }, ...BOSS_RUNDEN.map((r, i) => h("li", { class: i < n ? "da" : "" }, h("small", { text: fill(T.bossRunde, { n: r }) }), h("span", { html: icon("totenkopf") }), h("span", { class: "md-bossgeld", html: img(geld(false)) + `<b>${fmtInt(bossLohn(elite, i + 1))}</b>` })))),
         h("p", { text: a.text }),
       ],
@@ -135,7 +135,7 @@ export class ModeSelect {
 
   private knopf(a: SpielartDef, m: ModeDef): HTMLElement {
     const offen = this.offen(a), hat = this.gewonnen.includes(a.id), save = offen ? readSave(store, this.map.id, a.id) : null;
-    const xp = matchXp(profile.pr, { runden: a.runden[1] - a.runden[0] + 1, sieg: true, modus: m.id, kartenSchwierigkeit: this.map.schwierigkeit, spieler: 1 }).gesamt, lohn = affengeldFuer(a, this.map.schwierigkeit, hat);
+    const xp = matchXp(profile.pr, { runden: a.runden[1] - a.runden[0] + 1, sieg: true, modus: m.id, kartenSchwierigkeit: this.map.schwierigkeit, spieler: 1, artFaktor: xpFaktor(a.id) }).gesamt, lohn = affengeldFuer(a, this.map.schwierigkeit, hat);
     const label = `${a.name}, ${offen ? (hat ? T.gewonnen : T.leer) : fill(T.artZu, { art: this.art(a.braucht!).name })}${save ? `, Spielstand in Runde ${save.runde}` : ""}`;
     const b = button(`mode-card mode-${a.id}${offen ? "" : " locked"}`, `<span class="md-ring">${img(modusBild(a.bild))}</span><b>${a.name}</b>`, () => (offen ? this.fragen(a, m, save, b) : this.gesperrt(b)), label);
     b.dataset.art = a.id;
@@ -172,7 +172,7 @@ export class ModeSelect {
     } else if (a.id === a.stufe) this.weg.spiel(m.id, null, a);
     else this.el.append(fenster({
       titel: a.name, cls: "mode-ask mode-regel", zu: () => von.focus(),
-      inhalt: [h("img", { class: "md-regelbild", attrs: { src: modusBild(a.bild), alt: "" } }), a.text, ...(a.medaille ? [h("p", { class: "md-regelrunden", text: fill(T.artRunden, { von: a.runden[0], bis: a.runden[1] }) })] : [])],
+      inhalt: [h("img", { class: "md-regelbild", attrs: { src: modusBild(a.bild), alt: "" } }), a.text, ...(a.medaille ? [h("div", { class: "md-zeile" }, h("p", { class: "md-regelrunden", text: fill(T.artRunden, { von: a.runden[0], bis: a.runden[1] }) }), ...xpBonus(a.id))] : [])],
       tasten: [{ text: T.start, icon: "spielen", art: "primary", on: () => this.weg.spiel(m.id, null, a) }],
     }).el);
   }

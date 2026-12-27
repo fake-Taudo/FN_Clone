@@ -112,7 +112,8 @@ export class StatistikView {
     const x = this.o.reward.xp, pr = profile.pr, runden = Math.round(x.rundenXp / pr.xp.proRunde);
     const lines: [string, string][] = [[`${fmtInt(runden)} ${runden === 1 ? "Runde" : "Runden"} × ${pr.xp.proRunde}`, `${fmtInt(x.rundenXp)} XP`]];
     if (x.siegXp) lines.push(["Sieg", `+${fmtInt(x.siegXp)} XP`]);
-    if (x.modusFaktor !== 1) lines.push([`Modus ${this.o.modeName}`, `× ${String(x.modusFaktor).replace(".", ",")}`]);
+    if (x.modusFaktor !== 1) lines.push([`Schwierigkeit ${this.c.mode.get(this.o.report.modus)?.name ?? ""}`, `× ${String(x.modusFaktor).replace(".", ",")}`]);
+    if (x.artFaktor !== 1) lines.push([`Modus ${this.o.modeName}`, `× ${String(x.artFaktor).replace(".", ",")}`]);
     if (x.kartenFaktor !== 1) lines.push(["Kartenschwierigkeit", `× ${String(x.kartenFaktor).replace(".", ",")}`]);
     if (x.koopFaktor !== 1) lines.push(["Zusammen gespielt", `× ${String(Math.round(x.koopFaktor * 100) / 100).replace(".", ",")}`]);
     return h("section", { class: "rs-xp" },

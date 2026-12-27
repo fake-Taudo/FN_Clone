@@ -15,7 +15,7 @@ import { lookOf, shapeSvg } from "../ui/coopBar";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { badge, blattband, fenster } from "../ui/komponenten";
-import { DorfHinten, ecktaste, geld, img, kalender, medailleArt, modusBild, tastenbild } from "../ui/kartenteile";
+import { DorfHinten, ecktaste, geld, img, kalender, medailleArt, modusBild, tastenbild, xpBonusText } from "../ui/kartenteile";
 import { Codefeld, anwesend, bildnis, freundKurz, kopiere, teile } from "../ui/freundTeile";
 import { freunde } from "../store/freundeApp";
 import { rankaSvg } from "../ui/ranka";
@@ -507,7 +507,7 @@ class LobbyScreen {
       el.append(img,
         h("dl", { class: "lb-dl" },
           h("dt", { text: "Karte" }), h("dd", { text: map?.name || room.settings.map }),
-          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(T.modusZeile, { modus: artName(this.c, mode.id, art), von: mode.startRunde ?? 1, bis: mode.runden, n: fmtInt(startBananen(mode, room.players.length)) }) : room.settings.mode }),
+          h("dt", { text: "Modus" }), h("dd", { text: mode ? fill(T.modusZeile, { modus: artName(this.c, mode.id, art), von: mode.startRunde ?? 1, bis: mode.runden, n: fmtInt(startBananen(mode, room.players.length)) }) + (xpBonusText(art) && ` · ${xpBonusText(art)}`) : room.settings.mode }),
           h("dt", { text: "Beute" }), h("dd", { text: BEUTE_TEXT[room.settings.beute].name + ": " + BEUTE_TEXT[room.settings.beute].text })),
         h("p", { class: "lb-note", text: this.tag(room) ? T.tagFest : room.offen ? T.offenText : T.gastHinweis }));
       return;
@@ -552,7 +552,7 @@ class LobbyScreen {
       h("div", { class: "lb-field" }, h("span", { text: "Modus" }), modeRow),
       h("label", { class: "lb-field" }, h("span", { text: T.art }), artSel, h("small", { text: spielart(art)?.text ?? "" })),
       h("div", { class: "lb-field" }, h("span", { text: "Beute" }), beuteRow, h("small", { text: BEUTE_TEXT[room.settings.beute].text })),
-      h("p", { class: "lb-note", text: mode ? `${fill(T.lobbyNotiz, { von: mode.startRunde ?? 1, bis: mode.runden, leben: mode.leben, start: fmtInt(startBananen(mode, room.players.length)) })} ${lohn ? fill(T.lohn, { n: fmtInt(lohn) }) : ""}` : "" }));
+      h("p", { class: "lb-note", text: mode ? `${fill(T.lobbyNotiz, { von: mode.startRunde ?? 1, bis: mode.runden, leben: mode.leben, start: fmtInt(startBananen(mode, room.players.length)) })} ${lohn ? fill(T.lohn, { n: fmtInt(lohn) }) : ""}${xpBonusText(art) && ` ${xpBonusText(art)}.`}` : "" }));
   }
 
   private renderActions(room: RoomView): void {

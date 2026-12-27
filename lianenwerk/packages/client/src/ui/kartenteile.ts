@@ -1,5 +1,5 @@
 // Gemeinsame Teile von Kartenwahl und Modus-Seiten: Hintergrund, blaue Ecktasten, „Einstellungen“ und „Held wechseln“, Medaillen.
-import { spielart, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
+import { spielart, xpFaktor, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 import { Dorf } from "../kunst/dorfszene";
 import { affenKopf } from "../kunst/affen";
@@ -69,3 +69,8 @@ export function linksUnten(ziel: () => HTMLElement, zuHeld: () => void): HTMLEle
   const held = button("kw-rund kw-held", `<span class="kw-bild">${img(bildAdresse("heldknopf:" + profile.held, () => heldKnopf(profile.held)))}</span><b>${T.held}</b>`, zuHeld);
   return h("div", { class: "kw-links" }, brett, held);
 }
+
+/** „+30 % XP“ für Spielarten mit schwereren Regeln, sonst leer. */
+export const xpBonusText = (id: string | undefined): string => { const n = Math.round((xpFaktor(id) - 1) * 100); return n > 0 ? fill(TEXTS.ui.karten.xpBonus, { n }) : ""; };
+/** Dasselbe als Zeile mit Stern für die Fenster vor dem Start. */
+export const xpBonus = (id: string): HTMLElement[] => { const t = xpBonusText(id); return t ? [h("p", { class: "md-xpbonus", html: icon("stern") + `<b>${t}</b>` })] : []; };

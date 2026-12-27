@@ -32,6 +32,8 @@ describe("Turm-XP", () => {
     // schwerer Modus, schwere Karte und Mitspieler geben mehr
     const mehr = rundenTurmXp(pr, { ...lage, modus: "schwer", kartenSchwierigkeit: "experte", spieler: 4 }, [{ typ: "T01", invested: 1 }]);
     expect(mehr.T01).toBe(Math.round(topf * 1.3 * 1.6 * 1.3));
+    // schwerere Regeln auch
+    expect(rundenTurmXp(pr, { ...lage, artFaktor: 1.75 }, [{ typ: "T01", invested: 1 }]).T01).toBe(Math.round(topf * 1.75));
   });
 
   it("neues Profil: nur Stufe 1 frei, Freischalten kostet XP und bleibt gespeichert", () => {

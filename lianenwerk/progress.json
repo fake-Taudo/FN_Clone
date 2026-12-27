@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-26T19:05:40.845Z",
+  "aktualisiert": "2026-12-27T12:45:35.927Z",
   "phasen": [
     {
       "id": 1,
@@ -588,9 +588,9 @@
     }
   ],
   "tests": {
-    "gruen": 790,
-    "gesamt": 790,
-    "stand": "2026-12-26T19:05:40.845Z"
+    "gruen": 792,
+    "gesamt": 792,
+    "stand": "2026-12-27T12:45:35.896Z"
   },
   "ziellinie": [
     {
@@ -871,6 +871,10 @@
     {
       "zeit": "2026-12-26T19:00:40.176Z",
       "text": "Neue Ballons, feste Runden und Boss-Kampf freigegeben und veröffentlicht."
+    },
+    {
+      "zeit": "2026-12-27T12:45:35.927Z",
+      "text": "Schwerere Modi geben mehr XP: von +10 % (Nur Primär) bis +75 % (Schimpansen), Bosse als Elite +50 %. Der Zuschlag steht vor dem Start, in der Koop-Lobby und in der Statistik."
     }
   ]
 }

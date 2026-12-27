@@ -19,6 +19,8 @@ export interface SpielartDef {
   /** Fehlt beim Sandkasten. */
   medaille: MedaillenStufe | null;
   text: string;
+  /** Zuschlag auf Level-XP und Turm-XP für schwerere Regeln (0.1 = +10 %). */
+  xpBonus?: number;
   /** Sonderregeln, dazu abweichende Werte der Schwierigkeit (Startbananen, Leben, Preise …). */
   regeln?: Spielregeln & Partial<Pick<ModeDef, "startKerne" | "leben" | "kostenFaktor" | "tempoFaktor" | "kerneFaktor">>;
   /** Nur Tagesaufgabe: das Datum (JJJJ-MM-TT), die Karte des Tages und der Name der Regel. */
@@ -33,7 +35,7 @@ interface Datei {
   /** Freies Spiel: alle so viele Runden nach dem Sieg gibt es etwas Affengeld. */
   freispiel: { affengeldAlle: number; affengeld: number[] };
   /** Boss-Modus: Affengeld für jede besiegte Stufe. */
-  bosse: { runden: [number, number]; text: string; affengeld: { normal: number[]; elite: number[] } };
+  bosse: { runden: [number, number]; xpBonusElite: number; text: string; affengeld: { normal: number[]; elite: number[] } };
   /** Koop-Tagesaufgabe: Karte und Regel ergeben sich aus dem Datum. */
   tagesaufgabe: { affengeld: number[]; karten: string[]; regeln: TagesRegel[] };
   arten: SpielartDef[];
@@ -48,12 +50,15 @@ export const spielart = (id: string): SpielartDef | undefined => D.arten.find((a
 /** Alle Boss-Kämpfe: jeder Boss normal und als Elite. */
 export const BOSS_ARTEN: readonly SpielartDef[] = (gegner.bosse as { id: string; name: string }[]).flatMap((b) => [false, true].map((elite): SpielartDef => ({
   id: "boss-" + b.id + (elite ? "-elite" : ""), stufe: "mittel", name: b.name + (elite ? " (Elite)" : ""), bild: "boss", braucht: null, runden: D.bosse.runden, medaille: null,
-  text: D.bosse.text.replace("{boss}", b.name), regeln: { boss: { id: b.id, elite } },
+  text: D.bosse.text.replace("{boss}", b.name), regeln: { boss: { id: b.id, elite } }, ...(elite ? { xpBonus: D.bosse.xpBonusElite } : {}),
 })));
 export const bossArtId = (boss: string, elite: boolean): string => "boss-" + boss + (elite ? "-elite" : "");
 /** Affengeld für eine besiegte Stufe (1–5). */
 export const bossLohn = (elite: boolean, stufe: number): number => D.bosse.affengeld[elite ? "elite" : "normal"][stufe - 1] ?? 0;
 export { BOSS_RUNDEN };
+
+/** Faktor auf alle XP einer Partie: Schwerere Regeln geben mehr. Standard, Tagesaufgabe und normale Bosse bleiben bei 1. */
+export const xpFaktor = (id: string | undefined): number => 1 + ((id && spielart(id)?.xpBonus) || 0);
 
 // ---------- Koop-Tagesaufgabe ----------
 

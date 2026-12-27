@@ -44,7 +44,7 @@ import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
 import { TEXTS, fehler, fill, meldung } from "@sim/texts";
 import { bossStufe, neuInRunde } from "@sim/waves";
-import { ENDLOS, artName, bossArtId, freiAffengeld, freispielModus, partieModus, spielart, startBananen, turmErlaubt } from "@sim/spielarten";
+import { ENDLOS, artName, bossArtId, freiAffengeld, freispielModus, partieModus, spielart, startBananen, turmErlaubt, xpFaktor } from "@sim/spielarten";
 import { stufeInRunde } from "@sim/bosse";
 import { partieKarte } from "@sim/rueckwaerts";
 import { applyFontScale, profile, settings, store } from "../store/app";
@@ -839,7 +839,7 @@ export class GameSession implements SceneState {
   private verteileTurmXp(runde: number): void {
     const eigene = this.towers.filter((t) => t.owner === this.me && !t.held);
     if (!eigene.length || this.mode.sandkasten) return;
-    const plus = rundenTurmXp(profile.pr, { runde, modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
+    const plus = rundenTurmXp(profile.pr, { runde, artFaktor: xpFaktor(this.artId), modus: this.mode.id, kartenSchwierigkeit: this.map.def.schwierigkeit, spieler: this.opts.coop ? this.opts.coop.info.players.length : 1 }, eigene);
     const defs = Object.keys(plus).map((id) => this.c.tower.get(id)!), vorher = new Set(defs.filter((d) => profile.kannAufwerten(d)));
     profile.gibTurmXp(plus);
     for (const [id, n] of Object.entries(plus)) this.turmXp[id] = (this.turmXp[id] || 0) + n;
@@ -2126,7 +2126,7 @@ export class GameSession implements SceneState {
       spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
     const reward = this.frei
-      ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
+      ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, art: summary.art, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
       : profile.recordMatch(summary);
     reward.affengeld += this.extraGeld;
     if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft), vorab: this.vorab + (rep.stats.affengeld ?? 0) - (this.letzter.state.stats.affengeld ?? 0), ...(this.frei ? { gezaehlt: { dauer: this.letzter.dauer, huellen: this.letzter.state.stats.huellen } } : {}) };
