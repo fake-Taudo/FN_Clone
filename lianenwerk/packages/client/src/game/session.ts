@@ -1149,8 +1149,7 @@ export class GameSession implements SceneState {
     this.paused = this.link.paused;
     if (this.pausedEl) this.pausedEl.hidden = !this.paused || this.ended;
     const t = performance.now() / 1000, B = this.bereiche;
-    // Geteilte Karte: Sobald die Kartenregeln weg sind, steht ein paar Sekunden lang da, wem was gehört
-    if (B && B.bis === Infinity && !this.ov.modalOpen && !this.ov.introOpen) { B.bis = t + 7; this.ov.toast(TEXTS.ui.koop.bereichStart, 3500); }
+    if (B && t > B.bis) this.ranka.start(t); // Ihre Sprechblase läge sonst auf der Marke „Dein Teil“
     if (this.marks.length && t - this.marks[0].t0 > MARK_SECONDS) this.marks = this.marks.filter((m) => t - m.t0 <= MARK_SECONDS);
     if (this.wishes.length) {
       this.wishes = this.wishes.filter((w) => {
@@ -2189,7 +2188,10 @@ export class GameSession implements SceneState {
 
   resume(): void {
     this.ov.closeModal();
-    this.ranka.start(performance.now() / 1000);
+    const t = performance.now() / 1000, B = this.bereiche;
+    if (!B) this.ranka.start(t);
+    // Geteilte Karte: Sobald die Kartenregeln weg sind, steht ein paar Sekunden lang da, wem was gehört. Ranka spricht erst danach (frameCoop).
+    else if (B.bis === Infinity) { B.bis = t + 7; this.ov.toast(TEXTS.ui.koop.bereichStart, 3500); }
     this.userPaused = false;
     if (!this.root.classList.contains("portrait")) this.setPaused(false, true);
   }

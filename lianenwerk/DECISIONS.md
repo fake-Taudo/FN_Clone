@@ -970,6 +970,7 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Baubereiche** (`sim/bereiche.ts`): Der Host wählt „Geteilte Karte“ (alle bauen überall, wie bisher), längs, quer, schräg oder, nur zu viert, Viertel. Zu dritt und zu viert sind es gleich große Drittel und Viertel. Geprüft wird beim Bauen und beim Versetzen auf dem Server, nicht nur auf dem Bildschirm. Wählt jemand Viertel und es spielen am Ende zwei oder drei, werden Streifen daraus.
 - **Wessen Teil welcher ist,** folgt aus dem Platz beim Start (P1 bis P4). Verlässt jemand die Partie, wird sein Teil für alle frei, damit keine Lücke in der Verteidigung bleibt.
 - **In der Partie** liegt ein dunkles Streifenmuster in der Farbe des Besitzers über den fremden Teilen, solange man baut. Zu Beginn zeigen Marken sieben Sekunden lang, wem was gehört. Sonst bleibt nur eine dünne gestrichelte Linie.
+- **Ranka begrüßt auf geteilten Karten erst danach.** Ihre Sprechblase lag auf dem iPhone sonst genau auf der Marke „Dein Teil“.
 - **Neue Spielerfarben** P1 Rot, P2 Blau, P3 Gelb, P4 Grün wie in der Vorlage.
 - **Start:** Alle drücken „Bereit!“, auch der Host. Sind alle bereit, startet die Partie nach 3 Sekunden. In öffentlichen Räumen startet sie nach 25 Sekunden auch ohne die Letzten, damit niemand einen Raum blockiert. „Los geht’s“ für den Host gibt es nicht mehr.
 - **Plätze** lassen sich schließen und öffnen, der Raum lässt sich jederzeit auf „Öffentlich“ oder „Privat“ stellen. Das alte Feld „Offener Raum“ ist damit ersetzt.
