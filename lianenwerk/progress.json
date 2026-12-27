@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-27T15:16:39.124Z",
+  "aktualisiert": "2026-12-27T15:53:37.424Z",
   "phasen": [
     {
       "id": 1,
@@ -879,6 +879,10 @@
     {
       "zeit": "2026-12-27T15:16:39.124Z",
       "text": "Koop neu: Lobby nach Referenz, feste Baubereiche, alle drücken „Bereit!“, eigene Seite „Schnelles Spiel“"
+    },
+    {
+      "zeit": "2026-12-27T15:53:37.424Z",
+      "text": "Neue Koop-Oberfläche veröffentlicht"
     }
   ]
 }
