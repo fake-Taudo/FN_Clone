@@ -47,11 +47,19 @@ export function effectCycle(e: MapEffectDef, mapT: number): CycleState | null {
   return tm ? cycleAt(mapT, tm.zyklus, tm.dauer, tm.vor, tm.nach) : null;
 }
 
-export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasser", "land", "herzbaum", "kerne", "gelaende", "max", "held", "bereich"] as const;
+export const PLACE_REASONS = ["weg", "turm", "hindernis", "deko", "rand", "wasser", "land", "herzbaum", "kerne", "gelaende", "max", "held", "bereich", "aufWeg"] as const;
 export type PlaceReason = (typeof PLACE_REASONS)[number];
 
 
-export interface Blocker { x: number; y: number; r: number; /** Radius, in dem Wasser zu Eis wird (Arktischer Wind). */ eis?: number }
+export interface Blocker {
+  x: number; y: number; r: number;
+  /** Radius, in dem Wasser zu Eis wird (Arktischer Wind). */
+  eis?: number;
+  /** Ponton oder Tragbarer See: kein Hindernis, sondern anderer Untergrund. */
+  flaeche?: { art: "land" | "wasser"; r: number };
+}
+/** So weit darf ein Turm über den Rand eines Pontons oder Sees ragen. */
+const UEBERSTAND = 0.12;
 
 export class MapRuntime {
   readonly def: MapDef;
@@ -176,10 +184,17 @@ export class MapRuntime {
     if (this.isBlocked(x, y)) return "gelaende";
     const water = this.isWater(x, y);
     const ufer = !!this.def.fassung && this.def.wasser.length > 0 && this.amUfer(x, y, water);
-    if (t.platzierung === "land" && (water || ufer) && !towers.some((b) => b.eis && Math.hypot(x - b.x, y - b.y) <= b.eis)) return "land";
-    if (t.platzierung === "wasser" && (!water || ufer)) return "wasser";
+    // Ponton und See: Wer ganz darauf steht, steht auf ihrem Untergrund; halb darauf geht nicht
+    let grund: "land" | "wasser" | null = null;
+    for (const b of towers) if (b.flaeche) {
+      const d = Math.hypot(x - b.x, y - b.y);
+      if (d + r <= b.flaeche.r + UEBERSTAND) grund = b.flaeche.art;
+      else if (d < b.flaeche.r + r * 0.7) return "turm";
+    }
+    if (t.platzierung === "land" && grund !== "land" && (grund === "wasser" || water || ufer) && !towers.some((b) => b.eis && Math.hypot(x - b.x, y - b.y) <= b.eis)) return "land";
+    if (t.platzierung === "wasser" && grund !== "wasser" && (grund === "land" || !water || ufer)) return "wasser";
     for (const b of towers) {
-      if (Math.hypot(x - b.x, y - b.y) < b.r + r - 1e-6) return "turm";
+      if (!b.flaeche && Math.hypot(x - b.x, y - b.y) < b.r + r - 1e-6) return "turm";
     }
     return null;
   }

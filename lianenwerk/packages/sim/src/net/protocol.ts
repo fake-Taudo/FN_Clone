@@ -7,8 +7,8 @@ import type { Teilung } from "../bereiche";
 import type { SchnellWahl } from "../spielarten";
 import type { Einladung, FreundBild, FreundKarte, FreundStand } from "./freunde";
 
-/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. 8: Neue Lobby (Baubereiche, Plätze, öffentlich, Start wenn alle bereit sind). */
-export const PROTOCOL_VERSION = 8;
+/** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. 8: Neue Lobby (Baubereiche, Plätze, öffentlich, Start wenn alle bereit sind). 9: Affenwissen und Kräfte. */
+export const PROTOCOL_VERSION = 9;
 export const MAX_PLAYERS = 4;
 /** Allein startet keine Koop-Partie; so viele Plätze bleiben auch immer offen. */
 export const MIN_PLAYERS = 2;
@@ -138,6 +138,9 @@ export interface RoomView {
 /** Was der Client zum Start braucht (ohne Freischaltlisten der Mitspieler). */
 export interface StartInfo { mapId: string; modeId: string; artId?: string; runSeed: number; beute: Beute; teilung?: Teilung; players: PlayerInfo[] }
 
+/** Was ein Spieler an Freischaltungen mitbringt: Türme, eingeschaltetes Affenwissen, Vorrat an Kräften. */
+export interface Mitbringsel { towers: string[]; wissen?: string[]; kraefte?: Record<string, number> }
+
 export type FailReason = "code" | "voll" | "laeuft" | "version" | "limit" | "raum" | "token" | "format";
 
 /** Befehle, die nur der Host geben darf (12.2). */
@@ -150,12 +153,12 @@ export type FreundMsg =
 
 export type ClientMsg =
   | FreundMsg
-  | { t: "create"; v: number; name: string; towers: string[]; karte?: SpielerKarte; settings: RoomSettings }
-  | { t: "join"; v: number; code: string; name: string; towers: string[]; karte?: SpielerKarte }
+  | { t: "create"; v: number; name: string; karte?: SpielerKarte; settings: RoomSettings } & Mitbringsel
+  | { t: "join"; v: number; code: string; name: string; karte?: SpielerKarte } & Mitbringsel
   /** Öffentlichen Raum suchen, der zum Wunsch passt, sonst einen mit diesen Einstellungen eröffnen. */
-  | { t: "quick"; v: number; name: string; towers: string[]; karte?: SpielerKarte; settings: RoomSettings; wunsch: SchnellWahl | "tag" }
+  | { t: "quick"; v: number; name: string; karte?: SpielerKarte; settings: RoomSettings; wunsch: SchnellWahl | "tag" } & Mitbringsel
   /** In der Lobby: Held gewechselt (dazu gehört die Liste der eigenen Türme). */
-  | { t: "ich"; towers: string[]; karte: SpielerKarte }
+  | { t: "ich"; karte: SpielerKarte } & Mitbringsel
   | { t: "rejoin"; v: number; code: string; token: string }
   | { t: "cmd"; s: number; cmd: Command }
   | { t: "settings"; settings: Partial<RoomSettings> }

@@ -6,6 +6,7 @@ import { MILITAER_SYMBOLE } from "./symboleMilitaer";
 import { NEUE_SYMBOLE } from "./symboleNeu";
 import { ZAUBERER_SYMBOLE } from "./symboleZauberer";
 import { HILFE_SYMBOLE } from "./symboleHilfe";
+import { KRAFT_SYMBOLE } from "./symboleKraefte";
 
 const STAHL = "#A3B1C9", HOLZ = "#C98743", GOLD = "#FFC83A", MESSING = "#E0A03A";
 const kalt = { kontur: KONTUR_KALT };
@@ -51,7 +52,7 @@ const S: Record<string, () => string> = {
   haken: () => `<path d="M16 52L40 76L86 24" fill="none" stroke="${KONTUR}" stroke-width="30"/><path d="M16 52L40 76L86 24" fill="none" stroke="#6BD63A" stroke-width="16"/><path d="M20 50L41 71L84 22" fill="none" stroke="#C9F59A" stroke-width="4"/>`,
   schliessen: () => `<path d="M22 22L78 78M78 22L22 78" stroke="${KONTUR}" stroke-width="30"/><path d="M22 22L78 78M78 22L22 78" stroke="#fff" stroke-width="16"/>`,
   ...UPGRADE_SYMBOLE,
-  ...NEUE_SYMBOLE, ...MILITAER_SYMBOLE, ...ZAUBERER_SYMBOLE, ...HILFE_SYMBOLE,
+  ...NEUE_SYMBOLE, ...MILITAER_SYMBOLE, ...ZAUBERER_SYMBOLE, ...HILFE_SYMBOLE, ...KRAFT_SYMBOLE,
   ...MENUE_SYMBOLE,
 };
 

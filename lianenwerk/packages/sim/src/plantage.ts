@@ -156,7 +156,7 @@ function abwurf(g: Game, t: Tower, f: Farm, w: FarmWerte): void {
 }
 
 /** Wer die Banane geholt hat: Spieler, Träger-Affe, niemand (Rest-Wert) oder die Affen-Wall-Street. */
-export const ERNTE = { tippen: 0, markt: 1, rest: 2, boerse: 3 } as const;
+export const ERNTE = { tippen: 0, markt: 1, rest: 2, boerse: 3, bauer: 4 } as const;
 
 /** Banane einsammeln: sofort gutschreiben und aus dem Spiel nehmen. */
 function ernte(g: Game, p: Pickup, t: Tower, art: number, sammler: string): void {
@@ -244,6 +244,27 @@ function boersen(g: Game): boolean {
   return n > 0;
 }
 
+/** Der Bananenbauer (Kraft) holt die Bananen seines Besitzers im Umkreis. */
+export function bauerSammelt(g: Game, b: { x: number; y: number; owner: string; radius: number }): void {
+  let n = 0;
+  for (const p of g.pickups) {
+    if (p.weg || p.faul || p.abholT >= 0 || p.alter < 40 || Math.hypot(p.x - b.x, p.y - b.y) > b.radius) continue;
+    const t = g.towerById(p.tower);
+    if (t && t.owner === b.owner) { ernte(g, p, t, ERNTE.bauer, ""); n++; }
+  }
+  if (n) { aufraeumen(g); g.markTowersChanged(); }
+}
+
+/** Eigene Bananen aufs Konto einer Bank legen (Affenwissen); ohne Betrag so viel wie hineinpasst. */
+export const EINZAHLEN_AB = 4;
+export function zahleEin(g: Game, t: Tower, hat: number, n?: number): number {
+  const b = bankVon(t);
+  if (!b || !t.farm) return 0;
+  const rein = Math.max(0, Math.floor(Math.min(hat, b.grenze - t.farm.sack, Number.isFinite(n) ? Number(n) : Infinity)));
+  if (rein > 0) { einzahlen(g, t, rein); g.markTowersChanged(); }
+  return rein;
+}
+
 /** Rundenende: Der Markt holt alles ab, die Bank schreibt Festbetrag und Zinsen gut (nicht beim Sieg), die Börse spendet Leben. */
 export function farmsRoundEnd(g: Game, letzte: boolean): void {
   let n = 0;
@@ -256,7 +277,7 @@ export function farmsRoundEnd(g: Game, letzte: boolean): void {
   if (letzte) return;
   for (const t of g.towers) {
     if (!t.farm) continue;
-    const leben = Number(t.stats.spezial.get("boerse")?.leben ?? 0), w = bankVon(t);
+    const leben = Number(t.stats.spezial.get("boerse")?.leben ?? 0) + Number(t.stats.spezial.get("markt")?.leben ?? 0), w = bankVon(t);
     if (leben > 0) g.heal(leben);
     if (!w) continue;
     einzahlen(g, t, t.farm.sack * w.zins + w.grund * geldFaktor(g.mode));

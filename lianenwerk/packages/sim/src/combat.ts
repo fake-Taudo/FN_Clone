@@ -138,6 +138,7 @@ function applyBoni(e: Enemy, s: TowerStats, amt: number): number {
   const b = s.boni;
   const use = (k: string) => { const x = b.get(k); if (x) amt = amt * x.faktor + x.plus; };
   if (e.isBossLike) use("boss");
+  if (e.def.id === "keramik") use("keramik");
   if (e.hp >= 3) use("huelle3");
   if (e.fort) use("verstaerkt");
   if (e.freezeT > 0) use("gefroren");
@@ -249,7 +250,7 @@ export function reinige(g: Game, e: Enemy, p: StatusParams): boolean {
   let tat = false;
   if (p.tarnung && e.camo && !e.isBossLike) { e.camo = false; weg.push("camo"); }
   if (p.nachwuchs && e.regen) { e.regen = false; e.ahnen = []; weg.push("regrow"); }
-  if (p.verstaerkt && e.fort && e.def.id !== "gold") { e.fort = false; weg.push("fortified"); }
+  if ((p.verstaerkt || (p.ddt && e.def.id === "ddt")) && e.fort && e.def.id !== "gold") { e.fort = false; weg.push("fortified"); }
   if (p.schutz && e.immun.length && !e.isBossLike) { e.immun = []; tat = true; }
   if (!weg.length) return tat;
   e.mods = e.mods.filter((m) => !weg.includes(m));
@@ -269,6 +270,7 @@ export function applyStatus(g: Game, e: Enemy, id: StatusId, p: StatusParams, sr
   if (e.kopf || (e.def.stur && BEWEGUNG.has(id)) || klassenschutz(e, src.tower)) return false;
   if (p.nurBoss && !e.isBossLike) return false;
   if (p.ohneBoss && e.isBossLike) return false;
+  if (p.nur && e.def.id !== p.nur) return false;
   const f = e.statusF;
   const d = (p.dauer ?? 1) * f;
   const towerId = src.tower ? src.tower.id : 0;

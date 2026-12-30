@@ -225,12 +225,15 @@ export const kettenpfeil = (an: boolean): string => {
   return bild("0 0 112 100", an ? `<path d="${d}" fill="#fff" stroke="#0A3A52" stroke-width="20" opacity=".35" transform="translate(0 3)"/><path d="${d}" fill="#fff" stroke="#fff" stroke-width="15"/>` + guss(d, "#4FE0FF", "#0AA4DC", { k: 0, s: 5, h: 5 })
     : `<path d="${d}" fill="#4F93AC" stroke="#9FBECB" stroke-width="9" opacity=".95"/><path d="${d}" fill="#2F7E9C"/>`);
 };
-/** Geldschein mit Affenkopf; `viel` legt einen Stapel daneben (erste Belohnung). */
-export function affengeld(viel = false): string {
-  const schein1 = (x: number, y: number, d: number): string => g(`translate(${x} ${y}) rotate(${d})`, guss(platte(-52, -28, 104, 56, 6), "#E4F6B8", "#93C765", { k: 5.5, kontur: "#1E4A16", s: 4, h: 3, innen: `<path d="${platte(-43, -19, 86, 38, 4)}" fill="none" stroke="#4E8B32" stroke-width="3.500"/>` })
+/** Geldschein mit Affenkopf. */
+const schein1 = (x: number, y: number, d: number): string => g(`translate(${x} ${y}) rotate(${d})`, guss(platte(-52, -28, 104, 56, 6), "#E4F6B8", "#93C765", { k: 5.5, kontur: "#1E4A16", s: 4, h: 3, innen: `<path d="${platte(-43, -19, 86, 38, 4)}" fill="none" stroke="#4E8B32" stroke-width="3.500"/>` })
     + `<circle r="17" fill="#5DA43C" stroke="#1E4A16" stroke-width="3"/><circle cx="-16" cy="-2" r="6" fill="#5DA43C" stroke="#1E4A16" stroke-width="3"/><circle cx="16" cy="-2" r="6" fill="#5DA43C" stroke="#1E4A16" stroke-width="3"/><path d="M0 -9C-5 -14 -13 -11 -12 -3C-12 8 -7 13 0 13C7 13 12 8 12 -3C13 -11 5 -14 0 -9Z" fill="#E4F6B8"/><circle cx="-4.500" cy="-3" r="2.400" fill="#1E4A16"/><circle cx="4.500" cy="-3" r="2.400" fill="#1E4A16"/><path d="M-5 5Q0 9 5 5" fill="none" stroke="#1E4A16" stroke-width="2.600"/>`
     + [[-34, 0], [34, 0]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4.500" fill="#4E8B32"/>`).join(""));
-  return viel ? bild("-4 0 138 118", `<path d="${zacken(65, 58, 62, 34, 10)}" fill="#fff" opacity=".45"/>` + schein1(66, 78, 8) + schein1(64, 62, -4) + schein1(66, 40, -14)) : bild("0 0 130 90", schein1(70, 52, 7) + schein1(62, 38, -5));
+/** Zwei Geldscheine ohne Rahmen (130 × 90). */
+export const geldscheine = (): string => schein1(70, 52, 7) + schein1(62, 38, -5);
+/** Affengeld; `viel` legt einen Stapel daneben (erste Belohnung). */
+export function affengeld(viel = false): string {
+  return viel ? bild("-4 0 138 118", `<path d="${zacken(65, 58, 62, 34, 10)}" fill="#fff" opacity=".45"/>` + schein1(66, 78, 8) + schein1(64, 62, -4) + schein1(66, 40, -14)) : bild("0 0 130 90", geldscheine());
 }
 /** Spielstand vorhanden: Diskette im grünen Kreis. */
 export const spielstandbild = (): string => bild("0 0 120 120", guss(kreis(60, 60, 53), "#F3D9A8", "#E0A038", { k: 5, kontur: "#6B4416", s: 3, h: 3 }) + guss(kreis(60, 60, 43), "#59E04A", "#1C9A1E", { k: 4, kontur: "#0C4A10", s: 5, h: 0 })

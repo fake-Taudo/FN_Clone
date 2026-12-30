@@ -22,7 +22,7 @@ describe("Koop-Netz: Bytes und Ereignisse", () => {
   // alte Seite den neuen Server falsch. Dann PROTOCOL_VERSION erhöhen und den Fingerabdruck hier neu eintragen.
   it("Protokoll-Version passt zu den Listen, die als Nummer übertragen werden", () => {
     const listen = [content.unitList.map((u) => u.id), content.towers.map((t) => t.id), EVENT_SCHEMA, EN_STRIDE, TW_STRIDE, EF];
-    expect({ v: PROTOCOL_VERSION, abdruck: createHash("sha256").update(JSON.stringify(listen)).digest("hex").slice(0, 12) }).toEqual({ v: 8, abdruck: "4b4c11eac332" });
+    expect({ v: PROTOCOL_VERSION, abdruck: createHash("sha256").update(JSON.stringify(listen)).digest("hex").slice(0, 12) }).toEqual({ v: 9, abdruck: "96215db9ea49" });
   });
 
   it("Varints, Zickzack, Kommazahlen, Fließkomma und Texte kommen unverändert an", () => {

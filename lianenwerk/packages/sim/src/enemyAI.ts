@@ -95,7 +95,7 @@ export function stepEnemies(g: Game, dt: number): void {
     stepStatus(g, e, dt);
     if (!e.alive) continue;
     if (e.lat !== 0) { e.lat *= Math.exp(-dt * 2.5); if (Math.abs(e.lat) < 0.01) e.lat = 0; }
-    if (advance(g, e, speedOf(e) * dt)) { g.leak(e); continue; }
+    if (advance(g, e, speedOf(e) * (g.zeitT > 0 ? (e.def.kind === "boss" ? g.zeitBoss : 0) : 1) * dt)) { g.leak(e); continue; }
     placeOnPath(g, e);
     if (e.boss?.spur) ziehe(g, e);
   }

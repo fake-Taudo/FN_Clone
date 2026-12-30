@@ -3,7 +3,7 @@
 import { round5 } from "./balance";
 import type { Tower } from "./entities";
 import type { Game } from "./game";
-import { computeStats } from "./towerStats";
+import { setzeWerte } from "./besonderes";
 import type { HeldenRegeln, HeldFaehigkeit, ModeDef, PathId, PfadFaehigkeit, TowerDef } from "./types";
 
 export const heldMax = (r: HeldenRegeln): number => r.stufenXp.length + 1;
@@ -25,9 +25,9 @@ export function heldStufeBei(r: HeldenRegeln, xp: number): number {
 export const heldRundenXp = (r: HeldenRegeln, runde: number): number => r.xpProRunde.basis + r.xpProRunde.linear * runde;
 
 /** Preis, um sofort auf die nächste Stufe zu steigen; null auf der höchsten Stufe. */
-export function heldStufenPreis(r: HeldenRegeln, stufe: number, xp: number, mode: ModeDef): number | null {
+export function heldStufenPreis(r: HeldenRegeln, stufe: number, xp: number, mode: ModeDef, rabatt = 0): number | null {
   if (stufe >= heldMax(r)) return null;
-  return Math.max(5, round5(Math.max(0, heldXpBis(r, stufe + 1) - xp) * r.preisJeXp * mode.kostenFaktor));
+  return Math.max(5, round5(Math.max(0, heldXpBis(r, stufe + 1) - xp) * r.preisJeXp * mode.kostenFaktor * (1 - rabatt)));
 }
 
 /** Eigener Held eines Spielers, falls er schon steht. */
@@ -45,10 +45,17 @@ export function turmFaehigkeit(def: TowerDef, l: Record<PathId, number>): PfadFa
 
 /** Fähigkeit `nr` (0 oder 1) in der Fassung für diese Stufe; Türme haben höchstens eine. */
 export function faehigkeitVon(t: Tower, nr: number): PfadFaehigkeit | HeldFaehigkeit | null {
+  const f = grundFaehigkeit(t, nr);
+  return f && !t.wissen.leer ? t.wissen.faehigkeit(t.def, f, nr, t.levels) : f;
+}
+const starke = new WeakMap<HeldFaehigkeit, HeldFaehigkeit>();
+function grundFaehigkeit(t: Tower, nr: number): PfadFaehigkeit | HeldFaehigkeit | null {
   if (!t.def.held) return nr ? null : (turmFaehigkeit(t.def, t.levels) ?? (t.abilityGift ? (t.def.faehigkeiten[0] ?? null) : null));
   const f = t.def.held.faehigkeiten[nr];
-  if (!f) return null;
-  return f.verstaerkt && t.heldStufe >= f.verstaerkt.ab ? { ...f, wirkung: { ...f.wirkung, ...f.verstaerkt.wirkung } } : f;
+  if (!f || !f.verstaerkt || t.heldStufe < f.verstaerkt.ab) return f ?? null;
+  let s = starke.get(f);
+  if (!s) starke.set(f, (s = { ...f, wirkung: { ...f.wirkung, ...f.verstaerkt.wirkung } }));
+  return s;
 }
 export const faehigkeitFrei = (t: Tower, nr: number): boolean => (t.def.held ? t.heldStufe >= (t.def.held.faehigkeiten[nr]?.ab ?? 99) : faehigkeitVon(t, nr) !== null);
 
@@ -59,7 +66,7 @@ export function setzeHeldXp(g: Game, t: Tower, xp: number, still = false): void 
   const nach = heldStufeBei(r, t.heldXp);
   if (nach !== vor) {
     t.levels = { A: nach - 1, B: 0, C: 0 };
-    t.stats = computeStats(t.def, t.levels);
+    setzeWerte(t);
     g.buffDirty = true;
     if (!still) for (let s = vor + 1; s <= nach; s++) g.events.push({ k: "heldStufe", tower: t.id, stufe: s });
   }
@@ -68,5 +75,5 @@ export function setzeHeldXp(g: Game, t: Tower, xp: number, still = false): void 
 
 /** Rundenende: Jeder Held auf dem Feld lernt dazu. */
 export function heldenRundenende(g: Game, runde: number): void {
-  for (const t of g.towers) if (t.def.held && t.heldStufe < heldMax(g.c.heldenRegeln)) setzeHeldXp(g, t, t.heldXp + heldRundenXp(g.c.heldenRegeln, runde));
+  for (const t of g.towers) if (t.def.held && t.heldStufe < heldMax(g.c.heldenRegeln)) setzeHeldXp(g, t, t.heldXp + Math.round(heldRundenXp(g.c.heldenRegeln, runde) * (1 + t.wissen.regel("heldXp"))));
 }

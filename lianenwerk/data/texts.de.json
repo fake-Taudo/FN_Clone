@@ -639,7 +639,8 @@
    "gelaende": "Kein Baugrund",
    "max": "Höchstzahl erreicht",
    "held": "Held steht schon",
-   "bereich": "Bereich eines Mitspielers"
+   "bereich": "Bereich eines Mitspielers",
+   "aufWeg": "Nur auf dem Weg"
   },
   "lang": {
    "weg": "Auf dem Weg geht es nicht. Stell den Turm etwas daneben.",
@@ -654,11 +655,16 @@
    "gelaende": "Hier gibt es keinen Baugrund.",
    "max": "Du hast schon 3 Plantagen. Verkaufe eine, um neu zu bauen.",
    "held": "Dein Held steht schon auf dem Feld. Es kommt immer nur einer mit.",
-   "bereich": "Hier baut ein Mitspieler. Bau in deinem Teil der Karte."
+   "bereich": "Hier baut ein Mitspieler. Bau in deinem Teil der Karte.",
+   "aufWeg": "Diese Kraft gehört auf den Weg der Ballons."
   }
  },
  "fehler": {
   "spieler": "Unbekannter Spieler.",
+  "kraftModus": "In dieser Spielart gibt es diese Kraft nicht.",
+  "kraftLeer": "Von dieser Kraft hast du keine mehr. Neue gibt es im Laden für Affengeld.",
+  "kraftLaeuft": "Diese Kraft wirkt gerade schon.",
+  "bankVoll": "Die Bank ist voll, oder du hast keine Bananen.",
   "ende": "Die Partie ist vorbei.",
   "turmUnbekannt": "Diesen Turm gibt es nicht.",
   "turmWeg": "Diesen Turm gibt es nicht mehr.",
@@ -1206,7 +1212,15 @@
    "schrott": "Schrott",
    "wut": "Wut",
    "faehrt": "Fahren",
-   "saege": "Säge"
+   "saege": "Säge",
+   "weitflug": "Flugweite",
+   "nochmal": "Zweite Runde",
+   "vierer": "Jeder vierte Wurf",
+   "kreuzung": "Kreuzende Strahlen",
+   "flanke": "Tempo bei Ziel „Letzter“",
+   "korallen": "Korallenschliff",
+   "echo": "Echo",
+   "hailaser": "Hai-Laser"
   },
   "buff": {
    "rate": "Feuerrate für Nachbarn",
@@ -1261,7 +1275,8 @@
    "klebrig": "gegen Klebrige",
    "betaeubt": "gegen Betäubte",
    "getarnt": "gegen Camo",
-   "verstaerkt": "gegen Fortified"
+   "verstaerkt": "gegen Fortified",
+   "keramik": "gegen Keramik"
   },
   "flag": {
    "erkennung": "Erkennung",

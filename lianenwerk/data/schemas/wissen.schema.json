@@ -1,0 +1,418 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "wissen.schema.json",
+ "title": "Lianenwerk – Affenwissen",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "zuruecksetzen",
+  "abLevel",
+  "bisLevel",
+  "ohneLevel",
+  "erfolge",
+  "aktionen",
+  "zweige"
+ ],
+ "definitions": {
+  "aenderung": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "plus": {
+     "type": "number"
+    },
+    "mal": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "setze": {}
+   }
+  }
+ },
+ "properties": {
+  "zuruecksetzen": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "abLevel": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "bisLevel": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "ohneLevel": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "erfolge": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "punkte",
+     "name",
+     "text",
+     "ziel",
+     "zaehler"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "punkte": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 40
+     },
+     "text": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 120
+     },
+     "ziel": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "zaehler": {
+      "enum": [
+       "schimpansen",
+       "zweiAffen",
+       "zaehe",
+       "blitzsieg",
+       "einAffe",
+       "verschenkt",
+       "truhen",
+       "tagesaufgaben"
+      ]
+     },
+     "versteckt": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "aktionen": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "turm",
+     "name",
+     "text",
+     "icon",
+     "dauer",
+     "abklingzeit",
+     "wirkung"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "turm": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 40
+     },
+     "text": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 160
+     },
+     "icon": {
+      "type": "string"
+     },
+     "dauer": {
+      "type": "number"
+     },
+     "abklingzeit": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "zielpunkt": {
+      "type": "boolean"
+     },
+     "wirkung": {
+      "type": "object",
+      "required": [
+       "typ"
+      ]
+     }
+    }
+   }
+  },
+  "zweige": {
+   "type": "array",
+   "minItems": 6,
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name",
+     "kurz",
+     "farbe",
+     "spalten",
+     "zeilen",
+     "wissen"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 30
+     },
+     "kurz": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 20
+     },
+     "farbe": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+     },
+     "spalten": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 8
+     },
+     "zeilen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "punkte",
+        "gebuehr"
+       ],
+       "properties": {
+        "punkte": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "gebuehr": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     },
+     "wissen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "name",
+        "zeile",
+        "spalte",
+        "icon",
+        "text",
+        "wirkt"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[PMZUHK][0-9]{2}$"
+        },
+        "name": {
+         "type": "string",
+         "minLength": 3,
+         "maxLength": 40
+        },
+        "zeile": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "spalte": {
+         "type": "number",
+         "minimum": 0.5,
+         "maximum": 9
+        },
+        "icon": {
+         "type": "string"
+        },
+        "marke": {
+         "enum": [
+          "geld",
+          "plus",
+          "uhr",
+          "xp"
+         ]
+        },
+        "vor": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string"
+         }
+        },
+        "eins": {
+         "type": "boolean"
+        },
+        "text": {
+         "type": "string",
+         "minLength": 10,
+         "maxLength": 200
+        },
+        "wirkt": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+           "turm": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "type": "string"
+            }
+           },
+           "gruppe": {
+            "enum": [
+             "Primär",
+             "Militär",
+             "Zauberer",
+             "Unterstützung"
+            ]
+           },
+           "held": {
+            "type": "boolean"
+           },
+           "alle": {
+            "type": "boolean"
+           },
+           "pfad": {
+            "enum": [
+             "A",
+             "B",
+             "C"
+            ]
+           },
+           "ab": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "bis": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "wenn": {
+            "enum": [
+             "einziger",
+             "einmalig",
+             "einzige5",
+             "gemeinsam",
+             "verschieden"
+            ]
+           },
+           "effekte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "type": "object"
+            }
+           },
+           "tempo": {
+            "type": "number"
+           },
+           "verkauf": {
+            "type": "number"
+           },
+           "preis": {
+            "$ref": "#/definitions/aenderung"
+           },
+           "stufe": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "erster": {
+            "type": "boolean"
+           },
+           "faehigkeit": {},
+           "nr": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "dauer": {
+            "$ref": "#/definitions/aenderung"
+           },
+           "abklingzeit": {
+            "$ref": "#/definitions/aenderung"
+           },
+           "wirkung": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+             "$ref": "#/definitions/aenderung"
+            }
+           },
+           "dazu": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           },
+           "gratis": {
+            "type": "string"
+           },
+           "frei": {
+            "type": "string"
+           },
+           "aktion": {
+            "type": "string"
+           },
+           "regel": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+             "type": "number"
+            }
+           },
+           "kraft": {
+            "type": "string"
+           },
+           "werte": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+             "$ref": "#/definitions/aenderung"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

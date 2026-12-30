@@ -83,6 +83,10 @@
     "keineHilfen": {
      "type": "boolean"
     },
+    "pur": {
+     "type": "boolean",
+     "description": "Kein Affenwissen und keine Kräfte."
+    },
     "geteilt": {
      "type": "boolean"
     },

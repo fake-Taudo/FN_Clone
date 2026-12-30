@@ -23,7 +23,7 @@ export const opferStufe = (wert: number): number => OPFER_STUFEN.filter((s) => w
 /** Was die Opfergaben dem Tempel bringen: Klingenkranz, Raketen, stärkere Strahlen, Rückenwind für Nachbarn. */
 function opferEffekte(t: Tower): EffectDef[] {
   if (!t.opfer) return [];
-  const [p, m, z, u] = t.opfer.map(opferStufe), out: EffectDef[] = [];
+  const mehr = 1 + t.wissen.regel("opfer"), [p, m, z, u] = t.opfer.map((n) => opferStufe(n * mehr)), out: EffectDef[] = [];
   if (p) out.push({ modus: "spezial", spezial: "rundumSalve", param: { intervall: 1.5 - p * 0.3, anzahl: 6 + p * 4 } });
   if (m) out.push({ modus: "spezial", spezial: "zweitwaffe", param: { anzahl: m, intervall: 1.6, schaden: 10 * m, radius: 1.3 } });
   if (z) out.push({ stat: "schaden", modus: "add", wert: z }, { stat: "durchschlag", modus: "add", wert: z * 3 });
@@ -31,9 +31,12 @@ function opferEffekte(t: Tower): EffectDef[] {
   return out;
 }
 
-export const turmWerte = (t: Tower, extra: readonly EffectDef[] = []): TowerStats => computeStats(t.def, t.levels, t.opfer ? [...opferEffekte(t), ...extra] : extra);
+export const turmWerte = (t: Tower, extra: readonly EffectDef[] = []): TowerStats => {
+  const w = t.wissen.effekte(t.def, t.levels, t.wissenLage);
+  return computeStats(t.def, t.levels, t.opfer || w.length ? [...w, ...opferEffekte(t), ...extra] : extra);
+};
 
-/** Grundwerte und die Werte einer laufenden Verwandlung neu berechnen. */
+/** Grundwerte und die Werte einer laufenden Verwandlung oder Fähigkeit neu berechnen. */
 export function setzeWerte(t: Tower): void {
   t.stats = turmWerte(t);
   if (t.formEffekte) { const alt = t.formStats; t.formStats = turmWerte(t, t.formEffekte); if (alt && !alt.spezial.size) { t.formStats.spezial.clear(); t.formStats.status.clear(); } }
@@ -61,7 +64,7 @@ export function stepZweitwaffe(g: Game, t: Tower, dt: number): void {
   if (!ziele.length) { t.aux4T = 0; return; }
   t.aux4T = Number(w.intervall ?? 2) / t.buffRate;
   ziele.forEach((e, i) => {
-    const boss = e.isBossLike ? Number(w.boss ?? 1) : 1, d = Number(w.schaden ?? 5) * boss;
+    const boss = e.isBossLike ? Number(w.boss ?? 1) : e.def.id === "keramik" ? Number(w.keramik ?? 1) : 1, d = Number(w.schaden ?? 5) * boss;
     g.schedule(i * 0.12, () => { if (g.phase === "kampf" && e.alive) rakete(g, t, e, 0.75, d, Number(w.radius ?? 1)); });
   });
 }
@@ -243,7 +246,7 @@ export function haufenEnde(g: Game, z: Zone): void {
 /** Rundenende: Haufen halten nur so viele weitere Runden, wie ihre Nägel haltbar sind. */
 export function haufenRundenende(g: Game): void {
   for (const z of g.zones) {
-    if (!z.alive || !z.naegelMax || z.runden-- > 0) continue;
+    if (!z.alive || !z.naegelMax || z.kraft || z.runden-- > 0) continue;
     z.alive = false;
     const t = g.towerById(z.tower);
     if (t && z.zaehlt && t.mines > 0) t.mines--;

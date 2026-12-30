@@ -8,6 +8,7 @@ import type { BossZustand } from "./bosse";
 import type { TowerStats, Levels } from "./towerStats";
 import type { DamageType, EffectDef, TowerDef } from "./types";
 import { turmFaehigkeit } from "./helden";
+import { OHNE_WISSEN, type WissenStand } from "./wissen";
 
 export type TargetMode = "erster" | "letzter" | "staerkster" | "naechster" | "manuell" | "vorn" | "nah" | "verstreut" | "tauchen" | "kreis" | "acht" | "mitte" | "verfolgen" | "elite";
 export const TARGET_MODES: TargetMode[] = ["erster", "letzter", "staerkster", "naechster"];
@@ -230,17 +231,22 @@ export class Projectile {
   puls: Record<string, unknown> | null = null;
   pulsT = 0;
   waechst = 0;
+  /** Bumerang, der schon ein zweites Mal geworfen wurde; Tornado, der am Ende zerfällt. */
+  nochmal = false;
+  kinder: Record<string, unknown> | null = null;
 
   reset(): void {
     this.alive = false; this.hits.length = 0; this.crit = 0; this.critMult = 1; this.targetId = 0; this.turn = 0; this.t = 0; this.T = 0; this.z = 0; this.bounces = 0; this.returning = false;
     this.stats = null; this.radius = 0.12; this.look = 0;
     this.boomR = 0; this.boomDmg = 0; this.boomArt = "explosion"; this.age = 0; this.maxAge = 0; this.noStatus = false; this.funken = 0; this.geteilt = false; this.teiltBei = 0; this.teiltWeg = 0;
-    this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0; this.weg = ""; this.puls = null; this.pulsT = 0; this.waechst = 0;
+    this.eigen = false; this.mehr = null; this.flach = false; this.fall = 0; this.streut = 0; this.weg = ""; this.puls = null; this.pulsT = 0; this.waechst = 0; this.nochmal = false; this.kinder = null;
   }
 }
 
 /** Zonenarten (Optik). */
-export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, riss: 46, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43, schaum: 44, tuempel: 45 } as const;
+export const ZK = { pfuetze: 0, wolke: 1, feuer: 2, harz: 3, moos: 4, absperr: 5, leucht: 6, mine: 7, glut: 8, eis: 9, haufen: 10, riss: 46, falle: 40, schlacke: 41, dornen: 42, feuerwand: 43, schaum: 44, tuempel: 45,
+  // Affenwissen und Kräfte
+  plasma: 47, strassennaegel: 48, klebefalle: 49, tarnfalle: 50, moabmine: 51 } as const;
 /** Aussehen eines Nagelhaufens: Zonenart = ZK.haufen + Nummer. */
 export const HAUFEN = ["grau", "heiss", "kugel", "mine", "supermine", "blau", "orange", "gold", "klinge", "sturm", "teppich"] as const;
 
@@ -277,7 +283,11 @@ export class Zone {
   mehr: HitOpts | null = null;
   runden = 0;
   zaehlt = true;
-  reset(): void { this.mehr = null; this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
+  /** Falle einer Kraft (kraefte.ts): welche, ihre Werte, und ob sie zur Vorbereitung jede Runde neu kommt. */
+  kraft = "";
+  werte: Record<string, number> | null = null;
+  vorbereitet = false;
+  reset(): void { this.kraft = ""; this.werte = null; this.vorbereitet = false; this.mehr = null; this.naegel = 0; this.naegelMax = 0; this.hits.length = 0; this.runden = 0; this.zaehlt = true; this.alive = false; this.mine = false; this.drift = 0; this.stats = null; this.hitAir = false; this.armed = 0; this.path = ""; this.aux = 0; }
 }
 
 /** Etwas, das zu einem Turm gehört, aber an einem anderen Ort ist: Flugzeug, Hubschrauber, abgesetzter Affe (begleiter.ts). */
@@ -348,6 +358,9 @@ export class Tower {
   /** Koop: Mitspieler dürfen helfen (12.2). */
   shared = false;
   levels: Levels = { A: 0, B: 0, C: 0 };
+  /** Affenwissen des Besitzers und die Lage auf dem Feld, an der manches davon hängt. */
+  wissen: WissenStand = OHNE_WISSEN;
+  wissenLage = "";
   invested = 0;
   target: TargetMode = "erster";
   /** Manueller Zielpunkt (Mörser). */
@@ -410,6 +423,8 @@ export class Tower {
   buffDamage = 0;
   buffDamagePct = 0;
   buffEveryN = 0;
+  /** Größere Geschosse (Affenwissen). */
+  buffGross = 1;
   buffHull3 = 0;
   /** Zeitgeber der Zauber (zauber.ts), Vorrat des Nekromanten, Pfeil-Kombo und Trank des Alchemisten. */
   uhren: Record<string, number> = {};

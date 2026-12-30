@@ -41,6 +41,8 @@ export interface MatchStats {
   bananen?: Record<string, BananenStat>;
   /** Boss-Kampf: höchste besiegte Stufe. */
   bossStufe?: number;
+  /** Eingesetzte Kräfte (Id → Anzahl). */
+  kraefte?: Record<string, number>;
   /** Affengeld aus goldenen Ballons und besiegten Boss-Stufen (bekommt jeder Spieler). */
   affengeld?: number;
 }

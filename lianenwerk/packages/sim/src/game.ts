@@ -2,6 +2,9 @@
 // Die Regeln stecken in Modulen: combat (Schaden/Status), enemyAI (Ballons), bosse (Boss-Kämpfe), towerAI (Türme),
 // projectiles (Geschosse, Zonen), abilities (aktive Fähigkeiten).
 import { activate, abilityCooldown } from "./abilities";
+import { ernteAuszahlen, hilfenErlaubt, objektBlocker, setzeKraftEin, stepKraefte, type Objekt } from "./kraefte";
+import { lageNeu, loeseAktionAus, primaerLage, schildFaengt, standFuer, stepWissen, vorbereitung } from "./wissenWirkung";
+import { OHNE_WISSEN, type WissenPreis, type WissenStand } from "./wissen";
 import { canUpgradePath, huelleVon, round5, rundenBonus, sellValue, staerkeVon, tempoStaerke, towerPrice, upgradePrice, type ModId } from "./balance";
 import { bossRuhe, fristRunde, LYCH_VERKAUF, ruesteBoss, ruesteGold, stepBosse, type BossZustand } from "./bosse";
 import { deal, hit, strike, type HitSrc } from "./combat";
@@ -9,14 +12,14 @@ import type { Content, UnitDef } from "./content";
 import { clearTickFlags, NACHWACHSEN, placeOnPath, spawnChildren, speedOf, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, ZK, type Pickup, type TargetMode } from "./entities";
 import { bereichVon, teilungFuer, type Teilung } from "./bereiche";
-import { FOOTPRINT, MapRuntime, snap, type PlaceReason } from "./map";
+import { FOOTPRINT, MapRuntime, snap, type Blocker, type PlaceReason } from "./map";
 import { hinterlasse, rettung, verlust } from "./waffen";
 import { OPFER_GRUPPEN, haufenRundenende, setzeWerte, stepForm, turmWerte, verschluckt } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
 import { TEXTS, fehler } from "./texts";
 import { faehigkeitFrei, faehigkeitVon, heldenRundenende, heldStufenPreis, heldVon, heldXpBis, setzeHeldXp } from "./helden";
 import { applyMapBonus, calmMapFx, MapFxState, stepMapFx } from "./mapFx";
-import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initFarm, leereSack, stepPlantagen } from "./plantage";
+import { anzahlVon, collectPickups, farmSold, farmsRoundEnd, farmUpgraded, initFarm, leereSack, stepPlantagen, zahleEin, EINZAHLEN_AB } from "./plantage";
 import { stepProjectiles, stepZones } from "./projectiles";
 import { Rng, hashSeed } from "./rng";
 import { partieKarte } from "./rueckwaerts";
@@ -26,7 +29,7 @@ import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } fro
 import { handelRundenende, standardZiel } from "./militaer";
 import { dorfRundenende, dorfRundenstart, plantagenFuer, rabattAn, stepTakt, turmBei } from "./hilfe";
 import { lassAlle, schrottRundenende } from "./sauger";
-import { computeStats, type TowerStats } from "./towerStats";
+import type { TowerStats } from "./towerStats";
 import type { DamageType, MapEffectType, ModeDef, MapDifficultyDef, PathId, TowerDef } from "./types";
 import { generateRound, goldRunde, spawnPaths, type RoundPlan, type RoundPreview } from "./waves";
 import { addLeak, newStats, type MatchStats, type TowerRecord } from "./stats";
@@ -47,8 +50,23 @@ export interface PlayerInfo {
   id: string; name: string; farbe: string;
   /** Koop: Türme, die dieser Spieler selbst freigeschaltet hat (12.2). Fehlt die Liste, ist alles erlaubt. */
   towers?: string[];
+  /** Eingeschaltetes Affenwissen (Ids aus data/wissen.json). */
+  wissen?: string[];
+  /** Vorrat an Kräften (Id → Anzahl); in der Partie zählt er herunter. */
+  kraefte?: Record<string, number>;
 }
 export interface PlayerState extends PlayerInfo {
+  /** Was das Wissen bewirkt. */
+  stand: WissenStand;
+  /** Wissen, das nur beim ersten Kauf gilt und schon verbraucht ist. */
+  erste?: string[];
+  /** Gemeinsame Fähigkeiten aus dem Wissen: Tick, ab dem sie wieder bereit sind. */
+  aktionBis?: Record<string, number>;
+  /** Kräfte: Affen-Boost (Restzeit, Faktor), Reiche Ernte (Anteil, bisherige Einnahmen der Runde). */
+  boostT?: number;
+  boostF?: number;
+  ernte?: number;
+  ernteSumme?: number;
   kerne: number;
   verdient: number;
   ausgegeben: number;
@@ -94,7 +112,13 @@ export type Command =
   /** Bananen einsammeln (Teil 3), auch mehrere beim Wischen. Ungültige Ids werden still übergangen. */
   | { c: "collectPickups"; p: string; ids: number[] }
   /** Geldsack der Bank antippen; id = Plantage. */
-  | { c: "collectBankSack"; p: string; id: number };
+  | { c: "collectBankSack"; p: string; id: number }
+  /** Kraft einsetzen, je nach Art mit einem Ort. */
+  | { c: "kraft"; p: string; kraft: string; x?: number; y?: number }
+  /** Gemeinsame Fähigkeit aus dem Affenwissen. */
+  | { c: "aktion"; p: string; id: string; x?: number; y?: number }
+  /** Bananen in eine Bank einzahlen (Affenwissen). */
+  | { c: "einzahlen"; p: string; id: number; n?: number };
 
 /** Gehört dieser Turm zu den Opfergaben, wenn `t` zum Sonnentempel wird? */
 export const imOpferkreis = (t: { id: number; x: number; y: number; owner: string }, o: { id: number; x: number; y: number; owner: string; def: { held?: unknown } }, kreis: number): boolean =>
@@ -198,6 +222,12 @@ export type GameEvent =
   | { k: "transfer"; from: string; to: string; n: number }
   | { k: "herrenlos"; owner: string; n: number }
   | { k: "adopt"; tower: number; owner: string }
+  /** Kraft eingesetzt; `id`: Nummer des Objekts oder der Falle. */
+  | { k: "kraft"; owner: string; kraft: string; x: number; y: number; dauer: number; id: number }
+  /** Reiche Ernte zahlt am Rundenende aus; der Technikroboter hat eine Fähigkeit ausgelöst; der Manaschild hat Schaden geschluckt. */
+  | { k: "ernteZahlt"; owner: string; n: number }
+  | { k: "roboter"; id: number; x: number; y: number }
+  | { k: "schild"; n: number }
   | { k: "sieg" }
   | { k: "niederlage" }
   /** Bananenplantage (Teil 3): Banane abgeworfen. */
@@ -225,6 +255,8 @@ export interface GameOptions {
   teilung?: Teilung;
   /** Extra-Bananen zum Start (Tagesgeschenk, nur Solo). */
   startBonus?: number;
+  /** Solo aus einem Spielstand: heutiger Vorrat an Kräften. */
+  vorrat?: Record<string, number>;
   /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
   debug?: boolean;
   /** Tutorial (17.1): erlaubt das Vorab-Geschenk einer Fähigkeit. */
@@ -290,6 +322,18 @@ export class Game {
   /** Alle Getarnten überall sichtbar (Scan). */
   revealAllT = 0;
   buffDirty = true;
+  /** Aufgestellte Kräfte (Bananenbauer, Technikroboter, Ponton, See). */
+  objekte: Objekt[] = [];
+  nextObjektId = 1;
+  /** Zeitstopp: Restzeit und Tempo der Bosse währenddessen. */
+  zeitT = 0;
+  zeitBoss = 0.5;
+  /** Manaschild (Affenwissen): So viele Leben fängt er noch ab. */
+  schild = 0;
+  schildMax = 0;
+  schildT = 0;
+  /** Big Bloon Sabotage: So viel Hülle fehlt jedem Luftschiff. */
+  private sabotage = 0;
   /** Round-Robin-Zähler je Weiche (8.4.5). */
   branchCounter = new Map<string, number>();
   /** Kartenregeln (10.3). */
@@ -323,7 +367,16 @@ export class Game {
     if (o.frei) { this.frei = true; this.mode = freispielModus(this.mode); }
     this.round = this.mode.startRunde ?? 1;
     this.runSeed = o.runSeed >>> 0;
-    this.players = o.players.map((p) => ({ ...p, towers: p.towers ? p.towers.slice() : undefined, kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length, o.startBonus ?? 0), verdient: 0, ausgegeben: 0, aktiv: true }));
+    const hilfen = hilfenErlaubt(this.mode) && !o.tutorial;
+    this.players = o.players.map((p) => {
+      const stand = standFuer(p, hilfen), mehr = this.mode.keineHilfen ? 0 : Math.floor(stand.regel("startgeld") * Math.min(1, this.mode.extraFaktor ?? 1));
+      return {
+        ...p, towers: p.towers ? p.towers.slice() : undefined, wissen: stand.leer ? undefined : [...stand.ids], kraefte: hilfen && p.kraefte ? { ...p.kraefte } : undefined, stand,
+        kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length, o.startBonus ?? 0) + mehr, verdient: 0, ausgegeben: 0, aktiv: true,
+      };
+    });
+    this.schild = this.schildMax = sand ? 0 : Math.max(0, ...this.players.map((p) => p.stand.regel("schild")));
+    this.sabotage = Math.max(0, ...this.players.map((p) => p.stand.regel("sabotage")));
     this.beute = o.beute || "verursacher";
     this.teilung = teilungFuer(o.teilung, o.players.length);
     this.debug = !!o.debug;
@@ -353,19 +406,30 @@ export class Game {
 
   /** Preis an einer Stelle: Affendörfer geben Rabatt, eine Großstadt spendiert Wurfpfeilaffen. */
   priceAt(def: TowerDef, x: number, y: number, player?: string): number {
-    if (player && def.id === GRATIS_TURM && this.player(player)?.gutscheine) return 0;
-    const base = towerPrice(def, this.mode), d = rabattAn(this, x, y, 0);
-    return d > 0 ? round5(base * (1 - d)) : base;
+    return this.preisAn(def, x, y, player ? this.player(player) : undefined).preis;
+  }
+  /** Preis samt dem Wissen, das nur beim ersten Kauf gilt. */
+  private preisAn(def: TowerDef, x: number, y: number, p?: PlayerState): WissenPreis {
+    if (p && def.id === GRATIS_TURM && p.gutscheine) return { preis: 0, erste: [] };
+    const { preis: base, erste } = p ? p.stand.preis(towerPrice(def, this.mode), def, p.erste ?? []) : { preis: towerPrice(def, this.mode), erste: [] };
+    const d = rabattAn(this, x, y, 0);
+    return { preis: d > 0 ? round5(base * (1 - d)) : base, erste };
   }
 
   upgradeCost(t: Tower, path: PathId, stufe: number): number {
-    const base = upgradePrice(this.c, t.def, path, stufe, this.mode);
-    if (stufe <= t.buffGratis) return 0;
+    return this.stufenPreisAn(t, path, stufe).preis;
+  }
+  private stufenPreisAn(t: Tower, path: PathId, stufe: number): WissenPreis {
+    if (stufe <= t.buffGratis) return { preis: 0, erste: [] };
+    const roh = upgradePrice(this.c, t.def, path, stufe, this.mode), p = t.wissen.leer ? undefined : this.player(t.owner);
+    const { preis, erste } = t.wissen.leer ? { preis: roh, erste: [] } : t.wissen.preis(roh, t.def, p?.erste ?? [], path, stufe);
+    // Come On Everybody!: Sind alle Primäraffen auf Stufe 3 oder 4, ist alles für sie billiger
+    const g = p && t.def.kategorie === "Primär" && !t.def.held ? t.wissen.regel("gemeinsam") : 0, base = g && primaerLage(this, p!.id) === "reif" ? round5(preis * (1 - g)) : preis;
     const d = rabattAn(this, t.x, t.y, stufe);
-    return d > 0 ? round5(base * (1 - d)) : base;
+    return { preis: d > 0 ? round5(base * (1 - d)) : base, erste };
   }
 
-  sellFor(t: Tower): number { return Math.floor(sellValue(t.invested, this.mode) * (1 + t.buffSell + Number(t.stats.spezial.get("sammlung")?.verkauf ?? 0)) * (this.boss?.def.id === "lych" ? LYCH_VERKAUF : 1)); }
+  sellFor(t: Tower): number { return Math.floor(sellValue(t.invested, this.mode) * (1 + t.buffSell + Number(t.stats.spezial.get("sammlung")?.verkauf ?? 0) + t.wissen.verkauf(t.def)) * (this.boss?.def.id === "lych" ? LYCH_VERKAUF : 1)); }
 
   /** Der lebende Boss des Boss-Kampfs. */
   get boss(): Enemy | null { for (const e of this.enemies) if (e.alive && e.boss) return e; return null; }
@@ -378,10 +442,20 @@ export class Game {
     return !wem || wem === p || !!wem.weg;
   }
 
+  /** Alles, was Platz wegnimmt oder den Untergrund ändert: Türme und aufgestellte Kräfte. */
+  belegt(ohne?: Tower): Blocker[] {
+    const t: Blocker[] = ohne ? this.towers.filter((o) => o !== ohne) : this.towers;
+    return this.objekte.length ? [...t, ...objektBlocker(this.objekte)] : t;
+  }
+  /** Steht hier Wasser, auch in einem Tragbaren See? */
+  imWasser(x: number, y: number): boolean { return this.map.isWater(x, y) || this.objekte.some((o) => o.art === "see" && Math.hypot(o.x - x, o.y - y) < o.r); }
+  objekteGeaendert(): void { this.towerVersion++; }
+  wissenVon(owner: string): WissenStand { return this.player(owner)?.stand ?? OHNE_WISSEN; }
+
   placementReason(towerId: string, x: number, y: number, player?: string): PlaceReason | null {
     const def = this.c.tower.get(towerId);
     if (!def) return "rand";
-    const r = this.map.checkPlacement(def, x, y, this.towers, this.removed);
+    const r = this.map.checkPlacement(def, x, y, this.belegt(), this.removed);
     if (r) return r;
     if (player) {
       if (def.maxProSpieler && anzahlVon(this, def.id, player) >= def.maxProSpieler) return "max";
@@ -406,17 +480,18 @@ export class Game {
       case "place": {
         const def = this.c.tower.get(cmd.tower);
         if (!def) return fail("turm", fehler("turmUnbekannt"));
-        if (p.towers && !p.towers.includes(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
+        if (p.towers && !p.towers.includes(def.id) && !p.stand.erlaubt(def.id)) return fail("gesperrt", fehler("turmGesperrt"));
         if (!turmErlaubt(this.mode, def)) return fail("modus", fehler("turmModus"));
         if (def.maxProSpieler && anzahlVon(this, def.id, p.id) >= def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
         if (def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
         const x = snap(cmd.x), y = snap(cmd.y);
-        const reason = this.map.checkPlacement(def, x, y, this.towers, this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
+        const reason = this.map.checkPlacement(def, x, y, this.belegt(), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
         if (reason) return fail(reason, TEXTS.platzieren.lang[reason]);
-        const price = this.priceAt(def, x, y, p.id);
-        if (!price && p.gutscheine) p.gutscheine--;
+        const { preis: price, erste } = this.preisAn(def, x, y, p);
         if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
+        if (erste.length) p.erste = [...(p.erste ?? []), ...erste];
+        else if (!price && p.gutscheine) p.gutscheine--;
         const t = new Tower();
         t.id = this.nextTowerId++;
         t.def = def;
@@ -425,7 +500,8 @@ export class Game {
         t.owner = p.id;
         t.placer = p.id;
         t.invested = price;
-        t.stats = computeStats(def, t.levels);
+        t.wissen = p.stand;
+        t.stats = turmWerte(t);
         t.target = targetModesFor(t)[0] || "erster";
         [t.aimX, t.aimY] = standardZiel(this, t);
         if (t.target === "manuell") t.aim = Math.atan2(t.aimY - t.y, t.aimX - t.x);
@@ -433,6 +509,8 @@ export class Game {
         t.cooldown = 0.25;
         applyMapBonus(this, t);
         initFarm(this, t);
+        const start = def.held ? p.stand.regel("heldStart") : 0;
+        if (start && !p.heldXp) setzeHeldXp(this, t, heldXpBis(this.c.heldenRegeln, start), true);
         if (def.held && p.heldXp) {
           // Wieder aufgestellt: gleiche Stufe, die Fähigkeiten laden erst auf
           setzeHeldXp(this, t, p.heldXp, true);
@@ -454,8 +532,9 @@ export class Game {
         const can = canUpgradePath(t.levels, cmd.path);
         if (!can.ok) return fail(can.grund!, fehler(can.grund === "max" ? "pfadVoll" : "pfadGesperrt"));
         const stufe = t.levels[cmd.path] + 1;
-        const price = this.upgradeCost(t, cmd.path, stufe);
+        const { preis: price, erste } = this.stufenPreisAn(t, cmd.path, stufe);
         if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
+        if (erste.length) { const b = this.player(t.owner); if (b) b.erste = [...(b.erste ?? []), ...erste]; }
         const hadAbility = t.abilityUnlocked;
         const kreis = t.range;
         t.levels = { ...t.levels, [cmd.path]: stufe };
@@ -518,7 +597,7 @@ export class Game {
         if (f.wirkung.typ === "wechsel") {
           const x = snap(cmd.x!), y = snap(cmd.y!);
           if (Math.hypot(x - t.x, y - t.y) > Number(f.wirkung.radius ?? 6) + 0.3) return fail("ort", fehler("zuWeit"));
-          const grund = this.map.checkPlacement(t.def, x, y, this.towers.filter((o) => o !== t), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
+          const grund = this.map.checkPlacement(t.def, x, y, this.belegt(t), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
           if (grund) return fail(grund, TEXTS.platzieren.lang[grund]);
           activate(this, t, x, y, nr);
         } else activate(this, t, cmd.x, cmd.y, nr);
@@ -529,7 +608,7 @@ export class Game {
         const t = this.towerById(cmd.id);
         if (!t || !t.def.held) return fail("turm", fehler("turmWeg"));
         if (t.owner !== p.id) return fail("besitz", fehler("nichtDeinTurm"));
-        const r = this.c.heldenRegeln, price = heldStufenPreis(r, t.heldStufe, t.heldXp, this.mode);
+        const r = this.c.heldenRegeln, price = heldStufenPreis(r, t.heldStufe, t.heldXp, this.mode, t.wissen.regel("heldStufe"));
         if (price === null) return fail("max", fehler("pfadVoll"));
         if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         this.spend(p, price);
@@ -591,6 +670,8 @@ export class Game {
         if (t.def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         t.owner = p.id;
         t.shared = false;
+        t.wissen = p.stand; t.wissenLage = "";
+        setzeWerte(t);
         this.towersChanged();
         this.events.push({ k: "adopt", tower: t.id, owner: p.id });
         return { ok: true };
@@ -613,6 +694,21 @@ export class Game {
       case "collectBankSack": {
         const t = this.towerById(cmd.id);
         if (t) leereSack(this, t, p.id);
+        return { ok: true };
+      }
+      case "kraft": return setzeKraftEin(this, p, cmd.kraft, cmd.x, cmd.y);
+      case "aktion": {
+        const r = loeseAktionAus(this, p, cmd.id, cmd.x, cmd.y);
+        if (r.ok) this.stats.faehigkeiten++;
+        return r;
+      }
+      case "einzahlen": {
+        const t = this.towerById(cmd.id);
+        if (!t || t.owner !== p.id || !t.farm) return fail("turm", fehler("turmWeg"));
+        if (!p.stand.regel("einzahlen") || t.levels.B < EINZAHLEN_AB) return fail("gesperrt", fehler("nichtErlaubt"));
+        const n = zahleEin(this, t, p.kerne, cmd.n);
+        if (n <= 0) return fail("voll", fehler("bankVoll"));
+        p.kerne -= n;
         return { ok: true };
       }
     }
@@ -766,8 +862,9 @@ export class Game {
   einnahme(p: PlayerState, n: number): void {
     if (this.mode.sandkasten) return;
     p.verdient += n;
+    if (p.ernte) p.ernteSumme = (p.ernteSumme ?? 0) + n;
     if (p.schulden) {
-      const ab = Math.min(p.schulden, Math.ceil(n / 2));
+      const ab = Math.min(p.schulden, Math.ceil(n * (0.5 + p.stand.regel("kreditrate"))));
       p.schulden -= ab;
       n -= ab;
       if (!p.schulden) this.events.push({ k: "schuldenfrei", owner: p.id });
@@ -786,9 +883,10 @@ export class Game {
   /** Turmwerte haben sich von außen geändert (Wetter der Karte): Snapshot neu schicken. */
   markTowersChanged(): void { this.towerVersion++; }
 
-  private towersChanged(): void {
+  towersChanged(): void {
     this.towerVersion++;
     this.buffDirty = true;
+    lageNeu(this);
     if (this.lives > this.maxLives) this.lives = this.maxLives;
   }
 
@@ -802,6 +900,7 @@ export class Game {
       plan.spawns.sort((a, b) => a.t - b.t);
     }
     this.beginne(plan);
+    vorbereitung(this);
     this.events.push({ k: "roundStart", round: this.round });
   }
 
@@ -860,7 +959,8 @@ export class Game {
       return;
     }
     if (this.phase !== "kampf") return;
-    this.roundTime += dt;
+    if (this.zeitT > 0) this.zeitT = Math.max(0, this.zeitT - dt);
+    else this.roundTime += dt;
     this.spawnDue();
     stepMapFx(this, dt);
     stepEnemies(this, dt);
@@ -868,6 +968,8 @@ export class Game {
     this.buildGrid();
     clearTickFlags(this);
     stepBosse(this, dt);
+    stepWissen(this, dt);
+    stepKraefte(this, dt);
     stepFields(this, dt);
     if (this.buffDirty) recomputeBuffs(this);
     stepZones(this, dt);
@@ -911,6 +1013,7 @@ export class Game {
     e.regenT = NACHWACHSEN;
     e.spawnTick = this.tickCount;
     if (def.kind === "luftschiff" && !reuse) sabotiert(this, e);
+    if (this.sabotage && def.kind === "luftschiff") { const weg = Math.floor(e.hpMax * this.sabotage); e.hp -= weg; e.totalHp -= weg; }
     this.stats.begegnet[def.id] = (this.stats.begegnet[def.id] || 0) + 1;
     placeOnPath(this, e);
     if (def.boss) ruesteBoss(this, e);
@@ -972,7 +1075,8 @@ export class Game {
       if (rettung(this)) { if (!e.alive || !e.isBossLike) { e.alive = false; return; } }
     }
     // Er kostet so viele Leben, wie noch Hüllen übrig sind; ein Boss beendet die Partie
-    const dmg = e.boss && !this.mode.sandkasten ? this.lives : verlust(this, e, e.totalHp);
+    let dmg = e.boss && !this.mode.sandkasten ? this.lives : verlust(this, e, e.totalHp);
+    if (this.schild > 0 && !e.boss) dmg = schildFaengt(this, dmg);
     if (!this.mode.sandkasten) this.lives -= dmg;
     this.stats.durchbrueche += dmg;
     if (dmg > 0) addLeak(this.stats, this.round, e.def.id, dmg, e.camo || e.hidden, e.flying);
@@ -1029,6 +1133,7 @@ export class Game {
     handelRundenende(this);
     dorfRundenende(this);
     schrottRundenende(this);
+    ernteAuszahlen(this);
     for (const t of this.towers) t.geblasen.clear();
     if (!this.mode.sandkasten) heldenRundenende(this, this.round);
     this.stats.lebenProRunde.push(this.lives);
@@ -1083,7 +1188,7 @@ export class Game {
     p.speed = s.projektilTempo * t.buffSpeed;
     p.vx = Math.cos(angle) * p.speed;
     p.vy = Math.sin(angle) * p.speed;
-    p.life = t.range + 2;
+    p.life = (t.range + 2) * Number(s.spezial.get("weitflug")?.mal ?? 1);
     p.pierce = Math.max(1, Math.round(s.durchschlag + t.buffPierce));
     p.damage = s.schaden;
     p.art = s.art;
@@ -1092,7 +1197,7 @@ export class Game {
     p.stats = s;
     p.hitAir = s.trifftLuft;
     p.hitGround = s.trifftBoden;
-    p.radius = 0.12 * (s.trefferRadius / 0.12);
+    p.radius = 0.12 * (s.trefferRadius / 0.12) * t.buffGross;
     p.turn = kind === PK.verfolgend ? (s.drehrate || 6) : 0;
     if (kind === PK.prallend) { p.bounces = Math.max(1, Math.round(s.sprunge)); p.pierce = 999; }
     const vt = s.spezial.get("volltreffer");

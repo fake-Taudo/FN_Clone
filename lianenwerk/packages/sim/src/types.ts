@@ -119,6 +119,8 @@ export interface Spielregeln {
   keinVerkauf?: boolean;
   /** Keine Startbananen aus dem Tagesgeschenk. */
   keineHilfen?: boolean;
+  /** Kein Affenwissen und keine Kräfte. */
+  pur?: boolean;
   /** Koop: Startbananen werden geteilt, Senden ist gesperrt. */
   geteilt?: boolean;
   /** Sind alle Ballons einer Runde da, beginnt sofort die nächste. */
@@ -235,7 +237,7 @@ export interface StatusParams {
 
 export interface EffectDef {
   stat?: StatKey;
-  modus: "set" | "add" | "mul" | "max" | "flag" | "spezial" | "status" | "buff" | "feld" | "bonus";
+  modus: "set" | "add" | "mul" | "max" | "flag" | "spezial" | "status" | "buff" | "feld" | "bonus" | "param";
   wert?: number | string | boolean;
   flag?: string;
   spezial?: string;
@@ -243,6 +245,13 @@ export interface EffectDef {
   /** Bei modus "status": wirkt beim Treffer (Standard) oder in der Zone. */
   ort?: "treffer" | "zone";
   param?: Record<string, number | string | boolean | string[]>;
+  /** Modus "param" (nur Affenwissen): ändert einen einzelnen Wert von `spezial`, `status`, den Nachbar-Werten (`buff`) oder dem Bonus gegen `ziel`. */
+  buff?: boolean;
+  ziel?: string;
+  schluessel?: string;
+  plus?: number;
+  mal?: number;
+  setze?: unknown;
 }
 
 export interface UpgradeDef {

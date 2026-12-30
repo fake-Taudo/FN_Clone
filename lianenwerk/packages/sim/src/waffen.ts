@@ -46,7 +46,23 @@ export function schiesse(g: Game, t: Tower, w: W, winkel: number, o: { x?: numbe
   if (w.umkreis) p.puls = w;
   if (w.flaeche) { p.boomR = Number(w.flaeche); p.boomDmg = p.damage; p.boomArt = p.art; p.damage = 0; }
   if (o.ziel) p.targetId = o.ziel.id;
+  if (w.kinder) p.kinder = kinderVon(w);
   return p;
+}
+
+const wirbel = new WeakMap<object, W>();
+/** Kleine Wirbel, in die ein Tornado am Ende zerfällt. */
+function kinderVon(w: W): W {
+  let k = wirbel.get(w);
+  if (!k) { const { anteil, anzahl, ...eigen } = w.kinder as W; wirbel.set(w, (k = { ...w, kinder: undefined, ...eigen, n: anzahl, schaden: Math.max(1, Math.round(zahl(w.schaden, 1) * zahl(anteil, 0.5))) })); }
+  return k;
+}
+export function zerfaellt(g: Game, p: Projectile): void {
+  const w = p.kinder, t = g.towerById(p.tower);
+  p.kinder = null;
+  if (!w || !t || g.phase !== "kampf") return;
+  const n = zahl(w.n, 3), ab = g.rng.next() * 7;
+  for (let i = 0; i < n; i++) schiesse(g, t, w, ab + (i / n) * Math.PI * 2, { x: p.x, y: p.y });
 }
 
 /** Wurf auf einen Punkt; `himmel`: kommt schräg von oben statt vom Turm. */
@@ -186,6 +202,15 @@ export function wirfBumerang(g: Game, t: Tower, winkel: number, w: W, ziel: Enem
   p.turn = Math.atan2(zy - t.y, zx - t.x) - Math.atan2(ly, lx) + versatz;
   return p;
 }
+/** Affenwissen: Ein zurückgekehrter Bumerang fliegt mit seinem restlichen Durchschlag noch eine Runde. */
+export function wirfNochmal(g: Game, p: Projectile): boolean {
+  if (p.nochmal || p.pierce <= 0 || !p.stats?.spezial.has("nochmal") || g.phase !== "kampf") return false;
+  const t = g.towerById(p.tower), bum = p.stats.spezial.get("bumerang"), e = t && bum ? pickTargets(g, t, 1, [])[0] : undefined;
+  if (!t || !bum || !e) return false;
+  const q = wirfBumerang(g, t, t.aim, bum, e);
+  q.nochmal = true; q.damage = p.damage; q.pierce = p.pierce;
+  return true;
+}
 /** Bewegt den Bumerang um `dt`; gibt false zurück, wenn er wieder in der Hand liegt. */
 export function fliegeBumerang(p: Projectile, dt: number): boolean {
   p.t += dt;
@@ -266,7 +291,8 @@ export function verlust(g: Game, e: Enemy, dmg: number): number {
   for (const t of g.towers) {
     const w = t.s.spezial.get("lagetempo"), s = t.s.spezial.get("schonung");
     if (s) { if (t.schonT > 0 && e.def.kind === "ballon") schont = true; else if (t.schonCd <= 0) { t.schonT = zahl(s.dauer, 5); t.schonCd = zahl(s.sperre, 20); if (e.def.kind === "ballon") schont = true; } }
-    if (w?.panikRate && t.panikT <= 0) { t.panikT = zahl(w.panikDauer, 6); if (w.panikGeld) g.pay(t.owner, Math.round(Number(w.panikGeld) * (g.mode.extraFaktor ?? 1)), t); }
+    if (w?.panikRate && w.immerNeu && t.panikT > 0) t.panikT = zahl(w.panikDauer, 6);
+    else if (w?.panikRate && t.panikT <= 0) { t.panikT = zahl(w.panikDauer, 6); if (w.panikGeld) g.pay(t.owner, Math.round(Number(w.panikGeld) * (g.mode.extraFaktor ?? 1)), t); }
   }
   return schont ? Math.min(1, dmg) : dmg;
 }

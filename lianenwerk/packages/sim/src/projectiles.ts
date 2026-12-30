@@ -4,7 +4,8 @@ import { PK, type Enemy, type Projectile, type Zone } from "./entities";
 import type { Game } from "./game";
 import { haufenEnde, stepHaufen, teile } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
-import { fliegeBumerang, streue } from "./waffen";
+import { fliegeBumerang, streue, wirfNochmal, zerfaellt } from "./waffen";
+import { stepFalleKraft } from "./kraefte";
 import { areaHits, canTarget } from "./towerAI";
 import { fliegeWeg, komboTreffer, stepPuls } from "./zauber";
 import type { TowerStats } from "./towerStats";
@@ -30,7 +31,7 @@ export function stepProjectiles(g: Game, dt: number): void {
     if (p.kind === PK.bumerang) {
       const sub = Math.max(1, Math.ceil((p.speed * dt) / 0.25));
       for (let k = 0; k < sub && p.alive; k++) {
-        if (!fliegeBumerang(p, dt / sub)) { p.alive = false; break; }
+        if (!fliegeBumerang(p, dt / sub)) { wirfNochmal(g, p); p.alive = false; break; }
         pruefe(g, p);
       }
       continue;
@@ -55,6 +56,7 @@ export function stepProjectiles(g: Game, dt: number): void {
           if (p.boomR > 0) explode(g, p.x, p.y, p.boomR, p.boomDmg, p.boomArt, srcOfP(g, p), null, p.hitAir, true, p.mehr);
           else if (p.kind === PK.verfolgend && p.stats && p.stats.flaeche > 0 && !p.eigen) explode(g, p.x, p.y, p.stats.flaeche, p.damage, p.art, srcOfP(g, p), p.stats, p.hitAir, p.noStatus);
           else if (!p.eigen) endBoom(g, p);
+          if (p.kinder) zerfaellt(g, p);
         }
         p.alive = false;
         break;
@@ -149,7 +151,7 @@ function impact(g: Game, p: Projectile, e: Enemy): void {
   if (p.kind === PK.prallend && !p.eigen) { bounce(g, p, hx, hy); return; }
   p.pierce -= zaeh(e);
   if (p.pierce <= 0 || (p.pierce <= p.teiltBei && !p.geteilt)) zerfalle(g, p, hx, hy);
-  if (p.pierce <= 0) { endBoom(g, p); p.alive = false; }
+  if (p.pierce <= 0) { endBoom(g, p); if (p.kinder) zerfaellt(g, p); p.alive = false; }
 }
 
 /** So viel Durchschlag kostet ein Treffer: Diamant, Grabsteine und die Glieder der Schlange bremsen Geschosse, ihr Kopf hält sie auf. */
@@ -350,6 +352,7 @@ export function stepZones(g: Game, dt: number): void {
 
 function stepMine(g: Game, z: Zone, dt: number): void {
   if (z.armed > 0) { z.armed -= dt; return; }
+  if (z.kraft) { stepFalleKraft(g, z); return; }
   if (z.naegelMax) { stepHaufen(g, z); return; }
   for (const e of g.queryCircle(z.x, z.y, 0.45, cand)) {
     if (e.offGround) continue;

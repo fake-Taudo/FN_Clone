@@ -39,6 +39,8 @@ export function validateData(d: RawData = readAll()): Report {
     ["progression.json", d.progression, "progression.schema.json"],
     ["blocklist.json", d.blocklist, "blocklist.schema.json"],
     ["music.json", d.music, "music.schema.json"],
+    ["wissen.json", d.wissen, "wissen.schema.json"],
+    ["kraefte.json", d.kraefte, "kraefte.schema.json"],
   ];
   // abilities.json: gültig und auf dem Stand von towers.json (npm run abilities)
   if (d.abilities === undefined) errors.push("abilities.json fehlt (npm run abilities)");
@@ -205,6 +207,35 @@ export function validateData(d: RawData = readAll()): Report {
   if (Object.values(pr.turmLevel).filter((l) => l === 1).length < 3) errors.push("progression.json: mindestens drei Türme ab Level 1");
   for (const m of d.maps) if (m.level > pr.maxLevel) errors.push(`${m.id}: Level ${m.level} liegt über dem höchsten Level ${pr.maxLevel}`);
   if (!d.maps.some((m) => m.level === 1)) errors.push("Mindestens eine Karte muss ab Level 1 spielbar sein");
+  // Kräfte: Icons gibt es, Ziel passt zur Art
+  const kraefte = new Set(d.kraefte.kraefte.map((k) => k.id));
+  for (const k of d.kraefte.kraefte) {
+    unique("kraft:" + k.id, "Kraft");
+    if (!hatSymbol(k.icon)) errors.push(`Kraft ${k.id}: unbekanntes Icon „${k.icon}“ (kein Symbol)`);
+    if ((k.art === "sofort") !== (k.ziel === "keins") || (k.art === "weg") !== (k.ziel === "weg")) errors.push(`Kraft ${k.id}: Art „${k.art}“ und Ziel „${k.ziel}“ passen nicht zusammen`);
+  }
+  // Affenwissen: Voraussetzungen im selben Zweig und nicht weiter unten, alles Genannte gibt es wirklich
+  const allefaehig = new Set([...d.towers.tuerme, ...d.heroes.helden].flatMap((t) => t.faehigkeiten.map((f) => f.id))), alleTuerme = new Set([...d.towers.tuerme, ...d.heroes.helden].map((t) => t.id));
+  for (const a of d.wissen.aktionen) { unique("aktion:" + a.id, "gemeinsame Fähigkeit"); if (!alleTuerme.has(a.turm)) errors.push(`Aktion ${a.id}: Turm ${a.turm} unbekannt`); if (!hatSymbol(a.icon)) errors.push(`Aktion ${a.id}: unbekanntes Icon „${a.icon}“`); }
+  for (const e of d.wissen.erfolge) unique("erfolg:" + e.id, "Erfolg");
+  for (const z of d.wissen.zweige) {
+    const hier = new Map(z.wissen.map((w) => [w.id, w])), plaetze = new Set<string>();
+    for (const w of z.wissen) {
+      unique("wissen:" + w.id, "Wissen");
+      if (!hatSymbol(w.icon)) errors.push(`${w.id}: unbekanntes Icon „${w.icon}“ (kein Symbol)`);
+      if (w.zeile > z.zeilen.length || w.spalte > z.spalten + 0.5) errors.push(`${w.id}: Platz ${w.zeile}/${w.spalte} liegt außerhalb des Zweigs`);
+      if (plaetze.has(w.zeile + "/" + w.spalte)) errors.push(`${w.id}: Platz ${w.zeile}/${w.spalte} ist doppelt belegt`);
+      plaetze.add(w.zeile + "/" + w.spalte);
+      for (const v of w.vor ?? []) if (!hier.has(v) || hier.get(v)!.zeile > w.zeile || v === w.id) errors.push(`${w.id}: Voraussetzung ${v} passt nicht`);
+      for (const x of w.wirkt) {
+        for (const t of [...(x.turm ?? []), ...(x.gratis ? [x.gratis] : []), ...(x.frei ? [x.frei] : [])]) if (!alleTuerme.has(t)) errors.push(`${w.id}: Turm ${t} unbekannt`);
+        if (Array.isArray(x.faehigkeit)) for (const f of x.faehigkeit) if (!allefaehig.has(f)) errors.push(`${w.id}: Fähigkeit ${f} unbekannt`);
+        if (x.kraft && x.kraft !== "alle" && !kraefte.has(x.kraft)) errors.push(`${w.id}: Kraft ${x.kraft} unbekannt`);
+        if (x.aktion && !d.wissen.aktionen.some((a) => a.id === x.aktion)) errors.push(`${w.id}: Aktion ${x.aktion} unbekannt`);
+        for (const e of [...(x.effekte ?? []), ...(x.dazu ?? [])]) checkEffect(w.id, e);
+      }
+    }
+  }
   // Musik (14.4): ein Stück je Karte plus Menü, passend zur Karte, nur bekannte Instrumente
   errors.push(...checkMusic(d.music as never, d.maps));
   // Texte (17.2/17.3): Abdeckung und Mindestmengen; Upgrade-Texte mit Zahlenänderung in Klammern

@@ -90,6 +90,8 @@ export interface TowerView {
   form?: number;
   /** Gefrorenes Wasser: Radius, in dem Landtürme auf Wasser stehen dürfen. */
   eis?: number;
+  /** Wissensstand hinter den Werten: Bedingungen, die gerade gelten (für die Anzeige). */
+  lage?: string;
   /** Kreisende Klingen: Anzahl und Radius. */
   kranz?: [number, number];
   /** Sonnentempel: Stufen der Opfergaben (Primär, Militär, Zauberer, Unterstützung). */
@@ -122,13 +124,23 @@ export interface PickupView {
 /** Offener Geldsack: Plantage und Betrag. */
 export interface SackView { tower: number; n: number }
 
+export interface ObjektView { id: number; art: string; x: number; y: number; r: number; radius: number; owner: string }
+
 export interface Hud {
   lives: number;
   maxLives: number;
   round: number;
   rounds: number;
   phase: Phase;
-  players: { id: string; name: string; farbe: string; kerne: number; schulden?: number; gutscheine?: number }[];
+  players: {
+    id: string; name: string; farbe: string; kerne: number; schulden?: number; gutscheine?: number;
+    /** Übriger Vorrat an Kräften; Tick, ab dem gemeinsame Fähigkeiten wieder bereit sind; Reiche Ernte läuft; Preis-Wissen, das schon verbraucht ist. */
+    kraefte?: Record<string, number>; aktionBis?: Record<string, number>; ernte?: boolean; erste?: string[];
+  }[];
+  /** Aufgestellte Kräfte. `radius`: Wirkkreis (0 = keiner). */
+  objekte: ObjektView[];
+  /** Manaschild: übrig und Höchststand (fehlt ohne das Wissen). */
+  schild?: [number, number];
   autoStart: boolean;
   autoStartT: number;
   roundProgress: number;
@@ -193,7 +205,7 @@ export interface HeldView { stufe: number; max: number; xp: number; ziel: number
 
 function heldView(g: Game, t: Tower): HeldView {
   const r = g.c.heldenRegeln, s = t.heldStufe, max = heldMax(r), von = heldXpBis(r, s);
-  return { stufe: s, max, xp: t.heldXp - von, ziel: s < max ? heldXpBis(r, s + 1) - von : 0, preis: heldStufenPreis(r, s, t.heldXp, g.mode) };
+  return { stufe: s, max, xp: t.heldXp - von, ziel: s < max ? heldXpBis(r, s + 1) - von : 0, preis: heldStufenPreis(r, s, t.heldXp, g.mode, t.wissen.regel("heldStufe")) };
 }
 
 export function towerViews(g: Game): TowerView[] {
@@ -213,7 +225,7 @@ export function towerViews(g: Game): TowerView[] {
       detects: t.detects, abilityUnlocked: t.abilityUnlocked,
       abilityMax: abilityCooldown(t), abilityDur: abilityDuration(t), abilityPoint: needsPoint(t),
       targetModes: targetModesFor(t), aimAt: t.target === "manuell" ? [t.aimX, t.aimY] : null,
-      counters: { ...t.counters }, ...(t.form ? { form: t.form } : {}), ...(t.eis ? { eis: t.eis } : {}), ...kranzView(t), ...(t.opfer ? { opfer: t.opfer.map(opferStufe) } : {}), ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
+      counters: { ...t.counters }, ...(t.form ? { form: t.form } : {}), ...(t.eis ? { eis: t.eis } : {}), ...(t.wissenLage ? { lage: t.wissenLage } : {}), ...kranzView(t), ...(t.opfer ? { opfer: t.opfer.map(opferStufe) } : {}), ...(t.farm ? { farm: farmView(g, t) } : {}), ...(t.def.held ? { held: heldView(g, t) } : {}), next,
     };
   });
 }
@@ -247,7 +259,9 @@ export function makeHud(g: Game): Hud {
     round: g.round,
     rounds: g.frei || g.mode.boss ? 0 : g.mode.runden,
     phase: g.phase,
-    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}), ...(p.kraefte ? { kraefte: p.kraefte } : {}), ...(p.aktionBis ? { aktionBis: p.aktionBis } : {}), ...(p.ernte ? { ernte: true } : {}), ...(p.erste ? { erste: p.erste } : {}) })),
+    objekte: g.objekte.length ? g.objekte.map((o) => ({ id: o.id, art: o.art, x: o.x, y: o.y, r: o.r, radius: o.radius, owner: o.owner })) : LEER,
+    ...(g.schildMax ? { schild: [g.schild, g.schildMax] as [number, number] } : {}),
     autoStart: g.autoStart,
     autoStartT: g.autoStartT,
     roundProgress: g.phase === "kampf" && g.plan ? Math.min(1, g.roundTime / Math.max(1, g.plan.duration)) : 0,
@@ -345,7 +359,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
   g.towers.forEach((t, i) => {
     const o = i * TW_STRIDE;
     tw[o] = t.id; tw[o + 1] = t.aim; tw[o + 2] = g.tickCount - t.lastShot; tw[o + 3] = t.abilityCd; tw[o + 4] = t.abilityT;
-    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.def.held ? t.abilityCd2 : (t.trank ? 1 : 0) + (t.taktT > 0 ? 2 : 0);
+    tw[o + 5] = t.stunT; tw[o + 6] = t.focusT; tw[o + 7] = t.def.held ? t.abilityCd2 : (t.trank ? 1 : 0) + (t.taktT > 0 || (t.owner && g.player(t.owner)?.boostT) ? 2 : 0);
   });
   const zn = feld(puffer, "zn", Math.max(1, g.zones.length) * ZN_STRIDE);
   let zN = 0;

@@ -174,7 +174,7 @@ export function uebertakte(g: Game, t: Tower, o: Tower, w: W): void {
 export function stepTakt(g: Game, t: Tower, dt: number): void {
   if (t.taktT <= 0) return;
   t.taktT = Math.max(0, t.taktT - dt);
-  if (t.taktT === 0) { t.taktF = 1; g.buffDirty = true; g.markTowersChanged(); }
+  if (t.taktT === 0) { t.taktF = 1; t.uhren.wendig = 0; g.buffDirty = true; g.markTowersChanged(); }
 }
 /** Bleibender Schub je Übertakten. */
 export const ULTRA_JE = 0.04;

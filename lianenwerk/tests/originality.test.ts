@@ -19,8 +19,8 @@ const FREMD = [
   "wizard monkey", "zauberaffe", "super monkey", "superaffe", "ninja monkey", "ninja", "druid monkey", "druidenaffe",
   // „Bananenplantage“ (T28) ist seit Teil 3 erlaubt: Der Auftrag gibt den Namen vor (DECISIONS.md)
   "banana farm", "bananenfarm", "spike factory", "stachelfabrik", "monkey village", "affendorf",
-  // „Affengeld“ steht hier nicht: Den Namen hat der Auftraggeber für die Spielarten selbst gewählt (DECISIONS.md)
-  "engineer monkey", "ingenieuraffe", "beast handler", "monkey money", "monkey knowledge", "affenwissen",
+  // „Affengeld“ und „Affenwissen“ stehen hier nicht: Beide Namen hat der Auftraggeber selbst gewählt (DECISIONS.md)
+  "engineer monkey", "ingenieuraffe", "beast handler", "monkey money", "monkey knowledge",
   "monkey meadow", "affenwiese", "peashooter", "erbsenkanone", "erbsenschütze", "wall-nut", "walnuss wall",
   // Figuren anderer Spiele
   "quincy", "gwendolin", "striker jones", "obyn", "ezili", "pat fusty", "adora", "sauda", "geraldo", "corvus", "rosalia",
@@ -37,6 +37,8 @@ const FREMD = [
  */
 const TURMDATEN = ["data/towers.json", "data/abilities.json"];
 const NENNT_TUERME = ["data/texts.de.json", "data/maps/"];
+/** Affenwissen und Kräfte (30.12.2026): Die Namen stehen in der Datei des Auftraggebers, die Texte nennen Türme und Upgrades beim Namen. */
+const WISSEN = ["data/wissen.json", "data/kraefte.json"];
 const TURMNAMEN = (JSON.parse(readFileSync(join(ROOT, TURMDATEN[0]), "utf8")).tuerme as { name: string }[]).map((t) => new RegExp(t.name, "gi"));
 const NUR_TURMDATEN = [/Bloon/gi, /Ninja/gi];
 /** Namen der Ballons, Luftschiffe und Bosse aus der Vorlage; sie dürfen in allen Texten stehen („Dreadbloon“ enthält „Bloon“). */
@@ -46,6 +48,7 @@ const GEGNERNAMEN = [...gegner.ballons, ...gegner.bosse].map((e) => new RegExp(e
 const ohneTurmnamen = (where: string, text: string): string => {
   const daten = TURMDATEN.some((d) => where.startsWith(d));
   text = GEGNERNAMEN.reduce((x, n) => x.replaceAll(n, "Ballon"), text);
+  if (WISSEN.some((d) => where.startsWith(d))) return /\.name$/.test(where) ? "" : [...TURMNAMEN, ...NUR_TURMDATEN, /Superaffe|Bumerangaffe|Eisaffe/gi].reduce((x, n) => x.replaceAll(n, "Turm"), text);
   if (!daten && !NENNT_TUERME.some((d) => where.startsWith(d))) return text;
   return [...TURMNAMEN, ...(daten ? NUR_TURMDATEN : [])].reduce((x, n) => x.replaceAll(n, "Turm"), text);
 };

@@ -12,3 +12,6 @@ export * from "./snapshot";
 export * from "./host";
 export * from "./rueckwaerts";
 export * from "./spielarten";
+export * from "./wissen";
+export * from "./kraefte";
+export { aktionDef } from "./wissenWirkung";

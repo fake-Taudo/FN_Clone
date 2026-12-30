@@ -3,6 +3,7 @@
 import type { AttackType, DamageType, EffectDef, PathId, StatKey, StatusId, StatusParams, TowerDef, UpgradeDef } from "./types";
 import { DAMAGE_TYPES } from "./types";
 import { TEXTS, fill } from "./texts";
+import { aenderePfad } from "./wissen";
 
 /** Bonus gegen bestimmte Ziele (z. B. Flieger ×2, Bosse +100 %, Hüllen ≥ 3 +1). */
 export interface BonusDef { faktor: number; plus: number }
@@ -78,6 +79,8 @@ export const KNOWN_SPEZIAL = [
   "flugbahn", "flugtempo", "begleiter", "begleiter2", "fallwind", "schub", "rotor", "handel", "dauerstrahl", "eliteziel", "schrapnell", "deck",
   "wegzone", "armee", "saboteur", "kraehenfuesse", "klebebombe", "trank", "trankdauer", "instabil", "goldtrank", "schrumpfen", "ranke", "waldgeist",
   "lageschaden", "wasserbonus", "waechst", "melodie", "kombo", "eisreste",
+  // Affenwissen
+  "weitflug", "nochmal", "vierer", "kreuzung", "flanke", "korallen", "echo", "hailaser",
 ];
 export const KNOWN_FLAGS = [
   "erkennung", "trifftLuft", "nurBoden", "manuell", "auto", "rueckkehr", "zoneLuft",
@@ -91,7 +94,7 @@ export const KNOWN_STATUS: StatusId[] = [
   "langsam", "frost", "brand", "saeure", "wurzel", "hack", "mark", "klebrig", "schwach",
   "halt", "rueckstoss", "zurueck", "rueckwaerts", "schock", "enthuellen", "spore", "reinigen", "vergolden",
 ];
-export const KNOWN_BONUS = ["boss", "huelle3", "verstaerkt", "gefroren", "verwurzelt", "markiert", "klebrig", "betaeubt", "getarnt"];
+export const KNOWN_BONUS = ["keramik", "boss", "huelle3", "verstaerkt", "gefroren", "verwurzelt", "markiert", "klebrig", "betaeubt", "getarnt"];
 export const KNOWN_BUFF = [
   "rate", "reichweite", "projektilTempo", "durchschlag", "schaden", "schadenPct", "erkennung",
   "siehtMarkierte", "markBonus", "jederN", "huelle3Bonus", "betaeubung", "betaeubungImmun", "kerne", "verkauf",
@@ -199,6 +202,7 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
       map.set(id, mergeStatus(map.get(id) || {}, (e.param || {}) as StatusParams));
       return;
     }
+    case "param": aendereParam(s, e); return;
     case "buff": Object.assign(s.buff, e.param || {}); return;
     case "feld": Object.assign(s.feld, e.param || {}); return;
     case "bonus": {
@@ -219,6 +223,17 @@ export function applyEffect(s: TowerStats, e: EffectDef): void {
   else if (e.modus === "add") (s[k] as number) = cur + v;
   else if (e.modus === "mul") (s[k] as number) = cur * v;
   else if (e.modus === "max") (s[k] as number) = Math.max(cur, v);
+}
+
+/** Affenwissen: ändert einen einzelnen Wert einer Wirkung, die es schon gibt (Boni entstehen auch neu). */
+function aendereParam(s: TowerStats, e: EffectDef): void {
+  const k = e.schluessel!, a = { plus: e.plus, mal: e.mal, setze: e.setze };
+  if (e.ziel) {
+    const b = s.boni.get(e.ziel) ?? { faktor: 1, plus: 0 };
+    s.boni.set(e.ziel, aenderePfad(b as unknown as Record<string, unknown>, k, a) as unknown as BonusDef);
+  } else if (e.spezial) { const w = s.spezial.get(e.spezial); if (w) s.spezial.set(e.spezial, aenderePfad(w, k, a)); }
+  else if (e.status) { const m = e.ort === "zone" ? s.zoneStatus : s.status, p = m.get(e.status); if (p) m.set(e.status, aenderePfad(p, k, a) as StatusParams); }
+  else if (e.buff) s.buff = aenderePfad(s.buff, k, a) as TowerStats["buff"];
 }
 
 /** Status-Parameter, bei denen ein späteres Upgrade nie verschlechtert: größer ist stärker bzw. kleiner ist stärker. */

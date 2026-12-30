@@ -7,7 +7,7 @@ import type { Game } from "./game";
 import { placeOnPath } from "./enemyAI";
 import { canTarget, pickTargets, srcFor } from "./towerAI";
 import { standardZiel } from "./militaer";
-import { vorhalt } from "./waffen";
+import { feuere, vorhalt } from "./waffen";
 
 type W = Record<string, unknown>;
 const zahl = (v: unknown, d: number): number => (v === undefined ? d : Number(v));
@@ -151,6 +151,8 @@ export function stepTiere(g: Game, t: Tower, dt: number, ruhe: boolean): void {
       if (!g.zones.some((z) => z.alive && z.id === id)) b.zone = g.addZone({ kind: ZK.tuempel, x: b.heimX, y: b.heimY, r: 0.5 + (b.art % 10) * 0.06, dur: 1e6, damage: 0, owner: t.owner, tower: t.id }).id;
     }
     lebe(g, t, b, w, dt, ruhe);
+    const laser = k === "tierA" && !ruhe ? t.s.spezial.get("hailaser") : undefined;
+    if (laser && (t.uhren.hai = (t.uhren.hai ?? 0.4) - dt) <= 0) t.uhren.hai = feuere(g, t, laser, { x: b.x, y: b.y }) ? zahl(laser.intervall, 1) / (t.buffRate * t.debuffRate) : 0.15;
   }
 }
 

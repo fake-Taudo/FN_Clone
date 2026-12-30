@@ -5,7 +5,7 @@
 // Version 3 gehört zu den 27 neuen Türmen: Ältere Stände geben die alten Türme zum vollen Wert zurück.
 import { canUpgradePath } from "./balance";
 import type { Content } from "./content";
-import { setzeWerte } from "./besonderes";
+import { setzeWerte, turmWerte } from "./besonderes";
 import { Tower, type TargetMode } from "./entities";
 import { Game, type GameOptions } from "./game";
 import { FOOTPRINT } from "./map";
@@ -13,7 +13,8 @@ import { initFarm } from "./plantage";
 import { applyMapBonus } from "./mapFx";
 import { newStats, type MatchStats } from "./stats";
 import { targetModesFor } from "./towerAI";
-import { computeStats } from "./towerStats";
+import { kraftDef, legeFalle, stelleAuf } from "./kraefte";
+import { saubereWissen } from "./wissen";
 import { heldVon, setzeHeldXp } from "./helden";
 import { artGueltig } from "./spielarten";
 import type { DamageType } from "./types";
@@ -55,7 +56,7 @@ export interface SaveState {
   opts: { mapId: string; modeId: string; runSeed: number; beute: "verursacher" | "geteilt"; /** Spielart (fehlt = Standard). */ artId?: string; /** Freispiel nach dem Sieg. */ frei?: true };
   /** Fassung der Karte (fehlt = 1). Passt sie nicht mehr zur Karte, sind Wege und Hindernisse neu (siehe restoreGame). */
   karte?: number;
-  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number; schulden?: number; gutscheine?: number }[];
+  players: { id: string; name: string; farbe: string; kerne: number; verdient: number; ausgegeben: number; heldXp?: number; schulden?: number; gutscheine?: number; /** Affenwissen, verbrauchte Erstkäufe, Abklingzeiten der gemeinsamen Fähigkeiten, Reiche Ernte. */ wissen?: string[]; erste?: string[]; aktionBis?: Record<string, number>; ernte?: number }[];
   round: number;
   lives: number;
   tick: number;
@@ -72,6 +73,10 @@ export interface SaveState {
   nextPickupId: number;
   /** Halbe Bananen: angesparter Bruchteil. */
   rest?: number;
+  /** Kräfte auf der Karte: Aufgestelltes und Fallen mit übrigem Vorrat (Anzahl). Manaschild. */
+  objekte?: { art: string; x: number; y: number; owner: string }[];
+  fallen?: { kraft: string; x: number; y: number; owner: string; rest: number; path: string; dist: number }[];
+  schild?: number;
   /** Nur frisch angehobene Stände: So viele Bananen kamen für die alten Türme zurück. */
   erstattet?: number;
   /** Nur frisch angepasste Stände: Die Karte hat inzwischen neue Wege. */
@@ -118,7 +123,7 @@ export function passeKarteAn(s: SaveState, fassung: number): SaveState {
   return {
     ...s, karte: fassung, neueKarte: true,
     players: s.players.map((p) => { const h = Math.max(wert(p.heldXp), xp.get(p.id) ?? 0); return { ...p, kerne: wert(p.kerne) + (zurueck.get(p.id) ?? 0), ...(h ? { heldXp: h } : {}) }; }),
-    towers: [], mines: [], pickups: [], removed: [], branch: [], nextPickupId: wert(s.nextPickupId) || 1,
+    towers: [], mines: [], pickups: [], removed: [], branch: [], objekte: [], fallen: [], nextPickupId: wert(s.nextPickupId) || 1,
     ...(summe ? { erstattet: summe } : {}),
   };
 }
@@ -128,11 +133,12 @@ export function captureState(g: Game): SaveState | null {
   if (g.phase !== "bau") return null;
   // Hindernisse, die gerade weggeräumt werden, sind bezahlt: Sie gelten als entfernt.
   const removed = [...g.removed, ...g.clearing.map((c) => c.id)];
+  const fallen = g.zones.filter((z) => z.alive && z.kraft && !z.vorbereitet).map((z) => ({ kraft: z.kraft, x: z.x, y: z.y, owner: z.owner, rest: z.naegel, path: z.path, dist: z.dist }));
   return {
     schemaVersion: SAVE_VERSION,
     opts: { mapId: g.map.def.id, modeId: g.mode.id, runSeed: g.runSeed, beute: g.beute, ...(g.mode.art ? { artId: g.mode.art } : {}), ...(g.frei ? { frei: true as const } : {}) },
     ...(g.map.def.fassung ? { karte: g.map.def.fassung } : {}),
-    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}), ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}) })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, farbe: p.farbe, kerne: p.kerne, verdient: p.verdient, ausgegeben: p.ausgegeben, ...(p.heldXp ? { heldXp: p.heldXp } : {}), ...(p.schulden ? { schulden: p.schulden } : {}), ...(p.gutscheine ? { gutscheine: p.gutscheine } : {}), ...(p.wissen ? { wissen: [...p.wissen] } : {}), ...(p.erste ? { erste: [...p.erste] } : {}), ...(p.aktionBis ? { aktionBis: { ...p.aktionBis } } : {}), ...(p.ernte ? { ernte: p.ernte } : {}) })),
     round: g.round,
     lives: g.lives,
     tick: g.tickCount,
@@ -150,7 +156,7 @@ export function captureState(g: Game): SaveState | null {
       ...(t.ultra ? { ultra: t.ultra } : {}),
       ...(t.metropole ? { metropole: t.metropole } : {}),
     })),
-    mines: g.zones.filter((z) => z.alive && z.mine).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t, ...(z.naegelMax ? { haufen: [z.kind, z.naegel, z.naegelMax, z.runden] as [number, number, number, number] } : {}) })),
+    mines: g.zones.filter((z) => z.alive && z.mine && !z.kraft).map((z) => ({ tower: z.tower, x: z.x, y: z.y, r: z.r, damage: z.damage, art: z.art, armed: z.armed, path: z.path, dist: z.dist, drift: z.drift, t: z.t, ...(z.naegelMax ? { haufen: [z.kind, z.naegel, z.naegelMax, z.runden] as [number, number, number, number] } : {}) })),
     fxT: g.fx.t,
     branch: [...g.branchCounter.entries()],
     nextTowerId: g.nextTowerId,
@@ -158,6 +164,9 @@ export function captureState(g: Game): SaveState | null {
     pickups: g.pickups.map((p) => ({ id: p.id, tower: p.tower, x: p.x, y: p.y, wert: p.wert, kiste: p.kiste, alter: p.alter, haltbar: p.haltbar, abholT: p.abholT })),
     nextPickupId: g.nextPickupId,
     ...(g.bananenRest ? { rest: g.bananenRest } : {}),
+    ...(g.objekte.length ? { objekte: g.objekte.map((o) => ({ art: o.art, x: o.x, y: o.y, owner: o.owner })) } : {}),
+    ...(fallen.length ? { fallen } : {}),
+    ...(g.schildMax ? { schild: g.schild } : {}),
   };
 }
 
@@ -175,7 +184,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   if (o.artId !== undefined && !artGueltig(o.modeId, o.artId)) throw new SaveError("Spielart unbekannt.");
   if (!Array.isArray(s.players) || !s.players.length) throw new SaveError("Keine Spieler.");
   s = passeKarteAn(s, c.map.get(o.mapId)!.fassung ?? 1);
-  const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, artId: o.artId, frei: o.frei === true, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe) })), ...extra });
+  const g = new Game(c, { mapId: o.mapId, modeId: o.modeId, artId: o.artId, frei: o.frei === true, runSeed: o.runSeed, beute: o.beute, players: s.players.map((p) => ({ id: String(p.id), name: String(p.name), farbe: String(p.farbe), wissen: saubereWissen(p.wissen), ...(extra.vorrat ? { kraefte: extra.vorrat } : {}) })), ...extra });
   if (!num(s.round) || s.round < 1 || s.round > g.mode.runden) throw new SaveError("Ungültige Runde.");
   if (!num(s.lives) || s.lives <= 0) throw new SaveError("Ungültige Leben.");
   g.round = Math.floor(s.round);
@@ -189,6 +198,9 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     p.verdient = num(sp.verdient) ? Math.max(0, Math.floor(sp.verdient)) : 0;
     if (num(sp.heldXp) && sp.heldXp > 0) p.heldXp = Math.floor(sp.heldXp);
     if (num(sp.schulden) && sp.schulden > 0) p.schulden = Math.floor(sp.schulden);
+    if (Array.isArray(sp.erste) && sp.erste.length) p.erste = sp.erste.filter((x) => typeof x === "string");
+    if (sp.aktionBis && typeof sp.aktionBis === "object") p.aktionBis = Object.fromEntries(Object.entries(sp.aktionBis).filter(([, v]) => num(v)));
+    if (num(sp.ernte) && sp.ernte > 0) { p.ernte = Math.min(1, sp.ernte); p.ernteSumme = 0; }
     if (num(sp.gutscheine) && sp.gutscheine > 0) p.gutscheine = Math.min(99, Math.floor(sp.gutscheine));
     p.ausgegeben = num(sp.ausgegeben) ? Math.max(0, Math.floor(sp.ausgegeben)) : 0;
   });
@@ -222,7 +234,8 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     t.placer = st.owner;
     t.levels = levels;
     t.invested = num(st.invested) ? Math.max(0, st.invested) : 0;
-    t.stats = computeStats(def, levels);
+    t.wissen = g.wissenVon(st.owner);
+    t.stats = turmWerte(t);
     const modes = targetModesFor(t);
     t.target = modes.includes(st.target) ? st.target : modes[0] || "erster";
     t.aimX = num(st.aimX) ? st.aimX : st.x; t.aimY = num(st.aimY) ? st.aimY : st.y;
@@ -268,6 +281,18 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
     }
     t.mines++;
   }
+  for (const o of s.objekte || []) {
+    const k = kraftDef(o.art), p = g.player(o.owner);
+    if (k?.art === "aufstellen" && p && num(o.x) && num(o.y)) stelleAuf(g, p.id, p.stand, k, o.x, o.y);
+  }
+  for (const f of s.fallen || []) {
+    const k = kraftDef(f.kraft), p = g.player(f.owner);
+    if (k?.art !== "weg" || !p || !num(f.x) || !num(f.y)) continue;
+    const z = legeFalle(g, p.id, k, p.stand.kraftWerte(k.id, k.werte), f.x, f.y);
+    if (num(f.rest)) z.naegel = Math.max(1, Math.min(z.naegelMax, Math.floor(f.rest)));
+    z.path = String(f.path); z.dist = num(f.dist) ? f.dist : 0;
+  }
+  if (num(s.schild)) g.schild = Math.max(0, Math.min(g.schildMax, Math.floor(s.schild)));
   g.fx.t = num(s.fxT) ? Math.max(0, s.fxT) : 0;
   const bananen = new Set<number>();
   for (const p of s.pickups || []) {
@@ -286,7 +311,6 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   for (const m of [g.stats.getoetet, g.stats.begegnet]) for (const id of Object.keys(m)) if (!c.units.has(id)) delete m[id];
   g.stats.leaks = g.stats.leaks.filter((l) => c.units.has(l.unit));
   g.stats.bossZeiten = g.stats.bossZeiten.filter((b) => c.units.has(b.unit));
-  g.markTowersChanged();
-  g.buffDirty = true;
+  g.towersChanged();
   return g;
 }

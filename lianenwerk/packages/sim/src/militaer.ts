@@ -4,6 +4,7 @@ import { strike } from "./combat";
 import { PK, type Enemy, type Tower } from "./entities";
 import type { Game } from "./game";
 import { segDist, shotEvent, srcFor, volleyMult } from "./towerAI";
+import { kreuzeStrahlen } from "./wissenWirkung";
 
 type W = Record<string, unknown>;
 const zahl = (v: unknown, d: number): number => (v === undefined ? d : Number(v));
@@ -28,7 +29,7 @@ export const festesZiel = (t: Tower): boolean => t.target === "manuell" && t.s.f
 export function dreheLauf(t: Tower, dt: number): void {
   let d = Math.atan2(t.aimY - t.y, t.aimX - t.x) - t.aim;
   d = Math.atan2(Math.sin(d), Math.cos(d));
-  const s = (t.s.drehrate || 3) * dt;
+  const s = (t.s.drehrate || 3) * dt * (t.uhren.wendig ? 2.5 : 1);
   t.aim = Math.abs(d) <= s ? t.aim + d : t.aim + Math.sign(d) * s;
 }
 
@@ -52,6 +53,7 @@ export function stepFestStrahl(g: Game, t: Tower, dt: number, rate: number): voi
   const L = w.ende ? Math.max(1.2, Math.hypot(t.aimX - t.x, t.aimY - t.y)) : 40;
   const x2 = t.x + Math.cos(t.aim) * L, y2 = t.y + Math.sin(t.aim) * L;
   t.strahl = [x2, y2];
+  if (t.s.spezial.has("kreuzung")) kreuzeStrahlen(g, t, dt);
   t.lastShot = g.tickCount;
   if (t.cooldown > 0) return;
   t.cooldown = Math.max(0, t.cooldown + 1 / rate);

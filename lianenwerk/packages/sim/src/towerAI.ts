@@ -255,8 +255,8 @@ function fireVolley(g: Game, t: Tower, target: Enemy, leise = false): void {
   const [px, py] = s.typ === "geradlinig" ? lead(g, t, target, speed) : [target.x, target.y];
   const base = Math.atan2(py - t.y, px - t.x);
   if (!leise) shotEvent(g, t, base);
-  const mult = volleyMult(t) * lageSchaden(g, t, target), wachs = s.spezial.get("waechst");
-  const n = Math.max(1, Math.round(s.projektile)), weit = s.spezial.has("spionage") ? Math.hypot(px - t.x, py - t.y) * 1.4 + 2 : 0;
+  const mult = volleyMult(t) * lageSchaden(g, t, target), wachs = s.spezial.get("waechst"), vier = s.spezial.get("vierer");
+  const n = Math.max(1, Math.round(s.projektile)) + (vier && t.shots % Number(vier.jeder ?? 4) === 0 ? Number(vier.mehr ?? 1) : 0), weit = s.spezial.has("spionage") ? Math.hypot(px - t.x, py - t.y) * 1.4 + 2 : 0;
   const fan = (s.faecher * Math.PI) / 180, bum = s.typ === "prallend" ? undefined : s.spezial.get("bumerang");
   for (let i = 0; i < n; i++) {
     let a = base + (n > 1 ? -fan / 2 + (fan * i) / (n - 1) : 0);
@@ -282,7 +282,7 @@ function volltrefferChance(t: Tower, vt: Record<string, unknown>, e: Enemy): num
 /** Rundum: n Geschosse gleichmäßig verteilt (Dornenregen, Bolzenwand, Stachelsturm). */
 export function ring(g: Game, t: Tower, n: number, kind: number = PK.gerade, weit = 0): void {
   const off = g.rng.next() * Math.PI * 2;
-  for (let i = 0; i < n; i++) { const p = g.spawnProjectile(t, off + (i / n) * Math.PI * 2, kind); if (weit) p.life = weit; }
+  for (let i = 0; i < n; i++) { const p = g.spawnProjectile(t, off + (i / n) * Math.PI * 2, kind); if (weit) p.life = weit * Number(t.s.spezial.get("weitflug")?.mal ?? 1); }
   t.lastShot = g.tickCount;
 }
 
@@ -579,7 +579,7 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     t.buffMarkBonus = 0; t.buffSeesMarked = false; t.buffDetect = false; t.buffRange = 0; t.buffRate = 1; t.buffSpeed = 1;
     t.buffPierce = 0; t.buffDamage = 0; t.buffDamagePct = 0; t.buffEveryN = 0; t.buffHull3 = 0;
-    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffGratis = 0; t.buffAlles = false; t.buffBoss = 0;
+    t.buffStun = 1; t.buffStunImmune = false; t.buffKerne = 0; t.buffSell = 0; t.buffRangeAdd = 0; t.buffCd = 0; t.buffGratis = 0; t.buffAlles = false; t.buffBoss = 0; t.buffGross = 1;
   }
   // pro Zielturm: Quelltyp -> stärkste Werte
   const acc = new Map<number, Map<string, Record<string, number | boolean>>>(), stapel = new Map<string, number>();
@@ -589,6 +589,8 @@ export function recomputeBuffs(g: Game): void {
     const b = buffOf(s), w = s.s.spezial.get("primaer");
     if (b) quellen.push([s, b, s.def.id]);
     if (w) quellen.push([s, { filter: "primaer", ...(w as Record<string, number>) }, s.def.id + "P"]);
+    const kor = s.s.spezial.get("korallen");
+    if (kor) quellen.push([s, { schaerfe: Number(kor.durchschlagPct), stapel: Number(kor.stapel), radius: Number(kor.radius) }, s.def.id + "K"]);
   }
   for (const [s, b, typ] of quellen) {
     const radius = Number(b.radius ?? dorfRadius(s) ?? 0);
@@ -598,6 +600,8 @@ export function recomputeBuffs(g: Game): void {
       const f = b.filter;
       if (f === "nichtSupport" && t.isSupport) continue;
       if (f === "gleich" && t.def.id !== s.def.id) continue;
+      if (f === "armbrust" && (t.def.id !== s.def.id || t.levels.C < 5)) continue;
+      if (f === "echse" && (t.def.id !== s.def.id || t.levels.B < 3)) continue;
       if (f === "primaer" && t.def.kategorie !== "Primär") continue;
       if (f === "zauber" && t.def.kategorie !== "Zauberer" && !t.def.held) continue;
       if (f === "wasser" && t.def.platzierung === "land") continue;
@@ -620,7 +624,7 @@ export function recomputeBuffs(g: Game): void {
   for (const t of g.towers) {
     const per = acc.get(t.id);
     if (!per) continue;
-    let rate = 0, rateF = 1;
+    let rate = 0, rateF = 1, scharf = 0;
     for (const b of per.values()) {
       rate += Number(b.rate ?? 0);
       rateF *= Number(b.rateFaktor ?? 1);
@@ -641,9 +645,11 @@ export function recomputeBuffs(g: Game): void {
       t.buffKerne += Number(b.kerne ?? 0);
       t.buffSell += Number(b.verkauf ?? 0);
       t.buffPierce += Math.round(t.s.durchschlag * Number(b.durchschlagPct ?? 0));
+      scharf += Number(b.schaerfe ?? 0);
       t.buffGratis = Math.max(t.buffGratis, Number(b.gratis ?? 0));
       t.buffCd = Math.max(t.buffCd, Number(b.abklingzeit ?? 0));
     }
+    if (scharf > 0) t.buffPierce += Math.ceil(t.s.durchschlag * scharf - 1e-9);
     t.buffRate = (1 + rate) * rateF;
   }
   for (const t of g.towers) {
@@ -651,8 +657,15 @@ export function recomputeBuffs(g: Game): void {
     if (t.ultra) t.buffRate *= 1 + ULTRA_JE * t.ultra;
     const k = t.trank, w = t.stats.spezial.get("wasserbonus");
     if (k) { t.buffRate *= 1 + k.rate; t.buffRange += k.reichweite; t.buffDamage += k.schaden; t.buffBoss += k.boss; if (k.alles) t.buffAlles = true; }
-    if (w && g.map.isWater(t.x, t.y)) { t.buffRate *= 1 + Number(w.rate ?? 0); t.buffRange += Number(w.reichweite ?? 0); t.buffPierce += Number(w.durchschlag ?? 0); }
+    if (w && g.imWasser(t.x, t.y)) { t.buffRate *= 1 + Number(w.rate ?? 0); t.buffRange += Number(w.reichweite ?? 0); t.buffPierce += Number(w.durchschlag ?? 0); }
+    if (!t.wissen.leer) {
+      t.buffRate *= t.wissen.tempo(t.def, t.levels, t.wissenLage);
+      if (t.target === "letzter") t.buffRate *= Number(t.s.spezial.get("flanke")?.faktor ?? 1);
+      const echo = t.s.spezial.get("echo");
+      if (echo) t.buffGross = 1 + Number(echo.je) * Math.min(Number(echo.max), g.towers.filter((o) => o.owner === t.owner && o.s.spezial.has("echo")).length);
+    }
   }
+  for (const p of g.players) if (p.boostT) for (const t of g.towers) if (t.owner === p.id) t.buffRate *= p.boostF ?? 1;
   g.buffDirty = false;
 }
 

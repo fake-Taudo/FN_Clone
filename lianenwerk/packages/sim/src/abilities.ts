@@ -16,6 +16,7 @@ import { explode, sparks } from "./projectiles";
 import { capFor, pathPointsInRange, pickTarget, placeMine, ring, srcFor } from "./towerAI";
 import { computeStats, type TowerStats } from "./towerStats";
 import { welle } from "./zauber";
+import { rankenPlatzen } from "./wissenWirkung";
 import type { DamageType, EffectDef, StatusId, StatusParams } from "./types";
 
 type W = Record<string, unknown>;
@@ -179,6 +180,7 @@ export function activate(g: Game, t: Tower, x?: number, y?: number, nr = 0): voi
       break;
     case "schmelzkugel": schmelzkugel(g, t, w); break;
   }
+  if (w.ranken) rankenPlatzen(g, t, w.ranken as W);
   g.towerVersion++;
 }
 
