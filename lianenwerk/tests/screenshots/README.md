@@ -8,9 +8,10 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [desktop-02-hauptmenue.jpg](desktop-02-hauptmenue.jpg) | Hauptmenü mit lebendiger Szene |
 | [desktop-03-einstellungen.jpg](desktop-03-einstellungen.jpg) | Einstellungen |
 | [desktop-04-info.jpg](desktop-04-info.jpg) | Info, Credits und Datenschutz |
-| [desktop-05-werkbuch.jpg](desktop-05-werkbuch.jpg) | Werkbuch (Lexikon) |
+| [desktop-05-affenwissen.jpg](desktop-05-affenwissen.jpg) | Affenwissen: sechs Zweige |
+| [desktop-05c-kraefte.jpg](desktop-05c-kraefte.jpg) | Kräfte-Laden |
 | [desktop-06-profil.jpg](desktop-06-profil.jpg) | Profil |
-| [desktop-05b-upgrade-baum.jpg](desktop-05b-upgrade-baum.jpg) | Werkbuch: Upgrade-Baum mit Blase |
+| [desktop-05b-upgrade-baum.jpg](desktop-05b-upgrade-baum.jpg) | Affen: Upgrade-Seite |
 | [desktop-03b-alles-loeschen.jpg](desktop-03b-alles-loeschen.jpg) | Alles löschen: eigenes Fenster, gedrückt halten |
 | [desktop-07-tutorial.jpg](desktop-07-tutorial.jpg) | Tutorial mit Ranka (erste Partie) |
 | [desktop-08-pause.jpg](desktop-08-pause.jpg) | Pause-Menü |
@@ -45,3 +46,4 @@ Erzeugt von `npm run test:ui` (tools/ui/uitest.mjs). Jede Datei zeigt einen Bild
 | [koop-04b-senden-touch.jpg](koop-04b-senden-touch.jpg) | Bananen senden auf dem Handy |
 | [koop-04-senden.jpg](koop-04-senden.jpg) | Bananen senden: Empfänger und Betrag |
 | [koop-05-gast.jpg](koop-05-gast.jpg) | Gast (Android) nach dem Empfang |
+| [koop-06-kraefte.jpg](koop-06-kraefte.jpg) | Kräfte im Koop (Gast, Android) |

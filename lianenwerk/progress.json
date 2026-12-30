@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-27T15:53:37.424Z",
+  "aktualisiert": "2026-12-30T21:45:22.434Z",
   "phasen": [
     {
       "id": 1,
@@ -575,6 +575,18 @@
       "soll": 280
     },
     {
+      "id": "wissen",
+      "name": "Affenwissen",
+      "ist": 145,
+      "soll": 145
+    },
+    {
+      "id": "kraefte",
+      "name": "Kräfte",
+      "ist": 13,
+      "soll": 13
+    },
+    {
       "id": "musik",
       "name": "Musikstücke",
       "ist": 20,
@@ -588,9 +600,9 @@
     }
   ],
   "tests": {
-    "gruen": 802,
-    "gesamt": 802,
-    "stand": "2026-12-27T15:16:39.086Z"
+    "gruen": 822,
+    "gesamt": 822,
+    "stand": "2026-12-30T21:45:22.348Z"
   },
   "ziellinie": [
     {
@@ -883,6 +895,11 @@
     {
       "zeit": "2026-12-27T15:53:37.424Z",
       "text": "Neue Koop-Oberfläche veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-30T21:45:22.434Z",
+      "text": "Affenwissen mit 145 Verbesserungen in sechs Zweigen, Kräfte-Laden mit 13 Kräften und gelbem Blitzknopf in der Partie, Level bis 170, Upgrade-Seite und Turm-Panel nach dem Video. Das Werkbuch ist entfernt.",
+      "commit": "8c5b312"
     }
   ]
 }

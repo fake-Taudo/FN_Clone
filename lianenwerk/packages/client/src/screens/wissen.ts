@@ -44,8 +44,9 @@ export class WissenScreen {
   private onKey = (e: KeyboardEvent) => {
     if (this.el.querySelector(".modal")) return;
     if (e.key === "Escape") { if (this.wahl) this.waehle(null); else if (this.zweig) this.oeffne(null); else this.zurueck(); }
-    else if (this.zweig && e.key === "ArrowLeft") this.weiter(-1);
-    else if (this.zweig && e.key === "ArrowRight") this.weiter(1);
+    else if (!this.zweig || e.defaultPrevented) return; // die Pfeile gehen erst von Knoten zu Knoten, am Rand dann zum nächsten Zweig
+    else if (e.key === "ArrowLeft") this.weiter(-1);
+    else if (e.key === "ArrowRight") this.weiter(1);
   };
 
   constructor(parent: HTMLElement, private c: Content, private zurueck: () => void, start?: string) {

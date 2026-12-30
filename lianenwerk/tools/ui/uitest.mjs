@@ -249,7 +249,7 @@ async function desktop(browser, base) {
     check((await page.$$(".bm-knoten")).length === 15, "drei Reihen mit je fünf Upgrades");
     // Der Blitz sitzt auf jedem Upgrade, das eine Fähigkeit mitbringt
     const turm = TUERME.find((t) => t.id === "T01");
-    const soll = turm.faehigkeiten.reduce((n, f) => n + (f.pfad ? 1 : 3) * (6 - f.stufe), 0);
+    const soll = new Set(turm.faehigkeiten.flatMap((f) => (f.pfad ? [f.pfad] : ["A", "B", "C"]).flatMap((p) => [1, 2, 3, 4, 5].filter((n) => n >= f.ab).map((n) => p + n)))).size;
     check((await page.$$(".bm-knoten .bm-blitz")).length === soll, `jedes Upgrade mit einer Fähigkeit trägt den Blitz (${soll})`);
     const name = () => page.textContent(".bm-schild h1"), erster = await name();
     await page.click(".bm-pfeil.rechts");
@@ -260,6 +260,7 @@ async function desktop(browser, base) {
     const karte = await page.textContent(".bm-karte");
     check(karte.includes(await page.textContent(".bm-knoten >> nth=3 >> .bm-name")) && /Kosten im Spiel/.test(karte) && (await page.textContent(".bm-text")).length > 10, "Antippen zeigt Name, Text und Kosten auf der Karte");
     await shot(page, "desktop-05b-upgrade-baum", "Affen: Upgrade-Seite");
+    await page.keyboard.press("Escape"); await page.waitForSelector(".affen-screen"); // erst zurück zur Affen-Seite, dann ins Hauptmenü
     await backToMenu(page);
   });
   await step("Einstellungen: UI-Größe und „Alles löschen“ (B15)", async () => {

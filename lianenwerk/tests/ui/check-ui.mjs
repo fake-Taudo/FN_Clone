@@ -82,7 +82,7 @@ const geaendert = (von, ...pfade) => git("diff", "--name-only", "--relative", vo
  * Stand, auf dem Ballons, feste Runden, Türme, Karten, Modi, Spielarten und Wirtschaft zuletzt auf Wunsch festgelegt wurden
  * (neue Ballons und Boss-Kampf, siehe DECISIONS.md). Bei gewollten Änderungen hier nachziehen.
  */
-const STAND_DATEN = "8970270";
+const STAND_DATEN = "c7cc956"; // zuletzt: XP-Zuschläge, Schnelles Spiel, „Schimpansen“ ohne Affenwissen und Kräfte
 
 function gitVergleich(pruefe) {
   // Die Musik ist seit Teil 3 unverändert (bis auf Titel). Alle Spieldaten werden mit dem Stand verglichen, auf dem sie festgelegt wurden.

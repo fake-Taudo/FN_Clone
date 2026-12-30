@@ -992,3 +992,5 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Turm-Panel:** fünf Lämpchen je Pfad, links das gekaufte Upgrade, rechts das nächste auf grünem Schild. Die Buchstaben A, B und C sind entfallen, weil die Vorlage sie nicht hat; die Tasten `Z`, `X`, `C` bleiben.
 - **Werkbuch entfernt.** Taste `H` und „Weitere“ in der Bauleiste öffnen die Upgrade-Seite. Ballons antippen zeigt weiter ihre kurze Erklärung. Die Entdeckungen bleiben im Profil gespeichert.
 - **Protokoll-Version 9,** weil Kräfte und Wissen über das Netz gehen. Im Koop gilt für jeden das eigene Wissen.
+- **Pfeiltasten** führen auf den neuen Seiten von Knopf zu Knopf; am Rand eines Zweigs geht es zum nächsten Zweig.
+- **Leistung** unverändert: im Vergleichslauf mit rund 500 Ballons auf dem gedrosselten iPad 18,8 ms je Bild, der vorige Stand brauchte 19,8 ms.
