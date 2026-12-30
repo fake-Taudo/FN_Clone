@@ -79,7 +79,7 @@ for (let i = 0; i < 60; i++) {
   const x = stage.l + ((3 + (i * 7) % 26) / 32) * stage.w, y = stage.t + ((2 + (i * 5) % 14) / 18) * stage.h;
   await page.mouse.click(x, y);
   await page.mouse.click(x, y, { button: "right" }); // bricht ein misslungenes Setzen ab, öffnet keine Pause
-  // Ein Klick kann ein Fenster geöffnet haben (Werkbuch über die Rundenvorschau, Pause über das HUD): sofort mit Esc
+  // Ein Klick kann ein Fenster geöffnet haben (Ballonkunde über die Rundenvorschau, Pause über das HUD): sofort mit Esc
   // schließen, sonst landen die nächsten Klicks darin (z. B. auf „Aufgeben“). Esc schließt, ohne etwas auszulösen.
   for (let k = 0; k < 3 && await page.$(windowOpen); k++) { await page.keyboard.press("Escape"); await page.waitForTimeout(150); }
 }

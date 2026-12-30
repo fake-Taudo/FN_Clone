@@ -45,7 +45,10 @@ function whereAmI(page) {
     if (vis(".coop-screen")) return "koop";
     if (vis(".map-select")) return "kartenwahl";
     if (vis(".mode-screen")) return "modus";
-    if (vis(".wb-screen")) return "werkbuch";
+    if (vis(".wissen-screen")) return "wissen";
+    if (vis(".laden-screen")) return "kraefte";
+    if (vis(".baum-screen")) return "upgrades";
+    if (vis(".affen-screen")) return "affen";
     if (vis(".pf-screen")) return "profil";
     if (vis(".info-screen")) return "info";
     if (vis(".st-tabs")) return "einstellungen";

@@ -1,5 +1,5 @@
 // Fähigkeiten-Übersicht (Kapitel 9.2): wird aus towers.json erzeugt, damit es nur eine Quelle gibt.
-// Fähigkeiten-Leiste, Tutorial-Tabelle und Werkbuch lesen data/abilities.json.
+// Fähigkeiten-Leiste, Tutorial-Tabelle und Upgrade-Seite lesen data/abilities.json.
 import type { AbilityDef, PathId, TowersFile } from "../../packages/sim/src/types";
 
 export type Zielart = "sofort" | "Zielpunkt" | "Auswahl";

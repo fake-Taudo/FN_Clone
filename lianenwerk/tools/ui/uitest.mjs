@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, cellToClient, ensureShots, kerne, launch, playwright, SHOTS, startGame, startKoop, stopAll, watch } from "./lib.mjs";
+import { testprofil } from "../../tests/ui/gemeinsam.mjs";
 
 const TUERME = JSON.parse(readFileSync(new URL("../../data/towers.json", import.meta.url), "utf8")).tuerme;
 
@@ -218,7 +219,7 @@ async function desktop(browser, base) {
     await page.mouse.click(5, 5);
     check(await page.evaluate(() => !!(history.state && history.state.lianenwerk)), "nach der nächsten Bedienung ist der Zurück-Schutz wieder aktiv");
   });
-  await step("Einstellungen, Info, Werkbuch, Profil", async () => {
+  await step("Einstellungen, Info, Affenwissen, Kräfte, Profil", async () => {
     await page.click('.main-menu button:has-text("Einstellungen")');
     await page.waitForSelector(".st-tabs");
     await shot(page, "desktop-03-einstellungen", "Einstellungen");
@@ -227,36 +228,38 @@ async function desktop(browser, base) {
     await page.waitForSelector(".info-screen");
     await shot(page, "desktop-04-info", "Info, Credits und Datenschutz");
     await backToMenu(page);
-    await page.click('.main-menu button:has-text("Werkbuch")');
-    await page.waitForSelector(".wb-screen");
-    await shot(page, "desktop-05-werkbuch", "Werkbuch (Lexikon)");
+    await page.click(".mm-wissen");
+    await page.waitForSelector(".wissen-screen .ws-podest");
+    await shot(page, "desktop-05-affenwissen", "Affenwissen: sechs Zweige");
+    await backToMenu(page);
+    await page.click(".mm-kraefte");
+    await page.waitForSelector(".laden-screen .kl-kachel");
+    await shot(page, "desktop-05c-kraefte", "Kräfte-Laden");
     await backToMenu(page);
     await page.click(".mm-profil");
     await page.waitForSelector(".pf-screen");
     await shot(page, "desktop-06-profil", "Profil");
     await backToMenu(page);
-    check(true, "vier Menübildschirme geöffnet und per Esc verlassen");
+    check(true, "fünf Menübildschirme geöffnet und per Esc verlassen");
   });
-  await step("Werkbuch: Turmseite mit Upgrade-Baum", async () => {
-    await page.click(".mm-buch");
-    await page.waitForSelector(".wt-baum");
-    check((await page.$$(".wt-baum .wb-path")).length === 3 && (await page.$$(".wt-baum .wt-up")).length === 15, "drei Reihen mit je fünf Upgrades");
-    // Fähigkeiten gehören zu einem Pfad; ohne Pfadangabe gelten sie für alle drei
-    const turm = await page.$eval(".wt-baum", (el) => el.closest("[data-turm]")?.getAttribute("data-turm") ?? "T01");
-    const soll = TUERME.find((t) => t.id === turm).faehigkeiten.reduce((n, f) => n + (f.pfad ? 1 : 3), 0);
-    check((await page.$$(".wt-baum .wt-funke")).length === soll, `jedes Upgrade mit einer Fähigkeit trägt das Funken-Abzeichen (${soll})`);
-    const name = () => page.textContent(".wt-titel h3");
-    const erster = await name();
-    await page.click(".wt-kopf .pw-pfeil >> nth=1");
+  await step("Affen: Upgrade-Seite mit drei Pfaden", async () => {
+    await page.click(".mm-affen");
+    await page.click('.af-karte[data-turm="T01"]');
+    await page.waitForSelector(".bm-baum .bm-knoten");
+    check((await page.$$(".bm-knoten")).length === 15, "drei Reihen mit je fünf Upgrades");
+    // Der Blitz sitzt auf jedem Upgrade, das eine Fähigkeit mitbringt
+    const turm = TUERME.find((t) => t.id === "T01");
+    const soll = turm.faehigkeiten.reduce((n, f) => n + (f.pfad ? 1 : 3) * (6 - f.stufe), 0);
+    check((await page.$$(".bm-knoten .bm-blitz")).length === soll, `jedes Upgrade mit einer Fähigkeit trägt den Blitz (${soll})`);
+    const name = () => page.textContent(".bm-schild h1"), erster = await name();
+    await page.click(".bm-pfeil.rechts");
     const zweiter = await name();
-    await page.click(".wt-kopf .pw-pfeil >> nth=0");
-    check(zweiter !== erster && (await name()) === erster, `Pfeile wechseln den Turm (${erster} → ${zweiter} → zurück)`);
-    await page.click('.wb-path-A .wt-up[data-stufe="4"]');
-    const blase = await page.waitForSelector(".wb-blase:not([hidden])", { timeout: 3000 }).catch(() => null);
-    const text = blase ? await blase.textContent() : "";
-    check(/Stufe 4/.test(text) && /Modus Mittel/.test(text) && /→/.test(text), "Antippen zeigt die Blase mit Text, Werteänderung und Preis");
-    check((await page.textContent(".wt-werte-kopf")).startsWith("Werte mit"), "Bild und Werte zeigen die Vorschau");
-    await shot(page, "desktop-05b-upgrade-baum", "Werkbuch: Upgrade-Baum mit Blase");
+    await page.click(".bm-pfeil.links");
+    check(zweiter !== erster && (await name()) === erster, `Pfeile wechseln den Affen (${erster} → ${zweiter} → zurück)`);
+    await page.click(".bm-knoten >> nth=3");
+    const karte = await page.textContent(".bm-karte");
+    check(karte.includes(await page.textContent(".bm-knoten >> nth=3 >> .bm-name")) && /Kosten im Spiel/.test(karte) && (await page.textContent(".bm-text")).length > 10, "Antippen zeigt Name, Text und Kosten auf der Karte");
+    await shot(page, "desktop-05b-upgrade-baum", "Affen: Upgrade-Seite");
     await backToMenu(page);
   });
   await step("Einstellungen: UI-Größe und „Alles löschen“ (B15)", async () => {
@@ -469,7 +472,7 @@ async function touch(browser, base) {
     await se.waitForTimeout(800);
     await checkTargets(se, "Hauptmenü");
     await skipTutorial(se, true);
-    for (const [name, taste, sel] of [["Werkbuch", ".mm-buch", ".wb-card"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Info", ".mm-seite button:nth-child(2)", ".info-body"]]) {
+    for (const [name, taste, sel] of [["Affenwissen", ".mm-wissen", ".ws-podest"], ["Kräfte", ".mm-kraefte", ".kl-kachel"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Info", ".mm-seite button:nth-child(2)", ".info-body"]]) {
       await se.tap(taste);
       await se.waitForSelector(sel, { timeout: 6000 }).catch(() => undefined);
       await se.waitForTimeout(600);
@@ -543,7 +546,9 @@ async function koop(browser, base) {
   const { devices } = playwright();
   await startKoop();
   const A = await newPage(browser, "Host", { viewport: { width: 1280, height: 720 } });
-  const B = await newPage(browser, "Gast", { ...devices["Pixel 7 landscape"] });
+  // Der Gast bringt Kräfte und Wissen mit, der Host hat beides nicht: Im Koop gilt für jeden das eigene.
+  const gast = JSON.stringify({ ...testprofil({ name: "Gast" }), level: 40, kraefte: { geld: 2, naegel: 1 }, wissen: { an: true, aus: [], bezahlt: [], frei: ["P01"] } });
+  const B = await newPage(browser, "Gast", { ...devices["Pixel 7 landscape"] }, `if (!sessionStorage.gast) { sessionStorage.gast = "1"; localStorage.setItem("lianenwerk.profil", ${JSON.stringify(gast)}); }`);
   await step("Koop: Raum, Beitreten-Dialog, Lobby, Start", async () => {
     await A.goto(base);
     await A.waitForSelector(".main-menu", { timeout: 15000 });
@@ -597,6 +602,18 @@ async function koop(browser, base) {
     const kb1 = await kerne(B);
     check(kb1 > kb0, `Gast erhält Bananen (${kb0} → ${kb1})`);
     await shot(B, "koop-05-gast", "Gast (Android) nach dem Empfang");
+  });
+  await step("Koop: Kräfte", async () => {
+    const vorrat = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("lianenwerk.profil")).kraefte ?? {});
+    check((await B.textContent(".kr-knopf .kr-n")).trim() === "3" && !(await A.isVisible(".kr-knopf .kr-n")), "jeder sieht nur den eigenen Vorrat");
+    const [a0, b0] = [await kerne(A), await kerne(B)];
+    await B.tap(".kr-knopf"); await B.tap('.kr-item[data-kraft="geld"]'); await B.waitForTimeout(250);
+    await checkTargets(B, "Android: Kräfte im Koop");
+    await B.tap(".kr-tat"); await B.waitForTimeout(3000);
+    const [a1, b1] = [await kerne(A), await kerne(B)];
+    check(b1 === b0 + 1000 && a1 === a0, `Geldsegen des Gasts zählt nur für ihn (Gast ${b0} → ${b1}, Host ${a0} → ${a1})`);
+    check((await vorrat(B)).geld === 1, "eine Packung ist verbraucht");
+    await shot(B, "koop-06-kraefte", "Kräfte im Koop (Gast, Android)");
   });
   await A.context().close();
   await B.context().close();

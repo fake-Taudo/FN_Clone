@@ -31,6 +31,11 @@ interface UnitSound { klasse: number; abprall: number }
 
 /** Schleifen, die frame() selbst führt (nicht die Umwelt). */
 const FRAME_LOOPS = new Set(["laser", "drohnen", "luftschiff"]);
+/** Klang der eingesetzten Kräfte: aufstellen klingt nach Setzen, dazu die Eigenart der Kraft. */
+const KRAFT_TON: Record<string, string[]> = {
+  sturm: ["faehigkeit_T06"], boost: ["faehigkeit_T25"], ernte: ["faehigkeit_T28"], zeit: ["frost", "faehigkeit_T15"], geld: ["banane_gold", "markt_kasse"], bauer: ["turm_setzen", "banane_plopp"],
+  ponton: ["turm_setzen", "welle"], see: ["turm_setzen", "welle"], naegel: ["turm_setzen", "turm_T02"], kleber: ["turm_setzen", "turm_T18"], mine: ["turm_setzen", "kreisel"], roboter: ["turm_setzen", "ui_bereit"], tarnfalle: ["turm_setzen", "tarn"],
+};
 /** Klang der Boss-Kniffe, die in die Umgebung wirken. */
 const BOSS_PULS: Record<string, string> = { vortex: "windboe", blastapopoulos: "kernschmelze", lych: "seelensog", phayze: "seelensog" };
 
@@ -194,6 +199,14 @@ export class GameAudio {
         audio.play("hindernis_weg", ob ? this.at(ob.position[0]) : {});
         break;
       }
+      case "kraft": {
+        const o = this.at(ev.x, { foreign: this.o.coop && ev.owner !== this.o.me });
+        (KRAFT_TON[ev.kraft] ?? ["turm_setzen"]).forEach((id, i) => audio.play(id, { ...o, delay: i * 0.18 }));
+        break;
+      }
+      case "ernteZahlt": if (ev.owner === this.o.me) audio.play("bank_auszahlung"); break;
+      case "roboter": audio.play("ui_bereit", this.at(ev.x, { gain: 0.6 })); break;
+      case "schild": audio.play("turm_schutz"); break;
       case "roundStart": audio.play("runde_start"); break;
       case "roundEnd": audio.play("runde_ende"); break;
       case "portal": audio.play("portal", this.at(ev.x)); break;

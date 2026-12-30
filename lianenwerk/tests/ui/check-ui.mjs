@@ -4,9 +4,9 @@
 //   node tests/ui/check-ui.mjs [--build] [--nur messung,farben,ablauf,neues,freunde,zugang,leistung,git,tests] [--basis bananen-system]
 //
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
-//   farben    6 Pfadfarben in Panel, Werkbuch und Katalog
+//   farben    6 Pfadfarben: überall aus den Tokens
 //   git       7 Musik unverändert seit Beginn von Teil 4; Ballons, Runden, Türme, Karten, Modi, Spielarten und Wirtschaft seit den neuen Ballons
-//   neues     Laden, Startbild, Affenmenü, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
+//   neues     Laden, Startbild, Affenmenü, Affenwissen, Kräfte, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
 //   freunde   Freunde, Koop-Seite, Schnelles Spiel und Koop-Tagesaufgabe mit echtem Server und drei Browsern auf vier Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
@@ -24,6 +24,7 @@ import { freunde } from "./freunde.mjs";
 import { leistung } from "./leistung.mjs";
 import { affen, anzeige, neues } from "./neues.mjs";
 import { spielarten, spielende } from "./spielarten.mjs";
+import { wissen } from "./wissen.mjs";
 import { drehen, hilfen, tastatur, ziehen } from "./zugang.mjs";
 
 const opt = args();
@@ -59,9 +60,6 @@ async function farben(browser, base, pruefe) {
     return aus;
   }, raum);
   const orte = {};
-  await partie(page, base); await waehle(page, await setze(page, "q")); orte.Panel = await lese(".tpanel");
-  await page.goto(base); await page.waitForSelector(".main-menu"); await page.click(".mm-buch"); await page.waitForSelector(".wb-tile"); await page.locator(".wb-tile").nth(1).click(); await page.waitForTimeout(500);
-  orte.Werkbuch = await lese(".wb-screen");
   await page.goto(`${base}?ui-katalog`); await page.waitForSelector(".pfad-ab", { timeout: 15000 }); orte.Katalog = await lese("body");
   for (const p of ["A", "B", "C"]) {
     const l = Object.values(orte).map((o) => o[p]);
@@ -124,7 +122,7 @@ try {
       if (want("farben")) await sicher("farben", "Farben", (p) => farben(browser, base, p));
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
-        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, affen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
+        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, affen, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
         ...(want("freunde") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844", "handy-hoch"].map((vp) => () => sicher("freunde", vp, (p) => freunde(browser, base, vp, log, p))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),

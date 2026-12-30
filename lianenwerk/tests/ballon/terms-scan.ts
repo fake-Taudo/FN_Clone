@@ -18,7 +18,7 @@ export const BALLON_TERMS: [string, RegExp][] = [
   // auch in Zusammensetzungen („Bodenrostlinge“); reine Kennungen wie „rostling“ fallen oben heraus
   ["Rostling", /[Rr]ostling/],
   ["Rost…", new RegExp(B + "[Rr]ost(?!ock)")],
-  ["Roboter", /Roboter/i],
+  ["Roboter", /(?<!Technik)Roboter/i], // Der Technikroboter ist eine Kraft der Affen
   ["Maschine", /Maschine/i],
   ["Hülle", /Hülle|Hüllen/],
   ["abschälen", /abschäl|abgeschält/i],

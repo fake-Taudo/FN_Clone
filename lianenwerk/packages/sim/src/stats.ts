@@ -24,7 +24,7 @@ export interface MatchStats {
   lebenProRunde: number[];
   kerneProRunde: number[];
   geheilt: number;
-  /** Erschienene Ballons je Typ (auch Kinder), für Werkbuch und Statistik. */
+  /** Erschienene Ballons je Typ (auch Kinder), für Entdeckungen und Statistik. */
   begegnet: Record<string, number>;
   leaks: LeakRecord[];
   bossZeiten: BossTime[];

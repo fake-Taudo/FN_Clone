@@ -168,7 +168,7 @@ export function validateData(d: RawData = readAll()): Report {
     for (const [k, l] of Object.entries({ huelle: b.huelle, huelleElite: b.huelleElite })) for (let i = 1; i < l.length; i++) if (l[i] <= l[i - 1]) errors.push(`${b.id}: ${k} muss mit jeder Stufe wachsen`);
     if (b.huelle.some((x, i) => b.huelleElite[i] <= x)) errors.push(`${b.id}: Elite muss mehr aushalten als normal`);
   }
-  // ---------- Feste Runden: nur bekannte Ballons, Zusätze nur, wo es sie gibt; erste Runde wie im Werkbuch ----------
+  // ---------- Feste Runden: nur bekannte Ballons, Zusätze nur, wo es sie gibt; erste Runde wie in der Ballonkunde ----------
   const MOD: Record<string, "camo" | "regrow" | "fortified"> = { c: "camo", r: "regrow", f: "fortified" };
   for (const [satz, feld] of [["normal", "abRunde"], ["alternativ", "abRundeAlt"]] as const) {
     const zuerst = new Map<string, number>();

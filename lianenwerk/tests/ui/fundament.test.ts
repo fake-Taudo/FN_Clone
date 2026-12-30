@@ -103,7 +103,7 @@ describe("Bauleiste (7.4)", () => {
     expect(zahlen.every((n) => n >= 6 && n <= 8), zahlen.join()).toBe(true);
     expect(zahlen.reduce((n, k) => n + k, 0)).toBe(alle.frei.length);
   });
-  it("Affenmenü und Werkbuch: Gruppen in fester Reihenfolge, darin nach Level", () => {
+  it("Affenmenü: Gruppen in fester Reihenfolge, darin nach Level", () => {
     const l = nachGruppen(content.towers, zugang(99).level).map((t) => t.id);
     expect(l).toHaveLength(27);
     expect(l.slice(0, 7)).toEqual(["T01", "T02", "T03", "T15", "T18", "T20", "T21"]);

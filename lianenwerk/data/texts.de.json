@@ -1918,11 +1918,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-ballons",
+   "stand": "2026-12-wissen",
    "titel": "Neu in dieser Version",
-   "p1": "Alle Ballons sind neu: 17 Arten, dazu Camo, Regrow und Fortified. Jede Runde ist jetzt immer gleich.",
-   "p2": "Fünf Luftschiffe von MOAB bis BAD fliegen mit. Sie halten viel aus und haben Ballons an Bord.",
-   "p3": "Neu ist der Boss-Kampf: Such dir einen von sieben Bossen aus und besieg ihn fünfmal.",
+   "p1": "Neu ist das Affenwissen: Ab Level 30 bekommst du Punkte für 145 dauerhafte Verbesserungen.",
+   "p2": "Neu sind die Kräfte: Kauf sie mit Affengeld und setz sie im Spiel über den gelben Blitz ein.",
+   "p3": "Die Upgrade-Seiten und das Turm-Fenster sind neu. Das Werkbuch gibt es dafür nicht mehr.",
    "los": "Los geht’s"
   },
   "karten": {
@@ -2078,7 +2078,9 @@
    "erfolgNeu": "Erfolg: {name}. Du bekommst {n} Wissenspunkte.",
    "erfolgNeuEins": "Erfolg: {name}. Du bekommst einen Wissenspunkt.",
    "levelPunkt": "+1 Wissenspunkt",
-   "levelPunkte": "+{n} Wissenspunkte"
+   "levelPunkte": "+{n} Wissenspunkte",
+   "punktWort": "Wissenspunkt",
+   "punkteWort": "Wissenspunkte"
   },
   "kraefte": {
    "titel": "Kräfte",

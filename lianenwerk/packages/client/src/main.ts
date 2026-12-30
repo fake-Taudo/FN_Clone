@@ -1,5 +1,5 @@
 // Einstieg: Ladebildschirm → Startbildschirm → Hauptmenü → Kartenwahl → Modus-Wahl → Partie.
-// Vom Hauptmenü aus: Fortsetzen, Werkbuch, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
+// Vom Hauptmenü aus: Fortsetzen, Affenwissen, Kräfte, Profil, Einstellungen, Info. ?debug=1 zeigt das Entwicklermenü (11.6).
 import "./styles/tokens.css";
 // Reihenfolge zählt: erst die Bausteine, dann die Regeln der einzelnen Bildschirme (sie dürfen die Bausteine anpassen)
 import "./styles/komponenten.css";

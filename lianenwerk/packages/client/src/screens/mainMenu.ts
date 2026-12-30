@@ -242,7 +242,7 @@ export class MainMenu {
     const neuling = !p.tutorialErledigt && !p.stats.partien;
     profile.markNeuigkeiten(n.stand, neuling);
     if (neuling || !this.el.isConnected) return false;
-    const liste = h("ul", { class: "neu-liste" }, ...[["stern", n.p1], ["bernstein", n.p2], ["truhe", n.p3]].map(([ic, t]) => h("li", {}, h("span", { html: icon(ic) }), h("span", { text: t }))));
+    const liste = h("ul", { class: "neu-liste" }, ...[[knopfBild("wissen"), n.p1], [icon("k_boost"), n.p2], [icon("stern"), n.p3]].map(([bild, t]) => h("li", {}, h("span", { html: bild }), h("span", { text: t }))));
     this.el.append(fenster({ titel: n.titel, inhalt: [liste], tasten: [{ text: n.los, icon: "spielen", art: "primary" }], cls: "neu-karte" }).el);
     return true;
   }

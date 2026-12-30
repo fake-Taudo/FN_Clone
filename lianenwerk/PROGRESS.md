@@ -483,3 +483,12 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Alle drücken „Bereit!“, danach kurzer Countdown. Räume lassen sich öffentlich oder privat stellen, Plätze schließen.
 - Eigene Seite „Schnelles Spiel“ mit drei Sorten (egal, mittellang, lang).
 - Netzprotokoll 8.
+
+## Affenwissen, Kräfte und neue Upgrade-Seite (Stand 2026-12-30)
+
+- 2026-12-30: Affenwissen mit sechs Zweigen und 145 Verbesserungen, Seiten nach den Bildern des Auftraggebers, Knopf „Wissen“ im Hauptmenü.
+- Level bis 170, Wissenspunkte ab Level 30 und aus zehn Erfolgen.
+- Kräfte-Laden mit 13 Kräften für Affengeld, gelber Blitzknopf in der Partie, allein und im Koop.
+- Upgrade-Seite und Turm-Panel neu nach dem Video.
+- Werkbuch aus Hauptmenü, Kartenwahl und Pause entfernt.
+- Netzprotokoll 9.

@@ -222,7 +222,7 @@ export class GameSession implements SceneState {
   private onVis = () => { if (document.hidden && !this.ended && !this.coop) this.openPause(); };
   /** Echte Spielzeit ohne Pausen (für Statistik und Spielstand). */
   private playTime = 0;
-  /** In dieser Partie begegnete Ballons (für das Werkbuch, je Runde gespeichert). */
+  /** In dieser Partie begegnete Ballons (als entdeckt gespeichert, je Runde). */
   private seen = new Set<string>();
   /** Schon vorgestellte Zusätze dieser Partie (Camo, Regrow, Fortified). */
   private zusaetze = new Set<string>();

@@ -16,7 +16,7 @@ import { geld, kalender, medailleSchwarz, medailleVon, quadrat } from "../ui/kar
 import { badge, balken, blattband, levelBluete, type BandFarbe } from "../ui/komponenten";
 import { bildAdresse } from "../kunst/stil";
 import { stern } from "../kunst/teile";
-import { LevelUpBuehne, konfetti, spruch, unlockBild, unlockName } from "../ui/levelUp";
+import { LevelUpBuehne, erfolgText, konfetti, punktBild, punkteZwischen, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
 import { enemyIconUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
@@ -216,6 +216,8 @@ export class ResultsView {
     if (reward.rekord) schale.append(ding("es-rekord", h("span", { class: "es-ding-ic", html: icon("runde") }), fill(T.rekordRunde, { n: reward.rekord.runde }), reward.rekord.neu ? T.rekordNeu : T.rekord, reward.rekord.neu));
     if (reward.affengeld) schale.append(ding("es-geld", bild(geld(reward.neuesSiegel)), "+" + fmtInt(reward.affengeld), T.geldWort));
     schale.append(ding("es-xp", bild(bildAdresse("stern", stern)), "+" + fmtInt(reward.xp.gesamt), T.xpWort));
+    const punkte = punkteZwischen(stufen.vorher.level, stufen.nachher.level) + (reward.erfolge ?? []).reduce((n, e) => n + e.punkte, 0);
+    if (punkte) schale.append(ding("es-wissen", bild(punktBild()), "+" + punkte, punkte === 1 ? TEXTS.ui.wissen.punktWort : TEXTS.ui.wissen.punkteWort, !!reward.erfolge));
     for (const u of neu) {
       const b = button("es-ding es-kachel", "", () => this.zeigeAffen(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
       b.append(h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("b", { text: unlockName(this.c, u) }), h("small", { text: T.neuerTurm }));
@@ -234,6 +236,7 @@ export class ResultsView {
     const zeilen = [
       neueStufe ? fill(T.neueStufe, { stufe: this.c.mapDifficulty.get(neueStufe)?.name ?? "" }) : "",
       neueArten.length ? fill(T.neueArten, { arten: neueArten.map((a) => a.name).join(", ") }) : "",
+      ...(this.o.reward.erfolge ?? []).map(erfolgText),
     ].filter(Boolean);
     return zeilen.length ? h("ul", { class: "es-offen" }, ...zeilen.map((t) => h("li", {}, h("span", { html: icon("haken") }), t))) : null;
   }
@@ -283,6 +286,7 @@ export class ResultsView {
       const zusammen = this.eilig ? schritte.slice(i) : [schritte[i]];
       const s = zusammen[zusammen.length - 1], unlocks = zusammen.flatMap((x) => x.unlocks);
       const meister = st.level >= max || s.meister > 0 ? s.meister : 0;
+      const vonLevel = st.level;
       i += zusammen.length;
       st = { level: s.level, xp: 0, meister: s.meister }; von = 0;
       if (i >= schritte.length && this.eilig) this.male(nachher, nachher.xp); else this.male(st, 0);
@@ -290,7 +294,7 @@ export class ResultsView {
       this.skipBtn.hidden = true;
       await this.statZu();
       if (this.disposed) return;
-      await this.buehne.zeige({ titel: meister ? fill(T.meister, { n: meister }) : fill(T.level, { n: s.level }), level: s.level, meister, unlocks });
+      await this.buehne.zeige({ titel: meister ? fill(T.meister, { n: meister }) : fill(T.level, { n: s.level }), level: s.level, meister, unlocks, punkte: punkteZwischen(vonLevel, s.level) });
       if (this.disposed) return;
       for (const u of unlocks) this.kacheln.get(u)?.classList.add("in");
       this.skipBtn.hidden = i >= schritte.length && this.eilig;

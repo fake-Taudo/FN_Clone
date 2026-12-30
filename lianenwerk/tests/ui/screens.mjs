@@ -165,20 +165,21 @@ async function viewport(browser, base, vp) {
     await b.page.waitForSelector(".results", { timeout: 20000 }); await b.page.waitForTimeout(3800); await shot(b.page, "14-niederlage");
     await b.ctx.close();
   });
-  await block("buch", async () => {
-    const { ctx, page } = await neueSeite(browser, vp, "buch", log, testprofil(), SCALE);
+  await block("wissen", async () => {
+    const { ctx, page, v } = await neueSeite(browser, vp, "wissen", log, { ...testprofil(), level: 62, affengeld: 5467, wissen: { an: true, aus: ["P02"], bezahlt: [], frei: ["P01", "P02", "P03", "P06", "P07"] }, kraefte: { sturm: 4, boost: 5, naegel: 2 } }, SCALE);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
-    await page.locator('.main-menu button:has-text("Werkbuch")').first().click(); await page.waitForTimeout(900);
-    await shot(page, "16-werkbuch-tuerme");
-    const tabs = await page.locator(".wb-tabs .st-tab").count();
-    for (let i = 1; i < tabs; i++) { await page.locator(".wb-tabs .st-tab").nth(i).click(); await page.waitForTimeout(500); await shot(page, `16-werkbuch-reiter-${i + 1}`); }
-    await page.locator(".wb-tabs .st-tab").first().click(); await page.waitForTimeout(400);
-    await page.locator(".wb-tile").nth(1).click(); await page.waitForTimeout(500); await shot(page, "17-werkbuch-turmseite");
-    if (OUT_NEU && await page.locator(".wt-up").count()) {
-      const up = page.locator('.wb-path-A .wt-up[data-stufe="4"]');
-      await up.evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300); await up.click(); await page.waitForTimeout(500); await shot(page, "17b-werkbuch-upgrade");
-      await page.locator(".wt-regel").evaluate((e) => e.scrollIntoView({ block: "end" })); await page.waitForTimeout(400); await shot(page, "17c-werkbuch-regel");
+    await druck(page, v, ".mm-wissen"); await page.waitForSelector(".ws-podest"); await page.waitForTimeout(400); await shot(page, "16-affenwissen");
+    await druck(page, v, ".ws-pille.punkte"); await page.waitForSelector(".ws-woher"); await page.waitForTimeout(400); await shot(page, "16b-wissenspunkte"); await page.locator(".ws-woher .primary").click();
+    for (const z of ["primaer", "militaer", "zauber", "hilfe", "helden", "kraefte"]) {
+      await druck(page, v, `.ws-podest[data-zweig="${z}"]`); await page.waitForSelector(".ws-knoten"); await page.waitForTimeout(350); await shot(page, "17-wissen-" + z);
+      if (z === "primaer") { await page.locator(".ws-knoten.kaufbar").first().click(); await page.waitForTimeout(400); await shot(page, "17b-wissen-tafel"); }
+      await page.click(".bm-zurueck"); await page.waitForSelector(".ws-podest");
     }
+    await page.click(".bm-zurueck"); await page.waitForSelector(".main-menu"); await druck(page, v, ".mm-kraefte"); await page.waitForSelector(".kl-kachel"); await page.waitForTimeout(400); await shot(page, "17c-kraefte");
+    await page.locator(".kl-tab").first().click(); await page.waitForTimeout(300); await shot(page, "17d-kraefte-vorgestellt");
+    await partie(page, base); await page.waitForSelector(".kr-knopf"); await druck(page, v, ".kr-knopf"); await page.waitForTimeout(400); await shot(page, "17e-kraefte-partie");
+    await druck(page, v, '.kr-item[data-kraft="boost"]'); await page.waitForTimeout(400); await shot(page, "17f-kraft-karte"); await page.locator(".kr-tat").click();
+    await druck(page, v, '.kr-item[data-kraft="naegel"]'); await page.waitForTimeout(400); await shot(page, "17g-kraft-aufstellen");
     await ctx.close();
   });
   await block("profil", async () => {

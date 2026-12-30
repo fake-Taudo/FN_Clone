@@ -88,7 +88,6 @@ export async function hinweisUndSieg({ browser, base, prof, game, dbg, closeDbg,
   await ctx.close();
 }
 
-/** Werkbuch-Seite T28: oben Werte und Fähigkeit, unten Verderben und Rechenhilfe. */
 /** Level-Up-Bühne wegtippen und die ausführliche Statistik öffnen (Teil 4, 7.9). */
 async function zurStatistik(page) {
   for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter").catch(() => {}); await page.waitForTimeout(250); }
@@ -138,18 +137,6 @@ export async function koopStatistik({ browser, base, prof, shot, watch, log }) {
   await A.locator(".rs-farm").scrollIntoViewIfNeeded(); await A.waitForTimeout(400);
   await shot(A, "07-koop-statistik");
   await A.context().close(); await B.context().close();
-}
-
-export async function werkbuchSeite({ page, shot }) {
-  await page.locator(".wb-tile", { hasText: "Bananenplantage" }).first().click();
-  await page.waitForTimeout(400);
-  await shot(page, "04b-werkbuch-plantage");
-  await page.locator(".wb-paths").evaluate((el) => el.scrollIntoView({ block: "start" }));
-  await page.waitForTimeout(200);
-  await shot(page, "04c-werkbuch-plantage-upgrades");
-  await page.locator(".wb-rechnung").evaluate((el) => el.scrollIntoView({ block: "end" }));
-  await page.waitForTimeout(200);
-  await shot(page, "04d-werkbuch-plantage-rechenhilfe");
 }
 
 export async function plantageScreens(o) {

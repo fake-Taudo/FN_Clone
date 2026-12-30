@@ -174,7 +174,7 @@ export class BuildBar {
       el.addEventListener("click", () => { this.zeige(def.name); this.act.locked?.(def, level); });
       this.list.append(el);
     }
-    if (a.rest) this.list.append(button("bb-mehr", icon("upgrades") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
+    if (a.rest) this.list.append(button("bb-mehr", icon("vorlauf") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
     this.refreshMax();
     this.gratisZeigen();
     this.lastKerne = -1;

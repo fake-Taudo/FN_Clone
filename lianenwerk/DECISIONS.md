@@ -977,3 +977,18 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Schnelles Spiel** kennt drei Sorten: egal, mittellanges und langes Spiel. Welche Karten, Schwierigkeiten und Spielarten dazugehören, steht unter `schnell` in `data/spielarten.json`.
 - **Die Beute-Regel** steht jetzt im Fenster hinter dem „i“ oben rechts, weil die Vorlage in der Lobby keinen Platz dafür hat.
 - **Protokoll-Version 8**, weil Lobby und Start neue Nachrichten haben. Spiel und Server werden zusammen veröffentlicht; wer eine ältere Seite offen hat, wird beim Verbinden gebeten, sie neu zu laden.
+
+## Affenwissen, Kräfte und neue Upgrade-Seite (2026-12-30)
+
+- **Vorlage:** elf Bildschirmfotos, ein Video und eine Tabelle des Auftraggebers. Aufbau, Reihenfolge und Farben folgen ihnen, alle Zeichnungen sind eigene.
+- **Vier Antworten des Auftraggebers:** Kräfte mitbauen (ohne Insta-Affen), Punkte wie in der Datei, Paragon weglassen, das Werkbuch ganz entfernen.
+- **Affenwissen** (`data/wissen.json`, `sim/wissen.ts`): sechs Zweige mit 145 Wissen. Jedes kostet einen Punkt, tiefere Reihen verlangen Punkte im Zweig und einmalig Affengeld. Jedes Wissen lässt sich einzeln oder ganz abschalten, Zurücksetzen kostet 2.000 Affengeld und gibt alle Punkte zurück. Bei „Schimpansen“ gilt keines.
+- **Punkte:** Level bis 170. Ab Level 30 gibt jedes Level einen Punkt, außer 33 und 36, dazu kommen Erfolge. Wer schon über Level 30 war, bekommt die Punkte rückwirkend. Die alten Meister-Level zählen jetzt als Level über 50.
+- **Namen des Wissens** bleiben englisch wie in der Datei, die Wirkung steht auf Deutsch.
+- **Eigene Wirkung statt der Vorlage,** wo es das Vorbild bei uns nicht gibt: „Paragon of Power“ und „Degrees of Insight“ (kein Paragon), „There Can Be Only One“, „Sun's Enlightenment“, „Master Double Cross“ (mehrere Türme der Stufe 5 sind bei uns erlaubt) und „Grand Prix Spree“ (alle Kräfte 10 % billiger). Heldenwissen passt zu unseren drei Helden, Erfolge für Rennen und Saison sind durch Koop-Tagesaufgaben ersetzt.
+- **Kräfte** (`data/kraefte.json`, `sim/kraefte.ts`): 13 Stück, 15 bis 100 Affengeld, bis zu 99 auf Vorrat. In der Partie tauscht der gelbe Blitz die Affen in der Leiste gegen die Kräfte. „Vorgestellt“ zeigt drei Kräfte des Tages. Bei „Schimpansen“ gibt es keine Kräfte, im Sandkasten sind sie unbegrenzt.
+- **Auto-Start** sitzt am Rand des Spielfelds, damit der Blitz neben „Start“ Platz hat.
+- **Upgrade-Seite:** Blau gehört dir, Rot ist als Nächstes dran, dahinter schlafen graue Affengesichter, Stufe 5 ist golden. Der Blitz sitzt an jedem Upgrade mit einer Fähigkeit.
+- **Turm-Panel:** fünf Lämpchen je Pfad, links das gekaufte Upgrade, rechts das nächste auf grünem Schild. Die Buchstaben A, B und C sind entfallen, weil die Vorlage sie nicht hat; die Tasten `Z`, `X`, `C` bleiben.
+- **Werkbuch entfernt.** Taste `H` und „Weitere“ in der Bauleiste öffnen die Upgrade-Seite. Ballons antippen zeigt weiter ihre kurze Erklärung. Die Entdeckungen bleiben im Profil gespeichert.
+- **Protokoll-Version 9,** weil Kräfte und Wissen über das Netz gehen. Im Koop gilt für jeden das eigene Wissen.

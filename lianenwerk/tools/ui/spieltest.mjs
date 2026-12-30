@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Spieltest nach jedem Teil (Gesamtprompt, Einsatzart A): echtes Spiel im Browser, wie ein Mensch es bedient.
-// Start → Partie auf M01 → Türme setzen → Turm-Panel und Upgrade → eine Ballonrunde überstehen → Werkbuch →
+// Start → Partie auf M01 → Türme setzen → Turm-Panel und Upgrade → eine Ballonrunde überstehen → Upgrade-Seite →
 // Koop-Raum erstellen → keine Konsolenfehler. Sobald es die Bananenplantage (T28) gibt, kommen Plantage bauen und
 // Bananen einsammeln dazu (Teil 3).
 //
@@ -185,17 +185,12 @@ try {
     check(Number.isFinite(l1) && l1 > 0, `Herzbaum lebt (${l0} → ${l1} Leben)`);
   });
 
-  await step("Werkbuch im Spiel (Taste H)", async () => {
+  await step("Upgrade-Seite im Spiel (Taste H)", async () => {
     await page.keyboard.press("h");
-    await page.waitForSelector(".wb-tile", { timeout: 6000 });
-    const tabs = await page.$$(".wb-tabs .st-tab");
-    if (tabs[1]) await tabs[1].click();
-    await page.waitForTimeout(300);
-    const tile = await page.$(".wb-tile:not(.unknown)");
-    if (tile) await tile.click();
+    await page.waitForSelector(".baum-screen .bm-knoten", { timeout: 6000 });
     await page.waitForTimeout(400);
-    check(await page.isVisible(".wb-chain, .wb-head, .wb-detail"), "Werkbuch-Karte offen");
-    await shot(page, "04-werkbuch");
+    check((await page.$$(".bm-knoten")).length === 15 && await page.isVisible(".bm-karte h2"), "drei Pfade mit je fünf Upgrades und die Karte daneben");
+    await shot(page, "04-upgrades");
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     check(await page.isVisible(".hud"), "zurück im Spiel");

@@ -326,7 +326,7 @@ export interface PfadFaehigkeit extends AbilityDef {
 export interface TowerDef {
   id: string;
   name: string;
-  /** Gruppe im Affenmenü, in der Bauleiste und im Werkbuch; hat keinen Einfluss auf das Spiel. */
+  /** Gruppe im Affenmenü, und in der Bauleiste; hat keinen Einfluss auf das Spiel. */
   kategorie: "Primär" | "Militär" | "Zauberer" | "Unterstützung";
   rolle: string;
   beschreibung: string;

@@ -218,7 +218,3 @@ export class WissenScreen {
 
   dispose(): void { this.ro.disconnect(); window.removeEventListener("keydown", this.onKey); this.el.remove(); }
 }
-
-/** Kurze Meldung für neue Erfolge (Endbildschirm, Truhe). */
-export const erfolgText = (e: { name: string; punkte: number }): string => fill(e.punkte === 1 ? T.erfolgNeuEins : T.erfolgNeu, { name: e.name, n: e.punkte });
-export { ALLE_WISSEN };

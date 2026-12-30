@@ -4,7 +4,10 @@
 import type { Content } from "@sim/content";
 import type { Unlock } from "@sim/progression";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
+import { punkteAusLevel } from "@sim/wissen";
 import { audio } from "../audio";
+import { bildAdresse } from "../kunst/stil";
+import { buchbild } from "../kunst/wissensbild";
 import { button, h } from "./dom";
 import { haptik } from "./haptik";
 import { icon } from "./icons";
@@ -17,7 +20,16 @@ const T = TEXTS.ui.ergebnis;
 export const BUEHNE_MS = 2500;
 const KACHEL_MS = 2600;
 
-export interface Aufstieg { titel: string; level: number; meister: number; unlocks: Unlock[] }
+export interface Aufstieg { titel: string; level: number; meister: number; unlocks: Unlock[]; /** Neue Wissenspunkte dieses Aufstiegs. */ punkte?: number }
+
+/** Wissenspunkte, die zwischen zwei Leveln liegen. */
+export const punkteZwischen = (von: number, bis: number): number => punkteAusLevel(bis) - punkteAusLevel(von);
+/** „+1 Wissenspunkt“ mit Buch. */
+export const punktText = (n: number): string => n === 1 ? TEXTS.ui.wissen.levelPunkt : fill(TEXTS.ui.wissen.levelPunkte, { n });
+export const punktBild = (): string => bildAdresse("wissen:buch", buchbild);
+
+/** Kurze Meldung für einen neuen Erfolg (Endbildschirm, Truhe). */
+export const erfolgText = (e: { name: string; punkte: number }): string => fill(e.punkte === 1 ? TEXTS.ui.wissen.erfolgNeuEins : TEXTS.ui.wissen.erfolgNeu, { name: e.name, n: e.punkte });
 
 /** Zufälliger Ranka-Spruch einer Gruppe. */
 export function spruch(group: SpruchKey): string {
@@ -60,7 +72,8 @@ export class LevelUpBuehne {
     window.addEventListener("keydown", this.key, true);
     const vorher = document.activeElement as HTMLElement | null;
     const cv = h("canvas", { class: "lu-konfetti", attrs: { "aria-hidden": "true" } });
-    const mitte = h("div", { class: "lu-mitte" }, levelBluete(a.level, "lu-bluete" + (this.ruhig() ? "" : " auf")), blattband(a.titel, "gold"));
+    const mitte = h("div", { class: "lu-mitte" }, levelBluete(a.level, "lu-bluete" + (this.ruhig() ? "" : " auf")), blattband(a.titel, "gold"),
+      a.punkte ? h("p", { class: "lu-punkt", html: `<img src="${punktBild()}" alt="" draggable="false"><span>${punktText(a.punkte)}</span>` }) : null);
     const el = this.el = h("div", { class: "lu-buehne" + (this.ruhig() ? " still" : ""), attrs: { role: "dialog", "aria-modal": "true", "aria-label": a.titel, tabindex: "-1" } },
       cv, mitte,
       h("div", { class: "lu-ranka" }, h("div", { class: "lu-ranka-bild", html: rankaSvg("jubel") }), h("p", { class: "rs-bubble", text: rankaSatz(this.c, a) })),
