@@ -1,31 +1,35 @@
-// Ladebild: goldene Münze mit dem Herzbaum; das Herz liegt als zweites Bild darüber, damit es schlagen kann.
-// vite.config.ts setzt beide Bilder schon beim Bauen in index.html ein (`ladebild`), also steht die Münze vor dem Programm da.
-import { bild, funkel, glanz, kreis, teil } from "./stil";
+// Ladebild: goldenes Ritzel mit vier Zacken. Der Ring dreht sich ruckweise weiter, das schlafende Affengesicht bleibt stehen;
+// darum sind es zwei Bilder. vite.config.ts setzt sie schon beim Bauen in index.html ein (`ladebild`), also steht das Ritzel
+// vor dem Programm da.
+import { bild, kreis, teil } from "./stil";
 
-const BOX = "-124 -124 248 248", RAND = "#8A4300", GOLD = "#FFB20A", TIEF = "#EE8A00";
-const HERZ = "M0 27C-35 2 -33 -31 -13 -31Q-4 -31 0 -20Q4 -31 13 -31C33 -31 35 2 0 27Z";
+const BOX = "-128 -128 256 256", RAND = "#A34B06", GOLD = "#FFB20A", TIEF = "#F59600", HELL = "#FFE73A";
+const o = { k: 4, kontur: RAND, dunkel: TIEF, hell: HELL };
+const dreh = (g: number, s: string) => `<g transform="rotate(${g})">${s}</g>`;
 
-export function muenze(): string {
-  const o = { k: 4, kontur: RAND, dunkel: TIEF, hell: "#FFE24A" };
-  // Vier Blätter ragen schräg unter dem Rand hervor
-  const blatt = [-45, 45, 135, 225].map((g) => `<g transform="rotate(${g})">` + teil("M70 -20Q104 -24 124 0Q104 24 70 20Z", "#FFA40A", { ...o, s: 5, h: 3 }) + `<path d="M84 0H112" stroke="${RAND}" stroke-width="3"/></g>`).join("");
-  // Krone des Herzbaums: ein geschlossener Umriss aus Blattbüscheln
-  const krone = "M-20 36C-40 44 -56 32 -52 16C-68 6 -64 -18 -48 -22C-48 -42 -28 -52 -14 -44C-4 -60 22 -58 28 -42C46 -44 58 -26 50 -12C66 -2 60 22 46 24C44 40 26 44 16 34Q0 44 -20 36Z";
-  return bild(BOX, `<path d="M4-103C62-104 105-58 104 2C103 60 60 105 0 104C-60 103 -106 58 -104-2C-102-60 -56-104 4-103Z" fill="#FFE91F"/>` + blatt
-    + teil(kreis(0, 0, 91), GOLD, { ...o, s: 9, h: 5, k: 5 })
-    + `<g fill="none" stroke-linecap="butt"><circle r="77" stroke="#F59600" stroke-width="13"/><circle r="77" stroke="#FFD631" stroke-width="13" stroke-dasharray="13 47.500" stroke-dashoffset="6.500"/></g>`
-    + teil(kreis(0, 0, 67), "#FFD02A", { ...o, s: 0, h: 4 })
-    // Stamm mit Ästen und Wurzeln
-    + teil("M-34 62C-18 58 -12 48 -12 34L-30 14L-20 6L-4 22H4L20 6L30 14L12 34C12 48 18 58 34 62Q0 70 -34 62Z", "#C96A08", { ...o, s: 4, h: 2.5, k: 3.5, dunkel: "#A04C00", hell: "#F09A30" })
-    + `<g transform="translate(0 -8) scale(1 .96)">` + teil(krone, "#F39A12", { ...o, s: 8, h: 4, k: 4, dunkel: "#DB7500", hell: "#FFCB45", innen: [[-40, -6, -30], [-30, -30, 20], [6, -44, 60], [36, -22, 110], [46, 8, 150], [30, 26, 200], [-34, 22, -80]].map(([x, y, g]) => `<path transform="translate(${x} ${y}) rotate(${g})" d="M-9 0Q0 -9 10 0Q0 9 -9 0Z" fill="#FFCB45"/>`).join("") }) + `</g>`
-    + `<path d="${HERZ}" fill="#9A4400" stroke="#9A4400" stroke-width="9"/>`
-    + `<path d="M72-52A89 89 0 0 1 88-6" fill="none" stroke="#fff" stroke-width="7"/><path d="M58-68L62-64" stroke="#fff" stroke-width="7"/>` + funkel(-62, -62, 9, "#FFF6B0"));
+/** Der drehende Teil: gelbe, leicht unrunde Glutscheibe, vier Zacken, Reif mit hellen Feldern, weißer Glanzstrich. */
+export function ritzel(): string {
+  const zacke = teil("M72-30C90-25 98-16 121-4Q126 0 121 4C98 16 90 25 72 30Z", GOLD, { ...o, s: 6, h: 5 }) + `<path d="M86-7L97-4V5L86 8Z" fill="#FFCF2E"/><path d="M86-7L97-4V5L86 8" fill="none" stroke="#F08C00" stroke-width="2.5"/>`;
+  return bild(BOX, `<path d="M8-105C52-106 92-76 101-34C110 8 100 58 66 86C32 112-22 114-60 90C-98 66-112 18-100-28C-90-72-42-104 8-105Z" fill="#FFE91F"/>` + [0, 90, 180, 270].map((g) => dreh(g, zacke)).join("")
+    + teil(kreis(0, 0, 93), GOLD, { ...o, s: 8, h: 6, k: 4.5 })
+    + `<circle r="72" fill="none" stroke="#F59600" stroke-width="3"/>` + teil(kreis(0, 0, 70), "#FFBE14", { ...o, s: 0, h: 0, k: 0 })
+    // Heller Reif: Lücken, dazwischen helle Felder und feine Speichen
+    + `<g fill="none" stroke-linecap="butt"><circle r="60" stroke="#F59600" stroke-width="13"/>` + [45, 135, 225, 315].map((g) => dreh(g, `<path d="M52-10L68-13V13L52 10Z" fill="#FFD631"/>`)).join("") + [0, 90, 180, 270].map((g) => dreh(g, `<path d="M52 0H68" stroke="#FFD631" stroke-width="4"/><path d="M66-34A74 74 0 0 1 74 0" stroke="#FFDA3E" stroke-width="3" opacity=".7"/>`)).join("") + `</g>`
+    + teil(kreis(0, 0, 52), "#FFC61C", { ...o, s: 0, h: 0, k: 0 })
+    + `<path d="M22-83C46-78 64-62 74-42C62-56 44-68 20-74Q16-80 22-83Z" fill="#fff"/><path d="M40-80C58-70 70-56 78-36" fill="none" stroke="#FFF6C0" stroke-width="3" opacity=".8"/>`);
 }
 
-/** Das schlagende Herz, gleiche Bildfläche wie die Münze; Mittelpunkt bei 50 % / 49 %. */
-export const muenzherz = (): string => bild(BOX, teil(HERZ, "#FF4F8B", { s: 6, h: 3, k: 4, kontur: "#7A1238", hell: "#FF9CC0" }) + glanz(13, -19, 5, 4, 30, 0.95));
+/** Das schlafende Gesicht; bewegt sich nicht. */
+export function schlafaffe(): string {
+  const ohr = (n: 1 | -1) => `<g transform="scale(${n} 1)">` + teil("M46 6L68 8Q76 12 74 24L70 42Q66 50 56 50L44 46Z", "#FFB714", { ...o, s: 5, h: 3.5 }) + `<path d="M56 20L65 22L62 38L55 40Z" fill="#F59600"/></g>`;
+  const lid = (n: 1 | -1) => `<g transform="scale(${n} 1)"><path d="M6-14C4-32 14-40 28-38C44-36 48-20 44-4C40 8 26 10 16 8C8 6 7-4 6-14Z" fill="#EE7D0E"/><path d="M8-8C12-34 38-38 45-10C38-2 18-2 8-8Z" fill="#E56C08"/><path d="M9-3Q26 5 43-3" fill="none" stroke="#9A3E04" stroke-width="4"/></g>`;
+  return bild(BOX, ohr(1) + ohr(-1)
+    + teil("M0-58C30-58 52-38 53-8C54 6 50 18 48 28C46 42 36 54 20 55H-20C-36 54-46 42-48 28C-50 18-54 6-53-8C-52-38-30-58 0-58Z", "#FFC21A", { ...o, s: 7, h: 6 })
+    + teil("M0-24C6-38 24-42 36-34C50-24 50 4 40 18C34 26 28 28 26 32C26 42 20 46 12 46H-12C-20 46-26 42-26 32C-28 28-34 26-40 18C-50 4-50-24-36-34C-24-42-6-38 0-24Z", "#F9A01B", { ...o, s: 5, h: 4, k: 0, dunkel: "#EE8A10", hell: "#FFBE3C" })
+    + lid(1) + lid(-1) + `<path d="M-26 32C-26 42-20 46-12 46H12C20 46 26 42 26 32C20 24 14 20 0 20C-14 20-20 24-26 32Z" fill="#F08C12"/><path d="M-11 31Q0 22 11 31" fill="none" stroke="#9A3E04" stroke-width="4"/><path d="M-22-50Q0-58 24-49" fill="none" stroke="#FFF3A0" stroke-width="4" opacity=".9"/>`);
+}
 
 const adresse = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg).replace(/'/g, "%27");
 /** Inhalt jedes Ladebildschirms. Das Aussehen steht in index.html, damit es vor allen anderen Dateien gilt. */
 export const ladebild = (wort: string): string =>
-  `<div class="lade-muenze" aria-hidden="true"><img src="${adresse(muenze())}" alt=""><img class="lade-herz" src="${adresse(muenzherz())}" alt=""></div><p class="lade-wort">${wort}</p>`;
+  `<div class="lade-muenze" aria-hidden="true"><span class="lade-ritzel"><img src="${adresse(ritzel())}" alt=""></span><img class="lade-gesicht" src="${adresse(schlafaffe())}" alt=""></div><p class="lade-wort">${wort}</p>`;

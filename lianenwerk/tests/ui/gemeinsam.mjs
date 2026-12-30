@@ -40,7 +40,13 @@ export async function neueSeite(browser, vpName, tag, log, profil = testprofil()
   return { ctx, page, v };
 }
 
-export const druck = (page, v, sel) => (v.touch ? page.locator(sel).first().tap({ timeout: 6000 }) : page.locator(sel).first().click({ timeout: 6000 }));
+export const druck = async (page, v, sel) => {
+  // Orte im Dorf schweben mit der Kamera immer ein wenig; Playwright wartet sonst vergeblich auf Stillstand. Getroffen werden müssen sie trotzdem.
+  const ort = await page.locator(sel).first().evaluate((e) => { if (!e.matches(".hs-ort")) return null; const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x, y, frei: e.contains(document.elementFromPoint(x, y)) }; }, null, { timeout: 6000 });
+  if (ort && !ort.frei) throw new Error(`${sel} ist verdeckt`);
+  if (ort) return v.touch ? page.touchscreen.tap(ort.x, ort.y) : page.mouse.click(ort.x, ort.y);
+  return v.touch ? page.locator(sel).first().tap({ timeout: 6000 }) : page.locator(sel).first().click({ timeout: 6000 });
+};
 
 /** Entwicklermenü bedienen und wieder schließen (es liegt sonst im Bild). */
 export async function dbg(page, label, times = 1) {

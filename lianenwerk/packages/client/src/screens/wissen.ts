@@ -2,14 +2,15 @@
 // dort lässt es sich freischalten oder kostenlos aus- und einschalten. Linien und Knoten liegen auf dem Raster aus data/wissen.json.
 import type { Content } from "@sim/content";
 import { TEXTS, fill } from "@sim/texts";
-import { ALLE_WISSEN, WISSEN, punkteAusLevel, punkteIm, wissenDef, zweigVon, type WissenDef, type WissenZustand, type WissenZweig } from "@sim/wissen";
+import { WISSEN, punkteAusLevel, punkteIm, wissenDef, zweigVon, type WissenDef, type WissenZustand, type WissenZweig } from "@sim/wissen";
 import { audio } from "../audio";
 import { alterAffe, buchbild, holzmaske, metallecke, ruecksetzbild, wissenScheibe, wissensgrund, zweigbild, type WissenArt } from "../kunst/wissensbild";
 import { bildAdresse } from "../kunst/stil";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
+import { erfolgListe } from "../ui/erfolge";
 import { icon } from "../ui/icons";
 import { geld, img } from "../ui/kartenteile";
-import { balken, fenster } from "../ui/komponenten";
+import { fenster } from "../ui/komponenten";
 import { profile } from "../store/app";
 
 const T = TEXTS.ui.wissen;
@@ -121,13 +122,9 @@ export class WissenScreen {
 
   /** Woher die Punkte kommen: Level und Erfolge mit Fortschritt. */
   private woher(): void {
-    const e = WISSEN.erfolge.map((x) => {
-      const da = profile.value.erfolge.includes(x.id), n = Math.min(x.ziel, profile.zaehlerStand(x.zaehler)), geheim = !!x.versteckt && !da;
-      return h("li", { class: da ? "da" : "" }, h("span", { class: "ws-epunkte", html: `${img(buch())}<b>+${x.punkte}</b>` }), h("div", {}, h("b", { text: geheim ? T.geheim : x.name }), h("p", { text: geheim ? T.geheimText : x.text }), da || geheim || x.ziel < 2 ? null : balken(n / x.ziel, `${fmtInt(n)} / ${fmtInt(x.ziel)}`)), da ? h("i", { html: icon("haken") }) : null);
-    });
     this.el.append(fenster({ titel: T.woherTitel, cls: "ws-woher", inhalt: [
       h("p", { class: "ws-summe", html: `${img(buch())}<span></span>` }), h("p", { class: "ws-zeile" }, h("span", { text: T.woherLevel }), h("b", { text: String(punkteAusLevel(profile.value.level)) })),
-      h("h3", { text: T.woherErfolge }), h("ul", { class: "ws-erfolge" }, ...e), h("p", { class: "ws-klein", text: T.gesperrtIn }),
+      h("h3", { text: T.woherErfolge }), erfolgListe(), h("p", { class: "ws-klein", text: T.gesperrtIn }),
     ], tasten: [{ text: T.woherZu, icon: "haken", art: "primary" }], zu: () => this.el.querySelector<HTMLElement>(".ws-pille.punkte")?.focus() }).el);
     this.el.querySelector(".ws-summe span")!.textContent = fill(T.woherSumme, { frei: profile.punkteFrei, gesamt: profile.punkteGesamt });
   }

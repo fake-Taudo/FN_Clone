@@ -55,8 +55,9 @@ export class CoopHub {
   constructor(private d: CoopHubDeps) {}
 
   /** Einstieg; mit Code (Einladungslink) wird sofort beigetreten. */
-  open(o: { code?: string; laden?: string } = {}): void {
+  open(o: { code?: string; laden?: string; seite?: "schnell" } = {}): void {
     this.screen = "start";
+    if (o.seite === "schnell") { this.schnell(); return; }
     this.d.show(() => new CoopStart(this.d.app, this, o));
   }
   freunde(): void { this.d.freunde(); }

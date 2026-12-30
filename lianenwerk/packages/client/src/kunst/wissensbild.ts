@@ -1,6 +1,6 @@
 // Zeichnungen für das Affenwissen und den Kräfte-Laden: violettes Buch mit Goldmaske, Kieselscheiben mit Metallrand, Hintergründe,
 // Holzbanner mit Affenmasken, Podeste, der alte weise Affe und die Sechsecke des Ladens.
-import { KONTUR, KONTUR_KALT, bild, dunkler, funkel, glanz, heller, kreis, mische, platte, teil } from "./stil";
+import { KONTUR, KONTUR_KALT, bild, dunkler, funkel, heller, kreis, mische, platte, teil } from "./stil";
 import { FELL, GOLD, faust, g, kopf, strich } from "./figuren/bau";
 import { affenbild } from "./affen";
 import { symbolInhalt } from "./symbole";
@@ -17,15 +17,6 @@ export const buchInhalt = (): string => g("translate(100 100) rotate(-9)", teil(
   + teil("M-58-62Q-60-72-49-73L40-80Q50-80 51-71L57 50Q57 60 47 61L-50 62Q-60 62-61 52Z", VIOLETT, { s: 8, h: 6, k: 6, innen: `<path d="M-46-80L-48 70" stroke="${dunkler(VIOLETT, 0.45)}" stroke-width="6"/><path d="M-62-46L-44-47V-34L-62-33ZM-62 26H-45V40H-62Z" fill="${GOLD}" stroke="#8A5206" stroke-width="3"/><path d="M-30-70L38-75L46 54" fill="none" stroke="#fff" stroke-width="4" opacity=".25"/>` })
   + g("translate(3-8) rotate(-3) scale(1.04)", maske()));
 export const buchbild = (): string => bild("22 10 164 176", buchInhalt());
-
-/** Knopf „WISSEN“: das Buch in einem goldenen Ring, links ein grüner Edelstein. */
-export const wissensknopf = (): string => {
-  const RING = kreis(100, 100, 92), INNEN = kreis(100, 100, 74);
-  return bild("-14 -14 218 216", `<path d="${RING}" fill="#1D0E05" opacity=".28" transform="translate(0 9)"/>` + teil(RING, "#E2A02C", { s: 9, h: 6, k: 6, hell: "#FFE27A", innen: `<circle cx="100" cy="100" r="84" fill="none" stroke="#FFE27A" stroke-width="4" opacity=".7"/>` })
-    + teil(INNEN, "#3BA9F0", { s: 10, h: 0, k: 5, dunkel: "#1C6FC0", innen: `<ellipse cx="100" cy="56" rx="60" ry="30" fill="#fff" opacity=".25"/>` })
-    + g("translate(103 96) scale(.98) translate(-100 -100)", buchInhalt())
-    + teil("M8 78L32 102L8 126L-16 102Z", "#E2A02C", { s: 4, h: 3, k: 5 }) + teil("M8 88L22 102L8 116L-6 102Z", "#5BD12E", { s: 4, h: 3, k: 3.5 }) + glanz(12, 97, 4, 2.5, -40, 0.9));
-};
 
 // ---------- Kieselscheiben ----------
 

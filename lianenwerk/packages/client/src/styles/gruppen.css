@@ -21,7 +21,7 @@
 .affen-screen { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0D2F3A; color: #fff; --reihen: 2; --spalten: 4; --seite: 78px; --fuss: 148px;
   /* Kartenbreite: so groß, wie Breite und Höhe es zulassen */
   --kb: min(214px, (100vw - var(--sal) - var(--sar) - 2 * var(--seite) - 24px) / var(--spalten) / 1.16, (100dvh - var(--sat) - var(--sab) - var(--fuss) - 26px) / var(--reihen) / 1.34); }
-.af-hinten { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .af-hinten > .dorf { inset: -24px; filter: blur(7px) brightness(.42) saturate(.75); } .af-hinten::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6,40,58,.55), rgba(10,58,66,.35) 60%, rgba(4,30,60,.6)); }
+.af-hinten { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .af-hinten > .heim { inset: -24px; filter: blur(7px) brightness(.42) saturate(.75); } .af-hinten::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6,40,58,.55), rgba(10,58,66,.35) 60%, rgba(4,30,60,.6)); }
 .affen-screen > :not(.af-hinten, .bm-zurueck, .blase, .sr-only) { position: relative; }
 .af-mitte { display: flex; align-items: center; justify-content: center; gap: 6px; padding: calc(var(--sat) + 14px) calc(var(--sar) + 8px) 0 calc(var(--sal) + 8px); min-height: 0; }
 .af-karten { display: grid; grid-template-columns: repeat(calc(2 * var(--spalten)), max(calc(var(--kb) * .58), var(--mind, 0px))); row-gap: calc(var(--kb) * .07); justify-content: center; touch-action: pan-y; }

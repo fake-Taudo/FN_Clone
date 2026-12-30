@@ -26,7 +26,7 @@ const PLAN: Record<ModeDef["id"], { arten: [string, number, number][]; pfeile: [
 
 /** Aufgeschlagene Seite: eine Schwierigkeit oder der Boss-Kampf, null = die Auswahl davor. */
 export type ModusSeite = ModeDef["id"] | "boss" | null;
-export interface ModusWege { spiel: (modus: ModeDef["id"], save: SaveFile | null, art: SpielartDef) => void; zurueck: () => void; held: (seite: ModusSeite) => void }
+export interface ModusWege { spiel: (modus: ModeDef["id"], save: SaveFile | null, art: SpielartDef) => void; zurueck: () => void; held: (seite: ModusSeite) => void; bossWeg?: boolean }
 /** Zuletzt gewählt: Bosse als Elite. */
 let elite = false;
 
@@ -49,7 +49,7 @@ export class ModeSelect {
   }
 
   private get gewonnen(): readonly string[] { return profile.value.siegel[this.map.id] ?? []; }
-  private zurueck(): void { if (this.stufe) this.zeige(null); else this.weg.zurueck(); }
+  private zurueck(): void { if (this.stufe && !(this.weg.bossWeg && this.stufe === "boss")) this.zeige(null); else this.weg.zurueck(); }
 
   private zeige(stufe: ModusSeite): void {
     const vorher = this.stufe;

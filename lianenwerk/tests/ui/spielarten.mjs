@@ -19,7 +19,7 @@ export async function spielarten(browser, base, vp, log, pruefe, bilder = null) 
   // Helden kosten Affengeld
   await page.goto(base); await page.waitForSelector(".main-menu", { timeout: 20000 }); await warte(1400); await schliesse(page);
   ok(/600/.test(await text(".mm-geld")), "Hauptmenü zeigt das Affengeld");
-  await tipp(".mm-geld"); await page.waitForSelector(".helden-screen"); await warte(400);
+  await tipp(".mm-geld"); await tipp(".hm-z-helden"); await page.waitForSelector(".helden-screen"); await warte(400);
   await page.keyboard.press("ArrowRight"); await page.waitForSelector(".hd-kauf"); await bild("1-held");
   await tipp(".hd-kauf"); await page.waitForSelector(".hd-frage"); await warte(300); await bild("2-frage");
   await tipp(".hd-frage .big-btn.primary, .hd-frage .primary"); await warte(500);

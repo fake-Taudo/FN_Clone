@@ -1,7 +1,7 @@
 /* Kartenwahl und Modus-Seiten. Alles misst sich an --u: ein Zweitausendstel der Entwurfsbreite, so passt der Aufbau auf jedes Gerät. */
 .karten-screen { position: absolute; inset: 0; overflow: hidden; background: #0D2F3A; color: #fff; user-select: none; --w: calc(100vw - var(--sal) - var(--sar)); --h: calc(100dvh - var(--sat) - var(--sab)); }
 .karten-screen b, .karten-screen h1, .karten-screen h2 { font-weight: 400; font-family: var(--schrift-titel); }
-.karten-screen > .af-hinten > .dorf { filter: blur(7px) brightness(.8) saturate(.72); } .karten-screen > .af-hinten::after { background: linear-gradient(rgba(12,62,80,.46), rgba(44,86,100,.34) 60%, rgba(8,56,96,.46)); }
+.karten-screen > .af-hinten > .heim { filter: blur(7px) brightness(.8) saturate(.72); } .karten-screen > .af-hinten::after { background: linear-gradient(rgba(12,62,80,.46), rgba(44,86,100,.34) 60%, rgba(8,56,96,.46)); }
 /* Weiße Titelschrift mit dunkler Kontur */
 .kk-name, .kw-rund b, .kw-brett b, .kw-koop b, .kk-tipp, .mode-card > b, .md-stufe > b, .md-frage { color: #fff; -webkit-text-stroke: .26em #1E0C03; paint-order: stroke fill; text-shadow: 0 .11em 0 #1E0C03; }
 

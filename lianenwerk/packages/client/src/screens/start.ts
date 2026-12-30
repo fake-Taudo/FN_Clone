@@ -1,5 +1,6 @@
 // Startbildschirm: Ranka und die drei Helden vorn, dahinter Affen aus allen vier Gruppen auf einem Blätterhügel, oben ein
-// Grauwerk-Luftschiff, an den Rändern Ballons. START führt ins Hauptmenü. Alle Maße in Einheiten (--e), je Format eine Aufstellung.
+// Grauwerk-Luftschiff, an den Rändern Ballons. Nach dem Sturzflug des Doppeldeckers springt alles aus der Mitte auf (`auftritt`),
+// START lässt es wieder zusammenschrumpfen und führt ins Hauptmenü. Alle Maße in Einheiten (--e), je Format eine Aufstellung.
 import { TEXTS, fill } from "@sim/texts";
 import { APP_VERSION } from "../appInfo";
 import { affenKopf, affenbild } from "../kunst/affen";
@@ -9,6 +10,7 @@ import { Logo } from "../render/logo";
 import { profile } from "../store/app";
 import { button, h } from "../ui/dom";
 import { levelStern } from "../ui/komponenten";
+import { sturzflug } from "./vorspann";
 
 const T = TEXTS.ui.start;
 /** Gesichtsmitte x, y, Größe und ob die Figur nach links schaut. */
@@ -59,13 +61,17 @@ export class StartScreen {
   private form: Aufstellung | null = null;
   private ro: ResizeObserver;
   private los = false;
-  private taste = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.start(); } };
+  private sturz = sturzflug();
+  /** Erst wenn das Bild steht, zählt die Eingabetaste als START; davor kürzt sie den Vorspann ab. */
+  private da = false;
+  private taste = (e: KeyboardEvent) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (this.da) this.start(); else if (this.sturz.el.isConnected) this.zeige(); };
 
-  constructor(parent: HTMLElement, private weiter: () => void) {
+  /** `weiter(kurz)`: `kurz`, wenn START schon vor dem Ende des Vorspanns gedrückt wurde. */
+  constructor(parent: HTMLElement, private weiter: (kurz: boolean) => void) {
     const p = profile.value;
     this.knopf = button("start-knopf", `<b>${T.knopf}</b>`, () => this.start(), T.knopf);
     this.knopf.dataset.sfx = "ui_bestaetigen";
-    this.el = h("div", { class: "start-screen" },
+    this.el = h("div", { class: "start-screen" }, this.sturz.el,
       h("div", { class: "sb-szene", attrs: { "aria-hidden": "true" } }, this.bild("himmel", himmel, "sb-himmel"), this.buehne, this.rand), this.worte,
       h("h1", { class: "sr-only", text: `${T.willkommen} Lianenwerk` }), this.knopf,
       h("div", { class: "sb-profil", attrs: { role: "img", "aria-label": fill(T.level, { name: p.name, n: p.level }) } }, this.bild("kopf:" + p.held, () => bild("-128 -128 256 256", affenKopf(p.held)), "sb-gesicht"), levelStern(p.level)),
@@ -74,8 +80,21 @@ export class StartScreen {
     this.groesse();
     this.ro = new ResizeObserver(() => this.groesse());
     this.ro.observe(this.el);
-    this.fertig = Promise.all([...this.el.querySelectorAll("img")].map((i) => i.decode().catch(() => undefined)));
+    this.fertig = Promise.all([this.sturz.bilder, ...[...this.el.querySelectorAll("img")].map((i) => i.decode().catch(() => undefined))]);
+    this.el.addEventListener("pointerdown", () => { if (!this.da) this.zeige(); });
+  }
+
+  get weg(): boolean { return this.los || !this.el.isConnected; }
+  /** Vorspann zu Ende: Sturzflug, dann das Titelbild. `sofort` (Bewegung reduzieren, angetippt) überspringt den Flug. */
+  async auftritt(sofort: boolean): Promise<void> {
     window.addEventListener("keydown", this.taste);
+    if (!sofort) await this.sturz.los();
+    if (!this.da) this.zeige();
+  }
+  private zeige(): void {
+    this.da = true;
+    this.el.classList.add("da");
+    setTimeout(() => this.sturz.el.remove(), 700);
   }
 
   private bild(name: string, svg: () => string, cls: string): HTMLImageElement {
@@ -95,6 +114,7 @@ export class StartScreen {
     this.el.style.setProperty("--links", ((b - form.breite * e) / 2).toFixed(1) + "px");
     this.el.style.setProperty("--oben", ((hoch - form.hoehe * e) * (form === HOCH ? 0.42 : 0.5)).toFixed(1) + "px");
     this.el.style.setProperty("--mitte", ((form.breite * e) / 2).toFixed(1));
+    this.el.style.setProperty("--tief", ((form.hoehe * e) / 2).toFixed(1));
     this.el.style.setProperty("--knopf-y", String(form.knopf));
     if (form !== this.form) { this.form = form; this.stelleAuf(form); }
     const lb = form.logo[2] * e;
@@ -133,8 +153,9 @@ export class StartScreen {
   private start(): void {
     if (this.los) return;
     this.los = true;
+    const kurz = !this.da;
     this.el.classList.add("los");
-    setTimeout(this.weiter, 180);
+    setTimeout(() => this.weiter(kurz), kurz ? 20 : 430);
   }
 
   dispose(): void { window.removeEventListener("keydown", this.taste); this.ro.disconnect(); this.el.remove(); }

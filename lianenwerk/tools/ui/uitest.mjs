@@ -224,7 +224,7 @@ async function desktop(browser, base) {
     await page.waitForSelector(".st-tabs");
     await shot(page, "desktop-03-einstellungen", "Einstellungen");
     await backToMenu(page);
-    await page.click('.main-menu button:has-text("Info")');
+    await page.click(".mm-hilfe"); await page.click(".hm-z-info");
     await page.waitForSelector(".info-screen");
     await shot(page, "desktop-04-info", "Info, Credits und Datenschutz");
     await backToMenu(page);

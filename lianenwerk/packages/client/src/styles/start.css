@@ -1,5 +1,17 @@
 /* Startbildschirm: eine Bühne in Einheiten (--e), Ballons am Rand in vmin. */
-.start-screen { position: absolute; inset: 0; overflow: hidden; background: #8ADFFB; color: #fff; transition: opacity .18s; } .start-screen.los { opacity: 0; pointer-events: none; }
+.start-screen { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#80DFFF, #8CE4FF 52%, #9BE9FF); color: #fff; } .start-screen.los { pointer-events: none; }
+/* Sturzflug: Hügel, Büsche, Ballons und der Flieger; die Bahn steht in screens/vorspann.ts */
+.vs-himmel { position: absolute; inset: 0; overflow: hidden; } .vs-himmel .vs-huegel { left: 50%; bottom: 0; width: max(100%, 105vh); height: max(11.5vw, 13vh); translate: -50% 0; object-fit: cover; object-position: 50% 100%; transform: translateY(105%); } .vs-himmel .vs-huegel.fern { height: max(13vw, 15vh); } .vs-himmel .vs-busch { height: max(8.8vw, 10vh); bottom: -2vh; }
+.vs-himmel .vs-ballon { position: absolute; top: 100%; transform: translate(0, 20vmin); } .vs-himmel .vs-ballon img { position: static; width: 100%; }
+.vs-himmel .vs-sturz { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate(-200vw, 0); } .vs-himmel .vs-ansicht { left: -400px; top: -280px; width: 800px; } .vs-himmel .vs-ansicht:nth-child(3) { left: -420px; top: -354px; width: 840px; } .vs-himmel .vs-ansicht:nth-child(4) { left: -408px; top: -335px; width: 816px; } .vs-himmel .vs-blatt { left: -230px; top: -170px; width: 460px; }
+/* Auftritt: aus einem Punkt in der Mitte mit kleinem Überschwung, Ballons und Dschungel von den Seiten */
+.sb-szene, .start-screen :is(.sb-wort, .sb-unter, .sb-profil, .start-knopf) { visibility: hidden; } .start-screen.da :is(.sb-szene, .sb-wort, .sb-unter, .sb-profil, .start-knopf) { visibility: visible; }
+.start-screen .sb-buehne { transform-origin: calc(var(--mitte, 0) * 1px) calc(var(--tief, 0) * 1px); }
+.da .sb-buehne { animation: sb-auf .52s cubic-bezier(.3,.6,.4,1) both; } @keyframes sb-auf { from { transform: scale(0); } 52% { transform: scale(1.18); } 80% { transform: scale(.98); } }
+.da .sb-himmel { animation: sb-da .34s .1s both; } .da .sb-rand { animation: sb-rein .5s .08s cubic-bezier(.2,.8,.3,1) both; } @keyframes sb-rein { from { transform: scale(1.7); } }
+.da .start-knopf { animation: sb-knopf .34s .62s var(--kurve-pop) both; } @keyframes sb-knopf { from { scale: 0; } } .da .sb-profil { animation: sb-da .3s .6s both; } @keyframes sb-da { from { opacity: 0; } }
+/* START gedrückt: alles schrumpft in die Mitte, die Ballons fliegen hinaus, dann wird es dunkel */
+.los .sb-buehne { animation: sb-zu .3s cubic-bezier(.6,-.2,.9,.5) both; } @keyframes sb-zu { to { transform: scale(0); } } .los .sb-rand { animation: sb-raus .3s ease-in both; } @keyframes sb-raus { to { transform: scale(1.9); opacity: 0; } } .los :is(.sb-himmel, .sb-profil, .sb-version) { animation: sb-weg .3s both; } @keyframes sb-weg { to { opacity: 0; } } .los .start-knopf { filter: saturate(.45) brightness(1.1); animation: sb-knopfzu .3s .04s ease-in both; } @keyframes sb-knopfzu { to { scale: 0; translate: 0 -30vh; } }
 .start-screen img, .sb-logo { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .start-screen .sb-himmel { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sb-szene { position: absolute; inset: 0; overflow: hidden; } .sb-buehne { position: absolute; left: var(--links); top: var(--oben); width: 0; height: 0; } .sb-rand { position: absolute; inset: 0; pointer-events: none; }
@@ -16,4 +28,4 @@
 .sb-profil { position: absolute; right: calc(var(--sar) + 20px); top: calc(var(--sat) + 18px); width: 76px; height: 76px; border: 4px solid var(--k-kontur); border-radius: 18px; background: linear-gradient(#FFE88C, #FFC233); box-shadow: inset 0 0 0 3px #fff, 0 5px 0 rgba(30,12,4,.35); }
 .start-screen .sb-gesicht { left: 3%; top: 1%; width: 94%; } .sb-profil .stern { position: absolute; right: -16px; bottom: -18px; width: 48px; height: 48px; } .sb-profil .stern b { font-size: 16px; top: 1px; }
 @media (max-height: 479px) { .sb-profil { width: 60px; height: 60px; } .sb-profil .stern { width: 42px; height: 42px; } .sb-profil .stern b { font-size: 14px; } }
-.ruhig :is(.sb-affe, .sb-schiff, .sb-ballon, .start-knopf::after) { animation: none; } .ruhig .start-knopf::after { animation: none; } @media (prefers-reduced-motion: reduce) { .sb-affe, .sb-schiff, .sb-ballon, .start-knopf::after { animation: none; } }
+.ruhig :is(.sb-affe, .sb-schiff, .sb-ballon, .start-knopf::after, .sb-buehne, .sb-himmel, .sb-rand, .sb-profil, .sb-version) { animation: none; } .ruhig .start-knopf { animation: none; } .ruhig .start-knopf::after { animation: none; } @media (prefers-reduced-motion: reduce) { .start-screen :is(.sb-affe, .sb-schiff, .sb-ballon, .start-knopf, .start-knopf::after, .sb-buehne, .sb-himmel, .sb-rand, .sb-profil, .sb-version) { animation: none; } }

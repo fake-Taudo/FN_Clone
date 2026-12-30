@@ -22,7 +22,7 @@ import { ablauf } from "./ablauf.mjs";
 import { neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
 import { freunde } from "./freunde.mjs";
 import { leistung } from "./leistung.mjs";
-import { affen, anzeige, neues } from "./neues.mjs";
+import { affen, anzeige, heim, neues } from "./neues.mjs";
 import { spielarten, spielende } from "./spielarten.mjs";
 import { wissen } from "./wissen.mjs";
 import { drehen, hilfen, tastatur, ziehen } from "./zugang.mjs";
@@ -112,7 +112,7 @@ async function tests(pruefe) {
 }
 
 const base = await startGame({ build: !!opt.build, port: 4199 });
-if (want("freunde") || want("zugang")) await startKoop(); // auch „Hilfen“ öffnet die Freunde-Seite
+if (["freunde", "zugang", "neues"].some(want)) await startKoop(); // auch „Hilfen“ und „Homescreen“ öffnen die Freunde-Seite
 const browser = await launch();
 try {
   if (want("git")) await sicher("git", "git", async (p) => gitVergleich(p));
@@ -122,7 +122,7 @@ try {
       if (want("farben")) await sicher("farben", "Farben", (p) => farben(browser, base, p));
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
-        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, affen, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
+        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, affen, heim, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
         ...(want("freunde") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844", "handy-hoch"].map((vp) => () => sicher("freunde", vp, (p) => freunde(browser, base, vp, log, p))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),

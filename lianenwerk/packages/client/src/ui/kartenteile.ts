@@ -1,7 +1,7 @@
 // Gemeinsame Teile von Kartenwahl und Modus-Seiten: Hintergrund, blaue Ecktasten, „Einstellungen“ und „Held wechseln“, Medaillen.
 import { spielart, xpFaktor, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
-import { Dorf } from "../kunst/dorfszene";
+import { Heim } from "../kunst/heim/szene";
 import { affenKopf } from "../kunst/affen";
 import { MODUSBILD, STUFENBILD, TASTENBILD, affengeld, kalenderbild, kettenpfeil, medaillenbild, medaillenplatz, schlossbild, spielstandbild, type ModusBild } from "../kunst/modusbilder";
 import { bild, bildAdresse } from "../kunst/stil";
@@ -40,7 +40,7 @@ export const medailleArt = (id: string): string => medailleVon(spielart(id)!);
 /** Verschwommenes, abgedunkeltes Dorf hinter den Karten. */
 export class DorfHinten {
   readonly el: HTMLElement;
-  private dorf = new Dorf(true, false);
+  private dorf = new Heim(true, false);
   private ro: ResizeObserver;
   constructor(ziel: HTMLElement) {
     this.el = h("div", { class: "af-hinten", attrs: { "aria-hidden": "true" } }, this.dorf.el);

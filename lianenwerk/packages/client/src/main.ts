@@ -34,14 +34,19 @@ import { ModeSelect, type ModusSeite } from "./screens/modeSelect";
 import { AffenScreen } from "./screens/affen";
 import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
-import { MainMenu } from "./screens/mainMenu";
+import { MainMenu, knoepfeVorab, tafelVorab } from "./screens/mainMenu";
+import { ladeschritte } from "./screens/vorspann";
+import { heimVorab } from "./kunst/heim/szene";
+import { ladebild } from "./kunst/muenze";
+import { h } from "./ui/dom";
+import { TEXTS } from "@sim/texts";
 import { InfoScreen } from "./screens/info";
 import { WissenScreen } from "./screens/wissen";
 import { KraefteScreen } from "./screens/kraefte";
 import { ProfileScreen } from "./screens/profileScreen";
 import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
-import { applyFontScale, profile, store } from "./store/app";
+import { applyFontScale, profile, settings, store } from "./store/app";
 import { artVon, deleteSave, saveKey, type SaveFile } from "./store/saves";
 import { spielart } from "@sim/spielarten";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
@@ -69,8 +74,8 @@ const DEBUG = query.get("debug") === "1";
 /** Tutorial (17.1): immer dieselbe Karte, derselbe Modus und dieselben Wellen. */
 const TUTORIAL_MAP = "M01";
 const TUTORIAL_SEED = 1709;
-/** So lange (ms ab Seitenaufruf) ist die Lademünze mindestens zu sehen. */
-const LADEZEIT_MIN = 1000;
+/** So lange (ms) dreht sich das goldene Ritzel nach START mindestens. */
+const RITZEL_MIN = 1500;
 
 function guardGestures(): void {
   // Kein Browser-Zoom, kein Kontextmenü, kein Doppeltipp-Zoom (13.3)
@@ -134,6 +139,17 @@ function show(next: () => { dispose(): void }): void {
   if (hub) hub.meldeOrt(); else freunde.wo(session ? "spiel" : "menue");
 }
 
+/** Nach START: Das goldene Ritzel dreht sich auf Schwarz, darunter entsteht der Homescreen; es geht, sobald alle Bilder da sind. */
+function ritzelZumMenue(): void {
+  const el = h("div", { class: "laden auf", attrs: { role: "status" }, html: ladebild(TEXTS.ui.start.laedt) });
+  document.body.append(el);
+  setTimeout(() => {
+    showMenu();
+    const s = screen, da = s instanceof MainMenu ? s.bereit : null;
+    void Promise.all([Promise.race([da, new Promise((r) => setTimeout(r, 5000))]), new Promise((r) => setTimeout(r, RITZEL_MIN))]).then(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); });
+  }, 260);
+}
+
 function showMenu(): void {
   if (hub) { const h = hub; hub = null; h.dispose(); }
   music.play(MENU_SONG);
@@ -142,7 +158,10 @@ function showMenu(): void {
     play: () => (profile.value.tutorialErledigt ? showMapSelect() : playTutorial()),
     affen: () => showAffen(),
     helden: () => showHelden(showMenu),
+    bosse: () => showMapSelect(true),
     coop: () => openCoop(),
+    freunde: () => showFreunde(freunde.liste.value.eingang.length ? "anfragen" : "freunde", undefined, showMenu),
+    schnell: () => openCoop({ seite: "schnell" }),
     resume: (f: SaveFile) => play(f.karte, f.modus, artVon(f), f),
     wissen: () => showWissen(),
     kraefte: () => showKraefte(showMenu),
@@ -152,15 +171,15 @@ function showMenu(): void {
   }));
 }
 
-/** Freunde; „Zurück“ führt zur Koop-Seite. Mit Code (Link ?freund=…) ist „Freund hinzufügen“ schon offen. */
-function showFreunde(tab: "freunde" | "anfragen" = "freunde", hinzu?: string): void {
+/** Freunde; „Zurück“ führt zur Koop-Seite oder dorthin, wo man herkam. Mit Code (Link ?freund=…) ist „Freund hinzufügen“ schon offen. */
+function showFreunde(tab: "freunde" | "anfragen" = "freunde", hinzu?: string, zurueck: () => void = () => openCoop()): void {
   if (hub) { const h = hub; hub = null; h.dispose(); }
   music.play(MENU_SONG);
-  show(() => new FreundeScreen(app, content, { zurueck: () => openCoop(), beitreten: (code) => openCoop({ code }), einladen: (laden) => openCoop({ laden }) }, tab, hinzu));
+  show(() => new FreundeScreen(app, content, { zurueck, beitreten: (code) => openCoop({ code }), einladen: (laden) => openCoop({ laden }) }, tab, hinzu));
 }
 
 /** „Zusammen spielen“ (12.1); mit Code direkt beitreten (Einladungslink ?raum=…), mit `laden` einen Raum für diese Person öffnen. */
-function openCoop(o: { code?: string; laden?: string } = {}): void {
+function openCoop(o: { code?: string; laden?: string; seite?: "schnell" } = {}): void {
   if (hub) hub.dispose();
   music.play(MENU_SONG);
   const h: CoopHub = new CoopHub({
@@ -178,7 +197,7 @@ function openCoop(o: { code?: string; laden?: string } = {}): void {
 /** Startbildschirm: steht bei jedem Öffnen vor dem Hauptmenü; START schaltet zugleich den Ton frei. */
 function showStart(): StartScreen {
   let s!: StartScreen;
-  show(() => (s = new StartScreen(app, showMenu)));
+  show(() => (s = new StartScreen(app, (kurz) => (kurz ? showMenu() : ritzelZumMenue()))));
   return s;
 }
 
@@ -201,16 +220,18 @@ function showInfo(): void {
   show(() => new InfoScreen(app, showMenu));
 }
 
-function showMapSelect(): void {
+/** Kartenwahl; mit `boss` führt jede Karte gleich zu ihren Boss-Kämpfen. */
+function showMapSelect(boss = false): void {
   music.play(MENU_SONG);
   show(() => new MapSelect(app, content, {
-    karte: (id) => showModeSelect(id), zurueck: showMenu, held: () => showHelden(showMapSelect), koop: () => openCoop(),
+    karte: (id) => showModeSelect(id, boss ? "boss" : null, boss), zurueck: showMenu, held: () => showHelden(() => showMapSelect(boss)), koop: () => openCoop(), boss,
   }, lastMap));
 }
 
-function showModeSelect(mapId: string, stufe: ModusSeite = null): void {
+/** `bossWeg`: über den Knopf „Bosse“ gekommen; dann führt „Zurück“ gleich wieder zur Boss-Karte. */
+function showModeSelect(mapId: string, stufe: ModusSeite = null, bossWeg = false): void {
   lastMap = mapId;
-  show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save, art) => play(mapId, mode, art.id, save), zurueck: showMapSelect, held: (st) => showHelden(() => showModeSelect(mapId, st)) }, stufe));
+  show(() => new ModeSelect(app, content, mapId, { spiel: (mode, save, art) => play(mapId, mode, art.id, save), bossWeg, zurueck: () => showMapSelect(bossWeg), held: (st) => showHelden(() => showModeSelect(mapId, st, bossWeg)) }, stufe));
 }
 
 /** Zufälliger Startwert einer Partie; im Entwicklermodus über `?startwert=7` festlegbar (wiederholbare Messungen). */
@@ -312,16 +333,22 @@ async function boot(): Promise<void> {
   const freund = !invite && query.get("freund") ? freundCode(query.get("freund")!) : "";
   if (freund) { query.delete("freund"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
   installFreundHinweis(content, { imSpiel: () => !!session, beitreten: (code) => openCoop({ code }), ansehen: () => showFreunde("anfragen") });
-  // Der Startbildschirm entsteht unter der Münze; sie bleibt mindestens eine Sekunde stehen und bis alle Bilder da sind
-  if (!invite && !direct && !freund) {
-    await Promise.race([showStart().fertig, new Promise((r) => setTimeout(r, 4000))]);
-    await new Promise((r) => setTimeout(r, Math.max(0, LADEZEIT_MIN - performance.now())));
+  // Vorspann: Der Doppeldecker zählt zehn echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter
+  if (!invite && !direct && !freund && bootEl) {
+    const s = showStart(), still = settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dorf = Array.from({ length: 6 }, (_, i) => () => heimVorab(i, 6)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
+    const eilig = await ladeschritte(bootEl, [() => s.fertig, ...dorf, ...knoepfe, () => tafelVorab(content)], () => s.weg || still);
+    if (!s.weg) {
+      if (!still && !eilig) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
+      bootEl.remove();
+      void s.auftritt(still || eilig);
+    }
   }
   if (invite) openCoop({ code: invite });
   else if (freund) showFreunde("freunde", freund);
   else if (direct) play(direct.map, direct.mode, direct.art);
   if (DEBUG) new DebugMenu(content, () => session, () => { if (!session) showMenu(); });
-  if (bootEl) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 400); }
+  if (bootEl?.isConnected) { bootEl.classList.add("out"); setTimeout(() => bootEl.remove(), 400); }
 }
 
 boot();

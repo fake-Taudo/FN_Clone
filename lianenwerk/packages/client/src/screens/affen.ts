@@ -4,7 +4,7 @@ import type { Content } from "@sim/content";
 import { PATHS, type TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
 import { audio } from "../audio";
-import { Dorf } from "../kunst/dorfszene";
+import { Heim } from "../kunst/heim/szene";
 import { profile } from "../store/app";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { GRUPPEN, gruppenBild, gruppenKlasse, gruppenKlasseVon, nachGruppen, type Gruppe } from "../ui/gruppen";
@@ -21,7 +21,7 @@ export class AffenScreen {
   private gruppe: Gruppe;
   private karten = h("div", { class: "af-karten", attrs: { role: "tabpanel" } });
   private reiter: HTMLElement;
-  private hinten: Dorf;
+  private hinten: Heim;
   private blase: Blase;
   private ro: ResizeObserver;
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.zurueck(); else if (e.key === "ArrowLeft") this.weiter(-1); else if (e.key === "ArrowRight") this.weiter(1); };
@@ -29,7 +29,7 @@ export class AffenScreen {
   constructor(parent: HTMLElement, private c: Content, private zurueck: () => void, private oeffne: (def: TowerDef) => void, gruppe?: Gruppe) {
     // Zuerst die Gruppe, in der gerade jemand etwas lernen kann
     this.gruppe = gruppe ?? zuletzt ?? GRUPPEN.find((g) => this.von(g).some((t) => this.reif(t))) ?? GRUPPEN[0];
-    this.hinten = new Dorf(true, false);
+    this.hinten = new Heim(true, false);
     this.reiter = h("nav", { class: "af-gruppen", attrs: { role: "tablist", "aria-label": T.gruppen } });
     this.el = h("div", { class: "affen-screen" },
       h("div", { class: "af-hinten", attrs: { "aria-hidden": "true" } }, this.hinten.el),

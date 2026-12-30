@@ -137,19 +137,37 @@ export async function affen(browser, base, vp, log, pruefe) {
   const text = (sel) => page.locator(sel).first().textContent().then((t) => t.replace(/\s+/g, " ").trim()).catch(() => "");
 
   // Laden und Startbild
-  await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#boot .lade-herz");
-  ok((await text("#boot")) === "Lädt…" && (await page.evaluate(() => getComputedStyle(document.getElementById("boot")).backgroundColor)) === "rgb(0, 0, 0)", "Laden: nur Münze und „Lädt…“ auf Schwarz");
-  await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot")); await warte(300);
-  ok((await page.evaluate(() => performance.now())) > 1000 && (await page.locator(".main-menu").count()) === 0, "danach wartet der Startbildschirm, das Hauptmenü noch nicht");
+  await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#boot .vs-flieger img");
+  ok(/^(Lädt…|Schritt 1 von 10 …)/.test(await text("#boot")), "Vorspann: Der Doppeldecker und „Lädt…“ stehen sofort im Himmel");
+  // Zehn Schritte werden der Reihe nach gezählt
+  const [gesehen, zuFrueh] = await page.evaluate(async () => {
+    const n = new Set(); let boot;
+    while ((boot = document.getElementById("boot"))) { const z = /Schritt (\d+) von 10/.exec(boot.textContent)?.[1]; if (z) n.add(+z); await new Promise((r) => setTimeout(r, 40)); }
+    return [[...n], getComputedStyle(document.querySelector(".start-knopf")).visibility !== "hidden"];
+  });
+  ok(gesehen.length >= 8 && Math.max(...gesehen) === 10, `Schritte gezählt: ${gesehen.join(" ")}`);
+  ok(!zuFrueh, "während des Sturzflugs ist START noch nicht zu sehen");
+  await page.waitForSelector(".start-screen.da"); const voll = await page.evaluate(() => performance.now());
+  // Fertig ist das Startbild erst, wenn Titel und START eingeblendet sind
+  await warte(300); await page.waitForFunction(() => !document.querySelector(".start-screen").getAnimations({ subtree: true }).some((a) => a.playState === "running" && Number.isFinite(a.effect.getComputedTiming().endTime)), null, { timeout: 10000 });
+  ok((await page.locator(".vs-himmel").count()) === 0 && (await page.locator(".main-menu").count()) === 0, "danach wartet der Startbildschirm, das Hauptmenü noch nicht");
   const leer = await page.evaluate(() => [...document.querySelectorAll(".start-screen img")].filter((i) => !i.complete || !i.naturalWidth).length);
   ok(leer === 0 && (await page.locator(".sb-affe").count()) === 13, "Ranka, drei Helden und neun Affen sind gezeichnet");
   const frei = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), k = r(".start-knopf"), u = r(".sb-unter"); return k.top >= u.bottom - 4 && k.bottom <= innerHeight && k.height >= 48; });
   ok(frei, "START liegt frei unter der Unterzeile und ganz im Bild");
   const url = page.url(); await page.evaluate(() => history.back()); await warte(300);
   ok(page.url() === url && await page.locator(".start-knopf").isVisible(), "„Zurück“ lässt den Startbildschirm stehen");
-  await druck(page, v, ".start-knopf"); await page.waitForSelector(".main-menu"); await warte(500);
+  // Der Ring dreht sich in Rucken weiter, das Gesicht steht still (schon vor dem Tipp mitschreiben, damit nichts verpasst wird)
+  await page.evaluate(() => {
+    const w = (s) => { const m = new DOMMatrix(getComputedStyle(document.querySelector(s)).transform); return Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI); }, alle = (window.__lagen = []);
+    const uhr = setInterval(() => { if (document.querySelector(".laden .lade-ritzel")) alle.push([(w(".lade-ritzel") + w(".lade-ritzel img") + 720) % 360, w(".lade-gesicht")]); else if (alle.length) clearInterval(uhr); }, 70);
+  });
+  await druck(page, v, ".start-knopf"); await page.waitForSelector(".main-menu"); await page.waitForFunction(() => !document.querySelector(".laden")); await warte(300);
+  const lagen = await page.evaluate(() => window.__lagen);
+  ok(new Set(lagen.map((l) => l[0])).size > 1 && lagen.every((l) => l[1] === 0), `das goldene Ritzel dreht sich (${lagen.map((l) => l[0] + "°").join(" ")}), das Gesicht nicht`);
   ok((await page.locator(".start-screen").count()) === 0, "START führt ins Hauptmenü");
-  await page.goto(base); await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot"));
+  await page.goto(base); await page.waitForSelector("#boot .vs-flieger"); await warte(900); await page.keyboard.press("Enter"); await page.waitForSelector(".start-screen.da", { timeout: 4000 }); await warte(900);
+  const kurz = await page.evaluate(() => performance.now()); ok(kurz < voll - 1000, `Eingabetaste oder Antippen kürzt den Vorspann ab (${Math.round(voll)} → ${Math.round(kurz)} ms)`);
   await page.keyboard.press("Enter"); await page.waitForSelector(".main-menu"); await warte(500);
   ok(true, "Startbild kommt bei jedem Öffnen, Enter genügt");
 
@@ -172,5 +190,28 @@ export async function affen(browser, base, vp, log, pruefe) {
   ok((await an()) === "Militär", "Zurück führt in dieselbe Gruppe");
   await page.keyboard.press("Escape"); await page.waitForSelector(".main-menu");
   ok(true, "Esc führt ins Hauptmenü");
+  await ctx.close();
+}
+
+/** Homescreen: alle Knöpfe, die Fenster „Laden“, „Spielhilfe“ und „Erfolge“, antippbare Orte und die Tiefe der Szene. */
+export async function heim(browser, base, vp, log, pruefe) {
+  const { ctx, page, v } = await neueSeite(browser, vp, "heim", log, testprofil({ schemaVersion: 4, level: 40, affengeld: 1234 }), 1);
+  const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms), da = (sel) => page.waitForSelector(sel, { timeout: 15000 }).then(() => true, () => false);
+  const zurueck = async () => { for (let i = 0; i < 4 && !(await page.locator(".main-menu").count()); i++) { await page.keyboard.press("Escape"); await warte(300); } await page.waitForSelector(".main-menu"); await warte(250); };
+  await page.goto(base); await page.waitForSelector(".main-menu"); await warte(900);
+  const kaputt = await page.evaluate(() => [...document.querySelectorAll(".main-menu img")].filter((i) => !i.closest("[hidden]") && i.src && (!i.complete || !i.naturalWidth)).length);
+  ok((await page.locator(".heim .hs-ebene").count()) >= 28 && kaputt === 0, "das Dorf steht in seinen Ebenen, alle Bilder sind da");
+  const wege = [[".mm-affen", ".affen-screen"], [".mm-helden", ".helden-screen"], [".mm-bosse", ".map-select .kw-boss"], [".mm-coop", ".coop-screen"], [".mm-kraefte", ".kl-kachel"], [".mm-wissen", ".ws-podest"], [".mm-freunde", ".freunde-screen"], [".mm-tag", ".coop-screen .sz-tag"], [".mm-schnell", ".schnell-screen"], [".mm-profil", ".pf-screen"], [".hm-bild", ".pf-screen"], [".mm-geld", ".hm-fenster"], [".mm-laden", ".hm-z-geschenk"], [".mm-erfolge", ".ws-erfolge li"], [".hm-brief", ".neu-liste"], [".hm-tag", ".coop-screen"]], falsch = [];
+  for (const [taste, ziel] of wege) {
+    await druck(page, v, taste); const t0 = Date.now(); if (!(await da(ziel))) falsch.push(`${taste} → ${ziel}`); else if (process.env.ZEITEN && Date.now() - t0 > 1500) console.log(vp, taste, Date.now() - t0, "ms");
+    if (await page.locator(".main-menu .modal").count()) { await page.keyboard.press("Escape"); await warte(200); } else await zurueck();
+  }
+  ok(!falsch.length, `alle ${wege.length} Knöpfe führen ans Ziel` + (falsch.length ? `: ${falsch.join(", ")}` : ""));
+  await druck(page, v, ".mm-hilfe"); await druck(page, v, ".hm-z-info"); ok(await da(".info-screen"), "Spielhilfe führt zu „Info“"); await zurueck();
+  await druck(page, v, ".mm-bosse"); await page.waitForSelector(".map-select"); await warte(500); await druck(page, v, ".ms-card:not(.locked) >> nth=0"); ok(await da(".md-bosse"), "„Bosse“ führt nach der Karte gleich zu den Boss-Kämpfen"); await zurueck();
+  // Tiefe: Vorn bewegt sich mehr als hinten
+  const lage = () => page.evaluate(() => { const x = (n) => new DOMMatrix(getComputedStyle(document.querySelectorAll(".heim .hs-ebene")[n]).transform).e; const l = document.querySelectorAll(".heim .hs-ebene").length; return [x(1), x(l - 1)]; });
+  if (!v.touch) { await page.mouse.move(10, 300); } else await page.evaluate(() => { const h = document.querySelector(".heim .hs-buehne"), f = (t, x) => h.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 5, pointerType: "touch", clientX: x, clientY: 300 })); f("pointerdown", 400); f("pointermove", 200); });
+  await warte(900); const [hinten, vorn] = await lage(); ok(Math.abs(vorn) > Math.abs(hinten) * 4 && Math.abs(vorn) > 8, `Ziehen schwenkt das Dorf: vorn ${vorn.toFixed(0)} px, hinten ${hinten.toFixed(1)} px`);
   await ctx.close();
 }

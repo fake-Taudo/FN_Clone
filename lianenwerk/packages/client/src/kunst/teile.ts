@@ -1,8 +1,6 @@
 // Bauteile der neuen Oberfläche: Holzring-Knöpfe, Level-Stern, Titelband. Alles als SVG, damit es in jeder Größe scharf bleibt.
 import { affenKopf } from "./affen";
 import { KONTUR, bild, dunkler, glanz, heller, kreis, teil } from "./stil";
-import { symbolInhalt } from "./symbole";
-import { wissensknopf } from "./wissensbild";
 
 const HOLZ = "#D9A25C";
 /** Leicht unrunder Holzring, wie geschnitzt. */
@@ -17,20 +15,8 @@ export function rundknopf(inhalt: string, farbe: string, o: { box?: string; frei
     + (o.frei === false ? inhalt : `<clipPath id="rk"><path d="M-40-60H240V104H175C176 143 143 175 101 175C58 176 25 143 25 104H-40Z"/></clipPath><g clip-path="url(#rk)">${inhalt}</g><path d="M174 104C174 145 143 175 101 175C58 176 26 144 26 104" fill="none" stroke="${KONTUR}" stroke-width="5"/>`));
 }
 const g = (t: string, s: string) => `<g transform="${t}">${s}</g>`;
-export const KNOPF = {
-  affen: () => rundknopf(g("translate(98 100) scale(.84)", affenKopf("T01")), "#2F97EA"),
-  helden: () => rundknopf(g("translate(100 100) scale(.76)", affenKopf("H01")), "#2F97EA"),
-  zusammen: () => rundknopf(g("translate(142 92) scale(.55)", affenKopf("T16")) + g("translate(66 104) scale(.64)", affenKopf("T05")), "#2F97EA"),
-  kraefte: () => rundknopf(g("translate(100 100) scale(1.42) translate(-50 -50)", symbolInhalt("k_sturm")), "#2F97EA"),
-  wissen: () => wissensknopf(),
-  spielen: () => rundknopf(g("translate(106 100) scale(1.02) translate(-50 -50)", symbolInhalt("spielen")), "#43B02A", { frei: false }),
-  einstellungen: () => rundknopf(g("translate(100 100) scale(1.5) translate(-50 -50)", symbolInhalt("zahnradgrau")), "#2F97EA"),
-  profil: () => rundknopf(g("translate(100 96) scale(1.3) translate(-50 -50)", symbolInhalt("pokal")), "#2F97EA"),
-  info: () => rundknopf(`<path d="M100 92V144" stroke="${KONTUR}" stroke-width="38"/><circle cx="100" cy="56" r="19" fill="${KONTUR}"/><path d="M100 92V144" stroke="#fff" stroke-width="23"/><circle cx="100" cy="56" r="12" fill="#fff"/>`, "#2F97EA", { frei: false }),
-};
 /** „Held wechseln“ mit dem Gesicht des gewählten Helden. */
 export const heldKnopf = (id: string): string => rundknopf(g("translate(100 100) scale(.8)", affenKopf(id)), "#2F97EA");
-export type KnopfName = keyof typeof KNOPF;
 
 /** Level-Stern: rundliche Zacken, blaue Mitte für die Zahl. 140 × 136. */
 export function stern(): string {

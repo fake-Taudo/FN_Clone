@@ -8,7 +8,7 @@ import type { MapDef } from "@sim/types";
 import { audio } from "../audio";
 import { TASTENBILD } from "../kunst/modusbilder";
 import { bildAdresse } from "../kunst/stil";
-import { KNOPF } from "../kunst/teile";
+import { HEIMKNOPF } from "../kunst/heim/knoepfe";
 import { mapPreview } from "../render/preview";
 import { profile, store } from "../store/app";
 import { listSaves } from "../store/saves";
@@ -31,7 +31,7 @@ export function previewWidth(): number {
 }
 
 /** Ohne `held` und `koop` ist es die reine Auswahl für die Koop-Lobby. */
-export interface KartenWege { karte: (id: string) => void; zurueck: () => void; held?: () => void; koop?: () => void }
+export interface KartenWege { karte: (id: string) => void; zurueck: () => void; held?: () => void; koop?: () => void; /** Auswahl für einen Boss-Kampf. */ boss?: boolean }
 interface Seite { stufe: MapDef["schwierigkeit"] | null; karten: MapDef[] }
 
 export class MapSelect {
@@ -63,7 +63,8 @@ export class MapSelect {
     const pfeil = (d: 1 | -1) => button("kw-pfeil " + (d < 0 ? "links" : "rechts"), img(bildAdresse("taste:blaettern", TASTENBILD.blaettern)), () => this.blaettern(d), d < 0 ? T.vorige : T.naechste);
     this.el.append(this.hinten.el, h("h1", { class: "sr-only", text: T.titel }),
       ecktaste("zurueck", "oben-links", weg.zurueck, koop ? T.zurueck : TEXTS.ui.lobby.zurLobby), ecktaste("suche", "oben-links zwei", () => this.sucheAuf(!this.el.classList.contains("sucht")), T.suche), this.suche,
-      koop ? h("div", { class: "kw-koop" }, ecktaste("koop", "", koop, T.koop), h("b", { text: T.koop, attrs: { "aria-hidden": "true" } })) : "",
+      weg.boss ? h("div", { class: "kw-koop kw-boss" }, h("span", { html: img(bildAdresse("heimknopf:bosse", HEIMKNOPF.bosse)) }), h("b", { text: TEXTS.ui.hauptmenue.bossKarte }))
+        : koop ? h("div", { class: "kw-koop" }, ecktaste("koop", "", koop, T.koop), h("b", { text: T.koop, attrs: { "aria-hidden": "true" } })) : "",
       h("main", { class: "kw-mitte" }, pfeil(-1), this.gitter, pfeil(1)), this.punkte,
       h("footer", { class: "kw-fuss" }, held ? linksUnten(() => this.el, held) : null, this.stufen),
       this.note);

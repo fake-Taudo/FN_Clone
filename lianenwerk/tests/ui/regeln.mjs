@@ -57,16 +57,18 @@ export async function messen(page) {
       if (el.matches(".stk, .stk-bild")) continue;
       // Affenwissen: Die runde Scheibe am Zurücksetzen-Knopf steht wie in der Vorlage über den Rand.
       if (el.matches(".ws-reset")) continue;
+      // Homescreen: Das Dorf ist breiter als das Fenster, damit beim Schwenken nie ein Rand zu sehen ist.
+      if (el.matches(".heim")) continue;
       // Zierrat (Abzeichen, Schein, Ranken) darf absichtlich über den Rand stehen; Text und Bilder im Fluss nicht.
       if (cs.overflowX === "visible") {
-        const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !absolut(k, el) && k.getClientRects().length);
+        const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !k.closest(".mm-frucht") && !absolut(k, el) && k.getClientRects().length) /* Die runden Bilder des Homescreens stehen wie in der Vorlage über die Tippfläche. */;
         if (!innen.some((k) => k.getBoundingClientRect().right > r.right - el.clientLeft + 1)) continue;
       }
       aus.ueberlauf.push(`${kurz(el)} ${el.scrollWidth} > ${el.clientWidth}`);
     }
     for (const el of document.querySelectorAll("button, .pill, .toast, h1, h2")) {
       const r = el.getBoundingClientRect();
-      if (el.closest(".dbg, .sr-only, .es-strahlen, [data-scroll], .bb-list, .ms-grid, .mode-grid, .wb-list, .wb-detail, .st-tabs, .rs-body, .pf-body, .wb-tabs, .ms-filter, .bb-tabs, .bb-chips, .wb-karussell") || !sichtbar(el, r)) continue;
+      if (el.closest(".dbg, .sr-only, .es-strahlen, .mm-ort, [data-scroll], .bb-list, .ms-grid, .mode-grid, .wb-list, .wb-detail, .st-tabs, .rs-body, .pf-body, .wb-tabs, .ms-filter, .bb-tabs, .bb-chips, .wb-karussell") || !sichtbar(el, r)) continue;
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen
@@ -81,7 +83,7 @@ export async function messen(page) {
       // Kein Knopf darf unter etwas anderem derselben Ebene liegen (Fenster und kurze Meldungen verdecken mit Absicht).
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       // Und keiner darf leer sein: Zeichen, Bild oder Wort muss zu sehen sein (Schalter und Pfeile zeichnet das CSS).
-      if (el.tagName === "BUTTON" && !el.matches(".st-switch, .mm-ort, .bm-pfeil, .pw-pfeil") && ![el, ...el.querySelectorAll("*")].some((k) => { const b = k.getBoundingClientRect(); return b.width > 6 && b.height > 6 && getComputedStyle(k).visibility !== "hidden" && +getComputedStyle(k).opacity > 0 && (/^(svg|img|canvas)$/i.test(k.tagName) || getComputedStyle(k).backgroundImage.includes("url(") || [...k.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); })) aus.tippflaeche.push(`${kurz(el)} ist leer`);
+      if (el.tagName === "BUTTON" && !el.matches(".st-switch, .mm-ort, .mmr-face, .bm-pfeil, .pw-pfeil") && ![el, ...el.querySelectorAll("*")].some((k) => { const b = k.getBoundingClientRect(); return b.width > 6 && b.height > 6 && getComputedStyle(k).visibility !== "hidden" && +getComputedStyle(k).opacity > 0 && (/^(svg|img|canvas)$/i.test(k.tagName) || getComputedStyle(k).backgroundImage.includes("url(") || [...k.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); })) aus.tippflaeche.push(`${kurz(el)} ist leer`);
       if (x < 0 || y < 0 || x > W || y > H || el.disabled || getComputedStyle(el).pointerEvents === "none" || weggerollt(el, x, y)) continue;
       const da = document.elementFromPoint(x, y), feld = el.closest("label") ?? el;
       if (da && !feld.contains(da) && !da.contains(el) && !da.closest(".toast, .meldungen, .dbg") && ebene(da) === ebene(el)) aus.tippflaeche.push(`${kurz(el)} ist verdeckt von ${kurz(da)}`);
