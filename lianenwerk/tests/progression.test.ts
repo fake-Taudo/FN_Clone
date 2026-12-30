@@ -35,9 +35,13 @@ describe("XP und Level (11.2)", () => {
     expect(ids).toEqual(["T03", "T19"]);
   });
 
-  it("geht nach Level 50 in Meisterstufen über", () => {
-    const r = addXp(pr, table, { level: 50, xp: 0, meister: 0 }, xpPerMaster(pr) * 2 + 5);
-    expect(r.nachher).toEqual({ level: 50, xp: 5, meister: 2 });
+  it("steigt ab Level 50 nur noch langsam und geht nach Level 170 in Meisterstufen über", () => {
+    expect(pr.maxLevel).toBe(170);
+    expect(xpForLevel(pr, 51) - xpForLevel(pr, 50)).toBe(25);
+    expect(xpForLevel(pr, 169)).toBe(xpForLevel(pr, 50) + 25 * 119);
+    expect(xpForLevel(pr, 169)).toBeLessThan(xpForLevel(pr, 50) * 1.25);
+    const r = addXp(pr, table, { level: 170, xp: 0, meister: 0 }, xpPerMaster(pr) * 2 + 5);
+    expect(r.nachher).toEqual({ level: 170, xp: 5, meister: 2 });
     expect(masterTitle(pr, 1)).toBe("Lianenmeister");
     expect(masterTitle(pr, pr.meisterTitel.length + 2)).toBe(`${pr.meisterTitel.at(-1)} 3`);
     expect(r.schritte.every((s) => s.unlocks.length === 0)).toBe(true);

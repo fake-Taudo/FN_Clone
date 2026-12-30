@@ -268,7 +268,7 @@
 .pf-next { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 8px 16px; border-radius: 20px; background: var(--c-karte); border: var(--linie); box-shadow: var(--schatten); }
 .pf-next img, .pf-next .frei-glyph { width: 64px; height: 64px; object-fit: contain; flex: none; } .pf-next .frei-glyph { background: var(--c-karte); }
 .pf-next small { font-size: var(--t-s); font-weight: 700; color: #FFE08A; } .pf-next p { margin: 0; font-size: var(--t-l); }
-.pf-body .wb-sub { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: var(--t-l); } .pf-body .wb-sub .ic { width: 28px; height: 28px; }
+.pf-body .pf-kopf { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: var(--t-l); } .pf-body .pf-kopf .ic { width: 28px; height: 28px; }
 .pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pf-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 74px; padding: 8px 14px; border-radius: 18px; background: var(--c-karte); border: var(--linie-s); }
 .pf-stat > span { grid-row: span 2; } .pf-stat .ic { width: 40px; height: 40px; display: block; }

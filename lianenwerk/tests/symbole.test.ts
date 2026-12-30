@@ -1,6 +1,7 @@
 // Symbole und Affen (kunst/): jede Zeichnung ist gültiges SVG, und jeder Turm mit all seinen Upgrades hat eigene Bilder.
 import { describe, expect, it } from "vitest";
-import { SYMBOLE, hatSymbol, scheibe, symbol } from "../packages/client/src/kunst/symbole";
+import { SYMBOLE, hatSymbol, symbol } from "../packages/client/src/kunst/symbole";
+import { bildkarte, scheibe } from "../packages/client/src/kunst/baumbild";
 import { affenbild, ausbauVon, hatAffenbild } from "../packages/client/src/kunst/affen";
 import { hatFigur } from "../packages/client/src/kunst/figuren";
 import { content } from "./helpers";
@@ -23,7 +24,7 @@ describe("Symbole und Affen", () => {
   it("jedes Symbol ist gültiges SVG", () => {
     expect(SYMBOLE.length).toBeGreaterThan(180);
     for (const n of SYMBOLE) pruefe(n, symbol(n));
-    for (const a of ["frei", "offen", "teuer", "zu", "meister"] as const) pruefe("Scheibe " + a, scheibe("kiesel", a, true));
+    for (const a of ["frei", "offen", "teuer", "zu"] as const) for (const fuenf of [false, true]) { pruefe(`Scheibe ${a} ${fuenf}`, scheibe("kiesel", a, true, fuenf)); pruefe(`Karte ${a} ${fuenf}`, bildkarte("kiesel", a, fuenf)); }
   });
 
   it("jedes Upgrade- und Fähigkeits-Symbol gibt es", () => {

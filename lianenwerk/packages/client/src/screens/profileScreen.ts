@@ -1,9 +1,10 @@
 // Profil (11.5; Aufbau Teil 4, 7.10): Kopf mit Avatar, Level-Blüte und XP-Balken, nächste Freischaltung, Kennzahlen als große
-// Kacheln, Siegel als Raster aus Kartenbild und drei Medaillen, Stand des Werkbuchs.
+// Kacheln, Siegel als Raster aus Kartenbild und drei Medaillen, Stand des Affenwissens.
 import type { Content } from "@sim/content";
 import type { MapDef } from "@sim/types";
 import { masterTitle, nextUnlock, type Unlock } from "@sim/progression";
-import { BUCH, NAME_MAX, topOf, type BuchTeil } from "../store/profile";
+import { ALLE_WISSEN } from "@sim/wissen";
+import { NAME_MAX, topOf } from "../store/profile";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "../ui/dom";
 import { icon } from "../ui/icons";
@@ -107,13 +108,13 @@ export class ProfileScreen {
       ["karte", Z.karte, fav ? this.c.map.get(fav)?.name || fav : Z.keineKarte],
       ["stern", Z.erstes, p.erstesSpiel ? new Date(p.erstesSpiel).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : Z.keinSpiel],
     ];
-    b.append(h("h4", { class: "wb-sub", text: T.statistik }));
+    b.append(h("h4", { class: "pf-kopf", text: T.statistik }));
     b.append(h("div", { class: "pf-stats" }, ...cells.map(([ic, l, v, dazu]) => h("div", { class: "pf-stat" + (/^[\d.–]+$/.test(v) ? "" : " wort") }, h("span", { html: icon(ic) }), h("b", { text: v }), h("small", { text: l + (dazu ? ` (${dazu})` : "") })))));
 
     // Medaillen: Kartenbild und je Schwierigkeit die Hauptmedaille mit der Zahl der gewonnenen Spielarten
     const zaehle = (x: Record<string, string[]>) => Object.values(x).reduce((n, l) => n + l.length, 0), koop = zaehle(p.koopSiegel);
     const warten: { m: MapDef; img: HTMLImageElement }[] = [];
-    b.append(h("h4", { class: "wb-sub", html: icon("siegel") }, h("span", { text: fill(T.siegel, { n: zaehle(p.siegel), max: this.c.maps.length * MEDAILLEN.length }) })));
+    b.append(h("h4", { class: "pf-kopf", html: icon("siegel") }, h("span", { text: fill(T.siegel, { n: zaehle(p.siegel), max: this.c.maps.length * MEDAILLEN.length }) })));
     b.append(h("div", { class: "pf-seals" }, ...this.c.maps.map((m) => {
       const offen = profile.karteOffen(m.id), won = p.siegel[m.id] || [];
       const label = `${m.name}: ${offen ? (won.length ? "gewonnen: " + won.map((id) => artName(this.c, spielart(id)!.stufe, id)).join(", ") : "noch kein Sieg") : T.karteZu}`;
@@ -129,9 +130,8 @@ export class ProfileScreen {
     })));
     if (koop) b.append(h("p", { class: "pf-koop", text: fill(T.koopSiegel, { n: koop }) }));
 
-    // Werkbuch
-    const wb = p.werkbuch, max = (t: BuchTeil) => [...BUCH.values()].filter((x) => x === t).length;
-    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(T.werkbuch, { ballons: wb.ballons.length, ballonsMax: max("ballons"), luftschiffe: wb.luftschiffe.length, luftschiffeMax: max("luftschiffe"), bosse: wb.bosse.length, bosseMax: max("bosse") })}</span>` }));
+    // Affenwissen
+    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(T.wissen, { n: p.wissen.frei.length, max: ALLE_WISSEN.length })}</span>` }));
     b.scrollTop = alt;
     this.bilder(warten);
   }

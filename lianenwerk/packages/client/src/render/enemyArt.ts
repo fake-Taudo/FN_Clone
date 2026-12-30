@@ -25,7 +25,7 @@ export const modBits = (mods: readonly ModId[] = []): number => (mods.includes("
 /** Körpermitte über dem Bodenpunkt (Welt-Pixel): Info-Blase, Treffer, Fetzen. */
 export function enemyLift(L: EnemyLook): number { return L.kind === "ballon" ? bodyLift(L) : luftschiffLift(L); }
 
-/** Zeichnet einen Gegner eingepasst in ein Quadrat der Kantenlänge px (Symbole in HUD, Werkbuch, Statistik). */
+/** Zeichnet einen Gegner eingepasst in ein Quadrat der Kantenlänge px (Symbole in HUD und Statistik). */
 export function drawEnemyIcon(c: Ctx, L: EnemyLook, px: number, opts: DrawOpts = {}, lage = { s: 1, x: 0, y: 0 }): void {
   if (L.kind === "ballon") {
     const b = balloonIconBox(L), k = (px * 0.94) / Math.max(b.w * (opts.mods && opts.mods & MOD.regen ? 0.95 : 0.8), b.h);

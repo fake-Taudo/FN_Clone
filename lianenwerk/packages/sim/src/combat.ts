@@ -182,6 +182,7 @@ export function deal(g: Game, e: Enemy, amt: number, art: DamageType, src: HitSr
   const kerne = g.payPlatzen(who, e.ohneGeld ? 0 : beute(g, e, src), tower);
   g.stats.huellen++;
   g.stats.getoetet[def.id] = (g.stats.getoetet[def.id] || 0) + 1;
+  if (e.fort || def.kind !== "ballon") g.stats.zaehe = (g.stats.zaehe ?? 0) + 1;
   if (tower) tower.counters.huellen++;
   const kids = e.zombie ? [] : kinderVon(def, e.runde);
   g.events.push({ k: "pop", id: e.id, unit: def.id, next: kids.length ? kids[0].id : null, x: e.x, y: e.y, kerne, owner: who });

@@ -32,7 +32,7 @@ export interface DrawOpts {
   cb?: boolean;
   /** Boss-Stufe 1–5 (mehr Anbauten je Stufe). */
   stufe?: number;
-  /** Symbol (HUD, Werkbuch): der Körper füllt das Bild. */
+  /** Symbol (HUD): der Körper füllt das Bild. */
   icon?: boolean;
 }
 

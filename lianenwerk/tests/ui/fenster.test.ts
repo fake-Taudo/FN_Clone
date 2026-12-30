@@ -1,18 +1,16 @@
-// Werkbuch, Einstellungen, Pause und Koop (Teil 4, 7.7, 7.8, 7.11): Texte, Daten des Upgrade-Baums, Löschdialog.
+// Upgrade-Baum, Einstellungen, Pause und Koop (Teil 4, 7.7, 7.8, 7.11): Texte, Daten des Baums, Löschdialog.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@sim/data";
 import { TEXTS } from "@sim/texts";
 import { statDiff, type Levels } from "@sim/towerStats";
 import { PATHS } from "@sim/types";
-import { turmWerte } from "../../packages/client/src/screens/turmseite";
 import { hasIcon, icon } from "../../packages/client/src/ui/icons";
 
 const c = loadContent();
-const mittel = c.mode.get("mittel")!;
 const lies = (f: string) => readFileSync(new URL("../../packages/client/src/" + f, import.meta.url), "utf8");
 
-describe("Turmseite im Werkbuch", () => {
+describe("Upgrade-Baum", () => {
   it("jeder Turm hat drei Pfade mit fünf Upgrades, jedes mit Name und eigenem Symbol", () => {
     for (const t of c.towers) for (const p of PATHS) {
       expect(t.pfade[p], `${t.id} ${p}`).toHaveLength(5);
@@ -25,21 +23,6 @@ describe("Turmseite im Werkbuch", () => {
       }
     }
   });
-  it("Grundwerte nennen Preis, Reichweite oder Aura, Platz und bei Angreifern Camo-Ballons", () => {
-    const W = TEXTS.ui.werkbuch;
-    for (const t of c.towers) {
-      const namen = turmWerte(c, t, mittel, { A: 0, B: 0, C: 0 }).map((r) => r[1]);
-      expect(namen[0]).toBe(W.preisMittel);
-      expect(namen).toContain(W.platz);
-      if (t.angriff.trifft.length > 0 && t.angriff.typ !== "aura" && t.angriff.typ !== "keiner") expect(namen, t.id).toContain(W.getarnte);
-      expect(new Set(namen).size, `${t.id}: doppelte Zeile ${namen}`).toBe(namen.length);
-    }
-  });
-  it("die Vorschau rechnet mit der gewählten Stufe", () => {
-    const t = c.tower.get("T01")!;
-    const vor = turmWerte(c, t, mittel, { A: 0, B: 0, C: 0 }), nach = turmWerte(c, t, mittel, { A: 5, B: 0, C: 0 });
-    expect(JSON.stringify(nach)).not.toBe(JSON.stringify(vor));
-  });
   it("die Blase hat für die meisten Upgrades eine Werteliste, sonst den Text", () => {
     let mit = 0, alle = 0;
     for (const t of c.towers) for (const p of PATHS) for (let n = 1; n <= 5; n++) {
@@ -48,9 +31,6 @@ describe("Turmseite im Werkbuch", () => {
       if (statDiff(t, vor, nach).length) mit++; else expect(t.pfade[p][n - 1].text.length).toBeGreaterThan(5);
     }
     expect(mit / alle).toBeGreaterThan(0.6);
-  });
-  it("bietet kein Freischalten per XP an", () => {
-    expect(lies("screens/turmseite.ts")).not.toMatch(/freischalten.*XP|XP.*freischalten/i);
   });
 });
 

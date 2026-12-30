@@ -1,0 +1,45 @@
+/* Kräfte in der Partie: gelber Blitzknopf neben „Start“, Kräfte statt Affen in der Leiste, Karte mit „Einsetzen“, Plaketten laufender Kräfte. */
+.kr-knopf { position: relative; flex: none; width: 74px; min-height: 74px; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 16px; }
+.kr-knopf img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
+.kr-knopf:active { transform: translateY(2px) scale(.96); box-shadow: none; } .kr-knopf:focus-visible { outline: 4px solid #fff; outline-offset: 1px; }
+.kr-knopf.an { filter: brightness(1.08) drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px #FFF3A0); }
+.kr-n { position: absolute; right: -4px; top: -7px; min-width: 28px; padding: 3px 5px 4px; border-radius: 999px; border: 3px solid #fff; background: #E5312B; color: #fff; font: 400 17px/1 var(--schrift-titel); text-align: center; pointer-events: none; } .kr-n[hidden] { display: none; }
+/* Seitenleiste: Blitz und Start nebeneinander, Auto als kleine Pille unten am Spielfeld */
+.game:not(.dock) .start-gruppe.mit-kraft .kr-knopf { width: 100%; min-height: clamp(56px, calc(var(--leiste) * .4), 88px); height: clamp(56px, calc(var(--leiste) * .4), 88px); }
+.game:not(.dock) .start-gruppe.mit-kraft .auto-btn { position: absolute; right: calc(100% + 22px); bottom: 3px; width: auto !important; min-height: 48px !important; padding: 3px 12px 3px 9px !important; flex-direction: row; gap: 7px; border-radius: 999px; }
+.panel-rechts .start-gruppe.mit-kraft .auto-btn, .zielt .start-gruppe.mit-kraft .auto-btn, .setzt .start-gruppe.mit-kraft .auto-btn { visibility: hidden; }
+.game:not(.dock) .abil-bar { padding-inline: 130px; }
+.panel-links .abil-bar { padding-right: 130px; }
+/* Liste */
+.kr-liste[hidden], .bb-list[hidden] { display: none !important; }
+.buildbar.kraefte .bb-tabs { visibility: hidden; }
+.kr-item { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; touch-action: inherit; }
+.kr-item:active { transform: scale(.95); box-shadow: none; } .kr-item:focus-visible { outline: 3px solid #fff; border-radius: 14px; }
+.kr-item .kr-sechs { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; min-height: 0; pointer-events: none; } .kr-item > .ic { position: relative; z-index: 1; grid-area: 1 / 1; width: 62%; height: 62%; object-fit: contain; pointer-events: none; }
+.kr-item .kl-zahl { right: 0; top: 0; min-width: 28px; height: 28px; padding: 0 4px; border-width: 3px; font: 400 16px/1 var(--schrift-titel); }
+.kr-item.zu .kr-sechs, .kr-item.zu > .ic { filter: grayscale(.85) brightness(.82); } .kr-item.an .kr-sechs { filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
+.kr-leer { grid-column: 1 / -1; margin: 4px 2px; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; overflow-wrap: break-word; hyphens: auto; }
+/* Karte mit Wirkung und „Einsetzen“ */
+.kr-karte { position: absolute; z-index: calc(var(--z-panel) + 1); right: calc(var(--leiste) + 14px); top: clamp(calc(var(--sat) + 96px), var(--y, 50%), calc(100% - var(--sab) - 96px)); transform: translateY(-50%); width: min(330px, calc(100vw - var(--leiste) - 40px)); display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 6px 11px; padding: 12px 14px 14px; color: #fff; border: 4px solid var(--k-kontur); border-radius: 18px; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 40%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 8px 22px rgba(0,0,0,.4); animation: gleitR .18s var(--kurve-gleiten); }
+.kr-karte[hidden] { display: none; }
+.kr-karte .kr-gross .ic { width: 66px; height: 66px; display: block; } .kr-karte > div { display: grid; gap: 4px; } .kr-karte b { font: 400 21px/1.05 var(--schrift-titel); -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }
+.kr-karte p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; text-shadow: 0 1px 2px rgba(6,24,56,.6); }
+.kr-tat { grid-column: 1 / -1; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 4px solid var(--k-kontur); border-radius: 14px; background: linear-gradient(var(--k-gruen-hell), var(--k-gruen) 48%, var(--k-gruen-tief)); box-shadow: inset 0 0 0 3px #fff, 0 4px 0 rgba(10,30,60,.55); }
+.kr-tat span { font: 400 20px/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; text-transform: uppercase; } .kr-tat.grau { background: linear-gradient(#A9B4BE, #7B8791 50%, #5E6972); } .kr-tat .ic { width: 24px; height: 24px; }
+.dock .kr-karte { right: calc(var(--sar) + 14px); left: calc(var(--sal) + 14px); width: auto; max-width: 460px; margin-inline: auto; top: auto; bottom: calc(var(--leiste) + 14px); transform: none; }
+/* Zielwahl: Hinweis mit „Abbrechen“ */
+.aim-hint { display: flex; align-items: center; gap: 10px; } .aim-weg { pointer-events: auto; min-height: 48px; padding: 4px 14px; font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(#FF7A68, #E5312B 55%, #B81F1F); flex: none; }
+/* Laufende Kräfte unter Leben und Bananen */
+.kr-wirkt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; } .kr-wirkt[hidden] { display: none; }
+.kr-plakette { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 2px 11px 2px 5px; border-radius: 999px; border: 3px solid var(--k-kontur); background: linear-gradient(#FFC93C, #F59E1B); box-shadow: inset 0 2px 0 rgba(255,255,255,.55); }
+.kr-plakette .ic { width: 28px; height: 28px; margin: -4px 0; } .kr-plakette b { font: 400 17px/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
+.kr-plakette:not(:has(b)) { padding-right: 5px; } .kr-plakette.schild { background: linear-gradient(#6FC4FF, #2479DC); } .kr-plakette.leer { filter: grayscale(.8); opacity: .75; } .kr-plakette.hopp { animation: gewaehlt .3s var(--kurve-pop); }
+/* Fähigkeit aus dem Affenwissen: goldener Rand */
+.abil.wissen { background: linear-gradient(#FFE58A, #F5A623); }
+@media (max-height: 520px) {
+  .kr-karte { width: 300px; padding: 9px 11px 11px; grid-template-columns: 54px minmax(0, 1fr); } .kr-karte .kr-gross .ic { width: 54px; height: 54px; } .kr-karte p { font-size: 15px; line-height: 1.2; }
+  .kr-n { min-width: 24px; font-size: 15px; border-width: 2px; } .kr-plakette { min-height: 30px; } .kr-plakette .ic { width: 24px; height: 24px; } .kr-plakette b { font-size: 15px; }
+  .game:not(.dock) .start-gruppe.mit-kraft .auto-btn { right: calc(100% + 16px); }
+  .kr-item .kl-zahl { min-width: 24px; height: 24px; font-size: 14px; }
+}
+.ruhig .kr-karte { animation: none; }

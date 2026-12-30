@@ -1,5 +1,5 @@
 // Pausenfenster: Holzbrett mit Schriftband, oben die Runde, darunter vier Schalter und drei Regler neben dem laufenden Stück.
-// Unten drei große Tasten; links ein schmales Brett mit Einstellungen, Werkbuch, Kartenwahl und Aufgeben.
+// Unten drei große Tasten; links ein schmales Brett mit Einstellungen, Kartenwahl und Aufgeben.
 import { TEXTS } from "@sim/texts";
 import { audio, music } from "../audio";
 import { settings } from "../store/app";

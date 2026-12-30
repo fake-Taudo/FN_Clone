@@ -9,8 +9,7 @@ import type { ModId } from "@sim/balance";
 import { balloonChipUrl, enemyIconUrl } from "./sprites";
 import { Counter, button, fmtInt, h, neuStarten } from "./dom";
 import { icon } from "./icons";
-import { joinDe } from "./lexicon";
-import { DMG_NAME, MOD_NAME } from "./names";
+import { DMG_NAME, MOD_NAME, joinDe } from "./names";
 
 const T = TEXTS.ui.partie;
 
@@ -139,7 +138,24 @@ export class HudView {
     this.autoBtn = button("auto-btn", `<i class="auto-sw" aria-hidden="true"></i><span>${T.auto}</span>`, () => act.auto(), tooltip("autoStart"));
     this.autoBtn.setAttribute("role", "switch");
     this.startGruppe = h("div", { class: "start-gruppe" }, this.goBtn, this.autoBtn);
+    this.links.append(this.wirkungen);
   }
+
+  /** Gelber Blitzknopf neben „Start“; ohne Kräfte (Schimpansen, Tutorial) füllt „Start“ die Zeile. */
+  setKraefte(knopf: HTMLElement | null): void { this.startGruppe.classList.toggle("mit-kraft", !!knopf); if (knopf) this.startGruppe.prepend(knopf); }
+
+  private wirkungen = h("div", { class: "kr-wirkt", attrs: { hidden: "" } });
+  private wirkKey = "";
+  /** Laufende Kräfte, Reiche Ernte und Manaschild als kleine Plaketten unter Leben und Bananen. */
+  setWirkungen(w: { icon: string; text: string; n: number }[], ernte: boolean, schild: [number, number] | null): void {
+    const key = w.map((x) => x.icon + x.n).join() + ernte + (schild ?? "");
+    if (key === this.wirkKey) return;
+    this.wirkKey = key;
+    const K = TEXTS.ui.kraefte, eine = (ic: string, text: string, wert: string, cls = "") => h("span", { class: "kr-plakette " + cls, title: text, attrs: { role: "img", "aria-label": text }, html: icon(ic) + (wert ? `<b>${wert}</b>` : "") });
+    this.wirkungen.replaceChildren(...(schild ? [eine("schildzeichen", fill(K.schild, { n: schild[0], max: schild[1] }), String(schild[0]), "schild" + (schild[0] ? "" : " leer"))] : []), ...(ernte ? [eine("k_ernte", K.ernteLaeuft, "")] : []), ...w.map((x) => eine(x.icon, x.text, x.n + " s")));
+    this.wirkungen.hidden = !this.wirkungen.children.length;
+  }
+  schildTreffer(): void { const e = this.wirkungen.querySelector<HTMLElement>(".schild"); if (e) neuStarten(e, "hopp"); }
 
   private updateBoss(b: BossHud | null, runde: number): void {
     if (!b) { if (!this.bossEl.hidden) { this.bossEl.hidden = true; this.bossKey = ""; } return; }

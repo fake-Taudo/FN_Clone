@@ -22,7 +22,7 @@ let saveKey = "";
 
 function stateKey(): string {
   const g = host!.game;
-  return `${g.round}|${g.towerVersion}|${g.removed.size}|${g.clearing.length}|${g.players.map((p) => p.kerne).join(",")}|${g.autoStart}|${g.lives}`;
+  return `${g.round}|${g.towerVersion}|${g.removed.size}|${g.clearing.length}|${g.players.map((p) => `${p.kerne}/${Object.values(p.kraefte ?? {}).join("/")}`).join(",")}|${g.objekte.length}|${g.autoStart}|${g.lives}`;
 }
 
 function checkSave(): void {

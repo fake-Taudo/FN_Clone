@@ -1,16 +1,18 @@
-// Affen und Upgrades: Holzschild mit Name und Turm-XP, links die Bildkarte des gewählten Upgrades mit „Freischalten“,
-// rechts der Baum aus drei Pfaden zu fünf Stufen. Antippen wählt, der Knopf schaltet frei. Öffnet sich aus dem Affenmenü.
+// Affen und Upgrades: Holzschild mit Name, Turm-XP und Beschreibung, links die große Karte des gewählten Upgrades mit „Freischalten“,
+// rechts drei Pfade zu fünf runden Scheiben. Blau gehört dir, Rot ist als Nächstes dran, dahinter schlafen graue Affengesichter;
+// Stufe 5 ist eine goldene Sonne. Der Blitz zeigt Upgrades mit einer Fähigkeit. Antippen wählt, der Knopf schaltet frei.
 import type { Content } from "@sim/content";
 import type { PathId, TowerDef } from "@sim/types";
 import { upgradePrice } from "@sim/balance";
+import { turmFaehigkeit } from "@sim/helden";
 import { TEXTS, fill } from "@sim/texts";
 import { bildAdresse } from "../kunst/stil";
-import { scheibe, type ScheibenArt } from "../kunst/symbole";
+import { bildkarte, scheibe, type ScheibenArt } from "../kunst/baumbild";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { badge } from "../ui/komponenten";
 import { audio } from "../audio";
-import { gruppenKlasse, nachGruppen } from "../ui/gruppen";
-import { turmFigur } from "../ui/sprites";
+import { nachGruppen } from "../ui/gruppen";
 import { profile } from "../store/app";
 
 const T = TEXTS.ui.baum;
@@ -51,29 +53,30 @@ export class BaumScreen {
     const frei = profile.stufen(this.def.id)[p];
     if (i < frei) return "frei";
     if (i === frei) return profile.turmXp(this.def.id) >= profile.stufeXp(this.def, p, i + 1) ? "offen" : "teuer";
-    return i === 4 ? "meister" : "zu";
+    return "zu";
   }
 
   private zeichne(): void {
     const def = this.def, { p, i } = this.wahl, up = def.pfade[p][i], art = this.art(p, i), frei = profile.stufen(def.id), fertig = PFADE.every((q) => frei[q] >= 5);
     const kopf = h("header", { class: "bm-kopf" },
       button("bm-pfeil links", icon("zurueck"), () => this.weiter(-1), T.voriger),
-      h("div", { class: "bm-schild" }, h("div", { class: "bm-zeile" }, h("h1", { text: def.name }), fertig ? null : h("b", { class: "bm-xp", text: fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) }), title: T.sammeln })), h("p", { text: def.rolle })),
+      h("div", { class: "bm-schild" }, h("div", { class: "bm-zeile" }, h("h1", { text: def.name }), fertig ? null : h("b", { class: "bm-xp", text: fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) }), title: T.sammeln })), h("p", { text: def.beschreibung })),
       button("bm-pfeil rechts", icon("vor"), () => this.weiter(1), T.naechster));
     const xp = profile.stufeXp(def, p, i + 1);
     const tat = art === "frei" ? h("div", { class: "bm-hat", html: icon("haken") + `<span>${T.gekauft}</span>` })
-      : art === "zu" || art === "meister" ? h("div", { class: "bm-erst", html: icon("schloss") + `<span>${fill(T.vorher, { name: def.pfade[p][i - 1].name })}</span>` })
+      : art === "zu" ? h("div", { class: "bm-erst", html: icon("schloss") + `<span>${fill(T.vorher, { name: def.pfade[p][i - 1].name })}</span>` })
         : button("bm-frei" + (art === "teuer" ? " teuer" : ""), `<span>${T.freischalten}</span><b>${fill(T.kosten, { n: fmtInt(xp) })}</b>`, () => this.schalteFrei(p, i), `${up.name}: ${T.freischalten} ${fmtInt(xp)} XP`);
     const karte = h("section", { class: "bm-karte" },
       h("h2", { text: up.name }),
-      h("div", { class: "bm-bild " + gruppenKlasse(def) }, turmFigur(def), h("span", { class: "bm-gross", html: icon(up.icon) })),
+      h("div", { class: "bm-bild" }, h("img", { attrs: { src: bildAdresse(`karte:${up.icon}:${art === "offen" ? "teuer" : art}:${i === 4}`, () => bildkarte(up.icon, art, i === 4)), alt: "", draggable: "false" } })),
       h("div", { class: "bm-worte" }, h("p", { class: "bm-text", text: up.text }), tat, h("p", { class: "bm-kosten", html: `<span>${T.spielkosten}</span>${icon("banane")}<b>${fmtInt(this.preis(p, i))}</b>` })));
-    const baum = h("div", { class: "bm-baum" });
+    // Dünne Linien: von der Karte zu den drei Reihen und zwischen den Scheiben
+    const baum = h("div", { class: "bm-baum" }, h("i", { class: "bm-klammer", attrs: { "aria-hidden": "true" } }));
     for (const q of PFADE) for (let k = 0; k < 5; k++) {
-      const u = def.pfade[q][k], a = this.art(q, k), an = q === p && k === i;
-      const b = button("bm-knoten " + a + (an ? " an" : ""), `<span class="bm-scheibe"><img src="${bildAdresse(`scheibe:${u.icon}:${a}:${an}`, () => scheibe(u.icon, a, an))}" alt="" draggable="false">${k === 3 ? `<i class="bm-blitz">${icon("blitz")}</i>` : ""}</span><span class="bm-name">${u.name}</span>`, () => { this.wahl = { p: q, i: k }; this.zeichne(); }, u.name);
+      const u = def.pfade[q][k], a = this.art(q, k), an = q === p && k === i, kann = turmFaehigkeit(def, { A: 0, B: 0, C: 0, [q]: k + 1 });
+      const b = button("bm-knoten " + a + (an ? " an" : ""), `<span class="bm-scheibe"><img src="${bildAdresse(`kiesel:${u.icon}:${a}:${an}:${k === 4}`, () => scheibe(u.icon, a, an, k === 4))}" alt="" draggable="false">${kann ? `<i class="bm-blitz">${icon("blitz")}</i>` : ""}${a === "offen" ? badge().outerHTML : ""}</span><span class="bm-name">${u.name}</span>`, () => { this.wahl = { p: q, i: k }; this.zeichne(); }, `${fill(T.status, { name: u.name, stand: T.stand[a] })}${kann ? ". " + fill(T.faehigkeit, { name: kann.name }) : ""}`);
       b.setAttribute("aria-pressed", String(an));
-      if (k) b.classList.add(k < frei[q] + 1 ? "weg-frei" : "weg-zu");
+      if (k) b.classList.add("weg");
       baum.append(b);
     }
     this.el.replaceChildren(button("bm-zurueck", icon("zurueck"), () => this.zurueck(this.def), T.zurueck), kopf, h("div", { class: "bm-inhalt" }, karte, baum));

@@ -1,8 +1,8 @@
 /* Hauptmenü, Kartenwahl und Schwierigkeit (Teil 4, 7.1 und 7.3). Klassen am .main-menu: mm-L / mm-D / mm-K / mm-P / mm-hoch. */
 
 /* ==================== Hauptmenü ==================== */
-.main-menu { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--k-himmel), var(--k-himmel-unten) 66%, var(--k-meer) 90%); --kh: 124px; --ph: 172px; --sp: 158px; --rand: calc(var(--sab) + 24px); }
-.mm-D { --kh: 134px; --ph: 190px; --sp: 176px; } .mm-P { --kh: 120px; --ph: 176px; --sp: min(146px, 18vw); } .mm-K { --kh: 82px; --ph: 110px; --sp: min(116px, 15.5vw); --rand: calc(var(--sab) + 18px); } .mm-hoch { --kh: 78px; --ph: 142px; }
+.main-menu { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--k-himmel), var(--k-himmel-unten) 66%, var(--k-meer) 90%); --kh: 124px; --ph: 172px; --sp: min(146px, 13.4vw); --rand: calc(var(--sab) + 24px); }
+.mm-D { --kh: 134px; --ph: 190px; --sp: 164px; } .mm-P { --kh: 120px; --ph: 176px; --sp: min(130px, 13.2vw); } .mm-K { --kh: 82px; --ph: 110px; --sp: min(106px, 13vw); --rand: calc(var(--sab) + 18px); } .mm-hoch { --kh: 78px; --ph: 142px; }
 
 /* Dorf: Ebenen aus Einzelbildern, --e = eine Dorf-Einheit */
 .dorf { position: absolute; inset: 0; overflow: hidden; }
@@ -40,8 +40,8 @@
 .mm-bild { width: 104px; height: 68px; border: 4px solid var(--k-kontur); border-radius: 10px; overflow: hidden; background: var(--k-gruen-tief); box-shadow: 0 0 0 3px #fff inset; } .mm-bild img { width: 100%; height: 100%; object-fit: cover; display: block; } .mm-bild img:not([src]) { visibility: hidden; }
 .mm-schild { display: grid; gap: 5px; justify-items: start; } .mm-resume .mm-wort { font-size: 23px; } .mm-runde { font-size: 18px; line-height: 1; color: var(--c-core-hell); }
 
-/* Unten: fünf runde Holzring-Knöpfe, „Spielen“ genau in der Mitte */
-.mm-nav { position: absolute; left: 0; right: 0; bottom: var(--rand); z-index: 2; display: grid; grid-template-columns: repeat(2, var(--sp)) calc(var(--ph) + 34px) repeat(2, var(--sp)); justify-content: center; align-items: end; pointer-events: none; } .mm-nav > button { pointer-events: auto; }
+/* Unten: sechs runde Knöpfe, „Spielen“ genau in der Mitte */
+.mm-nav { position: absolute; left: 0; right: 0; bottom: var(--rand); z-index: 2; display: grid; grid-template-columns: repeat(3, var(--sp)) calc(var(--ph) + 34px) repeat(3, var(--sp)); justify-content: center; align-items: end; pointer-events: none; } .mm-nav > button { pointer-events: auto; }
 .mm-kapsel, .mm-play { position: relative; display: grid; justify-items: center; align-content: end; padding: 0; margin: 0; min-width: 0; font: inherit; color: #fff; background: none; border: 0; box-shadow: none; cursor: pointer; border-radius: 40px; }
 .mm-frucht { position: relative; display: block; width: var(--kh); aspect-ratio: 208 / 216; transition: transform .14s var(--kurve-pop); } .mm-frucht img { display: block; width: 100%; height: 100%; }
 .mm-play .mm-frucht { width: var(--ph); animation: mm-puls 2.4s ease-in-out infinite; } @keyframes mm-puls { 50% { transform: scale(1.035); } }
@@ -66,7 +66,7 @@
 .mm-P .mm-logo { top: calc(var(--sat) + 11%); } .mm-P .mm-logo-cv { width: min(560px, 68vw); }
 .mm-K .mm-wort { font-size: 18px; } .mm-K .mm-play .mm-wort { font-size: 26px; } .mm-K .mm-seite { grid-auto-flow: column; gap: 4px; } .mm-K .mm-klein { width: 56px; height: 56px; } .mm-K .mm-oben { left: calc(var(--sal) + 6px); top: calc(var(--sat) + 4px); gap: 2px; } .mm-K .stern { width: 70px; height: 70px; } .mm-K .stern b { font-size: 21px; top: 2px; } .mm-K .lg-rechts { margin-left: -24px; padding-top: 14px; } .mm-K .level-gruppe .balken { width: 172px; height: 30px; }
 .mm-K .mm-bild { width: 66px; height: 46px; border-width: 3px; } .mm-K .mm-resume { padding: 6px 12px 6px 6px; } .mm-K .mm-resume .mm-wort { font-size: 18px; } .mm-K .mm-runde { font-size: 15px; } .mm-K .mm-logo-cv { width: min(300px, 34vw); }
-.mm-hoch .mm-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100vw - 12px); gap: 6px 0; left: 6px; right: auto; } .mm-hoch .mm-play { grid-column: 1 / -1; grid-row: 1; justify-self: center; } .mm-hoch .mm-wort { font-size: 16.5px; } .mm-hoch .mm-play { min-width: 150px; } .mm-hoch .mm-play .mm-wort { font-size: 32px; } .mm-hoch .mm-resume .mm-wort { font-size: 17px; }
+.mm-hoch .mm-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); width: calc(100vw - 12px); gap: 6px 0; left: 6px; right: auto; } .mm-hoch .mm-play { grid-column: 1 / -1; grid-row: 1; justify-self: center; } .mm-hoch .mm-wort { font-size: 16.5px; } .mm-hoch .mm-play { min-width: 150px; } .mm-hoch .mm-play .mm-wort { font-size: 32px; } .mm-hoch .mm-resume .mm-wort { font-size: 17px; }
 .mm-hoch .mm-oben { left: 6px; top: calc(var(--sat) + 6px); gap: 2px; } .mm-hoch .stern { width: 74px; height: 74px; } .mm-hoch .stern b { font-size: 22px; } .mm-hoch .lg-rechts { margin-left: -26px; padding-top: 16px; } .mm-hoch .level-gruppe .balken { width: 150px; height: 30px; } .mm-hoch .level-gruppe .balken > span { font-size: 14px; } .mm-hoch .mm-klein { width: 60px; height: 60px; }
 .mm-hoch .mm-resume { right: 8px; top: calc(var(--sat) + 86px); padding: 5px 10px 5px 5px; } .mm-hoch .mm-bild { width: 58px; height: 44px; border-width: 3px; } .mm-hoch .mm-runde { font-size: 15px; } .mm-hoch .mm-logo { top: calc(var(--sat) + 19%); } .mm-hoch .mm-logo-cv { width: 78vw; } .mm-hoch .mm-seite { padding-left: 0; grid-auto-flow: column; gap: 0; }
 @media (prefers-reduced-motion: reduce) { .mm-logo, .mm-play .mm-frucht, .df-wolke, .df-ding > .df-fluegel { animation: none; } }

@@ -6,7 +6,7 @@ import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { xpForLevel, xpPerMaster, xpToReach } from "@sim/progression";
 import { TEXTS } from "../../packages/sim/src/texts";
 import { MemoryKV, Store } from "../../packages/client/src/store/storage";
-import { PROFILE_KEY, ProfileStore, buchEintraege, defaultProfile, migrateProfile, type Profile } from "../../packages/client/src/store/profile";
+import { PROFILE_KEY, ProfileStore, defaultProfile, migrateProfile, type Profile } from "../../packages/client/src/store/profile";
 
 const C = new URL("../../packages/client/", import.meta.url);
 const lies = (p: string) => readFileSync(new URL(p, C), "utf8");
@@ -16,15 +16,12 @@ const laden = (teil: Partial<Profile> = {}, store = new Store(new MemoryKV())) =
 };
 
 describe("Abzeichen im Hauptmenü (7.1)", () => {
-  it("Werkbuch: „!“ bei neuen Einträgen, weg nach dem Öffnen, bleibt über einen Neustart weg", () => {
-    const store = new Store(new MemoryKV());
-    const p = laden({}, store);
-    expect(p.buchNeu).toBe(false);
-    const q = laden({ werkbuch: { ballons: ["rot", "blau"], luftschiffe: [], bosse: ["bloonarius"] } }, store);
-    expect(q.buchNeu).toBe(true);
-    q.markBuch();
-    expect(q.buchNeu).toBe(false);
-    expect(new ProfileStore(store, () => defaultProfile(), PROGRESSION, loadUnlocks()).buchNeu).toBe(false);
+  it("Wissen: „!“, solange sich etwas freischalten lässt", () => {
+    expect(laden({ level: 29 }).wissenBereit).toBe(false);
+    const p = laden({ level: 30 });
+    expect(p.wissenBereit).toBe(true);
+    expect(p.kaufeWissen("P01")).toBe(true);
+    expect(p.wissenBereit).toBe(false);
   });
 
   it("Spielen: „!“, bis der neue Turm in der Leiste zu sehen war", () => {
@@ -39,13 +36,13 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
   it("alte Profile ohne das Feld: Bekanntes gilt als gesehen, nichts blinkt auf einmal", () => {
     const { gesehen: _weg, ...alt } = { ...defaultProfile(() => 0.5), werkbuch: { ballons: ["rot", "gruen"], luftschiffe: ["moab"], bosse: [] } };
     const m = migrateProfile(alt, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile;
-    expect(m.gesehen).toEqual({ buch: 3, frei: [], neuigkeiten: "" });
-    expect(buchEintraege(m)).toBe(3);
+    expect(m.gesehen).toEqual({ frei: [], neuigkeiten: "", kraefte: [] });
+    expect(m.werkbuch.luftschiffe).toEqual(["moab"]);
   });
 
   it("verträgt kaputte Werte im Feld", () => {
-    const roh = { ...defaultProfile(() => 0.5), neu: ["turm:T05"], gesehen: { buch: "viele", frei: ["turm:T05", "<b>", 7, "karte:M99"], neuigkeiten: 12 } };
-    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile.gesehen).toEqual({ buch: 0, frei: ["turm:T05"], neuigkeiten: "" });
+    const roh = { ...defaultProfile(() => 0.5), neu: ["turm:T05"], gesehen: { kraefte: ["quatsch", "sturm"], frei: ["turm:T05", "<b>", 7, "karte:M99"], neuigkeiten: 12 } };
+    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile.gesehen).toEqual({ frei: ["turm:T05"], neuigkeiten: "", kraefte: ["sturm"] });
   });
 
   it("„Neu in dieser Version“ wird genau einmal gemerkt", () => {

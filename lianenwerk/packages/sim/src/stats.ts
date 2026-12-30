@@ -41,6 +41,9 @@ export interface MatchStats {
   bananen?: Record<string, BananenStat>;
   /** Boss-Kampf: höchste besiegte Stufe. */
   bossStufe?: number;
+  /** Geplatzte Fortified-Ballons und Luftschiffe; so viele Türme standen höchstens gleichzeitig (für Erfolge). */
+  zaehe?: number;
+  meiste?: number;
   /** Eingesetzte Kräfte (Id → Anzahl). */
   kraefte?: Record<string, number>;
   /** Affengeld aus goldenen Ballons und besiegten Boss-Stufen (bekommt jeder Spieler). */

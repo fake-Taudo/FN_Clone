@@ -1,15 +1,17 @@
-// Profil (11.5, 16.1): Name, Werkbank-Level, XP, Türme, Affengeld und Helden, Medaillen, Gesamtstatistik, Werkbuch-Fortschritt.
+// Profil (11.5, 16.1): Name, Level, XP, Türme, Affengeld, Helden, Affenwissen, Kräfte, Medaillen, Gesamtstatistik.
 // Alles bleibt auf dem Gerät. Neuere Schema-Versionen werden nur gelesen, nie überschrieben.
 import { addXp, gratisStufen, matchXp, stufenXp, xpForLevel, xpPerMaster, type LevelState, type MatchXp, type Unlock, type UnlockKind, type XpResult } from "@sim/progression";
 import type { MapDifficultyDef, ModeDef, PathId, ProgressionFile, TowerDef } from "@sim/types";
 import { ALL_MAPS } from "@sim/maps";
 import gegner from "@data/enemies.json";
 import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, xpFaktor, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
+import { ALLE_WISSEN, WISSEN, gebuehrFuer, punkteAusLevel, saubereWissen, wissenStand, wissenZustand, type WissenErfolg, type WissenStand, type WissenZustand } from "@sim/wissen";
+import { KRAFT_MAX, kraftDef, kraftPreis, sauberesLager } from "@sim/kraefte";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
-/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. 3: Affengeld, gekaufte Helden, Karten durch Siege. */
-export const PROFILE_VERSION = 3;
+/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. 3: Affengeld, gekaufte Helden, Karten durch Siege. 4: Level bis 170, Affenwissen, Kräfte. */
+export const PROFILE_VERSION = 4;
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = "Affenfreund";
 
@@ -61,7 +63,14 @@ export interface Profile {
   /** Selbst freigeschaltete Karten (Anfängerkarten sind immer offen). */
   kartenFrei: string[];
   stats: ProfileStats;
-  /** Werkbuch: Ballons, Luftschiffe und Bosse nach der ersten Begegnung. Kennungen aus älteren Fassungen gibt es nicht mehr, sie fallen beim Laden weg. */
+  /** Affenwissen: freigeschaltet, davon einzeln ausgeschaltet, schon einmal bezahlt (kostet nach dem Zurücksetzen keine Gebühr mehr), Hauptschalter. */
+  wissen: { frei: string[]; aus: string[]; bezahlt: string[]; an: boolean };
+  /** Erreichte Erfolge (jeder gibt Wissenspunkte) und die Zähler dazu, soweit sie nicht anderswo stehen. */
+  erfolge: string[];
+  zaehler: Record<string, number>;
+  /** Vorrat an Kräften. */
+  kraefte: Record<string, number>;
+  /** Ballons, Luftschiffe und Bosse nach der ersten Begegnung (für die Meldung „Neuer Ballon“). Kennungen aus älteren Fassungen gibt es nicht mehr, sie fallen beim Laden weg. */
   werkbuch: Record<BuchTeil, string[]>;
   /** Boss-Kämpfe: höchste besiegte Stufe (1–5) je Kampf („boss-lych“, „boss-lych-elite“). */
   bossStufen: Record<string, number>;
@@ -76,11 +85,11 @@ export interface Profile {
   /** Koop-Tagesaufgabe: Datum des letzten belohnten Siegs und wie viele Tage es schon waren. */
   tagesaufgabe: { letzte: string; tage: number };
   /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
-  gesehen: { buch: number; frei: string[]; neuigkeiten: string };
+  gesehen: { frei: string[]; neuigkeiten: string; kraefte: string[] };
 }
 
 const PFADE: PathId[] = ["A", "B", "C"];
-/** Teil des Werkbuchs, in den ein Gegner gehört (das Glied der Schlange hat keinen eigenen Eintrag). */
+/** Gruppe, zu der ein Gegner gehört (das Glied der Schlange hat keinen eigenen Eintrag). */
 export type BuchTeil = "ballons" | "luftschiffe" | "bosse";
 export const BUCH: ReadonlyMap<string, BuchTeil> = new Map([...gegner.ballons.filter((b) => b.id !== "glied").map((b): [string, BuchTeil] => [b.id, b.klasse === "luftschiff" ? "luftschiffe" : "ballons"]), ...gegner.bosse.map((b): [string, BuchTeil] => [b.id, "bosse"])]);
 const ARTEN = SPIELARTEN.map((a) => a.id);
@@ -99,9 +108,10 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     siegel: {}, makellos: [], koopSiegel: {}, rekorde: {}, affengeld: 0, helden: [],
     kartenFrei: [],
     stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
+    wissen: { frei: [], aus: [], bezahlt: [], an: true }, erfolge: [], zaehler: {}, kraefte: {},
     werkbuch: { ballons: [], luftschiffe: [], bosse: [] }, bossStufen: {},
     turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 }, tagesaufgabe: { letzte: "", tage: 0 },
-    gesehen: { buch: 0, frei: [], neuigkeiten: "" },
+    gesehen: { frei: [], neuigkeiten: "", kraefte: [] },
   };
 }
 
@@ -129,9 +139,6 @@ const countMap = (v: unknown, ok: (s: string) => boolean): Record<string, number
 
 /** Kalendertag am Ort des Spielers, z. B. „2026-12-23“. */
 export function ortsdatum(d: Date): string { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-
-/** Offene Einträge im Werkbuch (Ballons, Luftschiffe, Bosse). */
-export function buchEintraege(p: Pick<Profile, "werkbuch">): number { return p.werkbuch.ballons.length + p.werkbuch.luftschiffe.length + p.werkbuch.bosse.length; }
 
 /** Übernimmt jeden gültigen Wert; Unbrauchbares bleibt beim Standard. */
 function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): Profile {
@@ -178,13 +185,19 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "", bananen: int(gs.bananen, 0, 9999) ?? 0 };
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
-  // Mehr gesehen als eingetragen geht nicht (das Werkbuch wurde mit den neuen Ballons geleert)
-  out.gesehen.buch = Math.min(buchEintraege(out), ge ? int(ge.buch) ?? 0 : Infinity);
+  const wi = (raw.wissen && typeof raw.wissen === "object" ? raw.wissen : {}) as Record<string, unknown>;
+  out.wissen = { frei: saubereWissen(wi.frei), aus: saubereWissen(wi.aus), bezahlt: saubereWissen(wi.bezahlt), an: wi.an !== false };
+  out.erfolge = strList(raw.erfolge, (s) => WISSEN.erfolge.some((e) => e.id === s));
+  out.zaehler = countMap(raw.zaehler, (s) => WISSEN.erfolge.some((e) => e.zaehler === s));
+  out.kraefte = sauberesLager(raw.kraefte);
+  out.gesehen.kraefte = strList(ge?.kraefte, (s) => !!kraftDef(s));
   out.gesehen.frei = strList(ge?.frei, (s) => /^turm:T\d\d$/.test(s)).filter((k) => out.neu.includes(k));
   out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;
 }
 
+/** Höchstes Level bis Version 3. */
+const ALTES_MAX = 50;
 /** Ältere Versionen schrittweise anheben. Version 1 ist die erste. */
 const MIGRATIONS: Record<number, (raw: Record<string, unknown>, table: readonly Unlock[]) => Record<string, unknown>> = {
   // Bestandsschutz: Wer schon gespielt hat, behält alle Upgrades der Türme, die er bis dahin hatte.
@@ -202,6 +215,11 @@ const MIGRATIONS: Record<number, (raw: Record<string, unknown>, table: readonly 
       ...raw, affengeld: gewonnen.reduce((a, b) => a + b, 0), helden: [...(level >= 8 ? ["H02"] : []), ...(level >= 18 ? ["H03"] : [])],
       kartenFrei: [...strList(raw.kartenFrei, () => true), ...gespielt, ...Object.keys(siege)],
     };
+  },
+  // Früher war bei Level 50 Schluss, danach zählten Meisterstufen. Sie sind jetzt die Level ab 51.
+  3: (raw) => {
+    const level = int(raw.level, 1) ?? 1, meister = int(raw.meister) ?? 0;
+    return level < ALTES_MAX ? { ...raw, meister: 0 } : { ...raw, level: Math.min(WISSEN.bisLevel, ALTES_MAX + meister), meister: Math.max(0, ALTES_MAX + meister - WISSEN.bisLevel) };
   },
 };
 
@@ -243,9 +261,17 @@ export interface MatchSummary {
   gebaut: Record<string, number>;
   bosseBesiegt: string[];
   spieler: number;
+  /** Für Erfolge: geplatzte Fortified-Ballons und Luftschiffe, Türme gleichzeitig, verschickte Bananen. */
+  zaehe?: number;
+  meiste?: number;
+  gesendet?: number;
+  /** Ganze Partie seit dem Anfang: alle gebauten Türme samt Held (Wiederholungen eingeschlossen). */
+  gebautGesamt?: number;
 }
 
 export interface MatchReward {
+  /** Neu erreichte Erfolge mit Wissenspunkten. */
+  erfolge?: WissenErfolg[];
   xp: MatchXp;
   stufen: XpResult;
   /** Medaille neu gewonnen (Karte + Spielart). */
@@ -280,6 +306,7 @@ export interface FreiSummary {
   /** In dieser Partie schon ausgezahltes Affengeld und ob der Rekord gefallen ist (für die Anzeige). */
   affengeld: number;
   rekordNeu: boolean;
+  zaehe?: number;
 }
 
 /** Belohnung ohne alles (Freispiel, Sandkasten). */
@@ -303,6 +330,8 @@ export class ProfileStore {
     this.p = r.profile;
     this.readOnly = !!r.schreibgeschuetzt;
     this.hinweis = r.hinweis;
+    // Erfolge, die mit alten Spielständen schon erreicht sind, zählen sofort
+    this.pruefeErfolge();
   }
 
   get value(): Readonly<Profile> { return this.p; }
@@ -404,8 +433,86 @@ export class ProfileStore {
     this.save();
   }
 
-  /** Neue Einträge in der Ballonkunde seit dem letzten Besuch? */
-  get buchNeu(): boolean { return buchEintraege(this.p) > this.p.gesehen.buch; }
+  // ---------- Affenwissen ----------
+
+  /** Wissenspunkte aus Leveln und Erfolgen; mit `?unlockall=1` genug für alles. */
+  get punkteGesamt(): number { return this.unlockAll ? ALLE_WISSEN.length : punkteAusLevel(this.p.level) + WISSEN.erfolge.reduce((n, e) => n + (this.p.erfolge.includes(e.id) ? e.punkte : 0), 0); }
+  /** Noch nicht ausgegebene Wissenspunkte. */
+  get punkteFrei(): number { return Math.max(0, this.punkteGesamt - this.p.wissen.frei.length); }
+  hatWissen(id: string): boolean { return this.p.wissen.frei.includes(id); }
+  wissenAn(id: string): boolean { return this.hatWissen(id) && !this.p.wissen.aus.includes(id); }
+  /** Wissen, das in der nächsten Partie wirkt. */
+  get aktivesWissen(): string[] { return this.p.wissen.an ? this.p.wissen.frei.filter((id) => !this.p.wissen.aus.includes(id)) : []; }
+  get wissenStand(): WissenStand { return wissenStand(this.aktivesWissen); }
+  wissenGebuehr(id: string): number { return gebuehrFuer(id, new Set(this.p.wissen.bezahlt)); }
+  wissenZustand(id: string): WissenZustand { return wissenZustand(id, new Set(this.p.wissen.frei), this.punkteFrei, this.p.affengeld, new Set(this.p.wissen.bezahlt)); }
+  /** Lässt sich gerade etwas freischalten? (rotes „!“ am Knopf WISSEN) */
+  get wissenBereit(): boolean { return this.punkteFrei > 0 && ALLE_WISSEN.some((w) => this.wissenZustand(w.id) === "kaufbar"); }
+  /** Wissen mit einem Punkt und, falls nötig, der einmaligen Gebühr freischalten. */
+  kaufeWissen(id: string, militaer: readonly string[] = []): boolean {
+    if (this.wissenZustand(id) !== "kaufbar") return false;
+    const n = this.wissenGebuehr(id), w = this.p.wissen, zuerst = !w.bezahlt.includes(id);
+    this.p = { ...this.p, affengeld: this.p.affengeld - n, wissen: { ...w, frei: saubereWissen([...w.frei, id]), bezahlt: saubereWissen([...w.bezahlt, id]) } };
+    // „Elite Military Training“ schenkt den Militäraffen einmalig XP, auch nach dem Zurücksetzen nur einmal
+    if (zuerst && wissenStand([id]).regel("militaerXp")) this.gibTurmXp(Object.fromEntries(militaer.map((t) => [t, 1000])));
+    this.save();
+    return true;
+  }
+  /** Ein Wissen kostenlos aus- oder einschalten. */
+  schalteWissen(id: string): void {
+    if (!this.hatWissen(id)) return;
+    const w = this.p.wissen;
+    this.p = { ...this.p, wissen: { ...w, aus: w.aus.includes(id) ? w.aus.filter((x) => x !== id) : [...w.aus, id] } };
+    this.save();
+  }
+  schalteWissenGanz(an: boolean): void { this.p = { ...this.p, wissen: { ...this.p.wissen, an } }; this.save(); }
+  /** Alle Punkte zurückholen. Kostet Affengeld; schon bezahlte Gebühren bleiben bezahlt. */
+  setzeWissenZurueck(): boolean {
+    if (!this.p.wissen.frei.length || this.p.affengeld < WISSEN.zuruecksetzen) return false;
+    this.p = { ...this.p, affengeld: this.p.affengeld - WISSEN.zuruecksetzen, wissen: { ...this.p.wissen, frei: [], aus: [] } };
+    this.save();
+    return true;
+  }
+
+  // ---------- Erfolge ----------
+
+  zaehlerStand(z: string): number {
+    const p = this.p;
+    switch (z) {
+      case "schimpansen": return new Set([p.siegel, p.koopSiegel].flatMap((s) => Object.keys(s).filter((m) => s[m].includes(MAKELLOS)))).size;
+      case "truhen": return p.geschenk.nr;
+      case "tagesaufgaben": return p.tagesaufgabe.tage;
+      default: return p.zaehler[z] ?? 0;
+    }
+  }
+  /** Trägt neu erreichte Erfolge ein und liefert sie. */
+  private pruefeErfolge(): WissenErfolg[] {
+    const neu = WISSEN.erfolge.filter((e) => !this.p.erfolge.includes(e.id) && this.zaehlerStand(e.zaehler) >= e.ziel);
+    if (neu.length) this.p = { ...this.p, erfolge: [...this.p.erfolge, ...neu.map((e) => e.id)] };
+    return neu;
+  }
+
+  // ---------- Kräfte ----------
+
+  kraftVorrat(id: string): number { return this.p.kraefte[id] ?? 0; }
+  kraftPreis(id: string): number { const k = kraftDef(id); return k ? kraftPreis(k, this.wissenStand) : 0; }
+  kaufeKraft(id: string): boolean {
+    const n = this.kraftPreis(id), da = this.kraftVorrat(id);
+    if (!n || da >= KRAFT_MAX || this.p.affengeld < n) return false;
+    this.p = { ...this.p, affengeld: this.p.affengeld - n, kraefte: { ...this.p.kraefte, [id]: da + 1 } };
+    this.save();
+    return true;
+  }
+  /** Eine Kraft ist in der Partie eingesetzt. */
+  verbraucheKraft(id: string): void {
+    const da = this.kraftVorrat(id);
+    if (!da) return;
+    const { [id]: _, ...rest } = this.p.kraefte;
+    this.p = { ...this.p, kraefte: da > 1 ? { ...rest, [id]: da - 1 } : rest };
+    this.save();
+  }
+  kraftNeu(id: string): boolean { return !this.p.gesehen.kraefte.includes(id); }
+  markKraft(id: string): void { if (this.kraftNeu(id)) this.merkeGesehen({ kraefte: [...this.p.gesehen.kraefte, id] }); }
 
   /** Neuer Turm, den der Spieler noch nicht in der Leiste gesehen hat, oder eine Karte zum Freischalten? */
   get freiNeu(): boolean { return this.karteWartet || this.p.neu.some((k) => !this.p.gesehen.frei.includes(k)); }
@@ -414,7 +521,6 @@ export class ProfileStore {
     this.p = { ...this.p, gesehen: { ...this.p.gesehen, ...teil } };
     this.save();
   }
-  markBuch(): void { const n = buchEintraege(this.p); if (this.p.gesehen.buch !== n) this.merkeGesehen({ buch: n }); }
   /** Neue Türme waren in der Bauleiste zu sehen. „NEU“ bleibt bis zum ersten Gebrauch. */
   markGezeigt(): void {
     const offen = this.p.neu.filter((k) => !this.p.gesehen.frei.includes(k));
@@ -443,10 +549,10 @@ export class ProfileStore {
     return n;
   }
 
-  /** Schon einmal begegnet (Eintrag im Werkbuch offen)? */
+  /** Schon einmal begegnet? */
   hasSeen(id: string): boolean { const t = BUCH.get(id); return !!t && this.p.werkbuch[t].includes(id); }
 
-  /** Begegnungen der laufenden Partie ins Werkbuch übernehmen. */
+  /** Begegnungen der laufenden Partie merken. */
   see(unitIds: Iterable<string>): boolean {
     const wb = structuredClone(this.p.werkbuch);
     let changed = false;
@@ -500,6 +606,13 @@ export class ProfileStore {
       if (tagesziel) p.tagesaufgabe = { letzte: art.tag, tage: p.tagesaufgabe.tage + 1 };
       p.affengeld += affengeld;
     }
+    // Mo' Monkey Money: Siege bringen mehr
+    if (affengeld > 0) { const mehr = Math.round(affengeld * this.wissenStand.regel("affengeld")); affengeld += mehr; p.affengeld += mehr; }
+    const plus = (k: string, n: number | undefined): void => { if (n && n > 0) p.zaehler[k] = (p.zaehler[k] ?? 0) + Math.floor(n); };
+    plus("zaehe", m.zaehe); plus("verschenkt", m.gesendet);
+    if (sieg && art.id === MAKELLOS && m.gebautGesamt === 2) plus("zweiAffen", 1);
+    if (sieg && !koop && m.modus === "schwer" && !art.regeln?.sandkasten && m.meiste === 1) plus("einAffe", 1);
+    if (sieg && koop && art.tag && m.dauer < 15 * 60) plus("blitzsieg", 1);
     const st = p.stats;
     st.partien++;
     if (sieg) st.siege++; else if (m.ergebnis === "aufgegeben") st.aufgegeben++; else st.niederlagen++;
@@ -511,8 +624,9 @@ export class ProfileStore {
     st.kartenNutzung[m.mapId] = (st.kartenNutzung[m.mapId] || 0) + 1;
     if (!p.erstesSpiel) p.erstesSpiel = now.toISOString();
     this.p = p;
+    const erfolge = this.pruefeErfolge();
     this.save();
-    return { xp, stufen, neuesSiegel, schwarz, affengeld, neueArten, neueStufe, ...(tagesziel === undefined ? {} : { tagesziel }) };
+    return { xp, stufen, neuesSiegel, schwarz, ...(erfolge.length ? { erfolge } : {}), affengeld, neueArten, neueStufe, ...(tagesziel === undefined ? {} : { tagesziel }) };
   }
 
   /** Freies Spiel, Runde geschafft: Rekord und das kleine Affengeld zählen sofort, damit nichts verloren geht. Liefert, ob der Rekord gefallen ist. */
@@ -534,9 +648,11 @@ export class ProfileStore {
     // Wer schon in der ersten freien Runde verliert, hat noch keine geschafft, steht aber trotzdem in der Bestenliste
     const jetzt = m.erreicht > (p.rekorde[m.mapId] ?? 0);
     if (jetzt) p.rekorde[m.mapId] = m.erreicht;
+    if (m.zaehe && m.zaehe > 0) p.zaehler.zaehe = (p.zaehler.zaehe ?? 0) + m.zaehe;
     this.p = p;
+    const erfolge = this.pruefeErfolge();
     this.save();
-    return { ...leereBelohnung(this.levelState), xp, stufen, affengeld: m.affengeld, rekord: { runde: p.rekorde[m.mapId], neu: m.rekordNeu || jetzt } };
+    return { ...leereBelohnung(this.levelState), xp, stufen, ...(erfolge.length ? { erfolge } : {}), affengeld: m.affengeld, rekord: { runde: p.rekorde[m.mapId], neu: m.rekordNeu || jetzt } };
   }
 
   /** Ist die Belohnung dieser Tagesaufgabe (Datum) noch zu holen? Ein älteres Datum zählt nicht mehr. */
@@ -553,13 +669,14 @@ export class ProfileStore {
   }
   get startBananen(): number { return this.p.geschenk.bananen; }
   /** Abholen: XP sofort, Bananen warten auf die nächste Solo-Partie. Null, wenn heute schon geholt. */
-  holeGeschenk(now = new Date()): { tag: number; xp: number; bananen: number; stufen: XpResult } | null {
+  holeGeschenk(now = new Date()): { tag: number; xp: number; bananen: number; stufen: XpResult; erfolge: WissenErfolg[] } | null {
     if (!this.geschenkBereit(now)) return null;
     const G = this.pr.tagesgeschenk, tag = this.geschenkTag, { xp, bananen } = G.tage[tag];
     const stufen = this.buche(xp), p = this.p;
     this.p = { ...p, geschenk: { nr: p.geschenk.nr + 1, letztes: ortsdatum(now), bananen: Math.min(G.hoechstens, p.geschenk.bananen + bananen) } };
+    const erfolge = this.pruefeErfolge();
     this.save();
-    return { tag, xp, bananen, stufen };
+    return { tag, xp, bananen, stufen, erfolge };
   }
   /** Die Startbananen sind in einer Partie gelandet (−n) oder kommen nach einem Neustart vor Runde 1 zurück (+n). */
   aendereStartBananen(n: number): void {
@@ -616,6 +733,7 @@ export class ProfileStore {
     this.p = r.profile;
     this.readOnly = !!r.schreibgeschuetzt;
     this.hinweis = r.hinweis;
+    this.pruefeErfolge();
     for (const fn of this.subs) fn(this.p);
   }
 

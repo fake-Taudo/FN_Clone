@@ -2,7 +2,9 @@
 // Inhaltliche Regeln (Besitz, Kerne, Bauplatz) prüft die Simulation selbst.
 import type { Command } from "@sim/game";
 import { istTeilung } from "@sim/bereiche";
-import { MARK_KINDS, type ClientMsg, type SpielerKarte } from "@sim/net/protocol";
+import { saubereWissen } from "@sim/wissen";
+import { sauberesLager } from "@sim/kraefte";
+import { MARK_KINDS, type ClientMsg, type Mitbringsel, type SpielerKarte } from "@sim/net/protocol";
 
 const TARGETS = new Set(["erster", "letzter", "staerkster", "naechster", "manuell", "vorn", "nah", "verstreut", "tauchen", "kreis", "acht", "mitte", "verfolgen", "elite"]);
 const PATHS = new Set(["A", "B", "C"]);
@@ -33,8 +35,16 @@ export function validCommand(raw: unknown): Command | null {
     case "adopt": return int(c.id) ? { c: "adopt", p: "", id: c.id } : null;
     case "collectPickups": return Array.isArray(c.ids) && c.ids.length <= 64 && c.ids.every(int) ? { c: "collectPickups", p: "", ids: c.ids as number[] } : null;
     case "collectBankSack": return int(c.id) ? { c: "collectBankSack", p: "", id: c.id } : null;
+    case "kraft": return str(c.kraft, 16) && optNum(c.x) && optNum(c.y) ? { c: "kraft", p: "", kraft: c.kraft, x: c.x as number | undefined, y: c.y as number | undefined } : null;
+    case "aktion": return str(c.id, 16) && optNum(c.x) && optNum(c.y) ? { c: "aktion", p: "", id: c.id, x: c.x as number | undefined, y: c.y as number | undefined } : null;
+    case "einzahlen": return int(c.id) && (c.n === undefined || num(c.n)) ? { c: "einzahlen", p: "", id: c.id, n: c.n as number | undefined } : null;
     default: return null;
   }
+}
+
+/** Was ein Spieler an Freischaltungen mitbringt; Unbekanntes fällt weg. */
+export function mitbringsel(m: Mitbringsel): Required<Mitbringsel> {
+  return { towers: m.towers.slice(0, 64), wissen: saubereWissen(m.wissen), kraefte: sauberesLager(m.kraefte) };
 }
 
 const zahl = (x: unknown, max: number): number => (num(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);

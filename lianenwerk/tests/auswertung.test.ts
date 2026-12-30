@@ -1,20 +1,16 @@
-// Werkbuch (11.4) und Partie-Auswertung (16.3): Texte decken alle Daten ab, Ursachen der Durchbrüche stimmen.
+// Ballondaten und Partie-Auswertung (16.3): Texte decken alle Daten ab, Ursachen der Durchbrüche stimmen.
 import { describe, expect, it } from "vitest";
 import { matchReport, type MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
-import { loadUnlocks, PROGRESSION } from "@sim/data";
-import { DAMAGE_TYPES, type StatusId } from "@sim/types";
-import { DMG_INFO, STATUS_ICON, STATUS_IDS, STATUS_INFO, layerChain, statusSources, towerTips } from "../packages/client/src/ui/lexicon";
-import { TEXTS } from "@sim/texts";
+import { PROGRESSION } from "@sim/data";
+import { DAMAGE_TYPES } from "@sim/types";
 import { partieModus } from "@sim/spielarten";
 import { BOSS_RUNDEN, neuInRunde } from "@sim/waves";
 import { BUCH } from "../packages/client/src/store/profile";
-import { hasIcon } from "../packages/client/src/ui/icons";
 import { causeText, damageShares, leakCauses, mainCause, mvpTower, rankTowers, topKills } from "../packages/client/src/game/matchFacts";
 import { content, goodSpots, newGame, runRound } from "./helpers";
 
 const c = content;
-const levelOf = (id: string) => loadUnlocks().find((u) => u.kind === "turm" && u.id === id)?.level ?? 1;
 const clean = (t: string) => !/undefined|NaN|null|\[object/.test(t);
 
 function report(over: Partial<MatchReport["stats"]> = {}, tuerme: MatchReport["tuerme"] = []): MatchReport {
@@ -25,28 +21,8 @@ function report(over: Partial<MatchReport["stats"]> = {}, tuerme: MatchReport["t
   };
 }
 
-describe("Werkbuch-Texte", () => {
-  it("jeder Status hat Name, Text, Icon und mindestens einen auslösenden Turm", () => {
-    const used = new Set<string>();
-    for (const t of c.towers) {
-      for (const k of Object.keys(t.angriff.status || {})) used.add(k);
-      for (const k of Object.keys(t.angriff.zoneStatus || {})) used.add(k);
-      for (const p of ["A", "B", "C"] as const) for (const u of t.pfade[p]) for (const e of u.effekte) if (e.modus === "status" && e.status) used.add(e.status);
-    }
-    for (const s of used) expect(STATUS_IDS, s).toContain(s);
-    const src = statusSources(c, levelOf);
-    for (const id of STATUS_IDS) {
-      expect(STATUS_INFO[id].name.length).toBeGreaterThan(2);
-      expect(STATUS_INFO[id].text.length).toBeGreaterThan(10);
-      expect(hasIcon(STATUS_ICON[id][0]), id).toBe(true);
-      if (used.has(id)) expect(src.get(id as StatusId)?.length, id).toBeGreaterThan(0);
-    }
-    expect(src.get("mark")!.length).toBeGreaterThan(0);
-    // sortiert nach Freischalt-Level
-    for (const list of src.values()) for (let i = 1; i < list.length; i++) expect(list[i].level).toBeGreaterThanOrEqual(list[i - 1].level);
-  });
-
-  it("Ballonkunde: jede Karte hat Beschreibung, Konter-Tipp, Farbe, Schichtenfolge und erste Runde", () => {
+describe("Daten der Ballons und Bosse", () => {
+  it("jeder Ballon hat Beschreibung, Konter-Tipp, Farbe und erste Runde", () => {
     const units = [...c.enemies.filter((e) => BUCH.has(e.id)), ...c.bosses];
     expect(units.length).toBe(29);
     const words = /Rostling|Roboter|Maschine|Hülle|abschäl|Durchbruch|Wächter|Zeppelin/;
@@ -56,19 +32,12 @@ describe("Werkbuch-Texte", () => {
       expect(d.konter.length, d.id).toBeGreaterThan(10);
       expect(words.test(d.text + d.konter), d.id).toBe(false);
       expect(d.optik.farbe, d.id).toMatch(/^#[0-9A-Fa-f]{6}$/);
-      const chain = layerChain(c, u);
-      expect(chain[0].unit, d.id).toBe(u);
-      expect(chain.at(-1)!.unit.kinder.length, d.id).toBe(0); // die Kette endet innen
       expect(d.klang?.klasse, d.id).toBeGreaterThanOrEqual(1);
     }
     for (const e of c.enemies) expect(e.abRunde, e.id).toBeGreaterThanOrEqual(1);
-    const kette = (id: string) => layerChain(c, c.units.get(id)!).map((s) => `${s.anzahl}×${s.unit.id}`);
-    expect(kette("schwarz")).toEqual(["1×schwarz", "2×pink", "1×gelb", "1×gruen", "1×blau", "1×rot"]);
-    expect(kette("bfb").slice(0, 4)).toEqual(["1×bfb", "4×moab", "4×keramik", "2×regenbogen"]);
-    expect(TEXTS.ui.werkbuch.konterTipp).toBe("Konter-Tipp");
   });
 
-  it("die erste Runde im Buch ist die, in der der Ballon wirklich zum ersten Mal fliegt", () => {
+  it("die erste Runde in den Daten ist die, in der der Ballon wirklich zum ersten Mal fliegt", () => {
     const erste = (modus: string) => {
       const mode = partieModus(c, modus), out: Record<string, number> = {};
       for (let r = 1; r <= 100; r++) for (const id of neuInRunde(c, mode, r)) out[id] ??= r;
@@ -89,24 +58,9 @@ describe("Werkbuch-Texte", () => {
     }
   });
 
-  it("alle Schadensarten sind beschrieben", () => {
-    for (const a of DAMAGE_TYPES) { expect(DMG_INFO[a].length).toBeGreaterThan(10); expect(hasIcon(a)).toBe(true); }
-  });
-
-  it("Turm-Tipps nennen Camo und immune Ballons und bleiben sauber", () => {
-    for (const d of c.towers) {
-      const tips = towerTips(c, d);
-      expect(tips.length, d.id).toBeGreaterThan(0);
-      for (const t of tips) expect(clean(t), `${d.id}: ${t}`).toBe(true);
-    }
-    const t01 = towerTips(c, c.tower.get("T01")!);
-    expect(t01.some((t) => t.includes("Camo"))).toBe(true);
-    expect(t01.some((t) => t.includes("Blei"))).toBe(true);
-  });
-
-  it("Fortschritt: alle Türme haben ein Freischalt-Level, das Werkbuch kennt alle Einheiten", () => {
+  it("Fortschritt: alle Türme haben ein Freischalt-Level, das Profil merkt sich alle Einheiten", () => {
     for (const d of c.towers) expect(PROGRESSION.turmLevel[d.id], d.id).toBeGreaterThanOrEqual(1);
-    // nur die Glieder des Diamondback haben keine eigene Seite
+    // nur die Glieder des Diamondback zählen nicht als eigene Begegnung
     expect(c.unitList.filter((u) => !BUCH.has(u.id)).map((u) => u.id)).toEqual(["glied"]);
   });
 });

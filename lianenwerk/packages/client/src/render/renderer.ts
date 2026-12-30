@@ -6,7 +6,9 @@ import type { MapRuntime } from "@sim/map";
 import { bereichMitte, bereichVon, grenzen, type Teilung } from "@sim/bereiche";
 import { TEXTS } from "@sim/texts";
 import { taktschein } from "./hilfeFx";
-import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
+import { KraftFx, liegt } from "./kraftFx";
+import { objektBlocker, type KraftDef } from "@sim/kraefte";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type ObjektView, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
@@ -65,6 +67,8 @@ const SPRITE_NEW_PER_FRAME = 6;
 export const TOWER_VIS = 1.25;
 
 export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean; reason: string | null }
+/** Kraft, die gerade aufgestellt wird; `radius`: Wirkkreis (0 = keiner). */
+export interface KraftGeist { kraft: KraftDef; x: number; y: number; ok: boolean; radius: number }
 /** Koop: Farbe und Form eines Spielers (12.1). */
 export interface OwnerLook { farbe: string; form: PlayerShape; name: string }
 /** Koop: Ping-Marker auf der Karte (12.3); t0 in Sekunden (performance.now). */
@@ -97,10 +101,11 @@ export interface SceneState {
   selected: number | null;
   selectedObstacle: string | null;
   ghost: Ghost | null;
+  kraftGeist?: KraftGeist | null;
   placing: boolean;
   /** Zielpunkt-Wahl (Fähigkeit/Manuell): Position, Turm, Wirkradius. */
   /** `fest`: Ziel eines Turms wird festgelegt (rote Marke zum Ziehen). */
-  aim: { x: number; y: number; tower: TowerView; r: number; fest?: boolean; leer?: boolean } | null;
+  aim: { x: number; y: number; tower?: TowerView; r: number; fest?: boolean; leer?: boolean } | null;
   /** Koop: Besitzer der Türme (Ring in Spielerfarbe am Sockel). Fehlt im Solo. */
   owners?: Map<string, OwnerLook> | null;
   bereiche?: BereichSicht | null;
@@ -140,6 +145,8 @@ export class Renderer {
   private bgc: CanvasRenderingContext2D;
   private mc: CanvasRenderingContext2D;
   readonly fx = new Effects();
+  /** Kräfte: Fallen, aufgestellte Dinge, große Wirkungen. */
+  readonly kraft = new KraftFx();
   /** Auren, Boss-Warnmarker, Kernschmelze-Ring (15.3). */
   readonly bossFx: BossFx;
   /** Bananen am Boden, Geldsäcke, Träger-Affen (Teil 3). */
@@ -614,7 +621,7 @@ export class Renderer {
       if (o) { c.strokeStyle = "#FFC93C"; c.lineWidth = 4; c.setLineDash([8, 6]); ellipse(c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL + 6, (o.radius * CELL + 6) * 0.8); c.stroke(); c.setLineDash([]); }
     }
     if (S.placing) {
-      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : [], S.bereiche);
+      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : [], S.bereiche, hud?.objekte);
       this.drawFootprints(c, S.towers);
     }
     if (S.bereiche) this.drawGrenzen(c, S.bereiche, S.placing || now < S.bereiche.bis);
@@ -637,6 +644,8 @@ export class Renderer {
         else ellipse(c, x, y + (fly ? 6 : G.knot + L.size * 0.06), G.rx * (fly ? 0.75 : 0.9), L.size * (fly ? 0.2 : 0.22));
         c.fill();
       }
+      this.kraft.ruhig = this.fx.reduceMotion;
+      for (const o of snap.hud.objekte) if (liegt(o.art)) this.kraft.objekt(c, o, now);
       this.figuren.boden(c, S.towers, this.map.def.wasser);
       this.drawZones(c, snap, now);
       this.bossFx.drawLow(c, snap, now, (i) => this.extrap(snap.en, i * EN_STRIDE, ext));
@@ -667,6 +676,7 @@ export class Renderer {
     order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
     const boden = this.figuren.flieger.boden();
     for (let i = 0; i < boden.length; i++) order.push({ y: boden[i].y, kind: 4, i });
+    if (hud) for (let i = 0; i < hud.objekte.length; i++) if (!liegt(hud.objekte[i].art)) order.push({ y: hud.objekte[i].y * CELL, kind: 5, i });
     order.sort((a, b) => a.y - b.y);
 
     { const t = this.seenPrev; this.seenPrev = this.seenNow; this.seenNow = t; t.clear(); }
@@ -675,6 +685,7 @@ export class Renderer {
       else if (it.kind === 1 && snap) this.drawEnemyAt(c, snap, it.i, now, ext);
       else if (it.kind === 2) { const t = this.treeSprites[it.i]; this.blit(c, t.sp, t.x, t.y); }
       else if (it.kind === 4) this.figuren.flieger.einen(c, boden[it.i], tuerme.get(boden[it.i].turm), now, CELL * 0.6 * TOWER_VIS);
+      else if (it.kind === 5) this.kraft.objekt(c, hud!.objekte[it.i], now);
       else if (it.kind === 3) {
         const [hx, hy] = this.map.def.herzbaum;
         const hit = Math.max(0, 1 - (now - this.heartHitAt) / 0.5);
@@ -751,16 +762,18 @@ export class Renderer {
     this.szene.oben?.(leben);
     this.mapFx.drawHigh(c, mapT, snap ? snap.alarmT : 0, now);
 
+    this.kraft.oben(c, now);
     if (S.wishes) for (const w of S.wishes) this.drawWish(c, w, now);
     if (S.bereiche) this.drawBereichMarken(c, S.bereiche, S.placing, now);
     if (S.ghost) this.drawGhost(c, S.ghost, now);
+    if (S.kraftGeist) this.kraft.geist(c, S.kraftGeist.kraft, S.kraftGeist.x, S.kraftGeist.y, S.kraftGeist.ok, S.kraftGeist.radius, now);
     if (S.marks) for (const m of S.marks) this.drawMark(c, m, now);
     if (S.aim) {
       const A = S.aim;
-      if (A.tower.range < 30) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
+      if (A.tower && A.tower.range < 30) this.drawRange(c, A.tower.x, A.tower.y, A.tower.range, 0, "#9B5DE5", 0.1);
       c.fillStyle = rgba("#FF4D4F", 0.18); ellipse(c, A.x * CELL, A.y * CELL, A.r * CELL, A.r * CELL * 0.7); c.fill();
       c.strokeStyle = rgba("#FF4D4F", 0.8); c.lineWidth = 2.5; c.stroke();
-      if (A.fest) { c.strokeStyle = "rgba(255,59,48,.75)"; c.lineWidth = 3; c.setLineDash([10, 9]); c.lineDashOffset = -now * 30; c.beginPath(); c.moveTo(A.tower.x * CELL, A.tower.y * CELL - 14); c.lineTo(A.x * CELL, A.y * CELL); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
+      if (A.fest && A.tower) { c.strokeStyle = "rgba(255,59,48,.75)"; c.lineWidth = 3; c.setLineDash([10, 9]); c.lineDashOffset = -now * 30; c.beginPath(); c.moveTo(A.tower.x * CELL, A.tower.y * CELL - 14); c.lineTo(A.x * CELL, A.y * CELL); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
       this.drawCrosshair(c, A.x * CELL, A.y * CELL, now, A.fest);
     }
   }
@@ -792,6 +805,7 @@ export class Renderer {
       if (kind === ZK.riss) { this.drawRiss(c, x, y, r, now); continue; }
       if (kind === ZK.feuerwand) { this.figuren.zauber.feuerwand(c, id, x, y, r, rest, now); continue; }
       if (this.figuren.hilfe.zone(c, kind, id, x, y, r, rest, now, this.fx.reduceMotion)) continue;
+      if (this.kraft.zone(c, kind, id, x, y, r, rest, now)) continue;
       const art = DAMAGE_TYPES[snap.zn[o + 6]] || "saeure";
       const col = kind === ZK.mine ? ART_COLOR[art] || "#FFB703" : ZONE_COLOR[kind] || ART_COLOR[art] || "#8BD450";
       const fade = kind === ZK.mine ? 1 : Math.min(1, rest * 4);
@@ -1276,10 +1290,10 @@ export class Renderer {
 
   private sperre: { key: string; bild: HTMLCanvasElement } | null = null;
   /** Beim Platzieren: Flächen, auf die dieser Turm nicht darf, dezent rot schraffiert (Teil 4, 7.5). Neu berechnet nur bei Änderungen. */
-  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[], teil?: BereichSicht | null): void {
-    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${removed.join(",")}|${teil ? teil.teile.map((t) => +t.frei).join("") : ""}`;
+  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[], teil?: BereichSicht | null, objekte: readonly ObjektView[] = []): void {
+    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${objekte.map((o) => o.id).join(",")}|${removed.join(",")}|${teil ? teil.teile.map((t) => +t.frei).join("") : ""}`;
     if (this.sperre?.key !== key) {
-      const R = 0.5, w = 32 / R, hh = 18 / R, weg = new Set(removed), block = towers.map((t) => ({ x: t.x, y: t.y, r: t.r }));
+      const R = 0.5, w = 32 / R, hh = 18 / R, weg = new Set(removed), block = [...towers.map((t) => ({ x: t.x, y: t.y, r: t.r })), ...objektBlocker(objekte)];
       const bild = this.sperre?.bild ?? document.createElement("canvas"); bild.width = WORLD_W / 2; bild.height = WORLD_H / 2;
       const b = bild.getContext("2d")!;
       const maske = document.createElement("canvas"); maske.width = w; maske.height = hh;

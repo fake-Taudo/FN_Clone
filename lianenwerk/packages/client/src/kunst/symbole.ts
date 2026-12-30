@@ -61,22 +61,3 @@ export const SYMBOLE = Object.keys(S);
 /** Zeichnung ohne Rahmen, 100 × 100 (für zusammengesetzte Bilder). */
 export const symbolInhalt = (name: string): string => (S[name] ?? S.info)();
 export const symbol = (name: string): string => bild("-2 -2 104 104", (S[name] ?? S.info)());
-
-/** Scheibe hinter Upgrade-Icons: weiche Zahnradblüte. Farbe je Zustand. */
-export type ScheibenArt = "frei" | "offen" | "teuer" | "zu" | "meister";
-const SCHEIBE: Record<ScheibenArt, string> = { frei: "#2C8DEB", offen: "#3FA62E", teuer: "#F0562B", zu: "#5E6B66", meister: "#A8946B" };
-function bluete(r: number, tiefe: number, n = 8): string {
-  const p: string[] = [];
-  for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, b = a + Math.PI / n, m = (a + b) / 2, rr = i % 2 ? r - tiefe : r, rn = i % 2 ? r : r - tiefe; if (!i) p.push(`M${(60 + Math.cos(a) * rr).toFixed(1)} ${(60 + Math.sin(a) * rr).toFixed(1)}`); p.push(`Q${(60 + Math.cos(m) * r * 1.005).toFixed(1)} ${(60 + Math.sin(m) * r * 1.005).toFixed(1)} ${(60 + Math.cos(b) * rn).toFixed(1)} ${(60 + Math.sin(b) * rn).toFixed(1)}`); }
-  return p.join("") + "Z";
-}
-/** Upgrade-Icon auf seiner Scheibe (120 × 120). Gesperrtes ist entsättigt, Stufe 5 sitzt auf einer Steinblüte. */
-export function scheibe(name: string, art: ScheibenArt, gewaehlt = false): string {
-  const f = SCHEIBE[art], d = bluete(54, 6), zu = art === "zu" || art === "meister";
-  const licht = zu ? "" : `<path d="M60 60L30-10H90ZM60 60L130 30V90ZM60 60L30 130H90ZM60 60L-10 30V90Z" fill="#fff" opacity=".13"/>`;
-  return bild("-4 -4 128 128", (gewaehlt ? `<path d="${d}" fill="none" stroke="#FFE45C" stroke-width="20" opacity=".55"/><path d="${d}" fill="none" stroke="#fff" stroke-width="14"/>` : "")
-    + teil(d, f, { s: 7, h: 5, k: gewaehlt ? 0 : 6, kontur: zu ? "#2A302E" : KONTUR, dunkel: dunkler(f, 0.35), hell: heller(f, 0.4), innen: licht })
-    + (art === "meister" ? `<path d="${bluete(43, 4)}" fill="none" stroke="${dunkler(f, 0.35)}" stroke-width="4"/>` : "")
-    + `<g transform="translate(60 60) scale(.78) translate(-50 -50)"${zu ? ` filter="url(#zu)" opacity="${art === "meister" ? ".62" : ".8"}"` : ""}>${(S[name] ?? S.info)()}</g>`
-    + (zu ? `<filter id="zu"><feColorMatrix type="matrix" values=".30 .45 .12 0 0 .30 .45 .12 0 0 .28 .42 .14 0 0 0 0 0 1 0"/></filter>` : ""));
-}

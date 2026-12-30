@@ -5,7 +5,7 @@ import type { TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
 import { TEXTS, fill } from "@sim/texts";
 import { bildAdresse } from "../kunst/stil";
-import { scheibe } from "../kunst/symbole";
+import { scheibe } from "../kunst/baumbild";
 import { audio } from "../audio";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
@@ -81,7 +81,7 @@ export class HeldenScreen {
     const stufen = [{ name: T.start, text: def.beschreibung, icon: START[def.id] ?? "stern" }, ...def.pfade.A];
     const leiter = h("div", { class: "hd-stufen", attrs: { role: "group", "aria-label": T.stufen } }, ...stufen.map((s, n) => {
       const an = n + 1 === this.stufe, neu = def.held!.faehigkeiten.some((f) => f.ab === n + 1);
-      const b = button("bm-knoten frei" + (an ? " an" : ""), `<span class="bm-scheibe"><img src="${bildAdresse(`scheibe:${s.icon}:frei:${an}`, () => scheibe(s.icon, "frei", an))}" alt="" draggable="false"><i class="hd-nr">${n + 1}</i>${neu ? `<i class="bm-blitz">${icon("funke")}</i>` : ""}</span><span class="bm-name">${s.name}</span>`,
+      const b = button("bm-knoten frei" + (an ? " an" : ""), `<span class="bm-scheibe"><img src="${bildAdresse(`kiesel:${s.icon}:frei:${an}:`, () => scheibe(s.icon, "frei", an))}" alt="" draggable="false"><i class="hd-nr">${n + 1}</i>${neu ? `<i class="bm-blitz">${icon("funke")}</i>` : ""}</span><span class="bm-name">${s.name}</span>`,
         () => { this.stufe = n + 1; this.zeichne(); this.el.querySelector<HTMLElement>(".bm-knoten.an")?.focus({ preventScroll: true }); }, `${fill(T.stufe, { n: n + 1 })}: ${s.name}. ${s.text}`);
       b.setAttribute("aria-pressed", String(an));
       return b;

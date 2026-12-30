@@ -45,7 +45,7 @@
    "Die Ranken des Druiden halten Ballons fest. Je länger sie hängen, desto besser.",
    "Zielmodus „Stärkster“ ist gut gegen Luftschiffe, „Erster“ gegen schnelle Ballons.",
    "Mit Tab wechselst du den Zielmodus. Mit Z, X und C kaufst du Upgrades.",
-   "Taste H öffnet das Werkbuch. Da steht alles über Türme und Ballons.",
+   "Taste H öffnet die Upgrades. Da steht, was jeder Affe noch lernen kann.",
    "A schaltet den Auto-Start um. Dann geht die nächste Runde von allein los.",
    "Mit Shift und Klick baust du mehrere Türme gleicher Art nacheinander.",
    "Ab Stufe 3 bekommt ein Turm in jedem Pfad ein neues Aussehen. Sieh genau hin!",
@@ -1311,102 +1311,6 @@
   "bananenProSchicht": "Bananen pro Schicht",
   "bananenVerdient": "Bananen verdient"
  },
- "lexikon": {
-  "status": {
-   "langsam": {
-    "name": "Verlangsamt",
-    "text": "Das Tempo sinkt. Es gilt der stärkste Wert, höchstens −80 %. Luftschiffe spüren nur die halbe Wirkung, das BAD gar keine."
-   },
-   "frost": {
-    "name": "Eingefroren",
-    "text": "Bewegungslos, nimmt aber Schaden. Wucht und Explosion zerbrechen das Eis (+1 Schaden). Danach 2 s nicht wieder einfrierbar."
-   },
-   "brand": {
-    "name": "Brennend",
-    "text": "1 Hitzeschaden alle 0,5 s, höchstens 3 s je Treffer."
-   },
-   "saeure": {
-    "name": "Verätzt",
-    "text": "Je Stapel +10 % Schaden, bis zu 3 Stapel. Bei 3 Stapeln kommt Lochfraß: Schutz gegen Stich, Wucht, Explosion und Energie fällt 4 s weg."
-   },
-   "wurzel": {
-    "name": "Verwurzelt",
-    "text": "Ranken wickeln sich um den Ballon und halten ihn fest. Danach 2 s nicht wieder verwurzelbar."
-   },
-   "hack": {
-    "name": "Gehackt",
-    "text": "Der Ballon ist gehackt: Tarnung und jeder Schutz sind aufgehoben, solange der Hack wirkt."
-   },
-   "mark": {
-    "name": "Markiert",
-    "text": "Jeder Treffer macht +1 Schaden."
-   },
-   "klebrig": {
-    "name": "Klebrig",
-    "text": "Kleber bremst. Scharfer Kleber nimmt außerdem nach und nach Schichten weg."
-   },
-   "schwach": {
-    "name": "Geschwächt",
-    "text": "Nimmt 15 % mehr Schaden, höchstens +1 je Treffer."
-   },
-   "halt": {
-    "name": "Angehalten",
-    "text": "Bleibt kurz in der Luft stehen, als hätte ihn jemand festgehalten."
-   },
-   "rueckstoss": {
-    "name": "Rückstoß",
-    "text": "Wird ein Stück nach hinten gepustet."
-   },
-   "zurueck": {
-    "name": "Zurückgezogen",
-    "text": "Wird entlang des Wegs ein Stück zurückgesetzt."
-   },
-   "rueckwaerts": {
-    "name": "Verwirrt",
-    "text": "Treibt kurz den Weg zurück."
-   },
-   "schock": {
-    "name": "Unter Strom",
-    "text": "Eine Sekunde nach dem Treffer kommt noch ein kleiner Schlag."
-   },
-   "enthuellen": {
-    "name": "Enthüllt",
-    "text": "Die Tarnung (Camo) ist für kurze Zeit weg."
-   },
-   "spore": {
-    "name": "In Sporen",
-    "text": "Wer lange in der Sporenwolke steckt, verliert seinen Schutz und wird angefressen."
-   },
-   "reinigen": {
-    "name": "Gereinigt",
-    "text": "Der Ballon verliert Camo, Regrow und Fortified, und seine Kinder auch."
-   },
-   "vergolden": {
-    "name": "Vergoldet",
-    "text": "Platzt der Ballon, bringt er Extrabananen."
-   }
-  },
-  "schaden": {
-   "stich": "Spitze Geschosse: Pfeile, Nägel, Klingen, Bumerangs.",
-   "wucht": "Schläge und Wellen. Zerbricht Eis.",
-   "energie": "Zauberkugeln, Laser, Plasma und Blitze.",
-   "hitze": "Flammen und Feuerbälle. Setzt Ballons in Brand.",
-   "frost": "Kälte bremst und friert ein. An weißen, Zebra- und Blei-Ballons prallt sie ab.",
-   "saeure": "Ätzt Schichten an und stapelt sich bis zum Lochfraß.",
-   "explosion": "Bomben, Raketen und Mörser. Trifft eine ganze Fläche und zerbricht Eis.",
-   "natur": "Ranken und die Kraft des Herzbaums."
-  },
-  "tipps": {
-   "nurBoden": "Wartet auf dem Weg. Ballons in Gondeln erwischt er nicht.",
-   "tarnBasis": "Sieht Camo-Ballons von Anfang an.",
-   "tarnAb": "Sieht Camo-Ballons ab „{upgrade}“ ({pfad} {stufe}).",
-   "tarnFlaeche": "Flächen ohne Zielwahl treffen auch Camo-Ballons.",
-   "tarnNie": "Sieht keine Camo-Ballons: Ein Affendorf mit Radar-Scanner in der Nähe hilft.",
-   "immunAn": "{art} prallt ab an: {namen}.",
-   "immunKein": "An {art} prallt kein gewöhnlicher Ballon ab.",
-   "aura": "Unterstützt Türme in seinem Kreis. Stell ihn mitten in deine Verteidigung."
-  }
- },
  "ui": {
   "_hinweis": "Bildschirmtexte, in denen Gegner- oder Währungswörter vorkommen (Teil 4 Regel 9: nichts davon im Code).",
   "hauptmenue": {
@@ -1417,7 +1321,6 @@
    "zusammenKurz": "Zusammen",
    "affen": "Affen",
    "helden": "Helden",
-   "buch": "Werkbuch",
    "profil": "Profil",
    "einstellungen": "Einstellungen",
    "info": "Info",
@@ -1427,7 +1330,6 @@
    "truhe": "Truhe mit dem Tagesgeschenk",
    "baum": "Herzbaum antippen",
    "ranka": "Ranka antippen",
-   "neuImBuch": "neue Einträge",
    "neuFrei": "neue Freischaltung",
    "neueStufe": "ein Affe kann etwas lernen",
    "zusammenAria": "Zusammen spielen: Koop für bis zu 4 Spieler",
@@ -1439,13 +1341,18 @@
    "heldNeu": "ein Held ist bezahlbar",
    "geschenkDa": "Geschenk wartet",
    "freispiel": "Freies Spiel, Runde {n}",
-   "geld": "Affengeld: {n}. Damit kaufst du Helden.",
-   "freundeWarten": "ein Freund wartet auf Antwort"
+   "geld": "Affengeld: {n}. Damit kaufst du Helden, Kräfte und Wissen.",
+   "freundeWarten": "ein Freund wartet auf Antwort",
+   "wissen": "Wissen",
+   "kraefte": "Kräfte",
+   "wissenBereit": "du kannst neues Wissen freischalten",
+   "wissenAria": "Affenwissen",
+   "kraefteNeu": "neue Kräfte im Laden"
   },
   "baum": {
    "titel": "Affen und Upgrades",
    "xp": "XP: {n}",
-   "freischalten": "Freischalten für",
+   "freischalten": "Freischalten für:",
    "kosten": "{n} XP",
    "gekauft": "Freigeschaltet",
    "spielkosten": "Kosten im Spiel",
@@ -1455,7 +1362,13 @@
    "zurueck": "Zurück zu den Affen",
    "faehigkeit": "Bringt die Fähigkeit {name}",
    "status": "{name}: {stand}",
-   "sammeln": "XP sammelt dieser Affe nach jeder Runde, in der er auf dem Feld steht."
+   "sammeln": "XP sammelt dieser Affe nach jeder Runde, in der er auf dem Feld steht.",
+   "stand": {
+    "frei": "freigeschaltet",
+    "offen": "jetzt freischaltbar",
+    "teuer": "als Nächstes dran",
+    "zu": "noch zu"
+   }
   },
   "start": {
    "laedt": "Lädt…",
@@ -1535,7 +1448,6 @@
    "okay": "Okay"
   },
   "profil": {
-   "werkbuch": "Werkbuch: {ballons}/{ballonsMax} Ballons, {luftschiffe}/{luftschiffeMax} Luftschiffe, {bosse}/{bosseMax} Bosse",
    "titel": "Profil",
    "xpText": "{xp} / {ziel} XP · noch {rest} bis {was}",
    "bisLevel": "Level {n}",
@@ -1550,7 +1462,6 @@
     "turm": "Neuer Affe"
    },
    "siegel": "Medaillen {n} / {max}",
-   "werkbuchTitel": "Im Werkbuch entdeckt",
    "nameAendern": "Namen ändern",
    "zahlen": {
     "partien": "Partien",
@@ -1569,7 +1480,8 @@
    },
    "karteZu": "Noch zu",
    "koopSiegel": "Im Koop gewonnen: {n}",
-   "affengeld": "Affengeld"
+   "affengeld": "Affengeld",
+   "wissen": "Affenwissen: {n} von {max} freigeschaltet"
   },
   "einstellungen": {
    "effekteHinweis": "Türme, Ballons, Umwelt.",
@@ -1699,7 +1611,7 @@
    "geldWort": "Affengeld",
    "xpWort": "Level-XP",
    "neuerTurm": "Neuer Affe",
-   "ansehen": "{name} im Werkbuch ansehen",
+   "ansehen": "Upgrades von {name} ansehen",
    "naechste": "Auf Level {n}: {was}",
    "statistik": "Statistik",
    "weiter": "Weiter",
@@ -1764,84 +1676,6 @@
    },
    "tagNeu": "Heute geschafft!",
    "tagSchon": "heute schon belohnt"
-  },
-  "werkbuch": {
-   "reiterBallons": "Ballons",
-   "artBallon": "Ballon",
-   "ungesehen": "Noch nicht begegnet. Der Eintrag öffnet sich, sobald er auf einer Karte auftaucht.",
-   "schichtenfolge": "Schichtenfolge",
-   "schichtenfolgeHinweis": "Von außen nach innen. Platzt außen einer, schwebt der nächste weiter.",
-   "folgeSchritt": "{anzahl} × {name}, {hp} Leben",
-   "tempo": "Tempo",
-   "tempoWert": "{v} Zellen/s",
-   "immun": "Schutz gegen",
-   "immunNichts": "nichts",
-   "ersteRunde": "Erste Runde",
-   "konterTipp": "Konter-Tipp",
-   "platztIn": "Platzt in",
-   "warnung": "Ranka warnt",
-   "titel": "Werkbuch",
-   "entdeckt": "{n} / {max} entdeckt",
-   "entdecktAria": "{n} von {max} Einträgen entdeckt",
-   "vorigerTurm": "Voriger Turm",
-   "naechsterTurm": "Nächster Turm",
-   "preisMittel": "Preis",
-   "reichweite": "Reichweite",
-   "durchschlag": "Durchschlag",
-   "geschosse": "Geschosse",
-   "flaeche": "Fläche",
-   "spruenge": "Sprünge",
-   "getarnte": "Camo",
-   "sieht": "sieht",
-   "siehtNicht": "sieht nicht",
-   "platz": "Platz",
-   "land": "Land",
-   "wasser": "Wasser",
-   "beides": "Land und Wasser",
-   "klein": "klein",
-   "mittel": "mittel",
-   "gross": "groß",
-   "werteGrund": "Grundwerte (Modus Mittel)",
-   "werteMit": "Werte mit „{name}“",
-   "wirkt": "Wirkt {s} s",
-   "abklingzeit": "Abklingzeit {s} s",
-   "faehigkeitAb": "Kommt mit Stufe 4 in einem beliebigen Pfad.",
-   "faehigkeitPfad": "Pfad „{pfad}“, ab Stufe {n}.",
-   "traegtFaehigkeit": "Schaltet die Fähigkeit „{name}“ frei",
-   "imModusMittel": "im Modus Mittel",
-   "upgrades": "Upgrades",
-   "upgradesHinweis": "Tippe ein Upgrade an: Bild und Werte zeigen es dir.",
-   "regelTitel": "Die Regel für Pfade",
-   "regelText": "Ein Pfad bis Stufe 5, ein zweiter bis Stufe 2, der dritte bleibt zu.",
-   "regelZu": "bleibt zu",
-   "vonAnfang": "von Anfang an",
-   "abLevel": "ab Level {n}",
-   "neu": "NEU",
-   "reiterLuftschiffe": "Luftschiffe",
-   "reiterBosse": "Bosse",
-   "artLuftschiff": "Luftschiff",
-   "artSonder": "Besonderer Ballon",
-   "artBoss": "Boss",
-   "bossGesperrt": "Noch nicht begegnet. Wähle ihn im Boss-Kampf, dann öffnet sich sein Eintrag.",
-   "keinImmun": "An dieser Art prallt kein gewöhnlicher Ballon ab.",
-   "leben": "Leben",
-   "lebenFort": "{n} (Fortified {f})",
-   "zusaetze": "Zusätze",
-   "keineZusaetze": "Ihn gibt es nur ohne Zusätze.",
-   "superTitel": "Ab Runde 81",
-   "superText": "Dann hat er 60 Leben, und in jedem Ballon steckt nur noch einer.",
-   "staerker": "Ab Runde 81 halten Luftschiffe in jeder Runde mehr aus.",
-   "faehigkeiten": "Das kann er",
-   "stufen": "Fünf Stufen",
-   "stufeNormal": "Normal",
-   "stufeElite": "Elite",
-   "koepfe": "Totenköpfe",
-   "stufe": "Stufe",
-   "rundeAlternativ": "{r} (alternativ {a})",
-   "koepfeWert": "{n} (Elite {e})",
-   "immerCamo": "immer getarnt",
-   "wirkkreis": "Wirkkreis",
-   "runde": "Runde"
   },
   "gegnerTipp": {
    "camo": "Camo: nur Türme mit Erkennung können ihn anvisieren",
@@ -1926,24 +1760,6 @@
    "infoMarkt": "Marktpreis",
    "infoMaxWert": "{n} pro Spieler",
    "infoMax": "Höchstens",
-   "wbVerderbenKopf": "Frisch, überreif, faul",
-   "wbVerderben": {
-    "s1": "Frisch: Die ersten {frisch} s ist eine Banane gelb und wippt.",
-    "s2": "Überreif: Danach bekommt sie Flecken, und ein Ring schrumpft. Sie zählt noch voll.",
-    "s3": "Faul: Nach {haltbar} s ist sie hin und verschwindet. Einsammeln geht nicht mehr.",
-    "s4": "Ab „{markt}“ (Pfad C) wird jede Banane von selbst verkauft.",
-    "s5": "Die Zeiten laufen nur in der Runde. Bei Vorlauf ×3 vergehen sie dreimal so schnell."
-   },
-   "wbRechnenKopf": "Wann lohnt sich die Plantage?",
-   "wbRechnen": {
-    "s1": "Grundform: Eine Runde dauert etwa {sek} s. Das sind rund {stueck} Bananen zu je {wert}, zusammen etwa {ertrag}.",
-    "s2": "Der Kaufpreis von {preis} ist damit nach etwa {runden} Runden wieder drin.",
-    "s3": "Vollausbau: Er kostet zusammen etwa {kosten} und bringt je nach Pfad {von} bis {bis} pro Runde, also braucht er weitere {rundenVoll} Runden.",
-    "s4": "Früh gebaut verdient sie lange. In den letzten {runden} Runden einer Partie holt sie ihren Preis nicht mehr herein.",
-    "s5": "Türme zuerst: Wer Leben verliert, hat von der Plantage nichts."
-   },
-   "wbTipp": "Erträge zählen für dich allein. Auren und Boni anderer Türme wirken nicht auf sie.",
-   "wbMax": "Höchstens {n} Plantagen pro Spieler.",
    "statKopf": "Bananenplantage",
    "statGeerntet": "Geerntet",
    "statVerdorben": "Verdorben",
@@ -1952,7 +1768,6 @@
    "statAnteil": "{n} % deiner Bananen kamen aus Plantagen.",
    "statAria": "Bananenplantagen je Spieler",
    "statSpieler": "Spieler",
-   "wbErtrag": "Ertrag pro Runde, ca.",
    "kisten": "Kisten",
    "infoZins": "Zinsen pro Runde",
    "infoGrenze": "Platz auf dem Konto",
@@ -1987,7 +1802,7 @@
    "upgrades": "Upgrades",
    "upgradesAria": "Upgrades der Affen ansehen und mit XP freischalten",
    "weitere": "+{n} weitere",
-   "weitereAria": "{n} weitere Türme im Werkbuch ansehen",
+   "weitereAria": "{n} weitere Affen auf der Upgrade-Seite ansehen",
    "abLevel": "Level {n}",
    "abLevelText": "Frei ab Level {n}.",
    "neu": "Neu",
@@ -2067,12 +1882,12 @@
    "schadenTitel": "Schaden insgesamt",
    "bananen": "Bananen",
    "bananenTitel": "Verdiente Bananen",
-   "info": "Im Werkbuch nachschlagen (H)",
+   "info": "Aktuelle Werte ansehen",
    "schliessen": "Schließen (Esc)",
    "ziel": "Zielmodus",
    "zielFestlegen": "Ziel festlegen",
    "zielFestlegenTitel": "Eigenes Ziel auf der Karte festlegen",
-   "leer": "Nicht aufgerüstet",
+   "leer": "Nicht verbessert",
    "gekauft": "Gekauft",
    "sperrePfad": "Nur ein Pfad über Stufe 2",
    "sperreZwei": "Nur zwei Pfade aufrüstbar",
@@ -2126,7 +1941,6 @@
    "sucheZu": "Suche schließen",
    "sucheLeer": "Keine Karte heißt so.",
    "koop": "Koop",
-   "werkbuch": "Werkbuch",
    "held": "Held wechseln",
    "einstellungen": "Einstellungen",
    "stufen": "Kartenstufen",
@@ -2171,7 +1985,6 @@
    "laeuft": "Das Spiel läuft weiter.",
    "weiter": "Weiter",
    "einstellungen": "Einstellungen",
-   "werkbuch": "Werkbuch",
    "neustart": "Neu starten",
    "karten": "Kartenwahl",
    "aufgeben": "Aufgeben",
@@ -2217,6 +2030,102 @@
    "fragTitel": "{name} kaufen?",
    "fragText": "{name} kostet {n} Affengeld und bleibt dann für immer bei dir. Danach hast du noch {rest}.",
    "fragZurueck": "Zurück"
+  },
+  "wissen": {
+   "titel": "Affenwissen",
+   "zurueck": "Zurück",
+   "voriger": "Voriger Zweig",
+   "naechster": "Nächster Zweig",
+   "punkte": "Wissenspunkte",
+   "punkteAria": "{n} Wissenspunkte frei. Antippen zeigt, woher du sie bekommst.",
+   "zweigAria": "{name}: {n} von {max} freigeschaltet",
+   "stand": "{n}/{max}",
+   "aktivieren": "Affenwissen aktivieren",
+   "zuruecksetzen": "Setzt alles Affenwissen zurück",
+   "zuruecksetzenAria": "Alles Affenwissen zurücksetzen, kostet {n} Affengeld",
+   "fragTitel": "Alles zurücksetzen?",
+   "fragText": "Du bekommst alle {punkte} Wissenspunkte zurück und kannst sie neu verteilen. Das kostet {n} Affengeld. Gebühren, die du schon bezahlt hast, bleiben bezahlt.",
+   "fragJa": "Zurücksetzen",
+   "fragNein": "Zurück",
+   "nichtsZurueck": "Du hast noch kein Wissen freigeschaltet.",
+   "geldFehlt": "Dir fehlen noch {n} Affengeld.",
+   "erfordert": "Erfordert {n} Punkte.",
+   "freischalten": "Freischalten",
+   "freischaltenAria": "{name} freischalten für einen Wissenspunkt",
+   "freischaltenGebuehr": "{name} freischalten für einen Wissenspunkt und {n} Affengeld",
+   "an": "Aktiv",
+   "aus": "Aus",
+   "schalterAria": "{name} ein- oder ausschalten",
+   "vorher": "Schalte zuerst „{name}“ frei.",
+   "punkteZweig": "Braucht {n} Punkte in diesem Zweig. Du hast hier {da}.",
+   "keinPunkt": "Du hast gerade keinen Wissenspunkt frei.",
+   "gebuehrFehlt": "Kostet {n} Affengeld. Dir fehlen noch {rest}.",
+   "istAus": "Ausgeschaltet: wirkt gerade nicht.",
+   "istAn": "Freigeschaltet und eingeschaltet.",
+   "allesAus": "Alles Affenwissen ist gerade ausgeschaltet.",
+   "zustandFrei": "freigeschaltet",
+   "zustandKaufbar": "kann freigeschaltet werden",
+   "zustandZu": "noch gesperrt",
+   "abLevel": "Ab Level 30 gibt es mit jedem Level einen Wissenspunkt.",
+   "gesperrtIn": "Affenwissen gilt überall, nur nicht bei „Schimpansen“.",
+   "woherTitel": "Wissenspunkte",
+   "woherLevel": "Von deinen Leveln (ab Level 30 je einer)",
+   "woherErfolge": "Erfolge",
+   "woherSumme": "{frei} von {gesamt} Punkten sind noch frei.",
+   "woherZu": "Alles klar",
+   "geheim": "Geheimer Erfolg",
+   "geheimText": "Was mag das wohl sein?",
+   "erfolgNeu": "Erfolg: {name}. Du bekommst {n} Wissenspunkte.",
+   "erfolgNeuEins": "Erfolg: {name}. Du bekommst einen Wissenspunkt.",
+   "levelPunkt": "+1 Wissenspunkt",
+   "levelPunkte": "+{n} Wissenspunkte"
+  },
+  "kraefte": {
+   "titel": "Kräfte",
+   "vorgestellt": "Vorgestellt",
+   "kraefte": "Kräfte",
+   "alle": "Alle",
+   "sofort": "Sofort",
+   "aufstellen": "Aufstellen",
+   "zurueck": "Zurück",
+   "info": "Was sind Kräfte?",
+   "infoTitel": "Kräfte",
+   "infoText": "Kräfte kaufst du mit Affengeld und setzt sie in der Partie mit dem gelben Blitz ein. Jede wirkt einmal, dann ist sie verbraucht. Bei „Schimpansen“ sind sie nicht erlaubt.",
+   "infoZu": "Alles klar",
+   "hinzufuegen": "Hinzufügen für:",
+   "duHast": "Du hast:",
+   "neu": "Neu",
+   "kaufenAria": "{name} für {n} Affengeld kaufen",
+   "kachelAria": "{name}, du hast {n}",
+   "voll": "Mehr als {n} passen nicht ins Lager.",
+   "geldFehlt": "Dir fehlen noch {n} Affengeld.",
+   "tag": "Die drei Kräfte des Tages",
+   "knopf": "Kräfte",
+   "knopfAria": "Kräfte einsetzen, du hast {n}",
+   "leer": "Du hast noch keine Kräfte. Im Hauptmenü unter „Kräfte“ kannst du welche kaufen.",
+   "einsetzenAria": "{name} einsetzen, noch {n}",
+   "nurRunde": "Nur in der Runde",
+   "hierNicht": "Hier nicht erlaubt",
+   "setzenWeg": "Tippe auf den Weg.",
+   "setzenLand": "Tippe auf einen freien Platz an Land.",
+   "setzenWasser": "Tippe auf freies Wasser.",
+   "setzenSee": "Tippe auf einen großen freien Platz.",
+   "setzenAffe": "Tippe auf eine Stelle auf der Karte.",
+   "setze": "Setzen",
+   "abbrechen": "Abbrechen",
+   "eingesetzt": "{name} ist eingesetzt!",
+   "andere": "{spieler} setzt {name} ein.",
+   "laufend": "{name}: noch {n} s",
+   "aktionBereit": "{name} (Affenwissen)",
+   "aktionLaedt": "{name} lädt noch {n} Sekunden",
+   "ernteZahlt": "Reiche Ernte: +{n} Bananen",
+   "ernteLaeuft": "Reiche Ernte läuft",
+   "zu": "Schließen",
+   "einzahlen": "Einzahlen",
+   "einzahlenAria": "Deine Bananen in diese Bank einzahlen, bis sie voll ist",
+   "schild": "Manaschild: fängt noch {n} von {max} Leben ab",
+   "einsetzen": "Einsetzen",
+   "wahl": "{name}: {text}"
   },
   "geschenk": {
    "titel": "Tagesgeschenk",

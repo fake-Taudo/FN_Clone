@@ -1,4 +1,4 @@
-// Kleine Bilder von Ballons, Luftschiffen, Bossen und Türmen als Daten-URL (zwischengespeichert), für HUD, Werkbuch und Statistik.
+// Kleine Bilder von Ballons, Luftschiffen, Bossen und Türmen als Daten-URL (zwischengespeichert), für HUD und Statistik.
 import type { Content } from "@sim/content";
 import type { ModId, PathId, TowerDef } from "@sim/types";
 import { drawEnemyIcon, lookFor, modBits } from "../render/enemyArt";

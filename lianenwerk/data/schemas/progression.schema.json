@@ -9,12 +9,14 @@
     "maxLevel": { "type": "integer", "minimum": 2, "maximum": 200 },
     "xp": {
       "type": "object",
-      "required": ["basis", "linear", "quadrat", "proRunde", "sieg"],
+      "required": ["basis", "linear", "quadrat", "flachAb", "flach", "proRunde", "sieg"],
       "additionalProperties": false,
       "properties": {
         "basis": { "type": "number", "minimum": 1 },
         "linear": { "type": "number", "minimum": 0 },
         "quadrat": { "type": "number", "minimum": 0 },
+        "flachAb": { "type": "integer", "minimum": 2, "description": "Ab diesem Level steigt der Bedarf nur noch um den festen Betrag „flach“ je Level." },
+        "flach": { "type": "number", "minimum": 0 },
         "proRunde": { "type": "number", "minimum": 0 },
         "sieg": { "type": "number", "minimum": 0 }
       }

@@ -11,8 +11,9 @@ import { SnapEncoder } from "@sim/net/snapcodec";
 import {
   BEREIT_START, CMD_PER_SECOND, EMOTES, HOLD_SECONDS, HOST_COMMANDS, INVALID_LIMIT, MAX_PLAYERS, MIN_PLAYERS, OFFEN_KURZ, OFFEN_START, PLAYER_LOOKS, QUICK_CHAT, ROOM_IDLE_SECONDS,
   type ClientMsg, type LobbyPlayer, type PlayerStatus, type RoomSettings, type RoomView, type ServerMsg, type SpielerKarte, type StartInfo,
+  type Mitbringsel,
 } from "@sim/net/protocol";
-import { spielerKarte, validCommand } from "./validate";
+import { mitbringsel, spielerKarte, validCommand } from "./validate";
 
 /**
  * WebSocket-Rahmen (RFC 6455) für eine unmaskierte Binärnachricht vom Server: Kopf und Daten in einem Stück.
@@ -42,7 +43,7 @@ export interface Member {
   id: string;
   slot: number;
   name: string;
-  towers: string[];
+  mit: Required<Mitbringsel>;
   karte: SpielerKarte;
   token: string;
   conn: Conn | null;
@@ -111,14 +112,14 @@ export class Room {
   get frei(): boolean { return !this.closed && this.phase === "lobby" && this.members.length < this.plaetze; }
 
   /** Neuer Spieler (nur in der Lobby). Gibt das Mitglied oder einen Grund zurück. */
-  add(conn: Conn, name: string, towers: string[], now: number, karte = spielerKarte(null)): Member | "voll" | "laeuft" {
+  add(conn: Conn, name: string, mit: Required<Mitbringsel>, now: number, karte = spielerKarte(null)): Member | "voll" | "laeuft" {
     this.t = now;
     if (this.phase !== "lobby") return "laeuft";
     if (this.members.length >= this.plaetze) return "voll";
     let slot = 0;
     while (this.members.some((m) => m.slot === slot)) slot++;
     const m: Member = {
-      id: "p" + (slot + 1), slot, name, towers: towers.slice(0, 64), karte, token: randomBytes(16).toString("hex"), conn, joinedAt: now, status: "da",
+      id: "p" + (slot + 1), slot, name, mit, karte, token: randomBytes(16).toString("hex"), conn, joinedAt: now, status: "da",
       ready: false, ping: 0, goneAt: 0, kicked: false, synced: false, bucket: CMD_PER_SECOND, bucketAt: now, invalid: 0, lastSeq: -1, results: new Map(),
     };
     this.members.push(m);
@@ -221,7 +222,7 @@ export class Room {
         return;
       case "ich":
         if (this.phase !== "lobby") return;
-        m.towers = msg.towers.slice(0, 64);
+        m.mit = mitbringsel(msg);
         m.karte = spielerKarte(msg.karte);
         this.broadcastRoom();
         return;
@@ -367,7 +368,7 @@ export class Room {
 
   private begin(now: number): void {
     if (this.zuWenige()) return;
-    const players = this.members.filter((m) => m.status !== "weg").map((m) => ({ id: m.id, name: m.name, farbe: PLAYER_LOOKS[m.slot].farbe, towers: m.towers }));
+    const players = this.members.filter((m) => m.status !== "weg").map((m) => ({ id: m.id, name: m.name, farbe: PLAYER_LOOKS[m.slot].farbe, ...m.mit }));
     if (!players.length) return;
     const info: StartInfo = { mapId: this.settings.map, modeId: this.settings.mode, artId: this.settings.art, runSeed: this.seed(), beute: this.settings.beute, teilung: teilungFuer(this.settings.teilung, players.length), players: players.map(({ id, name, farbe }) => ({ id, name, farbe })) };
     this.sim = new SimHost(this.c, { mapId: info.mapId, modeId: info.modeId, artId: info.artId, runSeed: info.runSeed, beute: info.beute, teilung: info.teilung, players });

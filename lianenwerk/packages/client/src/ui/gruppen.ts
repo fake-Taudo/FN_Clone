@@ -1,4 +1,4 @@
-// Die vier Affengruppen mit Farbe und Abzeichen. Affenmenü, Bauleiste, Werkbuch und Upgrade-Baum nutzen dieselben.
+// Die vier Affengruppen mit Farbe und Abzeichen. Affenmenü, Bauleiste und Upgrade-Baum nutzen dieselben.
 import type { TowerDef } from "@sim/types";
 import { affenKopf } from "../kunst/affen";
 import { bildAdresse } from "../kunst/stil";

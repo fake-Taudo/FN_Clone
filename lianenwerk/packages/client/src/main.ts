@@ -13,7 +13,8 @@ import "./styles/gruppen.css";
 import "./styles/karten.css";
 import "./styles/ende.css";
 import "./styles/fenster.css";
-import "./styles/buch.css";
+import "./styles/wissen.css";
+import "./styles/kraefte.css";
 import "./styles/koop.css";
 import "./styles/sozial.css";
 import "./styles/lobby.css";
@@ -35,7 +36,8 @@ import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
 import { MainMenu } from "./screens/mainMenu";
 import { InfoScreen } from "./screens/info";
-import { WerkbuchScreen } from "./screens/werkbuch";
+import { WissenScreen } from "./screens/wissen";
+import { KraefteScreen } from "./screens/kraefte";
 import { ProfileScreen } from "./screens/profileScreen";
 import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
@@ -142,7 +144,8 @@ function showMenu(): void {
     helden: () => showHelden(showMenu),
     coop: () => openCoop(),
     resume: (f: SaveFile) => play(f.karte, f.modus, artVon(f), f),
-    book: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMenu)); },
+    wissen: () => showWissen(),
+    kraefte: () => showKraefte(showMenu),
     profile: showProfile,
     info: showInfo,
     tutorial: playTutorial,
@@ -186,6 +189,12 @@ function showAffen(gruppe?: Gruppe): void {
 
 function showHelden(zurueck: () => void, id?: string): void { show(() => new HeldenScreen(app, content, zurueck, id)); }
 
+/** Affenwissen; `start` öffnet gleich einen Zweig. */
+function showWissen(start?: string): void { show(() => new WissenScreen(app, content, showMenu, start)); }
+
+/** Kräfte-Laden. */
+function showKraefte(zurueck: () => void): void { show(() => new KraefteScreen(app, zurueck)); }
+
 function showProfile(): void { show(() => new ProfileScreen(app, content, showMenu)); }
 
 function showInfo(): void {
@@ -196,7 +205,6 @@ function showMapSelect(): void {
   music.play(MENU_SONG);
   show(() => new MapSelect(app, content, {
     karte: (id) => showModeSelect(id), zurueck: showMenu, held: () => showHelden(showMapSelect), koop: () => openCoop(),
-    buch: () => { profile.markBuch(); show(() => new WerkbuchScreen(app, content, showMapSelect)); },
   }, lastMap));
 }
 

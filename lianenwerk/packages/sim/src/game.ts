@@ -885,6 +885,7 @@ export class Game {
 
   towersChanged(): void {
     this.towerVersion++;
+    this.stats.meiste = Math.max(this.stats.meiste ?? 0, this.towers.length);
     this.buffDirty = true;
     lageNeu(this);
     if (this.lives > this.maxLives) this.lives = this.maxLives;

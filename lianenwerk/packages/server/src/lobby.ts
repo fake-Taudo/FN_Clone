@@ -9,7 +9,7 @@ import {
 } from "@sim/net/protocol";
 import { Freunde } from "./freunde";
 import { Room, type Conn, type Member } from "./room";
-import { spielerKarte, validMessage } from "./validate";
+import { mitbringsel, spielerKarte, validMessage } from "./validate";
 
 export interface LobbyConfig {
   /** 12.4: höchstens so viele Räume gleichzeitig. */
@@ -76,7 +76,7 @@ export class Lobby {
         if (!s) { fail("format"); return; }
         const da = quick ? this.offener(s, msg.wunsch) : undefined;
         if (da) {
-          const m = da.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
+          const m = da.add(conn, cleanName(msg.name), mitbringsel(msg), now, spielerKarte(msg.karte));
           if (typeof m === "string") { fail(m); return; }
           room = da; member = m;
           return;
@@ -85,7 +85,7 @@ export class Lobby {
         const code = this.newCode();
         const r = new Room(code, this.c, s, now, this.cfg.seed, quick);
         this.rooms.set(code, r);
-        const m = r.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
+        const m = r.add(conn, cleanName(msg.name), mitbringsel(msg), now, spielerKarte(msg.karte));
         if (typeof m === "string") { fail(m); return; }
         room = r; member = m;
         return;
@@ -94,7 +94,7 @@ export class Lobby {
       const r = isRoomCode(code) ? this.rooms.get(code) : undefined;
       if (!r || r.closed) { fail("code"); return; }
       if (msg.t === "join") {
-        const m = r.add(conn, cleanName(msg.name), msg.towers, now, spielerKarte(msg.karte));
+        const m = r.add(conn, cleanName(msg.name), mitbringsel(msg), now, spielerKarte(msg.karte));
         if (typeof m === "string") { fail(m); return; }
         room = r; member = m;
         return;

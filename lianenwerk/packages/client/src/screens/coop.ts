@@ -40,7 +40,7 @@ const T = TEXTS.ui.koop;
 /** Türme, die dieser Spieler selbst freigeschaltet hat (12.2: jeder baut nur seine eigenen). */
 function myTowers(c: Content): string[] { return [...c.towers.filter((t) => profile.isUnlocked(t.id)).map((t) => t.id), profile.held]; }
 /** Womit dieses Gerät in einen Raum kommt: Name, eigene Affen und was die anderen in der Lobby sehen. */
-function ausweis(c: Content): Ausweis { const { name, ...karte } = freunde.karte(); return { name, towers: myTowers(c), karte }; }
+function ausweis(c: Content): Ausweis { const { name, ...karte } = freunde.karte(); return { name, towers: myTowers(c), wissen: profile.aktivesWissen, kraefte: profile.value.kraefte, karte }; }
 
 export class CoopHub {
   client: CoopClient | null = null;
@@ -131,8 +131,8 @@ export class CoopHub {
   /** Von der Lobby zur Heldenseite und zurück; der Raum bleibt bestehen und erfährt, wer jetzt mitkommt. */
   held(): void {
     this.d.held(() => {
-      const { towers, karte } = ausweis(this.d.content);
-      this.client?.msg({ t: "ich", towers, karte });
+      const { name: _, ...ich } = ausweis(this.d.content);
+      this.client?.msg({ t: "ich", ...ich });
       this.showLobby();
     });
   }

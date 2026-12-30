@@ -24,7 +24,7 @@ export class SimHost {
 
   /** Mit Spielstand: die Partie geht in dessen Bauphase weiter (16.2). */
   constructor(c: Content, o: GameOptions, save?: SaveState | null) {
-    this.game = save ? restoreGame(c, save, { debug: o.debug }) : new Game(c, o);
+    this.game = save ? restoreGame(c, save, { debug: o.debug, vorrat: o.vorrat }) : new Game(c, o);
     if (this.game.mode.ohnePause) this.game.onWechsel = () => { this.wechsel = captureState(this.game); };
   }
 

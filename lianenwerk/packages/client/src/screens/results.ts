@@ -22,7 +22,7 @@ import { enemyIconUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
 import { fmtDuration, unlockLabel } from "./profileScreen";
 import { StatistikView, calm } from "./statistik";
-import { Werkbuch } from "./werkbuch";
+import { BaumScreen } from "./baum";
 
 export type ResultEnd = "sieg" | "niederlage" | "aufgegeben";
 
@@ -217,7 +217,7 @@ export class ResultsView {
     if (reward.affengeld) schale.append(ding("es-geld", bild(geld(reward.neuesSiegel)), "+" + fmtInt(reward.affengeld), T.geldWort));
     schale.append(ding("es-xp", bild(bildAdresse("stern", stern)), "+" + fmtInt(reward.xp.gesamt), T.xpWort));
     for (const u of neu) {
-      const b = button("es-ding es-kachel", "", () => this.buch(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
+      const b = button("es-ding es-kachel", "", () => this.zeigeAffen(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
       b.append(h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("b", { text: unlockName(this.c, u) }), h("small", { text: T.neuerTurm }));
       this.kacheln.set(u, b);
       schale.append(b);
@@ -249,11 +249,8 @@ export class ResultsView {
     }));
   }
 
-  /** Neuer Affe angetippt: sein Blatt im Werkbuch, danach zurück zum Ergebnis. */
-  private buch(u: Unlock): void {
-    const w = new Werkbuch(this.c, () => w.el.remove(), { inGame: true, focus: { kind: "turm", id: u.id }, backLabel: T.tasten.zurueck });
-    this.el.append(w.el);
-  }
+  /** Neuer Affe angetippt: seine Upgrade-Seite, danach zurück zum Ergebnis. */
+  private zeigeAffen(u: Unlock): void { const b = new BaumScreen(this.el, this.c, () => b.dispose(), u.id); }
 
   private zielXp(st: LevelState): number {
     const pr = profile.pr;

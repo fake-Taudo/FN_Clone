@@ -16,7 +16,6 @@
   "tooltips",
   "werte",
   "begriffe",
-  "lexikon",
   "ui"
  ],
  "additionalProperties": false,
@@ -459,63 +458,6 @@
    "patternProperties": {
     "^[a-z][A-Za-z0-9_]*$": {
      "$ref": "#/definitions/kurz"
-    }
-   }
-  },
-  "lexikon": {
-   "description": "Werkbuch-Wissen: Statuseffekte, Schadensarten und Turm-Tipps.",
-   "type": "object",
-   "required": [
-    "status",
-    "schaden",
-    "tipps"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "status": {
-     "type": "object",
-     "minProperties": 15,
-     "additionalProperties": false,
-     "patternProperties": {
-      "^[a-z][A-Za-z0-9_]*$": {
-       "type": "object",
-       "required": [
-        "name",
-        "text"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/kurz"
-        },
-        "text": {
-         "$ref": "#/definitions/satz"
-        }
-       }
-      }
-     }
-    },
-    "schaden": {
-     "type": "object",
-     "required": [
-      "stich",
-      "wucht",
-      "energie",
-      "hitze",
-      "frost",
-      "saeure",
-      "explosion",
-      "natur"
-     ],
-     "additionalProperties": false,
-     "patternProperties": {
-      "^[a-z][A-Za-z0-9_]*$": {
-       "$ref": "#/definitions/satz"
-      }
-     }
-    },
-    "tipps": {
-     "$ref": "#/definitions/tabelle"
     }
    }
   },

@@ -165,7 +165,8 @@ export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficulty
 /** Werkbank-Level, XP und Freischaltungen (Kapitel 11, data/progression.json). */
 export interface ProgressionFile {
   maxLevel: number;
-  xp: { basis: number; linear: number; quadrat: number; proRunde: number; sieg: number };
+  /** Ab Level `flachAb` steigt der Bedarf je Level nur noch um `flach`. */
+  xp: { basis: number; linear: number; quadrat: number; flachAb: number; flach: number; proRunde: number; sieg: number };
   /** Turm-XP: je geschaffter Runde r gibt es basis + linear·r; `stufen` ist der Freischaltpreis je Stufe für einen Turm zum Bezugspreis. */
   turmXp: { basis: number; linear: number; stufen: number[]; bezugspreis: number };
   modusFaktor: Record<ModeDef["id"], number>;

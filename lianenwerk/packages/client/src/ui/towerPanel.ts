@@ -6,13 +6,14 @@ import type { Content } from "@sim/content";
 import type { TowerView } from "@sim/snapshot";
 import type { ModeDef, PathId, PfadFaehigkeit, TowerDef } from "@sim/types";
 import { turmFaehigkeit } from "@sim/helden";
-import { ertragProRunde, farmWerte } from "@sim/plantage";
+import { EINZAHLEN_AB, ertragProRunde, farmWerte } from "@sim/plantage";
 import { farmRows, rundErtrag } from "./farmInfo";
 import { TARGET_NAME, type TargetMode } from "@sim/entities";
 import { TEXTS, fehler, fill, meldung, tooltip } from "@sim/texts";
 import type { PlayerShape } from "@sim/net/protocol";
-import { computeStats, statDiff, upgradeBaseText } from "@sim/towerStats";
-import { Blase, balken, blasenText, levelStern, gedrueckthalten, pfadAbzeichen, pfeilwaehler, pips } from "./komponenten";
+import { statDiff, upgradeBaseText } from "@sim/towerStats";
+import { partieStand, werteVon } from "./stand";
+import { Blase, balken, blasenText, levelStern, gedrueckthalten, pfeilwaehler, pips } from "./komponenten";
 import { DMG_NAME, MOD_NAME } from "./names";
 import { PATH_VAR } from "../tokens";
 import { turmFigur } from "./sprites";
@@ -34,8 +35,8 @@ export interface PanelActions {
   heldStufe?(id: number): void;
   close(): void;
   toast(text: string): void;
-  /** Turm im Werkbuch nachschlagen (11.4). */
-  book?(typ: string): void;
+  /** Affenwissen: Bananen in die eigene Bank einzahlen. */
+  einzahlen?(id: number): void;
   /** Koop: „Mitspieler dürfen helfen“ umschalten (12.2). */
   share?(id: number, on: boolean): void;
   /** Koop: herrenlosen Turm übernehmen (nur Host, 3.2). */
@@ -61,8 +62,8 @@ export interface PanelCoop {
 
 const T = TEXTS.ui.panel;
 const PATHS: PathId[] = ["A", "B", "C"];
-/** Kaufschild: links spitz wie ein Blatt, zeigt auf den letzten Kauf. Farbe über --sf. */
-const SCHILD = (() => { const d = "M7 55C16 44 21 31 28 18Q33 8 45 8H130Q143 8 143 21V87Q143 100 130 100H45Q33 100 28 90C21 78 16 66 7 55Z"; return `<svg class="tp-form" viewBox="0 0 150 108" preserveAspectRatio="none" aria-hidden="true"><path class="tf-a" d="${d}"/><path class="tf-b" d="${d}"/><path class="tf-c" d="M20 40Q26 26 33 18Q37 13 46 13H129Q138 13 138 22V40Q80 52 20 40Z"/></svg>`; })();
+/** Kaufschild: Sechseck, dessen Spitze auf den letzten Kauf zeigt. */
+const SCHILD = (() => { const d = "M8 58Q5 54 8 50L31 13Q34 8 40 8H131Q143 8 143 20V88Q143 100 131 100H40Q34 100 31 95Z"; return `<svg class="tp-form" viewBox="0 0 150 108" preserveAspectRatio="none" aria-hidden="true"><path class="tf-a" d="${d}"/><path class="tf-b" d="${d}"/><path class="tf-c" d="M19 42L35 17Q37 14 42 14H129Q137 14 137 22V42Q80 53 19 42Z"/></svg>`; })();
 /** Unter dieser Breite wird das Panel enger gesetzt. */
 const SCHMAL = 340;
 
@@ -192,7 +193,7 @@ export class TowerPanel {
   /** Zeile statt der Zielmodi: Fortschrittsring, Ertrag, Zähler und bei einer Bank das Konto mit Taste zum Abheben. */
   private farmBlock(v: TowerView, def: TowerDef): { el: HTMLElement; summe: HTMLElement } {
     const T = TEXTS.ui.plantage, B = this.c.bananen, f = v.farm!;
-    const w = farmWerte(computeStats(def, v.levels));
+    const w = farmWerte(werteVon(def, v.levels, v.lage, this.mine(v)));
     const ertrag = rundErtrag(ertragProRunde(w, this.mode, B.rundenSekunden));
     const ring = h("span", { class: "tf-ring", html: icon("banane") });
     const text = h("b", { class: "tf-next" });
@@ -215,7 +216,9 @@ export class TowerPanel {
         const taste = button("tf-sack", icon("sparschwein") + `<span>${T.sack}</span>`, () => this.act.sack!(v.id), T.sackTitel);
         taste.append(betrag);
         if (f.sack <= 0) taste.setAttribute("aria-disabled", "true");
-        box.append(taste);
+        const hin = this.act.einzahlen && this.mine(v) && partieStand().regel("einzahlen") && v.levels.B >= EINZAHLEN_AB
+          ? button("tf-sack ein" + (this.kerne < 1 || f.sack >= f.grenze ? " leer" : ""), icon("vor") + `<span>${TEXTS.ui.kraefte.einzahlen}</span>`, () => this.act.einzahlen!(v.id), TEXTS.ui.kraefte.einzahlenAria) : null;
+        box.append(hin ? h("div", { class: "tf-tasten" }, hin, taste) : taste);
       }
       this.farmEl.konto = { text: kt, balken, betrag };
     }
@@ -235,7 +238,7 @@ export class TowerPanel {
     const b = this.body, scroll = b.scrollTop;
     b.innerHTML = "";
 
-    // Kopf: Name und Zähler; Bildkarte (Tippen zeigt die aktuellen Werte) mit Werkbuch und Zielmodus; Schließen in der Ecke
+    // Kopf: Name und Zähler; Bildkarte (Tippen zeigt die aktuellen Werte) mit Zielmodus; Schließen in der Ecke
     const zahl = (k: "huellen" | "schaden" | "kerne") => { const wert = fmtInt(v.counters[k]), el = h("b", { text: wert }); this.statEl.push({ k, el, wert }); return el; };
     const zaehler = h("div", { class: "tp-zaehler", title: v.farm ? TEXTS.ui.plantage.summe : T.schichtenTitel, html: icon(v.farm ? "banane" : "schichten") + `<span class="sr-only">${v.farm ? TEXTS.ui.plantage.summe : T.schichten}</span>` });
     // XP nur, solange dieser Turm noch etwas zu lernen hat
@@ -245,7 +248,7 @@ export class TowerPanel {
     const mine = this.mine(v), tune = this.canTune(v);
     const bild = button("tp-bild", "", () => (this.blase.offen && this.blasePfad === null ? this.blaseZu() : this.zeigeWerte(bild)), T.werte);
     bild.append(turmFigur(def, v.levels), h("span", { class: "tp-bild-i", html: icon("info") }));
-    const karte = h("div", { class: "tp-karte " + gruppenKlasse(def) }, bild, this.act.book && !v.held ? button("tp-close tp-info-btn", icon("buch"), () => this.act.book!(def.id), T.info) : null);
+    const karte = h("div", { class: "tp-karte " + gruppenKlasse(def) }, bild);
     if (v.targetModes.some((m) => m !== "manuell")) karte.append(this.zielWahl(v, tune));
     b.append(karte, button("tp-close", icon("schliessen"), () => this.act.close(), T.schliessen));
     if (v.targetModes.includes("manuell")) b.append(this.zielTaste(v, tune));
@@ -254,7 +257,7 @@ export class TowerPanel {
     const ernte = v.farm ? this.farmBlock(v, def) : null;
     if (ernte) { b.append(ernte.el); zaehler.append(ernte.summe); } else zaehler.append(zahl("huellen"));
 
-    // Drei Pfadzeilen: links Abzeichen und Stufen, Mitte der letzte Kauf, rechts das Kaufschild
+    // Drei Pfadzeilen: links fünf Kästchen, Mitte der letzte Kauf, rechts das Kaufschild
     const paths = h("div", { class: "tp-paths" + (v.held ? " tp-held" : "") });
     if (v.held) this.heldTeil(paths, v, def, v.held, mine);
     else for (const p of PATHS) paths.append(this.pfadZeile(v, def, p, tune, armedKey === "up" + p));
@@ -369,7 +372,7 @@ export class TowerPanel {
       ? h("div", { class: "tp-hat", html: `<b>${esc(letzter.name)}</b>${icon(letzter.icon, "tp-hat-ic")}<small>${T.gekauft}</small>` })
       : h("div", { class: "tp-hat leer" }, h("span", { text: T.leer }));
     return h("div", { class: "tp-path" + (next && !next.ok ? " zu" : ""), attrs: { "data-p": p }, style: { "--pc": PATH_VAR[p] } as Record<string, string> },
-      h("div", { class: "tp-stufen", title: def.pfadNamen[p] }, pfadAbzeichen(p), h("span", { class: "sr-only", text: def.pfadNamen[p] }), punkte), mitte, taste);
+      h("div", { class: "tp-stufen", title: def.pfadNamen[p] }, h("span", { class: "sr-only", text: def.pfadNamen[p] }), punkte), mitte, taste);
   }
 
   /** Fähigkeit, die mit der nächsten Stufe dieses Pfads dazukommt oder die bisherige ablöst. */
@@ -449,7 +452,7 @@ export class TowerPanel {
 
   private zeigeWerte(anker: HTMLElement): void {
     if (!this.view || !this.def) return;
-    this.zeigeBlase(anker, infoBlock(this.def, this.view));
+    this.zeigeBlase(anker, infoBlock(this.def, this.view, this.mine(this.view)));
     this.blasePfad = null;
   }
 
@@ -519,11 +522,11 @@ function esc(s: string): string {
 const num = (x: number) => (Math.round(x * 100) / 100).toLocaleString("de-DE");
 
 /** Aktuelle Werte mit allen gekauften Upgrades, dazu die Beschreibung. */
-function infoBlock(def: TowerDef, v: TowerView): HTMLElement[] {
-  const s = computeStats(def, v.levels);
+function infoBlock(def: TowerDef, v: TowerView, eigen: boolean): HTMLElement[] {
+  const s = werteVon(def, v.levels, v.lage, eigen);
   const rows: [string, string, string][] = [];
   const kopf = (grid: HTMLElement) => [h("div", { class: "bs-name" }, h("b", { text: T.werte })), grid, h("p", { class: "bs-text", text: def.beschreibung })];
-  if (v.farm) return kopf(infoGrid(farmRows(farmWerte(computeStats(def, v.levels)), v.range)));
+  if (v.farm) return kopf(infoGrid(farmRows(farmWerte(s), v.range)));
   if (s.schaden > 0) rows.push([s.art, DMG_NAME[s.art] || s.art, num(s.schaden) + (s.rate > 0 ? ` × ${num(s.rate)}/s` : "")]);
   if (v.support) rows.push(["reichweite", "Aura", num(v.aura)]);
   else rows.push(["reichweite", "Reichweite", num(v.range)]);

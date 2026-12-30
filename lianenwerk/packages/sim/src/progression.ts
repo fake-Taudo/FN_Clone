@@ -5,10 +5,11 @@ import type { ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } fro
 export type UnlockKind = "turm";
 export interface Unlock { kind: UnlockKind; id: string; level: number }
 
-/** XP für den Schritt von Level L auf L+1: round(250 + 90·L + 4·L²). */
+/** XP für den Schritt von Level L auf L+1: round(250 + 90·L + 4·L²), ab Level 50 nur noch 25 mehr je Level. */
 export function xpForLevel(pr: ProgressionFile, level: number): number {
   const L = Math.max(1, Math.min(level, pr.maxLevel));
-  return Math.round(pr.xp.basis + pr.xp.linear * L + pr.xp.quadrat * L * L);
+  const K = Math.min(L, pr.xp.flachAb);
+  return Math.round(pr.xp.basis + pr.xp.linear * K + pr.xp.quadrat * K * K + pr.xp.flach * (L - K));
 }
 
 /** XP je Meisterstufe (nach dem höchsten Level): so viel wie der letzte Levelschritt. */

@@ -1,6 +1,6 @@
 // Bauleiste bzw. Dock (Teil 4, 7.4): Upgrades-Knopf, Namensschild, Turm-Kacheln nach Gruppen, unten die Start-Gruppe.
 // Die schmale Leiste rechts zeigt alle Affen untereinander, die Farbe der Kachel verrät die Gruppe; nur das Dock hat Reiter je Gruppe.
-// Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Werkbuch).
+// Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Upgrade-Seite).
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
@@ -25,7 +25,7 @@ export interface BuildActions {
   blocked?(def: TowerDef): void;
   /** Turm ist noch nicht freigeschaltet: Grund anzeigen. */
   locked?(def: TowerDef, level: number): void;
-  /** „+N weitere“: Werkbuch bei den Türmen öffnen. */
+  /** „+N weitere“: Upgrade-Seite öffnen. */
   mehr?(): void;
   /** „Upgrades“: den Upgrade-Baum öffnen. */
   upgrades?(): void;
@@ -81,7 +81,9 @@ export class BuildBar {
   /** Der Held des Spielers steht schon auf dem Feld. */
   private heldDa = false;
 
-  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN, readonly held: TowerDef | null = null) {
+  constructor(private c: Content, private mode: ModeDef, private act: BuildActions, private allowed: (def: TowerDef) => boolean = () => true, private access: BuildAccess = OPEN, readonly held: TowerDef | null = null,
+    /** Preis mit dem Affenwissen des Spielers. */
+    private preisVon: (def: TowerDef) => number = (d) => towerPrice(d, mode)) {
     this.cats = GRUPPEN.filter((k) => c.towers.some((t) => t.kategorie === k && allowed(t)));
     this.schild = h("div", { class: "bb-schild", text: T.leisteLeer, attrs: { "aria-live": "polite" } });
     this.tabs = h("div", { class: "bb-tabs", attrs: { role: "tablist", "aria-label": T.leiste, "data-scroll": "" } });
@@ -140,7 +142,7 @@ export class BuildBar {
     // Der Held steht immer ganz vorn; seine Taste ist G
     [...(this.held ? [this.held] : []), ...a.frei].forEach((def, n) => {
       const i = this.held ? n - 1 : n;
-      const price = towerPrice(def, this.mode), neu = this.access.isNew(def.id);
+      const price = this.preisVon(def), neu = this.access.isNew(def.id);
       const el = h("button", { class: "bb-item " + gruppenKlasse(def) + (def.held ? " held" : "") + (def.id === this.active ? " active" : ""), attrs: { type: "button", "aria-label": fill(TEXTS.ui.waehrung.preisAria, { name: def.name, n: price }), "data-turm": def.id } },
         this.bild(def),
         h("span", { class: "bb-price", html: icon("banane") + `<b>${fmtInt(price)}</b>` }),
@@ -172,7 +174,7 @@ export class BuildBar {
       el.addEventListener("click", () => { this.zeige(def.name); this.act.locked?.(def, level); });
       this.list.append(el);
     }
-    if (a.rest) this.list.append(button("bb-mehr", icon("buch") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
+    if (a.rest) this.list.append(button("bb-mehr", icon("upgrades") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));
     this.refreshMax();
     this.gratisZeigen();
     this.lastKerne = -1;
@@ -193,6 +195,30 @@ export class BuildBar {
       it.el.querySelector(".bb-price")!.innerHTML = n ? `<b>${n > 1 ? fill(W.gratisMal, { n }) : W.gratis}</b>` : icon("banane") + `<b>${fmtInt(it.price)}</b>`;
       it.el.setAttribute("aria-label", n ? fill(W.gratisAria, { name: it.def.name, n }) : fill(W.preisAria, { name: it.def.name, n: it.price }));
     }
+  }
+
+  private preisKey = "";
+  /** Erstkauf-Rabatte aus dem Affenwissen verbraucht (oder gerade geladen): Preise neu schreiben. */
+  preise(key: string): void {
+    if (key === this.preisKey) return;
+    this.preisKey = key;
+    for (const it of this.items) {
+      const n = this.preisVon(it.def);
+      if (n === it.price) continue;
+      it.price = n;
+      const b = it.el.querySelector(".bb-price b"); if (b) b.textContent = fmtInt(n);
+      it.el.setAttribute("aria-label", fill(TEXTS.ui.waehrung.preisAria, { name: it.def.name, n }));
+    }
+    this.lastKerne = -1;
+  }
+
+  /** Kräfte statt Affen in der Leiste zeigen; null = wieder die Affen. */
+  zeigeKraefte(liste: HTMLElement | null): void {
+    this.hideTip();
+    this.el.classList.toggle("kraefte", !!liste);
+    this.list.hidden = !!liste;
+    if (liste && !liste.isConnected) this.list.after(liste);
+    if (liste) this.zeige(TEXTS.ui.kraefte.knopf); else this.zeige((this.active && this.c.tower.get(this.active)?.name) || (this.cat ?? T.leisteLeer));
   }
 
   private schildZurueck(): void { const n = this.active && this.c.tower.get(this.active)?.name; if (n) this.zeige(n); }
@@ -278,7 +304,7 @@ export class BuildBar {
 
   showTip(def: TowerDef, anchor: HTMLElement): void {
     const seite: BlasenSeite = this.dock ? "oben" : "links";
-    this.blase.zeige(anchor.getBoundingClientRect(), seite, turmKurzinfo(def, towerPrice(def, this.mode)));
+    this.blase.zeige(anchor.getBoundingClientRect(), seite, turmKurzinfo(def, this.preisVon(def)));
     if (this.access.isNew(def.id)) this.act.gesehen?.(def.id);
   }
   hideTip(): void { this.blase.zu(); }

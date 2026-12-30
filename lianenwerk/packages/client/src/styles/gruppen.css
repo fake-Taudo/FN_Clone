@@ -1,4 +1,4 @@
-/* Die vier Affengruppen: Farben für Karten, Bauleiste, Turm-Panel, Werkbuch und Upgrade-Baum; dazu das Affenmenü. */
+/* Die vier Affengruppen: Farben für Karten, Bauleiste, Turm-Panel und Upgrade-Baum; dazu das Affenmenü. */
 .gr-primaer { --gr-hell: #6CC4FF; --gr: #3FA5F0; --gr-licht: #A8E0FF; --gr-tief: #1C6FC0; }
 .gr-militaer { --gr-hell: #A5E95C; --gr: #5DBF33; --gr-licht: #CDF59E; --gr-tief: #2F8417; }
 .gr-zauberer { --gr-hell: #C9A0FF; --gr: #9C5CEB; --gr-licht: #DFC9FF; --gr-tief: #6A2FB5; }
@@ -16,12 +16,6 @@
 /* Hochformat: Die Namen stehen an den Gruppen, das Schild darüber entfällt */
 .dock .bb-kopf { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .dock .bb-upgrades { padding: 0 18px; } .dock .bb-schild { display: none; } .dock .bb-tabs { justify-content: space-between; }
 
-/* Werkbuch: Überschrift je Gruppe, Kacheln in Gruppenfarbe */
-.wb-gruppe { grid-column: 1 / -1; display: flex; align-items: center; gap: .4rem; padding-top: .35rem; } .wb-gruppe img { width: 2.6rem; height: 2.6rem; display: block; } .wb-gruppe b { font: 400 max(17px, 1.1rem)/1 var(--schrift-titel); color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }
-.wb-tile:is(.gr-primaer, .gr-militaer, .gr-zauberer, .gr-hilfe):not(.unknown, .on) { background: linear-gradient(color-mix(in srgb, var(--gr) 62%, #0E2A55), color-mix(in srgb, var(--gr-tief) 72%, #0A1F40)); }
-@media (max-width: 900px) and (orientation: portrait) { .wb-gruppe { grid-column: auto; flex-direction: column; justify-content: center; padding: 0; } }
-@media (max-height: 520px) { .wb-gruppe { flex-direction: column; gap: 0; } .wb-gruppe b { font-size: 14px; } }
-.wt-chip.gruppe { background: var(--gr-tief); }
 
 /* ==================== Affenmenü ==================== */
 .affen-screen { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0D2F3A; color: #fff; --reihen: 2; --spalten: 4; --seite: 78px; --fuss: 148px;

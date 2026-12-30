@@ -6,7 +6,7 @@ import type { Command, CommandResult } from "@sim/game";
 import type { MatchReport } from "@sim/report";
 import {
   FAIL_TEXT, HOLD_SECONDS, PROTOCOL_VERSION,
-  type ClientMsg, type FailReason, type RoomSettings, type RoomView, type ServerMsg, type SpielerKarte, type StartInfo,
+  type ClientMsg, type FailReason, type Mitbringsel, type RoomSettings, type RoomView, type ServerMsg, type SpielerKarte, type StartInfo,
 } from "@sim/net/protocol";
 import type { SchnellWahl } from "@sim/spielarten";
 import { SnapDecoder } from "@sim/net/snapcodec";
@@ -29,7 +29,7 @@ const WAKE_LIMIT_MS = 90_000;
 const COMMAND_TIMEOUT_MS = 8000;
 
 /** Womit ein Spieler in einen Raum kommt. */
-export interface Ausweis { name: string; towers: string[]; karte: SpielerKarte }
+export interface Ausweis extends Mitbringsel { name: string; karte: SpielerKarte }
 
 type Hello = Extract<ClientMsg, { t: "create" | "join" | "quick" }>;
 type Pending = { msg: ClientMsg; res: (r: CommandResult) => void; at: number };

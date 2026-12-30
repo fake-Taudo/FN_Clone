@@ -44,7 +44,6 @@ describe("Altstand laden", () => {
     expect(r.hinweis).toBeUndefined();
     expect(r.profile.level).toBe(14);
     expect(r.profile.werkbuch).toEqual({ ballons: [], luftschiffe: [], bosse: [] });
-    expect(r.profile.gesehen.buch).toBe(0);
     expect(r.profile.siegel).toEqual(f.profil.siegel);
   });
 });

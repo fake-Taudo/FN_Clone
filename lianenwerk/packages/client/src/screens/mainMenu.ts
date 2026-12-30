@@ -18,6 +18,7 @@ import { listSaves, type SaveFile } from "../store/saves";
 import { artName, partieModus } from "@sim/spielarten";
 import { geldChip } from "../ui/kartenteile";
 import { masterTitle } from "@sim/progression";
+import { KRAEFTE } from "@sim/kraefte";
 import { settingsView, toggleFullscreen } from "./settingsView";
 import { APP_VERSION } from "../appInfo";
 import { TEXTS, fill } from "@sim/texts";
@@ -31,7 +32,10 @@ export interface MainMenuActions {
   helden: () => void;
   coop: () => void;
   resume: (save: SaveFile) => void;
-  book: () => void;
+  /** Affenwissen. */
+  wissen: () => void;
+  /** Kräfte-Laden. */
+  kraefte: () => void;
   profile: () => void;
   info: () => void;
   /** Tutorial neu starten (Einstellungen → Spiel). */
@@ -142,9 +146,10 @@ export class MainMenu {
     const nav = h("nav", { class: "mm-nav", attrs: { "aria-label": "Hauptmenü" } },
       rund("mm-kapsel mm-affen", "affen", T.affen, () => this.act.affen(), c.towers.some((t) => profile.isUnlocked(t.id) && profile.kannAufwerten(t)) ? T.neueStufe : ""),
       rund("mm-kapsel mm-helden", "helden", T.helden, () => this.act.helden(), profile.heldBezahlbar ? T.heldNeu : ""),
+      rund("mm-kapsel mm-kraefte", "kraefte", T.kraefte, () => this.act.kraefte(), KRAEFTE.some((k) => profile.kraftNeu(k.id)) ? T.kraefteNeu : ""),
       play,
       rund("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), freunde.wartet ? T.freundeWarten : "", T.zusammenAria),
-      rund("mm-kapsel mm-buch", "werkbuch", T.buch, () => this.act.book(), profile.buchNeu ? T.neuImBuch : ""),
+      rund("mm-kapsel mm-wissen", "wissen", T.wissen, () => this.act.wissen(), profile.wissenBereit ? T.wissenBereit : "", T.wissenAria),
     );
     this.el = h("div", { class: "main-menu" },
       this.dorf.el,
