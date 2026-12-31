@@ -145,7 +145,8 @@ export async function namen(browser, base, vp, log, pruefe) {
       if (b) { const m = getComputedStyle(cl).transform, k = m === "none" ? 1 : +m.split("(")[1].split(",")[0]; r.kleinster = Math.min(r.kleinster, k); r.groesster = Math.max(r.groesster, k); }
       if (n.getAnimations({ subtree: true }).some((x) => x.animationName === "nv-glanz" && x.effect.getComputedTiming().progress > 0)) r.glanz = true;
       for (const e of n.querySelectorAll("p, .nv-stern")) if (an(e.parentElement)) { const q = e.getBoundingClientRect(); if (q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight) r.raus++; }
-      if (+getComputedStyle(document.getElementById("boot")).opacity > 0) r.flieger++;
+      // Bei langsamer Verbindung kommt der Flieger-Teil der Seite erst nach dem Start der Namen an
+      const boot = document.getElementById("boot"); if (boot ? +getComputedStyle(boot).opacity > 0 : document.readyState !== "loading") r.flieger++;
       if (stoeren) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); e?.click?.(); window.dispatchEvent(new KeyboardEvent("keydown", { key: ["Enter", " ", "Escape"][i % 3], bubbles: true, cancelable: true })); }
       await new Promise(requestAnimationFrame);
     }
