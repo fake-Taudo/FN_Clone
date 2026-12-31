@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T19:35:00.526Z",
+  "aktualisiert": "2026-12-31T19:54:35.678Z",
   "phasen": [
     {
       "id": 1,
@@ -952,6 +952,10 @@
     {
       "zeit": "2026-12-31T19:35:00.526Z",
       "text": "Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung fertig, noch nicht veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-31T19:54:35.678Z",
+      "text": "Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung veröffentlicht"
     }
   ]
 }

@@ -526,7 +526,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2026-12-31: Beim Öffnen steht zuerst „created by Claude Profi 123“ auf Schwarz. Danach springt das Claude-Logo mit „Claude Opus 5.5 ; 5.6“ herein, dann kommt der Flieger.
 - Er läuft bei jedem Öffnen ganz durch, auch über Einladungs- und Freundschaftslinks.
 
-## Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung (fertig, noch nicht veröffentlicht)
+## Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung (veröffentlicht am 2026-12-31)
 
 - 2026-12-31: Homescreen nach den Bildern des Auftraggebers: Feld „Weiterspielen“, Laden-Knopf, Plus-Knopf, Lorbeerkranz, Totem und Polizei-Affe sind weg. Das Level steht als goldener Stern an einer Holzleiste mit XP.
 - Tägliche Belohnung in der Truhe: jeden Tag Kräfte, Affengeld oder XP, am siebten Tag drei Kräfte. Die Tage zählen endlos weiter. Mit Enthüllung vor dem Sternenhimmel.
