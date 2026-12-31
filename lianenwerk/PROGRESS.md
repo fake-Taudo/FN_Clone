@@ -493,7 +493,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Werkbuch aus Hauptmenü, Kartenwahl und Pause entfernt.
 - Netzprotokoll 9.
 
-## Homescreen, Lade-Vorspann und Ritzel (wartet auf Freigabe)
+## Homescreen, Lade-Vorspann und Ritzel (veröffentlicht am 2026-12-31)
 
 - 2026-12-30: Homescreen neu nach dem Bild des Auftraggebers: Dorf in 2,5D, das sich mit dem Finger schwenken lässt, neue Knöpfe links, rechts und unten.
 - Neu im Hauptmenü: Bosse, Laden, Erfolge, Freunde und Schnelles Spiel mit einem Tipp.

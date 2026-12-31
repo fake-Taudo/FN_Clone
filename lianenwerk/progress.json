@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T00:15:39.596Z",
+  "aktualisiert": "2026-12-31T00:50:52.936Z",
   "phasen": [
     {
       "id": 1,
@@ -904,6 +904,10 @@
     {
       "zeit": "2026-12-31T00:15:39.569Z",
       "text": "Homescreen als 2,5D-Dorf, Lade-Vorspann mit Doppeldecker, drehendes Ritzel"
+    },
+    {
+      "zeit": "2026-12-31T00:50:52.936Z",
+      "text": "Homescreen, Lade-Vorspann und drehendes Ritzel veröffentlicht"
     }
   ]
 }
