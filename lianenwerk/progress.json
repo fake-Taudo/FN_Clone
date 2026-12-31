@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T19:54:35.678Z",
+  "aktualisiert": "2026-12-31T21:37:49.395Z",
   "phasen": [
     {
       "id": 1,
@@ -956,6 +956,10 @@
     {
       "zeit": "2026-12-31T19:54:35.678Z",
       "text": "Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-31T21:37:49.395Z",
+      "text": "Namens-Vorspann: „Claude Master 123“, ohne „created by“ (noch nicht veröffentlicht)"
     }
   ]
 }

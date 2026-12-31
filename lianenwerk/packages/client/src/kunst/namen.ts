@@ -5,6 +5,6 @@ const CLAUDE = "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893
 
 const maske = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${CLAUDE}"/></svg>`)}")`;
 
-export const namenbild = (t: { von: string; name: string; mit: string }): string =>
-  `<div class="nv-wer"><p class="nv-von">${t.von}</p><p class="nv-name">${t.name}</p></div>`
+export const namenbild = (t: { name: string; mit: string }): string =>
+  `<div class="nv-wer"><p class="nv-name">${t.name}</p></div>`
   + `<div class="nv-claude"><span class="nv-stern" aria-hidden="true" style='-webkit-mask-image:${maske};mask-image:${maske}'></span><p class="nv-mit">${t.mit}</p></div>`;

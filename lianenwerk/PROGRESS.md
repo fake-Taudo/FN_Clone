@@ -523,7 +523,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 
 ## Namens-Vorspann (veröffentlicht am 2026-12-31)
 
-- 2026-12-31: Beim Öffnen steht zuerst „created by Claude Profi 123“ auf Schwarz. Danach springt das Claude-Logo mit „Claude Opus 5.5 ; 5.6“ herein, dann kommt der Flieger.
+- 2026-12-31: Beim Öffnen steht zuerst „Claude Master 123“ auf Schwarz (bis zum Abend „created by Claude Profi 123“, auf Wunsch geändert; noch nicht veröffentlicht). Danach springt das Claude-Logo mit „Claude Opus 5.5 ; 5.6“ herein, dann kommt der Flieger.
 - Er läuft bei jedem Öffnen ganz durch, auch über Einladungs- und Freundschaftslinks.
 
 ## Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung (veröffentlicht am 2026-12-31)

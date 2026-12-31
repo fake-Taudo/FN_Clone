@@ -136,7 +136,7 @@ export async function namen(browser, base, vp, log, pruefe) {
   await page.addInitScript(() => { window.lwNamenZeigen = window.lwStartbild = true; });
   /** Schaut in jedem Bild nach, was zu sehen ist; `stoeren` tippt und drückt dabei Tasten. */
   const schau = (stoeren) => page.evaluate(async (stoeren) => {
-    const n = document.getElementById("namen"), wer = n.querySelector(".nv-wer"), cl = n.querySelector(".nv-claude"), an = (e) => +getComputedStyle(e).opacity > 0.02, r = { name: [], logo: [], beide: 0, raus: 0, start: 0, kleinster: 9, groesster: 0, glanz: false, flieger: 0, texte: [n.querySelector(".nv-von").textContent, n.querySelector(".nv-name").textContent, n.querySelector(".nv-mit").textContent] };
+    const n = document.getElementById("namen"), wer = n.querySelector(".nv-wer"), cl = n.querySelector(".nv-claude"), an = (e) => +getComputedStyle(e).opacity > 0.02, r = { name: [], logo: [], beide: 0, raus: 0, start: 0, kleinster: 9, groesster: 0, glanz: false, flieger: 0, texte: [n.querySelector(".nv-name").textContent, n.querySelector(".nv-mit").textContent] };
     while (!n.classList.contains("an")) await new Promise(requestAnimationFrame);
     const t0 = performance.now();
     for (let i = 0; !n.classList.contains("out"); i++) {
@@ -153,7 +153,7 @@ export async function namen(browser, base, vp, log, pruefe) {
   }, stoeren);
   await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#namen .nv-mit", { state: "attached" });
   const a = await schau(true);
-  ok(a.texte.join("|") === "created by|Claude Profi 123|Claude Opus 5.5 ; 5.6", `Namen: „${a.texte.join(" ")}“`);
+  ok(a.texte.join("|") === "Claude Master 123|Claude Opus 5.5 ; 5.6", `Namen: „${a.texte.join(" ")}“`);
   ok(a.name[0] < a.logo[0] && a.beide === 0 && a.name[1] - a.name[0] > 1800 && a.logo[1] - a.logo[0] > 2100, `Namen: erst der Name (${Math.round(a.name[1] - a.name[0])} ms), dann das Logo (${Math.round(a.logo[1] - a.logo[0])} ms), nie beides`);
   ok(a.dauer > 5400 && a.dauer < 7100, `Namen: Tippen und Tasten kürzen nichts ab (${Math.round(a.dauer)} ms)`);
   ok(a.glanz && a.groesster > 1.02 && a.kleinster < 0.6, "Namen: Das Logo springt herein, der Lichtstreifen läuft, es schrumpft weg");
