@@ -3,6 +3,7 @@
 import { bild, bildAdresse } from "./stil";
 import type { Figur, Lage, Muendung, Stufen, Takt } from "./figuren/bau";
 import { figurVon } from "./figuren";
+import { affenbild } from "./affen";
 
 /** Bildpunkte je Zeichen-Einheit und Rand um den Rahmen (große Formen ragen heraus). */
 const FEIN = 0.92, RAND = 70, B = 356 + RAND * 2, H = 364 + RAND * 2, X0 = -12 - RAND, Y0 = -22 - RAND;
@@ -100,7 +101,7 @@ export function maleFigur(c: CanvasRenderingContext2D | OffscreenCanvasRendering
   c.restore();
 }
 /** Teile ohne hellen Saum: Lichtschein und Wasser. */
-const LICHT = new Set(["glut", "aura", "wasser", "rad"]);
+export const LICHT = new Set(["glut", "aura", "wasser", "rad"]);
 
 /** Ort einer Mündung am Fußpunkt gemessen, in Zeichen-Einheiten (noch nicht gespiegelt). */
 export function muendungsort(f: Fertig, m: Muendung, aus: [number, number]): [number, number] {
@@ -109,3 +110,34 @@ export function muendungsort(f: Fertig, m: Muendung, aus: [number, number]): [nu
   aus[0] = q[o] * m.x + q[o + 2] * m.y + q[o + 4] - 155; aus[1] = q[o + 1] * m.x + q[o + 3] * m.y + q[o + 5] - 326;
   return aus;
 }
+
+/** Große, scharfe Figur für das Titelbild: `fein` Bildpunkte je Zeichen-Einheit, ohne hellen Saum. Helden (ohne Einzelteile) werden ein Teil. */
+export async function grossfigur(id: string, l: Stufen, fein: number): Promise<Fertig> {
+  const bau = figurVon(id), figur: Figur = bau ? bau({ A: l.A, B: l.B, C: l.C }) : { teile: [{ id: "ganz", svg: "" }], bewegung: () => ({}) }, n = figur.teile.length;
+  const im = new Image(), sp = Math.min(4, n), w = Math.round(B * fein), h = Math.round(H * fein), zeilen = Math.ceil(n / sp);
+  // Vier Teile je Reihe: So bleibt das Sammelbild unter den Grenzen, die iPhones für Bilder setzen
+  im.src = bau ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(bild(`${X0} ${Y0} ${B * sp} ${H * zeilen}`, figur.teile.map((t, i) => `<g transform="translate(${(i % sp) * B} ${Math.floor(i / sp) * H})">${t.svg}</g>`).join("")).replace("<svg ", `<svg width="${w * sp}" height="${h * zeilen}" `))
+    : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(affenbild(id).replace("<svg ", `<svg width="${Math.round(356 * fein)}" height="${Math.round(364 * fein)}" `));
+  await im.decode();
+  const leer = { hof: LEER(), hx: 0, hy: 0, hb: 0, hh: 0 }, mat = new Float64Array(n * 6), deck = new Float32Array(n), index = new Map(figur.teile.map((t, i) => [t.id, i]));
+  const eltern = figur.teile.map((t) => (t.an ? index.get(t.an)! : -1));
+  if (!bau) { const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height; cv.getContext("2d")!.drawImage(im, 0, 0, cv.width, cv.height); return { figur, ebenen: [{ ...leer, bild: cv, x: -12, y: -22, b: 356, h: 364 }], eltern, mat, deck }; }
+  const alles = document.createElement("canvas"); alles.width = w * sp; alles.height = h * zeilen; alles.getContext("2d")!.drawImage(im, 0, 0, alles.width, alles.height);
+  // Der sichtbare Rahmen jedes Teils wird an einer kleinen Kopie gemessen, das spart das Auslesen der großen
+  const v = 8, kw = Math.ceil(w / v), kh = Math.ceil(h / v), klein = document.createElement("canvas"); klein.width = kw * sp; klein.height = kh * zeilen;
+  const k = klein.getContext("2d", { willReadFrequently: true })!; k.drawImage(alles, 0, 0, klein.width, klein.height);
+  const px = k.getImageData(0, 0, klein.width, klein.height).data;
+  const ebenen = figur.teile.map((t, i) => {
+    if (!t.svg) return null;
+    const x0 = (i % sp) * kw, y0 = Math.floor(i / sp) * kh; let a = kw, r = -1, o = kh, u = -1;
+    for (let y = 0; y < kh; y++) for (let x = 0; x < kw; x++) if (px[((y0 + y) * klein.width + x0 + x) * 4 + 3] > 1) { if (x < a) a = x; if (x > r) r = x; if (y < o) o = y; if (y > u) u = y; }
+    if (r < 0) return null;
+    const l0 = Math.max(0, (a - 1) * v), o0 = Math.max(0, (o - 1) * v), bw = Math.min(w, (r + 2) * v) - l0, bh = Math.min(h, (u + 2) * v) - o0, cv = document.createElement("canvas"); cv.width = bw; cv.height = bh;
+    cv.getContext("2d")!.drawImage(alles, (i % sp) * w + l0, Math.floor(i / sp) * h + o0, bw, bh, 0, 0, bw, bh);
+    return { ...leer, bild: cv, x: X0 + l0 / fein, y: Y0 + o0 / fein, b: bw / fein, h: bh / fein };
+  });
+  alles.width = alles.height = 0;
+  return { figur, ebenen, eltern, mat, deck };
+}
+let leerCv: HTMLCanvasElement | null = null;
+const LEER = (): HTMLCanvasElement => (leerCv ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }));

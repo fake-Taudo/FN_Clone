@@ -1,8 +1,10 @@
 // Vorspann beim Öffnen: Solange geladen wird, fliegt der Doppeldecker durch den Himmel (#boot in index.html) und zählt zehn
 // echte Schritte; danach stürzt er über Hügel und Ballons davon, und der Startbildschirm springt auf. Antippen kürzt alles ab.
+import type { Content } from "@sim/content";
 import { TEXTS, fill } from "@sim/texts";
-import { PENGSTERN, buschreihe, huegelkette, kleinballon, schraubeHinten, sturzHinten, sturzNah, sturzOben } from "../kunst/flieger";
+import { PENGSTERN, buschreihe, huegelkette, schraubeHinten, sturzHinten, sturzNah, sturzOben } from "../kunst/flieger";
 import { bildAdresse } from "../kunst/stil";
+import { titelBallon } from "../render/titelBallon";
 import { h } from "../ui/dom";
 
 const T = TEXTS.ui.start, ZEILEN = Object.values(T.schritte);
@@ -31,18 +33,18 @@ export async function ladeschritte(boot: HTMLElement, schritte: (() => unknown)[
 }
 
 const bild = (name: string, svg: () => string, cls: string) => h("img", { class: cls, attrs: { src: bildAdresse("vorspann:" + name, svg), alt: "", draggable: "false" } });
-/** Kleine Ballons: x in %, Endhöhe in % von unten, Größe in vmin, Farbe; die ersten beiden platzen am Flieger. */
-const BALLONS: [number, number, number, string][] = [[36, 29, 13, "#5A9A1E"], [47, 46, 13, "#E8191C"], [63, 15, 8, "#1C86E0"]];
+/** Kleine Ballons: x in %, Endhöhe in % von unten, Größe in vmin, Art; die ersten beiden platzen am Flieger. */
+const BALLONS: [number, number, number, string][] = [[36, 29, 14, "gruen"], [47, 46, 14, "rot"], [63, 15, 9, "blau"]];
 /** Bahn des Sturzflugs: Zeit 0–1, x und y der Mitte in % des Bildschirms, Spannweite in % der Bildschirmbreite, Drehung, Ansicht. */
 const BAHN: [t: number, x: number, y: number, b: number, dreh: number, ansicht: 0 | 1 | 2][] = [
   [0, 47, -42, 74, -3, 0], [0.12, 51, 4, 56, -5, 0], [0.23, 52, 25, 39, -8, 0], [0.33, 51, 38, 26, -6, 1], [0.44, 50.5, 49, 17.5, 0, 1], [0.55, 50, 57, 12.5, 6, 1], [0.66, 50, 57, 9.5, 8, 1], [0.76, 50.3, 48, 8, 4, 2], [0.88, 50.2, 34, 7, 2, 2], [1, 50, -10, 7.5, 0, 2],
 ];
 
 /** Sturzflug über Hügel und Ballons. `fertig` ist erfüllt, wenn der Flieger oben hinaus ist. */
-export function sturzflug(): { el: HTMLElement; bilder: Promise<unknown>; los: () => Promise<void> } {
+export function sturzflug(content: Content): { el: HTMLElement; bilder: Promise<unknown>; los: () => Promise<void> } {
   const ansichten = ([["nah", sturzNah], ["hinten", sturzHinten], ["oben", sturzOben]] as const).map(([n, f], i) => { const el = bild(n, f, "vs-ansicht"); if (i) el.style.opacity = "0"; return el; });
   const schraube = bild("schraube", schraubeHinten, "vs-blatt"), flieger = h("div", { class: "vs-sturz" }, schraube, ...ansichten);
-  const ballons = BALLONS.map(([x, , g, farbe], i) => { const el = h("span", { class: "vs-ballon" }, bild("ballon" + i, () => kleinballon(farbe), "")); el.style.left = x + "%"; el.style.width = g + "vmin"; return el; });
+  const ballons = BALLONS.map(([x, , g, art]) => { const px = Math.min(260, Math.round(g * Math.min(innerWidth, innerHeight) * 0.02)), el = h("span", { class: "vs-ballon" }, h("img", { attrs: { src: titelBallon(content, art, px)?.cv.toDataURL() ?? "", alt: "", draggable: "false" } })); el.style.left = x + "%"; el.style.width = g + "vmin"; return el; });
   const land = h("div", { class: "vs-land" }, bild("huegel0", () => huegelkette(false), "vs-huegel fern"), bild("huegel1", () => huegelkette(true), "vs-huegel"), bild("busch", buschreihe, "vs-huegel vs-busch"));
   const el = h("div", { class: "vs-himmel", attrs: { "aria-hidden": "true" } }, land, ...ballons, flieger);
   const los = async () => {

@@ -1404,7 +1404,8 @@
   "start": {
    "laedt": "Lädt…",
    "willkommen": "Willkommen bei",
-   "unterzeile": "Affen gegen die Ballons von Grauwerk",
+   "unterzeile": "Affen gegen die",
+   "unterzeile2": "Ballons von Grauwerk",
    "knopf": "Start",
    "version": "Version {v}",
    "level": "{name}, Level {n}",
@@ -1746,7 +1747,8 @@
   },
   "katalog": {
    "titel": "Ballon-Katalog",
-   "unterzeile": "Alle Ballons, Zusätze, Luftschiffe und Bosse zum Prüfen der Darstellung. Nicht im Menü verlinkt.",
+   "unterzeile": "Affen gegen die",
+   "unterzeile2": "Ballons von Grauwerk",
    "basis": "Normale Ballons",
    "zusaetze": "Camo und Regrow",
    "spezial": "Sonderballons",
@@ -1962,11 +1964,11 @@
    "heldAb": "ab Stufe {n}"
   },
   "neuigkeiten": {
-   "stand": "2026-12-heim",
+   "stand": "2026-12-titel",
    "titel": "Neu in dieser Version",
-   "p1": "Dein Dorf ist neu gezeichnet: Zieh es mit dem Finger hin und her und tippe alles an.",
-   "p2": "Neu im Hauptmenü: Bosse, Laden, Erfolge, Freunde und Schnelles Spiel mit einem Tipp.",
-   "p3": "Beim Öffnen fliegt jetzt ein Doppeldecker vorbei. Keine Zeit? Tippen überspringt ihn.",
+   "p1": "Neues Titelbild voller ausgebauter Affen. Tippe die großen Ballons an, sie platzen!",
+   "p2": "Dein Dorf ist neu gezeichnet: Zieh es mit dem Finger hin und her und tippe alles an.",
+   "p3": "Neu im Hauptmenü: Bosse, Laden, Erfolge, Freunde und Schnelles Spiel mit einem Tipp.",
    "los": "Los geht’s"
   },
   "karten": {

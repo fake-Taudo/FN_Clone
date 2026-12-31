@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T00:50:52.936Z",
+  "aktualisiert": "2026-12-31T01:22:27.684Z",
   "phasen": [
     {
       "id": 1,
@@ -600,9 +600,9 @@
     }
   ],
   "tests": {
-    "gruen": 824,
-    "gesamt": 824,
-    "stand": "2026-12-31T00:15:39.596Z"
+    "gruen": 846,
+    "gesamt": 846,
+    "stand": "2026-12-31T01:22:27.684Z"
   },
   "ziellinie": [
     {
@@ -908,6 +908,10 @@
     {
       "zeit": "2026-12-31T00:50:52.936Z",
       "text": "Homescreen, Lade-Vorspann und drehendes Ritzel veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-31T01:22:27.630Z",
+      "text": "Titelbild mit START neu: ausgebaute Affen und Helden, plastischer Schriftzug, neue Ballons, viel Bewegung (noch nicht veröffentlicht)"
     }
   ]
 }

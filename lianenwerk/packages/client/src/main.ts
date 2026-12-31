@@ -197,7 +197,7 @@ function openCoop(o: { code?: string; laden?: string; seite?: "schnell" } = {}):
 /** Startbildschirm: steht bei jedem Öffnen vor dem Hauptmenü; START schaltet zugleich den Ton frei. */
 function showStart(): StartScreen {
   let s!: StartScreen;
-  show(() => (s = new StartScreen(app, (kurz) => (kurz ? showMenu() : ritzelZumMenue()))));
+  show(() => (s = new StartScreen(app, content, (kurz) => (kurz ? showMenu() : ritzelZumMenue()))));
   return s;
 }
 
@@ -336,8 +336,10 @@ async function boot(): Promise<void> {
   // Vorspann: Der Doppeldecker zählt zehn echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter
   if (!invite && !direct && !freund && bootEl) {
     const s = showStart(), still = settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dorf = Array.from({ length: 6 }, (_, i) => () => heimVorab(i, 6)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
-    const eilig = await ladeschritte(bootEl, [() => s.fertig, ...dorf, ...knoepfe, () => tafelVorab(content)], () => s.weg || still);
+    const titel = [0, 1, 2].map((i) => () => s.vorab(i, 3)), dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
+    // Ohne Vorspann wird nur das Titelbild fertig gezeichnet, damit es gleich vollständig dasteht
+    if (still) for (const t of titel) await Promise.race([t(), new Promise((r) => setTimeout(r, 3000))]);
+    const eilig = await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => s.weg || still);
     if (!s.weg) {
       if (!still && !eilig) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
       bootEl.remove();

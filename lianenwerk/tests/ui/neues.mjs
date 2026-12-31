@@ -152,9 +152,19 @@ export async function affen(browser, base, vp, log, pruefe) {
   await warte(300); await page.waitForFunction(() => !document.querySelector(".start-screen").getAnimations({ subtree: true }).some((a) => a.playState === "running" && Number.isFinite(a.effect.getComputedTiming().endTime)), null, { timeout: 10000 });
   ok((await page.locator(".vs-himmel").count()) === 0 && (await page.locator(".main-menu").count()) === 0, "danach wartet der Startbildschirm, das Hauptmenü noch nicht");
   const leer = await page.evaluate(() => [...document.querySelectorAll(".start-screen img")].filter((i) => !i.complete || !i.naturalWidth).length);
-  ok(leer === 0 && (await page.locator(".sb-affe").count()) === 13, "Ranka, drei Helden und neun Affen sind gezeichnet");
-  const frei = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), k = r(".start-knopf"), u = r(".sb-unter"); return k.top >= u.bottom - 4 && k.bottom <= innerHeight && k.height >= 48; });
-  ok(frei, "START liegt frei unter der Unterzeile und ganz im Bild");
+  const titel = await page.evaluate(() => document.querySelector(".start-screen").stand());
+  ok(leer === 0 && titel.figuren >= 19 && titel.vorn >= 16, `alle Helden und ausgebauten Affen (${titel.figuren}) und ${titel.vorn} Ballons sind gezeichnet`);
+  // Antippen lässt einen vorderen Ballon platzen, und gleich steigt ein neuer auf
+  const ballon = await page.evaluate(() => { const l = document.querySelector(".start-screen").kaesten().filter((k) => k.name === "ballon"), k = l.at(-3); return { x: Math.max(4, Math.min(innerWidth - 4, k.x + k.b / 2)), y: Math.max(4, Math.min(innerHeight - 4, k.y + k.h / 2)) }; });
+  await page.mouse.click(ballon.x, ballon.y); const geplatzt = await page.evaluate(() => document.querySelector(".start-screen").stand().geplatzt);
+  await page.waitForFunction(() => document.querySelector(".start-screen").stand().geplatzt === 0, null, { timeout: 5000 });
+  ok(geplatzt === 1 && await page.locator(".start-screen").count() === 1, "ein angetippter Ballon platzt, danach kommt ein neuer");
+  const frei = () => page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect(), k = r(".start-knopf"), u = r(".sb-unter");
+    const drunter = document.querySelector(".start-screen").kaesten().filter((b) => b.x < k.right && b.x + b.b > k.left && b.y < k.bottom && b.y + b.h > k.top).map((b) => b.name);
+    if (k.top < u.bottom - 1) drunter.push("Unterzeile"); if (k.bottom > innerHeight || k.height < 48) drunter.push("Rand"); return drunter.join(", ");
+  });
+  const unten = await frei(); ok(!unten, "START überdeckt nichts" + (unten && ": " + unten));
   const url = page.url(); await page.evaluate(() => history.back()); await warte(300);
   ok(page.url() === url && await page.locator(".start-knopf").isVisible(), "„Zurück“ lässt den Startbildschirm stehen");
   // Der Ring dreht sich in Rucken weiter, das Gesicht steht still (schon vor dem Tipp mitschreiben, damit nichts verpasst wird)
@@ -166,6 +176,11 @@ export async function affen(browser, base, vp, log, pruefe) {
   const lagen = await page.evaluate(() => window.__lagen);
   ok(new Set(lagen.map((l) => l[0])).size > 1 && lagen.every((l) => l[1] === 0), `das goldene Ritzel dreht sich (${lagen.map((l) => l[0] + "°").join(" ")}), das Gesicht nicht`);
   ok((await page.locator(".start-screen").count()) === 0, "START führt ins Hauptmenü");
+  // Ohne Bewegung entfällt der Flug, das Titelbild ist trotzdem gleich vollständig und steht still
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto(base); await page.waitForSelector(".start-screen.da", { timeout: 20000 }); await warte(700);
+  const ruhig = await page.evaluate(() => document.querySelector(".start-screen").stand()), r1 = await page.screenshot(); await warte(400);
+  ok(ruhig.figuren >= 19 && ruhig.vorn >= 16 && r1.equals(await page.screenshot()), `„Bewegung reduzieren“: Titelbild steht still und vollständig da (${ruhig.figuren} Figuren)`);
+  await page.emulateMedia({ reducedMotion: null });
   await page.goto(base); await page.waitForSelector("#boot .vs-flieger"); await warte(900); await page.keyboard.press("Enter"); await page.waitForSelector(".start-screen.da", { timeout: 4000 }); await warte(900);
   const kurz = await page.evaluate(() => performance.now()); ok(kurz < voll - 1000, `Eingabetaste oder Antippen kürzt den Vorspann ab (${Math.round(voll)} → ${Math.round(kurz)} ms)`);
   await page.keyboard.press("Enter"); await page.waitForSelector(".main-menu"); await warte(500);

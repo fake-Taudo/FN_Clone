@@ -1005,3 +1005,14 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Vorspann beim ersten Öffnen nach dem Video:** Doppeldecker, „Schritt n von 10 …“, Sturzflug durch die Ballons, Titel, START. Die zehn Schritte sind echte Arbeit (Bilder zeichnen), die sonst nach START ruckeln würde. Er dauert mindestens 3,4 Sekunden; Antippen oder Enter kürzt ab, bei „Bewegung reduzieren“ entfällt der Flug.
 - **Ritzel:** Nur der Ring dreht sich, ruckweise wie im Video, das Gesicht steht still. Es erscheint nach START (mindestens 1,5 Sekunden) und vor jeder Karte.
 - **Prüfungen:** Neue Reihe „Homescreen“ in check-ui (alle Wege, Fenster, Tiefe). Runde Bilder dürfen wie in der Vorlage über ihre Tippfläche stehen, die Szene ist breiter als das Fenster.
+
+## 2026-12-31 · Titelbild mit START: voller, lebhafter, nichts verdeckt
+
+- **Vorlage:** ein Bild des Auftraggebers. Aufbau und Dichte folgen ihm (Schriftzug in der Mitte, Affen dicht darum, große Ballons an allen Rändern, Luftschiff oben). Alle Zeichnungen, Figuren und der Schriftzug sind eigene.
+- **Drei Antworten des Auftraggebers:** voll ausgebaute Affen und Helden, neuer großer Schriftzug, viel Bewegung mit platzenden Ballons.
+- **START hat Vorrang:** `screens/titelLage.ts` legt zuerst den Knopf fest, dann die Unterzeile, erst danach bekommen Schriftzug, Affen und Ballons den restlichen Platz. `tests/titelbild.test.ts` rechnet das für 21 Bildschirmgrößen nach, ebenso, dass jede Ecke und jeder Rand gefüllt ist.
+- **Drei Anordnungen:** flach (Handy quer, breite PC-Bildschirme), quer (iPad, Laptop) und hoch. Kanone und Plantage stehen nur neben START, wenn dort Platz ist.
+- **Dieselben Zeichnungen wie im Spiel:** Ballons und Affen kommen aus dem Spielfeld-Baukasten. Ändert sich dort etwas, ändert sich auch das Titelbild. Auch der Sturzflug im Vorspann nutzt jetzt die neuen Ballons.
+- **Eine Zeichenfläche** für Affen, Ballons, Flugzeug und Luftschiff. Unscharfe Ballons entstehen durch Verkleinern und Vergrößern, weil Safari keinen Zeichenfilter kennt. Gezeichnet wird während der Ladeschritte. Schafft ein Gerät zu wenige Bilder, spart die Szene stufenweise.
+- **Ballons antippen** lässt sie platzen, ein neuer steigt auf. Das ist nur Spielerei und gibt keine Belohnung.
+- **Bei „Bewegung reduzieren“** steht das Bild still.

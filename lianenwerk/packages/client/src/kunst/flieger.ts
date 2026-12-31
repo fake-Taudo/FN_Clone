@@ -1,5 +1,5 @@
 // Zeichnungen für den Vorspann: der grüne Doppeldecker von der Seite und in drei Ansichten für den Sturzflug, dazu Hügelkette,
-// Büsche, Wölkchen und kleine Ballons. vite.config.ts setzt den Anfang schon beim Bauen in index.html ein (`vorspannbild`).
+// Büsche, Wölkchen und der Knallstern. vite.config.ts setzt den Anfang schon beim Bauen in index.html ein (`vorspannbild`).
 import { bild, dunkler, heller, kennung } from "./stil";
 
 const GRUEN = "#75AC00", HELL = "#96D100", TIEF = "#5A8800", RAND = "#24541F", GELB = "#FFE600", LEDER = "#733517", LEDER2 = "#A04E1C", GRAU = "#C9C9C9";
@@ -80,8 +80,7 @@ export function buschreihe(): string {
   const f = kennung(), b = (x: number, y: number, r: number, c: string) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.62}" fill="${c}"/>`;
   return bild("0 0 1480 130", `<filter id="${f}" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="8"/></filter><g filter="url(#${f})">` + [0, 90, 180, 300, 390, 1120, 1190, 1280, 1380, 1470].map((x, i) => b(x, 112 - (i % 3) * 12, 74, i % 2 ? "#2E5E12" : "#3A7418") + b(x + 24, 124 - (i % 3) * 12, 46, "#4E9A22")).join("") + `</g>`);
 }
-/** Kleiner Ballon mit Glanz. 100 × 130. */
-export const kleinballon = (farbe: string): string => bild("-4 -4 108 138", koerper(dunkler(farbe, 0.45), 7, ["M42 110H58L64 124H36Z", dunkler(farbe, 0.15)], ["M50 4C80 4 98 28 96 56C94 86 72 106 54 114H46C28 106 6 86 4 56C2 28 20 4 50 4Z", farbe]) + flaechen(["M50 4C80 4 98 28 96 56C94 86 72 106 54 114C74 92 84 40 44 5Z", dunkler(farbe, 0.16)]) + `<ellipse cx="32" cy="34" rx="11" ry="17" fill="${heller(farbe, 0.75)}" transform="rotate(24 32 34)"/>`);
+/** Weißer Zackenstern, wenn ein Ballon platzt. */
 export const PENGSTERN = bild("-60 -60 120 120", `<path d="M0-54L14-20L52-26L26 4L46 40L8 26L-14 54L-18 20L-54 10L-22-8L-30-44Z" fill="#fff" stroke="#7F9FAE" stroke-width="4" stroke-linejoin="round"/>`);
 const puff = (): string => bild("0 0 40 40", `<path d="M20 3L25 10L34 8L32 17L38 24L29 27L27 37L19 31L10 36L9 26L2 20L10 15L11 6Z" fill="#fff"/>`);
 
