@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T01:22:27.684Z",
+  "aktualisiert": "2026-12-31T02:04:03.197Z",
   "phasen": [
     {
       "id": 1,
@@ -912,6 +912,10 @@
     {
       "zeit": "2026-12-31T01:22:27.630Z",
       "text": "Titelbild mit START neu: ausgebaute Affen und Helden, plastischer Schriftzug, neue Ballons, viel Bewegung (noch nicht veröffentlicht)"
+    },
+    {
+      "zeit": "2026-12-31T02:04:03.197Z",
+      "text": "Neues Titelbild mit START veröffentlicht: ausgebaute Affen und Helden, plastischer Schriftzug, neue Ballons, viel Bewegung"
     }
   ]
 }

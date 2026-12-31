@@ -501,7 +501,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Das goldene Ritzel dreht sich wie im Video.
 - 2026-12-31: Ruckler nach dem Erscheinen des Dorfs beseitigt, Hochformat und iPhone SE angepasst.
 
-## Titelbild mit START (fertig, noch nicht veröffentlicht)
+## Titelbild mit START (veröffentlicht am 2026-12-31)
 
 - 2026-12-31: Titelbild neu nach dem Bild des Auftraggebers: rund 20 voll ausgebaute Affen und Helden um einen neuen plastischen Schriftzug, neue Ballons an allen Rändern, Luftschiff, Flugzeug und Hubschrauber.
 - Affen zielen und schießen auf aufsteigende Ballons, große Ballons platzen beim Antippen.
