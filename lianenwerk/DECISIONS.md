@@ -1042,7 +1042,7 @@ So ist es gebaut (gilt auch für die übrigen 23):
 
 ## 2026-12-31 · Namens-Vorspann vor dem Flieger
 
-- **Auftrag:** Vor dem Ladebildschirm soll wie im Video des Auftraggebers erst „created by Paul Matuszek“ stehen, danach das Claude-Logo. Antworten: Logo zusammen mit dem zweiten Text, der Text lautet „Claude Opus 5.5 ; 5.6“, bei jedem Öffnen, nicht überspringbar.
+- **Auftrag:** Vor dem Ladebildschirm soll wie im Video des Auftraggebers erst stehen, wer das Spiel gemacht hat, danach das Claude-Logo. Dort steht auf seinen Wunsch „created by Claude Profi 123“. Antworten: Logo zusammen mit dem zweiten Text, der Text lautet „Claude Opus 5.5 ; 5.6“, bei jedem Öffnen, nicht überspringbar.
 - **Ablauf (5,6 s):** Schwarz, der Name blendet auf und weg. Dann springt das Logo aus der Mitte herein, ein weißer Streifen wischt darüber, es schrumpft weg, und der Flieger übernimmt. Tempo und Bewegung folgen dem Video.
 - **Steht fertig in der Seite** (`kunst/namen.ts`, `index.html`): Er beginnt, sobald die Schriften da sind, und läuft auch weiter, während das Programm lädt. Das Startbild entsteht schon darunter, die zehn Schritte zählen erst danach.
 - **„Bewegungen reduzieren“ im Spiel:** Name und Logo blenden nur ein und aus.

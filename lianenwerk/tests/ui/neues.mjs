@@ -152,7 +152,7 @@ export async function namen(browser, base, vp, log, pruefe) {
   }, stoeren);
   await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#namen .nv-mit", { state: "attached" });
   const a = await schau(true);
-  ok(a.texte.join("|") === "created by|Paul Matuszek|Claude Opus 5.5 ; 5.6", `Namen: „${a.texte.join(" ")}“`);
+  ok(a.texte.join("|") === "created by|Claude Profi 123|Claude Opus 5.5 ; 5.6", `Namen: „${a.texte.join(" ")}“`);
   ok(a.name[0] < a.logo[0] && a.beide === 0 && a.name[1] - a.name[0] > 1800 && a.logo[1] - a.logo[0] > 2100, `Namen: erst der Name (${Math.round(a.name[1] - a.name[0])} ms), dann das Logo (${Math.round(a.logo[1] - a.logo[0])} ms), nie beides`);
   ok(a.dauer > 5400 && a.dauer < 7100, `Namen: Tippen und Tasten kürzen nichts ab (${Math.round(a.dauer)} ms)`);
   ok(a.glanz && a.groesster > 1.02 && a.kleinster < 0.6, "Namen: Das Logo springt herein, der Lichtstreifen läuft, es schrumpft weg");
