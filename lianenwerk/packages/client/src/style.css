@@ -80,9 +80,6 @@ kbd { font-family: inherit; }
 
 .fatal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(15,40,28,.75); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
 
 /* ---------- Kartenwahl ---------- */
 .screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--sat) + 1rem) calc(var(--sar) + 1.2rem) calc(var(--sab) + 1.5rem) calc(var(--sal) + 1.2rem); }
@@ -263,7 +260,7 @@ button.pl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-
 .cl-card small { color: var(--sub); }
 .cl-spin { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 5px solid #e9e1d2; border-top-color: var(--c-leaf); border-right-color: var(--c-core); animation: spin 1s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .cl-spin { animation-duration: 3s; } .pl-bubble.show { animation: none; } }
+.ruhig .cl-spin { animation-duration: 3s; } .ruhig .pl-bubble.show { animation: none; }
 
 /* Ping-Radialmenü (12.3) */
 .ping-menu { position: absolute; width: 0; height: 0; z-index: 30; }
@@ -344,11 +341,9 @@ button.pl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-
 @keyframes hg-weg { 0%, 13% { transform: none; opacity: 1; } 22%, 60% { transform: translateY(-.9rem) scale(.5); opacity: 0; } 74%, 100% { transform: none; opacity: 1; } }
 .ruhig .hc-geste *, .ruhig .hg-b { animation: none; }
 .ruhig .hg-finger { transform: translateX(8rem); }
-@media (prefers-reduced-motion: reduce) { .hc-geste * { animation: none; } .hg-finger { transform: translateX(8rem); } }
 .hc-ok { grid-column: 2; justify-self: end; min-height: var(--tap); padding: .2rem 1rem; font-weight: 700; font-size: var(--t-m);
   background: linear-gradient(var(--c-leaf-hell), var(--c-leaf) 55%, var(--c-leaf-dark)); color: #fff; text-shadow: 0 2px 0 var(--c-outline); }
 .ruhig .ranka-say.in, .ruhig .hint-card.in { animation: fade-in .15s; }
-@media (prefers-reduced-motion: reduce) { .ranka-say.in, .hint-card.in { animation: fade-in .15s; } }
 .kontrast .rs-bubble, .kontrast .hint-card { border-width: 4px; }
 .st-act { min-height: max(48px, 2.8rem); font-size: var(--t-m); padding: .2rem 1rem; }
 .st-act:disabled { opacity: .5; cursor: default; filter: grayscale(.5); }
@@ -383,7 +378,6 @@ button.pl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-
 .tut-skip { min-height: 48px; padding: .1rem .8rem; font-size: var(--t-s); font-weight: 600; background: transparent; box-shadow: none; border-color: transparent; text-decoration: underline; }
 .ruhig .tut-ring { animation: none; }
 .ruhig .tut-card { animation: fade-in .15s; }
-@media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } .tut-card { animation: fade-in .15s; } }
 @media (max-height: 520px) {
   .tut-card { top: calc(max(var(--field-t), var(--sat)) + 3.9rem); grid-template-columns: auto 1fr auto; padding: .45rem .6rem; gap: .2rem .6rem; width: min(40rem, calc(100vw - var(--field-l) - var(--field-r) - 1.5rem)); }
   .tut-face { width: 2.8rem; height: 2.8rem; grid-row: 1; }

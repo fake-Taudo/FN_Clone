@@ -6,7 +6,7 @@ import { PROGRESSION, loadUnlocks } from "@sim/data";
 
 export function deviceDefaults(): Settings {
   const mq = (q: string) => typeof matchMedia === "function" && matchMedia(q).matches;
-  return defaultSettings({ reducedMotion: mq("(prefers-reduced-motion: reduce)"), touch: mq("(pointer: coarse)") });
+  return defaultSettings({ touch: mq("(pointer: coarse)") });
 }
 
 export const store = new Store(browserKV());

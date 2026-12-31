@@ -336,7 +336,7 @@ async function boot(): Promise<void> {
   // Vorspann: Der Doppeldecker zählt echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter.
   // Er läuft bei jedem Öffnen ganz durch, auch über Einladungslinks; dort geht es danach ohne Titelbild weiter
   if (!direct && bootEl) {
-    const s = invite || freund ? null : showStart(), still = settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const s = invite || freund ? null : showStart(), still = settings.value.grafik.bewegungReduzieren;
     const titel = s ? [0, 1, 2].map((i) => () => s.vorab(i, 3)) : [], dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
     // „Bewegung reduzieren“: Die Schritte laufen genauso durch, nur Abflug und Sturzflug fehlen
     await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => !!s?.weg);

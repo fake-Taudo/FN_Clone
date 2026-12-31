@@ -34,7 +34,7 @@ export async function neueSeite(browser, vpName, tag, log, profil = testprofil()
   const v = VIEWPORTS[vpName];
   const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: scale, hasTouch: v.touch, isMobile: v.touch });
   if (profil) await ctx.addInitScript((p) => { try { if (!localStorage.getItem("lianenwerk.profil")) localStorage.setItem("lianenwerk.profil", JSON.stringify(p)); } catch { /* */ } }, profil);
-  if (einst) await ctx.addInitScript((s) => { try { if (!localStorage.getItem("lianenwerk.einstellungen")) localStorage.setItem("lianenwerk.einstellungen", JSON.stringify({ schemaVersion: 1, ...s })); } catch { /* */ } }, einst);
+  if (einst) await ctx.addInitScript((s) => { try { if (!localStorage.getItem("lianenwerk.einstellungen")) localStorage.setItem("lianenwerk.einstellungen", JSON.stringify({ schemaVersion: 2, ...s })); } catch { /* */ } }, einst);
   const page = await ctx.newPage();
   watch(page, `${vpName}/${tag}`, log);
   return { ctx, page, v };

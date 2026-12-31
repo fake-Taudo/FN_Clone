@@ -110,7 +110,7 @@
 .hm-zeile b { display: block; font: 400 21px/1.1 var(--schrift-titel); } .hm-zeile small { display: block; margin-top: 3px; font-size: 15px; font-weight: 500; line-height: 1.25; } .hm-zbild :is(img, .ic) { display: block; width: 62px; height: 62px; } .main-menu .hm-zeile .badge { width: 28px; height: 28px; top: -7px; right: -7px; font-size: 18px; border-width: 3px; }
 .fenster .hm-klein { margin: 0 0 12px; font-size: 15px; } .fenster .hm-stand { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font: 400 26px/1 var(--schrift-titel); color: #C9F78F; } .hm-stand img { width: 58px; }
 @media (max-height: 479px) { .card.hm-fenster { width: min(680px, 100%); max-width: none; padding-bottom: 10px; } .hm-fenster .fenster-inhalt { padding-top: 0; } .hm-fenster .hm-stand { margin: 0 0 4px; font-size: 22px; } .hm-stand img { width: 46px; } .hm-fenster .hm-wahl { margin-bottom: 6px; } .hm-wahl { grid-template-columns: 1fr 1fr; } .hm-zeile { min-height: 58px; padding-block: 3px; grid-template-columns: 50px minmax(0, 1fr) 20px; gap: 8px; } .hm-zbild :is(img, .ic) { width: 50px; height: 50px; } .hm-zeile b { font-size: 18px; } .fenster .hm-klein { margin-bottom: 8px; } }
-@media (prefers-reduced-motion: reduce) { .hs-b, .mm-play .mm-frucht, .hm-uhr, .mmr-bubble.show { animation: none; } .hs-blinzelt { opacity: 0; } }
+.ruhig :is(.hs-b, .mmr-bubble.show) { animation: none; } .ruhig .hs-blinzelt { opacity: 0; }
 
 /* „Neu in dieser Version“ und andere Fenster mit Band */
 .fenster { min-width: min(24rem, 100%); } .fenster-inhalt { padding-top: 6px; } .fenster-inhalt p { margin: 0 0 1rem; }

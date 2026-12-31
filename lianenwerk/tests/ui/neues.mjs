@@ -176,11 +176,19 @@ export async function affen(browser, base, vp, log, pruefe) {
   const lagen = await page.evaluate(() => window.__lagen);
   ok(new Set(lagen.map((l) => l[0])).size > 1 && lagen.every((l) => l[1] === 0), `das goldene Ritzel dreht sich (${lagen.map((l) => l[0] + "°").join(" ")}), das Gesicht nicht`);
   ok((await page.locator(".start-screen").count()) === 0, "START führt ins Hauptmenü");
-  // Ohne Bewegung entfällt der Flug, das Titelbild ist trotzdem gleich vollständig und steht still
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto(base); await page.waitForSelector(".start-screen.da", { timeout: 20000 }); await warte(700);
-  const ruhig = await page.evaluate(() => document.querySelector(".start-screen").stand()), r1 = await page.screenshot(); await warte(400);
-  ok(ruhig.figuren >= 19 && ruhig.vorn >= 16 && r1.equals(await page.screenshot()), `„Bewegung reduzieren“: Titelbild steht still und vollständig da (${ruhig.figuren} Figuren)`);
+  // „Bewegung reduzieren“ am Gerät ändert nichts: Der Flieger fliegt, das Titelbild bewegt sich
+  const flug = () => page.evaluate(async () => { let f = false; while (!document.querySelector(".start-screen.da")) { f ||= !document.getElementById("boot") && !!document.querySelector(".vs-himmel"); await new Promise((r) => setTimeout(r, 60)); } return f; });
+  const steht = async () => { await warte(900); const s1 = await page.screenshot(); await warte(400); return s1.equals(await page.screenshot()); };
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto(base);
+  const dreht = await page.evaluate(() => getComputedStyle(document.querySelector("#boot .vs-schraube")).animationDuration);
+  ok(dreht === "0.13s" && await flug() && !(await steht()), "„Bewegung reduzieren“ am Gerät: alle Animationen laufen trotzdem");
   await page.emulateMedia({ reducedMotion: null });
+  // Der Schalter im Spiel dagegen: kein Flug, das Titelbild ist gleich vollständig und steht still
+  const schalter = (an) => page.evaluate((an) => { const k = "lianenwerk.einstellungen", e = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...e, schemaVersion: 2, grafik: { ...e.grafik, bewegungReduzieren: an } })); }, an);
+  await schalter(true); await page.goto(base);
+  const ohne = !(await flug()), still = await steht(), ruhig = await page.evaluate(() => document.querySelector(".start-screen").stand());
+  ok(ohne && still && ruhig.figuren >= 19 && ruhig.vorn >= 16, `„Bewegungen reduzieren“ im Spiel: Titelbild steht still und vollständig da (${ruhig.figuren} Figuren)`);
+  await schalter(false);
   // Der Vorspann läuft immer ganz durch: Tippen und Tasten ändern nichts, auch nicht im Sturzflug
   await page.goto(base); await page.waitForSelector("#boot .vs-flieger"); await warte(900);
   const gesehenFlug = await page.evaluate(async () => {

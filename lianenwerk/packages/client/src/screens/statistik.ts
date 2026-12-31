@@ -34,7 +34,7 @@ function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, s
 }
 
 export function calm(): boolean {
-  return document.documentElement.classList.contains("ruhig") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return document.documentElement.classList.contains("ruhig");
 }
 
 /** Runde Achsenobergrenze (1, 2, 5 × 10^k). */

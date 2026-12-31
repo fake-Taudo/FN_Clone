@@ -1024,3 +1024,10 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **„Bewegung reduzieren“** (Spiel oder Gerät): Die Schritte laufen genauso durch, der Flieger steht aber ruhig, Abflug und Sturzflug fehlen. Das schützt Menschen, denen bei großen Bewegungen schlecht wird.
 - **Sicherung:** Bleibt der Sturzflug auf einem Gerät hängen, kommt das Titelbild nach fünf Sekunden trotzdem.
 - **Vor jeder Karte** und nach START bleibt das Ritzel wie bisher.
+
+## 2026-12-31 · Animationen: Nur noch der Schalter im Spiel entscheidet
+
+- **Anlass:** Der Auftraggeber sah alle neuen Bildschirme, aber keine Animation. Nachgestellt mit „Bewegung reduzieren“ am Gerät: Eine Regel für alle Elemente hielt jede CSS-Animation an, das Spiel übernahm den Zustand dauerhaft in seine Einstellungen, und der Schalter im Spiel konnte ihn nicht aufheben.
+- **Neu:** Die Vorgabe des Geräts (`prefers-reduced-motion`) wird nicht mehr gelesen. Animationen sind für alle an, wie es der Auftraggeber für den Anfang ausdrücklich wollte. Ein Test sorgt dafür, dass die Abfrage nicht zurückkommt.
+- **Wer es ruhig braucht,** schaltet Einstellungen → Grafik → „Bewegungen reduzieren“ ein. Das gilt überall, jetzt auch schon im Ladebildschirm. Die Neuigkeiten weisen darauf hin.
+- **Einstellungen Version 2:** Ein gespeichertes „Bewegungen reduzieren“ geht einmalig aus, weil sich nicht unterscheiden lässt, ob es vom Gerät kam oder selbst gewählt war.

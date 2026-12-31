@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T02:22:06.013Z",
+  "aktualisiert": "2026-12-31T03:53:00.097Z",
   "phasen": [
     {
       "id": 1,
@@ -600,9 +600,9 @@
     }
   ],
   "tests": {
-    "gruen": 846,
-    "gesamt": 846,
-    "stand": "2026-12-31T01:22:27.684Z"
+    "gruen": 848,
+    "gesamt": 848,
+    "stand": "2026-12-31T03:53:00.097Z"
   },
   "ziellinie": [
     {
@@ -924,6 +924,10 @@
     {
       "zeit": "2026-12-31T02:22:06.013Z",
       "text": "Lade-Vorspann veröffentlicht: läuft bei jedem Öffnen ganz durch"
+    },
+    {
+      "zeit": "2026-12-31T03:53:00.070Z",
+      "text": "Animationen laufen jetzt auch auf Geräten mit „Bewegung reduzieren“ (noch nicht veröffentlicht)"
     }
   ]
 }

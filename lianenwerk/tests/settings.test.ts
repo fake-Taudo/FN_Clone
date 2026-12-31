@@ -1,4 +1,5 @@
 // Einstellungen und lokale Daten (13.5, 16.1): Standardwerte, Migration, neuere Versionen, Export/Import, Löschen, Speicher voll.
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MemoryKV, PREFIX, Store, exportAll, importAll } from "../packages/client/src/store/storage";
 import { SETTINGS_KEY, SETTINGS_VERSION, SettingsStore, defaultSettings, migrateSettings } from "../packages/client/src/store/settings";
@@ -13,10 +14,21 @@ describe("Einstellungen", () => {
     expect(base.grafik.qualitaet).toBe("auto");
     expect(base.steuerung.upgradeBestaetigung).toBe("ab4");
     expect(base.zugang.schrift).toBe("normal");
-    const ruhig = defaultSettings({ reducedMotion: true, touch: true });
-    expect(ruhig.grafik.bewegungReduzieren).toBe(true);
-    expect(ruhig.grafik.wackeln).toBe(false);
-    expect(ruhig.steuerung.kuerzelZeigen).toBe(false);
+    expect(base.grafik.bewegungReduzieren).toBe(false);
+    expect(base.grafik.wackeln).toBe(true);
+    expect(defaultSettings({ touch: true }).steuerung.kuerzelZeigen).toBe(false);
+  });
+
+  it("vom Gerät übernommenes „Bewegungen reduzieren“ (Version 1) geht einmal wieder aus, selbst gewähltes bleibt", () => {
+    const alt = migrateSettings({ schemaVersion: 1, grafik: { bewegungReduzieren: true, wackeln: false, partikel: "wenig" } }, base).settings.grafik;
+    expect([alt.bewegungReduzieren, alt.wackeln, alt.partikel]).toEqual([false, true, "wenig"]);
+    expect(migrateSettings({ schemaVersion: 1, grafik: { bewegungReduzieren: false, wackeln: false } }, base).settings.grafik.wackeln).toBe(false);
+    expect(migrateSettings({ schemaVersion: 2, grafik: { bewegungReduzieren: true, wackeln: false } }, base).settings.grafik.bewegungReduzieren).toBe(true);
+  });
+
+  it("nur der Schalter im Spiel stellt Animationen ab, nicht die Vorgabe des Geräts", () => {
+    const wurzel = "packages/client", dateien = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? dateien(`${d}/${e.name}`) : /\.(css|ts|html)$/.test(e.name) ? [`${d}/${e.name}`] : []));
+    expect([`${wurzel}/index.html`, ...dateien(`${wurzel}/src`)].filter((f) => readFileSync(f, "utf8").includes("prefers-reduced-motion"))).toEqual([]);
   });
 
   it("übernimmt gültige Werte und verwirft ungültige", () => {

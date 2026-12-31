@@ -511,3 +511,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 ## Lade-Vorspann läuft immer durch (veröffentlicht am 2026-12-31)
 
 - 2026-12-31: Die Animation beim Öffnen lässt sich nicht mehr wegtippen und erscheint auch über Einladungs- und Freundschaftslinks.
+
+## Animationen laufen auf jedem Gerät (fertig, noch nicht veröffentlicht)
+
+- 2026-12-31: „Bewegung reduzieren“ am iPhone oder iPad hielt alle Animationen im Spiel an. Jetzt entscheidet nur noch der Schalter in den Spieleinstellungen, und Animationen sind von Anfang an eingeschaltet.

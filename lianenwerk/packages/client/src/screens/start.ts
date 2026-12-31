@@ -35,7 +35,7 @@ export class StartScreen {
   constructor(parent: HTMLElement, content: Content, private weiter: (kurz: boolean) => void) {
     const p = profile.value;
     this.sturz = sturzflug(content);
-    this.buehne = new TitelBuehne(content, settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches);
+    this.buehne = new TitelBuehne(content, settings.value.grafik.bewegungReduzieren);
     this.knopf = button("start-knopf", `<b>${T.knopf}</b>`, () => this.start(), T.knopf);
     this.knopf.dataset.sfx = "ui_bestaetigen";
     this.el = h("div", { class: "start-screen" }, this.sturz.el,

@@ -299,4 +299,3 @@
 
 /* ---------- Weniger Bewegung ---------- */
 .ruhig :is(.es-strahlen::before, .es-strahlen i, .es-strahlen svg, .results .blattband, .stk, .stk-orden, .stk-star, .stk-werte > div, .es-weiter, .es-teil1.raus, .es-ranka-bild, .es-innen, .es-ding, .es-teil2 .quadrat, .lu-bluete b, .lu-mitte .blattband, .lu-kachel, .lu-klein), .ruhig :is(.ranka-jubel, .ranka-trost) * { animation: none; }
-@media (prefers-reduced-motion: reduce) { :is(.es-strahlen::before, .es-strahlen i, .es-strahlen svg, .results .blattband, .stk, .stk-orden, .stk-star, .stk-werte > div, .es-weiter, .es-teil1.raus, .es-ranka-bild, .es-innen, .es-ding, .es-teil2 .quadrat, .lu-bluete b, .lu-mitte .blattband, .lu-kachel, .lu-klein), :is(.ranka-jubel, .ranka-trost) * { animation: none; } }

@@ -30,7 +30,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
     { path: "grafik.qualitaet", label: "Qualität", hint: "Auto senkt die Auflösung, wenn es ruckelt.", opts: [["auto", "Auto"], ["hoch", "Hoch"], ["mittel", "Mittel"], ["niedrig", "Niedrig"]] },
     { path: "grafik.partikel", label: "Partikel", opts: [["viel", "Viel"], ["normal", "Normal"], ["wenig", "Wenig"]] },
     { path: "grafik.wackeln", label: "Bildschirmwackeln", hint: "Auch der rote Rand bei Treffern am Herzbaum." },
-    { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Weniger Wackeln, Partikel und Banner-Bewegung." },
+    { path: "grafik.bewegungReduzieren", label: "Bewegungen reduzieren", hint: "Ruhige Bilder: kein Flug beim Laden, stilles Titelbild und Dorf, weniger Wackeln." },
     { path: "grafik.schadenszahlen", label: "Schadenszahlen anzeigen" },
     { path: "grafik.parallaxe", label: E.parallaxe, hint: E.parallaxeHinweis },
     { path: "grafik.leistungsanzeige", label: E.leistung, hint: E.leistungHinweis, an: leistungAn, vorher: adresseVergessen },

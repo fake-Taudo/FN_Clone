@@ -2,7 +2,7 @@
 import type { Store } from "./storage";
 
 export const SETTINGS_KEY = "einstellungen";
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export type Quality = "auto" | "hoch" | "mittel" | "niedrig";
 export type Particles = "viel" | "normal" | "wenig";
@@ -21,11 +21,11 @@ export interface Settings {
   spiel: { autoStart: boolean; vorlaufZuruecksetzen: boolean; vorlauf: 1 | 2 | 3; rankaTipps: boolean };
 }
 
-export function defaultSettings(env: { reducedMotion?: boolean; touch?: boolean } = {}): Settings {
+export function defaultSettings(env: { touch?: boolean } = {}): Settings {
   return {
     schemaVersion: SETTINGS_VERSION,
     ton: { gesamt: 80, musik: 70, effekte: 80, oberflaeche: 70, hintergrundStumm: true },
-    grafik: { qualitaet: "auto", partikel: "normal", wackeln: !env.reducedMotion, bewegungReduzieren: !!env.reducedMotion, schadenszahlen: false, parallaxe: true, leistungsanzeige: false },
+    grafik: { qualitaet: "auto", partikel: "normal", wackeln: true, bewegungReduzieren: false, schadenszahlen: false, parallaxe: true, leistungsanzeige: false },
     steuerung: { platzieren: "ziehen", upgradeBestaetigung: "ab4", haptik: true, kuerzelZeigen: !env.touch, sammelHilfe: !!env.touch, layout: "auto", panelNachBau: !!env.touch },
     zugang: { farbenblind: false, kontrast: false, schrift: "normal", schichtenPunkte: false },
     spiel: { autoStart: false, vorlaufZuruecksetzen: true, vorlauf: 1, rankaTipps: true },
@@ -62,8 +62,12 @@ function merge(base: Settings, raw: unknown): Settings {
   return out;
 }
 
-/** Ältere Versionen schrittweise anheben. Version 1 ist die erste; künftige Schritte kommen hier dazu. */
-const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {};
+/** Ältere Versionen schrittweise anheben. */
+const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
+  // 1 → 2: Früher übernahm das Spiel „Bewegung reduzieren“ vom Gerät und merkte es sich für immer. Jetzt entscheidet nur noch der
+  // Schalter im Spiel, darum einmal alles wieder an; wer es ruhig mag, schaltet es dort aus.
+  1: (raw) => { const g = raw.grafik as Record<string, unknown> | undefined; return g?.bewegungReduzieren === true ? { ...raw, grafik: { ...g, bewegungReduzieren: false, wackeln: true } } : raw; },
+};
 
 export type LoadResult = { settings: Settings; hinweis?: string; schreibgeschuetzt?: boolean };
 
