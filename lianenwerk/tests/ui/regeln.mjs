@@ -59,6 +59,8 @@ export async function messen(page) {
       if (el.matches(".ws-reset")) continue;
       // Homescreen: Das Dorf ist breiter als das Fenster, damit beim Schwenken nie ein Rand zu sehen ist.
       if (el.matches(".heim")) continue;
+      // Hinter der Truhe ist das Dorf unscharf und deshalb etwas größer, sonst bliebe am Rand ein heller Saum.
+      if (el.matches(".main-menu.belohnt")) continue;
       // Zierrat (Abzeichen, Schein, Ranken) darf absichtlich über den Rand stehen; Text und Bilder im Fluss nicht.
       if (cs.overflowX === "visible") {
         const innen = [...el.querySelectorAll("*")].filter((k) => k instanceof HTMLElement && !k.closest(".mm-frucht") && !absolut(k, el) && k.getClientRects().length) /* Die runden Bilder des Homescreens stehen wie in der Vorlage über die Tippfläche. */;
@@ -72,7 +74,7 @@ export async function messen(page) {
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen
-    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .laden, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat, .aw-liste, .ws-info, .kr-karte");
+    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .laden, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat, .aw-liste, .ws-info, .kr-karte, .tb-seite, .et-seite, .bw-seite, .pr-freund");
     const weggerollt = (el, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.overflowY === "visible" && cs.overflowX === "visible") continue; const k = e.getBoundingClientRect(); if (x < k.left || x > k.right || y < k.top || y > k.bottom) return true; } return false; };
     for (const el of document.querySelectorAll("button, summary, [role=button], a[href], input, select, [tabindex]:not([tabindex='-1'])")) {
       const r = el.getBoundingClientRect();
@@ -83,7 +85,7 @@ export async function messen(page) {
       // Kein Knopf darf unter etwas anderem derselben Ebene liegen (Fenster und kurze Meldungen verdecken mit Absicht).
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       // Und keiner darf leer sein: Zeichen, Bild oder Wort muss zu sehen sein (Schalter und Pfeile zeichnet das CSS).
-      if (el.tagName === "BUTTON" && !el.matches(".st-switch, .mm-ort, .mmr-face, .bm-pfeil, .pw-pfeil") && ![el, ...el.querySelectorAll("*")].some((k) => { const b = k.getBoundingClientRect(); return b.width > 6 && b.height > 6 && getComputedStyle(k).visibility !== "hidden" && +getComputedStyle(k).opacity > 0 && (/^(svg|img|canvas)$/i.test(k.tagName) || getComputedStyle(k).backgroundImage.includes("url(") || [...k.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); })) aus.tippflaeche.push(`${kurz(el)} ist leer`);
+      if (el.tagName === "BUTTON" && !el.matches(".st-switch, .mm-ort, .mmr-face, .bm-pfeil, .pw-pfeil, .pr-haken") && ![el, ...el.querySelectorAll("*")].some((k) => { const b = k.getBoundingClientRect(); return b.width > 6 && b.height > 6 && getComputedStyle(k).visibility !== "hidden" && +getComputedStyle(k).opacity > 0 && (/^(svg|img|canvas)$/i.test(k.tagName) || getComputedStyle(k).backgroundImage.includes("url(") || [...k.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); })) aus.tippflaeche.push(`${kurz(el)} ist leer`);
       if (x < 0 || y < 0 || x > W || y > H || el.disabled || getComputedStyle(el).pointerEvents === "none" || weggerollt(el, x, y)) continue;
       const da = document.elementFromPoint(x, y), feld = el.closest("label") ?? el;
       if (da && !feld.contains(da) && !da.contains(el) && !da.closest(".toast, .meldungen, .dbg") && ebene(da) === ebene(el)) aus.tippflaeche.push(`${kurz(el)} ist verdeckt von ${kurz(da)}`);

@@ -22,6 +22,11 @@ const T = TEXTS.ui.belohnung;
 const VORSCHAU = 4;
 const bild = (k: string, svg: () => string): string => img(bildAdresse("belohnung:" + k, svg));
 
+/** Truhe, Banner und Sternenhimmel schon beim Laden zeichnen (Vorspann), damit das Fenster ohne Ruckeln aufgeht. */
+export function belohnungVorab(): void {
+  for (const [k, svg] of Object.entries({ truhe: goldtruhe, rotband, strahlen, xp: xpBild, kiste: kraftkiste, band: enthuellband, fackel: fackelstrahlen, himmel: sternenhimmel })) bildAdresse("belohnung:" + k, svg);
+}
+
 /** Name einer Sache: „Bananenbauer“, „2 × Zeitlupe“, „75 Affengeld“, „250 XP“. */
 export function dingName(d: Ding): string {
   if (d.art === "geld") return fill(T.geld, { n: fmtInt(d.n) });

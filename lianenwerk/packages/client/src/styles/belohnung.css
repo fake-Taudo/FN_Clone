@@ -37,7 +37,7 @@
 .tb-strahlen { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 156); height: calc(var(--s) * 156); margin: calc(var(--s) * -78) 0 0 calc(var(--s) * -78); pointer-events: none; } .tb-strahlen img { display: block; width: 100%; animation: tb-dreht 26s linear infinite; } @keyframes tb-dreht { to { transform: rotate(360deg); } }
 .tb-zahl { position: absolute; bottom: calc(var(--s) * 3); font: 400 max(16px, calc(var(--s) * 23))/1 var(--schrift-titel); color: #8CF52A; -webkit-text-stroke: .24em #14270A; paint-order: stroke fill; }
 .tb-haken { position: absolute; left: 50%; top: 46%; width: calc(var(--s) * 50); transform: translate(-50%, -50%); animation: pop .4s .15s var(--kurve-pop) backwards; } .tb-haken img { display: block; width: 100%; }
-.tb-name { margin: calc(var(--s) * 13) 0 0; font-size: max(15px, calc(var(--s) * 20)); font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: 0 1px 0 rgba(20,40,80,.5); }
+.tb-name { margin: calc(var(--s) * 13) 0 0; font-size: max(15px, calc(var(--s) * 20)); font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; } .tb-name, .tb-morgen, .tb-erfolg span { -webkit-text-stroke: .2em #1B3A6B; paint-order: stroke fill; }
 .tb-holen { margin-top: calc(var(--s) * 9); font-size: max(19px, calc(var(--s) * 23)); } .tb-morgen { margin: calc(var(--s) * 3) 0 0; font-size: max(14px, calc(var(--s) * 15)); font-weight: 500; }
 .tb-erfolg { display: flex; align-items: center; gap: 7px; margin: calc(var(--s) * 5) 0 0; font-size: max(14px, calc(var(--s) * 15)); font-weight: 600; line-height: 1.2; } .tb-erfolg img { width: max(24px, calc(var(--s) * 26)); flex: none; }
 .ruhig :is(.tb-fenster, .tb-truhe, .tb-haken, .tb-strahlen img) { animation: none; }
@@ -50,7 +50,7 @@
 .et-ding { position: relative; display: grid; place-items: center; width: calc(var(--s) * 290); height: calc(var(--s) * 262); margin-top: calc(var(--s) * -4); }
 .et-strahlen { position: absolute; inset: 0; } .et-strahlen img { display: block; width: 100%; height: 100%; animation: tb-dreht 40s linear infinite; }
 .et-sechs { position: relative; display: grid; place-items: center; width: calc(var(--s) * 136); height: calc(var(--s) * 146); animation: et-ding .55s .12s var(--kurve-pop) backwards; } @keyframes et-ding { from { transform: scale(.1) rotate(-40deg); opacity: 0; } }
-.et-sechs > .et-grund { position: absolute; inset: 0; width: 100%; height: 100%; } .et-sechs > .ic { position: relative; width: calc(var(--s) * 98); height: calc(var(--s) * 98); } .et-sechs > img:not(.et-grund) { width: calc(var(--s) * 150); }
+.et-sechs > .et-grund { position: absolute; inset: 0; width: 100%; height: 100%; } .et-sechs > .ic { position: relative; width: calc(var(--s) * 98); height: calc(var(--s) * 98); } .et-sechs > img:not(.et-grund) { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 150); transform: translate(-50%, -50%); }
 .et-name { font: 400 max(20px, calc(var(--s) * 29))/1.1 var(--schrift-titel); text-align: center; -webkit-text-stroke: .2em #17100C; paint-order: stroke fill; animation: et-auf .4s .3s ease-out backwards; }
 .ruhig :is(.et-seite, .et-band, .et-strahlen img, .et-sechs, .et-name) { animation: none; }
 

@@ -54,6 +54,7 @@ import { artVon, deleteSave, listSaves, saveKey, type SaveFile } from "./store/s
 import { spielart } from "@sim/spielarten";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
+import { belohnungVorab } from "./ui/belohnung";
 import { installPfeiltasten } from "./ui/pfeiltasten";
 import { music } from "./audio";
 import type { Gruppe } from "./ui/gruppen";
@@ -337,15 +338,15 @@ async function boot(): Promise<void> {
   const freund = !invite && query.get("freund") ? freundCode(query.get("freund")!) : "";
   if (freund) { query.delete("freund"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
   installFreundHinweis(content, { imSpiel: () => !!session, beitreten: (code) => openCoop({ code }), ansehen: () => showFreunde("anfragen") });
-  // Vorspann: Der Doppeldecker zählt echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter.
+  // Vorspann: Der Doppeldecker zählt echte Ladeschritte (Startbild, Dorf, Knöpfe und Truhe zeichnen), der Startbildschirm entsteht darunter.
   // Er läuft bei jedem Öffnen ganz durch, auch über Einladungslinks; dort geht es danach ohne Titelbild weiter
   if (!direct && bootEl) {
     const s = invite || freund ? null : showStart(), still = settings.value.grafik.bewegungReduzieren;
-    const titel = s ? [0, 1, 2].map((i) => () => s.vorab(i, 3)) : [], dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
+    const titel = s ? [0, 1, 2].map((i) => () => s.vorab(i, 3)) : [], dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2)), truhe = () => belohnungVorab();
     // Erst laufen die Namen ganz durch (index.html); das Startbild entsteht schon darunter
     await (window as { lwNamen?: Promise<void> }).lwNamen;
     // „Bewegung reduzieren“: Die Schritte laufen genauso durch, nur Abflug und Sturzflug fehlen
-    await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe], () => !!s?.weg);
+    await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, truhe], () => !!s?.weg);
     if (!s?.weg) {
       if (!still) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
       if (s) { bootEl.remove(); void s.auftritt(still); }

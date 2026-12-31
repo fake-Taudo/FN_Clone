@@ -189,7 +189,7 @@ async function viewport(browser, base, vp) {
   await block("profil", async () => {
     const { ctx, page } = await neueSeite(browser, vp, "profil", log, testprofil(), SCALE);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
-    await page.locator('.main-menu button:has-text("Profil")').last().click(); await page.waitForTimeout(900);
+    await page.locator(".hm-bild").click(); await page.waitForTimeout(900);
     await shot(page, "18-profil");
     await page.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.scrollHeight > x.clientHeight + 40 && getComputedStyle(x).overflowY !== "visible" && getComputedStyle(x).overflowY !== "hidden"); if (e) e.scrollTop = e.scrollHeight; });
     await shot(page, "18b-profil-siegel");
@@ -207,7 +207,7 @@ async function viewport(browser, base, vp) {
     await druck(page, v, ".co-beitreten"); await page.waitForSelector(".co-code"); await shot(page, "23-raum-beitreten"); await zu();
     await druck(page, v, ".kw-koop .ecktaste"); await page.waitForSelector(".freunde-screen .fr-zeile"); await page.waitForTimeout(200); await shot(page, "25-anfragen"); // wartet eine Anfrage, öffnet sich dieser Reiter
     await druck(page, v, ".sz-tab >> nth=0"); await page.waitForTimeout(200); await shot(page, "24-freunde");
-    await druck(page, v, '[data-fokus^="info-"]'); await page.waitForSelector(".fr-karte"); await shot(page, "24b-freund-info"); await zu();
+    await druck(page, v, '[data-fokus^="info-"]'); await page.waitForSelector(".pr-freund"); await page.waitForTimeout(300); await shot(page, "24b-freund-profil"); await zu();
     await druck(page, v, ".fr-neu"); await page.waitForSelector(".co-fenster"); await shot(page, "26-freund-hinzufuegen");
     await ctx.close();
   });
