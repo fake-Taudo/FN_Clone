@@ -181,8 +181,18 @@ export async function affen(browser, base, vp, log, pruefe) {
   const ruhig = await page.evaluate(() => document.querySelector(".start-screen").stand()), r1 = await page.screenshot(); await warte(400);
   ok(ruhig.figuren >= 19 && ruhig.vorn >= 16 && r1.equals(await page.screenshot()), `„Bewegung reduzieren“: Titelbild steht still und vollständig da (${ruhig.figuren} Figuren)`);
   await page.emulateMedia({ reducedMotion: null });
-  await page.goto(base); await page.waitForSelector("#boot .vs-flieger"); await warte(900); await page.keyboard.press("Enter"); await page.waitForSelector(".start-screen.da", { timeout: 4000 }); await warte(900);
-  const kurz = await page.evaluate(() => performance.now()); ok(kurz < voll - 1000, `Eingabetaste oder Antippen kürzt den Vorspann ab (${Math.round(voll)} → ${Math.round(kurz)} ms)`);
+  // Der Vorspann läuft immer ganz durch: Tippen und Tasten ändern nichts, auch nicht im Sturzflug
+  await page.goto(base); await page.waitForSelector("#boot .vs-flieger"); await warte(900);
+  const gesehenFlug = await page.evaluate(async () => {
+    let flug = false;
+    for (let i = 0; !document.querySelector(".start-screen.da"); i++) {
+      const oben = document.elementFromPoint(innerWidth / 2, innerHeight / 3); oben?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 3 })); oben?.click?.();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: ["Enter", " ", "Escape"][i % 3], bubbles: true, cancelable: true }));
+      flug ||= !document.getElementById("boot") && !!document.querySelector(".vs-himmel"); await new Promise((r) => setTimeout(r, 120));
+    }
+    return flug;
+  });
+  const kurz = await page.evaluate(() => performance.now()); ok(gesehenFlug && kurz > 5500 && await page.locator(".main-menu").count() === 0, `Tippen und Tasten kürzen den Vorspann nicht ab (${Math.round(voll)} → ${Math.round(kurz)} ms)`); await warte(900);
   await page.keyboard.press("Enter"); await page.waitForSelector(".main-menu"); await warte(500);
   ok(true, "Startbild kommt bei jedem Öffnen, Enter genügt");
 

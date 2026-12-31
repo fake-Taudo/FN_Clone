@@ -333,17 +333,16 @@ async function boot(): Promise<void> {
   const freund = !invite && query.get("freund") ? freundCode(query.get("freund")!) : "";
   if (freund) { query.delete("freund"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
   installFreundHinweis(content, { imSpiel: () => !!session, beitreten: (code) => openCoop({ code }), ansehen: () => showFreunde("anfragen") });
-  // Vorspann: Der Doppeldecker zählt zehn echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter
-  if (!invite && !direct && !freund && bootEl) {
-    const s = showStart(), still = settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const titel = [0, 1, 2].map((i) => () => s.vorab(i, 3)), dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
-    // Ohne Vorspann wird nur das Titelbild fertig gezeichnet, damit es gleich vollständig dasteht
-    if (still) for (const t of titel) await Promise.race([t(), new Promise((r) => setTimeout(r, 3000))]);
-    const eilig = await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => s.weg || still);
-    if (!s.weg) {
-      if (!still && !eilig) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
-      bootEl.remove();
-      void s.auftritt(still || eilig);
+  // Vorspann: Der Doppeldecker zählt echte Ladeschritte (Startbild, Dorf und Knöpfe zeichnen), der Startbildschirm entsteht darunter.
+  // Er läuft bei jedem Öffnen ganz durch, auch über Einladungslinks; dort geht es danach ohne Titelbild weiter
+  if (!direct && bootEl) {
+    const s = invite || freund ? null : showStart(), still = settings.value.grafik.bewegungReduzieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const titel = s ? [0, 1, 2].map((i) => () => s.vorab(i, 3)) : [], dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
+    // „Bewegung reduzieren“: Die Schritte laufen genauso durch, nur Abflug und Sturzflug fehlen
+    await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => !!s?.weg);
+    if (!s?.weg) {
+      if (!still) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
+      if (s) { bootEl.remove(); void s.auftritt(still); }
     }
   }
   if (invite) openCoop({ code: invite });

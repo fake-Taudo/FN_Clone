@@ -1,5 +1,5 @@
 // Vorspann beim Öffnen: Solange geladen wird, fliegt der Doppeldecker durch den Himmel (#boot in index.html) und zählt zehn
-// echte Schritte; danach stürzt er über Hügel und Ballons davon, und der Startbildschirm springt auf. Antippen kürzt alles ab.
+// echte Schritte; danach stürzt er über Hügel und Ballons davon, und der Startbildschirm springt auf. Er läuft bei jedem Öffnen ganz durch.
 import type { Content } from "@sim/content";
 import { TEXTS, fill } from "@sim/texts";
 import { PENGSTERN, buschreihe, huegelkette, schraubeHinten, sturzHinten, sturzNah, sturzOben } from "../kunst/flieger";
@@ -12,12 +12,9 @@ const T = TEXTS.ui.start, ZEILEN = Object.values(T.schritte);
 const DAUER_MIN = 3400;
 const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Führt die Schritte nacheinander aus und zählt sie im Himmel mit. Bricht ab, sobald `weg()` stimmt. Ergebnis: Hat jemand getippt? */
-export async function ladeschritte(boot: HTMLElement, schritte: (() => unknown)[], weg: () => boolean): Promise<boolean> {
+/** Führt die Schritte nacheinander aus und zählt sie im Himmel mit. Bricht ab, sobald `weg()` stimmt; Antippen und Tasten kürzen nichts ab. */
+export async function ladeschritte(boot: HTMLElement, schritte: (() => unknown)[], weg: () => boolean): Promise<void> {
   const wort = boot.querySelector(".vs-schritt"), zeile = boot.querySelector(".vs-zeile"), balken = boot.querySelector<HTMLElement>(".vs-balken"), an = Math.max(performance.now(), 900);
-  let eilig = false, wecke = () => {};
-  const tippen = () => { eilig = true; wecke(); }, taste = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") tippen(); };
-  boot.addEventListener("pointerdown", tippen); window.addEventListener("keydown", taste);
   for (let i = 0; i < schritte.length && !weg(); i++) {
     if (wort) wort.textContent = fill(T.schritt, { n: i + 1, von: schritte.length });
     if (zeile) zeile.textContent = ZEILEN[i % ZEILEN.length];
@@ -26,10 +23,8 @@ export async function ladeschritte(boot: HTMLElement, schritte: (() => unknown)[
     // Ein hängendes Bild darf das Spiel nicht aufhalten
     await Promise.race([schritte[i](), warte(3000)]);
     const rest = an + (DAUER_MIN * (i + 1)) / schritte.length - performance.now();
-    if (rest > 0 && !eilig && !weg()) await Promise.race([warte(rest), new Promise<void>((r) => { wecke = r; })]);
+    if (rest > 0 && !weg()) await warte(rest);
   }
-  boot.removeEventListener("pointerdown", tippen); window.removeEventListener("keydown", taste);
-  return eilig;
 }
 
 const bild = (name: string, svg: () => string, cls: string) => h("img", { class: cls, attrs: { src: bildAdresse("vorspann:" + name, svg), alt: "", draggable: "false" } });
@@ -64,7 +59,8 @@ export function sturzflug(content: Content): { el: HTMLElement; bilder: Promise<
     const zeit = { ...auf, duration: 1850 };
     ansichten.forEach((a, n) => a.animate(BAHN.map(([t, , , , , v]) => ({ offset: t, opacity: v === n ? 1 : 0, easing: "steps(1)" })), zeit));
     schraube.animate([{ transform: "rotate(0)" }, { transform: "rotate(1turn)" }], { duration: 330, iterations: Infinity });
-    await flieger.animate(BAHN.map(([t, x, y, br, dreh]) => ({ offset: t, transform: `translate(${(x / 100) * b}px,${(y / 100) * hoch}px) rotate(${dreh}deg) scale(${((br / 100) * einheit) / 760})` })), zeit).finished.catch(() => {});
+    // Bleibt der Flug hängen, kommt das Titelbild trotzdem
+    await Promise.race([warte(5000), flieger.animate(BAHN.map(([t, x, y, br, dreh]) => ({ offset: t, transform: `translate(${(x / 100) * b}px,${(y / 100) * hoch}px) rotate(${dreh}deg) scale(${((br / 100) * einheit) / 760})` })), zeit).finished.catch(() => {})]);
   };
   return { el, bilder: Promise.all([...el.querySelectorAll("img")].map((i) => i.decode().catch(() => {}))), los };
 }

@@ -1002,7 +1002,7 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Knöpfe wie in der Vorlage, mit unseren Inhalten:** links Einstellungen, Spielhilfe, Laden, Profil; rechts Freunde, Tagesaufgabe, Erfolge, Schnelles Spiel; unten Affen, Helden, Bosse, Spielen, Zusammen, Kräfte, Wissen. „Laden“ bündelt nur, was es schon gibt (Geschenk, Kräfte, Helden, Affenwissen), es gibt nichts für echtes Geld.
 - **„Bosse“** führt über die Kartenwahl direkt zu den Boss-Kämpfen der Karte, „Zurück“ wieder zur Boss-Karte.
 - **Orte im Dorf** lassen sich antippen und führen zum passenden Bereich; jeder Weg geht auch über einen normalen Knopf. Hochkant liegt das Feuer unter der rechten Knopfreihe, dort ist nur „Bosse“ unten antippbar.
-- **Vorspann beim ersten Öffnen nach dem Video:** Doppeldecker, „Schritt n von 10 …“, Sturzflug durch die Ballons, Titel, START. Die zehn Schritte sind echte Arbeit (Bilder zeichnen), die sonst nach START ruckeln würde. Er dauert mindestens 3,4 Sekunden; Antippen oder Enter kürzt ab, bei „Bewegung reduzieren“ entfällt der Flug.
+- **Vorspann beim ersten Öffnen nach dem Video:** Doppeldecker, „Schritt n von 10 …“, Sturzflug durch die Ballons, Titel, START. Die zehn Schritte sind echte Arbeit (Bilder zeichnen), die sonst nach START ruckeln würde. Er dauert mindestens 3,4 Sekunden; Antippen oder Enter kürzte ihn anfangs ab (seit 2026-12-31 nicht mehr, siehe unten), bei „Bewegung reduzieren“ entfällt der Flug.
 - **Ritzel:** Nur der Ring dreht sich, ruckweise wie im Video, das Gesicht steht still. Es erscheint nach START (mindestens 1,5 Sekunden) und vor jeder Karte.
 - **Prüfungen:** Neue Reihe „Homescreen“ in check-ui (alle Wege, Fenster, Tiefe). Runde Bilder dürfen wie in der Vorlage über ihre Tippfläche stehen, die Szene ist breiter als das Fenster.
 
@@ -1016,3 +1016,11 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Eine Zeichenfläche** für Affen, Ballons, Flugzeug und Luftschiff. Unscharfe Ballons entstehen durch Verkleinern und Vergrößern, weil Safari keinen Zeichenfilter kennt. Gezeichnet wird während der Ladeschritte. Schafft ein Gerät zu wenige Bilder, spart die Szene stufenweise.
 - **Ballons antippen** lässt sie platzen, ein neuer steigt auf. Das ist nur Spielerei und gibt keine Belohnung.
 - **Bei „Bewegung reduzieren“** steht das Bild still.
+
+## 2026-12-31 · Der Lade-Vorspann läuft immer ganz durch
+
+- **Wunsch des Auftraggebers:** Die Animation beim Öffnen soll erzwungen sein. Antippen, Enter, Leertaste und Escape kürzen sie nicht mehr ab (ersetzt die Regel vom 2026-12-30).
+- **Auch über Einladungs- und Freundschaftslinks** fliegt zuerst der Doppeldecker und zählt seine Schritte. Danach geht es direkt in den Raum oder zu den Freunden, ohne Titelbild und Sturzflug.
+- **„Bewegung reduzieren“** (Spiel oder Gerät): Die Schritte laufen genauso durch, der Flieger steht aber ruhig, Abflug und Sturzflug fehlen. Das schützt Menschen, denen bei großen Bewegungen schlecht wird.
+- **Sicherung:** Bleibt der Sturzflug auf einem Gerät hängen, kommt das Titelbild nach fünf Sekunden trotzdem.
+- **Vor jeder Karte** und nach START bleibt das Ritzel wie bisher.

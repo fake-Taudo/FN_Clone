@@ -27,11 +27,11 @@ export class StartScreen {
   private los = false;
   private mass = [0, 0];
   private sturz: ReturnType<typeof sturzflug>;
-  /** Erst wenn das Bild steht, zählt die Eingabetaste als START; davor kürzt sie den Vorspann ab. */
+  /** Erst wenn das Bild steht, zählen Eingabetaste und Antippen; der Vorspann davor läuft immer ganz durch. */
   private da = false;
-  private taste = (e: KeyboardEvent) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (this.da) this.start(); else if (this.sturz.el.isConnected) this.zeige(); };
+  private taste = (e: KeyboardEvent) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (this.da) this.start(); };
 
-  /** `weiter(kurz)`: `kurz`, wenn START schon vor dem Ende des Vorspanns gedrückt wurde. */
+  /** `weiter(kurz)`: `kurz`, wenn START schon vor dem Ende des Vorspanns ausgelöst wurde. Das können nur die Prüfungen (`startWeiter`), zu sehen ist er da noch nicht. */
   constructor(parent: HTMLElement, content: Content, private weiter: (kurz: boolean) => void) {
     const p = profile.value;
     this.sturz = sturzflug(content);
@@ -51,7 +51,7 @@ export class StartScreen {
     this.groesse();
     this.ro = new ResizeObserver(() => this.groesse());
     this.ro.observe(this.el);
-    this.el.addEventListener("pointerdown", (e) => { if (!this.da) this.zeige(); else if (!this.los && !this.knopf.contains(e.target as Node)) { const r = this.el.getBoundingClientRect(); this.buehne.tippe(e.clientX - r.left, e.clientY - r.top); } });
+    this.el.addEventListener("pointerdown", (e) => { if (this.da && !this.los && !this.knopf.contains(e.target as Node)) { const r = this.el.getBoundingClientRect(); this.buehne.tippe(e.clientX - r.left, e.clientY - r.top); } });
   }
 
   /** Zeichnet den `i`-ten von `n` Teilen vor: Erst wenn alle fertig sind, verschwindet der Ladebildschirm. */
@@ -60,7 +60,7 @@ export class StartScreen {
     await this.buehne.vorab(i, n);
   }
   get weg(): boolean { return this.los || !this.el.isConnected; }
-  /** Vorspann zu Ende: Sturzflug, dann das Titelbild. `sofort` (Bewegung reduzieren, angetippt) überspringt den Flug. */
+  /** Vorspann zu Ende: Sturzflug, dann das Titelbild. `sofort` (Bewegung reduzieren) lässt den Flug weg. */
   async auftritt(sofort: boolean): Promise<void> {
     window.addEventListener("keydown", this.taste);
     if (!sofort) await this.sturz.los();

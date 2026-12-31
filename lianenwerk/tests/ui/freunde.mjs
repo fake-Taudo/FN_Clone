@@ -38,7 +38,11 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
     // Zwei Freunde schicken ihre Anfrage über den Link
     const gaeste = await Promise.all([["Kiwi", "H02"], ["Papaya-Paul", "H03"]].map(async ([name, held]) => {
       const g = await seite("gast-" + name, testprofil({ name, held, helden: [held] }), "desktop-1440");
-      await g.page.goto(`${base}?freund=${code}`); await g.page.waitForSelector(".fr-senden:not([disabled])"); await g.page.click(".fr-senden");
+      await g.page.goto(`${base}?freund=${code}`, { waitUntil: "commit" });
+      // Auch über einen Link läuft erst der Vorspann ganz durch
+      const schritte = await g.page.waitForFunction(() => document.querySelector("#boot .vs-schritt")?.textContent.match(/Schritt (\d+) von \1 /)?.[0], null, { polling: 30, timeout: 20000 }).then((x) => x.jsonValue());
+      ok(!!schritte && !(await g.page.locator(".fr-senden").count()), `${name}: Vorspann läuft auch beim Freundschaftslink (${schritte.trim()} …)`);
+      await g.page.waitForSelector(".fr-senden:not([disabled])"); await g.page.click(".fr-senden");
       return g.page;
     }));
     ok(await bis(page, () => document.querySelector(".sz-tab .badge")?.textContent === "2"), "zwei Anfragen, der Reiter trägt die Zahl");
