@@ -508,6 +508,6 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - START und die Zeile darüber sind auf jedem Gerät frei: für 21 Bildschirmgrößen nachgerechnet.
 - Auch der Vorspann zeigt jetzt die neuen Ballons.
 
-## Lade-Vorspann läuft immer durch (fertig, noch nicht veröffentlicht)
+## Lade-Vorspann läuft immer durch (veröffentlicht am 2026-12-31)
 
 - 2026-12-31: Die Animation beim Öffnen lässt sich nicht mehr wegtippen und erscheint auch über Einladungs- und Freundschaftslinks.

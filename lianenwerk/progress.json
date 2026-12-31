@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T02:17:24.749Z",
+  "aktualisiert": "2026-12-31T02:22:06.013Z",
   "phasen": [
     {
       "id": 1,
@@ -920,6 +920,10 @@
     {
       "zeit": "2026-12-31T02:17:24.749Z",
       "text": "Lade-Vorspann läuft bei jedem Öffnen ganz durch, auch über Einladungslinks (noch nicht veröffentlicht)"
+    },
+    {
+      "zeit": "2026-12-31T02:22:06.013Z",
+      "text": "Lade-Vorspann veröffentlicht: läuft bei jedem Öffnen ganz durch"
     }
   ]
 }
