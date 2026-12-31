@@ -77,3 +77,6 @@
 @media (max-height: 479px) { .card.po-brief { max-height: calc(100dvh - 40px); padding-bottom: 8px; } .po-brief .po-kopf { margin-bottom: 4px; } .po-brief .po-kopf .po-bild { width: 40px; } .po-geschenk { margin-bottom: 8px; padding: 4px 12px; } .po-geschenk img { width: 58px; } }
 /* Hochkant: Schild und Tafel dürfen in die Höhe wachsen */
 @media (max-aspect-ratio: 1/1) { .post-screen { --u: calc((100vw - var(--sal) - var(--sar)) / 620); } .po-tafel { padding-inline: calc(var(--u) * 22); width: calc(100% - 16px); margin-top: max(76px, calc(var(--u) * 100)); } .post-screen > .ecktaste { top: calc(var(--sat) + 8px); } .po-schild { left: auto; right: calc(var(--sar) + 8px); transform: none; width: calc(100vw - var(--sal) - var(--sar) - 80px); max-width: 640px; top: calc(var(--sat) + 10px); } }
+
+/* Fenster wartet auf seine Bilder (kunst/stil.ts, mitBildern) */
+.tb-seite:focus { outline: none; } .bilder-warten { visibility: hidden; } .bilder-warten, .bilder-warten * { animation: none !important; }

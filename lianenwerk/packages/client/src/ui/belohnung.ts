@@ -7,7 +7,7 @@ import { TEXTS, fill } from "@sim/texts";
 import type { WissenErfolg } from "@sim/wissen";
 import { audio } from "../audio";
 import { enthuellband, fackelstrahlen, goldtruhe, hakenbild, kraftkiste, kreuzbild, rotband, sternenhimmel, strahlen, xpBild } from "../kunst/belohnungsbilder";
-import { bildAdresse } from "../kunst/stil";
+import { bildAdresse, bilderVorab, mitBildern } from "../kunst/stil";
 import { sechseck } from "../kunst/wissensbild";
 import { profile } from "../store/app";
 import { button, fmtInt, h } from "./dom";
@@ -23,8 +23,12 @@ const VORSCHAU = 4;
 const bild = (k: string, svg: () => string): string => img(bildAdresse("belohnung:" + k, svg));
 
 /** Truhe, Banner und Sternenhimmel schon beim Laden zeichnen (Vorspann), damit das Fenster ohne Ruckeln aufgeht. */
-export function belohnungVorab(): void {
-  for (const [k, svg] of Object.entries({ truhe: goldtruhe, rotband, strahlen, xp: xpBild, kiste: kraftkiste, band: enthuellband, fackel: fackelstrahlen, himmel: sternenhimmel })) bildAdresse("belohnung:" + k, svg);
+export function belohnungVorab(): Promise<unknown> {
+  const tage = document.createElement("div"), tag = profile.geschenkBereit() ? profile.geschenkTag : profile.value.geschenk.nr;
+  tage.innerHTML = Array.from({ length: VORSCHAU + 1 }, (_, i) => profile.truhe(tag + i).map(dingBild).join("")).join("");
+  const adressen = [...tage.querySelectorAll("img")].map((b) => b.src);
+  for (const [k, svg] of Object.entries({ truhe: goldtruhe, rotband, strahlen, xp: xpBild, kiste: kraftkiste, band: enthuellband, fackel: fackelstrahlen, himmel: sternenhimmel, haken: hakenbild, kreuz: kreuzbild })) adressen.push(bildAdresse("belohnung:" + k, svg));
+  return bilderVorab([...adressen, bildAdresse("sechseck:true", () => sechseck(true))]);
 }
 
 /** Name einer Sache: „Bananenbauer“, „2 × Zeitlupe“, „75 Affengeld“, „250 XP“. */
@@ -54,6 +58,7 @@ export async function enthuelle(parent: HTMLElement, dinge: Ding[]): Promise<voi
     el.setAttribute("aria-label", fill(T.enthuellt, { art, name }));
     mitte.replaceChildren(h("div", { class: "et-band", html: bild("band", enthuellband) }, h("b", { text: art })),
       h("div", { class: "et-ding et-" + d.art, html: `<i class="et-strahlen">${bild("fackel", fackelstrahlen)}</i><span class="et-sechs">${d.art === "kraft" ? img(bildAdresse("sechseck:true", () => sechseck(true)), "et-grund") : ""}${dingBild(d)}</span>` }), h("b", { class: "et-name", text: name, attrs: { "aria-live": "polite" } }));
+    await mitBildern(mitte);
     audio.play("ui_freischaltung");
     // Ein doppelter Tipp auf „Abholen“ soll nichts überspringen
     await new Promise<void>((ok) => { const ab = performance.now() + 350; weiter = () => { if (performance.now() >= ab) ok(); }; });
@@ -97,11 +102,12 @@ export function zeigeBelohnung(c: Content, parent: HTMLElement, ruhig: () => boo
     ...erfolge.map((e) => h("p", { class: "tb-erfolg", html: `<img src="${erfolgBild(e)}" alt="" draggable="false"><span>${erfolgText(e)}</span>` })),
     bereit ? button("gruen-taste tb-holen", `<b>${T.abholen}</b>`, () => { taste.disabled = true; void holen(); }) : h("p", { class: "tb-morgen", text: fill(T.morgen, { n: heute + 1 }) }));
   const taste = karte.querySelector<HTMLButtonElement>(".tb-holen")!;
-  const el = h("div", { class: "tb-seite" }, karte);
+  const el = h("div", { class: "tb-seite", attrs: { tabindex: "-1" } }, karte);
   el.addEventListener("click", (e) => { if (e.target === el) schliessen(); });
   const key = (e: KeyboardEvent) => { if (e.key !== "Escape" || davor || !el.isConnected) return; e.preventDefault(); e.stopImmediatePropagation(); schliessen(); };
   window.addEventListener("keydown", key, true);
   parent.append(el);
   const frei = fokusfalle(karte);
-  setTimeout(() => (taste ?? karte.querySelector<HTMLElement>(".tb-zu"))?.focus({ preventScroll: true }), 0);
+  el.focus({ preventScroll: true });
+  void mitBildern(karte).then(() => { if (offen) (taste ?? karte.querySelector<HTMLElement>(".tb-zu"))?.focus({ preventScroll: true }); });
 }

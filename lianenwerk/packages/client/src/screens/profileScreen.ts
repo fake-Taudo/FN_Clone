@@ -15,7 +15,7 @@ import { freunde } from "../store/freundeApp";
 import { NAME_MAX } from "../store/profile";
 import { GRUPPEN, geteilteWerte, medaillenListe, topListe, wertName, wertText, werte, type WertGruppe } from "../store/werte";
 import { Bildwaehler } from "../ui/bildwaehler";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, fmtInt, h, silben } from "../ui/dom";
 import { freundTaste, statusZeile, tagWort, type FreundWege } from "../ui/freundTeile";
 import { icon } from "../ui/icons";
 import { DorfHinten, ecktaste, img, kopfBild, tastenbild } from "../ui/kartenteile";
@@ -119,7 +119,7 @@ export class ProfileScreen {
   private zeichneAffen(): void {
     const nutzung = profile.value.stats.turmNutzung, da = [...this.c.helden, ...this.c.towers].filter((d) => nutzung[d.id]).sort((a, b) => nutzung[b.id] - nutzung[a.id]);
     const eintrag = (id: string | null, bild: string, name: string): HTMLElement => {
-      const an = this.affe === id, b = button("pr-affe" + (an ? " an" : ""), `<i>${bild}</i><b>${name}</b>`, () => { this.affe = id; this.offen = false; this.zeichne(); if (matchMedia("(max-aspect-ratio: 1/1)").matches) this.el.querySelector(".pr-werte")?.scrollIntoView({ block: "nearest" }); }, name);
+      const an = this.affe === id, b = button("pr-affe" + (an ? " an" : ""), `<i>${bild}</i><b>${silben(name)}</b>`, () => { this.affe = id; this.offen = false; this.zeichne(); if (matchMedia("(max-aspect-ratio: 1/1)").matches) this.el.querySelector(".pr-werte")?.scrollIntoView({ block: "nearest" }); }, name);
       b.setAttribute("aria-pressed", String(an)); b.dataset.fokus = "affe-" + id;
       return b;
     };

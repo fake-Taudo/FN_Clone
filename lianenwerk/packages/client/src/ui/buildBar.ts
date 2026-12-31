@@ -5,7 +5,7 @@ import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
 import { turmFigur } from "./sprites";
-import { button, fmtInt, h, neuStarten } from "./dom";
+import { button, fmtInt, h, neuStarten, silben } from "./dom";
 import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
@@ -225,7 +225,7 @@ export class BuildBar {
   /** Name auf dem Schild. Lange Wörter („Scharfschützenaffe“) dürfen in der schmalen Leiste an ihrer Fuge umbrechen. */
   private zeige(name: string): void {
     this.schild.classList.toggle("lang", name.length > 11);
-    this.schild.textContent = name.replace(/(?<=\p{L}{4})(?=(?:werfer|schützen?|affe|plantage|pionier|zähmer|verschrotter|pilot|flieger|wächter)(?:\P{L}|$|affe|ass))/giu, "\u00AD");
+    this.schild.textContent = silben(name);
   }
 
   private hasNew(k: Gruppe): boolean {

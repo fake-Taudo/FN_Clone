@@ -81,3 +81,6 @@ export class Counter {
     this.el.textContent = this.text(this.shown);
   }
 }
+
+/** Lange Affennamen an der Wortfuge trennbar machen („Scharfschützen-affe“); nicht jeder Browser trennt deutsche Wörter selbst. */
+export const silben = (name: string): string => name.replace(/(?<=\p{L}{4})(?=(?:werfer|schützen?|affe|plantage|pionier|zähmer|verschrotter|pilot|flieger|wächter)(?:\P{L}|$|affe|ass))/giu, "\u00AD");

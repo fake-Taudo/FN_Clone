@@ -85,3 +85,22 @@ export function bildAdresse(schluessel: string, svg: () => string): string {
   if (!u) adressen.set(schluessel, (u = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg())));
   return u;
 }
+
+const fertige = new Map<string, HTMLImageElement>();
+/** Bilder schon vorher fertig machen und behalten. Safari macht das sonst erst, wenn das Fenster schon offen ist. */
+export function bilderVorab(adressen: string[]): Promise<unknown> {
+  return Promise.all(adressen.filter((a) => !fertige.has(a)).map((a) => {
+    const b = new Image();
+    fertige.set(a, b);
+    b.src = a;
+    return b.decode().catch(() => {});
+  }));
+}
+/** Zeigt `el` erst, wenn seine Bilder fertig sind, höchstens nach `ms`; Einblendungen beginnen dann von vorn. */
+export async function mitBildern(el: HTMLElement, ms = 600): Promise<void> {
+  const bilder = [...el.querySelectorAll("img")];
+  if (!bilder.length) return;
+  el.classList.add("bilder-warten");
+  await Promise.race([Promise.all(bilder.map((b) => b.decode().catch(() => {}))), new Promise((r) => setTimeout(r, ms))]);
+  el.classList.remove("bilder-warten");
+}
