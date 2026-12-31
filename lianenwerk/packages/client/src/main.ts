@@ -295,7 +295,7 @@ async function boot(): Promise<void> {
   window.addEventListener("error", (e) => showCrash(String(e.error?.stack || e.message)));
   window.addEventListener("unhandledrejection", (e) => showCrash(String(e.reason?.stack || e.reason)));
   const why = unsupportedReason();
-  if (why) { document.getElementById("boot")?.remove(); showUnsupported(why); return; }
+  if (why) { document.getElementById("namen")?.remove(); document.getElementById("boot")?.remove(); showUnsupported(why); return; }
   store.onError((r) => { if (!r.ok) showStorageProblem(r.grund, openDataSettings); });
   if (query.get("unlockall") === "1") profile.unlockAll = true;
   applyFontScale();
@@ -303,6 +303,7 @@ async function boot(): Promise<void> {
   await new Promise((r) => setTimeout(r, 30));
   content = loadContent();
   // Katalogseite für die Ballon-Darstellung (Teil 2, 5.3) – nicht im Menü verlinkt
+  if (query.has("ui-katalog") || query.has("ballon-katalog")) document.getElementById("namen")?.remove();
   if (query.has("ui-katalog")) {
     const { showUiKatalog } = await import("./screens/uiKatalog");
     applyFontScale();
@@ -326,6 +327,7 @@ async function boot(): Promise<void> {
   } catch { /* Schrift kommt später nach */ }
   const bootEl = document.getElementById("boot");
   const direct = fromUrl();
+  if (direct) document.getElementById("namen")?.remove();
   // Einladungslink (12.1): ?raum=K7M2QD öffnet „Raum beitreten“ mit dem Code; der Parameter verschwindet aus der Adresse
   const invite = query.get("raum") ? normalizeCode(query.get("raum") || "") : "";
   if (invite) { query.delete("raum"); history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : "") + location.hash); }
@@ -338,6 +340,8 @@ async function boot(): Promise<void> {
   if (!direct && bootEl) {
     const s = invite || freund ? null : showStart(), still = settings.value.grafik.bewegungReduzieren;
     const titel = s ? [0, 1, 2].map((i) => () => s.vorab(i, 3)) : [], dorf = Array.from({ length: 4 }, (_, i) => () => heimVorab(i, 4)), knoepfe = [0, 1].map((i) => () => knoepfeVorab(i, 2));
+    // Erst laufen die Namen ganz durch (index.html); das Startbild entsteht schon darunter
+    await (window as { lwNamen?: Promise<void> }).lwNamen;
     // „Bewegung reduzieren“: Die Schritte laufen genauso durch, nur Abflug und Sturzflug fehlen
     await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => !!s?.weg);
     if (!s?.weg) {

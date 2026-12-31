@@ -129,6 +129,44 @@ export async function anzeige(browser, base, vp, log, pruefe, bilder = null) {
   await ctx.close();
 }
 
+/** Namens-Vorspann: erst der Name, dann das Claude-Logo mit Text, danach der Flieger. Er läuft bei jedem Öffnen ganz durch. */
+export async function namen(browser, base, vp, log, pruefe) {
+  const { ctx, page } = await neueSeite(browser, vp, "namen", log, null, 1), ok = (b, t) => pruefe(b, `${vp}: ${t}`);
+  await page.addInitScript(() => { window.lwNamenZeigen = window.lwStartbild = true; });
+  /** Schaut in jedem Bild nach, was zu sehen ist; `stoeren` tippt und drückt dabei Tasten. */
+  const schau = (stoeren) => page.evaluate(async (stoeren) => {
+    const n = document.getElementById("namen"), wer = n.querySelector(".nv-wer"), cl = n.querySelector(".nv-claude"), an = (e) => +getComputedStyle(e).opacity > 0.02, r = { name: [], logo: [], beide: 0, raus: 0, start: 0, kleinster: 9, groesster: 0, glanz: false, flieger: 0, texte: [n.querySelector(".nv-von").textContent, n.querySelector(".nv-name").textContent, n.querySelector(".nv-mit").textContent] };
+    while (!n.classList.contains("an")) await new Promise(requestAnimationFrame);
+    const t0 = performance.now();
+    for (let i = 0; !n.classList.contains("out"); i++) {
+      const t = performance.now() - t0, a = an(wer), b = an(cl);
+      if (a) r.name.push(t); if (b) r.logo.push(t); if (a && b) r.beide++;
+      if (b) { const m = getComputedStyle(cl).transform, k = m === "none" ? 1 : +m.split("(")[1].split(",")[0]; r.kleinster = Math.min(r.kleinster, k); r.groesster = Math.max(r.groesster, k); }
+      if (n.getAnimations({ subtree: true }).some((x) => x.animationName === "nv-glanz" && x.effect.getComputedTiming().progress > 0)) r.glanz = true;
+      for (const e of n.querySelectorAll("p, .nv-stern")) if (an(e.parentElement)) { const q = e.getBoundingClientRect(); if (q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight) r.raus++; }
+      if (+getComputedStyle(document.getElementById("boot")).opacity > 0) r.flieger++;
+      if (stoeren) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); e?.click?.(); window.dispatchEvent(new KeyboardEvent("keydown", { key: ["Enter", " ", "Escape"][i % 3], bubbles: true, cancelable: true })); }
+      await new Promise(requestAnimationFrame);
+    }
+    return { ...r, dauer: performance.now() - t0, name: [r.name[0], r.name.at(-1)], logo: [r.logo[0], r.logo.at(-1)] };
+  }, stoeren);
+  await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#namen .nv-mit", { state: "attached" });
+  const a = await schau(true);
+  ok(a.texte.join("|") === "created by|Paul Matuszek|Claude Opus 5.5 ; 5.6", `Namen: „${a.texte.join(" ")}“`);
+  ok(a.name[0] < a.logo[0] && a.beide === 0 && a.name[1] - a.name[0] > 1800 && a.logo[1] - a.logo[0] > 2100, `Namen: erst der Name (${Math.round(a.name[1] - a.name[0])} ms), dann das Logo (${Math.round(a.logo[1] - a.logo[0])} ms), nie beides`);
+  ok(a.dauer > 5400 && a.dauer < 7100, `Namen: Tippen und Tasten kürzen nichts ab (${Math.round(a.dauer)} ms)`);
+  ok(a.glanz && a.groesster > 1.02 && a.kleinster < 0.6, "Namen: Das Logo springt herein, der Lichtstreifen läuft, es schrumpft weg");
+  ok(a.raus === 0 && a.flieger === 0, "Namen: alles passt auf den Bildschirm, der Flieger wartet");
+  const schritt = await page.waitForFunction(() => { const s = document.querySelector("#boot .vs-schritt"); return s && +getComputedStyle(s).opacity > 0.5 ? s.textContent : null; }, null, { polling: 20 }).then((x) => x.jsonValue());
+  ok(/^(Lädt…|Schritt 1 von 10 …)/.test(schritt) && await page.waitForSelector(".start-screen.da", { timeout: 20000 }).then(() => true), `danach zählt der Flieger ab „${schritt.trim()}“, dann kommt das Titelbild`);
+  // „Bewegungen reduzieren“ im Spiel und ein Freundschaftslink: Die Namen kommen auch, nur ohne Sprung und Lichtstreifen
+  await page.evaluate(() => { const k = "lianenwerk.einstellungen", e = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...e, schemaVersion: 2, grafik: { ...e.grafik, bewegungReduzieren: true } })); });
+  await page.goto(base + "?freund=ABCDEFGH23", { waitUntil: "commit" }); await page.waitForSelector("#namen .nv-mit", { state: "attached" });
+  const b = await schau(false);
+  ok(b.dauer > 5400 && !b.glanz && b.kleinster === 1 && b.groesster === 1 && b.logo[1] - b.logo[0] > 1500, "Namen: auch über einen Link; mit „Bewegungen reduzieren“ blenden sie nur ein und aus");
+  await ctx.close();
+}
+
 /** Laden → Startbild → Hauptmenü bei jedem Öffnen; Affenmenü mit vier Gruppen, gesperrten Karten und dem Weg in den Baum und zurück. */
 export async function affen(browser, base, vp, log, pruefe) {
   const { ctx, page, v } = await neueSeite(browser, vp, "affen", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T05: 20 }, turmStufen: { T01: [1, 0, 0] } }), 1);

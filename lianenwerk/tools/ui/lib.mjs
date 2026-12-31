@@ -92,10 +92,15 @@ export function stopAll() {
 /**
  * Drückt auf dem Startbildschirm von selbst START, damit Prüfungen wie bisher im Hauptmenü beginnen. Den Startbildschirm
  * selbst prüft tests/ui/neues.mjs; dort steht `window.lwStartbild = true` im Fenster, dann bleibt er stehen.
+ * Den Namens-Vorspann davor beendet es sofort, außer mit `window.lwNamenZeigen = true`.
  */
 export function startWeiter(page) {
   return page.addInitScript(() => {
-    const druecke = () => { if (!window.lwStartbild) document.querySelector(".start-knopf")?.click(); };
+    const druecke = () => {
+      const namen = document.querySelector("#namen:not(.out)");
+      if (namen && !window.lwNamenZeigen) namen.dispatchEvent(new Event("animationend"));
+      if (!window.lwStartbild) document.querySelector(".start-knopf")?.click();
+    };
     new MutationObserver(druecke).observe(document, { childList: true, subtree: true });
   });
 }

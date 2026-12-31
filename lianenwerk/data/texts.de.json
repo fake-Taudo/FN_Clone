@@ -1402,6 +1402,11 @@
    }
   },
   "start": {
+   "namen": {
+    "von": "created by",
+    "name": "Paul Matuszek",
+    "mit": "Claude Opus 5.5 ; 5.6"
+   },
    "laedt": "Lädt…",
    "willkommen": "Willkommen bei",
    "unterzeile": "Affen gegen die",

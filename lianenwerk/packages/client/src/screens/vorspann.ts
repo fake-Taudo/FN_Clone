@@ -1,4 +1,4 @@
-// Vorspann beim Öffnen: Solange geladen wird, fliegt der Doppeldecker durch den Himmel (#boot in index.html) und zählt zehn
+// Vorspann beim Öffnen, nach den Namen (kunst/namen.ts): Solange geladen wird, fliegt der Doppeldecker durch den Himmel (#boot in index.html) und zählt zehn
 // echte Schritte; danach stürzt er über Hügel und Ballons davon, und der Startbildschirm springt auf. Er läuft bei jedem Öffnen ganz durch.
 import type { Content } from "@sim/content";
 import { TEXTS, fill } from "@sim/texts";
@@ -10,11 +10,13 @@ import { h } from "../ui/dom";
 const T = TEXTS.ui.start, ZEILEN = Object.values(T.schritte);
 /** So lange dauern alle Schritte zusammen mindestens (ms), damit man die Zeilen lesen kann. */
 const DAUER_MIN = 3400;
+/** So lange kommt der Flieger erst herein; „Schritt 1“ bleibt so viel länger stehen. */
+const ANFLUG = 650;
 const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Führt die Schritte nacheinander aus und zählt sie im Himmel mit. Bricht ab, sobald `weg()` stimmt; Antippen und Tasten kürzen nichts ab. */
 export async function ladeschritte(boot: HTMLElement, schritte: (() => unknown)[], weg: () => boolean): Promise<void> {
-  const wort = boot.querySelector(".vs-schritt"), zeile = boot.querySelector(".vs-zeile"), balken = boot.querySelector<HTMLElement>(".vs-balken"), an = Math.max(performance.now(), 900);
+  const wort = boot.querySelector(".vs-schritt"), zeile = boot.querySelector(".vs-zeile"), balken = boot.querySelector<HTMLElement>(".vs-balken"), an = performance.now() + ANFLUG;
   for (let i = 0; i < schritte.length && !weg(); i++) {
     if (wort) wort.textContent = fill(T.schritt, { n: i + 1, von: schritte.length });
     if (zeile) zeile.textContent = ZEILEN[i % ZEILEN.length];

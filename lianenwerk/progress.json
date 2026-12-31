@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T13:18:35.686Z",
+  "aktualisiert": "2026-12-31T15:35:37.955Z",
   "phasen": [
     {
       "id": 1,
@@ -940,6 +940,10 @@
     {
       "zeit": "2026-12-31T13:18:35.686Z",
       "text": "Reparierte Upgrade-Seite veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-31T15:35:37.955Z",
+      "text": "Namens-Vorspann vor dem Flieger gebaut"
     }
   ]
 }

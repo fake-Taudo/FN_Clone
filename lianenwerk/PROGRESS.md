@@ -520,3 +520,8 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 
 - 2026-12-31: „Upgrades“ in der Partie öffnete eine Seite, die keinen Tipp annahm und sich ohne Tastatur nicht schließen ließ. Alle Knöpfe reagieren jetzt.
 - Nach einem Sieg liegt die Upgrade-Seite eines neuen Affen nicht mehr unter dem Ergebnis-Fenster.
+
+## Namens-Vorspann (fertig, noch nicht veröffentlicht)
+
+- 2026-12-31: Beim Öffnen steht zuerst „created by Paul Matuszek“ auf Schwarz. Danach springt das Claude-Logo mit „Claude Opus 5.5 ; 5.6“ herein, dann kommt der Flieger.
+- Er läuft bei jedem Öffnen ganz durch, auch über Einladungs- und Freundschaftslinks.

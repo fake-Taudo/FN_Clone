@@ -1039,3 +1039,12 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Neu:** Jedes Fenster, das über `Overlays.custom` geöffnet wird, nimmt Tipps an. Damit kann ein neues Fenster diesen Fehler nicht wiederholen.
 - **Zweite Stelle:** Nach einem Sieg lag die Upgrade-Seite eines neuen Affen unter dem Ergebnis-Fenster, und der Levelaufstieg erschien darüber. Sie liegt jetzt obenauf, der Levelaufstieg wartet wie bei der Statistik.
 - **Tests:** Beide Wege werden auf Geräten mit echten Tipps geprüft: jeder Knopf liegt frei, Pfeil und Scheibe reagieren, „Zurück“ führt zurück.
+
+## 2026-12-31 · Namens-Vorspann vor dem Flieger
+
+- **Auftrag:** Vor dem Ladebildschirm soll wie im Video des Auftraggebers erst „created by Paul Matuszek“ stehen, danach das Claude-Logo. Antworten: Logo zusammen mit dem zweiten Text, der Text lautet „Claude Opus 5.5 ; 5.6“, bei jedem Öffnen, nicht überspringbar.
+- **Ablauf (5,6 s):** Schwarz, der Name blendet auf und weg. Dann springt das Logo aus der Mitte herein, ein weißer Streifen wischt darüber, es schrumpft weg, und der Flieger übernimmt. Tempo und Bewegung folgen dem Video.
+- **Steht fertig in der Seite** (`kunst/namen.ts`, `index.html`): Er beginnt, sobald die Schriften da sind, und läuft auch weiter, während das Programm lädt. Das Startbild entsteht schon darunter, die zehn Schritte zählen erst danach.
+- **„Bewegungen reduzieren“ im Spiel:** Name und Logo blenden nur ein und aus.
+- **Logo:** Das Zeichen von Claude ist eine Marke von Anthropic. Es steht auf Wunsch des Auftraggebers hier, als Hinweis, womit das Spiel gebaut wurde; von einer Partnerschaft ist nirgends die Rede. Der Umriss stammt aus der Sammlung „Simple Icons“ (Eintrag „Claude“, Farbe #D97757).
+- **Prüfungen** beenden ihn über `startWeiter` sofort, sonst dauerte jeder Seitenaufruf sechs Sekunden länger. `namen` in tests/ui/neues.mjs prüft ihn ganz.

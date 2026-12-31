@@ -14,6 +14,7 @@
 <title>Lianenwerk</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23F2C14E' stroke='%232B2D42' stroke-width='3'/%3E%3Cpath d='M9 19c4-1 6-5 7-10 1 5 3 9 7 10-3 2-5 3-7 5-2-2-4-3-7-5z' fill='%232FBF71' stroke='%232B2D42' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- „Bewegungen reduzieren“ aus den Spieleinstellungen gilt schon für den Ladebildschirm (store/settings.ts, ab Version 2) -->
 <script>try{const e=JSON.parse(localStorage.getItem("lianenwerk.einstellungen"));if(e.schemaVersion>1&&e.grafik.bewegungReduzieren)document.documentElement.classList.add("ruhig")}catch{}</script>
@@ -34,6 +35,26 @@ html{background:#000}
 .lade-ritzel{position:absolute;inset:0;animation:lade-schritt 5.3333336s steps(8) infinite}
 .lade-ritzel img{animation:lade-ruck .6666667s infinite}
 .lade-wort{margin:0;font:400 clamp(28px,7vmin,60px)/1.1 "Lilita One",Fredoka,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#FFBE0B;-webkit-text-stroke:.16em #3A1C02;paint-order:stroke fill;animation:lade-da .3s .18s both}
+/* Namens-Vorspann (kunst/namen.ts), 5,6 s: Der Name blendet auf und weg, dann springt das Logo herein, ein Lichtstreifen wischt darüber, und es schrumpft weg. Der Flieger darunter wartet so lange. */
+.nv{position:fixed;inset:0;z-index:60;background:#000;color:#fff;text-align:center;overflow:hidden;cursor:default;-webkit-user-select:none;user-select:none;transition:opacity .35s}
+.nv.out{opacity:0;pointer-events:none}
+.nv>div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;opacity:0;will-change:transform,opacity}
+.nv p{margin:0;white-space:nowrap}
+.nv-von{font:500 clamp(17px,4.2vmin,38px)/1.2 Fredoka,system-ui,sans-serif;letter-spacing:.12em;color:#C9C5BC}
+.nv-name{font:400 clamp(40px,12vmin,116px)/1.25 "Lilita One",Fredoka,system-ui,sans-serif;letter-spacing:.01em}
+.nv-stern{position:relative;overflow:hidden;width:clamp(120px,36vmin,340px);aspect-ratio:1;background:#D97757;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.nv-stern::after{content:"";position:absolute;inset:-10% 0;background:linear-gradient(90deg,transparent 34%,#fff 34% 66%,transparent 66%);transform:translateX(-120%) skewX(-20deg)}
+.nv-mit{margin-top:clamp(14px,4vmin,40px)!important;font:600 clamp(24px,7.4vmin,70px)/1.2 Fredoka,system-ui,sans-serif}
+.nv.an{animation:nv-dauer 5.6s linear}
+.nv.an .nv-wer{animation:nv-wer 2.4s .25s ease-in-out}
+.nv.an .nv-claude{animation:nv-claude 2.6s 2.9s linear}
+.nv.an .nv-stern::after{animation:nv-glanz .5s 3.8s linear}
+#namen:not(.out)~#boot,#namen:not(.out)~#boot *{animation-play-state:paused}
+@keyframes nv-dauer{to{outline-color:#000}}
+@keyframes nv-wer{0%{opacity:0;transform:scale(.95)}24%,78%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
+@keyframes nv-claude{0%{opacity:1;transform:scale(.03);animation-timing-function:cubic-bezier(.2,.6,.4,1)}9%{transform:scale(1.09);animation-timing-function:ease-in-out}14%,85%{transform:none;animation-timing-function:ease-in-out}91%{transform:scale(1.08);animation-timing-function:cubic-bezier(.6,0,.9,.6)}100%{opacity:1;transform:scale(0)}}
+@keyframes nv-ruhig{12%,86%{opacity:1}}
+@keyframes nv-glanz{to{transform:translateX(120%) skewX(-20deg)}}
 /* Vorspann beim Öffnen: Himmel, der Doppeldecker kommt von links, daneben die Ladeschritte (kunst/flieger.ts, screens/vorspann.ts) */
 .vorspann{display:block;padding:0;background:linear-gradient(#80DFFF,#8CE4FF 52%,#9BE9FF);overflow:hidden;animation:lade-da .3s both}
 .vorspann.out{transition:none}
@@ -62,10 +83,15 @@ html{background:#000}
 @keyframes lade-auf{from{transform:scale(0)}}
 @keyframes lade-da{from{opacity:0}}
 .ruhig :is(.lade-muenze,.lade-ritzel,.lade-ritzel img,.lade-wort,.vorspann *){animation:none}
+.ruhig .nv.an .nv-stern::after{animation:none}
+.ruhig .nv.an>div{animation-name:nv-ruhig}
 </style>
 </head>
 <body>
 <div id="app">
+  <div id="namen" class="nv"><!--namen--></div>
+  <!-- Startet, sobald die Schriften da sind und die Seite zu sehen ist; am Ende macht er dem Flieger Platz. main.ts wartet auf lwNamen. -->
+  <script>window.lwNamen=new Promise(function(ok){var n=document.getElementById("namen"),ende=function(){if(!n.classList.contains("out")){n.classList.add("out");setTimeout(function(){n.remove()},400);ok()}},los=function(){if(document.hidden)document.addEventListener("visibilitychange",los,{once:true});else if(!n.classList.contains("an")){n.classList.add("an");setTimeout(ende,7e3)}};n.addEventListener("animationend",function(e){if(e.target===n)ende()});Promise.race([Promise.all([document.fonts.load("500 20px Fredoka"),document.fonts.load("600 20px Fredoka"),document.fonts.load('400 20px "Lilita One"')]),new Promise(function(r){setTimeout(r,900)})]).then(los,los)})</script>
   <div id="boot" class="laden vorspann" role="status"><!--vorspann--></div>
 </div>
 <noscript><p style="font:18px sans-serif;color:#fff;padding:24px">Lianenwerk braucht JavaScript. Bitte schalte es ein.</p></noscript>
