@@ -2,6 +2,7 @@
 import { ALL_MAPS } from "@sim/maps";
 import { SAVE_VERSION, migrateSave, passeKarteAn, type SaveState } from "@sim/save";
 import { spielart } from "@sim/spielarten";
+import { affenBilanz, type AffenBilanz } from "@sim/stats";
 import type { ModeDef } from "@sim/types";
 import type { SaveResult, Store } from "./storage";
 
@@ -22,8 +23,9 @@ export interface SaveFile {
   bezahlt?: number;
   /** Wiederholte Runde: So viel Affengeld (goldener Ballon, Boss) wurde für sie schon gutgeschrieben. */
   vorab?: number;
-  /** Freies Spiel: So viel Spielzeit und so viele Schichten stehen schon in der Gesamtstatistik. */
-  gezaehlt?: { dauer: number; huellen: number };
+  /** Freies Spiel: So viel Spielzeit, so viele Schichten und so viel Leistung je Affe stehen schon in der Gesamtstatistik.
+   *  Fehlt `affen`, zählt der gespeicherte Stand selbst. */
+  gezaehlt?: { dauer: number; huellen: number; affen?: AffenBilanz };
   runde: number;
   leben: number;
   /** Echte Spielzeit in Sekunden (ohne Pausen). */
@@ -37,6 +39,9 @@ export const saveKey = (map: string, art: string): string => `${SAVE_PREFIX}${ma
 export const isSaveKey = (name: string): boolean => !!spielart(KEY_RE.exec(name)?.[2] ?? "");
 /** Spielart eines Spielstands. */
 export const artVon = (f: Pick<SaveFile, "modus" | "art">): string => f.art ?? f.modus;
+
+/** Leistung aller Affen in einem Spielstand, auch der verkauften. */
+export const standBilanz = (s: SaveState): AffenBilanz => affenBilanz([...(s.stats.archiv ?? []), ...s.towers]);
 
 export function writeSave(store: Store, state: SaveState, dauer: number, now = new Date(), bezahlt = 0, gezaehlt?: SaveFile["gezaehlt"], vorab = 0): SaveResult {
   const art = state.opts.artId ?? state.opts.modeId, f: SaveFile = {

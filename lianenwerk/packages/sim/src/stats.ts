@@ -8,6 +8,27 @@ export interface LeakRecord { r: number; unit: string; leben: number; n: number;
 export interface BossTime { unit: string; runde: number; sek: number }
 
 /** Turm mit seinen Zählern (auch verkaufte Türme bleiben in der Statistik). */
+/** Leistung einer Affenart: geplatzte Schichten, Schaden, verdiente Bananen. */
+export type AffenWerte = [platzer: number, schaden: number, bananen: number];
+type Leistung = Pick<TowerRecord, "typ" | "huellen" | "schaden" | "kerne">;
+/** Leistung und Anzahl der Affen je Art, ohne das, was in `davor` schon gezählt ist. */
+export function affenBilanz(tuerme: readonly Leistung[], davor: AffenBilanz = LEER): AffenBilanz {
+  const werte: Record<string, AffenWerte> = {}, gebaut: Record<string, number> = {};
+  for (const t of tuerme) {
+    const w = (werte[t.typ] ??= [0, 0, 0]);
+    w[0] += t.huellen; w[1] += t.schaden; w[2] += t.kerne;
+    gebaut[t.typ] = (gebaut[t.typ] ?? 0) + 1;
+  }
+  for (const id of Object.keys(werte)) {
+    const v = davor.werte[id];
+    if (v) werte[id] = werte[id].map((x, i) => Math.max(0, x - v[i])) as AffenWerte;
+    gebaut[id] = Math.max(0, gebaut[id] - (davor.gebaut[id] ?? 0));
+  }
+  return { werte, gebaut };
+}
+export interface AffenBilanz { werte: Record<string, AffenWerte>; gebaut: Record<string, number> }
+const LEER: AffenBilanz = { werte: {}, gebaut: {} };
+
 export interface TowerRecord { id: number; typ: string; owner: string; placer: string; schaden: number; huellen: number; kerne: number; stufen: [number, number, number]; verkauft: boolean }
 
 /** Ertrag der Bananenplantagen eines Spielers (Teil 3): Stück geerntet/verdorben/Kisten, Bananen aus Ernte und Bank. */

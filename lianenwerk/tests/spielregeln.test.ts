@@ -71,14 +71,14 @@ describe("Einnahmen", () => {
   };
   it("Luftablassen: nichts fürs Platzen, Verkaufen gibt Bananen zurück, keine Plantage", () => {
     expect(platzen("luftablassen")).toBe(0);
-    const g = partie("luftablassen", { startBonus: 200 });
+    const g = partie("luftablassen");
     expect(g.players[0].kerne).toBe(20000);
     const r = baue(g, "T01");
     expect(g.command({ c: "sell", p: "p1", id: r.id! }).ok).toBe(true);
     expect(g.players[0].kerne).toBeGreaterThan(19000);
     expect(baue(g, "T28").grund).toBe("modus");
   });
-  it("Halbe Bananen: über die Partie halb so viel wie auf Schwer, auch das Tagesgeschenk", () => {
+  it("Halbe Bananen: über die Partie halb so viel wie auf Schwer, auch zu Beginn", () => {
     const summe = (art: string) => {
       const g = partie(art);
       let n = 0;
@@ -86,11 +86,11 @@ describe("Einnahmen", () => {
       return n * (g.mode.platzFaktor ?? 1);
     };
     expect(summe("halb") / summe("schwer")).toBeCloseTo(0.5, 2);
-    expect(partie("halb", { startBonus: 100 }).players[0].kerne).toBe(375);
+    expect(partie("halb").players[0].kerne).toBe(325);
   });
-  it("Schimpansen: Platzen zählt, Plantage, Verkaufen und Startgeschenk nicht", () => {
+  it("Schimpansen: Platzen zählt, Plantage und Verkaufen nicht", () => {
     expect(platzen("schimpansen")).toBeGreaterThan(0);
-    const g = partie("schimpansen", { startBonus: 300 });
+    const g = partie("schimpansen");
     expect(g.players[0].kerne).toBe(650);
     const r = baue(g, "T01");
     expect(erg(g.command({ c: "sell", p: "p1", id: r.id! })).grund).toBe("modus");

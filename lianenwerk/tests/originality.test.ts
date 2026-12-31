@@ -48,6 +48,8 @@ const GEGNERNAMEN = [...gegner.ballons, ...gegner.bosse].map((e) => new RegExp(e
 const ohneTurmnamen = (where: string, text: string): string => {
   const daten = TURMDATEN.some((d) => where.startsWith(d));
   text = GEGNERNAMEN.reduce((x, n) => x.replaceAll(n, "Ballon"), text);
+  // Avatare heißen wie der Affe oder das Upgrade, das auf dem Bild zu sehen ist
+  if (where.startsWith("data/belohnungen.json.avatare")) return "";
   if (WISSEN.some((d) => where.startsWith(d))) return /\.name$/.test(where) ? "" : [...TURMNAMEN, ...NUR_TURMDATEN, /Superaffe|Bumerangaffe|Eisaffe/gi].reduce((x, n) => x.replaceAll(n, "Turm"), text);
   if (!daten && !NENNT_TUERME.some((d) => where.startsWith(d))) return text;
   return [...TURMNAMEN, ...(daten ? NUR_TURMDATEN : [])].reduce((x, n) => x.replaceAll(n, "Turm"), text);

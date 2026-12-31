@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PROGRESSION, loadUnlocks } from "@sim/data";
 import { xpForLevel, xpPerMaster, xpToReach } from "@sim/progression";
+import { POST } from "../../packages/sim/src/belohnungen";
 import { TEXTS } from "../../packages/sim/src/texts";
 import { MemoryKV, Store } from "../../packages/client/src/store/storage";
 import { PROFILE_KEY, ProfileStore, defaultProfile, migrateProfile, type Profile } from "../../packages/client/src/store/profile";
@@ -36,21 +37,13 @@ describe("Abzeichen im Hauptmenü (7.1)", () => {
   it("alte Profile ohne das Feld: Bekanntes gilt als gesehen, nichts blinkt auf einmal", () => {
     const { gesehen: _weg, ...alt } = { ...defaultProfile(() => 0.5), werkbuch: { ballons: ["rot", "gruen"], luftschiffe: ["moab"], bosse: [] } };
     const m = migrateProfile(alt, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile;
-    expect(m.gesehen).toEqual({ frei: [], neuigkeiten: "", kraefte: [] });
+    expect(m.gesehen).toEqual({ frei: [], kraefte: [] });
     expect(m.werkbuch.luftschiffe).toEqual(["moab"]);
   });
 
   it("verträgt kaputte Werte im Feld", () => {
     const roh = { ...defaultProfile(() => 0.5), neu: ["turm:T05"], gesehen: { kraefte: ["quatsch", "sturm"], frei: ["turm:T05", "<b>", 7, "karte:M99"], neuigkeiten: 12 } };
-    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile.gesehen).toEqual({ frei: ["turm:T05"], neuigkeiten: "", kraefte: ["sturm"] });
-  });
-
-  it("„Neu in dieser Version“ wird genau einmal gemerkt", () => {
-    const store = new Store(new MemoryKV());
-    const p = laden({}, store);
-    p.markNeuigkeiten(TEXTS.ui.neuigkeiten.stand);
-    expect(new ProfileStore(store, () => defaultProfile(), PROGRESSION, loadUnlocks()).value.gesehen.neuigkeiten).toBe(TEXTS.ui.neuigkeiten.stand);
-    expect(TEXTS.ui.neuigkeiten.stand.length).toBeLessThanOrEqual(40);
+    expect(migrateProfile(roh, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks()).profile.gesehen).toEqual({ frei: ["turm:T05"], kraefte: ["sturm"] });
   });
 });
 
@@ -107,9 +100,8 @@ describe("Aufbau der Stile", () => {
     expect(pos.every((p) => p > 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
-  it("Texte: zehn Sprüche fürs Menü, drei Punkte zur neuen Version", () => {
+  it("Texte: zehn Sprüche fürs Menü, jede Nachricht hat ein bis fünf kurze Sätze", () => {
     expect(TEXTS.ranka.sprueche.menue.length).toBeGreaterThanOrEqual(10);
-    const n = TEXTS.ui.neuigkeiten;
-    for (const t of [n.p1, n.p2, n.p3]) expect(t.length).toBeLessThanOrEqual(100);
+    for (const n of POST) { expect(n.text.length, n.id).toBeGreaterThan(0); expect(n.text.length, n.id).toBeLessThanOrEqual(5); for (const t of n.text) expect(t.length, t).toBeLessThanOrEqual(150); }
   });
 });

@@ -41,6 +41,7 @@ export function validateData(d: RawData = readAll()): Report {
     ["music.json", d.music, "music.schema.json"],
     ["wissen.json", d.wissen, "wissen.schema.json"],
     ["kraefte.json", d.kraefte, "kraefte.schema.json"],
+    ["belohnungen.json", d.belohnungen, "belohnungen.schema.json"],
   ];
   // abilities.json: gültig und auf dem Stand von towers.json (npm run abilities)
   if (d.abilities === undefined) errors.push("abilities.json fehlt (npm run abilities)");
@@ -200,8 +201,6 @@ export function validateData(d: RawData = readAll()): Report {
   }
   for (const h of d.heroes.helden) if (!(h.id in pr.heldenPreis)) errors.push(`progression.json: Held ${h.id} hat keinen Preis`);
   for (const id of Object.keys(pr.heldenPreis)) if (!d.heroes.helden.some((h) => h.id === id)) errors.push(`progression.json: Held ${id} gibt es nicht`);
-  pr.tagesgeschenk.tage.forEach((t, i, l) => { if (i && (t.xp <= l[i - 1].xp || t.bananen <= l[i - 1].bananen)) errors.push(`progression.json: Tagesgeschenk Tag ${i + 1} muss mehr enthalten als der Tag davor`); });
-  if (pr.tagesgeschenk.hoechstens < pr.tagesgeschenk.tage[4].bananen) errors.push("progression.json: Tagesgeschenk: Höchstmenge liegt unter dem fünften Tag");
   if (pr.heldenPreis.H01 !== 0) errors.push("progression.json: Held H01 muss von Anfang an dabei sein");
   if (pr.turmLevel.T01 !== 1) errors.push("progression.json: T01 muss ab Level 1 verfügbar sein");
   if (Object.values(pr.turmLevel).filter((l) => l === 1).length < 3) errors.push("progression.json: mindestens drei Türme ab Level 1");
@@ -218,6 +217,13 @@ export function validateData(d: RawData = readAll()): Report {
   const allefaehig = new Set([...d.towers.tuerme, ...d.heroes.helden].flatMap((t) => t.faehigkeiten.map((f) => f.id))), alleTuerme = new Set([...d.towers.tuerme, ...d.heroes.helden].map((t) => t.id));
   for (const a of d.wissen.aktionen) { unique("aktion:" + a.id, "gemeinsame Fähigkeit"); if (!alleTuerme.has(a.turm)) errors.push(`Aktion ${a.id}: Turm ${a.turm} unbekannt`); if (!hatSymbol(a.icon)) errors.push(`Aktion ${a.id}: unbekanntes Icon „${a.icon}“`); }
   for (const e of d.wissen.erfolge) unique("erfolg:" + e.id, "Erfolg");
+  // Belohnungen: Jede Kraft kommt vor, keine Kennung doppelt, die Post steht nach Datum, und alle Pokale zusammen reichen für alle Bilder
+  const B = d.belohnungen, bilder = [...B.avatare, ...B.banner];
+  if (B.kraefte.length !== kraefte.size || B.kraefte.some((k) => !kraefte.has(k))) errors.push("belohnungen.json: „kraefte“ muss jede Kraft genau einmal nennen");
+  for (const x of [...bilder, ...B.post]) unique("belohnung:" + x.id, "Kennung");
+  B.post.forEach((p, i) => { if (i && p.datum > B.post[i - 1].datum) errors.push(`belohnungen.json: Post ${p.id} ist neuer als die Nachricht darüber`); });
+  if (bilder.reduce((n, b) => n + b.preis, 0) > d.wissen.erfolge.reduce((n, e) => n + e.pokale, 0)) errors.push("belohnungen.json: Es gibt nicht genug Pokale für alle Bilder und Banner");
+  for (const l of [B.avatare, B.banner]) if (l[0].preis) errors.push(`belohnungen.json: ${l[0].id} muss frei sein`);
   for (const z of d.wissen.zweige) {
     const hier = new Map(z.wissen.map((w) => [w.id, w])), plaetze = new Set<string>();
     for (const w of z.wissen) {

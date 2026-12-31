@@ -1,5 +1,5 @@
 // Freundesliste auf dem Gerät (ohne Konto): Geheimnis, Freunde, eigene und eingegangene Anfragen. Reine Datenregeln, damit Tests sie prüfen können.
-import { FREUNDE_MAX, OFFEN_MAX, ZU_MAX, codeZu, freundCode, istFreundCode, istGeheim, type FreundBild, type FreundKarte } from "@sim/net/freunde";
+import { FREUNDE_MAX, OFFEN_MAX, ZU_MAX, codeZu, freundCode, istFreundCode, istGeheim, sauberesProfil, type FreundBild, type FreundKarte } from "@sim/net/freunde";
 import { ortsdatum } from "./profile";
 import type { Store } from "./storage";
 
@@ -36,7 +36,7 @@ export function neuesGeheim(): string {
 const leer = (): FreundeAblage => ({ schemaVersion: FREUNDE_VERSION, geheim: "", codeZeigen: true, sichtbar: true, anfragen: true, freunde: [], offen: [], eingang: [], zu: [] });
 
 const zahl = (x: unknown, min: number): number => (typeof x === "number" && Number.isFinite(x) ? Math.max(min, Math.floor(x)) : min);
-const karte = (x: Record<string, unknown>): FreundKarte => ({ name: typeof x.name === "string" && x.name ? x.name.slice(0, 20) : "Affenfreund", bild: /^H\d\d$/.test(String(x.bild)) ? String(x.bild) : "H01", stufe: zahl(x.stufe, 1), medaillen: zahl(x.medaillen, 0), siege: zahl(x.siege, 0) });
+const karte = (x: Record<string, unknown>): FreundKarte => ({ name: typeof x.name === "string" && x.name ? x.name.slice(0, 20) : "Affenfreund", bild: /^H\d\d$/.test(String(x.bild)) ? String(x.bild) : "H01", stufe: zahl(x.stufe, 1), medaillen: zahl(x.medaillen, 0), siege: zahl(x.siege, 0), ...sauberesProfil(x) });
 const tag = (x: unknown): string => (typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x) ? x : "");
 
 /** Gespeicherte Liste lesen; Unbekanntes fällt weg, jeder Code steht höchstens einmal da. */
@@ -73,7 +73,7 @@ export class FreundeListe {
   anlegen(): void { if (!this.a.geheim) { this.setze({ geheim: neuesGeheim() }); this.eigener = codeZu(this.a.geheim); } }
   schalte(k: "codeZeigen" | "sichtbar" | "anfragen", an: boolean): void { this.setze({ [k]: an }); }
 
-  private neu(k: Anfrage): Freund { const { code, name, bild, stufe, medaillen, siege } = k; return { code, name, bild, stufe, medaillen, siege, seit: this.heute(), zuletzt: this.heute() }; }
+  private neu(k: Anfrage): Freund { return { code: k.code, ...karte({ ...k }), seit: this.heute(), zuletzt: this.heute() }; }
 
   hinzufuegen(eingabe: string): HinzuErgebnis {
     const code = freundCode(eingabe);
@@ -103,7 +103,7 @@ export class FreundeListe {
     const angenommen: Freund[] = [], heute = this.heute(), weg = new Set(b.weg);
     let { freunde, offen, eingang } = this.a;
     const stand = new Map(b.freunde.map((f) => [f.code, f]));
-    freunde = freunde.filter((f) => !weg.has(f.code)).map((f) => { const s = stand.get(f.code); return s?.karte ? { ...f, ...karte({ ...s.karte }), zuletzt: heute } : f; });
+    freunde = freunde.filter((f) => !weg.has(f.code)).map((f) => { const s = stand.get(f.code); return s?.karte ? { code: f.code, seit: f.seit, ...karte({ ...s.karte }), zuletzt: heute } : f; });
     for (const n of b.neu) {
       if (!offen.some((o) => o.code === n.code) || freunde.some((f) => f.code === n.code) || freunde.length >= FREUNDE_MAX) continue;
       const f = this.neu({ code: n.code, ...karte({ ...n.karte }) });

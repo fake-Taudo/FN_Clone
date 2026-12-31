@@ -7,11 +7,14 @@ import gegner from "@data/enemies.json";
 import { MAKELLOS, SPIELARTEN, affengeldFuer, kartenStand, neuOffen, siegeKarten, siegeNoetig, spielart, tagesLohn, xpFaktor, KARTENSTUFEN, type SpielartDef } from "@sim/spielarten";
 import { ALLE_WISSEN, WISSEN, gebuehrFuer, punkteAusLevel, saubereWissen, wissenStand, wissenZustand, type WissenErfolg, type WissenStand, type WissenZustand } from "@sim/wissen";
 import { KRAFT_MAX, kraftDef, kraftPreis, sauberesLager } from "@sim/kraefte";
+import type { AffenWerte } from "@sim/stats";
+import { AVATARE, BANNER, POST, TEILEN_MAX, bildPreis, istAvatar, istBanner, truheAm, type Ding, type PostDef } from "@sim/belohnungen";
 import type { Store } from "./storage";
 
 export const PROFILE_KEY = "profil";
-/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. 3: Affengeld, gekaufte Helden, Karten durch Siege. 4: Level bis 170, Affenwissen, Kräfte. */
-export const PROFILE_VERSION = 4;
+/** 2: Turm-XP und dauerhaft freigeschaltete Upgrade-Stufen. 3: Affengeld, gekaufte Helden, Karten durch Siege. 4: Level bis 170, Affenwissen, Kräfte.
+ *  5: Bild und Banner für Pokale, Post, Werte je Affe, Truhe ohne Startbananen. */
+export const PROFILE_VERSION = 5;
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = "Affenfreund";
 
@@ -27,8 +30,10 @@ export interface ProfileStats {
   bosseBesiegt: number;
   /** Höchste erreichte Runde in einer Partie. */
   besteRunde: number;
-  /** Gebaute Türme je Typ (für „meistgenutzter Turm“). */
+  /** Gebaute Affen je Typ; bei Helden die Zahl der Partien. */
   turmNutzung: Record<string, number>;
+  /** Was jeder Affe geleistet hat (seit Version 5): geplatzte Schichten, Schaden, verdiente Bananen. */
+  affen: Record<string, AffenWerte>;
   /** Partien je Karte (für „Lieblingskarte“). */
   kartenNutzung: Record<string, number>;
 }
@@ -80,12 +85,20 @@ export interface Profile {
   turmStufen: Record<string, [number, number, number]>;
   /** Gewählter Held; kommt in jede Partie mit. */
   held: string;
-  /** Tagesgeschenk: wie viele schon abgeholt, wann zuletzt (Ortsdatum), Startbananen für die nächste Solo-Partie. */
-  geschenk: { nr: number; letztes: string; bananen: number };
+  /** Truhe im Dorf: wie oft schon geöffnet, wann zuletzt (Ortsdatum). */
+  geschenk: { nr: number; letztes: string };
+  /** Bild und Banner im Profil, dazu die mit Pokalen gekauften. */
+  bild: string;
+  banner: string;
+  bilder: string[];
+  /** Post: gelesene und weggeworfene Nachrichten. */
+  post: { gelesen: string[]; weg: string[] };
+  /** Was Freunde im Profil sehen: überhaupt etwas, und welche Werte (Kennungen aus store/werte.ts). */
+  teilen: { an: boolean; werte: string[] };
   /** Koop-Tagesaufgabe: Datum des letzten belohnten Siegs und wie viele Tage es schon waren. */
   tagesaufgabe: { letzte: string; tage: number };
   /** Was der Spieler schon gesehen hat (Abzeichen „!“ im Hauptmenü, Teil 4, 7.1). Fehlt in älteren Profilen. */
-  gesehen: { frei: string[]; neuigkeiten: string; kraefte: string[] };
+  gesehen: { frei: string[]; kraefte: string[] };
 }
 
 const PFADE: PathId[] = ["A", "B", "C"];
@@ -107,11 +120,12 @@ export function defaultProfile(rand: () => number = Math.random): Profile {
     neu: [],
     siegel: {}, makellos: [], koopSiegel: {}, rekorde: {}, affengeld: 0, helden: [],
     kartenFrei: [],
-    stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, kartenNutzung: {} },
+    stats: { partien: 0, siege: 0, niederlagen: 0, aufgegeben: 0, huellen: 0, spielzeit: 0, bosseBesiegt: 0, besteRunde: 0, turmNutzung: {}, affen: {}, kartenNutzung: {} },
     wissen: { frei: [], aus: [], bezahlt: [], an: true }, erfolge: [], zaehler: {}, kraefte: {},
     werkbuch: { ballons: [], luftschiffe: [], bosse: [] }, bossStufen: {},
-    turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "", bananen: 0 }, tagesaufgabe: { letzte: "", tage: 0 },
-    gesehen: { frei: [], neuigkeiten: "", kraefte: [] },
+    turmXp: {}, turmStufen: {}, held: "H01", geschenk: { nr: 0, letztes: "" }, tagesaufgabe: { letzte: "", tage: 0 },
+    bild: AVATARE[0].id, banner: BANNER[0].id, bilder: [], post: { gelesen: [], weg: [] }, teilen: { an: true, werte: ["partien", "siege", "runde", "platzer"] },
+    gesehen: { frei: [], kraefte: [] },
   };
 }
 
@@ -166,7 +180,8 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.kartenFrei = strList(raw.kartenFrei, (s) => /^M\d\d$/.test(s));
   const st = (raw.stats && typeof raw.stats === "object" ? raw.stats : {}) as Record<string, unknown>;
   for (const k of ["partien", "siege", "niederlagen", "aufgegeben", "huellen", "spielzeit", "bosseBesiegt", "besteRunde"] as const) out.stats[k] = int(st[k]) ?? 0;
-  out.stats.turmNutzung = countMap(st.turmNutzung, (s) => /^T\d\d$/.test(s));
+  out.stats.turmNutzung = countMap(st.turmNutzung, (s) => /^[TH]\d\d$/.test(s));
+  if (st.affen && typeof st.affen === "object") for (const [id, w] of Object.entries(st.affen)) if (/^[TH]\d\d$/.test(id) && Array.isArray(w)) out.stats.affen[id] = [0, 1, 2].map((i) => int(w[i]) ?? 0) as AffenWerte;
   out.stats.kartenNutzung = countMap(st.kartenNutzung, (s) => /^M\d\d$/.test(s));
   const wb = (raw.werkbuch && typeof raw.werkbuch === "object" ? raw.werkbuch : {}) as Record<string, unknown>;
   for (const t of ["ballons", "luftschiffe", "bosse"] as const) out.werkbuch[t] = strList(wb[t], (s) => BUCH.get(s) === t);
@@ -182,7 +197,13 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   const gs = (raw.geschenk && typeof raw.geschenk === "object" ? raw.geschenk : {}) as Record<string, unknown>;
   const ta = (raw.tagesaufgabe && typeof raw.tagesaufgabe === "object" ? raw.tagesaufgabe : {}) as Record<string, unknown>;
   out.tagesaufgabe = { letzte: typeof ta.letzte === "string" && /^\d{4}-\d\d-\d\d$/.test(ta.letzte) ? ta.letzte : "", tage: int(ta.tage) ?? 0 };
-  out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "", bananen: int(gs.bananen, 0, 9999) ?? 0 };
+  out.geschenk = { nr: int(gs.nr) ?? 0, letztes: typeof gs.letztes === "string" && /^\d{4}-\d\d-\d\d$/.test(gs.letztes) ? gs.letztes : "" };
+  out.bilder = strList(raw.bilder, (s) => !!bildPreis(s));
+  if (istAvatar(raw.bild) && (!bildPreis(raw.bild) || out.bilder.includes(raw.bild))) out.bild = raw.bild;
+  if (istBanner(raw.banner) && (!bildPreis(raw.banner) || out.bilder.includes(raw.banner))) out.banner = raw.banner;
+  const po = (raw.post && typeof raw.post === "object" ? raw.post : {}) as Record<string, unknown>, tl = (raw.teilen && typeof raw.teilen === "object" ? raw.teilen : null) as Record<string, unknown> | null;
+  out.post = { gelesen: strList(po.gelesen, (s) => POST.some((x) => x.id === s)), weg: strList(po.weg, (s) => POST.some((x) => x.id === s)) };
+  if (tl) out.teilen = { an: tl.an !== false, werte: strList(tl.werte, (s) => /^[a-zA-Z0-9]{2,20}$/.test(s)).slice(0, TEILEN_MAX) };
   // Profile von vor Teil 4 haben das Feld nicht: Bekanntes gilt als gesehen, damit nicht alles auf einmal blinkt
   const ge = raw.gesehen && typeof raw.gesehen === "object" ? raw.gesehen as Record<string, unknown> : null;
   const wi = (raw.wissen && typeof raw.wissen === "object" ? raw.wissen : {}) as Record<string, unknown>;
@@ -192,7 +213,6 @@ function merge(base: Profile, raw: Record<string, unknown>, maxLevel: number): P
   out.kraefte = sauberesLager(raw.kraefte);
   out.gesehen.kraefte = strList(ge?.kraefte, (s) => !!kraftDef(s));
   out.gesehen.frei = strList(ge?.frei, (s) => /^turm:T\d\d$/.test(s)).filter((k) => out.neu.includes(k));
-  out.gesehen.neuigkeiten = typeof ge?.neuigkeiten === "string" ? ge.neuigkeiten.slice(0, 40) : "";
   return out;
 }
 
@@ -221,6 +241,8 @@ const MIGRATIONS: Record<number, (raw: Record<string, unknown>, table: readonly 
     const level = int(raw.level, 1) ?? 1, meister = int(raw.meister) ?? 0;
     return level < ALTES_MAX ? { ...raw, meister: 0 } : { ...raw, level: Math.min(WISSEN.bisLevel, ALTES_MAX + meister), meister: Math.max(0, ALTES_MAX + meister - WISSEN.bisLevel) };
   },
+  // Startbananen gibt es nicht mehr: Was noch in der Truhe lag, wird zu Affengeld.
+  4: (raw) => ({ ...raw, affengeld: (int(raw.affengeld) ?? 0) + Math.round((int((raw.geschenk as Record<string, unknown> | undefined)?.bananen, 0, 600) ?? 0) / 5) }),
 };
 
 export type ProfileLoad = { profile: Profile; hinweis?: string; schreibgeschuetzt?: boolean };
@@ -257,8 +279,10 @@ export interface MatchSummary {
   erreicht: number;
   dauer: number;
   huellen: number;
-  /** Gebaute Türme je Typ. */
+  /** Selbst gebaute Affen je Typ, der Held zählt einmal je Partie. */
   gebaut: Record<string, number>;
+  /** Leistung der eigenen Affen in dieser Partie. */
+  affen?: Record<string, AffenWerte>;
   bosseBesiegt: string[];
   spieler: number;
   /** Für Erfolge: geplatzte Fortified-Ballons und Luftschiffe, Türme gleichzeitig, verschickte Bananen. */
@@ -307,6 +331,8 @@ export interface FreiSummary {
   affengeld: number;
   rekordNeu: boolean;
   zaehe?: number;
+  gebaut?: Record<string, number>;
+  affen?: Record<string, AffenWerte>;
 }
 
 /** Belohnung ohne alles (Freispiel, Sandkasten). */
@@ -314,6 +340,14 @@ export const leereBelohnung = (s: LevelState): MatchReward => ({
   xp: { basis: 0, rundenXp: 0, siegXp: 0, modusFaktor: 1, kartenFaktor: 1, koopFaktor: 1, artFaktor: 1, gesamt: 0 },
   stufen: { vorher: s, nachher: s, schritte: [] }, neuesSiegel: false, affengeld: 0, neueArten: [], neueStufe: null,
 });
+
+/** Einträge aller Listen zusammen (Medaillen über alle Karten). */
+export const zaehleListen = (x: Record<string, string[]>): number => Object.values(x).reduce((n, l) => n + l.length, 0);
+/** Gebaute Affen und ihre Leistung in die Gesamtstatistik übernehmen. */
+function zaehleAffen(st: ProfileStats, m: Pick<FreiSummary, "gebaut" | "affen">): void {
+  for (const [id, n] of Object.entries(m.gebaut ?? {})) if (n > 0) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
+  for (const [id, w] of Object.entries(m.affen ?? {})) { const alt = st.affen[id] ?? [0, 0, 0], neu = alt.map((x, i) => x + Math.max(0, Math.round(w[i]))) as AffenWerte; if (neu.some((x) => x > 0)) st.affen[id] = neu; }
+}
 
 export const unlockKey = (kind: UnlockKind, id: string): string => `${kind}:${id}`;
 
@@ -481,6 +515,14 @@ export class ProfileStore {
     switch (z) {
       case "schimpansen": return new Set([p.siegel, p.koopSiegel].flatMap((s) => Object.keys(s).filter((m) => s[m].includes(MAKELLOS)))).size;
       case "truhen": return p.geschenk.nr;
+      case "siege": return p.stats.siege;
+      case "medaillen": return zaehleListen(p.siegel);
+      case "koopMedaillen": return zaehleListen(p.koopSiegel);
+      case "karten": return Object.keys(p.siegel).length;
+      case "platzer": return p.stats.huellen;
+      case "runde": return p.stats.besteRunde;
+      case "bossarten": return new Set(Object.keys(p.bossStufen).map((k) => k.replace(/-elite$/, ""))).size;
+      case "stufe5": return Object.values(p.turmStufen).filter((s) => s.includes(5)).length;
       case "tagesaufgaben": return p.tagesaufgabe.tage;
       default: return p.zaehler[z] ?? 0;
     }
@@ -508,7 +550,7 @@ export class ProfileStore {
     const da = this.kraftVorrat(id);
     if (!da) return;
     const { [id]: _, ...rest } = this.p.kraefte;
-    this.p = { ...this.p, kraefte: da > 1 ? { ...rest, [id]: da - 1 } : rest };
+    this.p = { ...this.p, kraefte: da > 1 ? { ...rest, [id]: da - 1 } : rest, zaehler: { ...this.p.zaehler, kraefte: (this.p.zaehler.kraefte ?? 0) + 1 } };
     this.save();
   }
   kraftNeu(id: string): boolean { return !this.p.gesehen.kraefte.includes(id); }
@@ -525,12 +567,6 @@ export class ProfileStore {
   markGezeigt(): void {
     const offen = this.p.neu.filter((k) => !this.p.gesehen.frei.includes(k));
     if (offen.length) this.merkeGesehen({ frei: [...this.p.gesehen.frei.filter((k) => this.p.neu.includes(k)), ...offen] });
-  }
-  /** „Neu in dieser Version“ ist gezeigt. Für neue Spieler ist es überflüssig: `still` merkt es ohne eigenes Speichern beim Start. */
-  markNeuigkeiten(stand: string, still = false): void {
-    if (this.p.gesehen.neuigkeiten === stand) return;
-    if (still) this.p = { ...this.p, gesehen: { ...this.p.gesehen, neuigkeiten: stand } };
-    else this.merkeGesehen({ neuigkeiten: stand });
   }
 
   /** Erster Gebrauch: „NEU“ verschwindet. */
@@ -620,7 +656,7 @@ export class ProfileStore {
     st.spielzeit += Math.max(0, Math.round(m.dauer));
     st.bosseBesiegt += m.bosseBesiegt.length;
     st.besteRunde = Math.max(st.besteRunde, Math.floor(m.erreicht));
-    for (const [id, n] of Object.entries(m.gebaut)) if (n > 0 && /^T/.test(id)) st.turmNutzung[id] = (st.turmNutzung[id] || 0) + n;
+    zaehleAffen(st, m);
     st.kartenNutzung[m.mapId] = (st.kartenNutzung[m.mapId] || 0) + 1;
     if (!p.erstesSpiel) p.erstesSpiel = now.toISOString();
     this.p = p;
@@ -649,6 +685,7 @@ export class ProfileStore {
     const jetzt = m.erreicht > (p.rekorde[m.mapId] ?? 0);
     if (jetzt) p.rekorde[m.mapId] = m.erreicht;
     if (m.zaehe && m.zaehe > 0) p.zaehler.zaehe = (p.zaehler.zaehe ?? 0) + m.zaehe;
+    zaehleAffen(st, m);
     this.p = p;
     const erfolge = this.pruefeErfolge();
     this.save();
@@ -658,32 +695,84 @@ export class ProfileStore {
   /** Ist die Belohnung dieser Tagesaufgabe (Datum) noch zu holen? Ein älteres Datum zählt nicht mehr. */
   tagOffen(tag: string): boolean { return tag > this.p.tagesaufgabe.letzte; }
 
-  // ---------- Tagesgeschenk ----------
+  // ---------- Truhe ----------
 
-  /** Tag des Geschenks, das als Nächstes dran ist (0 bis 4). Verpasste Tage ändern daran nichts. */
-  get geschenkTag(): number { return this.p.geschenk.nr % this.pr.tagesgeschenk.tage.length; }
-  /** Ein Geschenk je Kalendertag. Liegt das letzte weit in der Zukunft (Uhr war verstellt), gilt es nicht. */
+  /** Der Tag, der als Nächstes dran ist (ab 1, zählt endlos). Verpasste Tage ändern daran nichts. */
+  get geschenkTag(): number { return this.p.geschenk.nr + 1; }
+  /** Inhalt der Truhe an diesem Tag; die XP wachsen mit dem Level. */
+  truhe(tag: number): Ding[] { return truheAm(tag, this.xpStand.ziel); }
+  /** Eine Belohnung je Kalendertag. Liegt die letzte weit in der Zukunft (Uhr war verstellt), gilt sie nicht. */
   geschenkBereit(now = new Date()): boolean {
     const l = this.p.geschenk.letztes, heute = ortsdatum(now);
     return !this.readonly && (l < heute || l > ortsdatum(new Date(now.getTime() + 2 * 864e5)));
   }
-  get startBananen(): number { return this.p.geschenk.bananen; }
-  /** Abholen: XP sofort, Bananen warten auf die nächste Solo-Partie. Null, wenn heute schon geholt. */
-  holeGeschenk(now = new Date()): { tag: number; xp: number; bananen: number; stufen: XpResult; erfolge: WissenErfolg[] } | null {
+  /** Abholen: Alles zählt sofort. Null, wenn heute schon geholt. */
+  holeGeschenk(now = new Date()): { tag: number; dinge: Ding[]; stufen: XpResult; erfolge: WissenErfolg[] } | null {
     if (!this.geschenkBereit(now)) return null;
-    const G = this.pr.tagesgeschenk, tag = this.geschenkTag, { xp, bananen } = G.tage[tag];
-    const stufen = this.buche(xp), p = this.p;
-    this.p = { ...p, geschenk: { nr: p.geschenk.nr + 1, letztes: ortsdatum(now), bananen: Math.min(G.hoechstens, p.geschenk.bananen + bananen) } };
+    const tag = this.geschenkTag, dinge = this.truhe(tag), stufen = this.buche(dinge.reduce((n, d) => n + (d.art === "xp" ? d.n : 0), 0));
+    const kraefte = { ...this.p.kraefte };
+    let affengeld = this.p.affengeld;
+    for (const d of dinge) if (d.art === "geld") affengeld += d.n; else if (d.art === "kraft") kraefte[d.id] = Math.min(KRAFT_MAX, (kraefte[d.id] ?? 0) + d.n);
+    this.p = { ...this.p, affengeld, kraefte, geschenk: { nr: tag, letztes: ortsdatum(now) } };
     const erfolge = this.pruefeErfolge();
     this.save();
-    return { tag, xp, bananen, stufen, erfolge };
+    return { tag, dinge, stufen, erfolge };
   }
-  /** Die Startbananen sind in einer Partie gelandet (−n) oder kommen nach einem Neustart vor Runde 1 zurück (+n). */
-  aendereStartBananen(n: number): void {
-    const g = this.p.geschenk;
-    this.p = { ...this.p, geschenk: { ...g, bananen: Math.max(0, Math.min(this.pr.tagesgeschenk.hoechstens, g.bananen + n)) } };
+
+  // ---------- Post ----------
+
+  /** Nachrichten im Posteingang, die neueste zuerst. */
+  get post(): PostDef[] { return POST.filter((x) => !this.p.post.weg.includes(x.id)); }
+  postGelesen(id: string): boolean { return this.p.post.gelesen.includes(id); }
+  get postNeu(): number { return this.readonly ? 0 : this.post.filter((x) => !this.postGelesen(x.id)).length; }
+  /** Nachricht öffnen. Beim ersten Mal gibt es das Geschenk (Affengeld), sonst 0. */
+  oeffnePost(id: string): number {
+    const x = POST.find((n) => n.id === id);
+    if (!x || this.readonly || this.postGelesen(id)) return 0;
+    this.p = { ...this.p, affengeld: this.p.affengeld + x.geschenk, post: { ...this.p.post, gelesen: [...this.p.post.gelesen, id] } };
+    this.save();
+    return x.geschenk;
+  }
+  /** Papierkorb: alle gelesenen Nachrichten wegwerfen. Liefert, wie viele es waren. */
+  leerePost(): number {
+    const alt = this.post.filter((x) => this.postGelesen(x.id)).map((x) => x.id);
+    if (alt.length) { this.p = { ...this.p, post: { ...this.p.post, weg: [...this.p.post.weg, ...alt] } }; this.save(); }
+    return alt.length;
+  }
+
+  // ---------- Pokale, Bild und Banner ----------
+
+  /** Pokale aus allen Erfolgen. */
+  get pokaleGesamt(): number { return WISSEN.erfolge.reduce((n, e) => n + (this.p.erfolge.includes(e.id) ? e.pokale : 0), 0); }
+  /** Noch nicht ausgegebene Pokale. */
+  get pokaleFrei(): number { return Math.max(0, this.pokaleGesamt - this.p.bilder.reduce((n, id) => n + (bildPreis(id) ?? 0), 0)); }
+  hatBild(id: string): boolean { return bildPreis(id) !== undefined && (this.unlockAll || !bildPreis(id) || this.p.bilder.includes(id)); }
+  /** Bild oder Banner mit Pokalen freischalten. */
+  kaufeBild(id: string): boolean {
+    const n = bildPreis(id);
+    if (n === undefined || this.readonly || this.hatBild(id) || this.pokaleFrei < n) return false;
+    this.p = { ...this.p, bilder: [...this.p.bilder, id].sort() };
+    this.save();
+    return true;
+  }
+  /** Bild und Banner fürs Profil wählen; Gesperrtes bleibt, wie es war. */
+  waehleBilder(bild: string, banner: string): void {
+    const p = this.p, neu = { bild: istAvatar(bild) && this.hatBild(bild) ? bild : p.bild, banner: istBanner(banner) && this.hatBild(banner) ? banner : p.banner };
+    if (neu.bild === p.bild && neu.banner === p.banner) return;
+    this.p = { ...p, ...neu };
     this.save();
   }
+
+  /** Einen Wert für Freunde zeigen oder verbergen. False, wenn schon {TEILEN_MAX} gezeigt werden. */
+  teileWert(id: string): boolean {
+    const t = this.p.teilen, da = t.werte.includes(id);
+    if (!da && t.werte.length >= TEILEN_MAX) return false;
+    this.p = { ...this.p, teilen: { ...t, werte: da ? t.werte.filter((x) => x !== id) : [...t.werte, id] } };
+    this.save();
+    return true;
+  }
+  schalteTeilen(an: boolean): void { this.p = { ...this.p, teilen: { ...this.p.teilen, an } }; this.save(); }
+
   private buche(xp: number): XpResult {
     const stufen = addXp(this.pr, this.table, this.levelState, xp), neu = [...this.p.neu];
     for (const s of stufen.schritte) for (const u of s.unlocks) { const k = unlockKey(u.kind, u.id); if (!neu.includes(k)) neu.push(k); }

@@ -1,20 +1,19 @@
-// Homescreen: das Dorf als 2,5D-Szene (kunst/heim), darum herum die Bedienung nach der Vorlage: oben Bild, Level, Brief, Tafel und
-// Affengeld, links und rechts je vier runde Knöpfe, unten sieben große mit „Spielen“ in der Mitte. Vieles im Dorf ist antippbar.
+// Homescreen: das Dorf als 2,5D-Szene (kunst/heim), darum herum die Bedienung nach der Vorlage: oben Bild, Level, Post und
+// Affengeld, links drei runde Knöpfe, rechts die Freunde, unten sieben große mit „Spielen“ in der Mitte. Vieles im Dorf ist antippbar.
 import type { Content } from "@sim/content";
 import { fmtInt, button, h, neuStarten } from "../ui/dom";
-import { zeigeTagesgeschenk } from "../ui/tagesgeschenk";
-import { badge, balken, fenster } from "../ui/komponenten";
+import { zeigeBelohnung } from "../ui/belohnung";
+import { badge, fenster, levelLeiste } from "../ui/komponenten";
+import { geldTafel } from "../ui/kartenteile";
 import { erfolgFenster } from "../ui/erfolge";
 import { icon } from "../ui/icons";
 import { Heim } from "../kunst/heim/szene";
-import { HEIMKNOPF, banknoten, heldKnopfHeim, plus, podest, sternabzeichen, uhrband, umschlag, type HeimKnopf } from "../kunst/heim/knoepfe";
-import { affenKopf } from "../kunst/affen";
-import { bild, bildAdresse } from "../kunst/stil";
-import { mapPreview } from "../render/preview";
-import { profile, settings, store } from "../store/app";
+import { HEIMKNOPF, heldKnopfHeim, podest, umschlag, type HeimKnopf } from "../kunst/heim/knoepfe";
+import { avatar } from "../kunst/profilbilder";
+import { bildAdresse } from "../kunst/stil";
+import { profile, settings } from "../store/app";
 import { freunde } from "../store/freundeApp";
-import { listSaves, type SaveFile } from "../store/saves";
-import { artName, partieModus, spielart, tagesId } from "@sim/spielarten";
+import { spielart, tagesId } from "@sim/spielarten";
 import { masterTitle } from "@sim/progression";
 import { KRAEFTE } from "@sim/kraefte";
 import { settingsView, toggleFullscreen } from "./settingsView";
@@ -31,9 +30,8 @@ export interface MainMenuActions {
   bosse: () => void;
   coop: () => void;
   freunde: () => void;
-  /** Koop: „Schnelles Spiel“. */
-  schnell: () => void;
-  resume: (save: SaveFile) => void;
+  /** Posteingang. */
+  post: () => void;
   /** Affenwissen. */
   wissen: () => void;
   /** Kräfte-Laden. */
@@ -45,19 +43,8 @@ export interface MainMenuActions {
 }
 
 const T = TEXTS.ui.hauptmenue;
-/** Ab diesem Alter fragt „Fortsetzen“ kurz nach (7.1). */
-const ALT_TAGE = 7;
 /** Ab diesem Weg (Pixel) ist ein Tippen auf das Dorf ein Ziehen: Die Szene schwenkt mit. */
 const ZIEHEN = 8;
-
-const DATE = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-
-/** „Regenwald-Terrassen · Schwer · Runde 12 · 16.12., 14:30“ */
-export function saveLabel(c: Content, f: SaveFile): string {
-  const map = c.map.get(f.karte)?.name || f.karte;
-  const mode = artName(c, f.modus, f.art);
-  return `${map} · ${mode} · Runde ${f.runde} · ${DATE.format(new Date(f.datum))}`;
-}
 
 /** Ranka hat in dieser Sitzung schon begrüßt (nur beim ersten Hauptmenü von selbst). */
 let greeted = false;
@@ -96,21 +83,10 @@ export class MenuRanka {
 }
 
 const img = (src: string) => `<img src="${src}" alt="" draggable="false">`;
-/** Runder Knopf als Bild. */
-const knopfBild = (n: HeimKnopf) => `<span class="mm-frucht">${img(bildAdresse("heimknopf:" + n, HEIMKNOPF[n]))}</span>`;
-
 /** Knöpfe schon beim Laden zeichnen (Vorspann): Anteil `i` von `n`. */
 export function knoepfeVorab(i: number, n: number): void {
   const alle = Object.entries(HEIMKNOPF);
   for (const [k, svg] of alle.slice(Math.floor((alle.length * i) / n), Math.floor((alle.length * (i + 1)) / n))) bildAdresse("heimknopf:" + k, svg);
-}
-
-/** Breite des Kartenbilds auf der Tafel. */
-const TAFELBILD = 320;
-/** Kartenbild der Tafel schon beim Laden malen, sonst ruckelt das Dorf gleich nach dem Erscheinen. */
-export function tafelVorab(c: Content): void {
-  const map = c.map.get(listSaves(store)[0]?.karte ?? spielart(tagesId(Date.now()))!.karte!);
-  if (map) mapPreview(map, TAFELBILD);
 }
 
 export class MainMenu {
@@ -121,7 +97,6 @@ export class MainMenu {
   private ranka = new MenuRanka(() => this.heim.hops("ranka"));
   private truheEl: HTMLButtonElement;
   private orte: [Parameters<Heim["taste"]>[0], HTMLElement][];
-  private tipps = new LineDeck(TEXTS.ranka.ladetipps, Math.random);
   private still: boolean;
   private overlay: HTMLElement | null = null;
   private ro: ResizeObserver;
@@ -159,9 +134,8 @@ export class MainMenu {
       return b;
     };
     const gross = (cls: string, k: HeimKnopf, wort: string, on: () => void, neu = "", aria = wort) => rund(cls, bildAdresse("heimknopf:" + k, HEIMKNOPF[k]), wort, on, neu, aria);
-    const klein = (cls: string, k: HeimKnopf, wort: string, on: () => void, neu = "") => { const b = button("mm-klein " + cls, `${knopfBild(k)}<span class="sr-only">${wort}</span>`, on, neu ? `${wort} (${neu})` : wort); if (neu) b.append(badge()); return b; };
+    const klein = (cls: string, k: HeimKnopf, wort: string, on: () => void, neu = "") => { const b = button("mm-klein " + cls, `<span class="mm-frucht">${img(bildAdresse("heimknopf:" + k, HEIMKNOPF[k]))}</span><span class="sr-only">${wort}</span>`, on, neu ? `${wort} (${neu})` : wort); if (neu) b.append(badge()); return b; };
     const sockel = () => h("span", { class: "hm-sockel", html: img(bildAdresse("heim:podest", podest)) });
-    const last = listSaves(store)[0], geschenk = profile.geschenkBereit();
     const play = gross("mm-play", "spielen", T.spielen, () => this.act.play(), profile.freiNeu ? T.neuFrei : "");
     const bosse = gross("mm-kapsel mm-bosse", "bosse", T.bosse, () => this.act.bosse(), "", T.bosseAria), coop = gross("mm-kapsel mm-coop", "zusammen", T.zusammenKurz, () => this.act.coop(), freunde.wartet ? T.freundeWarten : "", T.zusammenAria);
     for (const b of [bosse, play, coop]) b.prepend(sockel());
@@ -172,27 +146,21 @@ export class MainMenu {
       gross("mm-kapsel mm-kraefte", "kraefte", T.kraefte, () => this.act.kraefte(), KRAEFTE.some((k) => profile.kraftNeu(k.id)) ? T.kraefteNeu : ""),
       gross("mm-kapsel mm-wissen", "wissen", T.wissen, () => this.act.wissen(), profile.wissenBereit ? T.wissenBereit : "", T.wissenAria),
     );
-    const laden = klein("mm-laden", "kasse", T.laden, () => this.laden(), geschenk ? T.geschenkDa : "");
-    if (geschenk) { laden.querySelector(".badge")!.remove(); laden.append(h("span", { class: "hm-uhr", html: img(bildAdresse("heim:uhr", uhrband)) })); }
-    const brief = button("hm-brief", img(bildAdresse("heim:umschlag", umschlag)), () => this.zeigeNeues(), T.neues);
+    const brief = button("hm-brief", img(bildAdresse("heim:umschlag", umschlag)), () => this.act.post(), T.post), neu = profile.postNeu;
+    if (neu) { brief.append(badge()); brief.setAttribute("aria-label", `${T.post} (${fill(T.postNeu, { n: neu })})`); }
     this.el = h("div", { class: "main-menu" },
       this.heim.el,
       h("header", { class: "hm-oben" },
         h("div", { class: "hm-ich" },
-          button("hm-bild", img(bildAdresse("heimkopf:" + held, () => bild("-128 -134 256 256", affenKopf(held)))), () => this.act.profile(), T.profil),
+          button("hm-bild", img(avatar(profile.value.bild)), () => this.act.profile(), T.profil),
           this.levelGruppe(), brief),
-        last ? this.fortsetzen(last) : this.tagesaufgabe(),
-        this.geldTaste()),
+        this.geld()),
       h("div", { class: "mm-seite" },
         klein("mm-einst", "zahnrad", T.einstellungen, () => this.openSettings()),
         klein("mm-hilfe", "steuer", T.hilfe, () => this.hilfe()),
-        laden,
-        klein("mm-profil", "pokal", T.profil, () => this.act.profile())),
+        klein("mm-pokal", "pokal", T.erfolge, () => { this.el.append(erfolgFenster(() => this.fokus(".mm-pokal"))); })),
       h("div", { class: "mm-seite hm-rechts" },
-        klein("mm-freunde", "freunde", T.freunde, () => this.act.freunde(), freunde.wartet ? T.freundeWarten : ""),
-        klein("mm-tag", "lorbeer", T.tag, () => this.act.coop(), this.tagOffen ? T.tagOffen : ""),
-        klein("mm-erfolge", "totem", T.erfolge, () => { this.el.append(erfolgFenster(() => this.fokus(".mm-erfolge"))); }),
-        klein("mm-schnell", "schnell", T.schnellesSpiel, () => this.act.schnell())),
+        klein("mm-freunde", "freunde", T.freunde, () => this.act.freunde(), freunde.wartet ? T.freundeWarten : "")),
       nav);
     this.zeichen();
     parent.append(this.el);
@@ -235,7 +203,7 @@ export class MainMenu {
       }
       this.zeichen();
     });
-    setTimeout(() => { if (!this.neuigkeiten()) play.focus({ preventScroll: true }); }, 0);
+    setTimeout(() => play.focus({ preventScroll: true }), 0);
   }
 
   // ---------- Dorf ----------
@@ -253,80 +221,40 @@ export class MainMenu {
     this.truheEl.replaceChildren(...(da ? [badge()] : []));
     this.truheEl.setAttribute("aria-label", da ? `${T.truhe} (${T.geschenkDa})` : T.truhe);
   }
+  /** Fenster „Tägliche Belohnung“; dahinter steht das Dorf unscharf und ohne Knöpfe. */
   private geschenk(): void {
-    zeigeTagesgeschenk(this.c, this.el, () => this.still, this.tipps.next(), () => {
-      // Nach dem Abholen: Level-Stern, Truhe und Laden auffrischen
+    if (this.el.classList.contains("belohnt")) return;
+    this.el.classList.add("belohnt");
+    zeigeBelohnung(this.c, this.el, () => this.still, () => {
+      // Nach dem Abholen: Level, Affengeld und Truhe auffrischen
       this.zeichen();
       this.el.querySelector(".mm-profile")?.replaceWith(this.levelGruppe());
-      this.el.querySelector(".mm-laden .hm-uhr")?.remove();
-      this.el.querySelector(".mm-laden")!.setAttribute("aria-label", T.laden);
-    });
+      this.el.querySelector(".mm-geld")?.replaceWith(this.geld());
+    }, () => { this.el.classList.remove("belohnt"); this.truheEl.focus({ preventScroll: true }); });
   }
 
   // ---------- Obere Leiste ----------
 
-  /** Sternabzeichen mit Level, XP-Balken mit echten Werten, darunter der Name. */
+  /** Gelber Stern mit Level, Holzleiste mit den XP, darunter der Name. */
   private levelGruppe(): HTMLButtonElement {
     const p = profile.value, st = profile.xpStand, xp = fill(T.xp, { xp: fmtInt(st.xp), ziel: fmtInt(st.ziel) }), title = masterTitle(profile.pr, p.meister);
     const b = button("level-gruppe mm-profile", "", () => this.act.profile(), fill(T.profilAria, { name: p.name, level: p.level, xp }));
-    b.append(h("span", { class: "stern", html: img(bildAdresse("heim:stern", sternabzeichen)) + `<b>${p.level}</b>` }), h("span", { class: "lg-rechts" }, balken(st.k, xp, st.meister ? "gold" : ""), h("b", { class: "lg-name", text: p.name + (title ? " · " + title : "") })));
+    b.append(levelLeiste(p.level, st.k, xp, p.name + (title ? " · " + title : ""), st.meister));
     return b;
   }
-
-  /** Holztafel mit Affengeld und Plus; öffnet den Laden. */
-  private geldTaste(): HTMLButtonElement {
-    const n = fmtInt(profile.value.affengeld);
-    return button("mm-geld", `<span class="hm-schein">${img(bildAdresse("heim:banknoten", banknoten))}</span><b>${n}</b><span class="hm-plus">${img(bildAdresse("heim:plus", plus))}</span>`, () => this.laden(), fill(T.geld, { n }));
-  }
-
-  private tafel(cls: string, kopf: string, karte: string, unten: string, on: () => void, aria: string): HTMLButtonElement {
-    const b = button("hm-tafel " + cls, `<b class="hm-kopf">${kopf}</b><span class="mm-bild"><img alt=""></span><span class="hm-zeilen"><b class="hm-name"></b><small class="mm-runde"></small></span><span class="hm-pfeil">${icon("spielen")}</span>`, on, aria);
-    const map = this.c.map.get(karte);
-    b.querySelector(".hm-name")!.textContent = map?.name ?? karte;
-    b.querySelector(".mm-runde")!.textContent = unten;
-    if (map) setTimeout(() => { if (b.isConnected) b.querySelector("img")!.src = mapPreview(map, TAFELBILD); }, 60);
-    return b;
-  }
-
-  /** „Weiterspielen“: Karte, Modus und „Runde 2/40“. Ältere Spielstände fragen kurz nach. */
-  private fortsetzen(f: SaveFile): HTMLButtonElement {
-    const tage = Math.floor((Date.now() - Date.parse(f.datum)) / 864e5);
-    const los = () => this.act.resume(f), modus = partieModus(this.c, f.modus, f.art);
-    const runde = fill(f.frei ? T.freispiel : modus?.boss ? TEXTS.ui.karten.bossRunde : T.runde, { n: f.runde, von: modus?.runden ?? "?" });
-    const b = this.tafel("mm-resume", T.kampagne, f.karte, fill(T.stand, { modus: artName(this.c, f.modus, f.art), runde }), () => {
-      if (!(tage > ALT_TAGE)) { los(); return; }
-      this.el.append(fenster({ titel: T.altTitel, inhalt: [fill(T.altText, { tage, stand: saveLabel(this.c, f) })], tasten: [{ text: T.altWeiter, icon: "fortsetzen", art: "primary", on: los }, { text: T.altZurueck, icon: "zurueck" }], zu: () => b.focus() }).el);
-    }, `${T.fortsetzen}: ${saveLabel(this.c, f)}`);
-    return b;
-  }
-
-  /** Ohne Spielstand zeigt die Tafel die Koop-Tagesaufgabe. */
-  private tagesaufgabe(): HTMLButtonElement {
-    const a = spielart(tagesId(Date.now()))!, karte = this.c.map.get(a.karte!)?.name ?? "";
-    return this.tafel("hm-tag", T.tagKurz, a.karte!, a.motto!, () => this.act.coop(), fill(T.tagAria, { motto: a.motto!, karte }));
-  }
+  private geld(): HTMLElement { return geldTafel(profile.value.affengeld); }
 
   // ---------- Fenster ----------
 
   private fokus(sel: string): void { this.el.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }); }
   /** Fenster mit großen Zeilen: Bild, Wort, kurze Erklärung. */
-  private auswahl(o: { titel: string; von: string; oben?: HTMLElement; unten?: string; zeilen: [cls: string, bild: string, wort: string, text: string, on: () => void, neu?: boolean][] }): void {
+  private auswahl(o: { titel: string; von: string; zeilen: [cls: string, bild: string, wort: string, text: string, on: () => void][] }): void {
     const f = fenster({ titel: o.titel, cls: "hm-fenster", zu: () => this.fokus(o.von), tasten: [{ text: T.zu, icon: "haken", art: "primary", on: () => this.fokus(o.von) }],
-      inhalt: [...(o.oben ? [o.oben] : []), h("ul", { class: "hm-wahl" }, ...o.zeilen.map(([cls, b, wort, text, on, neu]) => {
+      inhalt: [h("ul", { class: "hm-wahl" }, ...o.zeilen.map(([cls, b, wort, text, on]) => {
         const z = button("hm-zeile " + cls, `<span class="hm-zbild">${b}</span><span><b>${wort}</b><small>${text}</small></span>${icon("pfeilrechts")}`, () => { f.schliessen(); on(); });
-        if (neu) z.append(badge());
         return h("li", {}, z);
-      })), ...(o.unten ? [h("p", { class: "hm-klein", text: o.unten })] : [])] });
+      }))] });
     this.el.append(f.el);
-  }
-  private laden(): void {
-    const da = profile.geschenkBereit(), helden = this.c.helden, meine = helden.filter((x) => profile.hatHeld(x.id)).length;
-    this.auswahl({ titel: T.laden, von: ".mm-laden", unten: T.ladenWoher, oben: h("p", { class: "hm-stand", html: img(bildAdresse("heim:banknoten", banknoten)) + `<b>${fmtInt(profile.value.affengeld)}</b>` }), zeilen: [
-      ["hm-z-geschenk", icon("truhe"), T.ladenGeschenk, da ? T.ladenGeschenkDa : T.ladenGeschenkWeg, () => { this.heim.truheAuf(); this.geschenk(); }, da],
-      ["hm-z-kraefte", img(bildAdresse("heimknopf:kraefte", HEIMKNOPF.kraefte)), T.ladenKraefte, T.ladenKraefteText, () => this.act.kraefte(), KRAEFTE.some((k) => profile.kraftNeu(k.id))],
-      ["hm-z-helden", img(bildAdresse("heimknopf:held:" + profile.value.held, () => heldKnopfHeim(profile.value.held))), T.ladenHelden, fill(T.ladenHeldenText, { da: meine, alle: helden.length }), () => this.act.helden(), profile.heldBezahlbar],
-      ["hm-z-wissen", img(bildAdresse("heimknopf:wissen", HEIMKNOPF.wissen)), T.ladenWissen, fill(T.ladenWissenText, { n: profile.punkteFrei }), () => this.act.wissen(), profile.wissenBereit],
-    ] });
   }
   private hilfe(): void {
     this.auswahl({ titel: T.hilfe, von: ".mm-hilfe", zeilen: [
@@ -335,37 +263,16 @@ export class MainMenu {
     ] });
   }
 
-  /** „Neu in dieser Version“: einmal nach einem Update von selbst, nie beim allerersten Start; danach über den Brief. */
-  private neuigkeiten(): boolean {
-    const n = TEXTS.ui.neuigkeiten, p = profile.value;
-    if (p.gesehen.neuigkeiten === n.stand) return false;
-    const neuling = !p.tutorialErledigt && !p.stats.partien;
-    profile.markNeuigkeiten(n.stand, neuling);
-    if (neuling || !this.el.isConnected) return false;
-    this.zeigeNeues();
-    return true;
-  }
-  private zeigeNeues(): void {
-    const n = TEXTS.ui.neuigkeiten;
-    const liste = h("ul", { class: "neu-liste" }, ...([["zusammen", n.p1], ["bosse", n.p2], ["schnell", n.p3]] as [HeimKnopf, string][]).map(([k, t]) => h("li", {}, h("span", { html: knopfBild(k) }), h("span", { text: t }))));
-    this.el.append(fenster({ titel: n.titel, inhalt: [liste], tasten: [{ text: n.los, icon: "spielen", art: "primary", on: () => this.fokus(".mm-play") }], cls: "neu-karte", zu: () => this.fokus(".hm-brief") }).el);
-  }
-
   private sceneKey(): string { const g = settings.value.grafik; return g.bewegungReduzieren + ":" + g.parallaxe; }
   private baueHeim(): Heim { return new Heim(this.still, settings.value.grafik.parallaxe); }
 
   private layout(): void {
-    // Lange Kartennamen bekommen auf der Tafel zwei kleinere Zeilen, auf sehr kleinen Handys den Platz des Bildes
-    const name = this.el.querySelector(".hm-name")!;
-    const tafel = name.closest(".hm-tafel")!, zuBreit = () => name.scrollWidth > name.clientWidth + 1;
-    name.classList.remove("zwei"); tafel.classList.remove("eng");
-    if (zuBreit()) { name.classList.add("zwei"); if (zuBreit() || name.clientHeight > 2.7 * parseFloat(getComputedStyle(name).fontSize)) tafel.classList.add("eng"); }
     const { width: b, height: hoch } = this.el.getBoundingClientRect();
     if (!b) return;
     // Eine Einheit der Vorlage (2200 × 954); auf hohen Bildschirmen darf alles etwas größer sein
     const rand = getComputedStyle(this.el.querySelector(".mm-nav")!), breit = b - (parseFloat(rand.left) || 0) - (parseFloat(rand.right) || 0), steht = b < hoch * 1.12;
     this.el.classList.toggle("mm-hoch", steht);
-    this.el.style.setProperty("--u", (steht ? Math.min(breit / 1180, hoch / 1500) : Math.min(breit / 1800, hoch / 930, 1.06)).toFixed(4) + "px");
+    this.el.style.setProperty("--u", (steht ? Math.min(breit / 1080, hoch / 1500) : Math.min(breit / 1800, hoch / 930, 1.06)).toFixed(4) + "px");
     this.heim.groesse(b, hoch);
   }
 

@@ -1,5 +1,6 @@
 // Freunde ohne Konto: Jedes Gerät hat ein Geheimnis, daraus folgt der Freundschaftscode. Der Server speichert nichts;
 // jedes Gerät schickt beim Verbinden seine eigene Liste, und der Server gleicht die Listen der Geräte ab, die gerade da sind.
+import { TEILEN_MAX, istAvatar, istBanner } from "../belohnungen";
 import { CODE_CHARS } from "./protocol";
 
 export const FREUND_LAENGE = 10;
@@ -9,7 +10,31 @@ export const FREUNDE_MAX = 60, OFFEN_MAX = 20, ZU_MAX = 200;
 export const EINLADUNG_SEKUNDEN = 180;
 
 /** Was Freunde voneinander sehen. */
-export interface FreundKarte { name: string; /** Held (Bild) */ bild: string; stufe: number; medaillen: number; siege: number }
+export interface FreundKarte {
+  name: string; /** Held (Bild) */ bild: string; stufe: number; medaillen: number; siege: number;
+  /** Nur wenn das Gerät sein Profil zeigt: gewähltes Bild, Banner und die Zahlen dazu. */
+  avatar?: string; banner?: string; profil?: ProfilKarte;
+}
+type Zahlen = [string, number][];
+/** Profil für Freunde: XP, Zahl der Freunde, Medaillen, Top-Helden, Top-Affen und die angehakten Werte, alles als kurze Listen aus Kennung und Zahl. */
+export interface ProfilKarte { x: number; f: number; m: Zahlen; h: Zahlen; t: Zahlen; w: Zahlen }
+/** So viele Medaillen-Arten und Bilder je Reihe passen höchstens in ein Profil. */
+const MEDAILLEN_MAX = 24;
+export const TOP_MAX = 3;
+
+const ganz = (x: unknown): number => (typeof x === "number" && Number.isFinite(x) ? Math.min(1e15, Math.max(0, Math.floor(x))) : 0);
+const zahlen = (l: unknown, max: number, form: RegExp): Zahlen => {
+  const da = new Set<string>();
+  return (Array.isArray(l) ? l.slice(0, max * 2) : []).filter((x): x is [string, number] => { const ok = Array.isArray(x) && typeof x[0] === "string" && form.test(x[0]) && !da.has(x[0]); if (ok) da.add(x[0]); return ok; }).slice(0, max).map(([k, n]) => [k, ganz(n)]);
+};
+/** Bild, Banner und Profil aus fremden Daten; Unbekanntes und Kaputtes fällt weg. Server und Gerät prüfen damit gleich. */
+export function sauberesProfil(raw: unknown): Pick<FreundKarte, "avatar" | "banner" | "profil"> {
+  const k = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>, p = k.profil as Record<string, unknown> | null | undefined;
+  return {
+    ...(istAvatar(k.avatar) ? { avatar: k.avatar } : {}), ...(istBanner(k.banner) ? { banner: k.banner } : {}),
+    ...(p && typeof p === "object" ? { profil: { x: ganz(p.x), f: Math.min(999, ganz(p.f)), m: zahlen(p.m, MEDAILLEN_MAX, /^[a-zA-Z0-9-]{2,24}$/), h: zahlen(p.h, TOP_MAX, /^H\d\d$/), t: zahlen(p.t, TOP_MAX, /^T\d\d$/), w: zahlen(p.w, TEILEN_MAX, /^[a-zA-Z0-9]{2,20}$/) } } : {}),
+  };
+}
 /** Wo jemand gerade ist. */
 export type FreundOrt = "menue" | "spiel" | "koop";
 export type FreundStatus = FreundOrt | "versteckt" | "offline";

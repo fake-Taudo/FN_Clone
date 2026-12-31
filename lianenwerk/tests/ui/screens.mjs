@@ -75,11 +75,14 @@ async function viewport(browser, base, vp) {
     await ctx.close();
   });
   if (OUT_NEU) await block("neu", async () => {
-    // Upgrade-Baum, Helden, Tagesgeschenk und Helden-Panel, mit einem Profil, das noch etwas zu lernen hat
+    // Upgrade-Baum, Helden, tägliche Belohnung und Helden-Panel, mit einem Profil, das noch etwas zu lernen hat
     const { ctx, page, v } = await neueSeite(browser, vp, "neu", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T02: 90 }, turmStufen: { T01: [3, 2, 1] } }), SCALE);
     const los = async () => { await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(500); };
-    await los(); await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tg-karte"); await page.waitForTimeout(400); await shot(page, "01b-tagesgeschenk");
-    await druck(page, v, ".tg-karte .big-btn"); await page.waitForTimeout(600); await shot(page, "01c-tagesgeschenk-geholt");
+    await los(); await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tb-fenster"); await page.waitForTimeout(400); await shot(page, "01b-belohnung");
+    await druck(page, v, ".tb-holen"); await page.waitForTimeout(700); await shot(page, "01c-belohnung-enthuellt"); await druck(page, v, ".et-seite .lu-weiter"); await page.waitForSelector(".tb-morgen"); await page.waitForTimeout(200); await shot(page, "01c2-belohnung-geholt");
+    await los(); await druck(page, v, ".hm-brief"); await page.waitForSelector(".po-zeile"); await page.waitForTimeout(400); await shot(page, "01l-post"); await druck(page, v, ".po-oeffnen"); await page.waitForTimeout(400); await shot(page, "01m-post-offen");
+    await los(); await druck(page, v, ".hm-bild"); await page.waitForSelector(".pr-karte"); await page.waitForTimeout(400); await shot(page, "01n-profil"); await druck(page, v, ".pr-taste"); await page.waitForTimeout(250); await shot(page, "01o-profil-werte");
+    await druck(page, v, ".pr-bild"); await page.waitForSelector(".bw-ding"); await page.waitForTimeout(350); await shot(page, "01p-avatare"); await druck(page, v, ".bw-tab >> nth=1"); await page.waitForTimeout(250); await shot(page, "01q-banner");
     await los(); await druck(page, v, ".mm-affen"); await page.waitForSelector(".affen-screen"); await page.waitForTimeout(600);
     for (const [i, g] of ["primaer", "militaer", "zauberer", "unterstuetzung"].entries()) { await druck(page, v, `.af-gruppe >> nth=${i}`); await page.waitForTimeout(500); await shot(page, "01g-affen-" + g); }
     await druck(page, v, ".af-karte.zu"); await page.waitForTimeout(500); await shot(page, "01h-affen-gesperrt");

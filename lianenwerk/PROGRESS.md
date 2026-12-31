@@ -525,3 +525,13 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 
 - 2026-12-31: Beim Öffnen steht zuerst „created by Claude Profi 123“ auf Schwarz. Danach springt das Claude-Logo mit „Claude Opus 5.5 ; 5.6“ herein, dann kommt der Flieger.
 - Er läuft bei jedem Öffnen ganz durch, auch über Einladungs- und Freundschaftslinks.
+
+## Aufgeräumter Homescreen, Profil, Posteingang und tägliche Belohnung (fertig, noch nicht veröffentlicht)
+
+- 2026-12-31: Homescreen nach den Bildern des Auftraggebers: Feld „Weiterspielen“, Laden-Knopf, Plus-Knopf, Lorbeerkranz, Totem und Polizei-Affe sind weg. Das Level steht als goldener Stern an einer Holzleiste mit XP.
+- Tägliche Belohnung in der Truhe: jeden Tag Kräfte, Affengeld oder XP, am siebten Tag drei Kräfte. Die Tage zählen endlos weiter. Mit Enthüllung vor dem Sternenhimmel.
+- Posteingang am Briefumschlag: sieben Updates mit Geschenk und Papierkorb.
+- Pokale: 28 Erfolge (18 neue) bringen Pokale. Damit schaltet man 24 Bilder und 8 Banner frei, 12 Bilder und 4 Banner gibt es von Anfang an.
+- Profil: Bild, Banner, Medaillen, Top-Helden, Top-Affen, Werte in fünf Gruppen und für jeden Affen einzeln. Bis zu sieben Werte lassen sich für Freunde anhaken.
+- Freunde sehen das Profil, wenn man in der Freundesliste auf das Bild tippt. Ein Schalter im Profil stellt das ab.
+- Spielstände: Die Kartenwahl öffnet bei der Karte mit dem neuesten Stand. Karte, Schwierigkeit und Spielart tragen dort ein Zeichen.

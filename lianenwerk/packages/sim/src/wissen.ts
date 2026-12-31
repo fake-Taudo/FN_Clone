@@ -49,7 +49,7 @@ export interface WissenZweig {
   zeilen: { punkte: number; gebuehr: number }[];
   wissen: WissenDef[];
 }
-export interface WissenErfolg { id: string; punkte: number; name: string; text: string; ziel: number; zaehler: string; versteckt?: boolean }
+export interface WissenErfolg { id: string; /** Wissenspunkte (0 bei den leichteren). */ punkte: number; /** Pokale für Bilder und Banner. */ pokale: number; name: string; text: string; ziel: number; zaehler: string; versteckt?: boolean }
 /** Fähigkeit, die ein Wissen allen Türmen einer Art zusammen gibt. */
 export interface WissenAktion extends AbilityDef { turm: string; icon: string }
 interface Datei {

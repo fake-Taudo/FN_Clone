@@ -7,7 +7,7 @@ import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, b
 import { TEXTS, fill } from "@sim/texts";
 import type { BossDef, MapDef, ModeDef } from "@sim/types";
 import { profile, store } from "../store/app";
-import { readSave, type SaveFile } from "../store/saves";
+import { artVon, listSaves, readSave, type SaveFile } from "../store/saves";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { DorfHinten, ecktaste, geld, geldChip, img, kette, linksUnten, medailleArt, medailleSchwarz, medailleVon, modusBild, schloss, stand, xpBonus } from "../ui/kartenteile";
@@ -66,17 +66,22 @@ export class ModeSelect {
 
   /** Erste Seite: Leicht, Mittel oder Schwer. */
   private schwierigkeiten(): HTMLElement[] {
+    // Wo ein Spielstand wartet, trägt schon die Schwierigkeit sein Zeichen
+    const wartet = new Set(listSaves(store).filter((s) => s.karte === this.map.id).map((s) => spielart(artVon(s))?.regeln?.boss ? "boss" : s.modus as string));
+    const zeichen = (b: HTMLElement, id: string): void => { if (!wartet.has(id)) return; b.append(h("img", { class: "md-stand", attrs: { src: stand(), alt: "" } })); b.setAttribute("aria-label", `${b.textContent}, ${T.spielstand}`); };
     const reihe = h("div", { class: "md-stufen", attrs: { role: "list" } });
     for (const m of this.c.modes) {
       const alle = SPIELARTEN.filter((a) => a.stufe === m.id && a.medaille), n = alle.filter((a) => this.gewonnen.includes(a.id)).length;
       const b = button("md-stufe", `<span class="md-ring">${img(modusBild("leer"))}${img(medailleArt(m.id), "md-orden")}</span><b>${m.name}</b><small>${fill(T.medaillen, { n, max: alle.length })}</small>`,
         () => this.zeige(m.id));
       b.dataset.stufe = m.id;
+      zeichen(b, m.id);
       reihe.append(b);
     }
     const max = this.c.bosses.length * 2 * BOSS_RUNDEN.length, da = this.c.bosses.reduce((a, b) => a + this.geschafft(b, false) + this.geschafft(b, true), 0);
     const boss = button("md-stufe md-boss", `<span class="md-ring">${img(modusBild("boss"))}</span><b>${T.boss}</b><small>${fill(T.bossStufen, { n: da, max })}</small>`, () => this.zeige("boss"));
     boss.dataset.stufe = "boss";
+    zeichen(boss, "boss");
     reihe.append(boss);
     return [this.tafel(this.map.name, this.c.mapDifficulty.get(this.map.schwierigkeit)?.name ?? ""), h("h2", { class: "md-frage", text: T.modusTitel }), reihe];
   }

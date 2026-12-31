@@ -70,6 +70,8 @@ export class FreundeDienst {
 
   /** Wo man gerade ist und in welchem Raum man wartet. */
   wo(ort: FreundOrt, raum: string | null = null): void { if (ort === this.ort && raum === this.raum) return; this.ort = ort; this.raum = raum; this.sende(false); }
+  /** Name, Bild oder Zahlen des Profils haben sich geändert. */
+  karteNeu(): void { this.sende(false); }
   einladen(code: string, raum: string): void { this.roh({ t: "fr-laden", an: code, raum }); }
 
   // ---------------- Verbindung ----------------

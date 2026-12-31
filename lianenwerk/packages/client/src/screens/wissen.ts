@@ -124,7 +124,7 @@ export class WissenScreen {
   private woher(): void {
     this.el.append(fenster({ titel: T.woherTitel, cls: "ws-woher", inhalt: [
       h("p", { class: "ws-summe", html: `${img(buch())}<span></span>` }), h("p", { class: "ws-zeile" }, h("span", { text: T.woherLevel }), h("b", { text: String(punkteAusLevel(profile.value.level)) })),
-      h("h3", { text: T.woherErfolge }), erfolgListe(), h("p", { class: "ws-klein", text: T.gesperrtIn }),
+      h("h3", { text: T.woherErfolge }), erfolgListe(true), h("p", { class: "ws-klein", text: T.gesperrtIn }),
     ], tasten: [{ text: T.woherZu, icon: "haken", art: "primary" }], zu: () => this.el.querySelector<HTMLElement>(".ws-pille.punkte")?.focus() }).el);
     this.el.querySelector(".ws-summe span")!.textContent = fill(T.woherSumme, { frei: profile.punkteFrei, gesamt: profile.punkteGesamt });
   }

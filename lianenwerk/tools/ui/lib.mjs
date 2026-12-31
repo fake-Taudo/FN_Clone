@@ -10,8 +10,8 @@ import { createRequire } from "node:module";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** Profilfeld „gesehen“ für Testprofile: keine Abzeichen und kein Fenster „Neu in dieser Version“. */
-export const GESEHEN = { buch: 99, frei: [], neuigkeiten: JSON.parse(readFileSync(join(ROOT, "data/texts.de.json"), "utf8")).ui.neuigkeiten.stand };
+/** Profilfeld „gesehen“ für Testprofile. */
+export const GESEHEN = { frei: [] };
 export const SHOTS = join(ROOT, "tests", "screenshots");
 const require = createRequire(join(ROOT, "package.json"));
 

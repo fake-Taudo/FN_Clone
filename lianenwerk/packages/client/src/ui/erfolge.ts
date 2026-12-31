@@ -1,19 +1,19 @@
-// Liste der Erfolge mit Fortschritt; steht im Affenwissen („Woher kommen die Punkte?“) und hinter dem Totem im Homescreen.
+// Liste der Erfolge mit Fortschritt; steht im Affenwissen („Woher kommen die Punkte?“) und hinter dem Pokal im Homescreen.
 import { TEXTS, fill } from "@sim/texts";
 import { WISSEN } from "@sim/wissen";
-import { bildAdresse } from "../kunst/stil";
-import { buchbild } from "../kunst/wissensbild";
 import { profile } from "../store/app";
 import { fmtInt, h } from "./dom";
 import { icon } from "./icons";
 import { balken, fenster } from "./komponenten";
+import { pokalBild, punktBild } from "./levelUp";
 
 const T = TEXTS.ui.wissen;
-const buch = () => `<img src="${bildAdresse("wissensbuch", buchbild)}" alt="" draggable="false">`;
+const lohn = (cls: string, src: string, n: number, wort: string) => `<span class="ws-epunkte ${cls}" role="img" aria-label="${fill(wort, { n })}"><img src="${src}" alt="" draggable="false"><b>${n}</b></span>`;
 
-export const erfolgListe = (): HTMLElement => h("ul", { class: "ws-erfolge" }, ...WISSEN.erfolge.map((x) => {
+/** `nurWissen`: nur Erfolge, die Wissenspunkte bringen. */
+export const erfolgListe = (nurWissen = false): HTMLElement => h("ul", { class: "ws-erfolge" }, ...WISSEN.erfolge.filter((x) => !nurWissen || x.punkte).map((x) => {
   const da = profile.value.erfolge.includes(x.id), n = Math.min(x.ziel, profile.zaehlerStand(x.zaehler)), geheim = !!x.versteckt && !da;
-  return h("li", { class: da ? "da" : "" }, h("span", { class: "ws-epunkte", html: `${buch()}<b>+${x.punkte}</b>` }), h("div", {}, h("b", { text: geheim ? T.geheim : x.name }), h("p", { text: geheim ? T.geheimText : x.text }), da || geheim || x.ziel < 2 ? null : balken(n / x.ziel, `${fmtInt(n)} / ${fmtInt(x.ziel)}`)), da ? h("i", { html: icon("haken") }) : null);
+  return h("li", { class: da ? "da" : "" }, h("span", { class: "ws-elohn", html: lohn("", pokalBild(), x.pokale, T.pokaleAria) + (x.punkte ? lohn("", punktBild(), x.punkte, T.punkteAriaErfolg) : "") }), h("div", {}, h("b", { text: geheim ? T.geheim : x.name }), h("p", { text: geheim ? T.geheimText : x.text }), da || geheim || x.ziel < 2 ? null : balken(n / x.ziel, `${fmtInt(n)} / ${fmtInt(x.ziel)}`)), da ? h("i", { html: icon("haken") }) : null);
 }));
 
 /** Fenster „Erfolge“ im Homescreen. */

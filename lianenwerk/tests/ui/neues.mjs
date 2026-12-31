@@ -1,28 +1,30 @@
-// Browser-Abnahme für Tagesgeschenk, Helden und Turm-XP: alles über die Oberfläche, mit einem Profil, das noch lernen muss.
+// Browser-Abnahme für die tägliche Belohnung, Helden und Turm-XP: alles über die Oberfläche, mit einem Profil, das noch lernen muss.
 import { cellToClient, kerneRuhig as kerne } from "../../tools/ui/lib.mjs";
-import { dbg, druck, M01_SPOTS, neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
+import { dbg, druck, M01_SPOTS, neueSeite, partie, setze, testprofil, waehle, weiterspielen } from "./gemeinsam.mjs";
 
 export async function neues(browser, base, vp, log, pruefe) {
-  const start = testprofil({ schemaVersion: 2, level: 11, xp: 1690, turmXp: { T01: 260 }, turmStufen: { T01: [1, 0, 0] } });
+  const start = testprofil({ schemaVersion: 2, level: 11, xp: 1690, turmXp: { T01: 260 }, turmStufen: { T01: [1, 0, 0] }, geschenk: { nr: 2, letztes: "2026-01-01" } });
   const { ctx, page, v } = await neueSeite(browser, vp, "neues", log, start, 1);
   const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms);
   const profil = () => page.evaluate(() => JSON.parse(localStorage.getItem("lianenwerk.profil")));
   const text = (sel) => page.locator(sel).first().textContent().then((t) => t.replace(/\s+/g, " ").trim()).catch(() => "");
   const menue = async () => { await page.goto(base); await page.waitForSelector(".main-menu"); await warte(700); };
 
-  // Tagesgeschenk: Abzeichen, Abholen, Level-Up, nur einmal am Tag
+  // Tägliche Belohnung: öffnet sich nie von selbst; Abzeichen, Abholen, Enthüllung, Level-Up, nur einmal am Tag
   await menue();
-  ok(await page.locator(".mm-truhe .badge").isVisible(), "Truhe trägt ein Abzeichen, solange ein Geschenk wartet");
-  await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tg-karte");
-  ok((await page.locator(".tg-tag").count()) === 5 && (await page.locator(".tg-tag.heute").count()) === 1, "fünf Tage, einer davon heute");
-  await druck(page, v, ".tg-karte .big-btn");
+  ok((await page.locator(".tb-fenster").count()) === 0 && await page.locator(".mm-truhe .badge").isVisible(), "die Truhe öffnet sich nicht von selbst, trägt aber ein Abzeichen");
+  await druck(page, v, ".mm-truhe"); await page.waitForSelector(".tb-fenster");
+  ok((await page.locator(".tb-tag").count()) === 5 && (await page.locator(".tb-tag.heute").count()) === 1 && /Tag 4.*Tag 7/i.test(await text(".tb-reihe")), "heute und die vier nächsten Tage");
+  await druck(page, v, ".tb-holen");
+  ok(/XP/.test(await page.waitForSelector(".et-seite", { timeout: 3000 }).then((e) => e.getAttribute("aria-label"), () => "")), "Tag 3 enthüllt XP");
+  await warte(450); await druck(page, v, ".et-seite .lu-weiter");
   ok(await page.waitForSelector(".lu-buehne", { timeout: 3000 }).then(() => true, () => false), "reicht die XP für ein Level, folgt die Level-Up-Bühne");
-  for (let i = 0; i < 8 && !(await page.locator(".tg-karte").count()); i++) { await page.keyboard.press("Escape"); await warte(250); }
+  for (let i = 0; i < 8 && !(await page.locator(".tb-morgen").count()); i++) { await page.keyboard.press("Escape"); await warte(250); }
   let p = await profil();
-  ok(p.level === 12 && p.geschenk.bananen === 75 && p.geschenk.nr === 1, `Level ${p.level}, ${p.geschenk?.bananen} Startbananen gutgeschrieben`);
-  ok(/Morgen wartet Tag 2/.test(await text(".tg-karte")) && (await page.locator(".tg-tag.heute").count()) === 0, "danach ist die Truhe bis morgen leer");
-  await druck(page, v, ".tg-karte .big-btn"); await warte(200);
-  ok((await page.locator(".mm-truhe .badge").count()) === 0 && (await text(".mm-profile .stern b")) === "12", "Abzeichen weg, Level-Stern zeigt das neue Level");
+  ok(p.level === 12 && p.geschenk.nr === 3, `Level ${p.level}, Tag ${p.geschenk?.nr} geholt`);
+  ok(/Tag 4/.test(await text(".tb-morgen")) && (await page.locator(".tb-holen").count()) === 0, "danach ist die Truhe bis morgen leer");
+  await druck(page, v, ".tb-zu"); await warte(200);
+  ok((await page.locator(".mm-truhe .badge").count()) === 0 && /12/.test(await text(".lv-leiste, .level-leiste, .hm-level")), "Abzeichen weg, der Level-Stern zeigt das neue Level");
 
   // Helden: gesperrte bleiben zu, ein freier lässt sich auswählen
   await druck(page, v, ".mm-helden"); await page.waitForSelector(".helden-screen"); await warte(300);
@@ -37,7 +39,7 @@ export async function neues(browser, base, vp, log, pruefe) {
   // Partie: Startbananen, Held in der Leiste, höchstens einer, Stufen und Fähigkeiten
   await partie(page, base, { frei: false });
   const grund = 650, k0 = await kerne(page);
-  ok(k0 > grund && (k0 - 75) % 25 === 0, `Partie beginnt mit 75 Bananen extra (${k0})`);
+  ok(k0 === grund, `die Partie beginnt mit den üblichen ${k0} Bananen, ohne Bonus aus der Truhe`);
   ok((await page.locator(".bb-item").first().getAttribute("data-turm")) === "H02", "der gewählte Held steht vorn in der Leiste");
   await dbg(page, "1000", 8);
   const ort = await setze(page, "g", M01_SPOTS); await waehle(page, ort);
@@ -74,11 +76,10 @@ export async function neues(browser, base, vp, log, pruefe) {
   await warte(900); await waehle(page, ort);
   const stand = await text(".th-stand");
   ok(!/ 0 von/.test(" " + stand.replace(/^\d+\s*Stufe \d+\s*/, "")), `der Held hat dazugelernt (${stand})`);
-  await menue(); await druck(page, v, ".mm-resume"); await page.waitForSelector(".game"); await warte(1500);
+  await menue(); await weiterspielen(page, v); await page.waitForSelector(".game"); await warte(1500);
   for (let i = 0; i < 3 && await page.locator(".modal .big-btn, .modal .m-los").count(); i++) { await page.locator(".modal .big-btn, .modal .m-los").first().click(); await warte(300); }
   await waehle(page, ort);
   ok((await text(".th-stand")) === stand, "Fortsetzen: Stufe und XP des Helden sind geblieben");
-  ok((await profil()).geschenk.bananen === 0, "die Startbananen gab es nur einmal");
   await ctx.close();
 }
 
@@ -274,7 +275,7 @@ export async function affen(browser, base, vp, log, pruefe) {
   await ctx.close();
 }
 
-/** Homescreen: alle Knöpfe, die Fenster „Laden“, „Spielhilfe“ und „Erfolge“, antippbare Orte und die Tiefe der Szene. */
+/** Homescreen: alle Knöpfe, die Fenster „Spielhilfe“, „Erfolge“ und „Tägliche Belohnung“, der Posteingang, antippbare Orte und die Tiefe der Szene. */
 export async function heim(browser, base, vp, log, pruefe) {
   const { ctx, page, v } = await neueSeite(browser, vp, "heim", log, testprofil({ schemaVersion: 4, level: 40, affengeld: 1234 }), 1);
   const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms), da = (sel) => page.waitForSelector(sel, { timeout: 15000 }).then(() => true, () => false);
@@ -282,12 +283,13 @@ export async function heim(browser, base, vp, log, pruefe) {
   await page.goto(base); await page.waitForSelector(".main-menu"); await warte(900);
   const kaputt = await page.evaluate(() => [...document.querySelectorAll(".main-menu img")].filter((i) => !i.closest("[hidden]") && i.src && (!i.complete || !i.naturalWidth)).length);
   ok((await page.locator(".heim .hs-ebene").count()) >= 28 && kaputt === 0, "das Dorf steht in seinen Ebenen, alle Bilder sind da");
-  const wege = [[".mm-affen", ".affen-screen"], [".mm-helden", ".helden-screen"], [".mm-bosse", ".map-select .kw-boss"], [".mm-coop", ".coop-screen"], [".mm-kraefte", ".kl-kachel"], [".mm-wissen", ".ws-podest"], [".mm-freunde", ".freunde-screen"], [".mm-tag", ".coop-screen .sz-tag"], [".mm-schnell", ".schnell-screen"], [".mm-profil", ".pf-screen"], [".hm-bild", ".pf-screen"], [".mm-geld", ".hm-fenster"], [".mm-laden", ".hm-z-geschenk"], [".mm-erfolge", ".ws-erfolge li"], [".hm-brief", ".neu-liste"], [".hm-tag", ".coop-screen"]], falsch = [];
+  const wege = [[".mm-affen", ".affen-screen"], [".mm-helden", ".helden-screen"], [".mm-bosse", ".map-select .kw-boss"], [".mm-coop", ".coop-screen"], [".mm-kraefte", ".kl-kachel"], [".mm-wissen", ".ws-podest"], [".mm-freunde", ".freunde-screen"], [".hm-bild", ".profil-screen"], [".mm-profile", ".profil-screen"], [".mm-pokal", ".ws-erfolge li"], [".hm-brief", ".post-screen"], [".mm-truhe", ".tb-fenster"]], falsch = [];
   for (const [taste, ziel] of wege) {
     await druck(page, v, taste); const t0 = Date.now(); if (!(await da(ziel))) falsch.push(`${taste} → ${ziel}`); else if (process.env.ZEITEN && Date.now() - t0 > 1500) console.log(vp, taste, Date.now() - t0, "ms");
-    if (await page.locator(".main-menu .modal").count()) { await page.keyboard.press("Escape"); await warte(200); } else await zurueck();
+    if (await page.locator(".main-menu .modal, .main-menu .tb-seite").count()) { await page.keyboard.press("Escape"); await warte(200); } else await zurueck();
   }
   ok(!falsch.length, `alle ${wege.length} Knöpfe führen ans Ziel` + (falsch.length ? `: ${falsch.join(", ")}` : ""));
+  ok((await page.locator(".mm-resume, .mm-laden, button.mm-geld, .mm-plus, .hm-tafel").count()) === 0, "Weiterspielen, Laden und der Plus-Knopf sind weg");
   await druck(page, v, ".mm-hilfe"); await druck(page, v, ".hm-z-info"); ok(await da(".info-screen"), "Spielhilfe führt zu „Info“"); await zurueck();
   await druck(page, v, ".mm-bosse"); await page.waitForSelector(".map-select"); await warte(500); await druck(page, v, ".ms-card:not(.locked) >> nth=0"); ok(await da(".md-bosse"), "„Bosse“ führt nach der Karte gleich zu den Boss-Kämpfen"); await zurueck();
   // Tiefe: Vorn bewegt sich mehr als hinten

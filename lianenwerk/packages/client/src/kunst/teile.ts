@@ -20,9 +20,10 @@ export const heldKnopf = (id: string): string => rundknopf(g("translate(100 100)
 
 /** Level-Stern: rundliche Zacken, blaue Mitte für die Zahl. 140 × 136. */
 export function stern(): string {
-  const p: string[] = [];
-  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i * Math.PI * 2) / 5, b = a + Math.PI / 5, sp = (r: number, w: number) => `${(70 + Math.cos(w) * r).toFixed(1)} ${(72 + Math.sin(w) * r).toFixed(1)}`; p.push(`${i ? "L" : "M"}${sp(57, a - 0.13)}Q${sp(70, a)} ${sp(57, a + 0.13)}L${sp(39, b - 0.1)}Q${sp(36, b)} ${sp(39, b + 0.1)}`); }
-  return bild("0 0 140 140", teil(p.join("") + "Z", "#FFC928", { s: 9, h: 6, k: 7, dunkel: "#F09A12" }) + glanz(70, 20, 5, 9, 0, 0.8) + teil(kreis(70, 74, 27), "#2F97EA", { s: 6, h: 0, k: 5.5 }));
+  const p: string[] = [], q = (r: number, w: number) => `${(70 + Math.cos(w) * r).toFixed(1)} ${(74 + Math.sin(w) * r).toFixed(1)}`;
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 - 0.1 + (i * Math.PI * 2) / 5, b = a + Math.PI / 5; p.push(`${i ? "L" : "M"}${q(56, a - 0.24)}Q${q(76, a)} ${q(56, a + 0.24)}L${q(43, b - 0.1)}Q${q(39, b)} ${q(43, b + 0.1)}`); }
+  const klecks = "M70 46C80 43 88 48 91 54C99 57 100 68 97 76C98 87 90 95 81 96C72 101 60 99 54 94C45 91 41 81 43 72C41 62 48 54 55 52C59 47 65 45 70 46Z";
+  return bild("-4 0 148 144", teil(p.join("") + "Z", "#FFC83A", { s: 8, h: 7, k: 6.5, kontur: "#8A4210", dunkel: "#F29A2A", hell: "#FFF0A0" }) + `<path d="M58 21Q64 8 74 15" fill="none" stroke="#FFFBE0" stroke-width="7"/><path d="M24 60Q34 56 46 54" fill="none" stroke="#FFF6C8" stroke-width="5" opacity=".8"/>` + `<path d="${klecks}" fill="#6FD6F2"/><path d="M52 62C58 52 74 48 84 54" fill="none" stroke="#C8F4FF" stroke-width="5" opacity=".9"/><path d="M48 80C54 92 74 97 88 88" fill="none" stroke="#35A6D8" stroke-width="6" opacity=".7"/>`);
 }
 
 /** Titelband mit gefalteten Enden. 700 × 170, wird waagerecht gestreckt eingesetzt. */

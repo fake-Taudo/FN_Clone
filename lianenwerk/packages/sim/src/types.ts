@@ -117,7 +117,7 @@ export interface Spielregeln {
   /** Anteil aller übrigen Einnahmen (Plantagen, Handel, Schrott, Zuschläge aufs Platzen …). */
   extraFaktor?: number;
   keinVerkauf?: boolean;
-  /** Keine Startbananen aus dem Tagesgeschenk. */
+  /** Kein zusätzliches Startgeld aus dem Affenwissen und keine goldenen Ballons. */
   keineHilfen?: boolean;
   /** Kein Affenwissen und keine Kräfte. */
   pur?: boolean;
@@ -175,8 +175,6 @@ export interface ProgressionFile {
   turmLevel: Record<string, number>;
   /** Helden kosten Affengeld; 0 = von Anfang an dabei. */
   heldenPreis: Record<string, number>;
-  /** Truhe im Dorf: fünf Tage mit steigendem Inhalt; `hoechstens` so viele Startbananen lassen sich ansparen. */
-  tagesgeschenk: { tage: { xp: number; bananen: number }[]; hoechstens: number };
   meisterTitel: string[];
 }
 

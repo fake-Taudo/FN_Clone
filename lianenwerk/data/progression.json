@@ -11,6 +11,5 @@
     "T25": 29, "T13": 31, "T08": 33, "T04": 35, "T11": 37, "T23": 39, "T09": 41, "T07": 43, "T06": 45
   },
   "heldenPreis": { "H01": 0, "H02": 500, "H03": 1000 },
-  "tagesgeschenk": { "tage": [{ "xp": 100, "bananen": 75 }, { "xp": 150, "bananen": 125 }, { "xp": 225, "bananen": 175 }, { "xp": 325, "bananen": 250 }, { "xp": 500, "bananen": 400 }], "hoechstens": 600 },
   "meisterTitel": ["Lianenmeister", "Zahnradflüsterer", "Kernhüter", "Ballonbändiger", "Herzbaum-Wächter", "Großmeister des Geflechts"]
 }

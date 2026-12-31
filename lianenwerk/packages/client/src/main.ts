@@ -18,6 +18,8 @@ import "./styles/kraefte.css";
 import "./styles/koop.css";
 import "./styles/sozial.css";
 import "./styles/lobby.css";
+import "./styles/profil.css";
+import "./styles/belohnung.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
@@ -34,7 +36,8 @@ import { ModeSelect, type ModusSeite } from "./screens/modeSelect";
 import { AffenScreen } from "./screens/affen";
 import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
-import { MainMenu, knoepfeVorab, tafelVorab } from "./screens/mainMenu";
+import { MainMenu, knoepfeVorab } from "./screens/mainMenu";
+import { PostScreen } from "./screens/post";
 import { ladeschritte } from "./screens/vorspann";
 import { heimVorab } from "./kunst/heim/szene";
 import { ladebild } from "./kunst/muenze";
@@ -47,7 +50,7 @@ import { ProfileScreen } from "./screens/profileScreen";
 import { DebugMenu } from "./ui/debugMenu";
 import { settingsView } from "./screens/settingsView";
 import { applyFontScale, profile, settings, store } from "./store/app";
-import { artVon, deleteSave, saveKey, type SaveFile } from "./store/saves";
+import { artVon, deleteSave, listSaves, saveKey, type SaveFile } from "./store/saves";
 import { spielart } from "@sim/spielarten";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
@@ -161,8 +164,7 @@ function showMenu(): void {
     bosse: () => showMapSelect(true),
     coop: () => openCoop(),
     freunde: () => showFreunde(freunde.liste.value.eingang.length ? "anfragen" : "freunde", undefined, showMenu),
-    schnell: () => openCoop({ seite: "schnell" }),
-    resume: (f: SaveFile) => play(f.karte, f.modus, artVon(f), f),
+    post: () => show(() => new PostScreen(app, showMenu)),
     wissen: () => showWissen(),
     kraefte: () => showKraefte(showMenu),
     profile: showProfile,
@@ -225,7 +227,7 @@ function showMapSelect(boss = false): void {
   music.play(MENU_SONG);
   show(() => new MapSelect(app, content, {
     karte: (id) => showModeSelect(id, boss ? "boss" : null, boss), zurueck: showMenu, held: () => showHelden(() => showMapSelect(boss)), koop: () => openCoop(), boss,
-  }, lastMap));
+  }, lastMap ?? listSaves(store)[0]?.karte ?? null));
 }
 
 /** `bossWeg`: über den Knopf „Bosse“ gekommen; dann führt „Zurück“ gleich wieder zur Boss-Karte. */
@@ -343,7 +345,7 @@ async function boot(): Promise<void> {
     // Erst laufen die Namen ganz durch (index.html); das Startbild entsteht schon darunter
     await (window as { lwNamen?: Promise<void> }).lwNamen;
     // „Bewegung reduzieren“: Die Schritte laufen genauso durch, nur Abflug und Sturzflug fehlen
-    await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe, () => tafelVorab(content)], () => !!s?.weg);
+    await ladeschritte(bootEl, [...titel, ...dorf, ...knoepfe], () => !!s?.weg);
     if (!s?.weg) {
       if (!still) { bootEl.classList.add("ab"); await new Promise((r) => setTimeout(r, 640)); }
       if (s) { bootEl.remove(); void s.auftritt(still); }

@@ -1048,3 +1048,14 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **„Bewegungen reduzieren“ im Spiel:** Name und Logo blenden nur ein und aus.
 - **Logo:** Das Zeichen von Claude ist eine Marke von Anthropic. Es steht auf Wunsch des Auftraggebers hier, als Hinweis, womit das Spiel gebaut wurde; von einer Partnerschaft ist nirgends die Rede. Der Umriss stammt aus der Sammlung „Simple Icons“ (Eintrag „Claude“, Farbe #D97757).
 - **Prüfungen** beenden ihn über `startWeiter` sofort, sonst dauerte jeder Seitenaufruf sechs Sekunden länger. `namen` in tests/ui/neues.mjs prüft ihn ganz.
+
+## 2026-12-31 · Homescreen aufgeräumt, Profil, Posteingang, tägliche Belohnung
+
+- **Auftrag:** Neun Bilder des Auftraggebers: Eingekreistes entfernen, Level-Anzeige wie im Bild, dazu tägliche Belohnung, Posteingang, Bilderauswahl und Profil nach Vorlage. Seine Antworten: Erfolge liegen auf dem Pokal links; Belohnung aus Kräften, Affengeld und XP; Posteingang mit Updates und Geschenk; Bilder und Banner kosten Pokale; Freunde sehen das Profil; die Truhe öffnet sich nie von selbst; der Plus-Knopf ist auch weg.
+- **Weiterspielen ohne eigenes Feld:** Spielstände bleiben erhalten. „Spielen“ öffnet die Kartenwahl bei der Karte mit dem neuesten Stand; Karte, Schwierigkeit und Spielart tragen ein Zeichen, das Fenster dort fragt wie bisher „Weiterspielen?“.
+- **Startbananen gibt es nicht mehr.** Was jemand angespart hatte, wird beim ersten Öffnen zu Affengeld (5 Bananen = 1). Die Zählung der Tage läuft weiter.
+- **Truhe** (`data/belohnungen.json`): Woche aus Kraft, Affengeld, XP, zwei Kräften, Affengeld, XP und einer Kiste mit drei Kräften. Die Kräfte kommen reihum dran, damit jede Woche andere drin sind. XP richten sich nach dem Level.
+- **Pokale sind kein Geld:** Sie kommen nur aus Erfolgen, und alle Erfolge zusammen reichen für alle Bilder und Banner. Zu kaufen gibt es nichts. Die 18 neuen Erfolge geben keine Wissenspunkte, damit deren Rechnung (139 + 15) gleich bleibt.
+- **Was Freunde sehen:** Bild, Banner, XP, Zahl der Freunde, Medaillen, drei Top-Helden, drei Top-Affen und bis zu sieben angehakte Werte. Es geht mit der bisherigen Karte an den Koop-Server, der nur im Arbeitsspeicher hält und jede Angabe prüft. Der Schalter „Freunde sehen mein Profil“ stellt es ab; dann verschwinden auch die Angaben auf den Geräten der Freunde beim nächsten Treffen. Der Datenschutz-Text nennt das.
+- **Neue Felder sind freiwillig:** Alte und neue Fassungen des Spiels verstehen sich, die Protokollnummer bleibt.
+- **Bilder und Banner** sind eigene Zeichnungen aus den Affen des Spiels (`kunst/profilbilder.ts`), die Anordnung folgt den Vorlagen.

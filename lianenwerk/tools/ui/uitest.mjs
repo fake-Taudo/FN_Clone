@@ -236,8 +236,8 @@ async function desktop(browser, base) {
     await page.waitForSelector(".laden-screen .kl-kachel");
     await shot(page, "desktop-05c-kraefte", "Kräfte-Laden");
     await backToMenu(page);
-    await page.click(".mm-profil");
-    await page.waitForSelector(".pf-screen");
+    await page.click(".hm-bild");
+    await page.waitForSelector(".profil-screen");
     await shot(page, "desktop-06-profil", "Profil");
     await backToMenu(page);
     check(true, "fünf Menübildschirme geöffnet und per Esc verlassen");
@@ -387,9 +387,11 @@ async function desktop(browser, base) {
     await page.reload();
     await page.waitForSelector(".main-menu", { timeout: 15000 });
     await page.waitForTimeout(800);
-    if (!check(await page.isVisible(".mm-resume"), "Fortsetzen-Knopf sichtbar")) return;
+    if (!check((await page.locator(".mm-resume").count()) === 0, "kein Feld „Weiterspielen“ im Hauptmenü")) return;
     await shot(page, "desktop-18-fortsetzen", "Hauptmenü mit Fortsetzen");
-    await page.click(".mm-resume");
+    await page.click(".mm-play"); await page.waitForSelector(".kk-stand"); await page.waitForTimeout(700);
+    check((await page.locator(".kk:has(.kk-stand)").count()) === 1, "die Karte mit Spielstand trägt ihr Zeichen");
+    await page.click(".kk:has(.kk-stand)"); await page.click(".md-stufe:has(.md-stand)"); await page.waitForTimeout(400); await page.click(".mode-card:has(.md-stand)"); await page.waitForTimeout(300); await page.click(".fenster .primary");
     await page.waitForSelector(".hud", { timeout: 15000 });
     const rules = await page.waitForSelector(".rules-card .btn.primary", { timeout: 4000 }).catch(() => null);
     if (rules) { await page.waitForTimeout(2600); await rules.click(); }
@@ -473,7 +475,7 @@ async function touch(browser, base) {
     await se.waitForTimeout(800);
     await checkTargets(se, "Hauptmenü");
     await skipTutorial(se, true);
-    for (const [name, taste, sel] of [["Affenwissen", ".mm-wissen", ".ws-podest"], ["Kräfte", ".mm-kraefte", ".kl-kachel"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Spielhilfe", ".mm-hilfe", ".hm-fenster"], ["Laden", ".mm-laden", ".hm-fenster"], ["Erfolge", ".mm-erfolge", ".ws-erfolge"]]) {
+    for (const [name, taste, sel] of [["Affenwissen", ".mm-wissen", ".ws-podest"], ["Kräfte", ".mm-kraefte", ".kl-kachel"], ["Profil", ".hm-bild", ".pr-karte"], ["Posteingang", ".hm-brief", ".po-zeile"], ["Tägliche Belohnung", ".mm-truhe", ".tb-fenster"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Spielhilfe", ".mm-hilfe", ".hm-fenster"], ["Erfolge", ".mm-pokal", ".ws-erfolge"]]) {
       await se.tap(taste);
       await se.waitForSelector(sel, { timeout: 6000 }).catch(() => undefined);
       await se.waitForTimeout(600);

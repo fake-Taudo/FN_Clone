@@ -49,7 +49,8 @@ function whereAmI(page) {
     if (vis(".laden-screen")) return "kraefte";
     if (vis(".baum-screen")) return "upgrades";
     if (vis(".affen-screen")) return "affen";
-    if (vis(".pf-screen")) return "profil";
+    if (vis(".profil-screen")) return "profil";
+    if (vis(".post-screen")) return "post";
     if (vis(".info-screen")) return "info";
     if (vis(".st-tabs")) return "einstellungen";
     if (vis(".main-menu")) return "menue";

@@ -103,6 +103,7 @@ function privacy(): HTMLElement[] {
     sec("Freunde",
       p("Einen Freundschaftscode bekommst du erst, wenn du die Seite „Freunde“ zum ersten Mal öffnest. Ab dann verbindet sich das Spiel mit dem Koop-Server, solange es offen ist. Der Server bekommt den Schlüssel zu deinem Code, die Codes von deiner Freundesliste, deinen Spielernamen, Held, Level, Medaillen und Siege, und ob du im Menü, in einem Raum oder in einer Partie bist."),
       p("Diese Angaben sehen nur deine Freunde und alle, denen du eine Anfrage schickst. Ob du gerade spielst, kannst du auf der Freunde-Seite verbergen. Der Server hält alles nur im Arbeitsspeicher und vergisst es, sobald du das Spiel schließt. Deine Freundesliste liegt nur auf deinem Gerät."),
+      p("Dein Profil geht mit, damit deine Freunde es ansehen können: Bild, Banner, XP, die Zahl deiner Freunde, deine Medaillen, deine drei meistbenutzten Helden und Affen und die bis zu sieben Werte, die du unter „Öffentliche Werte“ angehakt hast. Mit dem Zahnrad im Profil schaltest du das aus. Dann sehen Freunde nur noch Name, Held, Level, Medaillenzahl und Siege."),
     ),
     sec("Verantwortlich",
       h("p", {}, field(OPERATOR.name)),

@@ -110,7 +110,7 @@
 .st-opt.on { background: var(--an); color: #fff; box-shadow: none; }
 
 /* ---------- Überschriften ---------- */
-:is(.card, .screen, .results, .cb-pop, .lu-kachel) :is(h2, h3, h4), .ms-name, .pf-id h3 { font-family: var(--schrift-titel); font-weight: 400; letter-spacing: .015em; }
+:is(.card, .screen, .results, .cb-pop, .lu-kachel) :is(h2, h3, h4), .ms-name { font-family: var(--schrift-titel); font-weight: 400; letter-spacing: .015em; }
 
 /* ---------- Fenster ---------- */
 .modal { position: absolute; inset: 0; z-index: var(--z-modal); background: rgba(6,24,52,.66); display: grid; place-items: center; padding: calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px); pointer-events: auto; animation: fade-in .2s; overflow: auto; }

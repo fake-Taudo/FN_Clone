@@ -1,5 +1,6 @@
 // Gemeinsame Teile für Freunde: Bildnis, Statuszeile und die Zeile zum Einladen oder Beitreten (Freunde-Seite, Koop-Seite, Lobby).
 import { TEXTS, fill } from "@sim/texts";
+import { avatar as avatarAdresse } from "../kunst/profilbilder";
 import type { Freund } from "../store/freunde";
 import { freunde } from "../store/freundeApp";
 import { ortsdatum } from "../store/profile";
@@ -8,7 +9,8 @@ import { img, kopfBild, tastenbild } from "./kartenteile";
 
 const T = TEXTS.ui.freunde;
 
-export const bildnis = (held: string): HTMLElement => h("span", { class: "fr-bild " + held, attrs: { "aria-hidden": "true" }, html: img(kopfBild(held)) });
+/** Gewähltes Bild, sonst der Held. */
+export const bildnis = (held: string, avatar?: string): HTMLElement => h("span", { class: "fr-bild " + (avatar ? "avatar" : held), attrs: { "aria-hidden": "true" }, html: img(avatar ? avatarAdresse(avatar) : kopfBild(held)) });
 
 const DATUM = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", timeZone: "UTC" });
 /** „heute“, „gestern“ oder „3. Dezember“. */
@@ -45,7 +47,7 @@ export function freundTaste(f: Freund, w: FreundWege, nurEinladen = false): HTML
 
 /** Kurze Zeile: Bildnis, Name, Status, Taste. */
 export function freundKurz(f: Freund, w: FreundWege, nurEinladen = false): HTMLElement {
-  return h("div", { class: "fr-kurz", attrs: { role: "listitem" } }, bildnis(f.bild), h("div", {}, h("b", { text: f.name }), statusZeile(f)), freundTaste(f, w, nurEinladen));
+  return h("div", { class: "fr-kurz", attrs: { role: "listitem" } }, bildnis(f.bild, f.avatar), h("div", {}, h("b", { text: f.name }), statusZeile(f)), freundTaste(f, w, nurEinladen));
 }
 
 /** Teilen-Menü des Geräts, sonst in die Zwischenablage. Ergebnis: „geteilt“, „kopiert“ oder null (ging nicht). */

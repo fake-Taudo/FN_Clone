@@ -372,6 +372,4 @@
 .geld-chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--schrift-titel); font-size: 24px; line-height: 1; color: #B6F04A; -webkit-text-stroke: .22em var(--k-kontur); paint-order: stroke fill; } .geld-chip img { width: 44px; height: 38px; object-fit: contain; -webkit-text-stroke: 0; } .geld-chip b { font-weight: 400; }
 .helden-screen > .hd-geld { position: absolute; right: calc(var(--sar) + 18px); top: calc(var(--sat) + 14px); z-index: 3; }
 .hd-frage .af-figur, .hd-frage svg, .hd-frage .fenster-inhalt > img { max-height: 130px; margin: 0 auto; display: block; }
-
 /* Profil */
-.pf-orden { display: grid; justify-items: center; } .pf-orden img { width: 34px; height: 40px; object-fit: contain; } .pf-orden small { font-size: 14px; font-weight: 700; } .pf-koop { margin: 10px 0 0; font-weight: 600; } .pf-geld { margin-top: 6px; }

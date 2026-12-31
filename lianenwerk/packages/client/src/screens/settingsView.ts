@@ -253,7 +253,6 @@ function dataSection(say: (t: string) => void, rerender: () => void, inGame: boo
     profile.reload();
     freunde.neuLaden();
     // Wer neu anfängt, braucht kein „Neu in dieser Version“
-    profile.markNeuigkeiten(TEXTS.ui.neuigkeiten.stand, true);
     rerender();
     say(E.loeschenFertig);
   }));

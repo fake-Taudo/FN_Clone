@@ -5,10 +5,11 @@ import { TEXTS, fill } from "@sim/texts";
 import type { Content } from "@sim/content";
 import type { Freund } from "../store/freunde";
 import { freunde } from "../store/freundeApp";
-import { button, fmtInt, h } from "../ui/dom";
+import { button, h } from "../ui/dom";
 import { Codefeld, bildnis, freundTaste, statusZeile, tagWort, teile, type FreundWege } from "../ui/freundTeile";
 import { DorfHinten, ecktaste, tastenbild, type Taste } from "../ui/kartenteile";
 import { Blase, badge, fenster } from "../ui/komponenten";
+import { FreundProfil } from "./profileScreen";
 
 const T = TEXTS.ui.freunde;
 export const freundLink = (code: string): string => `${location.origin}${location.pathname}?freund=${code}`;
@@ -25,8 +26,9 @@ export class FreundeScreen {
   private toastEl = h("div", { class: "meldungen", attrs: { role: "status", "aria-live": "polite" } });
   private blase: Blase;
   private off: () => void;
+  private profil: FreundProfil | null = null;
   private stand = "";
-  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !this.el.querySelector(".modal")) { e.preventDefault(); this.w.zurueck(); } };
+  private onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !this.profil && !this.el.querySelector(".modal")) { e.preventDefault(); this.w.zurueck(); } };
 
   constructor(parent: HTMLElement, private c: Content, private w: FreundeWege, private tab: "freunde" | "anfragen" = "freunde", hinzu?: string) {
     this.el = h("div", { class: "karten-screen sozial-screen freunde-screen" });
@@ -113,8 +115,10 @@ export class FreundeScreen {
     l.sort((a, b) => rang(a) - rang(b) || b.zuletzt.localeCompare(a.zuletzt) || a.name.localeCompare(b.name, "de"));
     return l.map((f) => {
       const info = this.taste("info", "rund", fill(T.info, { name: f.name }), () => this.info(f), "info-" + f.code);
+      const wen = button("fr-wen", "", () => this.info(f), fill(T.info, { name: f.name }));
+      wen.tabIndex = -1; wen.append(bildnis(f.bild, f.avatar), h("b", { text: f.name }));
       const weg = this.taste("minus", "rund rot", fill(T.entfernen, { name: f.name }), () => this.weg(f), "weg-" + f.code);
-      return h("div", { class: "fr-zeile", attrs: { role: "group", "aria-label": f.name } }, h("div", { class: "fr-wer" }, bildnis(f.bild), h("b", { text: f.name }), info),
+      return h("div", { class: "fr-zeile", attrs: { role: "group", "aria-label": f.name } }, h("div", { class: "fr-wer" }, wen, info),
         h("div", { class: "fr-was" }, statusZeile(f), freundTaste(f, this.w), weg));
     });
   }
@@ -126,7 +130,7 @@ export class FreundeScreen {
     for (const x of eingang) {
       const ja = button("fr-tat gruen", `${tastenbild("haken")}<span>${T.annehmen}</span>`, () => freunde.annehmen(x.code), `${T.annehmen}: ${x.name}`);
       const nein = button("fr-tat rot", `<span>${T.ablehnen}</span>`, () => freunde.ablehnen(x.code), `${T.ablehnen}: ${x.name}`);
-      out.push(h("div", { class: "fr-zeile anfrage", attrs: { role: "group", "aria-label": x.name } }, h("div", { class: "fr-wer" }, bildnis(x.bild), h("b", { text: x.name }), h("small", { text: `${T.level} ${x.stufe}` })), h("div", { class: "fr-was" }, ja, nein)));
+      out.push(h("div", { class: "fr-zeile anfrage", attrs: { role: "group", "aria-label": x.name } }, h("div", { class: "fr-wer" }, bildnis(x.bild, x.avatar), h("b", { text: x.name }), h("small", { text: `${T.level} ${x.stufe}` })), h("div", { class: "fr-was" }, ja, nein)));
     }
     if (offen.length) out.push(h("h2", { text: T.gesendet }));
     for (const x of offen) out.push(h("div", { class: "fr-zeile anfrage gesendet" }, h("div", { class: "fr-wer" }, h("b", { text: zeigeFreundCode(x.code) }), h("small", { text: T.wartet })), h("div", { class: "fr-was" }, button("fr-tat", `<span>${T.zurueckziehen}</span>`, () => freunde.zurueckziehen(x.code), `${T.zurueckziehen}: ${x.code}`))));
@@ -150,11 +154,10 @@ export class FreundeScreen {
     setTimeout(() => (feld.ok ? senden : feld.input).focus({ preventScroll: true }), 30);
   }
 
+  /** Profil des Freundes über der Liste. */
   private info(f: Freund): void {
-    const held = this.c.helden.find((d) => d.id === f.bild), zeile = (k: string, v: string) => h("div", {}, h("dt", { text: k }), h("dd", { text: v }));
-    const taste = freundTaste(f, { beitreten: (r) => { w.schliessen(); this.w.beitreten(r); }, einladen: (c) => { w.schliessen(); this.w.einladen(c); } });
-    const w = fenster({ titel: f.name, inhalt: [h("div", { class: "fr-karte" }, bildnis(f.bild), h("dl", {}, zeile(T.level, fmtInt(f.stufe)), zeile(T.held, held?.name ?? "–"), zeile(T.medaillen, fmtInt(f.medaillen)), zeile(T.siege, fmtInt(f.siege)), zeile(T.seit, tagWort(f.seit) || "–"), zeile(T.codeWort, zeigeFreundCode(f.code)))), statusZeile(f), ...(taste ? [taste] : [])], tasten: [], cls: "fr-infofenster" });
-    this.el.append(w.el);
+    this.profil?.dispose();
+    this.profil = new FreundProfil(this.el, this.c, f, this.w, () => { this.profil = null; this.el.querySelector<HTMLElement>(`[data-fokus="info-${f.code}"]`)?.focus({ preventScroll: true }); });
   }
 
   private weg(f: Freund): void {
@@ -174,5 +177,5 @@ export class FreundeScreen {
     setTimeout(() => el.remove(), 3400);
   }
 
-  dispose(): void { this.off(); this.blase.el.remove(); this.hinten.dispose(); window.removeEventListener("keydown", this.onKey); this.el.remove(); }
+  dispose(): void { this.off(); this.profil?.dispose(); this.blase.el.remove(); this.hinten.dispose(); window.removeEventListener("keydown", this.onKey); this.el.remove(); }
 }

@@ -53,7 +53,8 @@ import { ENDLOS, artName, bossArtId, freiAffengeld, freispielModus, partieModus,
 import { stufeInRunde } from "@sim/bosse";
 import { partieKarte } from "@sim/rueckwaerts";
 import { applyFontScale, profile, settings, store } from "../store/app";
-import { deleteSave, readSave, writeSave, type SaveFile } from "../store/saves";
+import { deleteSave, readSave, standBilanz, writeSave, type SaveFile } from "../store/saves";
+import { affenBilanz, type AffenBilanz } from "@sim/stats";
 import type { MatchSummary } from "../store/profile";
 import type { MatchReport } from "@sim/report";
 import type { Settings } from "../store/settings";
@@ -187,10 +188,8 @@ export class GameSession implements SceneState {
   private abilKey = "";
   /** Fähigkeiten (Turmart), die gerade abklingen. */
   private readonly abilWartet = new Set<string>();
-  /** Startbananen aus dem Tagesgeschenk in dieser Partie. */
-  private startBonus = 0;
-  private bonusVerbucht = false;
-  private rundeLief = false;
+  /** Leistung je Affe, die schon in der Gesamtstatistik steht (freies Spiel, wiederholte Runde). */
+  private affenVorher?: AffenBilanz;
   private abilGroups: AbilGruppe[] = [];
   private kerneSeen = 0;
   /** In dieser Runde schon angesagte Kartenereignisse (Typ + Zustand). */
@@ -384,20 +383,18 @@ export class GameSession implements SceneState {
     };
     // Autospeichern (16.2): Der Worker meldet nach jeder Änderung in der Bauphase und beim Rundenstart einen Stand.
     // Koop hat kein Speichern, nur Wiederverbinden (16.2).
-    this.startBonus = co || opts.tutorial || opts.save || this.mode.keineHilfen || this.mode.sandkasten ? 0 : profile.startBananen;
     if (!co && !opts.tutorial) this.link.onSave = (st) => {
       if (this.ended || this.disposed) return;
-      writeSave(store, st, this.playTime, new Date(), this.bezahlt, this.frei ? { dauer: this.vorher, huellen: this.schichtenVorher } : undefined, st.round <= this.bezahlt + 1 ? this.vorab : 0);
-      // Mit dem ersten Spielstand gehören die Startbananen zu dieser Partie
-      if (this.startBonus && !this.bonusVerbucht) { this.bonusVerbucht = true; profile.aendereStartBananen(-this.startBonus); }
+      writeSave(store, st, this.playTime, new Date(), this.bezahlt, this.frei ? { dauer: this.vorher, huellen: this.schichtenVorher, affen: this.affenVorher } : undefined, st.round <= this.bezahlt + 1 ? this.vorab : 0);
     };
     this.playTime = opts.save?.dauer ?? 0;
     this.vorher = opts.save?.gezaehlt?.dauer ?? this.playTime;
     this.schichtenVorher = this.frei ? opts.save?.gezaehlt?.huellen ?? opts.save?.state.stats.huellen ?? 0 : 0;
     this.zaeheVorher = this.frei ? opts.save?.state.stats.zaehe ?? 0 : 0;
     this.bezahlt = opts.save?.bezahlt ?? 0;
+    this.affenVorher = opts.save && (this.frei || this.bezahlt) ? opts.save.gezaehlt?.affen ?? standBilanz(opts.save.state) : undefined;
     this.vorab = opts.save?.vorab ?? 0;
-    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, artId: this.mode.art, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5", ...(hilfen ? { wissen: profile.aktivesWissen, kraefte: profile.value.kraefte } : {}) }], ...(hilfen ? { vorrat: profile.value.kraefte } : {}), debug: !!opts.debug, tutorial: !!opts.tutorial, startBonus: this.startBonus }, opts.save?.state ?? null);
+    if (!co) this.link.start({ mapId: opts.mapId, modeId: opts.modeId, artId: this.mode.art, runSeed: opts.save?.state.opts.runSeed ?? opts.seed, players: [{ id: ME, name: opts.playerName, farbe: "#19D3C5", ...(hilfen ? { wissen: profile.aktivesWissen, kraefte: profile.value.kraefte } : {}) }], ...(hilfen ? { vorrat: profile.value.kraefte } : {}), debug: !!opts.debug, tutorial: !!opts.tutorial }, opts.save?.state ?? null);
     else this.setupCoop(co.client);
     this.applySettings(settings.value);
     this.unsubSettings = settings.subscribe((st) => this.applySettings(st));
@@ -406,7 +403,6 @@ export class GameSession implements SceneState {
     if (!co && !opts.tutorial && !sp.vorlaufZuruecksetzen && sp.vorlauf > 1) { this.link.setSpeed(sp.vorlauf); this.speed = sp.vorlauf; }
     this.layout();
     this.hud.jumpKerne(opts.save?.state.players[0]?.kerne ?? this.startGeld);
-    if (this.startBonus) this.ov.toast(fill(TP.startBananen, { n: fmtInt(this.startGeld - startBananen(this.mode)) }), 4000, { icon: "banane" });
     if (opts.save?.state.neueKarte) this.ov.toast(fill(TP.karteNeu, { n: fmtInt(opts.save.state.erstattet ?? 0) }), 8000, { icon: "banane" });
     else if (opts.save?.state.erstattet) this.ov.toast(fill(TP.tuermeNeu, { n: fmtInt(opts.save.state.erstattet) }), 7000, { icon: "banane" });
     this.raf = requestAnimationFrame(this.loop);
@@ -490,7 +486,7 @@ export class GameSession implements SceneState {
   }
 
   get kerne(): number { return this.snap?.hud.players.find((p) => p.id === this.me)?.kerne ?? this.startGeld; }
-  private get startGeld(): number { return this.mode.sandkasten ? ENDLOS : startBananen(this.mode, this.opts.coop?.info.players.length ?? 1, this.startBonus); }
+  private get startGeld(): number { return this.mode.sandkasten ? ENDLOS : startBananen(this.mode, this.opts.coop?.info.players.length ?? 1); }
 
   private onEvent(ev: GameEvent, old: Map<number, TowerView>, now: number): void {
     const R = this.renderer, fx = R.fx;
@@ -772,7 +768,6 @@ export class GameSession implements SceneState {
         break;
       }
       case "roundStart": {
-        this.rundeLief = true;
         this.announced.clear();
         const pv = this.snap?.hud.preview;
         const neu = pv?.luftschiff && neuInRunde(this.c, this.mode, ev.round).includes(pv.luftschiff) ? pv.luftschiff : "", name = (id: string) => this.c.units.get(id)?.name ?? id;
@@ -2093,7 +2088,7 @@ export class GameSession implements SceneState {
     const leave = tut ? TEXTS.tutorial.pauseVerlassen
       : this.snap?.hud.phase === "kampf"
         ? "Die laufende Runde wird zurückgesetzt. Beim Fortsetzen beginnt sie von vorn, mit deinem Stand vom Rundenstart."
-        : "Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.";
+        : "Dein Spielstand ist gespeichert. Unter „Spielen“ trägt diese Karte ein Zeichen, dort geht es weiter.";
     // Tutorial: kein Spielstand, also auch keiner zum Löschen; „Neu starten“ beginnt das Tutorial von vorn (main.ts)
     const restart = tut ? TEXTS.tutorial.pauseNeustart : "Die Partie beginnt von vorn. Der Spielstand dieser Karte wird überschrieben.";
     const quit = tut ? TEXTS.tutorial.pauseAufgeben : "Die Partie endet sofort, zählt als verloren und der Spielstand wird gelöscht.";
@@ -2107,8 +2102,6 @@ export class GameSession implements SceneState {
         { art: "haus", wort: P.hauptseite, on: () => this.confirm("Zum Hauptmenü?", leave, "Zum Hauptmenü", "haus", () => this.exit("home")) },
         { art: "neustart", wort: P.neustart, on: () => this.confirm("Neu starten?", restart, "Ja, neu starten", "neustart", () => {
           if (!tut) deleteSave(store, this.opts.mapId, this.artId);
-          // Noch keine Runde gespielt: Die Startbananen gelten auch für den neuen Anlauf
-          if (this.bonusVerbucht && !this.rundeLief) profile.aendereStartBananen(this.startBonus);
           this.exit("restart");
         }) },
       ],
@@ -2217,6 +2210,8 @@ export class GameSession implements SceneState {
     // Wiederholte Runde: Was bis dahin geschah, steht schon in der Gesamtstatistik
     const alt = this.bezahlt ? this.opts.save?.state.stats : null;
     profile.see(this.seen);
+    const eigene = affenBilanz(rep.tuerme.filter((t) => t.placer === this.me), this.affenVorher);
+    const leistung = { gebaut: Object.fromEntries(Object.entries(eigene.gebaut).map(([id, n]) => [id, /^H/.test(id) ? Math.min(1, n) : n])), affen: eigene.werte };
     const summary: MatchSummary = {
       mapId: this.opts.mapId,
       modus: this.mode.id,
@@ -2228,7 +2223,7 @@ export class GameSession implements SceneState {
       erreicht: end === "sieg" ? rep.geschafft : rep.runde,
       dauer: this.playTime - (alt ? this.vorher : 0),
       huellen: rep.stats.huellen - (alt?.huellen ?? 0),
-      gebaut: Object.fromEntries(Object.entries(rep.stats.gebaut).map(([id, n]) => [id, n - (alt?.gebaut[id] ?? 0)])),
+      ...leistung,
       zaehe: (rep.stats.zaehe ?? 0) - (alt?.zaehe ?? 0),
       meiste: rep.stats.meiste,
       gebautGesamt: Object.values(rep.stats.gebaut).reduce((s, n) => s + n, 0),
@@ -2237,7 +2232,7 @@ export class GameSession implements SceneState {
       spieler: this.opts.coop ? Math.max(1, this.opts.coop.info.players.length) : 1,
     };
     const reward = this.frei
-      ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, art: summary.art, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, zaehe: (rep.stats.zaehe ?? 0) - this.zaeheVorher, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
+      ? profile.recordFreispiel({ mapId: summary.mapId, modus: summary.modus, art: summary.art, kartenSchwierigkeit: summary.kartenSchwierigkeit, spieler: summary.spieler, runden: Math.max(0, rep.geschafft - Math.max(this.mode.freiAb ?? 0, this.bezahlt)), erreicht: rep.runde, dauer: this.playTime - this.vorher, huellen: rep.stats.huellen - this.schichtenVorher, zaehe: (rep.stats.zaehe ?? 0) - this.zaeheVorher, ...leistung, affengeld: this.freiGeld, rekordNeu: this.rekordNeu })
       : profile.recordMatch(summary);
     reward.affengeld += this.extraGeld;
     if (this.letzter) this.letzter = { ...this.letzter, bezahlt: Math.max(this.bezahlt, rep.geschafft), vorab: this.vorab + (rep.stats.affengeld ?? 0) - (this.letzter.state.stats.affengeld ?? 0), ...(this.frei ? { gezaehlt: { dauer: this.letzter.dauer, huellen: this.letzter.state.stats.huellen } } : {}) };
@@ -2263,6 +2258,7 @@ export class GameSession implements SceneState {
     if (!this.finishing || this.frei) return;
     this.frei = true;
     this.vorher = this.playTime;
+    this.affenVorher = affenBilanz(rep.tuerme);
     this.schichtenVorher = rep.stats.huellen; this.zaeheVorher = rep.stats.zaehe ?? 0;
     this.bezahlt = this.vorab = this.extraGeld = 0;
     // Zuerst der Zustand, dann der Befehl: Der Worker speichert den neuen Stand sofort

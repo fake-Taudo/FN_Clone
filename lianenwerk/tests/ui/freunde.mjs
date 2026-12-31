@@ -37,7 +37,7 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
 
     // Zwei Freunde schicken ihre Anfrage über den Link
     const gaeste = await Promise.all([["Kiwi", "H02"], ["Papaya-Paul", "H03"]].map(async ([name, held]) => {
-      const g = await seite("gast-" + name, testprofil({ name, held, helden: [held] }), "desktop-1440");
+      const g = await seite("gast-" + name, testprofil({ name, held, helden: [held], stats: { partien: 1234, siege: 600 }, ...(name === "Kiwi" ? {} : { teilen: { an: false, werte: ["partien"] } }) }), "desktop-1440");
       await g.page.goto(`${base}?freund=${code}`, { waitUntil: "commit" });
       // Auch über einen Link läuft erst der Vorspann ganz durch
       const schritte = await g.page.waitForFunction(() => document.querySelector("#boot .vs-schritt")?.textContent.match(/Schritt (\d+) von \1 /)?.[0], null, { polling: 30, timeout: 20000 }).then((x) => x.jsonValue());
@@ -67,8 +67,14 @@ export async function freunde(browser, base, vp, log, pruefe, bild = async () =>
     await tippe(".sz-tab >> nth=0");
     ok(await bis(page, () => document.querySelector(".fr-status.raum") && document.querySelector(".fr-status.versteckt")), "„Wartet im Raum“ und „Nicht sichtbar“ kommen an");
     await page.waitForTimeout(300); await bild(page, "4-freunde"); await passt(page, "Freunde");
-    await tippe('[data-fokus^="info-"]'); await page.waitForSelector(".fr-karte"); await page.waitForTimeout(150); await bild(page, "5-info");
-    ok(/Kiwi/.test(await text(page, ".fr-infofenster .bl-text")) && /12/.test(await text(page, ".fr-karte dd")), "Info zeigt Name und Level"); await page.keyboard.press("Escape");
+    // Profil eines Freundes: Bild, Banner, Medaillen, Top-Affen und die angehakten Werte; ohne Freigabe nur das Nötigste
+    await tippe('[data-fokus^="info-"]'); await page.waitForSelector(".pr-freund"); await page.waitForTimeout(350); await bild(page, "5-profil");
+    const profilText = await text(page, ".pr-freund");
+    ok(/Kiwi/.test(profilText) && /1\.234/.test(profilText) && /Partien gespielt/.test(profilText) && (await page.locator(".pr-freund .pr-medaillen li").count()) > 0, "das Profil des Freundes zeigt Name, Medaillen und geteilte Werte");
+    ok(!/Partien verloren/.test(profilText), "nicht angehakte Werte bleiben privat");
+    await page.keyboard.press("Escape"); ok((await page.locator(".pr-freund").count()) === 0 && (await page.locator(".freunde-screen").count()) === 1, "Escape führt zurück zur Freundesliste");
+    await tippe('.fr-wen >> nth=1'); await page.waitForSelector(".pr-freund"); await page.waitForTimeout(250); await bild(page, "5b-privat");
+    ok(/Papaya-Paul/.test(await text(page, ".pr-freund")) && (await page.locator(".pr-freund.privat").count()) === 1 && (await page.locator(".pr-freund .pr-medaillen li").count()) === 0, "wer nicht teilt, zeigt nur Name, Level und Siege"); await page.keyboard.press("Escape");
 
     // Koop-Seite: Freund im Raum, Beitreten, wieder hinaus
     await tippe(".ecktaste.oben-links"); await page.waitForSelector(".coop-screen .fr-kurz"); await page.waitForTimeout(400); await bild(page, "6-koop"); await passt(page, "Koop-Seite");

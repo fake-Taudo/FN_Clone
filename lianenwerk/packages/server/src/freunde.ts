@@ -3,7 +3,7 @@
 import { cleanName } from "@sim/net/names";
 import {
   FREUNDE_MAX, OFFEN_MAX, ZU_MAX, codeZu, istFreundCode, istGeheim,
-  type Einladung, type FreundBild, type FreundKarte, type FreundOrt, type FreundStand,
+  type Einladung, type FreundBild, type FreundKarte, type FreundOrt, type FreundStand, sauberesProfil,
 } from "@sim/net/freunde";
 import type { FreundMsg, ServerMsg } from "@sim/net/protocol";
 import type { Conn } from "./room";
@@ -77,7 +77,7 @@ export class Freunde {
     if (vorher && vorher !== d) { this.weg(vorher, true); vorher.conn.close(4000, "Neues Fenster"); }
     const betroffen = d.freunde ? this.umfeld(d) : new Set<Da>();
     this.vergessen(d);
-    d.karte = { name: cleanName(k?.name), ...spielerKarte(k) };
+    d.karte = { name: cleanName(k?.name), ...spielerKarte(k), ...sauberesProfil(k) };
     d.ort = s.ort === "spiel" || s.ort === "koop" ? s.ort : "menue";
     d.raum = typeof s.raum === "string" ? s.raum : null;
     d.sichtbar = s.sichtbar !== false;

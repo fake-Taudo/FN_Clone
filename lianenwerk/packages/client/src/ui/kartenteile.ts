@@ -2,6 +2,7 @@
 import { spielart, xpFaktor, type MedaillenStufe, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 import { Heim } from "../kunst/heim/szene";
+import { banknoten } from "../kunst/heim/knoepfe";
 import { affenKopf } from "../kunst/affen";
 import { MODUSBILD, STUFENBILD, TASTENBILD, affengeld, kalenderbild, kettenpfeil, medaillenbild, medaillenplatz, schlossbild, spielstandbild, type ModusBild } from "../kunst/modusbilder";
 import { bild, bildAdresse } from "../kunst/stil";
@@ -24,6 +25,8 @@ export const kette = (an: boolean): string => bildAdresse("kette:" + an, () => k
 export const geld = (viel: boolean): string => bildAdresse("affengeld:" + viel, () => affengeld(viel));
 /** Kontostand an Affengeld. */
 export const geldChip = (n: number, cls = ""): HTMLElement => h("span", { class: "geld-chip " + cls, attrs: { role: "img", "aria-label": fill(T.geldAria, { n: fmtInt(n) }) }, html: img(geld(false)) + `<b>${fmtInt(n)}</b>` });
+/** Holztafel mit Affengeld, oben rechts auf Homescreen und Belohnung. */
+export const geldTafel = (n: number): HTMLElement => h("div", { class: "mm-geld", attrs: { role: "img", "aria-label": fill(TEXTS.ui.hauptmenue.geld, { n: fmtInt(n) }) }, html: `<span class="hm-schein">${img(bildAdresse("heim:banknoten", banknoten))}</span><b>${fmtInt(n)}</b>` });
 export const stand = (): string => bildAdresse("spielstand", spielstandbild);
 export const platz = (): string => bildAdresse("medaillenplatz", medaillenplatz);
 

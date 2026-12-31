@@ -7,6 +7,7 @@ import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { punkteAusLevel } from "@sim/wissen";
 import { audio } from "../audio";
 import { bildAdresse } from "../kunst/stil";
+import { pokalbild } from "../kunst/belohnungsbilder";
 import { buchbild } from "../kunst/wissensbild";
 import { button, h } from "./dom";
 import { haptik } from "./haptik";
@@ -29,7 +30,10 @@ export const punktText = (n: number): string => n === 1 ? TEXTS.ui.wissen.levelP
 export const punktBild = (): string => bildAdresse("wissen:buch", buchbild);
 
 /** Kurze Meldung für einen neuen Erfolg (Endbildschirm, Truhe). */
-export const erfolgText = (e: { name: string; punkte: number }): string => fill(e.punkte === 1 ? TEXTS.ui.wissen.erfolgNeuEins : TEXTS.ui.wissen.erfolgNeu, { name: e.name, n: e.punkte });
+export const erfolgText = (e: { name: string; punkte: number; pokale: number }): string => { const W = TEXTS.ui.wissen; return fill(!e.punkte ? W.erfolgNeuPokale : e.punkte === 1 ? W.erfolgNeuEins : W.erfolgNeu, { name: e.name, n: e.punkte, p: e.pokale }); };
+/** Bild dazu: Buch, wenn es Wissenspunkte gibt, sonst der Pokal. */
+export const erfolgBild = (e: { punkte: number }): string => (e.punkte ? punktBild() : pokalBild());
+export const pokalBild = (): string => bildAdresse("pokal", pokalbild);
 
 /** Zufälliger Ranka-Spruch einer Gruppe. */
 export function spruch(group: SpruchKey): string {

@@ -12,6 +12,15 @@ let tag = "2026-12-25";
 const liste = (store = new Store(new MemoryKV())) => { const l = new FreundeListe(store, () => tag); l.anlegen(); return { l, store }; };
 
 describe("Freundesliste", () => {
+  it("merkt sich das Profil eines Freundes und vergisst es, sobald er nicht mehr teilt", () => {
+    const { l, store } = liste(), profil = { x: 5, f: 2, m: [["leicht", 1]] as [string, number][], h: [], t: [["T01", 3]] as [string, number][], w: [] };
+    l.hinzufuegen(code(1));
+    l.abgleich(bild({ neu: [{ code: code(1), karte: karte("Kiwi", { avatar: "A13", banner: "B05", profil }) }] }));
+    expect(new FreundeListe(store, () => tag).value.freunde[0]).toMatchObject({ avatar: "A13", banner: "B05", profil });
+    l.abgleich(bild({ freunde: [{ code: code(1), status: "menue", karte: karte("Kiwi") }] }));
+    const f = l.value.freunde[0];
+    expect([f.name, f.avatar, f.banner, f.profil]).toEqual(["Kiwi", undefined, undefined, undefined]);
+  });
   it("ohne geöffnete Freunde-Seite gibt es keinen Code, danach bleibt er gleich", () => {
     const store = new Store(new MemoryKV()), l = new FreundeListe(store);
     expect(l.code).toBe("");

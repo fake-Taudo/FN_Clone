@@ -24,7 +24,7 @@ export function testprofil(over = {}) {
     schemaVersion: 1, name: "Mango", level: 12, xp: 900, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
     hinweise: Object.keys(TEXTE.hinweise), neu: [], siegel: { M01: ["leicht", "mittel", "schwer"], M02: ["leicht", "mittel"], M03: ["leicht"] }, stats: {},
     werkbuch: { ballons: ["rot", "blau", "gruen", "gelb", "pink", "schwarz", "weiss", "lila", "zebra", "blei", "regenbogen"], luftschiffe: ["moab", "bfb"], bosse: ["bloonarius"] },
-    gesehen: { buch: 17, frei: [], neuigkeiten: TEXTE.ui.neuigkeiten.stand },
+    gesehen: { frei: [] },
     ...over,
   };
 }
@@ -59,12 +59,19 @@ export async function dbg(page, label, times = 1) {
   await page.evaluate(() => { if (!document.querySelector(".dbg-panel").hidden) document.querySelector(".dbg-toggle").click(); });
   await page.waitForTimeout(80);
 }
+/** Zum Spielstand zurück: Die Karte und die Spielart tragen ein Zeichen, das Fenster fragt „Fortsetzen?“. */
+export async function weiterspielen(page, v) {
+  await druck(page, v, ".mm-play"); await page.waitForSelector(".kk-stand"); await page.waitForTimeout(700);
+  await druck(page, v, ".kk:has(.kk-stand)"); await page.waitForSelector(".md-stufe .md-stand"); await page.waitForTimeout(400);
+  await druck(page, v, ".md-stufe:has(.md-stand)"); await page.waitForSelector(".mode-card .md-stand"); await page.waitForTimeout(500);
+  await druck(page, v, ".mode-card:has(.md-stand)"); await page.waitForSelector(".fenster .primary"); await page.waitForTimeout(250); await druck(page, v, ".fenster .primary");
+}
 export const ohneDebug = (page) => page.addStyleTag({ content: ".dbg{opacity:0!important;pointer-events:none!important}" });
 
 export async function schliesse(page) {
   for (let i = 0; i < 4; i++) {
     const da = await page.evaluate(() => {
-      const b = document.querySelector(".modal .card-btns button, .modal .m-los, .hint-card button, .neu-karte .m-los");
+      const b = document.querySelector(".modal .card-btns button, .modal .m-los, .hint-card button");
       if (!b || !b.offsetParent) return false;
       b.click(); return true;
     });

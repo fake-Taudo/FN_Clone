@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cellToClient, kerneRuhig as kerne, ROOT } from "../../tools/ui/lib.mjs";
-import { dbg, druck, kaufe, M01_SPOTS, neueSeite, partie, schliesse, setze, testprofil, waehle } from "./gemeinsam.mjs";
+import { dbg, druck, kaufe, M01_SPOTS, neueSeite, partie, schliesse, setze, testprofil, waehle, weiterspielen } from "./gemeinsam.mjs";
 
 const TON_AUS = { ton: { gesamt: 0, musik: 0, effekte: 0, oberflaeche: 0, hintergrundStumm: true } };
 const M01 = JSON.parse(readFileSync(join(ROOT, "data", "maps", "M01.json"), "utf8"));
@@ -121,7 +121,7 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   await druck(page, v, ".menue-btn"); await page.waitForSelector(".pause-card"); await warte(300);
   await fensterTaste("Hauptseite"); await fensterTaste("Zum Hauptmenü");
   await page.waitForSelector(".main-menu", { timeout: 8000 }); await warte(700);
-  await druck(page, v, ".mm-resume"); await page.waitForSelector(".rundenband", { timeout: 15000 }); await warte(1800); await schliesse(page);
+  await weiterspielen(page, v); await page.waitForSelector(".rundenband", { timeout: 15000 }); await warte(1800); await schliesse(page);
   ok((await runde()) === r0 && Math.abs((await kerne(page)) - geld) < 1, `Fortsetzen lädt den Stand (Runde ${r0}, ${geld} Bananen)`);
   await druck(page, v, ".menue-btn"); await page.waitForSelector(".pause-card"); await warte(300);
   await fensterTaste("Kartenwahl"); await fensterTaste("Zur Kartenwahl");

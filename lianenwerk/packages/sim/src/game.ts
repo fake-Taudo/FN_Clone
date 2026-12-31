@@ -253,8 +253,6 @@ export interface GameOptions {
   beute?: "verursacher" | "geteilt";
   /** Koop: Jeder baut nur in seinem Teil der Karte (Reihenfolge wie in `players`). */
   teilung?: Teilung;
-  /** Extra-Bananen zum Start (Tagesgeschenk, nur Solo). */
-  startBonus?: number;
   /** Solo aus einem Spielstand: heutiger Vorrat an Kräften. */
   vorrat?: Record<string, number>;
   /** Entwicklermenü erlauben (nur Solo mit ?debug=1). */
@@ -372,7 +370,7 @@ export class Game {
       const stand = standFuer(p, hilfen), mehr = this.mode.keineHilfen ? 0 : Math.floor(stand.regel("startgeld") * Math.min(1, this.mode.extraFaktor ?? 1));
       return {
         ...p, towers: p.towers ? p.towers.slice() : undefined, wissen: stand.leer ? undefined : [...stand.ids], kraefte: hilfen && p.kraefte ? { ...p.kraefte } : undefined, stand,
-        kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length, o.startBonus ?? 0) + mehr, verdient: 0, ausgegeben: 0, aktiv: true,
+        kerne: sand ? ENDLOS : startBananen(this.mode, o.players.length) + mehr, verdient: 0, ausgegeben: 0, aktiv: true,
       };
     });
     this.schild = this.schildMax = sand ? 0 : Math.max(0, ...this.players.map((p) => p.stand.regel("schild")));

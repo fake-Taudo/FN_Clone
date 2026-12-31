@@ -26,7 +26,7 @@ describe("Wissenspunkte", () => {
   });
 
   it("alte Profile: Meisterstufen werden Level über 50, die Punkte gibt es rückwirkend", () => {
-    expect(PROFILE_VERSION).toBe(4);
+    expect(PROFILE_VERSION).toBe(5);
     expect(umzug({ schemaVersion: 3, name: "Alt", level: 41, xp: 5, meister: 0 })).toMatchObject({ level: 41, xp: 5, meister: 0 });
     const m = umzug({ schemaVersion: 3, name: "Alt", level: 50, xp: 5, meister: 7 });
     expect(m).toMatchObject({ level: 57, xp: 5, meister: 0 });
@@ -77,8 +77,16 @@ describe("Wissenspunkte", () => {
 });
 
 describe("Erfolge", () => {
-  it("Schimpansen, zwei Affen, ein Affe, Blitzsieg und Truhen zählen", () => {
+  // „Erster Sieg“ ist hier schon da, damit nur die geprüften Erfolge dazukommen
+  const schon = { erfolge: ["sieg1"] };
+  it("der erste Sieg bringt seinen Erfolg genau einmal und Pokale, aber keinen Wissenspunkt", () => {
     const p = laden();
+    expect(p.recordMatch(sieg("M01", "leicht")).erfolge?.map((e) => [e.id, e.punkte, e.pokale])).toEqual([["sieg1", 0, 10]]);
+    expect(p.recordMatch(sieg("M02", "leicht")).erfolge).toBeUndefined();
+    expect([p.pokaleGesamt, p.punkteGesamt]).toEqual([10, 0]);
+  });
+  it("Schimpansen, zwei Affen, ein Affe, Blitzsieg und Truhen zählen", () => {
+    const p = laden(schon);
     expect(p.recordMatch(sieg("M01", "schimpansen", { gebautGesamt: 3 })).erfolge?.map((e) => e.id)).toEqual(["meister1"]);
     expect(p.recordMatch(sieg("M01", "schimpansen", { gebautGesamt: 2 })).erfolge?.map((e) => e.id)).toEqual(["zwei"]);
     expect(p.recordMatch(sieg("M02", "schwer", { meiste: 2 })).erfolge).toBeUndefined();
@@ -89,7 +97,7 @@ describe("Erfolge", () => {
     expect(p.punkteGesamt).toBe(WISSEN.erfolge.filter((e) => ["meister1", "zwei", "einer", "blitz"].includes(e.id)).reduce((n, e) => n + e.punkte, 0));
   });
   it("zählt zähe Ballons und verschenkte Bananen über Partien hinweg", () => {
-    const p = laden({ zaehler: { zaehe: 4_999_000, verschenkt: 999_000 } });
+    const p = laden({ ...schon, zaehler: { zaehe: 4_999_000, verschenkt: 999_000 } });
     expect(p.recordMatch(sieg("M01", "leicht", { zaehe: 500, gesendet: 500, spieler: 2 })).erfolge).toBeUndefined();
     expect(p.recordMatch(sieg("M01", "leicht", { zaehe: 500, gesendet: 500, spieler: 2 })).erfolge?.map((e) => e.id).sort()).toEqual(["geber", "sapper"]);
   });

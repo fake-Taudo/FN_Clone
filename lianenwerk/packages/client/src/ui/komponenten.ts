@@ -29,6 +29,11 @@ export function levelStern(level: number, cls = ""): HTMLElement {
   return h("span", { class: "stern " + cls, attrs: { role: "img", "aria-label": `Level ${level}` } }, h("img", { attrs: { src: bildAdresse("stern", stern), alt: "", draggable: "false" } }), h("b", { text: String(level) }));
 }
 
+/** Level-Anzeige: Stern vor einer Holzleiste mit blauem XP-Balken, darunter der Name. */
+export function levelLeiste(level: number, k: number, text: string, name = "", gold = false): HTMLElement {
+  return h("span", { class: "level-leiste" + (gold ? " gold" : "") }, levelStern(level), h("span", { class: "ll-holz" }, h("span", { class: "ll-innen" }, h("i", { style: { transform: `scaleX(${Math.max(0, Math.min(1, k))})` } }), h("b", { text }))), name ? h("b", { class: "ll-name", text: name }) : null);
+}
+
 export type MedailleArt = "bronze" | "silber" | "gold" | "leer";
 const MED: Record<MedailleArt, [string, string]> = { bronze: ["#D98A4E", "#F2B98A"], silber: ["#B9C3CF", "#E9EFF5"], gold: ["#FFB800", "#FFE28A"], leer: ["#5C7FB4", "#7C9CCB"] };
 

@@ -6,6 +6,7 @@ import { buildContent, type Content } from "../../packages/sim/src/content";
 import type { SpielartDef } from "../../packages/sim/src/spielarten";
 import type { WissenAktion, WissenErfolg, WissenZweig } from "../../packages/sim/src/wissen";
 import type { KraftDef } from "../../packages/sim/src/kraefte";
+import type { BildDef, PostDef } from "../../packages/sim/src/belohnungen";
 import type { BalanceFile, BananenFile, EnemiesFile, HeroesFile, MapDef, ModesFile, ProgressionFile, TowersFile } from "../../packages/sim/src/types";
 
 export const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data");
@@ -42,6 +43,8 @@ export interface RawData {
   wissen: { erfolge: WissenErfolg[]; aktionen: WissenAktion[]; zweige: WissenZweig[] };
   /** Kräfte im Laden. */
   kraefte: { kraefte: KraftDef[] };
+  /** Truhe, Post, Bilder und Banner. */
+  belohnungen: { kraefte: string[]; post: PostDef[]; avatare: BildDef[]; banner: BildDef[] };
   maps: MapDef[];
 }
 
@@ -62,6 +65,7 @@ export function readAll(): RawData {
     music: readJson("music.json"),
     wissen: readJson("wissen.json"),
     kraefte: readJson("kraefte.json"),
+    belohnungen: readJson("belohnungen.json"),
     maps: mapFiles().map((f) => readJson<MapDef>(join("maps", f))),
   };
 }

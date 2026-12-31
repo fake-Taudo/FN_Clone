@@ -1,177 +1,173 @@
-// Profil (11.5; Aufbau Teil 4, 7.10): Kopf mit Avatar, Level-Blüte und XP-Balken, nächste Freischaltung, Kennzahlen als große
-// Kacheln, Siegel als Raster aus Kartenbild und drei Medaillen, Stand des Affenwissens.
+// Profil: Kopf mit Bild, Banner und Level, Medaillen, Top-Helden und Top-Affen, dazu alle Werte nach Gruppen. „Spielerwerte“ zeigt alles und
+// setzt Haken, „Öffentliche Werte“ zeigt, was Freunde sehen. Rechts stehen einzelne Affen. Unten die gleiche Seite für Freunde (FreundProfil).
+import { TEILEN_MAX } from "@sim/belohnungen";
 import type { Content } from "@sim/content";
-import type { MapDef } from "@sim/types";
-import { masterTitle, nextUnlock, type Unlock } from "@sim/progression";
-import { ALLE_WISSEN } from "@sim/wissen";
-import { NAME_MAX, topOf } from "../store/profile";
-import { profile } from "../store/app";
-import { button, fmtInt, h } from "../ui/dom";
-import { icon } from "../ui/icons";
-import { balken, blattband, levelBluete, medaille } from "../ui/komponenten";
-import { mapPreview } from "../render/preview";
-import { SPIELARTEN, artName, spielart } from "@sim/spielarten";
-import { geldChip, medailleArt, platz } from "../ui/kartenteile";
-import { previewWidth } from "./mapSelect";
-import { towerIconUrl } from "../ui/sprites";
+import { zeigeFreundCode } from "@sim/net/freunde";
+import { masterTitle, xpForLevel, xpPerMaster } from "@sim/progression";
 import { TEXTS, fill } from "@sim/texts";
+import { hakenbild } from "../kunst/belohnungsbilder";
+import { avatar } from "../kunst/profilbilder";
+import { bildAdresse } from "../kunst/stil";
+import { stern } from "../kunst/teile";
+import { profile } from "../store/app";
+import type { Freund } from "../store/freunde";
+import { freunde } from "../store/freundeApp";
+import { NAME_MAX } from "../store/profile";
+import { GRUPPEN, geteilteWerte, medaillenListe, topListe, wertName, wertText, werte, type WertGruppe } from "../store/werte";
+import { Bildwaehler } from "../ui/bildwaehler";
+import { button, fmtInt, h } from "../ui/dom";
+import { freundTaste, statusZeile, tagWort, type FreundWege } from "../ui/freundTeile";
+import { icon } from "../ui/icons";
+import { DorfHinten, ecktaste, img, kopfBild, tastenbild } from "../ui/kartenteile";
+import { Blase, fenster } from "../ui/komponenten";
+import { profilKopf, profilMedaillen, profilSeite, profilTop, wertZeile } from "../ui/profilteile";
+import { towerIconUrl } from "../ui/sprites";
+import { schalter } from "./settingsView";
 
 const T = TEXTS.ui.profil;
 
-export function fmtDuration(sec: number): string {
-  const s = Math.max(0, Math.round(sec));
-  const hrs = Math.floor(s / 3600), min = Math.floor((s % 3600) / 60);
-  if (hrs > 0) return `${hrs} h ${min} min`;
-  if (min > 0) return `${min} min`;
-  return `${s} s`;
-}
-
-/** Text zu einer Freischaltung („Turm Wurzel-Orang-Utan“). */
-export const unlockLabel = (c: Content, u: Unlock): string => "Turm " + (c.tower.get(u.id)?.name || u.id);
-
-/** Medaillen, die es insgesamt gibt: je Karte und Spielart eine. */
-const MEDAILLEN = SPIELARTEN.filter((a) => a.medaille);
-
 export class ProfileScreen {
   readonly el: HTMLElement;
-  private body: HTMLElement;
-  private status: HTMLElement;
-  private editing = false;
+  private hinten: DorfHinten;
+  private karte = h("main", { class: "pr-karte" });
+  private rechts = h("aside", { class: "pr-rechts", attrs: { "aria-label": T.bestimmte } });
+  private meldung = h("p", { class: "sr-only", attrs: { role: "status" } });
+  private blase: Blase;
+  private waehler: Bildwaehler | null = null;
+  /** Alle Werte mit Haken statt nur der geteilten. */
+  private alle = false;
+  private gruppe: WertGruppe = "gesamt";
+  private offen = false;
+  private affe: string | null = null;
   private unsub: () => void;
-  private disposed = false;
-  private lauf = 0;
   private onKey = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (e.key !== "Escape" || e.defaultPrevented || this.el.querySelector(".modal, .bw-seite")) return;
     e.preventDefault();
-    if (this.editing) { this.editing = false; this.render(); return; }
-    this.back();
+    if (this.offen) { this.offen = false; this.zeichne(); this.fokus("gruppe"); return; }
+    this.zurueck();
   };
 
-  constructor(parent: HTMLElement, private c: Content, private back: () => void) {
-    this.body = h("div", { class: "pf-body" });
-    this.status = h("p", { class: "pf-status", attrs: { role: "status" } });
-    this.el = h("div", { class: "screen pf-screen" },
-      h("div", { class: "card mit-band pf-card pop", attrs: { role: "region", "aria-label": T.titel } },
-        blattband(T.titel), button("round-btn mode-back pf-zurueck", icon("zurueck"), () => this.back(), "Zurück zum Hauptmenü"),
-        this.body, this.status,
-      ),
-    );
+  constructor(parent: HTMLElement, private c: Content, private zurueck: () => void) {
+    this.el = profilSeite("", T.titel);
+    this.hinten = new DorfHinten(this.el);
+    this.blase = new Blase("fr-blase", this.el);
+    this.el.append(this.hinten.el, h("h1", { class: "sr-only", text: T.titel }), ecktaste("zurueck", "oben-links", zurueck, T.zurueck), h("div", { class: "pr-seite" }, this.karte, this.rechts), this.meldung);
     parent.append(this.el);
-    this.unsub = profile.subscribe(() => this.render());
-    this.render();
     window.addEventListener("keydown", this.onKey);
-    setTimeout(() => (this.el.querySelector(".mode-back") as HTMLElement | null)?.focus({ preventScroll: true }), 0);
+    // Tippen neben die offene Gruppenwahl schließt sie
+    this.el.addEventListener("click", (e) => { if (this.offen && !(e.target as HTMLElement).closest(".pr-wahl")) { this.offen = false; this.zeichne(); } });
+    this.unsub = profile.subscribe(() => this.zeichne());
+    this.zeichne();
+    setTimeout(() => this.el.querySelector<HTMLElement>(".ecktaste")?.focus({ preventScroll: true }), 0);
   }
 
-  private render(): void {
-    const p = profile.value, pr = profile.pr, xp = profile.xpStand, b = this.body;
-    const alt = b.scrollTop;
-    b.innerHTML = "";
-    if (profile.hinweis) b.append(h("p", { class: "pf-warn", html: icon("info") }, h("span", { text: profile.hinweis })));
+  private fokus(k: string): void { this.el.querySelector<HTMLElement>(`[data-fokus="${k}"]`)?.focus({ preventScroll: true }); }
 
-    // Kopf: Avatar (antippen: Name ändern), Level-Blüte, XP
-    const titel = masterTitle(pr, p.meister);
-    const top = topOf(p.stats.turmNutzung);
-    const bild = h("img", { attrs: { src: towerIconUrl(this.c.tower.get(top || "T01")!), alt: "", draggable: "false" } });
-    const aendern = () => { this.editing = true; this.render(); };
-    const avatar = profile.readonly ? h("span", { class: "pf-avatar" }, bild) : button("pf-avatar", "", aendern, T.nameAendern);
-    if (!profile.readonly) avatar.append(bild, h("span", { class: "pf-stift", html: icon("stift") }));
-    const ziel = xp.meister ? T.bisMeister : fill(T.bisLevel, { n: p.level + 1 });
-    const text = fill(T.xpText, { xp: fmtInt(xp.xp), ziel: fmtInt(xp.ziel), rest: fmtInt(xp.ziel - xp.xp), was: ziel });
-    const bar = balken(xp.k, "", "pf-balken" + (xp.meister ? " gold" : ""));
-    bar.setAttribute("aria-label", text);
-    b.append(h("section", { class: "pf-top" }, avatar, levelBluete(p.level, "pf-bluete"),
-      h("div", { class: "pf-id" }, this.editing ? this.nameEditor(p.name) : h("h3", { text: p.name }),
-        titel ? h("p", { class: "pf-title", text: fill(T.meister, { n: p.meister, titel }) }) : null,
-        bar, h("p", { class: "pf-xp", text }), geldChip(p.affengeld, "pf-geld"))));
-
-    // Nächste Freischaltung
-    const nx = nextUnlock(profile.table, p.level);
-    if (nx) {
-      const alle = profile.table.filter((u) => u.level === nx.level);
-      const pic = h("img", { attrs: { src: towerIconUrl(this.c.tower.get(nx.id)!), alt: "" } });
-      b.append(h("section", { class: "pf-next" }, pic, h("div", {}, h("small", { text: T.naechste }), h("p", {}, h("b", { text: fill(T.aufLevel, { n: nx.level }) + ": " }), alle.map((u) => unlockLabel(this.c, u)).join(", ")))));
-    } else b.append(h("section", { class: "pf-next" }, h("p", { text: T.alles })));
-
-    // Statistik
-    const st = p.stats, Z = T.zahlen;
-    const fav = topOf(st.kartenNutzung);
-    const cells: [string, string, string, string?][] = [
-      ["spielen", Z.partien, fmtInt(st.partien)],
-      ["pokal", Z.siege, fmtInt(st.siege)],
-      ["flagge", Z.niederlagen, fmtInt(st.niederlagen), st.aufgegeben ? fill(Z.aufgegeben, { n: fmtInt(st.aufgegeben) }) : ""],
-      ["platzer", TEXTS.begriffe.geplatzteSchichten, fmtInt(st.huellen)],
-      ["boss", Z.bosse, fmtInt(st.bosseBesiegt)],
-      ["runde", Z.runde, st.besteRunde ? fmtInt(st.besteRunde) : "–"],
-      ["uhr", Z.zeit, fmtDuration(st.spielzeit)],
-      ["zahnrad", Z.turm, top ? this.c.tower.get(top)?.name || top : Z.keinTurm],
-      ["karte", Z.karte, fav ? this.c.map.get(fav)?.name || fav : Z.keineKarte],
-      ["stern", Z.erstes, p.erstesSpiel ? new Date(p.erstesSpiel).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : Z.keinSpiel],
-    ];
-    b.append(h("h4", { class: "pf-kopf", text: T.statistik }));
-    b.append(h("div", { class: "pf-stats" }, ...cells.map(([ic, l, v, dazu]) => h("div", { class: "pf-stat" + (/^[\d.–]+$/.test(v) ? "" : " wort") }, h("span", { html: icon(ic) }), h("b", { text: v }), h("small", { text: l + (dazu ? ` (${dazu})` : "") })))));
-
-    // Medaillen: Kartenbild und je Schwierigkeit die Hauptmedaille mit der Zahl der gewonnenen Spielarten
-    const zaehle = (x: Record<string, string[]>) => Object.values(x).reduce((n, l) => n + l.length, 0), koop = zaehle(p.koopSiegel);
-    const warten: { m: MapDef; img: HTMLImageElement }[] = [];
-    b.append(h("h4", { class: "pf-kopf", html: icon("siegel") }, h("span", { text: fill(T.siegel, { n: zaehle(p.siegel), max: this.c.maps.length * MEDAILLEN.length }) })));
-    b.append(h("div", { class: "pf-seals" }, ...this.c.maps.map((m) => {
-      const offen = profile.karteOffen(m.id), won = p.siegel[m.id] || [];
-      const label = `${m.name}: ${offen ? (won.length ? "gewonnen: " + won.map((id) => artName(this.c, spielart(id)!.stufe, id)).join(", ") : "noch kein Sieg") : T.karteZu}`;
-      const img = h("img", { attrs: { alt: "", width: "160", height: "90", decoding: "async" } });
-      warten.push({ m, img });
-      return h("div", { class: "pf-seal" + (offen ? "" : " locked"), attrs: { role: "img", "aria-label": label }, title: label, style: { "--mc": m.palette.boden } as Record<string, string> },
-        h("span", { class: "pf-seal-bild" }, img, offen ? null : h("span", { class: "pf-seal-lock", html: icon("schloss") })),
-        h("span", { class: "pf-seal-map", text: m.name }),
-        h("span", { class: "pf-med", attrs: { "aria-hidden": "true" } }, ...this.c.modes.map((x) => {
-          const alle = MEDAILLEN.filter((a) => a.stufe === x.id), n = alle.filter((a) => won.includes(a.id)).length;
-          return h("span", { class: "pf-orden" }, h("img", { attrs: { src: won.includes(x.id) ? medailleArt(x.id) : platz(), alt: "" } }), h("small", { text: `${n}/${alle.length}` }));
-        })));
-    })));
-    if (koop) b.append(h("p", { class: "pf-koop", text: fill(T.koopSiegel, { n: koop }) }));
-
-    // Affenwissen
-    b.append(h("p", { class: "pf-book", html: icon("buch") + `<span>${fill(T.wissen, { n: p.wissen.frei.length, max: ALLE_WISSEN.length })}</span>` }));
-    b.scrollTop = alt;
-    this.bilder(warten);
+  private zeichne(): void {
+    const p = profile.value, xp = profile.xpStand, titel = masterTitle(profile.pr, p.meister), frei = !profile.readonly;
+    const fokus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-fokus]")?.dataset.fokus, rollen = [".pr-karte", ".pr-medaillen .pr-feld", ".pr-werte .pr-feld", ".pr-affen"], hoehe = rollen.map((s) => this.el.querySelector(s)?.scrollTop ?? 0), seitlich = this.el.querySelector(".pr-affen")?.scrollLeft ?? 0;
+    const wechsel = button("pr-taste", `<b>${this.alle ? T.oeffentlich : T.spielerwerte}</b>`, () => { this.alle = !this.alle; this.affe = null; this.offen = false; this.zeichne(); });
+    wechsel.dataset.fokus = "wechsel";
+    const rad = this.alle && frei ? button("pr-taste rund", tastenbild("zahnrad"), () => this.teilen(), T.einstellungen) : null;
+    if (rad) rad.dataset.fokus = "rad";
+    this.karte.replaceChildren(
+      profilKopf({ name: p.name, bild: avatar(p.bild), banner: p.banner, level: p.level, xp: xp.xp, ziel: xp.ziel, meister: xp.meister, titel: titel ? fill(T.meister, { n: p.meister, titel }) : "", freunde: freunde.liste.value.freunde.length }, [wechsel, rad],
+        frei ? { bild: () => this.waehle("avatare"), banner: () => this.waehle("banner"), name: () => this.name() } : undefined),
+      ...(profile.hinweis ? [h("p", { class: "pr-warn", html: icon("info") }, h("span", { text: profile.hinweis }))] : []),
+      profilMedaillen(medaillenListe(p)), profilTop(this.c, topListe(p, true), topListe(p, false)), this.werteBlock());
+    this.zeichneAffen();
+    // Die Gruppenwahl klappt nach unten auf und bleibt innerhalb der Karte
+    const liste = this.el.querySelector<HTMLElement>(".pr-liste");
+    if (liste) liste.style.maxHeight = Math.max(150, this.karte.getBoundingClientRect().bottom - liste.getBoundingClientRect().top - 4) + "px";
+    rollen.forEach((s, i) => { const x = this.el.querySelector(s); if (x) x.scrollTop = hoehe[i]; });
+    const a = this.el.querySelector(".pr-affen"); if (a) a.scrollLeft = seitlich;
+    if (fokus && !this.el.querySelector(".modal, .bw-seite")) this.fokus(fokus);
   }
 
-  /** Kartenbilder nacheinander, damit das Profil sofort bedienbar ist. */
-  private bilder(warten: { m: MapDef; img: HTMLImageElement }[]): void {
-    const nr = ++this.lauf, w = previewWidth();
-    const next = () => {
-      const x = warten.shift();
-      if (!x || this.disposed || nr !== this.lauf) return;
-      x.img.src = mapPreview(x.m, w);
-      x.img.classList.add("ready");
-      setTimeout(next, 0);
+  private werteBlock(): HTMLElement {
+    if (this.affe) return this.affenBlock(this.affe);
+    if (!this.alle) {
+      const l = geteilteWerte(profile);
+      return h("section", { class: "pr-block pr-werte" }, h("h2", { text: T.gruppe.gesamt }), h("div", { class: "pr-feld", attrs: { "data-scroll": "" } }, l.length ? h("ul", {}, ...l.map(([id, n]) => wertZeile(wertName(id), wertText(id, n)))) : h("p", { text: T.keineWerte })));
+    }
+    const t = profile.value.teilen, kopf = button("pr-gruppe", `<b>${T.gruppe[this.gruppe]}</b><i></i>`, () => { this.offen = !this.offen; this.zeichne(); }, `${T.gruppeWahl}: ${T.gruppe[this.gruppe]}`);
+    kopf.setAttribute("aria-expanded", String(this.offen)); kopf.dataset.fokus = "gruppe";
+    const wahl = h("div", { class: "pr-wahl" + (this.offen ? " offen" : "") }, kopf, this.offen ? h("div", { class: "pr-liste", attrs: { "data-scroll": "" } }, ...GRUPPEN.map((g) => {
+      const b = button(g === this.gruppe ? "an" : "", `<b>${T.gruppe[g]}</b>`, () => { this.gruppe = g; this.offen = false; this.zeichne(); this.el.querySelector(".pr-werte .pr-feld")!.scrollTop = 0; this.fokus("gruppe"); });
+      b.setAttribute("aria-pressed", String(g === this.gruppe));
+      return b;
+    })) : null);
+    return h("section", { class: "pr-block pr-werte wahl" }, h("div", { class: "pr-werte-kopf" }, wahl, h("span", { class: "pr-zahl" + (t.an ? "" : " aus"), text: t.an ? fill(T.teilen, { n: geteilteWerte(profile).length, max: TEILEN_MAX }) : T.teilenAus })),
+      h("div", { class: "pr-feld", attrs: { "data-scroll": "" } }, h("ul", {}, ...werte(profile, this.c, this.gruppe).map((w) => {
+        if (w.n === undefined || profile.readonly) return wertZeile(T.werte[w.id], w.text ?? wertText(w.id, w.n!));
+        const an = t.werte.includes(w.id), name = T.werte[w.id];
+        const b = button("pr-haken" + (an ? " an" : ""), an ? img(bildAdresse("haken", hakenbild)) : "", () => { if (!profile.teileWert(w.id)) this.voll(w.id); }, fill(T.teilenAria, { name }));
+        b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", String(an)); b.dataset.fokus = "haken-" + w.id;
+        return wertZeile(name, wertText(w.id, w.n), b);
+      }))));
+  }
+  private voll(id: string): void { const b = this.el.querySelector(`[data-fokus="haken-${id}"]`), text = fill(T.teilenVoll, { max: TEILEN_MAX }); if (b) this.blase.zeige(b.getBoundingClientRect(), "links", [h("p", { text })], 2600); this.meldung.textContent = text; }
+
+  /** Werte eines einzelnen Affen oder Helden. */
+  private affenBlock(id: string): HTMLElement {
+    const p = profile.value, d = this.c.tower.get(id)!, [platzer, schaden, bananen] = p.stats.affen[id] ?? [0, 0, 0], held = id[0] === "H", stufen = p.turmStufen[id], A = T.affe;
+    return h("section", { class: "pr-block pr-werte" }, h("h2", { text: d.name }), h("div", { class: "pr-feld", attrs: { "data-scroll": "" } }, h("ul", {},
+      wertZeile(held ? A.dabei : A.gebaut, fmtInt(p.stats.turmNutzung[id] ?? 0)), wertZeile(A.platzer, fmtInt(platzer)), wertZeile(A.schaden, fmtInt(schaden)), ...(bananen ? [wertZeile(A.bananen, fmtInt(bananen))] : []),
+      ...(held ? [] : [wertZeile(A.xp, fmtInt(p.turmXp[id] ?? 0)), wertZeile(A.stufe, (stufen ?? [0, 0, 0]).join(" – "))]))));
+  }
+
+  private zeichneAffen(): void {
+    const nutzung = profile.value.stats.turmNutzung, da = [...this.c.helden, ...this.c.towers].filter((d) => nutzung[d.id]).sort((a, b) => nutzung[b.id] - nutzung[a.id]);
+    const eintrag = (id: string | null, bild: string, name: string): HTMLElement => {
+      const an = this.affe === id, b = button("pr-affe" + (an ? " an" : ""), `<i>${bild}</i><b>${name}</b>`, () => { this.affe = id; this.offen = false; this.zeichne(); if (matchMedia("(max-aspect-ratio: 1/1)").matches) this.el.querySelector(".pr-werte")?.scrollIntoView({ block: "nearest" }); }, name);
+      b.setAttribute("aria-pressed", String(an)); b.dataset.fokus = "affe-" + id;
+      return b;
     };
-    setTimeout(next, 60);
+    this.rechts.replaceChildren(h("h2", { class: "pr-band", text: T.bestimmte }), h("div", { class: "pr-affen", attrs: { "data-scroll": "" } }, eintrag(null, img(bildAdresse("stern", stern)), T.alleAffen), ...da.map((d) => eintrag(d.id, img(towerIconUrl(d)), d.name))));
   }
 
-  private nameEditor(current: string): HTMLElement {
-    const input = h("input", { class: "pf-input", attrs: { type: "text", maxlength: String(NAME_MAX), value: current, "aria-label": `Neuer Name, höchstens ${NAME_MAX} Zeichen`, autocomplete: "off", spellcheck: "false", enterkeyhint: "done" } });
-    const save = () => {
-      const n = profile.rename(input.value);
-      if (!n) { this.say(`Der Name darf nicht leer sein (höchstens ${NAME_MAX} Zeichen).`); input.focus(); return; }
-      this.editing = false;
-      this.render();
-      this.say(`Name geändert: ${n}`);
-    };
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); save(); } });
-    const form = h("div", { class: "pf-name pf-name-edit" }, input,
-      button("round-btn pf-ok", icon("haken"), save, "Namen speichern"),
-      button("round-btn pf-cancel", icon("schliessen"), () => { this.editing = false; this.render(); }, "Abbrechen"));
-    setTimeout(() => { input.focus(); input.select(); }, 0);
-    return form;
+  private waehle(tab: "avatare" | "banner"): void { this.waehler = new Bildwaehler(this.el, tab, () => { this.waehler = null; this.zeichne(); }); }
+
+  private teilen(): void {
+    const s = h("div", { class: "pr-schalter" }, h("span", { text: T.teilenSchalter }), schalter(profile.value.teilen.an, (an) => profile.schalteTeilen(an), T.teilenSchalter));
+    this.el.append(fenster({ titel: T.teilenTitel, inhalt: [T.teilenText, s], zu: () => this.fokus("rad"), tasten: [{ text: T.teilenGut, icon: "haken", art: "primary", on: () => this.fokus("rad") }] }).el);
   }
 
-  private say(t: string): void { this.status.textContent = t; }
-
-  dispose(): void {
-    this.disposed = true;
-    this.unsub();
-    window.removeEventListener("keydown", this.onKey);
-    this.el.remove();
+  private name(): void {
+    const max = { n: NAME_MAX }, input = h("input", { class: "pf-input", attrs: { type: "text", maxlength: String(NAME_MAX), value: profile.value.name, "aria-label": fill(T.nameFeld, max), autocomplete: "off", spellcheck: "false", enterkeyhint: "done" } });
+    const sag = h("p", { class: "fr-sag fehler", attrs: { role: "status", hidden: "" } }), zu = () => this.el.querySelector<HTMLElement>(".pr-namen")?.focus({ preventScroll: true });
+    const ok = button("big-btn primary", icon("haken") + `<span>${T.nameJa}</span>`, () => speichern());
+    const speichern = () => { const n = profile.rename(input.value); if (!n) { sag.hidden = false; sag.textContent = fill(T.nameLeer, max); input.focus(); return; } f.schliessen(); zu(); this.meldung.textContent = fill(T.nameNeu, { name: n }); };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); speichern(); } });
+    const f = fenster({ titel: T.nameTitel, cls: "pr-name-fenster", zu, inhalt: [input, sag, ok], tasten: [] });
+    this.el.append(f.el);
+    setTimeout(() => { input.focus(); input.select(); }, 30);
   }
+
+  dispose(): void { this.unsub(); this.waehler?.dispose(); this.blase.el.remove(); this.hinten.dispose(); window.removeEventListener("keydown", this.onKey); this.el.remove(); }
+}
+
+/** Profil eines Freundes: liegt über der Freunde-Seite und zeigt nur, was dessen Gerät geteilt hat (Stand vom letzten Treffen). */
+export class FreundProfil {
+  readonly el: HTMLElement;
+  private onKey = (e: KeyboardEvent) => { if (e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); this.schliesse(); };
+
+  constructor(parent: HTMLElement, c: Content, f: Freund, w: FreundWege, private zu: () => void) {
+    const p = f.profil, pr = profile.pr, meister = f.stufe >= pr.maxLevel, ziel = meister ? xpPerMaster(pr) : xpForLevel(pr, f.stufe), F = TEXTS.ui.freunde;
+    const zeile = (k: string, v: HTMLElement | string) => h("div", {}, h("dt", { text: k }), h("dd", {}, v));
+    const l: [string, string][] = p ? p.w.map(([id, n]): [string, string] => [wertName(id), wertText(id, n)]).filter(([k]) => k) : [];
+    if (!l.length) l.push([F.siege, fmtInt(f.siege)], [F.medaillen, fmtInt(f.medaillen)]);
+    this.el = profilSeite("pr-freund", fill(F.info, { name: f.name }));
+    this.el.append(ecktaste("zurueck", "oben-links", () => this.schliesse(), T.zurueck), h("div", { class: "pr-seite" },
+      h("main", { class: "pr-karte" }, profilKopf({ name: f.name, bild: f.avatar ? avatar(f.avatar) : kopfBild(f.bild), banner: f.banner ?? "B01", level: f.stufe, xp: p?.x, ziel, meister, freunde: p?.f }, [freundTaste(f, w)]),
+        ...(p ? [profilMedaillen(p.m), profilTop(c, p.h, p.t)] : []),
+        h("section", { class: "pr-block pr-werte" }, h("h2", { text: T.gruppe.gesamt }), h("div", { class: "pr-feld", attrs: { "data-scroll": "" } }, h("ul", {}, ...l.map(([k, v]) => wertZeile(k, v))), p ? null : h("p", { text: fill(T.privat, { name: f.name }) })))),
+      h("aside", { class: "pr-rechts" }, h("h2", { class: "pr-band", text: T.freund }), h("dl", { class: "pr-angaben" }, zeile(T.status, statusZeile(f)), zeile(T.held, c.helden.find((d) => d.id === f.bild)?.name ?? "–"), zeile(T.seit, tagWort(f.seit) || "–"), zeile(T.code, zeigeFreundCode(f.code))))));
+    if (!p) this.el.classList.add("privat");
+    window.addEventListener("keydown", this.onKey, true);
+    parent.append(this.el);
+    setTimeout(() => this.el.querySelector<HTMLElement>(".ecktaste")?.focus({ preventScroll: true }), 0);
+  }
+  schliesse(): void { this.dispose(); this.zu(); }
+  dispose(): void { window.removeEventListener("keydown", this.onKey, true); this.el.remove(); }
 }

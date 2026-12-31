@@ -58,7 +58,7 @@ describe("Pause", () => {
     const reihe = [...solo.matchAll(/wort: P\.(\w+)/g)].map((m) => m[1]);
     expect(reihe).toEqual(["karten", "aufgeben", "hauptseite", "neustart"]);
     expect(solo).toMatch(/P\.aufgeben, rot: true/);
-    expect(src).toContain("Dein Spielstand ist gespeichert. Im Hauptmenü kannst du ihn fortsetzen.");
+    expect(src).toContain("Dein Spielstand ist gespeichert. Unter „Spielen“ trägt diese Karte ein Zeichen, dort geht es weiter.");
     const fenster = lies("screens/pause.ts");
     for (const w of ["P.ziehen", "P.auto", "P.tipps", "P.zahlen", "ton.musik", "ton.oberflaeche", "ton.effekte", "music.jetzt"]) expect(fenster, w).toContain(w);
   });

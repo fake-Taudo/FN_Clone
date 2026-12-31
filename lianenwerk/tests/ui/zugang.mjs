@@ -46,7 +46,8 @@ async function rundgang(page, v, base, an) {
   await page.click(".mm-kraefte"); await page.waitForSelector(".kl-kachel"); await an("Kräfte-Laden"); await zurueck();
   await page.click(".mm-wissen"); await page.waitForSelector(".ws-podest"); await an("Affenwissen"); await page.click(".ws-podest >> nth=0"); await page.waitForSelector(".ws-knoten"); await an("Primärwissen");
   await page.click(".ws-knoten >> nth=0"); await page.waitForTimeout(80); await an("Primärwissen Tafel"); await zurueck(); await zurueck(); if (await page.locator(".wissen-screen").count()) await zurueck();
-  await page.click(".mm-profil"); await page.waitForSelector(".pf-screen"); await an("Profil"); await zurueck();
+  await page.click(".hm-bild"); await page.waitForSelector(".profil-screen"); await an("Profil"); await page.click(".pr-taste >> nth=0"); await page.waitForTimeout(80); await an("Öffentliche Werte"); await page.click(".pr-bild"); await page.waitForSelector(".bw-ding"); await an("Bilderauswahl"); await zurueck(); await zurueck();
+  await page.click(".hm-brief"); await page.waitForSelector(".po-zeile"); await an("Posteingang"); await zurueck(); await page.click(".mm-truhe", { force: true }); await page.waitForSelector(".tb-fenster"); await an("Tägliche Belohnung"); await zurueck();
   await page.click(".mm-coop"); await page.waitForSelector(".coop-screen"); await an("Koop-Einstieg"); await page.click(".kw-koop .ecktaste"); await page.waitForSelector(".freunde-screen"); await page.waitForTimeout(200); await an("Freunde"); await page.click(".fr-neu"); await page.waitForSelector(".co-fenster"); await an("Freund hinzufügen"); await zurueck(); await zurueck(); await page.waitForSelector(".coop-screen"); await zurueck();
   await page.click(".mm-play"); await page.waitForSelector(".map-select"); await an("Kartenwahl");
   await druck(page, v, ".ms-card >> nth=0"); await page.waitForSelector(".mode-screen"); await an("Schwierigkeit");
@@ -108,7 +109,7 @@ export async function tastatur(browser, base, log, pruefe) {
     }
     return { zahl: alle().length, fehlt: alle().filter((e, i) => !da.has(i)).map((e) => (e.getAttribute("aria-label") || e.textContent || e.className).trim().slice(0, 30)) };
   }, raum);
-  for (const [raum, oeffne] of [[".main-menu", null], [".settings-card", async () => page.locator('.main-menu button[aria-label^="Einstellungen"]').first().click()], [".map-select", async () => page.click(".mm-play")], [".wissen-screen", async () => page.click(".mm-wissen")], [".laden-screen", async () => page.click(".mm-kraefte")], [".coop-screen", async () => page.click(".mm-coop")], [".pf-screen", async () => page.click(".mm-profil")]]) {
+  for (const [raum, oeffne] of [[".main-menu", null], [".settings-card", async () => page.locator('.main-menu button[aria-label^="Einstellungen"]').first().click()], [".map-select", async () => page.click(".mm-play")], [".wissen-screen", async () => page.click(".mm-wissen")], [".laden-screen", async () => page.click(".mm-kraefte")], [".coop-screen", async () => page.click(".mm-coop")], [".profil-screen", async () => page.click(".hm-bild")], [".post-screen", async () => page.click(".hm-brief")]]) {
     if (oeffne) { await oeffne(); await page.waitForSelector(raum); await page.waitForTimeout(500); }
     const e = await erreichbar(raum);
     pruefe(e.fehlt.length === 0, `Pfeiltasten erreichen alle ${e.zahl} Tasten (${raum})` + (e.fehlt.length ? ` – fehlt: ${e.fehlt.slice(0, 6).join(", ")}` : ""));

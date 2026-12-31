@@ -2,7 +2,8 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { BEREIT_START, CODE_CHARS, OFFEN_KURZ, OFFEN_START, PROTOCOL_VERSION, type ServerMsg } from "@sim/net/protocol";
-import { codeZu, freundCode, istFreundCode, sha256, zeigeFreundCode, type FreundBild, type FreundStand } from "@sim/net/freunde";
+import { codeZu, freundCode, istFreundCode, sha256, zeigeFreundCode, type FreundBild, type FreundStand, type ProfilKarte } from "@sim/net/freunde";
+import { TEILEN_MAX } from "@sim/belohnungen";
 import { SCHNELL, SPIELARTEN, koopArt, partieModus, passtSchnell, spielart, tagRest, tagesId, tagesLohn, type SchnellWahl } from "@sim/spielarten";
 import { ALL_TOWERS, Bot, losMitAllen, testServer, until } from "./netbot";
 import { content, newGame } from "./helpers";
@@ -48,6 +49,25 @@ class Geraet {
 const warte = (ok: () => boolean) => until(ok, () => ts!.step());
 
 describe("Freunde auf dem Server", () => {
+  it("reicht Bild, Banner und Profil an Freunde weiter, aber nur geprüfte Werte; ohne Freigabe kommt nichts davon an", async () => {
+    await setup();
+    const a = await new Geraet(1, "Anna").da(), b = new Geraet(2, "Ben");
+    const profil: ProfilKarte = { x: 900, f: 1, m: [["leicht", 3], ["k-mittel", 1]], h: [["H02", 4]], t: [["T01", 9], ["T02", 5]], w: [["partien", 12], ["siege", 7]] };
+    a.sende({ freunde: [b.code], karte: { ...a.stand.karte, avatar: "A13", banner: "B05", profil } });
+    b.stand.freunde = [a.code];
+    await b.da();
+    await warte(() => !!b.bild!.freunde[0]?.karte?.profil);
+    expect(b.bild!.freunde[0].karte).toEqual({ ...a.stand.karte });
+    // Unsinn wird unterwegs aussortiert
+    a.sende({ karte: { ...a.stand.karte, avatar: "../x", profil: { ...profil, t: [["<b>", 1], ["T01", -4]], w: Array.from({ length: 30 }, (_, i) => ["wert" + i, i]) } } as never });
+    await warte(() => b.bild!.freunde[0].karte!.avatar === undefined);
+    expect([b.bild!.freunde[0].karte!.profil!.t, b.bild!.freunde[0].karte!.profil!.w.length]).toEqual([[["T01", 0]], TEILEN_MAX]);
+    // Schalter aus: nur noch die einfache Karte
+    a.sende({ karte: { name: "Anna", bild: "H02", stufe: 7, medaillen: 3, siege: 5 } });
+    await warte(() => !b.bild!.freunde[0].karte!.profil);
+    expect(b.bild!.freunde[0].karte).toEqual(a.stand.karte);
+  });
+
   it("Anfrage kommt an, wenn beide da sind; nach dem Annehmen sehen sich beide", async () => {
     await setup();
     const a = await new Geraet(1, "Anna").da(), b = new Geraet(2, "Ben");

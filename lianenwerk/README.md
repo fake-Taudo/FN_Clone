@@ -5,7 +5,7 @@
 - **Spielen:** https://lianenwerk.onrender.com/
 - **Fortschrittsseite:** https://lianenwerk.onrender.com/fortschritt/
 
-Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 12 Ballons und 5 Luftschiffe mit den Zusätzen Camo, Regrow und Fortified, 140 feste Runden (normal und alternativ), Affenwissen mit 145 Verbesserungen in sechs Zweigen, 13 kaufbare Kräfte, Boss-Kampf gegen 7 Bosse in fünf Stufen (normal und Elite), 20 Karten mit eigenen Regeln und eigener Musik, drei Schwierigkeiten (Leicht 40, Mittel 60, Schwer 80 Runden) mit zusammen 17 Spielarten, Medaillen und Affengeld, freies Spiel nach dem Sieg mit Rekord je Karte, Freunde ohne Konto (Code, Anfragen, Einladungen), Schnelles Spiel und täglich eine Koop-Tagesaufgabe, 50 Werkbank-Level mit Freischaltungen, Werkbuch, Tutorial mit Ranka.
+Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 12 Ballons und 5 Luftschiffe mit den Zusätzen Camo, Regrow und Fortified, 140 feste Runden (normal und alternativ), Affenwissen mit 145 Verbesserungen in sechs Zweigen, 13 kaufbare Kräfte, Boss-Kampf gegen 7 Bosse in fünf Stufen (normal und Elite), 20 Karten mit eigenen Regeln und eigener Musik, drei Schwierigkeiten (Leicht 40, Mittel 60, Schwer 80 Runden) mit zusammen 17 Spielarten, Medaillen und Affengeld, freies Spiel nach dem Sieg mit Rekord je Karte, Freunde ohne Konto (Code, Anfragen, Einladungen), Schnelles Spiel und täglich eine Koop-Tagesaufgabe, 170 Level mit Freischaltungen, tägliche Belohnung, Posteingang, 28 Erfolge mit Pokalen für Bilder und Banner, Profil (auch für Freunde), Tutorial mit Ranka.
 
 ## Steuerung
 

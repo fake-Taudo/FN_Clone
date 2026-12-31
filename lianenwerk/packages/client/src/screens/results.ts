@@ -16,11 +16,11 @@ import { geld, kalender, medailleSchwarz, medailleVon, quadrat } from "../ui/kar
 import { badge, balken, blattband, levelBluete, type BandFarbe } from "../ui/komponenten";
 import { bildAdresse } from "../kunst/stil";
 import { stern } from "../kunst/teile";
-import { LevelUpBuehne, erfolgText, konfetti, punktBild, punkteZwischen, spruch, unlockBild, unlockName } from "../ui/levelUp";
+import { LevelUpBuehne, erfolgText, konfetti, pokalBild, punktBild, punkteZwischen, spruch, unlockBild, unlockName } from "../ui/levelUp";
 import { rankaSvg } from "../ui/ranka";
 import { enemyIconUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
-import { fmtDuration, unlockLabel } from "./profileScreen";
+import { fmtDuration, unlockLabel } from "../ui/names";
 import { StatistikView, calm } from "./statistik";
 import { BaumScreen } from "./baum";
 
@@ -219,6 +219,8 @@ export class ResultsView {
     schale.append(ding("es-xp", bild(bildAdresse("stern", stern)), "+" + fmtInt(reward.xp.gesamt), T.xpWort));
     const punkte = punkteZwischen(stufen.vorher.level, stufen.nachher.level) + (reward.erfolge ?? []).reduce((n, e) => n + e.punkte, 0);
     if (punkte) schale.append(ding("es-wissen", bild(punktBild()), "+" + punkte, punkte === 1 ? TEXTS.ui.wissen.punktWort : TEXTS.ui.wissen.punkteWort, !!reward.erfolge));
+    const pokale = (reward.erfolge ?? []).reduce((n, e) => n + e.pokale, 0);
+    if (pokale) schale.append(ding("es-pokale", bild(pokalBild()), "+" + pokale, TEXTS.ui.wissen.pokaleWort, true));
     for (const u of neu) {
       const b = button("es-ding es-kachel", "", () => this.zeigeAffen(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
       b.append(h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("b", { text: unlockName(this.c, u) }), h("small", { text: T.neuerTurm }));

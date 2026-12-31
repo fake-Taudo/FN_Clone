@@ -101,7 +101,7 @@ export type Beute = "verursacher" | "geteilt";
 export interface RoomSettings { map: string; mode: string; beute: Beute; art?: string; teilung?: Teilung }
 
 /** Was die anderen in der Lobby von einem Spieler sehen. */
-export type SpielerKarte = Omit<FreundKarte, "name">;
+export type SpielerKarte = Omit<FreundKarte, "name" | "avatar" | "banner" | "profil">;
 
 export type PlayerStatus = "da" | "getrennt" | "weg";
 

@@ -45,7 +45,7 @@ async function eins(vp) {
   if (will("geschenk")) {
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(1100); await bild(page, vp, "truhe");
     await page.locator(".mm-truhe").click(); await page.waitForTimeout(600); await bild(page, vp, "geschenk-1");
-    await page.locator(".tg-karte .big-btn").click(); await page.waitForTimeout(500);
+    await page.locator(".tb-holen").click(); await page.waitForTimeout(700); await page.locator(".et-seite").click(); await page.waitForTimeout(300);
     for (let i = 0; i < 4 && await page.locator(".lu-buehne").count(); i++) { await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
     await page.waitForTimeout(500); await bild(page, vp, "geschenk-2");
     await partie(page, base, { frei: !opt.lernen }); await page.waitForTimeout(300); await bild(page, vp, "geschenk-3");

@@ -190,10 +190,7 @@ export function artName(c: Content, modeId: string, artId?: string | null): stri
 /** Darf dieser Turm in der Partie gebaut werden? Helden immer. */
 export const turmErlaubt = (m: ModeDef, t: TowerDef): boolean => !!t.held || ((!m.gruppen || m.gruppen.includes(t.kategorie)) && !m.gesperrt?.includes(t.id));
 
-/** Startbananen je Spieler (Luftablassen: im Koop geteilt). `bonus` = Tagesgeschenk. */
-export function startBananen(m: ModeDef, spieler = 1, bonus = 0): number {
-  const extra = m.keineHilfen ? 0 : Math.floor(Math.max(0, bonus) * Math.min(1, m.extraFaktor ?? 1));
-  return Math.floor(m.startKerne / (m.geteilt ? Math.max(1, spieler) : 1)) + extra;
-}
+/** Startbananen je Spieler (Luftablassen: im Koop geteilt). */
+export const startBananen = (m: ModeDef, spieler = 1): number => Math.floor(m.startKerne / (m.geteilt ? Math.max(1, spieler) : 1));
 /** Bananen und Leben im Sandkasten: so viele, dass sie nie ausgehen. */
 export const ENDLOS = 9_999_999;
