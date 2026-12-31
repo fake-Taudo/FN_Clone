@@ -492,3 +492,11 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Upgrade-Seite und Turm-Panel neu nach dem Video.
 - Werkbuch aus Hauptmenü, Kartenwahl und Pause entfernt.
 - Netzprotokoll 9.
+
+## Homescreen, Lade-Vorspann und Ritzel (wartet auf Freigabe)
+
+- 2026-12-30: Homescreen neu nach dem Bild des Auftraggebers: Dorf in 2,5D, das sich mit dem Finger schwenken lässt, neue Knöpfe links, rechts und unten.
+- Neu im Hauptmenü: Bosse, Laden, Erfolge, Freunde und Schnelles Spiel mit einem Tipp.
+- Lade-Vorspann mit Doppeldecker, zehn echten Ladeschritten, Ballons und Sturzflug; Antippen kürzt ihn ab.
+- Das goldene Ritzel dreht sich wie im Video.
+- 2026-12-31: Ruckler nach dem Erscheinen des Dorfs beseitigt, Hochformat und iPhone SE angepasst.

@@ -772,7 +772,7 @@ Außerdem:
 - **Vier Gruppen statt acht Kategorien:** Primär (blau), Militär (grün), Zauberer (lila), Unterstützung (orange), je sieben Türme. Sie gelten im Affenmenü, in der Bauleiste und im Werkbuch. Helden bleiben golden und stehen außerhalb der Gruppen. Das Feld `kategorie` ist reine Einordnung, die Simulation liest es nicht. Turmwerte sind unverändert.
 - **Affenmenü vor dem Upgrade-Baum:** Der Knopf „Affen“ öffnet die Gruppen, ein Tipp auf eine Karte den Baum. Zurück führt wieder in dieselbe Gruppe. Blättern geht mit Pfeilen, Wischen und Pfeiltasten. Gesperrte Affen zeigen Umriss, Schloss und Level; ein Tipp erklärt sie.
 - **Bauleiste:** Im Querformat stehen alle vier Gruppen nebeneinander, „Alle“ sitzt neben dem Namensschild. Auf dem Handy quer wird gewischt, dort schaut der vierte Knopf hervor.
-- **Ladebildschirm:** Schwarz, goldene Herzbaum-Münze, „Lädt…“. Beim Öffnen und vor jeder Karte gleich. Kartenname, Rankas Kartensatz, Balken und Tipps entfallen dort. Die Texte `rankaSatz` bleiben in den Kartendaten, werden aber zurzeit nirgends gezeigt. Beim Öffnen steht die Münze mindestens eine Sekunde, damit sie nicht nur aufblitzt.
+- **Ladebildschirm** (beim Öffnen seit 2026-12-30 durch den Vorspann ersetzt, siehe unten): Schwarz, goldene Herzbaum-Münze, „Lädt…“. Beim Öffnen und vor jeder Karte gleich. Kartenname, Rankas Kartensatz, Balken und Tipps entfallen dort. Die Texte `rankaSatz` bleiben in den Kartendaten, werden aber zurzeit nirgends gezeigt. Beim Öffnen steht die Münze mindestens eine Sekunde, damit sie nicht nur aufblitzt.
 - **Startbildschirm bei jedem Öffnen:** Laden, Startbild, Hauptmenü. Der Tipp auf START schaltet zugleich den Ton frei, den Browser erst nach einer Berührung erlauben.
 - **Alles eigene Zeichnungen.** Die Vorlagen gaben Aufbau und Stimmung vor, Figuren, Münze, Schrift und Luftschiff sind aus Lianenwerk.
 - **Balance-Messwerte bleiben gültig.** Die Prüfsummen von Turmkraft und Plantage lassen die Gruppe jetzt weg. Vor dem Umstellen geprüft: Mit der alten Kategorie ergibt sich genau die gespeicherte Summe, und 432 nachgemessene Ausbaustände aller 27 Kampftürme stimmen exakt überein.
@@ -994,3 +994,14 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Protokoll-Version 9,** weil Kräfte und Wissen über das Netz gehen. Im Koop gilt für jeden das eigene Wissen.
 - **Pfeiltasten** führen auf den neuen Seiten von Knopf zu Knopf; am Rand eines Zweigs geht es zum nächsten Zweig.
 - **Leistung** unverändert: im Vergleichslauf mit rund 500 Ballons auf dem gedrosselten iPad 18,8 ms je Bild, der vorige Stand brauchte 19,8 ms.
+
+## 2026-12-30 · Homescreen als 2,5D-Dorf, Lade-Vorspann, drehendes Ritzel
+
+- **Homescreen nach dem Bild des Auftraggebers:** Uhrenhaus, Windmühle, Brunnen, Truhe, Hütte mit zwei Affen, Bosse-Ecke, Strand und Meer. Alles eigene Zeichnungen im Stil des Spiels, die Figuren sind unsere.
+- **2,5D:** Rund 30 Ebenen mit eigener Tiefe. Die Kamera schwebt leicht und folgt Finger, Maus oder Neigung; vorn bewegt sich mehr als hinten, der Boden wird dabei geschert. Reines CSS statt 3D-Bibliothek: kleiner Download, scharfe Bilder, rund 130 MB Bildspeicher auf dem iPad. Bei „Bewegung reduzieren“ steht die Szene still.
+- **Knöpfe wie in der Vorlage, mit unseren Inhalten:** links Einstellungen, Spielhilfe, Laden, Profil; rechts Freunde, Tagesaufgabe, Erfolge, Schnelles Spiel; unten Affen, Helden, Bosse, Spielen, Zusammen, Kräfte, Wissen. „Laden“ bündelt nur, was es schon gibt (Geschenk, Kräfte, Helden, Affenwissen), es gibt nichts für echtes Geld.
+- **„Bosse“** führt über die Kartenwahl direkt zu den Boss-Kämpfen der Karte, „Zurück“ wieder zur Boss-Karte.
+- **Orte im Dorf** lassen sich antippen und führen zum passenden Bereich; jeder Weg geht auch über einen normalen Knopf. Hochkant liegt das Feuer unter der rechten Knopfreihe, dort ist nur „Bosse“ unten antippbar.
+- **Vorspann beim ersten Öffnen nach dem Video:** Doppeldecker, „Schritt n von 10 …“, Sturzflug durch die Ballons, Titel, START. Die zehn Schritte sind echte Arbeit (Bilder zeichnen), die sonst nach START ruckeln würde. Er dauert mindestens 3,4 Sekunden; Antippen oder Enter kürzt ab, bei „Bewegung reduzieren“ entfällt der Flug.
+- **Ritzel:** Nur der Ring dreht sich, ruckweise wie im Video, das Gesicht steht still. Es erscheint nach START (mindestens 1,5 Sekunden) und vor jeder Karte.
+- **Prüfungen:** Neue Reihe „Homescreen“ in check-ui (alle Wege, Fenster, Tiefe). Runde Bilder dürfen wie in der Vorlage über ihre Tippfläche stehen, die Szene ist breiter als das Fenster.

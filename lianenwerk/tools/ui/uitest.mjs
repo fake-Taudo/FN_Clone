@@ -473,13 +473,14 @@ async function touch(browser, base) {
     await se.waitForTimeout(800);
     await checkTargets(se, "Hauptmenü");
     await skipTutorial(se, true);
-    for (const [name, taste, sel] of [["Affenwissen", ".mm-wissen", ".ws-podest"], ["Kräfte", ".mm-kraefte", ".kl-kachel"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Info", ".mm-seite button:nth-child(2)", ".info-body"]]) {
+    for (const [name, taste, sel] of [["Affenwissen", ".mm-wissen", ".ws-podest"], ["Kräfte", ".mm-kraefte", ".kl-kachel"], ["Profil", ".mm-profil", ".pf-body"], ["Einstellungen", ".mm-seite button:nth-child(1)", ".settings-card"], ["Spielhilfe", ".mm-hilfe", ".hm-fenster"], ["Laden", ".mm-laden", ".hm-fenster"], ["Erfolge", ".mm-erfolge", ".ws-erfolge"]]) {
       await se.tap(taste);
       await se.waitForSelector(sel, { timeout: 6000 }).catch(() => undefined);
       await se.waitForTimeout(600);
       await checkTargets(se, name);
       await backToMenu(se);
     }
+    await se.tap(".mm-hilfe"); await se.tap(".hm-z-info"); await se.waitForSelector(".info-body"); await se.waitForTimeout(400); await checkTargets(se, "Info"); await backToMenu(se);
     await startM01(se, "mittel", true, async (where) => checkTargets(se, { karten: "Kartenwahl", modus: "Modus-Wahl", regeln: "Regel-Box" }[where]));
     await checkTargets(se, "Partie");
     const cell = await placeByTap(se, M01_SPOTS);

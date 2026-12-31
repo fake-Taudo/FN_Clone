@@ -5,7 +5,7 @@
 //
 // Blöcke: menue, start, neu, karten, partie, panel, ende, buch, profil, koop. Die Viewports laufen nebeneinander (3 zugleich).
 // Bricht mit Code 1 ab, wenn die Konsole Fehler zeigt oder ein Bild nicht zustande kommt.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, cellToClient, launch, ROOT, startGame, startKoop, stopAll } from "../../tools/ui/lib.mjs";
 import { dbg, druck, kaufe, neueSeite, partie, setze, testprofil, VIEWPORTS, waehle } from "./gemeinsam.mjs";
@@ -65,12 +65,13 @@ async function viewport(browser, base, vp) {
   });
   if (OUT_NEU) await block("start", async () => {
     // Ladebildschirm (das Programm wird aufgehalten) und Startbildschirm (sonst drückt `watch` START von selbst)
-    const { ctx, page } = await neueSeite(browser, vp, "start", log, testprofil(), SCALE);
+    const { ctx, page, v } = await neueSeite(browser, vp, "start", log, testprofil(), SCALE);
     await page.addInitScript(() => { window.lwStartbild = true; });
     let frei; const halt = new Promise((r) => { frei = r; });
     await page.route("**/assets/index-*.js", async (r) => { await halt; await r.continue(); });
-    await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector(".lade-herz"); await page.waitForTimeout(500); await shot(page, "00-laden");
-    frei(); await page.waitForSelector(".start-knopf"); await page.waitForFunction(() => !document.getElementById("boot")); await page.waitForTimeout(400); await shot(page, "00b-startbild");
+    await page.goto(base, { waitUntil: "commit" }); await page.waitForSelector("#boot .vs-flieger"); await page.waitForTimeout(500); await shot(page, "00-laden");
+    frei(); await page.waitForSelector(".start-knopf"); await page.waitForSelector(".start-screen.da"); await page.waitForTimeout(1600); await shot(page, "00b-startbild");
+    await druck(page, v, ".start-knopf"); await page.waitForSelector(".laden .lade-ritzel"); await shot(page, "00c-ritzel");
     await ctx.close();
   });
   if (OUT_NEU) await block("neu", async () => {
@@ -238,7 +239,9 @@ try {
   await Promise.all(Array.from({ length: Number(opt.parallel ?? 3) }, async () => { for (let vp; (vp = queue.shift());) await viewport(browser, base, vp); }));
 } finally { await browser.close(); stopAll(); }
 if (opt.messen) {
-  writeFileSync(join(OUT, "messung.json"), JSON.stringify(messung, null, 1));
+  // Ein Teillauf (--nur, --vp) ergänzt die vorhandene Messung, ein voller Lauf ersetzt sie
+  const datei = join(OUT, "messung.json"), alt = (opt.nur || opt.vp) && existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : {};
+  writeFileSync(datei, JSON.stringify({ ...alt, ...messung }, null, 1));
   const summe = {};
   for (const m of Object.values(messung)) for (const [k, l] of Object.entries(m)) { (summe[k] ??= new Set()); for (const x of l) summe[k].add(x); }
   for (const [k, l] of Object.entries(summe)) console.log(`  ${k}: ${l.size} verschiedene Stellen`);
