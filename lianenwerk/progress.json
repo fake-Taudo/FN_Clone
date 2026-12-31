@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T03:53:00.097Z",
+  "aktualisiert": "2026-12-31T11:14:16.362Z",
   "phasen": [
     {
       "id": 1,
@@ -928,6 +928,10 @@
     {
       "zeit": "2026-12-31T03:53:00.070Z",
       "text": "Animationen laufen jetzt auch auf Geräten mit „Bewegung reduzieren“ (noch nicht veröffentlicht)"
+    },
+    {
+      "zeit": "2026-12-31T11:14:16.362Z",
+      "text": "Animationen auf jedem Gerät veröffentlicht"
     }
   ]
 }
