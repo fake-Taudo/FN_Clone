@@ -45,7 +45,7 @@ kbd { font-family: inherit; }
 .obst-btn.poor { filter: grayscale(.7); }
 
 /* ---------- Overlays ---------- */
-.overlays { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.overlays { position: absolute; inset: 0; pointer-events: none; z-index: 20; } .overlays > .ov-fenster { pointer-events: auto; }
 .banner-wrap { position: absolute; left: var(--field-l); right: var(--field-r); top: 28%; display: grid; justify-items: center; }
 .banner { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; padding: .4rem 2.2rem .6rem; background: linear-gradient(var(--c-core-hell), var(--c-core)); border: 4px solid var(--c-outline); border-radius: 1.3rem; box-shadow: 0 6px 0 var(--c-outline); animation: banner 1.8s cubic-bezier(.34,1.56,.64,1) forwards; }
 .banner b { font-size: 2.3rem; font-weight: 700; color: #fff; -webkit-text-stroke: .14em var(--c-outline); paint-order: stroke fill; line-height: 1.1; }

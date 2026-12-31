@@ -20,6 +20,8 @@
 
 /* ---------- Teil 1: Statistikkarte ---------- */
 .es-teil1, .es-teil2 { position: absolute; inset: 0; z-index: 3; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; padding: var(--rs-rand); }
+/* Upgrade-Seite eines neuen Affen: über Fenster und „Überspringen“ (sonst nimmt das Fenster darunter die Tipps weg) */
+.results > .baum-screen { z-index: 5; }
 .es-teil1 { gap: 12px; } .es-teil1 > :first-child, .es-teil2 > :first-child { margin-top: auto; } .es-teil1 > :last-child, .es-teil2 > :last-child { margin-bottom: auto; }
 .es-teil1 > * { flex: none; } .es-teil1.raus { animation: es-raus .24s ease-in both; pointer-events: none; } @keyframes es-raus { to { transform: translateY(-40px) scale(.94); opacity: 0; } }
 .es-teil1 > .blattband { --t-titel: clamp(38px, 6.6vh, 72px); animation: es-fall .55s cubic-bezier(.3,1.5,.5,1) both; z-index: 2; } .aufgegeben .es-teil1 > .blattband, .niederlage:not(.froh) .es-teil1 > .blattband { --t-titel: clamp(26px, 5vh, 44px); }

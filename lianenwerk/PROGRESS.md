@@ -515,3 +515,8 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 ## Animationen laufen auf jedem Gerät (veröffentlicht am 2026-12-31)
 
 - 2026-12-31: „Bewegung reduzieren“ am iPhone oder iPad hielt alle Animationen im Spiel an. Jetzt entscheidet nur noch der Schalter in den Spieleinstellungen, und Animationen sind von Anfang an eingeschaltet.
+
+## Upgrade-Seite in der Partie reagiert wieder (fertig, noch nicht veröffentlicht)
+
+- 2026-12-31: „Upgrades“ in der Partie öffnete eine Seite, die keinen Tipp annahm und sich ohne Tastatur nicht schließen ließ. Alle Knöpfe reagieren jetzt.
+- Nach einem Sieg liegt die Upgrade-Seite eines neuen Affen nicht mehr unter dem Ergebnis-Fenster.

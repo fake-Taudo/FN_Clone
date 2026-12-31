@@ -65,7 +65,8 @@ const STERNE: [number, number, number, number][] = [[16, 14, 62, 0.25], [27, 24,
 export class ResultsView {
   readonly el: HTMLElement;
   private buehne: LevelUpBuehne;
-  private stat: StatistikView | null = null;
+  /** Seite über dem Ergebnis: Statistik oder Upgrade-Seite eines neuen Affen. */
+  private stat: { el: HTMLElement; dispose(): void } | null = null;
   private skipBtn: HTMLButtonElement;
   private waitEl: HTMLElement | null = null;
   private bluete: HTMLElement;
@@ -111,7 +112,7 @@ export class ResultsView {
     this.male(vorher, vorher.xp);
     this.el.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if ((e.target as HTMLElement).closest("button")) return;
+      if (this.stat || (e.target as HTMLElement).closest("button")) return;
       if (this.teil1) this.zahlenFertig();
       else if (!this.fertig && !this.buehne.offen) this.ueberspringen();
     });
@@ -253,7 +254,10 @@ export class ResultsView {
   }
 
   /** Neuer Affe angetippt: seine Upgrade-Seite, danach zurück zum Ergebnis. */
-  private zeigeAffen(u: Unlock): void { const b = new BaumScreen(this.el, this.c, () => b.dispose(), u.id); }
+  private zeigeAffen(u: Unlock): void {
+    if (this.stat) return;
+    this.stat = new BaumScreen(this.el, this.c, () => { this.statZuEnde(); this.kacheln.get(u)?.focus({ preventScroll: true }); }, u.id);
+  }
 
   private zielXp(st: LevelState): number {
     const pr = profile.pr;
@@ -309,7 +313,7 @@ export class ResultsView {
     this.el.classList.add("fertig");
   }
 
-  /** Solange die Statistik offen ist, wartet die Level-Up-Bühne (sie läge sonst darüber). */
+  /** Solange die Statistik oder eine Upgrade-Seite offen ist, wartet die Level-Up-Bühne (sie läge sonst darüber). */
   private statZu(): Promise<void> {
     return this.stat ? new Promise((ok) => { this.nachStat = ok; }) : Promise.resolve();
   }
@@ -376,14 +380,16 @@ export class ResultsView {
 
   private statistik(): void {
     if (this.stat) return;
-    this.stat = new StatistikView(this.c, this.o, () => {
-      this.stat?.dispose();
-      this.stat = null;
-      this.nachStat?.();
-      this.nachStat = null;
-      (this.el.querySelector(".es-stat") as HTMLElement | null)?.focus({ preventScroll: true });
-    });
+    this.stat = new StatistikView(this.c, this.o, () => { this.statZuEnde(); (this.el.querySelector(".es-stat") as HTMLElement | null)?.focus({ preventScroll: true }); });
     this.el.append(this.stat.el);
+  }
+
+  /** Seite über dem Ergebnis schließen; eine wartende Level-Up-Bühne kommt danach. */
+  private statZuEnde(): void {
+    this.stat?.dispose();
+    this.stat = null;
+    this.nachStat?.();
+    this.nachStat = null;
   }
 
   dispose(): void {

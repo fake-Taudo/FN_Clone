@@ -49,7 +49,7 @@ export async function spielarten(browser, base, vp, log, pruefe, bilder = null) 
 
 /** Sieg mit Medaille und freiem Spiel, Niederlage mit „Letzte Runde“. */
 export async function spielende(browser, base, vp, log, pruefe, bilder = null) {
-  const { ctx, page, ok, warte, stand, text, runde, bild, start } = await werkzeug(browser, base, vp, "spielende", log, pruefe, bilder);
+  const { ctx, page, ok, warte, tipp, stand, text, runde, bild, start } = await werkzeug(browser, base, vp, "spielende", log, pruefe, bilder);
   let p;
   /** Runde starten, auf dreifaches Tempo stellen und einen Boss schicken, den niemand aufhält. */
   const schnellKampf = async (boss) => { for (let i = 0; i < 3; i++) { await page.keyboard.press("Space"); await warte(300); } await dbg(page, "Boss sofort", boss); };
@@ -83,5 +83,13 @@ export async function spielende(browser, base, vp, log, pruefe, bilder = null) {
   await page.waitForSelector(".results", { timeout: 60000 }); await warte(1800); await bild("8-niederlage");
   await page.locator('.rs-actions button:has-text("Letzte Runde")').click(); await page.waitForSelector(".results", { state: "detached" }); await page.waitForSelector(".stage canvas"); await warte(1500); await schliesse(page);
   ok((await runde()) === 6 && (await page.locator(".go-btn:not(.fight)").count()) === 1, "Letzte Runde wiederholen: zurück am Anfang von Runde 6");
+  // Neuer Affe im Ergebnis: Seine Upgrade-Seite liegt über dem Fenster, die Level-Up-Bühne wartet so lange, „Zurück“ führt zum Ergebnis
+  await page.goto(base + "?ui-katalog=sieg"); await page.locator(".es-weiter").click(); await page.waitForSelector(".es-teil2"); await warte(4000);
+  for (let i = 0; i < 4 && !(await page.locator(".es-kachel.in").count()); i++) { await page.locator(".lu-weiter").first().click({ timeout: 4000 }).catch(() => {}); await warte(700); }
+  await tipp(".es-kachel.in"); await page.waitForSelector(".results > .baum-screen"); await warte(2500);
+  const tote = await page.evaluate(() => [...document.querySelectorAll(".baum-screen button")].filter((b) => { const r = b.getBoundingClientRect(); return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map((b) => b.className));
+  ok(tote.length === 0, `Ergebnis → neuer Affe: jeder Knopf seiner Upgrade-Seite ist antippbar${tote.length ? ` (nicht: ${tote.join(", ")})` : ""}`);
+  await tipp(".baum-screen .bm-zurueck"); await warte(500);
+  ok(!(await page.locator(".baum-screen").count()) && await page.locator(".es-teil2").isVisible(), "Ergebnis → neuer Affe: „Zurück“ führt zum Ergebnis");
   await ctx.close();
 }

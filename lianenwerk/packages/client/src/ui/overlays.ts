@@ -135,6 +135,8 @@ export class Overlays {
     this.closeModal();
     this.modal = el;
     this.onEsc = onEsc;
+    // Die Ebene selbst lässt Tipps ins Spiel durch; ein Fenster darin muss sie annehmen, sonst kommt man nicht mehr heraus
+    el.classList.add("ov-fenster");
     this.el.append(el);
   }
 

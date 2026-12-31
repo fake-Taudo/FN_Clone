@@ -1031,3 +1031,11 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Neu:** Die Vorgabe des Geräts (`prefers-reduced-motion`) wird nicht mehr gelesen. Animationen sind für alle an, wie es der Auftraggeber für den Anfang ausdrücklich wollte. Ein Test sorgt dafür, dass die Abfrage nicht zurückkommt.
 - **Wer es ruhig braucht,** schaltet Einstellungen → Grafik → „Bewegungen reduzieren“ ein. Das gilt überall, jetzt auch schon im Ladebildschirm. Die Neuigkeiten weisen darauf hin.
 - **Einstellungen Version 2:** Ein gespeichertes „Bewegungen reduzieren“ geht einmalig aus, weil sich nicht unterscheiden lässt, ob es vom Gerät kam oder selbst gewählt war.
+
+## 2026-12-31 · Upgrade-Seite über der Partie und im Ergebnis nimmt wieder Tipps an
+
+- **Anlass:** Der Auftraggeber war nach „Upgrades“ gefangen, kein Knopf reagierte. Nachgestellt auf der veröffentlichten Seite: 0 von 18 Knöpfen antippbar, auf iPad und iPhone.
+- **Ursache:** Die Ebene für Fenster in der Partie lässt Tipps ins Spiel durch. Eigene Fenster (`.modal`) nehmen sie selbst an, die Upgrade-Seite tat das nicht. Heraus kam man nur mit der Esc-Taste, und genau so prüfte es auch der bisherige Test.
+- **Neu:** Jedes Fenster, das über `Overlays.custom` geöffnet wird, nimmt Tipps an. Damit kann ein neues Fenster diesen Fehler nicht wiederholen.
+- **Zweite Stelle:** Nach einem Sieg lag die Upgrade-Seite eines neuen Affen unter dem Ergebnis-Fenster, und der Levelaufstieg erschien darüber. Sie liegt jetzt obenauf, der Levelaufstieg wartet wie bei der Statistik.
+- **Tests:** Beide Wege werden auf Geräten mit echten Tipps geprüft: jeder Knopf liegt frei, Pfeil und Scheibe reagieren, „Zurück“ führt zurück.

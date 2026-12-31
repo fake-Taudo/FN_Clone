@@ -223,6 +223,16 @@ export async function affen(browser, base, vp, log, pruefe) {
   ok((await an()) === "Militär", "Zurück führt in dieselbe Gruppe");
   await page.keyboard.press("Escape"); await page.waitForSelector(".main-menu");
   ok(true, "Esc führt ins Hauptmenü");
+
+  // „Upgrades“ in der Partie: Die Seite liegt über dem Spiel und muss jeden Tipp annehmen (`druck` tippt nur, was wirklich oben liegt)
+  await partie(page, base);
+  await druck(page, v, ".bb-upgrades"); await page.waitForSelector(".baum-screen"); await warte(400);
+  const tote = await page.evaluate(() => [...document.querySelectorAll(".baum-screen button")].filter((b) => { const r = b.getBoundingClientRect(); return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map((b) => b.className));
+  ok(tote.length === 0 && (await page.locator(".baum-screen button").count()) >= 18, `Upgrades in der Partie: jeder Knopf ist antippbar${tote.length ? ` (nicht: ${tote.join(", ")})` : ""}`);
+  const wer = await text(".bm-schild h1"); await druck(page, v, ".bm-pfeil.rechts"); await druck(page, v, ".bm-knoten >> nth=8"); await warte(150);
+  ok((await text(".bm-schild h1")) !== wer && (await page.locator(".bm-knoten").nth(8).getAttribute("aria-pressed")) === "true", "Upgrades in der Partie: Pfeil und Scheibe reagieren");
+  await druck(page, v, ".bm-zurueck"); await warte(300);
+  ok((await page.locator(".baum-screen").count()) === 0 && (await page.locator(".hud").isVisible()), "Upgrades in der Partie: „Zurück“ führt ins Spiel");
   await ctx.close();
 }
 

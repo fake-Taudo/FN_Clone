@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2026-12-31T11:14:16.362Z",
+  "aktualisiert": "2026-12-31T13:03:40.603Z",
   "phasen": [
     {
       "id": 1,
@@ -932,6 +932,10 @@
     {
       "zeit": "2026-12-31T11:14:16.362Z",
       "text": "Animationen auf jedem Gerät veröffentlicht"
+    },
+    {
+      "zeit": "2026-12-31T13:03:40.603Z",
+      "text": "Upgrade-Seite in der Partie und im Ergebnis: Knöpfe reagieren wieder"
     }
   ]
 }
