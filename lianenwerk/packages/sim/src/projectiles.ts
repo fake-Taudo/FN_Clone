@@ -95,7 +95,7 @@ function steer(g: Game, p: Projectile, dt: number): void {
     return;
   }
   let e = p.targetId ? g.enemyById(p.targetId) : null;
-  if (!e || !e.alive) {
+  if (!e || !e.alive || e.tunnel) {
     e = null;
     let bd = 1.5;
     for (const o of g.queryCircle(p.x, p.y, 1.5, cand)) {

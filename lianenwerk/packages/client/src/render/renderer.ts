@@ -511,6 +511,8 @@ export class Renderer {
   }
   /** Spielsekunden seit dem letzten Druck auf die Presse. */
   presseT = 9;
+  /** Gespielte Sekunden ohne Pausen (Stoppuhr auf der Laufbahn). */
+  private uhr = 0;
 
   onUpgrade(id: number, path: PathId, x: number, y: number, now: number, stufe = 1): void {
     const a = this.anims.get(id) || { placedAt: -10, upAt: -10, upPath: null, seed: 0 };
@@ -587,7 +589,8 @@ export class Renderer {
     c.lineJoin = "round";
     c.lineCap = "round";
     if (this.presseT < 9 && !S.paused) this.presseT += dt * S.speed;
-    const leben = { c, t: this.fx.reduceMotion ? 2.6 : now, def: this.map.def, A: this.sicht, ...(this.map.def.presse ? { presse: { t: this.presseT, bereit: !hud?.presseWeg, an: hud?.phase === "kampf" } } : {}) };
+    if (!S.paused) this.uhr += dt;
+    const leben = { c, t: this.fx.reduceMotion ? 2.6 : now, uhr: this.uhr, def: this.map.def, A: this.sicht, ...(this.map.def.presse ? { presse: { t: this.presseT, bereit: !hud?.presseWeg, an: hud?.phase === "kampf" } } : {}) };
     this.szene.boden?.(leben);
     // Pfeile zeigen vor der Runde, wo es hineingeht und wohin
     const bau = !hud || hud.phase === "bau";
@@ -635,7 +638,7 @@ export class Renderer {
       for (let i = 0; i < snap.enN; i++) {
         const o = i * EN_STRIDE;
         const u = snap.en[o + 1], f = snap.en[o + 5];
-        if (snap.en[o + 9] & EX.portal) continue;
+        if (snap.en[o + 9] & (EX.portal | EX.tunnel)) continue;
         const L = this.looks[u];
         const [x, y] = this.extrap(snap.en, o, ext);
         const fly = (f & EF.flying) !== 0;
@@ -931,6 +934,9 @@ export class Renderer {
       if (!this.popAt.has(id)) this.popAt.set(id, now);
       if (this.bursts.length) this.flingFrom(id, x0, y0, now);
     }
+    // Im hohlen Stamm verschwindet er, auch wenn er größer ist als der Stamm
+    const sicht = this.tunnelSicht(id, (ex & EX.tunnel) !== 0, now);
+    if (sicht <= 0) return;
     // Schweben mit zufälliger Phase (5.1): Ballons kaum merklich, Luftschiffe träge
     const bob = frozen || cable ? 0 : ball ? Math.sin(now * 2.4 + seed) * 1.3 : Math.sin(now * 1.1 + seed) * 1.8;
     let y = y0 + bob;
@@ -966,7 +972,7 @@ export class Renderer {
       else { const q = k - 1, e = 1 + 2.7 * q * q * q + 1.7 * q * q; sq *= 0.8 + 0.2 * e; sy *= 0.8 + 0.2 * e; }
     }
     // Camo-Ballons ohne Tarnerkennung in der Nähe bleiben gut sichtbar, wirken aber leicht durchscheinend
-    const alpha = hidden && ball ? 0.8 : 1;
+    const alpha = (hidden && ball ? 0.8 : 1) * sicht;
     let kurs = 0;
     if (ball) {
       const mods = (f & EF.regen ? MOD.regen : 0) | (f & EF.fort ? MOD.fort : 0) | (f & EF.super ? MOD.super : 0) | (f & EF.camo ? MOD.camo : 0);
@@ -992,9 +998,11 @@ export class Renderer {
       const boss = L.kind === "boss" ? (snap.hud.boss?.id === id ? snap.hud.boss : this.bossVon?.(id) ?? null) : null;
       const mods = (f & EF.fort ? MOD.fort : 0) | (f & EF.zombie ? MOD.zombie : 0) | (boss?.elite ? MOD.elite : 0) | (schild > 0 ? MOD.schale : 0);
       kurs = this.kursVon(id, dir, now);
+      if (sicht < 1) { const k = 0.7 + 0.3 * sicht; sq *= k; sy *= k; }
       const live: ZepLive = { now, spd, id, still: frozen, schild, stufe: boss?.stufe ?? 1, hitze: Math.max(0, boss?.hitze ?? 0) };
-      this.drawLuftschiffAt(c, this.zgeo[u]!, L, this.enemySprite(u, flash || inv, dmg, mods, boss?.stufe ?? 0, 0), x, y, kurs, sq, sy, live, hp);
+      this.drawLuftschiffAt(c, this.zgeo[u]!, L, this.enemySprite(u, flash || inv, dmg, mods, boss?.stufe ?? 0, 0), x, y, kurs, sq, sy, live, hp, sicht);
     }
+    if (sicht < 1) return; // Statusbilder und Leiste erst wieder, wenn er ganz draußen ist
     if (cable) gondolaBasket(c, x, yCable, y + this.geoms[u].knot, L.size * 0.8, this.map.def, false);
     // Statusbilder sitzen am Ballon (5.6), bei Luftschiffen auf der Rumpfmitte; den Schild zeichnet das Luftschiff selbst
     const st = ball ? f : f & ~EF.shield;
@@ -1018,9 +1026,10 @@ export class Renderer {
   }
 
   /** Luftschiff auf Kurs, mit leichtem Schlingern um die Rumpfmitte; darunter bzw. darüber die Live-Teile. */
-  private drawLuftschiffAt(c: Ctx, zg: ZepG, L: EnemyLook, sp: Sprite, x: number, y: number, kurs: number, sq: number, sy: number, live: ZepLive, hp: number): void {
+  private drawLuftschiffAt(c: Ctx, zg: ZepG, L: EnemyLook, sp: Sprite, x: number, y: number, kurs: number, sq: number, sy: number, live: ZepLive, hp: number, sicht = 1): void {
     const seed = seedOf(live.id), links = Math.cos(kurs) < -0.01;
     c.save();
+    if (sicht < 1) c.globalAlpha = sicht;
     c.translate(x, y + zg.cy);
     c.rotate(kurs + (live.still ? 0 : Math.sin(live.now * 0.9 + seed * 2.3) * 0.02));
     c.scale(sq, links ? -sy : sy); // Licht bleibt oben, auch wenn es nach links fliegt
@@ -1033,6 +1042,16 @@ export class Renderer {
       if (Math.random() < (hp > 0.25 ? 0.05 : 0.12)) this.fx.smoke(rx, ry, 1);
       if (hp <= 0.25 && Math.random() < 0.06) this.fx.sparks(rx, ry + zg.hh * 0.3, 2, "#FFC93C", 0, 30, 90);
     }
+  }
+
+  private tunnelSeit = new Map<number, { a: number; t: number }>();
+  /** Sichtbarkeit am Tunnel: taucht in 0,2 s ab und in 0,25 s wieder auf (1 = ganz zu sehen). */
+  private tunnelSicht(id: number, drin: boolean, now: number): number {
+    let k = this.tunnelSeit.get(id);
+    if (!k) { if (!drin) return 1; if (this.tunnelSeit.size > 400) this.tunnelSeit.clear(); this.tunnelSeit.set(id, (k = { a: 1, t: now })); }
+    const d = Math.min(0.1, Math.max(0, now - k.t)); k.t = now; k.a = drin ? Math.max(0, k.a - d / 0.2) : Math.min(1, k.a + d / 0.25);
+    if (!drin && k.a >= 1) this.tunnelSeit.delete(id);
+    return k.a;
   }
 
   private sogSeit = new Map<number, number>();

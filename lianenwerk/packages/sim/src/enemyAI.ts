@@ -80,9 +80,9 @@ export function placeOnPath(g: Game, e: Enemy): void {
   const p = g.map.pathById.get(e.path)!;
   p.sample(e.dist, tmp);
   e.dir = tmp[2];
+  e.x = e.wx = tmp[0] - Math.sin(tmp[2]) * e.lat;
+  e.y = e.wy = tmp[1] + Math.cos(tmp[2]) * e.lat;
   if (e.portalT > 0) { e.x = e.y = OFF_MAP; return; }
-  e.x = tmp[0] - Math.sin(tmp[2]) * e.lat;
-  e.y = tmp[1] + Math.cos(tmp[2]) * e.lat;
   if (e.sog) sogOrt(g, e);
 }
 
@@ -145,7 +145,7 @@ function stepStatus(g: Game, e: Enemy, dt: number): void {
     if (e.burnTick <= 0) {
       e.burnTick += e.burnIv;
       const bsrc = srcOf(g, e.burnOwner, e.burnTower, null);
-      if (e.burnSpread > 0) {
+      if (e.burnSpread > 0 && !e.tunnel) {
         // Flächenbrand: brennende Ballons zünden Nachbarn an
         for (const o of g.queryCircle(e.x, e.y, e.burnSpread, [])) {
           if (o === e || !o.alive || o.burnT > 0) continue;

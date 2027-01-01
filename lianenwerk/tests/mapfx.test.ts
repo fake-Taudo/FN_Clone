@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { cycleAt, mainPathIds, spawnPathIds, PORTAL_TIME } from "@sim/map";
 import { OFF_MAP } from "@sim/enemyAI";
 import { canTarget, effectiveRate } from "@sim/towerAI";
+import { EN_STRIDE, EX, makeSnapshot } from "@sim/snapshot";
 import type { Game } from "@sim/game";
 import type { MapDef, MapEffectDef, MapPathDef } from "@sim/types";
 import { FIX, fight, mapArena, pin, place, run, spawn, testMap } from "./fixtures";
@@ -249,6 +250,42 @@ describe("Sonderplatten", () => {
     expect(effectiveRate(lit)).toBeCloseTo(effectiveRate(plain) * 1.1);
     expect(cry.range).toBeCloseTo(plain.range + 1);
     expect(FIX.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Hohle Stämme (Tunnel)", () => {
+  const stamm = (id: string): Game => battle(mapArena(lineMap(id, { abschnitte: [{ von: 10, bis: 16, art: "tunnel" }] })));
+  const zaeh = (g: Game, x: number, hp = 1e6) => { const e = spawn(g, "rot", x); e.hp = e.hpMax = e.totalHp = hp; return e; };
+
+  it("im Stamm ist ein Ballon versteckt: kein Ziel, kein Treffer, und davor und dahinter wieder normal", () => {
+    const g = stamm("TU1"), t = place(g, "X01", 12, 7), e = zaeh(g, 7.5);
+    let drin = 0, drinTreffer = 0, vorher = false, nachher = false;
+    for (let i = 0; i < 60 * 14 && e.dist < 20; i++) {
+      const hp = e.hp; g.tick(); g.events.length = 0;
+      if (e.dist > 10.1 && e.dist < 15.9) { drin++; expect(e.tunnel).toBe(true); expect(e.x).toBe(OFF_MAP); expect(canTarget(g, t, e)).toBe(false); expect(g.hit(e, 50, "wucht", "p1")).toBe(0); if (e.hp < hp) drinTreffer++; }
+      else if (e.dist < 9.9 && canTarget(g, t, e)) vorher = true;
+      else if (e.dist > 16.1 && canTarget(g, t, e)) nachher = true;
+    }
+    expect(drin).toBeGreaterThan(60); expect(drinTreffer).toBe(0); expect(vorher).toBe(true); expect(nachher).toBe(true); expect(e.tunnel).toBe(false); expect(e.portalT).toBe(0);
+  });
+
+  it("läuft im Stamm gleich schnell weiter wie auf offenem Weg", () => {
+    const g = stamm("TU2"), frei = battle(mapArena(lineMap("TU3"))), a = zaeh(g, 8), b = zaeh(frei, 8);
+    for (let i = 0; i < 60 * 5; i++) { g.tick(); frei.tick(); } expect(a.dist).toBeCloseTo(b.dist, 6); expect(a.dist).toBeGreaterThan(10);
+  });
+
+  it("was schon brennt, brennt im Stamm weiter; ein Kind daraus ist ebenfalls versteckt", () => {
+    const g = stamm("TU4"), t = place(g, "X01", 12, 7), e = spawn(g, "blau", 9.5); g.tick(); g.tick();
+    const n = g.enemies.filter((x) => x.alive).length; expect(e.tunnel).toBe(true);
+    expect(g.hit(e, 1, "hitze", "p1", null, { dot: true })).toBeGreaterThan(0);
+    for (let i = 0; i < 30; i++) { g.tick(); for (const k of g.enemies) if (k.alive && k.dist > 10.1 && k.dist < 15.9) expect(canTarget(g, t, k)).toBe(false); }
+    expect(g.enemies.filter((x) => x.alive).length).toBe(n);
+  });
+
+  it("das Bild kennt den wahren Ort und die Marke, damit der Ballon weich hinein und heraus gleitet", () => {
+    const g = stamm("TU5"), e = zaeh(g, 11.5); pin(e); g.tick();
+    const s = makeSnapshot(g, -1), o = Array.from({ length: s.enN }, (_, i) => i * EN_STRIDE).find((i) => s.en[i] === e.id)!;
+    expect(s.en[o + 2]).toBeCloseTo(11.5, 1); expect(s.en[o + 3]).toBeCloseTo(9, 0); expect(s.en[o + 9] & EX.tunnel).toBe(EX.tunnel); expect(s.en[o + 9] & EX.portal).toBe(0);
   });
 });
 

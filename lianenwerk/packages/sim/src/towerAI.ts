@@ -523,6 +523,7 @@ export function pathPointsInRange(g: Game, t: Tower): NonNullable<Tower["pathPts
   const pts: NonNullable<Tower["pathPts"]> = [];
   for (const p of g.map.paths) {
     for (let d = 0; d <= p.length; d += 0.25) {
+      if (g.map.imTunnel(p.id, d)) continue;
       p.sample(d, tmp);
       if (Math.hypot(tmp[0] - t.x, tmp[1] - t.y) <= r) pts.push({ path: p.id, dist: d, x: tmp[0], y: tmp[1], rem: g.map.remaining(p.id, d) });
     }

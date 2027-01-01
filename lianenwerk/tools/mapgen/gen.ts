@@ -27,7 +27,7 @@ function svgOf(def: MapDef): string {
   for (const a of def.sperrflaechen || []) parts.push(`<path fill="${a.art === "lava" ? "#FF6B35" : "#111"}" opacity="0.8" d="M${a.punkte.map(([x, y]) => `${x * S},${y * S}`).join("L")}Z"/>`);
   for (const p of rt.paths) parts.push(`<polyline fill="none" stroke="${P.wegRand}" stroke-width="${1.1 * S + 3}" stroke-linejoin="round" points="${p.poly.map(([x, y]) => `${x * S},${y * S}`).join(" ")}"/>`);
   for (const p of rt.paths) parts.push(`<polyline fill="none" stroke="${P.weg}" stroke-width="${1.1 * S - 3}" stroke-linejoin="round" points="${p.poly.map(([x, y]) => `${x * S},${y * S}`).join(" ")}"/>`);
-  const col: Record<string, string> = { bruecke: "#8B5A2B", steg: "#C79B5C", laufband: "#2a2", eis: "#bdf", treibsand: "#d9a", stroemung: "#19D3C5", seilbahn: "#333", lava: "#f40" };
+  const col: Record<string, string> = { bruecke: "#8B5A2B", steg: "#C79B5C", laufband: "#2a2", eis: "#bdf", treibsand: "#d9a", stroemung: "#19D3C5", seilbahn: "#333", lava: "#f40", tunnel: "#5a3a1e" };
   const tmp = [0, 0, 0];
   for (const w of def.wege) for (const a of w.abschnitte || []) {
     const p = rt.pathById.get(w.id)!;

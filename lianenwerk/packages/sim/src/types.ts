@@ -393,8 +393,8 @@ export interface HeroesFile { regeln: HeldenRegeln; helden: HeldRoh[] }
 
 export type Vec = [number, number];
 
-/** Wegabschnitt mit eigener Optik und Wirkung (Steg, Förderband, Eis, Treibsand, Seilbahn, Lava …). */
-export type SectionArt = "bruecke" | "steg" | "laufband" | "eis" | "treibsand" | "stroemung" | "seilbahn" | "lava";
+/** Wegabschnitt mit eigener Optik und Wirkung (Steg, Förderband, Eis, Treibsand, Seilbahn, Lava …). Im Tunnel sind Ballons verborgen. */
+export type SectionArt = "bruecke" | "steg" | "laufband" | "eis" | "treibsand" | "stroemung" | "seilbahn" | "lava" | "tunnel";
 export interface PathSectionDef { von: number; bis: number; art: SectionArt; tempo?: number }
 
 export interface MapPathDef {
@@ -409,7 +409,8 @@ export interface MapPathDef {
 /** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
 export type MapStyle = "dschungel" | "lagune" | "tempel" | "vulkan" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
   | "wiese" | "herbst" | "western" | "nachtwald" | "bach" | "muehle" | "bonbon" | "quellen"
-  | "schleifen" | "autohof" | "strandbad" | "tannenhof" | "lotus" | "eislauf" | "winterpark" | "kuerbis" | "kubismus";
+  | "schleifen" | "autohof" | "strandbad" | "tannenhof" | "lotus" | "eislauf" | "winterpark" | "kuerbis" | "kubismus"
+  | "laufbahn" | "hohlstamm" | "strassenende";
 
 /** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
 export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }

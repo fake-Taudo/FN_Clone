@@ -510,6 +510,11 @@
    "icon": "seil",
    "text": "Auf der Seilbahn schweben Ballons in Gondeln. Nägel auf dem Weg erreichen sie dort nicht."
   },
+  "karte_tunnel": {
+   "titel": "Hohler Stamm",
+   "icon": "getarnt",
+   "text": "Im Baumstamm sind die Ballons versteckt, und niemand trifft sie. Ziele auf die Wege davor und dahinter."
+  },
   "karte_weiche": {
    "titel": "Weichen",
    "icon": "weiche",

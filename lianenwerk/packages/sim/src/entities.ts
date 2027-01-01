@@ -129,6 +129,8 @@ export class Enemy {
   cable = false;
   /** Restzeit im Portal (unsichtbar, unangreifbar). */
   portalT = 0;
+  /** In einem Tunnel (hohler Baumstamm): gilt wie im Portal als nicht da, `wx`/`wy` ist der wahre Ort für das Bild. */
+  tunnel = false; wx = 0; wy = 0;
   /** Letzte Kran-Aktivierung, die diesen Ballon schon zurückgezogen hat. */
   craneN = -1;
   /** Im Trichter eines Ballonverschrotters: Turm, Zeit darin und Sperre, bis er wieder angesaugt werden kann. */
@@ -159,7 +161,7 @@ export class Enemy {
     this.burnSpread = 0;
     this.rootDmg = 0; this.rootIv = 0.5; this.rootTick = 0; this.rootOwner = ""; this.rootTower = 0;
     this.cloudTime = 0; this.cloudSeen = 99; this.cloudTower = 0; this.cloudEatT = 0; this.cloudBreak = 0; this.cloudEat = 0; this.cloudStorm = false;
-    this.mapTempo = 1; this.cable = false; this.portalT = 0; this.craneN = -1; this.sog = this.sogT = this.sogSperre = 0;
+    this.mapTempo = 1; this.cable = false; this.portalT = 0; this.tunnel = false; this.craneN = -1; this.sog = this.sogT = this.sogSperre = 0;
   }
 
   /** Hängt an der Seilbahn: für alles, was am Boden liegt, unerreichbar. */

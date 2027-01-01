@@ -78,7 +78,8 @@ export const klassenschutz = (e: Enemy, t: Tower | null): boolean => !!e.klasse 
 /** Schaden ohne Status. Wendet Immunität und Boni an und gibt Überschuss an Kinder weiter. */
 export function hit(g: Game, e: Enemy, amount: number, art: DamageType, src: HitSrc, o: HitOpts = {}): number {
   if (!e.alive || amount <= 0) return 0;
-  if (e.invulnT > 0 || e.portalT > 0) return 0;
+  // Im Tunnel trifft nichts, aber was schon brennt oder klebt, wirkt weiter
+  if (e.invulnT > 0 || (e.portalT > 0 && !(e.tunnel && o.dot))) return 0;
   // Glied einer Schlange: Der Treffer zählt für den Kopf, nur der Schild am Schwanz fängt ihn ab
   if (e.kopf && e.schild <= 0) { const k = g.enemyById(e.kopf); e.hitFlash = 0.08; return k ? hit(g, k, amount, art, src, o) : 0; }
   if (klassenschutz(e, src.tower)) {

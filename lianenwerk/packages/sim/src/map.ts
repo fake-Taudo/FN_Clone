@@ -93,6 +93,9 @@ export class MapRuntime {
     return null;
   }
 
+  /** Liegt diese Stelle in einem hohlen Baumstamm? Dort lässt sich nichts ablegen und nichts treffen. */
+  imTunnel(pathId: string, dist: number): boolean { return this.sections.size > 0 && this.sectionAt(pathId, dist)?.art === "tunnel"; }
+
   /** Erste Kartenregel dieses Typs oder null. */
   effect<T extends MapEffectType>(typ: T): Extract<MapEffectDef, { typ: T }> | null {
     for (const e of this.def.karteneffekte) if (e.typ === typ) return e as Extract<MapEffectDef, { typ: T }>;

@@ -1278,6 +1278,127 @@
       "seed": 4232
     },
     {
+     "id": "M33",
+     "titel": "Auf die Plätze",
+     "karte": "M33",
+     "bpm": 122,
+     "grundton": "G",
+     "modus": "dur",
+     "akkorde": [
+      "G",
+      "C",
+      "Em",
+      "D"
+     ],
+     "instrumente": {
+      "bass": "pizzbass",
+      "pad": "pad_held",
+      "melodie": "blech",
+      "arpeggio": "vibraphon",
+      "spezial": "kalimba_tupfer"
+     },
+     "rhythmus": {
+      "kick": "x...x...x...x...",
+      "snare": "....x..o....x.oo",
+      "hat": "o.o.o.o.o.o.o.o.",
+      "ticken": "x.......x......."
+     },
+     "bassMuster": "1..1.5..1..1.8..",
+     "arpeggio": {
+      "muster": "auf",
+      "teilung": 8,
+      "oktave": 5
+     },
+     "melodie": {
+      "oktave": 5,
+      "dichte": 0.5
+     },
+     "spezialDichte": 0.24,
+     "swing": 0,
+     "stimmung": "sportlich, heiter",
+     "seed": 4332
+    },
+    {
+     "id": "M34",
+     "titel": "Regen auf altem Holz",
+     "karte": "M34",
+     "bpm": 90,
+     "grundton": "A",
+     "modus": "moll",
+     "akkorde": [
+      "Am",
+      "F",
+      "G",
+      "Em"
+     ],
+     "instrumente": {
+      "bass": "bassmarimba",
+      "pad": "pad_weit",
+      "melodie": "floete",
+      "arpeggio": "marimba",
+      "spezial": "regen"
+     },
+     "rhythmus": {
+      "bongo_tief": "x.....o...x.....",
+      "holzblock": "....x.....o.x...",
+      "shaker": "o..o..o.o..o..o."
+     },
+     "bassMuster": "1.....5...1...8.",
+     "arpeggio": {
+      "muster": "aufab",
+      "teilung": 8,
+      "oktave": 4
+     },
+     "melodie": {
+      "oktave": 5,
+      "dichte": 0.42
+     },
+     "spezialDichte": 0.5,
+     "swing": 0.14,
+     "stimmung": "feucht, geheimnisvoll",
+     "seed": 4432
+    },
+    {
+     "id": "M35",
+     "titel": "Wo die Straße aufhört",
+     "karte": "M35",
+     "bpm": 100,
+     "grundton": "E",
+     "modus": "mixolydisch",
+     "akkorde": [
+      "E",
+      "D",
+      "A",
+      "E"
+     ],
+     "instrumente": {
+      "bass": "weichbass",
+      "pad": "pad_warm",
+      "melodie": "zupf",
+      "arpeggio": "pizz",
+      "spezial": "wind"
+     },
+     "rhythmus": {
+      "kick": "x.....x.x.......",
+      "handtrommel": "....x.......x..o",
+      "shaker": "o.oxo.oxo.oxo.ox"
+     },
+     "bassMuster": "1...5...1..8.5..",
+     "arpeggio": {
+      "muster": "ostinato",
+      "teilung": 8,
+      "oktave": 4
+     },
+     "melodie": {
+      "oktave": 4,
+      "dichte": 0.44
+     },
+     "spezialDichte": 0.36,
+     "swing": 0.18,
+     "stimmung": "weit, heiß, gelassen",
+     "seed": 4532
+    },
+    {
       "id": "MENU",
       "titel": "Willkommen im Lianenwerk",
       "karte": null,

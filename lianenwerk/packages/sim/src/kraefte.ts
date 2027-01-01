@@ -53,6 +53,7 @@ const punkt = [0, 0, 0];
 export function wegpunkt(m: MapRuntime, x: number, y: number, max = 1.2): { path: string; dist: number; x: number; y: number } | null {
   let best: { path: string; dist: number; x: number; y: number } | null = null, bd = max;
   for (const p of m.paths) for (let d = 0; d <= p.length; d += 0.1) {
+    if (m.imTunnel(p.id, d)) continue;
     p.sample(d, punkt);
     const f = Math.hypot(punkt[0] - x, punkt[1] - y);
     if (f < bd && punkt[0] > 0.2 && punkt[0] < FIELD_W - 0.2 && punkt[1] > 0.2 && punkt[1] < FIELD_H - 0.2) { bd = f; best = { path: p.id, dist: d, x: punkt[0], y: punkt[1] }; }

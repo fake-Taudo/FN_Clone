@@ -42,6 +42,9 @@ import { SCHNEETOR } from "./schneewald";
 import { PARKTOR, maleWinterpark, parklaterne, winterparkBoden, winterparkOben } from "./winterpark";
 import { TANNENTOR, maleTannenhof, rundenschild, tannenhofBoden } from "./tannenhof";
 import { AUTOHOFTOR, autohofBoden, autohofOben, maleAutohof } from "./autohof";
+import { LAUFTOR, laufbahnBoden, maleLaufbahn } from "./laufbahn";
+import { STAMMTOR, maleHohlstamm, nieselregen, staemme, stammBodenLeben, stammRinde } from "./hohlstamm";
+import { ENDETOR, endeStaub, hitzeflimmern, maleStrassenende } from "./strassenende";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
@@ -204,6 +207,20 @@ export const SZENEN: Record<MapStyle, Szene> = {
     boden: (L) => { const k = dekoOrt(L.def, "hexenkessel"); if (k) kuerbisBoden(L, k[0], k[1]); schleier(L, [[300, 480], [760, 850]], "#B98AB0", 0.12); },
     oben: (L) => { const k = dekoOrt(L.def, "hexenkessel"); if (k) kuerbisOben(L, k[0], k[1]); gluehwuermchen(L, [[420, 130], [416, 680], [90, 700], [1060, 712], [1240, 480], [760, 210], [590, 520]], "#FFC84A"); },
   },
+  laufbahn: {
+    male: maleLaufbahn, tor: LAUFTOR, deko: [],
+    boden: (L) => { laufbahnBoden(L); wolkenschatten(L, "#7A2A10", 0.1); falter(L, [[90, 420, "#FFFFFF"], [190, 700, "#FFD23F"], [1420, 760, "#FFFFFF"]]); },
+  },
+  hohlstamm: {
+    male: maleHohlstamm, tor: STAMMTOR, deko: [],
+    boden: (L) => { stammBodenLeben(L); wolkenschatten(L, "#1C0E04", 0.14); },
+    oben: (L) => { schleier(L, [[260, 620], [820, 470], [1340, 300]], "#E8E2B0", 0.09); nieselregen(L); },
+  },
+  strassenende: {
+    male: maleStrassenende, tor: ENDETOR, deko: [],
+    boden: (L) => { wasserringe(L, mitte(L.def.wasser[0])[0], mitte(L.def.wasser[0])[1], 74, 84, "#BFF2DC", 2); endeStaub(L); wolkenschatten(L, "#7A3E10", 0.1); steppenlaeufer(L, 742); },
+    oben: (L) => hitzeflimmern(L),
+  },
   kubismus: {
     male: maleKubismus, tor: KUBUSTOR, deko: [],
     boden: (L) => { kubusglitzern(L); wolkenschatten(L, "#2A3A08", 0.1); },
@@ -291,11 +308,14 @@ export function szenenFiguren(def: MapDef): Figur[] {
   for (const o of def.hindernisse) {
     const x = o.position[0] * CELL, y = o.position[1] * CELL, r = o.radius * CELL;
     // Bäume mit Rundenschild ragen höher auf als andere Hindernisse
-    const hoch = o.typ.startsWith("tanne") ? 1.9 : 0;
-    out.push({ x, y: y + r * 0.3, l: r * 1.9, o: r * (2.1 + hoch), b: r * 4, h: r * (3.6 + hoch), id: o.id, male: (c) => { maleHindernis(c, o.typ, x, y, r); } });
+    // Kakteen auch, und sie werfen einen langen Schatten nach links
+    const kaktus = o.typ === "saguaro" || o.typ === "saeulenkaktus", hoch = o.typ.startsWith("tanne") ? 1.9 : kaktus ? 1.2 : 0, links = kaktus ? 0.9 : 0;
+    out.push({ x, y: y + r * 0.3, l: r * (1.9 + links), o: r * (2.1 + hoch), b: r * (4 + links), h: r * (3.6 + hoch), id: o.id, male: (c) => { maleHindernis(c, o.typ, x, y, r); } });
     // Das Schild gehört zum Baum, steht aber vor der nächsten Tanne der Reihe
     if (o.runde) { const n = o.runde; out.push({ x, y: y + r * 2.7, l: r * 1.9, o: r * 3, b: r * 2.4, h: r * 3.4, id: o.id, male: (c) => rundenschild(c, x, y, r, n) }); }
   }
+  // Rinde der hohlen Stämme: liegende decken die Ballons bis zur Unterkante zu, aus den stehenden kommen sie vorn heraus
+  if (def.stil === "hohlstamm") for (const s of staemme(def)) out.push({ x: s.x, y: s.quer ? s.y + s.h : s.y + s.h * 0.565 + 30, l: 34, o: (s.quer ? s.h : s.h * 0.565 + 30) + 24, b: s.w + 68, h: s.h + 50, male: (c) => stammRinde(c, s) });
   for (const d of def.deko) {
     const f = BAEUME[d.typ]; if (!f) continue;
     const x = d.position[0] * CELL, y = d.position[1] * CELL, s = d.groesse * CELL * 0.62;

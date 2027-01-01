@@ -58,7 +58,7 @@ export class BossFx {
   drawLow(c: Ctx, snap: Snapshot, now: number, pos: (i: number) => [number, number]): void {
     if (this.kreis.length) for (let i = 0; i < snap.enN; i++) {
       const o = i * EN_STRIDE, k = this.kreis[snap.en[o + 1]];
-      if (!k || snap.en[o + 9] & EX.portal) continue;
+      if (!k || snap.en[o + 9] & (EX.portal | EX.tunnel)) continue;
       const [x, y] = pos(i), R = k.r * CELL;
       ellipse(c, x, y, R, R * 0.8); c.fillStyle = rgba(k.farbe, 0.07); c.fill();
       c.strokeStyle = rgba(k.farbe, 0.5); c.lineWidth = 2.5; c.setLineDash([14, 10]); c.lineDashOffset = this.anim ? -now * 24 : 0; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;

@@ -1086,13 +1086,16 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Ambra, Stufe 5: Ihre Feuerbälle schmelzen auch Blei.** Ohne diese Änderung ist eine Partie nur mit dem Wurfpfeilaffen in Runde 30 verloren, denn er kann Blei nicht treffen. Gemessen mit `tools/balance`: Leicht gelingt jetzt auf M01 bis M03 in allen 18 Läufen schon auf Level 1.
 - **Pfeiltasten bleiben erst in einer rollbaren Liste** und verlassen sie am Ende. Vorher übersprang „runter“ verdeckte Zeilen, sobald daneben eine Taste auf gleicher Höhe lag.
 
-## Karten nach Vorlage (M21–M32)
+## Karten nach Vorlage (M21–M35)
 
 - Karten ohne Herzbaum: Das Ziel ist das Wegende, ins Feld geklemmt (`zielOrt`). Warnungen, Treffer-Wackeln und Hilfen zeigen dorthin.
 - Der Weg darf dort länger sein (bis 160 Zellen) und das Wasser am Rand liegen (mindestens 2 Wasserplätze am Weg statt 6), weil die Form von der Vorlage kommt.
 - Heiße Quellen: Reihenfolge der Becken nach der Zeichnung des Auftraggebers (links, rechts unten, rechts, oben, links unten, einmal fast ganz um die Mitte, links hinaus). Die Kreuzungen sind ausdrücklich gewollt, sie sollen verwirren.
 - Presse: eine eigene Regel der Karte (`presse` in M23), kein Turm. Sie wirkt nur in der Runde, kostet nichts und ist erst in der nächsten Runde wieder frei. Der Stand wird mitgespeichert.
 - Rundenbäume: Hindernisse mit `runde` statt Preis. Sie sind weg, sobald die Runde auf dem Schild an der Reihe ist. Deshalb fehlt die Tanne mit der 1 von Anfang an, wie auf der Vorlage. Die Farben der Tannen sind nur Schmuck.
-- Wegbreite je Karte (`wegBreite`, in Zellen): gilt für Bild und Bauregel zugleich. Nur Kubismus hat eine eigene (0,4 statt 1,1), weil dort auf Wunsch des Auftraggebers wie auf der Vorlage viel Platz neben den dünnen Linien sein soll.
+- Wegbreite je Karte (`wegBreite`, in Zellen): gilt für Bild und Bauregel zugleich. Kubismus hat 0,4 statt 1,1, weil dort auf Wunsch des Auftraggebers wie auf der Vorlage viel Platz neben den dünnen Linien sein soll. Aus demselben Grund sind Laufbahn (0,54), Hohle Stämme und Straßenende (je 0,8) so schmal wie in den Vorlagen.
+- Hohle Stämme: neue Abschnittsart `tunnel`. Darin ist ein Ballon kein Ziel, und kein Treffer zählt. Was schon brennt, klebt oder ätzt, wirkt weiter. Das Tempo bleibt gleich. Gezeichnet wird er am wahren Ort: Kleine Ballons deckt die Rinde zu, Luftschiffe blenden in 0,2 s aus und in 0,25 s wieder ein, weil sie größer als ein Stamm sind.
+- Laufbahn: Jeder der vier Kreise wird genau einmal gelaufen, an den Berührpunkten wechselt die Drehrichtung. Die Uhr zählt gespielte Sekunden ohne Pausen und ist nur Anzeige, sie hat keine Wirkung.
+- Straßenende: ein einziger Weg mit Wende, keine zwei Wege. Hin- und Rückspur liegen je 0,385 Zellen neben der Straßenmitte. Die Weihnachtsdeko der Vorlage entfällt wie bei den zwölf Karten davor.
 - Zufall beim Malen hängt je Ding an einer eigenen Startzahl, nicht an der Reihenfolge: Sonst sähe die Landschaft auf jedem Bildschirmformat anders aus.
 - Vergleichsbasis der Simulation (`baseline-sim.json`) am 2027-01-01 vom veröffentlichten Stand neu geschrieben, weil die Turmfreischaltung die Affen der Test-Bots geändert hatte.

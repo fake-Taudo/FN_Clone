@@ -45,7 +45,7 @@ const RUHE_NACH_RUNDE = 2.4;
 export const WISCH_NACH = 4;
 
 /** Abschnittsarten mit eigener Hinweis-Karte (Bewegung der Ballons). */
-const SECTION_HINTS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn"];
+const SECTION_HINTS = ["laufband", "eis", "treibsand", "stroemung", "seilbahn", "tunnel"];
 
 export class RankaCoach {
   private queue: HintKey[] = [];

@@ -72,7 +72,10 @@
         "eislauf",
         "winterpark",
         "kuerbis",
-        "kubismus"
+        "kubismus",
+        "laufbahn",
+        "hohlstamm",
+        "strassenende"
       ]
     },
     "schwierigkeit": {
@@ -261,7 +264,8 @@
                     "treibsand",
                     "stroemung",
                     "seilbahn",
-                    "lava"
+                    "lava",
+                    "tunnel"
                   ]
                 },
                 "tempo": {

@@ -48,9 +48,12 @@ const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; h
   M30: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [100, 500], regeln: [] },
   M31: { spawns: 1, weichen: 0, wasser: true, hindernisse: 9, preis: [100, 500], regeln: [] },
   M32: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M33: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M34: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M35: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
 };
 /** Karten ohne Herzbaum: Der Weg endet außerhalb des Felds. */
-const OHNE_BAUM = ["M21", "M22", "M23", "M24", "M25", "M26", "M27", "M28", "M29", "M30", "M31", "M32"];
+const OHNE_BAUM = ["M21", "M22", "M23", "M24", "M25", "M26", "M27", "M28", "M29", "M30", "M31", "M32", "M33", "M34", "M35"];
 
 describe("Karten", () => {
   it("M01–M20 haben Level 1–48 in aufsteigender Reihenfolge, die Karten ohne Herzbaum sind sofort offen", () => {
@@ -153,7 +156,7 @@ describe("Karten", () => {
 
   it("Gemalte Karten: kein Landturm mit den Füßen im Wasser, kein Boot auf dem Ufer", () => {
     const land = { fussabdruck: "klein", platzierung: "land" } as TowerDef, boot = { fussabdruck: "mittel", platzierung: "wasser" } as TowerDef;
-    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19", "M21", "M22", "M24", "M27", "M28", "M29", "M30", "M31", "M32"]) {
+    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19", "M21", "M22", "M24", "M27", "M28", "M29", "M30", "M31", "M32", "M33", "M34", "M35"]) {
       const rt = new MapRuntime(content.map.get(id)!); let boote = 0;
       for (let x = 0.5; x < 32; x += 0.25) for (let y = 0.5; y < 18; y += 0.25) {
         const nass = rt.isWater(x, y), rand = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => rt.isWater(x + a, y + b) !== nass);

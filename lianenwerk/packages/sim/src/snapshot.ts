@@ -28,7 +28,7 @@ export const EF = {
 } as const;
 
 /** Kartenbezogene Bits der Ballons (zehntes Feld). */
-export const EX = { cable: 1, portal: 2, sog: 16 } as const;
+export const EX = { cable: 1, portal: 2, sog: 16, tunnel: 32 } as const;
 /** Säure-Stapel (0–3) stecken in den Bits 2–3 des zehnten Felds (15.2: Stapelpunkte über dem Kopf). */
 export const EX_ACID_SHIFT = 2;
 
@@ -339,14 +339,14 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     const o = n * EN_STRIDE;
     en[o] = e.id;
     en[o + 1] = e.def.index;
-    en[o + 2] = e.x;
-    en[o + 3] = e.y;
+    en[o + 2] = e.tunnel ? e.wx : e.x;
+    en[o + 3] = e.tunnel ? e.wy : e.y;
     en[o + 4] = e.dir;
     en[o + 5] = f;
     en[o + 6] = e.hp / Math.max(1, e.hpMax);
     en[o + 7] = speedOf(e);
     en[o + 8] = e.schildMax > 0 ? e.schild / e.schildMax : 0;
-    en[o + 9] = (e.cable ? EX.cable : 0) | (e.portalT > 0 ? EX.portal : 0) | (e.sog ? EX.sog : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
+    en[o + 9] = (e.cable ? EX.cable : 0) | (e.tunnel ? EX.tunnel : e.portalT > 0 ? EX.portal : 0) | (e.sog ? EX.sog : 0) | (Math.min(3, e.acidStacks) << EX_ACID_SHIFT);
     n++;
   }
   const pr = feld(puffer, "pr", Math.max(1, g.projectiles.length) * PR_STRIDE);
@@ -395,7 +395,7 @@ export function makeSnapshot(g: Game, lastTowerVersion: number, puffer?: SnapPuf
     const s = t.s;
     for (const id of t.beam) {
       const e = g.enemyById(id);
-      if (!e) continue;
+      if (!e || e.tunnel) continue;
       const o = bN * BM_STRIDE;
       let x2 = e.x, y2 = e.y;
       if (s.linie > 1) { const a = Math.atan2(e.y - t.y, e.x - t.x); x2 = t.x + Math.cos(a) * t.range; y2 = t.y + Math.sin(a) * t.range; }

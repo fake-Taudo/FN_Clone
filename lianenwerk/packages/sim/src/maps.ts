@@ -31,7 +31,10 @@ import M29 from "@data/maps/M29.json";
 import M30 from "@data/maps/M30.json";
 import M31 from "@data/maps/M31.json";
 import M32 from "@data/maps/M32.json";
+import M33 from "@data/maps/M33.json";
+import M34 from "@data/maps/M34.json";
+import M35 from "@data/maps/M35.json";
 import type { MapDef } from "./types";
 
 /** Alle Karten in Spielreihenfolge. */
-export const ALL_MAPS: MapDef[] = [M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32] as unknown as MapDef[];
+export const ALL_MAPS: MapDef[] = [M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35] as unknown as MapDef[];

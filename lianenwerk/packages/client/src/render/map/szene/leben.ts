@@ -14,6 +14,8 @@ export interface LebenBild {
   A: Flaeche;
   /** Presse (Schrottplatz): Sekunden seit dem letzten Druck, Knopf bereit, Runde läuft. */
   presse?: { t: number; bereit: boolean; an: boolean };
+  /** Sekunden, die diese Partie schon läuft (ohne Pausen), für die Stoppuhr an der Laufbahn. */
+  uhr?: number;
 }
 
 const flecke = new Map<string, CanvasImageSource>();

@@ -439,16 +439,16 @@ function schliesseSchwanz(g: Game, e: Enemy): void {
 
 /** Der Kopf hinterlässt eine Spur, die Glieder folgen ihr. Aufruf nach jeder Bewegung des Kopfes. */
 export function ziehe(g: Game, e: Enemy): void {
-  const s = e.boss!.spur!, l = s[s.length - 1];
-  if (!l || Math.hypot(e.x - l.x, e.y - l.y) >= 0.08) {
-    s.push({ x: e.x, y: e.y, dir: e.dir, dist: e.dist, path: e.path });
+  const s = e.boss!.spur!, l = s[s.length - 1], x = e.tunnel ? e.wx : e.x, y = e.tunnel ? e.wy : e.y;
+  if (!l || Math.hypot(x - l.x, y - l.y) >= 0.08) {
+    s.push({ x, y, dir: e.dir, dist: e.dist, path: e.path });
     if (s.length > 260) s.splice(0, s.length - 260);
   }
 }
 export function folge(g: Game, e: Enemy): void {
   const k = g.enemyById(e.kopf), s = k?.boss?.spur;
   if (!k || !s) { e.alive = false; return; }
-  let weit = GLIED * e.platz, x = k.x, y = k.y;
+  let weit = GLIED * e.platz, x = k.tunnel ? k.wx : k.x, y = k.tunnel ? k.wy : k.y;
   for (let i = s.length - 1; i >= 0; i--) {
     const p = s[i], d = Math.hypot(p.x - x, p.y - y);
     if (d >= weit) {
@@ -456,6 +456,7 @@ export function folge(g: Game, e: Enemy): void {
       e.x = x + (p.x - x) * f; e.y = y + (p.y - y) * f;
       e.dir = Math.atan2(y - p.y, x - p.x) || p.dir;
       e.path = p.path; e.dist = p.dist; e.portalT = 0;
+      if (e.tunnel) { e.wx = e.x; e.wy = e.y; e.portalT = 1; e.x = e.y = OFF_MAP; }
       return;
     }
     weit -= d; x = p.x; y = p.y;

@@ -64,6 +64,9 @@ describe("Tannen mit Rundenschild im Tannenhof", () => {
   });
 });
 
+/** Karten, deren Weg so schmal ist wie in der Vorlage: Breite in Zellen. */
+const SCHMAL: Record<string, number> = { M32: 0.4, M33: 0.54, M34: 0.8, M35: 0.8 };
+
 describe("Dünne Linien auf Kubismus", () => {
   const platz = (mapId: string, abstand: number) => {
     const m = new MapRuntime(c.map.get(mapId)!), pfeil = c.tower.get("T01")!, r = FOOTPRINT[pfeil.fussabdruck];
@@ -79,8 +82,21 @@ describe("Dünne Linien auf Kubismus", () => {
     expect(daneben.frei).toBeGreaterThan(50); expect(daneben.zuNah).toBe(0); expect(drauf.zuNah).toBeGreaterThan(50); expect(drauf.frei).toBe(0);
   });
 
+  it("Laufbahn, Hohle Stämme und Straßenende haben Wege so schmal wie gezeichnet", () => {
+    for (const [id, b] of Object.entries(SCHMAL)) { expect(c.map.get(id)!.wegBreite, id).toBe(b); expect(new MapRuntime(c.map.get(id)!).wegHalb, id).toBeCloseTo(b / 2, 6); expect(platz(id, b / 2 + 0.05).frei, id).toBeGreaterThan(50); expect(platz(id, b / 2 - 0.05).frei, id).toBe(0); }
+  });
+
   it("ändert an allen anderen Karten nichts: dort gilt weiter die übliche Breite", () => {
-    for (const k of c.maps) if (k.id !== "M32") { expect(k.wegBreite, k.id).toBeUndefined(); expect(new MapRuntime(k).wegHalb, k.id).toBe(PATH_HALF_WIDTH); }
+    for (const k of c.maps) if (!SCHMAL[k.id]) { expect(k.wegBreite, k.id).toBeUndefined(); expect(new MapRuntime(k).wegHalb, k.id).toBe(PATH_HALF_WIDTH); }
     expect(platz("M01", 0.5).frei).toBe(0); expect(platz("M01", 0.6).zuNah).toBe(0);
+  });
+});
+
+describe("Hohle Stämme im Wald", () => {
+  it("sechs Stämme liegen über dem Weg, und dazwischen ist immer genug offene Strecke", () => {
+    const t = c.map.get("M34")!.wege[0].abschnitte!.filter((a) => a.art === "tunnel"); expect(t.length).toBe(6);
+    for (let i = 1; i < t.length; i++) expect(t[i].von - t[i - 1].bis).toBeGreaterThan(10);
+    for (const a of t) { expect(a.bis - a.von).toBeGreaterThan(1); expect(a.bis - a.von).toBeLessThan(4); }
+    expect(c.maps.filter((k) => k.wege.some((w) => w.abschnitte?.some((a) => a.art === "tunnel"))).map((k) => k.id)).toEqual(["M34"]);
   });
 });

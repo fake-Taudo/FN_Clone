@@ -96,6 +96,9 @@ export function stepMapFx(g: Game, dt: number): void {
     if (!e.alive) continue;
     const sec = map.sectionAt(e.path, e.dist);
     e.cable = !!sec && sec.art === "seilbahn";
+    // Im Tunnel reicht die Restzeit immer genau bis zum nächsten Tick
+    e.tunnel = !!sec && sec.art === "tunnel";
+    if (e.tunnel) e.portalT = Math.max(e.portalT, dt * 2);
     let k = tempo;
     if (sec) {
       if (sec.tempo) k += sec.tempo;

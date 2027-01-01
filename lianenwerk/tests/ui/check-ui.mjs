@@ -87,7 +87,7 @@ const STAND_DATEN = "c7cc956"; // zuletzt: XP-Zuschläge, Schnelles Spiel, „Sc
 
 function gitVergleich(pruefe) {
   // Die Musik ist seit Teil 3 unverändert (bis auf Titel). Alle Spieldaten werden mit dem Stand verglichen, auf dem sie festgelegt wurden.
-  // Karten nach Vorlage (M21–M32) bringen eigene Stücke mit; die Stücke von damals müssen gleich geblieben sein.
+  // Karten nach Vorlage (M21–M35) bringen eigene Stücke mit; die Stücke von damals müssen gleich geblieben sein.
   const b0 = basis(), stuecke = (json) => new Map(JSON.parse(json).stuecke.map((x) => [x.id, JSON.stringify(x, (k, v) => (k === "titel" ? undefined : v))]));
   const alt = stuecke(git("show", `${b0}:lianenwerk/data/music.json`)), neu = stuecke(readFileSync(join(ROOT, "data/music.json"), "utf8")), anders = [...alt].filter(([id, x]) => neu.get(id) !== x).map(([id]) => id);
   pruefe(anders.length === 0, `7 · Musik: die ${alt.size} Stücke aus ${b0.slice(0, 7)} sind gleich, nur Titel dürfen anders sein` + (anders.length ? `: ${anders.join(", ")}` : ""));
