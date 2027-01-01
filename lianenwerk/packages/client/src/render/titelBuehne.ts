@@ -1,359 +1,210 @@
-// Lebendige Bühne des Titelbilds auf einem Canvas: Die Affen zielen und schießen auf Ballons, die durch den Himmel steigen, der
-// Doppeldecker und das Luftschiff fliegen, das Zahnrad im Schriftzug dreht sich, und jeder Ballon platzt, wenn man ihn antippt.
+// Bühne des Titelbilds in 2,5D: Kulisse, Affen, Schriftzug und Ballons sind je EIN fertig gemaltes Bild und stehen unterschiedlich
+// weit weg in einem Raum (CSS 3D). Bewegt wird nur dieser Raum, als Ganzes und allein von der Grafikkarte: Die Kamera pendelt
+// langsam, folgt Maus oder Neigung, und durch die Tiefe verschiebt sich alles gegeneinander. Kein Bild wird je neu gerechnet.
 import type { Content } from "@sim/content";
 import { audio } from "../audio";
-import { LICHT, grossfigur, maleFigur, muendungsort, stelle, type Fertig } from "../kunst/feldfigur";
-import type { Takt } from "../kunst/figuren/bau";
-import { schuss, type Schuss } from "../kunst/figuren/schuesse";
-import { flieger, schraube } from "../kunst/flieger";
-import { schussbild } from "../kunst/schussbild";
-import { bildAdresse } from "../kunst/stil";
+import { LICHT, grossfigur, maleFigur, stelle } from "../kunst/feldfigur";
+import { KULISSEN, type Kulisse } from "../kunst/titel/himmel";
 import { PROPELLER, SCHIFF, titelSchiff } from "../kunst/titel/schiff";
 import type { Lage, Platz } from "../screens/titelLage";
-import { malBlitz } from "./blitz";
-import { titelBallon, type Ballonbild } from "./titelBallon";
+import { h, neuStarten } from "../ui/dom";
+import { titelBallon } from "./titelBallon";
 import { LOGO, malRad, malSchriftzug } from "./titelLogo";
 
-type C = CanvasRenderingContext2D;
-interface Akteur { p: Platz; f: Fertig | null; schuss: Schuss | null; fein: number; alter: number; nr: number; ziel: number; soll: number; feuer: number; opfer: Steiger | null; hopp: number; ph: number }
-interface Steiger { x: number; y: number; b: number; v: number; ph: number; bild: Ballonbild; tot: boolean; gemeint: boolean }
-interface Vorn { x: number; y: number; b: number; bild: Ballonbild | null; art: () => Ballonbild | null; ph: number; dx: number; dy: number; vx: number; vy: number; neu: number; weg: boolean; seite: number }
-interface Flug { x: number; y: number; ziel: Steiger | null; wx: number; wy: number; s: Schuss; k: number; dreh: number; alter: number }
-interface Fetzen { x: number; y: number; vx: number; vy: number; r: number; vr: number; g: number; t: number; farbe: string }
-interface Knall { x: number; y: number; r: number; t: number }
+/** Gemaltes Bild: Maße und Ankerpunkt in eigenen Einheiten; `fest` = sichtbarer Körper ohne Lichtschein (relativ zum Anker). */
+interface Bild { cv: HTMLCanvasElement; b: number; h: number; ax: number; ay: number; fest?: [number, number, number, number]; farbe?: string }
+/** Ein Stück der Bühne: Ort des Ankers und Bildpunkte je Einheit, wie es von vorn zu sehen ist, dazu die Tiefe. */
+interface Stueck { key: string; art: "kulisse" | "figur" | "ballon" | "logo"; name: string; x: number; y: number; masz: number; z: number; cls: string; fein: (px: number) => number; male: (fein: number) => Promise<Bild | null> }
+interface Teil { s: Stueck; bild: Bild | null; fein: number; weg: boolean }
 
-const STEIGER = ["rot", "blau", "gruen", "gelb", "pink", "lila", "weiss", "zebra", "regenbogen", "keramik", "schwarz"];
 const klemm = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
-const feder = (x: number) => { const q = klemm(x) - 1; return 1 + 2.6 * q * q * q + 1.6 * q * q; };
-const sanft = (x: number) => { const q = 1 - klemm(x); return 1 - q * q * q; };
-const bildVon = (name: string, svg: () => string) => { const i = new Image(); i.src = bildAdresse(name, svg); return i; };
-/** Größe eines Spielpunkts in Zeichen-Einheiten einer Figur (Geschosse sind in Spielpunkten gezeichnet). */
-const SPIELPUNKT = 3.4;
+/** Abstand des Auges in Einheiten (ein Achthundertstel der kurzen Bildschirmseite). Kleiner = stärkere Tiefe. */
+const AUGE = 1150;
+/** Größter Winkel in Grad, um den Maus, Finger oder Neigung die Szene kippen. */
+const KIPP = 4;
+const FERN = ["rot", "gelb", "blau", "pink"];
+
+const flaeche = (b: number, h: number) => { const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.ceil(b)); cv.height = Math.max(1, Math.ceil(h)); return cv; };
+/** Malt eine SVG-Zeichnung einmal auf ein Canvas: Safari rechnet SVG-Bilder sonst beim Bewegen neu. */
+async function gemalt(svg: string, b: number, h: number, fein: number): Promise<HTMLCanvasElement> {
+  const cv = flaeche(b * fein, h * fein), im = new Image();
+  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${cv.width}" height="${cv.height}" `));
+  await im.decode(); cv.getContext("2d")!.drawImage(im, 0, 0, cv.width, cv.height);
+  return cv;
+}
+
+/** Ein Affe als ein Bild: von der Sonne in der Mitte beleuchtet, hinten im Dunst, mit Schatten auf allem, was hinter ihm steht. */
+async function figurbild(p: Platz, fein: number, nr: number): Promise<Bild> {
+  const f = await grossfigur(p.id, p.st, fein); stelle(f, { t: nr * 2.39, alter: 9, ziel: -10, takt: 0.8, nr: 0, wach: 1, ruhig: false, aktiv: 0, tauch: 0 });
+  const r = p.links ? -1 : 1, rahmen = (licht: boolean): [number, number, number, number] => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    f.ebenen.forEach((e, i) => { if (!e || !f.deck[i] || (!licht && LICHT.has(f.figur.teile[i].id))) return; const m = f.mat, o = i * 6; for (const [ex, ey] of [[e.x, e.y], [e.x + e.b, e.y], [e.x, e.y + e.h], [e.x + e.b, e.y + e.h]]) { const x = (m[o] * ex + m[o + 2] * ey + m[o + 4] - 150) * r, y = m[o + 1] * ex + m[o + 3] * ey + m[o + 5] - 120; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+    return [x0, y0, x1, y1];
+  };
+  const [x0, y0, x1, y1] = rahmen(true), fest = rahmen(false), rand = 34, b = x1 - x0 + rand * 2, hoch = y1 - y0 + rand * 2, ax = rand - x0, ay = rand - y0;
+  const roh = flaeche(b * fein, hoch * fein), q = roh.getContext("2d")!;
+  // Anker ist die Gesichtsmitte (150 / 120), maleFigur rechnet vom Fußpunkt (155 / 326)
+  q.setTransform(fein * r, 0, 0, fein, ax * fein, ay * fein); q.translate(5, 206); maleFigur(q, f, 1, false);
+  for (const e of f.ebenen) if (e) e.bild.width = e.bild.height = 0;
+  q.setTransform(fein, 0, 0, fein, 0, 0); q.globalCompositeOperation = "source-atop";
+  const innen = p.x === 0 ? 0 : p.x < 0 ? 1 : -1, licht = q.createLinearGradient(ax + innen * 130, ay - 90, ax - innen * 120, ay + 190);
+  licht.addColorStop(0, "rgba(255,248,205,.26)"); licht.addColorStop(0.4, "rgba(255,248,205,0)"); licht.addColorStop(0.62, "rgba(28,20,70,0)"); licht.addColorStop(1, "rgba(28,20,70,.34)"); q.fillStyle = licht; q.fillRect(0, 0, b, hoch);
+  const dunst = klemm((0.9 - p.m) * 0.62, 0, 0.24); if (dunst) { q.fillStyle = `rgba(178,232,250,${dunst})`; q.fillRect(0, 0, b, hoch); }
+  const cv = flaeche(b * fein, hoch * fein), c = cv.getContext("2d")!;
+  // Wer auf der Wiese steht, wirft einen weichen Schatten
+  if (p.vorn || (p.y > -260 && !p.schwebt && p.m < 0.8)) { c.save(); c.scale(fein, fein); c.translate(ax, ay + 203); c.scale(1, 0.17); const g = c.createRadialGradient(0, 0, 10, 0, 0, 120); g.addColorStop(0, "rgba(10,50,16,.6)"); g.addColorStop(1, "rgba(10,50,16,0)"); c.fillStyle = g; c.fillRect(-130, -130, 260, 260); c.restore(); }
+  c.shadowColor = "rgba(18,24,60,.5)"; c.shadowBlur = 20 * fein; c.shadowOffsetX = -innen * 5 * fein; c.shadowOffsetY = 10 * fein; c.drawImage(roh, 0, 0); roh.width = roh.height = 0;
+  return { cv, b, h: hoch, ax, ay, fest };
+}
+/** Luftschiff mit stehenden Propellern als heller Scheibe. */
+async function schiffbild(fein: number): Promise<Bild> {
+  const cv = await gemalt(titelSchiff(), SCHIFF.b, SCHIFF.h, fein), c = cv.getContext("2d")!; c.scale(fein, fein);
+  for (const [x, y, r] of PROPELLER) { const g = c.createRadialGradient(x, y, r * 0.1, x, y, r); g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(0.7, "rgba(240,246,250,.34)"); g.addColorStop(1, "rgba(240,246,250,.5)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.beginPath(); c.arc(x, y, r * 0.2, 0, 7); c.fillStyle = "#FFC531"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#3A0A0C"; c.stroke(); }
+  return { cv, b: SCHIFF.b, h: SCHIFF.h, ax: SCHIFF.b / 2, ay: 0 };
+}
 
 export class TitelBuehne {
-  readonly cv = document.createElement("canvas");
-  private c = this.cv.getContext("2d")!;
+  /** Raum mit Auge (perspective) › Fahrt (Auftritt) › Zeiger (kippt mit Maus und Neigung) › Pendel (kippt von selbst) › Bilder. */
+  readonly el = h("div", { class: "sb-raum", attrs: { "aria-hidden": "true" } });
+  private zeigerEl = h("div", { class: "sb-kipp" });
+  private pendel = h("div", { class: "sb-pendel" });
   private lage: Lage | null = null;
   private dpr = 1;
-  private akteure = new Map<string, Akteur>();
-  private reihe: Akteur[] = [];
-  private steiger: Steiger[] = [];
-  private vorn: Vorn[] = [];
-  private fluege: Flug[] = [];
-  private fetzen: Fetzen[] = [];
-  private knalle: Knall[] = [];
-  private luft: Ballonbild[] = [];
-  private logo = document.createElement("canvas");
-  private rad = document.createElement("canvas");
-  private glanz = document.createElement("canvas");
-  private logoPx = 0;
-  private vorlagen = { schiff: bildVon("titel:schiff", titelSchiff), flieger: bildVon("titel:flieger", flieger), schraube: bildVon("titel:schraube", schraube) };
-  /** Fertig gemalte Fassungen davon: SVG-Bilder rechnet Safari sonst bei jedem Bild neu. */
-  private bilder = { schiff: document.createElement("canvas"), flieger: document.createElement("canvas"), schraube: document.createElement("canvas") };
+  private teile = new Map<string, Teil>();
   private lauf = 0;
-  private zuletzt = 0;
-  private t = 0;
-  private an = -1;
-  private aus = -1;
-  private naechster = 1.3;
-  /** Sparstufe: 0 voll, 1 weniger Bildpunkte, 2 dazu halbe Bildrate. */
-  private spar = 0;
-  private mess = { n: 0, s: 0 };
-  private takt = 0;
+  private sichtbar = false;
+  private zu_ = false;
+  private misst = false;
 
-  constructor(private content: Content, private ruhig: boolean) {
-    this.cv.className = "sb-feld"; this.cv.setAttribute("aria-hidden", "true");
+  constructor(private content: Content, private ruhig: boolean, private folgt: boolean) {
+    this.zeigerEl.append(this.pendel); this.el.append(h("div", { class: "sb-fahrt" }, this.zeigerEl));
   }
 
-  /** Lädt den `i`-ten von `n` Teilen der Figuren (für die Ladeschritte). */
-  async vorab(i: number, n: number): Promise<void> {
-    const alle = [...this.akteure.values()], je = Math.ceil(alle.length / n);
-    if (!i) await Promise.all(Object.values(this.vorlagen).map((b) => b.decode().catch(() => undefined)));
-    this.zeichneVorrat(i, n);
-    for (const a of alle.slice(i * je, (i + 1) * je)) if (this.aus < 9) await this.lade(a);
-    if (this.ruhig && this.an >= 0) this.male();
-  }
-  private async lade(a: Akteur): Promise<void> {
-    const fein = this.feinheit(a.p);
-    if (a.f && fein <= a.fein * 1.15) return;
-    a.fein = fein;
-    try { a.f = await grossfigur(a.p.id, a.p.st, fein); } catch { /* bleibt weg, das Titelbild steht trotzdem */ }
-    if (a.schuss) schussbild(a.schuss);
-  }
-  private feinheit(p: Platz): number { return Math.max(0.4, Math.min(1.7, p.m * (this.lage?.e ?? 1) * this.dpr * 1.04)); }
+  // ---------- Aufbau ----------
 
-  /** Neue Bildschirmgröße. */
+  /** Neue Bildschirmgröße: alles rückt sofort an seinen Platz, unscharf Gewordenes wird nachgemalt. */
   setze(lage: Lage, dpr: number): void {
     this.lage = lage; this.dpr = dpr;
-    this.groesse();
-    const reihe: Akteur[] = [];
-    for (const p of lage.figuren) {
-      const key = p.id + p.st.A + p.st.B + p.st.C; let a = this.akteure.get(key);
-      if (!a) this.akteure.set(key, (a = { p, f: null, schuss: schuss(p.id, p.st, 0), fein: 0, alter: 9, nr: 0, ziel: -8, soll: -8, feuer: -1, opfer: null, hopp: 9, ph: (reihe.length * 2.39) % 6.28 }));
-      a.p = p; reihe.push(a);
-    }
-    const schon = this.reihe.length > 0; this.reihe = reihe;
-    // Nach dem Drehen des Geräts: größere Figuren nach und nach nachladen
-    if (schon) void (async () => { for (const a of reihe) await this.lade(a); if (this.ruhig) this.male(); })();
-    this.luft = [];
-    this.vorn = lage.ballons.map((b, i) => ({ x: b.x, y: b.y, b: b.b, bild: null, art: () => titelBallon(this.content, b.art, b.b * dpr, b.weich, b.mods), ph: i * 1.7, dx: 0, dy: 0, vx: 0, vy: 0, neu: -9, weg: false, seite: b.seite }));
-    // Beim Öffnen zeichnen die Ladeschritte den Vorrat (`vorab`), damit nichts lange am Stück rechnet
-    if (this.an >= 0) { this.zeichneVorrat(0, 1); if (this.ruhig) this.male(); }
+    this.el.style.setProperty("--einheit", Math.min(lage.b, lage.h) / 800 + "px"); this.el.style.perspective = (AUGE * Math.min(lage.b, lage.h)) / 800 + "px";
+    const neu = new Map<string, Teil>();
+    for (const s of this.stuecke(lage)) { const alt = this.teile.get(s.key), t: Teil = alt ?? { s, bild: null, fein: 0, weg: false }; t.s = s; neu.set(s.key, t); }
+    for (const [k, t] of this.teile) if (!neu.has(k)) this.frei(t);
+    this.teile = neu; let i = 0;
+    for (const t of neu.values()) { t.s.z += i++ * 0.02; if (t.bild) { this.pendel.append(t.bild.cv); this.stelleAuf(t); } }
+    if (this.sichtbar) void this.maleAlle();
   }
-  /** Zeichnet den `i`-ten von `n` Teilen: Schriftzug, kleine und vordere Ballons. */
-  private zeichneVorrat(i: number, n: number): void {
-    const l = this.lage; if (!l || this.aus >= 9) return;
-    if (!i) {
-      const px = 0.07 * Math.min(l.b, l.h) * this.dpr, breit = Math.round(l.logo[2] * l.e * this.dpr);
-      const stempel = (cv: HTMLCanvasElement, im: HTMLImageElement, w: number, h: number) => { if (!im.complete || !im.naturalWidth) return; cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); cv.getContext("2d")!.drawImage(im, 0, 0, cv.width, cv.height); };
-      const sk = (l.schiff[2] * l.e * this.dpr) / SCHIFF.b, fk = (l.flug[1] * l.e * this.dpr) / 466, { schiff, flieger: f, schraube: r } = this.vorlagen;
-      stempel(this.bilder.schiff, schiff, SCHIFF.b * sk, SCHIFF.h * sk); stempel(this.bilder.flieger, f, 466 * fk, 356 * fk); stempel(this.bilder.schraube, r, 52 * fk, 302 * fk);
-      this.luft = STEIGER.map((id) => titelBallon(this.content, id, px, 0)).filter((x): x is Ballonbild => !!x);
-      this.steiger = []; for (let k = 0; k < 12; k++) this.steige(((k * 0.618) % 1) * 1.05);
-      if (breit !== this.logoPx) { this.logoPx = breit; malSchriftzug(this.logo, breit / LOGO.b); malRad(this.rad, breit / LOGO.b); }
-    }
-    this.vorn.forEach((v, k) => { if (k % n === i) v.bild ??= v.art(); });
+  /** Malt den `i`-ten von `n` Teilen (für die Ladeschritte). */
+  async vorab(i: number, n: number): Promise<void> {
+    const alle = [...this.teile.values()], je = Math.ceil(alle.length / n);
+    for (const t of alle.slice(i * je, (i + 1) * je)) await this.male(t);
   }
-  private groesse(): void {
-    const l = this.lage; if (!l) return;
-    // Höchstens gut vier Millionen Bildpunkte, damit große Tablets flüssig bleiben
-    const d = Math.min(this.dpr, Math.sqrt(4.4e6 / (l.b * l.h))) * (this.spar ? 0.62 : 1), w = Math.round(l.b * d), h = Math.round(l.h * d);
-    if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+  private async maleAlle(): Promise<void> { const nr = ++this.lauf; for (const t of [...this.teile.values()]) { if (nr !== this.lauf) return; await this.male(t); } }
+  private async male(t: Teil): Promise<void> {
+    const fein = t.s.fein(t.s.masz * this.dpr);
+    if (this.zu_ || (t.bild && fein <= t.fein * 1.15)) return;
+    t.fein = fein; let b: Bild | null = null;
+    try { b = await t.s.male(fein); } catch { /* ein fehlendes Bild hält das Titelbild nicht auf */ }
+    if (!b || this.zu_ || this.teile.get(t.s.key) !== t) { if (b) b.cv.width = b.cv.height = 0; return; }
+    const alt = t.bild; t.bild = b;
+    if (alt) { alt.cv.replaceWith(b.cv); alt.cv.width = alt.cv.height = 0; }
+    else { const liste = [...this.teile.values()], danach = liste.slice(liste.indexOf(t) + 1).find((x) => x.bild); this.pendel.insertBefore(b.cv, danach?.bild?.cv ?? null); }
+    this.stelleAuf(t);
   }
+  private frei(t: Teil): void { if (t.bild) { t.bild.cv.remove(); t.bild.cv.width = t.bild.cv.height = 0; t.bild = null; } }
 
-  /** Alles springt aus der Mitte auf. */
-  zeige(): void {
-    // Wer den Vorspann abkürzt, bekommt den Rest sofort gezeichnet
-    if (!this.luft.length) this.zeichneVorrat(0, 1); else this.vorn.forEach((v) => { v.bild ??= v.art(); });
-    this.an = this.t = 0; this.zuletzt = 0;
-    if (this.ruhig) { this.an = 9; this.t = 9; this.male(); return; }
-    cancelAnimationFrame(this.lauf); this.lauf = requestAnimationFrame(this.bild);
+  /** Alles, was auf der Bühne steht, von hinten nach vorn. Tiefen in Einheiten zu einem Achthundertstel der kurzen Seite. */
+  private stuecke(l: Lage): Stueck[] {
+    const aus: Stueck[] = [], vmin = Math.min(l.b, l.h), hoch = l.form === "hoch", bx = l.b / 2;
+    const voll = (px: number) => px;
+    const kulisse = (name: keyof typeof KULISSEN, x: number, y: number, masz: number, z: number, ax: number, ay: number, schaerfe: number, cls = "") => { const k: Kulisse = KULISSEN[name]; aus.push({ key: name, art: "kulisse", name, x, y, masz, z, cls, fein: (px) => Math.min(px * schaerfe, 1.6), male: async (f) => ({ cv: await gemalt(k.svg(), k.b, k.h, f), b: k.b, h: k.h, ax: k.b * ax, ay: k.h * ay }) }); };
+    // Hinten reicht halbe Schärfe: Das wirkt wie eine Linse und spart Grafikspeicher. Überall ragt die Kulisse über den Rand, damit beim Kippen nichts fehlt
+    kulisse("himmel", bx, l.h * 0.5, Math.max((l.b * 1.24) / 1600, (l.h * 1.24) / 1000), -900, 0.5, 0.5, 0.55);
+    const boden = l.oy - (hoch ? 40 : 74) * l.e, ferne = Math.max((l.b * 1.22) / 1800, (vmin * (hoch ? 1.9 : 0.9)) / 1800);
+    kulisse("ferne", bx, boden + 150 * ferne, ferne, -640, 0.5, 1, 0.7);
+    // Das Luftschiff nur, wo es ganz zu sehen ist
+    const sy = l.oy + l.schiff[1] * l.e, sm = (l.schiff[2] * l.e) / SCHIFF.b; if (sy > -SCHIFF.h * sm * 0.28) aus.push({ key: "schiff", art: "kulisse", name: "schiff", x: l.ox + l.schiff[0] * l.e, y: sy, masz: sm, z: -520, cls: "sb-schwebt langsam", fein: voll, male: schiffbild });
+    // Kleine Ballons in der Ferne
+    FERN.forEach((id, i) => { const s = i % 2 ? 1 : -1, b = vmin * (0.052 + (i % 3) * 0.008), x = bx + s * (l.b * (hoch ? 0.3 : 0.2) + i * vmin * 0.07), y = l.h * (0.1 + ((i * 7) % 5) * 0.045); aus.push({ key: "fern" + i, art: "ballon", name: "fern", x, y, masz: b, z: -460 + i * 30, cls: "sb-schwebt langsam", fein: voll, male: async (f) => this.ballon(id, f, 0, 0) }); });
+    // Der Fuß der Bäume steckt hinter der Wiese, die Kronen ragen oben hinaus; auf schmalen Bildschirmen rücken sie nach außen
+    const fuss = boden + l.h * 0.1, wald = (fuss + l.h * 0.1) / 1000, raus = Math.max(l.b * 0.04, 620 * wald - l.b * (hoch ? 0.4 : 0.34));
+    kulisse("wald0", -raus, fuss, wald, -360, 0, 1, 0.75); kulisse("wald1", l.b + raus, fuss, wald, -360, 1, 1, 0.75);
+    const wm = Math.max((l.b * 1.16) / 1800, ((l.h - boden) * 1.16) / 520); kulisse("wiese", bx, boden, wm, -340, 0.5, 0.03, 0.9);
+    // Figuren: wer vor dem Schriftzug steht, kommt nach ihm
+    const figur = (p: Platz, i: number) => aus.push({ key: p.id + p.st.A + p.st.B + p.st.C, art: "figur", name: p.id, x: l.ox + p.x * l.e, y: l.oy + p.y * l.e, masz: p.m * l.e, z: p.z, cls: p.schwebt ? "sb-schwebt" : p.m > 0.9 ? "sb-atmet" : "", fein: (px) => klemm(px * 1.04, 0.4, 1.9), male: (f) => figurbild(p, f, i) });
+    l.figuren.forEach((p, i) => { if (!p.vorn) figur(p, i); });
+    const [lx, ly, lb] = l.logo, lk = (lb * l.e) / LOGO.b, x = l.ox + lx * l.e, y = l.oy + ly * l.e, logo = (name: string, z: number, cls: string, dx: number, dy: number, male: Stueck["male"]) => aus.push({ key: name, art: "logo", name, x: x + dx * lk, y: y + dy * lk, masz: lk, z, cls, fein: voll, male });
+    logo("rad", -8, "sb-rad", LOGO.rad[0] - LOGO.b / 2, LOGO.rad[1] - LOGO.h, async (f) => { const cv = document.createElement("canvas"); malRad(cv, f); const m = cv.width / f; return { cv, b: m, h: m, ax: m / 2, ay: m / 2 }; });
+    logo("schriftzug", 0, "", 0, 0, async (f) => { const cv = document.createElement("canvas"); malSchriftzug(cv, f); return { cv, b: LOGO.b, h: LOGO.h, ax: LOGO.b / 2, ay: LOGO.h }; });
+    l.figuren.forEach((p, i) => { if (p.vorn) figur(p, i); });
+    // Vordere Ballons: je unschärfer, desto näher an der Linse
+    l.ballons.map((b, i) => ({ b, i })).sort((p, q) => p.b.z - q.b.z).forEach(({ b, i }) => aus.push({ key: `ballon${l.form}${l.ballons.length}-${i}`, art: "ballon", name: "ballon", x: b.x, y: b.y, masz: b.b, z: b.z, cls: i % 3 ? "sb-ballon" : "sb-ballon sb-wiegt", fein: (px) => px * (b.weich > 2 ? 0.7 : 1), male: async (f) => this.ballon(b.art, f, b.weich, b.mods) }));
+    const rk = Math.min(l.h * 0.46, l.b * (hoch ? 0.34 : 0.23)) / 560; kulisse("ranken0", -l.b * 0.02, -l.h * 0.03, rk, 330, 0, 0, 0.5); kulisse("ranken1", l.b * 1.02, -l.h * 0.03, rk, 330, 1, 0, 0.5);
+    return aus;
   }
-  /** START gedrückt: alles schrumpft in die Mitte, die Ballons fliegen hinaus. */
-  zu(): void { this.aus = 0; if (this.ruhig) cancelAnimationFrame(this.lauf); }
-  dispose(): void { cancelAnimationFrame(this.lauf); this.aus = 9; this.akteure.clear(); this.reihe = []; this.vorn = []; this.steiger = []; for (const cv of [this.cv, this.logo, this.rad, this.glanz, ...Object.values(this.bilder)]) cv.width = cv.height = 0; }
+  private ballon(id: string, fein: number, weich: number, mods: number): Bild | null { const b = titelBallon(this.content, id, fein, weich, mods); return b && { cv: b.cv, b: b.w, h: b.h, ax: b.mx, ay: b.my, farbe: b.farbe }; }
 
-  private bild = (jetzt: number): void => {
-    if (this.aus > 0.6) return;
-    this.lauf = requestAnimationFrame(this.bild);
-    if (this.spar > 1 && ++this.takt % 2) return;
-    const roh = this.zuletzt ? (jetzt - this.zuletzt) / 1000 : 0.016, dt = Math.min(0.08, roh); this.zuletzt = jetzt;
-    this.t += dt; this.an += Math.min(0.4, roh); if (this.aus >= 0) this.aus += roh;
-    const vorher = performance.now();
-    this.rechne(dt); this.male();
-    // Kommt das Gerät nicht mit, wird erst das Bild gröber, dann die Bildrate halbiert
-    if (this.an > 1.2 && roh < 0.4) { const m = this.mess; m.n++; m.s += Math.max(roh * 1000 / (this.spar > 1 ? 2 : 1), performance.now() - vorher); if (m.n >= 40) { if (m.s / m.n > 25 && this.spar < 2) { this.spar++; this.groesse(); } m.n = m.s = 0; } }
-  };
+  /** Stellt ein Bild so in den Raum, dass es von vorn genau am gedachten Platz in der gedachten Größe erscheint. */
+  private stelleAuf(t: Teil): void {
+    const l = this.lage!, { s, bild: b } = t, st = b!.cv.style, k = (AUGE - s.z) / AUGE, mx = l.b / 2, my = l.h / 2, x = mx + (s.x - mx) * k, y = my + (s.y - my) * k, m = s.masz;
+    b!.cv.className = ("sb-bild " + s.cls).trim(); st.width = b!.b * m + "px"; st.height = b!.h * m + "px"; st.left = x - b!.ax * m + "px"; st.top = y - b!.ay * m + "px";
+    // Affen atmen vom Fuß aus, alles andere dreht sich um seinen Anker
+    st.transformOrigin = `${b!.ax * m}px ${b!.ay * m}px`; st.transform = `translateZ(${((s.z * Math.min(l.b, l.h)) / 800).toFixed(2)}px) scale(${k.toFixed(4)})`; st.animationDelay = `${(Math.abs(t.s.x * 7 + t.s.y * 3) % 30) / 10}s`;
+  }
 
   // ---------- Bewegung ----------
 
-  /** Ein kleiner Ballon steigt auf; `hoehe` 0 unten … 1 oben. Die Mitte mit START und Unterzeile bleibt frei. */
-  private steige(hoehe = -0.08): void {
-    const l = this.lage!, bv = Math.min(l.b, l.h) / 100, b = (5.2 + Math.random() * 3.6) * bv, frei = Math.max(l.knopf.b * 0.72, l.logo[2] * l.e * 0.42), links = Math.random() < 0.5, raum = l.b / 2 - frei;
-    const x = links ? Math.random() * raum : l.b - Math.random() * raum;
-    this.steiger.push({ x, y: l.h * (1 - hoehe), b, v: (0.055 + Math.random() * 0.05) * l.h, ph: Math.random() * 6, bild: this.luft[Math.floor(Math.random() * this.luft.length)], tot: false, gemeint: false });
+  /** Das Bild steht: Die Kamera fährt zurück, danach pendelt sie ruhig weiter. */
+  zeige(): void { this.sichtbar = true; void this.maleAlle(); if (!this.ruhig) this.waechter(); }
+  /** START gedrückt: Die Kamera fliegt ins Bild hinein (styles/start.css). */
+  zu(): void { this.zu_ = true; }
+  /** Zeigerlage oder Neigung, je −1 … 1. */
+  zeiger(x: number, y: number): void { if (this.ruhig || !this.folgt || this.zu_) return; this.zeigerEl.style.transform = `rotateX(${(-klemm(y, -1, 1) * KIPP * 0.5).toFixed(2)}deg) rotateY(${(klemm(x, -1, 1) * KIPP).toFixed(2)}deg)`; }
+  /** Misst die erste Zeit mit. Kommt ein Gerät trotz allem nicht mit (unter 22 Bildern je Sekunde; der Stromsparmodus des iPhones zeigt 30), bewegt sich nur noch der Raum, danach gar nichts mehr. */
+  private waechter(): void {
+    let n = 0, ab = 0, stufe = 0; this.misst = true;
+    const bild = (t: number): void => {
+      if (this.zu_ || !this.el.isConnected) return;
+      this.misst = false;
+      if (!ab) ab = t; n++;
+      if (t - ab > 1600) { const je = (t - ab) / n; if (je < 45) return; if (!document.hidden) this.el.classList.add(["sparsam", "steht"][stufe++]); if (stufe > 1) return; n = 0; ab = t; }
+      this.misst = true; requestAnimationFrame(bild);
+    };
+    setTimeout(() => requestAnimationFrame(bild), 2200);
   }
+  dispose(): void { this.zu_ = true; for (const t of this.teile.values()) this.frei(t); this.teile.clear(); }
 
-  private rechne(dt: number): void {
-    const l = this.lage!, t = this.t;
-    for (const s of this.steiger) { s.y -= s.v * dt; if (s.y < -s.b) s.tot = true; }
-    if (this.steiger.some((s) => s.tot)) this.steiger = this.steiger.filter((s) => !s.tot);
-    while (this.steiger.length < 12) this.steige(-0.08 - Math.random() * 0.25);
-    // Regie: alle paar Augenblicke nimmt ein Affe einen Ballon aufs Korn
-    if (this.an > this.naechster && this.aus < 0) {
-      this.naechster = this.an + 0.24 + Math.random() * 0.42;
-      const frei = this.reihe.filter((a) => a.f && a.feuer < 0 && a.alter > 0.9), a = frei[Math.floor(Math.random() * frei.length)];
-      if (a) this.ziele(a);
-    }
-    for (const a of this.reihe) {
-      a.alter += dt; a.hopp += dt;
-      if (a.opfer?.tot) a.opfer = null;
-      if (a.opfer) a.soll = this.winkel(a, a.opfer.x, a.opfer.y); else if (a.feuer < 0) a.soll = -10 + Math.sin(t * 0.7 + a.ph) * 14;
-      a.ziel += (a.soll - a.ziel) * Math.min(1, dt * 9);
-      if (a.feuer >= 0 && t >= a.feuer) this.schiesse(a);
-    }
-    for (const f of this.fluege) {
-      f.alter += dt; const tempo = 1500 * l.e * dt;
-      if (f.ziel && !f.ziel.tot) { const dx = f.ziel.x - f.x, dy = f.ziel.y - f.y, d = Math.hypot(dx, dy) || 1; f.wx = dx / d; f.wy = dy / d; if (d < tempo + f.ziel.b * 0.4) { f.ziel.tot = true; this.platze(f.ziel.x, f.ziel.y, f.ziel.b, f.ziel.bild.farbe); f.alter = 9; } }
-      f.x += f.wx * tempo; f.y += f.wy * tempo;
-    }
-    this.fluege = this.fluege.filter((f) => f.alter < 1.4 && f.x > -80 && f.x < l.b + 80 && f.y > -80);
-    for (const v of this.vorn) {
-      v.vx += (-v.dx * 26 - v.vx * 3.4) * dt; v.vy += (-v.dy * 26 - v.vy * 3.4) * dt; v.dx += v.vx * dt; v.dy += v.vy * dt;
-      if (v.weg && t - v.neu > 0.35) { v.weg = false; const gleich = this.vorn.filter((o) => o !== v && Math.abs(o.b - v.b) < v.b * 0.45 && o.bild); if (gleich.length) { const o = gleich[Math.floor(Math.random() * gleich.length)]; [v.bild, o.weg] = [o.bild, o.weg]; } v.neu = t; }
-    }
-    for (const f of this.fetzen) { f.t += dt; f.vy += 900 * l.e * dt; f.vx *= 1 - 1.6 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt; }
-    if (this.fetzen.length) this.fetzen = this.fetzen.filter((f) => f.t < 0.75);
-    for (const k of this.knalle) k.t += dt;
-    if (this.knalle.length) this.knalle = this.knalle.filter((k) => k.t < 0.26);
-  }
+  // ---------- Antippen ----------
 
-  private ort(a: Akteur): [number, number] { const l = this.lage!; return [l.ox + a.p.x * l.e, l.oy + a.p.y * l.e]; }
-  /** Winkel zum Punkt, schon auf „Blick nach rechts“ gespiegelt. */
-  private winkel(a: Akteur, x: number, y: number): number {
-    const [ax, ay] = this.ort(a), dx = (x - ax) * (a.p.links ? -1 : 1), dy = y - (ay + 60 * a.p.m * this.lage!.e);
-    return klemm((Math.atan2(dy, Math.max(20, dx)) * 180) / Math.PI, -72, 50);
-  }
-  private ziele(a: Akteur): void {
-    const s = a.p.links ? -1 : 1, [ax, ay] = this.ort(a), l = this.lage!;
-    if (!a.schuss || !a.f?.figur.muendung?.length) { if (a.hopp > 2) a.hopp = 0; return; }
-    let nah: Steiger | null = null, best = 1e9;
-    for (const b of this.steiger) { const dx = (b.x - ax) * s, d = Math.hypot(dx, b.y - ay); if (b.gemeint || dx < 60 * l.e || b.y < b.b || b.y > l.h * 0.94 || Math.abs(b.y - ay) > dx * 2.4) continue; if (d < best) { best = d; nah = b; } }
-    if (nah) nah.gemeint = true;
-    a.opfer = nah; a.feuer = this.t + 0.3; if (!nah) a.soll = -20 - Math.random() * 25;
-  }
-  private schiesse(a: Akteur): void {
-    a.feuer = -1; a.alter = 0; a.nr++;
-    const s = a.schuss, f = a.f, l = this.lage!;
-    if (!s || !f) return;
-    stelle(f, this.takten(a));
-    const m = f.figur.muendung![a.nr % f.figur.muendung!.length], o: [number, number] = [0, 0], k = a.p.m * l.e, r = a.p.links ? -1 : 1;
-    muendungsort(f, m, o);
-    const [ax, ay] = this.ort(a), x = ax + (o[0] + 5) * k * r, y = ay + (o[1] + 206) * k, w = (a.ziel * Math.PI) / 180;
-    this.fluege.push({ x, y, ziel: a.opfer, wx: Math.cos(w) * r, wy: Math.sin(w), s, k: k * SPIELPUNKT, dreh: 0, alter: 0 });
-    a.opfer = null;
-  }
-  private takten(a: Akteur): Takt { return { t: this.ruhig ? 0 : this.t + a.ph, alter: a.alter, ziel: a.ziel, takt: 0.8, nr: a.nr, wach: 1, ruhig: this.ruhig, aktiv: 0, tauch: 0 }; }
-
-  private platze(x: number, y: number, b: number, farbe: string): void {
-    this.knalle.push({ x, y, r: b * 0.95, t: 0 });
-    const n = b > 90 ? 14 : 8;
-    for (let i = 0; i < n; i++) { const w = (i / n) * 6.283 + Math.random() * 0.5, v = b * (2.2 + Math.random() * 2.6); this.fetzen.push({ x: x + Math.cos(w) * b * 0.25, y: y + Math.sin(w) * b * 0.25, vx: Math.cos(w) * v, vy: Math.sin(w) * v - b * 0.8, r: w, vr: (Math.random() - 0.5) * 16, g: b * (0.09 + Math.random() * 0.08), t: 0, farbe }); }
-    for (const v of this.vorn) { const dx = v.x - x, dy = v.y - y, d = Math.hypot(dx, dy) || 1, k = (b * 2.4 - d) / (b * 2.4); if (k > 0 && d > 1) { v.vx += (dx / d) * k * b * 2.4; v.vy += (dy / d) * k * b * 2.4; } }
-  }
-
-  /** Antippen: Ballons platzen, Affen schießen oder hüpfen. Ergebnis: ob etwas getroffen wurde. */
+  /** Ballons platzen, Affen hüpfen. Ergebnis: ob etwas getroffen wurde. */
   tippe(x: number, y: number): boolean {
-    if (this.an < 0.5 || this.aus >= 0 || this.ruhig) return false;
-    const plopp = (b: number) => audio.play(`platzen_${1 + Math.floor(Math.random() * 3)}`, { param: b > 90 ? 1 : 4 });
-    for (let i = this.vorn.length - 1; i >= 0; i--) {
-      const v = this.vorn[i];
-      if (v.weg || this.t - v.neu < 0.5) continue;
-      const [vx, vy] = this.ballonOrt(v);
-      if (((x - vx) / (v.b * 0.5)) ** 2 + ((y - vy) / (v.b * 0.58)) ** 2 > 1) continue;
-      v.weg = true; v.neu = this.t; this.platze(vx, vy, v.b, v.bild?.farbe ?? "#E3202B"); plopp(v.b); return true;
+    if (!this.sichtbar || this.zu_ || this.ruhig) return false;
+    const grund = this.el.getBoundingClientRect(), vorn = [...this.teile.values()].filter((t) => t.bild && !t.weg).reverse();
+    for (const t of vorn) {
+      if (t.s.art !== "ballon" && t.s.art !== "figur") continue;
+      const r = t.bild!.cv.getBoundingClientRect(), k = r.width / t.bild!.b, mx = r.left - grund.left + t.bild!.ax * k, my = r.top - grund.top + t.bild!.ay * k;
+      if (t.s.art === "ballon") { const g = Math.max(k, t.s.name === "fern" ? 60 : 0); if (((x - mx) / (g * 0.5)) ** 2 + ((y - my) / (g * 0.58)) ** 2 <= 1) { this.platze(t, mx, my, k); return true; } }
+      else if (Math.hypot(x - mx, y - my) < 96 * k) { neuStarten(t.bild!.cv, "sb-hopp"); return true; }
     }
-    const s = this.steiger.find((q) => !q.tot && Math.hypot(x - this.steigerX(q), y - q.y) < Math.max(24, q.b * 0.75));
-    if (s) { s.tot = true; this.platze(s.x, s.y, s.b, s.bild.farbe); plopp(s.b); return true; }
-    const e = this.lage!.e, a = [...this.reihe].reverse().find((q) => { const [ax, ay] = this.ort(q); return Math.hypot(x - ax, y - ay) < 96 * q.p.m * e; });
-    if (!a) return false;
-    if (a.feuer < 0 && a.alter > 0.25) { a.hopp = 0; if (a.schuss) this.ziele(a); }
-    return true;
+    return false;
   }
-  private steigerX(s: Steiger): number { return s.x + Math.sin(this.t * 0.9 + s.ph) * s.b * 0.22; }
-  private ballonOrt(v: Vorn): [number, number] {
-    const t = this.ruhig ? 0 : this.t, auf = this.ruhig ? 1 : sanft((this.t - v.neu) / 1.25), l = this.lage!;
-    return [v.x + v.dx + Math.sin(t * 0.55 + v.ph) * v.b * 0.045, v.y + v.dy + Math.sin(t * 0.85 + v.ph * 1.3) * v.b * 0.05 + (1 - auf) * (l.h - v.y + v.b)];
-  }
-
-  // ---------- Bild ----------
-
-  private male(): void {
-    const l = this.lage, c = this.c; if (!l) return;
-    const d = this.cv.width / l.b, an = this.an < 0 ? 9 : this.an, zu = this.aus < 0 ? 1 : 1 - klemm(this.aus / 0.3) ** 2;
-    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, l.b, l.h); c.imageSmoothingQuality = "high";
-    const mx = l.ox, my = l.oy - 230 * l.e;
-    c.save(); c.translate(mx, my); c.scale(zu, zu); c.translate(-mx, -my);
-    for (const s of this.steiger) this.ballon(c, s.bild, this.steigerX(s), s.y, s.b * sanft(an / 0.5), Math.sin(this.t * 0.9 + s.ph) * 0.12);
-    this.maleFlieger(c, l, an); this.maleSchiff(c, l, an);
-    this.reihe.forEach((a, i) => this.maleAkteur(c, a, l, feder((an - 0.05 - i * 0.018) / 0.42)));
-    this.maleLogo(c, l, feder((an - 0.2) / 0.42));
-    for (const f of this.fluege) this.maleFlug(c, f, l);
-    c.restore();
-    const raus = this.aus < 0 ? 0 : klemm(this.aus / 0.3);
-    for (const v of this.vorn) {
-      if (v.weg || !v.bild) continue;
-      const [x, y] = this.ballonOrt(v), k = 1 - sanft((an - 0.08) / 0.55) + raus * raus, w = Math.atan2(y - l.h / 2, x - l.b / 2);
-      this.ballon(c, v.bild, x + Math.cos(w) * k * l.b * 0.5, y + Math.sin(w) * k * l.h * 0.6, v.b, this.ruhig ? 0 : Math.sin(this.t * 0.7 + v.ph) * 0.05);
-    }
-    this.maleKnalle(c);
-  }
-
-  private ballon(c: C, b: Ballonbild, x: number, y: number, g: number, r: number): void {
-    c.save(); c.translate(x, y); c.rotate(r); c.drawImage(b.cv, -b.mx * g, -b.my * g, b.w * g, b.h * g); c.restore();
-  }
-
-  private maleAkteur(c: C, a: Akteur, l: Lage, q: number): void {
-    if (!a.f || q <= 0.01) return;
-    const { p } = a, k = p.m * l.e, t = this.ruhig ? 0 : this.t, h = a.hopp < 0.5 ? Math.sin((a.hopp / 0.5) * Math.PI) : 0, my = -230;
-    const x = l.ox + p.x * q * l.e, y = l.oy + (my + (p.y - my) * q) * l.e + (p.schwebt ? Math.sin(t * 1.4 + a.ph) * 13 * l.e : Math.sin(t * 1.9 + a.ph) * 3.4 * l.e) - h * 34 * l.e;
-    c.save(); c.translate(x, y); c.rotate(p.schwebt ? Math.sin(t * 1.1 + a.ph) * 0.05 : Math.sin(t * 1.3 + a.ph) * 0.022);
-    c.scale(q * (p.links ? -1 : 1), q * (1 + h * 0.05));
-    // Gesichtsmitte (150 / 120) auf den Platz schieben; maleFigur rechnet vom Fußpunkt (155 / 326)
-    c.translate(5 * k, 206 * k);
-    stelle(a.f, this.takten(a)); maleFigur(c, a.f, k, false);
-    const m = a.f.figur.muendung?.[a.nr % a.f.figur.muendung.length];
-    if (m?.blitz && a.alter < 0.13) { const o: [number, number] = [0, 0]; muendungsort(a.f, m, o); malBlitz(c, m, o[0] * k, o[1] * k, 1 - a.alter / 0.13, k * 3.4, a.nr); }
-    c.restore();
-  }
-
-  private maleFlug(c: C, f: Flug, l: Lage): void {
-    const b = schussbild(f.s), w = Math.atan2(f.wy, f.wx), g = f.s.r * 2 * f.s.k * f.k;
-    if (f.s.spur) { const n = Math.min(f.s.spur.l * f.k * 1.6, f.alter * 1500 * l.e), v = c.createLinearGradient(f.x, f.y, f.x - f.wx * n, f.y - f.wy * n); v.addColorStop(0, f.s.spur.farbe); v.addColorStop(1, "rgba(255,255,255,0)"); c.strokeStyle = v; c.globalAlpha = f.s.spur.o ?? 0.8; c.lineWidth = Math.max(2, f.s.spur.b * f.k); c.lineCap = "round"; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x - f.wx * n, f.y - f.wy * n); c.stroke(); c.globalAlpha = 1; }
-    if (!b) return;
-    c.save(); c.translate(f.x, f.y); c.rotate(f.s.dreh ? f.alter * f.s.dreh * 1.2 : w); if (!f.s.dreh && f.wx < 0) c.scale(1, -1); c.drawImage(b.cv, -g / 2, -g / 2, g, g); c.restore();
-  }
-
-  private maleLogo(c: C, l: Lage, q: number): void {
-    if (q <= 0.01 || !this.logo.width) return;
-    const [x, y, b] = l.logo, w = b * l.e, k = w / LOGO.b, h = LOGO.h * k, t = this.ruhig ? 0 : this.t, atem = 1 + Math.sin(t * 1.6) * 0.006;
-    c.save(); c.translate(l.ox + x * l.e, l.oy + y * l.e - h / 2); c.scale(q * atem, q * atem);
-    c.save(); c.translate((LOGO.rad[0] - LOGO.b / 2) * k, (LOGO.rad[1] - LOGO.h / 2) * k); c.rotate(t * 0.55); const r = (LOGO.rad[2] + 26) * k; c.drawImage(this.rad, -r, -r, r * 2, r * 2); c.restore();
-    c.drawImage(this.logo, -w / 2, -h / 2, w, h);
-    // Alle fünf Sekunden huscht ein Lichtstreif über die Buchstaben
-    const s = ((t + 3.4) % 5) / 0.9;
-    if (t && s < 1) {
-      const g = this.glanz, gw = Math.round(this.logo.width / 2), gh = Math.round(this.logo.height / 2); if (g.width !== gw || g.height !== gh) { g.width = gw; g.height = gh; }
-      const q2 = g.getContext("2d")!; q2.globalCompositeOperation = "source-over"; q2.clearRect(0, 0, gw, gh); q2.drawImage(this.logo, 0, 0, gw, gh); q2.globalCompositeOperation = "source-in";
-      const m = -gw * 0.3 + s * gw * 1.6, v = q2.createLinearGradient(m - gw * 0.13, 0, m + gw * 0.13, gw * 0.07); v.addColorStop(0, "rgba(255,255,255,0)"); v.addColorStop(0.5, "rgba(255,255,255,.75)"); v.addColorStop(1, "rgba(255,255,255,0)"); q2.fillStyle = v; q2.fillRect(0, 0, gw, gh);
-      c.drawImage(g, -w / 2, -h / 2, w, h);
-    }
-    c.restore();
-  }
-
-  private maleSchiff(c: C, l: Lage, an: number): void {
-    const [x, y, b] = l.schiff, w = b * l.e, k = w / SCHIFF.b, t = this.ruhig ? 0 : this.t, h = SCHIFF.h * k, q = 1 - sanft((an - 0.15) / 0.7);
-    c.save(); c.translate(l.ox + x * l.e, l.oy + y * l.e + h * 0.41 + Math.sin(t * 0.9) * 9 * l.e - q * h * 1.2); c.rotate(Math.sin(t * 0.6) * 0.025);
-    c.drawImage(this.bilder.schiff, -w / 2, -h * 0.41, w, h);
-    for (const [px, py, r] of PROPELLER) {
-      c.save(); c.translate((px - SCHIFF.b / 2) * k, py * k - h * 0.41); c.fillStyle = "rgba(240,246,250,.34)"; c.beginPath(); c.arc(0, 0, r * k, 0, 7); c.fill(); c.rotate(t * 17 * (px < 380 ? 1 : -1) + 0.5);
-      for (let i = 0; i < 3; i++) { c.rotate(2.0944); c.beginPath(); c.ellipse(0, -r * k * 0.54, r * k * 0.17, r * k * 0.46, 0.12, 0, 7); c.fillStyle = "#E9EDF2"; c.fill(); c.lineWidth = Math.max(1, 5 * k); c.strokeStyle = "#3A0A0C"; c.stroke(); }
-      c.beginPath(); c.arc(0, 0, r * k * 0.2, 0, 7); c.fillStyle = "#FFC531"; c.fill(); c.stroke(); c.restore();
-    }
-    c.restore();
-  }
-
-  /** Der Doppeldecker zieht hinter den Affen seine Bahnen: hin nach rechts, etwas höher und kleiner zurück. */
-  private maleFlieger(c: C, l: Lage, an: number): void {
-    const t = this.ruhig ? 1.5 : this.t, hin = 9, p = ((t + 1.6) % (hin * 2)) / hin, zurueck = p > 1, q = zurueck ? 2 - p : p, [y, b] = l.flug, w = b * l.e * (zurueck ? 0.8 : 1), k = w / 466;
-    c.save(); c.globalAlpha = klemm(an / 0.4);
-    c.translate(-w + q * (l.b + 2 * w), Math.max(w * 0.42, l.oy + (y - (zurueck ? 40 : 0)) * l.e) + Math.sin(t * 1.7) * 14 * l.e); c.rotate(Math.cos(t * 1.7) * 0.07 * (zurueck ? -1 : 1)); if (zurueck) c.scale(-1, 1);
-    c.drawImage(this.bilder.flieger, -233 * k, -178 * k, w, 356 * k);
-    c.translate((442 + 8 - 233) * k, (198 + 8 - 178) * k); const s = Math.cos(t * 31); c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(0, 0, 12 * k, 140 * k, 0, 0, 7); c.fill(); c.scale(1, s); c.drawImage(this.bilder.schraube, -26 * k, -151 * k, 52 * k, 302 * k);
-    c.restore();
-  }
-
-  private maleKnalle(c: C): void {
-    for (const f of this.fetzen) { c.save(); c.globalAlpha = klemm((0.75 - f.t) / 0.3); c.translate(f.x, f.y); c.rotate(f.r); c.fillStyle = f.farbe; c.strokeStyle = "rgba(30,10,20,.7)"; c.lineWidth = Math.max(1, f.g * 0.16); c.beginPath(); c.moveTo(-f.g, -f.g * 0.4); c.quadraticCurveTo(0, -f.g * 1.1, f.g, -f.g * 0.3); c.quadraticCurveTo(f.g * 0.5, f.g * 0.3, f.g * 0.7, f.g); c.quadraticCurveTo(-f.g * 0.4, f.g * 0.5, -f.g, -f.g * 0.4); c.fill(); c.stroke(); c.restore(); }
-    for (const k of this.knalle) {
-      const q = k.t / 0.26, r = k.r * (0.45 + q * 0.6); c.save(); c.translate(k.x, k.y); c.rotate(k.x); c.globalAlpha = 1 - q * q; c.beginPath();
-      for (let i = 0; i < 18; i++) { const w = (i / 18) * 6.283, g = i % 2 ? r * 0.56 : r * (i % 4 ? 0.86 : 1.05); c.lineTo(Math.cos(w) * g, Math.sin(w) * g); }
-      c.closePath(); c.fillStyle = "#fff"; c.fill(); c.lineWidth = Math.max(1.5, r * 0.06); c.strokeStyle = "#7F9FAE"; c.lineJoin = "round"; c.stroke(); c.restore();
-    }
+  private platze(t: Teil, x: number, y: number, b: number): void {
+    const cv = t.bild!.cv, farbe = t.bild!.farbe ?? "#E3202B", n = b > 90 ? 12 : 8; t.weg = true; cv.classList.add("weg");
+    audio.play(`platzen_${1 + Math.floor(Math.random() * 3)}`, { param: b > 90 ? 1 : 4 });
+    const knall = h("div", { class: "sb-knall" }, h("i", { class: "sb-stern" }), ...Array.from({ length: n }, (_, i) => { const w = (i / n) * 6.283 + Math.random() * 0.5, v = 0.9 + Math.random() * 0.8, f = h("i", { class: "sb-fetzen" }); f.style.cssText = `--x:${(Math.cos(w) * v).toFixed(2)}em;--y:${(Math.sin(w) * v).toFixed(2)}em;--r:${Math.round(Math.random() * 500 - 250)}deg;background:${farbe}`; return f; }));
+    knall.style.cssText = `left:${x}px;top:${y}px;font-size:${b}px`; this.el.append(knall); setTimeout(() => knall.remove(), 800);
+    // Gleich darauf steigt ein neuer auf
+    setTimeout(() => { if (this.zu_) return; t.weg = false; cv.classList.remove("weg"); neuStarten(cv, "sb-neu"); }, 420);
   }
 
   // ---------- Prüfung ----------
 
-  /** Sichtbare Rahmen der Figuren und vorderen Ballons in Bildpunkten, für die Prüfung „START überdeckt nichts“. */
+  /** Sichtbare Rahmen der Figuren und vorderen Ballons bei ruhiger Kamera, für die Prüfung „START überdeckt nichts“. */
   kaesten(): { name: string; x: number; y: number; b: number; h: number }[] {
-    const l = this.lage; if (!l) return [];
-    const aus = this.reihe.filter((a) => a.f).map((a) => {
-      const f = a.f!, k = a.p.m * l.e, [ax, ay] = this.ort(a); stelle(f, { ...this.takten(a), alter: 9, ziel: -10 }); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      f.ebenen.forEach((e, i) => { if (!e || !f.deck[i] || LICHT.has(f.figur.teile[i].id)) return; const m = f.mat, o = i * 6; for (const [ex, ey] of [[e.x, e.y], [e.x + e.b, e.y], [e.x, e.y + e.h], [e.x + e.b, e.y + e.h]]) { const x = (m[o] * ex + m[o + 2] * ey + m[o + 4] - 150) * (a.p.links ? -1 : 1), y = m[o + 1] * ex + m[o + 3] * ey + m[o + 5] - 120; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
-      return { name: a.p.id, x: ax + x0 * k, y: ay + y0 * k, b: (x1 - x0) * k, h: (y1 - y0) * k };
-    });
-    return [...aus, ...this.vorn.map((v) => ({ name: "ballon", x: v.x - v.b / 2, y: v.y - v.b * 0.58, b: v.b, h: v.b * 1.25 }))];
+    return [...this.teile.values()].filter((t) => t.bild && (t.s.art === "figur" || t.s.name === "ballon")).map(({ s, bild: b }) => { const [x0, y0, x1, y1] = b!.fest ?? [-0.5, -0.58, 0.5, 0.67]; return { name: s.name, x: s.x + x0 * s.masz, y: s.y + y0 * s.masz, b: (x1 - x0) * s.masz, h: (y1 - y0) * s.masz }; });
   }
-  /** Zustand für Prüfungen: geladene Figuren, Sparstufe, Zahl der vorderen Ballons. */
-  stand(): { figuren: number; spar: number; vorn: number; geplatzt: number } { return { figuren: this.reihe.filter((a) => a.f).length, spar: this.spar, vorn: this.vorn.length, geplatzt: this.vorn.filter((v) => v.weg).length }; }
+  /** Zustand für Prüfungen: gemalte Figuren, vordere Ballons, Sparstufe belegter Grafikspeicher in Megapixeln, ob der Wächter noch misst. */
+  stand(): { figuren: number; spar: number; vorn: number; geplatzt: number; mpx: number; misst: boolean } {
+    const alle = [...this.teile.values()], da = alle.filter((t) => t.bild);
+    return { figuren: da.filter((t) => t.s.art === "figur").length, spar: ["sparsam", "steht"].filter((c) => this.el.classList.contains(c)).length, vorn: da.filter((t) => t.s.name === "ballon").length, geplatzt: alle.filter((t) => t.weg).length, mpx: Math.round(da.reduce((a, t) => a + t.bild!.cv.width * t.bild!.cv.height, 0) / 1e5) / 10, misst: this.misst };
+  }
 }

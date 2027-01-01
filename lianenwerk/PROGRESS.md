@@ -535,3 +535,11 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Profil: Bild, Banner, Medaillen, Top-Helden, Top-Affen, Werte in fünf Gruppen und für jeden Affen einzeln. Bis zu sieben Werte lassen sich für Freunde anhaken.
 - Freunde sehen das Profil, wenn man in der Freundesliste auf das Bild tippt. Ein Schalter im Profil stellt das ab.
 - Spielstände: Die Kartenwahl öffnet bei der Karte mit dem neuesten Stand. Karte, Schwierigkeit und Spielart tragen dort ein Zeichen.
+
+## Titelbild in 2,5D, ruhig und flüssig (noch nicht veröffentlicht)
+
+- 2027-01-01: Das Titelbild mit START ist jetzt ein Raum mit 28 bis 29 Tiefen: Himmel, Tafelberge, Wald, Wiese, Affen, Schriftzug, Ballons und unscharfe Ranken ganz vorn. Die Kamera pendelt langsam, Maus, Finger und Neigen des Geräts kippen sie leicht.
+- Die Mitte ist groß, nach außen und hinten werden die Figuren kleiner. Der Schriftzug ist größer und dicker. START bleibt auf jedem Bildschirm frei.
+- Weniger Bewegung: Die Affen atmen nur noch leicht, Ballons schweben langsam. Antippen lässt Ballons weiter platzen und Affen hüpfen.
+- Fehler behoben: Der Propeller aus dem Vorspann drehte sich unsichtbar weiter und weckte den Prozessor während des ganzen Spiels.
+- Gemessen ohne Grafikkarte, vorher → nachher: iPad quer in Chromium mit vierfach gebremstem Prozessor 2,7 → 19,7 Bilder je Sekunde, Handy quer 7,3 → 31, Safari-Technik 10,8 → 47,3. In Chromium hielt dabei die Sparstufe auf dem iPad die Bewegung an, auf dem Handy bewegte sich nur die Kamera. Auf echten Geräten nicht gemessen.

@@ -1,12 +1,11 @@
-// Titelbild am Ende des ersten Ladebildschirms: strahlender Himmel mit ziehenden Wolken, davor auf einem Canvas (titelBuehne.ts) die
-// stärksten Affen und alle Helden dicht um den Schriftzug, Luftschiff, Doppeldecker und an jedem Rand Ballons, die man antippen
-// kann. Nach dem Sturzflug springt alles aus der Mitte auf (`auftritt`), START lässt es wieder zusammenschrumpfen.
+// Titelbild am Ende des ersten Ladebildschirms: eine Lichtung in 2,5D (render/titelBuehne.ts) mit den stärksten Affen und allen Helden
+// um den Schriftzug und Ballons an jedem Rand, die man antippen kann. Nach dem Sturzflug fährt die Kamera zurück (`auftritt`), START
+// fliegt ins Bild hinein. Maus, Finger und Neigung kippen die Szene ein wenig.
 import type { Content } from "@sim/content";
 import { TEXTS, fill } from "@sim/texts";
 import { APP_VERSION } from "../appInfo";
 import { affenKopf } from "../kunst/affen";
 import { bild, bildAdresse } from "../kunst/stil";
-import { titelHimmel, titelWald, titelWolken } from "../kunst/titel/himmel";
 import { TitelBuehne } from "../render/titelBuehne";
 import { profile, settings } from "../store/app";
 import { button, h } from "../ui/dom";
@@ -29,19 +28,18 @@ export class StartScreen {
   private sturz: ReturnType<typeof sturzflug>;
   /** Erst wenn das Bild steht, zählen Eingabetaste und Antippen; der Vorspann davor läuft immer ganz durch. */
   private da = false;
+  private neigung = (e: DeviceOrientationEvent) => { if (e.gamma === null || e.beta === null) return; const quer = innerWidth > innerHeight; this.buehne.zeiger((quer ? e.beta : e.gamma) / 24, ((quer ? Math.abs(e.gamma) : e.beta) - 40) / 30); };
   private taste = (e: KeyboardEvent) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (this.da) this.start(); };
 
   /** `weiter(kurz)`: `kurz`, wenn START schon vor dem Ende des Vorspanns ausgelöst wurde. Das können nur die Prüfungen (`startWeiter`), zu sehen ist er da noch nicht. */
   constructor(parent: HTMLElement, content: Content, private weiter: (kurz: boolean) => void) {
     const p = profile.value;
     this.sturz = sturzflug(content);
-    this.buehne = new TitelBuehne(content, settings.value.grafik.bewegungReduzieren);
+    this.buehne = new TitelBuehne(content, settings.value.grafik.bewegungReduzieren, settings.value.grafik.parallaxe);
     this.knopf = button("start-knopf", `<b>${T.knopf}</b>`, () => this.start(), T.knopf);
     this.knopf.dataset.sfx = "ui_bestaetigen";
     this.el = h("div", { class: "start-screen" }, this.sturz.el,
-      h("div", { class: "sb-szene", attrs: { "aria-hidden": "true" } }, this.bild("himmel", titelHimmel, "sb-himmel"), h("i", { class: "sb-strahlen" }),
-        this.bild("wolken0", () => titelWolken(0), "sb-himmel sb-wolken"), this.bild("wolken1", () => titelWolken(1), "sb-himmel sb-wolken zwei"),
-        this.bild("wald0", () => titelWald(-1), "sb-wald"), this.bild("wald1", () => titelWald(1), "sb-wald rechts"), this.buehne.cv),
+      h("div", { class: "sb-szene", attrs: { "aria-hidden": "true" } }, this.buehne.el),
       this.wort, this.unter, h("h1", { class: "sr-only", text: `${T.willkommen} Lianenwerk` }), this.knopf,
       h("div", { class: "sb-profil", attrs: { role: "img", "aria-label": fill(T.level, { name: p.name, n: p.level }) } }, this.bild("kopf:" + p.held, () => bild("-128 -128 256 256", affenKopf(p.held)), "sb-gesicht"), levelStern(p.level)),
       h("p", { class: "sb-version", text: fill(T.version, { v: APP_VERSION }) }), this.messer);
@@ -52,6 +50,10 @@ export class StartScreen {
     this.ro = new ResizeObserver(() => this.groesse());
     this.ro.observe(this.el);
     this.el.addEventListener("pointerdown", (e) => { if (this.da && !this.los && !this.knopf.contains(e.target as Node)) { const r = this.el.getBoundingClientRect(); this.buehne.tippe(e.clientX - r.left, e.clientY - r.top); } });
+    // Die Kamera folgt der Maus und dem ziehenden Finger; losgelassen kehrt sie zurück
+    this.el.addEventListener("pointermove", (e) => this.buehne.zeiger((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1));
+    for (const art of ["pointerup", "pointercancel"] as const) this.el.addEventListener(art, (e) => { if (e.pointerType !== "mouse") this.buehne.zeiger(0, 0); });
+    window.addEventListener("deviceorientation", this.neigung);
   }
 
   /** Zeichnet den `i`-ten von `n` Teilen vor: Erst wenn alle fertig sind, verschwindet der Ladebildschirm. */
@@ -70,6 +72,8 @@ export class StartScreen {
     this.da = true;
     this.el.classList.add("da"); this.buehne.zeige();
     setTimeout(() => this.sturz.el.remove(), 700);
+    // Dauernde Bewegungen erst nach dem Auftritt, siehe styles/start.css
+    setTimeout(() => this.el.classList.add("lebt"), 1300);
   }
 
   private bild(name: string, svg: () => string, cls: string): HTMLImageElement {
@@ -86,6 +90,7 @@ export class StartScreen {
     this.buehne.setze(l, Math.min(window.devicePixelRatio || 1, 2));
     Object.assign(this.knopf.style, { left: k.x + "px", top: k.y + "px", width: k.b + "px", height: k.h + "px", fontSize: k.h * 0.6 + "px" });
     Object.assign(this.wort.style, { top: l.wort.y + "px", fontSize: l.wort.px + "px" });
+    this.unter.classList.toggle("eine", l.unter.zeilen === 1);
     Object.assign(this.unter.style, { top: l.unter.y + "px", fontSize: l.unter.px + "px" });
   }
 
@@ -97,5 +102,5 @@ export class StartScreen {
     setTimeout(() => this.weiter(kurz), kurz ? 20 : 430);
   }
 
-  dispose(): void { window.removeEventListener("keydown", this.taste); this.ro.disconnect(); this.buehne.dispose(); this.el.remove(); }
+  dispose(): void { window.removeEventListener("keydown", this.taste); window.removeEventListener("deviceorientation", this.neigung); this.ro.disconnect(); this.buehne.dispose(); this.el.remove(); }
 }

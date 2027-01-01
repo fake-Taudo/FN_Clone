@@ -17,7 +17,7 @@ describe("Titelbild", () => {
     const l = titelLage(b, h, rand), k = l.knopf;
     expect(k.h).toBeGreaterThanOrEqual(48);
     expect(k.y + k.h).toBeLessThanOrEqual(h - rand.b * 0.6);
-    expect(l.unter.y + l.unter.px * 2.06).toBeLessThanOrEqual(k.y);
+    expect(l.unter.y + l.unter.px * 1.03 * l.unter.zeilen).toBeLessThanOrEqual(k.y);
     expect(l.oy).toBeLessThanOrEqual(l.unter.y);
     expect(l.unter.px).toBeGreaterThanOrEqual(14);
     for (const q of l.ballons) expect(trifft(k, { x: q.x - q.b / 2, y: q.y - q.b * 0.58, b: q.b, h: q.b * 1.25 }), `Ballon ${q.art}`).toBe(false);
@@ -35,5 +35,19 @@ describe("Titelbild", () => {
       expect(l.figuren.filter((p) => p.st.A + p.st.B + p.st.C >= 5).length).toBeGreaterThanOrEqual(15);
       for (const p of l.figuren) { const x = l.ox + p.x * l.e, y = l.oy + p.y * l.e; expect(x > 0 && x < b && y > 0 && y < h, `${name} ${p.id}`).toBe(true); }
     }
+  });
+  it("in der Mitte stehen die Großen, nach außen und hinten werden sie kleiner", () => {
+    for (const [name, b, h, rand = { l: 0, t: 0, r: 0, b: 0 }] of GERAETE) {
+      const l = titelLage(b, h, rand), weite = Math.max(...l.figuren.map((p) => Math.abs(p.x))), m = (von: number, bis: number) => { const q = l.figuren.filter((p) => p.x && Math.abs(p.x) >= von * weite && Math.abs(p.x) <= bis * weite && p.y < 0); return q.reduce((a, p) => a + p.m, 0) / q.length; };
+      const mitte = l.figuren.find((p) => p.x === 0)!;
+      expect(Math.max(...l.figuren.map((p) => p.m)), name).toBe(mitte.m);
+      expect(m(0.85, 1), name).toBeLessThan(m(0, 0.5)); expect(m(0.85, 1), name).toBeLessThan(0.7);
+      // Groß heißt nah: Wer größer ist, steht nie weiter hinten
+      for (const p of l.figuren) for (const q of l.figuren) if (!p.vorn && !q.vorn && p.m > q.m) expect(p.z, `${name} ${p.id} vor ${q.id}`).toBeGreaterThanOrEqual(q.z);
+      expect(Math.min(...l.ballons.map((q) => q.z)), name).toBeGreaterThan(Math.max(...l.figuren.map((p) => p.z)));
+    }
+  });
+  it("der Schriftzug füllt den Platz: quer mindestens zwei Fünftel der Breite oder die halbe Höhe, hochkant drei Viertel der Breite", () => {
+    for (const [name, b, h, rand = { l: 0, t: 0, r: 0, b: 0 }] of GERAETE) { const l = titelLage(b, h, rand), w = l.logo[2] * l.e; if (l.form === "hoch") expect(w / b, name).toBeGreaterThan(0.7); else expect(Math.max(w / b / 0.4, (w * 0.61) / h / 0.5), name).toBeGreaterThan(1); }
   });
 });

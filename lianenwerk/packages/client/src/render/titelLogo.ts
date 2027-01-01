@@ -5,15 +5,15 @@ import { zahnkranz } from "../kunst/stil";
 
 const SCHRIFT = (n: number) => `400 ${n}px "Lilita One", Fredoka, ui-rounded, system-ui, sans-serif`;
 /** Maße in Einheiten: Breite, Höhe und Mitte des Zahnrads. */
-export const LOGO = { b: 1000, h: 580, rad: [818, 150, 116] as const };
+export const LOGO = { b: 1000, h: 612, rad: [818, 150, 116] as const };
 type C = CanvasRenderingContext2D;
 interface Farben { rand: string; tief: [string, string]; flaeche: [string, string, string]; saum: string; fuss: string }
 const BLAU: Farben = { rand: "#0A2350", tief: ["#0B57B4", "#0A3F92"], flaeche: ["#2FE6FF", "#12B4FA", "#0A86F0"], saum: "#A6F6FF", fuss: "#0C63D8" };
 const ORANGE: Farben = { rand: "#6E0F0A", tief: ["#D8340C", "#A81608"], flaeche: ["#FFF020", "#FFB80C", "#FF7A08"], saum: "#FFF9A0", fuss: "#FF5A0A" };
 interface Zeile { wort: string; x: number; breite: number; y: number; hoehe: number; f: Farben; tiefe: number; bogen: number; rand: number; dreh: number[]; heb: number[] }
 const ZEILEN: Zeile[] = [
-  { wort: "LIANEN", x: 70, breite: 640, y: 222, hoehe: 196, f: BLAU, tiefe: 26, bogen: 0, rand: 11, dreh: [-7, -3, 2, -2, 3, 6], heb: [8, 0, 3, -2, 2, 8] },
-  { wort: "WERK", x: 56, breite: 880, y: 492, hoehe: 300, f: ORANGE, tiefe: 38, bogen: 0, rand: 14, dreh: [-4, 2, -2, 5], heb: [0, 4, 0, 6] },
+  { wort: "LIANEN", x: 70, breite: 640, y: 222, hoehe: 196, f: BLAU, tiefe: 32, bogen: 0, rand: 11, dreh: [-7, -3, 2, -2, 3, 6], heb: [8, 0, 3, -2, 2, 8] },
+  { wort: "WERK", x: 56, breite: 880, y: 492, hoehe: 300, f: ORANGE, tiefe: 52, bogen: 0, rand: 14, dreh: [-4, 2, -2, 5], heb: [0, 4, 0, 6] },
 ];
 
 /** Buchstaben einer Zeile mit Ort, Drehung und Stauchung, damit das Wort genau in seine Breite passt. */
@@ -37,9 +37,9 @@ export function malSchriftzug(cv: HTMLCanvasElement, s: number): void {
       q.font = SCHRIFT(z.hoehe); q.textAlign = "center"; q.textBaseline = "alphabetic"; q.lineJoin = "round"; q.lineCap = "round"; tue(b.zeichen); q.restore();
     }
   };
-  const stufen = (z: Zeile, tue: (dx: number, dy: number, i: number) => void) => { for (let i = z.tiefe; i >= 0; i -= 2) tue(i * 0.35, i, i); };
+  const stufen = (z: Zeile, tue: (dx: number, dy: number, i: number) => void) => { for (let i = z.tiefe; i >= 0; i -= 2) tue(i * 0.55, i, i); };
   // Weißer Rand um alles, darunter ein weicher Schatten
-  c.save(); c.shadowColor = "rgba(10,40,60,.45)"; c.shadowBlur = 16 * s; c.shadowOffsetY = 10 * s;
+  c.save(); c.shadowColor = "rgba(8,30,50,.5)"; c.shadowBlur = 26 * s; c.shadowOffsetY = 12 * s;
   const grund = document.createElement("canvas"); grund.width = cv.width; grund.height = cv.height; const g = grund.getContext("2d")!;
   for (const e of saetze) stufen(e.z, (dx, dy) => je(g, e, (b) => { g.strokeStyle = "#fff"; g.lineWidth = (e.z.rand * 2 + 17) * 2 * 0.86; g.strokeText(b, 0, 0); }, dx, dy));
   c.drawImage(grund, 0, 0); c.restore();

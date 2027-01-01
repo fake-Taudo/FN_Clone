@@ -60,7 +60,8 @@ export function sturzflug(content: Content): { el: HTMLElement; bilder: Promise<
     if (!el.isConnected) return;
     const zeit = { ...auf, duration: 1850 };
     ansichten.forEach((a, n) => a.animate(BAHN.map(([t, , , , , v]) => ({ offset: t, opacity: v === n ? 1 : 0, easing: "steps(1)" })), zeit));
-    schraube.animate([{ transform: "rotate(0)" }, { transform: "rotate(1turn)" }], { duration: 330, iterations: Infinity });
+    // Endliche Zahl: Ein endloses `animate` läuft auch an entfernten Elementen weiter und weckt den Hauptfaden 60-mal in der Sekunde, das ganze Spiel lang
+    schraube.animate([{ transform: "rotate(0)" }, { transform: "rotate(1turn)" }], { duration: 330, iterations: 8 });
     // Bleibt der Flug hängen, kommt das Titelbild trotzdem
     await Promise.race([warte(5000), flieger.animate(BAHN.map(([t, x, y, br, dreh]) => ({ offset: t, transform: `translate(${(x / 100) * b}px,${(y / 100) * hoch}px) rotate(${dreh}deg) scale(${((br / 100) * einheit) / 760})` })), zeit).finished.catch(() => {})]);
   };

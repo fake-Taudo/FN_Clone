@@ -1060,3 +1060,13 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Neue Felder sind freiwillig:** Alte und neue Fassungen des Spiels verstehen sich, die Protokollnummer bleibt.
 - **Bilder und Banner** sind eigene Zeichnungen aus den Affen des Spiels (`kunst/profilbilder.ts`), die Anordnung folgt den Vorlagen.
 - **Bilder der Truhe werden im letzten Ladeschritt fertig gemacht** (`bilderVorab`, `mitBildern` in `kunst/stil.ts`): Safari macht SVG-Bilder erst fertig, wenn sie im Fenster stehen, und zeigte es deshalb kurz leer. Das Fenster erscheint jetzt erst mit seinen Bildern, höchstens 0,6 Sekunden später.
+
+## 2027-01-01 · Titelbild: 2,5D-Raum statt einer Zeichenfläche
+
+- **Auftrag:** Das Titelbild ruckelte. Gewünscht sind weniger Bewegung, große Figuren in der Mitte und kleine außen, ein größerer Schriftzug und Tiefe in 2,5D. Ersetzt am Eintrag vom 2026-12-31 „Eine Zeichenfläche“ und „viel Bewegung“; START hat weiter Vorrang.
+- **Ursache des Ruckelns:** Die Szene zeichnete jede Figur in jedem Bild neu, der Hauptfaden war zu 99 % belegt.
+- **Jede Figur wird einmal gemalt** und steht als eigenes Bild in einem Raum mit Perspektive (`render/titelBuehne.ts`). Danach verschiebt nur noch der Browser fertige Bilder. Erlaubt sind nur `transform`, `translate`, `rotate`, `scale` und `opacity`.
+- **Die Perspektive ist herausgerechnet:** Von vorn steht alles genau dort, wo `screens/titelLage.ts` es plant. Deshalb gelten die Rechnungen, dass START nichts verdeckt, unverändert. Erst das Pendeln zeigt die Tiefe.
+- **Groß heißt nah:** Keine größere Figur steht weiter hinten als eine kleinere, Ballons liegen vor allen Affen. Kleine Figuren bekommen etwas Dunst. `tests/titelbild.test.ts` prüft das für alle Bildschirmgrößen.
+- **Sparstufen:** Ein Wächter misst kurz nach dem Auftritt. Unter 22 Bildern je Sekunde bewegt sich nur noch die Kamera, danach nichts mehr. Die Grenze liegt so tief, weil der Stromsparmodus des iPhones nur 30 zeigt.
+- **Keine endlosen `animate`-Aufrufe an Elementen, die wieder verschwinden:** Der Propeller im Vorspann lief am entfernten Element weiter und weckte den Hauptfaden 60-mal je Sekunde. `affen` in tests/ui/neues.mjs misst, dass im ruhenden Titelbild nichts mehr neu berechnet wird; mit dem alten Fehler schlägt die Prüfung an.

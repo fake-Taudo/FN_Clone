@@ -205,6 +205,17 @@ export async function affen(browser, base, vp, log, pruefe) {
     if (k.top < u.bottom - 1) drunter.push("Unterzeile"); if (k.bottom > innerHeight || k.height < 48) drunter.push("Rand"); return drunter.join(", ");
   });
   const unten = await frei(); ok(!unten, "START überdeckt nichts" + (unten && ": " + unten));
+  // 2,5D: Bilder in verschiedenen Tiefen, und wenn der Wächter fertig gemessen hat, bewegt sich alles ohne den Hauptfaden
+  const tiefen = await page.evaluate(() => new Set([...document.querySelectorAll(".sb-bild")].map((b) => Math.round(new DOMMatrix(getComputedStyle(b).transform).m43))).size);
+  await page.waitForFunction(() => !document.querySelector(".start-screen").stand().misst, null, { timeout: 15000 }); await page.evaluate(() => document.querySelector(".sb-raum").classList.remove("sparsam", "steht"));
+  // Die Bilder beginnen versetzt über 3 s, jeder Start kostet eine Neuberechnung: erst messen, wenn alle laufen
+  await page.waitForFunction(() => document.querySelector(".start-screen").getAnimations({ subtree: true }).every((a) => a.effect.getComputedTiming().progress !== null), null, { timeout: 8000 }); await warte(300);
+  const cdp = await page.context().newCDPSession(page); await cdp.send("Performance.enable"); const stile = async () => (await cdp.send("Performance.getMetrics")).metrics.find((m) => m.name === "RecalcStyleCount").value;
+  // Der Winkel wird außerhalb der Messfenster gelesen, denn das Lesen löst selbst Neuberechnungen aus. Ein Dauerläufer zeigt sich in jedem der drei Fenster (10 bis 29), einmaliges Umschalten nur im ersten
+  const winkel = () => page.evaluate(() => getComputedStyle(document.querySelector(".sb-pendel")).transform), w1 = await winkel(), fenster = []; await warte(200);
+  for (let i = 0; i < 3; i++) { const vorher = await stile(); await warte(700); fenster.push((await stile()) - vorher); }
+  const w2 = await winkel(); await cdp.detach();
+  ok(tiefen >= 20 && w1 !== w2 && Math.min(...fenster) <= 1, `Titelbild in 2,5D: ${tiefen} Tiefen, die Kamera pendelt, der Hauptfaden ruht (${fenster.join(", ")} Neuberechnungen je 0,7 s)`);
   const url = page.url(); await page.evaluate(() => history.back()); await warte(300);
   ok(page.url() === url && await page.locator(".start-knopf").isVisible(), "„Zurück“ lässt den Startbildschirm stehen");
   // Der Ring dreht sich in Rucken weiter, das Gesicht steht still (schon vor dem Tipp mitschreiben, damit nichts verpasst wird)
