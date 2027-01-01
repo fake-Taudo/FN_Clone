@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T21:36:12.850Z",
+  "aktualisiert": "2027-01-01T21:37:22.817Z",
   "phasen": [
     {
       "id": 1,
@@ -992,6 +992,10 @@
     {
       "zeit": "2027-01-01T21:36:12.850Z",
       "text": "Kubismus: dünne Linien wie auf der Vorlage, rund 20 % mehr Platz für Affen"
+    },
+    {
+      "zeit": "2027-01-01T21:37:22.817Z",
+      "text": "Veröffentlicht: zwölf neue Karten, laufende Pfeile, Update 9"
     }
   ]
 }
