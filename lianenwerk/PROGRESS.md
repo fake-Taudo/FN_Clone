@@ -560,4 +560,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-01: Fundament: Wege dürfen am Bildrand enden (kein Herzbaum, rote Pfeile zeigen hinaus, wer dort durchkommt, kostet Leben). Kartenschema, Generator und Prüfung kennen Karten ohne Herzbaum; Texte und Ranka-Sprüche sind dort neutral.
 - 2027-01-01: Laufende Pfeile auf allen Karten in jeder Pause: grün hinein und verblassend, blass-orange bis rot hinaus, in gleitenden Gruppen; bei „Bewegung reduzieren“ stehen sie.
 - 2027-01-01: Drei Beispielkarten ab Level 1: M22 Mühlenbucht (drehende Windmühle, Brandung), M26 Bonbontal (Zuckerstraße, Kekshaus, Zuckerwattebäume), M31 Heiße Quellen (sechs Becken, Basaltsäulen, Dampf), je mit eigener Musik.
-- Offen: Rückmeldung, danach M21, M23, M24, M25, M27, M28, M29, M30 und M32.
+- 2027-01-01: Nach der Rückmeldung die übrigen neun Karten: M21 Herbstschleifen, M23 Schrottplatz, M24 Strandbad, M25 Tannenhof, M27 Lotusinsel, M28 Schlittschuhsee, M29 Winterpark, M30 Kürbisnacht, M32 Kubismus. Jede mit eigener gemalter Landschaft, eigenem Musikstück und Platz für Boote, wo Wasser ist.
+- 2027-01-01: Presse auf dem Schrottplatz: roter Knopf, einmal je Runde, zerquetscht alle Ballons darunter (Ereignis, Klang, Animation, Koop). Tannenhof: 24 Tannen mit Rundenschild, jede fällt in ihrer Runde von selbst, danach ist der Platz frei.
+- 2027-01-01: Posteingang „Update 9!“ mit 100 Affengeld. Der Erfolg „Weltenbummler“ zählt jetzt 20 verschiedene Karten (es gibt 32).
+- 2027-01-01: Geprüft: 965 Unit-Tests, alle 32 Karten gültig, Oberflächen-Prüfung auf allen Geräten, alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle zwölf neuen Karten auf Leicht und Mittel (72 von 72 Partien).

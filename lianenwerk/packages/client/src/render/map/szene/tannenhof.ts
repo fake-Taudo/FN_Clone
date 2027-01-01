@@ -26,6 +26,8 @@ export function maleTannenhof(m: Maler, def: MapDef, rt: MapRuntime): void {
   gasse(m, rt, S);
   for (const o of def.hindernisse) gruenfleck(m, o.position[0] * CELL, o.position[1] * CELL);
   felsen(m);
+  // Die Schilder bleiben stehen, auch wenn ihr Baum schon gefallen ist
+  for (const o of def.hindernisse) if (o.runde) rundenschild(m.c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL, o.runde);
   // verschneite Tannen hinter dem Zaun
   const ps = pflanzen(def, rt, S, 104, (_x, _y, z) => ({ art: String(Math.floor(z * 4)), s: 0.78 + z * 0.24 }), 58, 88, 14, 120); for (const p of ps) if (sichtbar(m, p.x, p.y - 60, 220) && !(p.x > 420 && p.x < 1180 && p.y < 70)) setzeTanne(m, p.x, p.y + 30, p.s, +p.art, p.spiegel);
   zaeune(m);

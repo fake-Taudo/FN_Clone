@@ -87,14 +87,16 @@ const STAND_DATEN = "c7cc956"; // zuletzt: XP-Zuschläge, Schnelles Spiel, „Sc
 
 function gitVergleich(pruefe) {
   // Die Musik ist seit Teil 3 unverändert (bis auf Titel). Alle Spieldaten werden mit dem Stand verglichen, auf dem sie festgelegt wurden.
-  const b0 = basis(), ohneTitel = (json) => JSON.stringify(JSON.parse(json), (k, v) => (k === "titel" ? undefined : v));
-  pruefe(ohneTitel(git("show", `${b0}:lianenwerk/data/music.json`)) === ohneTitel(readFileSync(join(ROOT, "data/music.json"), "utf8")), `7 · Musik: alle Stücke wie in ${b0.slice(0, 7)}, nur Titel dürfen anders sein`);
+  // Karten nach Vorlage (M21–M32) bringen eigene Stücke mit; die Stücke von damals müssen gleich geblieben sein.
+  const b0 = basis(), stuecke = (json) => new Map(JSON.parse(json).stuecke.map((x) => [x.id, JSON.stringify(x, (k, v) => (k === "titel" ? undefined : v))]));
+  const alt = stuecke(git("show", `${b0}:lianenwerk/data/music.json`)), neu = stuecke(readFileSync(join(ROOT, "data/music.json"), "utf8")), anders = [...alt].filter(([id, x]) => neu.get(id) !== x).map(([id]) => id);
+  pruefe(anders.length === 0, `7 · Musik: die ${alt.size} Stücke aus ${b0.slice(0, 7)} sind gleich, nur Titel dürfen anders sein` + (anders.length ? `: ${anders.join(", ")}` : ""));
   for (const [text, pfade] of [
     ["Ballons, Luftschiffe und Bosse", ["data/enemies.json"]],
     ["Feste Runden", ["data/runden.json"]],
     ["Türme und Fähigkeiten", ["data/towers.json", "data/abilities.json"]],
     ["Modi und Spielarten", ["data/modes.json", "data/spielarten.json"]],
-    ["Karten", ["data/maps"]],
+    ["Karten M01 bis M20", Array.from({ length: 20 }, (_, i) => `data/maps/M${String(i + 1).padStart(2, "0")}.json`)],
     ["Balance und Bananen", ["data/balance.json", "data/bananen.json"]],
   ]) {
     const l = geaendert(STAND_DATEN, ...pfade);

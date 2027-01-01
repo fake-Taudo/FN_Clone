@@ -8,7 +8,7 @@
   {"id": "orden50", "punkte": 0, "pokale": 40, "name": "Medaillenschrank", "text": "Sammle 50 Medaillen.", "ziel": 50, "zaehler": "medaillen"},
   {"id": "orden150", "punkte": 0, "pokale": 80, "name": "Medaillenhalle", "text": "Sammle 150 Medaillen.", "ziel": 150, "zaehler": "medaillen"},
   {"id": "reise10", "punkte": 0, "pokale": 30, "name": "Weit gereist", "text": "Gewinne auf 10 verschiedenen Karten.", "ziel": 10, "zaehler": "karten"},
-  {"id": "reise20", "punkte": 0, "pokale": 60, "name": "Weltenbummler", "text": "Gewinne auf allen 20 Karten.", "ziel": 20, "zaehler": "karten"},
+  {"id": "reise20", "punkte": 0, "pokale": 60, "name": "Weltenbummler", "text": "Gewinne auf 20 verschiedenen Karten.", "ziel": 20, "zaehler": "karten"},
   {"id": "regen", "punkte": 0, "pokale": 10, "name": "Platzregen", "text": "Lass 100.000 Ballons platzen.", "ziel": 100000, "zaehler": "platzer"},
   {"id": "orkan", "punkte": 0, "pokale": 30, "name": "Platzorkan", "text": "Lass 1.000.000 Ballons platzen.", "ziel": 1000000, "zaehler": "platzer"},
   {"id": "runde100", "punkte": 0, "pokale": 30, "name": "Dreistellig", "text": "Erreiche in einer Partie Runde 100.", "ziel": 100, "zaehler": "runde"},
