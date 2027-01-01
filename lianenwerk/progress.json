@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T17:51:57.749Z",
+  "aktualisiert": "2027-01-01T18:07:35.294Z",
   "phasen": [
     {
       "id": 1,
@@ -976,6 +976,10 @@
     {
       "zeit": "2027-01-01T17:51:57.749Z",
       "text": "Affen selbst aussuchen: Auswahl mit Karten bei jedem Aufstieg, Geschenkbox ab Level 30 (noch nicht veröffentlicht)"
+    },
+    {
+      "zeit": "2027-01-01T18:07:35.294Z",
+      "text": "Affen selbst aussuchen und Geschenkbox veröffentlicht"
     }
   ]
 }

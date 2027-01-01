@@ -544,7 +544,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Fehler behoben: Der Propeller aus dem Vorspann drehte sich unsichtbar weiter und weckte den Prozessor während des ganzen Spiels.
 - Gemessen ohne Grafikkarte, vorher → nachher: iPad quer in Chromium mit vierfach gebremstem Prozessor 2,7 → 19,7 Bilder je Sekunde, Handy quer 7,3 → 31, Safari-Technik 10,8 → 47,3. In Chromium hielt dabei die Sparstufe auf dem iPad die Bewegung an, auf dem Handy bewegte sich nur die Kamera. Auf echten Geräten nicht gemessen.
 
-## Affen selbst aussuchen und Geschenkbox (noch nicht veröffentlicht)
+## Affen selbst aussuchen und Geschenkbox (veröffentlicht am 2027-01-01)
 
 - 2027-01-01: Man startet nur mit dem Wurfpfeilaffen. Bei 20 Aufstiegen zwischen Level 2 und 26 erscheint sofort eine Auswahl mit Karten wie im Affenmenü: erst fünf Primär-Affen, dann sechs Militär, fünf Zauberer und vier Unterstützung. Antippen zeigt die Infos, „Freischalten“ bestätigt, danach kommt eine kurze Enthüllung mit Konfetti.
 - Ab Level 30 steht auf dem Homescreen die Geschenkbox: sechs besondere Affen für 300.000 oder 350.000 geplatzte Ballons oder 2.000 Affengeld. Gezählt wird nur für den gewählten Affen, Wechseln ist jederzeit frei.
