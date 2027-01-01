@@ -2,7 +2,7 @@
 // in Dreiecke, eines davon und das große Becken unten rechts sind voll Wasser, mit grauen Randsteinen eingefasst.
 import type { MapDef } from "@sim/types";
 import type { MapRuntime } from "@sim/map";
-import { type Ctx } from "../../art";
+import { CELL, type Ctx } from "../../art";
 import { K, fuell, kasten, linie, niete, senk } from "./bau";
 import { freieStellen, maleTore, stelleZufall } from "./bewuchs";
 import { fleck, mod, type LebenBild } from "./leben";
@@ -24,7 +24,8 @@ const FLAECHEN: [string, Pkt[]][] = [
   [ORANGE, [Q(1408, 364), Q(1644, 318), Q(1622, 622)]],
   [MANDARIN, [Q(1428, 760), Q(1936, 676), Q(1700, 818)]],
 ];
-const DREIECK: Pkt[] = [Q(1138, 118), Q(1384, 360), Q(944, 446)], BECKENRAND: Pkt[] = [Q(1262, 1250), Q(1262, 1104), Q(1700, 842), [1600, 731], [2600, 886]];
+/** Außenkanten der Becken: sie liegen unter der Linie, damit die Randsteine ohne Spalt anschließen. */
+const DREIECK: Pkt[] = [Q(1135, 88), Q(1410, 364), Q(920, 458)], BECKENRAND: Pkt[] = [Q(1262, 1250), Q(1260, 1078), Q(1691, 821), [1600, 702], [2600, 861]];
 
 /** Würfel aus bemaltem Stein: drei Flächen, drei Farben. */
 export function farbwuerfel(c: Ctx, x: number, y: number, r: number, f: [string, string, string]): void {
@@ -49,7 +50,7 @@ export function maleKubismus(m: Maler, def: MapDef, rt: MapRuntime): void {
   // weicher Übergang zwischen Gelb und Grün über dem Dreieck
   gully(c, ...Q(1398, 140)); gully(c, ...Q(880, 1086));
   farbkleckse(m, def, rt, S);
-  becken(m, [DREIECK], S, [Q(1150, 205), Q(1292, 352), Q(1046, 400)]);
+  becken(m, [DREIECK], S, [Q(1146, 176), Q(1318, 347), Q(1020, 404)]);
   becken(m, [[...BECKENRAND, [2600, 1900], Q(1262, 1900)]], S + 1);
   linien(m, rt, S);
   for (const [x, y, r, i] of [[-120, 420, 60, 0], [-230, 560, 74, 1], [-90, 700, 52, 3], [1700, 140, 62, 1], [1790, 260, 76, 0], [1690, 420, 54, 2], [-180, 90, 58, 2], [1760, -60, 60, 3]] as const) if (sichtbar(m, x, y, 120)) { if (i % 2) pyramide(c, x, y, r, BUNT[i]); else farbwuerfel(c, x, y, r, BUNT[i]); }
@@ -77,18 +78,18 @@ function ziegel(m: Maler, p: Pkt[], f: string, S: number): void {
 
 /** Graue Steinlinie mit scharfen Ecken, dunkler Kante und Körnung. */
 function linien(m: Maler, rt: MapRuntime, S: number): void {
-  const c = m.c, r = wuerfel(S + 4); c.save(); c.lineJoin = "miter"; c.miterLimit = 7; c.lineCap = "butt";
+  const c = m.c, r = wuerfel(S + 4), B = rt.wegHalb * 2 * CELL, h1 = B / 2 - 2.5; c.save(); c.lineJoin = "miter"; c.miterLimit = 7; c.lineCap = "butt";
   const zieh = (b: number, f: string, dy = 0): void => { c.beginPath(); ECKEN.forEach(([x, y], i) => (i ? c.lineTo(x, y + dy) : c.moveTo(x, y + dy))); c.lineWidth = b; c.strokeStyle = f; c.stroke(); };
-  for (const [b, a] of [[76, 0.07], [66, 0.1], [58, 0.16]] as const) zieh(b, alpha("#26330E", a), 3);
-  zieh(50, "#3A4036"); zieh(44.5, "#565C4E"); zieh(39, "#656B5C"); zieh(24, alpha("#767C6C", 0.55));
+  for (const [b, a] of [[44, 0.07], [35, 0.1], [27, 0.18]] as const) zieh(b, alpha("#26330E", a), 3);
+  zieh(B + 1, "#3A4036"); zieh(B - 3, "#565C4E"); zieh(B - 7, "#656B5C"); zieh(B - 13, alpha("#767C6C", 0.55));
   const punkte: [Pkt, Pkt][] = ECKEN.slice(1).map((p, i) => [ECKEN[i], p]);
   if (m.fein) for (const [[ax, ay], [bx, by]] of punkte) { const l = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / l, ty = (by - ay) / l;
-    for (let s = 0; s < l; s += 2.4) { const o = (r() - 0.5) * 40, x = ax + tx * s - ty * o, y = ay + ty * s + tx * o, g = 0.7 + r() * 1.3, h = r(); if (!sichtbar(m, x, y, 4)) continue; c.fillStyle = alpha(h > 0.5 ? "#A6AC98" : "#2A2E24", 0.3); oval(c, x, y, g, g * 0.8); c.fill(); }
+    for (let s = 0; s < l; s += 2.4) { const o = (r() - 0.5) * (B - 5), x = ax + tx * s - ty * o, y = ay + ty * s + tx * o, g = 0.7 + r() * 1.3, h = r(); if (!sichtbar(m, x, y, 4)) continue; c.fillStyle = alpha(h > 0.5 ? "#A6AC98" : "#2A2E24", 0.3); oval(c, x, y, g, g * 0.8); c.fill(); }
     // Fugen zwischen den langen Platten
-    for (let s = 90 + r() * 60; s < l - 50; s += 120 + r() * 70) { const x = ax + tx * s, y = ay + ty * s, q = (r() - 0.5) * 10; if (!sichtbar(m, x, y, 40)) continue; linie(c, [[x + ty * 20 + tx * q, y - tx * 20 + ty * q], [x - ty * 20 - tx * q, y + tx * 20 - ty * q]], alpha("#2A2E24", 0.55), 2.4); linie(c, [[x + ty * 19 + tx * (q + 2), y - tx * 19 + ty * (q + 2)], [x - ty * 19 - tx * (q - 2), y + tx * 19 - ty * (q - 2)]], alpha("#A6AC98", 0.34), 1.4); }
+    for (let s = 90 + r() * 60; s < l - 50; s += 120 + r() * 70) { const x = ax + tx * s, y = ay + ty * s, q = (r() - 0.5) * 5; if (!sichtbar(m, x, y, 40)) continue; linie(c, [[x + ty * h1 + tx * q, y - tx * h1 + ty * q], [x - ty * h1 - tx * q, y + tx * h1 - ty * q]], alpha("#2A2E24", 0.5), 1.8); linie(c, [[x + ty * h1 + tx * (q + 1.8), y - tx * h1 + ty * (q + 1.8)], [x - ty * h1 - tx * (q - 1.8), y + tx * h1 - ty * (q - 1.8)]], alpha("#A6AC98", 0.3), 1.2); }
     // helle Oberkante
-    for (let s = 20, o = -20; s < l - 20; s += 12) { const x = ax + tx * s - ty * o, y = ay + ty * s + tx * o; if (punkte.some(([u, v]) => !(u[0] === ax && u[1] === ay) && strecke(x, y, u, v) < 29)) continue; linie(c, [[x, y], [x + tx * 12, y + ty * 12]], alpha("#B4BAA4", 0.34), 2); } }
-  c.restore(); void rt;
+    for (let s = B, o = 3 - B / 2; s < l - B; s += 12) { const x = ax + tx * s - ty * o, y = ay + ty * s + tx * o; if (punkte.some(([u, v]) => !(u[0] === ax && u[1] === ay) && strecke(x, y, u, v) < B / 2 + 2)) continue; linie(c, [[x, y], [x + tx * 12, y + ty * 12]], alpha("#B4BAA4", 0.34), 1.6); } }
+  c.restore();
 }
 
 /** Abstand eines Punktes zu einer Strecke. */

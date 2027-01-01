@@ -142,6 +142,11 @@
     "herzbaum": {
       "$ref": "#/definitions/punkt"
     },
+    "wegBreite": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 2
+    },
     "pfeile": {
       "type": "object",
       "required": [

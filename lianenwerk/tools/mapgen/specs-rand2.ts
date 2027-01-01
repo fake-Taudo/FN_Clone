@@ -277,9 +277,9 @@ export const SPECS_RAND2: MapSpec[] = [
     rankaSatz: "In der Mitte kreuzen sich die Linien sechsmal. Wer dort baut, trifft fast alles!",
     besonderheit: "Im blauen Dreieck und im großen Becken ist Platz für Boote.",
     palette: { boden: "#8FC42E", bodenDunkel: "#5E9420", moos: "#FFE52E", weg: "#5E6456", wegRand: "#3E4438", akzent: "#FF6A1A", erde: "#6A4A2A", wasser: "#2E8FF0", wasserTief: "#1560C8", gelb: "#FFE62E", orange: "#FF6412" },
-    pfeile: { zahl: 4, strecke: 11 },
+    pfeile: { zahl: 4, strecke: 11 }, wegBreite: 0.4,
     wege: [{ id: "w1", punkte: strasse([[-1.2, 1.55], Q(226, 195), Q(1262, 838), Q(1310, 578), Q(600, 805), Q(465, 545), Q(1644, 318), Q(1622, 622), Q(1135, 88), Q(785, 690), Q(1258, 1078), Q(1936, 676), Q(1428, 760), [33.2, 14.3]], 0.35) }],
-    wasser: [[Q(1146, 186), Q(1306, 352), Q(1040, 400)], [Q(1310, 1126), Q(1700, 886), [33, 15.75], [33, 19], [20.6, 19], Q(1310, 1240)]],
+    wasser: [[Q(1146, 168), Q(1325, 346), Q(1013, 406)], [Q(1310, 1126), Q(1700, 886), [33, 15.75], [33, 19], [20.6, 19], Q(1310, 1240)]],
     sperrflaechen: [],
     hindernisse: [
       { typ: "farbwuerfel", name: "Bunter Würfel", preis: [250, 450], radius: 0.72, anzahl: 4, orte: [Q(1185, 530), Q(600, 640), Q(1440, 620), Q(1120, 860)] },

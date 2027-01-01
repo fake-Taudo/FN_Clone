@@ -6,7 +6,7 @@ import { applyStatus, reinige, strike, type HitSrc } from "./combat";
 import { ZK, type Zone } from "./entities";
 import type { Game, PlayerState } from "./game";
 import { faehigkeitVon } from "./helden";
-import { FIELD_H, FIELD_W, PATH_HALF_WIDTH, type Blocker, type MapRuntime, type PlaceReason } from "./map";
+import { FIELD_H, FIELD_W, type Blocker, type MapRuntime, type PlaceReason } from "./map";
 import { bauerSammelt } from "./plantage";
 import { explode } from "./projectiles";
 import { TEXTS, fehler } from "./texts";
@@ -68,7 +68,7 @@ export function kraftPlatz(m: MapRuntime, k: KraftDef, x: number, y: number, da:
   if (k.ziel === "land") return m.checkPlacement(KLEIN, x, y, da, weg);
   const r = k.radius ?? 1.5, wasser = k.ziel === "wasser";
   if (x - r < 0.1 || y - r < 0.1 || x + r > FIELD_W - 0.1 || y + r > FIELD_H - 0.1) return "rand";
-  if (m.pathDistance(x, y) < PATH_HALF_WIDTH + r * 0.92) return "weg";
+  if (m.pathDistance(x, y) < m.wegHalb + r * 0.92) return "weg";
   for (const o of m.def.hindernisse) if (!weg.has(o.id) && Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + r * 0.92) return "hindernis";
   for (const d of m.def.deko) if (d.kollision && Math.hypot(x - d.position[0], y - d.position[1]) < d.groesse * 0.5 + r * 0.92) return "deko";
   if (m.amBaum(x, y, 1.4 + r)) return "herzbaum";

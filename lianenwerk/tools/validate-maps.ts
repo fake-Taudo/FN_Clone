@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FIELD_H, FIELD_W, FOOTPRINT, HEART_RADIUS, KNOWN_MAP_EFFECTS, MapRuntime, PATH_HALF_WIDTH, mainPathIds, spawnPathIds } from "../packages/sim/src/map";
+import { FIELD_H, FIELD_W, FOOTPRINT, HEART_RADIUS, KNOWN_MAP_EFFECTS, MapRuntime, mainPathIds, spawnPathIds } from "../packages/sim/src/map";
 import type { MapDef, TowerDef } from "../packages/sim/src/types";
 import { DATA_DIR, readAll } from "./lib/dataFiles";
 
@@ -201,7 +201,7 @@ export function validateMap(def: MapDef): MapResult {
     if (obstIds.has(o.id)) fehler.push(`Hindernis-Id ${o.id} doppelt`);
     obstIds.add(o.id);
     if (!inField(o.position[0], o.position[1])) fehler.push(`Hindernis ${o.id} liegt außerhalb des Spielfelds`);
-    if (rt.pathDistance(o.position[0], o.position[1]) < PATH_HALF_WIDTH + o.radius * 0.5) fehler.push(`Hindernis ${o.id} liegt auf dem Weg`);
+    if (rt.pathDistance(o.position[0], o.position[1]) < rt.wegHalb + o.radius * 0.5) fehler.push(`Hindernis ${o.id} liegt auf dem Weg`);
     if (o.runde ? o.preis !== 0 : o.preis < 100 || o.preis > 2500 || o.preis % 5 !== 0) fehler.push(`Hindernis ${o.id}: Preis ${o.preis} (100–2500, durch 5 teilbar)`);
   }
   if (def.presse) {
@@ -210,7 +210,7 @@ export function validateMap(def: MapDef): MapResult {
     if (!inInterior(kx, ky, 1) || rt.pathDistance(kx, ky) < 0.9) fehler.push("Der Knopf der Presse liegt auf dem Weg oder am Rand");
   }
   for (const d of def.deko) {
-    if (d.kollision && rt.pathDistance(d.position[0], d.position[1]) < PATH_HALF_WIDTH + d.groesse * 0.3) fehler.push(`Deko ${d.typ} bei (${d.position}) liegt auf dem Weg`);
+    if (d.kollision && rt.pathDistance(d.position[0], d.position[1]) < rt.wegHalb + d.groesse * 0.3) fehler.push(`Deko ${d.typ} bei (${d.position}) liegt auf dem Weg`);
   }
   for (const pl of def.sonderplatten || []) {
     if (!inInterior(pl.position[0], pl.position[1], RULES.hudRand)) fehler.push(`Sonderplatte bei (${pl.position}) liegt unter dem HUD-Rand`);

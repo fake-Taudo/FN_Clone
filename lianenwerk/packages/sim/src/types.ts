@@ -457,6 +457,8 @@ export interface MapDef {
   herzbaum?: Vec;
   /** Laufende Pfeile vor der Runde: wie viele je Gruppe und wie weit sie zu sehen sind (Zellen). Ohne Angabe 4 auf 9,7 Zellen. */
   pfeile?: { zahl: number; strecke: number };
+  /** Breite des Weges in Zellen, für Bild und Bauregel. Ohne Angabe gilt die übliche Breite (1,1). */
+  wegBreite?: number;
   wege: MapPathDef[];
   /** Wasserflächen; liegt eine Fläche in einer anderen, ist sie eine Insel (gerade/ungerade Regel). */
   wasser: Vec[][];

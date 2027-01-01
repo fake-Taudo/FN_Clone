@@ -4,7 +4,7 @@ import { rufe } from "./begleiter";
 import { strike } from "./combat";
 import { ZK, type Begleiter, type Enemy, type Tower, type Zone } from "./entities";
 import type { Game } from "./game";
-import { FIELD_H, FIELD_W, HEART_RADIUS, PATH_HALF_WIDTH } from "./map";
+import { FIELD_H, FIELD_W, HEART_RADIUS } from "./map";
 import { explode } from "./projectiles";
 import { pickPathPoint, pickTargets, shotEvent, srcFor } from "./towerAI";
 import { feuere, vorhalt } from "./waffen";
@@ -88,7 +88,7 @@ function wachplatz(g: Game, t: Tower): [number, number] {
   const m = g.map, da = g.towers.flatMap((o) => o.begleiter.filter((b) => b.quelle === "wache"));
   for (let i = 0; i < 16; i++) {
     const a = g.rng.next() * Math.PI * 2, r = 0.95 + g.rng.next() * Math.max(0.4, t.range * 0.75 - 0.95), x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r;
-    if (x < 0.6 || y < 0.8 || x > FIELD_W - 0.6 || y > FIELD_H - 0.6 || m.pathDistance(x, y) < PATH_HALF_WIDTH + 0.3 || m.isWater(x, y) || m.isBlocked(x, y)) continue;
+    if (x < 0.6 || y < 0.8 || x > FIELD_W - 0.6 || y > FIELD_H - 0.6 || m.pathDistance(x, y) < m.wegHalb + 0.3 || m.isWater(x, y) || m.isBlocked(x, y)) continue;
     if (m.amBaum(x, y, HEART_RADIUS) || da.some((b) => Math.hypot(b.x - x, b.y - y) < 0.75)) continue;
     if (g.towers.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 0.25) || m.def.hindernisse.some((o) => !g.removed.has(o.id) && Math.hypot(o.position[0] - x, o.position[1] - y) < o.radius + 0.2)) continue;
     return [x, y];

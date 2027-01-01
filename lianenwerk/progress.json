@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T20:34:26.398Z",
+  "aktualisiert": "2027-01-01T21:36:12.850Z",
   "phasen": [
     {
       "id": 1,
@@ -988,6 +988,10 @@
     {
       "zeit": "2027-01-01T20:34:26.398Z",
       "text": "Die übrigen neun Karten nach Vorlage sind gemalt und spielbar (mit Presse und Rundenbäumen)"
+    },
+    {
+      "zeit": "2027-01-01T21:36:12.850Z",
+      "text": "Kubismus: dünne Linien wie auf der Vorlage, rund 20 % mehr Platz für Affen"
     }
   ]
 }

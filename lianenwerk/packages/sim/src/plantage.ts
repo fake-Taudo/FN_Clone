@@ -6,7 +6,7 @@
 import { geldFaktor } from "./balance";
 import type { Farm, Pickup, Tower } from "./entities";
 import type { Game } from "./game";
-import { FIELD_H, FIELD_W, HEART_RADIUS, PATH_HALF_WIDTH } from "./map";
+import { FIELD_H, FIELD_W, HEART_RADIUS } from "./map";
 import { Rng, hashSeed } from "./rng";
 import { newBananenStat, type BananenStat } from "./stats";
 import type { TowerStats } from "./towerStats";
@@ -109,7 +109,7 @@ function frei(g: Game, x: number, y: number): boolean {
   for (const t of g.towers) if (Math.hypot(x - t.x, y - t.y) < t.r + 0.05) return false;
   for (const o of m.def.hindernisse) if (!g.removed.has(o.id) && Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + 0.05) return false;
   for (const d of m.def.deko) if (d.kollision && Math.hypot(x - d.position[0], y - d.position[1]) < d.groesse * 0.55) return false;
-  if ((m.isWater(x, y) || m.isBlocked(x, y)) && m.pathDistance(x, y) > PATH_HALF_WIDTH) return false;
+  if ((m.isWater(x, y) || m.isBlocked(x, y)) && m.pathDistance(x, y) > m.wegHalb) return false;
   const min = g.c.bananen.abstand;
   for (const p of g.pickups) if (Math.hypot(x - p.x, y - p.y) < min) return false;
   return true;

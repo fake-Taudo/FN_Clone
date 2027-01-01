@@ -32,6 +32,7 @@ export interface MapSpec {
   /** Ohne Herzbaum laufen die Ballons am Ende aus dem Bild. */
   herzbaum?: Vec;
   pfeile?: MapDef["pfeile"];
+  wegBreite?: number;
   wege: WaySpec[];
   wasser?: Vec[][];
   sperrflaechen?: BlockedAreaDef[];
@@ -130,7 +131,7 @@ export function buildMap(s: MapSpec): MapDef {
   const def: MapDef = {
     id: s.id, ...(s.fassung ? { fassung: s.fassung } : {}), name: s.name, thema: s.thema, stil: s.stil, schwierigkeit: s.schwierigkeit, level: s.level,
     beschreibung: s.beschreibung, rankaSatz: s.rankaSatz, besonderheit: s.besonderheit, palette: s.palette,
-    ...(s.herzbaum ? { herzbaum: s.herzbaum } : {}), ...(s.pfeile ? { pfeile: s.pfeile } : {}), wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
+    ...(s.herzbaum ? { herzbaum: s.herzbaum } : {}), ...(s.pfeile ? { pfeile: s.pfeile } : {}), ...(s.wegBreite ? { wegBreite: s.wegBreite } : {}), wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
   };
   if (s.sperrflaechen) def.sperrflaechen = s.sperrflaechen;
   if (s.presse) def.presse = s.presse;

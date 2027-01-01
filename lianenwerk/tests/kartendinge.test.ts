@@ -1,6 +1,7 @@
 // Besondere Dinge auf den Karten nach Vorlage: die Presse (Schrottplatz) und die Tannen mit Rundenschild (Tannenhof).
 import { describe, expect, it } from "vitest";
 import { type CommandResult, type Game } from "@sim/game";
+import { FOOTPRINT, MapRuntime, PATH_HALF_WIDTH } from "@sim/map";
 import { PRESSE_FALL, unterPresse } from "@sim/presse";
 import { captureState, restoreGame, type SaveState } from "@sim/save";
 import { makeHud } from "@sim/snapshot";
@@ -60,5 +61,26 @@ describe("Tannen mit Rundenschild im Tannenhof", () => {
     const g = spiel(); weiter(g); weiter(g); const r = restoreGame(c, JSON.parse(JSON.stringify(captureState(g))) as SaveState);
     expect([...r.removed].sort()).toEqual([1, 2, 3].map((n) => baum(n).id).sort());
     const spaet = newGame({ mapId: "M25", modeId: "leicht", artId: "luftablassen" }); expect(spaet.round).toBe(31); expect(spaet.removed.size).toBe(24);
+  });
+});
+
+describe("Dünne Linien auf Kubismus", () => {
+  const platz = (mapId: string, abstand: number) => {
+    const m = new MapRuntime(c.map.get(mapId)!), pfeil = c.tower.get("T01")!, r = FOOTPRINT[pfeil.fussabdruck];
+    // viele Stellen, die genau `abstand` neben der Kante des Affen von der Wegmitte liegen
+    let frei = 0, zuNah = 0;
+    for (let x = 1; x < 31; x += 0.1) for (let y = 1; y < 17; y += 0.1) { const d = m.pathDistance(x, y) - r; if (Math.abs(d - abstand) > 0.03) continue; const g = m.checkPlacement(pfeil, x, y, [], new Set()); if (g === "weg") zuNah++; else if (!g) frei++; }
+    return { frei, zuNah };
+  };
+
+  it("lässt Affen direkt neben der dünnen Linie stehen, aber nicht darauf", () => {
+    expect(c.map.get("M32")!.wegBreite).toBe(0.4);
+    const daneben = platz("M32", 0.25), drauf = platz("M32", 0.15);
+    expect(daneben.frei).toBeGreaterThan(50); expect(daneben.zuNah).toBe(0); expect(drauf.zuNah).toBeGreaterThan(50); expect(drauf.frei).toBe(0);
+  });
+
+  it("ändert an allen anderen Karten nichts: dort gilt weiter die übliche Breite", () => {
+    for (const k of c.maps) if (k.id !== "M32") { expect(k.wegBreite, k.id).toBeUndefined(); expect(new MapRuntime(k).wegHalb, k.id).toBe(PATH_HALF_WIDTH); }
+    expect(platz("M01", 0.5).frei).toBe(0); expect(platz("M01", 0.6).zuNah).toBe(0);
   });
 });

@@ -1093,5 +1093,6 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - Heiße Quellen: Reihenfolge der Becken nach der Zeichnung des Auftraggebers (links, rechts unten, rechts, oben, links unten, einmal fast ganz um die Mitte, links hinaus). Die Kreuzungen sind ausdrücklich gewollt, sie sollen verwirren.
 - Presse: eine eigene Regel der Karte (`presse` in M23), kein Turm. Sie wirkt nur in der Runde, kostet nichts und ist erst in der nächsten Runde wieder frei. Der Stand wird mitgespeichert.
 - Rundenbäume: Hindernisse mit `runde` statt Preis. Sie sind weg, sobald die Runde auf dem Schild an der Reihe ist. Deshalb fehlt die Tanne mit der 1 von Anfang an, wie auf der Vorlage. Die Farben der Tannen sind nur Schmuck.
+- Wegbreite je Karte (`wegBreite`, in Zellen): gilt für Bild und Bauregel zugleich. Nur Kubismus hat eine eigene (0,4 statt 1,1), weil dort auf Wunsch des Auftraggebers wie auf der Vorlage viel Platz neben den dünnen Linien sein soll.
 - Zufall beim Malen hängt je Ding an einer eigenen Startzahl, nicht an der Reihenfolge: Sonst sähe die Landschaft auf jedem Bildschirmformat anders aus.
 - Vergleichsbasis der Simulation (`baseline-sim.json`) am 2027-01-01 vom veröffentlichten Stand neu geschrieben, weil die Turmfreischaltung die Affen der Test-Bots geändert hatte.

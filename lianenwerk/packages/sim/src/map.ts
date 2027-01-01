@@ -4,6 +4,7 @@ import type { MapDef, MapEffectDef, MapEffectType, MapPathDef, PathSectionDef, T
 
 export const FIELD_W = 32;
 export const FIELD_H = 18;
+/** Halbe Wegbreite für die Bauregeln, in Zellen; eine Karte mit `wegBreite` hat ihre eigene (`MapRuntime.wegHalb`). */
 export const PATH_HALF_WIDTH = 0.55;
 export const FOOTPRINT: Record<TowerDef["fussabdruck"], number> = { klein: 0.45, mittel: 0.6, gross: 0.8 };
 export const HEART_RADIUS = 1.5;
@@ -66,6 +67,8 @@ export class MapRuntime {
   readonly paths: PathRuntime[];
   readonly pathById: Map<string, PathRuntime>;
   readonly wayById: Map<string, MapPathDef>;
+  /** Halbe Wegbreite dieser Karte: so nah an der Wegmitte darf nichts stehen. */
+  readonly wegHalb: number;
   private restCache = new Map<string, number>();
   /** Wegabschnitte je Weg, nach `von` sortiert. */
   readonly sections = new Map<string, PathSectionDef[]>();
@@ -74,6 +77,7 @@ export class MapRuntime {
 
   constructor(def: MapDef) {
     this.def = def;
+    this.wegHalb = def.wegBreite ? def.wegBreite / 2 : PATH_HALF_WIDTH;
     this.paths = def.wege.map((w) => new PathRuntime(w.id, w.punkte));
     this.pathById = new Map(this.paths.map((p) => [p.id, p]));
     this.wayById = new Map(def.wege.map((w) => [w.id, w]));
@@ -177,7 +181,7 @@ export class MapRuntime {
     const r = FOOTPRINT[t.fussabdruck];
     if (x - r < 0.1 || y - r < 0.1 || x + r > FIELD_W - 0.1 || y + r > FIELD_H - 0.1) return "rand";
     if (this.amBaum(x, y, HEART_RADIUS + r)) return "herzbaum";
-    if (this.pathDistance(x, y) < PATH_HALF_WIDTH + r) return "weg";
+    if (this.pathDistance(x, y) < this.wegHalb + r) return "weg";
     for (const o of this.def.hindernisse) {
       if (removed.has(o.id)) continue;
       if (Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + r) return "hindernis";
