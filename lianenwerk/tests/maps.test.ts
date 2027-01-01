@@ -1,9 +1,9 @@
-// Kartentests (Phase 4): Jede der 20 Karten ist spielbar. Ballons laufen alle Spawnwege und Abzweigungen,
+// Kartentests (Phase 4): Jede Karte ist spielbar. Ballons laufen alle Spawnwege und Abzweigungen,
 // Kartenregeln feuern, Hindernisse lassen sich räumen, und die Daten passen zu den Vorgaben aus Kapitel 10.
 import { afterEach, describe, expect, it } from "vitest";
 import { Game } from "@sim/game";
 import { ALL_MAPS } from "@sim/maps";
-import { MapRuntime, mainPathIds, spawnPathIds } from "@sim/map";
+import { MapRuntime, mainPathIds, spawnPathIds, zielOrt } from "@sim/map";
 import type { TowerDef } from "@sim/types";
 import { pickSpots } from "../tools/balance/placement";
 import { analyzeSpots, validateMap } from "../tools/validate-maps";
@@ -35,13 +35,33 @@ const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; h
   M18: { spawns: 2, weichen: 2, wasser: false, hindernisse: 12, preis: [300, 1500], regeln: [] },
   M19: { spawns: 2, weichen: 1, wasser: true, hindernisse: 11, preis: [300, 1600], regeln: ["leuchtturm", "sturmwellen"] },
   M20: { spawns: 3, weichen: 2, wasser: false, hindernisse: 14, preis: [400, 2500], regeln: ["alarm"] },
+  // Karten nach Vorlage: Der Weg führt aus dem Bild, alle ab Level 1
+  M22: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M26: { spawns: 1, weichen: 0, wasser: false, hindernisse: 12, preis: [100, 500], regeln: [] },
+  M31: { spawns: 1, weichen: 0, wasser: true, hindernisse: 9, preis: [100, 500], regeln: [] },
 };
+/** Karten ohne Herzbaum: Der Weg endet außerhalb des Felds. */
+const OHNE_BAUM = ["M22", "M26", "M31"];
 
-describe("Karten M01–M20", () => {
-  it("es gibt genau 20 Karten mit Level 1–48 in aufsteigender Reihenfolge", () => {
+describe("Karten", () => {
+  it("M01–M20 haben Level 1–48 in aufsteigender Reihenfolge, die Karten ohne Herzbaum sind sofort offen", () => {
     expect(ALL_MAPS.map((m) => m.id)).toEqual(Object.keys(SPEC));
-    for (let i = 1; i < ALL_MAPS.length; i++) expect(ALL_MAPS[i].level).toBeGreaterThanOrEqual(ALL_MAPS[i - 1].level);
+    for (let i = 1; i < 20; i++) expect(ALL_MAPS[i].level).toBeGreaterThanOrEqual(ALL_MAPS[i - 1].level);
     expect(ALL_MAPS[19].level).toBe(48);
+    expect(ALL_MAPS.filter((m) => !m.herzbaum).map((m) => m.id)).toEqual(OHNE_BAUM);
+    for (const m of ALL_MAPS.slice(20)) expect([m.level, m.schwierigkeit], m.id).toEqual([1, "anfaenger"]);
+  });
+
+  it("ohne Herzbaum: Der Weg endet neben dem Feld, und wer dort hinausläuft, kostet Leben", () => {
+    for (const id of OHNE_BAUM) {
+      const g = new Game(content, { mapId: id, modeId: "leicht", runSeed: 3, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
+      const ende = content.map.get(id)!.wege[0].punkte.at(-1)!, vorher = g.lives; let weg = 0, ticks = 0;
+      expect(ende[0] < 0 || ende[0] > 32 || ende[1] < 0 || ende[1] > 18, id).toBe(true);
+      const ziel = zielOrt(content.map.get(id)!); expect(ziel[0] >= 0 && ziel[0] <= 32 && ziel[1] >= 0 && ziel[1] <= 18, id).toBe(true);
+      g.command({ c: "start", p: "p1" });
+      while (g.phase === "kampf" && ticks++ < 60 * 180) { g.tick(); for (const e of g.events) if (e.k === "leak") weg++; g.events.length = 0; }
+      expect(weg, id).toBeGreaterThan(0); expect(g.lives, id).toBeLessThan(vorher);
+    }
   });
 
   for (const def of ALL_MAPS) {
@@ -61,7 +81,7 @@ describe("Karten M01–M20", () => {
         const r = validateMap(def);
         expect(r.fehler).toEqual([]);
         expect(r.weglaenge).toBeGreaterThanOrEqual(45);
-        expect(r.weglaenge).toBeLessThanOrEqual(110);
+        expect(r.weglaenge).toBeLessThanOrEqual(def.herzbaum ? 110 : 160);
         expect(r.bebaubar).toBeGreaterThanOrEqual(0.18);
         expect(r.bauplaetze).toBeGreaterThanOrEqual(25);
         if (spec.wasser) expect(analyzeSpots(def).water.length).toBeGreaterThan(0);
@@ -123,7 +143,7 @@ describe("Karten M01–M20", () => {
 
   it("Gemalte Karten: kein Landturm mit den Füßen im Wasser, kein Boot auf dem Ufer", () => {
     const land = { fussabdruck: "klein", platzierung: "land" } as TowerDef, boot = { fussabdruck: "mittel", platzierung: "wasser" } as TowerDef;
-    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19"]) {
+    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19", "M22", "M31"]) {
       const rt = new MapRuntime(content.map.get(id)!); let boote = 0;
       for (let x = 0.5; x < 32; x += 0.25) for (let y = 0.5; y < 18; y += 0.25) {
         const nass = rt.isWater(x, y), rand = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => rt.isWater(x + a, y + b) !== nass);

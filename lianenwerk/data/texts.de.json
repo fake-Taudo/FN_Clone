@@ -726,7 +726,7 @@
   "bossStufe": "Stufe {n} von {max}"
  },
  "tooltips": {
-  "leben": "Leben des Herzbaums",
+  "leben": "Deine Leben",
   "kerne": "Bananen",
   "runde": "Runde",
   "vorschau": "Rundenvorschau",
@@ -745,7 +745,7 @@
   "ziel_mitte": "Fliegt eine große Runde um die Mitte der Karte.",
   "ziel_verfolgen": "Fliegt dem vordersten Ballon hinterher.",
   "ziel_elite": "Greift den stärksten Ballon an. Wird es am Ziel eng, zuerst den vordersten.",
-  "ziel_vorn": "Zielt auf den Weg weit vorn, kurz vor dem Herzbaum.",
+  "ziel_vorn": "Zielt auf den Weg weit vorn, kurz vor dem Ziel der Ballons.",
   "ziel_nah": "Zielt auf den Weg dicht am Turm.",
   "ziel_verstreut": "Verteilt die Treffer über den ganzen Weg in Reichweite.",
   "ziel_tauchen": "Taucht ab: Ballons im Umkreis verlieren ihre Tarnung. Das Boot schießt dabei nicht.",
@@ -755,7 +755,7 @@
   "autoStartHost": "Auto-Start bestimmt der Host",
   "karteninfo": "Karteninfo",
   "losGast": "Dem Host zeigen, dass du bereit bist (Leertaste)",
-  "lebenDetail": "Leben des Herzbaums: {n} von höchstens {max}",
+  "lebenDetail": "Deine Leben: {n} von höchstens {max}",
   "immunGegen": "{art} prallt ab",
   "zielModus": "Ziel: {name} (Tab). {text}",
   "kredit": "Kredit: noch {n} Bananen. Die Hälfte jeder Einnahme geht an die Bank."
@@ -1650,7 +1650,7 @@
   "ergebnis": {
    "mvpZeile": "{schaden} Schaden · {schichten} Schichten",
    "landungenKopf": "Landungen <b>{n} Leben</b>",
-   "keineLandung": "Kein einziger Ballon ist gelandet. Der Herzbaum ist stolz auf dich.",
+   "keineLandung": "Kein einziger Ballon ist durchgekommen. Stark!",
    "aria": "Ergebnis der Partie",
    "erreicht": "Erreichte Runde {n} / {max}",
    "erreichtAria": "Erreicht: Runde {n} von {max}.",
@@ -1686,7 +1686,7 @@
     "upgrades": "Du hast {tuerme} Türme gebaut, aber nur {upgrades} Upgrades gekauft. Ein Turm auf Stufe 3 schafft mehr als drei neue.",
     "sparen": "Am Ende lagen noch {n} Bananen bereit. Gib sie früher aus: Gebaute Türme sammeln neue Bananen.",
     "wenig": "Bau schon in den ersten Runden zwei oder drei Türme. Jede geplatzte Schicht bringt Bananen für mehr.",
-    "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm in der Nähe des Herzbaums aus."
+    "mischung": "Am meisten Leben hat Runde {runde} gekostet. Bau kurz davor einen Turm nahe am Ende des Wegs aus."
    },
    "siegelSchwarz": "Ohne Unterbrechung geschafft: Deine Medaille ist schwarz!",
    "affengeld": "+{n} Affengeld",
@@ -1699,6 +1699,7 @@
    "titel": {
     "sieg": "Sieg!",
     "niederlage": "Der Herzbaum ist gefallen",
+    "niederlageRand": "Die Ballons sind durch",
     "aufgegeben": "Aufgegeben",
     "freispiel": "Freies Spiel vorbei"
    },

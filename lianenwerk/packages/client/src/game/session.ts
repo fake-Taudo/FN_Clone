@@ -1,6 +1,6 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
-import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, type Blocker, type PlaceReason } from "@sim/map";
+import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, zielOrt, type Blocker, type PlaceReason } from "@sim/map";
 import { huelleVon, round5, towerPrice } from "@sim/balance";
 import { GRATIS_TURM } from "@sim/game";
 import { rabattVon, type Rabatt } from "@sim/hilfe";
@@ -47,7 +47,7 @@ import { BaumScreen } from "../screens/baum";
 import { Blase, blasenText } from "../ui/komponenten";
 import { icon } from "../ui/icons";
 import { MAP_EVENT_TEXT } from "../ui/mapTexts";
-import { TEXTS, fehler, fill, meldung } from "@sim/texts";
+import { TEXTS, fehler, fill, meldung, sprueche } from "@sim/texts";
 import { bossStufe, neuInRunde } from "@sim/waves";
 import { ENDLOS, artName, bossArtId, freiAffengeld, freispielModus, partieModus, spielart, startBananen, turmErlaubt, xpFaktor } from "@sim/spielarten";
 import { stufeInRunde } from "@sim/bosse";
@@ -2322,7 +2322,7 @@ export class GameSession implements SceneState {
     };
     const rectOf = (t: Exclude<TutTarget, null>): DOMRect | null => {
       switch (t) {
-        case "herz": { const [hx, hy] = this.map.def.herzbaum; return circle(hx, hy - 0.9, 1.9); }
+        case "herz": { const [hx, hy] = zielOrt(this.map.def); return circle(hx, hy - 0.9, 1.9); }
         case "bar": return el('.bb-item[data-turm="T01"]') ?? el(".bb-item");
         case "go": return el(".go-btn");
         case "kerne": return el(".pill-kerne");
@@ -2388,12 +2388,12 @@ export class GameSession implements SceneState {
   private endScreen(win: boolean, gaveUp = false): void {
     const hud = this.snap?.hud;
     const r = hud?.round ?? 0;
-    const title = TEXTS.ui.ergebnis.titel[win ? "sieg" : gaveUp ? "aufgegeben" : "niederlage"];
+    const title = TEXTS.ui.ergebnis.titel[win ? "sieg" : gaveUp ? "aufgegeben" : this.map.def.herzbaum ? "niederlage" : "niederlageRand"];
     const text = win
-      ? "Der Herzbaum rauscht vor Freude."
+      ? sprueche("sieg", !!this.map.def.herzbaum)[0]
       : gaveUp
         ? `Manchmal braucht der Dschungel einen neuen Plan. Erreicht: Runde ${r}.`
-        : `Der Herzbaum hat durchgehalten, so lange er konnte. Erreicht: Runde ${r}. Nächster Versuch?`;
+        : `Knapp daneben. Erreicht: Runde ${r}. Nächster Versuch?`;
     this.setPaused(true);
     const btns = this.coop
       ? [

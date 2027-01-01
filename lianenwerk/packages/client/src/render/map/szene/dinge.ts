@@ -1,4 +1,6 @@
 // Räumbare Dinge der grünen und trockenen Karten: Wurzeln, Muschelfelsen, Boote, Säulen, Kakteen, Eis, Felsen.
+import { kringel, lutscher, schokostueck } from "./bonbon";
+import { ammonit, basaltblock } from "./quellen";
 import type { Ctx } from "../../art";
 import { K, bretter, fuell, kasten, kreis, lampe, linie, niete, quader, rost, senk, walze, zahnrad, zylinder } from "./bau";
 import { holzkiste } from "./hindernisse";
@@ -12,6 +14,7 @@ import { blattrose, graesBueschel, stein, GRUEN2 } from "./laub";
 import { eiskristalle, haube, schneehaufen } from "./gipfel";
 import { muschel, seestern } from "./lagune";
 import { waechter } from "./tempel";
+import { PALMGRUEN, wedel } from "./tropen";
 import { kaktus } from "./western";
 import { alpha, bodenSchatten, halm, klecks, oval, rrundeck, rund, schein, shade, weich, zug, type Pkt } from "./malkasten";
 
@@ -36,11 +39,19 @@ function tonne(c: Ctx, x: number, y: number, r: number, f: string, band: string,
   kreis(c, x + r * 0.2, y - r * 0.62, r * 0.13, "#2A1A10"); if (wasser) { c.strokeStyle = alpha("#FFFFFF", 0.7); c.lineWidth = 2; c.beginPath(); c.ellipse(x, y + r * 0.72, r * 0.9, r * 0.36, 0, 0.1, 3.04); c.stroke(); }
 }
 
+const ZUCKERGRAS: [string, string, string] = ["#0E6B3A", "#1E8E48", "#3FB25A"];
+
 export function maleDing(c: Ctx, typ: string, x: number, y: number, r: number, rnd: () => number): boolean {
   switch (typ) {
     case "wurzelknoten": wurzeln(c, x, y, r, rnd, KNOTEN, DG, 8); return true;
     case "wurzelgeflecht": wurzeln(c, x, y, r * 0.95, rnd, FAHL, MG, 7); return true;
     case "fels": stein(c, x - r * 0.1, y, r * 0.9, "#84917E", rnd, "#6FBF3E"); stein(c, x + r * 0.74, y + r * 0.52, r * 0.36, "#7D8A78", rnd, "#6FBF3E"); graesBueschel(c, x - r * 0.85, y + r * 0.84, r * 0.55, DG, rnd, 8); return true;
+    case "drehbonbon": kringel(c, x, y - r * 0.06, r * 0.94, ["#F2A02E", "#E8344E", "#B455D9", "#3FA9F5"][Math.floor(rnd() * 4)]); graesBueschel(c, x - r * 0.5, y + r * 1.02, r * 0.66, ZUCKERGRAS, rnd, 7); graesBueschel(c, x + r * 0.5, y + r * 1.0, r * 0.56, ZUCKERGRAS, rnd, 6); return true;
+    case "lolli": lutscher(c, x - r * 0.2, y + r * 0.9, r * 0.8, ["#F0405E", "#4F7DF0", "#B455F0", "#FF9A2E"][Math.floor(rnd() * 4)], rnd() > 0.5 ? 0.2 : -0.2); graesBueschel(c, x - r * 0.5, y + r * 1.04, r * 0.7, ZUCKERGRAS, rnd, 8); graesBueschel(c, x + r * 0.2, y + r * 1.02, r * 0.6, ZUCKERGRAS, rnd, 7); return true;
+    case "schokostueck": schokostueck(c, x, y, r * 0.86, (rnd() - 0.5) * 0.9); graesBueschel(c, x - r * 0.7, y + r * 0.98, r * 0.62, ZUCKERGRAS, rnd, 7); return true;
+    case "ammonit": ammonit(c, x, y, r * 0.98, rnd() * 6.28); return true;
+    case "basaltstein": basaltblock(c, x, y, r, rnd); return true;
+    case "farnbusch": for (const [a, b, q] of [[-0.3, -0.1, 0.95], [0.42, 0.26, 0.7], [-0.1, 0.5, 0.6]] as const) { bodenSchatten(c, x + a * r + 3, y + b * r + 6, r * q, r * q * 0.6, 0.35, "#2A200E"); for (let i = 0; i < 9; i++) { const w = i * 0.698 + a * 3; wedel(c, x + a * r, y + b * r, w, r * q, r * 0.34, PALMGRUEN, 0.35 + (Math.sin(w) + 1) * 0.22); } } return true;
     case "stumpf": return false;
     case "muschelfels": stein(c, x - r * 0.1, y, r * 0.9, "#C9B493", rnd); stein(c, x + r * 0.72, y + r * 0.48, r * 0.38, "#BBA583", rnd); for (const [a, b, s] of [[-0.4, -0.3, 0.26], [0.18, -0.5, 0.2], [0.3, 0.06, 0.24], [-0.62, 0.3, 0.2]] as const) muschel(c, x + a * r, y + b * r, r * s, rnd); seestern(c, x - r * 0.02, y - r * 0.02, r * 0.24, "#FF7A5A", rnd); return true;
     case "algenklumpen": {

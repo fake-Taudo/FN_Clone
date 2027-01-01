@@ -47,7 +47,7 @@ export function kartenKern(def: Pick<MapDef, "wege" | "herzbaum" | "hindernisse"
     const quer = [p[i - 1], p[i + 1]].some((q) => q && Math.abs(q[1] - y) > 0.6 * Math.abs(q[0] - x)), laengs = [p[i - 1], p[i + 1]].some((q) => q && Math.abs(q[0] - x) > 0.6 * Math.abs(q[1] - y));
     nimm(quer ? x : FIELD_W / 2, laengs ? y : FIELD_H / 2, 0.85);
   });
-  nimm(def.herzbaum[0], def.herzbaum[1], 1.4, 2.2, 1.4, 0.8);
+  if (def.herzbaum) nimm(def.herzbaum[0], def.herzbaum[1], 1.4, 2.2, 1.4, 0.8);
   for (const h of def.hindernisse) nimm(h.position[0], h.position[1], h.radius);
   for (const t of tuerme) nimm(t.x, t.y, t.r);
   // Auf die Mindestgröße aufziehen, möglichst mittig, und im Feld halten

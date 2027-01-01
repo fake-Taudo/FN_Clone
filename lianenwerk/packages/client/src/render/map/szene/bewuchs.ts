@@ -5,7 +5,7 @@ import { pointInPoly, type MapRuntime } from "@sim/map";
 import { CELL, WORLD_H, WORLD_W } from "../../art";
 import { aussen } from "./boden";
 import { bodenSchatten, fbm, setze, sichtbar, wuerfel, ortSeed, type Bild, type Maler, type Pkt } from "./malkasten";
-import { amWeg, wegAbstand } from "./wege";
+import { amWeg, nachAussen, wegAbstand } from "./wege";
 
 const WEIT = 900;
 /** Dickichte bis weit vor den Bildrand verlängern. */
@@ -66,7 +66,7 @@ export function malePflanzen(m: Maler, ps: Pflanze[], bild: (p: Pflanze) => { b:
 
 /** Freie Stellen für Streugut: weg von Weg, Dickicht, Blickfang, Wasser, Herzbaum und Hindernissen. */
 export function freieStellen(def: MapDef, rt: MapRuntime, seed: number, n: number, abstand: number, wegAb = 62): Pkt[] {
-  const rnd = wuerfel(seed), out: Pkt[] = [], D = dickichte(def), [hx, hy] = def.herzbaum;
+  const rnd = wuerfel(seed), out: Pkt[] = [], D = dickichte(def), [hx, hy] = def.herzbaum ?? [-99, -99];
   for (let i = 0; i < n * 6 && out.length < n; i++) {
     const x = rnd() * (WORLD_W + 900) - 450, y = rnd() * (WORLD_H + 700) - 350;
     if (wegAbstand(rt, x, y) < wegAb || Math.hypot(x - hx * CELL, y - hy * CELL) < 110) continue;
@@ -82,14 +82,16 @@ export function freieStellen(def: MapDef, rt: MapRuntime, seed: number, n: numbe
 export const stelleZufall = (p: Pkt, s = 0): (() => number) => wuerfel(ortSeed(p[0], p[1], s));
 
 /**
- * Büsche, Tannen oder Felsen beiderseits der Eingänge und quer über dem Weg weiter draußen. Dieselben Bilder malt der
+ * Büsche, Tannen oder Felsen beiderseits der Eingänge und Ausgänge und quer über dem Weg weiter draußen. Dieselben Bilder malt der
  * Renderer noch einmal über die Figuren: Die Ballons kommen darunter hervor.
  */
 export function torPlaetze(rt: MapRuntime): { x: number; y: number; z: number; i: number }[] {
   const out: { x: number; y: number; z: number; i: number }[] = [];
-  for (const id of rt.spawns) {
-    const p = rt.pathById.get(id); if (!p) continue;
-    const [x, y, a] = amWeg(p, 0), rnd = wuerfel(ortSeed(x, y, 3));
+  // Wo der Weg aus dem Bild führt, gehen die Ballons genauso darunter verloren
+  const enden = [...rt.spawns.flatMap((id) => { const p = rt.pathById.get(id); return p ? [amWeg(p, 0)] : []; }),
+    ...rt.paths.filter(nachAussen).map((p) => { const [x, y, a] = amWeg(p, p.length * CELL); return [x, y, a + Math.PI]; })];
+  for (const [x, y, a] of enden) {
+    const rnd = wuerfel(ortSeed(x, y, 3));
     // in Zellen gedacht: `vor` liegt draußen, `quer` neben dem Weg
     for (const [vor, quer] of [[52, -78], [58, 76], [112, -30], [116, 34], [150, -92], [152, 92], [190, 0]]) {
       const v = vor + rnd() * 8, q = quer + (rnd() - 0.5) * 10;

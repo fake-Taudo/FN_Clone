@@ -1,8 +1,17 @@
-// Leuchtende Pfeile vor der Runde: grün am Eingang, orange bis rot vor dem Herzbaum. Sie laufen sanft in Zugrichtung.
+// Laufende Pfeile vor der Runde: Am Eingang gleiten grüne Pfeile in Gruppen den Weg hinein und verblassen, am Ende kommen
+// gelbliche zum Vorschein und werden bis zum Ziel (Herzbaum oder Bildrand) leuchtend rot.
 import type { MapRuntime } from "@sim/map";
+import type { PathRuntime } from "@sim/path";
 import { CELL, type Ctx } from "../../art";
 import { alpha, mix, shade } from "./malkasten";
-import { amWeg } from "./wege";
+import { amWeg, nachAussen } from "./wege";
+
+/** Abstand zweier Pfeile und Tempo (Einheiten, Einheiten je Sekunde). */
+const ABSTAND = 54, TEMPO = 540;
+/** Pfeile je Gruppe und Strecke, auf der sie zu sehen sind (Zellen), wenn die Karte nichts anderes sagt. */
+const ZAHL = 4, STRECKE = 9.7;
+/** Lücke zwischen zwei Gruppen in Pfeilen. */
+const LUECKE = 4.5;
 
 /** Runder Winkelpfeil, Spitze nach +x. */
 function pfeil(c: Ctx, r: number): void {
@@ -17,40 +26,45 @@ function pfeil(c: Ctx, r: number): void {
   c.closePath();
 }
 
-function reihe(c: Ctx, orte: [number, number, number][], farben: (i: number) => string, stark: (i: number) => number, t: number): void {
-  orte.forEach(([x, y, a], i) => {
-    const f = farben(i), welle = 0.5 + 0.5 * Math.sin(t * 4.4 - i * 0.95), al = stark(i) * (0.72 + welle * 0.28);
-    c.save();
-    c.translate(x, y); c.rotate(a);
-    const r = 19 * (1 + welle * 0.07);
-    c.globalAlpha = al * 0.4; c.fillStyle = f; c.beginPath(); c.ellipse(0, 0, r * 1.75, r * 1.55, 0, 0, 6.2832); c.globalCompositeOperation = "lighter"; c.globalAlpha = al * 0.09 * (0.6 + welle); c.fill(); c.globalCompositeOperation = "source-over";
-    c.globalAlpha = al;
-    pfeil(c, r); c.lineJoin = "round"; c.lineWidth = 5.5; c.strokeStyle = shade(f, -0.62); c.stroke();
-    c.fillStyle = f; c.fill();
-    // Lichtkante
-    c.save(); c.clip(); c.strokeStyle = alpha(mix(f, "#FFFFFF", 0.6), 0.85); c.lineWidth = 4; c.rotate(-a); c.translate(1.5, 2.4); c.rotate(a); pfeil(c, r); c.stroke(); c.restore();
-    c.restore();
-  });
+function setze(c: Ctx, [x, y, a]: [number, number, number], f: string, al: number): void {
+  c.save();
+  c.translate(x, y); c.rotate(a); c.globalAlpha = al;
+  pfeil(c, 22); c.lineJoin = "round"; c.lineWidth = 6; c.strokeStyle = shade(f, -0.66); c.stroke();
+  c.fillStyle = f; c.fill();
+  // Lichtkante
+  c.clip(); c.strokeStyle = alpha(mix(f, "#FFFFFF", 0.55), 0.8); c.lineWidth = 4; c.rotate(-a); c.translate(1.5, 2.4); c.rotate(a); pfeil(c, 22); c.stroke();
+  c.restore();
 }
 
-/** `an` = 0..1 blendet die Pfeile ein und aus. */
-export function malePfeile(c: Ctx, rt: MapRuntime, t: number, an: number): void {
+/** Orte der Pfeile auf einer Strecke (0 bis `z`) zur Zeit `t`: Gruppen von `n`, dazwischen eine Lücke. Stehend: eine Gruppe. */
+export function pfeilOrte(z: number, n: number, t: number, ruhig = false): number[] {
+  const out: number[] = [], runde = (n + LUECKE) * ABSTAND, kopf = ruhig ? (n + 0.3) * ABSTAND : (t * TEMPO) % runde;
+  for (let g = kopf; g - (n - 1) * ABSTAND <= z; g += runde) { for (let i = 0; i < n; i++) { const s = g - i * ABSTAND; if (s >= 0 && s <= z) out.push(s); } if (ruhig) break; }
+  return out;
+}
+
+/** `an` = 0..1 blendet die Pfeile ein und aus; `ruhig` (Bewegung reduzieren) lässt sie stehen. */
+export function malePfeile(c: Ctx, rt: MapRuntime, t: number, an: number, ruhig = false): void {
   if (an <= 0.01) return;
+  const { zahl, strecke } = rt.def.pfeile ?? { zahl: ZAHL, strecke: STRECKE };
+  // Auf kurzen Wegen treffen sich Anfang und Ende nicht
+  const weite = (p: PathRuntime): number => Math.min(strecke * CELL, p.length * CELL * 0.44);
   c.save();
-  const n = 4, abst = 46;
   for (const id of rt.spawns) {
     const p = rt.pathById.get(id);
     if (!p) continue;
-    // erst dort beginnen, wo der Weg im Bild ist
-    let s0 = 0; while (s0 < 6 * CELL) { const [x, y] = amWeg(p, s0); if (x > 74 && y > 74 && x < 1526 && y < 826) break; s0 += 10; }
-    reihe(c, Array.from({ length: n }, (_, i) => amWeg(p, s0 + i * abst)), (i) => mix("#35F04E", "#4FC54B", i / n), (i) => an * (1 - i * 0.21), t);
+    const z = weite(p);
+    for (const s of pfeilOrte(z, zahl, t, ruhig)) { const k = s / z; setze(c, amWeg(p, s), mix("#16F02A", "#48B84A", k), an * Math.min(1, (1 - k) * 1.25)); }
   }
   for (const w of rt.def.wege) {
-    if (w.muendetIn) continue;
-    const p = rt.pathById.get(w.id);
+    const p = w.muendetIn ? undefined : rt.pathById.get(w.id);
     if (!p) continue;
-    const e = p.length * CELL - 134 - (n - 1) * abst;
-    reihe(c, Array.from({ length: n }, (_, i) => amWeg(p, e + i * abst)), (i) => mix("#FFB03A", "#FF3B24", i / (n - 1)), (i) => an * (0.4 + i * 0.2), t);
+    // Am Herzbaum enden die Pfeile vor dem Stamm, sonst laufen sie aus dem Bild
+    const z = weite(p), ende = p.length * CELL - (nachAussen(p) ? 0 : 92);
+    for (const s of pfeilOrte(z, zahl, t, ruhig)) {
+      const k = s / z, aus = nachAussen(p) ? 1 : Math.min(1, (z - s) / 30);
+      setze(c, amWeg(p, ende - z + s), k < 0.5 ? mix("#E6C070", "#F2862C", k * 2) : mix("#F2862C", "#FF2410", k * 2 - 1), an * aus * Math.min(1, k * 1.4));
+    }
   }
   c.restore();
 }

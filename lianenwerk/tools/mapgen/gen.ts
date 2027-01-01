@@ -51,7 +51,7 @@ function svgOf(def: MapDef): string {
     if (e.typ === "magnetkran") parts.push(`<circle cx="${e.position[0] * S}" cy="${e.position[1] * S}" r="${e.radius * S}" fill="none" stroke="#F2C14E" stroke-width="3"/>`);
     if (e.typ === "leuchtturm") parts.push(`<circle cx="${e.position[0] * S}" cy="${e.position[1] * S}" r="8" fill="#FF4D4F"/>`);
   }
-  parts.push(`<circle cx="${def.herzbaum[0] * S}" cy="${def.herzbaum[1] * S}" r="${1.5 * S}" fill="#FF5C8A" stroke="#000" stroke-width="2"/>`);
+  if (def.herzbaum) parts.push(`<circle cx="${def.herzbaum[0] * S}" cy="${def.herzbaum[1] * S}" r="${1.5 * S}" fill="#FF5C8A" stroke="#000" stroke-width="2"/>`);
   for (const id of spawnPathIds(def)) { rt.pathById.get(id)!.sample(0, tmp); parts.push(`<circle cx="${tmp[0] * S}" cy="${tmp[1] * S}" r="7" fill="#C8553D" stroke="#000"/>`); }
   return `<figure><figcaption>${def.id} ${def.name}</figcaption><svg width="${32 * S}" height="${18 * S}" viewBox="0 0 ${32 * S} ${18 * S}">${parts.join("")}</svg></figure>`;
 }

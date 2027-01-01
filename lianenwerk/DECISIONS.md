@@ -1085,3 +1085,9 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Nur Militär und Nur Magie** sind gesperrt, solange man keinen passenden Affen besitzt. Die Karte nennt den Grund.
 - **Ambra, Stufe 5: Ihre Feuerbälle schmelzen auch Blei.** Ohne diese Änderung ist eine Partie nur mit dem Wurfpfeilaffen in Runde 30 verloren, denn er kann Blei nicht treffen. Gemessen mit `tools/balance`: Leicht gelingt jetzt auf M01 bis M03 in allen 18 Läufen schon auf Level 1.
 - **Pfeiltasten bleiben erst in einer rollbaren Liste** und verlassen sie am Ende. Vorher übersprang „runter“ verdeckte Zeilen, sobald daneben eine Taste auf gleicher Höhe lag.
+
+## Karten nach Vorlage (M21–M32)
+
+- Karten ohne Herzbaum: Das Ziel ist das Wegende, ins Feld geklemmt (`zielOrt`). Warnungen, Treffer-Wackeln und Hilfen zeigen dorthin.
+- Der Weg darf dort länger sein (bis 160 Zellen) und das Wasser am Rand liegen (mindestens 2 Wasserplätze am Weg statt 6), weil die Form von der Vorlage kommt.
+- Bei den Heißen Quellen ist die Reihenfolge der Becken in der Mitte aus den Pfeilformen des Videos abgelesen: immer ein Becken überspringen.

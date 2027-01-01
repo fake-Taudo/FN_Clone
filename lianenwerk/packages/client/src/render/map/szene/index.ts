@@ -29,6 +29,9 @@ import { TRIEBWERK, ORBITTOR, maleOrbit } from "./orbit";
 import { HOEHLENTOR, KERN, maleHoehle } from "./hoehle";
 import { BRUNNEN, KETTEN, MARKTTOR, maleNachtmarkt } from "./nachtmarkt";
 import { DORFLICHT, KRONENTOR, maleKrone } from "./krone";
+import { MUEHLENTOR, brandung, gasthaus, huettchen, maleMuehle, muehlenfluegel, scheune, windmuehle } from "./muehle";
+import { BONBONTOR, kekshaus, maleBonbon, schokoblasen, zuckerflocken } from "./bonbon";
+import { QUELLENTOR, basalt, maleQuellen, quellenBoden, quellenDampf } from "./quellen";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
@@ -161,6 +164,26 @@ export const SZENEN: Record<MapStyle, Szene> = {
     boden: (L) => { schleier(L, [[500, 160], [505, 640], [1080, 120], [1085, 560], [1070, 800]], "#F2FFFA", 0.2); wolkenschatten(L, "#0A4A2A", 0.15); const d = dekoOrt(L.def, "baumhausdorf"); if (d) atem(L, DORFLICHT.map(([a, b]) => [d[0] + a, d[1] + b, 40, "#FFC45A"]), 0.4, 1.3); },
     oben: (L) => { falter(L, [[700, 330, "#FF7AB8"], [900, 760, "#FFB42E"], [1330, 300, "#7FB8FF"]]); laubfall(L, ["#8ED04A", "#FFD23F", "#4FAE42"], 8); },
   },
+  muehle: {
+    male: maleMuehle, tor: MUEHLENTOR, deko: ["windmuehle", "gasthaus", "huettchen", "scheune"],
+    boden: (L) => { brandung(L); wolkenschatten(L, "#3E6A08", 0.13); },
+    oben: (L) => {
+      const w = dekoOrt(L.def, "windmuehle"), g = dekoOrt(L.def, "gasthaus");
+      if (g) rauch(L, g[0] + 45, g[1] - 246, "#F4F7F2");
+      if (w) muehlenfluegel(L, w[0], w[1]);
+      falter(L, [[980, 590, "#FFB42E"], [330, 560, "#FF8FC0"], [1230, 800, "#7FB8FF"]]);
+    },
+  },
+  bonbon: {
+    male: maleBonbon, tor: BONBONTOR, deko: ["kekshaus"],
+    boden: (L) => { schokoblasen(L); wolkenschatten(L, "#012A20", 0.13); },
+    oben: (L) => { const h = dekoOrt(L.def, "kekshaus"); if (h) rauch(L, h[0] - 62, h[1] - 222, "#FFF1E2"); zuckerflocken(L); falter(L, [[470, 500, "#FF8FD0"], [1120, 470, "#FFC52E"], [900, 690, "#7FD0FF"]]); },
+  },
+  quellen: {
+    male: maleQuellen, tor: QUELLENTOR, deko: ["basalt"],
+    boden: (L) => { quellenBoden(L); wolkenschatten(L, "#3A2A0E", 0.12); },
+    oben: (L) => { quellenDampf(L); libellen(L, [[470, 420, "#2FC8E8"], [860, 300, "#FF7A4F"], [1120, 640, "#46D66E"]]); },
+  },
   western: {
     male: maleWestern, tor: WESTERNTOR, deko: ["laden", "bank", "hotel", "stall", "sheriff", "saloon", "windrad", "unterstand", "wasserturm", "tank"],
     boden: (L) => {
@@ -203,7 +226,7 @@ export interface Figur {
 type Baum = (m: Maler, x: number, y: number, g: number, v: number) => void;
 /** Einzelne Bäume und schlanke Dinge mitten auf dem Feld: `g` = Größe in Zellen. */
 const BAEUME: Record<string, Baum> = {
-  kahlbaum,
+  kahlbaum, windmuehle, gasthaus, huettchen, scheune, kekshaus, basalt,
   palme: (m, x, y, g, v) => { bodenSchatten(m.c, x + 14, y + 4, g * 34, g * 17, 0.42, "#2A2410"); setze(m, palmeBild(m, "d", PALMGRUEN, v % 3), x, y, (g * CELL * 0.62) / PALME_R, v > 2); },
   mangrovenbaum: (m, x, y, g, v) => { bodenSchatten(m.c, x + 12, y + 6, g * 36, g * 18, 0.42, "#10281C"); setze(m, mangroveBild(m, v % 3), x, y, (g * CELL * 0.62) / MANGROVE_R, v > 2); },
 };

@@ -48,7 +48,7 @@ function stufen(m: Maler, def: MapDef, rt: MapRuntime, S: number): void {
       const [ax, ay] = L[i], [bx, by] = L[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 46));
       for (let k = 0; k < n; k++) {
         const q = (k + 0.5) / n, x = ax + (bx - ax) * q, y = ay + (by - ay) * q, r = wuerfel(ortSeed(x, y, S + j));
-        if (!sichtbar(m, x, y, 80) || wegAbstand(rt, x, y) < 74 || (x > 1370 && y < 340) || rt.isBlocked(x / CELL, y / CELL) || def.hindernisse.some((o) => Math.hypot(o.position[0] * CELL - x, o.position[1] * CELL - y) < o.radius * CELL + 44) || Math.hypot(def.herzbaum[0] * CELL - x, def.herzbaum[1] * CELL - y) < 130 || r() < 0.05) continue;
+        if (!sichtbar(m, x, y, 80) || wegAbstand(rt, x, y) < 74 || (x > 1370 && y < 340) || rt.isBlocked(x / CELL, y / CELL) || def.hindernisse.some((o) => Math.hypot(o.position[0] * CELL - x, o.position[1] * CELL - y) < o.radius * CELL + 44) || Math.hypot(def.herzbaum![0] * CELL - x, def.herzbaum![1] * CELL - y) < 130 || r() < 0.05) continue;
         const b = 27 + r() * 9, h = 13 + r() * 13, Y = y + (r() - 0.5) * 15;
         bodenSchatten(c, x + 5, Y + h * 0.9, b * 1.5, 17, 0.5, "#062218");
         const front: Pkt[] = [[x - b, Y - 4], [x + b, Y - 5 + r() * 4], [x + b * 0.95, Y + h * 0.8], [x + b * 0.2, Y + h], [x - b * 0.96, Y + h * 0.85]];

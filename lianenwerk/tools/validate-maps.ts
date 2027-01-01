@@ -22,10 +22,10 @@ export interface MapResult {
 
 /** Grenzwerte aus 10.1 und 10.4. */
 export const RULES = {
-  wegMin: 45, wegMax: 110, bebaubarMin: 0.18, bauplaetzeMin: 25, abdeckungMin: 12, abdeckungRadius: 4,
+  wegMin: 45, wegMax: 110, /** Ohne Herzbaum darf der Weg länger sein (Karten zum Einsteigen). */ wegMaxFrei: 160, bebaubarMin: 0.18, bauplaetzeMin: 25, abdeckungMin: 12, abdeckungRadius: 4,
   /** Bis zu dieser Fläche (Zellen²) gilt Wasser als Tümpel oder Tank: ein Wasserplatz genügt. */
   kleinesWasser: 14,
-  wasserplaetzeMin: 6, wasserAbdeckungMin: 6, spawnWegMin: 30, spawnAbstandMin: 5, hudRand: 2, starkMin: 2, portalSprungMin: 12,
+  wasserplaetzeMin: 6, /** Karten ohne Herzbaum (nach Vorlage): Das Wasser darf am Rand liegen. */ wasserplaetzeFrei: 2, wasserAbdeckungMin: 6, spawnWegMin: 30, spawnAbstandMin: 5, hudRand: 2, starkMin: 2, portalSprungMin: 12,
   /** Anteil der besten Bauplätze, die als „stark“ gelten. */
   starkAnteil: 0.08,
 };
@@ -102,12 +102,13 @@ export function validateMap(def: MapDef): MapResult {
   // Weglänge der Hauptwege (Spawn-Wege und Portal-Ausgänge), nur der Teil im Spielfeld
   const mains = mainPathIds(def);
   const spawns = spawnPathIds(def);
+  const wegMax = def.herzbaum ? RULES.wegMax : RULES.wegMaxFrei;
   let weglaenge = 0;
   for (const id of mains) {
     const p = rt.pathById.get(id)!;
     for (let d = 0; d < p.length; d += 0.05) { p.sample(d, tmp); if (inField(tmp[0], tmp[1])) weglaenge += 0.05; }
   }
-  if (weglaenge < RULES.wegMin || weglaenge > RULES.wegMax) fehler.push(`Weglänge ${weglaenge.toFixed(1)} Zellen liegt außerhalb ${RULES.wegMin}–${RULES.wegMax}`);
+  if (weglaenge < RULES.wegMin || weglaenge > wegMax) fehler.push(`Weglänge ${weglaenge.toFixed(1)} Zellen liegt außerhalb ${RULES.wegMin}–${wegMax}`);
 
   // Spawns: am Rand, weit genug vom Herzbaum, untereinander auf Abstand
   const spawnPts: [number, number][] = [];
@@ -117,8 +118,8 @@ export function validateMap(def: MapDef): MapResult {
     if (inInterior(tmp[0], tmp[1], 1)) fehler.push(`Weg ${id} beginnt nicht am Spielfeldrand`);
     spawnPts.push([tmp[0], tmp[1]]);
     const total = rt.remaining(id, 0);
-    if (!Number.isFinite(total)) fehler.push(`Weg ${id} erreicht den Herzbaum nicht`);
-    else if (total < RULES.spawnWegMin) fehler.push(`Weg ${id}: nur ${total.toFixed(1)} Zellen vom Spawn zum Herzbaum (mind. ${RULES.spawnWegMin})`);
+    if (!Number.isFinite(total)) fehler.push(`Weg ${id} erreicht das Ziel nicht`);
+    else if (total < RULES.spawnWegMin) fehler.push(`Weg ${id}: nur ${total.toFixed(1)} Zellen vom Spawn zum Ziel (mind. ${RULES.spawnWegMin})`);
   }
   for (let i = 0; i < spawnPts.length; i++) for (let j = i + 1; j < spawnPts.length; j++) {
     const d = Math.hypot(spawnPts[i][0] - spawnPts[j][0], spawnPts[i][1] - spawnPts[j][1]);
@@ -126,8 +127,8 @@ export function validateMap(def: MapDef): MapResult {
   }
 
   // Wege: Grenzen, Enden, Weichen, Mündungen, Portale, Abschnitte
-  const [hx, hy] = def.herzbaum;
-  if (!inInterior(hx, hy, RULES.hudRand)) fehler.push("Herzbaum liegt unter dem HUD-Rand oder außerhalb");
+  const baum = def.herzbaum;
+  if (baum && !inInterior(baum[0], baum[1], RULES.hudRand)) fehler.push("Herzbaum liegt unter dem HUD-Rand oder außerhalb");
   const reach = new Set<string>(spawns);
   for (let k = 0; k < 8; k++) for (const w of def.wege) {
     if (!reach.has(w.id)) continue;
@@ -140,7 +141,7 @@ export function validateMap(def: MapDef): MapResult {
     for (const [x, y] of w.punkte) if (x < -3 || y < -3 || x > FIELD_W + 3 || y > FIELD_H + 3) fehler.push(`Weg ${w.id}: Punkt (${x}, ${y}) liegt weit außerhalb des Spielfelds`);
     if (!w.muendetIn) {
       const [ex, ey] = w.punkte[w.punkte.length - 1];
-      if (Math.hypot(ex - hx, ey - hy) > HEART_RADIUS + 0.6) fehler.push(`Weg ${w.id} endet nicht am Herzbaum`);
+      if (baum ? Math.hypot(ex - baum[0], ey - baum[1]) > HEART_RADIUS + 0.6 : inField(ex, ey)) fehler.push(`Weg ${w.id} endet nicht ${baum ? "am Herzbaum" : "außerhalb des Spielfelds"}`);
     } else {
       const target = rt.pathById.get(w.muendetIn.weg);
       if (!target) fehler.push(`Weg ${w.id} mündet in unbekannten Weg ${w.muendetIn.weg}`);
@@ -231,7 +232,7 @@ export function validateMap(def: MapDef): MapResult {
   if (bauplaetze < RULES.bauplaetzeMin) fehler.push(`Nur ${bauplaetze} getrennte Bauplätze mit ≥ ${RULES.abdeckungMin} Zellen Wegabdeckung (mind. ${RULES.bauplaetzeMin})`);
   const wasserplaetze = def.wasser.length ? pack(sp.water, RULES.wasserAbdeckungMin, FOOTPRINT.mittel).length : 0;
   // Ein Tank oder Tümpel darf mit weniger auskommen als ein See
-  const wasserMin = def.wasser.reduce((a, w) => a + flaeche(w), 0) < RULES.kleinesWasser ? 1 : RULES.wasserplaetzeMin;
+  const wasserMin = def.wasser.reduce((a, w) => a + flaeche(w), 0) < RULES.kleinesWasser ? 1 : def.herzbaum ? RULES.wasserplaetzeMin : RULES.wasserplaetzeFrei;
   if (def.wasser.length && wasserplaetze < wasserMin) fehler.push(`Nur ${wasserplaetze} Wasserplätze, die den Weg abdecken (mind. ${wasserMin})`);
 
   // Starke Bauplätze, die erst ein Hindernis freigibt

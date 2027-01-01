@@ -20,14 +20,17 @@ export interface WaySpec {
   ueberSperre?: { art: Art };
 }
 
-export interface ObstSpec { typ: string; name: string; preis: [number, number]; radius: number; anzahl: number }
+/** `orte`: feste Plätze (die ersten `anzahl`-vielen, teuerste zuerst); ohne sie sucht das Werkzeug selbst. */
+export interface ObstSpec { typ: string; name: string; preis: [number, number]; radius: number; anzahl: number; orte?: Vec[] }
 export interface DecoSpec { typ: string; anzahl: number; groesse: [number, number]; kollision: boolean; wo: "rand" | "frei" | "wasser" | "nahWeg" | "fern" | "sperre"; varianten?: number }
 
 export interface MapSpec {
   id: string; fassung?: number; name: string; thema: string; stil: MapStyle; schwierigkeit: MapDef["schwierigkeit"]; level: number;
   beschreibung: string; rankaSatz: string; besonderheit: string;
   palette: Record<string, string>;
-  herzbaum: Vec;
+  /** Ohne Herzbaum laufen die Ballons am Ende aus dem Bild. */
+  herzbaum?: Vec;
+  pfeile?: MapDef["pfeile"];
   wege: WaySpec[];
   wasser?: Vec[][];
   sperrflaechen?: BlockedAreaDef[];
@@ -125,12 +128,12 @@ export function buildMap(s: MapSpec): MapDef {
   const def: MapDef = {
     id: s.id, ...(s.fassung ? { fassung: s.fassung } : {}), name: s.name, thema: s.thema, stil: s.stil, schwierigkeit: s.schwierigkeit, level: s.level,
     beschreibung: s.beschreibung, rankaSatz: s.rankaSatz, besonderheit: s.besonderheit, palette: s.palette,
-    herzbaum: s.herzbaum, wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
+    ...(s.herzbaum ? { herzbaum: s.herzbaum } : {}), ...(s.pfeile ? { pfeile: s.pfeile } : {}), wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
   };
   if (s.sperrflaechen) def.sperrflaechen = s.sperrflaechen;
   const rt = new MapRuntime(def);
   const cov = (x: number, y: number) => { let c = 0; for (const p of rt.paths) c += p.coverage(x, y, 4); return c; };
-  const [hx, hy] = s.herzbaum;
+  const [hx, hy] = s.herzbaum ?? [-99, -99];
 
   // Hindernisse: die teuersten auf starke Bauplätze, der Rest auf mittlere Plätze
   const obstList: { spec: ObstSpec; preis: number }[] = [];
@@ -150,8 +153,8 @@ export function buildMap(s: MapSpec): MapDef {
   let id = 1;
   for (let i = 0; i < obstList.length; i++) {
     const { spec, preis } = obstList[i];
-    let pos: Vec | null = null;
-    if (i < s.stark) {
+    let pos: Vec | null = spec.orte?.[placed.filter((o) => o.typ === spec.typ).length] ?? null;
+    if (!pos && i < s.stark) {
       for (const sp of strong) {
         if (usedStrong.some((u) => Math.hypot(u.x - sp.x, u.y - sp.y) < (s.fassung ? 3 : 4))) continue;
         if (rt.pathDistance(sp.x, sp.y) < (s.fassung ? 0.72 + spec.radius * 0.95 : PATH_HALF_WIDTH + spec.radius * 0.5 + 0.05)) continue;
@@ -183,7 +186,7 @@ export function buildMap(s: MapSpec): MapDef {
     const sorted = strong.length ? analyzeSpots(def, false).land.filter((sp) => sp.x > 3 && sp.x < 29 && sp.y > 3 && sp.y < 15).sort((a, b) => b.cov - a.cov) : [];
     for (const sp of sorted) {
       if (plates.length >= s.platten.anzahl) break;
-      if (s.fassung && Math.abs(sp.x - s.herzbaum[0]) < 3 && sp.y > s.herzbaum[1] - 4.4 && sp.y < s.herzbaum[1] + 1.4) continue; // nicht unter der Baumkrone
+      if (s.fassung && Math.abs(sp.x - hx) < 3 && sp.y > hy - 4.4 && sp.y < hy + 1.4) continue; // nicht unter der Baumkrone
       if (plates.some((p) => Math.hypot(p.position[0] - sp.x, p.position[1] - sp.y) < 3.2)) continue;
       if (placed.some((o) => Math.hypot(o.position[0] - sp.x, o.position[1] - sp.y) < o.radius + 1.6)) continue;
       plates.push({ art: s.platten.art, position: [sp.x, sp.y], radius: s.platten.radius });

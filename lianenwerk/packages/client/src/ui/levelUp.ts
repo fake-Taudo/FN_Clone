@@ -2,7 +2,7 @@
 // danach die Freischaltungen dieses Levels als Kacheln. Mehrere Aufstiege laufen nacheinander, Tippen schließt früher.
 // Mitten in der Partie (Tutorial) erscheint die kleine Fassung `levelUpKlein`.
 import type { Unlock } from "@sim/progression";
-import { TEXTS, fill, type SpruchKey } from "@sim/texts";
+import { TEXTS, fill, sprueche, type SpruchKey } from "@sim/texts";
 import { punkteAusLevel } from "@sim/wissen";
 import { audio } from "../audio";
 import { geschenkbild } from "../kunst/heim/knoepfe";
@@ -36,8 +36,8 @@ export const erfolgBild = (e: { punkte: number }): string => (e.punkte ? punktBi
 export const pokalBild = (): string => bildAdresse("pokal", pokalbild);
 
 /** Zufälliger Ranka-Spruch einer Gruppe. */
-export function spruch(group: SpruchKey): string {
-  const list = TEXTS.ranka.sprueche[group] as string[];
+export function spruch(group: SpruchKey, mitHerzbaum = true): string {
+  const list = sprueche(group, mitHerzbaum);
   return list[Math.floor(Math.random() * list.length)];
 }
 

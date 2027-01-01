@@ -151,6 +151,12 @@ export class MapRuntime {
     return false;
   }
 
+  /** Näher als `r` am Herzbaum? Karten, deren Weg aus dem Bild führt, haben keinen. */
+  amBaum(x: number, y: number, r: number): boolean {
+    const b = this.def.herzbaum;
+    return !!b && Math.hypot(x - b[0], y - b[1]) < r;
+  }
+
   /** Liegt der Punkt in einer unbebaubaren Fläche (Lava, Abgrund …)? */
   isBlocked(x: number, y: number): boolean {
     for (const a of this.def.sperrflaechen || []) if (pointInPoly(x, y, a.punkte)) return true;
@@ -170,8 +176,7 @@ export class MapRuntime {
   checkPlacement(t: TowerDef, x: number, y: number, towers: readonly Blocker[], removed: ReadonlySet<string>): PlaceReason | null {
     const r = FOOTPRINT[t.fussabdruck];
     if (x - r < 0.1 || y - r < 0.1 || x + r > FIELD_W - 0.1 || y + r > FIELD_H - 0.1) return "rand";
-    const [hx, hy] = this.def.herzbaum;
-    if (Math.hypot(x - hx, y - hy) < HEART_RADIUS + r) return "herzbaum";
+    if (this.amBaum(x, y, HEART_RADIUS + r)) return "herzbaum";
     if (this.pathDistance(x, y) < PATH_HALF_WIDTH + r) return "weg";
     for (const o of this.def.hindernisse) {
       if (removed.has(o.id)) continue;
@@ -198,6 +203,13 @@ export class MapRuntime {
     }
     return null;
   }
+}
+
+/** Wo ein durchgekommener Ballon Leben kostet: am Herzbaum oder dort, wo der Weg das Feld verlässt (gut sichtbar im Feld). */
+export function zielOrt(def: MapDef): Vec {
+  if (def.herzbaum) return def.herzbaum;
+  const p = def.wege.filter((w) => !w.muendetIn).pop()!.punkte, [x, y] = p[p.length - 1];
+  return [Math.max(1.6, Math.min(FIELD_W - 1.6, x)), Math.max(1.8, Math.min(FIELD_H - 1, y))];
 }
 
 /** Wege, auf denen Ballons erscheinen: weder Ziel einer Weiche noch Ausgang eines Portals. */

@@ -89,7 +89,7 @@ function wachplatz(g: Game, t: Tower): [number, number] {
   for (let i = 0; i < 16; i++) {
     const a = g.rng.next() * Math.PI * 2, r = 0.95 + g.rng.next() * Math.max(0.4, t.range * 0.75 - 0.95), x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r;
     if (x < 0.6 || y < 0.8 || x > FIELD_W - 0.6 || y > FIELD_H - 0.6 || m.pathDistance(x, y) < PATH_HALF_WIDTH + 0.3 || m.isWater(x, y) || m.isBlocked(x, y)) continue;
-    if (Math.hypot(x - m.def.herzbaum[0], y - m.def.herzbaum[1]) < HEART_RADIUS || da.some((b) => Math.hypot(b.x - x, b.y - y) < 0.75)) continue;
+    if (m.amBaum(x, y, HEART_RADIUS) || da.some((b) => Math.hypot(b.x - x, b.y - y) < 0.75)) continue;
     if (g.towers.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 0.25) || m.def.hindernisse.some((o) => !g.removed.has(o.id) && Math.hypot(o.position[0] - x, o.position[1] - y) < o.radius + 0.2)) continue;
     return [x, y];
   }

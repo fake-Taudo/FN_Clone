@@ -11,6 +11,12 @@ export function fill(s: string, vars?: Record<string, string | number>): string 
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+/** Ranka-Sprüche einer Gruppe. Auf Karten ohne Herzbaum bleiben die Sätze über ihn weg. */
+export function sprueche(k: SpruchKey, mitHerzbaum = true): string[] {
+  const alle = TEXTS.ranka.sprueche[k] as string[], ohne = mitHerzbaum ? alle : alle.filter((s) => !s.includes("Herzbaum"));
+  return ohne.length ? ohne : alle;
+}
+
 export type FehlerKey = keyof TextsFile["fehler"];
 export type MeldungKey = keyof TextsFile["meldungen"];
 export type SpruchKey = keyof TextsFile["ranka"]["sprueche"];

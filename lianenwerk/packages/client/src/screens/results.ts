@@ -82,6 +82,8 @@ export class ResultsView {
   private fenster: HTMLElement;
   /** Schluss mit Warten: Balken springt ans Ende, übrige Aufstiege kommen zusammen. */
   private eilig = false;
+  /** Steht auf der Karte ein Herzbaum? Sonst laufen die Ballons aus dem Bild. */
+  private baum = true;
   private fertig = false;
   private disposed = false;
   private raf = 0;
@@ -100,7 +102,8 @@ export class ResultsView {
 
   constructor(private c: Content, private o: ResultsOptions) {
     const r = o.report, sieg = o.end === "sieg", co = o.coop, froh = sieg || !!r.frei;
-    const runde = sieg ? r.geschafft : r.runde, titel = r.frei ? T.titel.freispiel : T.titel[o.end];
+    this.baum = !!c.map.get(r.mapId)?.herzbaum;
+    const runde = sieg ? r.geschafft : r.runde, titel = r.frei ? T.titel.freispiel : T.titel[o.end === "niederlage" && !this.baum ? "niederlageRand" : o.end];
     const vorher = o.reward.stufen.vorher;
     this.bluete = levelBluete(vorher.level, "es-bluete");
     const bar = balken(0, " ", "es-balken");
@@ -195,7 +198,7 @@ export class ResultsView {
     const { report: r, coop, end, mapName, modeName } = this.o, sieg = end === "sieg";
     const boss = bossVon(r), stufen = boss ? fill(TEXTS.ui.karten.bossStufen, { n: r.stats.bossStufe ?? 0, max: BOSS_RUNDEN.length }) : "";
     const text = sieg ? fill(boss ? T.glueckwunschBoss : r.art.startsWith("tag-") ? T.glueckwunschTag : coop ? T.glueckwunschTeam : T.glueckwunsch, { karte: mapName, modus: modeName }) : r.frei ? fill(T.erreichtFrei, { n: runde }) : `${fill(T.ort, { karte: mapName, modus: modeName })} · ${boss ? stufen : fill(T.erreicht, { n: runde, max: r.runden })}`;
-    const satz = end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage");
+    const satz = end === "aufgegeben" ? TEXTS.ranka.aufgegeben : r.frei ? T.freispielText : spruch(sieg ? SIEG_SPRUCH[r.modus] ?? "sieg" : "niederlage", this.baum);
     return h("div", { class: "es-teil2" }, h("section", { class: "es-fenster" },
       h("div", { class: "es-ranka-bild", attrs: { "aria-hidden": "true" }, html: rankaSvg(froh ? "jubel" : "trost") }),
       blattband(titel, farbe),

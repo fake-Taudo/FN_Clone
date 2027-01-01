@@ -105,8 +105,7 @@ function gutschrift(g: Game, t: Tower, n: number, sammler: string): string {
 function frei(g: Game, x: number, y: number): boolean {
   const m = g.map;
   if (x < 0.3 || y < 0.3 || x > FIELD_W - 0.3 || y > FIELD_H - 0.3) return false;
-  const [hx, hy] = m.def.herzbaum;
-  if (Math.hypot(x - hx, y - hy) < HEART_RADIUS) return false;
+  if (m.amBaum(x, y, HEART_RADIUS)) return false;
   for (const t of g.towers) if (Math.hypot(x - t.x, y - t.y) < t.r + 0.05) return false;
   for (const o of m.def.hindernisse) if (!g.removed.has(o.id) && Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + 0.05) return false;
   for (const d of m.def.deko) if (d.kollision && Math.hypot(x - d.position[0], y - d.position[1]) < d.groesse * 0.55) return false;

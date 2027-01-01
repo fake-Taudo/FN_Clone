@@ -71,7 +71,7 @@ export function kraftPlatz(m: MapRuntime, k: KraftDef, x: number, y: number, da:
   if (m.pathDistance(x, y) < PATH_HALF_WIDTH + r * 0.92) return "weg";
   for (const o of m.def.hindernisse) if (!weg.has(o.id) && Math.hypot(x - o.position[0], y - o.position[1]) < o.radius + r * 0.92) return "hindernis";
   for (const d of m.def.deko) if (d.kollision && Math.hypot(x - d.position[0], y - d.position[1]) < d.groesse * 0.5 + r * 0.92) return "deko";
-  if (Math.hypot(x - m.def.herzbaum[0], y - m.def.herzbaum[1]) < 1.4 + r) return "herzbaum";
+  if (m.amBaum(x, y, 1.4 + r)) return "herzbaum";
   for (const b of da) if (Math.hypot(x - b.x, y - b.y) < (b.flaeche?.r ?? b.r) + r - 1e-6) return "turm";
   for (let i = 0; i < 17; i++) {
     const a = (i * Math.PI) / 8, q = i === 16 ? 0 : r * 0.94, px = x + Math.cos(a) * q, py = y + Math.sin(a) * q;

@@ -40,13 +40,15 @@ describe("Bildschirmklassen (6.1)", () => {
     for (const m of content.maps) {
       const a = teileAuf(w, h, hover, "auto", { t: 0, r: 0, b: 0, l: 0 }, kartenKern(m)), z = a.feld.width / 32;
       expect(a.feld.width / a.feld.height).toBeCloseTo(16 / 9, 5);
-      expect(a.feld.width / ganz.feld.width, m.id).toBeGreaterThan(1.02);
+      // Füllt der Weg die Karte von oben bis unten (Heiße Quellen), bleibt nichts zum Heranholen
+      const kern = kartenKern(m), voll = kern.y1 - kern.y0 > 17;
+      expect(a.feld.width / ganz.feld.width, m.id).toBeGreaterThan(voll ? 0.999 : 1.02);
       const da = (x: number, y: number, r: number) => {
         const [px, py] = [a.feld.left + x * z, a.feld.top + y * z];
         expect(px - r * z, `${m.id} ${x}/${y}`).toBeGreaterThanOrEqual(-1); expect(px + r * z, `${m.id} ${x}/${y}`).toBeLessThanOrEqual(a.flaeche.width + 1);
         expect(py - r * z, `${m.id} ${x}/${y}`).toBeGreaterThanOrEqual(-1); expect(py + r * z, `${m.id} ${x}/${y}`).toBeLessThanOrEqual(a.flaeche.height + 1);
       };
-      da(m.herzbaum[0], m.herzbaum[1], 0.8);
+      if (m.herzbaum) da(m.herzbaum[0], m.herzbaum[1], 0.8);
       for (const o of m.hindernisse) da(o.position[0], o.position[1], o.radius);
       // Kurven: jeder Punkt, an dem der Weg nicht geradewegs aus dem Bild läuft (die ersten zwei Zellen hinter einem Tor am Rand zählen nicht)
       for (const weg of m.wege) weg.punkte.forEach(([x, y], i, p) => { if (Math.min(x, y, 32 - x, 18 - y) < 2 && [p[0], p[p.length - 1]].some(([gx, gy]) => (gx < 0 || gy < 0 || gx > 32 || gy > 18) && Math.hypot(gx - x, gy - y) < 3.4)) return; const v = p[i - 1], n = p[i + 1]; if (v && n && x > 0 && x < 32 && y > 0 && y < 18 && Math.abs((n[0] - x) * (y - v[1]) - (n[1] - y) * (x - v[0])) > 0.02) da(x, y, 0.7); });

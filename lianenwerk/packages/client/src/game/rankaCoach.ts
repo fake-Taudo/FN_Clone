@@ -6,7 +6,7 @@ import { BOSS_RUNDEN, bossStufe } from "@sim/waves";
 import { EF, EN_STRIDE, type Snapshot } from "@sim/snapshot";
 import { ERNTE } from "@sim/plantage";
 import type { MapDef, ModeDef } from "@sim/types";
-import { TEXTS, fill, type HinweisKey, type SpruchKey } from "@sim/texts";
+import { TEXTS, fill, sprueche, type HinweisKey, type SpruchKey } from "@sim/texts";
 import { LineDeck } from "./lineDeck";
 
 /** Höchstens ein Kontext-Hinweis alle 20 s (17.2). */
@@ -179,7 +179,7 @@ export class RankaCoach {
   /** Spruch aus einer Gruppe, gemischt und ohne direkte Wiederholung. */
   pick(group: SpruchKey): string {
     let deck = this.decks.get(group);
-    if (!deck) { deck = new LineDeck(TEXTS.ranka.sprueche[group] as string[], () => this.io.rand()); this.decks.set(group, deck); }
+    if (!deck) { deck = new LineDeck(sprueche(group, !!this.map.herzbaum), () => this.io.rand()); this.decks.set(group, deck); }
     return deck.next();
   }
 

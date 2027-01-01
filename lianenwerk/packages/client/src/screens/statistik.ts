@@ -72,6 +72,9 @@ export class StatistikView {
     else if (e.key === " " && this.offen && !(e.target as HTMLElement).closest?.("button")) { e.preventDefault(); this.alles(); }
   };
 
+  /** Überschrift fürs geteilte Bild; ohne Herzbaum auf der Karte fällt auch keiner. */
+  private titel(): string { return RS.titel[this.o.end === "niederlage" && !this.c.map.get(this.o.report.mapId)?.herzbaum ? "niederlageRand" : this.o.end]; }
+
   constructor(private c: Content, private o: ResultsOptions, private zu: () => void) {
     this.wrap = h("div", { class: "rs-wrap" });
     this.status = h("p", { class: "rs-status sr-only", attrs: { role: "status" } });
@@ -367,7 +370,7 @@ export class StatistikView {
     const file = new File([blob], "lianenwerk-statistik.png", { type: "image/png" });
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     if (nav.canShare && nav.share && nav.canShare({ files: [file] })) {
-      try { await nav.share({ files: [file], title: "Lianenwerk", text: `${RS.titel[this.o.end]} ${this.o.mapName} (${this.o.modeName})` }); this.say("Geteilt."); return; }
+      try { await nav.share({ files: [file], title: "Lianenwerk", text: `${this.titel()} ${this.o.mapName} (${this.o.modeName})` }); this.say("Geteilt."); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }
     }
     const url = URL.createObjectURL(blob);
@@ -403,7 +406,7 @@ export class StatistikView {
     rr(g, 20, 20, W - 40, H - 40, 48); g.stroke();
     g.textAlign = "center"; g.textBaseline = "alphabetic";
     g.fillStyle = "#1B7F4C"; g.font = F(700, 64); g.fillText("Lianenwerk", W / 2, 120);
-    g.fillStyle = this.o.end === "sieg" ? "#137a45" : "#b3261e"; g.font = F(700, 88); g.fillText(RS.titel[this.o.end], W / 2, 230);
+    g.fillStyle = this.o.end === "sieg" ? "#137a45" : "#b3261e"; g.font = F(700, 88); g.fillText(this.titel(), W / 2, 230);
     g.fillStyle = sub; g.font = F(500, 40); g.fillText(`${this.o.mapName} · ${this.o.modeName}`, W / 2, 292);
     const tiles: [string, string][] = [
       ["Runde", rundeVon(r, r.ergebnis === "sieg" ? r.geschafft : r.runde)],

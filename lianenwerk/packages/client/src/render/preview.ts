@@ -29,7 +29,8 @@ export function mapPreview(def: MapDef, width: number): string {
   szene.boden?.(L);
   const m = neuerMaler(c, k, A);
   for (const f of szenenFiguren(def)) items.push({ y: f.y, draw: () => f.male(c, m) });
-  items.push({ y: def.herzbaum[1] * CELL, draw: () => drawHeartTree(c, def.herzbaum[0] * CELL, def.herzbaum[1] * CELL, 0, 0, 1) });
+  const baum = def.herzbaum;
+  if (baum) items.push({ y: baum[1] * CELL, draw: () => drawHeartTree(c, baum[0] * CELL, baum[1] * CELL, 0, 0, 1) });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
   szene.oben?.(L);

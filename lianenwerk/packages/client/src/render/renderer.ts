@@ -2,7 +2,7 @@
 // Ballon-Sprites werden einmal je Maßstab, Typ, Blickrichtung, Schadensstufe und Modifikatoren vorgerendert (Teil 2, 5.8);
 // Schweben, Pendeln und das „Plopp“ beim Platzen laufen über Transformationen.
 import type { Content } from "@sim/content";
-import type { MapRuntime } from "@sim/map";
+import { zielOrt, type MapRuntime } from "@sim/map";
 import { bereichMitte, bereichVon, grenzen, type Teilung } from "@sim/bereiche";
 import { TEXTS } from "@sim/texts";
 import { taktschein } from "./hilfeFx";
@@ -539,9 +539,9 @@ export class Renderer {
   }
   onLeak(now: number, amount: number): void {
     this.heartHitAt = now;
-    const [hx, hy] = this.map.def.herzbaum;
-    this.fx.leaves(hx * CELL, hy * CELL - 40, 6);
-    this.fx.text(hx * CELL, hy * CELL - 120, "−" + amount, "#FF5C8A", true);
+    const [hx, hy] = zielOrt(this.map.def), baum = !!this.map.def.herzbaum;
+    if (baum) this.fx.leaves(hx * CELL, hy * CELL - 40, 6);
+    this.fx.text(hx * CELL, hy * CELL - (baum ? 120 : 34), "−" + amount, "#FF5C8A", true);
     this.shake(Math.min(6, 2 + amount * 0.5), 0.25);
   }
   /** Zeitlupe der Effekte (15.3: Boss-Tod 0,6 s auf ×0,4); die Simulation verlangsamt der Worker selbst. */
@@ -588,7 +588,7 @@ export class Renderer {
     // Pfeile zeigen vor der Runde, wo es hineingeht und wohin
     const bau = !hud || hud.phase === "bau";
     this.pfeilAn = Math.max(0, Math.min(1, this.pfeilAn + (bau ? dt * 2.4 : -dt * 3)));
-    if (this.pfeilAn > 0) malePfeile(c, this.map, leben.t, this.pfeilAn);
+    if (this.pfeilAn > 0) malePfeile(c, this.map, now, this.pfeilAn, this.fx.reduceMotion);
     c.lineJoin = "round";
     c.lineCap = "round";
     const mapT = snap && snap.hud.phase === "kampf" ? snap.mapT : -1;
@@ -673,7 +673,8 @@ export class Renderer {
       order.push({ y: this.zgeo[snap.en[o + 1]] ? yy + 34 : yy, kind: 1, i });
     }
     for (let i = 0; i < this.treeSprites.length; i++) order.push({ y: this.treeSprites[i].y, kind: 2, i });
-    order.push({ y: this.map.def.herzbaum[1] * CELL, kind: 3, i: 0 });
+    const baum = this.map.def.herzbaum;
+    if (baum) order.push({ y: baum[1] * CELL, kind: 3, i: 0 });
     const boden = this.figuren.flieger.boden();
     for (let i = 0; i < boden.length; i++) order.push({ y: boden[i].y, kind: 4, i });
     if (hud) for (let i = 0; i < hud.objekte.length; i++) if (!liegt(hud.objekte[i].art)) order.push({ y: hud.objekte[i].y * CELL, kind: 5, i });
@@ -686,8 +687,8 @@ export class Renderer {
       else if (it.kind === 2) { const t = this.treeSprites[it.i]; this.blit(c, t.sp, t.x, t.y); }
       else if (it.kind === 4) this.figuren.flieger.einen(c, boden[it.i], tuerme.get(boden[it.i].turm), now, CELL * 0.6 * TOWER_VIS);
       else if (it.kind === 5) this.kraft.objekt(c, hud!.objekte[it.i], now);
-      else if (it.kind === 3) {
-        const [hx, hy] = this.map.def.herzbaum;
+      else if (it.kind === 3 && baum) {
+        const [hx, hy] = baum;
         const hit = Math.max(0, 1 - (now - this.heartHitAt) / 0.5);
         drawHeartTree(c, hx * CELL, hy * CELL, now, hit, hud ? hud.lives / Math.max(1, hud.maxLives) : 1);
       }

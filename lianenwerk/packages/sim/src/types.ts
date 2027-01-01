@@ -408,7 +408,7 @@ export interface MapPathDef {
 
 /** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
 export type MapStyle = "dschungel" | "lagune" | "tempel" | "vulkan" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
-  | "wiese" | "herbst" | "western" | "nachtwald" | "bach";
+  | "wiese" | "herbst" | "western" | "nachtwald" | "bach" | "muehle" | "bonbon" | "quellen";
 
 /** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
 export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }
@@ -448,7 +448,10 @@ export interface MapDef {
   rankaSatz: string;
   besonderheit: string;
   palette: Record<string, string>;
-  herzbaum: Vec;
+  /** Fehlt er, laufen die Ballons am Ende des Weges aus dem Bild. */
+  herzbaum?: Vec;
+  /** Laufende Pfeile vor der Runde: wie viele je Gruppe und wie weit sie zu sehen sind (Zellen). Ohne Angabe 4 auf 9,7 Zellen. */
+  pfeile?: { zahl: number; strecke: number };
   wege: MapPathDef[];
   /** Wasserflächen; liegt eine Fläche in einer anderen, ist sie eine Insel (gerade/ungerade Regel). */
   wasser: Vec[][];

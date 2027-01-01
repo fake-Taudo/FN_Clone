@@ -6,6 +6,7 @@ import { join } from "node:path";
 import songsFile from "../data/music.json";
 import { loadContent } from "@sim/data";
 import type { GameEvent } from "@sim/game";
+import { ALL_MAPS } from "@sim/maps";
 import { readAll } from "../tools/lib/dataFiles";
 import { checkMusic } from "../tools/lib/music";
 import {
@@ -61,9 +62,9 @@ describe("Musiktheorie", () => {
 });
 
 describe("Musikdaten", () => {
-  it("music.json: 20 Kartenstücke + Menü, passend zu den Karten, gültig", () => {
+  it("music.json: ein Stück je Karte + Menü, passend zu den Karten, gültig", () => {
     const d = readAll();
-    expect(MAPS.length).toBe(20);
+    expect(MAPS.length).toBe(ALL_MAPS.length);
     expect(songs.some((s) => s.id === "MENU" && s.bpm === 88 && s.grundton === "C" && s.modus === "dur")).toBe(true);
     expect(checkMusic(d.music as never, d.maps)).toEqual([]);
     // Fehler werden erkannt

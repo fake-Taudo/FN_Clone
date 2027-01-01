@@ -14,7 +14,6 @@
     "rankaSatz",
     "besonderheit",
     "palette",
-    "herzbaum",
     "wege",
     "wasser",
     "hindernisse",
@@ -61,7 +60,10 @@
         "herbst",
         "western",
         "nachtwald",
-        "bach"
+        "bach",
+        "muehle",
+        "bonbon",
+        "quellen"
       ]
     },
     "schwierigkeit": {
@@ -130,6 +132,15 @@
     },
     "herzbaum": {
       "$ref": "#/definitions/punkt"
+    },
+    "pfeile": {
+      "type": "object",
+      "required": ["zahl", "strecke"],
+      "additionalProperties": false,
+      "properties": {
+        "zahl": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "strecke": { "type": "number", "minimum": 4, "maximum": 50 }
+      }
     },
     "wege": {
       "type": "array",

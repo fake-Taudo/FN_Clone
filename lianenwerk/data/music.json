@@ -800,6 +800,126 @@
       "seed": 3020
     },
     {
+      "id": "M22",
+      "titel": "Wind in den Flügeln",
+      "karte": "M22",
+      "bpm": 102,
+      "grundton": "D",
+      "modus": "dur_penta",
+      "akkorde": [
+        "D",
+        "Bm",
+        "G",
+        "A"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_weit",
+        "melodie": "akkordeon",
+        "arpeggio": "zupf",
+        "spezial": "wellen"
+      },
+      "rhythmus": {
+        "kick": "x.....x.x.......",
+        "shaker": "o.x.o.x.o.x.o.x.",
+        "holzblock": "....x.......x.o."
+      },
+      "bassMuster": "1...5...1...8.5.",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.46
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.14,
+      "stimmung": "frisch, sonnig, am Meer",
+      "seed": 3223
+    },
+    {
+      "id": "M26",
+      "titel": "Zuckerstraße",
+      "karte": "M26",
+      "bpm": 116,
+      "grundton": "F",
+      "modus": "dur",
+      "akkorde": [
+        "F",
+        "Dm",
+        "Bb",
+        "C"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_hoch",
+        "melodie": "glockenspiel",
+        "arpeggio": "vibraphon",
+        "spezial": "glitzer"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "clap": "....x.......x...",
+        "hat": "..o...o...o...oo"
+      },
+      "bassMuster": "1...8...1.5.8...",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.58
+      },
+      "spezialDichte": 0.45,
+      "swing": 0.2,
+      "stimmung": "süß, hüpfend",
+      "seed": 3627
+    },
+    {
+      "id": "M31",
+      "titel": "Sechs dampfende Becken",
+      "karte": "M31",
+      "bpm": 94,
+      "grundton": "A",
+      "modus": "dorisch",
+      "akkorde": [
+        "Am",
+        "D",
+        "Em",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "blubberbass",
+        "pad": "pad_warm",
+        "melodie": "marimba",
+        "arpeggio": "kalimba",
+        "spezial": "blasen"
+      },
+      "rhythmus": {
+        "bongo_tief": "x.....x...x.....",
+        "bongo": "...o..o....o.x.o",
+        "shaker": "o...x...o...x..."
+      },
+      "bassMuster": "1..1..5...1.8...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.5,
+      "swing": 0.1,
+      "stimmung": "warm, dampfend",
+      "seed": 4132
+    },
+    {
       "id": "MENU",
       "titel": "Willkommen im Lianenwerk",
       "karte": null,

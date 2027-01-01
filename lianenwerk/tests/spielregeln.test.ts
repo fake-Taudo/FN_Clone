@@ -176,11 +176,12 @@ describe("Rückwärts auf jeder Karte", () => {
     }
     expect(sprung).toBeLessThan(0.45);
   });
-  it.each(ALL_MAPS.map((m) => [m.id, m] as const))("%s: alle Wege führen vom Herzbaum zu einem Eingang", (_, def) => {
+  it.each(ALL_MAPS.map((m) => [m.id, m] as const))("%s: alle Wege führen vom Ziel (Herzbaum oder Ausgang) zu einem Eingang", (_, def) => {
     const u = umgekehrteKarte(def), rt = new MapRuntime(u), vor = new MapRuntime(def);
     for (const p of vor.paths) expect(rt.pathById.get(p.id)!.length).toBeCloseTo(p.length, 1);
-    // Start: am Herzbaum
-    for (const id of rt.spawns) { const o = [0, 0, 0]; rt.pathById.get(id)!.sample(0, o); expect(Math.hypot(o[0] - def.herzbaum[0], o[1] - def.herzbaum[1]), id).toBeLessThan(1.2); }
+    // Start: am Herzbaum oder dort, wo der Weg sonst aus dem Bild läuft
+    const ziel = def.herzbaum ?? def.wege.find((w) => !w.muendetIn)!.punkte.at(-1)!;
+    for (const id of rt.spawns) { const o = [0, 0, 0]; rt.pathById.get(id)!.sample(0, o); expect(Math.hypot(o[0] - ziel[0], o[1] - ziel[1]), id).toBeLessThan(1.2); }
     // Ballons laufen lassen, jeder Weg wird benutzt und jeder endet am Kartenrand
     const g = newGame({ mapId: def.id, modeId: "mittel", artId: "rueckwaerts" });
     g.lives = 1e6;

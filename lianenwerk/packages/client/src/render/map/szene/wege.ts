@@ -7,13 +7,14 @@ import { graesBueschel } from "./laub";
 
 const q = [0, 0, 0];
 
-/** Punkt auf dem Weg, `s` Einheiten ab Anfang, um `o` Einheiten nach rechts versetzt. Vor dem Anfang läuft er gerade weiter. */
+/** Punkt auf dem Weg, `s` Einheiten ab Anfang, um `o` Einheiten nach rechts versetzt. Vor dem Anfang (und nach einem Ende am Kartenrand) läuft er gerade weiter. */
 export function amWeg(p: PathRuntime, s: number, o = 0): [number, number, number] {
   const d = s / CELL;
   p.sample(Math.max(0, Math.min(p.length, d)), q);
   let x = q[0] * CELL, y = q[1] * CELL;
   const a = q[2];
   if (d < 0) { x += Math.cos(a) * s; y += Math.sin(a) * s; }
+  else if (d > p.length && nachAussen(p)) { const w = s - p.length * CELL; x += Math.cos(a) * w; y += Math.sin(a) * w; }
   if (o) { x -= Math.sin(a) * o; y += Math.cos(a) * o; }
   return [x, y, a];
 }
@@ -24,10 +25,16 @@ export function wegLinie(c: Ctx, p: PathRuntime, vor = 900): void {
   const [ax, ay] = amWeg(p, -vor);
   c.moveTo(ax, ay);
   for (let i = 0; i < p.poly.length; i++) c.lineTo(p.poly[i][0] * CELL, p.poly[i][1] * CELL);
+  if (nachAussen(p)) { const [ex, ey] = amWeg(p, wegBis(p)); c.lineTo(ex, ey); }
 }
 
 /** Beginnt der Weg am Kartenrand (dann führt er aus dem Bild) oder zweigt er ab? */
-export const vonAussen = (p: PathRuntime): boolean => p.xs[0] < 0 || p.ys[0] < 0 || p.xs[0] > 32 || p.ys[0] > 18;
+const draussen = (x: number, y: number): boolean => x < 0 || y < 0 || x > 32 || y > 18;
+export const vonAussen = (p: PathRuntime): boolean => draussen(p.xs[0], p.ys[0]);
+/** Endet der Weg am Kartenrand statt am Herzbaum? */
+export const nachAussen = (p: PathRuntime): boolean => draussen(p.xs[p.n - 1], p.ys[p.n - 1]);
+/** Bis hierher wird ein Weg gemalt (Einheiten ab Anfang): bis zum Ende oder weit aus dem Bild. */
+export const wegBis = (p: PathRuntime): number => p.length * CELL + (nachAussen(p) ? 900 : 0);
 
 /** Alle Wege als Linienzug, mit Verlängerung nach draußen. */
 export function alle(c: Ctx, rt: MapRuntime, breite: number, farbe: string): void {
@@ -35,14 +42,14 @@ export function alle(c: Ctx, rt: MapRuntime, breite: number, farbe: string): voi
   for (const p of rt.paths) { wegLinie(c, p, vonAussen(p) ? 900 : 0); c.stroke(); }
 }
 
-/** Abstand eines Punktes zu allen Wegen (Einheiten), auch zur Verlängerung am Eingang. */
+/** Abstand eines Punktes zu allen Wegen (Einheiten), auch zur Verlängerung an Eingang und Ausgang. */
 export function wegAbstand(rt: MapRuntime, x: number, y: number): number {
   let d = rt.pathDistance(x / CELL, y / CELL) * CELL;
-  for (const p of rt.paths) {
-    if (!vonAussen(p)) continue;
-    const [ax, ay, a] = amWeg(p, 0), dx = x - ax, dy = y - ay, l = dx * -Math.cos(a) + dy * -Math.sin(a);
+  const jenseits = ([ax, ay, a]: [number, number, number], r: number): void => {
+    const dx = x - ax, dy = y - ay, l = (dx * Math.cos(a) + dy * Math.sin(a)) * r;
     if (l > 0) d = Math.min(d, Math.abs(-dx * Math.sin(a) + dy * Math.cos(a)));
-  }
+  };
+  for (const p of rt.paths) { if (vonAussen(p)) jenseits(amWeg(p, 0), -1); if (nachAussen(p)) jenseits(amWeg(p, p.length * CELL), 1); }
   return d;
 }
 
@@ -54,7 +61,7 @@ export interface Wegstueck { p: PathRuntime; s0: number; s1: number; k0: number;
 export function wegStuecke(rt: MapRuntime, laengen: () => number, laenge: () => number, schraeg = 20, fuge = 2.6, eng = 37): Wegstueck[] {
   const gelegt: Pkt[] = [], out: Wegstueck[] = [];
   for (const p of rt.paths) {
-    const L = p.length * CELL, von = vonAussen(p) ? -900 : 0, frei: [number, number][] = [];
+    const L = wegBis(p), von = vonAussen(p) ? -900 : 0, frei: [number, number][] = [];
     let start: number | null = null;
     const eigene: Pkt[] = [];
     const belegt = (s: number): boolean => {
@@ -98,7 +105,7 @@ export function steinweg(m: Maler, rt: MapRuntime, t: Steinton, seed: number): v
   const rnd = wuerfel(seed + 5), laengen = wuerfel(seed + 6);
   const lauf = (p: PathRuntime): number => (vonAussen(p) ? -900 : 0);
   if (m.fein) {
-    for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 9) for (const seite of [-1, 1]) {
+    for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 9) for (const seite of [-1, 1]) {
       const [x, y] = amWeg(p, s + rnd() * 8, seite * (33 + rnd() * 5)), r = 4 + rnd() * 5, h = rnd();
       if (!sichtbar(m, x, y, 14)) continue;
       c.fillStyle = shade(t.bett, -0.34 + h * 0.1); oval(c, x, y, r, r * 0.85); c.fill();
@@ -106,7 +113,7 @@ export function steinweg(m: Maler, rt: MapRuntime, t: Steinton, seed: number): v
   }
   alle(c, rt, 62, t.bett);
   // Kiesel: dicht am Rand, dazwischen in den Fugen
-  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 5.2) {
+  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 5.2) {
     const o = (rnd() > 0.5 ? 1 : -1) * (rnd() < 0.72 ? 24 + rnd() * 11 : rnd() * 24), [x, y] = amWeg(p, s, o), r = 3 + rnd() * 5.2, f = t.kiesel[Math.floor(rnd() * t.kiesel.length)];
     if (!sichtbar(m, x, y, 14)) continue;
     c.fillStyle = shade(t.bett, -0.5); oval(c, x + 0.6, y + 1.8, r + 0.9, r * 0.86 + 0.9); c.fill();
@@ -178,7 +185,7 @@ function steinplatte(m: Maler, pt: Pkt[], mx: number, my: number, l: number, t: 
 export function wegGras(m: Maler, rt: MapRuntime, farben: [string, string, string], seed: number, abstand = 38, dichte = 0.5, gross = 13): void {
   if (!m.fein) return;
   const c = m.c;
-  for (const p of rt.paths) for (let s = vonAussen(p) ? -600 : 20; s < p.length * CELL - 60; s += 16) for (const seite of [-1, 1]) {
+  for (const p of rt.paths) for (let s = vonAussen(p) ? -600 : 20; s < wegBis(p) - 60; s += 16) for (const seite of [-1, 1]) {
     const rnd = wuerfel(ortSeed(s, seite * 50 + p.length * 9, seed)), w = rnd(), v = rnd(), g = rnd(), n = 3 + Math.floor(rnd() * 5);
     if (w > dichte) continue;
     const [x, y, a] = amWeg(p, s + v * 12, seite * (abstand - g * 5));
@@ -202,7 +209,7 @@ export function asphalt(m: Maler, rt: MapRuntime, t: Asphaltton, seed: number, l
   c.save();
   for (const [b, a] of [[116, 0.07], [106, 0.09], [97, 0.13], [89, 0.2], [82, 0.32]] as const) alle(c, rt, b, alpha(t.kante, a));
   // ausgefranste Kante
-  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 7) for (const seite of [-1, 1]) {
+  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 7) for (const seite of [-1, 1]) {
     const [x, y] = amWeg(p, s + rnd() * 7, seite * (34 + rnd() * 3.6)), r = 2.4 + rnd() * 3.6, h = rnd();
     if (!sichtbar(m, x, y, 12)) continue;
     c.fillStyle = mix(t.teer, t.kante, 0.1 + h * 0.3); oval(c, x, y, r * 1.6, r); c.fill();
@@ -212,13 +219,13 @@ export function asphalt(m: Maler, rt: MapRuntime, t: Asphaltton, seed: number, l
   for (const b of [46, 36, 26, 16]) alle(c, rt, b, alpha(shade(t.teer, 0.14), 0.16));
   // Körnung nur auf der Straße: als Linienmuster gestrichelt, damit kein Ausschnitt nötig ist
   if (m.fein) {
-    for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 1.5) {
+    for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 1.5) {
       const [x, y] = amWeg(p, s, (rnd() - 0.5) * 72), w = 0.6 + rnd() * 1.1, h = rnd();
       if (!sichtbar(m, x, y, 4)) continue;
       c.fillStyle = h > 0.45 ? alpha("#2A2420", 0.34) : alpha("#C9B08C", 0.3); oval(c, x, y, w, w); c.fill();
     }
     // Risse
-    for (const p of rt.paths) for (let s0 = lauf(p) + 40, i0 = 0; s0 < p.length * CELL; s0 += 135, i0++) {
+    for (const p of rt.paths) for (let s0 = lauf(p) + 40, i0 = 0; s0 < wegBis(p); s0 += 135, i0++) {
       const rnd = wuerfel(seed * 31 + i0);
       let [x, y, a] = amWeg(p, s0 + rnd() * 90, (rnd() - 0.5) * 60); a += 1.57 + (rnd() - 0.5) * 2; if (!sichtbar(m, x, y, 60)) continue;
       c.beginPath(); c.moveTo(x, y);
@@ -234,7 +241,7 @@ export function asphalt(m: Maler, rt: MapRuntime, t: Asphaltton, seed: number, l
     if (m.fein) for (let i = 0; i < 6; i++) { const [x, y] = amWeg(p, s + rnd() * (e - s), (rnd() - 0.5) * 6); c.fillStyle = alpha(t.teer, 0.85); oval(c, x, y, 1 + rnd() * 2.4, 0.8 + rnd()); c.fill(); }
   }
   // Sandverwehungen vom Rand her
-  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 1.7) for (const seite of [-1, 1]) {
+  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 1.7) for (const seite of [-1, 1]) {
     const v = rnd(), w = rnd(), k = rnd();
     const [x, y] = amWeg(p, s, seite * (43 - v * v * 20)); if (!sichtbar(m, x, y, 6) || rt.pathDistance(x / CELL, y / CELL) * CELL < 21) continue;
     c.fillStyle = alpha(t.sand, 0.26 + w * 0.5); oval(c, x, y, 0.7 + k * k * 3.4, 0.6 + k * k * 1.7); c.fill();
@@ -260,14 +267,14 @@ export function pfad(m: Maler, rt: MapRuntime, hell: string, dunkel: string, see
   c.save();
   for (const [b, a] of [[104, 0.1], [94, 0.16], [84, 0.24], [76, 0.34]] as const) alle(c, rt, b, alpha(dunkel, a));
   // unruhiger Rand aus weichen Flecken
-  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 13) for (const seite of [-1, 1]) {
+  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 13) for (const seite of [-1, 1]) {
     const [x, y] = amWeg(p, s + rnd() * 12, seite * (26 + rnd() * 9)), r = 9 + rnd() * 9; if (!sichtbar(m, x, y, 20)) continue;
     c.fillStyle = alpha(mix(dunkel, hell, 0.35), 0.5); oval(c, x, y, r * 1.2, r); c.fill();
   }
   alle(c, rt, 62, alpha(mix(dunkel, hell, 0.55), 0.85));
   alle(c, rt, 46, alpha(hell, 0.75));
   alle(c, rt, 26, alpha(shade(hell, 0.12), 0.5));
-  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < p.length * CELL; s += 4) {
+  if (m.fein) for (const p of rt.paths) for (let s = lauf(p); s < wegBis(p); s += 4) {
     const [x, y, a] = amWeg(p, s, (rnd() - 0.5) * 62), w = rnd(), z = wuerfel(ortSeed(x, y)); if (!sichtbar(m, x, y, 12)) continue;
     if (w < 0.5) { c.fillStyle = alpha(z() > 0.5 ? shade(hell, 0.3) : shade(dunkel, -0.3), 0.16); oval(c, x, y, 6 + z() * 12, 2 + z() * 4, a + (z() - 0.5) * 0.6); c.fill(); }
     else if (w < 0.62) { const r = 1.6 + z() * 3; c.fillStyle = alpha("#1B130A", 0.5); oval(c, x + 0.6, y + 1.4, r, r * 0.8); c.fill(); c.fillStyle = shade(hell, 0.18); oval(c, x, y, r, r * 0.78); c.fill(); }
