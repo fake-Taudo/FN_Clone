@@ -147,6 +147,8 @@ export interface Hud {
   preview: RoundPreview | null;
   nextPreview: RoundPreview | null;
   clearing: { id: string; t: number }[];
+  /** Presse in dieser Runde schon benutzt (nur auf Karten mit Presse). */
+  presseWeg?: boolean;
   removed: string[];
   enemies: number;
   boss: BossHud | null;
@@ -269,6 +271,7 @@ export function makeHud(g: Game): Hud {
     nextPreview: previewCache.next,
     clearing: g.clearing.map((c) => ({ id: c.id, t: c.t })),
     removed: [...g.removed],
+    ...(g.map.def.presse ? { presseWeg: g.presseRunde === g.round } : {}),
     enemies: g.enemies.length,
     boss: bossHud(g),
   };

@@ -63,7 +63,16 @@
         "bach",
         "muehle",
         "bonbon",
-        "quellen"
+        "quellen",
+        "schleifen",
+        "autohof",
+        "strandbad",
+        "tannenhof",
+        "lotus",
+        "eislauf",
+        "winterpark",
+        "kuerbis",
+        "kubismus"
       ]
     },
     "schwierigkeit": {
@@ -135,11 +144,22 @@
     },
     "pfeile": {
       "type": "object",
-      "required": ["zahl", "strecke"],
+      "required": [
+        "zahl",
+        "strecke"
+      ],
       "additionalProperties": false,
       "properties": {
-        "zahl": { "type": "integer", "minimum": 1, "maximum": 24 },
-        "strecke": { "type": "number", "minimum": 4, "maximum": 50 }
+        "zahl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "strecke": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        }
       }
     },
     "wege": {
@@ -275,7 +295,9 @@
               "lava",
               "abgrund",
               "leere",
-              "kluft", "dickicht", "bauwerk"
+              "kluft",
+              "dickicht",
+              "bauwerk"
             ]
           },
           "punkte": {
@@ -324,8 +346,13 @@
           },
           "preis": {
             "type": "integer",
-            "minimum": 100,
+            "minimum": 0,
             "maximum": 2500
+          },
+          "runde": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
           }
         }
       }
@@ -824,6 +851,40 @@
             "minimum": 0.4,
             "maximum": 1.2
           }
+        }
+      }
+    },
+    "presse": {
+      "type": "object",
+      "required": [
+        "position",
+        "breite",
+        "tiefe",
+        "knopf",
+        "schaden"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/definitions/punkt"
+        },
+        "breite": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "tiefe": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6
+        },
+        "knopf": {
+          "$ref": "#/definitions/punkt"
+        },
+        "schaden": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5000
         }
       }
     }

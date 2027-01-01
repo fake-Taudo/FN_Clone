@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T19:27:05.139Z",
+  "aktualisiert": "2027-01-01T20:34:26.398Z",
   "phasen": [
     {
       "id": 1,
@@ -984,6 +984,10 @@
     {
       "zeit": "2027-01-01T19:27:05.139Z",
       "text": "Drei Beispielkarten nach Vorlage (Mühlenbucht, Bonbontal, Heiße Quellen) und laufende Pfeile auf allen Karten, noch nicht veröffentlicht"
+    },
+    {
+      "zeit": "2027-01-01T20:34:26.398Z",
+      "text": "Die übrigen neun Karten nach Vorlage sind gemalt und spielbar (mit Presse und Rundenbäumen)"
     }
   ]
 }

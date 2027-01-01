@@ -32,6 +32,16 @@ import { DORFLICHT, KRONENTOR, maleKrone } from "./krone";
 import { MUEHLENTOR, brandung, gasthaus, huettchen, maleMuehle, muehlenfluegel, scheune, windmuehle } from "./muehle";
 import { BONBONTOR, kekshaus, maleBonbon, schokoblasen, zuckerflocken } from "./bonbon";
 import { QUELLENTOR, basalt, maleQuellen, quellenBoden, quellenDampf } from "./quellen";
+import { SCHLEIFENTOR, maleSchleifen, sonnenstaub } from "./schleifen";
+import { KUERBISTOR, kuerbisBoden, kuerbisOben, maleKuerbis } from "./kuerbis";
+import { KUBUSTOR, kubusglitzern, maleKubismus } from "./kubismus";
+import { STRANDBADTOR, maleStrandbad, sonnenschirm, strandbadBoden } from "./strandbad";
+import { LOTUSTOR, lotusBoden, lotusbusch, maleLotus } from "./lotus";
+import { KAMINE, eislaufBoden, maleEislauf } from "./eislauf";
+import { SCHNEETOR } from "./schneewald";
+import { PARKTOR, maleWinterpark, parklaterne, winterparkBoden, winterparkOben } from "./winterpark";
+import { TANNENTOR, maleTannenhof, rundenschild, tannenhofBoden } from "./tannenhof";
+import { AUTOHOFTOR, autohofBoden, autohofOben, maleAutohof } from "./autohof";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
@@ -184,6 +194,51 @@ export const SZENEN: Record<MapStyle, Szene> = {
     boden: (L) => { quellenBoden(L); wolkenschatten(L, "#3A2A0E", 0.12); },
     oben: (L) => { quellenDampf(L); libellen(L, [[470, 420, "#2FC8E8"], [860, 300, "#FF7A4F"], [1120, 640, "#46D66E"]]); },
   },
+  schleifen: {
+    male: maleSchleifen, tor: SCHLEIFENTOR, deko: [],
+    boden: (L) => { wolkenschatten(L, "#4A1E08", 0.13); wasserringe(L, 1016, 270, 70, 44, "#E4FFF6", 1); },
+    oben: (L) => { sonnenstaub(L); laubfall(L, LAUB, 16); },
+  },
+  kuerbis: {
+    male: maleKuerbis, tor: KUERBISTOR, nacht: true, deko: ["hexenkessel", "kahlbaum"],
+    boden: (L) => { const k = dekoOrt(L.def, "hexenkessel"); if (k) kuerbisBoden(L, k[0], k[1]); schleier(L, [[300, 480], [760, 850]], "#B98AB0", 0.12); },
+    oben: (L) => { const k = dekoOrt(L.def, "hexenkessel"); if (k) kuerbisOben(L, k[0], k[1]); gluehwuermchen(L, [[420, 130], [416, 680], [90, 700], [1060, 712], [1240, 480], [760, 210], [590, 520]], "#FFC84A"); },
+  },
+  kubismus: {
+    male: maleKubismus, tor: KUBUSTOR, deko: [],
+    boden: (L) => { kubusglitzern(L); wolkenschatten(L, "#2A3A08", 0.1); },
+    oben: (L) => falter(L, [[520, 560, "#FF8FC0"], [1210, 330, "#FFB42E"], [1030, 640, "#7FB8FF"]]),
+  },
+  strandbad: {
+    male: maleStrandbad, tor: STRANDBADTOR, deko: ["sonnenschirm"],
+    boden: (L) => { strandbadBoden(L); wolkenschatten(L, "#6A2E1E", 0.11); },
+    oben: (L) => { moewen(L, 2); falter(L, [[430, 20, "#FFB42E"], [1240, 24, "#FF8FC0"]]); },
+  },
+  lotus: {
+    male: maleLotus, tor: LOTUSTOR, deko: ["lotusbusch"],
+    boden: (L) => { lotusBoden(L); glitzer(L, [[90, 120], [60, 700], [700, 640], [690, 800], [1000, 110], [1180, 860], [1530, 130], [1540, 800], [300, 870], [860, 860], [480, 40], [1290, 30]], "#DFFFFF"); wolkenschatten(L, "#083A5A", 0.13); },
+    oben: (L) => { libellen(L, [[430, 300, "#FF7A4F"], [1040, 560, "#2FC8E8"], [1310, 330, "#FFD23F"]]); moewen(L, 2); },
+  },
+  eislauf: {
+    male: maleEislauf, tor: SCHNEETOR, deko: [],
+    boden: (L) => { eislaufBoden(L); wolkenschatten(L, "#0E4A9A", 0.1); },
+    oben: (L) => { for (const [i, [x, y]] of KAMINE.entries()) dampf(L, x, y, "#F4F6FA", 0.6, i * 2 + 5); schneefall(L); },
+  },
+  winterpark: {
+    male: maleWinterpark, tor: PARKTOR, deko: ["parklaterne"],
+    boden: (L) => winterparkBoden(L),
+    oben: (L) => { winterparkOben(L); schneefall(L); },
+  },
+  tannenhof: {
+    male: maleTannenhof, tor: TANNENTOR, deko: [],
+    boden: (L) => { tannenhofBoden(L); wolkenschatten(L, "#3E5C94", 0.09); },
+    oben: (L) => schneefall(L),
+  },
+  autohof: {
+    male: maleAutohof, tor: AUTOHOFTOR, deko: [],
+    boden: (L) => { autohofBoden(L); wolkenschatten(L, "#3A1810", 0.12); },
+    oben: (L) => { autohofOben(L); schleier(L, [[260, 560], [1380, 700], [700, 860]], "#F0B070", 0.1); },
+  },
   western: {
     male: maleWestern, tor: WESTERNTOR, deko: ["laden", "bank", "hotel", "stall", "sheriff", "saloon", "windrad", "unterstand", "wasserturm", "tank"],
     boden: (L) => {
@@ -226,7 +281,7 @@ export interface Figur {
 type Baum = (m: Maler, x: number, y: number, g: number, v: number) => void;
 /** Einzelne Bäume und schlanke Dinge mitten auf dem Feld: `g` = Größe in Zellen. */
 const BAEUME: Record<string, Baum> = {
-  kahlbaum, windmuehle, gasthaus, huettchen, scheune, kekshaus, basalt,
+  lotusbusch, parklaterne, sonnenschirm, kahlbaum, windmuehle, gasthaus, huettchen, scheune, kekshaus, basalt,
   palme: (m, x, y, g, v) => { bodenSchatten(m.c, x + 14, y + 4, g * 34, g * 17, 0.42, "#2A2410"); setze(m, palmeBild(m, "d", PALMGRUEN, v % 3), x, y, (g * CELL * 0.62) / PALME_R, v > 2); },
   mangrovenbaum: (m, x, y, g, v) => { bodenSchatten(m.c, x + 12, y + 6, g * 36, g * 18, 0.42, "#10281C"); setze(m, mangroveBild(m, v % 3), x, y, (g * CELL * 0.62) / MANGROVE_R, v > 2); },
 };
@@ -235,7 +290,11 @@ export function szenenFiguren(def: MapDef): Figur[] {
   const out: Figur[] = [];
   for (const o of def.hindernisse) {
     const x = o.position[0] * CELL, y = o.position[1] * CELL, r = o.radius * CELL;
-    out.push({ x, y: y + r * 0.3, l: r * 1.9, o: r * 2.1, b: r * 4, h: r * 3.6, id: o.id, male: (c) => { maleHindernis(c, o.typ, x, y, r); } });
+    // Bäume mit Rundenschild ragen höher auf als andere Hindernisse
+    const hoch = o.typ.startsWith("tanne") ? 1.9 : 0;
+    out.push({ x, y: y + r * 0.3, l: r * 1.9, o: r * (2.1 + hoch), b: r * 4, h: r * (3.6 + hoch), id: o.id, male: (c) => { maleHindernis(c, o.typ, x, y, r); } });
+    // Das Schild gehört zum Baum, steht aber vor der nächsten Tanne der Reihe
+    if (o.runde) { const n = o.runde; out.push({ x, y: y + r * 2.7, l: r * 1.9, o: r * 3, b: r * 2.4, h: r * 3.4, id: o.id, male: (c) => rundenschild(c, x, y, r, n) }); }
   }
   for (const d of def.deko) {
     const f = BAEUME[d.typ]; if (!f) continue;

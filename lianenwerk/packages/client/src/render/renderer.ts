@@ -509,6 +509,9 @@ export class Renderer {
     setTimeout(() => this.fx.dust(x * CELL, y * CELL + 4, 7), 170);
     if (big) this.shake(3, 0.2);
   }
+  /** Spielsekunden seit dem letzten Druck auf die Presse. */
+  presseT = 9;
+
   onUpgrade(id: number, path: PathId, x: number, y: number, now: number, stufe = 1): void {
     const a = this.anims.get(id) || { placedAt: -10, upAt: -10, upPath: null, seed: 0 };
     a.upAt = now; a.upPath = path;
@@ -583,7 +586,8 @@ export class Renderer {
     c.setTransform(this.k, 0, 0, this.k, this.mx, this.my);
     c.lineJoin = "round";
     c.lineCap = "round";
-    const leben = { c, t: this.fx.reduceMotion ? 2.6 : now, def: this.map.def, A: this.sicht };
+    if (this.presseT < 9 && !S.paused) this.presseT += dt * S.speed;
+    const leben = { c, t: this.fx.reduceMotion ? 2.6 : now, def: this.map.def, A: this.sicht, ...(this.map.def.presse ? { presse: { t: this.presseT, bereit: !hud?.presseWeg, an: hud?.phase === "kampf" } } : {}) };
     this.szene.boden?.(leben);
     // Pfeile zeigen vor der Runde, wo es hineingeht und wohin
     const bau = !hud || hud.phase === "bau";

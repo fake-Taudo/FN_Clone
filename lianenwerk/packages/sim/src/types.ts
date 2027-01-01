@@ -408,7 +408,8 @@ export interface MapPathDef {
 
 /** Darstellungsstil einer Karte (Boden, Wege, Deko, Hindernisse). */
 export type MapStyle = "dschungel" | "lagune" | "tempel" | "vulkan" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
-  | "wiese" | "herbst" | "western" | "nachtwald" | "bach" | "muehle" | "bonbon" | "quellen";
+  | "wiese" | "herbst" | "western" | "nachtwald" | "bach" | "muehle" | "bonbon" | "quellen"
+  | "schleifen" | "autohof" | "strandbad" | "tannenhof" | "lotus" | "eislauf" | "winterpark" | "kuerbis" | "kubismus";
 
 /** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
 export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }
@@ -431,7 +432,11 @@ export type MapEffectDef =
   | { typ: "alarm"; dauer: number; tempo: number };
 export type MapEffectType = MapEffectDef["typ"];
 
-export interface ObstacleDef { id: string; typ: string; name: string; position: Vec; radius: number; preis: number }
+/** `runde`: verschwindet von selbst, sobald diese Runde an der Reihe ist (Tannenhof), und lässt sich nicht kaufen. */
+export interface ObstacleDef { id: string; typ: string; name: string; position: Vec; radius: number; preis: number; runde?: number }
+
+/** Presse über dem Weg (Schrottplatz): Der rote Knopf lässt sie einmal je Runde auf alles darunter fallen. */
+export interface PresseDef { position: Vec; breite: number; tiefe: number; knopf: Vec; schaden: number }
 
 export interface DecoDef { typ: string; position: Vec; groesse: number; kollision: boolean; variante?: number }
 
@@ -459,6 +464,7 @@ export interface MapDef {
   hindernisse: ObstacleDef[];
   deko: DecoDef[];
   sonderplatten?: PlateDef[];
+  presse?: PresseDef;
   karteneffekte: MapEffectDef[];
   musik: { bpm: number; skala: string; akkorde: string[]; instrumente: string[]; stimmung: string };
 }

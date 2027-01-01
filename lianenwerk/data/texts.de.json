@@ -555,6 +555,16 @@
    "titel": "Bananen bei Vorlauf ×3",
    "icon": "vorlauf",
    "text": "Bei ×3 fallen und faulen Bananen dreimal so schnell. Zu hektisch? Der Handels-Pfad sammelt von selbst."
+  },
+  "karte_presse": {
+   "titel": "Die Schrottpresse",
+   "icon": "land",
+   "text": "Tipp auf den roten Knopf, wenn Ballons unter der Presse sind. Sie zerquetscht alles darunter, einmal in jeder Runde!"
+  },
+  "karte_rundenbaum": {
+   "titel": "Tannen mit Schild",
+   "icon": "hindernis",
+   "text": "Die Zahl auf dem Schild ist die Runde, in der diese Tanne gefällt wird. Danach kannst du dort bauen."
   }
  },
  "karteneffekte": {
@@ -699,7 +709,10 @@
   "nurInRunde": "Das geht nur in einer laufenden Runde.",
   "heldGesperrt": "Diese Fähigkeit kommt mit einer höheren Stufe.",
   "heldLerntSelbst": "Helden haben keine Pfade. Sie lernen in jeder Runde von selbst dazu.",
-  "turmWaehlen": "Tippe auf einen Turm."
+  "turmWaehlen": "Tippe auf einen Turm.",
+  "hindernisRunde": "Der Baum wird in Runde {n} gefällt. Dann ist der Platz frei.",
+  "presseRunde": "Die Presse läuft nur in einer Runde.",
+  "presseBenutzt": "Die Presse lädt noch. In der nächsten Runde geht sie wieder."
  },
  "meldungen": {
   "vorlaufHost": "Den Vorlauf bestimmt der Host.",
@@ -2569,6 +2582,9 @@
    "fehlt": "Dir fehlen noch {n} Affengeld. Für jeden Sieg gibt es welches.",
    "ergebnis": "Geschenkbox: {name}",
    "fertig": "Dein Geschenk ist voll!"
+  },
+  "hindernis": {
+   "runde": "Wird in Runde {n} gefällt. Danach ist der Platz frei."
   }
  }
 }

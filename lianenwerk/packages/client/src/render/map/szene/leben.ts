@@ -12,6 +12,8 @@ export interface LebenBild {
   def: MapDef;
   /** Sichtbarer Ausschnitt in Welt-Einheiten. */
   A: Flaeche;
+  /** Presse (Schrottplatz): Sekunden seit dem letzten Druck, Knopf bereit, Runde läuft. */
+  presse?: { t: number; bereit: boolean; an: boolean };
 }
 
 const flecke = new Map<string, CanvasImageSource>();

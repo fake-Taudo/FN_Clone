@@ -800,6 +800,46 @@
       "seed": 3020
     },
     {
+      "id": "M21",
+      "titel": "Drei Runden im Goldlaub",
+      "karte": "M21",
+      "bpm": 98,
+      "grundton": "G",
+      "modus": "dur_penta",
+      "akkorde": [
+        "G",
+        "Em",
+        "C",
+        "D"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_warm",
+        "melodie": "floete",
+        "arpeggio": "zupf",
+        "spezial": "blaetter"
+      },
+      "rhythmus": {
+        "kick": "x.......x..x....",
+        "shaker": "o.o.x.o.o.o.x.oo",
+        "holzblock": "......x.......o."
+      },
+      "bassMuster": "1.....5.1..8..5.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.48
+      },
+      "spezialDichte": 0.45,
+      "swing": 0.16,
+      "stimmung": "golden, gemütlich",
+      "seed": 3121
+    },
+    {
       "id": "M22",
       "titel": "Wind in den Flügeln",
       "karte": "M22",
@@ -838,6 +878,126 @@
       "swing": 0.14,
       "stimmung": "frisch, sonnig, am Meer",
       "seed": 3223
+    },
+    {
+      "id": "M23",
+      "titel": "Blech und Banjo",
+      "karte": "M23",
+      "bpm": 108,
+      "grundton": "E",
+      "modus": "mixolydisch",
+      "akkorde": [
+        "E7",
+        "A7",
+        "E7",
+        "B7"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_brumm",
+        "melodie": "zupf",
+        "arpeggio": "pizz",
+        "spezial": "metallklang"
+      },
+      "rhythmus": {
+        "kick": "x..x....x..x....",
+        "clap": "....x.......x...",
+        "schrott_hat": "o.o.o.oxo.o.o.ox"
+      },
+      "bassMuster": "1..1..3.5..5..8.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 4,
+        "dichte": 0.6
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.3,
+      "stimmung": "staubig, kernig",
+      "seed": 3323
+    },
+    {
+      "id": "M24",
+      "titel": "Ein Platz an der Sonne",
+      "karte": "M24",
+      "bpm": 112,
+      "grundton": "C",
+      "modus": "dur",
+      "akkorde": [
+        "C",
+        "Am",
+        "F",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_hoch",
+        "melodie": "steeldrum",
+        "arpeggio": "marimba",
+        "spezial": "wellen"
+      },
+      "rhythmus": {
+        "kick": "x.......x.x.....",
+        "bongo": "...x..x...o.x...",
+        "shaker": "o.x.o.x.o.x.o.xo"
+      },
+      "bassMuster": "1...5.8.1...5.3.",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.54
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.18,
+      "stimmung": "sonnig, faul",
+      "seed": 3424
+    },
+    {
+      "id": "M25",
+      "titel": "Vierundzwanzig Tannen",
+      "karte": "M25",
+      "bpm": 104,
+      "grundton": "D",
+      "modus": "dur",
+      "akkorde": [
+        "D",
+        "G",
+        "Bm",
+        "A"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_hoch",
+        "melodie": "akkordeon",
+        "arpeggio": "glockenspiel",
+        "spezial": "glitzer"
+      },
+      "rhythmus": {
+        "kick": "x.....x.x.......",
+        "snare": "....o.......x...",
+        "ticken": "x.o.x.o.x.o.x.oo"
+      },
+      "bassMuster": "1...5...1.3.5...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.35,
+      "swing": 0.12,
+      "stimmung": "frostig, fröhlich",
+      "seed": 3525
     },
     {
       "id": "M26",
@@ -880,6 +1040,164 @@
       "seed": 3627
     },
     {
+      "id": "M27",
+      "titel": "Blüten auf dem Wasser",
+      "karte": "M27",
+      "bpm": 88,
+      "grundton": "E",
+      "modus": "dur_penta",
+      "akkorde": [
+        "E",
+        "C#m",
+        "A",
+        "B"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "kalimba",
+        "arpeggio": "vibraphon",
+        "spezial": "wasserlauf"
+      },
+      "rhythmus": {
+        "handtrommel": "x.......o.x.....",
+        "tropfen_perk": "...o......o....o"
+      },
+      "bassMuster": "1.......5...8...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.36
+      },
+      "spezialDichte": 0.5,
+      "swing": 0,
+      "stimmung": "ruhig, schwebend",
+      "seed": 3727
+    },
+    {
+      "id": "M28",
+      "titel": "Kufen auf blankem Eis",
+      "karte": "M28",
+      "bpm": 110,
+      "grundton": "A",
+      "modus": "dur",
+      "akkorde": [
+        "A",
+        "F#m",
+        "D",
+        "E"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_glas",
+        "melodie": "glasharfe",
+        "arpeggio": "gloeckchen",
+        "spezial": "wind"
+      },
+      "rhythmus": {
+        "kick": "x.....x.....x...",
+        "shaker": "..o...o...o...o.",
+        "holzblock": "....o.......x..."
+      },
+      "bassMuster": "1.....5.....8...",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.44
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.08,
+      "stimmung": "gleitend, klar",
+      "seed": 3828
+    },
+    {
+      "id": "M29",
+      "titel": "Laternen im Schnee",
+      "karte": "M29",
+      "bpm": 92,
+      "grundton": "F",
+      "modus": "dur",
+      "akkorde": [
+        "F",
+        "Dm",
+        "Gm",
+        "C"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "glockenspiel",
+        "arpeggio": "vibraphon",
+        "spezial": "laternen"
+      },
+      "rhythmus": {
+        "kick": "x.......x.......",
+        "ticken": "o...o...x...o..."
+      },
+      "bassMuster": "1.......5.......",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.4
+      },
+      "spezialDichte": 0.4,
+      "swing": 0.1,
+      "stimmung": "still, glitzernd",
+      "seed": 3929
+    },
+    {
+      "id": "M30",
+      "titel": "Das Grinsen im Kürbisfeld",
+      "karte": "M30",
+      "bpm": 96,
+      "grundton": "D",
+      "modus": "moll_harmonisch",
+      "akkorde": [
+        "Dm",
+        "Gm",
+        "A7",
+        "Dm"
+      ],
+      "instrumente": {
+        "bass": "blubberbass",
+        "pad": "pad_brumm",
+        "melodie": "glasharfe",
+        "arpeggio": "oud",
+        "spezial": "blasen"
+      },
+      "rhythmus": {
+        "kick": "x.....x...x.....",
+        "holzblock": "..x.o...x.o...x.",
+        "handtrommel": "....o..o....o..."
+      },
+      "bassMuster": "1..1..5.1..1.3..",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 4,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.45,
+      "swing": 0.2,
+      "stimmung": "schaurig, schmunzelnd",
+      "seed": 4030
+    },
+    {
       "id": "M31",
       "titel": "Sechs dampfende Becken",
       "karte": "M31",
@@ -918,6 +1236,46 @@
       "swing": 0.1,
       "stimmung": "warm, dampfend",
       "seed": 4132
+    },
+    {
+      "id": "M32",
+      "titel": "Dreiecke und Kästen",
+      "karte": "M32",
+      "bpm": 120,
+      "grundton": "C",
+      "modus": "lydisch",
+      "akkorde": [
+        "C",
+        "D",
+        "Em",
+        "G"
+      ],
+      "instrumente": {
+        "bass": "pulsbass",
+        "pad": "pad_held",
+        "melodie": "metall_fm",
+        "arpeggio": "pizz",
+        "spezial": "funken"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "clap": "....x..x....x...",
+        "hat": "o.oo..o.o.oo..o."
+      },
+      "bassMuster": "1.5.8.1.5.1.8.5.",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 16,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.56
+      },
+      "spezialDichte": 0.3,
+      "swing": 0,
+      "stimmung": "eckig, verspielt",
+      "seed": 4232
     },
     {
       "id": "MENU",

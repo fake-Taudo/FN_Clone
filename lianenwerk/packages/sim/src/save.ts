@@ -206,6 +206,7 @@ export function restoreGame(c: Content, s: SaveState, extra: Partial<GameOptions
   });
   const obstacles = new Set(g.map.def.hindernisse.map((h) => h.id));
   for (const id of s.removed || []) if (obstacles.has(id)) g.removed.add(id);
+  g.rundenHindernisse(false);
   const ids = new Set<number>();
   for (const st of s.towers || []) {
     const def = c.tower.get(st.typ);

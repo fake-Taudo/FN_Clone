@@ -36,12 +36,21 @@ const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; h
   M19: { spawns: 2, weichen: 1, wasser: true, hindernisse: 11, preis: [300, 1600], regeln: ["leuchtturm", "sturmwellen"] },
   M20: { spawns: 3, weichen: 2, wasser: false, hindernisse: 14, preis: [400, 2500], regeln: ["alarm"] },
   // Karten nach Vorlage: Der Weg führt aus dem Bild, alle ab Level 1
+  M21: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
   M22: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M23: { spawns: 1, weichen: 0, wasser: false, hindernisse: 7, preis: [100, 500], regeln: [] },
+  M24: { spawns: 1, weichen: 0, wasser: true, hindernisse: 6, preis: [100, 500], regeln: [] },
+  M25: { spawns: 1, weichen: 0, wasser: false, hindernisse: 24, preis: [0, 0], regeln: [] },
   M26: { spawns: 1, weichen: 0, wasser: false, hindernisse: 12, preis: [100, 500], regeln: [] },
+  M27: { spawns: 1, weichen: 0, wasser: true, hindernisse: 9, preis: [100, 500], regeln: [] },
+  M28: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [100, 500], regeln: [] },
+  M29: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M30: { spawns: 1, weichen: 0, wasser: true, hindernisse: 7, preis: [100, 500], regeln: [] },
   M31: { spawns: 1, weichen: 0, wasser: true, hindernisse: 9, preis: [100, 500], regeln: [] },
+  M32: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
 };
 /** Karten ohne Herzbaum: Der Weg endet außerhalb des Felds. */
-const OHNE_BAUM = ["M22", "M26", "M31"];
+const OHNE_BAUM = ["M21", "M22", "M23", "M24", "M25", "M26", "M27", "M28", "M29", "M30", "M31", "M32"];
 
 describe("Karten", () => {
   it("M01–M20 haben Level 1–48 in aufsteigender Reihenfolge, die Karten ohne Herzbaum sind sofort offen", () => {
@@ -112,8 +121,9 @@ describe("Karten", () => {
       it("ist spielbar: Türme halten die ersten 12 Runden, Hindernisse lassen sich räumen, Kartenregeln schalten", () => {
         const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 99, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
         g.players[0].kerne = 1_000_000;
+        // Rundenbäume (Tannenhof) lassen sich nicht kaufen, sie fallen in ihrer Runde von selbst
         const o = def.hindernisse[0];
-        expect(g.command({ c: "clear", p: "p1", obstacle: o.id }).ok).toBe(true);
+        expect(g.command({ c: "clear", p: "p1", obstacle: o.id }).ok).toBe(!o.runde);
         const t01 = content.tower.get("T01")!;
         let placed = 0;
         for (const s of pickSpots(g, t01, 10)) if (g.command({ c: "place", p: "p1", tower: "T01", x: s.x, y: s.y }).ok) placed++;
@@ -143,7 +153,7 @@ describe("Karten", () => {
 
   it("Gemalte Karten: kein Landturm mit den Füßen im Wasser, kein Boot auf dem Ufer", () => {
     const land = { fussabdruck: "klein", platzierung: "land" } as TowerDef, boot = { fussabdruck: "mittel", platzierung: "wasser" } as TowerDef;
-    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19", "M22", "M31"]) {
+    for (const id of ["M03", "M04", "M06", "M09", "M12", "M15", "M19", "M21", "M22", "M24", "M27", "M28", "M29", "M30", "M31", "M32"]) {
       const rt = new MapRuntime(content.map.get(id)!); let boote = 0;
       for (let x = 0.5; x < 32; x += 0.25) for (let y = 0.5; y < 18; y += 0.25) {
         const nass = rt.isWater(x, y), rand = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => rt.isWater(x + a, y + b) !== nass);

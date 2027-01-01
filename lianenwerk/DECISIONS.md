@@ -1090,4 +1090,4 @@ So ist es gebaut (gilt auch für die übrigen 23):
 
 - Karten ohne Herzbaum: Das Ziel ist das Wegende, ins Feld geklemmt (`zielOrt`). Warnungen, Treffer-Wackeln und Hilfen zeigen dorthin.
 - Der Weg darf dort länger sein (bis 160 Zellen) und das Wasser am Rand liegen (mindestens 2 Wasserplätze am Weg statt 6), weil die Form von der Vorlage kommt.
-- Bei den Heißen Quellen ist die Reihenfolge der Becken in der Mitte aus den Pfeilformen des Videos abgelesen: immer ein Becken überspringen.
+- Heiße Quellen: Reihenfolge der Becken nach der Zeichnung des Auftraggebers (links, rechts unten, rechts, oben, links unten, einmal fast ganz um die Mitte, links hinaus). Die Kreuzungen sind ausdrücklich gewollt, sie sollen verwirren.

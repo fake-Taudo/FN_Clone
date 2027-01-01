@@ -21,7 +21,8 @@ export interface WaySpec {
 }
 
 /** `orte`: feste Plätze (die ersten `anzahl`-vielen, teuerste zuerst); ohne sie sucht das Werkzeug selbst. */
-export interface ObstSpec { typ: string; name: string; preis: [number, number]; radius: number; anzahl: number; orte?: Vec[] }
+/** `runden`: Diese Hindernisse verschwinden von selbst in ihrer Runde (eine Zahl je Ort) und kosten nichts. */
+export interface ObstSpec { typ: string; name: string; preis: [number, number]; radius: number; anzahl: number; orte?: Vec[]; runden?: number[] }
 export interface DecoSpec { typ: string; anzahl: number; groesse: [number, number]; kollision: boolean; wo: "rand" | "frei" | "wasser" | "nahWeg" | "fern" | "sperre"; varianten?: number }
 
 export interface MapSpec {
@@ -39,6 +40,7 @@ export interface MapSpec {
   stark: number;
   deko: DecoSpec[];
   dekoFix?: DecoDef[];
+  presse?: MapDef["presse"];
   platten?: { art: PlateDef["art"]; anzahl: number; radius: number };
   laternen?: { anzahl: number; radius: number };
   effekte: MapEffectDef[];
@@ -131,6 +133,7 @@ export function buildMap(s: MapSpec): MapDef {
     ...(s.herzbaum ? { herzbaum: s.herzbaum } : {}), ...(s.pfeile ? { pfeile: s.pfeile } : {}), wege, wasser: water, hindernisse: [], deko: [], karteneffekte: s.effekte, musik: s.musik,
   };
   if (s.sperrflaechen) def.sperrflaechen = s.sperrflaechen;
+  if (s.presse) def.presse = s.presse;
   const rt = new MapRuntime(def);
   const cov = (x: number, y: number) => { let c = 0; for (const p of rt.paths) c += p.coverage(x, y, 4); return c; };
   const [hx, hy] = s.herzbaum ?? [-99, -99];
@@ -138,6 +141,7 @@ export function buildMap(s: MapSpec): MapDef {
   // Hindernisse: die teuersten auf starke Bauplätze, der Rest auf mittlere Plätze
   const obstList: { spec: ObstSpec; preis: number }[] = [];
   for (const o of s.hindernisse) for (let i = 0; i < o.anzahl; i++) {
+    if (o.runden) { obstList.push({ spec: o, preis: 0 }); continue; }
     const k = o.anzahl > 1 ? i / (o.anzahl - 1) : 0.5;
     obstList.push({ spec: o, preis: Math.min(o.preis[1], Math.max(o.preis[0], Math.round((o.preis[0] + (o.preis[1] - o.preis[0]) * k) / 50) * 50)) });
   }
@@ -153,7 +157,8 @@ export function buildMap(s: MapSpec): MapDef {
   let id = 1;
   for (let i = 0; i < obstList.length; i++) {
     const { spec, preis } = obstList[i];
-    let pos: Vec | null = spec.orte?.[placed.filter((o) => o.typ === spec.typ).length] ?? null;
+    const nr = placed.filter((o) => o.typ === spec.typ).length;
+    let pos: Vec | null = spec.orte?.[nr] ?? null;
     if (!pos && i < s.stark) {
       for (const sp of strong) {
         if (usedStrong.some((u) => Math.hypot(u.x - sp.x, u.y - sp.y) < (s.fassung ? 3 : 4))) continue;
@@ -176,7 +181,7 @@ export function buildMap(s: MapSpec): MapDef {
       pos = [x, y];
     }
     if (!pos) throw new Error(`${s.id}: kein Platz für Hindernis ${spec.typ}`);
-    placed.push({ id: "h" + id++, typ: spec.typ, name: spec.name, position: [r2(pos[0]), r2(pos[1])], radius: spec.radius, preis: preis });
+    placed.push({ id: "h" + id++, typ: spec.typ, name: spec.name, position: [r2(pos[0]), r2(pos[1])], radius: spec.radius, preis: preis, ...(spec.runden ? { runde: spec.runden[nr] } : {}) });
   }
   def.hindernisse = placed.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 

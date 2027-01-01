@@ -482,6 +482,13 @@ const WORLD: Record<string, SfxDef> = {
     return s.tone(s.filter("lowpass", 500, 2, o), t, { wave: "sawtooth", f: 100, dur: 0.9, a: 0.1, d: 0.3, s: 0.6, r: 0.3, peak: 0.12 });
   }, { prio: PRIO.wichtig }),
   // Leuchtturm-Dröhnen
+  /** Schrottpresse: Zischen, dumpfer Schlag mit Blech, dann fährt sie brummend hoch. */
+  presse: fx(1.7, (s, o, t, p) => {
+    s.hiss(o, t, { type: "bandpass", f: 1800, f2: 500, q: 1.2, dur: 0.3, a: 0.01, d: 0.28, peak: 0.16 });
+    s.tone(o, t + 0.33, { f: 96 * p.pitch, f2: 32, glide: 0.25, dur: 0.5, a: 0.002, d: 0.48, peak: 0.7 });
+    s.fm(o, t + 0.34, { f: 410 * p.pitch, ratio: 2.76, index: 3, dur: 0.4, a: 0.001, d: 0.38, peak: 0.14 });
+    return s.tone(o, t + 0.85, { f: 70 * p.pitch, f2: 120, glide: 0.7, dur: 0.75, a: 0.1, d: 0.6, peak: 0.12 });
+  }, { prio: PRIO.wichtig }),
   leuchtturm: fx(2.6, (s, o, t) => {
     const lp = s.filter("lowpass", 380, 1, o);
     for (const det of [-6, 6]) s.tone(lp, t, { wave: "sawtooth", f: 73.4, detune: det, dur: 2.2, a: 0.25, d: 0.3, s: 0.8, r: 0.4, peak: 0.25 });

@@ -8,7 +8,7 @@ import type { SchnellWahl } from "../spielarten";
 import type { Einladung, FreundBild, FreundKarte, FreundStand } from "./freunde";
 
 /** 3: Bananenplantage (Teil 3) mit eigenem Abschnitt im Snapshot. 4: Helden (zweite Abklingzeit, Aufstiege). 6: Schnelles Spiel, Tagesaufgabe, Freunde. 7: Neue Ballons, Luftschiffe und Bosse. 8: Neue Lobby (Baubereiche, Plätze, öffentlich, Start wenn alle bereit sind). 9: Affenwissen und Kräfte. */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 export const MAX_PLAYERS = 4;
 /** Allein startet keine Koop-Partie; so viele Plätze bleiben auch immer offen. */
 export const MIN_PLAYERS = 2;

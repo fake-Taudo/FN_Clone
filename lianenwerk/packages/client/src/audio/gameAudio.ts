@@ -211,6 +211,7 @@ export class GameAudio {
       case "roundEnd": audio.play("runde_ende"); break;
       case "portal": audio.play("portal", this.at(ev.x)); break;
       case "kran": audio.play("kran", this.at(ev.x)); break;
+      case "presse": audio.play("presse", this.at(ev.x)); break;
       case "karte": this.mapEffect(ev.typ, ev.state); break;
       case "banane": audio.play("banane_plopp", this.towerOpts(tw(ev.tower), { param: ev.kiste })); break;
       case "ernte": this.geerntet(ev); break;

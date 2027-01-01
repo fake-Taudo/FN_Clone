@@ -770,6 +770,14 @@ export class GameSession implements SceneState {
         if (this.selectedObstacle === ev.obstacle) this.closeObstacle();
         break;
       }
+      case "presse": {
+        R.presseT = 0;
+        haptik("upgrade");
+        // Aufprall: Staub an den Kanten, sobald die Platte unten ist
+        const d = this.map.def.presse;
+        if (d) window.setTimeout(() => { if (this.disposed) return; for (const s of [-1, -0.5, 0, 0.5, 1]) fx.dust((ev.x + (s * d.breite) / 2) * CELL, (ev.y + d.tiefe / 2) * CELL, 5, "#D9B48A", 50); R.shake(5, 0.3); }, (ev.dauer * 1000) / Math.max(1, this.speed));
+        break;
+      }
       case "roundStart": {
         this.announced.clear();
         const pv = this.snap?.hud.preview;
@@ -1668,15 +1676,15 @@ export class GameSession implements SceneState {
 
   private renderObstacleTip(): void {
     const o = this.map.def.hindernisse.find((x) => x.id === this.selectedObstacle);
-    if (!o) { this.closeObstacle(); return; }
+    if (!o || this.snap?.hud.removed.includes(o.id)) { this.closeObstacle(); return; }
     const price = Math.max(5, Math.round((o.preis * this.mode.kostenFaktor) / 5) * 5);
     const busy = this.snap?.hud.clearing.some((x) => x.id === o.id);
     this.obstacleTip.innerHTML = "";
     this.obstacleTip.append(
       h("b", { text: o.name }),
-      h("span", { text: busy ? "Wird weggeräumt …" : "Blockiert einen Bauplatz." }),
+      h("span", { text: busy ? "Wird weggeräumt …" : o.runde ? fill(TEXTS.ui.hindernis.runde, { n: o.runde }) : "Blockiert einen Bauplatz." }),
     );
-    if (!busy) {
+    if (!busy && !o.runde) {
       const b = button("obst-btn" + (this.kerne < price ? " poor" : ""), `<span>Wegräumen</span>${icon("banane")}<b>${fmtInt(price)}</b>`, () => { this.send({ c: "clear", p: this.me, obstacle: o.id }).then((r) => { if (r.ok) this.closeObstacle(); }); }, "Hindernis wegräumen");
       this.obstacleTip.append(b);
     }
@@ -1967,7 +1975,15 @@ export class GameSession implements SceneState {
     return null;
   }
 
+  /** Roter Knopf der Presse unter dem Finger? Auf kleinen Bildschirmen ist die Trefferfläche größer als der Knopf. */
+  private amPresseKnopf(clientX: number, clientY: number): boolean {
+    const d = this.map.def.presse; if (!d) return false;
+    const [x, y] = this.renderer.toClient(d.knopf[0], d.knopf[1]), [x2] = this.renderer.toClient(d.knopf[0] + 0.95, d.knopf[1]);
+    return Math.hypot(clientX - x, clientY - y) <= Math.max(26, x2 - x);
+  }
+
   private tapField(clientX: number, clientY: number): void {
+    if (this.amPresseKnopf(clientX, clientY)) { void this.send({ c: "presse", p: this.me }); return; }
     const best = this.towerAt(clientX, clientY);
     if (best) { if (this.selected === best.id) this.deselect(); else this.select(best.id); return; }
     const ob = this.obstacleAt(clientX, clientY);

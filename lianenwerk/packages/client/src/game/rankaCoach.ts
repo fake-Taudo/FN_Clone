@@ -78,7 +78,9 @@ export class RankaCoach {
     // Karteneigenheiten, die von Anfang an da sind, in sinnvoller Reihenfolge
     const m = this.map;
     if (m.wasser.length) this.want("wasserplatz");
-    if (m.hindernisse.length) this.want("hindernis");
+    if (m.presse) this.want("karte_presse");
+    if (m.hindernisse.some((o) => o.runde)) this.want("karte_rundenbaum");
+    if (m.hindernisse.some((o) => !o.runde)) this.want("hindernis");
     const sections = new Set(m.wege.flatMap((w) => (w.abschnitte || []).map((s) => s.art as string)));
     if (m.wege.some((w) => w.muendetIn?.portal)) this.want("karte_portal");
     if (m.wege.some((w) => (w.weichen || []).length)) this.want("karte_weiche");

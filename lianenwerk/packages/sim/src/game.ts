@@ -27,6 +27,7 @@ import { bossLohn, ENDLOS, freispielModus, partieModus, startBananen, turmErlaub
 import { sabotiert } from "./zauber";
 import { recomputeBuffs, stepFields, stepPause, stepTowers, targetModesFor } from "./towerAI";
 import { handelRundenende, standardZiel } from "./militaer";
+import { druecke } from "./presse";
 import { dorfRundenende, dorfRundenstart, plantagenFuer, rabattAn, stepTakt, turmBei } from "./hilfe";
 import { lassAlle, schrottRundenende } from "./sauger";
 import type { TowerStats } from "./towerStats";
@@ -94,6 +95,8 @@ export type Command =
   /** Held: nächste Stufe sofort mit Bananen kaufen. */
   | { c: "heldStufe"; p: string; id: number }
   | { c: "clear"; p: string; obstacle: string }
+  /** Roter Knopf der Presse (Schrottplatz), einmal je Runde. */
+  | { c: "presse"; p: string }
   | { c: "start"; p: string }
   | { c: "auto"; p: string; on: boolean }
   /** Koop: Mitspieler dürfen an diesem Turm helfen (Upgrades mit eigenem Geld, Zielmodus). */
@@ -214,6 +217,8 @@ export type GameEvent =
   | { k: "heldStufe"; tower: number; stufe: number }
   | { k: "clearStart"; obstacle: string }
   | { k: "cleared"; obstacle: string }
+  /** Die Presse fällt und trifft nach `dauer` Sekunden. */
+  | { k: "presse"; x: number; y: number; dauer: number }
   | { k: "roundStart"; round: number }
   | { k: "roundEnd"; round: number }
   | { k: "portal"; id: number; x: number; y: number; x2: number; y2: number }
@@ -312,6 +317,8 @@ export class Game {
   nextPickupId = 1;
   towers: Tower[] = [];
   removed = new Set<string>();
+  /** Runde, in der die Presse zuletzt gedrückt wurde. */
+  presseRunde = 0;
   clearing: { id: string; t: number; owner: string }[] = [];
   events: GameEvent[] = [];
   /** Erhöht sich bei jeder Turmänderung (für Snapshots). */
@@ -381,6 +388,17 @@ export class Game {
     this.tutorial = !!o.tutorial;
     this.lives = this.baseLives = sand ? ENDLOS : this.mode.leben;
     this.rng = new Rng(hashSeed(mapDef.id, this.mode.id, this.runSeed, "kampf", 0));
+    this.rundenHindernisse(false);
+  }
+
+  /** Hindernisse mit Runde (Tannenhof): Ist ihre Runde an der Reihe, sind sie weg und der Platz ist frei. */
+  rundenHindernisse(melde = true): void {
+    for (const o of this.map.def.hindernisse) {
+      if (!o.runde || o.runde > this.round || this.removed.has(o.id)) continue;
+      this.removed.add(o.id);
+      this.towerVersion++;
+      if (melde) this.events.push({ k: "cleared", obstacle: o.id });
+    }
   }
 
   /** Höchstes Herzbaum-Leben. */
@@ -616,6 +634,7 @@ export class Game {
       case "clear": {
         const o = this.map.def.hindernisse.find((x) => x.id === cmd.obstacle);
         if (!o || this.removed.has(o.id) || this.clearing.some((x) => x.id === o.id)) return fail("hindernis", fehler("hindernisWeg"));
+        if (o.runde) return fail("hindernis", fehler("hindernisRunde", { n: o.runde }));
         const price = this.obstaclePrice(o.preis);
         if (p.kerne < price) return fail("kerne", fehler("kerneFehlen", { n: price - p.kerne }));
         this.spend(p, price);
@@ -624,6 +643,7 @@ export class Game {
         this.events.push({ k: "clearStart", obstacle: o.id });
         return { ok: true };
       }
+      case "presse": return druecke(this, p);
       case "start": {
         if (this.phase !== "bau") return fail("laeuft", fehler("rundeLaeuft"));
         this.startRound();
@@ -755,6 +775,7 @@ export class Game {
       const n = Math.floor(Number(cmd.n));
       if (!(n >= 1 && n <= this.mode.runden)) return fail("runde", fehler("nichtErlaubt"));
       this.round = n;
+      this.rundenHindernisse();
       return { ok: true };
     }
     const def = this.c.units.get(cmd.unit ?? ""), n = Math.max(1, Math.min(SAND_MENGE, Math.floor(Number(cmd.n ?? 1)) || 1));
@@ -800,7 +821,7 @@ export class Game {
   private debugCommand(p: PlayerState, op: "kerne" | "runde" | "boss", n?: number): CommandResult {
     if (op === "kerne") { const add = Math.max(0, Math.min(1e6, Math.floor(n ?? 1000))); p.kerne += add; p.verdient += add; return { ok: true }; }
     if (op === "runde") {
-      if (this.phase === "bau") { if (this.round < this.mode.runden) { this.round++; this.events.push({ k: "roundEnd", round: this.round - 1 }); } return { ok: true }; }
+      if (this.phase === "bau") { if (this.round < this.mode.runden) { this.round++; this.events.push({ k: "roundEnd", round: this.round - 1 }); this.rundenHindernisse(); } return { ok: true }; }
       for (const e of this.enemies) { e.alive = false; this.enemyMap.delete(e.id); }
       this.enemies.length = 0;
       if (this.plan) this.spawnIdx = this.plan.spawns.length;
@@ -1142,6 +1163,7 @@ export class Game {
 
   private naechsteRunde(): void {
     if (this.round < this.mode.runden) this.round++;
+    this.rundenHindernisse();
     this.pause();
     if (this.autoStart) this.autoStartT = this.c.balance.autoStartCountdown;
   }
@@ -1157,6 +1179,7 @@ export class Game {
   private wechsleRunde(): void {
     this.rundeGeschafft(false);
     this.round++;
+    this.rundenHindernisse();
     this.phase = "bau";
     // Mitten im Boss-Kampf wird nicht gesichert: Der Boss stünde nicht im Spielstand
     if (!this.boss) this.onWechsel?.();

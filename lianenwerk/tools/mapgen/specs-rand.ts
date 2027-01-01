@@ -6,7 +6,7 @@ import { blob, glatt, strasse } from "./shapes";
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 /** Bildpunkt → Zelle; `sx` zieht das Bild etwas in die Breite (unser Feld ist breiter als die Vorlage). */
-const ort = (sx = 1) => (x: number, y: number): Vec => [r2(16 + ((x - 1102) / 65) * sx), r2(y / 65)];
+export const ort = (sx = 1) => (x: number, y: number): Vec => [r2(16 + ((x - 1102) / 65) * sx), r2(y / 65)];
 const M = ort(1.08), B = ort(1.06);
 
 // ---------- Heiße Quellen: ein großes Becken in der Mitte, fünf kleine ringsum, alle Steinringe berühren sich ----------
@@ -23,11 +23,12 @@ function bogen([cx, cy]: Vec, r: number, a: number, b: number): Vec[] {
   return out;
 }
 /**
- * Die Ballons laufen wie über Zahnräder: um die Mitte gegen, um die kleinen Becken im Uhrzeigersinn. Sie überspringen
- * dabei immer ein Becken, bis nach zwei Runden um die Mitte alle dran waren.
+ * Die Ballons laufen wie über Zahnräder: um die Mitte gegen, um die kleinen Becken im Uhrzeigersinn. Reihenfolge nach der
+ * Zeichnung des Auftraggebers: links, rechts unten, rechts, oben, links unten, dann fast ganz um die Mitte und links hinaus.
+ * Die Kreuzungen sind gewollt: Ballons verschiedener Strecken laufen durcheinander.
  */
 function quellenWeg(): Vec[] {
-  const folge = [LAGE.links, LAGE.rechtsUnten, LAGE.oben, LAGE.linksUnten, LAGE.rechts, LAGE.links], L = becken(LAGE.links), out: Vec[] = [];
+  const folge = [LAGE.links, LAGE.rechtsUnten, LAGE.rechts, LAGE.oben, LAGE.linksUnten, LAGE.links], L = becken(LAGE.links), out: Vec[] = [];
   // vom Berühr-Punkt aus gesehen liegt die Mitte in Richtung a + 180
   const rein = [[-1.2, 6.1], [1.6, 6.15], [4.4, 6.1], [6.2, 5.75]] as Vec[], raus = [[6.9, 5.3], [5.6, 4.15], [3.4, 3.75], [1, 3.7], [-1.2, 3.7]] as Vec[];
   out.push(...rein, ...bogen(L, KLEIN, 236, LAGE.links + 180 - 14));

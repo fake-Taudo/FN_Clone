@@ -202,7 +202,12 @@ export function validateMap(def: MapDef): MapResult {
     obstIds.add(o.id);
     if (!inField(o.position[0], o.position[1])) fehler.push(`Hindernis ${o.id} liegt außerhalb des Spielfelds`);
     if (rt.pathDistance(o.position[0], o.position[1]) < PATH_HALF_WIDTH + o.radius * 0.5) fehler.push(`Hindernis ${o.id} liegt auf dem Weg`);
-    if (o.preis < 100 || o.preis > 2500 || o.preis % 5 !== 0) fehler.push(`Hindernis ${o.id}: Preis ${o.preis} (100–2500, durch 5 teilbar)`);
+    if (o.runde ? o.preis !== 0 : o.preis < 100 || o.preis > 2500 || o.preis % 5 !== 0) fehler.push(`Hindernis ${o.id}: Preis ${o.preis} (100–2500, durch 5 teilbar)`);
+  }
+  if (def.presse) {
+    const [px, py] = def.presse.position, [kx, ky] = def.presse.knopf;
+    if (rt.pathDistance(px, py) > def.presse.tiefe / 2) fehler.push("Die Presse liegt nicht über dem Weg");
+    if (!inInterior(kx, ky, 1) || rt.pathDistance(kx, ky) < 0.9) fehler.push("Der Knopf der Presse liegt auf dem Weg oder am Rand");
   }
   for (const d of def.deko) {
     if (d.kollision && rt.pathDistance(d.position[0], d.position[1]) < PATH_HALF_WIDTH + d.groesse * 0.3) fehler.push(`Deko ${d.typ} bei (${d.position}) liegt auf dem Weg`);
