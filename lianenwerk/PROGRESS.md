@@ -572,3 +572,4 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-01: M34 Hohle Stämme: Lehmwege zwischen Moosbeeten im Regen, türkises Becken, sechs bemooste Baumstämme. Darin sind die Ballons versteckt und lassen sich nicht treffen (neue Regel mit eigenem Hinweis beim ersten Mal).
 - 2027-01-01: M35 Straßenende: rissige Landstraße durch die Wüste. Die Ballons wenden am Ende und kommen auf der anderen Spur zurück. Wasserloch für Boote, Kakteen, Staub und ein rollender Steppenläufer.
 - 2027-01-01: Je ein eigenes Musikstück, Posteingang „Update 10!“ mit 100 Affengeld.
+- 2027-01-01: Geprüft: 994 Unit-Tests, alle 35 Karten gültig, alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle drei Karten auf Leicht und Mittel (18 von 18 Partien). Ballons und Zeppelin tauchen sauber in die Stämme ab und wieder auf.

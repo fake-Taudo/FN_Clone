@@ -361,6 +361,8 @@ async function desktop(browser, base) {
       await shot(page, "desktop-16-levelup", "Level-Up-Bühne");
       // Die Bühne läuft auch von selbst weiter; ein Klick, der sie knapp verpasst, ist kein Fehler
       for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter", { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); await waehleAffen(page, { touch: false }); }
+      // Auf einem langsamen Rechner geht das Fenster für den neuen Affen erst etwas später auf
+      await page.waitForSelector(".wahl-seite", { timeout: 1500 }).then(() => waehleAffen(page, { touch: false }), () => {});
       check(!(await page.$(".lu-buehne")), "Bühne lässt sich mit „Weiter“ schließen");
     }
     await page.click(".es-stat");

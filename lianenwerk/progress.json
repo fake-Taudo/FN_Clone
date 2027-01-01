@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T21:37:22.817Z",
+  "aktualisiert": "2027-01-01T22:39:52.565Z",
   "phasen": [
     {
       "id": 1,
@@ -996,6 +996,10 @@
     {
       "zeit": "2027-01-01T21:37:22.817Z",
       "text": "Veröffentlicht: zwölf neue Karten, laufende Pfeile, Update 9"
+    },
+    {
+      "zeit": "2027-01-01T22:39:52.565Z",
+      "text": "Drei weitere Karten nach Vorlage fertig geprüft: Laufbahn, Hohle Stämme, Straßenende"
     }
   ]
 }
