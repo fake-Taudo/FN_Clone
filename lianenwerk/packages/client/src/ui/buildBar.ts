@@ -1,6 +1,6 @@
 // Bauleiste bzw. Dock (Teil 4, 7.4): Upgrades-Knopf, Namensschild, Turm-Kacheln nach Gruppen, unten die Start-Gruppe.
 // Die schmale Leiste rechts zeigt alle Affen untereinander, die Farbe der Kachel verrät die Gruppe; nur das Dock hat Reiter je Gruppe.
-// Erst alle freigeschalteten Türme, dann die nächsten vier gesperrten als Vorfreude, dahinter „+N weitere“ (Upgrade-Seite).
+// Erst alle freigeschalteten Türme, dann als Vorfreude die nächste Wahl mit ihrem Level, dahinter „+N weitere“ (Upgrade-Seite).
 import type { Content } from "@sim/content";
 import type { ModeDef, TowerDef } from "@sim/types";
 import { towerPrice } from "@sim/balance";
@@ -10,12 +10,12 @@ import { icon } from "./icons";
 import { Blase, type BlasenSeite } from "./komponenten";
 import { DMG_NAME } from "./names";
 import { TEXTS, fill } from "@sim/texts";
+import { geschenkbild } from "../kunst/heim/knoepfe";
+import { bildAdresse } from "../kunst/stil";
 import { GRUPPEN, gruppenBild, gruppenKlasse, nachGruppen, type Gruppe } from "./gruppen";
 
 const T = TEXTS.ui.partie;
 
-/** So viele gesperrte Türme zeigt die Leiste als Vorfreude. */
-export const VORFREUDE = 4;
 const TASTEN = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
 
 export interface BuildActions {
@@ -23,8 +23,8 @@ export interface BuildActions {
   pick(def: TowerDef, ev: PointerEvent): void;
   /** Gesperrte Kachel gedrückt (Höchstzahl erreicht): Grund anzeigen. */
   blocked?(def: TowerDef): void;
-  /** Turm ist noch nicht freigeschaltet: Grund anzeigen. */
-  locked?(def: TowerDef, level: number): void;
+  /** Kachel der nächsten Wahl gedrückt: Erklärung anzeigen. */
+  gesperrt?(text: string): void;
   /** „+N weitere“: Upgrade-Seite öffnen. */
   mehr?(): void;
   /** „Upgrades“: den Upgrade-Baum öffnen. */
@@ -37,18 +37,20 @@ export interface BuildActions {
 export interface BuildAccess {
   unlocked(id: string): boolean;
   isNew(id: string): boolean;
-  /** Level, ab dem ein gesperrter Turm frei wird (null: unbekannt). */
-  level(id: string): number | null;
+  /** Platz in der Reihenfolge des Affenmenüs. */
+  rang(id: string): number;
+  /** Was als Nächstes dazukommt, wenn nur diese Gruppen zählen. */
+  naechste(gruppen: readonly Gruppe[]): Bald;
 }
+/** Die nächste Wahl mit ihrem Level, danach die Geschenkbox. */
+export type Bald = { gruppe: Gruppe; level: number } | "box" | null;
 
-const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, level: () => null };
+const OPEN: BuildAccess = { unlocked: () => true, isNew: () => false, rang: () => 0, naechste: () => null };
 
-/** Reihenfolge der Leiste: freie Türme wie im Affenmenü (Primär, Militär, Zauberer, Unterstützung), dann die nächsten gesperrten nach Level, dann der Rest als Zahl. */
-export function leistenAnsicht(towers: readonly TowerDef[], kat: Gruppe | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: { def: TowerDef; level: number }[]; rest: number } {
-  const hier = towers.filter((t) => allowed(t) && (kat === null || t.kategorie === kat));
-  const frei = nachGruppen(hier.filter((t) => access.unlocked(t.id)), (id) => access.level(id) ?? 0);
-  const zu = hier.filter((t) => !access.unlocked(t.id)).map((def) => ({ def, level: access.level(def.id) ?? 0 })).sort((a, b) => a.level - b.level);
-  return { frei, bald: zu.slice(0, VORFREUDE), rest: Math.max(0, zu.length - VORFREUDE) };
+/** Inhalt der Leiste: freie Türme in der Reihenfolge des Affenmenüs, dann als Vorfreude die nächste Wahl (oder die Geschenkbox) und wie viele Affen noch fehlen. */
+export function leistenAnsicht(towers: readonly TowerDef[], kat: Gruppe | null, access: BuildAccess, allowed: (d: TowerDef) => boolean = () => true): { frei: TowerDef[]; bald: Bald; rest: number } {
+  const hier = towers.filter((t) => allowed(t) && (kat === null || t.kategorie === kat)), zu = hier.filter((t) => !access.unlocked(t.id));
+  return { frei: nachGruppen(hier.filter((t) => access.unlocked(t.id)), (id) => access.rang(id)), bald: zu.length ? access.naechste([...new Set(zu.map((t) => t.kategorie))]) : null, rest: zu.length };
 }
 
 export class BuildBar {
@@ -167,11 +169,12 @@ export class BuildBar {
       this.list.append(el);
       this.items.push({ def, el, price });
     });
-    for (const { def, level } of a.bald) {
-      const text = fill(T.abLevelText, { n: level });
-      const el = h("button", { class: "bb-locked", title: `${def.name}. ${text}`, attrs: { type: "button", "aria-label": `${def.name}. ${text}` } },
-        this.bild(def), h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: fill(T.abLevel, { n: level }) }));
-      el.addEventListener("click", () => { this.zeige(def.name); this.act.locked?.(def, level); });
+    if (a.bald) {
+      const box = a.bald === "box", text = a.bald === "box" ? T.boxBaldText : fill(T.wahlBaldText, { n: a.bald.level, gruppe: a.bald.gruppe });
+      const el = h("button", { class: "bb-locked", title: text, attrs: { type: "button", "aria-label": text } },
+        h("img", { attrs: { src: a.bald === "box" ? bildAdresse("geschenkbox", geschenkbild) : gruppenBild(a.bald.gruppe), alt: "", draggable: "false" } }), h("b", { html: a.bald === "box" ? `<span class="bb-wort">${T.boxBald}</span>` : `<span class="bb-wort">${fill(T.wahlBald, { n: a.bald.level })}</span><span class="bb-stern">${icon("stern")}${a.bald.level}</span>` }));
+      el.classList.toggle("box", box);
+      el.addEventListener("click", () => this.act.gesperrt?.(text));
       this.list.append(el);
     }
     if (a.rest) this.list.append(button("bb-mehr", icon("vorlauf") + `<b>${fill(T.weitere, { n: a.rest })}</b>`, () => this.act.mehr?.(), fill(T.weitereAria, { n: a.rest })));

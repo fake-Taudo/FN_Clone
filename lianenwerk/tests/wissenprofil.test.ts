@@ -9,7 +9,7 @@ import { PROFILE_KEY, PROFILE_VERSION, ProfileStore, defaultProfile, migrateProf
 
 const basis = () => defaultProfile(() => 0.5);
 const laden = (teil: Partial<Profile> = {}, store = new Store(new MemoryKV())) => { store.write(PROFILE_KEY, { ...basis(), ...teil }); return new ProfileStore(store, basis, PROGRESSION, loadUnlocks()); };
-const umzug = (roh: Record<string, unknown>) => migrateProfile(roh, basis(), PROGRESSION.maxLevel, loadUnlocks()).profile;
+const umzug = (roh: Record<string, unknown>) => migrateProfile(roh, basis(), PROGRESSION.maxLevel).profile;
 const sieg = (mapId: string, art: string, o: Partial<MatchSummary> = {}): MatchSummary => ({
   mapId, modus: spielart(art)!.stufe, art, makellos: true, kartenSchwierigkeit: "anfaenger", ergebnis: "sieg", runden: 40, erreicht: 40, dauer: 600, huellen: 100, gebaut: {}, bosseBesiegt: [], spieler: 1, ...o,
 });
@@ -26,7 +26,7 @@ describe("Wissenspunkte", () => {
   });
 
   it("alte Profile: Meisterstufen werden Level über 50, die Punkte gibt es rückwirkend", () => {
-    expect(PROFILE_VERSION).toBe(5);
+    expect(PROFILE_VERSION).toBe(6);
     expect(umzug({ schemaVersion: 3, name: "Alt", level: 41, xp: 5, meister: 0 })).toMatchObject({ level: 41, xp: 5, meister: 0 });
     const m = umzug({ schemaVersion: 3, name: "Alt", level: 50, xp: 5, meister: 7 });
     expect(m).toMatchObject({ level: 57, xp: 5, meister: 0 });

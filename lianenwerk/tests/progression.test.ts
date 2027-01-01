@@ -31,8 +31,7 @@ describe("XP und Level (11.2)", () => {
     const r = addXp(pr, table, { level: 1, xp: 0, meister: 0 }, xpToReach(pr, 5) + 10);
     expect(r.nachher).toEqual({ level: 5, xp: 10, meister: 0 });
     expect(r.schritte.map((s) => s.level)).toEqual([2, 3, 4, 5]);
-    const ids = r.schritte.flatMap((s) => s.unlocks.map((u) => u.id));
-    expect(ids).toEqual(["T03", "T19"]);
+    expect(r.schritte.flatMap((s) => s.unlocks)).toEqual([2, 3, 4, 5].map((level) => ({ kind: "wahl", id: "Primär", level })));
   });
 
   it("steigt ab Level 50 nur noch langsam und geht nach Level 170 in Meisterstufen über", () => {
@@ -48,12 +47,14 @@ describe("XP und Level (11.2)", () => {
   });
 
   it("die Freischalt-Tabelle folgt 11.3", () => {
-    const at = (lv: number) => table.filter((u) => u.level === lv).map((u) => u.id);
-    expect(at(1)).toEqual(["T01", "T02", "T15", "T21"]);
-    expect(table).toHaveLength(27);
-    expect(nextUnlock(table, 5)?.id).toBe("T28");
-    expect(nextUnlock(table, 6)?.id).toBe("T14");
-    expect(nextUnlock(table, 48)).toBeNull();
+    const auf = (g: string) => table.filter((u) => u.id === g).map((u) => u.level);
+    expect(auf("Primär")).toEqual([2, 3, 4, 5, 6]);
+    expect(auf("Militär")).toEqual([7, 8, 9, 10, 11, 12]);
+    expect(auf("Zauberer")).toEqual([15, 16, 17, 19, 20]);
+    expect(auf("Unterstützung")).toEqual([22, 23, 24, 26]);
+    expect(nextUnlock(table, 12)).toMatchObject({ id: "Zauberer", level: 15 });
+    expect(nextUnlock(table, 26)).toEqual({ kind: "box", id: "box", level: 30 });
+    expect(nextUnlock(table, 30)).toBeNull();
   });
 });
 
@@ -75,10 +76,15 @@ describe("Profil (11.5, 16.1)", () => {
     expect(r.xp.gesamt).toBe(2300);
     expect(r.neuesSiegel).toBe(true);
     expect(s.value.level).toBe(5); // 344 + 446 + 556 + 674 = 2020 ≤ 2300
-    expect(s.isUnlocked("T19")).toBe(true);
-    expect(s.isNew("T19")).toBe(true);
-    s.markUsed("T19");
-    expect(s.isNew("T19")).toBe(false);
+    // Vier Aufstiege, vier Wahlen: nur gewählte Affen sind da
+    expect(s.offeneWahlen.map((w) => w.level)).toEqual([2, 3, 4, 5]);
+    expect(s.isUnlocked("T03")).toBe(false);
+    expect(s.waehleTurm("T19")).toBe(false);
+    expect(s.waehleTurm("T03")).toBe(true);
+    expect(s.isUnlocked("T03")).toBe(true);
+    expect(s.isNew("T03")).toBe(true);
+    s.markUsed("T03");
+    expect(s.isNew("T03")).toBe(false);
     expect(s.value.siegel.M01).toEqual(["mittel"]);
     expect(s.value.stats).toMatchObject({ partien: 1, siege: 1, huellen: 4000, bosseBesiegt: 3, besteRunde: 60 });
     expect(s.value.erstesSpiel).toBe("2026-12-16T10:00:00.000Z");
@@ -101,11 +107,12 @@ describe("Profil (11.5, 16.1)", () => {
     expect(saved.name).toBe("Kiki");
     expect(saved.schemaVersion).toBe(PROFILE_VERSION);
     // kaputte Werte fallen auf Standard zurück, ohne Version wird angehoben
-    const m = migrateProfile({ level: 999, xp: -5, name: "", neu: ["turm:T05", "<script>"], siegel: { M01: ["mittel", "ultra"], X: ["leicht"] } }, defaultProfile(() => 0), 50, table);
+    const m = migrateProfile({ level: 999, xp: -5, name: "", tuerme: ["T05", "<b>"], neu: ["turm:T05", "<script>"], siegel: { M01: ["mittel", "ultra"], X: ["leicht"] } }, defaultProfile(() => 0), 50);
     expect(m.profile.level).toBe(50);
     expect(m.profile.xp).toBe(0);
     expect(m.profile.name).toBe("Affenfreund1");
     expect(m.profile.neu).toEqual(["turm:T05"]);
+    expect(m.profile.tuerme).toEqual(["T05"]);
     expect(m.profile.siegel).toEqual({ M01: ["mittel"] });
     // neuere Version: lesen, aber nicht überschreiben
     store.write(PROFILE_KEY, { schemaVersion: PROFILE_VERSION + 1, name: "Zukunft", level: 7 });
@@ -118,11 +125,14 @@ describe("Profil (11.5, 16.1)", () => {
 
   it("Entwicklermenü: Level setzen und alles freischalten", () => {
     const s = fresh();
-    s.setLevel(13);
-    expect(s.isUnlocked("T27")).toBe(true);
-    expect(s.isUnlocked("T05")).toBe(false);
+    s.setLevel(8);
+    expect(s.offeneWahlen).toHaveLength(7);
+    for (const id of ["T15", "T03", "T02", "T18", "T21", "T27", "T19"]) expect(s.waehleTurm(id), id).toBe(true);
+    expect(s.offeneWahlen).toEqual([]);
     expect(s.isNew("T27")).toBe(true);
-    s.setLevel(2);
+    // Zurück auf Level 3: die zuerst gewählten zwei bleiben
+    s.setLevel(3);
+    expect(s.value.tuerme).toEqual(["T15", "T03"]);
     expect(s.isNew("T27")).toBe(false);
     s.unlockAll = true;
     expect(s.isUnlocked("T06")).toBe(true);

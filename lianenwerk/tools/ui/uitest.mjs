@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, cellToClient, ensureShots, kerne, launch, playwright, SHOTS, startGame, startKoop, stopAll, watch } from "./lib.mjs";
-import { testprofil } from "../../tests/ui/gemeinsam.mjs";
+import { testprofil, waehleAffen } from "../../tests/ui/gemeinsam.mjs";
 
 const TUERME = JSON.parse(readFileSync(new URL("../../data/towers.json", import.meta.url), "utf8")).tuerme;
 
@@ -251,11 +251,8 @@ async function desktop(browser, base) {
     const turm = TUERME.find((t) => t.id === "T01");
     const soll = new Set(turm.faehigkeiten.flatMap((f) => (f.pfad ? [f.pfad] : ["A", "B", "C"]).flatMap((p) => [1, 2, 3, 4, 5].filter((n) => n >= f.ab).map((n) => p + n)))).size;
     check((await page.$$(".bm-knoten .bm-blitz")).length === soll, `jedes Upgrade mit einer Fähigkeit trägt den Blitz (${soll})`);
-    const name = () => page.textContent(".bm-schild h1"), erster = await name();
-    await page.click(".bm-pfeil.rechts");
-    const zweiter = await name();
-    await page.click(".bm-pfeil.links");
-    check(zweiter !== erster && (await name()) === erster, `Pfeile wechseln den Affen (${erster} → ${zweiter} → zurück)`);
+    // Mit nur einem Affen gibt es nichts zu wechseln; die Pfeile selbst prüft „affen“ in tests/ui/neues.mjs
+    check((await page.$$(".bm-pfeil")).length === 0, "ein Affe: keine Pfeile zum Wechseln");
     await page.click(".bm-knoten >> nth=3");
     const karte = await page.textContent(".bm-karte");
     check(karte.includes(await page.textContent(".bm-knoten >> nth=3 >> .bm-name")) && /Kosten im Spiel/.test(karte) && (await page.textContent(".bm-text")).length > 10, "Antippen zeigt Name, Text und Kosten auf der Karte");
@@ -363,7 +360,7 @@ async function desktop(browser, base) {
       await page.waitForTimeout(500);
       await shot(page, "desktop-16-levelup", "Level-Up-Bühne");
       // Die Bühne läuft auch von selbst weiter; ein Klick, der sie knapp verpasst, ist kein Fehler
-      for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter", { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); }
+      for (let i = 0; i < 12 && (await page.$(".lu-weiter")); i++) { await page.click(".lu-weiter", { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); await waehleAffen(page, { touch: false }); }
       check(!(await page.$(".lu-buehne")), "Bühne lässt sich mit „Weiter“ schließen");
     }
     await page.click(".es-stat");
@@ -415,7 +412,7 @@ async function desktop(browser, base) {
     await shot(page, "desktop-19-sieg", "Sieg-Bildschirm, Teil 1: Statistikkarte");
     await page.click(".es-weiter"); await page.waitForSelector(".es-fenster", { timeout: 4000 }); await page.waitForTimeout(400);
     await page.locator(".rs-skip").click({ timeout: 1500 }).catch(() => {});
-    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(150); }
+    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(150); await waehleAffen(page, { touch: false }); }
     check((await page.textContent(".rs-title")).includes("Glückwunsch") && (await page.locator('.rs-actions button:has-text("Freies Spiel")').count()) === 1, "Sieg, Teil 2: Glückwunsch, Belohnungen und „Freies Spiel“");
     await page.waitForTimeout(900); await shot(page, "desktop-19b-sieg", "Sieg-Bildschirm, Teil 2: Belohnungen");
   });
@@ -551,7 +548,7 @@ async function koop(browser, base) {
   await startKoop();
   const A = await newPage(browser, "Host", { viewport: { width: 1280, height: 720 } });
   // Der Gast bringt Kräfte und Wissen mit, der Host hat beides nicht: Im Koop gilt für jeden das eigene.
-  const gast = JSON.stringify({ ...testprofil({ name: "Gast" }), level: 40, kraefte: { geld: 2, naegel: 1 }, wissen: { an: true, aus: [], bezahlt: [], frei: ["P01"] } });
+  const gast = JSON.stringify({ ...testprofil({ name: "Gast", level: 40 }), kraefte: { geld: 2, naegel: 1 }, wissen: { an: true, aus: [], bezahlt: [], frei: ["P01"] } });
   const B = await newPage(browser, "Gast", { ...devices["Pixel 7 landscape"] }, `if (!sessionStorage.gast) { sessionStorage.gast = "1"; localStorage.setItem("lianenwerk.profil", ${JSON.stringify(gast)}); }`);
   await step("Koop: Raum, Beitreten-Dialog, Lobby, Start", async () => {
     await A.goto(base);

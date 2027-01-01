@@ -127,7 +127,7 @@
 .lu-kacheln { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 14px; max-width: 46rem; }
 .lu-kachel { position: relative; width: 11rem; display: grid; justify-items: center; gap: 2px; padding: 14px 10px 12px; border-radius: 22px; background: var(--c-panel); border: var(--linie); box-shadow: 0 6px 0 var(--c-outline); text-align: center; animation: lu-kachel .4s var(--kurve-pop) var(--d) both; }
 @keyframes lu-kachel { from { transform: translateY(24px) scale(.5); opacity: 0; } }
-.lu-kachel img, .lu-kachel .frei-glyph { width: 96px; height: 96px; object-fit: contain; }
+.lu-kachel img { width: 96px; height: 96px; object-fit: contain; }
 .lu-kachel small { font-size: var(--t-s); font-weight: 600; color: var(--c-text-leise); }
 .lu-kachel b { font-size: var(--t-l); line-height: 1.12; overflow-wrap: anywhere; hyphens: auto; }
 .lu-ranka { position: absolute; z-index: 3; left: calc(var(--sal) + 18px); bottom: calc(var(--sab) + 8px); display: flex; align-items: center; gap: 12px; max-width: min(30rem, 60%); }
@@ -136,9 +136,7 @@
 .lu-weiter { position: absolute; z-index: 4; right: calc(var(--sar) + 16px); bottom: calc(var(--sab) + 16px); min-height: 52px; padding: 2px 18px; font-size: var(--t-m); font-weight: 700; gap: 6px; } .lu-weiter .ic { width: 24px; height: 24px; }
 @media (max-height: 520px) {
   .lu-bluete { width: 128px; height: 128px; } .lu-bluete b { font-size: 46px; } .lu-mitte { gap: 8px; margin-top: -24px; }
-  .lu-kachel { width: 9.4rem; padding: 10px 8px 8px; } .lu-kachel img, .lu-kachel .frei-glyph { width: 66px; height: 66px; } .lu-kachel b { font-size: var(--t-m); }
-  .viele .lu-ranka { display: none; } .viele .lu-mitte.frei { margin-top: -8px; } .viele .lu-mitte .blattband { --t-titel: 24px; } .viele .lu-kacheln { gap: 13px 10px; max-width: 39rem; }
-  .viele .lu-kachel { width: 9rem; padding: 7px 6px 6px; border-radius: 16px; } .viele .lu-kachel img, .viele .lu-kachel .frei-glyph { width: 50px; height: 50px; } .viele .lu-kachel b { font-size: var(--t-s); }
+  .lu-kachel { width: 9.4rem; padding: 10px 8px 8px; } .lu-kachel img { width: 66px; height: 66px; } .lu-kachel b { font-size: var(--t-m); }
   .lu-ranka-bild { width: 5.6rem; margin-bottom: 0; } .lu-ranka .rs-bubble { font-size: var(--t-s); padding: 5px 12px 6px; } .lu-ranka { max-width: min(26rem, 62%); }
 }
 @media (max-width: 599px) {

@@ -6,7 +6,7 @@
 //   messung   1 Überlauf · 2 Tippflächen · 3 Schrift · 4 Kontrast · 5 Konsole und Bilder (alle Bildschirme, 8 Größen, Pixelverhältnis 2)
 //   farben    6 Pfadfarben: überall aus den Tokens
 //   git       7 Musik unverändert seit Beginn von Teil 4; Ballons, Runden, Türme, Karten, Modi, Spielarten und Wirtschaft seit den neuen Ballons
-//   neues     Laden, Startbild, Affenmenü, Affenwissen, Kräfte, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
+//   neues     Laden, Startbild, Affenwahl, Geschenkbox, Affenmenü, Affenwissen, Kräfte, Tagesgeschenk, Helden, Turm-XP, Leistungsanzeige und Spielarten auf drei Größen
 //   freunde   Freunde, Koop-Seite, Schnelles Spiel und Koop-Tagesaufgabe mit echtem Server und drei Browsern auf vier Größen
 //   tests     8 vorhandene Tests unverändert und grün, dazu der Vergleich der Simulation mit dem festgelegten Stand
 //   ablauf    Funktionsdurchlauf (Anhang A) auf vier Größen
@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { args, launch, ROOT, startGame, startKoop, stopAll } from "../../tools/ui/lib.mjs";
 import { ablauf } from "./ablauf.mjs";
 import { neueSeite, partie, setze, testprofil, waehle } from "./gemeinsam.mjs";
+import { freischaltung } from "./freischaltung.mjs";
 import { freunde } from "./freunde.mjs";
 import { leistung } from "./leistung.mjs";
 import { affen, anzeige, heim, namen, neues } from "./neues.mjs";
@@ -122,7 +123,7 @@ try {
       if (want("farben")) await sicher("farben", "Farben", (p) => farben(browser, base, p));
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
-        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, anzeige, namen, affen, heim, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
+        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, freischaltung, anzeige, namen, affen, heim, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
         ...(want("freunde") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844", "handy-hoch"].map((vp) => () => sicher("freunde", vp, (p) => freunde(browser, base, vp, log, p))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),

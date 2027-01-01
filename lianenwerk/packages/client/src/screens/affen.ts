@@ -1,16 +1,19 @@
 // Affenmenü: die 27 Türme in vier Gruppen, bis zu sieben Karten in zwei Reihen. Unten wechseln runde Knöpfe die Gruppe, seitlich
-// Pfeile (oder Wischen). Eine freie Karte öffnet den Upgrade-Baum, eine gesperrte sagt, ab welchem Level sie frei wird.
+// Pfeile (oder Wischen). Eine freie Karte öffnet den Upgrade-Baum, eine gesperrte sagt, wann man sie
+// wählen darf oder dass sie in der Geschenkbox steckt.
 import type { Content } from "@sim/content";
 import { PATHS, type TowerDef } from "@sim/types";
 import { TEXTS, fill } from "@sim/texts";
 import { audio } from "../audio";
+import { geschenkbild } from "../kunst/heim/knoepfe";
 import { Heim } from "../kunst/heim/szene";
+import { bildAdresse } from "../kunst/stil";
 import { profile } from "../store/app";
 import { button, fmtInt, h, neuStarten } from "../ui/dom";
-import { GRUPPEN, gruppenBild, gruppenKlasse, gruppenKlasseVon, nachGruppen, type Gruppe } from "../ui/gruppen";
+import { affenKarte } from "../ui/affenkarte";
+import { GRUPPEN, gruppenBild, gruppenKlasseVon, nachGruppen, type Gruppe } from "../ui/gruppen";
 import { icon } from "../ui/icons";
 import { Blase, badge, wischen } from "../ui/komponenten";
-import { turmFigur } from "../ui/sprites";
 
 const T = TEXTS.ui.affen;
 /** Zuletzt gezeigte Gruppe: bleibt beim Hin und Her zwischen Hauptmenü und Affen stehen. */
@@ -49,7 +52,7 @@ export class AffenScreen {
     this.zeige(this.gruppe, 0);
   }
 
-  private von(g: Gruppe): TowerDef[] { return nachGruppen(this.c.towers, (id) => profile.unlockLevel(id)).filter((t) => t.kategorie === g); }
+  private von(g: Gruppe): TowerDef[] { return nachGruppen(this.c.towers, (id) => profile.rang(id)).filter((t) => t.kategorie === g); }
   private reif(t: TowerDef): boolean { return profile.isUnlocked(t.id) && profile.kannAufwerten(t); }
   private weiter(d: number): void { this.zeige(GRUPPEN[(GRUPPEN.indexOf(this.gruppe) + d + GRUPPEN.length) % GRUPPEN.length], d); }
 
@@ -73,21 +76,21 @@ export class AffenScreen {
   }
 
   private karte(def: TowerDef, i: number): HTMLElement {
-    const frei = profile.isUnlocked(def.id), lv = profile.unlockLevel(def.id), stufen = profile.stufen(def.id), fertig = PATHS.every((p) => stufen[p] >= 5), reif = this.reif(def);
-    const fuss = !frei ? h("span", { class: "af-fuss", html: icon("schloss") + `<b>${fill(T.level, { n: lv })}</b>` })
-      : h("span", { class: "af-fuss", html: `<b>${fertig ? T.fertig : fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) })}</b>` });
-    const b = button("af-karte " + gruppenKlasse(def) + (frei ? "" : " zu"), "", () => (frei ? this.oeffne(def) : this.gesperrt(b, def, lv)), frei ? def.name + (reif ? `, ${T.bereit}` : "") : fill(T.zuAria, { name: def.name, n: lv }));
-    b.style.setProperty("--i", String(i));
-    b.dataset.turm = def.id;
-    b.append(h("span", { class: "af-bild" }, turmFigur(def), fuss), h("b", { class: "af-name", text: def.name }));
+    const frei = profile.isUnlocked(def.id), { art, level } = profile.woher(def.id), box = art === "box", stufen = profile.stufen(def.id), fertig = PATHS.every((p) => stufen[p] >= 5), reif = this.reif(def);
+    const b = affenKarte(def, {
+      i, zu: !frei,
+      fuss: frei ? `<b>${fertig ? T.fertig : fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) })}</b>` : box ? `<img class="af-box" src="${bildAdresse("geschenkbox", geschenkbild)}" alt="" draggable="false"><b>${T.box}</b>` : icon("schloss") + `<b>${fill(T.level, { n: level })}</b>`,
+      label: frei ? def.name + (reif ? `, ${T.bereit}` : "") : fill(box ? T.boxAria : T.zuAria, { name: def.name, n: level }),
+      tun: (k) => (frei ? this.oeffne(def) : this.gesperrt(k, def, fill(box ? (profile.boxOffen ? T.boxOffen : T.zuBox) : T.zu, { n: level }))),
+    });
     if (reif) b.append(badge()); else if (frei && profile.isNew(def.id)) b.append(h("span", { class: "new-badge", text: T.neu }));
     return b;
   }
 
-  private gesperrt(b: HTMLElement, def: TowerDef, lv: number): void {
+  private gesperrt(b: HTMLElement, def: TowerDef, wann: string): void {
     audio.play("ui_gesperrt");
     neuStarten(b, "schuettel");
-    this.blase.zeige(b.getBoundingClientRect(), "oben", [h("div", { class: "bs-name" }, h("b", { text: def.name })), h("p", { class: "bs-text", text: def.rolle }), h("p", { class: "bs-text", text: fill(T.zu, { n: lv }) })], 3800);
+    this.blase.zeige(b.getBoundingClientRect(), "oben", [h("div", { class: "bs-name" }, h("b", { text: def.name })), h("p", { class: "bs-text", text: def.rolle }), h("p", { class: "bs-text", text: wann })], 3800);
   }
 
   dispose(): void { window.removeEventListener("keydown", this.onKey); this.ro.disconnect(); this.blase.dispose(); this.hinten.dispose(); this.el.remove(); }

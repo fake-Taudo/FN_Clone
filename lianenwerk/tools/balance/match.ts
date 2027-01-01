@@ -16,6 +16,8 @@ export interface MatchSpec {
   seed: number;
   /** Werkbank-Level des Bots (bestimmt die verfügbaren Türme). */
   level: number;
+  /** Genau diese Türme statt der üblichen für das Level (um einzelne Wahlen zu prüfen). */
+  tuerme?: string[];
   /** Teil 3: true = Bot darf Bananenplantagen (T28) bauen. Fehlt sie, spielt er wie vor Teil 3 (Regressionstest). */
   plantage?: boolean;
   /** Held, den der Bot als zweiten Kauf setzt (fehlt = ohne Held, wie in den alten Vergleichen). */
@@ -50,9 +52,18 @@ export interface MatchResult extends MatchSpec {
   msBot: number;
 }
 
-/** Türme, die ein Spieler mit diesem Werkbank-Level hat (11.3). */
+/** So wählt ein gewöhnlicher Spieler: erst Affen, die gegen viele oder zähe Ballons helfen. */
+const LIEBER = ["T02", "T21", "T15", "T03", "T18", "T19", "T26", "T10", "T27", "T08", "T13", "T14", "T16", "T17", "T06", "T22", "T28", "T25", "T05", "T12"];
+/** Alle so viele Level ist ab der Geschenkbox ein weiterer Affe daraus fertig. */
+const BOX_ALLE = 3;
+/** Türme, die ein Spieler mit diesem Werkbank-Level hat: Startaffen, seine Wahlen und mit der Zeit die der Geschenkbox. */
 export function towersForLevel(level: number): string[] {
-  return Object.entries(PROGRESSION.turmLevel).filter(([, l]) => l <= level).map(([id]) => id).sort();
+  const { start, wahlen, box } = PROGRESSION.tuerme;
+  return [
+    ...start,
+    ...wahlen.flatMap((w) => [...w.tuerme].sort((a, b) => LIEBER.indexOf(a) - LIEBER.indexOf(b)).slice(0, w.level.filter((l) => l <= level).length)),
+    ...Object.keys(box.ballons).slice(0, Math.max(0, Math.floor((level - box.abLevel) / BOX_ALLE))),
+  ].sort();
 }
 
 /** Angenommenes Spielerlevel für eine Karte: Richtwert der Karte (Schwer: mindestens 5) plus ein paar Partien Vorsprung. */
@@ -74,7 +85,7 @@ export function runMatch(c: Content, spec: MatchSpec): MatchResult {
   // Die Regeln einer Spielart merkt sich das Spiel je Inhalt: für eine Variante braucht es deshalb einen eigenen
   const g = new Game(art ? { ...c } : c, { mapId: spec.mapId, modeId: spec.modeId, artId: spec.artId, runSeed: spec.seed, players: [{ id: "bot", name: "Bot " + spec.bot, farbe: "#2FBF71" }] });
   if (art) art.regeln = vorher;
-  const allowed = towersForLevel(spec.level).filter((id) => (spec.plantage === true || id !== "T28") && turmErlaubt(g.mode, c.tower.get(id)!));
+  const allowed = (spec.tuerme ?? towersForLevel(spec.level)).filter((id) => (spec.plantage === true || id !== "T28") && turmErlaubt(g.mode, c.tower.get(id)!));
   const bot = makeBot(spec.bot, g, "bot", allowed, spec.seed ^ 0x5bd1e995);
   bot.vorausschauend = !!spec.held;
   const lives: number[] = [], kerne: number[] = [], earned: number[] = [], sek: number[] = [];

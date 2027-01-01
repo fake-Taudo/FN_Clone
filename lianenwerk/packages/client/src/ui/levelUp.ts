@@ -1,11 +1,11 @@
 // Level-Up-Bühne (Teil 4, 7.9): dimmt den Bildschirm, zeigt die große Level-Blüte mit Blattband und jubelnder Ranka,
 // danach die Freischaltungen dieses Levels als Kacheln. Mehrere Aufstiege laufen nacheinander, Tippen schließt früher.
 // Mitten in der Partie (Tutorial) erscheint die kleine Fassung `levelUpKlein`.
-import type { Content } from "@sim/content";
 import type { Unlock } from "@sim/progression";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
 import { punkteAusLevel } from "@sim/wissen";
 import { audio } from "../audio";
+import { geschenkbild } from "../kunst/heim/knoepfe";
 import { bildAdresse } from "../kunst/stil";
 import { pokalbild } from "../kunst/belohnungsbilder";
 import { buchbild } from "../kunst/wissensbild";
@@ -14,7 +14,7 @@ import { haptik } from "./haptik";
 import { icon } from "./icons";
 import { blattband, levelBluete } from "./komponenten";
 import { rankaSvg } from "./ranka";
-import { towerIconUrl } from "./sprites";
+import { gruppenBild, type Gruppe } from "./gruppen";
 
 const T = TEXTS.ui.ergebnis;
 /** Dauer der Blüten-Bühne und der Kacheln (ms). */
@@ -41,20 +41,16 @@ export function spruch(group: SpruchKey): string {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function unlockName(c: Content, u: Unlock): string {
-  return c.tower.get(u.id)?.name || u.id;
-}
-
-/** Bild einer Freischaltung. */
-export function unlockBild(c: Content, u: Unlock): HTMLElement {
-  return h("img", { attrs: { src: towerIconUrl(c.tower.get(u.id)!), alt: "", draggable: "false" } });
+/** Bild einer Freischaltung: Abzeichen der Gruppe, aus der man wählen darf, oder die Geschenkbox. */
+export function unlockBild(u: Unlock): HTMLElement {
+  return h("img", { attrs: { src: u.kind === "wahl" ? gruppenBild(u.id as Gruppe) : bildAdresse("geschenkbox", geschenkbild), alt: "", draggable: "false" } });
 }
 
 /** Rankas Satz zum Aufstieg. */
-function rankaSatz(c: Content, a: Aufstieg): string {
+function rankaSatz(a: Aufstieg): string {
   const A = TEXTS.ranka.aufstieg;
   if (a.meister > 0) return fill(A.meister, { n: a.meister });
-  return a.unlocks.length ? fill(A.turm, { name: unlockName(c, a.unlocks[0]) }) : spruch("levelUp");
+  return a.unlocks.length ? A[a.unlocks[0].kind] : spruch("levelUp");
 }
 
 export class LevelUpBuehne {
@@ -67,7 +63,7 @@ export class LevelUpBuehne {
     this.weiter();
   };
 
-  constructor(private c: Content, private parent: HTMLElement, private ruhig: () => boolean) {}
+  constructor(private parent: HTMLElement, private ruhig: () => boolean) {}
 
   get offen(): boolean { return !!this.el; }
 
@@ -80,7 +76,7 @@ export class LevelUpBuehne {
       a.punkte ? h("p", { class: "lu-punkt", html: `<img src="${punktBild()}" alt="" draggable="false"><span>${punktText(a.punkte)}</span>` }) : null);
     const el = this.el = h("div", { class: "lu-buehne" + (this.ruhig() ? " still" : ""), attrs: { role: "dialog", "aria-modal": "true", "aria-label": a.titel, tabindex: "-1" } },
       cv, mitte,
-      h("div", { class: "lu-ranka" }, h("div", { class: "lu-ranka-bild", html: rankaSvg("jubel") }), h("p", { class: "rs-bubble", text: rankaSatz(this.c, a) })),
+      h("div", { class: "lu-ranka" }, h("div", { class: "lu-ranka-bild", html: rankaSvg("jubel") }), h("p", { class: "rs-bubble", text: rankaSatz(a) })),
       button("lu-weiter", `<span>${T.weiter}</span>` + icon("weiter"), () => this.weiter?.()));
     el.addEventListener("pointerdown", (e) => e.stopPropagation());
     el.addEventListener("click", () => this.weiter?.());
@@ -90,15 +86,15 @@ export class LevelUpBuehne {
     audio.play("ui_levelup");
     haptik("level");
     await this.warte(BUEHNE_MS);
-    if (a.unlocks.length && this.el) {
-      const titel = a.unlocks.length === 1 ? T.neuTitel[a.unlocks[0].kind] : T.neuTitel.mehrere;
+    // Neue Affen sucht man sich gleich danach selbst aus (affenwahl.ts); nur die Geschenkbox stellt sich hier vor
+    const box = a.unlocks.filter((u) => u.kind === "box");
+    if (box.length && this.el) {
       mitte.classList.add("frei");
-      el.classList.toggle("viele", a.unlocks.length > 4);
-      mitte.replaceChildren(blattband(titel, "band"), h("div", { class: "lu-kacheln" }, ...a.unlocks.map((u, i) =>
-        h("div", { class: "lu-kachel", style: { "--d": `${i * 0.12}s` } as Record<string, string> },
-          h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("small", { text: T.neuArt[u.kind] }), h("b", { text: unlockName(this.c, u) })))));
-      a.unlocks.forEach((_, i) => { if (i < 4) window.setTimeout(() => { if (this.el === el) audio.play("ui_freischaltung"); }, 120 * i + 80); });
-      await this.warte(KACHEL_MS + 350 * (a.unlocks.length - 1));
+      mitte.replaceChildren(blattband(T.neuTitel.box, "band"), h("div", { class: "lu-kacheln" }, ...box.map((u) =>
+        h("div", { class: "lu-kachel" },
+          h("span", { class: "neu-schild", text: T.neu }), unlockBild(u), h("small", { text: T.neuArt.box }), h("b", { text: T.boxName })))));
+      audio.play("ui_freischaltung");
+      await this.warte(KACHEL_MS);
     }
     this.schliessen();
     if (vorher?.isConnected) vorher.focus({ preventScroll: true });
@@ -122,14 +118,13 @@ export class LevelUpBuehne {
 }
 
 /** Kleine Fassung für die laufende Partie: kein Dimmen, tippdurchlässig, verschwindet von selbst. */
-export function levelUpKlein(c: Content, parent: HTMLElement, a: Aufstieg): HTMLElement {
-  const namen = a.unlocks.map((u) => unlockName(c, u));
+export function levelUpKlein(parent: HTMLElement, a: Aufstieg): HTMLElement {
   const el = h("div", { class: "lu-klein", attrs: { role: "status" } }, levelBluete(a.level, "auf"),
-    h("div", {}, h("b", { text: a.titel }), h("span", { text: namen.length ? `${a.unlocks.length === 1 ? T.neuArt[a.unlocks[0].kind] : T.neu}: ${namen.join(", ")}` : spruch("levelUp") })));
+    h("div", {}, h("b", { text: a.titel }), h("span", { text: rankaSatz(a) })));
   parent.append(el);
   audio.play("ui_levelup");
   haptik("level");
-  window.setTimeout(() => { el.classList.add("weg"); window.setTimeout(() => el.remove(), 350); }, namen.length ? BUEHNE_MS + 1500 : BUEHNE_MS);
+  window.setTimeout(() => { el.classList.add("weg"); window.setTimeout(() => el.remove(), 350); }, BUEHNE_MS + 700);
   return el;
 }
 

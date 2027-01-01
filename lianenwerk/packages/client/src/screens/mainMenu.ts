@@ -3,8 +3,8 @@
 import type { Content } from "@sim/content";
 import { fmtInt, button, h, neuStarten } from "../ui/dom";
 import { zeigeBelohnung } from "../ui/belohnung";
-import { badge, fenster, levelLeiste } from "../ui/komponenten";
-import { geldTafel } from "../ui/kartenteile";
+import { badge, balken, fenster, levelLeiste } from "../ui/komponenten";
+import { geldTafel, kopfBild } from "../ui/kartenteile";
 import { erfolgFenster } from "../ui/erfolge";
 import { icon } from "../ui/icons";
 import { Heim } from "../kunst/heim/szene";
@@ -34,6 +34,8 @@ export interface MainMenuActions {
   post: () => void;
   /** Affenwissen. */
   wissen: () => void;
+  /** Geschenkbox mit den sechs besonderen Affen. */
+  geschenk: () => void;
   /** Kräfte-Laden. */
   kraefte: () => void;
   profile: () => void;
@@ -160,7 +162,7 @@ export class MainMenu {
         klein("mm-hilfe", "steuer", T.hilfe, () => this.hilfe()),
         klein("mm-pokal", "pokal", T.erfolge, () => { this.el.append(erfolgFenster(() => this.fokus(".mm-pokal"))); })),
       h("div", { class: "mm-seite hm-rechts" },
-        klein("mm-freunde", "freunde", T.freunde, () => this.act.freunde(), freunde.wartet ? T.freundeWarten : "")),
+        klein("mm-freunde", "freunde", T.freunde, () => this.act.freunde(), freunde.wartet ? T.freundeWarten : ""), this.box()),
       nav);
     this.zeichen();
     parent.append(this.el);
@@ -206,6 +208,19 @@ export class MainMenu {
     setTimeout(() => play.focus({ preventScroll: true }), 0);
   }
 
+  /** Geschenkbox: bis Level 30 mit Schloss, danach mit dem Balken des ausgewählten Affen. Sind alle sechs da, verschwindet sie. */
+  private box(): HTMLElement | null {
+    if (profile.boxAffen.every((id) => profile.isUnlocked(id)) && !profile.boxWartet) return null;
+    const B = TEXTS.ui.box, ab = profile.pr.tuerme.box.abLevel, auf = profile.boxOffen, id = profile.value.box.wahl, st = id ? profile.boxStand(id) : null, def = id ? this.c.tower.get(id) : null;
+    const wort = !auf ? fill(B.knopfZu, { n: ab }) : def && st ? fill(B.knopf, { name: def.name, n: fmtInt(st.n), ziel: fmtInt(st.ziel) }) : B.knopfWahl;
+    const b = button("mm-klein mm-box" + (auf ? "" : " zu"), `<span class="mm-frucht">${img(bildAdresse("heimknopf:geschenk", HEIMKNOPF.geschenk))}</span>`, () => this.act.geschenk(), wort);
+    if (!auf) b.append(h("span", { class: "mm-box-zu", html: icon("schloss") + `<b class="mm-wort">${fill(B.levelWort, { n: ab })}</b>` }));
+    else if (def && st) b.append(h("span", { class: "mm-box-stand" }, h("img", { attrs: { src: kopfBild(id), alt: "", draggable: "false" } }), balken(st.k, "", "schmal")));
+    else b.append(h("b", { class: "mm-wort mm-box-wort", text: B.waehlWort }));
+    if (profile.boxWartet) b.append(badge());
+    return b;
+  }
+
   // ---------- Dorf ----------
 
   private haengeAn(): void { for (const [o, el] of this.orte) this.heim.taste(o, el); }
@@ -230,6 +245,8 @@ export class MainMenu {
       this.zeichen();
       this.el.querySelector(".mm-profile")?.replaceWith(this.levelGruppe());
       this.el.querySelector(".mm-geld")?.replaceWith(this.geld());
+      const box = this.box();
+      if (box) this.el.querySelector(".mm-box")?.replaceWith(box);
     }, () => { this.el.classList.remove("belohnt"); this.truheEl.focus({ preventScroll: true }); });
   }
 

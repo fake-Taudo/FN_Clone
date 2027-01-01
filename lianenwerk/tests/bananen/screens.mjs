@@ -7,6 +7,7 @@
 //
 // Blöcke: hud, bauleiste, panel, modus, sieg, koop und plantage (die letzten beiden nur, wenn es T28 gibt).
 // Szenen über das Entwicklermenü (?debug=1). Bricht bei Konsolenfehlern ab.
+import { affenBis } from "../ui/gemeinsam.mjs";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GESEHEN, args, cellToClient, kerne, launch, ROOT, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
@@ -48,7 +49,7 @@ async function dismiss(page) {
 
 function profileFor() {
   return {
-    schemaVersion: 1, name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
+    schemaVersion: 1, tuerme: affenBis(50), name: "Screens", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN,
     hinweise: Object.keys(JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8")).hinweise), neu: [], siegel: {}, stats: {},
     werkbuch: { ballons: ["rot", "blau", "gruen", "gelb", "pink", "schwarz", "weiss", "blei"], luftschiffe: ["moab"], bosse: ["bloonarius"] },
   };

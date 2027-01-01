@@ -543,3 +543,14 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Weniger Bewegung: Die Affen atmen nur noch leicht, Ballons schweben langsam. Antippen lässt Ballons weiter platzen und Affen hüpfen.
 - Fehler behoben: Der Propeller aus dem Vorspann drehte sich unsichtbar weiter und weckte den Prozessor während des ganzen Spiels.
 - Gemessen ohne Grafikkarte, vorher → nachher: iPad quer in Chromium mit vierfach gebremstem Prozessor 2,7 → 19,7 Bilder je Sekunde, Handy quer 7,3 → 31, Safari-Technik 10,8 → 47,3. In Chromium hielt dabei die Sparstufe auf dem iPad die Bewegung an, auf dem Handy bewegte sich nur die Kamera. Auf echten Geräten nicht gemessen.
+
+## Affen selbst aussuchen und Geschenkbox (noch nicht veröffentlicht)
+
+- 2027-01-01: Man startet nur mit dem Wurfpfeilaffen. Bei 20 Aufstiegen zwischen Level 2 und 26 erscheint sofort eine Auswahl mit Karten wie im Affenmenü: erst fünf Primär-Affen, dann sechs Militär, fünf Zauberer und vier Unterstützung. Antippen zeigt die Infos, „Freischalten“ bestätigt, danach kommt eine kurze Enthüllung mit Konfetti.
+- Ab Level 30 steht auf dem Homescreen die Geschenkbox: sechs besondere Affen für 300.000 oder 350.000 geplatzte Ballons oder 2.000 Affengeld. Gezählt wird nur für den gewählten Affen, Wechseln ist jederzeit frei.
+- Alte Spielstände behalten Level, XP, Affengeld und Upgrades und wählen ihre Affen einmal neu. Ein Fenster und eine Nachricht im Posteingang erklären es.
+- Bauleiste, Affenmenü, Upgrade-Seite, Endbild, Einführung, Koop und Spielarten kennen die neue Freischaltung. „Nur Militär“ und „Nur Magie“ bleiben zu, bis man einen passenden Affen hat.
+- Ambras Feuerbälle schmelzen ab ihrer Stufe 5 auch Blei, sonst wäre Leicht mit nur einem Affen nicht zu schaffen gewesen. Gemessen: 18 von 18 Partien auf Leicht gewonnen, schon auf Level 1. Auf Mittel gewinnen die drei Bots auf Level 2 bis 5 in 46 von 54 Partien.
+- Geprüft: 872 Regeltests, 732 Bildschirme auf sieben Geräten ohne Befund, Bedienung mit Maus, Touch, Tastatur und im Koop, Leistung mit über 500 Ballons auf dem Feld.
+- Nebenbei behoben: Pfeiltasten erreichen in langen Listen wieder jede Zeile, das Schild „0/3“ an der Bananenplantage ist auf dem iPhone wieder klein.
+

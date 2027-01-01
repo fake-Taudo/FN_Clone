@@ -31,7 +31,7 @@ describe("Koop-Tagesaufgabe", () => {
     // Ein zurückgestelltes Datum bringt nichts
     expect(p.tagOffen("2026-12-24")).toBe(false);
     expect([p.value.affengeld, p.value.tagesaufgabe]).toEqual([2 * voll + w.affengeld, { letzte: "2026-12-26", tage: 2 }]);
-    expect(migrateProfile({ ...p.value, tagesaufgabe: { letzte: "bald", tage: "x" } }, basis(), PROGRESSION.maxLevel, loadUnlocks()).profile.tagesaufgabe).toEqual({ letzte: "", tage: 0 });
+    expect(migrateProfile({ ...p.value, tagesaufgabe: { letzte: "bald", tage: "x" } }, basis(), PROGRESSION.maxLevel).profile.tagesaufgabe).toEqual({ letzte: "", tage: 0 });
   });
   it("gibt keine Medaille", () => {
     const p = neu();
@@ -141,13 +141,13 @@ describe("Medaillen und Affengeld", () => {
 
 describe("Profil aus Version 2", () => {
   it("behält Helden und gespielte Karten und zahlt das Affengeld alter Siege nach", () => {
-    const m = migrateProfile({ schemaVersion: 2, name: "Alt", level: 18, xp: 5, siegel: { M01: ["leicht", "mittel"], M08: ["leicht"] }, stats: { kartenNutzung: { M12: 2 } }, neu: ["turm:T05", "karte:M04", "held:H02"], held: "H03" }, basis(), PROGRESSION.maxLevel, loadUnlocks()).profile;
+    const m = migrateProfile({ schemaVersion: 2, name: "Alt", level: 18, xp: 5, siegel: { M01: ["leicht", "mittel"], M08: ["leicht"] }, stats: { kartenNutzung: { M12: 2 } }, neu: ["turm:T05", "karte:M04", "held:H02"], held: "H03" }, basis(), PROGRESSION.maxLevel).profile;
     expect(m.helden).toEqual(["H02", "H03"]);
     expect(m.affengeld).toBe(75 + 125 + 225);
     expect(m.kartenFrei).toEqual(expect.arrayContaining(["M01", "M08", "M12"]));
-    expect(m.neu).toEqual(["turm:T05"]);
+    expect(m.neu).toEqual([]); // Affen werden neu gewählt (Version 6)
     expect(m.held).toBe("H03");
-    expect(migrateProfile({ schemaVersion: 2, name: "Neu", level: 3 }, basis(), PROGRESSION.maxLevel, loadUnlocks()).profile.helden).toEqual([]);
+    expect(migrateProfile({ schemaVersion: 2, name: "Neu", level: 3 }, basis(), PROGRESSION.maxLevel).profile.helden).toEqual([]);
   });
   it("übersteht Speichern und Laden, kaputte Werte fallen weg", () => {
     const store = new Store(new MemoryKV()), p = neu(store);

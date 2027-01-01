@@ -61,10 +61,12 @@ import type { Settings } from "../store/settings";
 import { pausenfenster, type PauseOpts } from "../screens/pause";
 import { settingsView, toggleFullscreen } from "../screens/settingsView";
 import { ResultsView } from "../screens/results";
+import { calm } from "../screens/statistik";
 import { GameAudio } from "../audio/gameAudio";
 import { RankaCoach } from "./rankaCoach";
 import { rundenTurmXp } from "@sim/progression";
-import { unlockName, levelUpKlein } from "../ui/levelUp";
+import { waehleAffen } from "../ui/affenwahl";
+import { levelUpKlein } from "../ui/levelUp";
 import { TutorialView, type TutTarget } from "./tutorial";
 import { HintCard, RankaBubble } from "../ui/rankaBubble";
 import { DMG_NAME, MOD_NAME } from "../ui/names";
@@ -278,14 +280,15 @@ export class GameSession implements SceneState {
         if (da) { this.select(da.id); return; }
         this.bar.schuetteln(def.id); this.towerLimit();
       },
-      locked: (def, level) => { this.ov.toast(`${def.name}: ${fill(TP.abLevelText, { n: level })}`, 2500, { icon: "schloss" }); audio.play("ui_gesperrt"); },
+      gesperrt: (text) => { this.ov.toast(text, 3000, { icon: "schloss" }); audio.play("ui_gesperrt"); },
       mehr: () => this.openUpgrades(),
       upgrades: () => this.openUpgrades(),
       gesehen: (id) => { profile.markUsed(id); this.bar.refreshBadges(); },
     }, (def) => (hasWater || def.platzierung !== "wasser") && turmErlaubt(this.mode, def), {
       unlocked: (id) => profile.isUnlocked(id),
       isNew: (id) => profile.isNew(id),
-      level: (id) => profile.unlockLevel(id),
+      rang: (id) => profile.rang(id),
+      naechste: (gruppen) => profile.naechsteWahl(gruppen),
     }, this.meinHeld(), (def) => this.preisOhneOrt(def));
     this.kraefte = !hilfen ? null : new KraftLeiste(this.mode, {
       sofort: (k) => this.setzeKraft(k),
@@ -2350,16 +2353,19 @@ export class GameSession implements SceneState {
       finish: () => {
         const r = profile.finishTutorial();
         if (!r) return "";
-        const gain = r.schritte.length ? `Level ${r.nachher.level}` : "";
-        const names = r.schritte.flatMap((s) => s.unlocks).map((u) => unlockName(this.c, u));
-        this.bar.refreshBadges();
         const auf = r.schritte[r.schritte.length - 1];
-        if (auf) levelUpKlein(this.c, this.stage, { titel: fill(TEXTS.ui.ergebnis.level, { n: auf.level }), level: auf.level, meister: 0, unlocks: r.schritte.flatMap((s) => s.unlocks) });
-        return [gain, names.length ? "Neu: " + names.join(", ") : ""].filter(Boolean).join(" · ");
+        if (auf) levelUpKlein(this.stage, { titel: fill(TEXTS.ui.ergebnis.level, { n: auf.level }), level: auf.level, meister: 0, unlocks: r.schritte.flatMap((s) => s.unlocks) });
+        return auf ? `Level ${auf.level}` : "";
       },
       skip: () => profile.setTutorialDone(),
       avoid: () => el(".tpanel"),
-      closed: () => { /* Partie läuft normal weiter; Ranka meldet sich ab jetzt selbst */ },
+      // Mit Level 2 darf man sich gleich den zweiten Affen aussuchen; so lange ruht die Partie
+      closed: () => {
+        if (!profile.offeneWahlen.length || this.ended) return;
+        const lief = !this.paused;
+        this.setPaused(true);
+        void waehleAffen(this.c, this.root, calm).then(() => { if (this.disposed) return; this.bar.refreshBadges(); if (lief && !this.ended) this.setPaused(false); });
+      },
       touch: matchMedia("(pointer: coarse)").matches,
     });
   }

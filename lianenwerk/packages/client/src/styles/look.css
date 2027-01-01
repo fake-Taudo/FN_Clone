@@ -21,11 +21,11 @@
 .bb-tab { border: 3px solid var(--k-kontur); border-radius: 13px; color: #fff; background: linear-gradient(#B98448, #8E5E2C); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 rgba(44,20,7,.5); } .bb-tab.on { color: #fff; background: linear-gradient(var(--k-blau-hell), var(--k-blau) 48%, var(--k-blau-tief)); box-shadow: inset 0 0 0 3px #fff, 0 3px 0 rgba(44,20,7,.5); } .bb-tab.on span { -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; } .bb-tab span, .bb-mehr b, .auto-btn > span { font-weight: 700; color: #fff; -webkit-text-stroke: .2em var(--k-kontur); paint-order: stroke fill; }
 .bb-list { background: rgba(90,50,20,.5); box-shadow: inset 0 4px 8px rgba(50,24,6,.45), inset 0 -4px 8px rgba(50,24,6,.3); gap: 9px; }
 .bb-item, .bb-locked, .bb-mehr { min-height: 108px; padding: 3px 3px 22px; border: 4px solid var(--k-kontur); border-radius: 13px; background: linear-gradient(var(--gr-hell, var(--k-blau-hell)), var(--gr, #3FA5F0) 50%, var(--gr-licht, #A8E0FF)); box-shadow: inset 0 0 0 3px #fff, 0 3px 0 rgba(44,20,7,.5); }
-.bb-item > img.affe, .bb-locked > img.affe { width: min(100%, 92px); aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto; pointer-events: none; }
+.bb-item > img.affe { width: min(100%, 92px); aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto; pointer-events: none; }
 .bb-price { bottom: 2px; padding: 0; min-height: 24px; border: 0; background: none; } .bb-price b { font-size: 21px; } .bb-price .ic { width: 22px; height: 22px; }
 .bb-item.poor { background: linear-gradient(#A9B6C2, #7F8E9C); box-shadow: inset 0 0 0 3px #CDD6DE, 0 3px 0 rgba(44,20,7,.5); } .bb-item.poor > :is(canvas, img.affe) { opacity: .75; filter: saturate(.55); } .bb-item.poor .bb-price b { color: #FF7A5C; }
 .bb-item.active { box-shadow: inset 0 0 0 3px #fff, 0 0 0 5px var(--k-gelb), 0 0 18px 8px rgba(255,214,60,.65); }
-.bb-locked { background: linear-gradient(#8E99A3, #6B7680); box-shadow: inset 0 0 0 3px #A9B3BC; } .bb-locked > :is(canvas, img.affe) { filter: grayscale(1) brightness(.55); opacity: .8; } .bb-lock-ic { top: auto; bottom: -6px; transform: translateX(-50%); } .bb-lock-ic .ic { width: 38px; height: 38px; }
+.bb-locked { background: linear-gradient(#8E99A3, #6B7680); box-shadow: inset 0 0 0 3px #A9B3BC; }
 .lay-K :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 86px; padding-bottom: 19px; } .lay-K .bb-item > img.affe { width: 66px; } .lay-K .bb-price b { font-size: 18px; }
 .dock :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 0; } .dock .bb-item > img.affe { flex: 1; min-height: 0; width: auto; max-width: 96px; }
 
@@ -55,7 +55,7 @@
 .game:not(.dock) .buildbar { padding: calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(var(--sab) + 9px) 8px; gap: 7px; }
 .game:not(.dock) .bb-schild { min-height: 36px; padding: 2px 6px; font-size: clamp(14px, calc(var(--leiste) * .095), 19px); }
 .game:not(.dock) .bb-list { margin: 0 -8px; padding: 8px; gap: 8px 7px; --kachel: calc((var(--leiste) - var(--sar) - 27px) / 2); grid-auto-rows: calc(var(--kachel) * 1.14); }
-.game:not(.dock) :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 0; padding: 2px 2px 18px; } .game:not(.dock) :is(.bb-item, .bb-locked) > img.affe { width: 100%; max-width: 96px; }
+.game:not(.dock) :is(.bb-item, .bb-locked, .bb-mehr) { min-height: 0; padding: 2px 2px 18px; } .game:not(.dock) .bb-item > img.affe { width: 100%; max-width: 96px; }
 .game:not(.dock) .bb-price b { font-size: clamp(16px, calc(var(--leiste) * .1), 21px); } .game:not(.dock) .bb-price .ic { width: clamp(15px, calc(var(--leiste) * .1), 21px); height: clamp(15px, calc(var(--leiste) * .1), 21px); }
 .game:not(.dock) .start-gruppe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; } .game:not(.dock) .start-gruppe > .btn { min-width: 0; width: 100%; padding: 2px; min-height: clamp(56px, calc(var(--leiste) * .4), 88px); }
 .game:not(.dock) .auto-btn { order: -1; } .game:not(.dock) .go-btn { gap: 0; flex-direction: column; } .game:not(.dock) .go-btn .go-ic .ic { width: clamp(30px, calc(var(--leiste) * .22), 46px); height: clamp(30px, calc(var(--leiste) * .22), 46px); display: block; }

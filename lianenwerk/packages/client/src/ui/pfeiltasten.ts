@@ -37,6 +37,12 @@ function ebene(): HTMLElement | null {
   return null;
 }
 
+/** Nächster senkrecht rollender Behälter um ein Element, falls es einen gibt. */
+function rollraum(e: HTMLElement, raum: HTMLElement): HTMLElement | null {
+  for (let p = e.parentElement; p && p !== raum; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+  return null;
+}
+
 /** Eigene Bedeutung der Pfeile: Regler und Textfelder behalten links und rechts, Auswahllisten und rollbare Textflächen alle vier. */
 function behaelt(e: Element | null, r: Richtung): boolean {
   if (!e || e === document.body) return false;
@@ -74,7 +80,10 @@ export function installPfeiltasten(): void {
     if (!jetzt || !raum.contains(jetzt)) ziel = alle.find((x) => x.classList.contains("primary")) ?? alle[0];
     else {
       const rest = alle.filter((x) => x !== jetzt);
-      ziel = rest[naechstes(jetzt.getBoundingClientRect(), rest.map((x) => x.getBoundingClientRect()), r)];
+      const suche = (l: HTMLElement[]) => l[naechstes(jetzt.getBoundingClientRect(), l.map((x) => x.getBoundingClientRect()), r)];
+      // In einer rollbaren Liste geht es erst bis zu ihrem Ende, dann hinaus: Tasten daneben liegen sonst „näher“ als die verdeckten Zeilen
+      const liste = r === "hoch" || r === "runter" ? rollraum(jetzt, raum) : null;
+      ziel = (liste && suche(rest.filter((x) => liste.contains(x)))) || suche(rest);
     }
     if (!ziel) return;
     e.preventDefault();

@@ -256,7 +256,8 @@
   },
   "aufstieg": {
    "meister": "Meisterstufe {n}! Die ganze Werkstatt klatscht mit den Füßen.",
-   "turm": "Neues Werkzeug! {name} wartet schon in der Bauleiste."
+   "wahl": "Zeit für Verstärkung! Such dir einen neuen Affen aus.",
+   "box": "Die Geschenkbox ist offen! Darin stecken sechs besondere Affen."
   },
   "aufgegeben": "Manchmal braucht der Dschungel einen neuen Plan.",
   "bossRunde": {
@@ -329,7 +330,7 @@
   ],
   "abschluss": {
    "titel": "Du bist bereit!",
-   "text": "Das war's schon. Als Dankeschön gibt's einen Schub Erfahrung für Werkbank-Level 2. Viel Spaß!"
+   "text": "Das war's schon. Als Dankeschön gibt's einen Schub Erfahrung für Level 2. Dafür darfst du dir gleich deinen zweiten Affen aussuchen!"
   },
   "wiederholen": "Tutorial wiederholen",
   "wiederholenText": "Startet das Tutorial auf Steinweg-Wiese (Leicht) neu.",
@@ -1410,13 +1411,17 @@
    "xp": "XP: {n}",
    "fertig": "Alles gelernt",
    "level": "Level {n}",
-   "zu": "Wird auf Level {n} freigeschaltet.",
-   "zuAria": "{name}, gesperrt bis Level {n}",
+   "zu": "Auf Level {n} suchst du dir den nächsten Affen dieser Gruppe aus.",
+   "zuAria": "{name}, gesperrt. Nächste Wahl auf Level {n}",
    "bereit": "kann eine Stufe freischalten",
    "neu": "Neu",
    "vorige": "Vorige Gruppe",
    "naechste": "Nächste Gruppe",
-   "zurueck": "Zurück zum Hauptmenü"
+   "zurueck": "Zurück zum Hauptmenü",
+   "box": "Geschenkbox",
+   "zuBox": "Dieser Affe steckt in der Geschenkbox auf dem Homescreen. Sie geht auf Level {n} auf.",
+   "boxOffen": "Dieser Affe steckt in der Geschenkbox. Platze Ballons für ihn.",
+   "boxAria": "{name}, in der Geschenkbox"
   },
   "seite": {
    "beschreibung": "Lianenwerk: Affen-Techniker verteidigen den Herzbaum gegen die Ballonflotten von Grauwerk. Tower-Defense im Browser, allein oder zu viert."
@@ -1471,7 +1476,8 @@
    "bereichDein": "Dein Teil",
    "bereichFrei": "Frei für alle",
    "verbunden": "Verbunden. Einen Moment …",
-   "okay": "Okay"
+   "okay": "Okay",
+   "tagKeinAffe": "Dir fehlt noch ein passender Affe. Heute baust du nur deinen Helden."
   },
   "profil": {
    "titel": "Profil",
@@ -1652,8 +1658,7 @@
    "belohnungen": "Belohnungen",
    "xpStand": "{xp} / {ziel} XP",
    "neuTitel": {
-    "turm": "Neuer Turm!",
-    "mehrere": "Neu freigeschaltet!"
+    "box": "Geschenkbox!"
    },
    "neu": "Neu",
    "turmXp": "Turm-XP",
@@ -1718,7 +1723,7 @@
    "statistik": "Statistik",
    "weiter": "Weiter",
    "neuArt": {
-    "turm": "Neuer Affe"
+    "box": "Neu auf dem Homescreen"
    },
    "star": "Star der Partie",
    "starSchaden": "{n} Schaden",
@@ -1777,7 +1782,8 @@
     "zurueck": "Zurück zum Ergebnis"
    },
    "tagNeu": "Heute geschafft!",
-   "tagSchon": "heute schon belohnt"
+   "tagSchon": "heute schon belohnt",
+   "boxName": "Sechs besondere Affen"
   },
   "gegnerTipp": {
    "camo": "Camo: nur Türme mit Erkennung können ihn anvisieren",
@@ -1906,8 +1912,6 @@
    "upgradesAria": "Upgrades der Affen ansehen und mit XP freischalten",
    "weitere": "+{n} weitere",
    "weitereAria": "{n} weitere Affen auf der Upgrade-Seite ansehen",
-   "abLevel": "Level {n}",
-   "abLevelText": "Frei ab Level {n}.",
    "neu": "Neu",
    "abbrechen": "Abbrechen",
    "zuWenig": "Zu wenig Bananen",
@@ -1965,7 +1969,11 @@
    "bossOffen": "Doppelter Schaden!",
    "bossKlasse": "Geschützt gegen {gruppe}",
    "neuerZusatz": "Neu: {name}. {text}",
-   "mitZusatz": "{name} mit {zusatz}"
+   "mitZusatz": "{name} mit {zusatz}",
+   "wahlBald": "Level {n}",
+   "wahlBaldText": "Auf Level {n} suchst du dir einen Affen dieser Gruppe aus: {gruppe}.",
+   "boxBald": "Box",
+   "boxBaldText": "In der Geschenkbox auf dem Homescreen stecken noch Affen."
   },
   "opfer": {
    "einer": "Ein Turm im Kreis wird geopfert. Er verschwindet für immer.",
@@ -2070,7 +2078,8 @@
    "bossNormal": "Normal",
    "bossElite": "Elite",
    "bossRunde": "Runde {n}",
-   "bossText": "Wähle einen Boss. Er kommt in den Runden 40, 60, 80, 100 und 120 und wird jedes Mal stärker. Besieg ihn, bevor er zum nächsten Mal auftaucht!"
+   "bossText": "Wähle einen Boss. Er kommt in den Runden 40, 60, 80, 100 und 120 und wird jedes Mal stärker. Besieg ihn, bevor er zum nächsten Mal auftaucht!",
+   "gruppeZu": "Dafür fehlt dir noch ein Affe. Auf Level {n} suchst du dir einen der Gruppe {gruppe} aus."
   },
   "pause": {
    "titel": "Pause",
@@ -2491,6 +2500,74 @@
    "fehltText1": "{name} kostet {n} Pokale. Dir fehlt noch einer.",
    "woher": "Pokale bekommst du für Erfolge.",
    "erfolge": "Erfolge ansehen"
+  },
+  "wahl": {
+   "titel": {
+    "primaer": "Wähle einen Primär-Affen!",
+    "militaer": "Wähle einen Militär-Affen!",
+    "zauberer": "Wähle einen Zauberer-Affen!",
+    "hilfe": "Wähle einen Unterstützungs-Affen!"
+   },
+   "neu": {
+    "primaer": "neuer Primär-Affe",
+    "militaer": "neuer Militär-Affe",
+    "zauberer": "neuer Zauberer-Affe",
+    "hilfe": "neuer Unterstützungs-Affe"
+   },
+   "stand": "Level {level} · Wahl {nr} von {von}",
+   "letzte": "Level {level} · Der letzte Affe dieser Gruppe",
+   "tippen": "Tippe auf eine Karte und sieh dir an, was der Affe kann.",
+   "ansehen": "{name} ansehen. {rolle}",
+   "kosten": "Preis in der Partie",
+   "art": "Angriff",
+   "platz": "Platz",
+   "platzWort": {
+    "land": "An Land",
+    "wasser": "Nur im Wasser",
+    "beides": "Land und Wasser"
+   },
+   "pfade": "Drei Wege zum Ausbauen",
+   "upgrades": "Deine {n} freigeschalteten Upgrades sind noch da.",
+   "andere": "Andere ansehen",
+   "freischalten": "Freischalten",
+   "freischaltenAria": "{name} freischalten",
+   "alle": "Alle {n} freischalten",
+   "enthuellt": "Neuer Affe!",
+   "bereit": "Ab jetzt in deiner Bauleiste!",
+   "weiter": "Weiter",
+   "umstellungTitel": "Such dir deine Affen aus!",
+   "umstellungLos": "Los geht's",
+   "umstellungText": "Ab jetzt entscheidest du selbst, welche Affen du freischaltest. Darum wählst du deine Affen einmal neu.",
+   "umstellungBleibt": "Dein Level, deine XP und alle Upgrades bleiben. Du darfst dir gleich {n} Affen aussuchen.",
+   "enthuelltAlle": "Neue Affen!"
+  },
+  "box": {
+   "titel": "Geschenkbox",
+   "zurueck": "Zurück",
+   "levelWort": "Level {n}",
+   "knopfZu": "Geschenkbox, ab Level {n}",
+   "knopfWahl": "Geschenkbox: Such dir einen Affen aus",
+   "knopf": "Geschenkbox: {name}, {n} von {ziel} Ballons geplatzt",
+   "waehlWort": "Wählen",
+   "zu": "Auf Level {n} geht die Geschenkbox auf. Dann platzt du Ballons für einen dieser sechs Affen, bis er dir gehört.",
+   "erklaerung": "Such dir einen Affen aus. Jeder Ballon, den du platzt, zählt für ihn. Du kannst jederzeit wechseln, sein Stand bleibt.",
+   "stand": "{n} / {ziel}",
+   "waehlen": "Auswählen",
+   "gewaehlt": "Ausgewählt",
+   "da": "Gehört dir",
+   "waehlenAria": "{name} auswählen: {n} von {ziel} Ballons geplatzt",
+   "gewaehltAria": "{name} ist ausgewählt: {n} von {ziel} Ballons geplatzt",
+   "daAria": "{name} gehört dir",
+   "zuAria": "{name}, ab Level {n}",
+   "kaufen": "Sofort holen",
+   "kaufenAria": "{name} für {n} Affengeld sofort holen",
+   "fragTitel": "{name} holen?",
+   "fragText": "{name} kostet {n} Affengeld und gehört dir dann sofort. Danach hast du noch {rest}.",
+   "fragJa": "Holen",
+   "fragNein": "Zurück",
+   "fehlt": "Dir fehlen noch {n} Affengeld. Für jeden Sieg gibt es welches.",
+   "ergebnis": "Geschenkbox: {name}",
+   "fertig": "Dein Geschenk ist voll!"
   }
  }
 }

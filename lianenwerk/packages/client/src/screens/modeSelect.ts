@@ -1,9 +1,10 @@
 // Modus-Wahl: zuerst die Schwierigkeit (drei große Knöpfe), dann die Seite mit den Spielarten dieser Schwierigkeit. Pfeile zeigen
 // die Freischalt-Kette: Wer eine Spielart auf der Karte gewinnt, öffnet die nächste. Liegt ein Spielstand da, fragt das Fenster nach.
+// Braucht eine Spielart Affen, von denen man noch keinen hat, sagt ihr Schloss, auf welchem Level man sich einen aussuchen darf.
 // Der vierte Knopf führt zum Boss-Kampf: ein Boss, normal oder als Elite, fünf Stufen.
 import type { Content } from "@sim/content";
 import { matchXp } from "@sim/progression";
-import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, bossLohn, spielart, xpFaktor, type SpielartDef } from "@sim/spielarten";
+import { BOSS_RUNDEN, MAKELLOS, SPIELARTEN, affengeldFuer, artName, bossArtId, bossLohn, partieModus, spielart, xpFaktor, type SpielartDef } from "@sim/spielarten";
 import { TEXTS, fill } from "@sim/texts";
 import type { BossDef, MapDef, ModeDef } from "@sim/types";
 import { profile, store } from "../store/app";
@@ -139,9 +140,9 @@ export class ModeSelect {
   private offen(a: SpielartDef): boolean { return profile.artOffen(this.map.id, a); }
 
   private knopf(a: SpielartDef, m: ModeDef): HTMLElement {
-    const offen = this.offen(a), hat = this.gewonnen.includes(a.id), save = offen ? readSave(store, this.map.id, a.id) : null;
+    const frei = this.offen(a), save = frei ? readSave(store, this.map.id, a.id) : null, fehlt = frei && !save ? profile.fehltFuer(this.c.towers, partieModus(this.c, a.stufe, a.id)!) : null, offen = frei && !fehlt, hat = this.gewonnen.includes(a.id);
     const xp = matchXp(profile.pr, { runden: a.runden[1] - a.runden[0] + 1, sieg: true, modus: m.id, kartenSchwierigkeit: this.map.schwierigkeit, spieler: 1, artFaktor: xpFaktor(a.id) }).gesamt, lohn = affengeldFuer(a, this.map.schwierigkeit, hat);
-    const label = `${a.name}, ${offen ? (hat ? T.gewonnen : T.leer) : fill(T.artZu, { art: this.art(a.braucht!).name })}${save ? `, Spielstand in Runde ${save.runde}` : ""}`;
+    const label = `${a.name}, ${offen ? (hat ? T.gewonnen : T.leer) : fehlt ? fill(T.gruppeZu, { n: fehlt.level, gruppe: fehlt.gruppe }) : fill(T.artZu, { art: this.art(a.braucht!).name })}${save ? `, Spielstand in Runde ${save.runde}` : ""}`;
     const b = button(`mode-card mode-${a.id}${offen ? "" : " locked"}`, `<span class="md-ring">${img(modusBild(a.bild))}</span><b>${a.name}</b>`, () => (offen ? this.fragen(a, m, save, b) : this.gesperrt(b)), label);
     b.dataset.art = a.id;
     if (!offen) b.append(h("img", { class: "md-schloss", attrs: { src: schloss(), alt: "" } }));

@@ -84,7 +84,8 @@ describe("Tutorial", () => {
     expect(r.nachher.level).toBe(2);
     expect(p.value.level).toBe(2);
     expect(p.value.tutorialErledigt).toBe(true);
-    for (const u of r.schritte.flatMap((s) => s.unlocks)) expect(p.isNew(u.id)).toBe(true);
+    // Gleich danach darf man sich den zweiten Affen aussuchen
+    expect(p.offeneWahlen).toMatchObject([{ gruppe: "Primär", level: 2, nr: 1, von: 5 }]);
     expect(p.finishTutorial()).toBeNull();
     expect(p.value.level).toBe(2);
   });

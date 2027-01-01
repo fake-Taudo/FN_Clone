@@ -40,7 +40,7 @@ describe("Altstand laden", () => {
 
   it("Profil vom Ausgangsstand behält Siegel und Level; die Ballonkunde fängt mit den neuen Ballons von vorn an", () => {
     const f = fx("profil-main.json");
-    const r = migrateProfile(f.profil, defaultProfile(() => 0.5), PROGRESSION.maxLevel, loadUnlocks());
+    const r = migrateProfile(f.profil, defaultProfile(() => 0.5), PROGRESSION.maxLevel);
     expect(r.hinweis).toBeUndefined();
     expect(r.profile.level).toBe(14);
     expect(r.profile.werkbuch).toEqual({ ballons: [], luftschiffe: [], bosse: [] });

@@ -20,6 +20,7 @@ import "./styles/sozial.css";
 import "./styles/lobby.css";
 import "./styles/profil.css";
 import "./styles/belohnung.css";
+import "./styles/wahl.css";
 import { loadContent } from "@sim/data";
 import type { Content } from "@sim/content";
 import type { ModeDef } from "@sim/types";
@@ -33,6 +34,7 @@ import { normalizeCode } from "@sim/net/protocol";
 import { StartScreen } from "./screens/start";
 import { MapSelect } from "./screens/mapSelect";
 import { ModeSelect, type ModusSeite } from "./screens/modeSelect";
+import { calm } from "./screens/statistik";
 import { AffenScreen } from "./screens/affen";
 import { BaumScreen } from "./screens/baum";
 import { HeldenScreen } from "./screens/helden";
@@ -43,6 +45,7 @@ import { heimVorab } from "./kunst/heim/szene";
 import { ladebild } from "./kunst/muenze";
 import { h } from "./ui/dom";
 import { TEXTS } from "@sim/texts";
+import { GeschenkboxScreen } from "./screens/geschenkbox";
 import { InfoScreen } from "./screens/info";
 import { WissenScreen } from "./screens/wissen";
 import { KraefteScreen } from "./screens/kraefte";
@@ -54,6 +57,7 @@ import { artVon, deleteSave, listSaves, saveKey, type SaveFile } from "./store/s
 import { spielart } from "@sim/spielarten";
 import { showCrash, showStorageProblem, showUnsupported, unsupportedReason } from "./ui/errorScreen";
 import { installAudio } from "./audio/uiSounds";
+import { packeAus, waehleAffen } from "./ui/affenwahl";
 import { belohnungVorab } from "./ui/belohnung";
 import { installPfeiltasten } from "./ui/pfeiltasten";
 import { music } from "./audio";
@@ -141,6 +145,17 @@ function show(next: () => { dispose(): void }): void {
     el.addEventListener("animationend", done);
   }
   if (hub) hub.meldeOrt(); else freunde.wo(session ? "spiel" : "menue");
+  if (!session && !(screen instanceof StartScreen)) void wahlPflicht([...app.children].find((el) => !before.has(el)) as HTMLElement | undefined);
+}
+
+/** Steht noch eine Affenwahl aus (Level-Up weggeklickt, Profil umgestellt) oder ist ein Geschenk voll, kommt sie vor allem anderen dran. */
+async function wahlPflicht(parent: HTMLElement | undefined): Promise<void> {
+  if (!parent || (!profile.offeneWahlen.length && !profile.value.box.auspacken.length)) return;
+  const jetzt = screen;
+  await waehleAffen(content, parent, calm, { erklaeren: true });
+  await packeAus(content, parent, calm);
+  // Der Bildschirm darunter zeigt noch den Stand von vorher
+  if (jetzt && screen === jetzt && jetzt instanceof MainMenu) showMenu();
 }
 
 /** Nach START: Das goldene Ritzel dreht sich auf Schwarz, darunter entsteht der Homescreen; es geht, sobald alle Bilder da sind. */
@@ -167,6 +182,7 @@ function showMenu(): void {
     freunde: () => showFreunde(freunde.liste.value.eingang.length ? "anfragen" : "freunde", undefined, showMenu),
     post: () => show(() => new PostScreen(app, showMenu)),
     wissen: () => showWissen(),
+    geschenk: () => show(() => new GeschenkboxScreen(app, content, showMenu)),
     kraefte: () => showKraefte(showMenu),
     profile: showProfile,
     info: showInfo,

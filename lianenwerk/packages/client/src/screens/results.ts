@@ -3,7 +3,8 @@
 // Die ausführliche Statistik (16.3) liegt dahinter (statistik.ts). Alle Werte kommen aus dem Partiebericht und dem Profil.
 import type { Content } from "@sim/content";
 import type { MatchReport } from "@sim/report";
-import { masterTitle, nextUnlock, xpForLevel, xpPerMaster, type LevelState, type Unlock } from "@sim/progression";
+import type { TowerDef } from "@sim/types";
+import { masterTitle, nextUnlock, xpForLevel, xpPerMaster, type LevelState } from "@sim/progression";
 import type { PlayerShape } from "@sim/net/protocol";
 import { BOSS_RUNDEN, spielart } from "@sim/spielarten";
 import { TEXTS, fill, type SpruchKey } from "@sim/texts";
@@ -14,9 +15,11 @@ import { button, fmtInt, h, neuStarten } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { geld, kalender, medailleSchwarz, medailleVon, quadrat } from "../ui/kartenteile";
 import { badge, balken, blattband, levelBluete, type BandFarbe } from "../ui/komponenten";
+import { geschenkbild } from "../kunst/heim/knoepfe";
 import { bildAdresse } from "../kunst/stil";
 import { stern } from "../kunst/teile";
-import { LevelUpBuehne, erfolgText, konfetti, pokalBild, punktBild, punkteZwischen, spruch, unlockBild, unlockName } from "../ui/levelUp";
+import { LevelUpBuehne, erfolgText, konfetti, pokalBild, punktBild, punkteZwischen, spruch, unlockBild } from "../ui/levelUp";
+import { packeAus, waehleAffen } from "../ui/affenwahl";
 import { rankaSvg } from "../ui/ranka";
 import { enemyIconUrl, towerIconUrl, turmFigur } from "../ui/sprites";
 import { auszeichnungen, besserTipp, spielerWerte, starTurm, luftschiffe, type Orden } from "../game/matchFacts";
@@ -71,7 +74,9 @@ export class ResultsView {
   private waitEl: HTMLElement | null = null;
   private bluete: HTMLElement;
   private stand: { el: HTMLElement; i: HTMLElement; text: HTMLElement };
-  private kacheln = new Map<Unlock, HTMLElement>();
+  /** Plätze für die Affen, die man beim Aufstieg wählt; sie füllen sich nach der Wahl. */
+  private kacheln: HTMLButtonElement[] = [];
+  private schale = h("div", { class: "es-schale" });
   /** Teil 1 (Statistikkarte), solange er offen ist. */
   private teil1: HTMLElement | null = null;
   private fenster: HTMLElement;
@@ -116,7 +121,7 @@ export class ResultsView {
       if (this.teil1) this.zahlenFertig();
       else if (!this.fertig && !this.buehne.offen) this.ueberspringen();
     });
-    this.buehne = new LevelUpBuehne(c, this.el, calm);
+    this.buehne = new LevelUpBuehne(this.el, calm);
     window.addEventListener("keydown", this.onKey);
     // Ohne Sieg gibt es allein nichts vorzuzeigen: gleich zum Fenster. Im Koop sehen alle, was jede Person beigetragen hat.
     if (froh || co) this.zeigeKarten(titel, farbe); else this.zumFenster();
@@ -209,7 +214,7 @@ export class ResultsView {
     let nr = 0;
     const ding = (cls: string, bild: HTMLElement, wert: string, wort: string, frisch = false) => h("div", { class: "es-ding " + cls, style: { "--i": String(nr++) } as Record<string, string> }, frisch ? h("span", { class: "neu-schild", text: T.neu }) : null, bild, h("b", { text: wert }), h("small", { text: wort }));
     const bild = (src: string) => h("img", { attrs: { src, alt: "", draggable: "false" } });
-    const schale = h("div", { class: "es-schale" });
+    const schale = this.schale;
     const tag = spielart(r.art)?.tag, boss = bossVon(r);
     if (boss) schale.append(ding("es-boss", bild(enemyIconUrl(this.c, boss.id, 220, boss.elite ? ["fortified"] : [])), fill(TEXTS.ui.karten.bossStufen, { n: r.stats.bossStufe ?? 0, max: BOSS_RUNDEN.length }), this.o.bossNeu ? T.rekordNeu : T.bossBesiegt, !!this.o.bossNeu));
     else if (end === "sieg" && tag) schale.append(ding("es-medaille", bild(kalender(tag)), spielart(r.art)!.motto!, reward.tagesziel ? T.tagNeu : T.tagSchon, reward.tagesziel));
@@ -221,16 +226,12 @@ export class ResultsView {
     if (punkte) schale.append(ding("es-wissen", bild(punktBild()), "+" + punkte, punkte === 1 ? TEXTS.ui.wissen.punktWort : TEXTS.ui.wissen.punkteWort, !!reward.erfolge));
     const pokale = (reward.erfolge ?? []).reduce((n, e) => n + e.pokale, 0);
     if (pokale) schale.append(ding("es-pokale", bild(pokalBild()), "+" + pokale, TEXTS.ui.wissen.pokaleWort, true));
-    for (const u of neu) {
-      const b = button("es-ding es-kachel", "", () => this.zeigeAffen(u), fill(T.ansehen, { name: unlockName(this.c, u) }));
-      b.append(h("span", { class: "neu-schild", text: T.neu }), unlockBild(this.c, u), h("b", { text: unlockName(this.c, u) }), h("small", { text: T.neuerTurm }));
-      this.kacheln.set(u, b);
-      schale.append(b);
-    }
+    for (const u of neu) if (u.kind === "wahl") { const b = button("es-ding es-kachel", "", () => this.zeigeAffen(b)); this.kacheln.push(b); schale.append(b); }
+    for (const u of neu) if (u.kind === "box") schale.append(ding("es-box", unlockBild(u), TEXTS.ui.box.titel, T.neuArt.box, true));
     const nx = neu.length ? null : nextUnlock(profile.table, stufen.nachher.level);
     return h("section", { class: "es-lohn" }, h("h3", { text: T.belohnungen }), schale,
-      h("div", { class: "es-stand" }, this.bluete, this.stand.el, nx ? h("div", { class: "es-naechste", title: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) }, unlockBild(this.c, nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(this.c, nx) }) })) : null),
-      h("div", { class: "es-dazu" }, this.neueKarten(), this.turmXpZeile()), profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
+      h("div", { class: "es-stand" }, this.bluete, this.stand.el, nx ? h("div", { class: "es-naechste", title: fill(T.naechste, { n: nx.level, was: unlockLabel(nx) }) }, unlockBild(nx), h("span", { text: fill(T.naechste, { n: nx.level, was: unlockLabel(nx) }) })) : null),
+      h("div", { class: "es-dazu" }, this.neueKarten(), this.boxZeile(), this.turmXpZeile()), profile.readonly ? h("p", { class: "wb-hint", text: T.schreibgeschuetzt }) : null);
   }
 
   /** Was dieser Sieg geöffnet hat: Spielarten auf der Karte und eine neue Kartenstufe. */
@@ -242,6 +243,27 @@ export class ResultsView {
       ...(this.o.reward.erfolge ?? []).map(erfolgText),
     ].filter(Boolean);
     return zeilen.length ? h("ul", { class: "es-offen" }, ...zeilen.map((t) => h("li", {}, h("span", { html: icon("haken") }), t))) : null;
+  }
+
+  /** Geschenkbox: So weit ist der ausgewählte Affe nach dieser Partie. */
+  private boxZeile(): HTMLElement | null {
+    const b = this.o.reward.box;
+    if (!b) return null;
+    const B = TEXTS.ui.box;
+    return h("div", { class: "es-geschenk" + (b.fertig ? " voll" : "") }, h("img", { attrs: { src: bildAdresse("geschenkbox", geschenkbild), alt: "", draggable: "false" } }),
+      h("span", { text: b.fertig ? B.fertig : fill(B.ergebnis, { name: this.c.tower.get(b.id)!.name }) }), balken(b.nachher / b.ziel, fill(B.stand, { n: fmtInt(b.nachher), ziel: fmtInt(b.ziel) })));
+  }
+
+  /** Gewählte Affen in die freien Plätze der Belohnungen setzen. */
+  private neueAffen(affen: TowerDef[]): void {
+    for (const d of affen) {
+      let b = this.kacheln.find((k) => !k.dataset.turm);
+      if (!b) { const k = b = button("es-ding es-kachel", "", () => this.zeigeAffen(k)); this.kacheln.push(b); this.schale.append(b); }
+      b.dataset.turm = d.id;
+      b.setAttribute("aria-label", fill(T.ansehen, { name: d.name }));
+      b.replaceChildren(h("span", { class: "neu-schild", text: T.neu }), h("img", { attrs: { src: towerIconUrl(d), alt: "", draggable: "false" } }), h("b", { text: d.name }), h("small", { text: T.neuerTurm }));
+      b.classList.add("in");
+    }
   }
 
   /** Welche Affen wie viel gelernt haben (die vier fleißigsten); das Ausrufezeichen heißt: Eine Stufe ist freischaltbar. */
@@ -256,9 +278,9 @@ export class ResultsView {
   }
 
   /** Neuer Affe angetippt: seine Upgrade-Seite, danach zurück zum Ergebnis. */
-  private zeigeAffen(u: Unlock): void {
-    if (this.stat) return;
-    this.stat = new BaumScreen(this.el, this.c, () => { this.statZuEnde(); this.kacheln.get(u)?.focus({ preventScroll: true }); }, u.id);
+  private zeigeAffen(b: HTMLElement): void {
+    if (this.stat || !b.dataset.turm) return;
+    this.stat = new BaumScreen(this.el, this.c, () => { this.statZuEnde(); b.focus({ preventScroll: true }); }, b.dataset.turm);
   }
 
   private zielXp(st: LevelState): number {
@@ -302,12 +324,15 @@ export class ResultsView {
       if (this.disposed) return;
       await this.buehne.zeige({ titel: meister ? fill(T.meister, { n: meister }) : fill(T.level, { n: s.level }), level: s.level, meister, unlocks, punkte: punkteZwischen(vonLevel, s.level) });
       if (this.disposed) return;
-      for (const u of unlocks) this.kacheln.get(u)?.classList.add("in");
+      this.neueAffen(await waehleAffen(this.c, this.el, calm, { bis: s.level }));
+      if (this.disposed) return;
       this.skipBtn.hidden = i >= schritte.length && this.eilig;
     }
     if (!this.eilig) await this.fuelle(st, von, nachher.xp);
     if (this.disposed) return;
     this.male(nachher, nachher.xp);
+    if (this.o.reward.box?.fertig) { await this.statZu(); if (this.disposed) return; await packeAus(this.c, this.el, calm); if (this.disposed) return; this.neueAffen([this.c.tower.get(this.o.reward.box.id)!]); }
+    for (const k of this.kacheln) if (!k.dataset.turm) k.remove();
     const titel = masterTitle(profile.pr, nachher.meister);
     if (titel) this.stand.text.textContent += ` · ${titel}`;
     this.fertig = true;

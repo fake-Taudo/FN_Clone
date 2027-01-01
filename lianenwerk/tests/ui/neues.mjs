@@ -1,6 +1,6 @@
 // Browser-Abnahme für die tägliche Belohnung, Helden und Turm-XP: alles über die Oberfläche, mit einem Profil, das noch lernen muss.
 import { cellToClient, kerneRuhig as kerne } from "../../tools/ui/lib.mjs";
-import { dbg, druck, M01_SPOTS, neueSeite, partie, setze, testprofil, waehle, weiterspielen } from "./gemeinsam.mjs";
+import { affenBis, dbg, druck, M01_SPOTS, neueSeite, partie, setze, testprofil, waehle, waehleAffen, weiterspielen } from "./gemeinsam.mjs";
 
 export async function neues(browser, base, vp, log, pruefe) {
   const start = testprofil({ schemaVersion: 2, level: 11, xp: 1690, turmXp: { T01: 260 }, turmStufen: { T01: [1, 0, 0] }, geschenk: { nr: 2, letztes: "2026-01-01" } });
@@ -19,7 +19,9 @@ export async function neues(browser, base, vp, log, pruefe) {
   ok(/XP/.test(await page.waitForSelector(".et-seite", { timeout: 3000 }).then((e) => e.getAttribute("aria-label"), () => "")), "Tag 3 enthüllt XP");
   await warte(450); await druck(page, v, ".et-seite .lu-weiter");
   ok(await page.waitForSelector(".lu-buehne", { timeout: 3000 }).then(() => true, () => false), "reicht die XP für ein Level, folgt die Level-Up-Bühne");
-  for (let i = 0; i < 8 && !(await page.locator(".tb-morgen").count()); i++) { await page.keyboard.press("Escape"); await warte(250); }
+  for (let i = 0; i < 8 && !(await page.locator(".wa-karten").count()); i++) { await page.keyboard.press("Escape"); await warte(250); }
+  ok(/letzte Affe dieser Gruppe/.test(await text(".wa-kopf")) && (await waehleAffen(page, v)).join() === "T13", "danach sucht man sich den neuen Affen aus: den letzten der Militär-Gruppe");
+  await page.waitForSelector(".tb-morgen");
   let p = await profil();
   ok(p.level === 12 && p.geschenk.nr === 3, `Level ${p.level}, Tag ${p.geschenk?.nr} geholt`);
   ok(/Tag 4/.test(await text(".tb-morgen")) && (await page.locator(".tb-holen").count()) === 0, "danach ist die Truhe bis morgen leer");
@@ -171,7 +173,7 @@ export async function namen(browser, base, vp, log, pruefe) {
 
 /** Laden → Startbild → Hauptmenü bei jedem Öffnen; Affenmenü mit vier Gruppen, gesperrten Karten und dem Weg in den Baum und zurück. */
 export async function affen(browser, base, vp, log, pruefe) {
-  const { ctx, page, v } = await neueSeite(browser, vp, "affen", log, testprofil({ schemaVersion: 2, turmXp: { T01: 340, T05: 20 }, turmStufen: { T01: [1, 0, 0] } }), 1);
+  const { ctx, page, v } = await neueSeite(browser, vp, "affen", log, testprofil({ schemaVersion: 2, tuerme: affenBis(9), level: 9, turmXp: { T01: 340, T05: 20 }, turmStufen: { T01: [1, 0, 0] } }), 1);
   await page.addInitScript(() => { window.lwStartbild = true; });
   const ok = (b, t) => pruefe(b, `${vp}: ${t}`), warte = (ms) => page.waitForTimeout(ms);
   const text = (sel) => page.locator(sel).first().textContent().then((t) => t.replace(/\s+/g, " ").trim()).catch(() => "");
@@ -267,7 +269,7 @@ export async function affen(browser, base, vp, log, pruefe) {
   await druck(page, v, ".af-gruppe >> nth=1"); await warte(450);
   ok((await an()) === "Militär", "Gruppenknopf wechselt die Gruppe");
   await druck(page, v, '.af-karte[data-turm="T08"]'); await warte(350);
-  ok(/Level 33/.test(await text('.af-karte[data-turm="T08"]')) && /Level 33/.test(await text(".af-blase")) && (await page.locator(".baum-screen").count()) === 0, "gesperrte Karte: Schloss, „Level 33“ und Erklärung statt Baum");
+  ok(/Level 10/.test(await text('.af-karte[data-turm="T08"]')) && /Level 10/.test(await text(".af-blase")) && (await page.locator(".baum-screen").count()) === 0, "gesperrte Karte: Schloss, „Level 10“ und Erklärung statt Baum");
   await druck(page, v, '.af-karte[data-turm="T19"]'); await page.waitForSelector(".baum-screen"); await warte(300);
   ok((await text(".bm-schild h1")) === "Scharfschützenaffe", "freie Karte öffnet den Upgrade-Baum dieses Affen");
   await druck(page, v, ".bm-zurueck"); await page.waitForSelector(".affen-screen"); await warte(300);

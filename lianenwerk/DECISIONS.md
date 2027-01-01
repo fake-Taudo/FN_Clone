@@ -1070,3 +1070,18 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Groß heißt nah:** Keine größere Figur steht weiter hinten als eine kleinere, Ballons liegen vor allen Affen. Kleine Figuren bekommen etwas Dunst. `tests/titelbild.test.ts` prüft das für alle Bildschirmgrößen.
 - **Sparstufen:** Ein Wächter misst kurz nach dem Auftritt. Unter 22 Bildern je Sekunde bewegt sich nur noch die Kamera, danach nichts mehr. Die Grenze liegt so tief, weil der Stromsparmodus des iPhones nur 30 zeigt.
 - **Keine endlosen `animate`-Aufrufe an Elementen, die wieder verschwinden:** Der Propeller im Vorspann lief am entfernten Element weiter und weckte den Hauptfaden 60-mal je Sekunde. `affen` in tests/ui/neues.mjs misst, dass im ruhenden Titelbild nichts mehr neu berechnet wird; mit dem alten Fehler schlägt die Prüfung an.
+
+## 2027-01-01 · Türme freischalten: selbst aussuchen statt feste Reihe
+
+- **Auftrag** mit eigenem Dokument („BTD6 Turmfreischaltung“) und acht Antworten. Ersetzt am älteren Stand die feste Freischaltliste je Level.
+- **Start mit dem Wurfpfeilaffen.** Level 2–6 je ein Primär-Affe, 7–12 Militär, 15, 16, 17, 19 und 20 Zauberer, 22, 23, 24 und 26 Unterstützung. Nach der letzten Wahl einer Gruppe gehören einem alle ihre Level-Affen. Alles steht in `data/progression.json` unter `tuerme`, die Regeln in `packages/sim/src/progression.ts`.
+- **Level und XP bleiben wie bisher.** Nur was ein Level bringt, ist neu.
+- **Auswahl ist Pflicht und kommt sofort** nach dem Aufstieg (`ui/affenwahl.ts`): auf dem Endbild, nach der Truhe, nach der Einführung und als Auffangnetz bei jedem Wechsel in ein Menü (`wahlPflicht` in `main.ts`). Nicht mitten in der Partie.
+- **Karten wie im Affenmenü:** Beide Seiten nutzen dieselbe Funktion `affenKarte` (`ui/affenkarte.ts`). Gezeigt werden nur wählbare Affen. Antippen öffnet die Infos, erst „Freischalten“ entscheidet.
+- **„Alle freischalten“** gibt es nur, wenn so viele Wahlen offen sind wie Affen übrig. Dann ist die Reihenfolge gleichgültig, und Spieler mit hohem Level müssen nicht 20-mal dasselbe tun.
+- **Alte Spielstände wählen neu** (Profil-Version 6): Level, XP, Affengeld und gekaufte Upgrades bleiben, jeder Affe außer dem Wurfpfeilaffen wird dem Level nach neu ausgesucht. Ein Fenster erklärt es einmal.
+- **Geschenkbox ab Level 30** mit sechs Affen: geplatzte Ballons zählen nur für den gerade gewählten, Wechseln kostet nichts, der Stand bleibt. Verlangt sind 300.000 oder 350.000 Ballons, ein Zehntel der Zahlen im Dokument. Oder 2.000 Affengeld.
+- **Gezählt werden geplatzte Schichten** wie in der Statistik „Schichten geplatzt“, im Koop die eigenen.
+- **Nur Militär und Nur Magie** sind gesperrt, solange man keinen passenden Affen besitzt. Die Karte nennt den Grund.
+- **Ambra, Stufe 5: Ihre Feuerbälle schmelzen auch Blei.** Ohne diese Änderung ist eine Partie nur mit dem Wurfpfeilaffen in Runde 30 verloren, denn er kann Blei nicht treffen. Gemessen mit `tools/balance`: Leicht gelingt jetzt auf M01 bis M03 in allen 18 Läufen schon auf Level 1.
+- **Pfeiltasten bleiben erst in einer rollbaren Liste** und verlassen sie am Ende. Vorher übersprang „runter“ verdeckte Zeilen, sobald daneben eine Taste auf gleicher Höhe lag.

@@ -1,8 +1,8 @@
 // Werkbank-Level, XP und Freischaltungen (Kapitel 11). Reine Funktionen: Client (Solo) und Server (Koop) rechnen gleich.
 import type { ModeDef, MapDifficultyDef, PathId, ProgressionFile, TowerDef } from "./types";
 
-/** Mit Levels kommen nur noch Türme dazu. Karten öffnen sich durch Siege, Helden kosten Affengeld (spielarten.ts). */
-export type UnlockKind = "turm";
+/** Was ein Level bringt: eine Wahl aus einer Affengruppe (`id` = Gruppe) oder die Geschenkbox. Karten öffnen sich durch Siege, Helden kosten Affengeld (spielarten.ts). */
+export type UnlockKind = "wahl" | "box";
 export interface Unlock { kind: UnlockKind; id: string; level: number }
 
 /** XP für den Schritt von Level L auf L+1: round(250 + 90·L + 4·L²), ab Level 50 nur noch 25 mehr je Level. */
@@ -102,12 +102,34 @@ export function addXp(pr: ProgressionFile, table: Unlock[], s: LevelState, gain:
   return { vorher, nachher: { level, xp, meister }, schritte };
 }
 
-/** Alle Freischaltungen, nach Level sortiert. */
+/** Was es auf welchem Level gibt, nach Level sortiert. */
 export function unlockTable(pr: ProgressionFile): Unlock[] {
-  return Object.entries(pr.turmLevel).map(([id, level]): Unlock => ({ kind: "turm", id, level })).sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
+  return [...pr.tuerme.wahlen.flatMap((w) => w.level.map((level): Unlock => ({ kind: "wahl", id: w.gruppe, level }))), { kind: "box" as const, id: "box", level: pr.tuerme.box.abLevel }]
+    .sort((a, b) => a.level - b.level);
 }
 
-/** Nächste Freischaltung über dem aktuellen Level (für „Gesperrt“-Slot und Profil). */
+/** Alle Affen in fester Reihenfolge: Startaffen, dann Gruppe für Gruppe, zuletzt die der Geschenkbox. */
+export const turmReihe = (pr: ProgressionFile): string[] => [...pr.tuerme.start, ...pr.tuerme.wahlen.flatMap((w) => w.tuerme), ...Object.keys(pr.tuerme.box.ballons)];
+
+/** Eine Wahl, die noch aussteht: die wievielte der Gruppe sie ist und welche Affen zur Auswahl stehen. */
+export interface OffeneWahl { gruppe: TowerDef["kategorie"]; level: number; nr: number; von: number; affen: string[] }
+
+/** Ausstehende Wahlen bis zu diesem Level, die älteste zuerst. Gezählt wird, was noch fehlt: Jede Gruppe gibt je Level einen Affen. */
+export function offeneWahlen(pr: ProgressionFile, level: number, habe: readonly string[]): OffeneWahl[] {
+  return pr.tuerme.wahlen.flatMap((w) => {
+    const affen = w.tuerme.filter((t) => !habe.includes(t)), da = w.tuerme.length - affen.length;
+    return w.level.flatMap((l, i) => (l <= level && i >= da ? [{ gruppe: w.gruppe, level: l, nr: i + 1, von: w.level.length, affen }] : []));
+  }).sort((a, b) => a.level - b.level);
+}
+
+/** Wann ein Affe zu haben ist, den man noch nicht hat: bei der nächsten Wahl seiner Gruppe oder in der Geschenkbox. */
+export function woher(pr: ProgressionFile, id: string, habe: readonly string[]): { art: "start" | "wahl" | "box"; level: number } {
+  const w = pr.tuerme.wahlen.find((x) => x.tuerme.includes(id));
+  if (w) return { art: "wahl", level: w.level[Math.min(w.level.length - 1, w.tuerme.filter((t) => habe.includes(t)).length)] };
+  return id in pr.tuerme.box.ballons ? { art: "box", level: pr.tuerme.box.abLevel } : { art: "start", level: 1 };
+}
+
+/** Nächste Freischaltung über dem aktuellen Level (für Endbildschirm und Profil). */
 export function nextUnlock(table: Unlock[], level: number): Unlock | null {
   return table.find((u) => u.level > level) || null;
 }

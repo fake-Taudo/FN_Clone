@@ -162,6 +162,21 @@ export interface MapDifficultyDef {
 
 export interface ModesFile { modi: ModeDef[]; kartenSchwierigkeit: MapDifficultyDef[] }
 
+/** Wie Affen frei werden: Startaffen, eine Wahl je Level aus einer Gruppe, sechs Affen in der Geschenkbox. */
+export interface TurmFreischaltung {
+  start: string[];
+  /** Auf jedem `level` wählt man einen Affen aus `tuerme`; es sind genau so viele Level wie Affen. */
+  wahlen: TurmWahl[];
+  box: {
+    abLevel: number;
+    /** Affengeld, um einen Affen sofort zu holen. */
+    preis: number;
+    /** So viele Ballons müssen platzen, während der Affe ausgewählt ist. */
+    ballons: Record<string, number>;
+  };
+}
+export interface TurmWahl { gruppe: TowerDef["kategorie"]; level: number[]; tuerme: string[] }
+
 /** Werkbank-Level, XP und Freischaltungen (Kapitel 11, data/progression.json). */
 export interface ProgressionFile {
   maxLevel: number;
@@ -172,7 +187,7 @@ export interface ProgressionFile {
   modusFaktor: Record<ModeDef["id"], number>;
   kartenFaktor: Record<MapDifficultyDef["id"], number>;
   koopFaktorProSpieler: number;
-  turmLevel: Record<string, number>;
+  tuerme: TurmFreischaltung;
   /** Helden kosten Affengeld; 0 = von Anfang an dabei. */
   heldenPreis: Record<string, number>;
   meisterTitel: string[];

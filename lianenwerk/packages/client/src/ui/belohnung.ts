@@ -15,6 +15,7 @@ import { haptik } from "./haptik";
 import { icon } from "./icons";
 import { geld, img } from "./kartenteile";
 import { fokusfalle } from "./komponenten";
+import { waehleAffen } from "./affenwahl";
 import { LevelUpBuehne, erfolgBild, erfolgText, punkteZwischen } from "./levelUp";
 
 const T = TEXTS.ui.belohnung;
@@ -86,8 +87,8 @@ export function zeigeBelohnung(c: Content, parent: HTMLElement, ruhig: () => boo
     haptik("level");
     await enthuelle(parent, g.dinge);
     fertig();
-    const buehne = new LevelUpBuehne(c, parent, ruhig), E = TEXTS.ui.ergebnis;
-    for (const s of g.stufen.schritte) await buehne.zeige({ titel: s.meister ? fill(E.meister, { n: s.meister }) : fill(E.level, { n: s.level }), level: s.level, meister: s.meister, unlocks: s.unlocks, punkte: punkteZwischen(s.level - 1, s.level) });
+    const buehne = new LevelUpBuehne(parent, ruhig), E = TEXTS.ui.ergebnis;
+    for (const s of g.stufen.schritte) { await buehne.zeige({ titel: s.meister ? fill(E.meister, { n: s.meister }) : fill(E.level, { n: s.level }), level: s.level, meister: s.meister, unlocks: s.unlocks, punkte: punkteZwischen(s.level - 1, s.level) }); await waehleAffen(c, parent, ruhig, { bis: s.level }); }
     buehne.dispose();
     if (!parent.isConnected || !offen) return;
     offen = false; window.removeEventListener("keydown", key, true); el.remove(); frei();

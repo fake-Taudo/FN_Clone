@@ -4,6 +4,7 @@
 // Turmauswahl, kein Sammeln im Platzieren-Modus, Bankkonto abheben, Kachel „x / 3“ mit Sperrgrund, Sammel-Hilfe.
 //
 //   node tests/bananen/bedienung.mjs [--build] [--url URL] [--port 4189]
+import { affenBis } from "../ui/gemeinsam.mjs";
 import { GESEHEN, args, cellToClient, kerne, kerneRuhig, launch, plantageWerte, reiter, startGame, stopAll, watch } from "../../tools/ui/lib.mjs";
 import { readFileSync } from "node:fs";
 
@@ -15,7 +16,7 @@ const check = (ok, msg) => { console.log(`  ${ok ? "✓" : "✗"} ${msg}`); if (
 
 const W = plantageWerte("leicht");
 const HINWEISE = Object.keys(JSON.parse(readFileSync(new URL("../../data/texts.de.json", import.meta.url), "utf8")).hinweise);
-const PROFIL = { schemaVersion: 1, name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
+const PROFIL = { schemaVersion: 1, tuerme: affenBis(50), name: "Tipp", level: 50, xp: 0, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true, gesehen: GESEHEN, hinweise: HINWEISE, neu: [], siegel: {}, stats: {}, werkbuch: { rostlinge: [], waechter: [], bosse: [] } };
 export const PLATZ = [[18.3, 6.4], [14.2, 8.8], [23.2, 7.4], [12.4, 13], [7.4, 13], [23.2, 11.6], [5.4, 8.8], [13, 5], [28.4, 9], [28.4, 6.5]];
 
 const ernte = (page) => page.evaluate(() => window.__lwErnte());

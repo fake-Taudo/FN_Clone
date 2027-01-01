@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { matchReport, type MatchReport } from "@sim/report";
 import { newStats } from "@sim/stats";
 import { PROGRESSION } from "@sim/data";
+import { turmReihe } from "@sim/progression";
 import { DAMAGE_TYPES } from "@sim/types";
 import { partieModus } from "@sim/spielarten";
 import { BOSS_RUNDEN, neuInRunde } from "@sim/waves";
@@ -59,7 +60,7 @@ describe("Daten der Ballons und Bosse", () => {
   });
 
   it("Fortschritt: alle Türme haben ein Freischalt-Level, das Profil merkt sich alle Einheiten", () => {
-    for (const d of c.towers) expect(PROGRESSION.turmLevel[d.id], d.id).toBeGreaterThanOrEqual(1);
+    for (const d of c.towers) expect(turmReihe(PROGRESSION), d.id).toContain(d.id);
     // nur die Glieder des Diamondback zählen nicht als eigene Begegnung
     expect(c.unitList.filter((u) => !BUCH.has(u.id)).map((u) => u.id)).toEqual(["glied"]);
   });

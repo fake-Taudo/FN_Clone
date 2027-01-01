@@ -17,11 +17,13 @@ const ART: Record<Gruppe, { klasse: string; farbe: string; kopf: string; k: numb
 
 export const gruppenKlasse = (def: Pick<TowerDef, "kategorie" | "held">): string => (def.held ? "gr-held" : ART[def.kategorie].klasse);
 export const gruppenKlasseVon = (g: Gruppe): string => ART[g].klasse;
+/** Schlüssel der Gruppe in den Texten, z. B. „primaer“. */
+export const gruppenWort = (g: Gruppe): "primaer" | "militaer" | "zauberer" | "hilfe" => ART[g].klasse.slice(3) as never;
 /** Rundes Holzring-Abzeichen mit einem Affen der Gruppe. */
 export function gruppenBild(g: Gruppe): string {
   const a = ART[g];
   return bildAdresse("gruppe:" + g, () => rundknopf(`<g transform="translate(${a.x} ${a.y}) scale(${a.k})">${affenKopf(a.kopf)}</g>`, a.farbe));
 }
-/** Türme nach Gruppe, darin nach dem Level, ab dem sie frei werden. */
-export const nachGruppen = (tuerme: readonly TowerDef[], level: (id: string) => number): TowerDef[] =>
-  tuerme.slice().sort((a, b) => GRUPPEN.indexOf(a.kategorie) - GRUPPEN.indexOf(b.kategorie) || level(a.id) - level(b.id) || a.id.localeCompare(b.id));
+/** Türme nach Gruppe, darin in der festen Reihenfolge des Affenmenüs (`rang`). */
+export const nachGruppen = (tuerme: readonly TowerDef[], rang: (id: string) => number): TowerDef[] =>
+  tuerme.slice().sort((a, b) => GRUPPEN.indexOf(a.kategorie) - GRUPPEN.indexOf(b.kategorie) || rang(a.id) - rang(b.id) || a.id.localeCompare(b.id));

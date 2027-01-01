@@ -192,18 +192,22 @@ export function validateData(d: RawData = readAll()): Report {
     const hs = new Set<string>();
     for (const o of m.hindernisse) { if (hs.has(o.id)) errors.push(`${m.id}: Hindernis-ID ${o.id} doppelt`); hs.add(o.id); }
   }
-  // Fortschritt (11.3): jeder Turm genau einmal, Level im Rahmen, Start mit T01 und mindestens drei Türmen auf Level 1
-  const pr = d.progression;
-  for (const t of d.towers.tuerme) if (!(t.id in pr.turmLevel)) errors.push(`progression.json: Turm ${t.id} hat kein Freischalt-Level`);
-  for (const [id, lv] of Object.entries(pr.turmLevel)) {
-    if (!d.towers.tuerme.some((t) => t.id === id)) errors.push(`progression.json: Turm ${id} gibt es nicht`);
-    if (lv > pr.maxLevel) errors.push(`progression.json: ${id} erst ab Level ${lv}, höchstes Level ist ${pr.maxLevel}`);
+  // Fortschritt: jeder Turm genau einmal (Start, Wahl oder Geschenkbox), je Wahl-Level genau ein Turm der Gruppe, alle Level im Rahmen
+  const pr = d.progression, frei = pr.tuerme;
+  const plan = [...frei.start, ...frei.wahlen.flatMap((w) => w.tuerme), ...Object.keys(frei.box.ballons)];
+  for (const t of d.towers.tuerme) { const n = plan.filter((id) => id === t.id).length; if (n !== 1) errors.push(`progression.json: Turm ${t.id} kommt ${n}-mal in der Freischaltung vor, erwartet: einmal`); }
+  for (const id of plan) if (!d.towers.tuerme.some((t) => t.id === id)) errors.push(`progression.json: Turm ${id} gibt es nicht`);
+  const wahlLevel = frei.wahlen.flatMap((w) => w.level);
+  if (wahlLevel.some((l, i) => i > 0 && l <= wahlLevel[i - 1])) errors.push("progression.json: Die Wahl-Level müssen aufsteigen, jedes kommt nur einmal vor");
+  for (const w of frei.wahlen) {
+    if (w.level.length !== w.tuerme.length) errors.push(`progression.json: ${w.gruppe} hat ${w.level.length} Wahlen für ${w.tuerme.length} Türme`);
+    for (const id of w.tuerme) if (d.towers.tuerme.find((t) => t.id === id)?.kategorie !== w.gruppe) errors.push(`progression.json: ${id} gehört nicht zu ${w.gruppe}`);
   }
+  if (Math.max(...wahlLevel, frei.box.abLevel) > pr.maxLevel) errors.push(`progression.json: Freischaltung über dem höchsten Level ${pr.maxLevel}`);
+  if (!frei.start.includes("T01")) errors.push("progression.json: T01 muss von Anfang an dabei sein");
   for (const h of d.heroes.helden) if (!(h.id in pr.heldenPreis)) errors.push(`progression.json: Held ${h.id} hat keinen Preis`);
   for (const id of Object.keys(pr.heldenPreis)) if (!d.heroes.helden.some((h) => h.id === id)) errors.push(`progression.json: Held ${id} gibt es nicht`);
   if (pr.heldenPreis.H01 !== 0) errors.push("progression.json: Held H01 muss von Anfang an dabei sein");
-  if (pr.turmLevel.T01 !== 1) errors.push("progression.json: T01 muss ab Level 1 verfügbar sein");
-  if (Object.values(pr.turmLevel).filter((l) => l === 1).length < 3) errors.push("progression.json: mindestens drei Türme ab Level 1");
   for (const m of d.maps) if (m.level > pr.maxLevel) errors.push(`${m.id}: Level ${m.level} liegt über dem höchsten Level ${pr.maxLevel}`);
   if (!d.maps.some((m) => m.level === 1)) errors.push("Mindestens eine Karte muss ab Level 1 spielbar sein");
   // Kräfte: Icons gibt es, Ziel passt zur Art

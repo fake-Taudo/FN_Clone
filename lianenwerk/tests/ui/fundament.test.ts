@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PATH_COLOR } from "../../packages/client/src/tokens";
-import { leistenAnsicht, VORFREUDE } from "../../packages/client/src/ui/buildBar";
-import { GRUPPEN, nachGruppen } from "../../packages/client/src/ui/gruppen";
+import { leistenAnsicht } from "../../packages/client/src/ui/buildBar";
+import { GRUPPEN, nachGruppen, type Gruppe } from "../../packages/client/src/ui/gruppen";
 import { nochUebrig } from "../../packages/client/src/ui/hud";
 import { ICON_NAMES } from "../../packages/client/src/ui/icons";
 import { kameraHub, kartenKern, layoutKlasse, teileAuf } from "../../packages/client/src/ui/layout";
@@ -88,23 +88,26 @@ describe("Tokens", () => {
 });
 
 describe("Bauleiste (7.4)", () => {
-  const zugang = (max: number) => ({ unlocked: (id: string) => Number(id.slice(1)) <= max, isNew: () => false, level: (id: string) => Number(id.slice(1)) });
-  it("„Alle“ zeigt jeden freien Turm, dann vier gesperrte nach Level, dann den Rest als Zahl", () => {
+  const zugang = (max: number) => ({ unlocked: (id: string) => Number(id.slice(1)) <= max, isNew: () => false, rang: (id: string) => Number(id.slice(1)), naechste: (g: readonly Gruppe[]) => (g.length ? { gruppe: g[0], level: 7 } : null) });
+  it("„Alle“ zeigt jeden freien Turm, dann eine Kachel für die nächste Wahl, dann den Rest als Zahl", () => {
     const a = leistenAnsicht(content.towers, null, zugang(10));
     expect(a.frei).toHaveLength(10);
-    expect(a.bald.map((b) => b.level)).toEqual([11, 12, 13, 14]);
-    expect(a.bald).toHaveLength(VORFREUDE);
-    expect(a.frei.length + a.bald.length + a.rest).toBe(content.towers.length);
+    expect(a.bald).toMatchObject({ level: 7 });
+    expect(a.frei.length + a.rest).toBe(content.towers.length);
+    // Nur Gruppen, in denen noch etwas fehlt, kommen für die Vorfreude in Frage
+    const gefragt: string[][] = [];
+    leistenAnsicht(content.towers, null, { ...zugang(99), unlocked: (id) => id !== "T19", naechste: (g) => { gefragt.push([...g]); return null; } });
+    expect(gefragt).toEqual([["Militär"]]);
   });
   it("alles frei: nichts gesperrt, jeder Turm in „Alle“ und in genau einer der vier Gruppen, drei mal sieben", () => {
     const alle = leistenAnsicht(content.towers, null, zugang(99));
-    expect(alle).toMatchObject({ bald: [], rest: 0 });
+    expect(alle).toMatchObject({ bald: null, rest: 0 });
     const zahlen = GRUPPEN.map((k) => leistenAnsicht(content.towers, k, zugang(99)).frei.length);
     expect(zahlen.every((n) => n >= 6 && n <= 8), zahlen.join()).toBe(true);
     expect(zahlen.reduce((n, k) => n + k, 0)).toBe(alle.frei.length);
   });
   it("Affenmenü: Gruppen in fester Reihenfolge, darin nach Level", () => {
-    const l = nachGruppen(content.towers, zugang(99).level).map((t) => t.id);
+    const l = nachGruppen(content.towers, zugang(99).rang).map((t) => t.id);
     expect(l).toHaveLength(27);
     expect(l.slice(0, 7)).toEqual(["T01", "T02", "T03", "T15", "T18", "T20", "T21"]);
     expect(content.towers.find((t) => t.id === l[26])?.kategorie).toBe("Unterstützung");

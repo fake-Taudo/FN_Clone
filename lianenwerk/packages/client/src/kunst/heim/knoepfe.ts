@@ -3,7 +3,7 @@
 import { glied, kreis, platte, zahnkranz } from "../stil";
 import { faust, handOffen, kopf, stirnband } from "../figuren/bau";
 import { affenKopf } from "../affen";
-import { bild, eck, ei, kurve, m, oval, strich, v } from "./mal";
+import { bild, eck, ei, fleck, kurve, m, oval, strich, v } from "./mal";
 
 const K = "#33180A", BLAU = "#3FB6F2,#2B9BE4@.5,#1C7CCB";
 const RINGFORM = "100,5 137,12 166,33 187,63 194,100 188,137 167,167 137,187 100,194 62,187 33,167 13,137 6,100 13,63 34,33 63,13";
@@ -86,7 +86,22 @@ function stern5(x: number, y: number, r: number, r2: number): string {
 /** Drei Freunde. */
 const freunde = () => bild(BOX, ring("#8FD0FF,#4F9CEC@.5,#2E6CC8", "blau") + v("translate(120 40) scale(.5)", kopf({ miene: "froh", schopf: false })) + m(kurve("30,150 56,138 82,146 92,184 60,190 34,182"), "#8E4BE0,#5E2BB0", { k: 5, kontur: K }) + v("translate(56 104) scale(.6) rotate(-6)", kopf({ miene: "froh" }))
   + m(kurve("112,164 140,156 168,162 170,186 136,194 108,188"), "#F0862E,#C95F14", { k: 5, kontur: K }) + v("translate(142 122) scale(-.6 .6) rotate(-6)", kopf({ miene: "wach" })) + faust(64, 178, 40, undefined, 0.7) + faust(128, 184, 20, undefined, 0.6));
-export const HEIMKNOPF = { affen, helden: () => helden(), bosse, spielen, zusammen, kraefte, wissen, zahnrad, steuer, pokal, freunde };
+/** Geschenk mit Goldschleife und Affenmaske, um 100/112, etwa 170 breit. */
+const paket = (): string => {
+  const L = "#B45CF2,#8A35D8@.55,#5E1CAE", D = "#D795FF,#A24CEE@.5,#7527C6", B = "#FFEE8A,#FFC928@.5,#E39410", k = { k: 5.5, kontur: K }, b = { k: 4.5, kontur: "#7A3E04" };
+  const schlaufe = m(kurve("100,62 84,26 52,14 34,30 44,54 74,64"), B, { ...b, licht: ["#FFFBD6", 3, 4] }) + m(kurve("86,54 76,34 56,28 50,38 60,50"), "#B86E08,#8A4A04", { k: 3, kontur: "#7A3E04" });
+  return fleck(100, 198, 92, 16, "#04121C", 0.55)
+    + m("M34 96H166L160 186Q159 196 149 196H51Q41 196 40 186Z", L, { ...k, schatten: ["#43108A", -5, -8], innen: `<path d="M34 96H166V112H34Z" fill="#3A0C78" opacity=".45"/>` + [[56, 130], [146, 134], [58, 172], [144, 174]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.500" fill="#DDA6FF" opacity=".7"/>`).join("") })
+    + m("M84 98H116V196H84Z", B, { ...b, innen: strich("M92 98V196", 5, "#FFF7C0", 0.8) })
+    + m("M28 66Q28 58 36 58H164Q172 58 172 66V92Q172 101 163 101H37Q28 101 28 92Z", D, { ...k, licht: ["#F0CDFF", 0, 5], schatten: ["#5E1CAE", 0, -7] })
+    + m("M82 58H118V101H82Z", B, { ...b, innen: strich("M91 58V101", 5, "#FFF7C0", 0.8) })
+    + schlaufe + v("translate(200 0) scale(-1 1)", schlaufe) + m(kurve("86,56 100,48 114,56 112,72 100,78 88,72"), B, { ...b, licht: ["#FFFBD6", 2, 3] })
+    + v("translate(100 148) scale(.72)", maske());
+};
+export const geschenkbild = (): string => bild("8 6 184 206", paket());
+/** Blauer Ring, aus dem das Geschenk herausragt. */
+const geschenk = () => bild(BOX, ring("#8FD0FF,#4F9CEC@.5,#2E6CC8", "blau") + v("translate(-6 -14) scale(1.06)", paket()));
+export const HEIMKNOPF = { affen, helden: () => helden(), bosse, spielen, zusammen, kraefte, wissen, zahnrad, steuer, pokal, freunde, geschenk };
 export type HeimKnopf = keyof typeof HEIMKNOPF;
 /** Heldenknopf mit dem gewählten Helden. */
 export const heldKnopfHeim = (id: string): string => helden(id);

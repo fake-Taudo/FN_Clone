@@ -1,5 +1,6 @@
 // Dev-Katalog (Teil 4, 5.4): zeigt jeden Baustein in jedem Zustand. Nur über ?ui-katalog erreichbar, nirgends verlinkt.
 import type { Content } from "@sim/content";
+import { gruppenBild } from "../ui/gruppen";
 import { button, h } from "../ui/dom";
 import { icon, ICON_NAMES } from "../ui/icons";
 import { turmFigur } from "../ui/sprites";
@@ -34,7 +35,7 @@ export function showUiKatalog(parent: HTMLElement, c: Content): void {
     abschnitt("Runde Tasten", mit("48", button("round-btn k48", icon("info"), () => {})), mit("56", button("round-btn", icon("menue"), () => {})), mit("mit Abzeichen", (() => { const b = button("round-btn", icon("buch"), () => {}); b.append(badge()); return b; })())),
     abschnitt("Pillen", mit("Leben", h("div", { class: "pill pill-lives", html: `<span>${icon("herz")}</span><b class="num">200</b>` })), mit("Bananen", h("div", { class: "pill pill-kerne", html: `<span>${icon("banane")}</span><b class="num">1.250</b>` })), mit("Warnung", h("div", { class: "pill pill-kerne arm-dauer", html: `<span>${icon("banane")}</span><b class="num">12</b>` }))),
     abschnitt("Turm-Kachel", kachel("", "normal"), kachel("active", "gewählt"), kachel("poor", "zu teuer"), kachel("full", "gesperrt (Regel)"), kachel("", "neu", h("span", { class: "new-badge", text: "Neu" })),
-      mit("gesperrt (Level)", h("div", { class: "bb-locked" }, turmbild(c, "T09"), h("span", { class: "bb-lock-ic", html: icon("schloss") }), h("b", { text: "Level 9" })))),
+      mit("nächste Wahl", h("div", { class: "bb-locked" }, h("img", { attrs: { src: gruppenBild("Militär"), alt: "" } }), h("b", { text: "Level 9" })))),
     h("section", { class: "kat-teil moos" }, h("h2", { text: "Upgrade-Taste" }), h("div", { class: "kat-reihe" },
       kauf("", "kaufbar", "Weitere Würfe", `${icon("banane")}<b>120</b>`), kauf("armed", "gewählt", "Weitere Würfe", `${icon("banane")}<b>120</b>`), kauf("poor", "zu teuer", "Weitere Würfe", `${icon("banane")}<b>1.900</b>`),
       kauf("locked", "gesperrt", "Nur ein Pfad über Stufe 2", ""), kauf("max", "maximal", "Max", ""), kauf("fuenf", "Stufe 5", "Großer Wirbel", `${icon("banane")}<b>9.800</b>`), kauf("", "mit Fähigkeit", "Sperrfeuer", `${icon("banane")}<b>2.400</b>`, `<span class="tp-funke">${icon("funke")}</span>`))),

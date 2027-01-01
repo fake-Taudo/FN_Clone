@@ -26,7 +26,7 @@ export class BaumScreen {
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.zurueck(this.def); else if (e.key === "ArrowLeft") this.weiter(-1); else if (e.key === "ArrowRight") this.weiter(1); };
 
   constructor(parent: HTMLElement, private c: Content, private zurueck: (def: TowerDef) => void, start?: string) {
-    this.tuerme = nachGruppen(c.towers, (id) => profile.unlockLevel(id)).filter((t) => profile.isUnlocked(t.id));
+    this.tuerme = nachGruppen(c.towers, (id) => profile.rang(id)).filter((t) => profile.isUnlocked(t.id));
     this.el = h("div", { class: "baum-screen" });
     parent.append(this.el);
     this.i = Math.max(0, this.tuerme.findIndex((t) => t.id === start));
@@ -57,11 +57,11 @@ export class BaumScreen {
   }
 
   private zeichne(): void {
-    const def = this.def, { p, i } = this.wahl, up = def.pfade[p][i], art = this.art(p, i), frei = profile.stufen(def.id), fertig = PFADE.every((q) => frei[q] >= 5);
+    const def = this.def, { p, i } = this.wahl, up = def.pfade[p][i], art = this.art(p, i), frei = profile.stufen(def.id), fertig = PFADE.every((q) => frei[q] >= 5), mehrere = this.tuerme.length > 1;
     const kopf = h("header", { class: "bm-kopf" },
-      button("bm-pfeil links", icon("zurueck"), () => this.weiter(-1), T.voriger),
+      mehrere ? button("bm-pfeil links", icon("zurueck"), () => this.weiter(-1), T.voriger) : null,
       h("div", { class: "bm-schild" }, h("div", { class: "bm-zeile" }, h("h1", { text: def.name }), fertig ? null : h("b", { class: "bm-xp", text: fill(T.xp, { n: fmtInt(profile.turmXp(def.id)) }), title: T.sammeln })), h("p", { text: def.beschreibung })),
-      button("bm-pfeil rechts", icon("vor"), () => this.weiter(1), T.naechster));
+      mehrere ? button("bm-pfeil rechts", icon("vor"), () => this.weiter(1), T.naechster) : null);
     const xp = profile.stufeXp(def, p, i + 1);
     const tat = art === "frei" ? h("div", { class: "bm-hat", html: icon("haken") + `<span>${T.gekauft}</span>` })
       : art === "zu" ? h("div", { class: "bm-erst", html: icon("schloss") + `<span>${fill(T.vorher, { name: def.pfade[p][i - 1].name })}</span>` })

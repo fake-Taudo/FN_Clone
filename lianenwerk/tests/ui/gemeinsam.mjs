@@ -18,15 +18,30 @@ export const VIEWPORTS = {
 export const M01_SPOTS = [[18.3, 6.4], [14.2, 8.8], [23.2, 7.4], [12.4, 13], [7.4, 13], [23.2, 11.6], [5.4, 8.8], [13, 5]];
 const TEXTE = JSON.parse(readFileSync(join(ROOT, "data", "texts.de.json"), "utf8"));
 
+const FREI = JSON.parse(readFileSync(new URL("../../data/progression.json", import.meta.url), "utf8")).tuerme;
+/** So viele Affen hat man auf diesem Level, wenn jede Wahl getroffen ist; ab Level 50 auch die der Geschenkbox. */
+export const affenBis = (level) => [...FREI.wahlen.flatMap((w) => w.tuerme.slice(0, w.level.filter((l) => l <= level).length)), ...(level >= 50 ? Object.keys(FREI.box.ballons) : [])];
 /** Profil mit etwas Spielgeschichte: Statistik, Siegel und Werkbuch sind gefüllt. */
 export function testprofil(over = {}) {
   return {
+    tuerme: affenBis(over.level ?? 12),
     schemaVersion: 1, name: "Mango", level: 12, xp: 900, meister: 0, erstesSpiel: "2026-12-01", tutorialErledigt: true,
     hinweise: Object.keys(TEXTE.hinweise), neu: [], siegel: { M01: ["leicht", "mittel", "schwer"], M02: ["leicht", "mittel"], M03: ["leicht"] }, stats: {},
     werkbuch: { ballons: ["rot", "blau", "gruen", "gelb", "pink", "schwarz", "weiss", "lila", "zebra", "blei", "regenbogen"], luftschiffe: ["moab", "bfb"], bosse: ["bloonarius"] },
     gesehen: { frei: [] },
     ...over,
   };
+}
+
+/** Ausstehende Affenwahlen treffen, immer die erste Karte, bis das Fenster zu ist. Liefert die gewählten Affen. */
+export async function waehleAffen(page, v) {
+  const gewaehlt = [];
+  for (let i = 0; i < 30 && await page.locator(".wahl-seite").count(); i++) {
+    await page.waitForTimeout(420); // gegen doppelte Tipps nimmt ein frisches Fenster kurz nichts an
+    if (await page.locator(".wa-karten").count()) { gewaehlt.push(await page.locator(".wa-karten .af-karte").first().getAttribute("data-turm")); await druck(page, v, ".wa-karten .af-karte"); }
+    else await druck(page, v, ".wa-nimm, .wa-weiter, .wa-erklaerung .primary");
+  }
+  return gewaehlt;
 }
 
 /** `einst`: Einstellungen vor dem ersten Start, z. B. { grafik: { bewegungReduzieren: true } }. */

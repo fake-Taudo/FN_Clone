@@ -69,7 +69,7 @@ describe("Turm-XP", () => {
   });
 
   it("unbrauchbare Werte fallen auf den Standard zurück, ?unlockall=1 öffnet alles", () => {
-    const m = migrateProfile({ schemaVersion: 2, turmXp: { T01: -4, T02: "x", T03: 12.7, böse: 5 }, turmStufen: { T01: [9, -1, 2], T02: [1, 2], X: [1, 1, 1] } }, defaultProfile(() => 0), 50, table).profile;
+    const m = migrateProfile({ schemaVersion: 2, turmXp: { T01: -4, T02: "x", T03: 12.7, böse: 5 }, turmStufen: { T01: [9, -1, 2], T02: [1, 2], X: [1, 1, 1] } }, defaultProfile(() => 0), 50).profile;
     expect(m.turmXp).toEqual({ T03: 12 });
     expect(m.turmStufen).toEqual({ T01: [5, 0, 2] });
     const p = lade();

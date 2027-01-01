@@ -16,7 +16,7 @@ export async function messen(page) {
       for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) < 0.05) return false; }
       const x = Math.min(W - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(H - 2, Math.max(1, r.top + r.height / 2));
       const oben = document.elementsFromPoint(x, y)[0];
-      return !oben || el.contains(oben) || oben.contains(el) || !oben.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .rotate-hint, .buildbar") || oben.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .rotate-hint, .buildbar").contains(el);
+      return !oben || el.contains(oben) || oben.contains(el) || !oben.closest(".modal, .overlay, .app-modal, .wahl-seite, .tpanel, .lu-buehne, .results, .rotate-hint, .buildbar") || oben.closest(".modal, .overlay, .app-modal, .wahl-seite, .tpanel, .lu-buehne, .results, .rotate-hint, .buildbar").contains(el);
     };
     const farbe = (s) => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?\)/.exec(s); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
     const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -74,7 +74,7 @@ export async function messen(page) {
       if (r.left < -1 || r.right > W + 1) aus.ueberlauf.push(`${kurz(el)} ragt seitlich hinaus (${Math.round(r.left)} bis ${Math.round(r.right)})`);
     }
     // 2. Tippflächen
-    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .tpanel, .lu-buehne, .results, .laden, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat, .aw-liste, .ws-info, .kr-karte, .tb-seite, .et-seite, .bw-seite, .pr-freund");
+    const ebene = (el) => el.closest(".modal, .overlay, .app-modal, .wahl-seite, .tpanel, .lu-buehne, .results, .laden, .rotate-hint, .fr-hinweise, .tutorial, .ranka-say, .hint-card, .hd-blatt, .rs-stat, .aw-liste, .ws-info, .kr-karte, .tb-seite, .et-seite, .bw-seite, .pr-freund");
     const weggerollt = (el, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.overflowY === "visible" && cs.overflowX === "visible") continue; const k = e.getBoundingClientRect(); if (x < k.left || x > k.right || y < k.top || y > k.bottom) return true; } return false; };
     for (const el of document.querySelectorAll("button, summary, [role=button], a[href], input, select, [tabindex]:not([tabindex='-1'])")) {
       const r = el.getBoundingClientRect();

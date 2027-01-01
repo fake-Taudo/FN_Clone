@@ -3,7 +3,7 @@ import { AVATARE, BANNER, KRAFTREIHE, POST, TAGE, TEILEN_MAX, bildPreis, truheAm
 import { loadContent, loadUnlocks, PROGRESSION } from "../packages/sim/src/data";
 import { kraftDef } from "../packages/sim/src/kraefte";
 import { WISSEN } from "../packages/sim/src/wissen";
-import { defaultProfile, migrateProfile, ProfileStore, type Profile } from "../packages/client/src/store/profile";
+import { defaultProfile, migrateProfile, PROFILE_VERSION, ProfileStore, type Profile } from "../packages/client/src/store/profile";
 import { MemoryKV, Store } from "../packages/client/src/store/storage";
 import { GRUPPEN, geteilteWerte, medaillenListe, profilKarte, topListe, werte } from "../packages/client/src/store/werte";
 import { sauberesProfil } from "../packages/sim/src/net/freunde";
@@ -64,8 +64,8 @@ describe("Tägliche Belohnung", () => {
 
   it("alte Profile: gesparte Startbananen werden Affengeld, die Tage laufen weiter", () => {
     const alt = { ...defaultProfile(() => 0), schemaVersion: 4, affengeld: 30, geschenk: { nr: 8, letztes: "2026-12-20", bananen: 175 } } as unknown;
-    const p = migrateProfile(alt, defaultProfile(() => 0), PROGRESSION.maxLevel, loadUnlocks()).profile;
-    expect([p.schemaVersion, p.affengeld, p.geschenk]).toEqual([5, 65, { nr: 8, letztes: "2026-12-20" }]);
+    const p = migrateProfile(alt, defaultProfile(() => 0), PROGRESSION.maxLevel).profile;
+    expect([p.schemaVersion, p.affengeld, p.geschenk]).toEqual([PROFILE_VERSION, 65, { nr: 8, letztes: "2026-12-20" }]);
   });
 });
 

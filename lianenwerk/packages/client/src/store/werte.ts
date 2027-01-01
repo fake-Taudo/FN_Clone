@@ -5,7 +5,7 @@ import { TOP_MAX } from "@sim/net/freunde";
 import { MAKELLOS, SPIELARTEN, spielart } from "@sim/spielarten";
 import { nextUnlock } from "@sim/progression";
 import { TEXTS, fill } from "@sim/texts";
-import { fmtDuration } from "../ui/names";
+import { fmtDuration, unlockLabel } from "../ui/names";
 import { zaehleListen, type Profile, type ProfileStore } from "./profile";
 
 const T = TEXTS.ui.profil;
@@ -43,9 +43,9 @@ function alle(s: ProfileStore, c: Content | null, g: WertGruppe): Wert[] {
     case "bosse": return [{ id: "bosse", n: st.bosseBesiegt }, { id: "bossarten", n: z("bossarten") }, { id: "bossstufe", n: stufeVon(p, false) }, { id: "bosselite", n: stufeVon(p, true) }];
     case "koop": return [{ id: "koopmed", n: z("koopMedaillen") }, { id: "koopkarten", n: Object.keys(p.koopSiegel).length }, { id: "tage", n: z("tagesaufgaben") }, { id: "verschenkt", n: z("verschenkt") }];
     case "sammlung": {
-      const nx = nextUnlock(s.table, p.level);
+      const nx = nextUnlock(s.table, p.level), was = nx && unlockLabel(nx);
       return [
-        { id: "naechster", text: nx ? fill(T.naechsterWert, { name: c?.tower.get(nx.id)?.name ?? nx.id, n: nx.level }) : T.allesDa },
+        { id: "naechster", text: nx && was ? fill(T.naechsterWert, { name: was[0].toUpperCase() + was.slice(1), n: nx.level }) : T.allesDa },
         { id: "geld", n: p.affengeld }, { id: "affenxp", n: summe(p.turmXp) }, { id: "heldenda", n: Object.keys(s.pr.heldenPreis).filter((id) => s.hatHeld(id)).length }, { id: "erfolge", n: p.erfolge.length }, { id: "pokale", n: s.pokaleGesamt },
         { id: "wissen", n: p.wissen.frei.length }, { id: "bilder", n: p.bilder.length }, { id: "truhen", n: z("truhen") },
       ];

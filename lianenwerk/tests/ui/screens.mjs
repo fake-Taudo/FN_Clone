@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, cellToClient, launch, ROOT, startGame, startKoop, stopAll } from "../../tools/ui/lib.mjs";
-import { dbg, druck, kaufe, neueSeite, partie, setze, testprofil, VIEWPORTS, waehle } from "./gemeinsam.mjs";
+import { affenBis, dbg, druck, kaufe, neueSeite, partie, setze, testprofil, VIEWPORTS, waehle, waehleAffen } from "./gemeinsam.mjs";
 import { messen } from "./regeln.mjs";
 
 const opt = args();
@@ -73,6 +73,23 @@ async function viewport(browser, base, vp) {
     frei(); await page.waitForSelector(".start-knopf"); await page.waitForSelector(".start-screen.da"); await page.waitForTimeout(1600); await shot(page, "00b-startbild");
     await druck(page, v, ".start-knopf"); await page.waitForSelector(".laden .lade-ritzel"); await shot(page, "00c-ritzel");
     await ctx.close();
+  });
+  if (OUT_NEU) await block("wahl", async () => {
+    // Auswahl neuer Affen in allen Größen und die Geschenkbox vor und nach Level 30
+    const seite = async (tag, o) => { const s = await neueSeite(browser, vp, tag, log, testprofil({ schemaVersion: 6, hinweise: [...testprofil().hinweise, "affenwahl"], ...o }), SCALE); await s.page.goto(base); await s.page.waitForTimeout(900); return s; };
+    const um = await seite("umstellung", { schemaVersion: 5, tuerme: undefined, level: 14, hinweise: testprofil().hinweise }); await um.page.waitForSelector(".wa-erklaerung"); await shot(um.page, "01r-umstellung"); await um.ctx.close();
+    for (const [name, o] of [["5-primaer", { level: 2, tuerme: [] }], ["4-mit-allen", { level: 6, tuerme: ["T15"] }], ["2", { level: 5, tuerme: ["T15", "T02", "T03"] }], ["1", { level: 6, tuerme: ["T15", "T02", "T03", "T18"] }], ["6-militaer", { level: 12, tuerme: affenBis(6) }], ["5-zauberer", { level: 15, tuerme: affenBis(12) }], ["4-hilfe", { level: 22, tuerme: affenBis(20) }]]) {
+      const { ctx, page, v } = await seite("wahl" + name, { ...o, turmStufen: { T21: [3, 2, 1] } }); await page.waitForSelector(".wa-karten"); await shot(page, "01s-wahl-" + name);
+      if (/^(5-primaer|6-militaer|4-hilfe)$/.test(name)) { const k = name === "5-primaer" ? '[data-turm="T21"]' : ".af-karte >> nth=2"; await druck(page, v, name === "5-primaer" ? ".wa-karten " + k : ".wa-karten " + k); await page.waitForTimeout(450); await shot(page, "01t-info-" + name); await druck(page, v, ".wa-nimm"); await page.waitForSelector(".wa-neu"); await page.waitForTimeout(3600); await shot(page, "01u-neu-" + name); }
+      if (name === "6-militaer") { await druck(page, v, ".wa-weiter"); await page.waitForTimeout(450); await druck(page, v, ".wa-alle"); await page.waitForSelector(".wa-neu"); await page.waitForTimeout(3600); await shot(page, "01u-neu-fuenf"); }
+      await ctx.close();
+    }
+    for (const [name, o] of [["zu", { level: 20 }], ["offen", { level: 31, affengeld: 2600, tuerme: [...affenBis(31), "T07"], box: { wahl: "", ballons: { T20: 123456 }, auspacken: [] } }], ["gewaehlt", { level: 31, affengeld: 300, tuerme: [...affenBis(31), "T07"], box: { wahl: "T20", ballons: { T20: 123456 }, auspacken: [] } }]]) {
+      const { ctx, page, v } = await seite("box" + name, o); await page.waitForSelector(".mm-box"); await shot(page, "01v-homescreen-box-" + name);
+      await druck(page, v, ".mm-box"); await page.waitForSelector(".box-screen"); await page.waitForTimeout(700); await shot(page, "01w-box-" + name);
+      if (name !== "zu") { await druck(page, v, ".gb-kauf"); await page.waitForTimeout(400); await shot(page, "01x-box-kaufen-" + name); }
+      await ctx.close();
+    }
   });
   if (OUT_NEU) await block("neu", async () => {
     // Upgrade-Baum, Helden, tägliche Belohnung und Helden-Panel, mit einem Profil, das noch etwas zu lernen hat
@@ -144,7 +161,7 @@ async function viewport(browser, base, vp) {
     await ctx.close();
   });
   await block("ende", async () => {
-    const { ctx, page, v } = await neueSeite(browser, vp, "sieg", log, testprofil({ level: 3, xp: 100 }), SCALE);
+    const { ctx, page, v } = await neueSeite(browser, vp, "sieg", log, testprofil({ level: 3, xp: 100, tuerme: ["T03", "T15"] }), SCALE);
     await page.goto(`${base}?debug=1`); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
     await partie(page, base);
     if (await gesperrt(page)) { await ctx.close(); return; }
@@ -157,7 +174,7 @@ async function viewport(browser, base, vp) {
     await page.evaluate(() => document.querySelector(".es-weiter")?.click()); await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelector(".rs-skip")?.click());
     await page.waitForSelector(".lu-buehne", { timeout: 8000 }).then(() => page.waitForTimeout(700)).then(() => shot(page, "15-levelup"), () => fehlt.push(`${vp}/ende: kein Level-Up`));
-    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(120); }
+    for (let i = 0; i < 12; i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await page.waitForTimeout(120); await waehleAffen(page, v); }
     await page.waitForTimeout(900); await shot(page, "13b-sieg-fertig");
     await ctx.close();
     const b = await neueSeite(browser, vp, "niederlage", log, testprofil(), SCALE);
@@ -170,7 +187,7 @@ async function viewport(browser, base, vp) {
     await b.ctx.close();
   });
   await block("wissen", async () => {
-    const { ctx, page, v } = await neueSeite(browser, vp, "wissen", log, { ...testprofil(), level: 62, affengeld: 5467, wissen: { an: true, aus: ["P02"], bezahlt: [], frei: ["P01", "P02", "P03", "P06", "P07"] }, kraefte: { sturm: 4, boost: 5, naegel: 2 } }, SCALE);
+    const { ctx, page, v } = await neueSeite(browser, vp, "wissen", log, testprofil({ level: 62, affengeld: 5467, wissen: { an: true, aus: ["P02"], bezahlt: [], frei: ["P01", "P02", "P03", "P06", "P07"] }, kraefte: { sturm: 4, boost: 5, naegel: 2 } }), SCALE);
     await page.goto(base); await page.waitForSelector(".main-menu"); await page.waitForTimeout(400);
     await druck(page, v, ".mm-wissen"); await page.waitForSelector(".ws-podest"); await page.waitForTimeout(400); await shot(page, "16-affenwissen");
     await druck(page, v, ".ws-pille.punkte"); await page.waitForSelector(".ws-woher"); await page.waitForTimeout(400); await shot(page, "16b-wissenspunkte"); await page.locator(".ws-woher .primary").click();

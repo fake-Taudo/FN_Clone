@@ -1,5 +1,5 @@
 // Spielarten im Browser: Held kaufen, Sandkasten, Sieg mit Affengeld und freiem Spiel, Niederlage mit „Letzte Runde“, Sonderregeln.
-import { dbg, druck, neueSeite, partie, schliesse, setze, testprofil, waehle } from "./gemeinsam.mjs";
+import { dbg, druck, neueSeite, partie, schliesse, setze, testprofil, waehle, VIEWPORTS, waehleAffen } from "./gemeinsam.mjs";
 
 /** Seite mit einem Profil, das die Karte 1 auf Leicht gewonnen hat und 600 Affengeld besitzt, dazu kurze Helfer. */
 async function werkzeug(browser, base, vp, name, log, pruefe, bilder) {
@@ -84,8 +84,9 @@ export async function spielende(browser, base, vp, log, pruefe, bilder = null) {
   await page.locator('.rs-actions button:has-text("Letzte Runde")').click(); await page.waitForSelector(".results", { state: "detached" }); await page.waitForSelector(".stage canvas"); await warte(1500); await schliesse(page);
   ok((await runde()) === 6 && (await page.locator(".go-btn:not(.fight)").count()) === 1, "Letzte Runde wiederholen: zurück am Anfang von Runde 6");
   // Neuer Affe im Ergebnis: Seine Upgrade-Seite liegt über dem Fenster, die Level-Up-Bühne wartet so lange, „Zurück“ führt zum Ergebnis
+  await page.evaluate(() => { const k = "lianenwerk.profil"; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), level: 6, tuerme: [] })); });
   await page.goto(base + "?ui-katalog=sieg"); await page.locator(".es-weiter").click(); await page.waitForSelector(".es-teil2"); await warte(4000);
-  for (let i = 0; i < 4 && !(await page.locator(".es-kachel.in").count()); i++) { await page.locator(".lu-weiter").first().click({ timeout: 4000 }).catch(() => {}); await warte(700); }
+  for (let i = 0; i < 12 && !(await page.locator(".es-kachel.in").count()); i++) { await page.evaluate(() => document.querySelector(".lu-weiter")?.click()); await waehleAffen(page, VIEWPORTS[vp]); await warte(400); }
   await tipp(".es-kachel.in"); await page.waitForSelector(".results > .baum-screen"); await warte(2500);
   const tote = await page.evaluate(() => [...document.querySelectorAll(".baum-screen button")].filter((b) => { const r = b.getBoundingClientRect(); return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map((b) => b.className));
   ok(tote.length === 0, `Ergebnis → neuer Affe: jeder Knopf seiner Upgrade-Seite ist antippbar${tote.length ? ` (nicht: ${tote.join(", ")})` : ""}`);

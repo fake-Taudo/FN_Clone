@@ -250,7 +250,7 @@ class CoopStart {
     this.tagEl.replaceChildren(
       h("div", { class: "sz-rest" }, h("span", { html: tastenbild("uhr") }), h("b", { text: restText() })),
       h("div", { class: "sz-tag-bild" }, h("img", { class: "sz-tag-karte", attrs: { src: mapPreview(map, 320), alt: "" } }), h("img", { class: "sz-tag-blatt", attrs: { src: kalender(art.tag!), alt: "" } })),
-      h("div", { class: "sz-tag-text" }, h("small", { text: T.tagKopf }), h("h3", { text: art.motto! }), h("p", { text: art.text }),
+      h("div", { class: "sz-tag-text" }, h("small", { text: T.tagKopf }), h("h3", { text: art.motto! }), h("p", { text: art.text + (profile.fehltFuer(c.towers, mode) ? " " + T.tagKeinAffe : "") }),
         h("p", { class: "sz-tag-ort", text: fill(T.tagOrt, { karte: map.name, modus: c.mode.get(art.stufe)!.name, von: mode.startRunde ?? 1, bis: mode.runden }) }),
         h("p", { class: "sz-tag-lohn" + (offen ? "" : " da"), html: `${img(geld(offen))}<b></b>` })),
       h("div", { class: "sz-tag-tasten" }, suchen, mit));

@@ -85,9 +85,14 @@
         },
         {
           "name": "Gleißendes Licht",
-          "text": "Jede Kugel richtet mehr Schaden an.",
+          "text": "Mehr Schaden, und die Kugeln sind so heiß, dass sogar Blei-Ballons schmelzen.",
           "icon": "blitz",
           "effekte": [
+            {
+              "stat": "art",
+              "modus": "set",
+              "wert": "hitze"
+            },
             {
               "stat": "schaden",
               "modus": "set",

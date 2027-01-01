@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T01:27:45.867Z",
+  "aktualisiert": "2027-01-01T17:51:57.749Z",
   "phasen": [
     {
       "id": 1,
@@ -972,6 +972,10 @@
     {
       "zeit": "2027-01-01T01:27:45.867Z",
       "text": "Veröffentlicht: Titelbild in 2,5D, Propeller-Fehler behoben"
+    },
+    {
+      "zeit": "2027-01-01T17:51:57.749Z",
+      "text": "Affen selbst aussuchen: Auswahl mit Karten bei jedem Aufstieg, Geschenkbox ab Level 30 (noch nicht veröffentlicht)"
     }
   ]
 }
