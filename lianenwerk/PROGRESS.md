@@ -552,5 +552,6 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Bauleiste, Affenmenü, Upgrade-Seite, Endbild, Einführung, Koop und Spielarten kennen die neue Freischaltung. „Nur Militär“ und „Nur Magie“ bleiben zu, bis man einen passenden Affen hat.
 - Ambras Feuerbälle schmelzen ab ihrer Stufe 5 auch Blei, sonst wäre Leicht mit nur einem Affen nicht zu schaffen gewesen. Gemessen: 18 von 18 Partien auf Leicht gewonnen, schon auf Level 1. Auf Mittel gewinnen die drei Bots auf Level 2 bis 5 in 46 von 54 Partien.
 - Geprüft: 872 Regeltests, 732 Bildschirme auf sieben Geräten ohne Befund, Bedienung mit Maus, Touch, Tastatur und im Koop, Leistung mit über 500 Ballons auf dem Feld.
+- Schwierigkeit mit 1.680 Partien nachgemessen (`BALANCE_REPORT.md`) und mit dem Stand davor verglichen, je 80 Partien. Leicht bleibt gleich: schwacher Testspieler 57 → 56 Siege, mittlerer 67 → 67. Mittel ist schwerer, weil man früh weniger Affen hat: schwacher Testspieler 22 → 6 Siege, mittlerer 65 → 54. Nichts nachgestellt.
 - Nebenbei behoben: Pfeiltasten erreichen in langen Listen wieder jede Zeile, das Schild „0/3“ an der Bananenplantage ist auf dem iPhone wieder klein.
 

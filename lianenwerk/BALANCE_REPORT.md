@@ -1,6 +1,6 @@
 # Balance-Bericht
 
-Erzeugt mit `npm run balance` am 2026-12-26 aus 336 simulierten Solo-Partien.
+Erzeugt mit `npm run balance` am 2027-01-01 aus 1.680 simulierten Solo-Partien.
 
 ## Methode
 
@@ -10,7 +10,7 @@ Der Simulator (`tools/balance`) spielt komplette Partien headless mit der echten
 - **Bot B „Spezialist“** spielt genauso, nutzt pro Partie aber nur 3–4 Turmtypen und holt sich ein Erkennungs-Upgrade erst, wenn Camo-Ballons drohen.
 - **Bot C „Schwach“** baut nur zwischen den Runden. Er setzt zufällige Türme auf mittelmäßige Plätze und kauft Upgrades ohne Plan bis höchstens Stufe 3. Fähigkeiten nutzt er nicht, und er hält immer Bananen zurück.
 - **Werkbank-Level der Bots:** Level der Karte (mindestens das Modus-Level) plus 4. Ein Bot hat also die Türme, die ein Spieler auf dieser Karte freigeschaltet hätte.
-- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: 20 Läufe je Zelle.
+- **Läufe:** je Zelle (Modus × Kartenklasse) reihum über alle Karten der Klasse, jeweils mit eigenem Seed. Bot A: 100 Läufe je Zelle.
 
 ## Siegquoten Bot A („Allrounder“)
 
@@ -19,30 +19,30 @@ Ziel in Klammern. ⚠ markiert eine Abweichung über 15 Prozentpunkte.
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
 | Leicht | 100 % (90) | 100 % (85) | 100 % (75) ⚠ | 100 % (55) ⚠ |
-| Mittel | 100 % (75) ⚠ | 65 % (65) | 100 % (50) ⚠ | 80 % (30) ⚠ |
-| Schwer | 100 % (45) ⚠ | 75 % (35) ⚠ | 60 % (25) ⚠ | 35 % (10) ⚠ |
+| Mittel | 100 % (75) ⚠ | 66 % (65) | 100 % (50) ⚠ | 86 % (30) ⚠ |
+| Schwer | 100 % (45) ⚠ | 67 % (35) ⚠ | 91 % (25) ⚠ | 38 % (10) ⚠ |
 
-Ø erreichte Runde: Leicht R40, Mittel R57, Schwer R75.
+Ø erreichte Runde: Leicht R40, Mittel R57, Schwer R78.
 
 ## Siegquoten Bot B („Spezialist“)
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 100 % | 75 % | 100 % | 75 % |
-| Mittel | 100 % | 50 % | 100 % | 75 % |
-| Schwer | 75 % | 25 % | 75 % | 75 % |
+| Leicht | 95 % | 75 % | 85 % | 80 % |
+| Mittel | 90 % | 55 % | 50 % | 75 % |
+| Schwer | 65 % | 30 % | 35 % | 45 % |
 
-Ø erreichte Runde: Leicht R39, Mittel R55, Schwer R67.
+Ø erreichte Runde: Leicht R39, Mittel R53, Schwer R55.
 
 ## Siegquoten Bot C („Schwach“)
 
 | Modus | Anfänger | Mittel | Fortgeschritten | Experte |
 |---|---:|---:|---:|---:|
-| Leicht | 100 % | 50 % | 75 % | 50 % |
-| Mittel | 50 % | 25 % | 25 % | 25 % |
-| Schwer | 0 % | 0 % | 0 % | 0 % |
+| Leicht | 85 % | 85 % | 80 % | 30 % |
+| Mittel | 10 % | 5 % | 5 % | 10 % |
+| Schwer | 0 % | 0 % | 5 % | 0 % |
 
-Ø erreichte Runde: Leicht R33, Mittel R40, Schwer R24.
+Ø erreichte Runde: Leicht R35, Mittel R31, Schwer R24.
 
 ## Siegquote je Karte (Bot A)
 
@@ -50,26 +50,26 @@ Bot A entscheidet nach seiner Messtabelle und spielt eine Karte deshalb sehr gle
 
 | Karte | Klasse | Wege | Leicht | Mittel | Schwer |
 |---|---|---:|---:|---:|---:|
-| M01 Steinweg-Wiese | Anfänger | 1 | 100 % (5, R40) | 100 % (5, R60) | 100 % (5, R80) |
-| M02 Riesenstumpf | Anfänger | 1 | 100 % (5, R40) | 100 % (5, R60) | 100 % (5, R80) |
-| M03 Bachlauf | Anfänger | 1 | 100 % (5, R40) | 100 % (5, R60) | 100 % (5, R80) |
-| M04 Kaktusstadt | Anfänger | 1 | 100 % (5, R40) | 100 % (5, R60) | 100 % (5, R80) |
-| M05 Regenwald-Terrassen | Mittel | 2 | 100 % (7, R40) | 0 % (7, R30) | 29 % (7, R65) |
-| M06 Algen-Lagune | Mittel | 2 | 100 % (7, R40) | 100 % (7, R60) | 100 % (7, R80) |
-| M07 Tempel der Kabel | Mittel | 3 | 100 % (6, R40) | 100 % (6, R60) | 100 % (6, R80) |
-| M08 Vulkanwerk | Fortgeschritten | 3 | 100 % (3, R40) | 100 % (3, R60) | 0 % (3, R77) |
-| M09 Mondsee | Fortgeschritten | 2 | 100 % (3, R40) | 100 % (3, R60) | 100 % (3, R80) |
-| M10 Zahnradstadt | Fortgeschritten | 3 | 100 % (2, R40) | 100 % (2, R60) | 100 % (2, R80) |
-| M11 Schneegipfel-Observatorium | Fortgeschritten | 2 | 100 % (2, R40) | 100 % (2, R60) | 50 % (2, R79) |
-| M12 Wüstenstraße | Fortgeschritten | 3 | 100 % (2, R40) | 100 % (2, R60) | 100 % (2, R80) |
-| M13 Orbit-Dock | Fortgeschritten | 4 | 100 % (2, R40) | 100 % (2, R60) | 0 % (2, R30) |
-| M14 Kristallhöhlen | Fortgeschritten | 4 | 100 % (2, R40) | 100 % (2, R60) | 100 % (2, R80) |
-| M15 Mangroven-Delta | Fortgeschritten | 5 | 100 % (2, R40) | 100 % (2, R60) | 0 % (2, R78) |
-| M16 Nachtmarkt der Lichter | Fortgeschritten | 3 | 100 % (2, R40) | 100 % (2, R60) | 100 % (2, R80) |
-| M17 Schrottfriedhof | Experte | 3 | 100 % (5, R40) | 20 % (5, R51) | 0 % (5, R41) |
-| M18 Kronendach-Netzwerk | Experte | 4 | 100 % (5, R40) | 100 % (5, R60) | 40 % (5, R79) |
-| M19 Sturmklippen-Leuchtturm | Experte | 3 | 100 % (5, R40) | 100 % (5, R60) | 100 % (5, R80) |
-| M20 Das Grauwerk-Hauptwerk | Experte | 6 | 100 % (5, R40) | 100 % (5, R60) | 0 % (5, R78) |
+| M01 Steinweg-Wiese | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 100 % (25, R80) |
+| M02 Riesenstumpf | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 100 % (25, R80) |
+| M03 Bachlauf | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 100 % (25, R80) |
+| M04 Kaktusstadt | Anfänger | 1 | 100 % (25, R40) | 100 % (25, R60) | 100 % (25, R80) |
+| M05 Regenwald-Terrassen | Mittel | 2 | 100 % (34, R40) | 0 % (34, R30) | 12 % (34, R66) |
+| M06 Algen-Lagune | Mittel | 2 | 100 % (33, R40) | 100 % (33, R60) | 94 % (33, R80) |
+| M07 Tempel der Kabel | Mittel | 3 | 100 % (33, R40) | 100 % (33, R60) | 97 % (33, R80) |
+| M08 Vulkanwerk | Fortgeschritten | 3 | 100 % (12, R40) | 100 % (12, R60) | 75 % (12, R80) |
+| M09 Mondsee | Fortgeschritten | 2 | 100 % (11, R40) | 100 % (11, R60) | 100 % (11, R80) |
+| M10 Zahnradstadt | Fortgeschritten | 3 | 100 % (11, R40) | 100 % (11, R60) | 100 % (11, R80) |
+| M11 Schneegipfel-Observatorium | Fortgeschritten | 2 | 100 % (11, R40) | 100 % (11, R60) | 91 % (11, R80) |
+| M12 Wüstenstraße | Fortgeschritten | 3 | 100 % (11, R40) | 100 % (11, R60) | 100 % (11, R80) |
+| M13 Orbit-Dock | Fortgeschritten | 4 | 100 % (11, R40) | 100 % (11, R60) | 82 % (11, R76) |
+| M14 Kristallhöhlen | Fortgeschritten | 4 | 100 % (11, R40) | 100 % (11, R60) | 82 % (11, R80) |
+| M15 Mangroven-Delta | Fortgeschritten | 5 | 100 % (11, R40) | 100 % (11, R60) | 91 % (11, R80) |
+| M16 Nachtmarkt der Lichter | Fortgeschritten | 3 | 100 % (11, R40) | 100 % (11, R60) | 100 % (11, R80) |
+| M17 Schrottfriedhof | Experte | 3 | 100 % (25, R40) | 44 % (25, R55) | 8 % (25, R71) |
+| M18 Kronendach-Netzwerk | Experte | 4 | 100 % (25, R40) | 100 % (25, R60) | 44 % (25, R79) |
+| M19 Sturmklippen-Leuchtturm | Experte | 3 | 100 % (25, R40) | 100 % (25, R60) | 72 % (25, R79) |
+| M20 Das Grauwerk-Hauptwerk | Experte | 6 | 100 % (25, R40) | 100 % (25, R60) | 28 % (25, R78) |
 
 ## Verlauf (Bot A)
 
@@ -83,10 +83,10 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen |
 |---|---:|---:|---:|---:|
-| Anfänger | 200 / 203 | 200 / 216 | 200 / 232 | 200 / 660 |
-| Mittel | 200 / 224 | 200 / 417 | 145 / 196 | 145 / 442 |
-| Fortgeschritten | 200 / 225 | 200 / 292 | 200 / 379 | 200 / 383 |
-| Experte | 200 / 373 | 200 / 337 | 200 / 255 | 200 / 505 |
+| Anfänger | 200 / 203 | 200 / 216 | 200 / 228 | 200 / 498 |
+| Mittel | 200 / 225 | 200 / 410 | 146 / 197 | 146 / 436 |
+| Fortgeschritten | 200 / 214 | 200 / 318 | 200 / 229 | 200 / 507 |
+| Experte | 200 / 374 | 199 / 355 | 199 / 330 | 199 / 464 |
 
 ### Mittel
 
@@ -96,10 +96,10 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen | R50 Leben / Bananen | R60 Leben / Bananen |
 |---|---:|---:|---:|---:|---:|---:|
-| Anfänger | 150 / 283 | 150 / 729 | 150 / 300 | 150 / 384 | 150 / 449 | 150 / 1.700 |
-| Mittel | 150 / 286 | 149 / 557 | 98 / 165 | 98 / 599 | 98 / 444 | 98 / 1.422 |
-| Fortgeschritten | 148 / 302 | 148 / 547 | 142 / 322 | 142 / 279 | 142 / 1.378 | 140 / 795 |
-| Experte | 150 / 487 | 150 / 616 | 150 / 201 | 149 / 501 | 119 / 1.359 | 119 / 1.113 |
+| Anfänger | 150 / 283 | 150 / 729 | 150 / 381 | 150 / 405 | 150 / 412 | 150 / 1.393 |
+| Mittel | 150 / 286 | 149 / 563 | 99 / 163 | 99 / 623 | 99 / 421 | 99 / 1.404 |
+| Fortgeschritten | 150 / 290 | 150 / 464 | 150 / 247 | 150 / 371 | 150 / 726 | 150 / 1.105 |
+| Experte | 150 / 418 | 150 / 541 | 150 / 202 | 147 / 314 | 129 / 1.284 | 122 / 893 |
 
 ### Schwer
 
@@ -109,67 +109,67 @@ Leben: Mittel über alle Partien, eine verlorene Partie zählt ab der Niederlage
 
 | Kartenklasse | R10 Leben / Bananen | R20 Leben / Bananen | R30 Leben / Bananen | R40 Leben / Bananen | R50 Leben / Bananen | R60 Leben / Bananen | R70 Leben / Bananen | R80 Leben / Bananen |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Anfänger | 100 / 329 | 100 / 279 | 99 / 617 | 99 / 580 | 99 / 446 | 99 / 1.250 | 99 / 1.511 | 99 / 928 |
-| Mittel | 100 / 322 | 98 / 312 | 87 / 628 | 87 / 490 | 87 / 603 | 71 / 1.282 | 71 / 1.136 | 71 / 1.282 |
-| Fortgeschritten | 100 / 313 | 100 / 630 | 90 / 348 | 90 / 287 | 90 / 914 | 90 / 821 | 90 / 726 | 60 / 361 |
-| Experte | 100 / 312 | 100 / 518 | 97 / 317 | 75 / 287 | 74 / 1.220 | 74 / 1.290 | 74 / 993 | 35 / 866 |
+| Anfänger | 100 / 329 | 100 / 279 | 100 / 615 | 100 / 562 | 100 / 430 | 100 / 1.368 | 100 / 1.186 | 100 / 1.077 |
+| Mittel | 100 / 322 | 98 / 315 | 87 / 634 | 87 / 485 | 87 / 564 | 72 / 988 | 72 / 901 | 65 / 1.298 |
+| Fortgeschritten | 100 / 341 | 98 / 462 | 98 / 428 | 98 / 308 | 98 / 753 | 96 / 937 | 96 / 745 | 87 / 1.111 |
+| Experte | 100 / 312 | 100 / 523 | 99 / 359 | 97 / 253 | 92 / 1.109 | 92 / 1.009 | 92 / 1.052 | 34 / 915 |
 
 ## Wo die Leben verloren gehen (Bot A)
 
 Durchschnittlicher Lebensverlust je Partie in den Runden, in denen eine neue Art Luftschiff auftaucht, und in allen übrigen Runden zusammen.
 
 - **Leicht:** R40 MOAB 0; übrige Runden zusammen 14.
-- **Mittel:** R40 MOAB 0, R60 BFB 0; übrige Runden zusammen 23.
-- **Schwer:** R40 MOAB 0, R60 BFB 0, R80 ZOMG 0; übrige Runden zusammen 34.
+- **Mittel:** R40 MOAB 1, R60 BFB 0; übrige Runden zusammen 19.
+- **Schwer:** R40 MOAB 0, R60 BFB 0, R80 ZOMG 0; übrige Runden zusammen 28.
 
 ## Sanity-Tests
 
 - **Einstiegstest** (650 Bananen, Mittel, zwei Wurfpfeilaffen für je 200 plus erstes Upgrade, danach kein Kauf): 20/20 Läufe auf den Anfängerkarten überstehen Runde 1–5 ohne Lebensverlust (525 von 650 Bananen ausgegeben). ✓
-  Bot A übersteht Runde 1–5 auf Mittel in 98 % der Partien ohne Lebensverlust.
-- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Bananen): Bot A verdient bis Runde 60 im Median 54.484 Bananen (10–90 %: 54.484–54.484, 69 Partien, Startbananen eingerechnet). ✓
+  Bot A übersteht Runde 1–5 auf Mittel in 100 % der Partien ohne Lebensverlust.
+- **Wirtschaftstest** (Ziel bis Runde 60 auf Mittel etwa 40.000–60.000 Bananen): Bot A verdient bis Runde 60 im Median 54.484 Bananen (10–90 %: 54.484–54.484, 352 Partien, Startbananen eingerechnet). ✓
   Theoretisch verdienbar (jede Hülle jeder Runde zerstört, Startbananen eingerechnet): Anfänger (M01) 55.134, Mittel (M05) 55.134, Fortgeschritten (M08) 55.134, Experte (M17) 55.134.
 - **Vollausbau 5/2** (Mittel): günstigster T01 250 für 8.875 Bananen, teuerster T06 520 für 40.935 Bananen (Vorgabe etwa 9.665–43.410).
-- **Turm-Nutzung:** 21/27 Turmtypen bekommen in mindestens einer Bot-Strategie mindestens 0,5 % der Ausgaben (kaum genutzt: T06, T09, T10, T25, T26, T28). ✗
+- **Turm-Nutzung:** 24/27 Turmtypen bekommen in mindestens einer Bot-Strategie mindestens 0,5 % der Ausgaben (kaum genutzt: T09, T25, T28). ✗
 - **Matrix-Test** (je mindestens 3 Turmtypen): energie 24, explosion 23, frost 24, hitze 25, stich 10, Camo 17. ✓
 
 ### Ausgabenanteil je Turmtyp
 
 | Turm | Freigeschaltet ab Level | Bot A | Bot B | Bot C |
 |---|---:|---:|---:|---:|
-| T01 Wurfpfeilaffe | 1 | 37.9 % | 9.4 % | 8.8 % |
-| T02 Reißnagelwerfer | 1 | 1.4 % | 2.5 % | 10.9 % |
-| T03 Bumerangaffe | 3 | 0.6 % | 5.1 % | 10.0 % |
-| T04 Biestzähmer | 35 | 7.5 % | 0.0 % | 1.2 % |
-| T05 Affenpionier | 15 | 0.0 % | 5.7 % | 4.1 % |
-| T06 Superaffe | 45 | 0.0 % | 0.0 % | 0.2 % |
-| T07 Himmelswächter | 43 | 0.0 % | 1.4 % | 0.3 % |
-| T08 Hubschrauberpilot | 33 | 0.0 % | 0.6 % | 0.3 % |
-| T09 Ballonverschrotter | 41 | 0.0 % | 0.0 % | 0.3 % |
-| T10 Affenfliegerass | 27 | 0.0 % | 0.0 % | 0.2 % |
-| T11 Pfeilschussschütze | 37 | 0.0 % | 2.1 % | 0.8 % |
-| T12 Nagelfabrik | 21 | 0.0 % | 0.0 % | 1.1 % |
-| T13 Mörseraffe | 31 | 0.0 % | 3.8 % | 0.5 % |
-| T14 Zaubereraffe | 7 | 0.0 % | 7.3 % | 9.3 % |
-| T15 Eisaffe | 1 | 3.5 % | 7.8 % | 9.7 % |
-| T16 Ninja-Affe | 11 | 0.1 % | 2.9 % | 4.2 % |
-| T17 Alchemist | 25 | 0.0 % | 2.2 % | 1.2 % |
-| T18 Klebstoffschütze | 9 | 11.3 % | 17.3 % | 6.8 % |
-| T19 Scharfschützenaffe | 5 | 1.5 % | 7.1 % | 11.1 % |
-| T20 Desperado | 17 | 6.5 % | 12.0 % | 2.4 % |
-| T21 Bombenwerfer | 1 | 29.6 % | 12.4 % | 11.9 % |
-| T22 Druide | 19 | 0.0 % | 0.0 % | 1.9 % |
-| T23 Meeraffe | 39 | 0.2 % | 0.0 % | 0.7 % |
-| T25 Affendorf | 29 | 0.0 % | 0.0 % | 0.4 % |
-| T26 Freibeuteraffe | 23 | 0.0 % | 0.0 % | 0.4 % |
-| T27 Affen-U-Boot | 13 | 0.0 % | 0.3 % | 1.3 % |
-| T28 Bananenplantage | 6 | 0.0 % | 0.0 % | 0.0 % |
+| T01 Wurfpfeilaffe | 1 | 36.9 % | 8.3 % | 10.7 % |
+| T02 Reißnagelwerfer | 2 | 1.6 % | 5.7 % | 12.2 % |
+| T03 Bumerangaffe | 5 | 0.6 % | 5.5 % | 10.9 % |
+| T04 Biestzähmer | 45 | 5.1 % | 0.2 % | 0.7 % |
+| T05 Affenpionier | 24 | 0.0 % | 0.0 % | 1.5 % |
+| T06 Superaffe | 19 | 0.0 % | 1.2 % | 0.6 % |
+| T07 Himmelswächter | 42 | 0.0 % | 2.0 % | 0.5 % |
+| T08 Hubschrauberpilot | 11 | 0.0 % | 0.4 % | 1.6 % |
+| T09 Ballonverschrotter | 48 | 0.0 % | 0.0 % | 0.2 % |
+| T10 Affenfliegerass | 9 | 0.0 % | 0.2 % | 3.1 % |
+| T11 Pfeilschussschütze | 36 | 0.0 % | 0.5 % | 0.7 % |
+| T12 Nagelfabrik | 26 | 0.0 % | 0.3 % | 1.0 % |
+| T13 Mörseraffe | 12 | 1.6 % | 3.6 % | 2.7 % |
+| T14 Zaubereraffe | 15 | 0.0 % | 5.4 % | 2.2 % |
+| T15 Eisaffe | 4 | 3.8 % | 5.5 % | 10.8 % |
+| T16 Ninja-Affe | 16 | 0.0 % | 3.8 % | 2.2 % |
+| T17 Alchemist | 17 | 0.1 % | 3.3 % | 1.8 % |
+| T18 Klebstoffschütze | 6 | 13.6 % | 13.3 % | 8.0 % |
+| T19 Scharfschützenaffe | 7 | 1.6 % | 13.8 % | 8.6 % |
+| T20 Desperado | 33 | 4.1 % | 7.2 % | 0.9 % |
+| T21 Bombenwerfer | 3 | 30.6 % | 11.9 % | 11.0 % |
+| T22 Druide | 20 | 0.0 % | 3.8 % | 1.5 % |
+| T23 Meeraffe | 39 | 0.2 % | 0.5 % | 1.0 % |
+| T25 Affendorf | 23 | 0.2 % | 0.0 % | 0.4 % |
+| T26 Freibeuteraffe | 8 | 0.0 % | 2.8 % | 3.5 % |
+| T27 Affen-U-Boot | 10 | 0.0 % | 0.7 % | 1.7 % |
+| T28 Bananenplantage | 22 | 0.0 % | 0.0 % | 0.0 % |
 
 ## Bewertung der Abweichungen
 
-- **3 von 12 Zellen** liegen innerhalb von 15 Prozentpunkten am Ziel. Darüber: Leicht auf Fortgeschritten-Karten 100 % statt 75 %, Leicht auf Experte-Karten 100 % statt 55 %, Mittel auf Anfänger-Karten 100 % statt 75 %, Mittel auf Fortgeschritten-Karten 100 % statt 50 %, Mittel auf Experte-Karten 80 % statt 30 %, Schwer auf Anfänger-Karten 100 % statt 45 %, Schwer auf Mittel-Karten 75 % statt 35 %, Schwer auf Fortgeschritten-Karten 60 % statt 25 %, Schwer auf Experte-Karten 35 % statt 10 %.
+- **3 von 12 Zellen** liegen innerhalb von 15 Prozentpunkten am Ziel. Darüber: Leicht auf Fortgeschritten-Karten 100 % statt 75 %, Leicht auf Experte-Karten 100 % statt 55 %, Mittel auf Anfänger-Karten 100 % statt 75 %, Mittel auf Fortgeschritten-Karten 100 % statt 50 %, Mittel auf Experte-Karten 86 % statt 30 %, Schwer auf Anfänger-Karten 100 % statt 45 %, Schwer auf Mittel-Karten 67 % statt 35 %, Schwer auf Fortgeschritten-Karten 91 % statt 25 %, Schwer auf Experte-Karten 38 % statt 10 %.
 - **Die Zielquoten stammen aus der Zeit der Rundenformel** und sind nur noch ein Vergleichswert. Die Runden sind jetzt fest wie in der Vorlage und auf jeder Karte gleich, deshalb wird nichts mehr je Karte nachgeregelt. Schwere Karten unterscheiden sich durch kurze und viele Wege, nicht mehr durch stärkere Ballons.
-- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Mittel-Karten M05 0 % bis M07 100 %; Mittel auf Experte-Karten M17 20 % bis M20 100 %; Schwer auf Mittel-Karten M05 29 % bis M07 100 %; Schwer auf Fortgeschritten-Karten M08 0 % bis M16 100 %; Schwer auf Experte-Karten M17 0 % bis M19 100 %. Auf Mittel gewinnt er so gut wie nie auf M05 (2 Wege). Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
-- **Die Bots stehen in 10 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also. Wer schwach spielt (Bot C), gewinnt über alle Karten: Leicht 69 %, Mittel 31 %, Schwer 0 %.
+- **Die Karten einer Klasse sind unterschiedlich schwer** (Tabelle „Siegquote je Karte“). Bot A spielt eine Karte sehr gleichförmig und gewinnt sie fast immer oder fast nie. Größte Spannen: Mittel auf Mittel-Karten M05 0 % bis M07 100 %; Mittel auf Experte-Karten M17 44 % bis M20 100 %; Schwer auf Mittel-Karten M05 12 % bis M07 97 %; Schwer auf Experte-Karten M17 8 % bis M19 72 %. Auf Mittel gewinnt er so gut wie nie auf M05 (2 Wege). Einzelne Karten anzugleichen hieße, ihre Eigenheiten zu glätten; dafür gibt es bewusst kein Datenfeld je Karte. Die Regel-Box sagt vor jeder Partie, worauf es auf der Karte ankommt.
+- **Die Bots stehen in 10 von 12 Zellen in der erwarteten Reihenfolge A ≥ B ≥ C.** Planvolles Spiel mit vielen Turmtypen lohnt sich also. Wer schwach spielt (Bot C), gewinnt über alle Karten: Leicht 70 %, Mittel 8 %, Schwer 1 %.
 
 ## Spielarten
 
