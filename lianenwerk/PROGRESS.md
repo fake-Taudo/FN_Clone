@@ -566,7 +566,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-01: Geprüft: 965 Unit-Tests, alle 32 Karten gültig, Oberflächen-Prüfung auf allen Geräten, alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle zwölf neuen Karten auf Leicht und Mittel (72 von 72 Partien).
 - 2027-01-01: Kubismus nach Rückmeldung: Linien 0,4 statt 1 Zelle breit, auch in der Bauregel (`wegBreite`), Randsteine schließen direkt an, Dreieck-Becken etwas größer. Rund 20 % mehr Bauplatz an Land. 967 Unit-Tests grün, alle anderen Karten unverändert, Bot gewinnt Leicht und Mittel ohne Verlust.
 
-## Drei weitere Karten nach Vorlage (Freigabe offen)
+## Drei weitere Karten nach Vorlage (veröffentlicht am 2027-01-01)
 
 - 2027-01-01: M33 Laufbahn: rote Tartanbahn mit vier weißen Kreisen, zwei halbrunde Becken für Boote, Hürden, Ballnetze und eine große Uhr, die mitläuft.
 - 2027-01-01: M34 Hohle Stämme: Lehmwege zwischen Moosbeeten im Regen, türkises Becken, sechs bemooste Baumstämme. Darin sind die Ballons versteckt und lassen sich nicht treffen (neue Regel mit eigenem Hinweis beim ersten Mal).
