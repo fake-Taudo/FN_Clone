@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T01:19:27.453Z",
+  "aktualisiert": "2027-01-01T01:27:45.867Z",
   "phasen": [
     {
       "id": 1,
@@ -968,6 +968,10 @@
     {
       "zeit": "2027-01-01T01:19:27.453Z",
       "text": "Titelbild in 2,5D: ruhiger, flüssiger, große Mitte, größerer Schriftzug"
+    },
+    {
+      "zeit": "2027-01-01T01:27:45.867Z",
+      "text": "Veröffentlicht: Titelbild in 2,5D, Propeller-Fehler behoben"
     }
   ]
 }

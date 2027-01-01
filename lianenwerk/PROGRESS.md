@@ -536,7 +536,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - Freunde sehen das Profil, wenn man in der Freundesliste auf das Bild tippt. Ein Schalter im Profil stellt das ab.
 - Spielstände: Die Kartenwahl öffnet bei der Karte mit dem neuesten Stand. Karte, Schwierigkeit und Spielart tragen dort ein Zeichen.
 
-## Titelbild in 2,5D, ruhig und flüssig (noch nicht veröffentlicht)
+## Titelbild in 2,5D, ruhig und flüssig (veröffentlicht am 2027-01-01)
 
 - 2027-01-01: Das Titelbild mit START ist jetzt ein Raum mit 28 bis 29 Tiefen: Himmel, Tafelberge, Wald, Wiese, Affen, Schriftzug, Ballons und unscharfe Ranken ganz vorn. Die Kamera pendelt langsam, Maus, Finger und Neigen des Geräts kippen sie leicht.
 - Die Mitte ist groß, nach außen und hinten werden die Figuren kleiner. Der Schriftzug ist größer und dicker. START bleibt auf jedem Bildschirm frei.
