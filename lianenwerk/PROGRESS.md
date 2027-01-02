@@ -574,7 +574,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-01: Je ein eigenes Musikstück, Posteingang „Update 10!“ mit 100 Affengeld.
 - 2027-01-01: Geprüft: 994 Unit-Tests, alle 35 Karten gültig, alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle drei Karten auf Leicht und Mittel (18 von 18 Partien). Ballons und Zeppelin tauchen sauber in die Stämme ab und wieder auf.
 
-## Vier Karten für den Einstieg nach Vorlage (Freigabe offen)
+## Vier Karten für den Einstieg nach Vorlage (veröffentlicht am 2027-01-02)
 
 - 2027-01-02: M36 Sesselbahn: vereiste Spur den Hang hinab und unter dem fahrenden Sessellift wieder hinauf, dazu Tannen, Schneekanonen und Skiständer.
 - 2027-01-02: M37 Saftfabrik: dicke Rohre mit fließendem Orangensaft, großer Saftkessel für Boote, fliegende Helfer, hinter dem Warnstreifen ein Graspfad mit hohem Gras.
