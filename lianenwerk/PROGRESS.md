@@ -581,3 +581,4 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-02: M38 Goldgräberlager: Rundweg um das Goldfeld (linker Bogen doppelt), Flussbett mit drei Becken und Bretterbrücken, Zelt, Lagerfeuer, funkelnde Kristalle.
 - 2027-01-02: M39 Heckengarten: gleichmäßiger Treppenweg, drei Hecken im Steintrog und ein Affe aus Stein in der Mitte.
 - 2027-01-02: Je ein eigenes Musikstück, Posteingang „Update 11!“ mit 100 Affengeld.
+- 2027-01-02: Geprüft: 1022 Unit-Tests, alle 39 Karten gültig, Oberfläche auf allen Geräten ohne roten Punkt, Bedientests am PC und mit Touch bestanden. Alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle vier Karten auf Leicht und Mittel (16 von 16 Partien). Koop zu zweit auf allen vier Karten: gleiche Affen und gleiche Ballonzahl auf beiden Geräten. Boote schwimmen im Saftkessel und im Becken des Goldgräberlagers.

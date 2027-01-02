@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-01T22:56:43.804Z",
+  "aktualisiert": "2027-01-02T03:04:07.509Z",
   "phasen": [
     {
       "id": 1,
@@ -1004,6 +1004,10 @@
     {
       "zeit": "2027-01-01T22:56:43.804Z",
       "text": "Drei neue Karten veröffentlicht: Laufbahn, Hohle Stämme, Straßenende (Update 10)"
+    },
+    {
+      "zeit": "2027-01-02T03:04:07.509Z",
+      "text": "Vier Karten für den Einstieg fertig geprüft: Sesselbahn, Saftfabrik, Goldgräberlager, Heckengarten"
     }
   ]
 }
