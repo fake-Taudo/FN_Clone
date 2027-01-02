@@ -140,11 +140,7 @@ export const SPECS_RAND3: MapSpec[] = [
     wege: [{ id: "w1", punkte: kette(spur(-SPUR), bogen(WENDE, SPUR, SPUR, -60, 60), spur(SPUR).reverse()) }],
     wasser: [glatt([W(1475, 452), W(1562, 470), W(1606, 528), W(1612, 610), W(1592, 694), W(1548, 756), W(1475, 786), W(1408, 764), W(1362, 702), W(1338, 606), W(1344, 524), W(1396, 466)], 1)],
     sperrflaechen: [],
-    hindernisse: [
-      { typ: "saguaro", name: "Großer Kaktus", preis: [300, 500], radius: 0.8, anzahl: 4, orte: [W(508, 262), W(1732, 318), W(1160, 176), W(500, 1084)] },
-      { typ: "saeulenkaktus", name: "Säulenkaktus", preis: [200, 250], radius: 0.56, anzahl: 2, orte: [W(1562, 246), W(1186, 716)] },
-      { typ: "reifenstapel", name: "Reifenstapel", preis: [100, 150], radius: 0.7, anzahl: 2, orte: [W(724, 540), W(1850, 716)] },
-    ],
+    hindernisse: [], // ausdrücklich gewünscht: freie Wüste
     stark: 0, deko: [], effekte: [],
     musik: { bpm: 100, skala: "E-Mixolydisch", akkorde: ["E", "D", "A", "E"], instrumente: ["gitarre", "wind", "bass", "shaker"], stimmung: "weit, heiß, gelassen" },
   },

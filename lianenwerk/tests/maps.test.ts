@@ -50,7 +50,7 @@ const SPEC: Record<string, { spawns: number; weichen: number; wasser: boolean; h
   M32: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
   M33: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
   M34: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
-  M35: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
+  M35: { spawns: 1, weichen: 0, wasser: true, hindernisse: 0, preis: [0, 0], regeln: [] },
   M36: { spawns: 1, weichen: 0, wasser: false, hindernisse: 8, preis: [100, 500], regeln: [] },
   M37: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
   M38: { spawns: 1, weichen: 0, wasser: true, hindernisse: 8, preis: [100, 500], regeln: [] },
@@ -129,8 +129,9 @@ describe("Karten", () => {
         const g = new Game(content, { mapId: def.id, modeId: "mittel", runSeed: 99, players: [{ id: "p1", name: "Bot", farbe: "#2FBF71" }] });
         g.players[0].kerne = 1_000_000;
         // Rundenbäume (Tannenhof) lassen sich nicht kaufen, sie fallen in ihrer Runde von selbst
+        // Straßenende hat gar keine Hindernisse
         const o = def.hindernisse[0];
-        expect(g.command({ c: "clear", p: "p1", obstacle: o.id }).ok).toBe(!o.runde);
+        if (o) expect(g.command({ c: "clear", p: "p1", obstacle: o.id }).ok).toBe(!o.runde);
         const t01 = content.tower.get("T01")!;
         let placed = 0;
         for (const s of pickSpots(g, t01, 10)) if (g.command({ c: "place", p: "p1", tower: "T01", x: s.x, y: s.y }).ok) placed++;
@@ -145,7 +146,7 @@ describe("Karten", () => {
           for (const ev of g.events) kinds.add(ev.k + (ev.k === "karte" ? ":" + ev.typ : ""));
           g.events.length = 0;
         }
-        expect(g.removed.has(o.id)).toBe(true);
+        if (o) expect(g.removed.has(o.id)).toBe(true);
         expect(g.phase).not.toBe("niederlage");
         expect(g.round).toBeGreaterThan(12);
         expect(kinds.has("kill")).toBe(true);

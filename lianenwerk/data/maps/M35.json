@@ -166,72 +166,7 @@
       [21.87, 7.01]
     ]
   ],
-  "hindernisse": [
-    {
-      "id": "h1",
-      "typ": "saguaro",
-      "name": "Großer Kaktus",
-      "position": [6.13, 4.03],
-      "radius": 0.8,
-      "preis": 500
-    },
-    {
-      "id": "h2",
-      "typ": "saguaro",
-      "name": "Großer Kaktus",
-      "position": [26.47, 4.89],
-      "radius": 0.8,
-      "preis": 450
-    },
-    {
-      "id": "h3",
-      "typ": "saguaro",
-      "name": "Großer Kaktus",
-      "position": [16.96, 2.71],
-      "radius": 0.8,
-      "preis": 350
-    },
-    {
-      "id": "h4",
-      "typ": "saguaro",
-      "name": "Großer Kaktus",
-      "position": [6, 16.68],
-      "radius": 0.8,
-      "preis": 300
-    },
-    {
-      "id": "h5",
-      "typ": "saeulenkaktus",
-      "name": "Säulenkaktus",
-      "position": [23.64, 3.78],
-      "radius": 0.56,
-      "preis": 250
-    },
-    {
-      "id": "h6",
-      "typ": "saeulenkaktus",
-      "name": "Säulenkaktus",
-      "position": [17.4, 11.02],
-      "radius": 0.56,
-      "preis": 200
-    },
-    {
-      "id": "h7",
-      "typ": "reifenstapel",
-      "name": "Reifenstapel",
-      "position": [9.72, 8.31],
-      "radius": 0.7,
-      "preis": 150
-    },
-    {
-      "id": "h8",
-      "typ": "reifenstapel",
-      "name": "Reifenstapel",
-      "position": [28.43, 11.02],
-      "radius": 0.7,
-      "preis": 100
-    }
-  ],
+  "hindernisse": [],
   "deko": [],
   "karteneffekte": [],
   "musik": {
