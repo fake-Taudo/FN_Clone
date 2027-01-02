@@ -1103,3 +1103,10 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - Heckengarten: Hecken und Denkmal sind nur Sperrflächen. Sie halten keine Geschosse auf, denn so eine Regel gibt es im Spiel nicht.
 - Zufall beim Malen hängt je Ding an einer eigenen Startzahl, nicht an der Reihenfolge: Sonst sähe die Landschaft auf jedem Bildschirmformat anders aus.
 - Vergleichsbasis der Simulation (`baseline-sim.json`) am 2027-01-01 vom veröffentlichten Stand neu geschrieben, weil die Turmfreischaltung die Affen der Test-Bots geändert hatte.
+
+## Affenleiste zeigt jeden Affen (2027-01-02)
+
+- Auf Wunsch des Auftraggebers stehen alle Affen in der Leiste. Die Sammelkachel „+N weitere“ und die eine Kachel für die nächste Wahl sind weg.
+- Freie Affen stehen vorn, damit man zum Bauen nicht scrollen muss. Dahinter kommt jeder fehlende Affe grau mit Schloss und dem Level seiner nächsten Wahl oder der Geschenkbox.
+- Tippen auf ein Schloss erklärt den Weg und baut nichts. Auf dem Handy steht statt „Level“ der Level-Stern, weil „Level 22“ nicht in die schmale Kachel passt.
+- Unverändert: Wasseraffen fehlen auf Karten ohne Wasser, und Affen, die eine Spielart verbietet, fehlen dort.

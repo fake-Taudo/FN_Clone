@@ -280,15 +280,17 @@ export class GameSession implements SceneState {
         if (da) { this.select(da.id); return; }
         this.bar.schuetteln(def.id); this.towerLimit();
       },
-      gesperrt: (text) => { this.ov.toast(text, 3000, { icon: "schloss" }); audio.play("ui_gesperrt"); },
-      mehr: () => this.openUpgrades(),
+      gesperrt: (def) => {
+        const { art, level } = profile.woher(def.id), T = TEXTS.ui.partie;
+        this.ov.toast(fill(art !== "box" ? T.zuWahl : profile.boxOffen ? T.zuBoxOffen : T.zuBox, { name: def.name, n: level }), 3000, { icon: "schloss" }); audio.play("ui_gesperrt");
+      },
       upgrades: () => this.openUpgrades(),
       gesehen: (id) => { profile.markUsed(id); this.bar.refreshBadges(); },
     }, (def) => (hasWater || def.platzierung !== "wasser") && turmErlaubt(this.mode, def), {
       unlocked: (id) => profile.isUnlocked(id),
       isNew: (id) => profile.isNew(id),
       rang: (id) => profile.rang(id),
-      naechste: (gruppen) => profile.naechsteWahl(gruppen),
+      woher: (id) => profile.woher(id),
     }, this.meinHeld(), (def) => this.preisOhneOrt(def));
     this.kraefte = !hilfen ? null : new KraftLeiste(this.mode, {
       sofort: (k) => this.setzeKraft(k),

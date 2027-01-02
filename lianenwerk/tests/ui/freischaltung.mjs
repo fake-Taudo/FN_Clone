@@ -46,7 +46,10 @@ export async function freischaltung(browser, base, vp, log, pruefe) {
   await druck(page, v, ".mm-affen"); await page.waitForSelector(".af-karte"); await warte(400); await druck(page, v, ".af-gruppe >> nth=1"); await warte(450);
   ok((await page.locator(".af-karte:not(.zu)").count()) === 2 && /Level 9/.test(await text(".af-karte.zu")), "Affenmenü: gesperrte Militär-Karten nennen Level 9");
   await partie(page, base, { frei: false });
-  ok((await page.locator(".bb-item:not(.held):not([data-turm^=H])").count()) === 7 && /Level 9/.test(await text(".bb-locked")) && (await page.locator(".bb-locked").count()) === 1, "Bauleiste: sieben Affen (das U-Boot fehlt auf einer Karte ohne Wasser), dahinter eine Kachel „Level 9“");
+  ok((await page.locator(".bb-item:not(.held):not([data-turm^=H])").count()) === 7 && (await page.locator(".bb-locked .bb-schloss").count()) === 18, "Bauleiste: sieben Affen, dahinter jeder fehlende Affe mit Schloss (Wasseraffen fehlen auf einer Karte ohne Wasser)");
+  ok(/Level 9/.test(await page.evaluate(() => document.querySelector(".bb-list").textContent)) && (await page.locator(".bb-locked:has-text('Box')").count()) === 6 && (await page.locator(".bb-list > :last-child.bb-locked").count()) === 1, "Kacheln mit Schloss nennen das Level oder die Geschenkbox und stehen hinter den freien");
+  await druck(page, v, ".bb-locked >> nth=0"); await warte(300);
+  ok(/Level \d+|Geschenkbox/.test(await text(".toast")) && (await page.evaluate(() => !document.querySelector(".bb-item.active"))), "Tipp auf ein Schloss erklärt den Weg und baut nichts");
 
   // Spielart ohne passenden Affen: Das Schloss sagt, wann man einen wählen darf
   await setzeStand({ tuerme: affenBis(6), level: 6, xp: 0 });

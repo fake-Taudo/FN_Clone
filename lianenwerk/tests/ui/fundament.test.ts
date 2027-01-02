@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PATH_COLOR } from "../../packages/client/src/tokens";
 import { leistenAnsicht } from "../../packages/client/src/ui/buildBar";
-import { GRUPPEN, nachGruppen, type Gruppe } from "../../packages/client/src/ui/gruppen";
+import { GRUPPEN, nachGruppen } from "../../packages/client/src/ui/gruppen";
 import { nochUebrig } from "../../packages/client/src/ui/hud";
 import { ICON_NAMES } from "../../packages/client/src/ui/icons";
 import { kameraHub, kartenKern, layoutKlasse, teileAuf } from "../../packages/client/src/ui/layout";
@@ -90,20 +90,20 @@ describe("Tokens", () => {
 });
 
 describe("Bauleiste (7.4)", () => {
-  const zugang = (max: number) => ({ unlocked: (id: string) => Number(id.slice(1)) <= max, isNew: () => false, rang: (id: string) => Number(id.slice(1)), naechste: (g: readonly Gruppe[]) => (g.length ? { gruppe: g[0], level: 7 } : null) });
-  it("„Alle“ zeigt jeden freien Turm, dann eine Kachel für die nächste Wahl, dann den Rest als Zahl", () => {
+  const zugang = (max: number) => ({ unlocked: (id: string) => Number(id.slice(1)) <= max, isNew: () => false, rang: (id: string) => Number(id.slice(1)), woher: () => ({ art: "wahl" as const, level: 7 }) });
+  it("„Alle“ zeigt jeden Turm genau einmal: erst die freien, dann die gesperrten, beide in der Reihenfolge des Affenmenüs", () => {
     const a = leistenAnsicht(content.towers, null, zugang(10));
     expect(a.frei).toHaveLength(10);
-    expect(a.bald).toMatchObject({ level: 7 });
-    expect(a.frei.length + a.rest).toBe(content.towers.length);
-    // Nur Gruppen, in denen noch etwas fehlt, kommen für die Vorfreude in Frage
-    const gefragt: string[][] = [];
-    leistenAnsicht(content.towers, null, { ...zugang(99), unlocked: (id) => id !== "T19", naechste: (g) => { gefragt.push([...g]); return null; } });
-    expect(gefragt).toEqual([["Militär"]]);
+    expect(a.zu.every((t) => Number(t.id.slice(1)) > 10)).toBe(true);
+    expect(new Set([...a.frei, ...a.zu].map((t) => t.id)).size).toBe(content.towers.length);
+    expect(a.frei.length + a.zu.length).toBe(content.towers.length);
+    expect(a.zu).toEqual(nachGruppen(a.zu, zugang(10).rang));
+    // Ein Reiter zeigt auch nur die gesperrten seiner Gruppe
+    expect(leistenAnsicht(content.towers, "Militär", zugang(0)).zu.every((t) => t.kategorie === "Militär")).toBe(true);
   });
   it("alles frei: nichts gesperrt, jeder Turm in „Alle“ und in genau einer der vier Gruppen, drei mal sieben", () => {
     const alle = leistenAnsicht(content.towers, null, zugang(99));
-    expect(alle).toMatchObject({ bald: null, rest: 0 });
+    expect(alle.zu).toEqual([]);
     const zahlen = GRUPPEN.map((k) => leistenAnsicht(content.towers, k, zugang(99)).frei.length);
     expect(zahlen.every((n) => n >= 6 && n <= 8), zahlen.join()).toBe(true);
     expect(zahlen.reduce((n, k) => n + k, 0)).toBe(alle.frei.length);

@@ -586,3 +586,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 ## Straßenende ohne Hindernisse (veröffentlicht am 2027-01-02)
 
 - 2027-01-02: Die acht Hindernisse (sechs Kakteen, zwei Reifenstapel) auf M35 Straßenende sind weg, der Platz ist von Anfang an frei.
+
+## Affenleiste mit allen Affen (Freigabe offen)
+
+- 2027-01-02: Jeder Affe steht in der Leiste. Noch nicht freigeschaltete sind grau, haben ein Schloss und nennen ihr Level oder die Geschenkbox.

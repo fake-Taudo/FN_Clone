@@ -1929,8 +1929,6 @@
    "leisteLeer": "Affen",
    "upgrades": "Upgrades",
    "upgradesAria": "Upgrades der Affen ansehen und mit XP freischalten",
-   "weitere": "+{n} weitere",
-   "weitereAria": "{n} weitere Affen auf der Upgrade-Seite ansehen",
    "neu": "Neu",
    "abbrechen": "Abbrechen",
    "zuWenig": "Zu wenig Bananen",
@@ -1990,9 +1988,10 @@
    "neuerZusatz": "Neu: {name}. {text}",
    "mitZusatz": "{name} mit {zusatz}",
    "wahlBald": "Level {n}",
-   "wahlBaldText": "Auf Level {n} suchst du dir einen Affen dieser Gruppe aus: {gruppe}.",
    "boxBald": "Box",
-   "boxBaldText": "In der Geschenkbox auf dem Homescreen stecken noch Affen."
+   "zuWahl": "{name}: nächste Wahl auf Level {n}.",
+   "zuBox": "{name}: in der Geschenkbox ab Level {n}.",
+   "zuBoxOffen": "{name}: in der Geschenkbox auf dem Homescreen."
   },
   "opfer": {
    "einer": "Ein Turm im Kreis wird geopfert. Er verschwindet für immer.",
