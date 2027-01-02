@@ -591,7 +591,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 
 - 2027-01-02: Jeder Affe steht in der Leiste. Noch nicht freigeschaltete sind grau, haben ein Schloss und nennen ihr Level oder die Geschenkbox.
 
-## Freies Platzieren ohne Raster (Freigabe offen)
+## Freies Platzieren ohne Raster (veröffentlicht am 2027-01-02)
 
 - 2027-01-02: Türme stehen auf den Punkt genau dort, wo man sie hinschiebt. Die roten Kästchenflächen und das unsichtbare Viertelfeld-Raster sind weg.
 - 2027-01-02: Losgelassen auf einer verbotenen Stelle bleibt der Turm rot schweben. Ein Wisch irgendwo auf dem Bild schiebt ihn um genau denselben Weg weiter, ein Tipp setzt ihn auf die getippte Stelle.
