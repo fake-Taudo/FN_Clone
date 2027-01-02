@@ -68,11 +68,22 @@ describe("Tannen mit Rundenschild im Tannenhof", () => {
 const SCHMAL: Record<string, number> = { M32: 0.4, M33: 0.54, M34: 0.8, M35: 0.8, M36: 1, M37: 0.86, M38: 0.84, M39: 0.92 };
 
 describe("Dünne Linien auf Kubismus", () => {
+  // Abstand zur Wegmitte an allen Stellen im Zehntelraster; je Karte nur einmal gerechnet, denn das dauert
+  const netze = new Map<string, { m: MapRuntime; p: [number, number, number][] }>();
+  const netz = (mapId: string) => {
+    let n = netze.get(mapId);
+    if (!n) {
+      const m = new MapRuntime(c.map.get(mapId)!), p: [number, number, number][] = [];
+      for (let x = 1; x < 31; x += 0.1) for (let y = 1; y < 17; y += 0.1) p.push([x, y, m.pathDistance(x, y)]);
+      netze.set(mapId, (n = { m, p }));
+    }
+    return n;
+  };
   const platz = (mapId: string, abstand: number) => {
-    const m = new MapRuntime(c.map.get(mapId)!), pfeil = c.tower.get("T01")!, r = FOOTPRINT[pfeil.fussabdruck];
+    const { m, p } = netz(mapId), pfeil = c.tower.get("T01")!, r = FOOTPRINT[pfeil.fussabdruck];
     // viele Stellen, die genau `abstand` neben der Kante des Affen von der Wegmitte liegen
     let frei = 0, zuNah = 0;
-    for (let x = 1; x < 31; x += 0.1) for (let y = 1; y < 17; y += 0.1) { const d = m.pathDistance(x, y) - r; if (Math.abs(d - abstand) > 0.03) continue; const g = m.checkPlacement(pfeil, x, y, [], new Set()); if (g === "weg") zuNah++; else if (!g) frei++; }
+    for (const [x, y, weg] of p) { const d = weg - r; if (Math.abs(d - abstand) > 0.03) continue; const g = m.checkPlacement(pfeil, x, y, [], new Set()); if (g === "weg") zuNah++; else if (!g) frei++; }
     return { frei, zuNah };
   };
 
@@ -82,8 +93,8 @@ describe("Dünne Linien auf Kubismus", () => {
     expect(daneben.frei).toBeGreaterThan(50); expect(daneben.zuNah).toBe(0); expect(drauf.zuNah).toBeGreaterThan(50); expect(drauf.frei).toBe(0);
   });
 
-  it("Laufbahn, Hohle Stämme und Straßenende haben Wege so schmal wie gezeichnet", () => {
-    for (const [id, b] of Object.entries(SCHMAL)) { expect(c.map.get(id)!.wegBreite, id).toBe(b); expect(new MapRuntime(c.map.get(id)!).wegHalb, id).toBeCloseTo(b / 2, 6); expect(platz(id, b / 2 + 0.05).frei, id).toBeGreaterThan(50); expect(platz(id, b / 2 - 0.05).frei, id).toBe(0); }
+  it.each(Object.entries(SCHMAL))("%s hat einen Weg so schmal wie gezeichnet (%f Felder)", (id, b) => {
+    expect(c.map.get(id)!.wegBreite, id).toBe(b); expect(new MapRuntime(c.map.get(id)!).wegHalb, id).toBeCloseTo(b / 2, 6); expect(platz(id, b / 2 + 0.05).frei, id).toBeGreaterThan(50); expect(platz(id, b / 2 - 0.05).frei, id).toBe(0);
   });
 
   it("ändert an allen anderen Karten nichts: dort gilt weiter die übliche Breite", () => {

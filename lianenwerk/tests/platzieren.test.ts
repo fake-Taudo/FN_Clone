@@ -24,9 +24,9 @@ describe("Freies Platzieren", () => {
   it("Viertelfelder bleiben, was sie waren (alte Spielstände, Bots)", () => {
     for (let x = 0; x <= 32; x += 0.25) expect(genau(x)).toBe(x);
   });
-  it("Zurechtschieben: gleicher Weg wie der Finger, aber nie aus dem Bild", () => {
+  it("Zurechtschieben: halber Weg des Fingers, aber nie aus dem Bild", () => {
     const f = { x0: 0, y0: 0, x1: 32, y1: 18 };
-    expect(verschoben([13, 7], 0.5, -0.25, f)).toEqual([13.5, 6.75]);
+    expect(verschoben([13, 7], 1, -0.5, f)).toEqual([13.5, 6.75]);
     expect(verschoben([13, 7], -40, 40, f)).toEqual([0, 18]);
   });
   it("kurz und ruhig ist ein Tipp, alles andere schiebt", () => {

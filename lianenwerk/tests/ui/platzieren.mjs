@@ -4,6 +4,7 @@ import { cellToClient, kerneRuhig } from "../../tools/ui/lib.mjs";
 import { druck, M01_SPOTS, neueSeite, partie, testprofil } from "./gemeinsam.mjs";
 
 const TON_AUS = { ton: { gesamt: 0, musik: 0, effekte: 0, oberflaeche: 0, hintergrundStumm: true } };
+const SCHUB = 0.5; // so viel vom Weg des Fingers macht der Turm mit (packages/client/src/game/platzieren.ts)
 const WEG = [13, 7], HUB = 60 / 50; // beim Ziehen sitzt der Turm über dem Finger
 
 export async function platzieren(browser, base, vp, log, pruefe, bild) {
@@ -37,19 +38,19 @@ export async function platzieren(browser, base, vp, log, pruefe, bild) {
   const e = await feld();
   let ziel = null;
   if (cdp) {
-    // Weit weg vom Turm aufsetzen: kein Sprung, dann Bewegung eins zu eins
+    // Weit weg vom Turm aufsetzen: kein Sprung, dann halb so weit wie der Finger
     const a = await cellToClient(page, 20, 13);
     await runter(...a); await warte(60);
     ok(nah(await geist(), g[0], g[1], 0.001), "Finger woanders aufsetzen: Der Turm springt nicht");
-    await zu(a, [a[0] + 7, a[1] - 3], 4); await warte(60);
+    await zu(a, [a[0] + 24, a[1] - 10], 6); await warte(60);
     const g2 = await geist();
-    ok(nah(g2, g[0] + 7 / e, g[1] - 3 / e, 0.02), `sieben Punkte gewischt, sieben Punkte gewandert (${((g2[0] - g[0]) * e).toFixed(1)})`);
+    ok(nah(g2, g[0] + (24 * SCHUB) / e, g[1] - (10 * SCHUB) / e, 0.02), `24 Punkte gewischt, 12 Punkte gewandert (${((g2[0] - g[0]) * e).toFixed(1)})`);
     await warte(260); await hoch(); await warte(150);
     ok(await setzt() && nah(await geist(), g2[0], g2[1], 0.001), "noch auf dem Weg: Er bleibt genau dort schweben");
     g = await geist();
     // Von dort auf einen freien Platz schieben, der auf keinem Viertelfeld liegt
     for (const [cx, cy] of M01_SPOTS) {
-      const zx = cx + 0.11, zy = cy + 0.07, von = await cellToClient(page, 16, 9), nach = [von[0] + (zx - g[0]) * e, von[1] + (zy - g[1]) * e], V = page.viewportSize();
+      const zx = cx + 0.11, zy = cy + 0.07, von = await cellToClient(page, 16, 9), nach = [von[0] + ((zx - g[0]) * e) / SCHUB, von[1] + ((zy - g[1]) * e) / SCHUB], V = page.viewportSize();
       if (nach[0] < 4 || nach[1] < 4 || nach[0] > V.width - 4 || nach[1] > V.height - 4) continue;
       await runter(...von); await zu(von, nach, 12); await warte(60);
       if (!(await geist())[2]) { await warte(200); await hoch(); g = await geist(); continue; }

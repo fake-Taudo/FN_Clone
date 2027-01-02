@@ -597,3 +597,7 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-02: Losgelassen auf einer verbotenen Stelle bleibt der Turm rot schweben. Ein Wisch irgendwo auf dem Bild schiebt ihn um genau denselben Weg weiter, ein Tipp setzt ihn auf die getippte Stelle.
 - 2027-01-02: Grauer Kreis und weißer Umriss, wenn es geht, alles rot, wenn nicht. Oben rechts steht beim Platzieren nur ein rotes X zum Abbrechen.
 - 2027-01-02: Geprüft: 1026 Unit-Tests, echter Fingertest auf zwei Handys und zwei iPads, dazu Maus am PC, Koop (gleiche Stelle auf beiden Geräten, geteilte Karte). Ballons und Türme rechnen bit-identisch zum veröffentlichten Stand.
+
+## Feineres Zurechtschieben (Freigabe offen)
+
+- 2027-01-02: Ein schwebender Turm wandert nur noch halb so weit wie der Finger. Man wischt also weiter und trifft die Stelle genauer. Ein kurzer Tipp setzt ihn wie bisher direkt auf die Stelle.
