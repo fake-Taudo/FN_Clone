@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-02T04:27:10.437Z",
+  "aktualisiert": "2027-01-02T05:00:13.635Z",
   "phasen": [
     {
       "id": 1,
@@ -1024,6 +1024,10 @@
     {
       "zeit": "2027-01-02T04:27:10.437Z",
       "text": "Affenleiste: alle Affen sichtbar, gesperrte grau mit Schloss"
+    },
+    {
+      "zeit": "2027-01-02T05:00:13.635Z",
+      "text": "Veröffentlicht: Affenleiste mit allen Affen"
     }
   ]
 }
