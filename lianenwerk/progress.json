@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-02T03:53:13.352Z",
+  "aktualisiert": "2027-01-02T03:54:16.370Z",
   "phasen": [
     {
       "id": 1,
@@ -1016,6 +1016,10 @@
     {
       "zeit": "2027-01-02T03:53:13.352Z",
       "text": "Straßenende ohne Hindernisse: der ganze Platz ist frei"
+    },
+    {
+      "zeit": "2027-01-02T03:54:16.370Z",
+      "text": "Veröffentlicht: Straßenende ohne Hindernisse"
     }
   ]
 }

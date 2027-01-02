@@ -583,6 +583,6 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-02: Je ein eigenes Musikstück, Posteingang „Update 11!“ mit 100 Affengeld.
 - 2027-01-02: Geprüft: 1022 Unit-Tests, alle 39 Karten gültig, Oberfläche auf allen Geräten ohne roten Punkt, Bedientests am PC und mit Touch bestanden. Alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle vier Karten auf Leicht und Mittel (16 von 16 Partien). Koop zu zweit auf allen vier Karten: gleiche Affen und gleiche Ballonzahl auf beiden Geräten. Boote schwimmen im Saftkessel und im Becken des Goldgräberlagers.
 
-## Straßenende ohne Hindernisse (Freigabe offen)
+## Straßenende ohne Hindernisse (veröffentlicht am 2027-01-02)
 
 - 2027-01-02: Die acht Hindernisse (sechs Kakteen, zwei Reifenstapel) auf M35 Straßenende sind weg, der Platz ist von Anfang an frei.
