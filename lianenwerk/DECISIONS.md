@@ -1086,7 +1086,7 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - **Ambra, Stufe 5: Ihre Feuerbälle schmelzen auch Blei.** Ohne diese Änderung ist eine Partie nur mit dem Wurfpfeilaffen in Runde 30 verloren, denn er kann Blei nicht treffen. Gemessen mit `tools/balance`: Leicht gelingt jetzt auf M01 bis M03 in allen 18 Läufen schon auf Level 1.
 - **Pfeiltasten bleiben erst in einer rollbaren Liste** und verlassen sie am Ende. Vorher übersprang „runter“ verdeckte Zeilen, sobald daneben eine Taste auf gleicher Höhe lag.
 
-## Karten nach Vorlage (M21–M35)
+## Karten nach Vorlage (M21–M39)
 
 - Karten ohne Herzbaum: Das Ziel ist das Wegende, ins Feld geklemmt (`zielOrt`). Warnungen, Treffer-Wackeln und Hilfen zeigen dorthin.
 - Der Weg darf dort länger sein (bis 160 Zellen) und das Wasser am Rand liegen (mindestens 2 Wasserplätze am Weg statt 6), weil die Form von der Vorlage kommt.
@@ -1097,5 +1097,9 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - Hohle Stämme: neue Abschnittsart `tunnel`. Darin ist ein Ballon kein Ziel, und kein Treffer zählt. Was schon brennt, klebt oder ätzt, wirkt weiter. Das Tempo bleibt gleich. Gezeichnet wird er am wahren Ort: Kleine Ballons deckt die Rinde zu, Luftschiffe blenden in 0,2 s aus und in 0,25 s wieder ein, weil sie größer als ein Stamm sind.
 - Laufbahn: Jeder der vier Kreise wird genau einmal gelaufen, an den Berührpunkten wechselt die Drehrichtung. Die Uhr zählt gespielte Sekunden ohne Pausen und ist nur Anzeige, sie hat keine Wirkung.
 - Straßenende: ein einziger Weg mit Wende, keine zwei Wege. Hin- und Rückspur liegen je 0,385 Zellen neben der Straßenmitte. Die Weihnachtsdeko der Vorlage entfällt wie bei den zwölf Karten davor.
+- Sesselbahn: Die Stationen des Lifts stehen über dem Weg, verstecken die Ballons aber nicht vor den Affen (anders als die hohlen Stämme). Die Sessel sind nur Bild, sie haben keine Wirkung.
+- Saftfabrik: Der große Saftkessel zählt als Wasser, damit auch hier Boote Platz haben. Der Ring ringsum ist Bauwerk. Wo zwei Rohre nebeneinander liegen, ist der Abstand aus der Vorlage übernommen (Wegbreite 0,86).
+- Goldgräberlager: Der linke Bogen des Kreises wird zweimal gelaufen, wie die Pfeile der Vorlage es zeigen. Auf den Bretterbrücken darf gebaut werden, auf den Ufersteinen nicht.
+- Heckengarten: Hecken und Denkmal sind nur Sperrflächen. Sie halten keine Geschosse auf, denn so eine Regel gibt es im Spiel nicht.
 - Zufall beim Malen hängt je Ding an einer eigenen Startzahl, nicht an der Reihenfolge: Sonst sähe die Landschaft auf jedem Bildschirmformat anders aus.
 - Vergleichsbasis der Simulation (`baseline-sim.json`) am 2027-01-01 vom veröffentlichten Stand neu geschrieben, weil die Turmfreischaltung die Affen der Test-Bots geändert hatte.

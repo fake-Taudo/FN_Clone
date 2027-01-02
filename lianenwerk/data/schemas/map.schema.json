@@ -75,7 +75,11 @@
         "kubismus",
         "laufbahn",
         "hohlstamm",
-        "strassenende"
+        "strassenende",
+        "sesselbahn",
+        "saftfabrik",
+        "goldlager",
+        "heckengarten"
       ]
     },
     "schwierigkeit": {

@@ -65,7 +65,7 @@ describe("Tannen mit Rundenschild im Tannenhof", () => {
 });
 
 /** Karten, deren Weg so schmal ist wie in der Vorlage: Breite in Zellen. */
-const SCHMAL: Record<string, number> = { M32: 0.4, M33: 0.54, M34: 0.8, M35: 0.8 };
+const SCHMAL: Record<string, number> = { M32: 0.4, M33: 0.54, M34: 0.8, M35: 0.8, M36: 1, M37: 0.86, M38: 0.84, M39: 0.92 };
 
 describe("Dünne Linien auf Kubismus", () => {
   const platz = (mapId: string, abstand: number) => {

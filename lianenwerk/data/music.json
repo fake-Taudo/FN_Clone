@@ -1278,125 +1278,288 @@
       "seed": 4232
     },
     {
-     "id": "M33",
-     "titel": "Auf die Plätze",
-     "karte": "M33",
-     "bpm": 122,
-     "grundton": "G",
-     "modus": "dur",
-     "akkorde": [
-      "G",
-      "C",
-      "Em",
-      "D"
-     ],
-     "instrumente": {
-      "bass": "pizzbass",
-      "pad": "pad_held",
-      "melodie": "blech",
-      "arpeggio": "vibraphon",
-      "spezial": "kalimba_tupfer"
-     },
-     "rhythmus": {
-      "kick": "x...x...x...x...",
-      "snare": "....x..o....x.oo",
-      "hat": "o.o.o.o.o.o.o.o.",
-      "ticken": "x.......x......."
-     },
-     "bassMuster": "1..1.5..1..1.8..",
-     "arpeggio": {
-      "muster": "auf",
-      "teilung": 8,
-      "oktave": 5
-     },
-     "melodie": {
-      "oktave": 5,
-      "dichte": 0.5
-     },
-     "spezialDichte": 0.24,
-     "swing": 0,
-     "stimmung": "sportlich, heiter",
-     "seed": 4332
+      "id": "M33",
+      "titel": "Auf die Plätze",
+      "karte": "M33",
+      "bpm": 122,
+      "grundton": "G",
+      "modus": "dur",
+      "akkorde": [
+        "G",
+        "C",
+        "Em",
+        "D"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_held",
+        "melodie": "blech",
+        "arpeggio": "vibraphon",
+        "spezial": "kalimba_tupfer"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "snare": "....x..o....x.oo",
+        "hat": "o.o.o.o.o.o.o.o.",
+        "ticken": "x.......x......."
+      },
+      "bassMuster": "1..1.5..1..1.8..",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.24,
+      "swing": 0,
+      "stimmung": "sportlich, heiter",
+      "seed": 4332
     },
     {
-     "id": "M34",
-     "titel": "Regen auf altem Holz",
-     "karte": "M34",
-     "bpm": 90,
-     "grundton": "A",
-     "modus": "moll",
-     "akkorde": [
-      "Am",
-      "F",
-      "G",
-      "Em"
-     ],
-     "instrumente": {
-      "bass": "bassmarimba",
-      "pad": "pad_weit",
-      "melodie": "floete",
-      "arpeggio": "marimba",
-      "spezial": "regen"
-     },
-     "rhythmus": {
-      "bongo_tief": "x.....o...x.....",
-      "holzblock": "....x.....o.x...",
-      "shaker": "o..o..o.o..o..o."
-     },
-     "bassMuster": "1.....5...1...8.",
-     "arpeggio": {
-      "muster": "aufab",
-      "teilung": 8,
-      "oktave": 4
-     },
-     "melodie": {
-      "oktave": 5,
-      "dichte": 0.42
-     },
-     "spezialDichte": 0.5,
-     "swing": 0.14,
-     "stimmung": "feucht, geheimnisvoll",
-     "seed": 4432
+      "id": "M34",
+      "titel": "Regen auf altem Holz",
+      "karte": "M34",
+      "bpm": 90,
+      "grundton": "A",
+      "modus": "moll",
+      "akkorde": [
+        "Am",
+        "F",
+        "G",
+        "Em"
+      ],
+      "instrumente": {
+        "bass": "bassmarimba",
+        "pad": "pad_weit",
+        "melodie": "floete",
+        "arpeggio": "marimba",
+        "spezial": "regen"
+      },
+      "rhythmus": {
+        "bongo_tief": "x.....o...x.....",
+        "holzblock": "....x.....o.x...",
+        "shaker": "o..o..o.o..o..o."
+      },
+      "bassMuster": "1.....5...1...8.",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.42
+      },
+      "spezialDichte": 0.5,
+      "swing": 0.14,
+      "stimmung": "feucht, geheimnisvoll",
+      "seed": 4432
     },
     {
-     "id": "M35",
-     "titel": "Wo die Straße aufhört",
-     "karte": "M35",
-     "bpm": 100,
-     "grundton": "E",
-     "modus": "mixolydisch",
-     "akkorde": [
-      "E",
-      "D",
-      "A",
-      "E"
-     ],
-     "instrumente": {
-      "bass": "weichbass",
-      "pad": "pad_warm",
-      "melodie": "zupf",
-      "arpeggio": "pizz",
-      "spezial": "wind"
-     },
-     "rhythmus": {
-      "kick": "x.....x.x.......",
-      "handtrommel": "....x.......x..o",
-      "shaker": "o.oxo.oxo.oxo.ox"
-     },
-     "bassMuster": "1...5...1..8.5..",
-     "arpeggio": {
-      "muster": "ostinato",
-      "teilung": 8,
-      "oktave": 4
-     },
-     "melodie": {
-      "oktave": 4,
-      "dichte": 0.44
-     },
-     "spezialDichte": 0.36,
-     "swing": 0.18,
-     "stimmung": "weit, heiß, gelassen",
-     "seed": 4532
+      "id": "M35",
+      "titel": "Wo die Straße aufhört",
+      "karte": "M35",
+      "bpm": 100,
+      "grundton": "E",
+      "modus": "mixolydisch",
+      "akkorde": [
+        "E",
+        "D",
+        "A",
+        "E"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_warm",
+        "melodie": "zupf",
+        "arpeggio": "pizz",
+        "spezial": "wind"
+      },
+      "rhythmus": {
+        "kick": "x.....x.x.......",
+        "handtrommel": "....x.......x..o",
+        "shaker": "o.oxo.oxo.oxo.ox"
+      },
+      "bassMuster": "1...5...1..8.5..",
+      "arpeggio": {
+        "muster": "ostinato",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 4,
+        "dichte": 0.44
+      },
+      "spezialDichte": 0.36,
+      "swing": 0.18,
+      "stimmung": "weit, heiß, gelassen",
+      "seed": 4532
+    },
+    {
+      "id": "M36",
+      "titel": "Mit dem Lift nach oben",
+      "karte": "M36",
+      "bpm": 118,
+      "grundton": "D",
+      "modus": "dur",
+      "akkorde": [
+        "D",
+        "G",
+        "Bm",
+        "A"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_glas",
+        "melodie": "akkordeon",
+        "arpeggio": "gloeckchen",
+        "spezial": "glitzer"
+      },
+      "rhythmus": {
+        "kick": "x...x...x...x...",
+        "clap": "....x.......x...",
+        "hat": "..x...x...x...xo",
+        "shaker": "o.o.o.o.o.o.o.o."
+      },
+      "bassMuster": "1...5...1...5.8.",
+      "arpeggio": {
+        "muster": "auf",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.5
+      },
+      "spezialDichte": 0.38,
+      "swing": 0.12,
+      "stimmung": "frisch, schwungvoll",
+      "seed": 4636
+    },
+    {
+      "id": "M37",
+      "titel": "Die Saftpresse läuft",
+      "karte": "M37",
+      "bpm": 126,
+      "grundton": "F",
+      "modus": "dur",
+      "akkorde": [
+        "F",
+        "Dm",
+        "Bb",
+        "C"
+      ],
+      "instrumente": {
+        "bass": "blubberbass",
+        "pad": "pad_warm",
+        "melodie": "marimba",
+        "arpeggio": "vibraphon",
+        "spezial": "blasen"
+      },
+      "rhythmus": {
+        "kick": "x..x..x.x..x....",
+        "zahnrad_perk": "..x...x...x...x.",
+        "ticken": "x.x.x.x.x.x.x.x.",
+        "clap": "....x.......x..."
+      },
+      "bassMuster": "1..1..5.1..8..5.",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.54
+      },
+      "spezialDichte": 0.5,
+      "swing": 0.08,
+      "stimmung": "blubbernd, fleißig",
+      "seed": 4737
+    },
+    {
+      "id": "M38",
+      "titel": "Gold im Flussbett",
+      "karte": "M38",
+      "bpm": 106,
+      "grundton": "D",
+      "modus": "dorisch",
+      "akkorde": [
+        "Dm",
+        "G",
+        "C",
+        "Dm"
+      ],
+      "instrumente": {
+        "bass": "weichbass",
+        "pad": "pad_weit",
+        "melodie": "zupf",
+        "arpeggio": "oud",
+        "spezial": "funken"
+      },
+      "rhythmus": {
+        "kick": "x.....x.....x...",
+        "holzblock": "....x..o....x..o",
+        "handtrommel": "..x...x...x...x.",
+        "shaker": "o.oxo.oxo.oxo.ox"
+      },
+      "bassMuster": "1.....5.1...8...",
+      "arpeggio": {
+        "muster": "gebrochen",
+        "teilung": 8,
+        "oktave": 4
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.46
+      },
+      "spezialDichte": 0.34,
+      "swing": 0.22,
+      "stimmung": "staubig, abenteuerlich",
+      "seed": 4838
+    },
+    {
+      "id": "M39",
+      "titel": "Nachmittag im Heckengarten",
+      "karte": "M39",
+      "bpm": 94,
+      "grundton": "G",
+      "modus": "dur",
+      "akkorde": [
+        "G",
+        "Em",
+        "C",
+        "D"
+      ],
+      "instrumente": {
+        "bass": "pizzbass",
+        "pad": "pad_hoch",
+        "melodie": "floete",
+        "arpeggio": "zupf",
+        "spezial": "voegel"
+      },
+      "rhythmus": {
+        "kick": "x.......x.......",
+        "ticken": "....x.......x...",
+        "shaker": "o...o...o...o..."
+      },
+      "bassMuster": "1...5...3...5...",
+      "arpeggio": {
+        "muster": "aufab",
+        "teilung": 16,
+        "oktave": 5
+      },
+      "melodie": {
+        "oktave": 5,
+        "dichte": 0.48
+      },
+      "spezialDichte": 0.42,
+      "swing": 0.04,
+      "stimmung": "höfisch, sonnig",
+      "seed": 4939
     },
     {
       "id": "MENU",

@@ -45,6 +45,10 @@ import { AUTOHOFTOR, autohofBoden, autohofOben, maleAutohof } from "./autohof";
 import { LAUFTOR, laufbahnBoden, maleLaufbahn } from "./laufbahn";
 import { STAMMTOR, maleHohlstamm, nieselregen, staemme, stammBodenLeben, stammRinde } from "./hohlstamm";
 import { ENDETOR, endeStaub, hitzeflimmern, maleStrassenende } from "./strassenende";
+import { SESSELTOR, sesselBoden, sesselFiguren, sesselOben, maleSesselbahn } from "./sesselbahn";
+import { SAFTTOR, saftBoden, saftFiguren, saftOben, maleSaftfabrik } from "./saftfabrik";
+import { GOLDTOR, goldBoden, goldFiguren, goldOben, maleGoldlager } from "./goldlager";
+import { GARTENTOR, gartenBoden, gartenFiguren, gartenOben, maleHeckengarten } from "./heckengarten";
 import { linie, zahnrad } from "./bau";
 import { atem, bachfluss, blasen, blinken, dampf, dreher, funkenflug, fische, glitzer, libellen, moewen, schneefall } from "./leben2";
 import { bodenSchatten, setze } from "./malkasten";
@@ -221,6 +225,26 @@ export const SZENEN: Record<MapStyle, Szene> = {
     boden: (L) => { wasserringe(L, mitte(L.def.wasser[0])[0], mitte(L.def.wasser[0])[1], 74, 84, "#BFF2DC", 2); endeStaub(L); wolkenschatten(L, "#7A3E10", 0.1); steppenlaeufer(L, 742); },
     oben: (L) => hitzeflimmern(L),
   },
+  sesselbahn: {
+    male: maleSesselbahn, tor: SESSELTOR, deko: [],
+    boden: (L) => sesselBoden(L),
+    oben: (L) => sesselOben(L),
+  },
+  saftfabrik: {
+    male: maleSaftfabrik, tor: SAFTTOR, deko: [],
+    boden: (L) => saftBoden(L),
+    oben: (L) => saftOben(L),
+  },
+  goldlager: {
+    male: maleGoldlager, tor: GOLDTOR, deko: [],
+    boden: (L) => goldBoden(L),
+    oben: (L) => goldOben(L),
+  },
+  heckengarten: {
+    male: maleHeckengarten, tor: GARTENTOR, deko: [],
+    boden: (L) => gartenBoden(L),
+    oben: (L) => gartenOben(L),
+  },
   kubismus: {
     male: maleKubismus, tor: KUBUSTOR, deko: [],
     boden: (L) => { kubusglitzern(L); wolkenschatten(L, "#2A3A08", 0.1); },
@@ -303,19 +327,23 @@ const BAEUME: Record<string, Baum> = {
   mangrovenbaum: (m, x, y, g, v) => { bodenSchatten(m.c, x + 12, y + 6, g * 36, g * 18, 0.42, "#10281C"); setze(m, mangroveBild(m, v % 3), x, y, (g * CELL * 0.62) / MANGROVE_R, v > 2); },
 };
 
+/** Hohe Hindernisse: Ihr Bild braucht oben mehr Platz. */
+const HOCH = new Set(["schneekanone", "skistaender", "saftpumpe", "goldader", "laternenkiste", "buchskugel", "blumenkuebel"]);
 export function szenenFiguren(def: MapDef): Figur[] {
   const out: Figur[] = [];
   for (const o of def.hindernisse) {
     const x = o.position[0] * CELL, y = o.position[1] * CELL, r = o.radius * CELL;
     // Bäume mit Rundenschild ragen höher auf als andere Hindernisse
     // Kakteen auch, und sie werfen einen langen Schatten nach links
-    const kaktus = o.typ === "saguaro" || o.typ === "saeulenkaktus", hoch = o.typ.startsWith("tanne") ? 1.9 : kaktus ? 1.2 : 0, links = kaktus ? 0.9 : 0;
+    const kaktus = o.typ === "saguaro" || o.typ === "saeulenkaktus", hoch = o.typ.startsWith("tanne") ? 1.9 : kaktus ? 1.2 : HOCH.has(o.typ) ? 0.9 : 0, links = kaktus ? 0.9 : 0;
     out.push({ x, y: y + r * 0.3, l: r * (1.9 + links), o: r * (2.1 + hoch), b: r * (4 + links), h: r * (3.6 + hoch), id: o.id, male: (c) => { maleHindernis(c, o.typ, x, y, r); } });
     // Das Schild gehört zum Baum, steht aber vor der nächsten Tanne der Reihe
     if (o.runde) { const n = o.runde; out.push({ x, y: y + r * 2.7, l: r * 1.9, o: r * 3, b: r * 2.4, h: r * 3.4, id: o.id, male: (c) => rundenschild(c, x, y, r, n) }); }
   }
   // Rinde der hohlen Stämme: liegende decken die Ballons bis zur Unterkante zu, aus den stehenden kommen sie vorn heraus
   if (def.stil === "hohlstamm") for (const s of staemme(def)) out.push({ x: s.x, y: s.quer ? s.y + s.h : s.y + s.h * 0.565 + 30, l: 34, o: (s.quer ? s.h : s.h * 0.565 + 30) + 24, b: s.w + 68, h: s.h + 50, male: (c) => stammRinde(c, s) });
+  const eigene: Partial<Record<MapStyle, (def: MapDef) => Figur[]>> = { sesselbahn: sesselFiguren, saftfabrik: saftFiguren, goldlager: goldFiguren, heckengarten: gartenFiguren };
+  out.push(...(eigene[def.stil]?.(def) ?? []));
   for (const d of def.deko) {
     const f = BAEUME[d.typ]; if (!f) continue;
     const x = d.position[0] * CELL, y = d.position[1] * CELL, s = d.groesse * CELL * 0.62;

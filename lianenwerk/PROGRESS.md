@@ -573,3 +573,11 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 - 2027-01-01: M35 Straßenende: rissige Landstraße durch die Wüste. Die Ballons wenden am Ende und kommen auf der anderen Spur zurück. Wasserloch für Boote, Kakteen, Staub und ein rollender Steppenläufer.
 - 2027-01-01: Je ein eigenes Musikstück, Posteingang „Update 10!“ mit 100 Affengeld.
 - 2027-01-01: Geprüft: 994 Unit-Tests, alle 35 Karten gültig, alte Karten und Regeln bit-identisch zum veröffentlichten Stand. Der Bot gewinnt alle drei Karten auf Leicht und Mittel (18 von 18 Partien). Ballons und Zeppelin tauchen sauber in die Stämme ab und wieder auf.
+
+## Vier Karten für den Einstieg nach Vorlage (Freigabe offen)
+
+- 2027-01-02: M36 Sesselbahn: vereiste Spur den Hang hinab und unter dem fahrenden Sessellift wieder hinauf, dazu Tannen, Schneekanonen und Skiständer.
+- 2027-01-02: M37 Saftfabrik: dicke Rohre mit fließendem Orangensaft, großer Saftkessel für Boote, fliegende Helfer, hinter dem Warnstreifen ein Graspfad mit hohem Gras.
+- 2027-01-02: M38 Goldgräberlager: Rundweg um das Goldfeld (linker Bogen doppelt), Flussbett mit drei Becken und Bretterbrücken, Zelt, Lagerfeuer, funkelnde Kristalle.
+- 2027-01-02: M39 Heckengarten: gleichmäßiger Treppenweg, drei Hecken im Steintrog und ein Affe aus Stein in der Mitte.
+- 2027-01-02: Je ein eigenes Musikstück, Posteingang „Update 11!“ mit 100 Affengeld.

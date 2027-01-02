@@ -410,7 +410,7 @@ export interface MapPathDef {
 export type MapStyle = "dschungel" | "lagune" | "tempel" | "vulkan" | "zahnrad" | "schnee" | "wueste" | "orbit" | "hoehle" | "mangrove" | "nachtmarkt" | "schrott" | "krone" | "klippe" | "hauptwerk"
   | "wiese" | "herbst" | "western" | "nachtwald" | "bach" | "muehle" | "bonbon" | "quellen"
   | "schleifen" | "autohof" | "strandbad" | "tannenhof" | "lotus" | "eislauf" | "winterpark" | "kuerbis" | "kubismus"
-  | "laufbahn" | "hohlstamm" | "strassenende";
+  | "laufbahn" | "hohlstamm" | "strassenende" | "sesselbahn" | "saftfabrik" | "goldlager" | "heckengarten";
 
 /** Unbebaubare Fläche: Lava, Abgrund, Leere im All, Kluft, dichter Bewuchs am Kartenrand oder der Grundriss eines Blickfangs. */
 export interface BlockedAreaDef { art: "lava" | "abgrund" | "leere" | "kluft" | "dickicht" | "bauwerk"; punkte: Vec[] }
