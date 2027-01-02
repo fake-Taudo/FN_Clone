@@ -37,7 +37,7 @@ const SECTIONS: { id: string; title: string; icon: string; rows: Row[] }[] = [
   ] },
   { id: "steuerung", title: "Steuerung", icon: "manuell", rows: [
     { path: "steuerung.layout", label: E.layout, hint: E.layoutHinweis, opts: [["auto", E.layouts.auto], ["leiste", E.layouts.leiste], ["dock", E.layouts.dock]] },
-    { path: "steuerung.platzieren", label: "Türme platzieren", hint: "Ziehen: aus der Leiste aufs Feld ziehen oder antippen. Tippen: erst Turm, dann Platz antippen.", opts: [["ziehen", "Ziehen"], ["tippen", "Tippen"]] },
+    { path: "steuerung.platzieren", label: "Türme platzieren", hint: "Ziehen: aus der Leiste aufs Feld ziehen oder antippen. Tippen: erst Turm, dann Platz antippen. Passt er nicht, wisch irgendwo und schieb ihn zurecht.", opts: [["ziehen", "Ziehen"], ["tippen", "Tippen"]] },
     { path: "steuerung.upgradeBestaetigung", label: "Upgrade-Bestätigung", hint: "Bestätigen heißt: ein zweites Mal drücken (oder doppelt klicken).", opts: [["aus", "Aus"], ["ab4", "Ab Stufe 4"], ["immer", "Immer"]] },
     { path: "steuerung.panelNachBau", label: E.panelNachBau, hint: E.panelNachBauHinweis },
     { path: "steuerung.haptik", label: "Vibration", hint: "Kurz beim Bauen, Upgraden und bei Treffern am Herzbaum." },

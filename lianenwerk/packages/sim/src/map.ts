@@ -8,7 +8,6 @@ export const FIELD_H = 18;
 export const PATH_HALF_WIDTH = 0.55;
 export const FOOTPRINT: Record<TowerDef["fussabdruck"], number> = { klein: 0.45, mittel: 0.6, gross: 0.8 };
 export const HEART_RADIUS = 1.5;
-export const SNAP = 0.25;
 /** Abstand zur Wasserkante auf den gemalten Karten (mit `fassung`), in Zellen. */
 const UFER = 0.3;
 /** Kartenregeln (Karteneffekte), die die Simulation kennt (10.3). */
@@ -237,7 +236,8 @@ export function mainPathIds(map: MapDef): string[] {
   return map.wege.filter((w) => !branch.has(w.id)).map((w) => w.id);
 }
 
-export function snap(v: number): number { return Math.round(v / SNAP) * SNAP; }
+/** Genauigkeit einer Platzierung: feiner als ein Bildpunkt, damit Türme frei stehen; rund, damit Spielstände und Koop kurze Zahlen haben. */
+export function genau(v: number): number { return Math.round(v * 128) / 128; }
 
 export function pointInPoly(x: number, y: number, poly: Vec[]): boolean {
   let inside = false;

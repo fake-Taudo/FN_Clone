@@ -590,3 +590,10 @@ Belege: „Test“ = automatischer Test in `tests/`, „UI“ = `npm run test:ui
 ## Affenleiste mit allen Affen (veröffentlicht am 2027-01-02)
 
 - 2027-01-02: Jeder Affe steht in der Leiste. Noch nicht freigeschaltete sind grau, haben ein Schloss und nennen ihr Level oder die Geschenkbox.
+
+## Freies Platzieren ohne Raster (Freigabe offen)
+
+- 2027-01-02: Türme stehen auf den Punkt genau dort, wo man sie hinschiebt. Die roten Kästchenflächen und das unsichtbare Viertelfeld-Raster sind weg.
+- 2027-01-02: Losgelassen auf einer verbotenen Stelle bleibt der Turm rot schweben. Ein Wisch irgendwo auf dem Bild schiebt ihn um genau denselben Weg weiter, ein Tipp setzt ihn auf die getippte Stelle.
+- 2027-01-02: Grauer Kreis und weißer Umriss, wenn es geht, alles rot, wenn nicht. Oben rechts steht beim Platzieren nur ein rotes X zum Abbrechen.
+- 2027-01-02: Geprüft: 1026 Unit-Tests, echter Fingertest auf zwei Handys und zwei iPads, dazu Maus am PC, Koop (gleiche Stelle auf beiden Geräten, geteilte Karte). Ballons und Türme rechnen bit-identisch zum veröffentlichten Stand.

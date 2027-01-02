@@ -72,3 +72,11 @@
 .game.lay-K .bb-list { padding: 7px 6px; margin: 0 -6px; gap: 7px 6px; --kachel: calc((var(--leiste) - var(--sar) - 26px) / 2); grid-auto-rows: calc(var(--kachel) * 1.3); }
 .game.lay-K :is(.bb-item, .bb-locked) { border-width: 3px; border-radius: 11px; padding: 1px 1px 16px; }
 .game.lay-K .bb-price .ic { display: none; } .game.lay-K .bb-price b { font-size: clamp(16px, calc(var(--leiste) * .115), 19px); }
+
+/* Platzieren: oben rechts nur das rote X, die Kachel des schwebenden Affen ist leer */
+.hud-band > .abbruch-btn { display: none; background: linear-gradient(#FF8A78, #E5392F 48%, #B31E1E); }
+.setzt .hud-band > :not(.abbruch-btn) { display: none; } .setzt .hud-band > .abbruch-btn { display: grid; place-items: center; }
+.setzt .chip-wrap { opacity: 0; pointer-events: none; } .setzt .chip-wrap > * { pointer-events: none; }
+.hud-band > .abbruch-btn .ic { transform: scale(1.5); }
+.setzt.geist-oben .hud-mitte > .meldungen { position: fixed; left: 0; right: var(--flaeche-r); bottom: calc(var(--flaeche-b) + var(--sab) + 14px); }
+.schwebt .bb-item.active > img.affe { visibility: hidden; }

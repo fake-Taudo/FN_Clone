@@ -11,7 +11,7 @@ Inhalt: 27 Türme mit je 15 Upgrades (3 Pfade × 5 Stufen, Regel 5/2/0), 12 Ball
 
 | Maus und Tastatur | Touch |
 |---|---|
-| Turm aus der Bauleiste ziehen oder anklicken und aufs Feld klicken; `Q`–`I` wählen die sichtbaren Türme | Turm aus der Bauleiste ziehen oder antippen und den Bauplatz antippen |
+| Turm aus der Bauleiste ziehen oder anklicken und aufs Feld klicken; `Q`–`I` wählen die sichtbaren Türme | Turm aus der Bauleiste ziehen oder antippen und den Bauplatz antippen. Passt er nicht, schwebt er: irgendwo wischen schiebt ihn zurecht, das rote X legt ihn zurück |
 | Turm anklicken: Panel mit Upgrades, Zielmodus, Verkaufen, Fähigkeit | Turm antippen; langes Drücken auf einen Ballon zeigt seine Schichten |
 | `Leertaste` Runde starten bzw. Vorlauf, `F` Vorlauf ×1/×2/×3, `A` Auto-Start | Start-Taste, Vorlauf und Auto in der Start-Gruppe unten rechts |
 | `Z` `X` `C` Upgrade Pfad A/B/C, `Tab` Zielmodus, `V` Fähigkeit, `Entf` verkaufen | Im Turm-Panel |

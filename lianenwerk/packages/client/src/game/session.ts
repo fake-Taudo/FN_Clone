@@ -1,6 +1,7 @@
 // Eine laufende Partie im Browser: Simulation (Worker), Renderer, Eingabe, HUD.
 import type { Content } from "@sim/content";
-import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, snap as snapCoord, zielOrt, type Blocker, type PlaceReason } from "@sim/map";
+import { FIELD_H, FIELD_W, FOOTPRINT, MapRuntime, genau, zielOrt, type Blocker, type PlaceReason } from "@sim/map";
+import { istTipp, verschoben } from "./platzieren";
 import { huelleVon, round5, towerPrice } from "@sim/balance";
 import { GRATIS_TURM } from "@sim/game";
 import { rabattVon, type Rabatt } from "@sim/hilfe";
@@ -109,12 +110,17 @@ export type SessionExit = "restart" | "wiederholen" | "maps" | "home" | "lobby";
 interface Placing {
   def: TowerDef;
   pointerId: number;
-  state: "pending" | "drag" | "tap";
+  /** „schwebt“: passte beim Loslassen nicht und wartet auf die nächste Berührung (siehe platzieren.ts). */
+  state: "pending" | "drag" | "tap" | "schwebt";
   touch: boolean;
   sx: number; sy: number;
   multi: boolean;
   /** Gedrückt gehalten: zeigt nur die Kurzinfo, Loslassen wählt den Turm nicht. */
   gehalten?: boolean;
+  /** Finger liegt gerade auf dem Feld: seit wann, wie weit gewischt und von wo der schwebende Turm losgeschoben wird. */
+  unten?: { t: number; weit: number; von?: [number, number] };
+  /** Zuletzt gemeldeter Grund, damit beim Zurechtschieben nicht jedes Loslassen neu meldet. */
+  gemeldet?: PlaceReason;
   /** Der Zeiger war schon außerhalb der Leiste: Zurück über die Leiste heißt „Abbrechen“. */
   raus?: boolean;
 }
@@ -129,7 +135,11 @@ export class GameSession implements SceneState {
   towers: TowerView[] = [];
   selected: number | null = null;
   selectedObstacle: string | null = null;
-  ghost: Ghost | null = null;
+  private geist: Ghost | null = null;
+  get ghost(): Ghost | null { return this.geist; }
+  /** Der Affe hängt am Finger: Seine Kachel in der Leiste ist so lange leer. */
+  set ghost(g: Ghost | null) { if (!g !== !this.geist) this.root.classList.toggle("schwebt", !!g); this.geist = g; }
+  private geistGrund: PlaceReason | null = null;
   kraftGeist: KraftGeist | null = null;
   placing = false;
   aim: { x: number; y: number; tower?: TowerView; r: number; fest?: boolean; leer?: boolean } | null = null;
@@ -267,6 +277,7 @@ export class GameSession implements SceneState {
       pause: () => this.pauseButton(),
       auto: () => this.toggleAuto(),
       info: (anker) => this.showInfo(anker),
+      abbruch: () => this.cancelPlace(),
       start: () => this.startOrSpeed(),
     });
     // Wasser-Türme nur auf Karten mit Wasserflächen anbieten
@@ -425,6 +436,8 @@ export class GameSession implements SceneState {
   private readonly misst = perfRequested();
   /** Nur mit ?debug=1: schickt einen Befehl im eigenen Namen, die Simulation prüft ihn wie jeden anderen. */
   debugBefehl(b: Omit<Command, "p"> & { p?: string }): Promise<unknown> { return this.link.send({ ...b, p: this.me } as Command); }
+  /** Nur mit ?debug=1: schwebender Turm und gebaute Türme in Feldern, für die Prüfung des freien Platzierens. */
+  debugPlatz(): unknown { return { geist: this.ghost && { x: this.ghost.x, y: this.ghost.y, ok: this.ghost.ok }, tuerme: this.towers.map((t) => [t.x, t.y]) }; }
   debugFrames(): number[] { return this.zeichenMs.splice(0); }
 
   private loop = (ts: number) => {
@@ -1607,12 +1620,12 @@ export class GameSession implements SceneState {
     this.bubble.hide(); this.bar.setActive(null);
   }
 
-  /** Geist der Kraft unter Finger oder Maus: Fallen rasten auf dem Weg ein, alles andere auf dem Raster. */
+  /** Geist der Kraft unter Finger oder Maus: Fallen rasten auf dem Weg ein, alles andere steht frei. */
   private moveKraft(k: KraftDef, clientX: number, clientY: number): void {
     if (this.overBar(clientX, clientY)) { this.kraftGeist = null; return; }
     let [x, y] = this.renderer.toCells(clientX, clientY);
     const S = this.snap, w = k.ziel === "weg" ? wegpunkt(this.map, x, y) : null;
-    if (w) { x = w.x; y = w.y; } else if (k.ziel !== "weg") { x = snapCoord(x); y = snapCoord(y); }
+    if (w) { x = w.x; y = w.y; } else if (k.ziel !== "weg") { x = genau(x); y = genau(y); }
     const da: Blocker[] = [...this.towers.map((t) => ({ x: t.x, y: t.y, r: t.r })), ...objektBlocker(S?.hud.objekte ?? [])];
     this.kraftGrund = kraftPlatz(this.map, k, x, y, da, new Set(S?.hud.removed ?? [])) ?? (k.ziel !== "weg" && this.bereiche && fremderBereich(this.bereiche, x, y) >= 0 ? "bereich" : null);
     this.kraftGeist = { kraft: k, x, y, ok: !this.kraftGrund, radius: this.stand.kraftWerte(k.id, k.werte).radius ?? 0 };
@@ -1707,7 +1720,8 @@ export class GameSession implements SceneState {
   private beginPlace(def: TowerDef, ev: PointerEvent): void {
     this.deselect();
     this.closeObstacle();
-    if (this.place && this.place.def.id === def.id && this.place.state === "tap") { this.cancelPlace(); return; }
+    if (this.place && this.place.def.id === def.id && (this.place.state === "tap" || this.place.state === "schwebt")) { this.cancelPlace(); return; }
+    this.ghost = null;
     this.place = { def, pointerId: ev.pointerId, state: "pending", touch: ev.pointerType !== "mouse", sx: ev.clientX, sy: ev.clientY, multi: false };
     this.placing = true;
     this.root.classList.add("setzt"); this.bubble.hide();
@@ -1738,7 +1752,7 @@ export class GameSession implements SceneState {
   private ghostAt(clientX: number, clientY: number, touch: boolean): [number, number] {
     const [x, y] = this.renderer.toCells(clientX, clientY);
     // Touch: Geist 60 Einheiten über dem Finger
-    return [snapCoord(x), snapCoord(touch ? y - 60 / CELL : y)];
+    return [genau(x), genau(touch ? y - 60 / CELL : y)];
   }
 
   private updateGhost(x: number, y: number): void {
@@ -1752,7 +1766,11 @@ export class GameSession implements SceneState {
     const F = this.renderer.sichtfeld;
     if (!reason && (x < F.x0 + 0.3 || x > F.x1 - 0.3 || y < F.y0 + 0.3 || y > F.y1 - 0.3)) reason = "rand";
     if (!reason && this.kerne < this.preis(p.def, x, y)) reason = "kerne";
-    this.ghost = { def: p.def, x, y, ok: !reason, reason: reason ? GHOST_TEXT[reason] : null };
+    this.geistGrund = reason;
+    this.ghost = { def: p.def, x, y, ok: !reason };
+    // Meldungen weichen auf die andere Bildhälfte aus; in der Mitte bleibt es, wie es ist, damit nichts hin und her springt
+    const hoehe = (y - F.y0) / (F.y1 - F.y0);
+    if (hoehe < 0.45 || hoehe > 0.6) this.root.classList.toggle("geist-oben", hoehe < 0.5);
   }
 
   private pointerDown(e: PointerEvent): void {
@@ -1766,11 +1784,21 @@ export class GameSession implements SceneState {
     if (this.coop && !this.place && !this.aiming && (e.button === 1 || (e.button === 0 && e.altKey))) { e.preventDefault(); this.openPing(e.clientX, e.clientY); return; }
     if (this.aiming) { if (e.button === 2) this.stopAim(); else { this.fieldDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; if (this.aiming.kind !== "manuell") this.moveAim(e.clientX, e.clientY); } return; }
     if (e.button === 2) { if (this.place) this.cancelPlace(); else this.deselect(); return; }
+    if (this.place?.state === "schwebt") {
+      // Zurechtschieben: irgendwo auf dem Bild; ein zweiter Finger ändert nichts. Die Maus ist genau genug und führt den Turm direkt.
+      if (this.place.unten) return;
+      if (e.pointerType === "mouse" || !this.ghost) this.place.state = "tap";
+      else {
+        Object.assign(this.place, { pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, touch: true, unten: { t: performance.now(), weit: 0, von: [this.ghost.x, this.ghost.y] } });
+        return;
+      }
+    }
     if (this.place && this.place.state === "tap") {
       // Tippen-Modus: Finger zeigt Geist, Loslassen setzt
       this.place.pointerId = e.pointerId;
       this.place.touch = e.pointerType !== "mouse";
       this.place.multi = e.shiftKey;
+      this.place.sx = e.clientX; this.place.sy = e.clientY; this.place.unten = { t: performance.now(), weit: 0 };
       const [gx, gy] = this.ghostAt(e.clientX, e.clientY, this.place.touch);
       this.updateGhost(gx, gy);
       return;
@@ -1884,6 +1912,14 @@ export class GameSession implements SceneState {
       if (settings.value.steuerung.platzieren === "ziehen" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) { p.state = "drag"; this.bar.hideTip(); }
       else return;
     }
+    if (p.unten && e.pointerId === p.pointerId) p.unten.weit = Math.max(p.unten.weit, Math.hypot(e.clientX - p.sx, e.clientY - p.sy));
+    if (p.state === "schwebt") {
+      const von = p.unten?.von;
+      if (!von || e.pointerId !== p.pointerId) return;
+      const [x0, y0] = this.renderer.toCells(p.sx, p.sy), [x1, y1] = this.renderer.toCells(e.clientX, e.clientY), [x, y] = verschoben(von, x1 - x0, y1 - y0, this.renderer.sichtfeld);
+      this.updateGhost(genau(x), genau(y));
+      return;
+    }
     if (p.state === "drag" && e.pointerId !== p.pointerId) return;
     if (p.state === "tap" && p.touch && e.pointerId !== p.pointerId) return;
     if (p.state === "tap" && e.pointerType === "touch" && e.buttons === 0) return;
@@ -1908,14 +1944,35 @@ export class GameSession implements SceneState {
         this.ov.toast(this.setzHinweis, 2200);
         return;
       }
-      if (this.overBar(e.clientX, e.clientY)) { this.cancelPlace(); return; }
+      const unten = p.unten;
+      p.unten = undefined;
+      if (p.state === "schwebt" && !unten) return;
+      if (p.state !== "schwebt" && this.overBar(e.clientX, e.clientY)) { this.cancelPlace(); return; }
+      // Aufs rote X gezogen: weg damit
+      if (p.state === "drag" && this.hud.aufAbbruch(e.clientX, e.clientY)) { this.cancelPlace(); return; }
+      // Kurzer Tipp mit dem Finger: genau dorthin, nicht darüber
+      const tipp = p.touch && !!unten && istTipp(performance.now() - unten.t, unten.weit);
+      if (tipp) { const [tx, ty] = this.ghostAt(e.clientX, e.clientY, false); this.updateGhost(tx, ty); }
       const g = this.ghost;
       if (!g) { if (p.state === "drag") this.cancelPlace(); return; }
       if (!g.ok) {
-        audio.play("ui_fehler");
-        if (g.reason === GHOST_TEXT.kerne) this.hud.denied();
-        if (g.reason) this.ov.toast(g.reason === GHOST_TEXT.kerne ? fehler("kerneFehlen", { n: this.preis(p.def, g.x, g.y) - this.kerne }) : g.reason === GHOST_TEXT.max ? TEXTS.platzieren.lang.max : g.reason === GHOST_TEXT.bereich ? TEXTS.platzieren.lang.bereich : g.reason);
-        if (p.state === "drag") this.cancelPlace(); else if (p.touch) this.ghost = null;
+        const grund = this.geistGrund ?? "rand";
+        if (grund === "kerne") this.hud.denied();
+        // Zu teuer oder Höchstzahl: Zurechtschieben hilft nicht
+        const zurecht = p.touch && grund !== "kerne" && grund !== "max" && grund !== "held";
+        if (tipp || p.state !== "schwebt" || p.gemeldet !== grund) {
+          audio.play("ui_fehler");
+          // Eine Meldung löst die andere ab; steht der Turm oder ist abgebrochen, verschwindet sie
+          const sagt = grund === "kerne" ? fehler("kerneFehlen", { n: this.preis(p.def, g.x, g.y) - this.kerne }) : zurecht && !p.gemeldet ? fill(TEXTS.ui.partie.schieben, { grund: GHOST_TEXT[grund] }) : grund === "max" || grund === "bereich" ? TEXTS.platzieren.lang[grund] : GHOST_TEXT[grund];
+          this.ov.toastWeg(this.setzHinweis);
+          this.setzHinweis = sagt;
+          this.ov.toast(sagt, zurecht && !p.gemeldet ? 3600 : undefined);
+          if (zurecht) p.gemeldet = grund;
+        }
+        if (p.state === "drag" && (grund === "kerne" || grund === "max" || grund === "held")) { this.cancelPlace(); return; }
+        // Der Turm bleibt stehen: Mit dem Finger schiebt man ihn zurecht, der Maus folgt er weiter
+        p.state = p.touch ? "schwebt" : "tap";
+        this.bar.setAbbruch(false);
         return;
       }
       const keep = p.state === "tap" && (e.shiftKey || p.multi);
@@ -1950,7 +2007,7 @@ export class GameSession implements SceneState {
     clearTimeout(this.pressTimer);
     clearTimeout(this.pingTimer);
     if (this.pressUsed === e.pointerId) { this.pressUsed = -1; this.tipUntil = performance.now() + 2500; }
-    if (this.place && this.place.pointerId === e.pointerId && this.place.state !== "tap") this.cancelPlace();
+    if (this.place && this.place.pointerId === e.pointerId) { if (this.place.state === "pending" || this.place.state === "drag") this.cancelPlace(); else this.place.unten = undefined; }
     if (this.fieldDown && this.fieldDown.id === e.pointerId) this.fieldDown = null;
   };
 

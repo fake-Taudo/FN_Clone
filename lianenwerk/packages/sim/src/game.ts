@@ -12,7 +12,7 @@ import type { Content, UnitDef } from "./content";
 import { clearTickFlags, NACHWACHSEN, placeOnPath, spawnChildren, speedOf, stepEnemies } from "./enemyAI";
 import { Enemy, Projectile, Tower, Zone, PK, ZK, type Pickup, type TargetMode } from "./entities";
 import { bereichVon, teilungFuer, type Teilung } from "./bereiche";
-import { FOOTPRINT, MapRuntime, snap, type Blocker, type PlaceReason } from "./map";
+import { FOOTPRINT, MapRuntime, genau, type Blocker, type PlaceReason } from "./map";
 import { hinterlasse, rettung, verlust } from "./waffen";
 import { OPFER_GRUPPEN, haufenRundenende, setzeWerte, stepForm, turmWerte, verschluckt } from "./besonderes";
 import { SCHUSS, schussOptik } from "./optik";
@@ -501,7 +501,7 @@ export class Game {
         if (def.maxProSpieler && anzahlVon(this, def.id, p.id) >= def.maxProSpieler) return fail("max", TEXTS.platzieren.lang.max);
         if (def.held && heldVon(this, p.id)) return fail("held", TEXTS.platzieren.lang.held);
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return fail("ort", fehler("ort"));
-        const x = snap(cmd.x), y = snap(cmd.y);
+        const x = genau(cmd.x), y = genau(cmd.y);
         const reason = this.map.checkPlacement(def, x, y, this.belegt(), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
         if (reason) return fail(reason, TEXTS.platzieren.lang[reason]);
         const { preis: price, erste } = this.preisAn(def, x, y, p);
@@ -611,7 +611,7 @@ export class Game {
         if (f.zielpunkt && (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y))) return fail("ziel", fehler("zielpunkt"));
         if (f.wirkung.typ === "uebertakten" && !turmBei(this, cmd.x!, cmd.y!)) return fail("ziel", fehler("turmWaehlen"));
         if (f.wirkung.typ === "wechsel") {
-          const x = snap(cmd.x!), y = snap(cmd.y!);
+          const x = genau(cmd.x!), y = genau(cmd.y!);
           if (Math.hypot(x - t.x, y - t.y) > Number(f.wirkung.radius ?? 6) + 0.3) return fail("ort", fehler("zuWeit"));
           const grund = this.map.checkPlacement(t.def, x, y, this.belegt(t), this.removed) ?? (this.bereichFrei(p, x, y) ? null : "bereich");
           if (grund) return fail(grund, TEXTS.platzieren.lang[grund]);

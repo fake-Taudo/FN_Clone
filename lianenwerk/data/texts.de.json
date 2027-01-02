@@ -1989,6 +1989,7 @@
    "mitZusatz": "{name} mit {zusatz}",
    "wahlBald": "Level {n}",
    "boxBald": "Box",
+   "schieben": "{grund}. Wisch irgendwo, um ihn zu schieben.",
    "zuWahl": "{name}: nächste Wahl auf Level {n}.",
    "zuBox": "{name}: in der Geschenkbox ab Level {n}.",
    "zuBoxOffen": "{name}: in der Geschenkbox auf dem Homescreen."

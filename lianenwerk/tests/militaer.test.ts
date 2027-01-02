@@ -27,7 +27,7 @@ describe("Scharfschützenaffe", () => {
     expect(es.every((x) => schaden(x) > 0)).toBe(true);
   });
   it("Schrapnell streut hinter dem Ziel, Verstümmel-MOAB hält Zeppeline an", () => {
-    const g = fight(arena()), t = place(g, "T19", 3, 9.9);
+    const g = fight(arena()), t = place(g, "T19", 3, 10);
     upgrade(g, t, "B", 2);
     klotz(g, 14);
     const dahinter = klotz(g, 15.2);

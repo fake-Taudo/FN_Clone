@@ -22,6 +22,7 @@ export class DebugMenu {
     (window as unknown as { __lwErnte: () => unknown }).__lwErnte = () => this.session()?.debugErnte() ?? null;
     // Für die Bilder der Türme: Befehl direkt an die Simulation, z. B. einen Turm genau an eine Stelle setzen
     (window as unknown as { __lwBefehl: (b: unknown) => unknown }).__lwBefehl = (b) => this.session()?.debugBefehl(b as never) ?? null;
+    (window as unknown as { __lwPlatz: () => unknown }).__lwPlatz = () => this.session()?.debugPlatz() ?? null;
     (window as unknown as { __lwFrames: () => number[] }).__lwFrames = () => this.session()?.debugFrames() ?? [];
   }
 

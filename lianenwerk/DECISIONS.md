@@ -1110,3 +1110,14 @@ So ist es gebaut (gilt auch für die übrigen 23):
 - Freie Affen stehen vorn, damit man zum Bauen nicht scrollen muss. Dahinter kommt jeder fehlende Affe grau mit Schloss und dem Level seiner nächsten Wahl oder der Geschenkbox.
 - Tippen auf ein Schloss erklärt den Weg und baut nichts. Auf dem Handy steht statt „Level“ der Level-Stern, weil „Level 22“ nicht in die schmale Kachel passt.
 - Unverändert: Wasseraffen fehlen auf Karten ohne Wasser, und Affen, die eine Spielart verbietet, fehlen dort.
+
+## Freies Platzieren ohne Raster (2027-01-02)
+
+- Auf Wunsch des Auftraggebers gibt es beim Bauen kein Raster mehr: weder das sichtbare (rote Kästchenflächen) noch das unsichtbare Viertelfeld im Spielkern. Gespeichert wird auf 1/128 Feld genau. Das ist feiner als ein Bildpunkt und hat als Kommazahl keinen Rundungsfehler, also rechnen Solo, Server und Spielstand gleich. Alte Plätze auf Viertelfeldern bleiben, wo sie sind.
+- Passt der Turm beim Loslassen nicht, bleibt er schweben. Danach schiebt ihn jeder Wisch auf dem Bild um genau den Weg des Fingers. Er springt nicht zum Finger, der ihn also nicht verdeckt.
+- Ein kurzer Tipp (unter 220 ms und 8 Punkten Weg) setzt ihn genau auf die getippte Stelle. Beim Ziehen aus der Leiste sitzt er weiter über dem Finger.
+- Mit der Maus folgt er nach einem ungültigen Loslassen dem Zeiger, denn die Maus ist genau genug. Ein Klick setzt ihn.
+- Zu wenig Bananen, Höchstzahl erreicht, Held steht schon: Hier hilft Schieben nicht, der Turm geht beim Ziehen zurück in die Leiste.
+- Aussehen wie im Video: grauer Kreis und weißer Umriss, wenn es geht, sonst alles rot. Die Standfläche und das Textschild am Turm sind weg. Der Grund steht einmal in der Meldung, die auf die freie Bildhälfte ausweicht.
+- Oben rechts steht beim Platzieren nur ein rotes X. Es legt den Turm zurück, auch wenn man ihn darauf zieht.
+- Im Koop bleibt die farbige Markierung fremder Baubereiche, denn sie ist eine Spielregel und kein Raster.

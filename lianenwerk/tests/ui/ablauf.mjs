@@ -8,7 +8,6 @@ import { dbg, druck, kaufe, M01_SPOTS, neueSeite, partie, schliesse, setze, test
 
 const TON_AUS = { ton: { gesamt: 0, musik: 0, effekte: 0, oberflaeche: 0, hintergrundStumm: true } };
 const M01 = JSON.parse(readFileSync(join(ROOT, "data", "maps", "M01.json"), "utf8"));
-const LIFT = 60 / 50; // Touch: Der Turm sitzt über dem Finger
 
 export async function ablauf(browser, base, vp, log, pruefe) {
   const { ctx, page, v } = await neueSeite(browser, vp, "ablauf", log, testprofil(), 2, TON_AUS);
@@ -28,14 +27,14 @@ export async function ablauf(browser, base, vp, log, pruefe) {
   let k = await kerne(page), gesetzt = null;
   for (const [cx, cy] of M01_SPOTS) {
     await druck(page, v, ".bb-item:not(.held)"); await warte(150);
-    await zelle(cx, cy + (v.touch ? LIFT : 0)); await warte(450);
+    await zelle(cx, cy); await warte(450);
     if ((await kerne(page)) < k) { gesetzt = [cx, cy]; break; }
     if (await page.locator(".game.setzt").count()) { await page.keyboard.press("Escape"); await warte(200); }
   }
   ok(!!gesetzt, `Turm durch Tippen gesetzt (${k} → ${await kerne(page)} Bananen)`);
   await panelZu();
   k = await kerne(page);
-  await page.keyboard.press("q"); await zelle(13, 7 + (v.touch ? LIFT : 0)); await warte(400);
+  await page.keyboard.press("q"); await zelle(13, 7); await warte(400);
   ok((await kerne(page)) === k, "auf dem Weg lässt sich nichts bauen");
   if (await page.locator(".game.setzt").count()) { await page.keyboard.press("Escape"); await warte(250); }
   if (!v.touch) {

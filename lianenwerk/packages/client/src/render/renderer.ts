@@ -7,8 +7,8 @@ import { bereichMitte, bereichVon, grenzen, type Teilung } from "@sim/bereiche";
 import { TEXTS } from "@sim/texts";
 import { taktschein } from "./hilfeFx";
 import { KraftFx, liegt } from "./kraftFx";
-import { objektBlocker, type KraftDef } from "@sim/kraefte";
-import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type ObjektView, type Snapshot, type TowerView } from "@sim/snapshot";
+import { type KraftDef } from "@sim/kraefte";
+import { BM_STRIDE, DR_STRIDE, EF, EN_STRIDE, EX, PR_STRIDE, TW_STRIDE, ZN_STRIDE, type Snapshot, type TowerView } from "@sim/snapshot";
 import { DAMAGE_TYPES, type TowerDef, type PathId } from "@sim/types";
 import { PK as SPK, ZK } from "@sim/entities";
 import { DT } from "@sim/game";
@@ -66,7 +66,7 @@ const SPRITE_NEW_PER_FRAME = 6;
 /** Figuren werden etwas größer gezeichnet als ihr Kollisionskreis, damit sie gut lesbar sind. */
 export const TOWER_VIS = 1.25;
 
-export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean; reason: string | null }
+export interface Ghost { def: TowerDef; x: number; y: number; ok: boolean }
 /** Kraft, die gerade aufgestellt wird; `radius`: Wirkkreis (0 = keiner). */
 export interface KraftGeist { kraft: KraftDef; x: number; y: number; ok: boolean; radius: number }
 /** Koop: Farbe und Form eines Spielers (12.1). */
@@ -628,7 +628,7 @@ export class Renderer {
       if (o) { c.strokeStyle = "#FFC93C"; c.lineWidth = 4; c.setLineDash([8, 6]); ellipse(c, o.position[0] * CELL, o.position[1] * CELL, o.radius * CELL + 6, (o.radius * CELL + 6) * 0.8); c.stroke(); c.setLineDash([]); }
     }
     if (S.placing) {
-      if (S.ghost) this.drawSperre(c, S.ghost.def, S.towers, hud ? hud.removed : [], S.bereiche, hud?.objekte);
+      if (S.ghost && S.bereiche) this.drawFremd(c, S.bereiche);
       this.drawFootprints(c, S.towers);
     }
     if (S.bereiche) this.drawGrenzen(c, S.bereiche, S.placing || now < S.bereiche.bis);
@@ -1312,28 +1312,6 @@ export class Renderer {
     c.fillStyle = "#FFF6E5"; c.fill();
   }
 
-  private sperre: { key: string; bild: HTMLCanvasElement } | null = null;
-  /** Beim Platzieren: Flächen, auf die dieser Turm nicht darf, dezent rot schraffiert (Teil 4, 7.5). Neu berechnet nur bei Änderungen. */
-  private drawSperre(c: Ctx, def: TowerDef, towers: readonly TowerView[], removed: readonly string[], teil?: BereichSicht | null, objekte: readonly ObjektView[] = []): void {
-    const key = `${def.id}|${towers.map((t) => t.id).join(",")}|${objekte.map((o) => o.id).join(",")}|${removed.join(",")}|${teil ? teil.teile.map((t) => +t.frei).join("") : ""}`;
-    if (this.sperre?.key !== key) {
-      const R = 0.5, w = 32 / R, hh = 18 / R, weg = new Set(removed), block = [...towers.map((t) => ({ x: t.x, y: t.y, r: t.r })), ...objektBlocker(objekte)];
-      const bild = this.sperre?.bild ?? document.createElement("canvas"); bild.width = WORLD_W / 2; bild.height = WORLD_H / 2;
-      const b = bild.getContext("2d")!;
-      const maske = document.createElement("canvas"); maske.width = w; maske.height = hh;
-      const m = maske.getContext("2d")!; m.fillStyle = "#000";
-      for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
-        const x = (i + 0.5) * R, y = (j + 0.5) * R;
-        if (!(teil && fremderBereich(teil, x, y) >= 0) && this.map.checkPlacement(def, x, y, block, weg)) m.fillRect(i, j, 1, 1);
-      }
-      b.imageSmoothingEnabled = true; b.drawImage(maske, 0, 0, bild.width, bild.height);
-      schraffur(b, bild, "rgba(200,30,30,0.3)", "rgba(255,60,50,0.9)", 13);
-      this.sperre = { key, bild };
-    }
-    c.save(); c.globalAlpha = 0.55; c.imageSmoothingEnabled = true; c.drawImage(this.sperre.bild, 0, 0, WORLD_W, WORLD_H); c.restore();
-    if (teil) this.drawFremd(c, teil);
-  }
-
   private fremd: { key: string; bild: HTMLCanvasElement } | null = null;
   /** Geteilte Karte, beim Bauen: Teile der Mitspieler dunkel, mit Streifen in ihrer Farbe, bis in die Landschaft neben dem Feld. */
   private drawFremd(c: Ctx, teil: BereichSicht): void {
@@ -1382,6 +1360,7 @@ export class Renderer {
   private marken: [number, number][] | null = null;
 
   private tint: HTMLCanvasElement | null = null;
+  private umriss: HTMLCanvasElement | null = null;
   private drawFootprints(c: Ctx, towers: TowerView[]): void {
     c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 2; c.setLineDash([5, 5]);
     for (const t of towers) { ellipse(c, t.x * CELL, t.y * CELL, t.r * CELL, t.r * CELL * 0.75); c.stroke(); }
@@ -1400,43 +1379,28 @@ export class Renderer {
   }
 
   private drawGhost(c: Ctx, g: Ghost, now: number): void {
-    const col = g.ok ? "#2FBF71" : "#FF4D4F";
-    const support = g.def.angriff.typ === "aura" || g.def.angriff.typ === "keiner";
-    this.drawRange(c, g.x, g.y, support ? g.def.angriff.auraRadius ?? g.def.reichweite : g.def.reichweite, 0, support && g.ok ? "#FFD23F" : col, 0.2);
-    const r = { klein: 0.45, mittel: 0.6, gross: 0.8 }[g.def.fussabdruck] * CELL;
-    c.fillStyle = rgba(col, 0.35);
-    ellipse(c, g.x * CELL, g.y * CELL, r, r * 0.75); c.fill();
-    c.strokeStyle = col; c.lineWidth = 3; c.stroke();
-    c.save();
-    c.translate(g.x * CELL, g.y * CELL);
-    const wie = { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true };
-    if (g.ok) { c.globalAlpha = 0.9; drawTower(c, g.def, r * TOWER_VIS, wie); }
-    else {
-      // Ungültig: Turm auf eigener Fläche zeichnen und rot tönen
-      const px = Math.ceil(r * TOWER_VIS * 7 * this.k), t = (this.tint ??= document.createElement("canvas"));
-      if (t.width !== px) t.width = t.height = px;
-      const x = t.getContext("2d")!;
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, px, px);
-      x.setTransform(this.k, 0, 0, this.k, px / 2, px * 0.7);
-      drawTower(x, g.def, r * TOWER_VIS, wie);
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(255,40,40,0.5)"; x.fillRect(0, 0, px, px);
-      const e = px / this.k;
-      c.globalAlpha = 0.8; c.drawImage(t, -e / 2, -e * 0.7, e, e);
-    }
-    c.restore();
-    if (!g.ok && g.reason) {
-      const fs = Math.max(16, 14 / this.ppu);
-      c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
-      const w = c.measureText(g.reason).width + fs * 1.2;
-      let bx = g.x * CELL - w / 2, by = g.y * CELL - r - fs * 4.2;
-      const S = this.sichtfeld;
-      bx = Math.max(S.x0 * CELL + 6, Math.min(S.x1 * CELL - w - 6, bx));
-      by = Math.max(S.y0 * CELL + 6, Math.min(S.y1 * CELL - fs * 2 - 6, by));
-      rrect(c, bx, by, w, fs * 1.9, fs * 0.6);
-      c.fillStyle = "#FFF6E5"; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
-      c.fillStyle = "#C03A3C"; c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText(g.reason, bx + w / 2, by + fs * 0.98);
-    }
+    const support = g.def.angriff.typ === "aura" || g.def.angriff.typ === "keiner", weite = (support ? g.def.angriff.auraRadius ?? g.def.reichweite : g.def.reichweite) * CELL;
+    const gx = g.x * CELL, gy = g.y * CELL, hell = this.dark || this.hiContrast;
+    // Passt: ruhiger grauer Kreis (auf dunklen Karten hell). Passt nicht: roter Kreis.
+    ellipse(c, gx, gy, weite, weite);
+    c.fillStyle = g.ok ? (hell ? "rgba(255,255,255,0.2)" : "rgba(40,48,52,0.34)") : "rgba(232,36,48,0.44)"; c.fill();
+    c.lineWidth = hell ? 3.5 : 2.5; c.strokeStyle = g.ok ? (hell ? "rgba(255,255,255,0.9)" : "rgba(24,30,34,0.5)") : hell ? "#FF5A5C" : "rgba(170,16,28,0.75)"; c.stroke();
+    if (this.colorblind) this.rangePattern(c, gx, gy, weite, g.ok ? "#FFFFFF" : "#FF4D4F");
+    // Figur auf eigener Fläche, dahinter ihr Umriss in Weiß oder Rot
+    const r = { klein: 0.45, mittel: 0.6, gross: 0.8 }[g.def.fussabdruck] * CELL, px = Math.ceil(r * TOWER_VIS * 7 * this.k);
+    const t = (this.tint ??= document.createElement("canvas")), u = (this.umriss ??= document.createElement("canvas"));
+    if (t.width !== px) { t.width = t.height = px; u.width = u.height = px; }
+    const x = t.getContext("2d")!, z = u.getContext("2d")!;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, px, px);
+    x.setTransform(this.k, 0, 0, this.k, px / 2, px * 0.7);
+    drawTower(x, g.def, r * TOWER_VIS, { t: now, aim: -0.4, shotAge: 9, levels: { A: 0, B: 0, C: 0 }, ghost: true });
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop";
+    if (!g.ok) { x.fillStyle = "rgba(225,20,30,0.42)"; x.fillRect(0, 0, px, px); }
+    z.globalCompositeOperation = "source-over"; z.clearRect(0, 0, px, px); z.drawImage(t, 0, 0);
+    z.globalCompositeOperation = "source-in"; z.fillStyle = g.ok ? "#FFFFFF" : "#D3101E"; z.fillRect(0, 0, px, px);
+    const e = px / this.k, lx = gx - e / 2, ly = gy - e * 0.7, d = Math.max(2.2, 1.6 / this.ppu);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; c.drawImage(u, lx + Math.cos(a) * d, ly + Math.sin(a) * d, e, e); }
+    c.drawImage(t, lx, ly, e, e);
   }
 }
 

@@ -93,7 +93,7 @@ async function startM01(page, mode = "mittel", tapping = false, onScreens) {
   await page.waitForTimeout(800);
 }
 
-/** Maus: Taste Q wählt den ersten Turm, Klick setzt ihn. Liefert die Rasterposition oder null. */
+/** Maus: Taste Q wählt den ersten Turm, Klick setzt ihn. Liefert den Bauplatz (Felder) oder null. */
 async function placeByMouse(page, spots) {
   for (const [cx, cy] of spots) {
     const k0 = await kerne(page);
@@ -164,6 +164,7 @@ async function placeByDrag(page, spots) {
     await touchDrag(page, from, to);
     await page.waitForTimeout(450);
     if ((await kerne(page)) < k0) return [cx, cy];
+    if (await page.locator(".game.setzt").count()) await page.tap(".abbruch-btn"); // passt nicht: Der Turm schwebt noch
   }
   return null;
 }
@@ -174,7 +175,7 @@ async function placeByTap(page, spots) {
     const k0 = await kerne(page);
     await page.tap(".bb-item:not(.held)");
     await page.waitForTimeout(250);
-    const [x, y] = await cellToClient(page, cx, cy + TOUCH_LIFT);
+    const [x, y] = await cellToClient(page, cx, cy);
     await page.touchscreen.tap(x, y);
     await page.waitForTimeout(450);
     if ((await kerne(page)) < k0) return [cx, cy];

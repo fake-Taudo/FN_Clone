@@ -24,6 +24,7 @@ import { freischaltung } from "./freischaltung.mjs";
 import { freunde } from "./freunde.mjs";
 import { leistung } from "./leistung.mjs";
 import { affen, anzeige, heim, namen, neues } from "./neues.mjs";
+import { platzieren } from "./platzieren.mjs";
 import { spielarten, spielende } from "./spielarten.mjs";
 import { wissen } from "./wissen.mjs";
 import { drehen, hilfen, tastatur, ziehen } from "./zugang.mjs";
@@ -125,7 +126,7 @@ try {
       if (want("farben")) await sicher("farben", "Farben", (p) => farben(browser, base, p));
       const auftraege = [
         ...(want("ablauf") ? ["ipad-quer", "ipad-hoch-app", "desktop-1440", "handy-quer-844"].map((vp) => () => sicher("ablauf", vp, (p) => ablauf(browser, base, vp, log, p))) : []),
-        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, freischaltung, anzeige, namen, affen, heim, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
+        ...(want("neues") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844"].flatMap((vp) => [neues, platzieren, freischaltung, anzeige, namen, affen, heim, wissen, spielarten, spielende].map((f) => () => sicher("neues", vp, (p) => f(browser, base, vp, log, p)))) : []),
         ...(want("freunde") ? ["ipad-quer", "ipad-hoch-app", "handy-quer-844", "handy-hoch"].map((vp) => () => sicher("freunde", vp, (p) => freunde(browser, base, vp, log, p))) : []),
         ...(want("zugang") ? [tastatur, drehen, ziehen].map((f) => () => sicher("zugang", f.name, (p) => f(browser, base, log, p))) : []),
         ...(want("zugang") ? ["ipad-quer", "ipad-hoch-safari", "handy-quer-844"].map((vp) => () => sicher("zugang", "Hilfen " + vp, (p) => hilfen(browser, base, vp, log, p))) : []),

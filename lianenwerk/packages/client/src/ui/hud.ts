@@ -18,6 +18,8 @@ export interface HudActions {
   pause(): void;
   auto(): void;
   info(anker: HTMLElement): void;
+  /** Rotes X beim Platzieren: den Turm zurück in die Leiste legen. */
+  abbruch?(): void;
   start(): void;
 }
 
@@ -56,6 +58,7 @@ export class HudView {
   private bandFill: HTMLElement;
   private pauseBtn: HTMLButtonElement;
   private infoBtn: HTMLButtonElement;
+  private abbruchBtn: HTMLButtonElement;
   private autoBtn: HTMLButtonElement;
   private goBtn: HTMLButtonElement;
   private goLabel: HTMLElement;
@@ -105,6 +108,7 @@ export class HudView {
       h("span", { class: "rb-balken", attrs: { "aria-hidden": "true" } }, this.bandFill));
     this.pauseBtn = button("round-btn menue-btn", icon("zahnradgrau"), () => act.pause(), tooltip("pause"));
     this.infoBtn = button("round-btn info-btn", icon("info"), () => act.info(this.infoBtn), tooltip("karteninfo"));
+    this.abbruchBtn = button("round-btn abbruch-btn", icon("schliessen"), () => act.abbruch?.(), T.abbrechen);
 
     this.chipText = h("b", { class: "vs-text" });
     this.chips = h("button", { class: "chips", attrs: { type: "button", "aria-label": tooltip("vorschau"), "aria-expanded": "false" } });
@@ -126,7 +130,7 @@ export class HudView {
       h("div", { class: "boss-balken" }, h("div", { class: "boss-track" }, this.bossLag, this.bossFill), this.bossMarks),
       this.bossSchild, this.bossHitze, this.bossLage);
     this.rechts = h("div", { class: "hud-tr" },
-      h("div", { class: "hud-band" }, this.band, this.pauseBtn, this.infoBtn),
+      h("div", { class: "hud-band" }, this.band, this.pauseBtn, this.infoBtn, this.abbruchBtn),
       h("div", { class: "chip-wrap" }, this.chips, this.chipList));
     this.mitte = h("div", { class: "hud-mitte" }, this.bossEl);
     this.el = h("div", { class: "hud" }, this.links, this.rechts, this.mitte);
@@ -308,6 +312,9 @@ export class HudView {
     if (cls === "gain" && c.contains("arm")) return;
     neuStarten(this.kernePill, cls, cls === "gain" ? "arm" : "gain");
   }
+  /** Liegt der Punkt auf dem roten X? */
+  aufAbbruch(x: number, y: number): boolean { const r = this.abbruchBtn.getBoundingClientRect(); return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+
   denied(): void {
     this.blink("arm");
     setTimeout(() => this.kernePill.classList.remove("arm"), 700);
