@@ -1,6 +1,6 @@
 {
   "projekt": "Lianenwerk",
-  "aktualisiert": "2027-01-02T13:29:56.854Z",
+  "aktualisiert": "2027-01-02T14:42:37.101Z",
   "phasen": [
     {
       "id": 1,
@@ -1040,6 +1040,10 @@
     {
       "zeit": "2027-01-02T13:29:56.854Z",
       "text": "Zurechtschieben feiner: Der schwebende Turm wandert nur noch halb so weit wie der Finger (Freigabe offen)"
+    },
+    {
+      "zeit": "2027-01-02T14:42:37.101Z",
+      "text": "Feineres Zurechtschieben veröffentlicht"
     }
   ]
 }
